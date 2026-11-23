@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.2-9",
+ "rule-digest": "32ceb1556cc2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.2 AR9: a numeric argument is the value of its expression in the 32-digit standard intermediate data item: ABS (B * 100 + 9 - B * 100 - 1) with B = 10 ** 30 is 1 (exactly 8)."
+}

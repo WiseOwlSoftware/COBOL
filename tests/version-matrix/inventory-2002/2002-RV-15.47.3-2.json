@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.47.3-2",
+ "rule-digest": "7f845b7525e2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#StandardArgumentKeepsAllDigits",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.47.3 RV2: MAX (B * 100, B * 100 + 9) compares two 32-digit items equal (10 ** 32 + 9 is cut to 10 ** 32) and returns the leftmost: less B * 100 it is 0 (exactly 9)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.35.3-1",
+ "rule-digest": "d75dc73d85c0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/NumericRenderer.cs#FunctionValue",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.35.3 RV1 under ARITHMETIC IS STANDARD: INTEGER-OF-BOOLEAN of 110 one bits is 2 ** 110 - 1 (34 digits) in a temporary standard intermediate data item (§2002:15.3.1), cut to 32 digits: less 1298074214633706907132624082305 * 1000 it is 0."
+}

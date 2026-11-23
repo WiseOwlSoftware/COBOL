@@ -58,10 +58,16 @@ namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 /// SDIDI (<c>NumericLanes.QuotientIsFinal</c>), so the argument keeps 34 significant digits at every magnitude. The argument context
 /// itself is never floating-point (<c>NumericRenderer.ArgumentReceiver</c>).
 /// </param>
+/// <param name="Rounded">
+/// True when the resultant's ROUNDED phrase is WRITTEN (<c>Receiver.Rounded</c>): under ARITHMETIC IS STANDARD a standard
+/// intermediate data item moved to a resultant "for which the ROUNDED phrase has not been specified" is rounded to 31 digits first
+/// (§2014:8.8.1.3.1.3.1 situation 3), and <see cref="Rounding"/> cannot say so, since ROUNDED MODE IS TRUNCATION has the mode of no
+/// phrase (<c>NumericRenderer.SidiAtTransfer</c>, kb/Work PB5575).
+/// </param>
 internal readonly record struct ReceiverContext(
     int Scale, bool Real, CobolRounding Rounding, SizeChecks Checks, int IntegerDigits = 0,
     bool Receiverless = false, bool FloatEdited = false, bool Single = false, int FloatSignificandDigits = 0,
-    bool KeepsSignificance = false)
+    bool KeepsSignificance = false, bool Rounded = false)
 {
     /// <summary>⛔ THE ONE PREDICATE "THIS RESULTANT IS FLOATING-POINT": a binary64 or binary32 item (every FLOAT usage, COMP-1, COMP-2:
     /// <see cref="Real"/>) or a floating-point numeric-edited item (<see cref="FloatEdited"/>). <see cref="RoundsAtItsScale"/> is its
@@ -84,13 +90,13 @@ internal readonly record struct ReceiverContext(
     /// fraction digits, a floating-point formal in binary64 — and never at the receiver-less working scale, which
     /// silently dropped the digits the formal could hold. Two lanes, one rule: before this factory the arithmetic
     /// statement and the argument crossing each derived the context, and the crossing derived none.</para></summary>
-    public static ReceiverContext Of(PicInfo? pic, CobolRounding rounding, SizeChecks checks)
+    public static ReceiverContext Of(PicInfo? pic, CobolRounding rounding, bool rounded, SizeChecks checks)
     {
         int scale = pic?.ReceiverScale() ?? 0;
         return new ReceiverContext(scale, pic is { IsFloat: true }, rounding, checks,
             pic is null ? 0 : Math.Max(0, pic.DigitPositions - scale), FloatEdited: pic is { IsFloatEdited: true },
             Single: pic is { IsFloat: true, IsSingle: true },
-            FloatSignificandDigits: pic?.FloatSignificandDigits() ?? 0);
+            FloatSignificandDigits: pic?.FloatSignificandDigits() ?? 0, Rounded: rounded);
     }
 
     /// <summary>⛔ THE ONE RULE FOR "THE CONTEXT OF A SET OF RESULTANTS" (kb/Work PB2694): the context a statement with

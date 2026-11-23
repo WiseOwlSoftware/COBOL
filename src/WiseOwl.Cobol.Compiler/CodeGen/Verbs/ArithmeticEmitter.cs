@@ -181,7 +181,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             // context rule, ReceiverContext.Of, so a floating-point numeric-edited identifier-3 is flagged as such and
             // a nested quotient in an operand is not cut at its mask's working-scale hint (kb/Work PB2694, PB2923);
             // pre-P7.3 they rendered under the previous statement's leftover Target* state (H1).
-            var rcv = ReceiverContext.Of(d.Quotient.Place.Item.Pic, CobolRounding.Truncation, TakenBy(ise));
+            var rcv = ReceiverContext.Of(d.Quotient.Place.Item.Pic, CobolRounding.Truncation, rounded: false, TakenBy(ise));
             var (dividend, divisor, subsidiary, quotientFor) = num.StandardDecimal || shape.Form != SubsidiaryForm.FixedPoint
                 ? CarriedSubsidiaryQuotient(d, Snapshot(num.Render(d.Dividend, rcv, keepWide: true)), Snapshot(num.Render(d.Divisor, rcv, keepWide: true)), ise, shape)
                 : NativeSubsidiaryQuotient(d, rcv, ise, shape);
@@ -335,7 +335,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
         BoundDivideRemainder d, NumX dividend, NumX divisor, bool ise, SubsidiaryShape shape)
     {
         var pic = d.Quotient.Place.Item.Pic;
-        NumX QuotientAt(CobolRounding mode) => FinalQuotient(dividend, divisor, ReceiverContext.Of(pic, mode, TakenBy(ise)));
+        NumX QuotientAt(CobolRounding mode) => FinalQuotient(dividend, divisor, ReceiverContext.Of(pic, mode, d.Quotient.Rounded, TakenBy(ise)));
         NumX truncated = Snapshot(QuotientAt(CobolRounding.Truncation));
         // ⛔ THE SUBSIDIARY QUOTIENT OF AN EXACT WIDE SENDER IS FORMED FROM THE EXACT OPERANDS (kb/Work PB4640, GR6 c) and GR7). The final
         // transfer's quotient is held to the SDIDI's 34 digits, so truncating THAT at identifier-3's scale kept 34 digits of a quotient
@@ -655,7 +655,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// <see cref="ReceiverContext.RoundsAtItsScale"/> and <see cref="ReceiverContext.FloatLanding"/> read it
     /// (kb/Work PB647, PB1900).</remarks>
     public ReceiverContext RcvFor(Receiver r, bool inSizeError) =>
-        ReceiverContext.Of(r.Place.Item.Pic, r.Rounding, TakenBy(inSizeError));
+        ReceiverContext.Of(r.Place.Item.Pic, r.Rounding, r.Rounded, TakenBy(inSizeError));
 
     /// <summary>The optional <c>blankWhenZero</c> argument text for a numeric-edited store when the receiver
     /// carries BLANK WHEN ZERO (ISO §2023:13.18.8 — zero stores all spaces, MOVE and arithmetic alike).</summary>

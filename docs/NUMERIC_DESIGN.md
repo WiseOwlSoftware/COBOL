@@ -259,7 +259,9 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   EC-SIZE-OVERFLOW / EC-SIZE-UNDERFLOW outside the range; `NumericRenderer.StandardIntermediate`); an integer power
 >   develops one standard intermediate per multiplication (`CobolDec.PowStandard`, `MulStep`; §2002:8.8.1.3.6). It
 >   rounds to 31 digits with `CobolDec.ToSidiRounded` in §2002:8.8.1.3.1.3's three situations: a comparison and a sign
->   condition (`NumericRenderer.SidiRounded`), a move to a resultant without ROUNDED (`SidiAtTransfer`, reached by
+>   condition (`NumericRenderer.SidiRounded`), a move to a resultant without ROUNDED (`SidiAtTransfer`, which asks whether
+>   the phrase is WRITTEN, `Receiver.Rounded` carried as `ReceiverContext.Rounded`, never its mode: ROUNDED MODE IS TRUNCATION
+>   and a bare ROUNDED under DEFAULT ROUNDED MODE IS TRUNCATION are written phrases, kb/Work PB5575; reached by
 >   every final transfer: COMPUTE, the in-place statements, and the GIVING forms through `ArithmeticEmitter.EmitGiving`'s
 >   per-receiver `Settle`), and a function argument with no equivalent arithmetic expression
 >   (`IntrinsicRenderer.StandardArgument` over `IntrinsicCarrierRules.RoundsStandardArgument`: the functions with one,

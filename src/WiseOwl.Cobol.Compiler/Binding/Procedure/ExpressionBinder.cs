@@ -1162,7 +1162,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     private Receiver ReceiverOf(Place resolved, Core.RoundedPhraseContext? rounded)
     {
         ctx.Data.Procedure.ClaimInterleavedReceiver(resolved);
-        return new Receiver(resolved, RoundingOf(rounded));
+        return new Receiver(resolved, RoundingOf(rounded), Rounded: rounded is not null);
     }
 
     /// <summary>Resolve the GIVING resultants (<c>receivingArithmeticOperand</c>s) to <see cref="Receiver"/>s, each

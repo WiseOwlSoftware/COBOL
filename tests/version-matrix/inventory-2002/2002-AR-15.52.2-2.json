@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.52.2-2",
+ "rule-digest": "f30f3288787a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#ModDec",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.52.2 AR2: MOD (7, B * 100 + 9 - B * 100) has argument-2 zero in the 32-digit model (exactly 9) and raises EC-ARGUMENT-FUNCTION."
+}

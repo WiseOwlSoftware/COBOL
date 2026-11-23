@@ -205,10 +205,11 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
 
     /// <summary>§2002:8.8.1.3.1.3 situation 3 — a standard intermediate data item "being moved to a resultant-identifier for which the
     /// ROUNDED phrase has not been specified" is rounded to 31 digits first (<see cref="SidiRounded"/>); with ROUNDED the receiver
-    /// rounds the whole 32-digit item itself (§2002:14.6.3). The rounded-or-not distinction is the receiver's mode: no ROUNDED phrase
-    /// is TRUNCATION (a ROUNDED MODE IS TRUNCATION phrase is read as none, the one place the two meet).</summary>
+    /// rounds the whole 32-digit item itself (§2002:14.6.3). Whether the phrase is written is <see cref="ReceiverContext.Rounded"/>,
+    /// never the mode: ROUNDED MODE IS TRUNCATION is a written phrase whose mode is no phrase's (§2014:8.8.1.3.1.3.1 situation 3: "for
+    /// which the ROUNDED phrase has not been specified"; kb/Work PB5575).</summary>
     private NumX SidiAtTransfer(NumX x, in ReceiverContext rcv, bool outermost) =>
-        outermost && x.Dec && rcv.RoundsAtItsScale && rcv.Rounding == CobolRounding.Truncation
+        outermost && x.Dec && rcv.RoundsAtItsScale && !rcv.Rounded
             ? x with { Expr = SidiRounded(x, x.Expr) }
             : x;
 

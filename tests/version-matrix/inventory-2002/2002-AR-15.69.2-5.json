@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.69.2-5",
+ "rule-digest": "c7b9d02d31b9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.69.2 AR5: STANDARD-COMPARE (\"A\", \"B\", OT1, B * 100 + 9 - B * 100) has argument-4 zero in the 32-digit model and raises EC-ARGUMENT-FUNCTION."
+}

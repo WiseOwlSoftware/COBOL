@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.81.2-1",
+ "rule-digest": "39515611b9f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.81.2 AR1: YEAR-TO-YYYY (B * 100 + 9 - B * 100 - 1, 50, 2000) has argument-1 -1 in the 32-digit model: EC-ARGUMENT-FUNCTION."
+}
