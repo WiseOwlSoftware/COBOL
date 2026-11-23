@@ -99,7 +99,7 @@
  ],
  "counts": {
   "pairs": 1770,
-  "marked": 1288,
+  "marked": 1293,
   "ambiguous": 2,
   "normalized": 38,
   "absent-from-2014": 29,
@@ -107,7 +107,7 @@
   "definition-dropped": 359,
   "cross-reference": 28,
   "pending-clause": 621,
-  "behaviour-switch": 415,
+  "behaviour-switch": 434,
   "held": 6,
   "band-formats": 84,
   "clause-identity": 1767,
@@ -5571,30 +5571,36 @@
   "2002-GR-14.8.22.3-1": {
    "definition-changed": "runtime element",
    "definition-dropped": "method (newer: 9.3.4)",
-   "pending-clause": "§2002:9.3.5 (changed)"
+   "pending-clause": "§2002:9.3.5 (changed)",
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-GR-14.8.22.3-3": {
    "normalized": "normalized",
    "definition-changed": "procedure; runtime element",
    "definition-dropped": "method (newer: 9.3.4)",
    "cross-reference": "14.3",
-   "pending-clause": "§2002:9.3.5 (changed), §2002:14.6.4 (changed), §2002:14.6.6 (changed)"
+   "pending-clause": "§2002:9.3.5 (changed), §2002:14.6.4 (changed), §2002:14.6.6 (changed)",
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-GR-14.8.22.3-4": {
    "definition-changed": "boolean expression",
-   "pending-clause": "§2002:8.8.1.1 (removed), §2002:8.8.1.3.1 (removed), §2002:8.8.1.3.6 (removed), §2002:8.8.2 (changed), §2002:8.8.4.1.1 (removed), §2002:8.8.4.2.4 (changed)"
+   "pending-clause": "§2002:8.8.1.1 (removed), §2002:8.8.1.3.1 (removed), §2002:8.8.1.3.6 (removed), §2002:8.8.2 (changed), §2002:8.8.4.1.1 (removed), §2002:8.8.4.2.4 (changed)",
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-GR-14.8.22.3-5": {
    "definition-dropped": "null (newer: 8.4.3.7.1)",
-   "pending-clause": "§2002:9.3.5 (changed), §2002:14.5.2.1.2.1 (changed), §2002:14.5.3 (changed), §2002:14.5.10 (changed), §2002:14.5.12.1.2 (changed), §2002:14.5.12.1.3 (removed), §2002:14.5.12.2 (changed)"
+   "pending-clause": "§2002:9.3.5 (changed), §2002:14.5.2.1.2.1 (changed), §2002:14.5.3 (changed), §2002:14.5.10 (changed), §2002:14.5.12.1.2 (changed), §2002:14.5.12.1.3 (removed), §2002:14.5.12.2 (changed)",
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-GR-14.8.22.3-8": {
    "definition-dropped": "method (newer: 9.3.4)",
-   "pending-clause": "§2002:9.3.5 (changed)"
+   "pending-clause": "§2002:9.3.5 (changed)",
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-GR-14.8.22.3-9": {
    "definition-dropped": "method (newer: 9.3.4)",
-   "pending-clause": "§2002:9.3.5 (changed)"
+   "pending-clause": "§2002:9.3.5 (changed)",
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-GR-14.8.23.3-1": {
    "behaviour-switch": "sort-merge-disposes-its-fatal-conditions"
@@ -7897,29 +7903,52 @@
    "behaviour-switch": "inspect-before-from-first-eligible-position"
   },
   "2002-SR-14.8.22.2-1": {
-   "definition-dropped": "object reference (newer: 9.3.2)"
+   "definition-dropped": "object reference (newer: 9.3.2)",
+   "behaviour-switch": "method-resolution-by-signature-match"
+  },
+  "2002-SR-14.8.22.2-10": {
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-SR-14.8.22.2-13": {
-   "definition-dropped": "object reference (newer: 9.3.2)"
+   "definition-dropped": "object reference (newer: 9.3.2)",
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-SR-14.8.22.2-14": {
-   "pending-clause": "§2002:14.6.4 (changed), §2002:14.6.6 (changed)"
+   "pending-clause": "§2002:14.6.4 (changed), §2002:14.6.6 (changed)",
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-SR-14.8.22.2-16": {
-   "pending-clause": "§2002:14.6.4 (changed), §2002:14.6.6 (changed)"
+   "pending-clause": "§2002:14.6.4 (changed), §2002:14.6.6 (changed)",
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-SR-14.8.22.2-17": {
    "definition-changed": "procedure",
-   "pending-clause": "§2002:14.6.4 (changed), §2002:14.6.6 (changed)"
+   "pending-clause": "§2002:14.6.4 (changed), §2002:14.6.6 (changed)",
+   "behaviour-switch": "method-resolution-by-signature-match"
+  },
+  "2002-SR-14.8.22.2-18": {
+   "behaviour-switch": "method-resolution-by-signature-match"
+  },
+  "2002-SR-14.8.22.2-19": {
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-SR-14.8.22.2-20": {
-   "pending-clause": "§2002:8.8.1.1 (removed), §2002:8.8.1.3.1 (removed), §2002:8.8.1.3.6 (removed)"
+   "pending-clause": "§2002:8.8.1.1 (removed), §2002:8.8.1.3.1 (removed), §2002:8.8.1.3.6 (removed)",
+   "behaviour-switch": "method-resolution-by-signature-match"
+  },
+  "2002-SR-14.8.22.2-21": {
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-SR-14.8.22.2-6": {
-   "definition-dropped": "object reference (newer: 9.3.2)"
+   "definition-dropped": "object reference (newer: 9.3.2)",
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-SR-14.8.22.2-7": {
-   "definition-dropped": "object reference (newer: 9.3.2)"
+   "definition-dropped": "object reference (newer: 9.3.2)",
+   "behaviour-switch": "method-resolution-by-signature-match"
+  },
+  "2002-SR-14.8.22.2-8": {
+   "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-SR-14.8.23.2-10": {
    "behaviour-switch": "sort-merge-disposes-its-fatal-conditions"
