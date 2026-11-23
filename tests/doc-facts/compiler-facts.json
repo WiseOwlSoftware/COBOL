@@ -230,6 +230,11 @@
       "changedIn": 2023
     },
     {
+      "id": "method-resolution-by-signature-match",
+      "vcrRow": "7.117",
+      "changedIn": 2014
+    },
+    {
       "id": "move-sign-is-the-values-sign",
       "vcrRow": "7.85",
       "changedIn": 2014
