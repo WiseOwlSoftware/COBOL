@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.81.2-4",
+ "rule-digest": "8717e05debe1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.81.2 AR4: argument-3 2000 + (1 / K * K - 1) * 10 ** 30 is 1999.99, not an integer: EC-ARGUMENT-FUNCTION."
+}

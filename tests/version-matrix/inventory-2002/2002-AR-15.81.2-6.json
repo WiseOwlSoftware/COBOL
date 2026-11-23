@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.81.2-6",
+ "rule-digest": "2fd66bdf560a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.81.2 AR6: argument-3 1650 - 9 + (B * 100 + 9 - B * 100) is 1641 in the 32-digit model, so argument-2 + argument-3 is 1691, not above 1699: EC-ARGUMENT-FUNCTION (exactly 1700)."
+}

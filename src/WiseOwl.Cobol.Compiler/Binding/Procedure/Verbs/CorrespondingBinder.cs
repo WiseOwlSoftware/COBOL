@@ -28,7 +28,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     public BoundStatement BindAddCorresponding(Core.AddStatementContext add) =>
         add.CORRESPONDING() is not null || add.CORR() is not null
             ? Bind(CorrVerb.Add, add.dataReference(), add.receivingIdentifier(), host.Expr.RoundingOf(add.roundedPhrase()),
-                host.BindSizeError(add.conditionalPhrases()))
+                add.roundedPhrase() is not null, host.BindSizeError(add.conditionalPhrases()))
             : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "ADD: the statement matches no ADD format (ISO §2023:14.9.2.2)");
 
     /// <summary>Bind <c>SUBTRACT {CORRESPONDING|CORR} id-4 FROM id-5 [ROUNDED] [ON SIZE ERROR …] [END-SUBTRACT]</c>
@@ -36,7 +36,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     public BoundStatement BindSubtractCorresponding(Core.SubtractStatementContext sub) =>
         sub.CORRESPONDING() is not null || sub.CORR() is not null
             ? Bind(CorrVerb.Subtract, sub.dataReference(), sub.receivingIdentifier(), host.Expr.RoundingOf(sub.roundedPhrase()),
-                host.BindSizeError(sub.conditionalPhrases()))
+                sub.roundedPhrase() is not null, host.BindSizeError(sub.conditionalPhrases()))
             : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SUBTRACT: the statement matches no SUBTRACT format (ISO §2023:14.9.44.2)");
 
     /// <summary>
@@ -56,7 +56,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// </summary>
     public BoundStatement Bind(
         CorrVerb verb, Core.DataReferenceContext? sending, Core.ReceivingIdentifierContext? receiving,
-        CobolRounding rounding, SizeErrorPhrase? sizeErr)
+        CobolRounding rounding, bool rounded, SizeErrorPhrase? sizeErr)
     {
         // ⛔ EACH VERB ASKS ITS OWN RULE, NOT A SHARED APPROXIMATION (kb/Work PB392). What stood here was a
         // verb-NAME switch here and a CLAUSE-STRING switch below, so the three rules differed only in the
@@ -134,11 +134,11 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
                 + $"('{src.Item.CobolName}' / '{dst.Item.CobolName}' is neither a member path nor a REDEFINES view)");
 
         var pairs = new List<CorrespondingPair>();
-        if (CorrMatch(verb, verbName, src.Item, dst.Item, srcAcc, dstAcc, [], [], pairs, rounding) is { } fail)
+        if (CorrMatch(verb, verbName, src.Item, dst.Item, srcAcc, dstAcc, [], [], pairs, rounding, rounded) is { } fail)
             return new BoundUnsupported(fail);
         // Zero pairs is a legal EMPTY implied set (§2023:14.7.6 selects none silently): MOVE does nothing; an arithmetic
         // statement raises no size error, so a NOT ON SIZE ERROR phrase still runs (§2023:14.7.5 rule 3).
-        return new BoundCorresponding(verb, hoists, pairs, rounding, sizeErr, src, dst) { PairIdentification = pairIdentification };
+        return new BoundCorresponding(verb, hoists, pairs, rounding, rounded, sizeErr, src, dst) { PairIdentification = pairIdentification };
     }
 
     /// <summary>
@@ -153,7 +153,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// </summary>
     private string? CorrMatch(CorrVerb verb, string verbName, DataItem src, DataItem dst,
         CorrAccess srcAcc, CorrAccess dstAcc, List<DataItem> sChain, List<DataItem> dChain,
-        List<CorrespondingPair> pairs, CobolRounding rounding)
+        List<CorrespondingPair> pairs, CobolRounding rounding, bool rounded)
     {
         var dstByName = new CorrespondingMembers<CorrMember>(CorrMembers(dst), d => d.Item);
         // Rule 6 is SYMMETRIC ("the name … is unique after application of the implied qualifiers"): a duplicated
@@ -181,7 +181,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             if (s.IsGroup && d.IsGroup)
             {
                 sm.EnterOn(sChain); dm.EnterOn(dChain);
-                string? fail = CorrMatch(verb, verbName, s, d, srcAcc, dstAcc, sChain, dChain, pairs, rounding);
+                string? fail = CorrMatch(verb, verbName, s, d, srcAcc, dstAcc, sChain, dChain, pairs, rounding, rounded);
                 sm.LeaveOn(sChain); dm.LeaveOn(dChain);
                 if (fail is not null) return fail;
                 continue;
@@ -210,7 +210,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             // The per-edition composite of operands is per PAIR — §2023:14.9.2.3 SR1c / §2023:14.9.44.3 SR1c: "the two
             // corresponding operands for each separate pair".
             if (verb is not CorrVerb.Move)
-                ctx.Validation.CheckComposite(verbName, [new BoundNumRef(sp)], [new Receiver(dp, rounding)]);
+                ctx.Validation.CheckComposite(verbName, [new BoundNumRef(sp)], [new Receiver(dp, rounding, rounded)]);
             // MOVE CORRESPONDING's implied MOVE is BOUND here, with the pair (kb/Work PB880) — §2023:14.9.25.4 GR11
             // makes it "the same as if the user had referred to each pair … in separate MOVE statements".
             pairs.Add(new CorrespondingPair(sp, dp)

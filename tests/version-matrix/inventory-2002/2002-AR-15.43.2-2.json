@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.43.2-2",
+ "rule-digest": "380284c38c52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.43.2 AR2: LOG (1 - 1 / K * K) has the 32-digit argument 1E-32, greater than zero (exactly 0), so no exception; the value lies between -74 and -73."
+}

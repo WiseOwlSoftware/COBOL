@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.37.2-1",
+ "rule-digest": "0e449d5e7ffa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/IntrinsicRenderer.cs#StandardArgument",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "notes": "kb/Work PB5575. §2002:15.37.2 AR1: INTEGER-OF-DAY (2000001 + (1 / K * K - 1) * 10 ** 30) has the 32-digit argument 2000000.99, not an integer: EC-ARGUMENT-FUNCTION."
+}

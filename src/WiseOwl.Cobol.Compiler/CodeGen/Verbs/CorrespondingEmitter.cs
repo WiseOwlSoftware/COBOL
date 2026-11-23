@@ -56,7 +56,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
                 // in one pair's evaluation leaves the later pairs to run (kb/Work PB229). ONE rounded-phrase mode for
                 // every pair (§2023:14.7.4).
                 foreach (var p in c.Pairs)
-                    arith.StoreInPlace(new Receiver(p.Target, c.Rounding), op, num.FieldNum(p.Source), ise);
+                    arith.StoreInPlace(new Receiver(p.Target, c.Rounding, c.Rounded), op, num.FieldNum(p.Source), ise);
             });
         });
     }
