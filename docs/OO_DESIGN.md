@@ -692,7 +692,7 @@ prescribes (kb/Work PB1500):
   (§2002:14.8.22.3 GR7c, §2002:14.7), through `ArgumentConformance.NameBoundParameterViolation` (the BY REFERENCE
   conformance of §2002:14.7.1.1 and §2002:14.7.1.2.1 with the OPTIONAL and BY VALUE rules of §2002:14.8.22.2 SR17 and SR5a),
   and the typed lane asks the same relation at compile time (`OoBinder.ByReferenceArgumentReason`, §2002:14.8.22.2 SR5c). An
-  alphanumeric ELEMENTARY formal opposite a larger alphanumeric group (§2002:14.7.1.1 rule 1) is carried by
+  alphanumeric ELEMENTARY formal opposite a larger alphanumeric group (§2002:14.7.1.1) is carried by
   `UniversalGroupCarrier.FixedImage` like a smaller group formal.
 - **GR7 c) — the bound method's conformance: `ArgumentConformance.ParameterViolation` / `ReturningConformance.ReturningViolation`.** An ANY
   LENGTH formal or returning item ("neither a formal parameter nor the returning item in the invoked method shall be

@@ -6,11 +6,11 @@
       *> portable: unverified
       *>---
       *> kb/Work PB6071 - an INVOKE argument that is a GROUP passed BY
-      *> CONTENT to an ELEMENTARY formal. §2023:14.8.2.2 rule 2: "If the
+      *> CONTENT to an ELEMENTARY formal. §2023:14.8.2.2 SR2: "If the
       *> argument is passed by content, the conformance rules are the
       *> same as for a MOVE statement with the argument as the sending
       *> operand and the corresponding formal parameter as the receiving
-      *> operand" (§2002:14.7.1.1 rule 2 is the same words). §2023:14.9.25.4
+      *> operand" (§2002:14.7.1.1 is the same words). §2023:14.9.25.4
       *> GR4: a move that is not an elementary move is "treated exactly
       *> as if it were an alphanumeric to alphanumeric elementary move"
       *> (left-justified, space-filled on the right; no numeric
