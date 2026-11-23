@@ -270,7 +270,7 @@ public sealed class MethodOmittedArgumentTests
             END METHOD REQ.
             END OBJECT.
             END CLASS CMOA6.
-            """, 2002);
+            """, 2023);   // the signature match is 2014's; COBOL-2002 binds by name and raises EC-OO-UNIVERSAL (§2002:14.8.22.2 SR17; kb/Work PB5686)
         string all = stdout + detail;
         Assert.Contains("BEFORE", all);
         Assert.DoesNotContain("IN REQ", all);
