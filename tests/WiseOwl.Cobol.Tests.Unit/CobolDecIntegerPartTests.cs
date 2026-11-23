@@ -67,7 +67,7 @@ public sealed class CobolDecIntegerPartTests
         Assert.Equal(floor, ValueOf(f));
         Assert.Equal(trunc, ValueOf(t));
         Assert.Equal(floor, ValueOf(CobolIntrinsics.FloorDec(d)));
-        Assert.Equal(trunc, ValueOf(CobolIntrinsics.TruncDec(d)));
+        Assert.Equal(trunc, ValueOf(CobolIntrinsics.TruncDec(DecArithmetic.Sdidi(CobolRounding.NearestEven), d)));
     }
 
     /// <summary>FRACTION-PART is argument - INTEGER-PART(argument): zero for a value with no fraction digits at any

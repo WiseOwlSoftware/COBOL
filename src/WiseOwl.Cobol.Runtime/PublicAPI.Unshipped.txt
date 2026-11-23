@@ -1430,7 +1430,6 @@ static WiseOwl.Cobol.Runtime.Communication.MessageControl.Receive(WiseOwl.Cobol.
 static WiseOwl.Cobol.Runtime.Communication.MessageControl.Send(WiseOwl.Cobol.Runtime.Communication.CdActivation! cd, WiseOwl.Cobol.Runtime.Communication.CommunicationFormat format, string! area, string? text, WiseOwl.Cobol.Runtime.Communication.SendIndicator indicator) -> string!
 static WiseOwl.Cobol.Runtime.DebugItem.GroupWidthFor(int contentsWidth) -> int
 static WiseOwl.Cobol.Runtime.DecArithmetic.Sdidi(WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.DecArithmetic
-static WiseOwl.Cobol.Runtime.DecArithmetic.Standard(WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.DecArithmetic
 static WiseOwl.Cobol.Runtime.EcFunctions.Statement(int length) -> string!
 static WiseOwl.Cobol.Runtime.EcFunctions.StatementLength(int editionYear) -> int
 static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator !=(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
@@ -1633,3 +1632,8 @@ static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Run
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFDec(WiseOwl.Cobol.Runtime.CobolRounding mode, string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.TestNumvalF(string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, int? capacityExponent = null) -> long
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.TruncDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, WiseOwl.Cobol.Runtime.CobolDec a) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.DecArithmetic.Standard(WiseOwl.Cobol.Runtime.CobolRounding mode, WiseOwl.Cobol.Runtime.CobolRounding? integerArgumentRounding) -> WiseOwl.Cobol.Runtime.DecArithmetic
+WiseOwl.Cobol.Runtime.DecArithmetic.IntegerArgumentRounding.get -> WiseOwl.Cobol.Runtime.CobolRounding?
+WiseOwl.Cobol.Runtime.DecArithmetic.Integer(WiseOwl.Cobol.Runtime.CobolDec v) -> WiseOwl.Cobol.Runtime.CobolDec
+WiseOwl.Cobol.Runtime.DecArithmetic.IntegerPart(WiseOwl.Cobol.Runtime.CobolDec v) -> WiseOwl.Cobol.Runtime.CobolDec

@@ -1045,8 +1045,11 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
 
     /// <summary>The arithmetic an intrinsic function's decimal body evaluates its equivalent arithmetic expression in: the standard
     /// intermediate data item under ARITHMETIC IS STANDARD (§2002:8.8.1.3; the returned value "shall equal the value of the
-    /// equivalent arithmetic expression", §2002:15.3.1), else the SDIDI, each operation at <see cref="IntermediateMode"/>.</summary>
-    internal string DecArithmetic => RuntimeApi.DecArithmeticOf(IntermediateMode, StandardIntermediate);
+    /// equivalent arithmetic expression", §2002:15.3.1), else the SDIDI, each operation at <see cref="IntermediateMode"/>. The 2014
+    /// rounding of an INTEGER argument inside those expressions (MOD's, INTEGER-PART's) is the one
+    /// <see cref="IntrinsicCarrierRules.RoundsStandardArgument"/> gives a written INTEGER argument (kb/Work PB6069).</summary>
+    internal string DecArithmetic => RuntimeApi.DecArithmeticOf(IntermediateMode, StandardIntermediate,
+        StandardIntermediate && IntrinsicCarrierRules.RoundsStandardArgument("INTEGER", ctx.Data.DialectLevel) ? SidiRoundingMode : null);
 
     /// <summary>The rounding a standard intermediate data item takes where §2002:8.8.1.3.1.3 rounds it to 31 digits — "as described
     /// for the ROUNDED phrase", so NEAREST-AWAY-FROM-ZERO — or, in 2014, the INTERMEDIATE ROUNDING mode in effect

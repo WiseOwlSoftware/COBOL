@@ -299,7 +299,9 @@ public enum DialectBehavior
     /// the 2014 INTEGER function (§2014:15.40.3 RV1) has no equivalent expression and no exception, so its argument is rounded.
     /// §2002:15.34.3 RV1 is that exception at 2002: "When standard arithmetic is specified, argument-1 is not rounded", so at
     /// <c>--std 2002</c> FUNCTION INTEGER (1 - 1 / 10 ** 32) is 0 and from 2014 it is 1 (kb/Work PB5575; VCR row 7.81). Both editions
-    /// are QUOTED. The consumer is <c>IntrinsicRenderer</c>'s argument intake.</summary>
+    /// are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s argument intake and <c>NumericRenderer.DecArithmetic</c>, which hands the
+    /// rounding to the INTEGER that MOD's, REM's, INTEGER-PART's and FRACTION-PART's equivalent arithmetic expressions name
+    /// (<c>DecArithmetic.Integer</c>, kb/Work PB6069).</summary>
     IntegerArgumentRoundedUnderStandardArithmetic = 25,
     /// <summary>§2023:13.18.37.4 GR4a — the integer placed in the save location by an absolute NEXT GROUP lets LINE-COUNTER
     /// be set to FOOTING, "causing a page advance to take place just before any other non-dummy body group is printed for

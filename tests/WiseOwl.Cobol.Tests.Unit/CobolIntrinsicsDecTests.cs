@@ -53,7 +53,7 @@ public sealed class CobolIntrinsicsDecTests
     public void FloorTruncFraction_NegativeNonIntegral_DifferByOne()
     {
         AssertDec(D(-3, 0), CobolIntrinsics.FloorDec(D(-25, 1)));           // INTEGER(−2.5) = −3
-        AssertDec(D(-2, 0), CobolIntrinsics.TruncDec(D(-25, 1)));           // INTEGER-PART(−2.5) = −2
+        AssertDec(D(-2, 0), CobolIntrinsics.TruncDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), D(-25, 1)));           // INTEGER-PART(−2.5) = −2
         AssertDec(D(2, 0), CobolIntrinsics.FloorDec(D(2, 0)));              // integral fixed point
         AssertDec(D(75, 2), CobolIntrinsics.FractionPartDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), D(275, 2)));
     }
