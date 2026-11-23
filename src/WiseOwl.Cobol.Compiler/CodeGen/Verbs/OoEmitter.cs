@@ -630,7 +630,6 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         // asked and no arm breaks out to the inherited search; every pairing the match would have refused is instead a
         // violation of the §2002:14.7 conformance the bound method owes (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL).
         bool byName = !DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, Ctx.Data.DialectLevel);
-        string gr7c = byName ? "§2002:14.8.22.3 GR7c" : "§2023:14.9.23.4 GR7c";
         if (formalsList.Any(f => f.ByValue))
         {
             if (!byName)
@@ -638,7 +637,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             else
                 w.Line(OoUnivThrow(m, Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(
                     $"INVOKE '{cobolName}' '{m.Name}': a formal parameter is specified BY VALUE and a universal invocation passes "
-                    + $"every argument by reference (ISO §2002:14.8.22.2 SR5a, SR6; {gr7c})", quote: true)));
+                    + $"every argument by reference (ISO §2002:14.8.22.2 SR5a, SR6; §2002:14.8.22.3 GR7c)", quote: true)));
             return;
         }
         // A formal or returning item with no universal crossing form (a Tier-C group) can match no argument: the binder
@@ -652,7 +651,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             else
                 w.Line(OoUnivThrow(m, Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(
                     $"INVOKE '{cobolName}' '{m.Name}': a formal parameter or the returning item has no universal crossing form, "
-                    + $"so no argument conforms to it ({gr7c})", quote: true)));
+                    + $"so no argument conforms to it (ISO §2002:14.8.22.3 GR7c)", quote: true)));
             return;
         }
         // §2023:14.8.2.1 and §2023:9.3.6 match rule 1: fewer arguments than formals is an EQUAL number when every formal to the
@@ -698,7 +697,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         {
             w.Line($"string? __viol = {string.Join(" ?? ", violations)};");
             w.Line(OoUnivStop(m, "__viol is not null",
-                $"$\"INVOKE '{cobolName}' '{m.Name}': {{__viol}} (ISO {gr7c})\""));
+                byName ? $"$\"INVOKE '{cobolName}' '{m.Name}': {{__viol}} (ISO §2002:14.8.22.3 GR7c)\""
+                    : $"$\"INVOKE '{cobolName}' '{m.Name}': {{__viol}} (ISO §2023:14.9.23.4 GR7c)\""));
         }
         // ⛔ AN ACTIVE-CLASS RETURNING ITEM IS SENT AS A UNIVERSAL OBJECT REFERENCE (§2023:14.8.3.3 rule 2 b) 4.; kb/Work PB2985):
         // the invoking reference is universal, so the item conforms only to a universal receiving item. Its own check, not
