@@ -1,0 +1,29 @@
+      *>--- conformance-case
+      *> id: g2-group-usage-national-sign-separate
+      *> rules: [2002-SR-13.16.27.2-3]
+      *> accept: [2002]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2002:13.16.27.2 SR3: "Any signed numeric data items shall be
+      *> described with the SIGN IS SEPARATE clause" under GROUP-USAGE
+      *> NATIONAL. N takes SIGN IS LEADING SEPARATE from its group
+      *> (§2002:13.16.50.3 GR1: the clause specifies the sign "for
+      *> each numeric item subordinate to the group to which it
+      *> applies"); M writes its own
+      *> TRAILING SEPARATE; U is unsigned. All conform, so the program
+      *> compiles and runs. A separate sign is a character of its own:
+      *> N is -012 (leading), M is 007+ (trailing), U is 005.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. G2GUNSS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  G GROUP-USAGE NATIONAL SIGN IS LEADING SEPARATE.
+           05 H.
+              10 N PIC S9(3) VALUE -12.
+           05 M PIC S9(3) SIGN IS TRAILING SEPARATE VALUE 7.
+           05 U PIC 9(3) VALUE 5.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY N " " M " " U.
+           STOP RUN.

@@ -5714,7 +5714,33 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // GR1 applies a group's clause to "each numeric item subordinate to the group", with no usage
         // condition of its own; ApplyEffectiveSign holds the §2023:13.18.52.3 SR2 usage pair, once.
         if (item.OwnSign is null && effective is not null) ApplyEffectiveSign(item, effective);
+        if (item.Children.Count == 0) ScreenNationalGroupSign(item, effective);
         foreach (var c in item.Children) InheritSignWalk(c, effective);
+    }
+
+    /// <summary>⛔ THE SIGN HALF OF THE GROUP-USAGE NATIONAL RULE (kb/Work PB5711): §2023:13.18.29.3 SR3, "Any signed numeric data
+    /// items shall be described with the SIGN IS SEPARATE clause" (§2002:13.16.27.2 SR3 and §2014:13.18.29.2 SR3 say the same), of
+    /// an elementary item subordinate to a national group. Asked here, where <paramref name="effective"/> is the clause the item
+    /// is described with, its own or the nearest enclosing one (§2023:13.18.52.4 GR1), so a SIGN IS SEPARATE written on the group
+    /// satisfies it; the usage walk has already implied GROUP-USAGE NATIONAL on every subordinate group (SR3's last sentence), so
+    /// the parent's clause is the enclosing national group's. A leaf of a TYPE or SAME AS copy whose national group lies in the
+    /// same copy is answered where its declaration is written (<see cref="AnsweredByTypeDeclaration"/>, kb/Work PB3682).</summary>
+    private void ScreenNationalGroupSign(DataItem item, SignSpec? effective)
+    {
+        if (item.Parent is not { GroupUsage: GroupUsage.National } group
+            || item.Pic is not { Category: PicCategory.Numeric, Signed: true, IsRecovery: false }
+            || effective is { Separate: true }
+            // Before COBOL-2002 the clause's own edition gate (COBOL0900, group-usage-clause-2002) is the one refusal.
+            || !ConstructRegistry.IsAvailable(Edition.Edition, Constructs.GroupUsageClause2002))
+            return;
+        using var _ = Edition.At(item);
+        using var __ = Edition.Muted(AnsweredByTypeDeclaration(item, group));
+        Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.CobolName ?? "FILLER"}': a signed numeric item "
+            + $"subordinate to the GROUP-USAGE NATIONAL group '{group.CobolName ?? "FILLER"}' is described "
+            + (effective is null ? "with no SIGN clause" : "with a SIGN clause that is not SEPARATE")
+            + "; \"Any signed numeric data items shall be described with the SIGN IS SEPARATE clause\" ("
+            + Edition.Edition.CiteRule("", "§2023:13.18.29.3 SR3", y2002: "§2002:13.16.27.2 SR3", y2014: "§2014:13.18.29.2 SR3")
+            + ")");
     }
 
     /// <summary>The SIGN clause <paramref name="item"/>'s ancestors hand down to it — the nearest enclosing one,
