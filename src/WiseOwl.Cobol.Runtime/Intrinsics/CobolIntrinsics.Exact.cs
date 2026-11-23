@@ -434,10 +434,11 @@ public static partial class CobolIntrinsics
     /// significand × 10^(exponent − fraction digits), through the §2023:8.8.1.5.2 GR2 range check (a 4-digit
     /// E-exponent can exceed decimal128's ±6144 adjusted exponent — EC-SIZE-OVERFLOW / UNDERFLOW, the same
     /// disposition every SDIDI operation result gets). <paramref name="mode"/> is the INTERMEDIATE ROUNDING
-    /// mode (§2023:11.9.11) the range check's subnormal re-round uses.</summary>
-    public static CobolDec NumvalFDec(CobolRounding mode, string text, bool commaMode = false, int digitCap = 31)
+    /// mode (§2023:11.9.11) the range check's subnormal re-round uses. <paramref name="exponentDigits"/> is the edition's
+    /// exponent width (<see cref="NvfScan"/>).</summary>
+    public static CobolDec NumvalFDec(CobolRounding mode, string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4)
     {
-        NvfParse p = NvfScan(text, commaMode, digitCap);
+        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits, capacityExponent: null);
         if (p.ErrPos != 0) return CobolDec.From(NumvalFReject(p, text, digitCap), 0);
         return CobolDec.FromParsed(p.Neg ? -p.Unscaled : p.Unscaled, p.Exp - p.Frac, mode);
     }
@@ -451,7 +452,7 @@ public static partial class CobolIntrinsics
     /// convention). Same scan and reject projection as <see cref="NumvalFDouble"/>.</summary>
     public static double NumvalFSingle(string text, bool commaMode = false, int digitCap = 31)
     {
-        NvfParse p = NvfScan(text, commaMode, digitCap);
+        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits: 4, capacityExponent: null);
         if (p.ErrPos != 0) return (double)NumvalFReject(p, text, digitCap);
         // The scan accumulates a NON-NEGATIVE magnitude below 10^digitCap (the cap is tested BEFORE each digit and
         // is at most 34), so negating it is total: Int128.MinValue is unreachable here (kb/Work PB2698 measured it,
@@ -470,7 +471,7 @@ public static partial class CobolIntrinsics
     /// twins.</summary>
     public static double NumvalFDouble(string text, bool commaMode = false, int digitCap = 31)
     {
-        NvfParse p = NvfScan(text, commaMode, digitCap);
+        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits: 4, capacityExponent: null);
         if (p.ErrPos != 0) return (double)NumvalFReject(p, text, digitCap);
         // A non-negative magnitude below 10^digitCap, so the negation is total (see NumvalFSingle; kb/Work PB2698).
         return CobolFloat.ScaledToDouble(p.Neg ? -p.Unscaled : p.Unscaled, p.Frac - p.Exp);
@@ -494,11 +495,15 @@ public static partial class CobolIntrinsics
     /// <param name="digitCap">The §2023:15.95.4 RV1b sub-note cap — 31 native, 34 standard-decimal; the emitter's
     /// <c>DigitCapFlag</c>, exactly as TEST-NUMVAL/TEST-NUMVAL-C already receive it (the hardcoded 31 this
     /// replaces was the PB60 probe fleet's sibling find).</param>
-    public static long TestNumvalF(string text, bool commaMode = false, int digitCap = 31)
+    /// <param name="exponentDigits">The edition's exponent width: 3 at 2002, 4 from 2014 (<see cref="NvfScan"/>).</param>
+    /// <param name="capacityExponent">The largest adjusted exponent the mode's standard intermediate data item admits for the
+    /// r1b.6 leg, or null where the edition and mode state no such leg (the emitter's <c>ArithmeticModes.NumvalFCapacityExponent</c>).</param>
+    public static long TestNumvalF(string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
+                                   int? capacityExponent = null)
     {
-        // §2023:15.95.4 RV1b.6 (kb/Work PB121): a conforming scan can still carry the standard-decimal capacity
+        // §2023:15.95.4 RV1b.6 (kb/Work PB121): a conforming scan can still carry the capacity
         // flag — TEST-NUMVAL-F reports it; the value twins do not (their own range check disposes).
-        NvfParse p = NvfScan(text, commaMode, digitCap);
+        NvfParse p = NvfScan(text, commaMode, digitCap, exponentDigits, capacityExponent);
         return p.ErrPos != 0 ? p.ErrPos : p.CapPos;
     }
 
@@ -677,18 +682,22 @@ public static partial class CobolIntrinsics
     /// (r5's except-clause) or the exponent's <c>n</c> (the determination at the exponent loop below); §2023:15.95.4
     /// r1 b) 1 reports the first non-space character following such a space in both.</summary>
     /// <param name="CapPos">§2023:15.95.4 RV1b sub-note 6 (kb/Work PB121): when the scan CONFORMS but the magnitude
-    /// exceeds the standard intermediate data item's capacity for the mode the <c>digitCap</c> encodes
-    /// (34 ⇒ standard-decimal, the SDIDI's ±6144 adjusted-exponent range, §2023:8.8.1.5.2 NOTE 2), the 1-based
-    /// position of the FIRST DIGIT of the exponent; else 0. A separate field, not an <c>ErrPos</c>, because the
+    /// exceeds the standard intermediate data item's capacity for the mode in effect (the scan's
+    /// <c>capacityExponent</c>: the SDIDI's 6144 adjusted exponent under standard-decimal, §2023:8.8.1.5.2 NOTE 2; 999 under
+    /// standard arithmetic from 2014, §2014:8.8.1.3.1.1), the 1-based position of the FIRST DIGIT of the exponent; else 0. A separate field, not an <c>ErrPos</c>, because the
     /// twins project it differently: TEST-NUMVAL-F reports it (r1b.6), while NUMVAL-F's ARGUMENT rules
     /// (§2023:15.69.3) say nothing about magnitude — there the value path's own §2023:8.8.1.5.2 range check disposes
-    /// (EC-SIZE-OVERFLOW), so the scan must NOT reject. Native arithmetic (cap 31) has no r1b.6 leg — the rule
-    /// names only the standard modes — and standard-binary (cap 35) is unreachable (COBOL0806 rejects
-    /// ARITHMETIC IS STANDARD-BINARY outright; its SBIDI range joins this map if that ever lands).</param>
+    /// (EC-SIZE-OVERFLOW), so the scan must NOT reject. Native arithmetic has no r1b.6 leg — the rule names only the
+    /// standard modes — nor has 2002 (§2002:15.77.3 RV1 states none).</param>
     private readonly record struct NvfParse(long ErrPos, bool CapHit, bool Neg, Int128 Unscaled, int Frac, int Exp,
         long CapPos = 0);
 
-    private static NvfParse NvfScan(string text, bool commaMode, int digitCap)
+    /// <summary>The ONE NUMVAL-F scan. <paramref name="exponentDigits"/> is the width of the exponent's <c>n</c>: "n is one, two,
+    /// or three digits representing the exponent" at 2002 (§2002:15.56.2 AR1), "one, two, three, or four digits" from 2014
+    /// (§2014:15.64.2 AR1), the digit past it the character in error (§2002:15.77.3 RV1 NOTE 2, the 4th; §2014:15.88.3 RV1 NOTE 5,
+    /// the fifth; kb/Work PB5719). <paramref name="capacityExponent"/> is the largest adjusted exponent of the r1b.6 leg, null
+    /// where none applies.</summary>
+    private static NvfParse NvfScan(string text, bool commaMode, int digitCap, int exponentDigits, int? capacityExponent)
     {
         char dec = commaMode ? ',' : '.';
         int n = text.Length, i = 0, sig = 0, frac = -1, exp = 0;
@@ -754,9 +763,10 @@ public static partial class CobolIntrinsics
             // first character in error → 6; "1E+ 1234" and "1E+1234 " → 0. Sub-note 5 fires only on a
             // CONTIGUOUS fifth digit ("1E+12345" → 8). Witnessed by conformance:cases/15.95.4-Returned-value-rule/pb256_test_numval_f_spaces
             // and recorded in docs/CONFORMANCE.md §3.
-            while (i < n && char.IsAsciiDigit(text[i]))               // n = 1..4 exponent digits
+            while (i < n && char.IsAsciiDigit(text[i]))               // n = 1..exponentDigits exponent digits
             {
-                if (++ed > 4) return new(Pos(), false, false, 0, 0, 0);   // §2023:15.95.4 RV1b 5 — the FIFTH digit
+                // §2014:15.88.3 RV1 NOTE 5 — the FIFTH digit; §2002:15.77.3 RV1 NOTE 2 — the 4th (kb/Work PB5719)
+                if (++ed > exponentDigits) return new(Pos(), false, false, 0, 0, 0);
                 if (ed == 1) expDig1 = Pos();
                 ev = ev * 10 + (text[i] - '0');
                 i++;
@@ -770,17 +780,17 @@ public static partial class CobolIntrinsics
         }
         while (i < n && text[i] == ' ') i++;                          // trailing spaces (r5)
         if (i != n) return new(Pos(), false, false, 0, 0, 0);         // any leftover char is in error
-        // §2023:15.95.4 RV1b.6 (kb/Work PB121): under standard-decimal arithmetic (digitCap 34 — see CapPos) a
-        // conforming argument whose magnitude exceeds the SDIDI's range flags the exponent's first digit.
-        // The most-significant digit's exponent is (digits₁₀(unscaled) − 1) + exp − frac; with ≤34 significand
-        // digits the value is representable exactly iff that is ≤ 6144 (§2023:8.8.1.5.2 NOTE 2). Underflow is NOT
-        // this leg — a small magnitude does not "exceed the capacity" (the value twin's subnormal re-round
-        // disposes of it). Overflow implies a written exponent, so expDig1 is always set when this fires.
+        // §2023:15.95.4 RV1b.6 (kb/Work PB121, PB5719): under a standard mode with a capacity leg (see CapPos) a conforming
+        // argument whose magnitude exceeds the intermediate's range flags the exponent's first digit. The most-significant
+        // digit's exponent is (digits₁₀(unscaled) − 1) + exp − frac; with the significand within the mode's digit cap the value
+        // is within the range iff that is ≤ capacityExponent. Underflow is NOT this leg — a small magnitude does not "exceed
+        // the capacity" (the value twin's range check disposes of it). Overflow implies a written exponent, so expDig1 is
+        // always set when this fires.
         long capPos = 0;
-        if (digitCap == 34 && unscaled != 0)
+        if (capacityExponent is int maxAdjusted && unscaled != 0)
         {
             int d10 = DecUnscaled.DigitCount((UInt128)unscaled);
-            if (d10 - 1 + exp - (frac < 0 ? 0 : frac) > 6144) capPos = expDig1;
+            if (d10 - 1 + exp - (frac < 0 ? 0 : frac) > maxAdjusted) capPos = expDig1;
         }
         return new(0, false, neg, unscaled, frac < 0 ? 0 : frac, exp, capPos);
     }

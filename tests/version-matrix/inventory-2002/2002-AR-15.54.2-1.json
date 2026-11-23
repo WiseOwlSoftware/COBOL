@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.54.2-1",
+ "rule-digest": "245901504c17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#NumvalDigitCap; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan",
+ "test-ref": "conformance:cases/15.54@2002-NUMVAL-FUNCTION/pb5718_numval_family_31_digits_standard",
+ "notes": "kb/Work PB5718. §2002:15.54.2 AR1 'digit is a string of one to 31 digits' in every arithmetic mode: under ARITHMETIC IS STANDARD a 31-digit argument conforms (TEST-NUMVAL 0, NUMVAL its value) and a 32-digit one does not (TEST-NUMVAL 32, NUMVAL raises EC-ARGUMENT-FUNCTION)."
+}

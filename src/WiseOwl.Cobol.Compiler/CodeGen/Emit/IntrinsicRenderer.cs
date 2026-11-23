@@ -508,7 +508,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             // arm routes it to the SDIDI projection before the mode dispatch, exactly as NUMVAL and NUMVAL-C; kb/Work PB3839.)
             case "TEST-NUMVAL-F":                                               // §2023:15.95 — 0 / first-error position / LENGTH+1;
                 return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.TestNumvalF,    //   the r1b digit-cap sub-note is MODE-dependent,
-                    $"{Str(ic.Args[0])}{CommaFlag}{DigitCapFlag}"), 0);         //   exactly as its two TEST- siblings (PB60)
+                    $"{Str(ic.Args[0])}{CommaFlag}{DigitCapFlag}{ExponentDigitsFlag}{CapacityExponentFlag}"), 0);       //   exactly as its two TEST- siblings (PB60)
 
             case "INTEGER-OF-BOOLEAN":                                          // §2023:15.45.4 RV1 — the unsigned MSB-first value of the bit configuration
                 return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.IntegerOfBoolean, Str(ic.Args[0])), 0);
@@ -1467,7 +1467,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             "NUMVAL-C" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.NumvalCDec,
                 $"{Str(ic.Args[0])}, {Str(ic.Args[1])}{CommaFlag}{AnycaseFlag(ic)}{DigitCapFlag}{AnycaseClassification(ic)}"
                 + (ic.CurrencyContentUnrestricted ? ", contentUnrestricted: true" : ""))),
-            "NUMVAL-F" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.NumvalFDec, $"{mode}, {Str(ic.Args[0])}{CommaFlag}{DigitCapFlag}")),
+            "NUMVAL-F" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.NumvalFDec, $"{mode}, {Str(ic.Args[0])}{CommaFlag}{DigitCapFlag}{ExponentDigitsFlag}")),
             // SQRT (§2023:15.84.4 RV2; kb/Work PB116): the one function whose standard-mode value is FIXED — the
             // 34-digit correctly-rounded root; without this arm it fell to RenderFloat's binary64 Math.Sqrt.
             // ⛔ Guarded to STANDARD-DECIMAL: RenderDec is also consulted under NATIVE when a float-typed
@@ -1846,6 +1846,18 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
     private string DigitCapFlag =>
         ArithmeticModes.NumvalDigitCap(ctx.CurrentOptions.Arithmetic) is var cap && cap != ArithmeticModes.DefaultDigitCap
             ? $", digitCap: {cap}" : "";
+
+    /// <summary>The NUMVAL-F exponent width named argument: "n is one, two, or three digits representing the exponent" at 2002
+    /// (§2002:15.56.2 AR1), four from 2014 (§2014:15.64.2 AR1; <see cref="DialectBehavior.NumvalFExponentRules"/>, kb/Work PB5719).
+    /// Omitted at the runtime's own default (4), so every later edition's call stays byte-stable.</summary>
+    private string ExponentDigitsFlag =>
+        DialectBehaviors.IsActive(DialectBehavior.NumvalFExponentRules, ctx.Data.DialectLevel) ? "" : ", exponentDigits: 3";
+
+    /// <summary>TEST-NUMVAL-F's magnitude leg named argument (§2014:15.88.3 RV1 NOTE 6), from the one table
+    /// <see cref="ArithmeticModes.NumvalFCapacityExponent"/>; omitted where the mode and edition state no such leg.</summary>
+    private string CapacityExponentFlag =>
+        ArithmeticModes.NumvalFCapacityExponent(ctx.CurrentOptions.Arithmetic, ctx.Data.DialectLevel) is int cap
+            ? $", capacityExponent: {cap}" : "";
 
     /// <summary>The landing form past the Int128 carrier for a quantizer / exact-family parse (kb/Work PB77) — the
     /// ONE <c>NumericRenderer.CheckedFlag</c>, read from the receiver context this render runs under.</summary>

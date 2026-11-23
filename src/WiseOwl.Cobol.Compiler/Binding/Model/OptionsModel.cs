@@ -66,9 +66,11 @@ public static class ArithmeticModes
     /// arithmetic is in effect, and the argument has more than 35 digits…"; <b>4)</b> "If standard-decimal
     /// arithmetic is in effect, and the argument has more than 34 digits…".
     ///
-    /// <para><see cref="ArithmeticMode.Standard"/> (the 2002 mode) is not named by those sub-notes; it takes 34
-    /// because it routes to the SAME SDIDI decimal engine as STANDARD-DECIMAL for its reachable operands
-    /// (<c>NumericRenderer.StandardDecimal</c>, <c>DataBinder.BindDeclarations</c>).</para>
+    /// <para><see cref="ArithmeticMode.Standard"/> (the 2002 mode, removed by 2023) takes 31 in both editions that have it: 2002
+    /// writes one cap for every mode, "digit is a string of one to 31 digits" (§2002:15.54.2 AR1), and 2014 names standard arithmetic
+    /// beside native in the sub-note, "If either standard arithmetic or native arithmetic is in effect, because the character in error
+    /// for an argument that is greater than 31 digits is the 32nd digit" (§2014:15.86.3 RV1). Its 32-digit standard intermediate data
+    /// item is the value's carrier, not the argument's limit (kb/Work PB5718: the row read 34, STANDARD-DECIMAL's cap).</para>
     ///
     /// <para>⛔ <see cref="ArithmeticMode.StandardBinary"/>'s 35 is UNREACHABLE and is written down anyway. The
     /// mode is declined at bind (<c>OptionsBinder.ArithmeticOf</c> → COBOL0806), so no compilation can carry
@@ -80,7 +82,7 @@ public static class ArithmeticModes
     public static int NumvalDigitCap(ArithmeticMode mode) => mode switch
     {
         ArithmeticMode.Native => 31,            // §2023:15.93.4 RV1b sub-note 2
-        ArithmeticMode.Standard => 34,          // routes to the SDIDI decimal engine (see the remark above)
+        ArithmeticMode.Standard => 31,          // §2002:15.54.2 AR1, §2014:15.86.3 RV1 NOTE 2 (see the remark above)
         ArithmeticMode.StandardBinary => 35,    // §2023:15.93.4 RV1b sub-note 3 — unreachable; declined at bind
         ArithmeticMode.StandardDecimal => 34,   // §2023:15.93.4 RV1b sub-note 4
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no §2023:15.93.4 r1b digit cap for this mode"),
@@ -109,6 +111,31 @@ public static class ArithmeticModes
         ArithmeticMode.StandardBinary => throw new InvalidOperationException(
             "ARITHMETIC IS STANDARD-BINARY is declined at bind (COBOL0806); no expression is evaluated under it"),
         _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no intermediate precision for this mode"),
+    };
+
+    /// <summary>⛔ THE MAGNITUDE PAST WHICH TEST-NUMVAL-F REPORTS THE EXPONENT'S FIRST DIGIT, as the largest admitted ADJUSTED
+    /// exponent (the exponent of the most significant digit), or null where the edition and mode state no such leg (kb/Work
+    /// PB5719). §2014:15.88.3 RV1 NOTE 6: "If standard arithmetic, standard-decimal arithmetic, or standard-binary arithmetic is
+    /// in effect, and the magnitude of the numeric value in the argument exceeds the capacity of the standard intermediate data
+    /// item used for that mode of arithmetic, the returned value is the position of the first digit of the exponent" (2023 the
+    /// same for the two modes it keeps). 2002 has no such note (§2002:15.77.3 RV1 NOTE 2 names only the significand's 32nd and the
+    /// exponent's 4th digit), so the leg is an edition edge (<see cref="DialectBehavior.NumvalFExponentRules"/>).
+    /// <list type="bullet">
+    /// <item>NATIVE — null: the note names only the standard modes.</item>
+    /// <item>STANDARD — 999 from 2014: the standard intermediate data item reaches 10^1000 − 10^968 (§2014:8.8.1.3.1.1), and a
+    /// significand of at most 31 digits (<see cref="NumvalDigitCap"/>) is below that bound exactly when its adjusted exponent is
+    /// at most 999. Null at 2002.</item>
+    /// <item>STANDARD-DECIMAL — 6144, the SDIDI's (§2023:8.8.1.5.2 NOTE 2; at most 34 significand digits are exact in it).</item>
+    /// <item>STANDARD-BINARY — declined at bind (COBOL0806); asked anyway it fails loudly.</item>
+    /// </list></summary>
+    public static int? NumvalFCapacityExponent(ArithmeticMode mode, int editionYear) => mode switch
+    {
+        ArithmeticMode.Native => null,
+        ArithmeticMode.Standard => DialectBehaviors.IsActive(DialectBehavior.NumvalFExponentRules, editionYear) ? 999 : null,
+        ArithmeticMode.StandardDecimal => 6144,
+        ArithmeticMode.StandardBinary => throw new InvalidOperationException(
+            "ARITHMETIC IS STANDARD-BINARY is declined at bind (COBOL0806); no TEST-NUMVAL-F is evaluated under it"),
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "no TEST-NUMVAL-F capacity for this mode"),
     };
 
     /// <summary>The cap the runtime assumes when the emitted call omits the argument — the native one. Kept
