@@ -527,6 +527,13 @@
     "14.8.47"
    ],
    "why": "the RECORD DELIMITER clause, §2002:12.3.4.11, whose method frames a variable-length record; the READ statement, §2002:14.8.29, whose GR13 makes a record outside the minimum and maximum size a record length conflict; and the WRITE statement, §2002:14.8.47, which writes the record at its size: a file the line delimiter frames keeps those rules until 2023 (kb/Work PB5903, VCR row 7.88)"
+  },
+  "numval-f-exponent-rules": {
+   "sections": [
+    "15.56",
+    "15.77"
+   ],
+   "why": "the NUMVAL-F argument format, §2002:15.56.2 AR1 (one to three exponent digits), and TEST-NUMVAL-F, §2002:15.77.3 RV1 (the 4th exponent digit in error, no magnitude leg) at 2002 (kb/Work PB5719, VCR row 7.117)"
   }
  },
  "holds": {
