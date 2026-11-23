@@ -6614,6 +6614,20 @@ public static class DiagnosticCatalog
         "ISO §2023:13.18.63.3 / §2023:13.18.63.2",
         Rule1985: "§1985:VI.5.15.5 GR2");
 
+    /// <summary>COBOL7987 — a level-88 condition-name entry whose VALUE clause is written in the table format (Format 2,
+    /// <c>literal FROM (subscripts) [TO (subscripts)]</c>), the converse of <see cref="ValueFormatRequiresLevel88"/> (kb/Work PB5713).
+    /// The grammar admits every VALUE format through one rule, so the entry bound a condition with no value and
+    /// <c>SET C TO TRUE</c> crashed the emitter (ArgumentOutOfRangeException in SetEmitter.EmitSet).</summary>
+    public static readonly DiagnosticDescriptor ValueTableFormatOnConditionName = new(
+        "COBOL7987", "value-table-format-on-condition-name", EditionSeverity.Error,
+        "A condition-name entry's VALUE clause is written in the table format. §2023:13.16.2 Format 3: \"88 condition-name-1 "
+        + "value-clause\", \"where value-clause is described in 13.18.63, VALUE clause (condition-name format)\"; COBOL 2002 and "
+        + "2014 say it as a syntax rule, \"Formats 1 and 2 shall not be specified in a condition-name entry\" (§2002:13.16.61.2 SR9, "
+        + "§2014:13.18.63.2 SR10). The table format describes the initial values of table elements and associates no value with "
+        + "a condition.",
+        "ISO §2023:13.16.2; ISO/IEC 1989:2002 §13.16.61.2 SR9; ISO/IEC 1989:2014 §13.18.63.2 SR10",
+        No1985Rule: No1985TableValue);
+
     /// <summary>COBOL2168 — a VALUE clause on a data item of class index, message-tag, object or pointer
     /// (ISO §2023:13.16.3 SR10; §2023:13.18.63.3 SR9 restates four of those usages by name), whether the entry wrote the
     /// USAGE clause or acquired it from its group (§2023:13.18.60.4 GR1). SR9's four usages were screened two at a

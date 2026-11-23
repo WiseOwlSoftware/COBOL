@@ -3159,6 +3159,26 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             foreach (var clause in clauses.dataDescriptionClause())
                 if (clause.valueClause() is { } value)
                 {
+                    // ⛔ THE TABLE FORMAT IS NOT A CONDITION-NAME FORMAT (kb/Work PB5713). The grammar admits every VALUE format
+                    // through one rule, so `88 C VALUE 1 FROM (1)` parsed, bound a condition with NO value (the literals sit in
+                    // the table phrase, never in a valueItem), and SET C TO TRUE then indexed the empty list and crashed the
+                    // emitter. The entry is refused and binds no value: the refusal ends the compilation before any statement
+                    // that names the condition is emitted. Before COBOL-2002 the table format does not exist and its edition gate
+                    // (COBOL0900, value-table-format-2002) is the one refusal.
+                    if (value.valueClauseTablePhrase() is { Length: > 0 })
+                    {
+                        if (ConstructRegistry.IsAvailable(Edition.Edition, Constructs.ValueTableFormat2002))
+                            Edition.Error(DiagnosticCatalog.ValueTableFormatOnConditionName,
+                                $"condition-name '{name}': the VALUE clause is written in the table format (literal FROM (subscripts) "
+                                + "[TO (subscripts)]), which describes the initial value of table elements; "
+                                + Edition.Edition.Cite(
+                                    "",   // unreachable: the table format's edition gate refuses it below COBOL-2002
+                                    "a condition-name entry is \"88 condition-name-1 value-clause\", \"where value-clause is described in "
+                                        + "13.18.63, VALUE clause (condition-name format)\" (ISO §2023:13.16.2)",
+                                    y2002: "\"Formats 1 and 2 shall not be specified in a condition-name entry\" (ISO §2002:13.16.61.2 SR9)",
+                                    y2014: "\"Formats 1 and 2 shall not be specified in a condition-name entry\" (ISO §2014:13.18.63.2 SR10)"));
+                        continue;
+                    }
                     // Format 3 prints `{ VALUE IS | VALUES ARE }`; Format 5 detaches the connective entirely
                     // (its [IS/ARE] bracket sits before INVALID/VALID), and it is refused BY NAME at bind
                     // (COBOL1708), so screening its head here would be a second diagnostic on one entry.
