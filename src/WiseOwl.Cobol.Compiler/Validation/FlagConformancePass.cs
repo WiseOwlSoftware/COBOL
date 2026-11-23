@@ -233,18 +233,11 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         if (_currentElement is not null) _currentElement.CallsOrInvokes = true;
     }
 
-    /// <summary>Emit the option's Warning if it is flagging at <paramref name="line"/>, positioned where the sink's
-    /// cursor stands (the walk follows the construct). The Code is per-directive; the ConstructId (suppress-key),
-    /// Message, and Citation are per-option (spec-faithful — each names its own GR4 sub-rule + Annex-E item).</summary>
+    /// <summary>Emit the option's warning (the ONE <see cref="FlagOptions.Warning"/>) if it is flagging at
+    /// <paramref name="line"/>, positioned where the sink's cursor stands (the walk follows the construct).</summary>
     private void Flag(FlagOption option, int line, string where)
     {
-        if (!_flag.IsOnAt(line, option)) return;
-        var info = FlagOptions.Info(option);
-        _sink.Report(new EditionDiagnostic(FlagDirectiveLine.WarningCode(info.Directive), EditionSeverity.Warning,
-            FlagDirectiveLine.ConstructId(info),
-            $"{info.Change} — flagged by >>{FlagDirectiveLine.DirectiveWord(info.Directive)}"
-            + (info.Word == FlagDirectiveLine.DirectiveWord(info.Directive) ? "" : " " + info.Word),
-            where, info.Citation));
+        if (_flag.IsOnAt(line, option)) _sink.Report(FlagOptions.Warning(option, where));
     }
 
     /// <summary><see cref="Flag"/> for a construct that is NOT a parse node of the walk — a compiler directive (the
