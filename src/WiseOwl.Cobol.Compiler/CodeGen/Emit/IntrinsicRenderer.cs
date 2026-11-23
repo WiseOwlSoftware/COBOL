@@ -1488,7 +1488,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             "SIGN" => new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.SignDec, DecArg(ic, 0)), 0),
             "ABS" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.AbsDec, DecArg(ic, 0))),
             "INTEGER" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.FloorDec, DecArg(ic, 0))),
-            "INTEGER-PART" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.TruncDec, DecArg(ic, 0))),
+            "INTEGER-PART" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.TruncDec, $"{arithmetic}, {DecArg(ic, 0)}")),
             "FRACTION-PART" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.FractionPartDec, $"{arithmetic}, {DecArg(ic, 0)}")),
             // ⛔ UNDER NATIVE ARITHMETIC THE ARGUMENTS ENTER AS THEIR EXACT VALUES (kb/Work PB4111, PB4568; DOC-A.1-123). The arms below
             // are reached under native when an argument is SDIDI-carried (a floating-point literal, a power), an argument
