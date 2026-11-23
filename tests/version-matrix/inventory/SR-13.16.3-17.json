@@ -2,8 +2,8 @@
  "rule-id": "SR-13.16.3-17",
  "rule-digest": "993cf2769b33",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#LengthClauseCoPermitted",
- "test-ref": "unit:DataClauseKindDriftTests.PermittedSets_MatchTheRuleSentences; conformance:cases/13.16-Data-description/pb487-any-length-excluded-clauses",
- "editions": "2002,2014,2023",
- "notes": "'the only other clauses permitted are level-number, entry-name, PICTURE, USAGE, and VALUE' - a whole-list rule implemented as a ten-flag || chain that could not see ALIGNED, CONSTANT RECORD, DYNAMIC LENGTH, GLOBAL, GROUP-USAGE, PROPERTY, SAME AS, SELECT WHEN or the validation clauses, nine of the fourteen it excludes. Now the WRITTEN clause set against LengthClauseCoPermitted OR the subject's own bit; the co-permitted constant excludes BOTH length clauses, which is what makes ANY LENGTH DYNAMIC LENGTH on one entry a violation of both rules rather than neither. kb/Work PB487."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#LengthClauseCoPermitted; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#AnyLengthCoPermitted",
+ "test-ref": "unit:DataClauseKindDriftTests.PermittedSets_MatchTheRuleSentences; conformance:cases/13.16-Data-description/pb487-any-length-excluded-clauses; conformance:cases/13.16-Data-description/pb5708-any-length-value-2014",
+ "editions": "2014,2023",
+ "notes": "'the only other clauses permitted are level-number, entry-name, PICTURE, USAGE, and VALUE' - a whole-list rule implemented as a ten-flag || chain that could not see ALIGNED, CONSTANT RECORD, DYNAMIC LENGTH, GLOBAL, GROUP-USAGE, PROPERTY, SAME AS, SELECT WHEN or the validation clauses, nine of the fourteen it excludes. Now the WRITTEN clause set against LengthClauseCoPermitted OR the subject's own bit; the co-permitted constant excludes BOTH length clauses, which is what makes ANY LENGTH DYNAMIC LENGTH on one entry a violation of both rules rather than neither. kb/Work PB487. The rule's wording holds from 2014 (§2014:13.16.2 SR17); COBOL-2002's SR16 lists no VALUE, so at 2002 DataBinder.AnyLengthCoPermitted drops VALUE from the set (DialectBehavior.AnyLengthAdmitsValue, VCR row 7.118; kb/Work PB5708), and pb5708-any-length-value-2014 runs the VALUE through INITIALIZE at 2014."
 }

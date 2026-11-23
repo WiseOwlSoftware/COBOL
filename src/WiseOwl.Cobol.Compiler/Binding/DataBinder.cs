@@ -4558,12 +4558,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // ⛔ Over the written clause set (kb/Work PB487). The former `||` chain listed ten decode flags and
             // still could not see ALIGNED, CONSTANT RECORD, DYNAMIC LENGTH, GLOBAL, GROUP-USAGE, PROPERTY,
             // SAME AS, SELECT WHEN or the validation clauses — nine of the fourteen clauses SR17 excludes.
-            else if ((written & ~(DataClauseKind.AnyLength | DataClauseKinds.LengthClauseCoPermitted))
-                     is var alBad && alBad != DataClauseKind.None)
+            // ⛔ COBOL-2002 PERMITS NO VALUE (kb/Work PB5708): §2002:13.14.2 SR16 lists only level-number, entry-name, PICTURE and
+            // USAGE; the VALUE clause joins the list from 2014 (§2014:13.16.2 SR17), DialectBehavior.AnyLengthAdmitsValue.
+            else if ((written & ~(DataClauseKind.AnyLength | AnyLengthCoPermitted)) is var alBad && alBad != DataClauseKind.None)
             {
                 Edition.Error(DiagnosticCatalog.AnyLengthOtherClauses, $"{entryWhere}: with the ANY LENGTH clause the only other clauses "
-                    + "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR17); "
-                    + $"this entry also specifies {DataClauseKinds.Name(alBad)}");
+                    + Edition.Edition.Cite(
+                        "",   // unreachable: ANY LENGTH's own edition gate refuses it at COBOL-85
+                        "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR17)",
+                        y2002: "permitted are level-number, entry-name, PICTURE, and USAGE (ISO §2002:13.14.2 SR16)",
+                        y2014: "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2014:13.16.2 SR17)")
+                    + $"; this entry also specifies {DataClauseKinds.Name(alBad)}");
                 isAnyLength = false;
             }
             // §2023:13.18.2.3 SR2 (the level half — checkable right here): an elementary LEVEL 1 entry only
@@ -4729,6 +4734,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // or prefixed, carries the usageKeyword node.
         return usage.GetChild(0).GetText();
     }
+
+    /// <summary>The clauses an ANY LENGTH entry may write besides the level-number, the entry-name and the ANY LENGTH clause, in the
+    /// edition in force: <see cref="DataClauseKinds.LengthClauseCoPermitted"/> (PICTURE, USAGE and VALUE) from COBOL-2014
+    /// (§2014:13.16.2 SR17, §2023:13.16.3 SR17), without VALUE at COBOL-2002 (§2002:13.14.2 SR16; kb/Work PB5708).</summary>
+    private DataClauseKind AnyLengthCoPermitted =>
+        DialectBehaviors.IsActive(DialectBehavior.AnyLengthAdmitsValue, Edition.DialectLevel)
+            ? DataClauseKinds.LengthClauseCoPermitted
+            : DataClauseKinds.LengthClauseCoPermitted & ~DataClauseKind.Value;
 
     /// <summary>⛔ THE ONE §2023:13.18.63.3 SR33 PHRASE SET — the VALUE-clause phrases that exist ONLY in format 3
     /// (condition-name) or format 5 (content-validation), named for the diagnostic, or null when the clause
