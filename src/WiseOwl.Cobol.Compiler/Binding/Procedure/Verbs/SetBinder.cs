@@ -1444,7 +1444,11 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
                         "not identifier-2 — §1985:VI.6.23.3 SR2: \"Identifier-1 and identifier-2 must each reference an index data item or an "
                         + "elementary item described as an integer\" — nor integer-1",
                         "neither identifier-2 — ISO §2023:14.9.39.3 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a numeric "
-                        + "operand of arithmetic-expression-1 (ISO §2023:8.8.1.1)"));
+                        + "operand of arithmetic-expression-1 (ISO §2023:8.8.1.1)",
+                        y2002: "neither identifier-2 — ISO §2002:14.8.35.2 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a "
+                        + "numeric operand of arithmetic-expression-1 (ISO §2002:8.8.1)",
+                        y2014: "neither identifier-2 — ISO §2014:14.9.35.2 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a "
+                        + "numeric operand of arithmetic-expression-1 (ISO §2014:8.8.1)"));
                 return null;
             default: return IndexAssignmentSender.ArithmeticExpression;
         }
@@ -1472,23 +1476,27 @@ internal sealed class SetBinder(BinderContext ctx, StatementBinder host)
         bool indexReceiver = (OperandClassScreen.ClassesOf(p) & OperandClasses.IndexDataItem) != 0;
         // The rule each pairing breaks, per edition (§1985:VI.6.23.4 GR5's table names the general rule of each "No": an index data
         // item receiver is GR3b's, an integer data item receiver GR3c's); a later edition's wording is one more Cite argument.
-        (string Later, string Y1985)? rule = (indexReceiver, sender) switch
+        // COBOL-2002 and COBOL-2014 word SR3 and SR4 as 2023 does, under their own locators (kb/Work PB5978).
+        const string sr3 = ": \"If identifier-1 references a data item of class index, arithmetic-expression-1 shall not be specified\"";
+        const string sr4 = ": \"If identifier-1 references a numeric data item, index-name-2 shall be specified\"";
+        (string Later, string Y1985, string Y2002, string Y2014)? rule = (indexReceiver, sender) switch
         {
             (true, IndexAssignmentSender.ArithmeticExpression) =>
-                ("§2023:14.9.39.3 SR3: \"If identifier-1 references a data item of class index, arithmetic-expression-1 shall not be "
-                    + "specified\"",
+                ("§2023:14.9.39.3 SR3" + sr3,
                  "§1985:VI.6.23.4 GR3b: \"If identifier-1 references an index data item, it may be set equal to either the content of "
                     + "index-name-2 or identifier-2 where identifier-2 also references an index data item\" (GR5's table: no integer "
-                    + "literal or integer data item may be sent to an index data item)"),
+                    + "literal or integer data item may be sent to an index data item)",
+                 "§2002:14.8.35.2 SR3" + sr3, "§2014:14.9.35.2 SR3" + sr3),
             (false, IndexAssignmentSender.ArithmeticExpression or IndexAssignmentSender.IndexDataItem) =>
-                ("§2023:14.9.39.3 SR4: \"If identifier-1 references a numeric data item, index-name-2 shall be specified\"",
+                ("§2023:14.9.39.3 SR4" + sr4,
                  "§1985:VI.6.23.4 GR3c: \"If identifier-1 does not reference an index data item, it may be set only to an occurrence "
-                    + "number that corresponds to the value of index-name-2. Neither identifier-2 nor integer-1 can be used in this case.\""),
+                    + "number that corresponds to the value of index-name-2. Neither identifier-2 nor integer-1 can be used in this case.\"",
+                 "§2002:14.8.35.2 SR4" + sr4, "§2014:14.9.35.2 SR4" + sr4),
             _ => null,
         };
         if (rule is not { } broken) return true;
         ctx.Edition.Removed(DiagnosticCatalog.SetIndexAssignmentOperand.Code,
-            $"SET '{text}' TO '{senderText}' violates " + ctx.Edition.Edition.CiteRule(broken.Y1985, broken.Later));
+            $"SET '{text}' TO '{senderText}' violates " + ctx.Edition.Edition.CiteRule(broken.Y1985, broken.Later, broken.Y2002, broken.Y2014));
         return ctx.Edition.Permissive;
     }
 

@@ -78,16 +78,16 @@ internal readonly record struct DeclarationFact(
         DeclarationKind.ConstantName or DeclarationKind.IndexName or DeclarationKind.ConditionName
             or DeclarationKind.FileName or DeclarationKind.CdName or DeclarationKind.ReportName => $"is declared as {ClassPhrase(edition)}, not as a data item",
         DeclarationKind.TypeName => "is declared as a type-name (a TYPEDEF entry), not as a data item: a type "
-            + "declaration has no storage associated with it (ISO §2023:13.18.58.4 GR2)",
+            + $"declaration has no storage associated with it ({TypedefRule(edition, 2)})",
         DeclarationKind.TypeDeclarationMember =>
             (CobolNames.Same(written, name) ? "is declared" : $"names '{name}', which is declared")
             + $" only by a subordinate entry of the type declaration '{TypeName}', not as a data item: such a data-name "
-            + "may be referenced only as a subordinate item of a group defined using the type-name (ISO §2023:13.18.58.4 "
-            + "GR1), and no such group is visible here",
+            + $"may be referenced only as a subordinate item of a group defined using the type-name ({TypedefRule(edition, 1)}), "
+            + "and no such group is visible here",
         DeclarationKind.TypeDeclarationCondition =>
             (CobolNames.Same(written, name) ? "is declared" : $"names '{name}', which is declared")
             + $" only by a level-88 entry of the type declaration '{TypeName}', not as a condition-name of a data item: a "
-            + "type declaration has no storage associated with it (ISO §2023:13.18.58.4 GR2), so the condition-name has no "
+            + $"type declaration has no storage associated with it ({TypedefRule(edition, 2)}), so the condition-name has no "
             + "conditional variable until a group is defined using the type-name (GR1), and no such group is visible here",
         _ => throw new System.Diagnostics.UnreachableException(Kind.ToString()),
     };
@@ -101,22 +101,36 @@ internal readonly record struct DeclarationFact(
     public string ClassPhrase(EditionInfo edition) => Kind switch
     {
         DeclarationKind.ConstantName => edition.Cite("a constant-name (a CONSTANT entry, which COBOL-85 does not define)",
-            "a constant-name (a CONSTANT entry, ISO §2023:13.10)"),
-        DeclarationKind.IndexName => "an index-name (an INDEXED BY phrase, " + edition.CiteRule("§1985:VI.5.8", "§2023:13.18.38") + ")",
+            "a constant-name (a CONSTANT entry, ISO §2023:13.10)", y2002: "a constant-name (a CONSTANT entry, ISO §2002:13.9)",
+            y2014: "a constant-name (a CONSTANT entry, ISO §2014:13.10)"),
+        DeclarationKind.IndexName => "an index-name (an INDEXED BY phrase, "
+            + edition.CiteRule("§1985:VI.5.8", "§2023:13.18.38", y2002: "§2002:13.16.36.1", y2014: "§2014:13.18.38.1") + ")",
         DeclarationKind.ConditionName => "a condition-name (a level-88 entry)",
-        DeclarationKind.FileName => "a file-name (a file control entry, " + edition.CiteRule("§1985:VII.2.3", "§2023:12.4.5") + ")",
+        DeclarationKind.FileName => "a file-name (a file control entry, "
+            + edition.CiteRule("§1985:VII.2.3", "§2023:12.4.5", y2002: "§2002:12.3.4", y2014: "§2014:12.4.4") + ")",
+        // COBOL-2014 removed the communication facility; COBOL-2002 still prints it, in its normative Annex A.
         DeclarationKind.CdName => "a cd-name (a communication description entry, "
-            + edition.Cite("§1985:XIV.2.2", "ISO/IEC 1989:2002 A.1.2") + ")",
-        DeclarationKind.ReportName => "a report-name (a report description entry, " + edition.CiteRule("§1985:XIII.3.5", "§2023:13.14") + ")",
+            + edition.Cite("§1985:XIV.2.2", "ISO/IEC 1989:2002 A.1.2", y2002: "ISO §2002:A.1.2") + ")",
+        DeclarationKind.ReportName => "a report-name (a report description entry, "
+            + edition.CiteRule("§1985:XIII.3.5", "§2023:13.14", y2002: "§2002:13.12", y2014: "§2014:13.14") + ")",
         DeclarationKind.ReportEntry => "the data-name of a report group description entry ("
-            + edition.CiteRule("§1985:XIII.3.9", "§2023:13.15") + ")",
+            + edition.CiteRule("§1985:XIII.3.9", "§2023:13.15", y2002: "§2002:13.13", y2014: "§2014:13.15") + ")",
         DeclarationKind.ReportSumCounter => "a sum counter (the data-name of a SUM entry, "
-            + edition.CiteRule("§1985:XIII.3.19", "§2023:13.18.54.4 GR5") + ")",
+            + edition.CiteRule("§1985:XIII.3.19", "§2023:13.18.54.4 GR5", y2002: "§2002:13.16.52.3 GR5", y2014: "§2014:13.18.54.3 GR5")
+            + ")",
         DeclarationKind.DataItem => "a data item",
-        DeclarationKind.CapacityRegister =>
-            "the CAPACITY register of an OCCURS DYNAMIC table (a CAPACITY IN phrase, ISO §2023:13.18.38.3 SR30)",
+        // OCCURS DYNAMIC begins in COBOL-2014; its edition gate refuses it before, so the earlier arms are never printed.
+        DeclarationKind.CapacityRegister => "the CAPACITY register of an OCCURS DYNAMIC table (a CAPACITY IN phrase, "
+            + edition.CiteRule("§2023:13.18.38.3 SR30", "§2023:13.18.38.3 SR30", y2014: "§2014:13.18.38.2 SR30") + ")",
         _ => throw new System.Diagnostics.UnreachableException(Kind.ToString()),
     };
+
+    /// <summary>The TYPEDEF clause's general rule <paramref name="rule"/> (GR1, the subordinate names; GR2, no storage) of
+    /// <paramref name="edition"/>, as a message prints it (kb/Work PB5978). COBOL-85 has no TYPEDEF clause and its edition gate
+    /// refuses one, so its arm is never printed.</summary>
+    private static string TypedefRule(EditionInfo edition, int rule) =>
+        edition.CiteRule($"§2023:13.18.58.4 GR{rule}", $"§2023:13.18.58.4 GR{rule}",
+            y2002: $"§2002:13.16.56.3 GR{rule}", y2014: $"§2014:13.18.58.3 GR{rule}");
 
     /// <summary>The declaration as the subject of a hiding (kb/Work PB5976): <see cref="ClassPhrase"/>, the line of its entry when
     /// known, and the program that declares it, "this program" (depth 0) or a containing one.</summary>

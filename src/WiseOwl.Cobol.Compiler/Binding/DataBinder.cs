@@ -1355,7 +1355,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                   ? $"'{written}' {declared.DeclaredAs(written, name, Edition.Edition)} ({Edition.Edition.Quoted()})"
                   : Symbols.DeclaresDataNameSpelled(operand, Model.Scope.Program)
                   ? $"'{name}' is declared, but not under the given qualifier{(quals.Count == 1 ? "" : "s")} "
-                    + $"({Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2")} — qualification shall establish uniqueness)"
+                    + $"({Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")} — qualification shall establish uniqueness)"
                   : $"no declaration in this source element gives the name '{name}' ({Edition.Edition.Quoted()})"));
         return null;
     }
