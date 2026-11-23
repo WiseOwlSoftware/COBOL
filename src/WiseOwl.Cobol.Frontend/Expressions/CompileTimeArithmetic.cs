@@ -42,8 +42,10 @@ public abstract class CompileTimeArithmetic
     /// <summary>The mode ISO/IEC 1989:2014 prescribes for compile-time arithmetic expressions (§2014:7.3.5.2 GR1: "as if
     /// ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time"), on the SDIDI decimal engine (§2023:8.8.1.5: 34
     /// significant digits, the decimal128 range) with the standard-decimal default intermediate rounding,
-    /// NEAREST-AWAY-FROM-ZERO (§2023:11.9.11.2 GR3a) — a compile-time expression has no OPTIONS paragraph to name
-    /// another).</summary>
+    /// NEAREST-AWAY-FROM-ZERO, which 2014's own rule states: "If the INTERMEDIATE ROUNDING clause is not specified, the
+    /// NEAREST-AWAY-FROM-ZERO phrase is implied" (§2014:11.9.9.2 GR4a; §2023:11.9.11.2 GR3a the same) — a compile-time expression
+    /// has no OPTIONS paragraph to name another. The informative §2014:D.16.1 calls TRUNCATION the default of standard-decimal
+    /// arithmetic; the normative rule controls (kb/Work PB5655, docs/conformance/7/DOC-A.1-29.md).</summary>
     public static readonly CompileTimeArithmetic StandardDecimal = new StandardDecimalMode();
 
     /// <summary>The COBOL-2023 implementor-defined mode (§2023:7.3.6.3 GR2; docs/CONFORMANCE.md DOC-A.1-29): .NET
