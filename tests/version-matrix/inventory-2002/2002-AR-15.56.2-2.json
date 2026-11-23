@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.56.2-2",
+ "rule-digest": "a9113712b409",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#NumvalDigitCap; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalFDec",
+ "test-ref": "conformance:cases/15.54@2002-NUMVAL-FUNCTION/pb5718_numval_family_31_digits_standard",
+ "notes": "kb/Work PB5718. §2002:15.56.2 AR2 'The total number of digits in the significand shall not exceed 31': TEST-NUMVAL-F of a 32-digit significand under ARITHMETIC IS STANDARD is 32 and NUMVAL-F of it raises EC-ARGUMENT-FUNCTION."
+}

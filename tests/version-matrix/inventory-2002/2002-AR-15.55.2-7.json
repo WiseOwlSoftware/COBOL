@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-AR-15.55.2-7",
+ "rule-digest": "e6dd447161df",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#NumvalDigitCap; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalCDec",
+ "test-ref": "conformance:cases/15.54@2002-NUMVAL-FUNCTION/pb5718_numval_family_31_digits_standard",
+ "notes": "kb/Work PB5718. §2002:15.55.2 AR7 'The total number of digits in argument-1 shall not exceed 31': NUMVAL-C of a currency sign and 32 digits under ARITHMETIC IS STANDARD raises EC-ARGUMENT-FUNCTION."
+}

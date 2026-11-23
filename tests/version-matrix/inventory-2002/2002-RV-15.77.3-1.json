@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.77.3-1",
+ "rule-digest": "0169f469d801",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#TestNumvalF; src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#NumvalFCapacityExponent",
+ "test-ref": "conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/pb5719_numval_f_three_exponent_digits; conformance:cases/15.54@2002-NUMVAL-FUNCTION/pb5718_numval_family_31_digits_standard",
+ "notes": "kb/Work PB5718, PB5719. §2002:15.77.3 RV1 NOTE 2: TEST-NUMVAL-F reports the 32nd significand digit and the 4th exponent digit (1.5E+1234 is 9, 1E-0002 is 7), and states no magnitude leg, so under ARITHMETIC IS STANDARD 1.5E+1000 is 9 (its 4th exponent digit) and 1.5E+999 is 0."
+}

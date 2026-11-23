@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-RV-15.75.3-1",
+ "rule-digest": "79d7f3bc33b2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/OptionsModel.cs#NumvalDigitCap; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#TestNumval",
+ "test-ref": "conformance:cases/15.54@2002-NUMVAL-FUNCTION/pb5718_numval_family_31_digits_standard; conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_mode_flags",
+ "notes": "kb/Work PB5718. §2002:15.75.3 RV1 NOTE 2: the character in error for an argument greater than 31 digits is the 32nd digit, under ARITHMETIC IS STANDARD as under native (TEST-NUMVAL of 31 digits 0, of 32 digits 32)."
+}

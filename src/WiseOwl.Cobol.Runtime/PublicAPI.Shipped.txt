@@ -2670,7 +2670,6 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalCDec(string! text, string! cu
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalCLocaleDec(string! text, string? localeTag, bool anycase = false, int digitCap = 31) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalDec(string! text, bool commaMode = false, int digitCap = 31) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalF(string! text, int scale, bool commaMode = false, int digitCap = 31, bool checkedLanding = false) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFDec(WiseOwl.Cobol.Runtime.CobolRounding mode, string! text, bool commaMode = false, int digitCap = 31) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFDouble(string! text, bool commaMode = false, int digitCap = 31) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.NumvalFSingle(string! text, bool commaMode = false, int digitCap = 31) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Ord(string! s) -> long
@@ -2728,7 +2727,6 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.Tan(double x) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.TestNumval(string! text, bool commaMode = false, int digitCap = 31) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.TestNumvalC(string! text, string! currency, bool commaMode = false, bool anycase = false, int digitCap = 31, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.TestNumvalCLocale(string! text, string? localeTag, bool anycase = false, int digitCap = 31) -> long
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.TestNumvalF(string! text, bool commaMode = false, int digitCap = 31) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Trim(string! s, long mode, params string![]! chars) -> string!
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.TruncDec(WiseOwl.Cobol.Runtime.CobolDec a) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Truncate(System.Int128 v, int scale) -> System.Int128

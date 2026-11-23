@@ -66,7 +66,7 @@ public sealed class TestNumvalFPositionTests
         Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text));
 
     [Theory]
-    // r1b.6 under standard-decimal (digitCap 34): magnitude past the SDIDI's +6144 adjusted exponent →
+    // r1b.6 under standard-decimal (digitCap 34, capacityExponent 6144): magnitude past the SDIDI's +6144 adjusted exponent →
     // the exponent's FIRST digit. Hand-derived: "1E+9999" msd exp 9999 → first exp digit at 4;
     // "123E+6143" msd exp 2+6143 = 6145 → digit '6' at 6; "1E+ 9999" spaces after the sign are legal (r5).
     [InlineData("1E+9999", 4)]
@@ -78,7 +78,28 @@ public sealed class TestNumvalFPositionTests
     [InlineData("1E-9999", 0)]      // underflow is NOT "exceeds the capacity" (r1b.6 is overflow only)
     [InlineData(".001E+6148", 7)]   // msd exp -3+6148 = 6145 → overflow; the exponent's first digit is at 7
     public void StandardDecimal_CapacityLeg(string text, long expected) =>
-        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, digitCap: 34));
+        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, digitCap: 34, capacityExponent: 6144));
+
+    [Theory]
+    // r1b.6 under 2014 standard arithmetic (capacityExponent 999, kb/Work PB5719): the item reaches 10**1000 - 10**968
+    // (§2014:8.8.1.3.1.1). "15E+999" msd exp 1000 → the exponent's first digit at 5; "1.5E+999" msd exp 999 conforms.
+    [InlineData("1.5E+999", 0)]
+    [InlineData("15E+999", 5)]
+    [InlineData("1E+1000", 4)]
+    [InlineData("1E-1234", 0)]
+    public void Standard2014_CapacityLeg(string text, long expected) =>
+        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, capacityExponent: 999));
+
+    [Theory]
+    // 2002 (kb/Work PB5719): "n is one, two, or three digits representing the exponent" (§2002:15.56.2 AR1), and "the character in
+    // error for the exponent of an argument that is greater than 3 digits is the position of the 4th digit of the exponent"
+    // (§2002:15.77.3 RV1 NOTE 2).
+    [InlineData("1.5E+123", 0)]
+    [InlineData("1.5E+1234", 9)]
+    [InlineData("1E-0002", 7)]
+    [InlineData(" 2E + 1000 ", 10)]
+    public void ThreeExponentDigits_2002(string text, long expected) =>
+        Assert.Equal(expected, CobolIntrinsics.TestNumvalF(text, exponentDigits: 3));
 
     [Fact]
     public void Native_HasNoCapacityLeg() =>

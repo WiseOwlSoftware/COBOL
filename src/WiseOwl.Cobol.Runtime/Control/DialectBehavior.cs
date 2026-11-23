@@ -701,6 +701,16 @@ public enum DialectBehavior
     /// refused (kb/Work PB5613, PB6039). The consumer is <c>SpecialNamesBinder.NormalizeNumericLiteral</c>, the one funnel of the
     /// expression and VALUE paths, through <c>NumericLiteral.CheckFloatingPointForm</c>.</summary>
     FloatingLiteralWideLimits = 76,
+    /// <summary>§2014:15.64.2 AR1 — the exponent of a NUMVAL-F argument: "n is one, two, three, or four digits representing the
+    /// exponent" (§2023:15.69.3 AR1 the same), and §2014:15.88.3 RV1 NOTE 6 gives TEST-NUMVAL-F a magnitude leg under the standard
+    /// modes: "the magnitude of the numeric value in the argument exceeds the capacity of the standard intermediate data item used
+    /// for that mode of arithmetic, the returned value is the position of the first digit of the exponent". §2002:15.56.2 AR1 says
+    /// "n is one, two, or three digits representing the exponent", and §2002:15.77.3 RV1 NOTE 2 puts the character in error "for the
+    /// exponent of an argument that is greater than 3 digits" at "the position of the 4th digit of the exponent", with no magnitude
+    /// leg. So at <c>--std 2002</c> TEST-NUMVAL-F ("1.5E+1234") is 9 and NUMVAL-F of it raises EC-ARGUMENT-FUNCTION (kb/Work PB5719;
+    /// VCR row 7.133). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c>'s NUMVAL-F and TEST-NUMVAL-F arms and
+    /// <c>ArithmeticModes.NumvalFCapacityExponent</c>.</summary>
+    NumvalFExponentRules = 77,
 }
 
 /// <summary>
@@ -1070,6 +1080,11 @@ public static class DialectBehaviors
             "7.132", "§2014:8.3.1.2.2.2", "§2002:8.3.1.2.2.2",
             "a floating-point literal may have a 36-digit significand and a four-digit exponent only from COBOL-2014; "
             + "COBOL-2002 allows 31 and three"),
+        new(DialectBehavior.NumvalFExponentRules, "numval-f-exponent-rules", 2014,
+            "7.133", "§2014:15.64.2 AR1", "§2002:15.56.2 AR1",
+            "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "
+            + "exponent's first digit for a magnitude past the standard intermediate data item, only from COBOL-2014; COBOL-2002 "
+            + "allows one to three exponent digits, puts the character in error at the fourth, and has no magnitude leg"),
     ];
 
     static DialectBehaviors()
