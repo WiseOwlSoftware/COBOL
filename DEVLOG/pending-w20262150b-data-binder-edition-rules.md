@@ -34,3 +34,19 @@ the message at 2002 and at 2014.
 Every citation written was checked with `scripts/spec/cite.py --check` in its own edition. Inventory: 2002-SR-13.16.61.2-9,
 2002-SR-13.16.27.2-3 and 2002-SR-13.14.2-16 recorded CONFORMS (2002 GAP 1161 to 1158); SR-13.18.29.3-3 PARTIAL to CONFORMS
 (2023 GAP 2 to 1).
+
+**Found on the way.** The gate's second run of the conformance target failed `WarningSuppressionTests.TheTurnWarning_IsReportedWithoutTheOption`
+deterministically, though the first had passed: the test-side compiled-program cache stored each diagnostic without its
+descriptor (the identity `--suppress` names since kb/Work PB2652), so every cache hit returned a record with none. The cache now
+stores the descriptor's id and restores it from `DiagnosticCatalog.All` (format 6). Two older tests wrote what SR3 now refuses or
+what the Muted pin did not yet allow: the SIGN placement test's national group writes SEPARATE, and `EditionMutedDriftTests` admits
+`ScreenNationalGroupSign` with its proof (the SIGN walk, like the usage walk, walks every TYPE declaration).
+
+**Not done here (kb/Work PB5658, PB6038).** Reading each data-name-n caller's 2002 and 2014 rule showed an open design question
+first: the operand tables of all three later editions (§2002:5.1.3, §2014:5.2.3, §2023:5.2.4) say a user-defined word operand
+includes "subscription if needed", so a clause with no rule of its own against a subscript (ASSIGN USING, RECORD DEPENDING ON,
+APPLY COMMIT, PADDING) may admit one at 2014 and 2023 as well as at 2002, and every admitting clause needs its consumer to carry
+the occurrence as PB5602's FILE STATUS and keys do. Those two notes go back to the queue with that question.
+
+Gate: `=== BUILD-LOCAL GATE: GREEN — Conformance 29,210/29,210 ran · Unit up to date · RepoDrift 241/241 ran · Characterization up
+to date ... (run 000004-20261123T135259Z) ===`.
