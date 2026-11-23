@@ -737,10 +737,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         {
             var fi = formalsList[i].Item;
             w.Line($"bool __o{i} = {(i < minArgs ? "" : $"__a.Length <= {i} || ")}__a[{i}].Omitted;   // §2023:14.9.23.4 GR9");
-            // ⛔ BY NAME, AN ALPHANUMERIC ELEMENTARY FORMAL CAN BE HANDED A GROUP (§2002:14.7.1.1 rule 1: "that argument or the formal
+            // ⛔ BY NAME, AN ALPHANUMERIC ELEMENTARY FORMAL CAN BE HANDED A GROUP (§2002:14.7.1.1: "that argument or the formal
             // parameter ... shall be an alphanumeric group item or an elementary item of category alphanumeric, and the formal
             // parameter shall be described with the same number or a smaller number of bytes as the corresponding argument"):
-            // it sees the argument's leading positions and stores back over only those (§2002:14.2.3 GR8's shared storage
+            // it sees the argument's leading positions and stores back over only those (§2023:14.2.3 GR8's shared storage
             // area), the fixed-image carrier a smaller group formal takes. The §2023:9.3.6 match never lets that pair through.
             bool? carried = OoUnivGroupCarried(fi) ?? (byName && AcceptsGroupArgumentByName(fi) ? false : null);
             string unbox = carried is { } g
@@ -770,7 +770,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         w.Line("return;");
     }
 
-    /// <summary>Whether an ELEMENTARY formal opposite which §2002:14.7.1.1 rule 1 admits an alphanumeric group argument: an item of
+    /// <summary>Whether an ELEMENTARY formal opposite which §2002:14.7.1.1 admits an alphanumeric group argument: an item of
     /// category alphanumeric with no editing, JUSTIFIED clause or ANY LENGTH (§2002:14.7.1.1: "an elementary item of category
     /// alphanumeric").</summary>
     private static bool AcceptsGroupArgumentByName(DataItem item) =>
