@@ -582,6 +582,12 @@ public enum DialectBehavior
     /// VCR row 7.117). Both editions are QUOTED. The consumers are <c>IntrinsicRenderer</c> (which passes the width) and
     /// <c>EcFunctions.StatementLength</c>.</summary>
     ExceptionStatementIs63Characters = 61,
+    /// <summary>§2014:13.16.2 SR17 — "If the ANY LENGTH clause is specified, the only other clauses permitted are level-number,
+    /// entry-name, PICTURE, USAGE, and VALUE" (§2023:13.16.3 SR17 the same). COBOL-2002 permits no VALUE: "the only other clauses
+    /// permitted are level-number, entry-name, PICTURE, and USAGE" (§2002:13.14.2 SR16), so at <c>--std 2002</c> an ANY LENGTH
+    /// entry with a VALUE clause is refused (kb/Work PB5708). The consumer is <c>DataBinder.BindEntry</c>'s ANY LENGTH screen
+    /// (<c>DataClauseKinds.AnyLengthCoPermitted</c>).</summary>
+    AnyLengthAdmitsValue = 62,
 }
 
 /// <summary>
@@ -888,6 +894,10 @@ public static class DialectBehaviors
             "7.117", "§2023:15.32.3 RV1", "§2014:15.29.2 RV1",
             "FUNCTION EXCEPTION-STATEMENT returns 63 characters (63 spaces when no location was saved) only from COBOL-2023; "
             + "COBOL-2002 and COBOL-2014 return 31 characters (31 spaces when no location was saved)"),
+        new(DialectBehavior.AnyLengthAdmitsValue, "any-length-admits-value", 2014,
+            "7.118", "§2014:13.16.2 SR17", "§2002:13.14.2 SR16",
+            "an ANY LENGTH entry may also specify a VALUE clause only from COBOL-2014; COBOL-2002 permits only the level-number, "
+            + "entry-name, PICTURE and USAGE"),
     ];
 
     static DialectBehaviors()
