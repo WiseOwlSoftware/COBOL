@@ -1,10 +1,12 @@
 *>--- conformance-case
 *> id: pb480_universal_match_relations
 *> rules: [GR-9.3.6-L3.3, GR-14.9.23.4-7]
-*> accept: [2002]
+*> accept: [2014, 2023]
 *> source-format: free
 *> portable: unverified
 *>---
+      *> kb/Work PB480, PB5686 - the 2014 and 2023 answer; COBOL-2002 binds by the method-name (9.3.5 of 2002) and has its own
+      *> golden, 14.8.22@2002-INVOKE-STATEMENT/pb5686_universal_name_binding.
       *> kb/Work PB480 - an INVOKE through a UNIVERSAL object reference asks the standard's TWO relations of the
       *> argument and the formal: 9.3.6's MATCH (resolution - a method that does not match is not bound, and when no
       *> class has one, "6) otherwise, the EC-OO-METHOD exception condition is set to exist", cite.py --check 9.3.6

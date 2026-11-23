@@ -124,6 +124,31 @@ public static class ArgumentConformance
             : ByContentViolation(argument, formal, specifiedProgram);
     }
 
+    /// <summary>⛔ THE CONFORMANCE OF ONE UNIVERSAL OR TYPED ARGUMENT TO A METHOD BOUND BY NAME ALONE (kb/Work PB5686): COBOL-2002
+    /// resolves a method by its name ("if a method with the method-name specified in the invocation is defined in the class of
+    /// the object, that method is bound", §2002:9.3.5), so there is no MATCH to ask first, and the bound method's formal
+    /// parameter must satisfy §2002:14.7.1 ("Parameters") whole — "the rules for conformance specified in 14.7 ... apply. If a
+    /// violation of these rules is detected, the EC-OO-UNIVERSAL exception condition is set to exist" (§2002:14.8.22.3 GR7c)
+    /// for a universal reference, a compile-time refusal for a typed one (§2002:14.8.22.2 SR5c). It is the one relation of
+    /// the BY REFERENCE argument of §2023:14.8.2 (<see cref="CallArgumentViolation"/> with a program-specifier, whose words
+    /// §2002:14.7.1.1 and §2002:14.7.1.2.1 print), under two rules a method adds. An OMITTED argument needs an OPTIONAL
+    /// formal: "If an OMITTED phrase is specified, an OPTIONAL phrase shall be specified for the corresponding formal
+    /// parameter" (§2002:14.8.22.2 SR17). A BY VALUE formal never conforms to a BY REFERENCE argument, which is all a
+    /// universal INVOKE passes (§2002:14.8.22.2 SR6) and all a typed one passes by reference: "If a BY CONTENT or BY
+    /// REFERENCE phrase is specified for an argument, a BY REFERENCE phrase shall be specified or implied for the
+    /// corresponding formal parameter" (§2002:14.8.22.2 SR5a). Null when the pair conforms, else the reason.</summary>
+    public static string? NameBoundParameterViolation(ActivationDescription argument, ActivationDescription formal)
+    {
+        if (formal.ByValue)
+            return $"the formal parameter ({formal}) is specified BY VALUE and the argument is passed by reference (ISO "
+                + "§2002:14.8.22.2 SR5a)";
+        if (argument.Shape is ActivationShape.Omitted)
+            return formal.Optional ? null
+                : $"the argument is OMITTED and the formal parameter ({formal}) is not described with the OPTIONAL "
+                  + "phrase (ISO §2002:14.8.22.2 SR17)";
+        return CallArgumentViolation(CobolPassMode.Reference, argument, formal, specifiedProgram: true);
+    }
+
     /// <summary>Whether §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's LENGTH sentence governs a pair: two items treated as
     /// elementary (§2023:14.8.2.1: a bit or national group is one) neither of which is of class object or pointer, and no
     /// value without storage, whose length rule 1 cannot measure.</summary>

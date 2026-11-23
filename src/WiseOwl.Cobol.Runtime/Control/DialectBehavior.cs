@@ -711,6 +711,16 @@ public enum DialectBehavior
     /// Both editions are QUOTED. The consumers are <c>EcEmitter.VerbDisposes</c> (the SORT/MERGE guard) and
     /// <c>SortEmitter.EmitTransferUse</c> (the implicit transfers).</summary>
     SortMergeStatementDisposesItsFatalConditions = 77,
+    /// <summary>§2014:9.3.6 — "if a method with the method-name specified in the invocation is defined in the class of the
+    /// object and that method is an exact match between the method invocation and the method resolution signature as
+    /// specified below, that method is bound" (§2023:9.3.6 the same), and a method that does not match is not bound: the search
+    /// goes up the INHERITS chain and ends in EC-OO-METHOD. COBOL-2002 resolves by the method-name alone: "if a method with
+    /// the method-name specified in the invocation is defined in the class of the object, that method is bound" (§2002:9.3.5),
+    /// and only a name found nowhere sets EC-OO-METHOD (§2002:14.8.22.3 GR7b); the bound method's formal parameters then owe
+    /// §2002:14.7 conformance (§2002:14.8.22.3 GR7c: EC-OO-UNIVERSAL; §2002:14.8.22.2 SR5c: refused at compile time for a
+    /// typed receiver) (kb/Work PB5686). The consumers are <c>OoEmitter.EmitCobolInvokeCase</c> (the universal dispatch) and
+    /// <c>OoBinder.ByReferenceArgumentReason</c> (the typed lane).</summary>
+    MethodResolutionBySignatureMatch = 78,
 }
 
 /// <summary>
@@ -1085,6 +1095,11 @@ public static class DialectBehaviors
             "a fatal exception condition raised by a SORT or MERGE statement itself, or by one of its implicit transfers, is "
             + "disposed of by the verb's rules (the statement terminates, the run unit continues) only from COBOL-2023; "
             + "COBOL-2002 and 2014 run the declarative and then terminate the run unit abnormally"),
+        new(DialectBehavior.MethodResolutionBySignatureMatch, "method-resolution-by-signature-match", 2014,
+            "7.134", "§2014:9.3.6", "§2002:9.3.5",
+            "a method is bound only when the invocation matches its method resolution signature, and no match ends in "
+            + "EC-OO-METHOD, only from COBOL-2014; COBOL-2002 binds the method found by name and asks §2002:14.7 "
+            + "conformance of its formal parameters (EC-OO-UNIVERSAL on a violation)"),
     ];
 
     static DialectBehaviors()
