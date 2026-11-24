@@ -839,7 +839,7 @@ public sealed class LinageConformanceTests
     [Fact]   // GR6 b) 1 at the OPEN: the page size is read "at the completion of an OPEN statement with the
              // OUTPUT phrase" (GR6 b) 1), so a zero there is a violation of the OPEN — status '90', counter 0 —
              // and NOT a process kill. Before kb/Work PB526 this exact program died with an unhandled
-             // System.InvalidOperationException out of SequentialConnector.EvaluateLinage.
+             // System.InvalidOperationException out of the LINAGE page evaluation (now LinageControl.EvaluateLinage).
     public void Gr6b1_PageSizeZeroAtOpenOutput_IsTheLinageStatus_AndExecutionContinues()
         => AssertSpec(ViolationProgram("LINAGE IS WS-SZ LINES", "01 WS-SZ PIC 9(3) VALUE 0.", """
                 OPEN OUTPUT LPF.
