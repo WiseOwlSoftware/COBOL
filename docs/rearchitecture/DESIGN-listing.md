@@ -162,7 +162,7 @@ The design names the structures each part reads. Every claim is from the tree at
 | Lines a false `>>IF`/`>>WHEN` branch omitted | `LineOrigin.Omitted`, `SourceLineMap.IsOmitted`, marked in `ConditionalCompilationProcessor.Run.Render` |
 | COPY expansion, its depth, the copybook found | `CopyProcessor.ExpandCopiesOneLevel` (the `expandCopybook` callback gets the depth and the resultant line piece where the copybook begins), `CopyProcessor.ResolveOneCopy` (`OneCopyResult`: outcome, path, mapped text), `CopyProcessor.ParseCopyStatement` (reads SUPPRESS) |
 | COPY text-names and library-names | `CopyNameUse`, `Frontend.CopyNames` |
-| REPLACE and COPY REPLACING | `CopyProcessor.ApplyReplaceStatements`, `CopyProcessor.ApplyReplacements` |
+| REPLACE and COPY REPLACING | `ReplaceStatementProcessor.ApplyReplaceStatements`, `ReplacingMatcher.ApplyReplacements` |
 | `>>LISTING`, `>>PAGE` | (before step 4a) Consumed with no effect: `ConditionalCompilationProcessor.Run.Render`'s default arm (`CompilerDirectiveCatalog.IsDirective`); `DirectiveStateRegistry`'s `Constructs.ListingDirective2002` row said "NONE HELD". (Step 4a:) `Render`'s `LISTING` and `PAGE` arms; the driver holds the LISTING state, carried for PUSH / POP; section 4.4 |
 | `>>DISPLAY` | `ConditionalCompilationProcessor.ApplyDisplay` and `DisplayDestinations` (ConditionalCompilationProcessor.Display.cs): (before step 4a) LISTING mapped to `CompileOutputStream.Standard`; lines collected on `DiagnosticBag.CompileOutput` as `CompileOutputLine(Stream, Text)` with no position. (Step 4a:) LISTING maps to `CompileOutputStream.Listing`, which `ApplyDisplay` sends into the trace when a listing is produced |
 | Front-end diagnostics | `Diagnostic(Code, Severity, Message, Location, Span)` (src/WiseOwl.Cobol.Frontend/Diagnostics/Diagnostic.cs), structured, physical `SourceLocation` |
@@ -431,8 +431,8 @@ Events, each recorded at the one place the stage acts:
 
 | Event | Recorded in | Carries |
 |---|---|---|
-| `InclusionBegun` | (step 1) `CopyProcessor.ExpandCopiesOneLevel`, which brackets the expansion (`TextStageTrace.BeginInclusion` before it hands the library text on, `EndInclusion` after, so a COPY met inside is a child) from `ResolveOneCopy`'s result (`OneCopyResult` carries the outcome, the path, the text-name and the library-name; SUPPRESS joins in step 4a), and `ConditionalCompilationProcessor.Run.RenderCopybook` (`PlaceInclusion`: the output-frame range it renders into), carried to the resultant frame by `ConditionalCompilationProcessor.Manipulate` through `CopyProcessor.ReplaceLineMap` (`ToResultantFrame`) | id, parent id, depth, the COPY statement's first and last origin, text-name, library-name, the file read (or none), `CopyOutcome`, SUPPRESS, the RESULTANT line range the library text occupies in the final frame |
-| `Replaced` | `CopyProcessor.ApplyReplacements` (COPY REPLACING) and `CopyProcessor.ApplyReplaceStatements` (REPLACE) | the inclusion or REPLACE statement that acted, the physical span of the matched text, the matched text and the replacement, the resultant line |
+| `InclusionBegun` | (step 1) `CopyProcessor.ExpandCopiesOneLevel`, which brackets the expansion (`TextStageTrace.BeginInclusion` before it hands the library text on, `EndInclusion` after, so a COPY met inside is a child) from `ResolveOneCopy`'s result (`OneCopyResult` carries the outcome, the path, the text-name and the library-name; SUPPRESS joins in step 4a), and `ConditionalCompilationProcessor.Run.RenderCopybook` (`PlaceInclusion`: the output-frame range it renders into), carried to the resultant frame by `ConditionalCompilationProcessor.Manipulate` through `ReplaceStatementProcessor.ReplaceLineMap` (`ToResultantFrame`) | id, parent id, depth, the COPY statement's first and last origin, text-name, library-name, the file read (or none), `CopyOutcome`, SUPPRESS, the RESULTANT line range the library text occupies in the final frame |
+| `Replaced` | `ReplacingMatcher.ApplyReplacements` (COPY REPLACING) and `ReplaceStatementProcessor.ApplyReplaceStatements` (REPLACE) | the inclusion or REPLACE statement that acted, the physical span of the matched text, the matched text and the replacement, the resultant line |
 | `ListingDirective` | `ConditionalCompilationProcessor.Run.Render`, emitting branch only | origin, ON or OFF |
 | `PageDirective` | `ConditionalCompilationProcessor.Run.Render`, emitting branch only | origin |
 
@@ -3160,8 +3160,8 @@ summary; `ListingCitation` and the `citations` field (section 6.3, 7.3).
 
 **Step 4a - the directive hooks, witnessed at 2023. BUILT (branch `listing-step-4a`; the corrections above marked "step 4a").**
 `TextStageTrace` gains `ListingDirective`, `PageDirective` and
-`Replaced` (recorded in `ConditionalCompilationProcessor.Run.Render`, `CopyProcessor.ApplyReplacements`,
-`CopyProcessor.ApplyReplaceStatements`); SUPPRESS on inclusions; `CompileOutputStream.Listing` and
+`Replaced` (recorded in `ConditionalCompilationProcessor.Run.Render`, `ReplacingMatcher.ApplyReplacements`,
+`ReplaceStatementProcessor.ApplyReplaceStatements`); SUPPRESS on inclusions; `CompileOutputStream.Listing` and
 `CompileOutputLine.At` (step 4a: no `At`; the transfer is recorded into the trace with its inclusion, section 4.4),
 `ConditionalCompilationProcessor.DisplayDestinations`; `ListingVisibility`'s directive rules;
 `DirectiveStateRegistry`'s LISTING row stops saying "NONE HELD"; DOC-A.1-53, DOC-A.1-54, DOC-A.1-117, DOC-A.1-200; the 2023

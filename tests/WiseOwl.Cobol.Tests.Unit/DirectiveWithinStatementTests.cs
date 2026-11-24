@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// kb/Work PB1384 — ISO §2023:7.3.3 SR8b: a compiler directive may be specified anywhere in a compilation group EXCEPT
 /// "within a source text manipulation statement". The merged driver ends its text block at every directive line, so the
 /// only place the violation is visible is there: the text since a COPY or REPLACE keyword has no separator period yet.
-/// <c>CopyProcessor.OpenStatementAt</c> is that question, asked once for both statements; every case here runs the real
+/// <c>StatementCursor.OpenStatementAt</c> is that question, asked once for both statements; every case here runs the real
 /// merged driver. kb/Work PB1353 adds the directive logical conversion consumes (<c>&gt;&gt;SOURCE FORMAT</c>, §2023:6.5 GR1):
 /// it leaves a blank line, which the driver recognizes through the converted text's reference-format map, and inside a
 /// REPLACING operand's pseudo-text the diagnostic names §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 too.

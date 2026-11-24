@@ -103,13 +103,13 @@ public static partial class ConditionalCompilationProcessor
         // Step 3 — REPLACE over the expanded compilation group; a listing records the output-frame line and the physical line
         // of each match, which ToResultantFrame below carries to the resultant frame (DESIGN-listing.md section 4.4).
         var trace = copyProcessor.Trace;
-        var resultant = CopyProcessor.ApplyReplaceStatements(expanded, edition, diagnostics, copyProcessor.ReferenceFormats,
+        var resultant = ReplaceStatementProcessor.ApplyReplaceStatements(expanded, edition, diagnostics, copyProcessor.ReferenceFormats,
             trace.Records ? at => trace.ReplacedByReplace(expanded.LineIndexAt(at), expanded.PointAt(at).Origin) : null);
         if (run.Encounters.Count == 0 && !copyProcessor.Trace.Records) return new ConditionalCompilationResult(resultant, [], []);
         // Each encounter's line in the driver's OUTPUT frame, carried through REPLACE (which may drop and join lines)
         // to the RESULTANT frame the parser's tokens use — and each compilation-variable event's, which is an encounter's,
         // and each inclusion range the source listing reads (DESIGN-listing.md section 4.4).
-        int[] resultantLine = CopyProcessor.ReplaceLineMap(expanded.Text, edition);
+        int[] resultantLine = ReplaceStatementProcessor.ReplaceLineMap(expanded.Text, edition);
         if (copyProcessor.Trace.Records) copyProcessor.Trace.ToResultantFrame(resultantLine);
         var encounters = run.Encounters
             .Select(e => new StateEncounter(resultantLine[e.Line] + 1, e.ChangesState)).ToArray();
@@ -327,7 +327,7 @@ public static partial class ConditionalCompilationProcessor
                 // was read from (kb/Work PB1353). The block is not flushed — the discarded line takes nothing from the text —
                 // so the question is asked of the statement text WITHOUT consuming it; the next directive line asks it again.
                 if (trimmed.Length == 0 && _copy is not null && _copy.IsDiscardedFormatDirective(origin.Origin)
-                    && CopyProcessor.OpenStatementAt(PendingStatementText(), _edition) is { } within)
+                    && StatementCursor.OpenStatementAt(PendingStatementText(), _edition) is { } within)
                     _diag.WithinStatement(within.Keyword, within.InPseudoText);
 
                 // ⛔ COBOL-85 HAS NO COMPILER DIRECTIVE LINES (kb/Work PB5803; §1985:III.2 GRL4.3): a line there that begins `>>`
@@ -336,7 +336,7 @@ public static partial class ConditionalCompilationProcessor
                 // (§1985:XII.3.3 SR3, SR4), not a directive for §2023:7.3.3 SR8b / §2023:7.2.4.3 SR10 to refuse. Outside
                 // pseudo-text the line stays the one this loop gates (kb/Work PB725): COBOL0900 names the directive.
                 if (!_edition.HasCompilerDirectives && trimmed.StartsWith(">>", StringComparison.Ordinal)
-                    && CopyProcessor.OpenStatementAt(PendingStatementText(), _edition) is { InPseudoText: true })
+                    && StatementCursor.OpenStatementAt(PendingStatementText(), _edition) is { InPseudoText: true })
                 {
                     if (_stack.Count == 0 || _stack.Peek().Emitting) { block.Add(line); blockOrigins.Add(origin); }
                     else { Flush(); output.Add(""); outputOrigins.Add(origin.AsOmitted()); }
@@ -366,7 +366,7 @@ public static partial class ConditionalCompilationProcessor
                 // since the statement began — carried across directive lines, so a statement split by several is
                 // reported at each — and the directive then takes effect like any other (superset-continue).
                 openStatementText = PendingStatementText();
-                if (CopyProcessor.OpenStatementAt(openStatementText, _edition) is { } open)
+                if (StatementCursor.OpenStatementAt(openStatementText, _edition) is { } open)
                 {
                     _diag.WithinStatement(open.Keyword, open.InPseudoText);
                     openStatementText = openStatementText[open.Start..];

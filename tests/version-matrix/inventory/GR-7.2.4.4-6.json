@@ -2,8 +2,8 @@
  "rule-id": "GR-7.2.4.4-6",
  "rule-digest": "99bc8cf64bb4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReplaceStates",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStates",
  "test-ref": "conformance:cases/7.2.4-REPLACE/pb1357_replace_also_last; unit:TextManipulationStatementTests.WithNoneActive_AlsoAndLastOffHaveNoEffect",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1357 (w68x): with none active, format 1 activates and 'The ALSO phrase, if specified, has no effect' (cite.py OK 7.2.4.4 6) a)); format 2 'has no effect' (6) b)). Golden legs [X1-X2-] (LAST OFF first) and [AAX2-] (ALSO first)."
+ "notes": "kb/Work PB1357 (w68x): with none active, format 1 activates and 'The ALSO phrase, if specified, has no effect' (cite.py OK 7.2.4.4 6) a)); format 2 'has no effect' (6) b)). Golden legs [X1-X2-] (LAST OFF first) and [AAX2-] (ALSO first). retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReplaceStates (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location)"
 }

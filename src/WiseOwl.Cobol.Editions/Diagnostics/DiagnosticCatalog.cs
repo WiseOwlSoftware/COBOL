@@ -2985,7 +2985,7 @@ public static class DiagnosticCatalog
     // failure surfaced downstream as COBOL1639 on the never-replaced name. REPLACE's operands were NEVER
     // literals in any ISO edition (unlike COPY's, which 2023 removed — COBOL0902's territory): the
     // §2023:7.2.4.2 general format admits pseudo-text/partial-word operands only, and §2023:7.2.4.3 SR7 bars literals
-    // as partial-words explicitly. Emitted by CopyProcessor.ApplyReplaceStatements via the same
+    // as partial-words explicitly. Emitted by ReplaceStatementProcessor.ApplyReplaceStatements via the same
     // NoteNonPseudoText hook the COPY gate rides — one detector, two rules, each cited at its own site.
     // §2023:12.3.3 SR1 — a contained program has NO configuration section of its own: the container's applies to it
     // (§2023:12.3.4 GR1), which is why ConfigurationStep.Produce copies the whole configuration-derived state
@@ -3966,7 +3966,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL2572 — a COPY REPLACING or REPLACE operand whose CONTENT breaks the operand syntax rules
     /// (kb/Work PB1353). The rules are written twice, word for word — §2023:7.2.3.3 SR6/SR9/SR10/SR11/SR12/SR13 (COPY) and
-    /// §2023:7.2.4.3 SR3/SR9/SR10/SR5/SR6/SR7 (REPLACE) — and checked by ONE screen (CopyProcessor.ScreenOperandPair).
+    /// §2023:7.2.4.3 SR3/SR9/SR10/SR5/SR6/SR7 (REPLACE) — and checked by ONE screen (ReplacingOperandReader.ScreenOperandPair).
     /// Before, an empty or comma-only pseudo-text-1 was silently dropped, a multi-word partial-word used only its first
     /// word, and a literal partial-word, a directive line inside pseudo-text or an over-long text-word compiled.</summary>
     public static readonly DiagnosticDescriptor ReplacingOperandContent = new(
@@ -3991,7 +3991,7 @@ public static class DiagnosticCatalog
     /// <summary>COBOL2574 — a replacing action that produces text its statement's rule forbids (kb/Work PB1356):
     /// §2023:7.2.3.4 GR13 (COPY: a COPY statement, a SOURCE FORMAT directive, a comment or a blank line) and §2023:7.2.4.4 GR9
     /// (REPLACE: the same, and a REPLACE statement). Checked on the text each match produces — a pseudo-text-2 once
-    /// per operand pair, a LEADING/TRAILING result word per match (CopyProcessor.ForbiddenIn). A blank line cannot be
+    /// per operand pair, a LEADING/TRAILING result word per match (ReplacingMatcher.ForbiddenIn). A blank line cannot be
     /// produced: logical conversion discarded every blank line before text manipulation (§2023:6.5 GR2). Before, such text
     /// was spliced and processed (or silently lost downstream).</summary>
     public static readonly DiagnosticDescriptor ReplacingResultForbidden = new(

@@ -104,8 +104,8 @@ public sealed class InlineEditionComparisonDriftTests
         ["src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs"] = 4,
         ["src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs"] = 1,
         ["src/WiseOwl.Cobol.Frontend/Pipeline/Frontend.cs"] = 1,
-        ["src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs"] = 5,
         ["src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs"] = 1,
+        ["src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs"] = 5,
         ["src/WiseOwl.Cobol.Runtime/CobolNames.cs"] = 2,
     };
 

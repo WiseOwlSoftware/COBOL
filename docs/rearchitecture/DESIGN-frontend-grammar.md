@@ -1590,7 +1590,7 @@ code:
     recovered tree places ops the pass did not run with (the bootstrap below). Only the
     converged pass's diagnostics are reported. The encounter lines are exact across COPY (the driver tracks the
     output-frame line at which each copybook's expansion is spliced — `ExpandCopiesOneLevel` hands the splice
-    offset to the callback) and across REPLACE (`CopyProcessor.ReplaceLineMap` runs the REPLACE pass over
+    offset to the callback) and across REPLACE (`ReplaceStatementProcessor.ReplaceLineMap` runs the REPLACE pass over
     line-index origins; a line REPLACE removed or joined maps to where that text now starts).
   - **the reference-format normalizer's state** — the SOURCE FORMAT in force (§2023:7.3.22.4 GR2: ALL includes it), the one
     pushable state settled before every other stage, because the §2023:6.5 logical conversion reads the PHYSICAL lines in
