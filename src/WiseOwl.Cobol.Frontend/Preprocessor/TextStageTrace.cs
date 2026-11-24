@@ -109,7 +109,7 @@ public sealed record TextReplacedLine(int? Inclusion, SourceOrigin Origin, int R
 /// no-work drift test (<c>ListingOffDoesNoWorkDriftTests</c>) first (kb/Work PB5923 review R1-3).</para>
 /// <para>The inclusions are recorded in the merged driver's OUTPUT frame (<c>CopyProcessor.ExpandCopiesOneLevel</c> begins
 /// one, <c>ConditionalCompilationProcessor.Run.RenderCopybook</c> places its library text) and carried through REPLACE to
-/// the resultant frame by the one line map REPLACE answers (<c>CopyProcessor.ReplaceLineMap</c>), so a copybook copied
+/// the resultant frame by the one line map REPLACE answers (<c>ReplaceStatementProcessor.ReplaceLineMap</c>), so a copybook copied
 /// twice is two inclusions with two resultant ranges. A directive, a DISPLAY transfer and a COPY REPLACING match are recorded
 /// with the inclusion OPEN when the stage meets them, so the listing places them in the right copy of a copybook copied twice;
 /// a REPLACE match, made after every inclusion has closed, is placed by its resultant line.</para>
@@ -220,12 +220,12 @@ public class TextStageTrace
     internal virtual void Display(SourceOrigin at, string text) => _displays.Add(new TextDisplayTransfer(Current, at.Line, text));
 
     /// <summary>A REPLACE statement's replacing action matched at 0-based line <paramref name="outputLine"/> of the merged
-    /// driver's output frame, on physical <paramref name="origin"/> (<c>CopyProcessor.ApplyReplaceStatements</c>); carried to
+    /// driver's output frame, on physical <paramref name="origin"/> (<c>ReplaceStatementProcessor.ApplyReplaceStatements</c>); carried to
     /// the resultant frame by <see cref="ToResultantFrame"/>.</summary>
     internal virtual void ReplacedByReplace(int outputLine, SourceOrigin origin) => _replacedInOutput.Add((outputLine, origin));
 
     /// <summary>Carry every placed inclusion and every REPLACE match from the merged driver's output frame to the resultant
-    /// frame: <paramref name="resultantLine"/>[i] is the 0-based resultant line of output line i (<c>CopyProcessor.ReplaceLineMap</c>),
+    /// frame: <paramref name="resultantLine"/>[i] is the 0-based resultant line of output line i (<c>ReplaceStatementProcessor.ReplaceLineMap</c>),
     /// the only stage after the driver that changes the line count.</summary>
     internal virtual void ToResultantFrame(int[] resultantLine)
     {

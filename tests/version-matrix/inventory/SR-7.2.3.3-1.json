@@ -2,8 +2,8 @@
  "rule-id": "SR-7.2.3.3-1",
  "rule-digest": "08a458b5094b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#FindStatementKeyword",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#FindStatementKeyword",
  "test-ref": "unit:TextManipulationTextWordTests.CopyWithinCopy_DrawsSr1; unit:TextManipulationTextWordTests.LegalCopyPlacements_StayClean",
  "editions": "2023",
- "notes": "kb/Work PB1354 verdict unchanged; w68x (PB1358) renamed the finder FindCopyKeyword -> FindStatementKeyword (one text-word walk for COPY and REPLACE), so the code-location is re-pointed. retired-witness: src/Cobol.Net.Frontend/Preprocessor/CopyProcessor.cs#FindCopyKeyword (kb/Work PB1358 (w68x) renamed it FindStatementKeyword (one text-word finder for COPY and REPLACE), already named on this row)"
+ "notes": "kb/Work PB1354 verdict unchanged; w68x (PB1358) renamed the finder FindCopyKeyword -> FindStatementKeyword (one text-word walk for COPY and REPLACE), so the code-location is re-pointed. retired-witness: src/Cobol.Net.Frontend/Preprocessor/CopyProcessor.cs#FindCopyKeyword (kb/Work PB1358 (w68x) renamed it FindStatementKeyword (one text-word finder for COPY and REPLACE), already named on this row) retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#FindStatementKeyword (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location) retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location)"
 }

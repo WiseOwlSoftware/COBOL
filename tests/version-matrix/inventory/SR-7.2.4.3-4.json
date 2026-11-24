@@ -2,8 +2,8 @@
  "rule-id": "SR-7.2.4.3-4",
  "rule-digest": "b8989be82e79",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplacements",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
  "test-ref": "conformance:cases/7.2.3-COPY/pb1353_replacing_operands_legal; unit:TextManipulationStatementTests.LegalOperands_AreNotScreened",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1353 (w68x): permissive ('Pseudo-text-2 shall contain zero, one, or more text-words', cite.py OK 7.2.4.3 4)); the literal-with-== half was discharged by PB1350. The golden pins the one-literal [A==B] and empty [] forms of a REPLACE pseudo-text-2."
+ "notes": "kb/Work PB1353 (w68x): permissive ('Pseudo-text-2 shall contain zero, one, or more text-words', cite.py OK 7.2.4.3 4)); the literal-with-== half was discharged by PB1350. The golden pins the one-literal [A==B] and empty [] forms of a REPLACE pseudo-text-2. retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplacements (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location) retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location)"
 }

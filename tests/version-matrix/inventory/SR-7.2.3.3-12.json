@@ -2,8 +2,8 @@
  "rule-id": "SR-7.2.3.3-12",
  "rule-digest": "7612c6b90251",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ScreenOperandPair",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
  "test-ref": "unit:TextManipulationStatementTests.CopyOperandContent_IsScreened",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1353 (w68x): 'Partial-word-2 shall consist of zero or one text-word' (cite.py OK 7.2.3.3 12)): two or more are COBOL2572 (probe r_l2multi: was spliced 'CC DD-X' then COBOL1941, now rejected at the COPY)."
+ "notes": "kb/Work PB1353 (w68x): 'Partial-word-2 shall consist of zero or one text-word' (cite.py OK 7.2.3.3 12)): two or more are COBOL2572 (probe r_l2multi: was spliced 'CC DD-X' then COBOL1941, now rejected at the COPY). retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ScreenOperandPair (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location)"
 }

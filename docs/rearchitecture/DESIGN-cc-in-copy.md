@@ -57,8 +57,11 @@ following main-source directives — spec Step-2 encounter order).
 
 ### §3.2 COPY expansion reuse
 
-The copybook mechanics stay in `CopyProcessor` (find/read, `NormalizeCopybook` fixed→free, COPY REPLACING via
-`ApplyReplacements`, the circular/`MaxCopyDepth` guards). The merged driver calls a NEW `CopyProcessor` method
+The copybook mechanics stay with `CopyProcessor` (`NormalizeCopybook` fixed→free, the circular/`MaxCopyDepth` guards),
+which asks three types of its own (kb/Work PB2324): `CopyTextLocator` finds and reads the library text
+(`FindCopybook`, `ReadLibraryText`), `ReplacingOperandReader` reads the REPLACING phrase's operands and
+`ReplacingMatcher.ApplyReplacements` applies them, the same reader and matcher the REPLACE statement
+(`ReplaceStatementProcessor`) uses. The merged driver calls a NEW `CopyProcessor` method
 that expands ONE COPY statement at a given position — parse name + REPLACING (to the terminating period, possibly
 multi-line), resolve, normalize, apply REPLACING — and returns the copybook text (NOT recursively expanded; the
 merged driver recurses so nested COPY *and* nested CC both process). `alreadyIncluded` + `depth` thread through
@@ -67,7 +70,7 @@ for the GR12 circular / depth-20 guards.
 ### §3.2b A directive never stands inside a COPY or REPLACE statement (kb/Work PB1384, §2023:7.3.3 SR8b
 
 The driver ends its text block at every directive line, which is also the only place it can SEE the violation: before it
-flushes, `Render` asks `CopyProcessor.OpenStatementAt` whether the text since a COPY or REPLACE keyword has reached its
+flushes, `Render` asks `StatementCursor.OpenStatementAt` whether the text since a COPY or REPLACE keyword has reached its
 separator period (the §3.2a words, pseudo-text delimiters toggling, so a period inside pseudo-text ends nothing). The open
 statement's text is carried from its keyword across further directive lines, so a statement split by several is reported at
 each (COBOL2697, `DirectiveDiag.WithinStatement`). The directive then takes effect like any other (superset-continue),
@@ -159,7 +162,7 @@ hidden `DEBUG_LINE` marker and `DebuggingLineRewriter` keeps or hides the line's
 The driver keeps the exact `leave*` behavior: an emitting-branch `>>TURN`/`>>PROPAGATE`/`>>REF-MOD-ZERO-LENGTH`/
 `>>FLAG-02`/`>>FLAG-14`/`>>COBOL-WORDS` survives to its downstream stage; an omitted-branch one drops; the FLAG
 options b/c update the shared `FlagScanState`. REPLACE (Step 3) runs after the whole interleaved expansion
-(`CopyProcessor.ApplyReplaceStatements` over the merged text); the five collection stages + COBOL-WORDS run
+(`ReplaceStatementProcessor.ApplyReplaceStatements` over the merged text); the five collection stages + COBOL-WORDS run
 unchanged on the final text.
 
 ### §3.4 Copybook reference format (§2023:7.3.24.3 GR3 / GR5 — kb/Work PB1067)

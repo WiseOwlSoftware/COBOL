@@ -1,0 +1,162 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Diagnostics;
+using static WiseOwl.Cobol.Frontend.Preprocessor.ReplacingMatcher;
+
+namespace WiseOwl.Cobol.Frontend.Preprocessor;
+
+/// <summary>A cursor over the text-words of ONE COPY or REPLACE statement — the parser of their general formats
+/// (§2023:7.2.3.2 / §2023:7.2.4.2) reads through it. Separator commas and semicolons "may be used anywhere the separator
+/// space is used" (§2023:8.3.5 SR2), so <see cref="TryPeek"/> steps over them. Only a statement's FIRST syntax error is
+/// reported; recovery (<see cref="ExpectSeparatorPeriod"/>) skips to the statement's separator period.
+/// <para>⛔ A LITERAL ITS LINE ENDS INSIDE IS NAMED WHERE IT IS CONSUMED (kb/Work PB4176). The text-word scanner makes
+/// an open literal run to the end of its line, as the lexer does (ISO §2023:6.3.5 SR1) and §2023:6.4.2 let a literal stay open at
+/// a line's end only where a continuation line continues it, and the reference-format stage has joined every one that
+/// was), so a COPY or REPLACE statement holding one has lost the rest of its line: <c>COPY "ABC</c> drew COBOL2450 "not
+/// an alphanumeric literal" and then COBOL2449 at the next line's first word. Every text-word the statement consumes
+/// passes <see cref="Advance"/> or <see cref="TryTake"/>, so the literal is named there, once, by the code and the
+/// words the lexer's own screen uses (COBOL5563, <c>LiteralScreen.ReportUnterminated</c>), and it is the statement's
+/// first error: nothing else is reported for the text it swallowed.</para></summary>
+internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag? diagnostics, string statement,
+    string clause, IReadOnlyDictionary<string, ReferenceFormatMap>? formats, EditionInfo edition)
+{
+    /// <summary>
+    /// Find the next COPY or REPLACE statement (<paramref name="keyword"/>) from <paramref name="startPos"/> (a
+    /// position between statements): the next text-word that is that character-string (§2023:7.2.2.3 "A character-string is
+    /// either a text-word or the word 'COPY'"). Both statements may appear anywhere a character-string may (§2023:7.2.3.3 SR1
+    /// / §2023:7.2.4.3 SR1) — after a level number (77 COPY K1W03.), after a data-name (01 TST-TEST COPY K101A.), inside a
+    /// statement (ADD COPY K1P01. TO …), after another statement on the same line (DISPLAY X. REPLACE …) — and because
+    /// the search walks <see cref="TextWordScanner"/> words it can never match inside a literal, a comment, a compiler
+    /// directive line, or a longer word (COPYSECT-1, REPLACE-FLAG).
+    /// <para>A keyword glued behind a period, comma or semicolon (<c>PIC X.COPY BK.</c>) is not a text-word at all —
+    /// those characters separate only when a space follows (§2023:8.3.5 2) / 3)) — so it is not a statement; it is the
+    /// SR2 mistake ("shall be preceded by a space"), and <paramref name="onGlued"/> is told where it is so the caller
+    /// can name the rule instead of leaving the downstream parser to trip over the word.</para>
+    /// </summary>
+    internal static int FindStatementKeyword(string text, int startPos, string keyword, EditionInfo edition, Action<int>? onGlued = null)
+    {
+        int pos = startPos;
+        while (TextWordScanner.TryNext(text, ref pos, out var word, edition.HasCompilerDirectives))
+        {
+            if (word.IsWord(keyword)) return word.Start;
+            if (onGlued is not null && word.Kind == TextWordKind.CharacterString && word.Span.Length > keyword.Length
+                && CobolKeywords.EndsWith(word.Span, keyword)
+                && word.Span[^(keyword.Length + 1)] is '.' or ',' or ';')
+                onGlued(word.End - keyword.Length);
+        }
+        return -1;
+    }
+
+    /// <summary>The COPY or REPLACE statement that <paramref name="text"/> ENDS INSIDE — its keyword and its position —
+    /// or null when every statement the text starts is finished. A statement ends at its separator period (§2023:7.2.3.4 GR6,
+    /// the REPLACE general formats of §2023:7.2.4.2 both end with their period), and a period inside pseudo-text is a text-word of the operand and ends nothing (kb/Work PB1354), so
+    /// the walk is the statements' own: the same <see cref="TextWordScanner"/> words, a statement opened by the keyword
+    /// <see cref="FindStatementKeyword"/> finds, the pseudo-text delimiters toggling. The merged driver asks it of the
+    /// text before each compiler directive line (§2023:7.3.3 SR8b): "within a source text manipulation statement",
+    /// kb/Work PB1384), so the question has ONE answer for COPY and REPLACE alike. <c>InPseudoText</c> says the text ends
+    /// between a pair of pseudo-text delimiters — the place §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 bar a directive line from
+    /// (kb/Work PB1353).</summary>
+    internal static (string Keyword, int Start, bool InPseudoText)? OpenStatementAt(string text, EditionInfo edition)
+    {
+        int pos = 0;
+        string? keyword = null;
+        int start = -1;
+        bool inPseudoText = false;
+        while (TextWordScanner.TryNext(text, ref pos, out var word, edition.HasCompilerDirectives))
+        {
+            if (keyword is null)
+            {
+                if (word.IsWord("COPY")) (keyword, start) = ("COPY", word.Start);
+                else if (word.IsWord("REPLACE")) (keyword, start) = ("REPLACE", word.Start);
+            }
+            else if (word.Kind == TextWordKind.PseudoTextDelimiter) inPseudoText = !inPseudoText;
+            else if (!inPseudoText && word.IsSeparatorPeriod) keyword = null;
+        }
+        return keyword is null ? null : (keyword, start, inPseudoText);
+    }
+
+        public string Text { get; } = mapped.Text;
+
+        /// <summary>The position just past the last text-word consumed.</summary>
+        public int Pos { get; private set; } = pos;
+
+        /// <summary>True once the statement has drawn an error (reported here or by the caller).</summary>
+        public bool HasError { get; private set; }
+
+        /// <summary>The next text-word, not consumed, stepping over separator commas and semicolons and compiler
+        /// directive lines (<see cref="TextWord.IsSpaceForMatching"/> — each stands where a separator space may).</summary>
+        public bool TryPeek(out TextWord word) => PeekFrom(Pos, out word);
+
+        /// <summary>The text-word after <paramref name="word"/> (one <see cref="TryPeek"/> returned), not consumed, stepping
+        /// over what <see cref="TryPeek"/> steps over.</summary>
+        public bool TryPeekAfter(in TextWord word, out TextWord next) => PeekFrom(word.End, out next);
+
+        private bool PeekFrom(int p, out TextWord word)
+        {
+            while (TextWordScanner.TryNext(Text, ref p, out word, edition.HasCompilerDirectives))
+                if (!word.IsSpaceForMatching) return true;
+            return false;
+        }
+
+        /// <summary>The next text-word of any kind, consumed — how a pseudo-text body is read.</summary>
+        public bool TryTake(out TextWord word)
+        {
+            int p = Pos;
+            if (!TextWordScanner.TryNext(Text, ref p, out word, edition.HasCompilerDirectives)) return false;
+            Pos = p;
+            ScreenLiteral(word);
+            return true;
+        }
+
+        public void Advance(in TextWord word)
+        {
+            Pos = word.End;
+            ScreenLiteral(word);
+        }
+
+        private void ScreenLiteral(in TextWord word)
+        {
+            if (HasError || word.Kind != TextWordKind.Literal) return;
+            int start = word.Start;
+            if (!Parsing.LiteralScreen.ReportUnterminated(word.Value, edition,
+                    (descriptor, message) => diagnostics?.ReportError(descriptor.Code, message, mapped.LocateAt(start), default)))
+                HasError = true;
+        }
+
+        /// <summary>Report a syntax error (the statement's first only).</summary>
+        public void Error(int at, string message)
+        {
+            if (HasError) return;
+            HasError = true;
+            diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.TextManipulationStatementSyntax.Code,
+                $"{statement} statement: {message} ({clause})", mapped.LocateAt(Math.Min(at, Math.Max(0, Text.Length - 1))),
+                default);
+        }
+
+        /// <summary>The 0-based offset into the program-text area of the character text position <paramref name="at"/> was
+        /// written at, tabs expanded (<see cref="ReplacingMatcher.ProgramTextOffsetAt"/>; kb/Work PB5503).</summary>
+        public int ProgramTextOffset(int at) => ProgramTextOffsetAt(formats, mapped.LocateAt(at));
+
+        /// <summary>The statement's text from <paramref name="from"/> up to <paramref name="to"/>, with the origins of the
+        /// place it was written at (kb/Work PB5313).</summary>
+        public MappedText Slice(int from, int to) => mapped.Slice(from, to - from);
+
+        /// <summary>Record that the caller reported an error of its own, so no syntax error follows it.</summary>
+        public void MarkError() => HasError = true;
+
+        /// <summary>Consume the terminating separator period; anything else there is an error, recovered by
+        /// skipping to the next separator period (or the end of the text).</summary>
+        public void ExpectSeparatorPeriod()
+        {
+            if (TryPeek(out var w) && w.IsSeparatorPeriod) { Advance(w); return; }
+            if (TryPeek(out w))
+                Error(w.Start, $"'{w.Value}' is out of place — the general format allows no more phrases here, "
+                    + "and the statement ends with a separator period");
+            else
+                Error(Pos, "the statement has no terminating separator period");
+            while (TryTake(out w))
+                if (w.IsSeparatorPeriod) return;
+        }
+    }

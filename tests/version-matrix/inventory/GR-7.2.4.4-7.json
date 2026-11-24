@@ -2,8 +2,8 @@
  "rule-id": "GR-7.2.4.4-7",
  "rule-digest": "b852ae2eee8b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReplaceStates",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStates",
  "test-ref": "conformance:cases/7.2.4-REPLACE/pb1357_replace_also_last; unit:TextManipulationStatementTests.AlsoStacks_CurrentFirst_AndLastOffPops; unit:TextManipulationStatementTests.WithoutAlso_TheQueueIsCanceled_AndOffCancelsAll",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB1357 (w68x): a) ALSO pushes the active statement and activates the current operands followed by the pushed ones (cite.py OK 7.2.4.4 7) a) 2.) - golden [CCBB] proves current-first; b) a plain format 1 cancels the active one and the queue ([X1-CC]); c) LAST OFF pops ([AABB], [AAX2-]) and with an empty queue leaves none active ([X1-X2-]); d) OFF cancels all ([X1-X2-] after OFF + LAST OFF)."
+ "notes": "kb/Work PB1357 (w68x): a) ALSO pushes the active statement and activates the current operands followed by the pushed ones (cite.py OK 7.2.4.4 7) a) 2.) - golden [CCBB] proves current-first; b) a plain format 1 cancels the active one and the queue ([X1-CC]); c) LAST OFF pops ([AABB], [AAX2-]) and with an empty queue leaves none active ([X1-X2-]); d) OFF cancels all ([X1-X2-] after OFF + LAST OFF). retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReplaceStates (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location)"
 }

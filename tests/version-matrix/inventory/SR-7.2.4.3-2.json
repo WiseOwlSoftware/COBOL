@@ -2,8 +2,8 @@
  "rule-id": "SR-7.2.4.3-2",
  "rule-digest": "d6a06857d513",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#FindStatementKeyword",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#FindStatementKeyword",
  "test-ref": "conformance:cases/7.2.4-REPLACE/pb1358-replace-not-preceded-by-space; unit:TextManipulationStatementTests.ReplaceAfterAParenthesis_IsNotPrecededByASpace; unit:TextManipulationStatementTests.ReplaceGluedBehindAPeriod_IsDiagnosed",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1358 (w68x): 'shall be preceded by a space except when it is the first statement in a compilation group' (cite.py OK 7.2.4.3 2)): REPLACE after '(' / ':' / a literal / == is COBOL2449 naming SR2; REPLACE glued behind a period, comma or semicolon (not a text-word of its own) is reported by FindStatementKeyword's glued arm - the COPY twin's rule, one finder."
+ "notes": "kb/Work PB1358 (w68x): 'shall be preceded by a space except when it is the first statement in a compilation group' (cite.py OK 7.2.4.3 2)): REPLACE after '(' / ':' / a literal / == is COBOL2449 naming SR2; REPLACE glued behind a period, comma or semicolon (not a text-word of its own) is reported by FindStatementKeyword's glued arm - the COPY twin's rule, one finder. retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ApplyReplaceStatements (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location) retired-witness: src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#FindStatementKeyword (the symbol moved out of CopyProcessor.cs in the kb/Work PB2324 extract (DESIGN-architecture-review §8.3, R0-0029); its declaring file is named in code-location)"
 }
