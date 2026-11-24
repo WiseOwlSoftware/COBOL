@@ -146,7 +146,7 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// <see cref="ReadCompilationTime"/>, which records that the compilation's output depends on the clock (kb/Work PB985).
     /// It lives on the ambient-input gateway, beside the read it serves, and so below code generation (kb/Work PB2406: it
     /// was the procedure binder's, and a delegate is no fact the backend input may hold).</summary>
-    public static Func<DateTimeOffset> CompileClock { get; set; } = () => DateTimeOffset.Now;
+    public static Func<DateTimeOffset> CompileClock { get; internal set; } = () => DateTimeOffset.Now;   // set only by the unit tests (InternalsVisibleTo): no public mutable static
 
     /// <summary>THE compilation's one instant (DESIGN-listing.md section 5), once something has read it
     /// (<see cref="ReadCompilationTime"/>): the WHEN-COMPILED constant, the listing heading and DATE-COMPILED's replacement
