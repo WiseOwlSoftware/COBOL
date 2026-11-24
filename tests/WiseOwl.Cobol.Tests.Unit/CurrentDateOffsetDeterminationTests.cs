@@ -2,13 +2,13 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol;
-using WiseOwl.Cobol.Binding.Procedure;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Binding.Model;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -183,7 +183,7 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
     {
         // §2023:15.99.3 RV1's table is character-for-character §2023:15.21.3 RV1's, and the determination is stated ONCE for
         // both — which is only legitimate if the two paths really share the formatter. They are independent
-        // seams: WHEN-COMPILED is baked at compile time from IntrinsicBinder.CompileClock, CURRENT-DATE is read
+        // seams: WHEN-COMPILED is baked at compile time from CompilationClock.CompileClock, CURRENT-DATE is read
         // at run time from RunUnit.Current.Clock. Pin both to ONE instant and require the same 21 characters,
         // positions 17-21 (the offset the determination is about) asserted in their own right.
         var at = new DateTimeOffset(2026, 8, 31, 10, 20, 30, 450, TimeSpan.FromHours(14));
@@ -204,15 +204,15 @@ public sealed class CurrentDateOffsetDeterminationTests : WiseOwlCobolTestBase
         File.WriteAllText(srcPath, source);
 
         string generated;
-        var priorCompile = IntrinsicBinder.CompileClock;
+        var priorCompile = CompilationClock.CompileClock;
         try
         {
-            IntrinsicBinder.CompileClock = () => at;
+            CompilationClock.CompileClock = () => at;
             var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline));
             Assert.True(result.Success, string.Join("\n", result.Errors));
             generated = File.ReadAllText(result.GeneratedCsPath!);
         }
-        finally { IntrinsicBinder.CompileClock = priorCompile; }
+        finally { CompilationClock.CompileClock = priorCompile; }
 
         // Read the stamp OUT of the generated source by its shape rather than searching for the value we expect —
         // searching for the expectation would pass on a compiler that baked nothing at all.

@@ -2183,41 +2183,12 @@
       "from": "WiseOwl.Cobol.CodeGen",
       "to": "WiseOwl.Cobol.Binding.Procedure",
       "uses": 4,
-      "walkUses": 4,
+      "walkUses": 0,
       "removedBy": [
         "PB2406"
       ],
       "plan": "PB2406 (the four cursor records of Binding/Procedure/PlaceCursor.cs and ReferenceResolver.BuildCellPath to compiler.model; EcBinder.ExternalNames to the model, IntrinsicBinder.CompileClock read at bind time)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.CodeGen.EcEmitter",
-          "to": "WiseOwl.Cobol.Binding.Procedure.EcBinder",
-          "removedBy": [
-            "PB2406"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.CodeGen.PlaceRenderer",
-          "to": "WiseOwl.Cobol.Binding.Procedure.PlaceCursor",
-          "removedBy": [
-            "PB2406"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.CodeGen.PlaceRenderer",
-          "to": "WiseOwl.Cobol.Binding.Procedure.ViewCursor",
-          "removedBy": [
-            "PB2406"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.CodeGen.ProgramEmitter",
-          "to": "WiseOwl.Cobol.Binding.Procedure.IntrinsicBinder",
-          "removedBy": [
-            "PB2406"
-          ]
-        }
-      ]
+      "pairs": []
     },
     {
       "from": "WiseOwl.Cobol.CodeGen",

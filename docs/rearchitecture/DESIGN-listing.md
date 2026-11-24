@@ -174,7 +174,7 @@ The design names the structures each part reads. Every claim is from the tree at
 | Data references of a statement | `BoundReferences.Of` returns `Reach` (the `Place`s a bound statement references, in source order) and a `Place` carries NO source position; `BoundStores.StoreKindOf(BoundStatement, DataItem)` answers per ITEM per statement (`StoreKind.Write`, `ReadWrite`, `WriteInPart`), not per occurrence; a written name reaches its symbol along many paths (section 6.7.2), none of which records the use: `ReferenceResolver.ResolveImpl` is one of them, not a funnel every reference passes |
 | Statement position | `BoundStatement.At` (a resultant `DiagnosticCursor`, stamped by `StatementBinder.BindStatement`) |
 | The object code | The backend behind the `ICodeGenBackend` seam writes the assembly; (before step 8) today's Roslyn backend (`RoslynBackend.Emit`, `RoslynBackend.Compile`) emitted no PDB and no `#line` directive, and DESIGN.md plans a CIL backend behind the same seam. (Step 8:) it writes `<out>.pdb` with one sequence point per COBOL statement at `BoundStatement.Span`. The listing reads neither backend's internals: it reads the produced assembly and its portable PDB (section 6.9) |
-| The compile timestamp | `IntrinsicBinder.CompileClock` (the clock seam), read through `CompilationInputs.ReadCompilationTime`, captured lazily once per emit in `ProgramEmitter._whenCompiledStamp` and baked as WHEN-COMPILED's constant (`IntrinsicRenderer`); `CompilationInputs.ReadsCompilationTime` records that the output depends on it. CURRENT-DATE reads the run-time clock (`WiseOwl.Cobol.Runtime.IO.Clock`), not the compile timestamp |
+| The compile timestamp | `CompilationClock.CompileClock` (the clock seam), read through `CompilationInputs.ReadCompilationTime`, captured lazily once per emit in `ProgramEmitter._whenCompiledStamp` and baked as WHEN-COMPILED's constant (`IntrinsicRenderer`); `CompilationInputs.ReadsCompilationTime` records that the output depends on it. CURRENT-DATE reads the run-time clock (`WiseOwl.Cobol.Runtime.IO.Clock`), not the compile timestamp |
 | The CLI | `Program.BuildParser` (System.CommandLine options), `CliOptions`, `Program.RunCompile`; the library entry `CompilerDriver.Compile(CompilerDriver.Options)` returns `CompilerDriver.Result` on every outcome |
 
 Four facts the listing needs are missing today and are added by this design:
@@ -627,7 +627,7 @@ makes `CompilationInputs` the owner of the instant: `ReadCompilationTime` captur
 returns the captured value on every later call of the same compilation, recording it in a new
 `CompilationInputs.CompilationTime` property beside `ReadsCompilationTime`. The emitter (`ProgramEmitter`'s
 `_whenCompiledStamp`, unchanged) and the listing builder both call it, so whichever runs first captures and the other
-reads the same instant. `IntrinsicBinder.CompileClock` stays the one clock seam (tests set it).
+reads the same instant. `CompilationClock.CompileClock` stays the one clock seam (tests set it).
 
 Formats: WHEN-COMPILED keeps its §2023:15.99 21-character form (`RuntimeApi.DateFormat21`). The listing heading and the
 DATE-COMPILED replacement print the same instant as ISO 8601 local time with offset, `2026-11-17 14:03:22 -05:00`;
@@ -2976,7 +2976,7 @@ captured listing.
 
 1. **1985 minimum (`tests/WiseOwl.Cobol.Tests.Conformance/Listing/Listing1985Tests.cs`).** Each test compiles a small
    program at `--std 85` and asserts on the model and on the rendered text. (Step 1:) the Conformance assembly cannot set
-   the internal `IntrinsicBinder.CompileClock`, so the instant is the one the listing records, and the test proves it is
+   the internal `CompilationClock.CompileClock`, so the instant is the one the listing records, and the test proves it is
    the compilation's: it lies between two clock readings taken around the compile, and the heading, the DATE-COMPILED row
    and the program's WHEN-COMPILED (§1989:A.2.46.3 RV1's 21 positions, computed from it) all denote it:
    - every physical line of the source and of each copybook appears once per inclusion, its text equal to the file's

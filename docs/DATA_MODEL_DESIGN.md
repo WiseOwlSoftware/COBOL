@@ -1782,7 +1782,7 @@ relation construction site (`ConditionBinder.CheckedRelational`) asks the ONE pa
 Each leaf pair is therefore rendered by the SAME rule a relation written between those two items uses — algebraic
 for every numeric usage (float, signed DISPLAY, packed), the collating sequence for character leaves, identity for
 pointer leaves — so no leaf kind is special-cased and the next one is automatic. Leaves are reached by the shared
-`PlaceCursor` (lifted from INITIALIZE, `Binding/Procedure/PlaceCursor.cs`) from the operand's RESOLVED place, so a
+`PlaceCursor` (lifted from INITIALIZE, `Binding/Model/PlaceCursor.cs`) from the operand's RESOLVED place, so a
 subscripted strong group keeps its subscripts; a fixed OCCURS expands per occurrence, and an OCCURS DEPENDING
 occurrence beyond the minimum is guarded by `data-name-1 >= k` (§2023:13.18.38.4 GR8 — one count serves both operands:
 outside the group it is one item, inside it SR20 places it before the table so it was already compared equal).
