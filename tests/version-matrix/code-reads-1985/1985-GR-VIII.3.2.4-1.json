@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VIII.3.2.4-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, each relative file's FD must associate its file-name with its own file connector: one FD per SELECTed file, followed by one or more record descriptions that share its record area, each connector's open state and position independent of every other file-name's, including a file-name in another program.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#DescriptionRepeated; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterRelative",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#DescriptionRepeated; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterRelative",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#MaterializeImpliedRecord",

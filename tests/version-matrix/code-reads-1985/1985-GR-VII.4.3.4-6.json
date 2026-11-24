@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.3.4-6",
   "verdict": "CONFORMS",
   "requirement": "An OPEN in any mode (including the 85-only REVERSED phrase) neither reads a record into the record area nor writes the record area to the file, on every organization: the first READ after it gets the first (or, REVERSED, the last) record, an OUTPUT/EXTEND OPEN then CLOSE adds no record, and an I-O OPEN establishes no record for REWRITE.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReversedPhraseEffect; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReversedPhraseEffect; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Editions/Constructs.g.cs#OpenReversedRemoved2002",

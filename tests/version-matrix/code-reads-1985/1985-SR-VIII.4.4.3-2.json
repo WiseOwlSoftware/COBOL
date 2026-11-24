@@ -17,7 +17,7 @@
   "rule-id": "1985-SR-VIII.4.4.3-2",
   "verdict": "CONFORMS",
   "requirement": "At 85 the compiler must accept, and run as one separate OPEN per file-name, an OPEN statement whose file-names (in any of the INPUT, OUTPUT, I-O and EXTEND phrases) have different organizations (sequential, relative, indexed) and different access modes (sequential, random, dynamic), each file getting its own open mode and I-O status.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenStatement",

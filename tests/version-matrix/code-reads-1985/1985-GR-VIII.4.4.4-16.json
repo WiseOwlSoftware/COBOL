@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VIII.4.4.4-16",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 every execution of an OPEN on a relative file, successful or not, updates the file's I-O status to the VIII.1.3.4 value for its outcome: 00, 05 (absent optional), 35 (absent non-optional INPUT/I-O/EXTEND), 37, 38 (closed with lock), 39 (attribute conflict), 41 (already open), and never a status the 1985 list lacks (no 61).",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered",

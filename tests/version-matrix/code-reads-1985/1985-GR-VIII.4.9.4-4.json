@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VIII.4.9.4-4",
   "verdict": "CONFORMS",
   "requirement": "After a relative WRITE with FROM identifier-1 (a data item of any category, or an alphanumeric function-identifier under Amendment 1), identifier-1 must keep its content, and record-name-1's content is available only through SAME RECORD AREA; FROM literal is not 1985 syntax.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",

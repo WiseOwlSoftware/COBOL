@@ -17,10 +17,10 @@
   "rule-id": "1985-GR-VII.4.7.4-2",
   "verdict": "CONFORMS",
   "requirement": "After a successful WRITE, when the file is named in a SAME RECORD AREA clause the released logical record must stay available in the record area, through every record description of that file and as a record of every other file of the same clause (without the clause its availability is not defined, so nothing observable is required).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#EndReleasedRecord",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#NamedRecordEntry",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#NamedRecordEntry",
     "switches": "DialectBehavior.SelectWhenOnlyForFilePhraseStatements (SELECT WHEN record selection); returns before the edition test for a file that does not translate by record, so it is not reached for a 1985 file",
     "same-arm-as-latest": true
    },

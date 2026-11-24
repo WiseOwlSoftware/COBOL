@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VIII.4.8.4-5",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 a USE procedure runs after an unsuccessful relative I-O operation unless an AT END or INVALID KEY phrase on the statement takes precedence: a file-name USE for its file; INPUT/OUTPUT/I-O/EXTEND for a file open in, or being opened in, that mode, except files named in another USE.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenedModeView; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#UseModeOf",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenedModeView; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#UseModeOf",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",

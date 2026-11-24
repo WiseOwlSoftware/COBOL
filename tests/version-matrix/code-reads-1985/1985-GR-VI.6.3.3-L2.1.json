@@ -17,10 +17,10 @@
   "rule-id": "1985-GR-VI.6.3.3-L2.1",
   "verdict": "CONFORMS",
   "requirement": "At 1985, in an abbreviated combined relation condition a NOT whose next word is GREATER, >, LESS, <, EQUAL or = is part of the relational operator (and that negated operator is the one carried to later abbreviations); any other NOT (before IS, NOT, >=, <=, a bare object) is the logical operator, so the implied insertion yields a negated relation condition (GRL2.2).",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#logicalNotBeforeRelationalOperator; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#negatedAbbreviatedRelation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindNegatedAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitNegatedAbbreviatedRelation",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#logicalNotBeforeRelationalOperator; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#negatedAbbreviatedRelation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindNegatedAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitNegatedAbbreviatedRelation",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindNegatedAbbreviatedRelation",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindNegatedAbbreviatedRelation",
     "switches": "Edition.Has(2002): at 85 every negatedAbbreviatedRelation binds as BoundNot of the abbreviated relation (logical NOT, stated operator carried); from 2002 an IS-led simple operator negates the operator instead",
     "same-arm-as-latest": false
    },

@@ -26,7 +26,7 @@
   "known_note": "",
   "rule-id": "1985-GR-IX.4.4.4-13",
   "requirement": "At --std 85 OPEN I-O of an indexed file succeeds only on a file that supports the I-O-mode operations of Table 2 (READ, REWRITE, DELETE, START in sequential/dynamic access, WRITE in random/dynamic access) and then places it in the open mode for both input and output; a file that cannot support them is unsuccessful with '37' (IX.1.3.4 (4)c.2), the file unaffected.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenArbitrated; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#PermitsWrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenArbitrated; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileSupport.cs#PermitsWrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",

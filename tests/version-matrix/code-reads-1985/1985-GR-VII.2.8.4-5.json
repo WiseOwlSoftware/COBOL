@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.2.8.4-5",
   "verdict": "CONFORMS",
   "requirement": "At 1985, when an OPEN of a sequential file succeeds, the record delimiter in force is the one the RECORD DELIMITER clause of that file-name's own file control entry specifies (the default method when it has none), whatever another entry naming the same physical file specifies.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#RecordDelimitersAgree",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#RecordDelimitersAgree",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ScreenRecordDelimiter",

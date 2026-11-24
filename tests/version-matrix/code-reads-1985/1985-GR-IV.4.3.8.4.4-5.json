@@ -17,10 +17,10 @@
   "rule-id": "1985-GR-IV.4.3.8.4.4-5",
   "verdict": "CONFORMS",
   "requirement": "At COBOL-85 a reference-modified operand is an elementary item without JUSTIFIED; a reference-modified function is class and category alphanumeric; a reference-modified data-name keeps the class and category of data-name-1 (alphabetic stays alphabetic, a group becomes an elementary alphanumeric) except that numeric, numeric edited and alphanumeric edited become alphanumeric, which governs MOVE (no editing, no decimal alignment, no justification, the Table of category bars), comparison (nonnumeric) and class tests.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#Category; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#CategoryOf; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Kind; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ReceivingCategory; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#IsGroupPlace; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#IsStringVisitor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#Category; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#CategoryOf; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#Kind; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#ReceivingCategory; src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveClassifier.cs#IsGroupPlace; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#IsStringVisitor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#CheckClassConditionOperand",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#CheckClassConditionOperand",
     "switches": "ClassConditionModel.RulesAt(DialectLevel): the 1985 class-condition operand rule set (NUMERIC not over an alphabetic item, COBOL6917) instead of the 2002+ set; the alphabetic fact it reads is the edition-agnostic MoveTable16.SenderPosition rider, so a refmod alphabetic slice is refused",
     "same-arm-as-latest": false
    }

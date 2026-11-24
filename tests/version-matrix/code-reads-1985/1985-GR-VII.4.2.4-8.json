@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.2.4-8",
   "verdict": "CONFORMS",
   "requirement": "A CLOSE naming several file-name-1 operands executes exactly as one separate CLOSE per file-name-1 in the written order, each with its own phrase, its own I-O status update and its own exception processing, so a failure on one file neither stops nor reorders the closes of the others.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCloseOption",
@@ -30,12 +30,12 @@
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitClose",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
     "switches": "ec.Enabled(EC-REPORT-NOT-TERMINATED): the report-file raise after each implicit CLOSE, never enabled at 1985 (no exception checking); the per-file loop is the same",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "Grepped SequentialIoBinder.cs#BindClose and OpenCloseEmitter.cs#EmitClose for DialectLevel/DialectBehavior: the split into one BoundClose per file-name (BoundImplicitSeries) and the per-file close, status store and USE hook read no edition; the edition arms on the path are the WITH LOCK phrase's existence and what it locks.",
+  "edition-search": "Grepped SequentialIoBinder.cs#BindClose and SequentialIoEmitter.cs#EmitClose for DialectLevel/DialectBehavior: the split into one BoundClose per file-name (BoundImplicitSeries) and the per-file close, status store and USE hook read no edition; the edition arms on the path are the WITH LOCK phrase's existence and what it locks.",
   "behaviour-differs-by-edition": "no: the one-close-per-file series is the same at every edition; what differs on the path is only the WITH LOCK phrase (legal at 1985, refused at 2023) and its lock target, which are other rules",
   "witnesses-cover": "part: g85_bf18_02 covers order across organizations and a USE procedure seeing the earlier closes done and the later not yet; not covered: a failing file in the middle with later files still closed, the same file named twice, mixed per-file phrases (WITH LOCK, REEL) (probe cl1)",
   "probes": [

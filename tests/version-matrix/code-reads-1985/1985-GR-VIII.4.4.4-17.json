@@ -17,9 +17,9 @@
   "rule-id": "1985-GR-VIII.4.4.4-17",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 an OPEN naming several file-names (in one or several mode groups, of any organizations) behaves as one OPEN per file-name in source order: each file gets its own mode and status, each unsuccessful one runs its USE procedure before the next file is opened, and a later file-name sees the effect of an earlier one (a file created by an earlier OUTPUT, a file opened by an earlier occurrence of the same name).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpenFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpenFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
   "edition-consulted": [],
-  "edition-search": "SequentialIoBinder.BindOpen (one BoundOpen per file-name in a BoundImplicitSeries, source order) and OpenCloseEmitter.EmitOpen (a per-file loop) read: no EditionContext, DialectLevel, CobolVersion or DialectBehavior reference in either; the only edition gate on the statement is VersionConformancePass's refusal of the 2002 SHARING phrase, which is not this rule.",
+  "edition-search": "SequentialIoBinder.BindOpen (one BoundOpen per file-name in a BoundImplicitSeries, source order) and SequentialIoEmitter.EmitOpen (a per-file loop) read: no EditionContext, DialectLevel, CobolVersion or DialectBehavior reference in either; the only edition gate on the statement is VersionConformancePass's refusal of the 2002 SHARING phrase, which is not this rule.",
   "behaviour-differs-by-edition": "no for the decomposition; the outcome of a later file-name on the same physical file differs because the 2002 sharing facility (Table 19) is off at 85",
   "witnesses-cover": "part: g85_f19_03 covers two mode groups and the failure order on two absent files; same-physical-file ordering, one file-name written twice, and mixed organizations in one statement are not exercised",
   "probes": [

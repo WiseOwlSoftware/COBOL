@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.7.4-9",
   "verdict": "CONFORMS",
   "requirement": "On a LINAGE file, a WRITE with NOT END-OF-PAGE must run imperative-statement-2 after the record is written only when the WRITE succeeds and no end-of-page condition (footing reached, GR18) or page overflow (LINAGE-COUNTER would exceed the page body, including ADVANCING PAGE) occurs; an unsuccessful WRITE runs neither phrase.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write",
   "edition-consulted": [],
   "edition-search": "Read EmitWrite's END-OF-PAGE branch (the __wst success snapshot and FileEndOfPage test) and grepped 'Edition|IsActive|DialectBehavior' over SequentialConnector.cs: no edition test; NamedRecordEntry (SequentialIoEmitter) is the only edition site in EmitWrite and is not reached for a file without SELECT WHEN.",
   "behaviour-differs-by-edition": "no",

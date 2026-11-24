@@ -17,7 +17,7 @@
   "rule-id": "1985-SR-VII.4.3.3-4",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 one OPEN statement must accept file-names of mixed organization and access mode, in any mix of INPUT, OUTPUT, I-O and EXTEND groups, with per-file phrases screened against each file's own module, and execute as separate OPEN statements in written order (a failing file does not stop the later ones).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitOpenFileSpec",
