@@ -15,7 +15,6 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 /// in <c>ReplacingMatcher</c>, and the operand pairs are read once, in <c>ReplacingOperandReader</c>, and BOTH statements
 /// ask both, so COPY REPLACING and REPLACE can never disagree about what an operand is or what matches.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class CopyProcessorBoundaryDriftTests
 {
     private static readonly string Preprocessor = TestRepo.Src("WiseOwl.Cobol.Frontend", "Preprocessor");
