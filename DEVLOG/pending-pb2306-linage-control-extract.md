@@ -33,3 +33,19 @@ docs/FILES_DESIGN.md, DOC-A.1-110, DOC-A.1-130 and the §8.3 row name the new ho
 
 **Found on the way.** `SequentialConnector`'s constructor carried the summary of an `IsOpen` property ("True between a
 successful OPEN and the matching CLOSE"); it now describes the constructor's parameters.
+
+**Golden (I11).** The extract restructured the ROLLBACK snapshot of the page, and no test ran a LINAGE file under APPLY
+COMMIT: `conformance-suite/cases/14.9.36-ROLLBACK/pb2306_linage_page_rollback` writes past a page overflow after a
+COMMIT, rolls back, and shows LINAGE-COUNTER back at the COMMIT's 2 and the next record where the rolled-back one was
+(§2023:14.9.36.4 GR3, §2023:13.18.34.4 GR4 and GR7, §2023:14.9.51.4 GR26; DESIGN-runtime-library 2.2.2.7, whose decision
+6 now names `LinageControl`). Witness of GR-14.9.36.4-3.
+
+**Self-review.** One owner of the page, no status and no medium in it; every moved member kept its body; no per-WRITE
+allocation; `LinageValuesConform` is still the one GR6b predicate. The first gate was RED on CITATIONS: the moved comments
+re-surfaced two baselined non-canonical designators and the new code wrote two more; all four are canonical now and the
+citation debt baseline shrank 1,937 to 1,935.
+
+**Gate.** `=== BUILD-LOCAL GATE: GREEN — Conformance 29,372/29,372 ran · Unit 42,988/42,988 ran · RepoDrift 245/245 ran ·
+Characterization up to date … (run 000003-20261124T211930Z) ===`. Linux gate at 360a5989d5: leg unit 43,120/43,120 and
+leg conformance 29,372/29,372 GREEN (the golden included); its verdict is RED only on the selftests leg's
+`scripts/hooks/test_forbidden_commands.py` (398/400 on Linux, 400/400 on Windows; no hook is touched here), a lead.
