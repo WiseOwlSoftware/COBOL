@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.7.4-6",
   "verdict": "CONFORMS",
   "requirement": "Every WRITE, successful or not, must update the I-O status of its file (and so the FILE STATUS item) to the value VII-2 assigns: '00' on success, '48' when not open in output or extend mode, '44' on a RECORD VARYING size violation, and the module's own values for relative and indexed files.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/WriteEmitter.cs#EmitWrite",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write",

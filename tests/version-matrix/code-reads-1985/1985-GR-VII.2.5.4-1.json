@@ -17,10 +17,10 @@
   "rule-id": "1985-GR-VII.2.5.4-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, when a sequential file's control entry has a FILE STATUS clause, every OPEN, CLOSE, READ, WRITE and REWRITE of that file (successful, at end, or failed with a permanent or logic error) stores the two-character I-O status into data-name-1 before any AT END imperative or USE AFTER STANDARD EXCEPTION procedure runs (VII.1.3.5); the witness covers only successful OPEN/WRITE/READ/CLOSE and READ at end.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitSuccessfulTransfer; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitGivingFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitSuccessfulTransfer; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitInputFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitGivingFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
     "switches": "passes ctx.Data.DialectLevel (85) to the runtime FileRegister so the connector's Edition is 85; the status store itself is edition-blind",
     "same-arm-as-latest": true
    },

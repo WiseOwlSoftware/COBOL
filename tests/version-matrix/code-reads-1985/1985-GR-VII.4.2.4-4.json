@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.2.4-4",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, every execution of CLOSE (each form: plain, WITH LOCK, WITH NO REWIND, REEL/UNIT, REEL/UNIT FOR REMOVAL; each file-name of a multi-file CLOSE) updates file-name-1's I-O status to the VII.1.3.5 value: '00' for a successful close, '07' for a NO REWIND / REEL / UNIT / FOR REMOVAL phrase on a non-reel medium, '42' for a file not in the open mode, '30' for a permanent error, with any applicable USE procedure taking the unsuccessful ones.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseNoRewind; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseReelUnit; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MappedCloseCore",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseNoRewind; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseReelUnit; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MappedCloseCore",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",

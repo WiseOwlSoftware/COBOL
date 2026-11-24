@@ -92,7 +92,7 @@ internal static class RecordLayout
     /// <para>⛔ A computation over a HYPOTHETICAL count — a search for the largest count a record length admits, a maximum, a bound — is
     /// NOT an item's size and never asks this: it stays in 64 bits (<see cref="BitLayout.TableBitsAtCount"/>, <see cref="Product"/>,
     /// <see cref="Plus"/>) and, if the run time needs an int, goes through <see cref="SaturatedBound"/> (kb/Work PB5695 review R2-2:
-    /// <c>SequentialIoEmitter.OdoRecordExceedsMaximum</c>'s search reached it and a legal 2023 program crashed the compiler).</para></summary>
+    /// <c>ReadEmitter.OdoRecordExceedsMaximum</c>'s search reached it and a legal 2023 program crashed the compiler).</para></summary>
     public static int ItemSize(long measure) =>
         measure is >= 0 and <= MaxMeasure ? (int)measure
         : throw new InvalidOperationException(

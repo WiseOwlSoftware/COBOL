@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-XIII.3.2.4-2",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 the logical record structure of a report file is implementor-defined and must be the documented determination (DOC-A.1-159): one print line per record, CODE characters then the line, cut at the FD record size, host newline after each line and a form feed in place of it before a new page.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReport; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FlushPendingLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReport; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FlushPendingLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PageFeed",
   "edition-consulted": [],
   "edition-search": "RegisterReport takes an edition and stores it on the connector, where it is read only by DialectBehaviors CloseWithLockLocksFileConnector and the sharing default (FileRegistry.cs:542/554/2000); grep DialectLevel/DialectBehavior in ReportWriter.FlushPendingLine/PageFeed: none",
   "behaviour-differs-by-edition": "no",

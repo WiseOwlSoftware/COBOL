@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.27.4-1",
  "rule-digest": "6cb9246d86be",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenShared; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenShared; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_status_updated",
  "editions": "85,2002,2014,2023",
- "notes": "Four structurally different OPEN outcomes leave four distinct 9.1.13 values: '00' (9.1.13.2 1), '41' (GR2), '35' (9.1.13.6 5), '05' (9.1.13.2 4a)."
+ "notes": "Four structurally different OPEN outcomes leave four distinct 9.1.13 values: '00' (9.1.13.2 1), '41' (GR2), '35' (9.1.13.6 5), '05' (9.1.13.2 4a). retired-witness: src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen (kb/Work PB2326 (the SequentialIoEmitter Extract, DESIGN-architecture-review §8.3): the member moved verbatim to the type that now owns it; the new witness names the same code in its new file)"
 }

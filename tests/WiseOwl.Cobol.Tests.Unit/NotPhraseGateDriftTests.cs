@@ -26,7 +26,7 @@ public sealed class NotPhraseGateDriftTests
     private static readonly Regex RendererCall = new(@"(?<!void\s)\b(EmitNotPhrase|EmitPhrasePair|EmitInvalid)\(([^;{]*);", RegexOptions.Compiled);
     private static readonly Regex HookArgument = new(@"(?<![.\w])hook(?![.\w])", RegexOptions.Compiled);
     private static readonly Regex HookConstruction = new(@"\bnew\s+(\w+\.)?UseHookResult\s*\(|\bdefault\s*\(\s*(\w+\.)?UseHookResult\s*\)", RegexOptions.Compiled);
-    private static readonly string[] IoEmitters = ["KeyedIoEmitter.cs", "SequentialIoEmitter.cs"];
+    private static readonly string[] IoEmitters = ["KeyedIoEmitter.cs", "SequentialIoEmitter.cs", "OpenCloseEmitter.cs", "ReadEmitter.cs", "WriteEmitter.cs"];
 
     private static string[] CodeLines(string file)
     {

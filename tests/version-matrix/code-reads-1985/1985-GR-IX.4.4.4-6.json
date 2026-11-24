@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-IX.4.4.4-6",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, an OPEN of an indexed file in any mode must neither make a record available nor release the record area: after OPEN INPUT/I-O the first READ delivers the first record, a sequential-access REWRITE/DELETE straight after OPEN I-O finds no READ (43), and OPEN OUTPUT/EXTEND followed by CLOSE adds no record. The witness is a sequential-organization program only.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/RuntimeApi.cs#EditionArg",
@@ -30,7 +30,7 @@
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep 'Edition|DialectBehavior' over KeyedConnector.OpenCore, FileConnector.OpenOnceEntered and SequentialIoEmitter.EmitOpen: OpenCore resets the position and attaches the store with no edition test; the only reads are registration and the sharing-facility lock",
+  "edition-search": "grep 'Edition|DialectBehavior' over KeyedConnector.OpenCore, FileConnector.OpenOnceEntered and OpenCloseEmitter.EmitOpen: OpenCore resets the position and attaches the store with no edition test; the only reads are registration and the sharing-facility lock",
   "behaviour-differs-by-edition": "no",
   "witnesses-cover": "part: l1_open_no_first_record exercises a SEQUENTIAL file; the indexed organization (this rule's module) and the I-O mode are not exercised (probed here)",
   "probes": [

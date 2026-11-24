@@ -17,10 +17,10 @@
   "rule-id": "1985-GR-VII.3.2.4-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, each FD associates its file-name with its own file connector (an EXTERNAL FD in two programs with the same connector, a non-external FD a separate connector per program), and an FD whose file-name no SELECT names, or a SELECT with no FD, is refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
     "switches": "passes DialectLevel as the connector's Edition; the connector-per-FD association is the same code",
     "same-arm-as-latest": true
    }

@@ -19,7 +19,7 @@
   "requirement": "No sequential REWRITE (successful, unsuccessful with 43 or 44, after an at end, before any READ, of fixed, varying or OCCURS DEPENDING ON records) changes the file position indicator: the next READ selects the record after the one the last READ chose, or keeps 46 after an at end, or the first record when only OPEN has set it.",
   "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OverwriteInPlace; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RewriteRecordSequential",
   "edition-consulted": [],
-  "edition-search": "grep Edition|Dialect|IsActive over SequentialConnector.cs (the REWRITE region and OverwriteInPlace), FileRegistry.cs RewriteShared/RewriteSharedInStatement (lines 2671-2760) and SequentialIoEmitter.cs#EmitRewrite: no consult. OverwriteInPlace saves and restores the base stream position, and no REWRITE arm writes the read offset or the last-read anchor.",
+  "edition-search": "grep Edition|Dialect|IsActive over SequentialConnector.cs (the REWRITE region and OverwriteInPlace), FileRegistry.cs RewriteShared/RewriteSharedInStatement (lines 2671-2760) and WriteEmitter.cs#EmitRewrite: no consult. OverwriteInPlace saves and restores the base stream position, and no REWRITE arm writes the read offset or the last-read anchor.",
   "behaviour-differs-by-edition": "no",
   "witnesses-cover": "part: l1c25_rewrite_position_unaffected covers a successful REWRITE followed by READ; not exercised: REWRITE before any READ (43), after an at end (43 then 46), an unsuccessful size REWRITE (44), a REWRITE repeated on the same record, variable-length records",
   "probes": [

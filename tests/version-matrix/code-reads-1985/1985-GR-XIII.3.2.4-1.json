@@ -17,10 +17,10 @@
   "rule-id": "1985-GR-XIII.3.2.4-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 each report file's FD gives file-name-1 its own file connector, the one the OPEN, CLOSE and the reports named in its REPORT clause write through (several reports on one FD share it; separate FDs do not).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
     "switches": "passes ctx.Data.DialectLevel into the registered report connector (FileConnector.Edition, which gates DialectBehavior rows such as FileSharingFacility); the association itself is not switched",
     "same-arm-as-latest": true
    },
@@ -30,7 +30,7 @@
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel/IsActive in FileControlBinder.FileSection.cs and SequentialIoEmitter.EmitFileRegistration; the REPORT clause binding and FileRegisterReport path are edition-free",
+  "edition-search": "grep DialectLevel/IsActive in FileControlBinder.FileSection.cs and FileRegistrationEmitter.EmitFileRegistration; the REPORT clause binding and FileRegisterReport path are edition-free",
   "behaviour-differs-by-edition": "no",
   "witnesses-cover": "part: g85_f17_09 covers two report files with separate connectors; two reports on one FD and OPEN EXTEND are not exercised",
   "probes": [

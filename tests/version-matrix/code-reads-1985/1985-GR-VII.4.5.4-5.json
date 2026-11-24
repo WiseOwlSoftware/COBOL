@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.5.4-5",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, after REWRITE record-name-1 FROM identifier-1 completes, identifier-1 (which in 1985 may only be an identifier, not a literal) still holds its content, whatever its class, usage or subscripting, while record-name-1's content is available only under SAME RECORD AREA.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",

@@ -97,7 +97,7 @@ public sealed class InlineEditionComparisonDriftTests
         ["src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CommunicationEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs"] = 1,
-        ["src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs"] = 1,
+        ["src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReadEmitter.cs"] = 1,   // kb/Work PB2326: moved with EmitRead out of SequentialIoEmitter
         ["src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs"] = 6,
         ["src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs"] = 3,
         ["src/WiseOwl.Cobol.Editions/EditionInfo.cs"] = 20,

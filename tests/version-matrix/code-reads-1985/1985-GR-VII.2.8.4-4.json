@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.2.8.4-4",
   "verdict": "CONFORMS",
   "requirement": "At 1985, a sequential file whose entry has no RECORD DELIMITER clause determines the length of each variable-length record on the medium by a method the implementor specifies.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration",
   "edition-consulted": [],
   "edition-search": "grep RecordDelimiter over src (non-generated): no ConstructRegistry construct, no VersionConformancePass visitor, no DialectBehavior; SequentialConnector consults DialectBehavior only for LINAGE; the DialectLevel passed by EmitFileRegistration does not reach framing; RecordFraming.cs has no edition reference",
   "behaviour-differs-by-edition": "no",

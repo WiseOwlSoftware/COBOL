@@ -48,7 +48,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // entries is NOT "a SELECT with no FD", and §2023:13.4.5.3 SR3 makes it legal on this very format — SR7 takes
         // the permission back only for INDEXED. So a legal RELATIVE file written without a level-01 got no
         // connector at all and every verb on it aborted the run unit. The record-less decision now belongs to the
-        // ONE caller (SequentialIoEmitter.EmitFileRegistration), above the organization split, and every FD that
+        // ONE caller (FileRegistrationEmitter.EmitFileRegistration), above the organization split, and every FD that
         // reaches emission carries a record area — §2023:14.9.30.4 GR6's implied description when none was written.
         string name = FileKeyExpr(file), assign = CsLiteral(file.AssignTarget);
         int access = (int)file.AccessMode;   // FileAccessMode ordinals mirror the runtime KeyedAccess enum
@@ -60,7 +60,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         {
             int digits = file.RelativeKeyItem?.Pic?.Digits ?? 0;
             w.Line($"{RuntimeApi.FileRegisterRelative(name, assign, file.RecordWidth, opt, access, digits, vary, ctx.Data.DialectLevel, CsLiteral(file.SelectName))};");
-            SequentialIoEmitter.EmitAreaRegistrations(w, file);   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
+            FileRegistrationEmitter.EmitAreaRegistrations(w, file);   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
             return;
         }
         if (file.PrimeKey is not { } pk || KeySegments(pk, file.FixedFormRecords) is not { } primeKey)
@@ -82,7 +82,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             }
             w.Line($"{RuntimeApi.FileAddAlternateKey(name, args.Key, args.Duplicates, args.Collation, args.Suppress)};");
         }
-        SequentialIoEmitter.EmitAreaRegistrations(w, file);   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
+        FileRegistrationEmitter.EmitAreaRegistrations(w, file);   // §2023:14.9.30.4 GR15 + §2023:13.18.13.4 GR2
     }
 
     /// <summary>One ALTERNATE RECORD KEY's arguments to <see cref="RuntimeApi.FileAddAlternateKey"/> and the byte windows behind <c>Key</c>.</summary>
@@ -255,7 +255,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
                 // operation conflict condition arises, so the governed entry has to own the retrieval and decide
                 // BEFORE it, for EVERY connector — §2023:9.1.16's inaccessibility is not conditioned on the
                 // reading connector's own LOCK MODE clause (kb/Work PB669).
-                string keyImage = SeqIo.RecordAreaSendImage(file) ?? "\"\"";   // the WHOLE area (kb/Work PB5217)
+                string keyImage = SeqIo.Released.RecordAreaSendImage(file) ?? "\"\"";   // the WHOLE area (kb/Work PB5217)
                 string? keyExtents = area is not null ? OperandText.RecordSendExtents(area) : null;
                 var (retryKind, retryAmount) = SeqIo.RenderRetry(rd.Retry);
                 w.Line($"var {st} = {RuntimeApi.FileReadKeyedShared(name, ConnectorKeyIndex(file, rd.KeyIndex), keyImage, SequentialIoEmitter.RuntimeRecordLock(rd.Lock), rd.IgnoringLock ? "true" : "false", retryKind, retryAmount, img, keyExtents)};");
@@ -269,14 +269,14 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // the verdict. The status local is the statement's own, and every later phrase test reads it. The record
             // area therefore HOLDS the landed record after that '34' — an unsuccessful READ's area content is undefined
             // (§2023:14.9.30.4 GR18), so it is within the standard; the area-untouched posture is for the denials that
-            // come BEFORE the landing (a '51', above), and SequentialIoEmitter.EmitRead states the exception.
-            string? tooLong = SeqIo.OdoRecordExceedsMaximum(file);
+            // come BEFORE the landing (a '51', above), and ReadEmitter.EmitRead states the exception.
+            string? tooLong = SeqIo.Read.OdoRecordExceedsMaximum(file);
             if (tooLong is not null)
                 using (w.Block($"if ({tooLong})"))
                     w.Line($"{st} = {RuntimeApi.FileReadExceedsRecordMaximum(name)};   // §2023:9.1.13.6 item 4 b) — the READ is unsuccessful");
             void SuccessSteps()
             {
-                SeqIo.EmitReadLengthStore(file);   // §2023:13.18.43.4 GR15 — the just-read length into DEPENDING
+                SeqIo.Read.EmitReadLengthStore(file);   // §2023:13.18.43.4 GR15 — the just-read length into DEPENDING
                 // §2023:14.9.30.4 GR25 — a sequential READ of a relative file MOVEs the RRN of the record made available
                 // into the RELATIVE KEY data item (MOVE rules — the canonical numeric store path).
                 if (rd.Kind != ReadKind.Random && file.Organization == FileOrganization.Relative
@@ -357,7 +357,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         int id = ctx.Names.NextKeyedSeq();
         string st = $"__kst{id}";
-        string wimg = SeqIo.SentRecordImage(file, wr.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1, PB1907)
+        string wimg = SeqIo.Released.SentRecordImage(file, wr.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1, PB1907)
         // §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): EVERY keyed WRITE routes through the governed entry — single
         // locking releases the connector's prior lock, WITH LOCK locks the record written. Unconditional
         // (kb/Work PB683): only the runtime can see an OPEN's own SHARING phrase (§2023:9.1.15), and it governs
@@ -369,9 +369,9 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // linage-clause — derived from the file model, never a hand-written null here (kb/Work PB673).
         // §2023:14.9.51.4 GR4 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause (kb/Work PB1195): held in a local so the statement and the store after it see the SAME record.
-        string? released = SeqIo.BeginReleasedRecord(file, wr.Record, ref wimg);
-        w.Line($"var {st} = {RuntimeApi.FileWriteShared(name, wimg, lenArg, SequentialIoEmitter.RuntimeRecordLock(wr.Lock), retryKind, retryAmount, SeqIo.LinageArg(file), areaExtents: OperandText.RecordSendExtents(wr.Record))};");
-        SeqIo.EndReleasedRecord(file, wr.Record, released, lenArg, RuntimeApi.FileStatus(name));
+        string? released = SeqIo.Released.BeginReleasedRecord(file, wr.Record, ref wimg);
+        w.Line($"var {st} = {RuntimeApi.FileWriteShared(name, wimg, lenArg, SequentialIoEmitter.RuntimeRecordLock(wr.Lock), retryKind, retryAmount, SeqIo.Registration.LinageArg(file), areaExtents: OperandText.RecordSendExtents(wr.Record))};");
+        SeqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg, RuntimeApi.FileStatus(name));
         // §2023:14.9.51.4 GR29a/GR30 — sequential access (incl. EXTEND): the released RRN is MOVEd into the RELATIVE KEY
         // item during execution of the WRITE.
         if (file.Organization == FileOrganization.Relative && file.AccessMode == FileAccessMode.Sequential
@@ -404,7 +404,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         int id = ctx.Names.NextKeyedSeq();
         string st = $"__kst{id}";
-        string rimg = SeqIo.SentRecordImage(file, rw.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1, PB1907)
+        string rimg = SeqIo.Released.SentRecordImage(file, rw.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1, PB1907)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY keyed REWRITE routes through the governed entry —
         // another connector's lock on the target blocks it (RETRY re-checks, else 51; the record is unrewritten).
         // Unconditional (kb/Work PB683): the OPEN's own SHARING phrase (§2023:9.1.15) is invisible here, and the
@@ -413,9 +413,9 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         string lenArg = SeqIo.VaryingLengthArg(file) ?? "-1";
         // §2023:14.9.35.4 GR6 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause (kb/Work PB1195): held in a local so the statement and the store after it see the SAME record.
-        string? released = SeqIo.BeginReleasedRecord(file, rw.Record, ref rimg);
+        string? released = SeqIo.Released.BeginReleasedRecord(file, rw.Record, ref rimg);
         w.Line($"var {st} = {RuntimeApi.FileRewriteShared(name, rimg, lenArg, SequentialIoEmitter.RuntimeRecordLock(rw.Lock), retryKind, retryAmount, OperandText.RecordSendExtents(rw.Record))};");
-        SeqIo.EndReleasedRecord(file, rw.Record, released, lenArg, RuntimeApi.FileStatus(name));
+        SeqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg, RuntimeApi.FileStatus(name));
         SeqIo.EmitStoreFileStatus(file);
         var hook = SeqIo.EmitUseHook(file, "REWRITE", invalidKeyHandled: rw.InvalidKey?.Invalid is not null);
         SeqIo.EmitInvalid(st, rw.InvalidKey, hook);
@@ -445,7 +445,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // GR3 — multi-01 FDs share one area; a READ makes the record available in the WHOLE area, so a shorter Records[0] must not
         // truncate the splice — RL106A's 56/102-char pair left a stale tail).
         Place? area = places.RecordArea(file);
-        string image = SeqIo.RecordAreaSendImage(file) ?? "\"\"";   // the WHOLE area (kb/Work PB5217)
+        string image = SeqIo.Released.RecordAreaSendImage(file) ?? "\"\"";   // the WHOLE area (kb/Work PB5217)
         string? areaExtents = area is not null ? OperandText.RecordSendExtents(area) : null;
         int id = ctx.Names.NextKeyedSeq();
         string st = $"__kst{id}";
@@ -559,7 +559,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             string len = sta.Length is { } le
                 ? StartLength(num.LandedAmount(num.Render(le, ReceiverContext.None)), natBytes)
                 : RuntimeApi.StartKeyLengthWidth(sta.NamedKey?.ByteWidth ?? sta.Operand!.Item.ByteWidth);
-            string areaImage = SeqIo.RecordAreaSendImage(file) ?? "\"\"";   // THE ONE record-area channel, the WHOLE area (kb/Work PB327, PB5217)
+            string areaImage = SeqIo.Released.RecordAreaSendImage(file) ?? "\"\"";   // THE ONE record-area channel, the WHOLE area (kb/Work PB327, PB5217)
             string? areaExtents = places.RecordArea(file) is { } extentArea
                 ? OperandText.RecordSendExtents(extentArea) : null;   // its extent table (D-FRA (v); kb/Work PB1053)
             w.Line($"var {st} = {RuntimeApi.FileStartIndexed(name, ConnectorKeyIndex(file, sta.KeyIndex), CsLiteral(sta.Op), areaImage, len, areaExtents)};");

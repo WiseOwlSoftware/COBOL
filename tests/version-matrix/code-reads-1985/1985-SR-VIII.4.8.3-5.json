@@ -17,7 +17,7 @@
   "rule-id": "1985-SR-VIII.4.8.3-5",
   "verdict": "CONFORMS",
   "requirement": "At 85 one USE statement may reference, explicitly by file-name list or implicitly through INPUT, OUTPUT, I-O or EXTEND, files of different organizations (sequential, relative, indexed) and access modes (sequential, random, dynamic), and the one procedure must run for each referenced file's qualifying condition.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUseStatement",

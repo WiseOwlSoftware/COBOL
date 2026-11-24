@@ -34,9 +34,9 @@
   record it replaces is unsuccessful, `'44'` (§2023:14.9.35.4 GR16, PB1168), so no byte is sent; (4) an out-of-line
   record-name-1 (D-FRA: a variable-length group, a dynamic-length or pointer-class record) has no window over the
   area, so it is sent at its own image and the positions past it are spaces. The predicate is
-  `FileModel.TransfersPastRecord`, asked by the one image helper `SequentialIoEmitter.SentRecordImage` for the
+  `FileModel.TransfersPastRecord`, asked by the one image helper `ReleasedRecordEmitter.SentRecordImage` for the
   sequential and the keyed WRITE and REWRITE emitters; the runtime's `FileConnector.Stored` cuts the image to the
-  transferred length or pads it, unchanged. **The area is read WHOLE** (`SequentialIoEmitter.RecordAreaSendImage`,
+  transferred length or pads it, unchanged. **The area is read WHOLE** (`ReleasedRecordEmitter.RecordAreaSendImage`,
   kb/Work PB5217): when the widest record holds an OCCURS DEPENDING ON table, that table's DEPENDING item sizes that
   record (§2023:13.18.43.4 GR13c), never the area or another record, so a shorter record-name-1 is followed by the
   area's positions up to the transferred length, and an OCCURS DEPENDING record-name-1 below its maximum transfers
@@ -67,7 +67,7 @@
   content of the bytes that extend beyond the end of record-name-1 are undefined."` → OK 6). The sort-merge file with no
   RECORD clause is the implied Format 1 of D-FRA, whose integer-1 is the largest record description entry's size
   (§2023:13.18.43.4 GR5a), so `RELEASE A` of a 4-byte description A beside a 10-byte B releases 10 bytes — A's four
-  followed by the area's last six, which are B's — through the same helper (`SequentialIoEmitter.SentRecordImage`) and the
+  followed by the area's last six, which are B's — through the same helper (`ReleasedRecordEmitter.SentRecordImage`) and the
   same predicate (`FileModel.TransfersPastRecord`); an SD with a DEPENDING ON item releases that many bytes of the same
   image. Before PB322 F a RELEASE sent record-name-1's own size, so ONE SD held records of two sizes and a GIVING file
   received `AAAA` followed by spaces. Pinned by `conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd`.

@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-IX.3.2.4-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, each indexed FD associates its file-name with a file connector of its own, so two file-names (even ASSIGNed to one physical file) open, position and fail independently.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitFileRegistration; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterIndexed",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
@@ -25,7 +25,7 @@
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep DialectLevel in SequentialIoEmitter.cs#EmitFileRegistration (only the report-file registration passes it) and KeyedIoEmitter.cs",
+  "edition-search": "grep DialectLevel in FileRegistrationEmitter.cs#EmitFileRegistration (only the report-file registration passes it) and KeyedIoEmitter.cs",
   "behaviour-differs-by-edition": "no",
   "witnesses-cover": "part: g85_f17_08 covers two FDs on different physical files; not covered: two FDs on one physical file open at once, a failed OPEN on one connector beside open ones",
   "probes": [

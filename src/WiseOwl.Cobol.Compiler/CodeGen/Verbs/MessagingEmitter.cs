@@ -17,7 +17,7 @@ using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
 /// <see cref="OperandText.RecordAreaExtents"/>, decided by the same predicate. A function or method value (SEND's identifier-1 may be one) has no record area and
 /// sends its operand text.</item>
 /// <item>RECEIVE stores the message by the receiving inverse a READ uses, arm for arm: an out-of-line identifier-1 (a variable-length group, a dynamic-length item)
-/// through <see cref="SequentialIoEmitter.EmitOutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.EmitImageInto"/>, left-justified and space-filled as a group
+/// through <see cref="ReadEmitter.EmitOutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.EmitImageInto"/>, left-justified and space-filled as a group
 /// move is (§2023:14.9.25.4). data-name-2 takes the length through the ordinary numeric store (<see cref="ArithmeticEmitter.StoreArith"/>) and data-name-1 takes the tag.</item>
 /// <item>⛔ THE EXCEPTION CONDITION IS THE RUNTIME'S, THE SELECTION THE SITE'S. <c>AsyncMessaging</c> sets the condition to exist when the statement's own
 /// <see cref="IProfiledStatement.CheckingProfile"/> enables it; the site then takes the §2023:14.6.13.1.3 / §2023:14.6.13.1.4 path over the raised name
@@ -80,7 +80,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             // §2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the message" - the sender's storage positions, verbatim, stored as a record area is
             // (a tag's positions decode as a file record's do, DOC-A.1-212). An elementary tag is its 8 positions of the message.
             if (FileModel.IsOutOfLineRecord(n.Into.Item) && !SlotWindow.CarriedBySlot(n.Into.Item))
-                seqIo.EmitOutOfLineInto(n.Into, image, $"{m}.Extents", fixedForm: false);
+                seqIo.Read.EmitOutOfLineInto(n.Into, image, $"{m}.Extents", fixedForm: false);
             else if (!SlotWindow.CarriedBySlot(n.Into.Item))
                 seqIo.EmitImageInto(n.Into, image, storesIntoOwnItem: false);
             else

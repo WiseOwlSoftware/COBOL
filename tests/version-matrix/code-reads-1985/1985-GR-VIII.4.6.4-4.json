@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VIII.4.6.4-4",
   "verdict": "CONFORMS",
   "requirement": "After a successful REWRITE of a relative file the record need not remain in the record area, except that when the file is named in a SAME RECORD AREA clause the released record stays available in the area and as a record of every other file in that clause.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea",
   "edition-consulted": [],
   "edition-search": "grep Edition|DialectLevel|DialectBehavior|IsActive over SequentialIoEmitter.cs (only NamedRecordEntry and the registrations, not on this path), KeyedIoEmitter.cs (only EmitRegistration) and FileModel.cs#OutOfLineRecordsOfArea/SameRecordAreaPeers: the SAME RECORD AREA sharing is one backing at every edition, and the out-of-line store is emitted on the same compile-time test.",
   "behaviour-differs-by-edition": "no",

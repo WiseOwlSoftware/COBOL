@@ -737,7 +737,7 @@ public sealed class FileModel
 
     /// <summary>The RESERVE clause's integer-1 (ISO §2023:12.4.5.14), or null when the entry writes no RESERVE clause.
     /// It has two readers: the connector's input-output area count (§2023:12.4.5.14.3 GR1 — "the number of input-output
-    /// areas allocated is equal to the value of integer-1"; <c>SequentialIoEmitter.EmitReserveRegistration</c>,
+    /// areas allocated is equal to the value of integer-1"; <c>FileRegistrationEmitter.EmitReserveRegistration</c>,
     /// kb/Work PB643), and the external file connector's entry identity, which §2023:12.4.5.3 GR1d makes include "The
     /// same value for integer-1 in the RESERVE clause" (<c>FileEntryIdentity.Of</c>, kb/Work PB1079).</summary>
     public int? ReserveAreas { get; set; }
@@ -916,7 +916,7 @@ public sealed class FileModel
     /// the indexed key registration (<c>KeyedIoEmitter.KeyWindow</c>: the key sits at ONE position, its fixed-form offset);
     /// the WRITE side needs no answer, because a fixed-type connector applies the form to every record it is sent with
     /// its layout's extent table, and a REWRITE's record-name-1 size is <see cref="MaxRecordSize"/>
-    /// (<c>SequentialIoEmitter.RewriteLengthArg</c>).</summary>
+    /// (<c>WriteEmitter.RewriteLengthArg</c>).</summary>
     public bool FixedFormRecords =>
         !IsSortMerge && Varying is null && RecordContains is not null && Records.Any(IsVariableLengthRecord);
 

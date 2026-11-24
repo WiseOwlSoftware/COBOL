@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.3.8.4-9",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, when RECORD VARYING ... DEPENDING ON data-name-1 is written, no DELETE, RELEASE, REWRITE, START or WRITE (successful or not) and no unsuccessful READ or RETURN changes data-name-1, for every organization and access mode; only a successful READ/RETURN stores the length (GR11).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReadLengthStore; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingDepending; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReadEmitter.cs#EmitReadLengthStore; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingDepending; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs",
   "edition-consulted": [],
   "edition-search": "The DEPENDING item is written only by EmitReadLengthStore (called inside the success block of the sequential READ and KeyedIoEmitter's SuccessSteps) and by the RETURN success block in SortEmitter (line 798); output verbs only read it through VaryingLengthArg. Grepped DialectLevel|DialectBehavior|EditionContext in those emitter members: no edition branch on this path.",
   "behaviour-differs-by-edition": "no",

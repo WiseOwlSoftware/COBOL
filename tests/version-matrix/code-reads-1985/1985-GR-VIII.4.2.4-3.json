@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VIII.4.2.4-3",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 every CLOSE of a relative file (plain or WITH LOCK, successful or not) must update the file's I-O status with a value from the relative I-O status list (§1985:VIII.1.3.4): 00 on success, 42 for a file not in the open mode, 30 for a permanent error, and the value must be visible in the FILE STATUS item and to an applicable USE procedure.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MappedCloseCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#MappedCloseCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitClose",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
@@ -30,7 +30,7 @@
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition/DialectBehavior in FileConnector.Close, FileRegistry CloseCell/CloseByFormat and SequentialIoEmitter.EmitClose; the status-setting path consults no edition. The 07 status (CloseUnit/PhrasesIgnored cells) is unreachable for a relative file because BindClose refuses REEL/UNIT/NO REWIND on a non-sequential file (COBOL1693), matching the 1985 relative status list, which has no 07.",
+  "edition-search": "grep Edition/DialectBehavior in FileConnector.Close, FileRegistry CloseCell/CloseByFormat and OpenCloseEmitter.EmitClose; the status-setting path consults no edition. The 07 status (CloseUnit/PhrasesIgnored cells) is unreachable for a relative file because BindClose refuses REEL/UNIT/NO REWIND on a non-sequential file (COBOL1693), matching the 1985 relative status list, which has no 07.",
   "behaviour-differs-by-edition": "no: the statuses a relative CLOSE sets are the same at every edition; WITH LOCK itself is gone at 2023.",
   "witnesses-cover": "part: pb141_close_forms and pb140_close_status are sequential; the relative organization, the USE procedure seeing the status, CLOSE WITH LOCK's status and the optional-file CLOSE are exercised by this slice's probes; 30 (a failing medium) is not probed",
   "probes": [
@@ -73,7 +73,7 @@
   "observed": "",
   "known_note": "",
   "location-remarks": {
-   "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose": "EmitStoreFileStatus, EmitUseHook"
+   "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitClose": "EmitStoreFileStatus, EmitUseHook"
   }
  },
  "refuter": {

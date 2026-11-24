@@ -97,7 +97,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 using (w.Block("if (!__filesRegistered)"))
                 {
                     w.Line("__filesRegistered = true;");
-                    seqIo.EmitFileRegistration(w);
+                    seqIo.Registration.EmitFileRegistration(w);
                 }
                 // Report engines construct AFTER the registration block (hazard: the report FD must be
                 // registered before the engine's first write — REPORT_WRITER_DESIGN §4; ordering

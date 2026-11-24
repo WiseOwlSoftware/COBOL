@@ -43,7 +43,7 @@
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectBehaviors./Edition/CobolVersion in FileRegistry.cs, FileConnector.cs, KeyedConnector.cs, IndexedConnector.cs, SequentialIoEmitter.cs#EmitClose and VersionConformancePass.cs: the plain CLOSE path (SequentialIoEmitter#EmitClose -> FileRegistry#CloseByFormat/#CloseCell -> FileConnector#Close -> KeyedConnector#CloseCore) consults no edition; only the WITH LOCK arm does.",
+  "edition-search": "grep DialectBehaviors./Edition/CobolVersion in FileRegistry.cs, FileConnector.cs, KeyedConnector.cs, IndexedConnector.cs, OpenCloseEmitter.cs#EmitClose and VersionConformancePass.cs: the plain CLOSE path (SequentialIoEmitter#EmitClose -> FileRegistry#CloseByFormat/#CloseCell -> FileConnector#Close -> KeyedConnector#CloseCore) consults no edition; only the WITH LOCK arm does.",
   "behaviour-differs-by-edition": "no for a plain CLOSE; after CLOSE WITH LOCK the 85 lock is on the physical file (every file-name gets '38'), from 2002 on the connector",
   "witnesses-cover": "part: pb140_close_status (sequential) reopens the same file-name; an indexed file and a second file-name of the same physical file are not exercised",
   "probes": [

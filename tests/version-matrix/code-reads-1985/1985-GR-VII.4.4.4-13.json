@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.4.4-13",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 a sequential READ of a record shorter than the file's minimum size leaves the area right of it undefined and one longer than the maximum is truncated on the right to the maximum; in both cases the READ is successful (AT END not taken) and the I-O status is 04 (VII.1.3.5 GRL2.1 b), for Format 1, 2 and 3 files and READ INTO.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordLengthConflicts; src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordLengthShortLong; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#OdoRecordExceedsMaximum",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordLengthConflicts; src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordLengthShortLong; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMin; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#VaryMax; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReadEmitter.cs#OdoRecordExceedsMaximum",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause",
@@ -25,7 +25,7 @@
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#OdoRecordExceedsMaximum",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReadEmitter.cs#OdoRecordExceedsMaximum",
     "switches": "the 2023-only permanent error for a read record whose ODO count exceeds the maximum: below 2023 the READ stays plain success",
     "same-arm-as-latest": false
    }

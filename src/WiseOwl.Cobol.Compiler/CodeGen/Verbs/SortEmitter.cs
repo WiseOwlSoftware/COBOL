@@ -165,7 +165,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     /// <c>TO</c>-only entry names a file by a source constant (GR3 a) and cannot fail, so it emits nothing.</summary>
     private void EmitAssociation(FileModel sd, Transfer tx)
     {
-        var (assign, dynamic) = seqIo.ExecutingAssignment(sd);
+        var (assign, dynamic) = seqIo.Registration.ExecutingAssignment(sd);
         if (!dynamic) return;
         ctx.Writer.Line($"if (!{RuntimeApi.SortAssociationMade(assign)}) goto {tx.EndLabel};   // §2023:12.4.5.3 GR3b — the association cannot be made: the statement is unsuccessful (DOC-A.1-73)");
         tx.Terminable = true;
@@ -275,9 +275,9 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // so the DEPENDING ON item has a value to judge, and a count that makes the record too long ends the
             // retrieval with '34'. The loop's exit then reads that status as the as-if READ's, and §2023:9.1.13.1's fatal
             // default (the one table, RuleFor) terminates the statement. A file with no such record pays nothing.
-            if (seqIo.OdoRecordExceedsMaximum(input) is { } tooLong)
+            if (seqIo.Read.OdoRecordExceedsMaximum(input) is { } tooLong)
             {
-                seqIo.EmitImplicitReadLanding(input, tmp);
+                seqIo.Read.EmitImplicitReadLanding(input, tmp);
                 using (w.Block($"if ({tooLong})"))
                 {
                     w.Line($"{RuntimeApi.FileReadExceedsRecordMaximum(f)};   // §2023:9.1.13.6 item 4 b) — the as-if READ is unsuccessful");
@@ -352,9 +352,9 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     private void EmitInputClose(FileModel input, Transfer tx)
     {
         string f = FileKeyExpr(input);
-        // The as-if CLOSE is THE ONE CLOSE an explicit CLOSE is (SequentialIoEmitter.EmitCloseStatement), offered to the
+        // The as-if CLOSE is THE ONE CLOSE an explicit CLOSE is (OpenCloseEmitter.EmitCloseStatement), offered to the
         // transfer's own hook: no AT END phrase exists on a CLOSE, so nothing takes precedence over its declarative (kb/Work PB5261).
-        seqIo.EmitCloseStatement(input, BoundCloseKind.Normal,
+        seqIo.OpenClose.EmitCloseStatement(input, BoundCloseKind.Normal,
             useProcedures: () => EmitTransferHook(input, RuntimeApi.FileStatus(f), TransferIo.UsingClose, tx));
     }
 
@@ -415,7 +415,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             if (!output.RecordSizeVaries && output.Organization != FileOrganization.LineSequential)
                 w.Line($"{tmp} = {RuntimeApi.SortFillTo(tmp, $"{output.RecordWidth}", RuntimeApi.ShortRecordFillNational(output, f, tmp), RuntimeApi.SortLastReturnedExtents(sdLit))};   // GR16 / MERGE GR13 — the short-record fill");
             // The returned record is written with the extent table it was released with (D-FRA (v); kb/Work PB1053).
-            w.Line($"string {ws} = {RuntimeApi.FileWriteShared(f, tmp, "-1", "FileRecordLock.None", "FileRetryKind.None", "0", seqIo.LinageArg(output), areaExtents: RuntimeApi.SortLastReturnedExtents(sdLit), nationalRecord: output.RecordAreaIsNational)};   // implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)");
+            w.Line($"string {ws} = {RuntimeApi.FileWriteShared(f, tmp, "-1", "FileRecordLock.None", "FileRetryKind.None", "0", seqIo.Registration.LinageArg(output), areaExtents: RuntimeApi.SortLastReturnedExtents(sdLit), nationalRecord: output.RecordAreaIsNational)};   // implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)");
             // ⛔ EACH as-if WRITE owes its OWN status store and its OWN hook (kb/Work PB837, the GIVING twin of the
             // USING retrieval; kb/Work PB749): GR15's closing paragraph performs the implicit functions "such that any
             // associated USE AFTER EXCEPTION/ERROR procedures are executed", and the write has no phrase that could
@@ -445,8 +445,8 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             }
             EmitSuccessfulTransferHook(output, ws, TransferIo.GivingWrite, tx, otherwise: true);
         }
-        // The as-if CLOSE (GR15 c) / MERGE GR12 c)): THE ONE CLOSE (SequentialIoEmitter.EmitCloseStatement), with the transfer's hook.
-        seqIo.EmitCloseStatement(output, BoundCloseKind.Normal,
+        // The as-if CLOSE (GR15 c) / MERGE GR12 c)): THE ONE CLOSE (OpenCloseEmitter.EmitCloseStatement), with the transfer's hook.
+        seqIo.OpenClose.EmitCloseStatement(output, BoundCloseKind.Normal,
             useProcedures: () => EmitTransferHook(output, RuntimeApi.FileStatus(f), TransferIo.GivingClose, tx));
         if (tx.Bypassed) w.Line($"{tx.BypassLabel}: ;   // MERGE GR12 a) — the bypassed file's processing ends here");
         tx.BypassLabel = null;
@@ -486,9 +486,9 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         string f = FileKeyExpr(file);
         // §2023:12.4.5.3 GR3 names SORT and MERGE beside OPEN, so the implicit open associates with the file the
         // ELEMENT EXECUTING THE SORT/MERGE names — its own ASSIGN specification and LINAGE operands (PB673).
-        string elementArgs = seqIo.ExecutingElementArgs(file);
+        string elementArgs = seqIo.Registration.ExecutingElementArgs(file);
         // "In the process of being opened" for the whole as-if OPEN, its USE procedure included (kb/Work PB5200).
-        using (seqIo.EmitOpenScope(file, mode))
+        using (seqIo.OpenClose.EmitOpenScope(file, mode))
         {
             if (sharing is { } sm)
             {
@@ -639,7 +639,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     /// execution of a CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE statement"; §2023:12.4.5.8.4 GR1), and a
     /// status that is not '00' is EC-I-O-WARNING (§2023:9.1.13.1: "Any I-O status associated with an unsuccessful completion
     /// or a nonzero successful completion is associated with an exception condition"), offered to the hook the explicit
-    /// verb offers on its success arm (<c>SequentialIoEmitter.EmitRead</c>, kb/Work PB1382). The store is per record
+    /// verb offers on its success arm (<c>ReadEmitter.EmitRead</c>, kb/Work PB1382). The store is per record
     /// and only for a file with a FILE STATUS clause; the hook is emitted only where an EC-I-O name is enabled
     /// (<c>EmitUseHook</c>'s own <c>successArm</c> predicate, which this method asks first so the guard and the hook
     /// cannot disagree), behind one status test, so a clean transfer of a file with neither pays nothing.</summary>
@@ -703,7 +703,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
     /// DEPENDING-ON characters (§2023:13.18.43.4 GR13 — the current value of the data item names the released length);
     /// a fixed SD releases its ONE record size — the largest record description's (the implied Format 1,
     /// §2023:13.18.43.4 GR5a; kb/Work PB322 F) — so a shorter record description sends the record AREA's image
-    /// (<see cref="SequentialIoEmitter.SentRecordImage"/>, D-WRT1): §2023:14.9.32.4 GR6 leaves the bytes past the end of
+    /// (<see cref="ReleasedRecordEmitter.SentRecordImage"/>, D-WRT1): §2023:14.9.32.4 GR6 leaves the bytes past the end of
     /// record-name-1 undefined (Annex A.2 item 45), and the area's content is the determination.</summary>
     public void EmitRelease(BoundRelease rl)
     {
@@ -716,7 +716,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         bool carriesSlots = HoldsSlots(rl.Record.Item);
         string image = carriesSlots
             ? OperandText.AsStorageImage(rl.Record, "RELEASE record image of", transfer: true)
-            : seqIo.SentRecordImage(rl.File, rl.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1 and PB322 F)
+            : seqIo.Released.SentRecordImage(rl.File, rl.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1 and PB322 F)
         string? slots = carriesSlots ? PlaceRenderer.GroupLeaves(rl.Record) : null;
         // §2023:13.18.43.4 GR14b / GR19 b): a size outside the record range is EC-SORT-MERGE-RELEASE and the RELEASE
         // is unsuccessful — the runtime's test, before the release (kb/Work PB1036); at COBOL-85 it is unsuccessful with
@@ -724,7 +724,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         var (min, max) = RecordRange(rl.Varying, rl.RecordWidth);
         // §2023:14.9.32.4 GR3 — the released record is also available as a record of the other files of a SAME RECORD AREA
         // clause (kb/Work PB1195): held in a local so the statement and the store after it see the SAME record.
-        string? released = seqIo.BeginReleasedRecord(rl.File, rl.Record, ref image);
+        string? released = seqIo.Released.BeginReleasedRecord(rl.File, rl.Record, ref image);
         string call, length;
         if (rl.Varying is { Depending: { } dep })
         {
@@ -748,7 +748,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         if (released is null) { w.Line($"{call};"); return; }
         // The statement's own success (it returns whether the record reached the sort file) gates the store.
         using (w.Block($"if ({call})"))
-            seqIo.EmitReleasedRecordAlsoAvailable(rl.File, rl.Record, RuntimeApi.FileReleasedRecord(released, length),
+            seqIo.Released.EmitReleasedRecordAlsoAvailable(rl.File, rl.Record, RuntimeApi.FileReleasedRecord(released, length),
                 OperandText.RecordSendExtents(rl.Record));
     }
 

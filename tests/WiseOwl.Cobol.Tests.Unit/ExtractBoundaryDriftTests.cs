@@ -48,6 +48,13 @@ public sealed class ExtractBoundaryDriftTests
         { "PB2330", "ConditionRenderer", "WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs" },
         { "PB2330", "MembershipRenderer", "WiseOwl.Cobol.Compiler/CodeGen/Emit/MembershipRenderer.cs" },
         { "PB2330", "ClassConditionRenderer", "WiseOwl.Cobol.Compiler/CodeGen/Emit/ClassConditionRenderer.cs" },
+        // PB2326: SequentialIoEmitter (R0-0031).
+        { "PB2326", "SequentialIoEmitter", "WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs" },
+        { "PB2326", "OpenCloseEmitter", "WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs" },
+        { "PB2326", "ReadEmitter", "WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReadEmitter.cs" },
+        { "PB2326", "WriteEmitter", "WiseOwl.Cobol.Compiler/CodeGen/Verbs/WriteEmitter.cs" },
+        { "PB2326", "ReleasedRecordEmitter", "WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs" },
+        { "PB2326", "FileRegistrationEmitter", "WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs" },
     };
 
     private static IEnumerable<string> SourceFiles(string root) =>
@@ -144,5 +151,31 @@ public sealed class ExtractBoundaryDriftTests
                       where o.Site.IsMatch(code) && f != o.Owner
                       select $"{f}: {o.Site} belongs to {o.Owner}").ToList();
         Assert.True(strays.Count == 0, "a condition renderer part holds another's work (kb/Work PB2330):\n" + string.Join("\n", strays));
+    }
+
+    /// <summary>PB2326's seam: one emitter per statement leaf, the shared I-O services in <c>SequentialIoEmitter</c>. Among the
+    /// sequential I-O emitter's six files, only <c>SequentialIoEmitter.cs</c> builds the post-status USE hook and stores the FILE
+    /// STATUS (every verb, sequential or keyed, asks those two there), and each verb's entry is declared by its own part.</summary>
+    [Fact]
+    public void TheSequentialIoEmitters_EmitOneLeafEach_AndShareTheStatusServices()
+    {
+        string verbs = Path.Combine(CompilerRoot, "CodeGen", "Verbs");
+        string[] family = ["SequentialIoEmitter.cs", "OpenCloseEmitter.cs", "ReadEmitter.cs", "WriteEmitter.cs", "ReleasedRecordEmitter.cs",
+            "FileRegistrationEmitter.cs"];
+        var owners = new (Regex Site, string Owner)[]
+        {
+            (new(@"\bUseHookResult\s+EmitUseHook\("), "SequentialIoEmitter.cs"),
+            (new(@"\bvoid\s+EmitStoreFileStatus\("), "SequentialIoEmitter.cs"),
+            (new(@"\bvoid\s+(EmitOpen|EmitClose|EmitCloseStatement|EmitUnlock)\("), "OpenCloseEmitter.cs"),
+            (new(@"\bvoid\s+EmitRead\("), "ReadEmitter.cs"),
+            (new(@"\bvoid\s+(EmitWrite|EmitRewrite)\("), "WriteEmitter.cs"),
+            (new(@"\bvoid\s+EmitFileRegistration\("), "FileRegistrationEmitter.cs"),
+        };
+        var strays = (from f in family
+                      let code = CodeOf(Path.Combine(verbs, f))
+                      from o in owners
+                      where o.Site.IsMatch(code) && f != o.Owner
+                      select $"{f}: {o.Site} belongs to {o.Owner}").ToList();
+        Assert.True(strays.Count == 0, "a sequential I-O emitter part holds another's work (kb/Work PB2326):\n" + string.Join("\n", strays));
     }
 }

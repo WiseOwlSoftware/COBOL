@@ -17,7 +17,7 @@
   "rule-id": "1985-SR-IX.4.2.3-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 the compiler must accept, and run as one CLOSE per file, a CLOSE statement whose file-names name files of different organizations (indexed, relative, sequential) and different access modes (sequential, random, dynamic), each with the phrase its own module allows (WITH LOCK on indexed and relative files; NO REWIND, REEL/UNIT or WITH LOCK on sequential files).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitCloseStatement",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitClose; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitCloseStatement",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCloseOption",
