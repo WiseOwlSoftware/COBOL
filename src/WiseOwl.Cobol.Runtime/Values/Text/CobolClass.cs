@@ -73,11 +73,7 @@ public static class CobolClass
     public static bool IsAlphabeticUpper(string? s, Globalization.LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "class condition ALPHABETIC-UPPER under the CHARACTER CLASSIFICATION", "ISO §2023:8.8.4.4.4 GR3 d1 / §2023:12.3.6.4 GR7b");
-        if (facts is null || !facts.HasCultureData) return IsAlphabeticUpper(s);
-        if (string.IsNullOrEmpty(s)) return false;
-        foreach (var r in s.EnumerateRunes())
-            if (!System.Text.Rune.IsLetter(r) || !(System.Text.Rune.IsUpper(r) || (r.IsBmp && facts.TextInfo.ToLower((char)r.Value) != (char)r.Value))) return false;
-        return true;
+        return facts is null || !facts.HasCultureData ? IsAlphabeticUpper(s) : AreLettersOfCase(s, facts, upper: true);
     }
 
     /// <summary>ALPHABETIC-LOWER under a classification locale (§2023:8.8.4.4.4 GR3 c1 — the POSIX <c>lower</c> class): a letter
@@ -85,10 +81,25 @@ public static class CobolClass
     public static bool IsAlphabeticLower(string? s, Globalization.LocaleFacts? facts)
     {
         facts = facts?.Require(LocaleCategory.Ctype, "class condition ALPHABETIC-LOWER under the CHARACTER CLASSIFICATION", "ISO §2023:8.8.4.4.4 GR3 c1 / §2023:12.3.6.4 GR7b");
-        if (facts is null || !facts.HasCultureData) return IsAlphabeticLower(s);
+        return facts is null || !facts.HasCultureData ? IsAlphabeticLower(s) : AreLettersOfCase(s, facts, upper: false);
+    }
+
+    /// <summary>The one membership rule of ALPHABETIC-UPPER and ALPHABETIC-LOWER under a classification locale (§2023:8.8.4.4.4
+    /// GR3 d1 and c1, the POSIX <c>upper</c> and <c>lower</c> classes; kb/Work PB2161): <paramref name="s"/> is non-empty and every
+    /// character is a letter that is of the asked case, or one the locale's case mapping takes to something else in the
+    /// other direction (the round-trip test: Turkish dotted/dotless I under <c>tr</c>).</summary>
+    private static bool AreLettersOfCase(string? s, Globalization.LocaleFacts facts, bool upper)
+    {
         if (string.IsNullOrEmpty(s)) return false;
         foreach (var r in s.EnumerateRunes())
-            if (!System.Text.Rune.IsLetter(r) || !(System.Text.Rune.IsLower(r) || (r.IsBmp && facts.TextInfo.ToUpper((char)r.Value) != (char)r.Value))) return false;
+        {
+            if (!System.Text.Rune.IsLetter(r)) return false;
+            bool ofCase = upper ? System.Text.Rune.IsUpper(r) : System.Text.Rune.IsLower(r);
+            if (ofCase) continue;
+            if (!r.IsBmp) return false;
+            char c = (char)r.Value;
+            if ((upper ? facts.TextInfo.ToLower(c) : facts.TextInfo.ToUpper(c)) == c) return false;
+        }
         return true;
     }
 
