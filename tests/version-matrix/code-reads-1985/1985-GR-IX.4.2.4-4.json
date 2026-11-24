@@ -43,7 +43,7 @@
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectBehaviors./Edition/CobolVersion in FileRegistry.cs, FileConnector.cs, KeyedConnector.cs, IndexedConnector.cs, OpenCloseEmitter.cs#EmitClose and VersionConformancePass.cs: the plain CLOSE path (SequentialIoEmitter#EmitClose -> FileRegistry#CloseByFormat/#CloseCell -> FileConnector#Close -> KeyedConnector#CloseCore) consults no edition; only the WITH LOCK arm does.",
+  "edition-search": "grep DialectBehaviors./Edition/CobolVersion in FileRegistry.cs, FileConnector.cs, KeyedConnector.cs, IndexedConnector.cs, SequentialIoEmitter.cs#EmitClose and VersionConformancePass.cs: the plain CLOSE path (SequentialIoEmitter#EmitClose -> FileRegistry#CloseByFormat/#CloseCell -> FileConnector#Close -> KeyedConnector#CloseCore) consults no edition; only the WITH LOCK arm does.",
   "behaviour-differs-by-edition": "no",
   "witnesses-cover": "part: pb140_close_status's OPTIONAL file is sequential; no witness closes an absent optional INDEXED file",
   "probes": [

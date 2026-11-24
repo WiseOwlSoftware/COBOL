@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.7.4-4",
   "verdict": "CONFORMS",
   "requirement": "After a WRITE ... FROM identifier-1, the content of identifier-1 must be unchanged and available for every operand class 1985 allows there (an identifier only: group, elementary, numeric, edited, another file's record), while record-name-1 follows GR2 (available only through SAME RECORD AREA).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/WriteEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordFromPhrase",
@@ -25,7 +25,7 @@
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#NamedRecordEntry",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#NamedRecordEntry",
     "switches": "SELECT WHEN record selection; not reached for a 1985 file",
     "same-arm-as-latest": true
    }

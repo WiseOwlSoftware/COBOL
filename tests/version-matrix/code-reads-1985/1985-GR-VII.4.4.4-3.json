@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.4.4-3",
   "verdict": "CONFORMS",
   "requirement": "Every execution of a sequential READ, successful or not, sets the file's I-O status to the 1985 value for its outcome (00, 04 length conflict, 10 at end or first read of an absent optional file, 46 no valid next record, 47 not open in input or I-O mode, 3x) before any AT END / NOT AT END imperative or USE procedure runs.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ReadOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReadEmitter.cs#EmitRead",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#ReadOpenModeGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect",

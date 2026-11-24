@@ -25,7 +25,7 @@
   "rule-id": "1985-GR-IX.4.2.4-3",
   "verdict": "CONFORMS",
   "requirement": "At 85 every execution of CLOSE on an indexed file, successful or not, in every access mode and with or without LOCK, stores a fresh I-O status in the FILE STATUS item ('00' success, '42' not open, '30' permanent error), replacing the previous statement's value.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#CloseCore; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#CloseCore; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitStoreFileStatus",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCloseOption",
@@ -43,7 +43,7 @@
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectBehaviors./Edition/CobolVersion in FileRegistry.cs, FileConnector.cs, KeyedConnector.cs, IndexedConnector.cs, OpenCloseEmitter.cs#EmitClose and VersionConformancePass.cs: the plain CLOSE path (SequentialIoEmitter#EmitClose -> FileRegistry#CloseByFormat/#CloseCell -> FileConnector#Close -> KeyedConnector#CloseCore) consults no edition; only the WITH LOCK arm does.",
+  "edition-search": "grep DialectBehaviors./Edition/CobolVersion in FileRegistry.cs, FileConnector.cs, KeyedConnector.cs, IndexedConnector.cs, SequentialIoEmitter.cs#EmitClose and VersionConformancePass.cs: the plain CLOSE path (SequentialIoEmitter#EmitClose -> FileRegistry#CloseByFormat/#CloseCell -> FileConnector#Close -> KeyedConnector#CloseCore) consults no edition; only the WITH LOCK arm does.",
   "behaviour-differs-by-edition": "no",
   "witnesses-cover": "part: pb141_close_forms and pb140_close_status close sequential files; indexed files in random, dynamic and sequential access are not exercised by them",
   "probes": [

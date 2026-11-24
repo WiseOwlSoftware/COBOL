@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.3.7.4-8",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 data-name-2's value at OPEN OUTPUT defines the first logical page's footing area, and its value at a WRITE ADVANCING PAGE or a page overflow defines the next logical page's footing area.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#LinageArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#PositionOnLogicalPage",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#PositionOnLogicalPage",
   "edition-consulted": [],
   "edition-search": "Same greps as GR6/GR7 over SequentialIoEmitter.cs, SequentialConnector.cs, LinagePage.cs and FileRegistry.cs: the footing slot (null when the phrase is absent) is adopted with the other three in EvaluateLinage and no edition is read.",
   "behaviour-differs-by-edition": "no",

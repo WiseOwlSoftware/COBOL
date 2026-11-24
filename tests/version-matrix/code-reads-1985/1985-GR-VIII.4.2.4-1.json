@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VIII.4.2.4-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 a CLOSE of a relative file is executed only for a file in an open mode: a CLOSE of a file never opened, already closed, or whose OPEN failed is unsuccessful with I-O status 42 (§1985:VIII.1.3.4 (5) b), performs no closing action (a CLOSE WITH LOCK that fails locks nothing), and runs an applicable USE procedure; each file-name of a multi-file CLOSE is judged separately (GR7).",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#IsOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitClose",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#IsOpen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
@@ -30,7 +30,7 @@
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep Edition/DialectBehavior in FileRegistry.cs close path, OpenCloseEmitter.EmitClose and SequentialIoBinder.BindClose; grep closeOption/CloseStatement in Validation; the GR1 guard in CloseCell and FileConnector.Close consults no edition.",
+  "edition-search": "grep Edition/DialectBehavior in FileRegistry.cs close path, SequentialIoEmitter.EmitClose and SequentialIoBinder.BindClose; grep closeOption/CloseStatement in Validation; the GR1 guard in CloseCell and FileConnector.Close consults no edition.",
   "behaviour-differs-by-edition": "no: the not-open guard is the same at every edition; WITH LOCK (accepted at 85, removed at 2023) and what a successful WITH LOCK locks differ, which is beside this rule.",
   "witnesses-cover": "part: pb140_close_status covers a sequential file's 42; the relative organization, a CLOSE after a failed OPEN, WITH LOCK on a not-open file, the multi-file CLOSE and the USE procedure are exercised only by this slice's probes",
   "probes": [

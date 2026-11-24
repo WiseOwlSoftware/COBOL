@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VI.6.3.1.2-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 the NUMERIC class condition is true exactly when the operand consists entirely of the digits 0-9, with or without an operational sign as the operand's description dictates (unsigned: digits and no sign; signed: digits and a valid sign, + or - for SIGN SEPARATE, implementor-defined for an embedded sign; alphanumeric, group or reference-modified operand: digits only), over a USAGE DISPLAY operand (the paragraph's usage, alphabetic and signed-group bars refuse the rest).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ClassConditionRenderer.cs#RenderClass; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumeric; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumericZoned; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs#IsNumericImage; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand; src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#RulesAt",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderClass; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumeric; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumericZoned; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs#IsNumericImage; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#CheckClassConditionOperand; src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#RulesAt",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#RulesAt",
@@ -25,12 +25,12 @@
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#CheckClassConditionOperand",
     "switches": "asks alt.RulesAt(ctx.Edition.DialectLevel) and walks the group for a signed subordinate only when NumericNotAlphabeticOrSignedGroup1985 is in the set",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep CobolVersion/DialectLevel/Edition in ClassConditionRenderer.RenderClass, CobolClass.cs and ConditionBinder.cs: the run-time content test (RenderClass -> CobolClass.IsNumeric / NumIsNumericImage) consults no edition; only the bind-time operand screen does.",
+  "edition-search": "grep CobolVersion/DialectLevel/Edition in ConditionRenderer.RenderClass, CobolClass.cs and ConditionBinder.cs: the run-time content test (RenderClass -> CobolClass.IsNumeric / NumIsNumericImage) consults no edition; only the bind-time operand screen does.",
   "behaviour-differs-by-edition": "yes: at 85 a non-DISPLAY operand (COMP, COMP-3) and a group with a signed subordinate are refused (COBOL6918/COBOL6917); later editions admit COMP and test it. The content test itself (this rule) is the same code at every edition.",
   "witnesses-cover": "part: pb823 exercises the reference-modified slice only; not alphanumeric content with sign characters, unsigned vs signed embedded vs SIGN SEPARATE leading/trailing, group operands, zero-length ODO group, non-numeric content reaching a numeric item by REDEFINES or group MOVE, or the 1985 refusals",
   "probes": [

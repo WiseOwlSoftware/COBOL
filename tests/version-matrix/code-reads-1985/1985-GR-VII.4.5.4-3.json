@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.5.4-3",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, after a successful REWRITE the released record need not remain in the record area (its content is then undefined), but when the file is named in a SAME RECORD AREA clause the released record stays available in the record area and as a record of every other file of that clause, whatever the record descriptions (fixed, group, elementary, OCCURS DEPENDING ON).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#ReleasedRecordNeedsAlsoAvailable; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#BeginReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EndReleasedRecord; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#OutOfLineRecordsOfArea",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
@@ -62,7 +62,7 @@
   "rule-id": "1985-GR-VII.4.5.4-3",
   "refutation": "UPHELD",
   "classes": "a,d",
-  "evidence": "Read WriteEmitter.EmitRewrite/BeginReleasedRecord/EndReleasedRecord/ReleasedRecordNeedsAlsoAvailable and FileModel.IsOutOfLineRecord. q4sra.cob at --std 85, SAME RECORD AREA FOR FA FB FC FD1 with an alphanumeric record, an elementary numeric DISPLAY record, an elementary COMP-3 record and a group with COMP-3: REWRITE FB-REC (5678) -> FA-REC=5678; REWRITE FC-NUM FROM WS-NUM -> FD-NUM=-7654321; REWRITE FA-REC NEW2 -> FB-REC=NEW2. Without SAME RECORD AREA the 'no longer available' content is undefined, so the kept content cannot overturn. cite.py: OK §1985:VII.4.5.4 GR3 'also available to the program as a record of other files referenced in the same SAME RECORD AREA clause'.",
+  "evidence": "Read SequentialIoEmitter.EmitRewrite/BeginReleasedRecord/EndReleasedRecord/ReleasedRecordNeedsAlsoAvailable and FileModel.IsOutOfLineRecord. q4sra.cob at --std 85, SAME RECORD AREA FOR FA FB FC FD1 with an alphanumeric record, an elementary numeric DISPLAY record, an elementary COMP-3 record and a group with COMP-3: REWRITE FB-REC (5678) -> FA-REC=5678; REWRITE FC-NUM FROM WS-NUM -> FD-NUM=-7654321; REWRITE FA-REC NEW2 -> FB-REC=NEW2. Without SAME RECORD AREA the 'no longer available' content is undefined, so the kept content cannot overturn. cite.py: OK §1985:VII.4.5.4 GR3 'also available to the program as a record of other files referenced in the same SAME RECORD AREA clause'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

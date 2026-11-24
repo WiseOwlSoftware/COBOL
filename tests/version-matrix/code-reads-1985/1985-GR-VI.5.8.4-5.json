@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VI.5.8.4-5",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, a record description holding a format 2 OCCURS under an FD or SD whose RECORD clause has VARYING makes the records variable length, and when the RECORD clause has no DEPENDING ON, WRITE, REWRITE and RELEASE size the record from the current value of the OCCURS data-name-1, for sequential, relative and indexed files, with data-name-1 inside or outside the record.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/WriteEmitter.cs#RewriteLengthArg; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#LengthExpr; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#OdoExtent",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#VaryingLengthArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#RewriteLengthArg; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#LengthExpr; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#OdoExtent",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs (FileRegister call, ctx.Data.DialectLevel) -> src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultSharing",
