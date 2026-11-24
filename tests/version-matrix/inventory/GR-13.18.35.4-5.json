@@ -2,8 +2,8 @@
  "rule-id": "GR-13.18.35.4-5",
  "rule-digest": "8d7c40e355c7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentHeadingFooting",
  "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85; conformance:cases/13.18.35-LINE/pb5853_unpaged_first_line_zero",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB1247: GR5 is one method for every group type; GR5 c) (not divided into pages: LINE-COUNTER + integer-2) now reaches the RH and RF too."
+ "notes": "kb/Work PB1247: GR5 is one method for every group type; GR5 c) (not divided into pages: LINE-COUNTER + integer-2) now reaches the RH and RF too. retired-witness: src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget (kb/Work PB2316: the member moved, unchanged, out of CobolReport (ReportWriter.cs) into its owned collaborator; the new location is the same code) retired-witness: src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting (kb/Work PB2316: the member moved, unchanged, out of CobolReport (ReportWriter.cs) into its owned collaborator; the new location is the same code)"
 }
