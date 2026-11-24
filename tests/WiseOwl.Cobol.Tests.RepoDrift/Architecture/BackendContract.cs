@@ -35,6 +35,7 @@ internal static class BackendContract
             "Model.WrittenDataName.Name", "Model.WrittenDataName.Qualifiers", "Model.WrittenDataName.Written",
             "Model.BoundUnit.ExternalizedName", "Model.BoundUnit.Name",
             "Model.Condition88.Name",
+            "Model.EcActivationFamilies.ExternalNames",   // the EC-EXTERNAL exception-names, reserved words (kb/Work PB2406)
             "Model.RangeCollationId.Name",   // alphabet-name-1 as written, for the carrier's comment (kb/Work PB5932)
             "Model.CommunicationDescription.Name",
             "Model.DataItem.CobolName", "Model.DataItem.ExternalizedAs", "Model.DataItem.IndexNames",

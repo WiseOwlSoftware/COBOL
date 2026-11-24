@@ -739,7 +739,8 @@ model; PB2405 sends `CobolClass` (an enum the model's `RecordLayout` names) to `
 bound node calls and an emitter reads; PB2404 moves `IntegerOperandRules` with `IntegerSlot` to `compiler.binding`, which
 may read the parse contexts its table is keyed on; PB2406 moves all four cursor records with
 `PlaceBuilder.BuildCellPath` (as landed: `BuildCellPath` was already the model's, the EC-EXTERNAL names became `Model.EcActivationFamilies`, and the compile clock
-became the model's `CompilationClock` seam rather than a bind-time value on `BoundCompilation`, which would have read the clock
+became `CompilationInputs.CompileClock`, the ambient-input gateway's seam (a delegate is no fact the backend input may hold),
+rather than a bind-time value on `BoundCompilation`, which would have read the clock
 for every compilation where today only one that renders WHEN-COMPILED reads it); PB2407 moves `CompilationInputs` with `InputProbe` and `EnvironmentRead` (as landed, the
 what-if had missed two of its pairs, `SourceTextDecoder` in `frontend.pipeline` and the read's `DiagnosticBag` report, so
 the decoder moved to `frontend.common` with it and the report became `Frontend.Diagnostics.SourceTextFindings.Read`, the

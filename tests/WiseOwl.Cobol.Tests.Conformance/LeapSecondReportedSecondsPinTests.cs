@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 ///
 /// <para>The fourth source, WHEN-COMPILED, is read by the COMPILER, not by the run unit this pin reaches; its pin is
 /// the compile-clock facts <c>WhenCompiledStampTests.WhenCompiled_LeapSecond*</c> in the Unit assembly, which set
-/// <c>CompilationClock.CompileClock</c> to the same instant. The live-clock goldens l1g4_leap_second_on_reported_seconds,
+/// <c>CompilationInputs.CompileClock</c> to the same instant. The live-clock goldens l1g4_leap_second_on_reported_seconds,
 /// l1g4_leap_second_off_reported_seconds (2023) and l1g4_leap_second_off_explicit_2002 are LAYOUT witnesses only: on a
 /// live clock they cannot fail on a seconds value above 59.</para>
 ///

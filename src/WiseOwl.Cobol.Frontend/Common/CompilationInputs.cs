@@ -140,6 +140,14 @@ public sealed class CompilationInputs : IRepositoryInputs
         return value;
     }
 
+    /// <summary>The injectable compile-time clock for WHEN-COMPILED (§2023:15.99.3 RV2 — the COMPILATION timestamp;
+    /// deep-dive D6). One capture per COMPILATION (kb/Work PB120), shared by every unit of that compilation, which
+    /// the backend bakes into the generated source as a string constant. Never INVOKED directly: the one read is
+    /// <see cref="ReadCompilationTime"/>, which records that the compilation's output depends on the clock (kb/Work PB985).
+    /// It lives on the ambient-input gateway, beside the read it serves, and so below code generation (kb/Work PB2406: it
+    /// was the procedure binder's, and a delegate is no fact the backend input may hold).</summary>
+    public static Func<DateTimeOffset> CompileClock { get; set; } = () => DateTimeOffset.Now;
+
     /// <summary>THE compilation's one instant (DESIGN-listing.md section 5), once something has read it
     /// (<see cref="ReadCompilationTime"/>): the WHEN-COMPILED constant, the listing heading and DATE-COMPILED's replacement
     /// denote it (§1989:A.2.46.3 RV3, §2023:15.99.3 RV3). Null while nothing has read the clock.</summary>

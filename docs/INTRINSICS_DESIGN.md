@@ -24,7 +24,7 @@
 > for CHAR/ORD under a NON-identity PROGRAM COLLATING SEQUENCE (§2023:15.15.4 RV2/§2023:15.70.4) so the backend passes its
 > `__COLLATE` weights only when the field exists (hazard H5) — backend-neutral semantics, not a rendered
 > fragment. WHEN-COMPILED is realized as the spec-correct COMPILE-TIME constant (§2023:15.99.3 RV2) baked into the
-> generated source via the injectable `CompilationClock.CompileClock` (D6).
+> generated source via the injectable `CompilationInputs.CompileClock` (D6).
 
 ## Summary
 
