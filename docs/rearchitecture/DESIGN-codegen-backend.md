@@ -7,8 +7,8 @@ how `CSharpEmitter` stops being a god class.
 **Status:** DESIGN (rearchitecture target) — REALIZED through PHASE-07 (Steps 1–12). IMPLEMENTED in the tree: the
 `ICodeGenBackend`/`RoslynBackend` seam, the source-generated exhaustive bound-tree visitor, the immutable
 `EmitContext` + `ReceiverContext` parameter (save/restore re-entrant public render entries), the typed `RuntimeApi`
-façade, cached framework references, the `AssemblyPackager` split, the dissolved emitter god class (`CSharpEmitter`
-is a thin bind-host facade until P9), the backend-neutral **structural `Place`** (§2.3 — rendered by
+façade, cached framework references, the `AssemblyPackager` split, the dissolved emitter god class (the last `CSharpEmitter`
+shim deleted by kb/Work PB2290: `RoslynBackend.Emit` builds its `ProgramEmitter` itself), the backend-neutral **structural `Place`** (§2.3 — rendered by
 `CodeGen/Roslyn/PlaceRenderer`; the §6 R5 net is `BackendContractDriftTests`, DESIGN-backend-abstraction §6), and
 the SINGLE-channel `IntrinsicRenderer` (§2.5 — the static evaluator is deleted; FUNCTION args parse as real expressions and render through the ONE
 expression renderer). OUTSTANDING: the `Emit/`→`Roslyn/` renderer consolidation + the `NumericRenderer`→
@@ -88,9 +88,10 @@ orchestration) → `UnitEmitters` (the per-unit composition root) → `DispatchE
 `Verbs/*Emitter` set + `EcEmitter` + the `DataDivision/` emitters — over an immutable `EmitContext`. Binding is a
 real phase boundary: `BinderDriver.Bind` runs the bind passes (collect units, bind interface/class/program data,
 validate overrides, bind bodies, build the UDF table, bind procedures, compute the EC gate, qualify file connectors)
-and returns an immutable `BoundCompilation`; the codegen layer performs no binding. `CSharpEmitter` survives only as a
-thin **bind-host facade** (`Bind`/`EmitBound` + the `IOoBindHost` seam and the OO bind bodies) until P9 relocates the
-OO bind bodies into the binder; it emits nothing.
+and returns an immutable `BoundCompilation`; the codegen layer performs no binding. `CompilerDriver.Compile` binds with
+`new BinderDriver().Bind(...)` and asks `BackendFactory.For(BackendId.Roslyn)` (parameterless, as §2.2 designs it) for the
+backend, whose `Emit` renders through a fresh `ProgramEmitter(options.Inputs)`; the `CSharpEmitter` facade that once
+hosted the bind is gone (kb/Work PB2290).
 
 ### 1.5 Per-emit receiver state — the H1 staleness hazard, closed
 `EmitContext` (renamed from `EmissionContext`, `EmitCore.cs`) is immutable: the four mutable receiver fields
@@ -494,8 +495,8 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   cyclic edges (verbs↔Statements↔Ec, KeyedIo↔SeqIo). Emission reads ZERO bind-host session state — `OoEmitter` takes
   `comp.Interfaces`/`comp.InterfaceData`/`comp.Imported` off the immutable compilation (no class table: the binder writes every
   OO answer into the bound data, kb/Work PB2403) and reads the per-unit set through
-  `ProgramEmitter.Current`. `CSharpEmitter` survives as the thin bind-host facade until P9 — a deviation from this
-  doc's "CSharpEmitter is gone" end-state. The §3 guard's whitelist is the three remaining
+  `ProgramEmitter.Current`. `CSharpEmitter` is gone, as this doc's end-state says (its last emit-entry shim and the
+  factory's bind-host parameter were deleted by kb/Work PB2290). The §3 guard's whitelist is the three remaining
   expression/condition renderers (`NumericRenderer`, `ConditionRenderer`, `OperandText`), which route at the P9
   `Roslyn/` consolidation; `IntrinsicRenderer` routed at Step 12 and left the whitelist
   (the `CobolRounding.`/`CobolPassMode.` typed-enum accesses are excluded — their emitted forms route

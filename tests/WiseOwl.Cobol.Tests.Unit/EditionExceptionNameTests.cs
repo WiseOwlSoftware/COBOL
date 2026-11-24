@@ -112,7 +112,7 @@ public sealed class EditionExceptionNameTests
             var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            return new CSharpEmitter().EmitBound(
+            return new ProgramEmitter().Emit(
                 new BinderDriver().Bind(tree!, new EditionContext(edition), frontend.Directives), "EDNAMEPROBE");
         }
         finally { FileHarness.TryDelete(path); }

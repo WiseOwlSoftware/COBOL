@@ -53,7 +53,6 @@ internal static class StorageFormEquivalence
         var tree = frontend.Parse(path, diags);
         if (tree is null || diags.HasErrors) return ([], false);
 
-        var emitter = new CSharpEmitter();
         var edition = new EditionContext(dialect, permissive: false);
         var bound = new BinderDriver().Bind(tree, edition, frontend.Directives);   // runs MarkStoreAsImage + OO harmonize + StorageFormPass.Compute
 

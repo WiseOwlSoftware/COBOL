@@ -95,9 +95,8 @@ public sealed class MethodSelectionScopeDriftTests
             var diags = new DiagnosticBag();
             var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             var bound = new BinderDriver().Bind(tree!, new EditionContext(2002));
-            return emitter.EmitBound(bound, "DRIFTPROBE");
+            return new ProgramEmitter().Emit(bound, "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

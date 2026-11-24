@@ -81,8 +81,8 @@ src/WiseOwl.Cobol.Compiler/
                    CodeWriter.cs. The emitter god class is dissolved — ProgramEmitter.cs (run-unit orchestration) →
                    UnitEmitters.cs (per-unit composition root) → DispatchEmitter.cs/StatementEmitter.cs + the
                    Verbs/*Emitter.cs, with EcEmitter.cs, EmitterState.cs, NameAllocator.cs and the Roslyn/ helpers
-                   (RuntimeApi.cs, ReceiverContext.cs, FigurativeConstants.cs); CSharpEmitter.cs (+ .Oo.cs) is now only
-                   the bind-host facade (Bind/EmitBound + IOoBindHost) until P9 relocates the OO bind bodies. The
+                   (RuntimeApi.cs, ReceiverContext.cs, FigurativeConstants.cs); RoslynBackend.cs builds a ProgramEmitter per
+                   emission (the CSharpEmitter facade is deleted, kb/Work PB2290). The
                    future-additive CilBackend (Mono.Cecil, its OWN private structure→branch lowering) slots
                    in beside Roslyn here, behind the same interface (DESIGN §1.1/§18.23).
   CompilerDriver.cs                  (the library entry: source path → result; what Program.Main calls)

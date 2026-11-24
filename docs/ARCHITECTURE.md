@@ -48,7 +48,7 @@ source.cob
   → Bind: typed semantic model — every data item gets a .NET type (no byte offsets)        [task G2]
   → Render: the selected ICodeGenBackend (--backend roslyn|cil) renders the backend-NEUTRAL bound tree —
         NO shared lowered IR                                                                  [tasks G3–G4]
-  → Emit C# (WiseOwl.Cobol.CodeGen.CSharpEmitter → CodeWriter)                                    [all tasks]
+  → Emit C# (WiseOwl.Cobol.CodeGen.ProgramEmitter → CodeWriter)                                   [all tasks]
   → Compile C# (WiseOwl.Cobol.CodeGen.RoslynBackend → Roslyn CSharpCompilation) → assembly + .g.cs
 Runtime: WiseOwl.Cobol.Runtime — CobolNum (numeric), CobolString (character), ManagedPointer, format/file helpers
          (reused from the clean, oracle-verified typed substrates; NO byte substrate)
@@ -99,7 +99,7 @@ subsets. (Task G4.)
 
 - `src/WiseOwl.Cobol.Frontend/` — preprocessor + ANTLR lexer/parser + parse tree + diagnostics (entry type
   `WiseOwl.Cobol.Frontend.Frontend`; internal namespaces are `WiseOwl.Cobol.Frontend.*`).
-- `src/WiseOwl.Cobol.Compiler/` — bind → bound tree → `CodeGen/` (`CSharpEmitter`, `CodeWriter`, `RoslynBackend`) behind
+- `src/WiseOwl.Cobol.Compiler/` — bind → bound tree → `CodeGen/` (`ProgramEmitter`, `CodeWriter`, `RoslynBackend`) behind
   `ICodeGenBackend`.
 - `src/WiseOwl.Cobol.Runtime/` — the runtime the generated C# calls (`CobolNum`, string ops, file connectors).
 - `src/WiseOwl.Cobol.Cli/` — the CLI shell (exe `cobol`; `--std`, default COBOL-2023).

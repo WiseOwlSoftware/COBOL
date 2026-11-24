@@ -329,7 +329,6 @@ public static class CompilerDriver
             return new Result(Outcome.FrontendError, "", null,
                 [.. diagnostics.Diagnostics.Where(d => d.IsError).Select(d => d.ToString()!), .. edition.Diagnostics], feWarnings)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
-        var emitter = new CSharpEmitter();
         // The external repository (ISO §2023:8.13; DESIGN-external-repository §9.3): the --repository directories, else the
         // output directory, then the --reference assemblies; the output itself is never resolved against.
         string outputDll = options.OutputDll();
@@ -368,7 +367,7 @@ public static class CompilerDriver
         // Phases 2b + 3 — the BACKEND (the ICodeGenBackend seam, P7 Step 1): render the bound tree and compile
         // the result. Everything after Bind sits behind the seam so a second backend (direct CIL, PHASE 16) is a
         // new implementation, not a pipeline fork. Emit is unreachable when any diagnostics exist (above).
-        var backend = BackendFactory.For(BackendId.Roslyn, emitter);   // the emitter: the Roslyn backend's emit entry
+        var backend = BackendFactory.For(BackendId.Roslyn);
         // Placement (a): an expansion whose code names nothing of this group is compiled apart, into an assembly of its own that the
         // group then names a type of (DESIGN-external-repository §10.5) — so it is written BEFORE the group's module, which references it.
         // kb/Work PB4502 review R1-1, R2-1, R2-2: the write phase is where the file system answers. An output the host refuses
