@@ -2276,24 +2276,24 @@
     {
       "from": "WiseOwl.Cobol.CodeGen.Emit",
       "to": "WiseOwl.Cobol.Binding",
-      "uses": 25,
-      "walkUses": 21,
+      "uses": 26,
+      "walkUses": 22,
       "removedBy": [
         "PB2399",
         "PB2405",
         "PB2420"
       ],
-      "plan": "PB2399 and PB2405 (the same moves; PB2361 landed DataBindResult on EmitContext.Data, PB2402 the OPTIONS types' move); PB2420 ends EditionContext, RangeCollationCarrier and RelationPair (Draft 6, G1). PB2375 (landed) removed this layer's pairs onto the resolver",
+      "plan": "PB2399 and PB2405 (the same moves; PB2361 landed DataBindResult on EmitContext.Data, PB2402 the OPTIONS types' move); PB2420 ends EditionContext, RangeCollationCarrier and RelationPair (Draft 6, G1). PB2375 (landed) removed this layer's pairs onto the resolver; PB2330 (the ConditionRenderer Extract, DESIGN-architecture-review §8.3) moved three pairs to ClassConditionRenderer and split ConditionRenderer -> CollatingSelection into a second pair, MembershipRenderer -> CollatingSelection, admitted by hand under that pair's removers (the walk 21 -> 22)",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.CodeGen.Emit.ConditionRenderer",
+          "from": "WiseOwl.Cobol.CodeGen.Emit.ClassConditionRenderer",
           "to": "WiseOwl.Cobol.Binding.AlgebraicRange",
           "removedBy": [
             "PB2405"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.CodeGen.Emit.ConditionRenderer",
+          "from": "WiseOwl.Cobol.CodeGen.Emit.ClassConditionRenderer",
           "to": "WiseOwl.Cobol.Binding.AlgebraicRanges",
           "removedBy": [
             "PB2405"
@@ -2318,7 +2318,16 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.CodeGen.Emit.ConditionRenderer",
+          "from": "WiseOwl.Cobol.CodeGen.Emit.MembershipRenderer",
+          "to": "WiseOwl.Cobol.Binding.CollatingSelection",
+          "removedBy": [
+            "PB2399",
+            "PB2405",
+            "PB2420"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.CodeGen.Emit.ClassConditionRenderer",
           "to": "WiseOwl.Cobol.Binding.IntrinsicResultType",
           "removedBy": [
             "PB2405"

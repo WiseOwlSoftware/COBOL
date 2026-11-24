@@ -44,7 +44,8 @@ public sealed class RuntimeApiGuardTests
         // that whole time the guard could not have caught a new bare access in either file. Re-measure with
         // this test's own rule after any landing that touches CodeGen, and lower the entry.
         ["Emit/NumericRenderer.cs"] = 16,     // routes at P9 (ExpressionRenderer under Roslyn/); 17 → 16 measured
-        ["Emit/ConditionRenderer.cs"] = 16,   // routes at P9 (17 → 16: PB297 routed the figurative relation's compare)
+        ["Emit/ConditionRenderer.cs"] = 8,    // routes at P9 (17 → 16: PB297 routed the figurative relation's compare; 16 → 8 + 4: PB2330 moved the class condition out, measured)
+        ["Emit/ClassConditionRenderer.cs"] = 4,   // routes at P9 (kb/Work PB2330: the class condition's four, out of ConditionRenderer)
         ["Emit/OperandText.cs"] = 4,          // routes at P9; 7 → 4 measured
     };
 

@@ -44,6 +44,10 @@ public sealed class ExtractBoundaryDriftTests
         { "PB2313", "BooleanExpressionBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs" },
         { "PB2313", "AbbreviatedConditionBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs" },
         { "PB2313", "AbbrevCarry", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbrevCarry.cs" },
+        // PB2330: ConditionRenderer (R0-0035).
+        { "PB2330", "ConditionRenderer", "WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs" },
+        { "PB2330", "MembershipRenderer", "WiseOwl.Cobol.Compiler/CodeGen/Emit/MembershipRenderer.cs" },
+        { "PB2330", "ClassConditionRenderer", "WiseOwl.Cobol.Compiler/CodeGen/Emit/ClassConditionRenderer.cs" },
     };
 
     private static IEnumerable<string> SourceFiles(string root) =>
@@ -118,5 +122,27 @@ public sealed class ExtractBoundaryDriftTests
                       where o.Site.IsMatch(code) && f != o.Owner
                       select $"{f}: {o.Site} belongs to {o.Owner}").ToList();
         Assert.True(strays.Count == 0, "a condition part builds another part's leaf (kb/Work PB2313):\n" + string.Join("\n", strays));
+    }
+
+    /// <summary>PB2330's seam: <c>Render(leaf)</c> with <c>ConditionRenderer</c> keeping the dispatch. Only <c>ConditionRenderer</c>
+    /// implements the generated <c>IBoundConditionVisitor</c> (every leaf reaches its part through one exhaustive dispatch), only
+    /// the class part switches over a class condition's kind, and only the membership part renders a level-88 test.</summary>
+    [Fact]
+    public void TheConditionRenderers_KeepOneDispatch_AndEachPartItsOwnLeaf()
+    {
+        string emit = Path.Combine(CompilerRoot, "CodeGen", "Emit");
+        string[] family = ["ConditionRenderer.cs", "MembershipRenderer.cs", "ClassConditionRenderer.cs"];
+        var owners = new (Regex Site, string Owner)[]
+        {
+            (new(@"IBoundConditionVisitor<"), "ConditionRenderer.cs"),
+            (new(@"\.ClassKind\s+switch\b"), "ClassConditionRenderer.cs"),
+            (new(@"\bstring\s+RenderCondition88\("), "MembershipRenderer.cs"),
+        };
+        var strays = (from f in family
+                      let code = CodeOf(Path.Combine(emit, f))
+                      from o in owners
+                      where o.Site.IsMatch(code) && f != o.Owner
+                      select $"{f}: {o.Site} belongs to {o.Owner}").ToList();
+        Assert.True(strays.Count == 0, "a condition renderer part holds another's work (kb/Work PB2330):\n" + string.Join("\n", strays));
     }
 }

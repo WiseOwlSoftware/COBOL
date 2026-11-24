@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.8.4.1.4.2-1",
  "rule-digest": "00693ae5b6b6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderMembershipTest; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RangeCollateArg; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#UnscaledAtScale",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#UnscaledAtScale; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/MembershipRenderer.cs#RenderMembershipTest; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/MembershipRenderer.cs#RangeCollateArg",
  "test-ref": "conformance:cases/8.8.4.1.4@2002-CONDITION-NAME-CONDITION/g2_condition_name_values",
- "notes": "§2002:8.8.4.1.4.2 GR1: a range condition-name tests whether the value 'falls in this range, including the end values'. Ran g2_condition_name_values.cob --std 2002 --run with the pinned exe matched the derivation at --std 2002 with the pinned build of tree dc1f2dcce8."
+ "notes": "§2002:8.8.4.1.4.2 GR1: a range condition-name tests whether the value 'falls in this range, including the end values'. Ran g2_condition_name_values.cob --std 2002 --run with the pinned exe matched the derivation at --std 2002 with the pinned build of tree dc1f2dcce8. retired-witness: src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RangeCollateArg (kb/Work PB2330 (the ConditionRenderer Extract, DESIGN-architecture-review §8.3): the member moved verbatim to the type that now owns it; the new witness names the same code in its new file) retired-witness: src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderMembershipTest (kb/Work PB2330 (the ConditionRenderer Extract, DESIGN-architecture-review §8.3): the member moved verbatim to the type that now owns it; the new witness names the same code in its new file)"
 }

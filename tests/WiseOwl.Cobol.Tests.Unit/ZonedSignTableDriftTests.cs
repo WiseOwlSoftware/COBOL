@@ -116,7 +116,7 @@ public sealed class ZonedSignTableDriftTests
     /// profile text, which states the convention only when it is NOT the default — so an ordinary compile's
     /// emitted PROFILES are byte-identical to what they were before the option existed.
     /// <para>⚠ That is a claim about the profiles ONLY, not about the whole generated file: the emitted class
-    /// condition (<c>ConditionRenderer.RenderClass</c>) states the convention ALWAYS, deliberately — a defaulted
+    /// condition (<c>ClassConditionRenderer.RenderClass</c>) states the convention ALWAYS, deliberately — a defaulted
     /// parameter on <c>CobolClass.IsNumericZoned</c> would hide exactly the drift this option can cause.</para></summary>
     [Fact]
     public void TheDefaultIsIbm_AtEveryLayer()

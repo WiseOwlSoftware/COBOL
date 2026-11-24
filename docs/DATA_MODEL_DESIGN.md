@@ -1106,7 +1106,7 @@ treated as an elementary national data item or an elementary bit data item, resp
 then say, so the SUBJECT'S CLASS selects §2023:8.8.4.2.9 / §2023:8.8.4.2.8 / §2023:8.8.4.2.7 for a group exactly as for an
 elementary item. The five:
 
-- `ConditionRenderer.RenderMembershipTest` — the COLLATING SEQUENCE and the boolean `pad: '0'`. Measured: a
+- `MembershipRenderer.RenderMembershipTest` — the COLLATING SEQUENCE and the boolean `pad: '0'`. Measured: a
   `GROUP-USAGE NATIONAL` 88 rendered a national image (`.AsNat()`) weighed on the ALPHANUMERIC table and answered
   the OPPOSITE of its elementary twin; a `GROUP-USAGE BIT` 88 lost §2023:8.8.4.2.8's right zero extension. The category
   is now classified ONCE in `RenderCondition88` (through `StringCategoryOf`, which reads `OperandPic`) and passed

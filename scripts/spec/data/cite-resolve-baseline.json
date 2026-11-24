@@ -4876,43 +4876,43 @@
    "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs",
-   "line": 750,
+   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ClassConditionRenderer.cs",
+   "line": 27,
    "citation": "§2023:8.8.4.4.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "the rewritten designator would still not be canonical in its line"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs",
-   "line": 821,
+   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ClassConditionRenderer.cs",
+   "line": 98,
    "citation": "§2023:12.3.6.4 GR5",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs",
-   "line": 838,
+   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ClassConditionRenderer.cs",
+   "line": 115,
    "citation": "§2023:8.8.4.4.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs",
-   "line": 845,
+   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ClassConditionRenderer.cs",
+   "line": 122,
    "citation": "§2023:8.8.4.4.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs",
-   "line": 934,
+   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ClassConditionRenderer.cs",
+   "line": 211,
    "citation": "§2023:8.5.2.12",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs",
-   "line": 988,
+   "file": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ClassConditionRenderer.cs",
+   "line": 265,
    "citation": "§2023:8.8.4.4.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"

@@ -94,7 +94,7 @@ public sealed class ConditionValueRecipeDriftTests
     /// caller is a fourth copy of §2023:13.18.63.3 SR6 (feedback_one_rule_one_place); the SET store used to be
     /// exactly such a site, spelled differently.
     /// <para>The three are the recipe that composes the image (<c>ValueInitializer</c>), the membership test
-    /// that compares against it (<c>ConditionRenderer</c> — §2023:8.8.4.5.3 GR2 compares by the relation-condition
+    /// that compares against it (<c>MembershipRenderer</c> — §2023:8.8.4.5.3 GR2 compares by the relation-condition
     /// rules, so the store and the test must see the same image), and, since kb/Work PB920, the BINDER's
     /// §2023:13.18.63.3 SR26 / SR27 screens (<c>DataBinder.ConditionValueOf</c>). The third was added
     /// DELIBERATELY and is named here rather than worked around: those two syntax rules compare "<i>the value
@@ -110,7 +110,7 @@ public sealed class ConditionValueRecipeDriftTests
             .Select(s => Path.GetFileName(s.Rel))
             .OrderBy(n => n, StringComparer.Ordinal)
             .ToList();
-        Assert.Equal(["ConditionRenderer.cs", "DataBinder.cs", "ValueInitializer.cs"], callers);
+        Assert.Equal(["DataBinder.cs", "MembershipRenderer.cs", "ValueInitializer.cs"], callers);
     }
 
     /// <summary>⛔ AND THE COMPOSER TAKES NO EMIT CONTEXT (kb/Work PB920). SR6 is asked during BINDING as
