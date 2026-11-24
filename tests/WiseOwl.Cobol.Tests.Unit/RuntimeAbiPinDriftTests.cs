@@ -265,9 +265,8 @@ public sealed class RuntimeAbiPinDriftTests
             var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             var bound = new BinderDriver().Bind(tree!, new EditionContext(2023), frontend.Directives);
-            return emitter.EmitBound(bound, "ABIFIXTURE");
+            return new ProgramEmitter().Emit(bound, "ABIFIXTURE");
         }
         finally { FileHarness.TryDelete(path); }
     }

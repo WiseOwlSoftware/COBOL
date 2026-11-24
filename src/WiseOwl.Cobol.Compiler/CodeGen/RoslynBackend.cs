@@ -11,24 +11,20 @@ namespace WiseOwl.Cobol.CodeGen;
 
 /// <summary>
 /// The C#-via-Roslyn backend (the primary <see cref="ICodeGenBackend"/>; P7 Step 1): renders the bound tree to
-/// typed-native C# (through the bind-hosting <see cref="CSharpEmitter"/> — the P6→P9 interim, see
-/// <see cref="BackendFactory.For"/>), compiles it into a runnable .NET assembly with Roslyn, and writes the
+/// typed-native C# (a fresh <see cref="ProgramEmitter"/> per emission, which reads nothing but the bound compilation and
+/// the ambient-input record), compiles it into a runnable .NET assembly with Roslyn, and writes the
 /// accompanying <c>.runtimeconfig.json</c> so the result runs with <c>dotnet &lt;name&gt;.dll</c>.
 /// </summary>
 internal sealed class RoslynBackend : ICodeGenBackend
 {
-    private readonly CSharpEmitter _emitter;
-
-    internal RoslynBackend(CSharpEmitter bindHost) => _emitter = bindHost;
-
     /// <inheritdoc/>
-    /// <remarks>Render C# from the bound tree (<c>CSharpEmitter.EmitBound</c>), write the <c>.g.cs</c> beside the
+    /// <remarks>Render C# from the bound tree (<see cref="ProgramEmitter.Emit"/>), write the <c>.g.cs</c> beside the
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
     /// <see cref="Compile"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
     /// (<see cref="Neutral"/>; kb/Work PB4272).</remarks>
     public BackendArtifact Emit(Binding.Model.BoundCompilation program, BackendOptions options)
     {
-        string csharp = _emitter.EmitBound(program, options.AssemblyName, options.Inputs, options.DocumentRoot);
+        string csharp = new ProgramEmitter(options.Inputs).Emit(program, options.AssemblyName, options.DocumentRoot);
         var written = new List<string>();
 
         string outDir = Path.GetDirectoryName(Path.GetFullPath(options.OutputPath)) is { Length: > 0 } d ? d : ".";

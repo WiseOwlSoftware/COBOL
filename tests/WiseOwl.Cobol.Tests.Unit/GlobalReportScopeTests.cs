@@ -320,11 +320,10 @@ public sealed class GlobalReportScopeTests
             var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 85 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var emitter = new CSharpEmitter();
             var edition = new EditionContext(85);
             var bound = new BinderDriver().Bind(tree!, edition, frontend.Directives);
             Assert.False(edition.HasErrors, string.Join("\n", edition.Diagnostics));
-            return emitter.EmitBound(bound, "DRIFTPROBE");
+            return new ProgramEmitter().Emit(bound, "DRIFTPROBE");
         }
         finally { FileHarness.TryDelete(path); }
     }

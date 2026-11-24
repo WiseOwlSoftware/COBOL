@@ -75,7 +75,7 @@ public sealed class ElementReturnProtocolDriftTests
             var diags = new DiagnosticBag();
             var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            return new CSharpEmitter().EmitBound(new BinderDriver().Bind(tree!, new EditionContext(2002)), "RETDRIFT");
+            return new ProgramEmitter().Emit(new BinderDriver().Bind(tree!, new EditionContext(2002)), "RETDRIFT");
         }
         finally { FileHarness.TryDelete(path); }
     }
