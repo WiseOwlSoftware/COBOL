@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VI.4.4.4-7",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 every nonnumeric comparison in a relation condition (elementary, group, numeric-integer versus nonnumeric, edited, figurative and ALL operands, unequal lengths padded with spaces, abbreviated and negated forms), in a condition-name condition (single values and THRU ranges) and in the CONTROL clause's break test must be decided by the program collating sequence, while numeric comparisons are not.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderRelationalCore; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderCondition88; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderMembershipTest; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#ComparisonText; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#CollateArgFor; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderRelationalCore; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/MembershipRenderer.cs#RenderCondition88; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/MembershipRenderer.cs#RenderMembershipTest; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#ComparisonText; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/EmitCore.cs#CollateArgFor; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#EmitReportConstruction; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/ObjectComputerEmit.cs#EmitMembers",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#ComparisonText",

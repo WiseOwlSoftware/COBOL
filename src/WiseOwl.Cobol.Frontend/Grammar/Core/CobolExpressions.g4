@@ -430,7 +430,7 @@ comparisonExpression
 // test meant different things depending on whether it was written in an IF or as an EVALUATE subject. That
 // rule is DELETED and evaluateSubject now names this one.
 //   ALL FOURTEEN ARE OFFERED. Each keyword alternative is one line here plus one ClassConditionModel row plus
-// one ConditionRenderer.RenderClass arm, and ClassConditionTableDriftTests fails if any of the three is missed
+// one ClassConditionRenderer.RenderClass arm, and ClassConditionTableDriftTests fails if any of the three is missed
 // (the seven COBOL-2014 numeric-content alternatives landed together — kb/Work PB225).
 //   ⛔ BOOLEAN AND THE SEVEN 2014 WORDS ARE KEYWORDS HERE ONLY WHERE §2023:8.9 RESERVES THEM (kb/Work PB655). BOOLEAN
 // is a COBOL-2002 reserved word (not reserved at 85), the seven numeric-content words are reserved from 2014, and

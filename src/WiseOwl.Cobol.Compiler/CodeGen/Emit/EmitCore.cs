@@ -91,7 +91,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// Annex A.1 items 177/178, ISO §2023:13.18.52.4 GR4 / GR5 b) — the CLI's <c>--sign-encoding</c>, read from the ONE
     /// per-compilation context the driver set it on. EVERY emitted <c>NumProfile</c>
     /// (<c>PicInfo.ProfileInitializer</c>) and every emitted signed class condition
-    /// (<c>ConditionRenderer.RenderClass</c>) states it, which is what makes the convention a property of the
+    /// (<c>ClassConditionRenderer.RenderClass</c>) states it, which is what makes the convention a property of the
     /// COMPILED PROGRAM rather than of the process: two programs of one run unit compiled under different options
     /// each read storage by their own convention, exactly as two vendors' programs do.</summary>
     public SignEncoding SignEncoding => Data.SignEncoding;
