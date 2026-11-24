@@ -32,10 +32,10 @@ public sealed class OmittedFormalGuardDriftTests
     public void EverySourceElementKind_HasAnActivatedElementKind()
     {
         foreach (SourceElementKind k in Enum.GetValues<SourceElementKind>())
-            _ = EcBinder.ElementKindOf(k);   // throws for an unmapped kind
-        Assert.Equal(ActivatedElementKind.Method, EcBinder.ElementKindOf(SourceElementKind.MethodDefinition));
-        Assert.Equal(ActivatedElementKind.Function, EcBinder.ElementKindOf(SourceElementKind.FunctionDefinition));
-        Assert.Equal(ActivatedElementKind.Program, EcBinder.ElementKindOf(SourceElementKind.Program));
+            _ = OmittedArgumentBinder.ElementKindOf(k);   // throws for an unmapped kind
+        Assert.Equal(ActivatedElementKind.Method, OmittedArgumentBinder.ElementKindOf(SourceElementKind.MethodDefinition));
+        Assert.Equal(ActivatedElementKind.Function, OmittedArgumentBinder.ElementKindOf(SourceElementKind.FunctionDefinition));
+        Assert.Equal(ActivatedElementKind.Program, OmittedArgumentBinder.ElementKindOf(SourceElementKind.Program));
     }
 
     [Theory]

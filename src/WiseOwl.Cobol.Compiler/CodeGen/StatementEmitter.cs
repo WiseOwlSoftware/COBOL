@@ -277,7 +277,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
     {
         // The implicit statements of a multi-operand verb, rendered consecutively — ISO §2023:14.9.20.4 GR3 and its six
         // siblings (see BoundImplicitSeries). There is NOTHING to emit for the boundary itself: the boundary IS
-        // each member's own statement site, which EcBinder.EcWrap gave it by distributing the checked wrapper, and
+        // each member's own statement site, which EcNameSetBinder.EcWrap gave it by distributing the checked wrapper, and
         // a declarative's RESUME … NEXT STATEMENT then falls out of that member's guard into the next member.
         // "Terminates" iff the last member does — a member that transfers control behaves exactly as the separate
         // statement the standard says it is.

@@ -75,7 +75,7 @@ internal static class CheckingFold
 
     /// <summary>Any EC-EXTERNAL enabling event anywhere in the group (the zero-scaffolding gate of <see
     /// cref="UnitChecking.ExternalDescribe"/>).</summary>
-    private static bool ExternalDescribe(TurnState turn) => Procedure.EcBinder.ExternalNames.Any(turn.AnyEnabledFor);
+    private static bool ExternalDescribe(TurnState turn) => Procedure.EcNameSetBinder.ExternalNames.Any(turn.AnyEnabledFor);
 
     /// <summary>Any EC-BOUND-ODO enabling event anywhere in the group (§2023:13.18.38.4 GR7; kb/Work PB1268).</summary>
     private static bool OdoReferenceChecking(TurnState turn) => turn.AnyEnabledFor("EC-BOUND-ODO");

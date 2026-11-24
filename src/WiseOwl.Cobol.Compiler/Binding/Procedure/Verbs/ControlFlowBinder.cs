@@ -463,7 +463,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
             if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Exit("EXIT PROGRAM")))
                 return BoundRejected.Reported(ctx.Edition);
             if (e.raisingPhrase() is { } raising)   // Format 2's RAISING tail (§2023:14.9.14.2) — re-raise in the activator
-                return host.Ec.EcBindRaising(raising, e.Start.Line, EcRaiseSite.Exit("EXIT PROGRAM")) is { } r
+                return host.Raising.EcBindRaising(raising, e.Start.Line, EcRaiseSite.Exit("EXIT PROGRAM")) is { } r
                     ? new BoundExitProgram(r)
                     : new BoundUnsupported("EXIT PROGRAM RAISING identifier (the exception-object form of the RAISING phrase — the OO wave)");
             return new BoundExitProgram();
@@ -505,7 +505,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Exit("EXIT FUNCTION")))
             return BoundRejected.Reported(ctx.Edition);
         if (e.raisingPhrase() is { } raising)
-            return host.Ec.EcBindRaising(raising, e.Start.Line, EcRaiseSite.Exit("EXIT FUNCTION")) is { } r
+            return host.Raising.EcBindRaising(raising, e.Start.Line, EcRaiseSite.Exit("EXIT FUNCTION")) is { } r
                 ? new BoundGoback(null, r)
                 : new BoundUnsupported("EXIT FUNCTION RAISING identifier (the exception-object form of the RAISING phrase — the OO wave)");
         return new BoundGoback(null);
@@ -546,13 +546,13 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
             // ⛔ ONE CARDINALITY SCREEN FOR BOTH INLINE FORMATS, ABOVE THE FORMAT-2/FORMAT-3 SPLIT (kb/Work PB431).
             // It is asked here — not inside either arm — because the question the two formats ask is the SAME
             // question with a different bound (Format 2: at most one; Format 3: none), and the Format-3 arm
-            // (EcBindExceptionPerform) never asked it at all: that is this project's most reproducible defect
+            // (ExceptionPerformBinder.EcBindExceptionPerform) never asked it at all: that is this project's most reproducible defect
             // shape, a dispatch with two arms and only one ever fixed.
             CheckInlineHeadCardinality(p);
             // Format 3 (exception-checking, §2023:14.9.28.2 Format 3) — any WHEN phrase, or a [WITH] LOCATION head,
             // marks the inline PERFORM as exception-checking. Everything else is a Format-2 inline PERFORM.
             if (PerformFormat.IsFormat3(p))
-                return BindExceptionPerform(p);
+                return host.ExceptionPerform.EcBindExceptionPerform(p);
             // §2023:14.9.28.2 Format 2. imperative-statement-1 binds INSIDE the enclosing-construct frame, so an
             // EXIT PERFORM written in it can see the PERFORM that gives it meaning (§2023:14.9.14.3 SR8 / §2023:14.9.14.4
             // GR5) — and one written OUTSIDE every PERFORM sees no frame and is refused. The control phrase is
@@ -653,11 +653,6 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
             ctx.UntilExit.AddSite(ctx.BindCursor, ctx.Edition.Cursor);
     }
 
-
-    /// <summary>Bind a Format-3 (exception-checking) PERFORM (ISO §2023:14.9.28 Format 3) — delegated to the EC binder,
-    /// which owns the WHEN-operand resolution, the GR14 TurnState overlay, and the §2023:14.9.28.3 syntax rules /
-    /// cross-statement bans.</summary>
-    private BoundStatement BindExceptionPerform(Core.PerformStatementContext p) => host.Ec.EcBindExceptionPerform(p);
 
     /// <summary>Bind the OPTIONAL control phrase (TIMES / UNTIL / VARYING) of a PERFORM. Per ISO §2023:14.9.28 the phrase
     /// is independent of the THRU range (general format: <c>PERFORM proc-1 [THRU proc-2] [times|until|varying]</c>),

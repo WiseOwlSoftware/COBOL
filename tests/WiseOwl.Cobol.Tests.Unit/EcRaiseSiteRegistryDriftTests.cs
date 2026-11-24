@@ -43,7 +43,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// job, and the cost of this rule is one literal per name.</para>
 ///
 /// <para>⚠ <b>WHAT IT DOES NOT CATCH: A LOST ROW FOR A NAME ANOTHER SOURCE STILL DECLARES.</b> The registry is per NAME
-/// (<see cref="EcBinder.AllDeclaredNames"/>), so it fails when a name loses its LAST declaration, never when one
+/// (<see cref="EcNameSetBinder.AllDeclaredNames"/>), so it fails when a name loses its LAST declaration, never when one
 /// statement kind loses its row. It was seen to fail by removing EC-OO-RESOURCE from the INVOKE row (the failure names
 /// the name). Deleting the <c>BoundSetEntry</c> row's EC-PROGRAM-NOT-FOUND leaves it GREEN — <c>ProgramNames</c> (the
 /// CALL and CANCEL rows), <c>ActivationSiteNames</c> and the address-operand row still declare the name — and that loss is
@@ -69,7 +69,7 @@ public sealed class EcRaiseSiteRegistryDriftTests
 
     /// <summary>The names raised at the ACTIVATION BOUNDARY, in the ACTIVATING element, for a name the propagation machinery
     /// chooses at RUN time (§2023:14.9.18.4 GR1b 3a, §2023:14.6.13.1.5 EXIT/GOBACK item 4). The activating statement carries its own
-    /// <see cref="EcCheckingProfile"/> (<c>EcBinder.StampActivators</c>), which answers for ANY catalogued name, so no
+    /// <see cref="EcCheckingProfile"/> (<c>EcNameSetBinder.StampActivators</c>), which answers for ANY catalogued name, so no
     /// statement declares these; the raise site is <c>ExceptionState.StageLastName</c> / <c>ConvertObjectPropagationToNamed</c>.
     /// The evidence that each is raised is the raise site itself (<c>Raised</c>), never the register: a test reads no
     /// <c>kb/</c> note (kb/Work PB2878: a register-only change runs no test leg). The notes that built the mechanisms are
@@ -175,7 +175,7 @@ public sealed class EcRaiseSiteRegistryDriftTests
     [Fact]
     public void EveryCataloguedLevel3Name_IsDeclaredAndRaised_OrDeclinedWithAReason()
     {
-        var declared = EcBinder.AllDeclaredNames;
+        var declared = EcNameSetBinder.AllDeclaredNames;
         var declined = DeclinedRaiseSites.SelectMany(d => d.Names.Select(n => (Name: n, d.Anchor))).ToDictionary(d => d.Name, d => d.Anchor);
         var atBoundary = RaisedAtTheActivationBoundary.ToHashSet(StringComparer.Ordinal);
         var problems = new List<string>();
@@ -236,15 +236,15 @@ public sealed class EcRaiseSiteRegistryDriftTests
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
     }
 
-    /// <summary>The I-O family is declared per FILE a statement touches (<see cref="EcBinder.IoFilesOf"/>), and that list was
+    /// <summary>The I-O family is declared per FILE a statement touches (<see cref="EcNameSetBinder.IoFilesOf"/>), and that list was
     /// the one hand-kept enumeration left in the binder (DELETE FILE was the verb once missing from it, kb/Work PB141). A bound
     /// statement carrying a FileModel is an I-O statement unless it is on this list, and each exemption says why.</summary>
     private static readonly Dictionary<string, string> NotAnIoConnector = new(StringComparer.Ordinal)
     {
-        ["BoundSort"] = "File is the SD sort file, not a connector; the USING and GIVING files are (EcBinder.IoFilesOf reads them)",
+        ["BoundSort"] = "File is the SD sort file, not a connector; the USING and GIVING files are (EcNameSetBinder.IoFilesOf reads them)",
         ["BoundMerge"] = "File is the SD merge file, not a connector; the USING and GIVING files are",
-        ["BoundRelease"] = "File is the SD sort file RELEASE writes to; its conditions are the sort-merge names (EcBinder.NodeKindRaises)",
-        ["BoundReturn"] = "File is the SD sort file RETURN reads from; its conditions are the sort-merge names (EcBinder.NodeKindRaises)",
+        ["BoundRelease"] = "File is the SD sort file RELEASE writes to; its conditions are the sort-merge names (EcNameSetBinder.NodeKindRaises)",
+        ["BoundReturn"] = "File is the SD sort file RETURN reads from; its conditions are the sort-merge names (EcNameSetBinder.NodeKindRaises)",
     };
 
     [Fact]
@@ -263,8 +263,8 @@ public sealed class EcRaiseSiteRegistryDriftTests
             var file = (FileModel)RuntimeHelpers.GetUninitializedObject(typeof(FileModel));
             foreach (var p in fileProps)
                 t.GetField($"<{p.Name}>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(stmt, file);
-            if (!EcBinder.IoFilesOf(stmt).Contains(file))
-                problems.Add($"{t.Name} carries a FileModel ({string.Join(", ", fileProps.Select(p => p.Name))}) but EcBinder.IoFilesOf does not "
+            if (!EcNameSetBinder.IoFilesOf(stmt).Contains(file))
+                problems.Add($"{t.Name} carries a FileModel ({string.Join(", ", fileProps.Select(p => p.Name))}) but EcNameSetBinder.IoFilesOf does not "
                     + "name it, so `>>TURN EC-I-O CHECKING ON` over it wraps nothing — add its arm, or exempt it in NotAnIoConnector with the reason");
         }
         Assert.True(checkedTypes >= 10, $"the scan read only {checkedTypes} file-carrying statement types — the reflection scan no longer sees them");

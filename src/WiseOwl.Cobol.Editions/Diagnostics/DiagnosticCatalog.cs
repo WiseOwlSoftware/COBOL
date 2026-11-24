@@ -6758,7 +6758,7 @@ public static class DiagnosticCatalog
     /// include a transfer of control out of the PERFORM statement within imperative-statement-5" — a GO TO (every
     /// procedure-name is outside a statement), an EXIT PARAGRAPH / SECTION / PROGRAM / METHOD / FUNCTION, a GOBACK,
     /// a NEXT SENTENCE or a STOP RUN, after which "control is transferred to the operating system" (§2023:14.9.42.4 GR6)
-    /// (kb/Work PB434). It is one region predicate beside its siblings in <c>EcBinder.CheckCrossStatementBans</c>.
+    /// (kb/Work PB434). It is one region predicate beside its siblings in <c>ExceptionPerformBinder.CheckCrossStatementBans</c>.
     /// <para>An EXIT PERFORM is NOT a transfer out and stays admitted: GR16's own third sentence sends it to "an
     /// implicit CONTINUE statement following the END-PERFORM".</para></summary>
     public static readonly DiagnosticDescriptor ExceptionPerformFinallyTransferOut = new(
@@ -6774,7 +6774,7 @@ public static class DiagnosticCatalog
     // The family was emitted as bare string literals (the semgrep rule wiseowl-cobol-raw-diagnostic-code-literal's
     // baseline) and so had no catalogue row, no docs/DIAGNOSTICS.md entry and no suppress key. Every one is an
     // ERROR at every edition the Format-3 PERFORM exists (COBOL-2023; the introduction gate is COBOL0900), reported
-    // by EcBinder (EcBinder.ExceptionPerform.cs, EcBinder.cs) or ControlFlowBinder.BindExit, and positioned at the
+    // by EcBinder (ExceptionPerformBinder.cs, EcBinder.cs) or ControlFlowBinder.BindExit, and positioned at the
     // OFFENDING statement or WHEN item rather than at the PERFORM that contains it.
 
     /// <summary>COBOL1597 — a Format-3 PERFORM with no WHEN phrase: the WHEN phrase is a required brace group of the

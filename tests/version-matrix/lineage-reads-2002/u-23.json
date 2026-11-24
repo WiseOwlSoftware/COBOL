@@ -453,7 +453,7 @@
      "program": "E:/COBOL-coord/scratch/op-20261114/read-2002/out/probes-u-23/exitm_activeclass_factory.cob",
      "expected": "compiles at --std 2002 (§2002:14.8.13.2 SR5c requires only that the class or a superclass be listed); run-time EC-OO-EXCEPTION per §2002:14.5.12.1.4",
      "observed": "error COBOL4211: EXIT METHOD RAISING 'X': the RAISING phrase of the procedure division header specifies 'FACTORY OF XAC', and the FACTORY phrase is not specified in the description of identifier-1 ... (ISO §2023:14.9.14.3 SR5c)",
-     "code": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs (RaisingObjectMismatch, a)/c) shared FACTORY check, not edition-gated)"
+     "code": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs (RaisingObjectMismatch, a)/c) shared FACTORY check, not edition-gated)"
     }
    },
    {

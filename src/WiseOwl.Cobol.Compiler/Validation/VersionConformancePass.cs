@@ -453,7 +453,7 @@ internal sealed class VersionConformancePass
     /// procedure is not written in it, so a static reachability walk here would refuse a MERGE that the syntax rules
     /// permit wherever that paragraph is also reached from outside the procedure. Each diagnostic is positioned at its
     /// statement through the cursor the binder captured on the node. The other two regions of the same rules are the
-    /// exception-checking PERFORM's (<c>EcBinder.CheckCrossStatementBans</c>) and the declarative procedure's
+    /// exception-checking PERFORM's (<c>ExceptionPerformBinder.CheckCrossStatementBans</c>) and the declarative procedure's
     /// (<c>SortBinder.ScreenDeclarativePlacement</c>).</summary>
     private void GateSortMergeProcedures(BoundProgram prog)
     {

@@ -1807,7 +1807,7 @@ public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool Rep
 /// multi-operand verb's resumption point is a PER-OPERAND boundary, never the end of the written statement. The
 /// compiler's resume protocol addresses STATEMENT SITES (a declarative's <c>-2</c> action falls out of the
 /// statement's own EC guard, EcEmitter's dispatch-result protocol), so the boundary exists exactly when each
-/// operand owns a site — and this node is that and nothing else. <c>EcBinder.EcWrap</c> DISTRIBUTES the
+/// operand owns a site — and this node is that and nothing else. <c>EcNameSetBinder.EcWrap</c> DISTRIBUTES the
 /// <see cref="BoundEcChecked"/> wrapper over <paramref name="Members"/>, which is what makes each member a site
 /// the <c>-2</c> action lands AFTER rather than past the whole verb (kb/Work PB419: a declarative that resumed
 /// NEXT STATEMENT out of the FIRST identifier-1 of <c>INITIALIZE A B</c> skipped B entirely — a silent wrong
@@ -1847,14 +1847,14 @@ public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) 
 /// §2023:14.9.7.3/§2023:14.9.36.3 SR2's SORT/MERGE procedure ban is enforceable in the cross-pass, and <paramref name="Files"/>:
 /// the files of THIS element's clause, every one under commit control (<see cref="ApplyCommitModel.Files"/>).
 /// A COMMIT or ROLLBACK the medium refuses raises EC-I-O-PERMANENT-ERROR for the refused file (docs/CONFORMANCE.md §5,
-/// A.4.3 (a)), so these are the statement's I-O files: <c>EcBinder.IoFilesOf</c> gives each its (EC-I-O, file) pairs,
+/// A.4.3 (a)), so these are the statement's I-O files: <c>EcNameSetBinder.IoFilesOf</c> gives each its (EC-I-O, file) pairs,
 /// and checking enabled for one of them reaches the statement's exception processing (kb/Work PB3338, review finding
 /// w1154a R1-3: with no entry there the mask was always 0, PB1036's shape).
 /// <para><paramref name="ForeignFiles"/>: the files of ANOTHER element's clause that this element can name — the
 /// GLOBAL file-names of its containers (§2023:13.18.27.4 GR1, <c>SymbolTable.VisibleFiles</c>) under commit control there. Their refusal
 /// is told by the describing element, but a TURN directive of THIS element that names one enables checking "only for
 /// exception conditions associated with that file-name" (§2023:7.3.25.4 GR6, GR8), so each is an I-O file of the statement
-/// for <c>EcBinder.IoFilesOf</c> too (kb/Work PB3554, review finding w20261712a R1-1).</para></summary>
+/// for <c>EcNameSetBinder.IoFilesOf</c> too (kb/Work PB3554, review finding w20261712a R1-1).</para></summary>
 public sealed record BoundCommitRollback(bool IsCommit, IReadOnlyList<FileModel> Files, IReadOnlyList<FileModel> ForeignFiles)
     : BoundStatement;
 

@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Runtime;
 /// <summary>
 /// ⛔ THE ONE PARTITION OF A PROCEDURE-DIVISION-HEADER RAISING PHRASE (ISO §2023:14.2.1 / §2023:14.2.2 SR7–SR9;
 /// kb/Work PB815 + PB814). Every source element whose header can carry the phrase — program, function, program
-/// and function prototypes (<c>EcBinder.EcCollectPdRaising</c>), method definitions and method prototypes
+/// and function prototypes (<c>RaisingBinder.EcCollectPdRaising</c>), method definitions and method prototypes
 /// (<c>OoDataBinder.BindMethodData</c>) — calls THIS, and gets back the tuples
 /// (<see cref="RaisingTarget"/>) the consuming rules compare against.
 /// <para><b>What it replaced.</b> Two verbatim copies — the PD-header arm and the METHOD-ID arm — each

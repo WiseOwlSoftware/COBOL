@@ -2,8 +2,8 @@
  "rule-id": "GR-8.4.3.2.4-8",
  "rule-digest": "34c9af6c1677",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/OmittedFormal.cs#Ref; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#FunctionArgOmittedError; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.ArgOmitted.cs#ElementKindOf",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/OmittedFormal.cs#Ref; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#FunctionArgOmittedError; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs#ElementKindOf",
  "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb971_function_arg_omitted; unit:OmittedFormalGuardDriftTests.Guard_RaisesItsKindsName_UnderTheEmittersFlag",
  "editions": "2002,2014,2023",
- "notes": "kb/Work PB971. `cite.py --check 8.4.3.2.4 \"the EC-FUNCTION-ARG-OMITTED exception condition is set to exist and the results of the execution of the function are undefined\"` -> OK §8.4.3.2.4 8). A reference in an activated FUNCTION to an omitted formal raises EC-FUNCTION-ARG-OMITTED (never the PROGRAM name) under the function's own >>TURN, reaching the function's own declarative. 'Results undefined' with checking off: the documented lenient benign-empty read."
+ "notes": "kb/Work PB971. `cite.py --check 8.4.3.2.4 \"the EC-FUNCTION-ARG-OMITTED exception condition is set to exist and the results of the execution of the function are undefined\"` -> OK §8.4.3.2.4 8). A reference in an activated FUNCTION to an omitted formal raises EC-FUNCTION-ARG-OMITTED (never the PROGRAM name) under the function's own >>TURN, reaching the function's own declarative. 'Results undefined' with checking off: the documented lenient benign-empty read. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.ArgOmitted.cs#ElementKindOf (kb/Work PB2312 (the EcBinder Extract, DESIGN-architecture-review §8.3): the member moved verbatim to the type that now owns it; the new witness names the same code in its new file)"
 }

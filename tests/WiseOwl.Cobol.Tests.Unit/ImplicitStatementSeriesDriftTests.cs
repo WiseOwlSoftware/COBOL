@@ -110,15 +110,15 @@ public sealed class ImplicitStatementSeriesDriftTests
     [Fact]
     public void EcWrap_DistributesTheCheckedWrapperOverTheSeriesMembers()
     {
-        string code = CodeOf(Path.Combine(VerbsDir, "EcBinder.cs"));
+        string code = CodeOf(Path.Combine(VerbsDir, "EcNameSetBinder.cs"));
 
         Assert.Matches(
             new Regex(@"bound is BoundImplicitSeries\s+\w+[\s\S]{0,400}?new BoundEcChecked\("),
             code);
 
         // The enabled set of a series is the UNION over its members (one written statement, one >>TURN scope): the ONE
-        // enumeration, EcBinder.DeclaredRaisableNames (kb/Work PB3102), reads every member.
-        string declarations = CodeOf(Path.Combine(VerbsDir, "EcBinder.RaiseDeclarations.cs"));
+        // enumeration, EcNameSetBinder.DeclaredRaisableNames (kb/Work PB3102), reads every member.
+        string declarations = CodeOf(Path.Combine(VerbsDir, "EcNameSetBinder.cs"));
         Assert.Matches(new Regex(@"series\.Members\.SelectMany\(\w+ => DeclaredRaisableNames\(\w+, scope\)\)"), declarations);
     }
 
