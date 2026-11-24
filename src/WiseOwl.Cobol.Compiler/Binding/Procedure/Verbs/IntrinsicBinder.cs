@@ -37,7 +37,7 @@ using Core = CobolParserCore;
 /// <see cref="BindArgOperand"/>). The D8 IntroducedIn/RemovedIn windows, the &lt;2002 keyword-omitted
 /// routing gate, and TRIM-arg2 moved VERBATIM (Exec Step E folds the diagnostics; the &lt;2002 routing gate
 /// at the top of <see cref="KeywordOmittedFunction"/> is PARSE-ROUTING behavior and stays a binder switch by
-/// design — the premise audit's finding). <c>CompileClock</c> lives HERE (IntrinsicRenderer reads it).</summary>
+/// design — the premise audit's finding). The WHEN-COMPILED clock is <c>Model.CompilationClock</c> (kb/Work PB2406).</summary>
 internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary>The codes the D8 edition window of an intrinsic function reports its verdicts under (kb/Work PB2620): COBOL1502
@@ -47,12 +47,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         NotYetIntroduced: DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced.Code,
         Removed: DiagnosticCatalog.IntrinsicFunctionRemoved.Code);
 
-    /// <summary>The injectable compile-time clock for WHEN-COMPILED (§2023:15.99.3 RV2 — the COMPILATION timestamp;
-    /// deep-dive D6). One capture per COMPILATION (kb/Work PB120), shared by every unit of that compilation, which
-    /// the backend bakes into the generated source as a string constant. Never INVOKED directly: the one read is
-    /// <c>CompilationInputs.ReadCompilationTime</c> (ProgramEmitter), which records that the compilation's output
-    /// depends on the clock (kb/Work PB985).</summary>
-    internal static Func<DateTimeOffset> CompileClock { get; set; } = () => DateTimeOffset.Now;   // recorded at its call site: CompilationInputs.ReadCompilationTime
 
     /// <summary>FUNCTION call in an expression position (the <c>BindPrimary</c> hook). A trailing
     /// <c>refModPart</c> reference-modifies the RESULT (ISO §2023:8.4.3.3.3 SR2 — fix-queue PB8).</summary>

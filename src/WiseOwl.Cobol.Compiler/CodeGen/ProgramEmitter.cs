@@ -38,7 +38,7 @@ internal sealed class ProgramEmitter
 
     /// <summary>The WHEN-COMPILED stamp for THIS compilation (§2023:15.99.3 RV2 — "the date and time of compilation
     /// of the compilation unit that contains this function"), captured once per <c>EmitBound</c> through the
-    /// injectable <see cref="Binding.Procedure.IntrinsicBinder.CompileClock"/> seam (deep-dive D6) and shared
+    /// injectable <see cref="Binding.Model.CompilationClock.CompileClock"/> seam (deep-dive D6) and shared
     /// by every unit of the run unit — contained source units bake the CONTAINING compilation's stamp (r2's
     /// second sentence). Per-compilation, NOT per-process (kb/Work PB120): a long-lived compiler process gives
     /// each successive compilation its OWN capture.</summary>
@@ -51,7 +51,7 @@ internal sealed class ProgramEmitter
     {
         var recorder = inputs ?? new WiseOwl.Cobol.Frontend.Common.CompilationInputs();
         _whenCompiledStamp = new Lazy<string>(
-            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(Binding.Procedure.IntrinsicBinder.CompileClock)),
+            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(Binding.Model.CompilationClock.CompileClock)),
             LazyThreadSafetyMode.None);
     }
 

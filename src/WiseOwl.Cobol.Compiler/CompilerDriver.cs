@@ -193,7 +193,7 @@ public static class CompilerDriver
         if (options.Listing is not { } request) return CompileCore(options, new Frontend.Common.CompilationInputs(), listing: null);
         var inputs = new Frontend.Common.CompilationInputs { DigestsFiles = true };
         var facts = new WiseOwl.Cobol.Listing.Building.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
-            options.Edition, Binding.Procedure.IntrinsicBinder.CompileClock,
+            options.Edition, Binding.Model.CompilationClock.CompileClock,
             request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options) ? OptionsSectionBuilder.Build(options) : []);
         var result = CompileCore(options, inputs, facts);
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list (DESIGN-listing.md section 4.6)

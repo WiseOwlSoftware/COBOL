@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// through every green battery, because no runtime test can distinguish the two clocks when both tick
 /// together. A SOURCE-FORM guard is the only shape that can see it.</para>
 /// <para>Allowed readers, each the seam's own edge: <c>IO/Clock.cs</c> (<c>SystemClock</c>'s unpinned
-/// fallback IS the system-clock read) and <c>IntrinsicBinder</c>'s <c>CompileClock</c> default
+/// fallback IS the system-clock read) and <c>CompilationClock</c>'s <c>CompileClock</c> default
 /// (WHEN-COMPILED is the COMPILATION timestamp, §2023:15.99.3 RV2 — compile-time by definition, not a run-unit
 /// reading).</para>
 /// </summary>
@@ -33,7 +33,7 @@ public sealed class ClockSeamDriftTests
     private static readonly string[] AllowedFiles =
     [
         Path.Combine("WiseOwl.Cobol.Runtime", "IO", "Clock.cs"),
-        Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicBinder.cs"),
+        Path.Combine("WiseOwl.Cobol.Compiler", "Binding", "Model", "CompilationClock.cs"),
     ];
 
     [Fact]

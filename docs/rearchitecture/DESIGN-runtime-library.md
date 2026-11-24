@@ -3600,7 +3600,7 @@ the ACCEPT temporal sources, CURRENT-DATE, FORMATTED-CURRENT-DATE, SECONDS-PAST-
 windowing execution-time defaults — so one run unit observes one clock and `WISEOWL_COBOL_CLOCK` pins all of them
 at once (a pin may carry an explicit offset, `2026-06-10T14:30:45.67+02:30`; without one the machine-local
 offset is assumed). The only direct `DateTime[Offset].Now` reads are `SystemClock`'s unpinned fallback and
-`IntrinsicBinder.CompileClock`'s default (WHEN-COMPILED is the compilation timestamp, §2023:15.99.3 RV2);
+`CompilationClock.CompileClock`'s default (WHEN-COMPILED is the compilation timestamp, §2023:15.99.3 RV2);
 `ClockSeamDriftTests` is the source-form guard that keeps it that way.
 
 **THE §2023:15.3 INTEGER-ARGUMENT INTAKE IS A CONTRACT WITH THE RENDERER, AND THE BODY'S PARAMETER TYPE IS ITS ONLY
