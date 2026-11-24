@@ -3789,5 +3789,7 @@ Each step is a commit with its own DEVLOG entry and a guard-fast/greenfield-suit
 4. **Namespace granularity:** deferred to G8 with the flip itself (§2.8's sub-namespaced layout remains the
    plan of record; the folders already mirror it).
 5. **`Values/` nesting:** ACCEPTED — `Values/{Numeric,Text,Tables}/` landed.
-6. **Sequential connector split:** KEPT UNIFIED (line- + record-sequential + LINAGE in one
-   `SequentialConnector`) — the shared position/framing state makes a split net-negative.
+6. **Sequential connector split:** line- and record-sequential stay in one `SequentialConnector` (the shared
+   position/framing state); the LINAGE logical page is its own type, `LinageControl`, which the connector owns and which
+   moves the device only through the connector's travel primitives (kb/Work PB2306; DESIGN-architecture-review §8.3,
+   whose RecordCodec step is the next split of the record forms).
