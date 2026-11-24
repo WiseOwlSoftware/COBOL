@@ -10,8 +10,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using WiseOwl.Cobol.CodeGen;
-using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 

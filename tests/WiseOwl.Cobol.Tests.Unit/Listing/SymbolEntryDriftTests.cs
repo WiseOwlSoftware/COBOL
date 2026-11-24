@@ -7,11 +7,11 @@ using WiseOwl.Cobol.Binding;
 using WiseOwl.Cobol.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Symbols;
 using Xunit;
 using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 

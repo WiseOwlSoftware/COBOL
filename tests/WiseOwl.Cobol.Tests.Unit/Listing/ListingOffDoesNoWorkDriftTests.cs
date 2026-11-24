@@ -2,12 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Listing.Building;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 

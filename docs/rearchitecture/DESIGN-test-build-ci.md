@@ -752,7 +752,7 @@ program — a green verdict about code that no longer exists — so the key is e
 **`CompilationInputs` — the compiler states its own inputs.** The one structural change to the product: every
 AMBIENT read a compilation makes — the source and copybook reads, every copybook-search probe (including the ones
 that found nothing — an absent answer is an input), the NIST default-library probe, a directive's environment
-variable, the WHEN-COMPILED clock — goes through `src/WiseOwl.Cobol.Frontend/Pipeline/CompilationInputs.cs`, which
+variable, the WHEN-COMPILED clock — goes through `src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs`, which
 performs the read AND records it; `CompilerDriver.Result.Inputs` carries the record and `Result.OutputFiles` every
 file the compile wrote (the backend and the packager report their own writes). That is the dependency list any
 incremental build needs (the `gcc -MD` shape), not a test-only affordance; the cache re-derives nothing. The

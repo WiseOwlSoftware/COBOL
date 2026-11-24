@@ -265,7 +265,7 @@ public static class ArchOracle
             AbsentOutside(r, scratch));
     }
 
-    /// <summary>THE COMPILE'S AMBIENT INPUTS, read from the one record of them, <see cref="Frontend.CompilationInputs"/> (kb/Work
+    /// <summary>THE COMPILE'S AMBIENT INPUTS, read from the one record of them, <see cref="Frontend.Common.CompilationInputs"/> (kb/Work
     /// PB4333; the record the compiled-program cache keys and replays on): true when the compile consulted the environment
     /// (a <c>&gt;&gt;DEFINE … PARAMETER</c>, §2023:7.3.11.4 GR4), the external repository, or the CONTENT of a file
     /// outside its own scratch directory, or found anything a probe asked there (a library text the working directory
