@@ -47,9 +47,24 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   groups → lines → fields        BoundReportCounterRef                registration; verbs → engine calls
                 ↘                                ↘                                  ↘
                          WiseOwl.Cobol.Runtime/IO/ReportWriter.cs — CobolReport
-                         (the per-report RWCS engine: page geometry, counters,
-                          page-fit/advance, control breaks, SUM, group hooks)
+                         (the per-report RWCS engine: the entries the emitted code
+                          calls and the statements' order of events), over four
+                          owned collaborators in IO/:
+                            ReportControlBreaks — CONTROL items, priors, break test
+                            PageAdvance         — LINE-/PAGE-COUNTER, page model,
+                                                  page feed, the print device
+                            ReportGroupPresentation — group prologue and hooks,
+                                                  page fit/advance, line numbers,
+                                                  NEXT GROUP, GROUP INDICATE, CODE
+                            SumCounters         — SUM counters and every addition
 ```
+
+- **The engine is one entry type over four collaborators** (kb/Work PB2316; DESIGN-architecture-review §8.3). `CobolReport`
+  keeps every member the emitted code names (registration, INITIATE / GENERATE / TERMINATE, SUPPRESS, the counters, the
+  SUM counter images, `NewLine` / `Place`) and writes each statement's order of events once; each step is a
+  collaborator's. Only `PageAdvance` writes the report file (`CobolFile.WriteAdvancing` / `HoldLine`), and only
+  `SumCounters` holds a counter — `ReportEngineCollaboratorDriftTests` pins both. The behavior table below names each
+  rule's method; the type is the collaborator the row's subject belongs to.
 
 - **Every report line is ONE generated compose method** (`Func<string>` over the program instance's typed
   fields), invoked by the engine **at presentation time, after LINE-COUNTER is set to the line's number**.
@@ -451,7 +466,7 @@ off-by-one through every later counter check.
 - **THE SUM COUNTER IS A PLACE, AND ITS IDENTITY IS ITS ENTRY** (kb/Work PB882 × PB840). §2023:13.18.54.4 GR1 gives
   EACH entry its own counter, so `ReportSumModel.Id` is the entry's ORDINAL in its report description and the
   engine holds the counters in a `List<SumEntry>` indexed by it; GR5's data-name rides alongside as
-  `ReportSumModel.Name`. (It used to BE the id, and `CobolReport._sums` was keyed by it: two entries legally
+  `ReportSumModel.Name`. (It used to BE the id, and `SumCounters._sums` was keyed by it: two entries legally
   sharing a data-name shared one counter and the second registration destroyed the first — `0022  0022` printed
   where the standard owes `0011  0022`.) GR5 also puts that name in the source element's name space, because
   GR12 permits procedure division statements to "alter the content of sum counters" and altering presupposes
@@ -562,7 +577,7 @@ off-by-one through every later counter check.
   `CobolReport.DependingCount`; it is not the data division's clamp with EC-BOUND-ODO). The place (`ReportSumCounterPlace.Subscripts`) carries the rendered subscripts; the renderer
   addresses the counter through the ONE `RuntimeApi.ReportSumAddress` — the id, or the family's `BaseId`, the
   extents and the subscripts as `ReadOnlySpan` collection expressions (no allocation) — and
-  `CobolReport.SumOccurrence` turns them into the occurrence's id, testing each level on its own and raising
+  `SumCounters.SumOccurrence` turns them into the occurrence's id, testing each level on its own and raising
   §2023:8.4.2.3.4 GR2's EC-BOUND-SUBSCRIPT for one out of range (checking off: the read is zero and the store is
   discarded, the twin of an ordinary table's scratch occurrence). The printable face and the engine's
   registrations keep addressing a counter by its id. An addend that is itself a repeating REPORT item (GR8 a)/b),
@@ -771,7 +786,7 @@ reference-modified identifier is live, its value bound in the procedure phase th
 resolution, kb/Work PB1292; a reference-modified one needs integer-literal bounds, CONFORMANCE.md §3) is registered on the engine with
 `CobolReport.SetCode(Func<string>)`, and the engine prefixes every line it writes with the characters in force (GR1; the
 compose returns the line alone, GR2, so the RECORD clause's size is the code PLUS the line — `ReportModel.LineWidth` gives the
-code's length up, and a line wider than that is cut at it). The one evaluation is `CobolReport.EvaluateCode` (GR3 — "at the start of the processing for each body
+code's length up, and a line wider than that is cut at it). The one evaluation is `ReportGroupPresentation.EvaluateCode` (GR3 — "at the start of the processing for each body
 group, either during page advance processing … or whenever page advance processing is not performed"): from
 `AdvancePage` at §2023:14.9.16.4 GR6c — after the page footing, which is therefore written with the OLD value — from
 `PresentBody` for a body group that took no advance, and from the first GENERATE (whose report and page headings precede
@@ -848,7 +863,7 @@ report file's record cuts a line (kb/Work PB6024; VCR row 7.90), `LAST {CONTROL 
 the control headings' lower limit, GR8 d)) and the `FIRST DE`/`LAST DE` synonyms; §2023:13.18.39.3 SR3 (a phrase
 without integer-1) is COBOL2709. The TYPE clause's control rows are `{CONTROL HEADING | CH} (reportControlName
 (OR PAGE)?)?` and `{CONTROL FOOTING | CF} reportControlName?` (`reportControlName : (ON | FOR)? (FINAL | dataReference)`,
-§2023:13.18.57.2): `ReportGroupModel.OrPage` → the engine's `ReportGroup.OrPage`, and `CobolReport.AdvancePage(causing)` ends
+§2023:13.18.57.2): `ReportGroupModel.OrPage` → the engine's `ReportGroup.OrPage`, and `ReportGroupPresentation.AdvancePage(causing)` ends
 with `PresentOrPageHeadings` (§2023:13.18.57.4 GR6c: every OR PAGE heading, major → minor, as the first body group of the
 new page via `PresentBody(reprint: true)` — no page-fit test, NEXT GROUP or SUM reset; the page advance of a control
 heading reprints only the headings above it, and that of a control footing at level j the headings at level j and

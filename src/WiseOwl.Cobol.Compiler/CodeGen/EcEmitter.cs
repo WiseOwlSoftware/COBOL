@@ -255,7 +255,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         ("EC-STORAGE-NOT-AVAIL", "StorageNotAvailChecking"),// §2023:14.9.39 F16 GR37/GR38 — a dynamic-length resize
         // The Report Writer's NONFATAL raise sites (kb/Work PB1247 / PB1130 / PB1188), all raised while a GENERATE or
         // TERMINATE produces the report. Each resumes where §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 put it — "at the next
-        // report item, line, or report group, whichever follows in logical order": CobolReport.PresentLine abandons
+        // report item, line, or report group, whichever follows in logical order": ReportGroupPresentation.PresentLine abandons
         // an overlapping LINE and, past the page limit, the rest of the GROUP; CobolReport.Place abandons an
         // overlapping ITEM; a page-width violation is truncated and printed as §2023:13.18.14.4 GR5 states outright.
         // EC-REPORT-NOT-TERMINATED is the CANCEL statement's, raised by ProgramTable.Cancel after the implicit CLOSE of a file with an
