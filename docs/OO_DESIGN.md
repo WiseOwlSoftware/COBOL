@@ -385,7 +385,7 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    arms and the rest of the family are deleted with PB3101 (CLAUDE.md rule 4: no shim survives; §2023:8.5.3.1's structural
    walk, `StrongTypeModel.SameElementaryLayout`, is a different rule and stays — see the design correction below). The
    PARSE-TREE half of §2023:14.9.4.4 GR8 / §2023:14.9.23.4 GR4 (which node an argument's identifier or literal landed in) is one
-   reduction too, `ConditionBinder.ReduceArgument`, asked by every CALL spelling and every INVOKE argument (kb/Work
+   reduction too, `BooleanExpressionBinder.ReduceArgument`, asked by every CALL spelling and every INVOKE argument (kb/Work
    PB613). Drift: `ActivationConformanceDriftTests` (every activation lane asks
    `CheckArgument`), `ActivationDescriptionFieldDriftTests` (every description field is read by a relation) and
    `OneRelationDriftTests` (a Roslyn walk: no member outside the builder reads two `DataItem`s' picture, usage, ANY
@@ -414,7 +414,7 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    (`MoveValidity.FigurativeRefusal`, the one copy the compiler's MOVE chain asks too; an ALL literal of boolean
    characters is `ActivationCategory.FigurativeBoolean`), and a MOVE refusal that names its rule (`MoveViolation`) —
    and the bind-time copy's one refusal the standard does not make is gone (a group argument BY CONTENT into a numeric
-   formal: §2023:14.8.2.2 SR2's MOVE admits it). Wave 1079 wrote the GR8 reduction once (`ConditionBinder.ReduceArgument`,
+   formal: §2023:14.8.2.2 SR2's MOVE admits it). Wave 1079 wrote the GR8 reduction once (`BooleanExpressionBinder.ReduceArgument`,
    PB613); reducing a keyword-less CALL argument before dispatching its shape fixed CALL's boolean arm, which passed an
    identifier that reached a boolean node on a later argument's B-operator BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes
    BY REFERENCE. Wave 1080 moved pair mode OUTSIDE the prototype signature classification to the relation:

@@ -258,7 +258,7 @@ succeedingCondition
 // comparisonOperator alternatives that open on NOT. The grammar is the superset, and the node has two shapes with two
 // edition histories, told apart by the one reader NegatedAbbreviationForms.Of: NOT before an IS-led simple relational
 // operator with no NOT of its own (`NOT IS > C`), which 2002 keeps with the NOT read as part of the operator
-// (§2002:8.8.4.2.4.3 GR2b; ConditionBinder.BindNegatedAbbreviatedRelation) and 2014 drops (construct
+// (§2002:8.8.4.2.4.3 GR2b; AbbreviatedConditionBinder.BindNegatedAbbreviatedRelation) and 2014 drops (construct
 // abbreviated-not-is-simple-operator-removed-2014), and every other shape, which 2002 prohibits (§2002:F.1 item 22:
 // "The word NOT is prohibited before the relational operators meaning"; §2002:8.8.4.2.4.2 SR3) (construct
 // abbreviated-not-logical-removed-2002, COBOL0902). VersionConformancePass.VisitNegatedAbbreviatedRelation asks the
@@ -423,7 +423,7 @@ comparisonExpression
 // page 224 / printed 194, rendered): identifier-1 IS [NOT] followed by a brace group of FOURTEEN alternatives
 // with no choice indicator — exactly one is selected. `IS` is NOT underlined there, so it is optional (IS?);
 // every keyword alternative IS underlined, and alphabet-name-1 / class-name-1 are the two user-defined names,
-// both served by the cobolWord alternative and told apart at bind (ConditionBinder.BindClassConditionOn).
+// both served by the cobolWord alternative and told apart at bind (ClassConditionBinder.BindClassConditionOn).
 //   It was written down TWICE (kb/Work PB590): a second rule `classCondition` served `evaluateSubject` with
 // NUMERIC / ALPHABETIC / ALPHABETIC-LOWER / ALPHABETIC-UPPER / ALPHANUMERIC — an ALPHANUMERIC alternative the
 // general format does not print at all, and no BOOLEAN, class-name-1 or alphabet-name-1 — so the same class

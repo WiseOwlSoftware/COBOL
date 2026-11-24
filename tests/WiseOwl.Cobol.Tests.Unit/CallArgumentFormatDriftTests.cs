@@ -76,10 +76,10 @@ public sealed class CallArgumentFormatDriftTests
     {
         string source = CallBinderSource();
         // callArgument's boolean and arithmetic alternatives reach the classifier through the ONE reduction
-        // (ConditionBinder.ReduceArgument, ISO §2023:14.9.4.4 GR8), whose call is the statement that names them.
-        string reduction = Regex.Match(source, @"var bareArg = ConditionBinder\.ReduceArgument\([^;]*;").Value;
+        // (BooleanExpressionBinder.ReduceArgument, ISO §2023:14.9.4.4 GR8), whose call is the statement that names them.
+        string reduction = Regex.Match(source, @"var bareArg = BooleanExpressionBinder\.ReduceArgument\([^;]*;").Value;
         Assert.True(reduction.Length > 0, "BindCall no longer reduces the keyword-less argument through "
-            + "ConditionBinder.ReduceArgument as `var bareArg = …;` — re-point this test rather than deleting it.");
+            + "BooleanExpressionBinder.ReduceArgument as `var bareArg = …;` — re-point this test rather than deleting it.");
         string read = MethodBody(source, Classifier) + reduction;
 
         var unread = new List<string>();

@@ -272,16 +272,16 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             .Any(s => s.receivingIdentifier().dataReference() is { } r
                 && ctx.Refs.Probe(r) is { Item.OperandPic.Category: PicCategory.Boolean });
         // The sole right-hand operand is classified and bound by the ONE reader the boolean expression's own leaf
-        // uses (ConditionBinder.IsSoleBooleanOperand / BindSoleBooleanOperand: a category-boolean data reference, a
+        // uses (BooleanExpressionBinder.IsSoleBooleanOperand / BindSoleBooleanOperand: a category-boolean data reference, a
         // boolean constant-name or a boolean function-identifier, each through enclosing parentheses, §2023:8.8.2; kb/Work
         // PB3565). This arm used to read an unparenthesized data reference only, so `COMPUTE B8 = FUNCTION
         // BOOLEAN-OF-INTEGER(5, 8)`, `COMPUTE B8 = (C8)` and `COMPUTE B8 = BOOLEAN-CONSTANT` were refused.
-        bool rhsBoolean = host.Cond.IsSoleBooleanOperand(expr);
+        bool rhsBoolean = host.Cond.Boolean.IsSoleBooleanOperand(expr);
         if (receiverBoolean || rhsBoolean)
         {
             // Not a sole identifier (`COMPUTE B = N + 1`): the PB68 sweep's sixth site (kb/Work PB157) — this arm
             // built the error NODE without the DIAGNOSTIC, so the statement compiled clean and threw at run time.
-            var rerouted = host.Cond.BindSoleBooleanOperand(expr) ?? RefuseNonBooleanComputeOperand(expr);
+            var rerouted = host.Cond.Boolean.BindSoleBooleanOperand(expr) ?? RefuseNonBooleanComputeOperand(expr);
             return BuildComputeBoolean(compute, rerouted);
         }
         var rhs = host.Expr.BindExpr(expr);
@@ -337,7 +337,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         // The COBOL-2002 boolean-operator introduction gate on COMPUTE Format 2 (BooleanOperators2002) fires on
         // RECOGNITION in the VersionConformancePass parse-arm (VisitComputeStatement, HasBoolOp on the F2
         // booleanExpression); Step 14h.4b.
-        var rhs = host.Cond.BindBoolExpr(boolExpr);
+        var rhs = host.Cond.Boolean.BindBoolExpr(boolExpr);
         // SR3 (§2023:14.9.8 :26575): the expression shall not consist solely of THE FIGURATIVE CONSTANT ALL
         // LITERAL — Format 6, the only construction that sets BoundBoolAll.IsAllLiteral. Figurative ZERO —
         // bare or `ALL ZERO`, whose ALL is Format 1's OPTIONAL word (§2023:8.3.3.6.2) — is a DISJOINT §2023:8.8.2

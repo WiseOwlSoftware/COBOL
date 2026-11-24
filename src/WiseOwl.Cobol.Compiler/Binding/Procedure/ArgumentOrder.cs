@@ -249,7 +249,7 @@ internal sealed class ArgumentOrder(BinderContext ctx, SendingValueTemp temps,
         // run-time length is the one shape no intermediate item can describe, and stays where it was.
         var held = operand switch
         {
-            BoundBoolOperand { Expr: var boolean } => ConditionBinder.BoolResultLength(boolean) is int positions and > 0
+            BoundBoolOperand { Expr: var boolean } => BooleanExpressionBinder.BoolResultLength(boolean) is int positions and > 0
                 ? temps.MaterializeBoolean(boolean, positions, "fnarg", index)
                 : null,
             // A table(ALL) argument is a SEQUENCE of arguments (§2023:15.3), held as a table of its elements (kb/Work PB4162).

@@ -479,7 +479,7 @@ computed operands). **Every checkpoint that needs an operand's class asks it; no
 where four sites each kept a local class switch and none had learned the computed boolean operand: the relation
 checkpoint (`StatementValidation.CheckRelationalOperands` — `IF FUNCTION BOOLEAN-OF-INTEGER(544, 6) = B"100000"`
 was rejected as a class mix while the illegal alphanumeric mirror was accepted), the boolean-expression operand
-(`ConditionBinder.BindBoolOperandValue` — §2023:8.8.2's "an identifier referencing a boolean data item" now binds a
+(`BooleanExpressionBinder.BindBoolOperandValue` — §2023:8.8.2's "an identifier referencing a boolean data item" now binds a
 `BoundBoolCall`, rendered through the string channel), the LENGTH fold and `IsStringOperand` (a boolean function's
 '0'/'1' image is a string operand), the condition renderer's `StringCategoryOf`/`BoolRead` (two boolean function
 results compared each other take §2023:8.8.4.2.8's right-zero-extension), and §2023:8.8.1.1's arithmetic screen, which now

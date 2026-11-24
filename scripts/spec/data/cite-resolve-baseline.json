@@ -1412,56 +1412,56 @@
   },
   {
    "file": "docs/CONDITIONS_EXCEPTIONS_DESIGN.md",
-   "line": 145,
+   "line": 148,
    "citation": "§2023:14.6.13.1.4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/CONDITIONS_EXCEPTIONS_DESIGN.md",
-   "line": 156,
+   "line": 159,
    "citation": "§2023:14.6.13.1.3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/CONDITIONS_EXCEPTIONS_DESIGN.md",
-   "line": 249,
+   "line": 252,
    "citation": "§2023:14.6.13.2",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/CONDITIONS_EXCEPTIONS_DESIGN.md",
-   "line": 591,
+   "line": 594,
    "citation": "§2023:8.8.2",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/CONDITIONS_EXCEPTIONS_DESIGN.md",
-   "line": 603,
+   "line": 606,
    "citation": "§2023:14.9.13.4 GR4",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/CONDITIONS_EXCEPTIONS_DESIGN.md",
-   "line": 683,
+   "line": 686,
    "citation": "§2023:8.8.4.4.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/CONDITIONS_EXCEPTIONS_DESIGN.md",
-   "line": 684,
+   "line": 687,
    "citation": "§2023:12.3.6.4 GR5",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "docs/CONDITIONS_EXCEPTIONS_DESIGN.md",
-   "line": 710,
+   "line": 713,
    "citation": "§2023:14.9.49.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
@@ -3595,6 +3595,34 @@
    "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
   },
   {
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs",
+   "line": 74,
+   "citation": "§2023:5.5",
+   "kind": "designator-not-canonical",
+   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
+  },
+  {
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs",
+   "line": 86,
+   "citation": "§2023:8.8.2",
+   "kind": "designator-not-canonical",
+   "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
+  },
+  {
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs",
+   "line": 266,
+   "citation": "§2023:8.8.2",
+   "kind": "designator-not-canonical",
+   "reason": "a list of designators: no one designator says it"
+  },
+  {
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs",
+   "line": 502,
+   "citation": "§2023:8.8.2",
+   "kind": "designator-not-canonical",
+   "reason": "a list of designators: no one designator says it"
+  },
+  {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs",
    "line": 556,
    "citation": "§2023:14.9.4.4 GR9",
@@ -3623,64 +3651,36 @@
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs",
-   "line": 86,
-   "citation": "§2023:5.5",
-   "kind": "designator-not-canonical",
-   "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs",
-   "line": 98,
-   "citation": "§2023:8.8.2",
-   "kind": "designator-not-canonical",
-   "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs",
-   "line": 290,
-   "citation": "§2023:8.8.2",
-   "kind": "designator-not-canonical",
-   "reason": "a list of designators: no one designator says it"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs",
-   "line": 1028,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs",
+   "line": 58,
    "citation": "§2023:8.5.2.12",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs",
-   "line": 1066,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs",
+   "line": 96,
    "citation": "§2023:15.2",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs",
-   "line": 1138,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs",
+   "line": 168,
    "citation": "§2023:8.8.4.4.4 GR3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs",
-   "line": 1558,
+   "line": 358,
    "citation": "§2023:8.8.2",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
   },
   {
    "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs",
-   "line": 1564,
-   "citation": "§2023:8.8.2",
-   "kind": "designator-not-canonical",
-   "reason": "a list of designators: no one designator says it"
-  },
-  {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs",
-   "line": 1660,
+   "line": 364,
    "citation": "§2023:8.8.2",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"
@@ -10106,7 +10106,7 @@
   },
   {
    "file": "tests/WiseOwl.Cobol.Tests.Unit/ActivationConformanceDriftTests.cs",
-   "line": 205,
+   "line": 207,
    "citation": "§2023:9.3.8.2.3",
    "kind": "designator-not-canonical",
    "reason": "a list of designators: no one designator says it"

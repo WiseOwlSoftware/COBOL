@@ -37,6 +37,13 @@ public sealed class ExtractBoundaryDriftTests
         { "PB2312", "RaisingBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs" },
         { "PB2312", "ExceptionPerformBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ExceptionPerformBinder.cs" },
         { "PB2312", "OmittedArgumentBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs" },
+        // PB2313: ConditionBinder (R0-0018).
+        { "PB2313", "ConditionBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs" },
+        { "PB2313", "RelationConditionBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs" },
+        { "PB2313", "ClassConditionBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs" },
+        { "PB2313", "BooleanExpressionBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs" },
+        { "PB2313", "AbbreviatedConditionBinder", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs" },
+        { "PB2313", "AbbrevCarry", "WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbrevCarry.cs" },
     };
 
     private static IEnumerable<string> SourceFiles(string root) =>
@@ -87,5 +94,29 @@ public sealed class ExtractBoundaryDriftTests
                       where o.Site.IsMatch(code) && Path.GetFileName(f) != o.Owner
                       select $"{Path.GetRelativePath(CompilerRoot, f)}: {o.Site} belongs to {o.Owner}").ToList();
         Assert.True(strays.Count == 0, "the exception-name set is built outside its owner (kb/Work PB2312):\n" + string.Join("\n", strays));
+    }
+
+    /// <summary>PB2313's seam: each part returns its <c>BoundCondition</c> leaf and <c>ConditionBinder</c> keeps the dispatch. Among
+    /// the condition binder's five files, only <c>ConditionBinder.cs</c> declares <c>BindCondition</c>, only the relation part
+    /// builds a <c>BoundRelational</c> (THE one checkpoint) and only the class part builds a class-condition leaf: a second
+    /// builder is a relation or class test that skips the screens its owner applies.</summary>
+    [Fact]
+    public void TheConditionParts_EachBuildTheirOwnLeaf_AndTheDispatchStaysInConditionBinder()
+    {
+        string verbs = Path.Combine(CompilerRoot, "Binding", "Procedure", "Verbs");
+        string[] family = ["ConditionBinder.cs", "RelationConditionBinder.cs", "ClassConditionBinder.cs", "BooleanExpressionBinder.cs",
+            "AbbreviatedConditionBinder.cs"];
+        var owners = new (Regex Site, string Owner)[]
+        {
+            (new(@"\bBoundCondition\s+BindCondition\("), "ConditionBinder.cs"),
+            (new(@"\bnew\s+BoundRelational\("), "RelationConditionBinder.cs"),
+            (new(@"\bnew\s+Bound(User)?ClassCondition\("), "ClassConditionBinder.cs"),
+        };
+        var strays = (from f in family
+                      let code = CodeOf(Path.Combine(verbs, f))
+                      from o in owners
+                      where o.Site.IsMatch(code) && f != o.Owner
+                      select $"{f}: {o.Site} belongs to {o.Owner}").ToList();
+        Assert.True(strays.Count == 0, "a condition part builds another part's leaf (kb/Work PB2313):\n" + string.Join("\n", strays));
     }
 }

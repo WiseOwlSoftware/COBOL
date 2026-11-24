@@ -60,8 +60,11 @@ public sealed class NameTableOwnershipDriftTests
     /// PICTURE character-string, its expansion and the diagnostic's site, as <c>PictureAnalyzer.Analyze</c>'s are. kb/Work PB2725:
     /// 130 -> 128, <c>ExpressionBinder.NationalLiteralOperand</c> and <c>BooleanLiteralOperand</c> became <c>QuotedLiteralOperand</c>,
     /// which takes the one <c>QuotedLiteral</c> reader's value, not a string. kb/Work PB3230: 128 -> 127,
-    /// <c>OoBinder.OoApplyObjectView</c> takes identifier-1's written reference, not its text.)</summary>
-    private const int StringMembersCeiling = 127;
+    /// <c>OoBinder.OoApplyObjectView</c> takes identifier-1's written reference, not its text. kb/Work PB2313: 127 -> 129, the
+    /// ConditionBinder Extract made two members a part calls across the seam internal, so the scan now sees them:
+    /// <c>RelationConditionBinder.WrittenRelational</c> (its string is the relational operator) and
+    /// <c>AbbreviatedConditionBinder.RefuseAbbreviationAfterBooleanRelation</c> (its string words the diagnostic); neither is new.)</summary>
+    private const int StringMembersCeiling = 129;
     private const int ComparisonsCeiling = 92;
 
     /// <summary>Where every run writes its findings, one per line.</summary>

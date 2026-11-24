@@ -1631,7 +1631,7 @@
       "plan": "PB2320 and PB2404 (the same moves)",
       "pairs": [
         {
-          "from": "WiseOwl.Cobol.Binding.Procedure.ConditionBinder",
+          "from": "WiseOwl.Cobol.Binding.Procedure.BooleanExpressionBinder",
           "to": "WiseOwl.Cobol.Validation.IntegerOperandRules",
           "removedBy": [
             "PB2404"

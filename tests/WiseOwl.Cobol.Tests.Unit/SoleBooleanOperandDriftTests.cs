@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// arithmetic expression, so the binder re-routes it to Format 2; that re-route read an unparenthesized DATA
 /// reference only, and a sole boolean function, a parenthesized boolean item and a boolean constant-name were each
 /// refused with COBOL1511 on legal source.
-/// <para>The shape that makes the next host automatic: <c>ConditionBinder.BindSoleBooleanOperand</c> and its
+/// <para>The shape that makes the next host automatic: <c>BooleanExpressionBinder.BindSoleBooleanOperand</c> and its
 /// diagnostic-free twin <c>IsSoleBooleanOperand</c> are the only readers of the sole-identifier forms; the boolean
 /// expression's own leaf (<c>BindBoolOperandValue</c> and the routing predicate <c>IsBooleanValueOperand</c>) and
 /// COMPUTE's re-route all ask them. This pins that wiring: the re-route may not read <c>SoleDataRef</c> or
@@ -32,8 +32,8 @@ public sealed class SoleBooleanOperandDriftTests
         Regex.Replace(Regex.Replace(s, @"/\*.*?\*/", " ", RegexOptions.Singleline), @"//[^\n]*", " ");
 
     [Theory]
-    [InlineData("ConditionBinder.cs", "BindSoleBooleanOperand")]   // the boolean expression's own leaf
-    [InlineData("ConditionBinder.cs", "IsSoleBooleanOperand")]     // the routing predicate IsBooleanValueOperand
+    [InlineData("BooleanExpressionBinder.cs", "BindSoleBooleanOperand")]   // the boolean expression's own leaf
+    [InlineData("BooleanExpressionBinder.cs", "IsSoleBooleanOperand")]     // the routing predicate IsBooleanValueOperand
     [InlineData("ArithmeticBinder.cs", "BindSoleBooleanOperand")]  // COMPUTE's Format 1 to Format 2 re-route
     [InlineData("ArithmeticBinder.cs", "IsSoleBooleanOperand")]
     public void EveryHostOfASoleBooleanOperand_AsksTheOneClassifier(string file, string member)
@@ -51,7 +51,7 @@ public sealed class SoleBooleanOperandDriftTests
     {
         Assert.False(Regex.IsMatch(Source("ArithmeticBinder.cs"), reader),
             $"ArithmeticBinder reads '{reader}' itself: COMPUTE's sole right-hand operand is classified and bound by "
-            + "ConditionBinder.IsSoleBooleanOperand / BindSoleBooleanOperand, the same reader the boolean "
+            + "BooleanExpressionBinder.IsSoleBooleanOperand / BindSoleBooleanOperand, the same reader the boolean "
             + "expression's own leaf uses (kb/Work PB3565).");
     }
 }

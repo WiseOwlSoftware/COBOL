@@ -77,13 +77,13 @@ public sealed class ClassConditionTableDriftTests
             + $"({string.Join(", ", keywords)}) — the scan itself is broken, not the grammar");
 
         string binder = File.ReadAllText(TestRepo.Src(Path.Combine(
-            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ConditionBinder.cs")));
+            "WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ClassConditionBinder.cs")));
         var missing = keywords.Where(k => !binder.Contains($"cls.{k}() is not null", StringComparison.Ordinal)).ToList();
         Assert.True(missing.Count == 0,
             $"classConditionName offers keyword alternative(s) the class-condition binder never decodes: "
             + $"{string.Join(", ", missing)}.{Environment.NewLine}The parser accepts them and "
             + $"BindClassConditionOn falls through, which is the silent-compile / loud-runtime staging PB590 "
-            + $"closed. Add the arm in ConditionBinder.BindClassConditionOn, a row in ClassConditionModel with "
+            + $"closed. Add the arm in ClassConditionBinder.BindClassConditionOn, a row in ClassConditionModel with "
             + $"the §2023:8.8.4.4.3 rules that name it, and an arm in ConditionRenderer.RenderClass.");
     }
 

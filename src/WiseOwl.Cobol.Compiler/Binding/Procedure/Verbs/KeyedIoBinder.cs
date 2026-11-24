@@ -368,7 +368,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // the reorder: `START SQF KEY IS = SQ-REC WITH LENGTH 2` on a sequential file violates SR8 AND SR2 and
         // reported NEITHER.
         var kp = st.startKeyPhrase();
-        string op = kp?.comparisonOperator() is { } oc ? ConditionBinder.MapOperator(oc.GetText()) : "==";   // GR8/GR15 — EQUAL
+        string op = kp?.comparisonOperator() is { } oc ? RelationConditionBinder.MapOperator(oc.GetText()) : "==";   // GR8/GR15 — EQUAL
         // §2023:14.9.41.3 SR3 has TWO halves: relational-operator "is a relational operator specified in the
         // general-relation format of 8.8.4.2, Simple relation conditions, with the exception of the relational
         // operators 'IS NOT EQUAL TO' or 'IS NOT='". The MEMBERSHIP half is the grammar's: comparisonOperator IS

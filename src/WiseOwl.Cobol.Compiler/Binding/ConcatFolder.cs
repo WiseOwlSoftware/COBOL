@@ -88,7 +88,7 @@ internal static class ConcatFolder
 
     /// <summary>The class of the concatenation expression (§2023:8.8.3.3 GR1, folded pairwise) — DIAGNOSTIC-FREE, for
     /// routing predicates that must classify without double-reporting (e.g. the boolean-channel discriminator
-    /// <c>ConditionBinder.IsBooleanValueOperand</c>). The SAME walk <see cref="Fold"/> reports from, so the route a
+    /// <c>BooleanExpressionBinder.IsBooleanValueOperand</c>). The SAME walk <see cref="Fold"/> reports from, so the route a
     /// predicate picks and the class the fold then reports against cannot disagree.</summary>
     public static PicCategory ClassOf(Core.ConcatenationExpressionContext ctx, LiteralEnvironment env) =>
         Walk(ctx, env, report: null).Category;

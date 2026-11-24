@@ -68,7 +68,7 @@ internal sealed record SetSender(string Text, Core.DataReferenceContext? Ref, Bo
 /// classifier"). It reads the PARSE shape of the sending <c>arithmeticExpression</c> once, and binds a sole
 /// function-identifier / inline invocation / keyword-omitted function once, so the format that takes the sender
 /// asks its own syntax rule of a <see cref="SetSender"/> and never re-reads the tree.
-/// <para>The reading is the relation operand's (<c>ConditionBinder.ComparisonOperandOf</c>): a SOLE identifier is
+/// <para>The reading is the relation operand's (<c>RelationConditionBinder.ComparisonOperandOf</c>): a SOLE identifier is
 /// short-circuited BEFORE the expression spine, because the spine's §2023:8.8.1.1 numeric-class screen would otherwise
 /// refuse every non-numeric identifier at a position that is not arithmetic at all. A PARENTHESIZED function is
 /// deliberately not a sole identifier — "an arithmetic expression enclosed in parentheses" (§2023:8.8.1.1) — and keeps
