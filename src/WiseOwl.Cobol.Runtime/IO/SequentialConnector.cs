@@ -598,7 +598,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
 
     void LinageControl.IDevice.WriteTravel(int lines) => WriteTravel(lines);
 
-    /// <summary>A WRITE's successful completion: '00', carrying §2023:14.9.51.4 GR27 a)'s exception-name when the write caused
+    /// <summary>A WRITE's successful completion: '00', carrying the exception-name of §2023:14.9.51.4 GR27a when the write caused
     /// an end-of-page condition (<see cref="LinageControl.EndOfPageCondition"/>). EVERY successful return of a WRITE arm that
     /// can travel a logical page goes through here.</summary>
     private string WriteSucceeded() => Linage.EndOfPageCondition is { } ec

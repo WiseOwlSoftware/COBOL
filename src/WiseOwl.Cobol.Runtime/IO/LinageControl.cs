@@ -221,8 +221,8 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     ///   INCLUSIVE) or GR26's own lead sentence (the lines "do not fit within the current page body"). Under
     ///   the printed arm a) the line NUMBERED page size could never receive a record — an N-line body would
     ///   hold N−1 written lines forever, FOOTING phrase or not. The strict boundary below is
-    ///   docs/CONFORMANCE.md §4 "DETERMINATION — the §2023:14.9.51.4 GR26 a)/b) boundary at LINAGE-COUNTER = page
-    ///   size" (kb/Work PB686), which carries the survey and the NIST SQ201M evidence; it is pinned at the
+    ///   docs/CONFORMANCE.md §4, the DETERMINATION of the §2023:14.9.51.4 GR26a / GR26b boundary at LINAGE-COUNTER = page
+    ///   size (kb/Work PB686), which carries the survey and the NIST SQ201M evidence; it is pinned at the
     ///   boundary by conformance-suite/cases/13.18.34-LINAGE/pb686_linage_gr26_boundary.cob (+ the 85 twin) on BOTH arms of the
     ///   FOOTING dispatch, and by LinageConformanceTests.Gr26ab_CounterEqualsBody_IsFootingEopNotOverflow.</item>
     /// <item>GR6b2/3: at the two page transitions — AFTER the overflow decision was made against the OLD page
@@ -233,7 +233,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
     /// </list>
     /// The AT END-OF-PAGE branch observes the POST-advance counter (SQ201M's footing lines print the triggering
     /// write's line number), which holds however the caller orders this against the record's presentation:
-    /// §2023:14.9.51.4 GR25 e)/f) place the advance before or after the line, and both orders leave the same counter.
+    /// §2023:14.9.51.4 GR25e and GR25f place the advance before or after the line, and both orders leave the same counter.
     /// </summary>
     /// <returns><see langword="false"/> when the travel crossed a page boundary whose re-evaluated LINAGE values
     /// violate §2023:13.18.34.4 GR6b — the caller shall then abandon the rest of the WRITE.</returns>
