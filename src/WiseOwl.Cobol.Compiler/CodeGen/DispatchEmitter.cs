@@ -431,7 +431,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     {
         string ret = ecModel ? " DispatchResult.Normal" : "";
         // The void form belongs to an EC-FREE group (EmitUseMachinery picks it on !ecState.Active), and enabling
-        // EC-FLOW-USE checking anywhere makes the group EC-active by construction — EcBinder.EcWrap binds a
+        // EC-FLOW-USE checking anywhere makes the group EC-active by construction — EcNameSetBinder.EcWrap binds a
         // BoundEcChecked for it, which is EcFeatures.HasChecked. So the void arm provably cannot need the raise,
         // and skipping it there keeps a declarative-bearing EC-free program byte-identical (SSOT §18.16).
         int decls = ecModel ? dispatchState.DeclCount : 0;

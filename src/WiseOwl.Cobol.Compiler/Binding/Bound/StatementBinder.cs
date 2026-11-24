@@ -111,7 +111,19 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     internal ExpressionBinder Expr => _exprBinder ??= new ExpressionBinder(Ctx, this);
 
     private EcBinder? _ecBinder;
-    internal EcBinder Ec => _ecBinder ??= new EcBinder(Ctx, this);
+    internal EcBinder Ec => _ecBinder ??= new EcBinder(Ctx);
+
+    private EcNameSetBinder? _ecNameSetBinder;
+    /// <summary>The exception-names a statement can raise and the checked wrapper every statement exits through.</summary>
+    internal EcNameSetBinder EcNames => _ecNameSetBinder ??= new EcNameSetBinder(Ctx);
+
+    private RaisingBinder? _raisingBinder;
+    /// <summary>RAISE, the GOBACK / EXIT RAISING phrase and the procedure division header's RAISING phrase.</summary>
+    internal RaisingBinder Raising => _raisingBinder ??= new RaisingBinder(Ctx, this);
+
+    private ExceptionPerformBinder? _exceptionPerformBinder;
+    /// <summary>The exception-checking (Format 3) PERFORM.</summary>
+    internal ExceptionPerformBinder ExceptionPerform => _exceptionPerformBinder ??= new ExceptionPerformBinder(Ctx, this);
 
     private OoBinder? _ooBinder;
     internal OoBinder Oo => _ooBinder ??= new OoBinder(Ctx, this);
@@ -230,7 +242,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // for a PD-less unit (the report emission does not require a PROCEDURE DIVISION).
         BindDeclaredReportClauses();
         if (program.procedureDivision() is not { } pd) return new BoundProgram([]);
-        var raising = Ec.EcCollectPdRaising(pd);   // the PD-header RAISING list (§2023:14.2.1) — consumed by the GOBACK/EXIT SR2 check
+        var raising = Raising.EcCollectPdRaising(pd);   // the PD-header RAISING list (§2023:14.2.1) — consumed by the GOBACK/EXIT SR2 check
         var table = Ctx.Table;
         table.CollectParagraphs(pd);
 
@@ -360,7 +372,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
                 // `GOBACK RAISING` of a FACTORY OF CE815 its own header listed).
                 if (!ReferenceEquals(raisingLoadedFor, mSym))
                 {
-                    Ec.EcLoadPdRaising(mSym.Raising);
+                    Raising.EcLoadPdRaising(mSym.Raising);
                     raisingLoadedFor = mSym;
                 }
             }
@@ -545,7 +557,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // docs/CONTROL_FLOW_DESIGN.md D20), because this is the funnel every statement passes through, nested ones included — rule 7
         // makes each imperative verb a statement of its own, so each plans for itself. OUTSIDE the EC wrapper: a debugging section
         // is no part of the statement's checked scope. No node when no target is referenced, so a program without one binds as before.
-        var bound = Ec.EcWrap(s, core);
+        var bound = EcNames.EcWrap(s, core);
         if (!_inDebuggingSection && Ctx.Table.DebugTargets is { Count: > 0 } debugTargets
             && DebugTriggerPlanner.Plan(core, debugTargets) is { Count: > 0 } fires)
             bound = new BoundDebugTriggered(bound, fires, Ctx.SourceLine(s)) { At = core.At };
@@ -798,7 +810,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         _ when s.generateStatement() is { } rwg => Rw.BindGenerate(rwg),     // Report Writer (ISO §2023:14.9.16)
         _ when s.terminateStatement() is { } rwt => Rw.BindTerminate(rwt),   // Report Writer (ISO §2023:14.9.46)
         _ when s.suppressStatement() is { } rws => Rw.BindSuppress(rws),     // Report Writer (ISO §2023:14.9.45)
-        _ when s.raiseStatement() is { } ra => Ec.BindRaise(ra),               // EC model (ISO §2023:14.9.29; 2002+ gated)
+        _ when s.raiseStatement() is { } ra => Raising.BindRaise(ra),               // EC model (ISO §2023:14.9.29; 2002+ gated)
         _ when s.resumeStatement() is { } rs => Ec.BindResume(rs),             // EC model (ISO §2023:14.9.33; 2002+ gated)
         _ when s.allocateStatement() is { } al => Ptr.BindAllocate(al),      // dynamic storage (ISO §2023:14.9.3; Phase-4b inc 2)
         _ when s.freeStatement() is { } fr => Ptr.BindFree(fr),              // dynamic storage (ISO §2023:14.9.15; Phase-4b inc 2)

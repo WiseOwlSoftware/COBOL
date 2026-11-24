@@ -59,7 +59,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// PB1432 an unmarked store's size-error landing wrote a <c>goto</c> inside a short-circuited operand's lambda,
     /// CS0159, and fell back INTO the statement when hoisted). An <see cref="IProfiledStatement"/> is also given THAT statement's
     /// §2023:7.3.25 checking profile (§2023:14.9.18.4 GR1b) — "if checking for that exception condition is enabled in the
-    /// activating runtime element"). The profile cannot wait for <c>EcBinder.EcWrap</c>'s stamp: a per-evaluation
+    /// activating runtime element"). The profile cannot wait for <c>EcNameSetBinder.EcWrap</c>'s stamp: a per-evaluation
     /// window's activations live inside a CONDITION or an OPERAND, which that statement-shaped walk never enters,
     /// so before PB892 they carried an empty profile and every condition they propagated was discarded.</para></summary>
     private List<BoundStatement>? DrainPending(int mark, List<BoundStatement>? leading = null)

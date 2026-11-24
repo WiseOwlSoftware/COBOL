@@ -20,7 +20,7 @@ using WiseOwl.Cobol.Symbols;
 /// (COBOL1597-1617; see <c>docs/rearchitecture/evidence/PHASE-13-c5-perform-format3-DESIGN.md</c>). The version
 /// gate (COBOL0900, below 2023) is the VersionConformancePass's <c>VisitPerformStatement</c> arm — not here.
 /// </summary>
-internal sealed partial class EcBinder
+internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary>Bind an inline PERFORM that carries a WHEN / FINALLY phrase or a LOCATION head (§2023:14.9.28 Format 3).
     /// imp-1 binds under the GR14 implicit-TURN overlay (the WHEN-named ECs enabled over its extent); imp-2/3/4

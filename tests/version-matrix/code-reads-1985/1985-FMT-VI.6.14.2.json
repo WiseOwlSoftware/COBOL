@@ -25,7 +25,7 @@
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#EcBindRaising",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#EcBindRaising",
     "switches": "the RAISING tail of EXIT PROGRAM is refused COBOL0879 below 2002",
     "same-arm-as-latest": false
    },

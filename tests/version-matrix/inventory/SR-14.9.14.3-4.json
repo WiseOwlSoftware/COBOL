@@ -2,8 +2,8 @@
  "rule-id": "SR-14.9.14.3-4",
  "rule-digest": "f54f33436164",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#EcBindRaising; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitRaisingStage",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitRaisingStage; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#EcBindRaising",
  "test-ref": "conformance:cases/14.6.13.1.5-Exception-objects/l1_exit_raising_object_sending",
  "editions": "2002,2014,2023",
- "notes": "Sending-operand property observed through 14.6.13.1.5 item 1 (EXCEPTION-OBJECT set to the CONTENT of identifier-1) and item 2 (the activator's declarative runs, then the CALL resumes)."
+ "notes": "Sending-operand property observed through 14.6.13.1.5 item 1 (EXCEPTION-OBJECT set to the CONTENT of identifier-1) and item 2 (the activator's declarative runs, then the CALL resumes). retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#EcBindRaising (kb/Work PB2312 (the EcBinder Extract, DESIGN-architecture-review §8.3): the member moved verbatim to the type that now owns it; the new witness names the same code in its new file)"
 }

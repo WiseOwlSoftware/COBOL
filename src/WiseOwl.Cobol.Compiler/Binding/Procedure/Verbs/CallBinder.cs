@@ -22,7 +22,7 @@ using Core = CobolParserCore;
 /// the complete behavior where the edition HAS the construct, a targeted COBOL08xx diagnostic where it
 /// lacks it — see the deep-dive "Edition gating" section). P7 Step 10j: a real collaborator over
 /// <see cref="BinderContext"/>; the two hooks that outlive the batch stay HOST edges — <c>InMethod</c>/
-/// <c>OoBindMethodGoback</c> (the OO half converts LAST, 10s) and <c>EcBindRaising</c> (EcBinder lands 10r).
+/// <c>OoBindMethodGoback</c> (the OO half converts LAST, 10s) and <c>RaisingBinder.EcBindRaising</c> (the EC binder landed 10r).
 /// The 0884/0880 gates moved VERBATIM incl. the 0880 bare-GOBACK null-condition that encodes the
 /// 0900-subsumption contract with the VersionConformancePass. The five bound types stayed in
 /// <c>Binding/Bound/BoundCall.cs</c>.</summary>
@@ -1391,7 +1391,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (status is null && source is not null && returningMove is null)
             status = host.ControlFlow.ReturningAsStatus(source);
         if (p.Raising is { } raising)
-            return host.Ec.EcBindRaising(raising, g.Start.Line, EcRaiseSite.Goback) is { } r
+            return host.Raising.EcBindRaising(raising, g.Start.Line, EcRaiseSite.Goback) is { } r
                 ? new BoundGoback(source, r, status) { ReturningMove = returningMove }
                 : new BoundUnsupported("GOBACK RAISING identifier (the exception-object form of the RAISING phrase — the OO wave)");
         return new BoundGoback(source, null, status) { ReturningMove = returningMove };
@@ -1435,7 +1435,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// <param name="Returning">RETURNING/GIVING identifier-1 (§2023:14.9.18.4 GR2's activation result) — the only
     /// direct <c>dataReference</c> child of the rule; the RAISING tail nests its own.</param>
     /// <param name="Raising">The RAISING phrase (§2023:14.9.18.3 SR2–SR5), unbound: the program arm binds it through
-    /// <c>EcBinder.EcBindRaising</c> and the method arm through <c>OoBinder.OoBindMethodRaising</c>.</param>
+    /// <c>RaisingBinder.EcBindRaising</c> and the method arm through <c>OoBinder.OoBindMethodRaising</c>.</param>
     /// <param name="Status">The 2023 status phrase, ALREADY SCREENED by §2023:14.9.18.3 SR6/SR7/SR8 (the shared
     /// <c>ControlFlowBinder.BindTerminationStatus</c>), or null when the phrase is absent.</param>
     internal readonly record struct GobackPhrases(

@@ -2182,7 +2182,7 @@ resumeStatement
 // ⛔ identifier-1 IS THE OBJECT-REFERENCE OPERAND RULE, NOT A BARE `dataReference` (kb/Work PB1425): §2023:14.9.18.3 SR4 /
 // §2023:14.9.14.3 SR5 ask "Identifier-1 shall be an object reference", a CLASS question §2023:8.4.3.1.3 SR1 lets any identifier
 // format answer — SELF, an object-view, an inline invocation or a function returning one, exactly the operand RAISE's
-// identifier-1 is. EcBinder.EcBindRaising binds it through the same door RAISE does (OoBindComputedObjectReference).
+// identifier-1 is. RaisingBinder.EcBindRaising binds it through the same door RAISE does (OoBindComputedObjectReference).
 raisingPhrase
     : RAISING (EXCEPTION nnCobolWord1=cobolWord | LAST EXCEPTION? | objectReference)
     ;

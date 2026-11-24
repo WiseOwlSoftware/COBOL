@@ -2,8 +2,8 @@
  "rule-id": "SR-14.9.10.3-4",
  "rule-digest": "56d7c66cedce",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.ExceptionPerform.cs#CheckCrossStatementBans",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ExceptionPerformBinder.cs#CheckCrossStatementBans",
  "test-ref": "conformance-test:PerformFormat3Tests.MultiFileDeleteInImp1_Rejected1613",
  "editions": "2023",
- "notes": "LANDED (kb/Work PB134): the RESERVED COBOL1613 went LIVE with the Format-2 grammar - a multi-name DELETE FILE inside imperative-statement-1 of an exception-checking PERFORM is rejected beside its 1612 CLOSE sibling, pinned in the same test class."
+ "notes": "LANDED (kb/Work PB134): the RESERVED COBOL1613 went LIVE with the Format-2 grammar - a multi-name DELETE FILE inside imperative-statement-1 of an exception-checking PERFORM is rejected beside its 1612 CLOSE sibling, pinned in the same test class. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.ExceptionPerform.cs#CheckCrossStatementBans (kb/Work PB2312 (the EcBinder Extract, DESIGN-architecture-review §8.3): the member moved verbatim to the type that now owns it; the new witness names the same code in its new file)"
 }

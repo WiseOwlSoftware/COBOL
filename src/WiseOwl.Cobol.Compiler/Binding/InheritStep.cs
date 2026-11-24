@@ -65,7 +65,7 @@ internal static class InheritStep
         var data = binders.Of(unit).Data;
         // kb/Work PB971 — the formals' *-ARG-OMITTED guards, set BEFORE any contained program binds (a parent binds before
         // its children), so the GLOBAL bridge below can carry a guarded root's presence member.
-        EcBinder.MarkFormals(data.Linkage.Formals, kind, turn, editionYear);
+        OmittedArgumentBinder.MarkFormals(data.Linkage.Formals, kind, turn, editionYear);
 
         var bridgedMembers = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (anc, g, depth) in ContainerBridgedRootsOf(unit, binders))

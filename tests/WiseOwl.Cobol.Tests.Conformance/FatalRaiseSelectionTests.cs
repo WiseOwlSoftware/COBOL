@@ -111,7 +111,7 @@ public sealed class FatalRaiseSelectionTests
     /// <summary>kb/Work PB1453 — the relation-operand surface of §2023:8.4.3.13.4 GR4 + §2023:14.6.13.1.3 GR7: an ADDRESS OF PROGRAM
     /// operand in an IF's condition raised nothing (the carrying statement's enabled set never named
     /// EC-PROGRAM-NOT-FOUND), so the IF ran on with the GR4 NULL. The operand, not the statement kind, declares the raise
-    /// (<c>EcBinder.OperandRaisableNames</c>): no ON EXCEPTION, no declarative — the run unit terminates.</summary>
+    /// (<c>EcNameSetBinder.OperandRaisableNames</c>): no ON EXCEPTION, no declarative — the run unit terminates.</summary>
     [Fact]
     public void RelationOperandAddressOfProgram_NotFound_NoHandler_TerminatesAbnormally()
     {

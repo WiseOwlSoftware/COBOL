@@ -844,13 +844,13 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   lenient with the documented benign-empty read — GR12 leaves the content undefined).
   ⛔ **THE RAISE IS THE REFERENCE'S, KEYED TO THE OWNING ELEMENT'S KIND (kb/Work PB971).** §2023:14.9.4.4 GR12
   (program), §2023:8.4.3.2.4 GR8 (function) and §2023:14.9.23.4 GR10 (method) are one rule written three times, so it lives
-  in one place per half. BIND: `EcBinder.MarkFormals` gives every formal's root `DataItem` an
+  in one place per half. BIND: `OmittedArgumentBinder.MarkFormals` gives every formal's root `DataItem` an
   `OmittedFormalGuard` (presence expression · `ActivatedElementKind` · name) — only when the compilation group can
   enable the kind's name at all, so a unit with no such >>TURN renders byte-identically — and every access-path
   builder roots through `PlaceBuilder.AddRoot` (the guard rides the root segment), so EVERY rendered reference (any verb, any operand,
   a subordinate, a REDEFINES view, a subscript or ref-mod position, a GLOBAL formal from a contained program) wraps
   its root in `OmittedFormal.Ref(ref …)` / `OmittedFormal.Carrier(…)`; and every statement queries >>TURN for
-  `OmittedFormal.ConditionName(EcBinder.ElementKindOf(element))`, so the statement's §2023:7.3.25.4 scope sets the flag
+  `OmittedFormal.ConditionName(OmittedArgumentBinder.ElementKindOf(element))`, so the statement's §2023:7.3.25.4 scope sets the flag
   the guard tests. RUNTIME: `OmittedFormal` raises through the kind's checked helper
   (`Program`/`Function`/`OoArgOmittedError`); the omitted CALL carrier raises NOTHING any more. Before PB971 the
   name was queried only around a CALL (as if the activator raised it), so no referencing statement ever enabled

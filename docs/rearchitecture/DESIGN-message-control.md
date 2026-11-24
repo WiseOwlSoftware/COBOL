@@ -443,9 +443,9 @@ outcome back through the ordinary channels:
 
 ### 4.5 The exception conditions
 
-A statement's raisable names are one structure, `EcBinder.DeclaredRaisableNames`, the enumeration `EcWrap` filters by
+A statement's raisable names are one structure, `EcNameSetBinder.DeclaredRaisableNames`, the enumeration `EcWrap` filters by
 `TurnState.Enabled`; a name a statement can set and does not declare is "lost in silence". The three nodes therefore get
-`EcBinder.NodeKindRaises` rows:
+`EcNameSetBinder.NodeKindRaises` rows:
 
 | Node | Declared names |
 |---|---|

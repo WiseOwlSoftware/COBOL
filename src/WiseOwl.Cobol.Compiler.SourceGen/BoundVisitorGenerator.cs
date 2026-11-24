@@ -158,7 +158,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         // the bug this walk shipped with. `BoundPerformControl` holds a PERFORM's UNTIL condition and
         // `BoundSetTarget` a SET's target; yielding the container and stopping meant `PERFORM UNTIL FUNCTION
         // LOG10(0)` still never reached the EC gate — the same silence PB26 set out to remove, one level in.
-        // TERMINAL roots are the hierarchies a consumer INTERPRETS directly (EcBinder.PartHasIntrinsic has a
+        // TERMINAL roots are the hierarchies a consumer INTERPRETS directly (EcNameSetBinder.PartHasIntrinsic has a
         // walker for each); every other root is walked THROUGH. This is the one place the distinction is written
         // down, and BoundNodeRootPartitionDriftTests fails if a new root appears without a decision here.
         var terminalNames = new HashSet<string> { "BoundExpr", "BoundCondition", "BoundOperand", "BoundBoolExpr" };

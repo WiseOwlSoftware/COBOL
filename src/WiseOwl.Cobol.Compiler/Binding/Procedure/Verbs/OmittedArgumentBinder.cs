@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Binding.Procedure;
 /// statement never enabled it and the condition could not be raised at all, in any of the three kinds.</item>
 /// </list>
 /// </summary>
-internal sealed partial class EcBinder
+internal static class OmittedArgumentBinder
 {
     /// <summary>The activated-element kind of a source element — the ONE mapping from the binder's
     /// <see cref="SourceElementKind"/> to the runtime's key. A prototype's procedure division is its kind's

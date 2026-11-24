@@ -82,7 +82,7 @@ array, stack-allocated for a fixed table, pooled for ODO). The indicator is not 
 5. **Error indication.** Set EC-VALIDATE and, per kind, EC-VALIDATE-FORMAT, -CONTENT, -RELATION; then update every
    VALIDATE-STATUS item whose FOR names an element, in data-division order (GR6e, §2002:13.16.60).
 
-EC raising goes through the existing `EcEmitter`/`EcBinder` machinery (`EcBinder.RaiseDeclarations.cs`): the VALIDATE node
+EC raising goes through the existing `EcEmitter`/`EcBinder` machinery (`EcNameSetBinder.cs`): the VALIDATE node
 is the statement `NodeKindRaises` declares the EC-VALIDATE names for (S1: `EC-VALIDATE-FORMAT`; each later stage adds its name), the emitter
 raises with `EmitConditionRaise` when `EnabledHere`, and `ExceptionCatalog`'s existing rows
 (`EC-VALIDATE-FORMAT/CONTENT/RELATION` nonfatal, `-VARYING` fatal, `-IMP`) stay. The level-2 name EC-VALIDATE is the category of the
