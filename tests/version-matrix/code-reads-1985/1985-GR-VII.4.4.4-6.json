@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.4.4-6",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 every record description of one sequential FD must occupy the same record area (an implicit redefinition, left-aligned), so after a READ (and at any other time) each description sees the bytes of the current record; positions beyond the current record's length are undefined and may hold anything.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkImplicitRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#Run; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImageInto; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Fit",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#LinkImplicitRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#Run; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImageInto; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#EmitReleasedRecordAlsoAvailable; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Fit",
   "edition-consulted": [],
   "edition-search": "grep Edition/CobolVersion/DialectBehavior in SequentialIoEmitter.cs, ClassifyRedefinesClassesPass.cs and FileControlBinder.FileSection.cs#LinkImplicitRecordArea: only binder.Edition.Error/At (the diagnostic sink, not a switch) and SelectWhenOnlyForFilePhraseStatements (a SELECT WHEN path a plain FD does not take)",
   "behaviour-differs-by-edition": "no",

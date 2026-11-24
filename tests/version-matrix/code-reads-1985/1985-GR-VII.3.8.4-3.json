@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.3.8.4-3",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 a Format 1 RECORD CONTAINS integer-1 CHARACTERS makes every record of the file a fixed-length record of exactly integer-1 character positions, whatever record description (possibly shorter, never longer, SR1) is written or read.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordContains; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordClauseExceedsDescriptions; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordContains; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordClauseExceedsDescriptions; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReadEmitter.cs#EmitRead",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordClause",

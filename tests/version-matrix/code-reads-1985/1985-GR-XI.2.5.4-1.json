@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-XI.2.5.4-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, files (in the Sort-Merge module, a sort or merge file among them) named in one SAME RECORD AREA clause share one record area, left-aligned as an implicit redefinition, so a record moved, released, read or returned through one file's record-name is the content of every other member's records, whatever their lengths, with all members open at once.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#LinkSameRecordArea; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameRecordAreaPeers; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReleasedRecordEmitter.cs#ReleasedRecordNeedsAlsoAvailable",
   "edition-consulted": [],
   "edition-search": "grep -n 'Edition|ConstructRegistry|DialectLevel|CobolVersion' over FileControlBinder.IoControl.cs (only Edition.At / Edition.Error diagnostic positioning and emission, no switch; none inside LinkSameRecordArea, lines 560-600) and FileModel.cs SameRecordAreaPeers/AreaFiles (none); SequentialIoEmitter's SAME RECORD AREA arm (ReleasedRecordNeedsAlsoAvailable) reads only the model. The seed DataBinder.cs#BindIoControl is a call site (line 579, inside BindDeclarations), not a member.",
   "behaviour-differs-by-edition": "no",

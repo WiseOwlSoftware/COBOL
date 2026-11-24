@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.3.7.4-6",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 a literal integer-1/-3/-4 (and integer-2 for the footing area) is used when OPEN OUTPUT executes and fixes the page body, top and bottom margins and footing area of EVERY logical page the file writes in that execution.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EvaluateLinage",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#LinageArg; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#LinageOpExpr; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginNextLogicalPage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EvaluateLinage",
   "edition-consulted": [],
   "edition-search": "Grep Edition|CobolVersion|DialectBehavior|Std over SequentialConnector.cs, LinagePage.cs (no hits), SequentialIoEmitter.cs (one unrelated SELECT WHEN hit), FileRegistry.cs (Edition only for sharing and CLOSE WITH LOCK; SharedOpenAttempt's 'mode == Output -> BeginLinagePage' reads none). LinageOpExpr folds a literal to a C# constant, so every page re-evaluation sees the same value.",
   "behaviour-differs-by-edition": "no",

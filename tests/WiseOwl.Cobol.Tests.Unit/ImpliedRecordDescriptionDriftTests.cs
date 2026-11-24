@@ -66,7 +66,7 @@ public sealed class ImpliedRecordDescriptionDriftTests
     }
 
     /// <summary>⛔ THE RECORD-LESS ARM IS ASKED IN EXACTLY ONE PLACE. It used to be asked twice — once in
-    /// <c>SequentialIoEmitter.EmitFileRegistration</c> and once in <c>KeyedIoEmitter.EmitRegistration</c> — and
+    /// <c>FileRegistrationEmitter.EmitFileRegistration</c> and once in <c>KeyedIoEmitter.EmitRegistration</c> — and
     /// answered differently, which is the whole of kb/Work PB345 (feedback_two_arm_dispatch: the most reproducible
     /// defect shape in this repo is a two-arm dispatch with one arm fixed). The decision now lives above the
     /// organization split in the sequential emitter's single loop; the keyed emitter must not re-acquire one.</summary>

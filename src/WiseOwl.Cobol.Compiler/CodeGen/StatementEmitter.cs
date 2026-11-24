@@ -363,12 +363,12 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
     public bool Visit(BoundCorresponding n) { _corresponding.Emit(n); return false; }
 
     // ── Sequential file I/O ──────────────────────────────────────────────────────────────────────────────────
-    public bool Visit(BoundOpen n) { _seqIo.EmitOpen(n); return false; }
-    public bool Visit(BoundClose n) { _seqIo.EmitClose(n); return false; }
-    public bool Visit(BoundUnlock n) { _seqIo.EmitUnlock(n); return false; }
-    public bool Visit(BoundWrite n) { _seqIo.EmitWrite(n); return false; }
-    public bool Visit(BoundRead n) { _seqIo.EmitRead(n); return false; }
-    public bool Visit(BoundRewrite n) { _seqIo.EmitRewrite(n); return false; }
+    public bool Visit(BoundOpen n) { _seqIo.OpenClose.EmitOpen(n); return false; }
+    public bool Visit(BoundClose n) { _seqIo.OpenClose.EmitClose(n); return false; }
+    public bool Visit(BoundUnlock n) { _seqIo.OpenClose.EmitUnlock(n); return false; }
+    public bool Visit(BoundWrite n) { _seqIo.Write.EmitWrite(n); return false; }
+    public bool Visit(BoundRead n) { _seqIo.Read.EmitRead(n); return false; }
+    public bool Visit(BoundRewrite n) { _seqIo.Write.EmitRewrite(n); return false; }
 
     // ── Keyed (relative/indexed) file I/O ────────────────────────────────────────────────────────────────────
     public bool Visit(BoundKeyedRead n) { _keyedIo.EmitRead(n); return false; }

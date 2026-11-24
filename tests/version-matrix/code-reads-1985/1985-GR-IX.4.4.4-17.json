@@ -15,7 +15,7 @@
  },
  "reader": {
   "verdict": "CONFORMS",
-  "edition-search": "grep -n 'Edition|DialectLevel|IsActive' in SequentialIoBinder.BindOpen and SequentialIoEmitter.EmitOpen: ctx.Edition appears only as the diagnostic sink of BoundRejected; the split into a BoundImplicitSeries of one BoundOpen per file-name is edition-free (the runtime sharing sites of the other OPEN rules lie below each single OPEN)",
+  "edition-search": "grep -n 'Edition|DialectLevel|IsActive' in SequentialIoBinder.BindOpen and OpenCloseEmitter.EmitOpen: ctx.Edition appears only as the diagnostic sink of BoundRejected; the split into a BoundImplicitSeries of one BoundOpen per file-name is edition-free (the runtime sharing sites of the other OPEN rules lie below each single OPEN)",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -26,7 +26,7 @@
   "known_note": "",
   "rule-id": "1985-GR-IX.4.4.4-17",
   "requirement": "At --std 85 an OPEN naming several files (in one or several mode groups, of any organizations) behaves as one OPEN per file-name in source order, each with its own group's mode, status and USE procedure, and a failure of one does not prevent the later ones.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen",
   "edition-consulted": [],
   "behaviour-differs-by-edition": "no",
   "witnesses-cover": "part: g85_f19_04 covers two mode groups of indexed files and the order of two failing files; mixed organizations and continuation past a failed file with a USE that returns are not exercised",

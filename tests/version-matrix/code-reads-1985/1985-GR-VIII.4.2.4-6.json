@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VIII.4.2.4-6",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, after a successful CLOSE of a relative file (any access mode: sequential, random, dynamic; CLOSE and CLOSE WITH LOCK) the file is no longer in an open mode (every later READ/WRITE/REWRITE/DELETE is refused with the not-open logic status 47/48/49, a second CLOSE is 42, and a new OPEN is accepted rather than refused 41) and the connector is no longer associated with the physical file (another file connector on the same file may then open it). The witness exercises only a SEQUENTIAL-organization file; the relative organization, all three access modes, the dissociation and the after-failed-OPEN CLOSE are not exercised by it.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseCell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Close; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock",
@@ -25,7 +25,7 @@
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep -n 'Edition|CobolVersion|Dialect' over src/WiseOwl.Cobol.Runtime/IO/*.cs and read FileRegistry.CloseCell/CloseByFormat/SharedClose, FileConnector.Close and SequentialIoEmitter.EmitClose: the plain CLOSE path (Table14 cell lookup, SharedClose's Open.Remove, _openMode=false, ModeKnown=false) consults no edition; only CloseWithLock's lock target does.",
+  "edition-search": "grep -n 'Edition|CobolVersion|Dialect' over src/WiseOwl.Cobol.Runtime/IO/*.cs and read FileRegistry.CloseCell/CloseByFormat/SharedClose, FileConnector.Close and OpenCloseEmitter.EmitClose: the plain CLOSE path (Table14 cell lookup, SharedClose's Open.Remove, _openMode=false, ModeKnown=false) consults no edition; only CloseWithLock's lock target does.",
   "behaviour-differs-by-edition": "no (for GR6: the open-mode removal and dissociation are one code path at every edition; only what WITH LOCK locks differs, which is GR2 B)",
   "witnesses-cover": "part: the witness is a sequential-organization file; the relative organization in random, dynamic and sequential access, dissociation from the connector (a second SELECT of the same file opening after the CLOSE), and CLOSE after a failed OPEN are exercised only by probe p1close",
   "probes": [
@@ -62,7 +62,7 @@
   "rule-id": "1985-GR-VIII.4.2.4-6",
   "refutation": "UPHELD",
   "classes": "b,c,e",
-  "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-028/r6close.cob (run r6close-001, --std 85): EXTERNAL relative file (DYNAMIC) opened I-O in the main program and CLOSEd in a called program: SUB-CLOSE=00, SUB-READ-AFTER-CLOSE=47, main READ after the sub's CLOSE=47 (the shared connector left the open mode), main re-OPEN INPUT=00, READ=00; OPTIONAL absent file opened 05 then CLOSE 00, READ after 47, re-OPEN 05 (not 41), READ 10; CLOSE RA RO of two files (GR7 shape): WRITE RA after=48, READ RO after=47, OPEN I-O RA again=00. Grep of FileRegistry.cs and SequentialIoEmitter.EmitClose: only CloseWithLock (DialectBehavior.CloseWithLockLocksFileConnector) consults the edition on the CLOSE path, as the reader listed. cite.py: OK  §1985:VIII.4.2.4 GR6  (4.2.4 General Rules)  the text is in GR6.",
+  "evidence": "Probe E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-028/r6close.cob (run r6close-001, --std 85): EXTERNAL relative file (DYNAMIC) opened I-O in the main program and CLOSEd in a called program: SUB-CLOSE=00, SUB-READ-AFTER-CLOSE=47, main READ after the sub's CLOSE=47 (the shared connector left the open mode), main re-OPEN INPUT=00, READ=00; OPTIONAL absent file opened 05 then CLOSE 00, READ after 47, re-OPEN 05 (not 41), READ 10; CLOSE RA RO of two files (GR7 shape): WRITE RA after=48, READ RO after=47, OPEN I-O RA again=00. Grep of FileRegistry.cs and OpenCloseEmitter.EmitClose: only CloseWithLock (DialectBehavior.CloseWithLockLocksFileConnector) consults the edition on the CLOSE path, as the reader listed. cite.py: OK  §1985:VIII.4.2.4 GR6  (4.2.4 General Rules)  the text is in GR6.",
   "edition-sites-missed": [
    "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SharingFacilityInEffect: DialectBehavior.FileSharingFacility (off at 85) governs how a second connector's OPEN after the CLOSE is arbitrated (FileRegistry.cs lines 2007/2053); it is on the reader's dissociation check, not on the CLOSE itself, and the probes show the 85 arm opens the second connector"
   ],

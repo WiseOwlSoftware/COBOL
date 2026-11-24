@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.4.3.4-24",
   "verdict": "CONFORMS",
   "requirement": "An OPEN naming several file-names (in one or several mode groups) acts as one separate OPEN per file-name in source order, each with its own group's mode, status and exception handling, so a failure of one file does not prevent the later ones and the earlier ones are done first.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpenFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitOpen",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpenFile; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/OpenCloseEmitter.cs#EmitOpen",
   "edition-consulted": [],
   "edition-search": "read BindOpen and EmitOpen whole; grep Edition|CobolVersion|ConstructRegistry|DialectBehavior in both: the decomposition into BoundImplicitSeries of one BoundOpen per file is edition-free (the only ctx.Edition use is the rejection reporter)",
   "behaviour-differs-by-edition": "no",

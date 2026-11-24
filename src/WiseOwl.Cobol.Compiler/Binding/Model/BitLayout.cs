@@ -186,7 +186,7 @@ internal static class BitLayout
     /// next occurrence to align, so the padding §2023:13.18.1.4 GR2 ("applies to each occurrence of that item") gives an
     /// ALIGNED occurrence is not part of the extent (<see cref="StrideBits"/> carries the same remark). It was
     /// written out THREE times — here, in <c>FileModel.MinExtent</c> and in
-    /// <c>SequentialIoEmitter.OdoRecordExceedsMaximum</c> — and the OCCURS DEPENDING LENGTH of a bit group needs it
+    /// <c>ReadEmitter.OdoRecordExceedsMaximum</c> — and the OCCURS DEPENDING LENGTH of a bit group needs it
     /// as a fourth, so it is one method now (kb/Work PB3156).</para></summary>
     /// <para>⛔ An ITEM's size, so narrowed by <see cref="RecordLayout.ItemSize"/>: <paramref name="occurrences"/> is a count the table
     /// can hold (at most its maximum). A count past it — a search for the largest count a record length admits — is no item's

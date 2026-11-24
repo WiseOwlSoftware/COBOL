@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VII.3.4.4-2",
   "verdict": "CONFORMS",
   "requirement": "At --std 85, a sequential file whose FD has no CODE-SET clause holds its data on the medium in the native character set: every record character is written in its native encoding and read back as the same native character, with no conversion.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitCodeSetRegistration; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector; src/WiseOwl.Cobol.Runtime/IO/FileCharacterSet.cs#FileCharacterSet",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindCodeSetClause; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitCodeSetRegistration; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector; src/WiseOwl.Cobol.Runtime/IO/FileCharacterSet.cs#FileCharacterSet",
   "edition-consulted": [],
   "edition-search": "grep DialectLevel|Dialect in SequentialConnector.cs, CodeSetConversion.cs and FileCharacterSet.cs found none; EmitCodeSetRegistration emits nothing when CodeSetCorrespondence is null (no clause, or a NATIVE alphabet), so the connector's conversion stays null at every edition",
   "behaviour-differs-by-edition": "no",

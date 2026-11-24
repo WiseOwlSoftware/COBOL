@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-IX.2.3.4-6",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 an indexed file's file control entry admits RESERVE integer-1 [AREA | AREAS] (once, in any order after SELECT) with the Sequential I-O rule (§1985:VII.2.9.3 GR1): the number of input-output areas allocated equals integer-1, an integer literal neither signed nor zero (§1985:III.2), and without the clause the count is the implementor's; the file must still process its records under every access mode.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#IntegerOperandValue; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Slots; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitAreaRegistrations; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitReserveRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReserve; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InputOutputAreas; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#AttachHandleTo",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#IntegerOperandValue; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Slots; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitAreaRegistrations; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/FileRegistrationEmitter.cs#EmitReserveRegistration; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterReserve; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#InputOutputAreas; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#AttachHandleTo",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#ConstantNamesExist",
@@ -30,7 +30,7 @@
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep 'Edition|DialectLevel|ConstructRegistry' in FileControlBinder.cs RESERVE arm, SequentialIoEmitter.EmitReserveRegistration, KeyedConnector.Attach (none); the area count path is edition-free",
+  "edition-search": "grep 'Edition|DialectLevel|ConstructRegistry' in FileControlBinder.cs RESERVE arm, FileRegistrationEmitter.EmitReserveRegistration, KeyedConnector.Attach (none); the area count path is edition-free",
   "behaviour-differs-by-edition": "no for the area count; the integer-1 operand admits a constant-name from 2002 only (refused at 85, as 85 has no constant entry)",
   "witnesses-cover": "part: pb643 runs RESERVE 1 AREA on a random-access indexed file; RESERVE on dynamic and sequential access indexed files, the AREA-word omitted, the clause before ORGANIZATION, and the refusal forms (signed, zero, decimal, NO ALTERNATE, duplicate) at --std 85 are not exercised",
   "probes": [
