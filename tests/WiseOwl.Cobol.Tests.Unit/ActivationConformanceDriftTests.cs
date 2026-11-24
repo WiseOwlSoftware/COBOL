@@ -181,23 +181,25 @@ public sealed class ActivationConformanceDriftTests
     /// than an arithmetic or boolean expression" was written twice: <c>CallBinder.Gr8Classify</c> and an inline block in
     /// <c>OoBinder.OoBindInvocationArg</c>, which alone folded a sole numeric literal. The CALL copy once recovered only the
     /// arithmetic leg of an operator-free boolean node (PB238), and CALL's keyword-less boolean arm passed the identifier
-    /// it recovered BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes BY REFERENCE. So <c>ConditionBinder.ReduceArgument</c> is
+    /// it recovered BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes BY REFERENCE. So <c>BooleanExpressionBinder.ReduceArgument</c> is
     /// the one reduction, both activating binders ask it, and no other verb binder unwraps a boolean node to an argument
     /// operand itself.</summary>
     [Fact]
     public void TheArgumentReduction_IsWrittenOnce()
     {
         foreach (string file in new[] { "CallBinder.cs", "OoBinder.cs" })
-            Assert.True(Verb(file).Contains("ConditionBinder.ReduceArgument(", System.StringComparison.Ordinal),
-                $"{file} no longer asks ConditionBinder.ReduceArgument — its arguments would be reduced by a private copy "
+            Assert.True(Verb(file).Contains("BooleanExpressionBinder.ReduceArgument(", System.StringComparison.Ordinal),
+                $"{file} no longer asks BooleanExpressionBinder.ReduceArgument — its arguments would be reduced by a private copy "
                 + "of §2023:14.9.4.4 GR8 the other activating statement does not share (kb/Work PB613).");
         var offenders = Directory.EnumerateFiles(VerbsDir, "*.cs", SearchOption.AllDirectories)
-            .Where(f => Path.GetFileName(f) != "ConditionBinder.cs")
+            // The condition binder family owns the unwrapping: the boolean part writes it, the dispatch's bare-operand reader
+            // (ConditionBinder.BareOperandOf) asks it (kb/Work PB2313 split the one file that held both).
+            .Where(f => Path.GetFileName(f) is not ("BooleanExpressionBinder.cs" or "ConditionBinder.cs"))
             .Where(f => Regex.IsMatch(CodeOf(f), @"\bUnwrapBareBool\s*\(|\bGr8Classify\b"))
             .Select(Path.GetFileName)
             .ToList();
         Assert.True(offenders.Count == 0,
-            "A verb binder reduces an argument's boolean node itself instead of asking ConditionBinder.ReduceArgument "
+            "A verb binder reduces an argument's boolean node itself instead of asking BooleanExpressionBinder.ReduceArgument "
             + "(kb/Work PB613): " + string.Join(", ", offenders));
     }
 

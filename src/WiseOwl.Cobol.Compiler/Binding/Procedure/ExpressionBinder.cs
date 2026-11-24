@@ -74,7 +74,7 @@ internal enum OperandContext
     /// <c>SET IX UP BY N</c> and <c>SET IX TO IDN</c> stay legal while <c>COMPUTE N = IX + 1</c> does not.
     /// ⚠ A RELATION OPERAND IS NOT HERE (kb/Work PB2018). r7's "as an operand in a relation condition" and
     /// §2023:8.8.4.2.13's "Relation tests may be made only between" an index-name and a numeric data item or numeric
-    /// literal name the relation's OPERAND, which <c>ConditionBinder.ComparisonOperandOf</c> binds through
+    /// literal name the relation's OPERAND, which <c>RelationConditionBinder.ComparisonOperandOf</c> binds through
     /// <c>FieldOperand</c> when it is a bare name. An operand that is an arithmetic expression
     /// (<c>IF N &lt; (K + 2)</c>, <c>IF IX + 1 = 4</c>) holds the name as an operand of the EXPRESSION, which §2023:8.8.1.1
     /// does not admit, so it binds under <see cref="Arithmetic"/>. R29 had bound the whole relation operand here and
@@ -1500,7 +1500,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// SOLE alphanumeric identifier is a legal §2023:8.8.4.2.1 operand (`IF FUNCTION LOWER-CASE(X) = Y`). The boundary
     /// is SOLE-vs-COMPOUND, not statement-vs-statement, so the comparand binders short-circuit the sole forms
     /// before the spine — <c>ConditionBinder.SoleFunctionCall</c> / <c>SoleInlineInvocation</c> in
-    /// <c>ConditionBinder.ComparisonOperandOf</c>, which EVALUATE's operands also bind through — and this screen keys on the RULE
+    /// <c>RelationConditionBinder.ComparisonOperandOf</c>, which EVALUATE's operands also bind through — and this screen keys on the RULE
     /// (<c>Rules().NumericClassScreen</c>). ⛔ THE VERDICT READS THE CLASS, NOT ResultCategory (PB124 wave 5b):
     /// the storage model folds §2023:15.2 GR6's INDEX functions into category numeric.
     /// </para></summary>

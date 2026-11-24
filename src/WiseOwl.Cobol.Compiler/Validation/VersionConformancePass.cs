@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Common;         // CobolLiteral — the ONE literal decoder 
 using WiseOwl.Cobol.Binding.Bound;
 using WiseOwl.Cobol.Binding.Model;  // BoundUnit / OoClassUnit — the bound model (P6)
 using WiseOwl.Cobol.Binding.Passes; // GroupBindContext — this pass is the manifest's NAMED terminal pass (P6 Step 4)
-using WiseOwl.Cobol.Binding.Procedure;   // ConditionBinder.MapOperator — the ONE relational-operator fold (the START KEY gate)
+using WiseOwl.Cobol.Binding.Procedure;   // RelationConditionBinder.MapOperator — the ONE relational-operator fold (the START KEY gate)
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog / EditionDiagnostic / EditionCodes / EditionSeverity(Policy) — the §2023:8.9 funnel
 using WiseOwl.Cobol.Frontend.Common;        // CobolWordRule — the ONE §2023:8.3.2.1 word-length ceiling (shared with the directive stages)
@@ -3462,7 +3462,7 @@ internal sealed class VersionConformancePass
         /// operators LESS, NOT GREATER, or LESS OR EQUAL in the START statement are dependent on the capabilities of
         /// the processor"</c> OK) binds that set to READ … PREVIOUS as ONE reverse-access capability — the
         /// capability <see cref="VisitReadDirection"/> gates at 2002. The operator is folded by
-        /// <see cref="ConditionBinder.MapOperator"/>, the fold the binder gives the same START
+        /// <see cref="RelationConditionBinder.MapOperator"/>, the fold the binder gives the same START
         /// (<c>KeyedIoBinder</c>), so "reverse" is decided once: <c>&lt;</c> and <c>&lt;=</c> are exactly GR9 b)'s
         /// LESS / NOT GREATER / LESS OR EQUAL, and NOT LESS (<c>&gt;=</c>) stays in the COBOL-85 forward set. On
         /// the parse arm, like its two START siblings, because the operator is a PARSE fact: an ill-organized or
@@ -3470,7 +3470,7 @@ internal sealed class VersionConformancePass
         public override object? VisitStartKeyPhrase(CobolParserCore.StartKeyPhraseContext ctx)
         {
             var op = ctx.comparisonOperator();
-            if (ConditionBinder.MapOperator(op.GetText()) is "<" or "<=")
+            if (RelationConditionBinder.MapOperator(op.GetText()) is "<" or "<=")
                 _p.Check(Constructs.StartReverseOperators2002,
                     "START … KEY " + string.Join(" ", op.children.Select(t => t.GetText())));
             return base.VisitChildren(ctx);
@@ -3521,7 +3521,7 @@ internal sealed class VersionConformancePass
         /// tiers nest through parentheses and through the relation form, so a gate hanging off the tier rule
         /// itself would fire once per nesting level and multiply the diagnostic. Passing a site's operand(s)
         /// here fires exactly once for that site, matching the binder's own altitude
-        /// (<c>HasBoolOp</c> in ConditionBinder.BindPrimaryBoolean).</para>
+        /// (<c>HasBoolOp</c> in BooleanExpressionBinder.BindPrimaryBoolean).</para>
         /// <para>⛔ IT WAS COPIED PER SITE UNTIL PB46 ADDED A THIRD ONE. Two identical four-line bodies is the
         /// point at which a new grammar site silently ships UNGATED — a 2023 shift operator accepted under
         /// <c>--std 2002</c>. The hosting sites are enumerated by <c>BooleanExpressionGateSiteDriftTests</c>,

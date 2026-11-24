@@ -2,8 +2,8 @@
  "rule-id": "SR-8.8.4.12.3-2",
  "rule-digest": "ddec636d11ad",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindAbbreviatedRelation",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation",
  "test-ref": "conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/l1-abbrev-relation-insertion-not-not",
  "editions": "85,2002,2014,2023",
- "notes": "A = B AND NOT NOT C inserts to NOT NOT A = C, which Table 5 (NOT row and its NOTE) forbids; rejected with COBOL0001"
+ "notes": "A = B AND NOT NOT C inserts to NOT NOT A = C, which Table 5 (NOT row and its NOTE) forbids; rejected with COBOL0001 retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindAbbreviatedRelation (kb/Work PB2313 (the ConditionBinder Extract, DESIGN-architecture-review §8.3): the member moved verbatim to the type that now owns it; the new witness names the same code in its new file)"
 }

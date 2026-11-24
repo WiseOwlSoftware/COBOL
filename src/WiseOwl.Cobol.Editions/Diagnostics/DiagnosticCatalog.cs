@@ -5863,7 +5863,7 @@ public static class DiagnosticCatalog
     /// 1047 review of kb/Work PB1935): <c>IF (N) IS NUMERIC</c>, <c>EVALUATE (N) WHEN IS NUMERIC</c>. A parenthesized
     /// operand binds as the arithmetic expression it is (§2023:8.8.1.2 GR1), so it reached the class test as a computed
     /// value and answered from the decoded number, not from the item's characters. Reported by
-    /// <c>ConditionBinder.CheckClassConditionOperand</c>, the one screen of every class condition's subject.</summary>
+    /// <c>ClassConditionBinder.CheckClassConditionOperand</c>, the one screen of every class condition's subject.</summary>
     public static readonly DiagnosticDescriptor ClassConditionSubjectNotIdentifier = new(
         "COBOL3318", "class-condition-subject-not-identifier", EditionSeverity.Error,
         "The subject of a class condition is an expression or a literal. The class condition's format prints "
@@ -10848,7 +10848,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL6916 — at COBOL-85, the ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 class condition over
     /// an item described as numeric (kb/Work PB5122). The 1985 arm of COBOL6000's rule: 1985 bars a numeric item only, a numeric
-    /// edited item being of the alphanumeric class (§1985:IV.4.3.3). Emitted by <c>ConditionBinder.CheckClassConditionOperand</c>
+    /// edited item being of the alphanumeric class (§1985:IV.4.3.3). Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>
     /// through <c>ClassConditionModel</c>'s 1985 rules.</summary>
     public static readonly DiagnosticDescriptor ClassConditionAlphabeticNumeric1985 = new(
         "COBOL6916", "class-condition-alphabetic-numeric-1985", EditionSeverity.Error,
@@ -10860,7 +10860,7 @@ public static class DiagnosticCatalog
         "§1985:VI.6.3.1.2");
 
     /// <summary>COBOL6917 — at COBOL-85, the NUMERIC class condition over an item described as alphabetic or a group of signed
-    /// items (kb/Work PB5122); ISO/IEC 1989:2002 lifted both bars. Emitted by <c>ConditionBinder.CheckClassConditionOperand</c>.</summary>
+    /// items (kb/Work PB5122); ISO/IEC 1989:2002 lifted both bars. Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>.</summary>
     public static readonly DiagnosticDescriptor ClassConditionNumericAlphabeticOrSignedGroup1985 = new(
         "COBOL6917", "class-condition-numeric-alphabetic-or-signed-group-1985", EditionSeverity.Error,
         "At COBOL-85, a NUMERIC class condition is written over an item described as alphabetic, or over a group item that "
@@ -10871,7 +10871,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL6918 — at COBOL-85, a class condition (NUMERIC included) over an item whose usage is not DISPLAY, or a
     /// function-identifier that is not alphanumeric (kb/Work PB5122). From 2002 the NUMERIC test also admits a numeric item of
-    /// any usage (§2023:8.8.4.4.3 SR8). Emitted by <c>ConditionBinder.CheckClassConditionOperand</c>.</summary>
+    /// any usage (§2023:8.8.4.4.3 SR8). Emitted by <c>ClassConditionBinder.CheckClassConditionOperand</c>.</summary>
     public static readonly DiagnosticDescriptor ClassConditionUsageDisplay1985 = new(
         "COBOL6918", "class-condition-usage-display-1985", EditionSeverity.Error,
         "At COBOL-85, a class condition is written over an item whose usage is not DISPLAY, or over a function-identifier "

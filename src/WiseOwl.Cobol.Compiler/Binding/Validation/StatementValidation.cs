@@ -2129,7 +2129,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// where constant-name-1 is written" (§2023:13.10.4 GR1). So `IF 1 = 1`, `IF "A" = SPACE`, `IF ZERO = ZERO` and
     /// `PERFORM UNTIL 1 = 2` each compare two literals (kb/Work PB1470).
     /// <para>The rule is about a relation CONDITION, so it is asked where one is written
-    /// (<c>ConditionBinder.WrittenRelational</c>: IF, PERFORM UNTIL, SEARCH WHEN, a boolean relation, an abbreviated
+    /// (<c>RelationConditionBinder.WrittenRelational</c>: IF, PERFORM UNTIL, SEARCH WHEN, a boolean relation, an abbreviated
     /// relation's inserted subject, and an EVALUATE partial-expression, which §2023:14.9.13.3 SR8 treats "as though it were
     /// specified as condition-2"). It is NOT asked at <see cref="CheckRelationalOperands"/>, whose EVALUATE callers pair
     /// a selection subject with a selection object: §2023:14.9.13.3 SR10's Table 15 is the rule for which pairs are
@@ -2238,7 +2238,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// condition" (§2023:8.8.4.2.1), whose general format admits ONLY <c>IS [NOT] EQUAL TO</c> / <c>=</c> /
     /// <c>&lt;&gt;</c> and whose SR5 requires both operands to be of one of those three classes AND of the same
     /// CATEGORY (COBOL0868 for a relation naming class object, COBOL0869 otherwise).
-    /// <para>⛔ THAT BAND WAS WRITTEN IN <c>ConditionBinder.BindComparison</c>'s relation arm until kb/Work
+    /// <para>⛔ THAT BAND WAS WRITTEN IN <c>RelationConditionBinder.BindComparison</c>'s relation arm until kb/Work
     /// PB399 — one caller of this checkpoint, not the checkpoint — so it screened `IF P &gt;= Q` and said
     /// nothing about the SAME pair under EVALUATE, SEARCH WHEN, PERFORM UNTIL or an abbreviated relation.
     /// Measured: `EVALUATE WS-P WHEN WS-Q THRU WS-R` compiled clean and ordered raw addresses, and
@@ -2299,7 +2299,7 @@ internal sealed class StatementValidation(DataBinder data)
             // §2023:8.8.4.2.3 SR4: "Strongly-typed group items that contain elementary items of class boolean,
             // message-tag, object, or pointer, may be compared only for equality or inequality" — an ordering
             // relation on such a group is a syntax error. Every other same-type ordering is LEGAL and is compared
-            // element by element (§2023:8.8.4.2.12 — ConditionBinder.CheckedRelational lowers it; kb/Work PB1469
+            // element by element (§2023:8.8.4.2.12 — RelationConditionBinder.CheckedRelational lowers it; kb/Work PB1469
             // retired the signed-leaf stage that stood here while the relation was a whole-group image).
             else if (op is not ("==" or "!=") && (ContainsNonOrderableLeaf(sl) || ContainsNonOrderableLeaf(sr)))
                 data.Edition.Error(DiagnosticCatalog.StrongCompareOrdering, "a strongly-typed group containing a boolean, message-tag, object-reference, "

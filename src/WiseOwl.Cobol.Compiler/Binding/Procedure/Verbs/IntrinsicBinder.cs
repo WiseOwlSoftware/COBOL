@@ -291,7 +291,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundNumLiteral l => l.AsOperand(),   // a folded function (LENGTH …) keeps saying so, and its type
         // A user-function result temp (M2-UDF-1). ⚠ Nothing here can tell it from a numeric data item whose grouping
         // parentheses the expression binder dropped: `(C)` binds to C's BoundNumRef. A position whose operand is an
-        // arithmetic expression by SHAPE wraps the bound expression itself (ConditionBinder.CompoundOperand, kb/Work
+        // arithmetic expression by SHAPE wraps the bound expression itself (RelationConditionBinder.CompoundOperand, kb/Work
         // PB1935), never maps it through here.
         BoundNumRef r => r.AsOperand(),
         BoundExprError err => BoundOperandError.Carry(err.Feature, err.IsUnbuilt),
@@ -3190,7 +3190,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <item>§2023:8.4.3.2.4 GR5 decides the manner of passing by whether the argument "is a literal, an arithmetic expression"
     /// or an identifier, so the operand's KIND must say which, as a CALL argument's does (kb/Work PB3760; §2023:14.9.4.4 GR8,
     /// <c>BoundCallArg</c>): a sole numeric literal, its sign included, is the literal operand, and an expression that is
-    /// not a sole unparenthesized primary is the computed operand it is (<c>ConditionBinder.CompoundOperand</c>, kb/Work
+    /// not a sole unparenthesized primary is the computed operand it is (<c>RelationConditionBinder.CompoundOperand</c>, kb/Work
     /// PB3678's CALL door). Mapped through <see cref="OperandOf"/>, <c>(3)</c> came back as the literal 3 and <c>(N)</c> as
     /// the item N, because the expression binder drops grouping parentheses; the intrinsic arm wraps them as well (the tail
     /// of <c>BindArgOperandCore</c>), but only an activation argument's sole numeric literal is read from the parse tree.</item>
@@ -3234,7 +3234,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.4.3.2.3 SR8 — "a boolean expression" as an argument (kb/Work PB65, FMT-15.45.2): bound through the ONE
         // boolean-expression binder; the class-boolean operand every §2023:15.3 item-3 rule (INTEGER-OF-BOOLEAN,
         // BOOLEAN-OF-INTEGER's siblings) admits and the renderer images as its '0'/'1' string.
-        if (a.booleanExpression() is { } be) return new BoundBoolOperand(host.Cond.BindBoolExpr(be));
+        if (a.booleanExpression() is { } be) return new BoundBoolOperand(host.Cond.Boolean.BindBoolExpr(be));
         // §2023:8.4.3.2.3 SR8 — "an identifier", and an ADDRESS-IDENTIFIER is one (§2023:8.4.3.1.2 Format 9; kb/Work PB1060):
         // bound through the ONE address-identifier binder into a class-pointer operand (§2023:8.4.3.11.4 GR1 /
         // §2023:8.4.3.13.4 GR1), which a user-defined function's BY VALUE pointer formal admits (SR10) and each
@@ -3270,7 +3270,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // GROUPING-PAREN-ONLY: a primaryExpression's own parenthesis is the arithmetic grouping one (a function's argument
             // list is FNARG_LPAREN inside functionCall, a subscript REF_LPAREN inside dataReference), and only it makes (3) an expression.
             if (WiseOwl.Cobol.Frontend.Expressions.SoleOperand.Primary(ax) is not { } primary || primary.LPAREN() is not null)
-                return host.Cond.CompoundOperand(ax);
+                return host.Cond.Relation.CompoundOperand(ax);
         }
         var written = a.arithmeticExpression();
         // ⛔ AN ARGUMENT THAT IS NOT A SOLE OPERAND IS AN ARITHMETIC EXPRESSION, AND §2023:8.8.1.1 SCREENS ITS OPERANDS (kb/Work PB4635 review

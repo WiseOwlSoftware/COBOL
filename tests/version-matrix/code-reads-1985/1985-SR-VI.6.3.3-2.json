@@ -17,10 +17,10 @@
   "rule-id": "1985-SR-VI.6.3.3-2",
   "verdict": "CONFORMS",
   "requirement": "In a paren-free sequence of relation conditions joined by AND/OR, a relation other than the first may omit its subject, or its subject and relational operator, and is then evaluated as if the last stated subject and the last stated relational operator were inserted; the insertion stops at a complete simple condition that is not a relation; a NOT followed by GREATER, >, LESS, <, EQUAL or = is part of the operator, any other NOT is the logical operator and the operator carried is the stated one; the expanded result must satisfy Table 1.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindNegatedAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindSoleOperandCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindPrimary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#AbbrevCarry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindNegatedAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindSoleOperandCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindPrimary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbrevCarry.cs#AbbrevCarry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindNegatedAbbreviatedRelation",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindNegatedAbbreviatedRelation",
     "switches": "Edition.Has(2002) and an IS-led operator: NOT becomes part of the operator (NOT > carried); at 85 NOT is the logical operator over the abbreviated relation and the stated operator is carried",
     "same-arm-as-latest": false
    },

@@ -124,7 +124,7 @@ public sealed class GroupMoveSenderChannelDriftTests
     /// binder drops grouping parentheses, so <c>(FUNCTION MIN(N 3))</c> binds to the sole call's own <c>BoundIntrinsicCall</c>; the
     /// property that tells a MOVE sender from an expression therefore reads ONLY the binder's statement
     /// (<c>BoundComputedOperand.FunctionValue</c>, plus the result category), never the tree's shape, and the CALL argument
-    /// binder wraps what is left after its sole-shape arms as the computed operand it is (<c>ConditionBinder.CompoundOperand</c>,
+    /// binder wraps what is left after its sole-shape arms as the computed operand it is (<c>RelationConditionBinder.CompoundOperand</c>,
     /// kb/Work PB1935) instead of mapping it back to the item or call it encloses.</summary>
     [Fact]
     public void ParenthesizedFunction_IsAnExpression_TheTreeShapeIsNeverAsked()
@@ -136,7 +136,7 @@ public sealed class GroupMoveSenderChannelDriftTests
         Assert.Matches(@"^\s*FunctionValue\s*&&", body);
         Assert.DoesNotMatch(@"Expr\s+is\s+BoundIntrinsicCall\s+\w+\s*\?", body);
         string call = Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "CallBinder.cs");
-        Assert.Contains("host.Cond.CompoundOperand(ax)", call);
+        Assert.Contains("host.Cond.Relation.CompoundOperand(ax)", call);
         Assert.DoesNotContain("OperandOf(host.Expr.BindExpr(ax)", call);
     }
 
@@ -163,7 +163,7 @@ public sealed class GroupMoveSenderChannelDriftTests
         string intrinsic = Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "IntrinsicBinder.cs");
         Assert.Matches(@"if\s*\(\s*activationArgument\s*&&\s*a\.arithmeticExpression\(\)\s*is\s*\{\s*\}\s*ax\s*\)", intrinsic);
         Assert.Contains("SoleOperand.NumericLiteral(ax)", intrinsic);
-        Assert.Contains("return host.Cond.CompoundOperand(ax);", intrinsic);
+        Assert.Contains("return host.Cond.Relation.CompoundOperand(ax);", intrinsic);
     }
 
     /// <summary>"Is this a group operation?" - a group that is not a bit or national group acting as an elementary item - is

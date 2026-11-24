@@ -2,8 +2,8 @@
  "rule-id": "SR-8.8.4.4.3-7",
  "rule-digest": "69664c036f7b",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#Violates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#CheckClassConditionOperand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#Violates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand",
  "test-ref": "conformance:cases/8.8.4.4-Simple-class-condition/pb225-float-class-not-standard-float; conformance:cases/8.8.4.4-Simple-class-condition/pb225_float_class_conditions",
  "editions": "2014,2023",
- "notes": "kb/Work PB225: the four FLOAT-INFINITY / FLOAT-NOT-A-NUMBER[-QUIET|-SIGNALING] alternatives carry ClassOperandRule.StandardFloatUsage, read from UsageFamilies (3.166 FLOAT-BINARY-32/-64/-128, 3.167 FLOAT-DECIMAL-16/-34) - the same line SET format 15's twin 14.9.39.3 SR32 draws (COBOL1940) - so FLOAT-LONG, FLOAT-SHORT, FLOAT-EXTENDED, COMP-1 and COMP-2 break it. COBOL2215."
+ "notes": "kb/Work PB225: the four FLOAT-INFINITY / FLOAT-NOT-A-NUMBER[-QUIET|-SIGNALING] alternatives carry ClassOperandRule.StandardFloatUsage, read from UsageFamilies (3.166 FLOAT-BINARY-32/-64/-128, 3.167 FLOAT-DECIMAL-16/-34) - the same line SET format 15's twin 14.9.39.3 SR32 draws (COBOL1940) - so FLOAT-LONG, FLOAT-SHORT, FLOAT-EXTENDED, COMP-1 and COMP-2 break it. COBOL2215. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#CheckClassConditionOperand (kb/Work PB2313 (the ConditionBinder Extract, DESIGN-architecture-review §8.3): the member moved verbatim to the type that now owns it; the new witness names the same code in its new file)"
 }

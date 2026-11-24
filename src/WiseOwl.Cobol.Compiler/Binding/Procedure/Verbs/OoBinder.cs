@@ -532,7 +532,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             ReportByValueLiteral(subject, ConcatFolder.Spelling(byValueLit));
             return false;
         }
-        var (_, nonNumCtx, _, dref, boolCtx, arithCtx, groupedCtx) = ConditionBinder.ReduceArgument(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
+        var (_, nonNumCtx, _, dref, boolCtx, arithCtx, groupedCtx) = BooleanExpressionBinder.ReduceArgument(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
         bool explicitReference = arg.ByReferenceWritten;
         // A constant-name or symbolic-character is literal-2 unless BY REFERENCE makes it identifier-3 (§2023:13.10.3 SR2;
         // the typed lane's reading, kb/Work PB1137, PB1544).
@@ -571,7 +571,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.4.3.5.4 GR1) — identifier-5, never SR9's section item; bound by the OO identifier door, which reports.
         if (ConditionBinder.SoleOoIdentifier(arithCtx) is { } oo)
             return OoBindOoIdentifier(oo) is not BoundExprError;
-        if (boolCtx is { } bx) return host.Cond.BindBoolExpr(bx) is not BoundBoolError;
+        if (boolCtx is { } bx) return host.Cond.Boolean.BindBoolExpr(bx) is not BoundBoolError;
         if (nonNumCtx is not null)
             return ZeroLengthLiteralAdmitted(host.Expr.NullAdmittingOperand(nonNumCtx), nonNumCtx.GetText(), subject);
         // A parenthesized expression the boolean node held (Grouped) is arithmetic-expression-1 like any other.
@@ -1276,7 +1276,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // (`groupedCtx`, kb/Work PB3760 review R1-1).
         // §2023:14.9.23.4 GR4 is §2023:14.9.4.4 GR8's sentence, and both are asked of the ONE reduction (kb/Work PB613).
         var (_, nonNumCtx, soleNum, soleRef, boolCtx, arithCtx, groupedCtx) =
-            ConditionBinder.ReduceArgument(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
+            BooleanExpressionBinder.ReduceArgument(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
         BoundNumericLiteral? writtenLit = arg.Literal?.numericLiteral() is { } numericLit ? host.Expr.NumericLiteralOperand(numericLit.GetText()) : null;
         // A SOLE numeric literal is a literal wherever it parsed. The grammar's own `literal` alternative wins
         // it when the boolean/arithmetic arms are not taken, and the two paths must agree: the literal arm
@@ -1498,7 +1498,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // argument. The boolean arm used to refuse a NATIONAL formal "on purpose", where Table 16's boolean row says Yes.
         if (boolCtx is { } bx && (explicitContent || impliedContent))
         {
-            var bound = host.Cond.BindBoolExpr(bx);
+            var bound = host.Cond.Boolean.BindBoolExpr(bx);
             if (host.Params.ContentConformanceReason(formal, LiteralArg(null) with { ContentBool = bound }) is { } bErr)
             {
                 Err($"BY CONTENT boolean-expression argument '{WrittenSource.Of(bx)}' for formal "

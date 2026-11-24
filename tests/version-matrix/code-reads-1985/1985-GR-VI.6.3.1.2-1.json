@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VI.6.3.1.2-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 the NUMERIC class condition is true exactly when the operand consists entirely of the digits 0-9, with or without an operational sign as the operand's description dictates (unsigned: digits and no sign; signed: digits and a valid sign, + or - for SIGN SEPARATE, implementor-defined for an embedded sign; alphanumeric, group or reference-modified operand: digits only), over a USAGE DISPLAY operand (the paragraph's usage, alphabetic and signed-group bars refuse the rest).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderClass; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumeric; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumericZoned; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs#IsNumericImage; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#CheckClassConditionOperand; src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#RulesAt",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs#RenderClass; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumeric; src/WiseOwl.Cobol.Runtime/Values/Text/CobolClass.cs#IsNumericZoned; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.Image.cs#IsNumericImage; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand; src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#RulesAt",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#RulesAt",
@@ -25,7 +25,7 @@
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#CheckClassConditionOperand",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand",
     "switches": "asks alt.RulesAt(ctx.Edition.DialectLevel) and walks the group for a signed subordinate only when NumericNotAlphabeticOrSignedGroup1985 is in the set",
     "same-arm-as-latest": false
    }
