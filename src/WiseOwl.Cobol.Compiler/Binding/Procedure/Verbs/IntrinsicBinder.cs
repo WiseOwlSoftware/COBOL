@@ -37,7 +37,7 @@ using Core = CobolParserCore;
 /// <see cref="BindArgOperand"/>). The D8 IntroducedIn/RemovedIn windows, the &lt;2002 keyword-omitted
 /// routing gate, and TRIM-arg2 moved VERBATIM (Exec Step E folds the diagnostics; the &lt;2002 routing gate
 /// at the top of <see cref="KeywordOmittedFunction"/> is PARSE-ROUTING behavior and stays a binder switch by
-/// design — the premise audit's finding). The WHEN-COMPILED clock is <c>Model.CompilationClock</c> (kb/Work PB2406).</summary>
+/// design — the premise audit's finding). The WHEN-COMPILED clock is <c>Frontend.Common.CompilationInputs.CompileClock</c> (kb/Work PB2406).</summary>
 internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary>The codes the D8 edition window of an intrinsic function reports its verdicts under (kb/Work PB2620): COBOL1502

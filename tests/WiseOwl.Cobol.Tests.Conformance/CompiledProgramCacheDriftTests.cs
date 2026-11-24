@@ -492,7 +492,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
     }
 
     /// <summary>No PUBLIC mutable static in the compiler: a process-global a test could set before compiling would be
-    /// an input no key can see. (The one internal seam, <c>CompilationClock.CompileClock</c>, is unreachable from this
+    /// an input no key can see. (The one internal seam, <c>CompilationInputs.CompileClock</c>, is unreachable from this
     /// assembly and its every read is recorded.)</summary>
     [Fact]
     public void TheCompiler_HasNoPublicMutableStatic()

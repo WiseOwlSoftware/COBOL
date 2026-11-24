@@ -26,7 +26,7 @@ internal sealed record FrontendFacts(string SourcePath, IReadOnlyDictionary<stri
 /// <param name="sourcePath">The source path as the compilation read it.</param>
 /// <param name="outputDll">The assembly the compilation writes: the listing's default base.</param>
 /// <param name="edition">The targeted edition.</param>
-/// <param name="clock">The compile-clock seam (<c>CompilationClock.CompileClock</c>), read through
+/// <param name="clock">The compile-clock seam (<c>CompilationInputs.CompileClock</c>), read through
 /// <see cref="CompilationInputs.ReadCompilationTime"/> so the listing and WHEN-COMPILED share one instant.</param>
 /// <param name="options">The options section's rows (DESIGN-listing.md section 6.4), built by the composition root, which alone
 /// may name the compilation's options type.</param>

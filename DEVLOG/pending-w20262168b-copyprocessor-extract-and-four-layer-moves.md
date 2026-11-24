@@ -42,8 +42,9 @@ emitter, and fifteen unit tests call `ProgramEmitter` directly. The current-stat
 The four cursor records moved to `Binding/Model/PlaceCursor.cs` (`BuildCellPath` was already the model's).
 `EcBinder.ExternalNames` became `Model.EcActivationFamilies.ExternalNames`. The design put the compile clock on
 `BoundCompilation` as a value read at bind time. That would read the clock for every compilation, where today only one that
-renders WHEN-COMPILED reads it (PB985 cacheability), so the seam moved unchanged to `Model.CompilationClock`. The design
-paragraph records the deviation. The `CodeGen -> Binding.Procedure` row was removed with the census.
+renders WHEN-COMPILED reads it (PB985 cacheability). The seam also cannot sit in `Binding.Model`, because a delegate on the
+backend input fails `BackendContractDriftTests`. So it moved unchanged to `CompilationInputs.CompileClock`, beside the read it
+serves, and the design paragraph records the deviation. The `CodeGen -> Binding.Procedure` row was removed with the census.
 
 ### PB2161 and PB2159
 
@@ -58,3 +59,12 @@ PB2324, PB2407, PB2290, PB2406 and PB2161 are landed, and PB2159 is retired. Non
 its reason). Two open notes' Sites followed the diff: PB5952 names `ReplaceStatementProcessor.cs`, and PB2408's `CSharpEmitter.cs:32`
 is gone with the file. No code generation file names `DirectiveResults` now, so PB2408 looks already discharged (a lead in
 the report).
+
+### The census and a layering defect it surfaced
+
+Removing a tolerated row needs a census recorded in the remover's landing. The census at 13cd47cf7496 found two changes that
+landed on main after the last record (ad187e16d6). The first was `compiler.validation -> compiler.symbols`:
+`FlagConformancePass` named the Symbols enum `NameClass` (PB5932), a use the layers forbid. It now asks the symbol table's
+typed probes `SymbolTable.ProbeFile` and `ProbeReport`, the same lookup with nothing reported. The second was
+`CodeGen -> Binding` growth from 68 to 70, admitted by hand with its removers unchanged; this landing's code generation
+changes name only `Binding.Model`. The ratchet deleted the three rows whose removers landed here.
