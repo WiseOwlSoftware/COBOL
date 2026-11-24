@@ -716,11 +716,11 @@ public sealed class FileRegistry
 
     /// <summary>The file's LINAGE-COUNTER register (ISO §2023:8.4.3.14 / §2023:13.18.34.4 GR7).</summary>
     public long LinageCounter(string name) =>
-        _files.TryGetValue(name, out var c) && c is SequentialConnector f ? f.LinageCounter : 0;
+        _files.TryGetValue(name, out var c) && c is SequentialConnector f ? f.Linage.LinageCounter : 0;
 
     /// <summary>The end-of-page condition of the file's most recent WRITE (ISO §2023:14.9.51.4 GR26a/b).</summary>
     public bool EndOfPage(string name) =>
-        _files.TryGetValue(name, out var c) && c is SequentialConnector f && f.EndOfPage;
+        _files.TryGetValue(name, out var c) && c is SequentialConnector f && f.Linage.EndOfPage;
 
     // ── Organization-neutral accessors (ONE polymorphic read — the registry win) ────────────────────────────
 

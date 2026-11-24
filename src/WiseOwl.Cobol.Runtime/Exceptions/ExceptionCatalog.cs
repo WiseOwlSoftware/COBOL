@@ -62,7 +62,7 @@ public static class ExceptionCatalog
     /// condition was caused by the action in General rule 26b, the EC-I-O-EOP exception condition is set to
     /// exist."</i> (Table 13: both Nonfatal.) Named outright by the rule, like <see cref="IoLinage"/>, and riding a
     /// SUCCESSFUL status ("the WRITE statement is successful"), so §2023:9.1.13.1's correspondence could never reach
-    /// them; spelled once here for the raise site (<c>SequentialConnector.PositionOnLogicalPage</c>), the mask
+    /// them; spelled once here for the raise site (<c>LinageControl.PositionOnLogicalPage</c>), the mask
     /// (<see cref="IoMaskNames"/>) and the hook's END-OF-PAGE suppression (<see cref="IsEndOfPage"/>) — kb/Work
     /// PB854.</summary>
     public const string IoEop = "EC-I-O-EOP";

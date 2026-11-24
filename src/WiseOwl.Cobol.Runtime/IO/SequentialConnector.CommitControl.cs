@@ -658,18 +658,17 @@ public sealed partial class SequentialConnector : IJournalData
 
     // ── The logical page's snapshot (2.2.2.7) ────────────────────────────────────────────────────────────────────
 
-    /// <summary>The LINAGE page state and the print stream's device line, as the bytes the last COMMIT or the OPEN left describe
-    /// them.</summary>
-    private readonly record struct PageState(long Counter, DeviceLine Device, bool TopMarginPending, int PageBody, int? Footing,
-        int Top, int Bottom, bool Broken, bool PrintControl);
+    /// <summary>The LINAGE page state (<see cref="LinageControl.State"/>) and the print stream's device line, as the bytes the
+    /// last COMMIT or the OPEN left describe them.</summary>
+    private readonly record struct PageState(LinageControl.State Page, DeviceLine Device, bool PrintControl);
 
     private PageState _pageSnapshot;
 
-    private void TakePageSnapshot() =>
-        _pageSnapshot = new PageState(LinageCounter, _device, _topMarginPending, _pageBody, _footing, _top, _bottom, _linagePageBroken, _printControl);
+    private void TakePageSnapshot() => _pageSnapshot = new PageState(Linage.Snapshot(), _device, _printControl);
 
-    private void RestorePageSnapshot() =>
-        (LinageCounter, _device, _topMarginPending, _pageBody, _footing, _top, _bottom, _linagePageBroken, _printControl) =
-        (_pageSnapshot.Counter, _pageSnapshot.Device, _pageSnapshot.TopMarginPending, _pageSnapshot.PageBody, _pageSnapshot.Footing,
-            _pageSnapshot.Top, _pageSnapshot.Bottom, _pageSnapshot.Broken, _pageSnapshot.PrintControl);
+    private void RestorePageSnapshot()
+    {
+        Linage.Restore(_pageSnapshot.Page);
+        (_device, _printControl) = (_pageSnapshot.Device, _pageSnapshot.PrintControl);
+    }
 }
