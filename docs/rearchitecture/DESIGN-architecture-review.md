@@ -738,7 +738,10 @@ model; PB2405 sends `CobolClass` (an enum the model's `RecordLayout` names) to `
 `BoundStores`, because `MoveClassifier` and `MoveOverlap` are the bound-tree computations of point (1) above, which a
 bound node calls and an emitter reads; PB2404 moves `IntegerOperandRules` with `IntegerSlot` to `compiler.binding`, which
 may read the parse contexts its table is keyed on; PB2406 moves all four cursor records with
-`PlaceBuilder.BuildCellPath`; PB2407 moves `CompilationInputs` with `InputProbe` and `EnvironmentRead`. Draft 5's
+`PlaceBuilder.BuildCellPath`; PB2407 moves `CompilationInputs` with `InputProbe` and `EnvironmentRead` (as landed, the
+what-if had missed two of its pairs, `SourceTextDecoder` in `frontend.pipeline` and the read's `DiagnosticBag` report, so
+the decoder moved to `frontend.common` with it and the report became `Frontend.Diagnostics.SourceTextFindings.Read`, the
+one funnel the main source and every library text are read by). Draft 5's
 sequence left out the Extract notes that move a member across a layer (the fifth refuter, G1), so Draft 6 runs the
 what-if over EVERY note that does (26 steps, PB2118 Draft 6): PB2320 moves `BinderDriver` to `compiler.pipeline` only
 after PB2418 takes out the three members other layers call (`BindProcedures`, `UserFunctionsOf` and

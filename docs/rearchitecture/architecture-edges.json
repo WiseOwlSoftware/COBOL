@@ -2223,34 +2223,12 @@
       "from": "WiseOwl.Cobol.CodeGen",
       "to": "WiseOwl.Cobol.Frontend",
       "uses": 3,
-      "walkUses": 3,
+      "walkUses": 0,
       "removedBy": [
         "PB2407"
       ],
       "plan": "PB2407 (move: CompilationInputs with the InputProbe and EnvironmentRead it names, Pipeline/CompilationInputs.cs, to frontend.common)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.CodeGen.BackendOptions",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.CodeGen.CSharpEmitter",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.CodeGen.ProgramEmitter",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        }
-      ]
+      "pairs": []
     },
     {
       "from": "WiseOwl.Cobol.CodeGen.Emit",
@@ -2464,27 +2442,12 @@
       "from": "WiseOwl.Cobol.Frontend.Preprocessor",
       "to": "WiseOwl.Cobol.Frontend",
       "uses": 3,
-      "walkUses": 2,
+      "walkUses": 0,
       "removedBy": [
         "PB2407"
       ],
       "plan": "PB2407 (the same move)",
-      "pairs": [
-        {
-          "from": "WiseOwl.Cobol.Frontend.Preprocessor.ConditionalCompilationProcessor",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Frontend.Preprocessor.CopyProcessor",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
-          "removedBy": [
-            "PB2407"
-          ]
-        }
-      ]
+      "pairs": []
     }
   ]
 }

@@ -55,7 +55,7 @@ public static class ParseNodeReader
     public static Reading Read(CompilerDriver.Options options, Selection selection)
     {
         var diagnostics = new DiagnosticBag();
-        var frontend = CompilerDriver.NewFrontend(options, new Frontend.CompilationInputs(), recordsListing: false);
+        var frontend = CompilerDriver.NewFrontend(options, new Frontend.Common.CompilationInputs(), recordsListing: false);
         if (frontend.Parse(options.SourcePath, diagnostics) is not { } tree || diagnostics.HasErrors)
             return new Reading(false, []);
         var nodes = new List<Node>();

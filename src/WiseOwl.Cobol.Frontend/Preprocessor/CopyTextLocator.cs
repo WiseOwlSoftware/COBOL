@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -13,10 +14,11 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 internal sealed class CopyTextLocator(IEnumerable<string>? searchPaths, CompilationInputs inputs)
 {
     /// <summary>The text of the library text at <paramref name="copybookPath"/> (a path <see cref="FindCopybook"/>
-    /// returned), its bytes made characters by <see cref="CompilationInputs.ReadSourceText"/>; null when a marked file
-    /// is not well-formed in its encoding, which that read reports (COBOL5434; A.1 items 25 and 26, kb/Work PB1397).</summary>
+    /// returned), read through <see cref="SourceTextFindings.Read"/>, the one funnel the main source is read by too; null
+    /// when a marked file is not well-formed in its encoding, which that read reports (COBOL5434; A.1 items 25 and 26,
+    /// kb/Work PB1397).</summary>
     internal string? ReadLibraryText(string copybookPath, DiagnosticBag? diagnostics)
-        => inputs.ReadSourceText(copybookPath, diagnostics);
+        => SourceTextFindings.Read(inputs, copybookPath, diagnostics);
 
     /// <summary>The suffixes tried, in order, after a text-name as spelled (the DOC-A.1-40 determination —
     /// GnuCOBOL's list and order; see <see cref="LocateInLibrary"/>).</summary>

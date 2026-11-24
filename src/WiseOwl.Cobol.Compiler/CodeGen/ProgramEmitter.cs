@@ -47,9 +47,9 @@ internal sealed class ProgramEmitter
     /// <param name="inputs">The compilation's ambient-input record (kb/Work PB985). The WHEN-COMPILED capture reads
     /// the compile clock THROUGH it, and only on first use — a compilation that never renders WHEN-COMPILED never
     /// reads the clock, so its output is a function of its inputs alone.</param>
-    internal ProgramEmitter(WiseOwl.Cobol.Frontend.CompilationInputs? inputs = null)
+    internal ProgramEmitter(WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null)
     {
-        var recorder = inputs ?? new WiseOwl.Cobol.Frontend.CompilationInputs();
+        var recorder = inputs ?? new WiseOwl.Cobol.Frontend.Common.CompilationInputs();
         _whenCompiledStamp = new Lazy<string>(
             () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(Binding.Procedure.IntrinsicBinder.CompileClock)),
             LazyThreadSafetyMode.None);

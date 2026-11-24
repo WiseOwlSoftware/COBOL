@@ -21,7 +21,7 @@ public sealed partial class CSharpEmitter
     /// bind-host state. Whether the module carries its units' signature attributes is the compilation's own fact
     /// (<see cref="BoundCompilation.PublishesSignatures"/>, DESIGN-external-repository §9.1; kb/Work PB4319). Each statement's line
     /// directive names its file relative to <paramref name="documentRoot"/> (<see cref="BackendOptions.DocumentRoot"/>).</summary>
-    internal string EmitBound(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.CompilationInputs? inputs = null,
+    internal string EmitBound(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null,
         string? documentRoot = null)
         => new ProgramEmitter(inputs).Emit(comp, assemblySimpleName, documentRoot);
 

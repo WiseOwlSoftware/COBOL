@@ -4,12 +4,12 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
-using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -157,7 +157,7 @@ public sealed class SourceTextDecoderTests : IDisposable
         var inputs = new CompilationInputs();
         var bag = new DiagnosticBag();
         string path = Write("lat.cob", [.. "DISPLAY \"A"u8, 0xE9, .. "B\"."u8]);
-        Assert.Equal("DISPLAY \"AéB\".", inputs.ReadSourceText(path, bag));
+        Assert.Equal("DISPLAY \"AéB\".", SourceTextFindings.Read(inputs, path, bag));
         var w = Assert.Single(bag.Diagnostics);
         Assert.Equal("COBOL5435", w.Code);
         Assert.False(w.IsError);
@@ -172,7 +172,7 @@ public sealed class SourceTextDecoderTests : IDisposable
         var inputs = new CompilationInputs();
         var bag = new DiagnosticBag();
         string path = Write("bad.cob", [0xEF, 0xBB, 0xBF, .. "DISPLAY \"A"u8, 0xE9, .. "B\"."u8]);
-        Assert.Null(inputs.ReadSourceText(path, bag));
+        Assert.Null(SourceTextFindings.Read(inputs, path, bag));
         var e = Assert.Single(bag.Diagnostics);
         Assert.Equal("COBOL5434", e.Code);
         Assert.True(e.IsError);

@@ -78,7 +78,7 @@ internal sealed record RepositoryEntryOrigin(string Path, Guid Mvid, RepositoryU
 /// <item><b>Zero cost when unused (§16).</b> Nothing is listed or opened until the first question; a group whose specifiers the
 /// group answers asks none, except that a FUNCTION specifier the group answers still asks for a shadow (D-R3 step 3), which
 /// opens only an entry of ANOTHER externalized name and reports nothing of it. The first question marks the compilation's
-/// input record (<see cref="Frontend.CompilationInputs.ReadsRepository"/>).</item>
+/// input record (<see cref="Frontend.Common.CompilationInputs.ReadsRepository"/>).</item>
 /// </list>
 /// The repository has no source order, so <c>position</c> is ignored (§8.0).
 /// </summary>

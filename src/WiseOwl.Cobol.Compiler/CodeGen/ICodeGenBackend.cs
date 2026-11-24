@@ -42,7 +42,7 @@ public enum BackendId
 /// they were first needed; the backend references them beside the framework and the runtime. NOT the framework reference set,
 /// which is the Roslyn backend's own. Null: none.</param>
 public sealed record BackendOptions(string OutputPath, string AssemblyName, EditionInfo Edition,
-    bool EmitPdb = true, WiseOwl.Cobol.Frontend.CompilationInputs? Inputs = null,
+    bool EmitPdb = true, WiseOwl.Cobol.Frontend.Common.CompilationInputs? Inputs = null,
     IReadOnlyList<string>? RepositoryReferences = null, string? DocumentRoot = null);
 
 /// <summary>The outcome of one backend emission (DESIGN-codegen-backend §2.2).</summary>
