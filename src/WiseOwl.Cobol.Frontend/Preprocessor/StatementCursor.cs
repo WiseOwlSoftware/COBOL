@@ -31,7 +31,7 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
     /// the search walks <see cref="TextWordScanner"/> words it can never match inside a literal, a comment, a compiler
     /// directive line, or a longer word (COPYSECT-1, REPLACE-FLAG).
     /// <para>A keyword glued behind a period, comma or semicolon (<c>PIC X.COPY BK.</c>) is not a text-word at all —
-    /// those characters separate only when a space follows (§2023:8.3.5 2) / 3)) — so it is not a statement; it is the
+    /// those characters separate only when a space follows (§2023:8.3.5 SR2 and SR3) — so it is not a statement; it is the
     /// SR2 mistake ("shall be preceded by a space"), and <paramref name="onGlued"/> is told where it is so the caller
     /// can name the rule instead of leaving the downstream parser to trip over the word.</para>
     /// </summary>
