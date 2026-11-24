@@ -145,6 +145,16 @@ internal readonly record struct WrittenQualifiedName
 
 public sealed partial class SymbolTable
 {
+    /// <summary>The file a written file-name identifies in this table's scope (its own files, then its containers' GLOBAL ones,
+    /// nearest first), or null: a PROBE, which reports nothing, for a reader after the bind (the FLAG conformance pass) whose
+    /// layer names no <see cref="NameClass"/> (compiler.validation does not reach compiler.symbols, DESIGN-architecture-review
+    /// §8.1; kb/Work PB2406's census found the edge).</summary>
+    internal FileModel? ProbeFile(ParserRuleContext written) => Identify(written, NameClass.File, report: false)?.Symbol as FileModel;
+
+    /// <summary>The report a written report-name identifies in this table's scope, or null: the probe <see cref="ProbeFile"/>
+    /// is, for a report.</summary>
+    internal ReportModel? ProbeReport(ParserRuleContext written) => Identify(written, NameClass.Report, report: false)?.Symbol as ReportModel;
+
     /// <summary>
     /// THE lookup from a written name to a symbol of an element's tables (docs/rearchitecture/DESIGN-listing.md section 6.7.1; an
     /// object-class-name or interface-name is the compilation group's, identified by its twin <see cref="ClassNames.Lookup"/>):
