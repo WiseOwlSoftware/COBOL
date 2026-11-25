@@ -1013,7 +1013,7 @@
     {
       "from": "WiseOwl.Cobol.Binding.Bound",
       "to": "WiseOwl.Cobol.Binding.Procedure",
-      "uses": 46,
+      "uses": 43,
       "walkUses": 44,
       "removedBy": [
         "PB2347"
@@ -1649,7 +1649,7 @@
     {
       "from": "WiseOwl.Cobol.CodeGen",
       "to": "WiseOwl.Cobol.Binding",
-      "uses": 72,
+      "uses": 70,
       "walkUses": 72,
       "removedBy": [
         "PB2399",
@@ -2290,7 +2290,7 @@
     {
       "from": "WiseOwl.Cobol.CodeGen.Emit",
       "to": "WiseOwl.Cobol.Binding",
-      "uses": 26,
+      "uses": 25,
       "walkUses": 22,
       "removedBy": [
         "PB2399",
