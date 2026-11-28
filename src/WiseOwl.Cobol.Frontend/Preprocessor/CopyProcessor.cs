@@ -1536,7 +1536,7 @@ public sealed class CopyProcessor(
             {
                 int codePoint = rune.Value;
                 if (!CobolCharacterRepertoire.IsOutsideRepertoire(codePoint, edition.Year)) continue;
-                Content(word.Start, edition.Cite("§1985:III.2", "§2002:7.1.1.4"),
+                Content(word.Start, edition.Cite("§1985:III.2", "§2023:7.2.2.5", y2002: "§2002:7.1.1.4", y2014: "§2014:7.2.1.4"),
                     edition.Cite("Any other sequence of contiguous COBOL characters except comment lines and the word 'COPY', bounded by separators",
                         "any other sequence of contiguous COBOL characters bounded by separators, except for: comments and the word 'COPY'"),
                     $"the text-word '{word.Value}' holds U+{codePoint:X4}, which is no character of the COBOL character repertoire");

@@ -605,5 +605,5 @@ public static class OoConformance
     /// §2014:14.9.35.2, §2002:14.8.35.2, whose rules SR8 to SR14 and their items are numbered alike. COBOL-85 has no object
     /// reference; its 2002 number stands there.</summary>
     public static string SetRules(EditionInfo edition) =>
-        edition.Cite("§2002:14.8.35.2", ObjectReferenceSet.Rules2023, "§2002:14.8.35.2", "§2014:14.9.35.2");
+        edition.CiteFrom2002("§2002:14.8.35.2", ObjectReferenceSet.Rules2023, "§2014:14.9.35.2");
 }

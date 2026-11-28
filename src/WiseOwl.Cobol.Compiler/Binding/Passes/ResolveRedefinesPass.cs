@@ -206,8 +206,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
                         + "THROUGH data-name-3 shall define an integral number of bytes ("
                         // A fractional byte count needs a bit item, which begins at COBOL-2002; the COBOL-85 text has no such
                         // rule and no bit item reaches this arm there, so its slot names the first edition that states it.
-                        + binder.Edition.Edition.CiteRule("§2002:13.16.43.2 SR9", "§2023:13.18.45.3 SR10",
-                            y2002: "§2002:13.16.43.2 SR9", y2014: "§2014:13.18.45.2 SR10") + ")");
+                        + binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.43.2 SR9", "§2023:13.18.45.3 SR10", y2014: "§2014:13.18.45.2 SR10") + ")");
                     continue;
                 }
                 // Every leaf of the record with its storage extent — REDEFINES views INCLUDED: a view reads the
@@ -528,9 +527,8 @@ internal sealed class ResolveRedefinesPass : IBindPass
             binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
                 $"'{alias}' RENAMES: {role} '{op}' is an entry within a record whose data description entry includes "
                 + "the CONSTANT RECORD clause ("
-                // The CONSTANT RECORD clause begins at COBOL-2014 (§2002 has neither it nor the rule), so the earlier slots name that rule.
-                + binder.Edition.Edition.CiteRule("§2014:13.18.45.2 SR6", "§2023:13.18.45.3 SR6",
-                    y2002: "§2014:13.18.45.2 SR6", y2014: "§2014:13.18.45.2 SR6") + ")");
+                // The CONSTANT RECORD clause begins at COBOL-2014 (§2002 has neither it nor the rule), so its rule stands for the earlier editions.
+                + binder.Edition.Edition.CiteRuleFrom2014("§2014:13.18.45.2 SR6", "§2023:13.18.45.3 SR6") + ")");
             ok = false;
         }
         return ok;
