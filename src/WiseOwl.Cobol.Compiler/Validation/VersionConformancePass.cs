@@ -2680,6 +2680,12 @@ internal sealed class VersionConformancePass
         public override object? VisitAlterStatement(CobolParserCore.AlterStatementContext ctx)
         { _p.Check(Constructs.AlterRemoved2002, "the ALTER statement"); return base.VisitChildren(ctx); }
 
+        /// <summary>ENTER (§1985:VI.6.12.2) — obsolete '85, REMOVED by 2002 (VCR Table 7 row 7.16), gated on recognition like ALTER (kb/Work
+        /// PB6231: the binder used to ask this gate itself). The statement is provided at no edition: <c>StatementBinder.BindEnter</c> reads
+        /// this gate's verdict and refuses the statement with COBOL7240 where the verdict is no error (at 85, and under <c>--permissive</c>).</summary>
+        public override object? VisitEnterStatement(CobolParserCore.EnterStatementContext ctx)
+        { _p.Check(Constructs.EnterRemoved2002, "the ENTER statement"); return base.VisitChildren(ctx); }
+
         /// <summary>DELETE FILE (ISO 2023 §2023:14.9.10 Format 2) — a COBOL-2023 introduction. Recognition-based so a
         /// below-2023 DELETE FILE names its edition even when the file is undeclared (the binder returns a
         /// BoundUnsupported before a BoundKeyedDeleteFile — the bound-arm dropped it, DEVLOG 724).</summary>
