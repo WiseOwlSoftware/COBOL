@@ -595,11 +595,10 @@ public sealed class OoClassTable
                     edition.Error(DiagnosticCatalog.MethodPrototypeOverrideOrFinal,
                         $"interface '{iname}', method '{pname}': the FINAL clause shall not be specified in a "
                         + "method prototype (ISO §2023:11.7.3 SR8)");
-                // §2023:10.6.2 SR4 a)-f) — the ONE prototype-body screen every prototype kind shares (kb/Work PB894).
-                // This arm used to carry its own two of the six restrictions, with the data division checked
-                // against three of its five non-linkage sections.
+                // §2023:10.6.2 SR4 a)-f) — the ONE prototype-body screen every prototype kind shares (kb/Work PB894), asking
+                // of a method prototype only what the method placement tables that also screen it do not (kb/Work PB6239).
                 PrototypeUnitRules.ScreenBody($"interface '{iname}', method '{pname}'", m.optionsParagraph(),
-                    m.environmentDivision(), m.dataDivision(), pd, edition);
+                    m.environmentDivision(), m.dataDivision(), pd, methodPrototype: true, edition);
                 var proto = MethodHeader(m, owner: null, isFactory: false);
                 sources.Add(proto, m);
                 if (!isym.TryAddPrototype(proto))
