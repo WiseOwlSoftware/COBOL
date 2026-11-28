@@ -540,6 +540,45 @@ public sealed class OoClassTable
             return isym;
         }
 
+        // ⛔ THE ONE METHOD-HEADER BUILDER (kb/Work PB6238): a method symbol from its METHOD-ID paragraph, for an interface's
+        // prototype (owner null), a class's instance method and its factory method alike. A GET/SET PROPERTY METHOD-ID
+        // (§2023:11.7.4 GR6/GR7; a prototype too, kb/Work PB1449: §2023:11.7.2's format is shared by method definitions and
+        // prototypes) joins the roster under the pinned accessor name (§2023:11.7.4 GR1a), so IMPLEMENTS conformance and
+        // NameMethodSlots pair a prototype accessor with a class accessor by ONE roster key. §2023:11.7.2 prints
+        // [AS literal-1] on the method-name-1 arm only: a property method's name is implementor-defined, so its selector
+        // never has one. OVERRIDE and FINAL are a class method's attributes (a prototype's are refused, §2023:11.7.3
+        // SR2/SR8). The word is what the METHOD-ID wrote: the method-name, or the property-name of a property method.
+        OoMethodSymbol MethodHeader(Core.MethodDefinitionContext m, OoClassSymbol? owner, bool isFactory)
+        {
+            var sel = m.methodPropertySelector();
+            string word = MethodWord(m);
+            string rosterName = sel is null ? word
+                : sel.GET() is not null ? NamingConvention.GetAccessorName(word)
+                : NamingConvention.SetAccessorName(word);
+            var pd = m.procedureDivision();
+            // The word's own spelling; a method named like a type that declares its slot is renamed by the one slot-naming
+            // rule (NameMethodSlots, kb/Work PB975 / PB3342), once every slot is known.
+            var method = new OoMethodSymbol(
+                rosterName,
+                hasUsing: pd?.usingClause() is not null,
+                hasReturning: pd?.returningClause() is not null,
+                OoSymbolOrigin.Source)
+            {
+                ClrName = sel is null ? DataItem.WordIdentifier(word) : rosterName,
+                Owner = owner!,
+                IsFactory = isFactory,
+                HasOverride = owner is not null && m.OVERRIDE() is not null,
+                IsFinal = owner is not null && m.FINAL() is not null,
+                Accessor = sel is null ? '\0' : sel.GET() is not null ? 'G' : 'S',
+                PropertyName = sel is null ? null : word,
+                ExternalizedName = Externalized(m.externalizedNamePhrase(), rosterName, "METHOD-ID", "ISO §2023:11.7.3 SR1"),
+            };
+            return method;
+        }
+
+        static string MethodWord(Core.MethodDefinitionContext m) =>
+            (m.methodPropertySelector() is { } sel ? sel.propertyName()?.GetText() : m.methodName().FirstOrDefault()?.GetText()) ?? "?";
+
         // PROTOTYPES (§2023:10.6.2 SR4): a header + optional LINKAGE-only data division, NO procedure body,
         // NO OVERRIDE/FINAL attributes (§2023:11.7.3 SR2/SR8 — the OVERRIDE/FINAL wave's forward obligation).
         void AddPrototypes(OoInterfaceSymbol isym)
@@ -548,8 +587,7 @@ public sealed class OoClassTable
             string iname = isym.Name;
             foreach (var m in ictx.methodDefinition())
             {
-                string pname = (m.methodName().Length > 0 ? m.methodName(0)?.GetText() : null)
-                    ?? m.methodPropertySelector()?.propertyName()?.GetText() ?? "?";
+                string pname = MethodWord(m);
                 using var atPrototype = edition.At(m);
                 var pd = m.procedureDivision();
                 if (m.OVERRIDE() is not null)
@@ -565,27 +603,7 @@ public sealed class OoClassTable
                 // against three of its five non-linkage sections.
                 PrototypeUnitRules.ScreenBody($"interface '{iname}', method '{pname}'", m.optionsParagraph(),
                     m.environmentDivision(), m.dataDivision(), pd, edition);
-                // A GET/SET PROPERTY prototype (kb/Work PB1449): §2023:11.7.2's format is shared by method definitions and
-                // prototypes, and §2023:11.7.4 GR6/GR7 make a METHOD-ID with the GET / SET phrase a get / set property
-                // method — so the prototype joins the roster under the SAME pinned accessor name a class's accessor
-                // has (§2023:11.7.4 GR1a), and IMPLEMENTS conformance pairs the two by that roster key.
-                var psel = m.methodPropertySelector();
-                string protoName = psel is null ? pname
-                    : psel.GET() is not null ? NamingConvention.GetAccessorName(pname)
-                    : NamingConvention.SetAccessorName(pname);
-                var proto = new OoMethodSymbol(
-                    protoName,
-                    hasUsing: pd?.usingClause() is not null,
-                    hasReturning: pd?.returningClause() is not null,
-                    OoSymbolOrigin.Source)
-                {
-                    ClrName = psel is null ? DataItem.WordIdentifier(pname) : protoName,
-                    Accessor = psel is null ? '\0' : psel.GET() is not null ? 'G' : 'S',
-                    PropertyName = psel is null ? null : pname,
-                    // §2023:11.7.2 prints [AS literal-1] on the method-name-1 arm only (the class arm's rule).
-                    ExternalizedName = Externalized(m.externalizedNamePhrase(), protoName,
-                        "METHOD-ID", "ISO §2023:11.7.3 SR1"),
-                };
+                var proto = MethodHeader(m, owner: null, isFactory: false);
                 sources.Add(proto, m);
                 if (!isym.TryAddPrototype(proto))
                     edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
@@ -716,78 +734,29 @@ public sealed class OoClassTable
             return sym;
         }
 
-        // The instance and factory method rosters of one class definition (the table's and the parameterized ones).
+        // The instance and factory method rosters of one class definition (the table's and the parameterized ones), in ONE
+        // loop over the two halves. FACTORY methods (§2023:11.4) are a SEPARATE roster/interface (§2023:9.3.6: an instance
+        // method and a factory method may share a name). A factory METHOD-ID named NEW is an ordinary method (kb/Work
+        // PB1582): New belongs to the standard class BASE's factory interface (§2023:16.2), so outside BASE's hierarchy NEW
+        // is just a method-name, and inside it `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3 — §2023:16.2
+        // does not declare New FINAL) while `METHOD-ID. NEW.` is the SR4 a) redefinition (ResolveOverrides). No CS0542
+        // guard on the factory half: its enclosing type is the factory class, a NamingConvention prefix family no
+        // method-name or accessor name spells (kb/Work PB2921). §2023:11.7.3 SR6/SR7 (an accessor's header shape) are asked
+        // of the BOUND header, by OoDataBinder.BindMethodData — the parameter count and the ACTIVE-CLASS descriptor (kb/Work
+        // PB1503).
         void AddMethods(OoClassSymbol sym)
         {
             var ctx = sources.Of(sym);
-            string name = sym.Name;
-            foreach (var m in ctx.objectParagraph()?.methodDefinition() ?? [])
-            {
-                using var atMethod = edition.At(m);
-                var sel = m.methodPropertySelector();
-                string methodName = sel is not null
-                    ? (sel.GET() is not null
-                        ? NamingConvention.GetAccessorName(sel.propertyName().GetText())
-                        : NamingConvention.SetAccessorName(sel.propertyName().GetText()))
-                    : m.methodName(0).GetText();
-                var pd = m.procedureDivision();
-                // The word's own spelling; a method named like a type that declares its slot is renamed by the one
-                // slot-naming rule (NameMethodSlots, kb/Work PB975 / PB3342), once every slot is known.
-                string mcs = sel is not null ? methodName : DataItem.WordIdentifier(methodName);
-                var method = new OoMethodSymbol(
-                    methodName,
-                    hasUsing: pd?.usingClause() is not null,
-                    hasReturning: pd?.returningClause() is not null,
-                    OoSymbolOrigin.Source)
-                { ClrName = mcs, Owner = sym, HasOverride = m.OVERRIDE() is not null, IsFinal = m.FINAL() is not null,
-                  Accessor = sel is null ? '\0' : sel.GET() is not null ? 'G' : 'S',
-                  PropertyName = sel?.propertyName().GetText(),
-                  // §2023:11.7.2 prints [AS literal-1] on the method-name-1 arm only — a GET/SET PROPERTY
-                  // method's name is implementor-defined (§2023:11.7.4 GR1a), so `sel` never has one.
-                  ExternalizedName = Externalized(m.externalizedNamePhrase(), methodName,
-                      "METHOD-ID", "ISO §2023:11.7.3 SR1") };
-                sources.Add(method, m);
-                // §2023:11.7.3 SR6/SR7 (the accessor's header shape) are asked of the BOUND header, by
-                // OoDataBinder.BindMethodData — the parameter count and the ACTIVE-CLASS descriptor (kb/Work PB1503).
-                if (!sym.TryAddMethod(method))
-                    edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
-                        $"class '{name}': a second method named '{methodName}' (OO deep-dive D9)");
-            }
-
-            // FACTORY methods (§2023:11.4) — a SEPARATE roster/interface (§2023:9.3.6: an instance method and a
-            // factory method may share a name). A factory METHOD-ID named NEW is an ordinary method (kb/Work PB1582):
-            // New belongs to the standard class BASE's factory interface (§2023:16.2), so outside BASE's hierarchy NEW is
-            // just a method-name, and inside it `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3 — §2023:16.2
-            // does not declare New FINAL) while `METHOD-ID. NEW.` is the SR4 a) redefinition (ResolveOverrides).
-            foreach (var m in ctx.factoryParagraph()?.methodDefinition() ?? [])
-            {
-                using var atMethod = edition.At(m);
-                var fsel = m.methodPropertySelector();
-                string methodName = fsel is not null
-                    ? (fsel.GET() is not null
-                        ? NamingConvention.GetAccessorName(fsel.propertyName().GetText())
-                        : NamingConvention.SetAccessorName(fsel.propertyName().GetText()))
-                    : m.methodName(0).GetText();
-                var pd = m.procedureDivision();
-                string fcs = fsel is not null ? methodName : DataItem.WordIdentifier(methodName);
-                // No CS0542 guard: the enclosing type is the factory class, a NamingConvention prefix family no
-                // method-name or accessor name spells (kb/Work PB2921).
-                var method = new OoMethodSymbol(
-                    methodName,
-                    hasUsing: pd?.usingClause() is not null,
-                    hasReturning: pd?.returningClause() is not null,
-                    OoSymbolOrigin.Source)
-                { ClrName = fcs, Owner = sym, IsFactory = true,
-                  HasOverride = m.OVERRIDE() is not null, IsFinal = m.FINAL() is not null,
-                  Accessor = fsel is null ? '\0' : fsel.GET() is not null ? 'G' : 'S',
-                  PropertyName = fsel?.propertyName().GetText(),
-                  ExternalizedName = Externalized(m.externalizedNamePhrase(), methodName,
-                      "METHOD-ID", "ISO §2023:11.7.3 SR1") };
-                sources.Add(method, m);
-                if (!sym.TryAddFactoryMethod(method))
-                    edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
-                        $"class '{name}': a second factory method named '{methodName}' (OO deep-dive D9)");
-            }
+            foreach (bool isFactory in new[] { false, true })
+                foreach (var m in (isFactory ? ctx.factoryParagraph()?.methodDefinition() : ctx.objectParagraph()?.methodDefinition()) ?? [])
+                {
+                    using var atMethod = edition.At(m);
+                    var method = MethodHeader(m, sym, isFactory);
+                    sources.Add(method, m);
+                    if (!(isFactory ? sym.TryAddFactoryMethod(method) : sym.TryAddMethod(method)))
+                        edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
+                            $"class '{sym.Name}': a second {(isFactory ? "factory " : "")}method named '{method.Name}' (OO deep-dive D9)");
+                }
         }
 
         // Resolve base links AFTER all classes are registered (a base may be defined later in the file).
