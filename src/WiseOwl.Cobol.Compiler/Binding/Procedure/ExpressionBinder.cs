@@ -335,7 +335,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     private BoundOperandError RefusePredefinedNull(Core.PredefinedNullContext pn)
     {
         PredefinedNullRule.Report(ctx.Edition, "this operand position");
-        return BoundOperandError.Refused(ctx.Edition, $"NULL at line {pn.Start.Line}");
+        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"NULL at line {pn.Start.Line}");
     }
 
     /// <summary>Bind a §2023:8.8.3 concatenation expression as a literal operand: fold to the equivalent single
@@ -401,14 +401,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"ALL {symWord.GetText()}: the word names "
                 + "no constant-name (§2023:13.10.3 SR2) and no symbolic-character — symbolic-character-1 shall be specified in "
                 + "the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 SR4)");
-            return BoundOperandError.Refused(ctx.Edition, $"ALL {symWord.GetText()}");
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"ALL {symWord.GetText()}");
         }
         if (fig.zeroWord() is not null) return new BoundFigurative('Z');
         if (fig.spaceWord() is not null) return new BoundFigurative('S');
         if (fig.highValueWord() is not null) return new BoundFigurative('H');
         if (fig.lowValueWord() is not null) return new BoundFigurative('L');
         if (fig.quoteWord() is not null) return new BoundFigurative('Q');
-        return BoundOperandError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
+        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
     }
 
     /// <summary>⛔ THE ONE §2023:8.3.3.6.3 SR1a test: "If the literal is restricted to a numeric literal, the only
@@ -441,7 +441,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof ? IntrinsicBinder.OperandOf(kof, functionValue: true)   // §2023:8.4.3.2.3 SR2 — a repository intrinsic/function name + (args) without FUNCTION
         : dref.LINAGE_COUNTER() is not null
             ? ctx.Refs.Counters.LinageFileOf(dref) is { } lcf ? new BoundComputedOperand(new BoundLinageCounterRef(lcf))
-                : BoundOperandError.Refused(ctx.Edition, $"LINAGE-COUNTER reference '{WrittenSource.Of(dref)}' (ISO §2023:8.4.3.14)")
+                : BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"LINAGE-COUNTER reference '{WrittenSource.Of(dref)}' (ISO §2023:8.4.3.14)")
         // LINE-COUNTER / PAGE-COUNTER (ISO §2023:8.4.3.15) — RWCS registers, intercepted ahead of name resolution
         // (the LINAGE-COUNTER idiom); a BoundExprError inside the computed wrapper stays loud (§1.4).
         : host.Rw.CounterExpr(dref) is { } rcx ? new BoundComputedOperand(rcx)
@@ -579,7 +579,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof ? ScreenIdentifierOperand(kof, dref, context)
         : dref.LINAGE_COUNTER() is not null
             ? ctx.Refs.Counters.LinageFileOf(dref) is { } lcf ? new BoundLinageCounterRef(lcf)
-                : BoundExprError.Refused(ctx.Edition, $"LINAGE-COUNTER reference '{WrittenSource.Of(dref)}' (ISO §2023:8.4.3.14)")
+                : BoundFailure.Refused<BoundExprError>(ctx.Edition, $"LINAGE-COUNTER reference '{WrittenSource.Of(dref)}' (ISO §2023:8.4.3.14)")
         // LINE-COUNTER / PAGE-COUNTER (ISO §2023:8.4.3.15): in the PROCEDURE DIVISION the registers may appear
         // wherever an integer item may (SR1) — read from the report's engine instance, never storage.
         : host.Rw.CounterExpr(dref) is { } rcx ? rcx
@@ -636,7 +636,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     + "expression" + ctx.Edition.Edition.Cite("", ", §2023:8.8.4.2.13") + "). SET a data item to the index first "
                     + $"(SET data-item TO {WrittenSource.Of(dref)}) — or --permissive accepts it as the occurrence "
                     + "number");
-                return BoundExprError.Refused(ctx.Edition, $"index-name '{WrittenSource.Of(dref)}' in an arithmetic expression");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"index-name '{WrittenSource.Of(dref)}' in an arithmetic expression");
             }
         }
         return new BoundIndexRef(ix);
@@ -686,7 +686,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 + "is an intrinsic function argument: an index data item can be referenced explicitly only in a SEARCH or "
                 + "SET statement, a relation condition, the USING phrase of a Procedure Division header, or the USING "
                 + "phrase of a CALL statement (§1985:VI.5.14.3 SR5)");
-            return BoundExprError.Refused(ctx.Edition, "an index data item as an intrinsic function argument (§1985:VI.5.14.3 SR5)");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "an index data item as an intrinsic function argument (§1985:VI.5.14.3 SR5)");
         }
         if (rules.NumericClassScreen && !ClassScreenAdmits(new BoundFieldOperand(p), context))
         {
@@ -699,7 +699,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} {ctx.Edition.Edition.Admits()} "
                     + "in an arithmetic expression." + PermissiveDecodingHint(decodable));
-                return BoundExprError.Refused(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
             }
         }
         return new BoundNumRef(p);
@@ -794,7 +794,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 + ctx.Edition.Edition.Cite(
                     "(§1985:VI.6.2.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES))",
                     "(ISO §2023:8.8.1.1; §2023:12.3.7.4 GR11 a); §2023:8.3.3.6.3 SR1 a))"));
-        return BoundExprError.Refused(ctx.Edition, $"'{alias.Word}' in a numeric context");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"'{alias.Word}' in a numeric context");
     }
 
     // Receiving references resolve through ResolveReceiving below — the ONE
@@ -1323,7 +1323,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, "a concatenation expression is not a numeric operand "
                 + "(ISO §2023:8.8.3.2 SR1 — class alphanumeric/boolean/national; §2023:8.8.1.1 — arithmetic operands "
                 + "shall be numeric)" + where);
-            return BoundExprError.Refused(ctx.Edition, $"concatenation expression '{text}' in a numeric context");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"concatenation expression '{text}' in a numeric context");
         }
         if (nn.figurativeConstant() is { } fig)
         {
@@ -1351,14 +1351,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     "operand (ISO §2023:8.8.1.1 — the only figurative constant an arithmetic expression admits is ZERO "
                     + "(ZEROS, ZEROES); §2023:8.3.3.6.3 SR1a — where the literal is restricted to a numeric literal, ZERO "
                     + "is permitted WITHOUT the ALL phrase)") + where);
-            return BoundExprError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a numeric context");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a numeric context");
         }
         var quoted = QuotedLiteral.In(nn);
         if (quoted is { Class: LiteralClass.National or LiteralClass.Boolean } other)
         {
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"a {(other.Class is LiteralClass.National ? "national" : "boolean")} "
                 + $"literal is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
-            return BoundExprError.Refused(ctx.Edition, $"literal '{text}' in a numeric context");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"literal '{text}' in a numeric context");
         }
         if (quoted is { Class: LiteralClass.Alphanumeric })
         {
@@ -1372,21 +1372,21 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     + "literal or the figurative constant ZERO; a nonnumeric literal is none of them)",
                     "(ISO §2023:8.8.1.1 — arithmetic operands shall be numeric; §2023:8.3.3.2.1 — both formats of the "
                     + "alphanumeric literal are of class and category alphanumeric)") + where);
-            return BoundExprError.Refused(ctx.Edition, $"literal {text} in a numeric context");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"literal {text} in a numeric context");
         }
         // The predefined NULL in an arithmetic position: no §2023:8.4.3.10.3 SR1 context is one, so it is the ONE SR1
         // refusal (COBOL2576) rather than §2023:8.8.1.1's — NULL is not a literal whose class failed the screen.
         if (nn.predefinedNull() is { } pn)
         {
             RefusePredefinedNull(pn);
-            return BoundExprError.Refused(ctx.Edition, $"NULL in a numeric context");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"NULL in a numeric context");
         }
         // ⛔ NO SILENT FALL-THROUGH. Every `nonNumericLiteral` alternative the grammar lists is covered above, so
         // reaching here means the RULE grew an alternative this screen has not read — which is exactly the
         // condition that must fail loud rather than be admitted as a number (DESIGN §1.4).
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"the literal '{text}' is not a numeric operand "
             + $"({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
-        return BoundExprError.Refused(ctx.Edition, $"literal '{text}' in a numeric context");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"literal '{text}' in a numeric context");
     }
 
     /// <summary>Normalize the decimal separator (DECIMAL-POINT IS COMMA, ISO §2023:12.3.7.4 GR14a) — the comma form
@@ -1469,7 +1469,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         if (((Antlr4.Runtime.ParserRuleContext?)pe.functionCall() ?? pe.inlineMethodInvocation()
                 ?? (Antlr4.Runtime.ParserRuleContext?)pe.objectView() ?? pe.selfAndSuper()) is { } id)
             return BindIdentifierOperand(id, context);
-        return BoundExprError.Refused(ctx.Edition, "primary-expression operand");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, "primary-expression operand");
     }
 
     /// <summary>⛔ THE ONE ENTRY FOR AN OPERAND WRITTEN AS A FUNCTION-IDENTIFIER (ISO §2023:8.4.3.1.2 Format 1) OR AN
@@ -1551,7 +1551,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         }
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} {ctx.Edition.Edition.Admits()} "
             + "in an arithmetic expression." + PermissiveDecodingHint(decodable));
-        return BoundExprError.Refused(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
     }
 
     /// <summary>⛔ THE ONE VERDICT OF THE CLASS SCREEN, for both its doors (<see cref="OperandRef"/>, <see cref="ScreenIdentifierOperand"/>):
@@ -1607,7 +1607,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} "
             + $"{ctx.Edition.Edition.Admits()} in an arithmetic "
             + "expression, and it is an object reference, the predefined NULL or an address.");
-        return BoundExprError.Refused(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
     }
 
     /// <inheritdoc cref="BindOperandExpr"/>
@@ -1667,6 +1667,6 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // instead of computing zero; an ALREADY-errored parse reaching here costs nothing, because the compile
         // has already failed. `OperandWalkCoverageTests` enumerates the served rules from the .g4 so the arm is
         // added at BUILD time, not after the wrong answer ships.
-        return BoundExprError.Refused(ctx.Edition, $"operand wrapper '{node.GetText()}' with no bindable content");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"operand wrapper '{node.GetText()}' with no bindable content");
     }
 }

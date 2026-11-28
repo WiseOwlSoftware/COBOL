@@ -185,7 +185,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
             // index-name (a subscript, PERFORM/SEARCH VARYING, SET, a relation condition). The R16 screen for
             // exactly this already existed and simply was not applied at this site.
             if (host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(d), "the STOP RUN / GOBACK status operand"))
-                return BoundOperandError.Refused(ctx.Edition, $"index-name '{WrittenSource.Of(d)}' in a termination-status phrase");
+                return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"index-name '{WrittenSource.Of(d)}' in a termination-status phrase");
             return ScreenStatusOperand(op, WrittenSource.Of(d));
         }
         return null;   // WITH ERROR / NORMAL, no STATUS value — GR2/GR3's implementor indication
@@ -695,7 +695,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         return new PerformOnce();
     }
 
-    private BoundPerformControl Unsupported(string feature) => new PerformTimes(BoundOperandError.Unbuilt(ctx.Edition, feature));
+    private BoundPerformControl Unsupported(string feature) => new PerformTimes(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, feature));
 
     /// <summary>The TIMES count (§2023:14.9.28.2 Format 2 — <c>{identifier-1 | integer-1}</c>): an integer literal, a
     /// function-identifier (§2023:8.4.3.2.4 GR1 — the FUNCTION spelling, or the keyword-omitted form under FUNCTION ALL
@@ -712,7 +712,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
             // §2023:14.9.28.2 Format 2's `{identifier-1 | integer-1} TIMES`; kb/Work PB428.
             : t.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
             : t.dataReference() is { } d ? host.Expr.FieldOperand(d)
-            : BoundOperandError.Refused(ctx.Edition, "PERFORM TIMES count shape (ISO §2023:14.9.28.2 Format 2)");
+            : BoundFailure.Refused<BoundOperandError>(ctx.Edition, "PERFORM TIMES count shape (ISO §2023:14.9.28.2 Format 2)");
         if (op is not BoundOperandError && !IntrinsicResultType.IsIntegerOperand(op))
             ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,
                 $"PERFORM TIMES count '{WrittenSource.Of(t.functionCall() ?? (Antlr4.Runtime.ParserRuleContext?)t.dataReference(), "")}' "

@@ -484,7 +484,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                 if (ObjectAsCondition(item, pair, classifyMark) is { } objCond2)
                     return new BoundNot(new BoundLogical("^", [subjCond, objCond2]));
             }
-            return host.Cond.Refused($"EVALUATE condition-subject paired with non-boolean WHEN '{WrittenSource.Of(item)}'");
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"EVALUATE condition-subject paired with non-boolean WHEN '{WrittenSource.Of(item)}'");
         }
 
         // ⛔ TRUE-or-FALSE × TRUE-or-FALSE (Table 15's two 'Y' cells for the words) IS A CONSTANT, AND NO CONDITION
@@ -551,7 +551,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             // subject all the same (Table 15's Partial-expression row is 'Y' under the Boolean-expression column).
             var subjOp = slot.BareValueOperand;
             if (slot.Value is not { } subjValue || (subjOp is null && slot.OperatorBearingExpression is null))
-                return host.Cond.Refused("EVALUATE TRUE/FALSE paired with a value WHEN object");
+                return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "EVALUATE TRUE/FALSE paired with a value WHEN object");
             var content = slot.InPlaceValue is BoundFieldOperand inPlace ? inPlace : subjValue;
             var spliced = new ConditionBinder.PartialSubjectOperand(subjOp, subjValue, content);
             var objMark = host.Window.Mark;
@@ -561,7 +561,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
                     ? host.Cond.BindPartialExpression(leadingClass, spliced)
                 : pair.ObjectBare.ClassWord is { } classWord
                     ? host.Cond.BindPartialClassName(classWord, spliced)
-                    : host.Cond.Refused($"EVALUATE partial-expression '{WrittenSource.Of(item)}'");
+                    : BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"EVALUATE partial-expression '{WrittenSource.Of(item)}'");
             return host.Window.AttachPerEvaluation(partialCond, objMark);
         }
 
@@ -573,7 +573,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         // answer no single subject value can produce. No residue stage here any more — a subject activation
         // hoists to statement scope with the value, which is what the rule asks for.
         if (slot.Value is not { } left)
-            return host.Cond.Refused("EVALUATE TRUE/FALSE paired with a value WHEN object");
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "EVALUATE TRUE/FALSE paired with a value WHEN object");
 
         if (item.valueRange() is { } range)
         {
@@ -584,7 +584,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             // Format 3 diagnostic TWICE more about the same two operands after SR4 has said the range may not
             // exist at all.
             if (BindRangeObject(range) is not { } bound)
-                return host.Cond.Refused(
+                return BoundFailure.Refused<BoundConditionError>(ctx.Edition, 
                     $"EVALUATE range-expression '{WrittenSource.Of(range)}'");
             var (lo, hi, rangeClass, collation) = bound;
             bool check = ctx.EcState.Turn.Enabled("EC-RANGE-INVALID", null, item.Start.Line);
@@ -639,7 +639,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             return host.Window.AttachPerEvaluation(
                 host.Cond.CheckedRelational(left, "==", EvaluateOperands.BindValueOperand(host, v)), objMark);
         }
-        return host.Cond.Refused($"EVALUATE WHEN object '{WrittenSource.Of(item)}'");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"EVALUATE WHEN object '{WrittenSource.Of(item)}'");
     }
 
     /// <summary>A range-expression's two bound operands with the facts the rules below ask of the PAIR: its class and its

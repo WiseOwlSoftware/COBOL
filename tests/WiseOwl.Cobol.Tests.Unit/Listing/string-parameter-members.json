@@ -34,43 +34,19 @@
       "reason": "its string is the text of a literal, a PICTURE character-string or a format string, which names nothing"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundBoolError.Carry(string, bool)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundFailure.Carry<TNode>(string, bool)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundBoolError.Refused(WiseOwl.Cobol.Compiler.Binding.EditionContext, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundFailure.Refused<TNode>(WiseOwl.Cobol.Compiler.Binding.EditionContext, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundExprError.Carry(string, bool)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundFailure.Report<TNode>(WiseOwl.Cobol.Compiler.Binding.EditionContext, WiseOwl.Cobol.Editions.Diagnostics.DiagnosticDescriptor, string, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundExprError.Refused(WiseOwl.Cobol.Compiler.Binding.EditionContext, string)",
-      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
-    },
-    {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundExprError.Report(WiseOwl.Cobol.Compiler.Binding.EditionContext, WiseOwl.Cobol.Editions.Diagnostics.DiagnosticDescriptor, string, string)",
-      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
-    },
-    {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundExprError.Unbuilt(WiseOwl.Cobol.Compiler.Binding.EditionContext, string)",
-      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
-    },
-    {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperandError.Carry(string, bool)",
-      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
-    },
-    {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperandError.Refused(WiseOwl.Cobol.Compiler.Binding.EditionContext, string)",
-      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
-    },
-    {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperandError.Report(WiseOwl.Cobol.Compiler.Binding.EditionContext, WiseOwl.Cobol.Editions.Diagnostics.DiagnosticDescriptor, string, string)",
-      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
-    },
-    {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperandError.Unbuilt(WiseOwl.Cobol.Compiler.Binding.EditionContext, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.Bound.BoundFailure.Unbuilt<TNode>(WiseOwl.Cobol.Compiler.Binding.EditionContext, string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
@@ -291,10 +267,6 @@
     },
     {
       "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder.ComparisonOperandOf(WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.ValueOperandContext?, string)",
-      "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
-    },
-    {
-      "member": "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder.Refused(string)",
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {

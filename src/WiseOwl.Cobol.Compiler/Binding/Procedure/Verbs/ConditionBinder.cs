@@ -116,7 +116,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // The predefined NULL is no boolean operand and a boolean expression is no §2023:8.4.3.10.3 SR1 context: the ONE
         // SR1 refusal (COBOL2576), through the literal mapping that owns it (kb/Work PB1427).
         if (nn?.predefinedNull() is not null && host.Expr.NonNumericLiteralOperand(nn) is BoundOperandError nullErr)
-            return BoundBoolError.Carry(nullErr.Feature, nullErr.IsUnbuilt);
+            return BoundFailure.Carry<BoundBoolError>(nullErr.Feature, nullErr.IsUnbuilt);
         if (nn?.figurativeConstant() is { } fig)
         {
             if (fig.zeroWord() is not null) return new BoundBoolAll("0");   // figurative ZERO — boolean zeros by context (§2023:8.3.3.6.4 GR4)
@@ -130,7 +130,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"'{ConcatFolder.Spelling(fig)}' is not a valid boolean operand — the only figurative "
                 + "constants a boolean expression admits are ZERO (ZEROS, ZEROES) and ALL literal where the literal is a "
                 + "boolean literal (ISO §2023:8.8.2)");
-            return BoundBoolError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a boolean expression "
+            return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a boolean expression "
                 + "(ISO §2023:8.8.2)");
         }
         // A sole data reference or sole function reference — through the enclosing parentheses, as the routing
@@ -139,7 +139,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"'{WrittenSource.Of(vo)}' is not a valid boolean operand — a boolean "
             + "expression admits boolean items, boolean literals, and the figurative ZERO / ALL B\"…\" only "
             + "(ISO §2023:8.8.2)");
-        return BoundBoolError.Refused(ctx.Edition, $"boolean operand '{WrittenSource.Of(vo)}'");
+        return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"boolean operand '{WrittenSource.Of(vo)}'");
     }
 
     /// <summary>The ONE binding of a boolean operand that is a SOLE identifier — a data reference to a
@@ -179,7 +179,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"operand '{WrittenSource.Of(dref)}' in a boolean expression is "
                 + (alias is null ? "not a boolean data item" : $"{alias.Described}, not a boolean literal")
                 + " (ISO §2023:8.8.2 — boolean operands only)");
-            return BoundBoolError.Refused(ctx.Edition, alias is null ? $"non-boolean operand '{WrittenSource.Of(dref)}'"
+            return BoundFailure.Refused<BoundBoolError>(ctx.Edition, alias is null ? $"non-boolean operand '{WrittenSource.Of(dref)}'"
                 : $"non-boolean literal alias '{WrittenSource.Of(dref)}'");
         }
         // A sole FUNCTION reference whose result is class boolean — §2023:8.8.2's "an identifier referencing a boolean
@@ -195,10 +195,10 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // exactly as a declared one is (kb/Work PB1419 — the refusal that kept this channel from half-wiring).
             if (bound is BoundNumRef { Place: var resultTemp } && resultTemp.Item.OperandPic?.Category is PicCategory.Boolean)
                 return new BoundBoolRef(resultTemp);
-            if (bound is BoundExprError err) return BoundBoolError.Carry(err.Feature, err.IsUnbuilt);   // already loud
+            if (bound is BoundExprError err) return BoundFailure.Carry<BoundBoolError>(err.Feature, err.IsUnbuilt);   // already loud
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"operand '{WrittenSource.Of(fc)}' in a boolean expression is not a "
                 + "boolean function — its result is not class boolean (ISO §2023:8.8.2 — boolean operands only)");
-            return BoundBoolError.Refused(ctx.Edition, $"non-boolean function operand '{WrittenSource.Of(fc)}'");
+            return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"non-boolean function operand '{WrittenSource.Of(fc)}'");
         }
         return null;
     }
@@ -380,7 +380,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // Defensive: a B-op-free bare operand (the predicate should have excluded it) unwraps to the normal
         // sole-operand resolution.
         var vo = UnwrapBareBool(be[0]);
-        return BindSoleOperandCondition(vo, () => vo is not null ? ComparisonOperandOf(vo) : BoundOperandError.Refused(ctx.Edition, "operand"), carry);
+        return BindSoleOperandCondition(vo, () => vo is not null ? ComparisonOperandOf(vo) : BoundFailure.Refused<BoundOperandError>(ctx.Edition, "operand"), carry);
     }
 
     /// <summary>Bind a boolean-expression RELATION operand: a real boolean expression (contains a B-op) →
@@ -806,7 +806,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         Core.AbbreviatedRelationContext ar => BindAbbreviatedRelation(ar, carry),
         Core.NegatedAbbreviatedRelationContext nar => BindNegatedAbbreviatedRelation(nar, carry),
         Core.PrimaryConditionContext p => BindPrimary(p, carry),
-        _ => Refused("unsupported condition form"),
+        _ => BoundFailure.Refused<BoundConditionError>(ctx.Edition, "unsupported condition form"),
     };
 
     /// <summary>The LEFTMOST, elided portion of a partial-expression (ISO §2023:14.9.13.3 SR5): the selection subject
@@ -821,7 +821,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         var subject = carry.PartialSubject;
         carry.PartialSubject = null;   // SR5 elides the LEFTMOST portion only
         bool not = pc.NOT() is not null;
-        if (subject is not { } subj) return Refused("partial-expression with no selection subject");
+        if (subject is not { } subj) return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "partial-expression with no selection subject");
         if (pc.classConditionName() is { } cls) return BindClassConditionOn(cls, not, () => subj.Content, carry);
         if (pc.POSITIVE() is not null || pc.NEGATIVE() is not null || pc.ZERO() is not null)
         {
@@ -841,7 +841,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                         + "single numeric data item described with a usage other than a standard floating-point usage, "
                         + "or any form of arithmetic expression\" (ISO §2023:8.8.4.7.3 SR1; §2023:14.9.13.3 SR8 splices the "
                         + "subject into the partial-expression)");
-                    return Refused("sign condition over a boolean-expression selection subject");
+                    return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "sign condition over a boolean-expression selection subject");
                 }
                 return BindSignConditionOn(kind, not, subj.Node, carry);
             }
@@ -906,7 +906,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // EVALUATE decides its own TRUE/FALSE pairs by Table 15 and never binds one as a condition
         // (WhenPhraseBinder.BindWhenItem), so a word that reaches here is in an IF, a PERFORM UNTIL, a SEARCH WHEN or
         // an operand of NOT / AND / OR / XOR, where the standard has no meaning for it (kb/Work PB1668).
-        return Refused($"condition '{ReportTruthWordAsCondition(p.booleanLiteral())}'");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{ReportTruthWordAsCondition(p.booleanLiteral())}'");
     }
 
     /// <summary>The ONE report of a truth word written where a condition is (COBOL2318): BindPrimary's refusal, and
@@ -960,7 +960,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         {
             _ = ComparisonOperand(ar.comparisonOperand());   // its object's own faults are not hidden by the missing subject
             ReportAbbreviatedRelationWithoutSubject(ar);
-            return Refused("abbreviated relation with no preceding relation subject");
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "abbreviated relation with no preceding relation subject");
         }
         string op = MapOperator(ar.comparisonOperator().GetText());
         if (negateOperator) op = NegateOperator(op);
@@ -992,7 +992,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             $"'{written}' abbreviates a relation after a boolean relation condition, and the first relation condition of "
             + "an abbreviated combined relation condition shall not be a boolean relation condition (ISO §2023:8.8.4.12.3 SR1; "
             + "a relation involving operands of class boolean is a boolean relation, §2023:8.8.4.2.1)");
-        return Refused($"abbreviated relation '{written}' after a boolean relation");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"abbreviated relation '{written}' after a boolean relation");
     }
 
     /// <summary>⛔ THE ONE ISO §2023:8.8.4.4.3 OPERAND SCREEN for a class condition — SR1, which names EVERY
@@ -1196,7 +1196,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.LocaleAlphabetNotACharacterSet, $"class condition '{wordWritten}': "
                 + "alphabet-name-1 shall not reference an alphabet associated with a locale (ISO §2023:8.8.4.4.3 SR2) — "
                 + "an ALPHABET … IS LOCALE defines a collating sequence, not a coded character set (§2023:12.3.7.4 GR7 Table 6)");
-            return Refused($"class condition '{wordWritten}'");
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{wordWritten}'");
         }
         // A SPECIAL-NAMES user-defined class (§2023:12.3.7): membership over the expanded character set.
         if (ctx.Symbols.Identify(written, NameClass.ClassName, report: true)?.Symbol is UserClassDef userClass)
@@ -1246,7 +1246,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         ctx.Edition.Error(DiagnosticCatalog.UndefinedReference, $"class condition '{wordWritten}': the word names "
             + "neither an alphabet-name nor a class-name declared in the SPECIAL-NAMES paragraph — the class "
             + $"condition's only user-defined-word alternatives (ISO §2023:8.8.4.4.2; {ctx.Edition.Edition.QuotedDash()})");
-        return Refused($"class condition '{wordWritten}'");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{wordWritten}'");
     }
 
     /// <summary>⛔ THE ONE sign-condition body (ISO §2023:8.8.4.7), over an operand node the CALLER names — the written
@@ -1260,7 +1260,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // ISO §2023:8.8.4.7.3 SR1 closes the operand to "any single numeric data item described with a usage other
         // than a standard floating-point usage, or any form of arithmetic expression" — named here so a
         // non-numeric operand is sent to the rule it broke, not to §2023:8.8.1.1 alone (kb/Work PB171).
-        if (operand is null) return Refused("sign condition with no operand");
+        if (operand is null) return BoundFailure.Refused<BoundConditionError>(ctx.Edition, "sign condition with no operand");
         return new BoundSignCondition(
             host.Expr.BindOperandExpr(operand,
                 "ISO §2023:8.8.4.7.3 SR1 admits only a single numeric data item or an arithmetic expression as a "
@@ -1292,7 +1292,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.OmittedConditionOperand,
                     $"omitted-argument condition '{fname} IS OMITTED': data-name-1 shall be a formal parameter "
                     + "defined in the source element in which this condition is specified (ISO §2023:8.8.4.8.3 SR1)");
-                return Refused($"omitted-argument condition '{fname}'");
+                return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"omitted-argument condition '{fname}'");
             }
             return new BoundOmittedCondition(formal, not);
         }
@@ -1309,7 +1309,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                     + "(ISO §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1) — and a sign condition's operand shall be \"any single "
                     + "numeric data item described with a usage other than a standard floating-point usage, or any "
                     + "form of arithmetic expression\" (ISO §2023:8.8.4.7.3 SR1)");
-                return Refused($"sign condition over '{WrittenSource.Of(signAddr)}'");
+                return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"sign condition over '{WrittenSource.Of(signAddr)}'");
             }
             var written = BindSignConditionOn(cmp.POSITIVE() is not null ? 'P' : cmp.NEGATIVE() is not null ? 'N' : 'Z',
                 not, operands[0].valueOperand(), carry);
@@ -1359,13 +1359,13 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                     case BareObjectRole.NotACondition:
                         carry.Reset();
                         ReportAddressIdentifierAsCondition(bareAddr);
-                        return Refused($"condition '{WrittenSource.Of(bareAddr)}'");
+                        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{WrittenSource.Of(bareAddr)}'");
                 }
             }
             return BindSoleOperandCondition(operands[0].valueOperand(), () => ComparisonOperand(operands[0]), carry);
         }
 
-        return Refused($"condition '{WrittenSource.Of(cmp)}'");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{WrittenSource.Of(cmp)}'");
     }
 
     /// <summary>The ONE report of a bare address-identifier written where a condition is (COBOL2318, kb/Work PB1021):
@@ -1459,7 +1459,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             return Unresolved(host.Expr.ResolveSending(undefined), $"condition '{text}'");
         }
         ReportNotACondition(text, what ?? "a literal, a figurative constant, a function reference or an arithmetic expression");
-        return Refused($"condition '{text}'");
+        return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{text}'");
     }
 
     /// <summary>⛔ THE ONE WORDING OF "THIS OPERAND IS WRITTEN WHERE A CONDITION IS REQUIRED" (COBOL2318). Every
@@ -1473,33 +1473,12 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                 "a relation, boolean, class, condition-name, switch-status, sign or omitted-argument condition, or a combination of them "
                 + "(ISO §2023:8.8.4.2.1; §2023:8.8.4.1)"));
 
-    /// <summary>⛔ THE ONE CONSTRUCTION SITE OF <see cref="BoundConditionError"/> (kb/Work PB982). An error node in a
-    /// condition position is lowered by the emitter to a run-time <c>NotImplemented</c> throw, so a refusal that
-    /// forgot its diagnostic compiled clean and aborted the run unit — the silent-compile / loud-run channel PB982
-    /// found open at <see cref="BindSoleOperandCondition"/>. Every refusal now comes through here, and when the
-    /// compilation has recorded NO failing diagnostic yet this reports COBOL2319: an internal-error diagnostic
-    /// naming the refused form, so no condition error node can ever reach a successful compile. The invariant is
-    /// exactly "a program that compiles contains no condition error node", which is why the test is the sink's
-    /// <see cref="EditionContext.HasErrors"/> rather than a per-site flag. <c>ConditionErrorConstructionDriftTests</c>
-    /// holds every other <c>Refused(</c> out of the compiler.</summary>
-    internal BoundConditionError Refused(string feature)
-    {
-        ctx.Edition.NoteRefusal(DiagnosticCatalog.UnreportedConditionRefusal, $"the condition form {feature}");
-        return ConditionErrorNode(feature);
-    }
-
     /// <summary>The condition node for a reference the resolver built no place for, chosen FROM its closed answer
     /// (kb/Work PB1030): a DEFERRED shape is already on the unbuilt ledger and is announced by the statement funnel
-    /// (COBOL1756) — it is not a refusal of the source; a REPORTED one is <see cref="Refused"/>.</summary>
+    /// (COBOL1756) — it is not a refusal of the source, and the node carries its unbuilt mark (kb/Work PB6310); a REPORTED one
+    /// is <c>BoundFailure.Refused<see cref="BoundConditionError.Refused"/>lt;BoundConditionError<see cref="BoundConditionError.Refused"/>gt;</c>.</summary>
     internal BoundConditionError Unresolved(RefResolution answer, string feature) =>
-        answer.Outcome == RefOutcome.Deferred ? ConditionErrorNode(answer.Feature) : Refused(feature);
-
-    /// <summary>The ONE construction of <see cref="BoundConditionError"/> — reached only from <see cref="Refused"/>
-    /// and <see cref="Unresolved"/> (<c>ConditionErrorConstructionDriftTests</c>).</summary>
-    private static BoundConditionError ConditionErrorNode(string feature)
-    {
-        return new BoundConditionError(feature);
-    }
+        answer.Outcome == RefOutcome.Deferred ? BoundFailure.Carry<BoundConditionError>(answer.Feature, unbuilt: true) : BoundFailure.Refused<BoundConditionError>(ctx.Edition, feature);
 
     /// <summary>⛔ THE ONE ANALYSIS OF A BARE OPERAND — which of the three shapes it is, resolved ONCE
     /// (kb/Work PB400). A caller that must first CLASSIFY the operand and only then BIND it — EVALUATE's
@@ -1545,7 +1524,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (inner is { } mqx && SoleDataRef(mqx) is { } mqr && ctx.Refs.Probe(mqr) is null
             && !NamesHidingDataItem(mqr) && HidingClassPhrase(mqr) is null && ReportMisqualifiedCondition(mqr))
             return BareOperandAnalysis.OfCondition(BareOperandForm.ConditionName,
-                Refused($"condition-name '{WrittenSource.Of(mqr)}'"));
+                BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition-name '{WrittenSource.Of(mqr)}'"));
         // A class-name-1 / alphabet-name-1 (§2023:8.8.4.4.2) written bare — a word, never qualified, subscripted or
         // reference-modified (neither name is a data-name, so neither takes a qualifier or a subscript). §2023:8.3.2.2
         // makes the name classes disjoint ("a given user-defined word may be used as only one type of user-defined
@@ -1718,7 +1697,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.StrongGroupComparisonMember, $"the comparison of the strongly-typed "
                 + $"groups '{lp.Item.CobolName}' and '{rp.Item.CobolName}' reaches {unbuilt}, which this "
                 + "implementation cannot yet compare element by element (ISO §2023:8.8.4.2.12)");
-            return Refused($"strongly-typed group comparison over {unbuilt}");
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"strongly-typed group comparison over {unbuilt}");
         }
         return new BoundRelational(left, op, right);
     }
@@ -1893,7 +1872,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
                 // computed wrapper would lose.
                 : SoleNumLiteral(expr) is { } lit ? host.Expr.NumericLiteralOperand(lit)
                 : CompoundOperand(expr);
-        return BoundOperandError.Refused(ctx.Edition, role);
+        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
     }
 
     /// <summary>⛔ A COMPOUND RELATION OR EVALUATE OPERAND IS AN ARITHMETIC EXPRESSION, NEVER THE ITEM OR LITERAL IT
@@ -1913,7 +1892,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     internal BoundOperand CompoundOperand(Core.ArithmeticExpressionContext expr) =>
         host.Expr.BindExpr(expr) switch
         {
-            BoundExprError err => BoundOperandError.Carry(err.Feature, err.IsUnbuilt),
+            BoundExprError err => BoundFailure.Carry<BoundOperandError>(err.Feature, err.IsUnbuilt),
             var e => new BoundComputedOperand(e) { ExpressionAsWritten = true },
         };
 

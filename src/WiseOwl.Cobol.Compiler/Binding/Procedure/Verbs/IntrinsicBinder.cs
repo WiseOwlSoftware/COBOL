@@ -78,7 +78,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + "report description entry a SUM not preceded by FUNCTION is the SUM clause even when the REPOSITORY declares the "
                     + $"intrinsic ({ctx.Edition.Edition.CiteRule("§2014:13.18.54.2 SR9", "§2023:13.18.54.3 SR9", y2014: "§2014:13.18.54.2 SR9")}) "
                     + $"— write 'FUNCTION {fn}'.");
-                return BoundExprError.Refused(ctx.Edition, $"FUNCTION {fn}");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {fn}");
             }
             if (!ctx.Data.IsRepositoryIntrinsic(fw))   // the ONE REPOSITORY membership (kb/Work PB1083)
             {
@@ -91,7 +91,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
                     $"'{fn}' is written without the word FUNCTION, but the REPOSITORY paragraph does not declare "
                     + $"it. {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2 prints the word FUNCTION in every function-identifier and has no omission of it", "§2023:8.4.3.2.3 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2002:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2014:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY")} — {remedy}");
-                return BoundExprError.Refused(ctx.Edition, $"FUNCTION {fn}");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {fn}");
             }
             // The parenthesis after the name is the ARGUMENT LIST (subscriptPart) unless it holds a colon, in which
             // case the parser read it as a reference modifier (refModPart) of a zero-argument result — the same two
@@ -101,7 +101,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             if (sp is null && fc.refModPart().Length > 0 && DefinitionPermitsArguments(fw, reservedToken)) return Sr6ArgumentListError(fn);
             var args = sp is null ? [] : ArgumentsOf(sp);
             return args is null
-                ? BoundExprError.Refused(ctx.Edition, $"FUNCTION {fn} arguments")
+                ? BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {fn} arguments")
                 : FinishIntrinsic(fc, BindIntrinsicCore(fw, reservedToken, args), fn);
         }
         IToken nameToken = fc.functionName().Start;
@@ -123,11 +123,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.FunctionPointerParenthesesRequired,
                 $"{display}: '{name}' is a function-pointer, so the function-identifier shall write its argument "
                 + "list in parentheses — '(' ')' for none (ISO §2023:8.4.3.2.3 SR5)");
-            return BoundExprError.Refused(ctx.Edition, display);
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, display);
         }
         return ArgumentsOf(fc.functionArgList()?.functionArgument() ?? []) is { } written
             ? FinishIntrinsic(fc, BindIntrinsicCore(functionWord, nameToken, written), display)
-            : BoundExprError.Refused(ctx.Edition, $"{display} arguments");
+            : BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{display} arguments");
     }
 
     /// <summary>ISO §2023:13.18.54.3 SR9 (from COBOL 2014, §2014:13.18.54.2 SR9): "Within a report description entry, if the keyword
@@ -181,7 +181,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             + $"takes arguments is ALWAYS its argument list ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2, whose general format writes the argument list before the reference-modifier", "§2023:8.4.3.2.3 SR6", "§2002:8.4.2.2.2 SR4", "§2014:8.4.2.2.2 SR6")}), so this is an argument list "
             + $"and 'start:length' is not a valid argument ({ctx.Edition.Edition.Cite("§1985:IV.4.3.8.3.3 SR1", "SR8", "SR6", "SR8")}). Reference-modify the RESULT by writing the "
             + $"argument list first: {display}(<arguments>) (start:length).");
-        return BoundExprError.Refused(ctx.Edition, $"{display} arguments");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{display} arguments");
     }
 
     /// <summary>The tail both <c>functionCall</c> alternatives share: the §2023:8.4.3.3.3 ref-mod on the RESULT
@@ -194,7 +194,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.4.3.3.3 SR3, enforced by the ONE count screen rather than by the grammar's arity, so that a function
         // result, an inline invocation and a data reference report the SAME diagnostic (kb/Work PB6304).
         if (!ctx.Refs.RefMods.ScreenRefModCount(refMods.Length, fc, display))
-            return BoundExprError.Refused(ctx.Edition, $"reference modification of {display}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}");
         // §2023:8.4.3.2.3 SR6 was already decided by the caller, from the definition, before the call bound — the
         // only ref-mod that reaches here is one that FOLLOWS the argument list (or a zero-argument function).
         return ResultRefMod(call, refMods[0], display);
@@ -235,21 +235,21 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.RefModFunctionResultClass,
                 $"'{display}' is not an alphanumeric, boolean, or national function, so its result cannot be "
                 + $"reference-modified ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR2", "§2023:8.4.3.3.3 SR2", "§2002:8.4.2.3.2 SR2", "§2014:8.4.2.3.2 SR2")}).");
-            return BoundExprError.Refused(ctx.Edition, $"reference modification of {display}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}");
         }
-        if (spec is not { } rm) return BoundExprError.Refused(ctx.Edition, $"reference modification of {display}");
+        if (spec is not { } rm) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}");
         // §2023:8.4.3.3.4 GR5b and GR5c: a user-defined function's result is a temporary whose description is the RETURNING item's, so
         // the literal range screen the data reference meets applies to it (kb/Work PB6304; the intrinsic result's size is
         // the catalog's, not an item's, and is screened where it is known).
         if (call is BoundNumRef { Place.Item: { } resultItem }
             && !ctx.Refs.RefMods.ScreenRefModLiterals(modifier, resultItem, rm, modifier.Start.Line, display))
-            return BoundExprError.Refused(ctx.Edition, $"reference modification of {display}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}");
         return call switch
         {
             BoundIntrinsicCall c => c with { RefMod = rm },
             BoundNumRef r => new BoundNumRef(new RefModPlace(r.Place, rm.Start, rm.Length)
                 { AllowZeroLength = rm.AllowZeroLength }),
-            _ => BoundExprError.Refused(ctx.Edition, $"reference modification of {display}"),
+            _ => BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}"),
         };
     }
 
@@ -294,7 +294,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // arithmetic expression by SHAPE wraps the bound expression itself (ConditionBinder.CompoundOperand, kb/Work
         // PB1935), never maps it through here.
         BoundNumRef r => r.AsOperand(),
-        BoundExprError err => BoundOperandError.Carry(err.Feature, err.IsUnbuilt),
+        BoundExprError err => BoundFailure.Carry<BoundOperandError>(err.Feature, err.IsUnbuilt),
         _ => new BoundComputedOperand(e) { FunctionValue = functionValue },
     };
 
@@ -438,7 +438,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             var viaPointer = ArgumentsOf(sp) is { } fpArgs
                 ? host.Udf.UdfBindPointerCall(fp, fpArgs)
-                : BoundExprError.Refused(ctx.Edition, $"FUNCTION {name} arguments");
+                : BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} arguments");
             return Activated(tailRefMod is null ? viaPointer : ResultRefMod(viaPointer, tailRefMod, name));
         }
         // The word as an intrinsic-function-name OF THIS COMPILATION (>>COBOL-WORDS and the edition window —
@@ -480,7 +480,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + $"it. {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2 prints the word FUNCTION in every function-identifier and has no omission of it", "§2023:8.4.3.2.3 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2002:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY", "§2014:8.4.2.2.2 SR2 allows the omission only for an intrinsic named in REPOSITORY")} — "
                 + $"write 'FUNCTION {name}', or add 'REPOSITORY. FUNCTION {name} INTRINSIC.' (or FUNCTION ALL "
                 + "INTRINSIC).");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         if (sp is null)
         {
@@ -523,7 +523,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         var call = ArgumentsOf(sp) is { } args
             ? BindIntrinsicCore(functionWord, cw.Start, args)
-            : BoundExprError.Refused(ctx.Edition, $"FUNCTION {name} arguments");
+            : BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} arguments");
         return Activated(tailRefMod is null
             ? call
             : ResultRefMod(call, tailRefMod, name));
@@ -744,7 +744,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             else
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionUnknown, $"FUNCTION {upper} is not an intrinsic function of ISO/IEC 1989 "
                     + $"({ctx.Edition.Edition.Cite("§1989:A.2.4 summary of functions", "§2023:15.6 summary of functions", "§2002:15.5 summary of functions", "§2014:15.6 summary of functions")})" + declareHint);
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
 
         // D8 edition window: a function is rejected, BY NAME AND EDITION, outside [IntroducedIn, RemovedIn).
@@ -865,7 +865,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes "
                 + (sig.MinArgs == sig.MaxArgs ? $"{sig.MinArgs}" : sig.MaxArgs == int.MaxValue ? $"at least {sig.MinArgs}" : $"{sig.MinArgs}..{sig.MaxArgs}")
                 + $" argument(s); {given} given ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:15.3", "§2002:15.2", "§2014:15.3")})");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} arity");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         }
 
         // ISO §2023:15.3 ARGUMENT-CLASS screen (fix-queue PB1). THE catalog-driven enforcement of every catalogued
@@ -1058,7 +1058,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (SoleDataReference(argCtx) is { } dref)
         {
             if (ctx.Validation.ScreenFileNameOperand(dref, $"FUNCTION {sig.Name}") is not { } word)
-                return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} argument");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
             (name, written) = (word.GetText(), word);
         }
         else name = WrittenSource.Of(argCtx);
@@ -1075,19 +1075,19 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.ExceptionFileArgumentNotFile, $"FUNCTION {sig.Name} argument '{name}' "
                 + $"is not the name of a file connector specified in an FD statement ({EditionInfo.Designated(clause)})");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} argument");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         }
         if (file.IsSortMerge || !file.HasFd)
         {
             ctx.Edition.Error(DiagnosticCatalog.ExceptionFileArgumentNotFile, $"FUNCTION {sig.Name} argument '{name}' "
                 + (file.IsSortMerge ? "names a sort-merge file (an SD entry)" : "names a SELECTed file that has no FD entry")
                 + $" — argument-1 shall be the name of a file connector specified in an FD statement ({EditionInfo.Designated(clause)})");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} argument");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         }
         // §2023:13.4.5.3 SR9: a report file's name "may be referenced in the procedure division only by" USE, PERFORM's
         // WHEN phrase, CLOSE and OPEN OUTPUT / EXTEND — a function argument is none of them (kb/Work PB1171).
         if (!ctx.Validation.ScreenReportFileReference(file, $"FUNCTION {sig.Name}"))
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} argument");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         host.Ec.EcNoteFunction();
         return new BoundIntrinsicCall(sig, [], sig.ResultCategory) { Arithmetic = ctx.Options.Arithmetic, FileArg = file };
     }
@@ -1124,14 +1124,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         BoundExpr Malformed(string why)
         {
             ctx.Edition.Error(DiagnosticCatalog.StandardCompareArgument, $"FUNCTION STANDARD-COMPARE {why}");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION STANDARD-COMPARE");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION STANDARD-COMPARE");
         }
 
         if (argCtxs.Count is < 2 or > 4)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION STANDARD-COMPARE takes 2..4 argument(s); "
                 + $"{argCtxs.Count} given (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.85.2") + ")");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION STANDARD-COMPARE arity");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION STANDARD-COMPARE arity");
         }
 
         string? orderingTable = null;
@@ -1203,7 +1203,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes {operandCount}..{operandCount + 1} argument(s); "
                 + $"{argCtxs.Count} given ({IntrinsicCitations.Rule(ctx.Edition.Edition, LocaleFunctionClause(sig.Name))})");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} arity");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         }
         var operands = new List<BoundOperand>(operandCount);
         for (int at = 0; at < operandCount; at++) operands.Add(BindArgOperand(argCtxs[at]));
@@ -1222,14 +1222,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             if (KeywordWordOf(a) is { } word)
             {
                 var sym = ctx.Data.SpecialNames.ResolveLocaleName(KeywordWordContext(a)!, word, site, rule);
-                if (sym is null) return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name}");
+                if (sym is null) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
                 locale = new LocaleRef(sym);
             }
             else
             {
                 ctx.Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"{site}: the position after the operand(s) admits only a locale-name declared by a "
                     + $"SPECIAL-NAMES LOCALE clause ({rule}; the general format is {IntrinsicCitations.BareRule(ctx.Edition.Edition, LocaleFunctionClause(sig.Name))})");
-                return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name}");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
             }
         }
         // The §2023:15.3 screen — this binder returns before the generic path reaches CheckArgumentClasses, so it
@@ -1258,26 +1258,26 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.CaseFunctionLocalePhrase2014,
             $"the LOCALE phrase of FUNCTION {sig.Name}");
         if (ConstructRegistry.VerdictAt(ctx.Edition.Edition, Constructs.CaseFunctionLocalePhrase2014) is { Availability: ConstructAvailability.NotYetIntroduced })
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
         if (argCtxs.Count != 3 || KeywordWordOf(argCtxs[1]) != "LOCALE")
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes argument-1 optionally followed by LOCALE locale-name-1 "
                 + $"({rule}); {argCtxs.Count} argument(s) given");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
         }
         var operand = BindArgOperand(argCtxs[0]);
         LocaleRef locale;
         if (KeywordWordOf(argCtxs[2]) is { } word)
         {
             var sym = ctx.Data.SpecialNames.ResolveLocaleName(KeywordWordContext(argCtxs[2])!, word, $"FUNCTION {sig.Name}'s LOCALE phrase '{word}'", rule);
-            if (sym is null) return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name}");
+            if (sym is null) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
             locale = new LocaleRef(sym);
         }
         else
         {
             ctx.Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"FUNCTION {sig.Name}'s LOCALE phrase: the word after LOCALE shall be a locale-name declared by a "
                 + $"SPECIAL-NAMES LOCALE clause ({rule}), not '{WrittenSource.Of(argCtxs[2]).Trim()}'");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
         }
         var operands = new List<BoundOperand> { operand };
         CheckArgumentClasses(sig, operands);
@@ -1307,7 +1307,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION TRIM takes argument-1 [LEADING|TRAILING] "
                 + "[argument-2]…, in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.96.2") + $") — {why}");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION TRIM");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION TRIM");
         }
         foreach (var a in argCtxs)
         {
@@ -1333,7 +1333,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (operands.Count == 0)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION TRIM takes at least a string argument-1 (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.96.2") + "; " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.96.3") + ")");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION TRIM");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION TRIM");
         }
         // The argument-2 form (delete characters OTHER than space) is a 2023 enhancement — TRIM removed only
         // spaces through 2014 (Annex E.3.3 item 31; VERSION_CHANGE_REFERENCE row 74). Its introduction is gated
@@ -1373,7 +1373,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION FIND-STRING takes argument-1 argument-2 [LAST] "
                 + "[[START AFTER] argument-3] [ANYCASE], in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.37.2") + $") — {why}");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION FIND-STRING");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION FIND-STRING");
         }
         // ⛔ A POSITIONAL WALK OVER THE §2023:15.37.2 FORMAT, not an order-free switch (kb/Work R20 — ledger F28).
         // The old walk accepted the phrase words ANYWHERE, REPEATED, and — the dangerous case — a dangling
@@ -1417,7 +1417,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION FIND-STRING takes argument-1 argument-2 "
                 + "[[START AFTER] argument-3] (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.37.2") + $"); {operands.Count} operand argument(s) given");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION FIND-STRING");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION FIND-STRING");
         }
         // ⛔ THE §2023:15.3 SCREEN IS CALLED HERE BECAUSE THIS BINDER RETURNS BEFORE THE GENERIC ONE REACHES IT
         // (fix-queue PB12). CheckArgumentClasses sits after arity on the generic path and its comment
@@ -1454,13 +1454,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool flat = false;
         var partFlags = new List<int>();
         BoundExpr Malformed() { ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION SUBSTITUTE takes argument-1 and one "
-            + "or more [ANYCASE][FIRST|LAST] argument-2 argument-3 pairs (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.2") + ")"); return BoundExprError.Refused(ctx.Edition, "FUNCTION SUBSTITUTE"); }
+            + "or more [ANYCASE][FIRST|LAST] argument-2 argument-3 pairs (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.2") + ")"); return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION SUBSTITUTE"); }
 
         BoundExpr MalformedOrder(string why)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION SUBSTITUTE's phrase keywords precede their pair in the "
                 + "format's order — [ANYCASE] [FIRST|LAST] argument-2 argument-3 (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.2") + $") — {why}");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION SUBSTITUTE");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION SUBSTITUTE");
         }
         foreach (var a in argCtxs)
         {
@@ -1604,7 +1604,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + $"declaration '{td.CobolName}' — Table 21 lists a type-name here, but " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.19") + " "
                         + "defines no semantics for one (recorded as a standard-text inconsistency, "
                         + "CONFORMANCE.md); write a data item described with the type instead");
-                    return BoundExprError.Refused(ctx.Edition, "FUNCTION CONVERT type argument");
+                    return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT type argument");
                 }
                 operands.Add(BindArgOperand(a));
                 continue;
@@ -1612,13 +1612,13 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             if (KeywordWordOf(a) is { } w && IsConvertFormatWord(w)) { kws.Add(w); continue; }
             ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, "FUNCTION CONVERT: the arguments after argument-1 shall be the "
                 + "source-format and destination-format keywords, in that order (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.2") + ")");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION CONVERT format");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT format");
         }
         if (operands.Count != 1 || kws.Count is < 2 or > 3)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION CONVERT takes ( argument-1 source-format "
                 + "destination-format ) (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.2") + $"); {operands.Count} operand + {kws.Count} format keyword(s) given");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION CONVERT arity");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT arity");
         }
 
         int src = kws[0] switch { "ANY" => 0, "ALPHANUMERIC" or "ANUM" => 1, "HEX" => 2, "NATIONAL" or "NAT" => 3, _ => -1 };
@@ -1631,7 +1631,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, $"FUNCTION CONVERT: '{string.Join(' ', kws)}' is not a valid "
                 + "source-format destination-format pair (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.2") + " — ANY|ANUM|HEX|NAT then ANUM|NAT [HEX] | BYTE)");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION CONVERT");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT");
         }
         // The §2023:15.3 screen — see the PB12 note on the FIND-STRING arm: this binder returns before the
         // generic path reaches CheckArgumentClasses, so it screens its own operand list.
@@ -1922,7 +1922,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION MODULE-NAME takes exactly one keyword argument "
                     + "(ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL) (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.2") + $"), not '{WrittenSource.Of(a)}'");
-                return BoundExprError.Refused(ctx.Edition, "FUNCTION MODULE-NAME");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION MODULE-NAME");
             }
             kind = k;
         }
@@ -1930,7 +1930,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION MODULE-NAME requires one keyword argument "
                 + "(ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL) (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.65.2") + ")");
-            return BoundExprError.Refused(ctx.Edition, "FUNCTION MODULE-NAME");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION MODULE-NAME");
         }
         // §2023:15.65.3 argument rule 1 — NESTED only within a nested (contained) program.
         if (keyword == ModuleNameKeyword.Nested && !host.InNestedProgram)
@@ -2002,7 +2002,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 {
                     ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name}: the ANYCASE keyword is repeated "
                         + $"({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)} — argument-1 [argument-2 | LOCALE [locale-name-1]] [ANYCASE])");
-                    return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} format");
+                    return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} format");
                 }
                 anycase = true;
                 // ANYCASE is a 2002 introduction (§2023:15.68.2 / §2023:15.94.2 print it; ISO/IEC 1989:2002 §2002:15.55 / §2002:15.76
@@ -2016,7 +2016,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name}: an argument follows ANYCASE, which "
                     + $"the format places last ({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)})");
-                return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} format");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} format");
             }
             // The LOCALE keyword (§2023:15.68.3 AR5a; kb/Work PB64 T6): optionally followed by a locale-name declared
             // in SPECIAL-NAMES (SR37's family rule → the ONE COBOL1664); absent, LC_MONETARY of the locale
@@ -2030,7 +2030,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 {
                     var sym = ctx.Data.SpecialNames.ResolveLocaleName(KeywordWordContext(argCtxs[at + 1])!, lname, $"FUNCTION {sig.Name}'s LOCALE {lname}",
                         IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.68.3 AR5a") + " — locale-name-1 shall be associated with a locale in the SPECIAL-NAMES paragraph");
-                    if (sym is null) return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name}");
+                    if (sym is null) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
                     locale = new LocaleRef(sym);
                     at++;
                 }
@@ -2044,7 +2044,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // most one of a bracketed stack may be written).
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name}: argument-2 and the LOCALE keyword are "
                 + $"alternatives — at most one may be written ({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)}; §2023:5.2.6.2)");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} format");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} format");
         }
         if (operands.Count is < 1 or > 2)
         {
@@ -2052,7 +2052,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + ctx.Edition.Edition.Cite("argument-1 [argument-2] (§1989:A.2.30.2)",
                     $"argument-1 [argument-2 | LOCALE [locale-name-1]] [ANYCASE] ({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)})")
                 + $"; {operands.Count} operand argument(s) given");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} arity");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         }
         // ⛔ THE §2023:15.3 SCREEN IS CALLED HERE BECAUSE THIS BINDER RETURNS BEFORE THE GENERIC ONE REACHES IT
         // (fix-queue PB12). CheckArgumentClasses sits after arity on the generic path and its comment
@@ -2437,7 +2437,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             new BoundNumLiteral(regBytes.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         // An argument that already failed to bind (a nested call the binder rejected) is already loud — no
         // second, misattributed report ("is a numeric literal") on top of it (kb/Work PB63).
-        BoundOperandError e => BoundExprError.Carry(e.Feature, e.IsUnbuilt),
+        BoundOperandError e => BoundFailure.Carry<BoundExprError>(e.Feature, e.IsUnbuilt),
         // A NUMERIC literal is still not a valid LENGTH argument — §2023:15.50.3 AR1 admits only "an alphanumeric,
         // national, or boolean literal" (a numeric *data item* is allowed as "a data item of any class or
         // category", handled by the BoundFieldOperand arm above). That half of the old arm was always correct.
@@ -2579,7 +2579,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + ctx.Edition.Edition.Cite("argument-1 (§1985:IV.4.3.8.3.3 SR1; §1989:A.2.19.1)",
                     $"argument-1 [PHYSICAL] ({IntrinsicCitations.Rule(ctx.Edition.Edition, isByte ? "§2023:15.14.2" : "§2023:15.50.2")})")
                 + $"; {operands.Count} operand argument(s) given");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} arity");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         }
         if (typeArg is not null)
         {
@@ -2590,7 +2590,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, $"FUNCTION {sig.Name}: the type "
                     + $"declaration '{typeArg.CobolName}' describes a variable-length group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " "
                     + "does not admit as a type-declaration argument");
-                return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} type argument");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} type argument");
             }
             return Folded(sig, operands, new BoundNumLiteral((isByte ? typeArg.ByteWidth : ItemLength.Positions(typeArg)).ToString()));
         }
@@ -2684,7 +2684,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         Place inner = op.Place.Undecorated;
         DataItem group = inner.Item;
         AccessPath? basePath = inner switch { MemberPlace m => m.Path, DynTablePlace d => d.Path, _ => null };
-        BoundExprError Stage(string what) => BoundExprError.Unbuilt(ctx.Edition, $"FUNCTION {sig.Name} of '{group.CobolName ?? group.ClrName}': {what} ({EditionInfo.Designated(rules)})");
+        BoundExprError Stage(string what) => BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} of '{group.CobolName ?? group.ClrName}': {what} ({EditionInfo.Designated(rules)})");
         // ⛔ A TABLE OF VARIABLE-LENGTH ELEMENTS (kb/Work PB244) — an OCCURS DEPENDING or dynamic-capacity table
         // whose occurrences each hold a runtime-length member — is a per-occurrence loop over run-time storage the
         // term-by-term sum below cannot write down. The group's own CurrentImage composes exactly that extent (A.1
@@ -2867,7 +2867,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass,
             $"FUNCTION {sig.Name} argument-1 {why} ({EditionInfo.Designated(clause)})");
-        return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} argument ({why}, {EditionInfo.Designated(clause)})");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument ({why}, {EditionInfo.Designated(clause)})");
     }
 
     /// <summary>FUNCTION BYTE-LENGTH (§2023:15.14.4 RV1): the argument's length in BYTES — the compile-time twin of the
@@ -2918,7 +2918,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // above (kb/Work PB1153, PB1746).
         BoundComputedOperand { CounterRegisterValue: true, Expr: var reg } when AlgebraicRanges.CounterRegisterByteLength(reg) is { } regBytes =>
             new BoundNumLiteral(regBytes.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-        BoundOperandError e => BoundExprError.Carry(e.Feature, e.IsUnbuilt),   // already loud (kb/Work PB63)
+        BoundOperandError e => BoundFailure.Carry<BoundExprError>(e.Feature, e.IsUnbuilt),   // already loud (kb/Work PB63)
         // ⛔ THE FIGURATIVE HALF OF THE ARM BELOW WAS FALSE, AND IT IS PB25's OWN DEFECT IN THE ADJACENT METHOD
         // (fix-queue PB48 sweep). PB25 gave BindLengthFold its §2023:8.3.3.6.4 GR3 arms and cited the reasoning in
         // full; BYTE-LENGTH — the neighbouring fold, with the same rule shape — kept a default arm that named
@@ -2981,7 +2981,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name}: argument-1 is a FUNCTION RESULT, and "
                 + $"{AlgebraicRule(sig, 1)} admits a data item and \"shall not be an integer function or numeric "
                 + "function\" — name the data item whose description defines the range instead");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} function argument");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} function argument");
         }
         // §2023:15.83.3 AR1: SMALLEST admits ONLY category numeric; HIGHEST/LOWEST also admit numeric-edited.
         bool edited = pic.Category is PicCategory.NumericEdited;
@@ -3012,14 +3012,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name}: under STANDARD-DECIMAL arithmetic "
                     + "argument-1 shall not specify a standard binary floating-point usage "
                     + $"({AlgebraicRule(sig, 2)})");
-                return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} float argument");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
             }
             if (ctx.Options.Arithmetic == ArithmeticMode.StandardBinary && stdDecimalUsage)
             {
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name}: under STANDARD-BINARY arithmetic "
                     + "argument-1 shall not specify a standard decimal floating-point usage "
                     + $"({AlgebraicRule(sig, 3)})");
-                return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} float argument");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
             }
             // §2023:15.83.4 RV1 (kb/Work PB122; the float-ITEM twin of the float-EDITED screen below): the entry
             // shall be such that every value it permits passes an IN-ARITHMETIC-RANGE test — the carrier's
@@ -3047,7 +3047,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + $"as 1E{closestExp}, outside the {ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} "
                         + "intermediate's range — the entry shall be such that its values pass an "
                         + $"IN-ARITHMETIC-RANGE test ({AlgebraicRangeRule(sig)}; §2023:8.8.4.4.4 GR3l)");
-                    return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} float argument");
+                    return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} float argument");
                 }
             }
             // SMALLEST — §2023:15.83.1/§2023:15.83.4 RV2: the smallest algebraic difference between two values the item
@@ -3084,7 +3084,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + $"{pic.EditMask} describes values as far from zero as 1E+{farthestExp} and as near as 1E{closestExp}, "
                     + $"outside the {ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} intermediate's range — the entry "
                     + "shall be such that its extreme passes an IN-ARITHMETIC-RANGE test (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.43.4 RV1") + " / " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.58.4 RV1") + "; §2023:8.8.4.4.4 GR3l)");
-                return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} floating-point edited argument");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} floating-point edited argument");
             }
         }
         return FoldFrom(sig, pic, AlgebraicRanges.Of(pic));
@@ -3135,7 +3135,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name} argument-1 shall be a {cat} DATA ITEM — not a "
             + "literal, an arithmetic expression, a group item, a reference-modified item, an index, or another "
             + $"function ({AlgebraicRule(sig, 1)})");
-        return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} argument");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
     }
 
     /// <summary>Argument rule <paramref name="rule"/> (1 to 3) of HIGHEST-ALGEBRAIC (§2023:15.43.3), LOWEST-ALGEBRAIC (§2023:15.58.3) or
@@ -3215,7 +3215,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.OmittedIntrinsicArgument, "OMITTED shall not be specified as an intrinsic-function argument "
                 + "(ISO §2023:8.4.3.2.3 SR7 — OMITTED applies to user-defined function parameters declared OPTIONAL)");
-            return BoundOperandError.Refused(ctx.Edition, "OMITTED intrinsic argument");
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, "OMITTED intrinsic argument");
         }
         if (a.fnArgPhraseWord() is { } kw)
         {
@@ -3229,7 +3229,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + "and a phrase word is none of them",
                     "this function's §15.x.2 general format takes no phrase — a phrase word is not an identifier, "
                     + "literal, or expression (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + ")"));
-            return BoundOperandError.Refused(ctx.Edition, $"intrinsic argument '{kw.GetText()}'");
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"intrinsic argument '{kw.GetText()}'");
         }
         if (a.nonNumericLiteral() is { } nn)
             // Asked of the parse node first, so an ordinary literal is bound ONCE (by NonNumericOperand) and its
@@ -3356,7 +3356,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // The F18 sibling one shape over (kb/Work R19): the null fallback was a silent runtime stage too.
         ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentNotAValue,
             $"the literal '{WrittenSource.Of(nn)}' is not a form this intrinsic-argument position admits (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + ")");
-        return BoundOperandError.Refused(ctx.Edition, $"literal argument '{WrittenSource.Of(nn)}'");
+        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"literal argument '{WrittenSource.Of(nn)}'");
     }
 
     /// <summary>The word <see cref="KeywordWordOf"/> reads, as written: the argument's phrase word or its sole unqualified data
@@ -3493,7 +3493,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + ctx.Edition.Edition.CiteRule("§1989:A.2.2", "§2023:15.3", "§2002:15.2", "§2014:15.3") + "), and "
                 + $"FUNCTION {sig.Name}'s general format repeats none — write the occurrence you mean, or use a function "
                 + "whose format is `{ argument } …` (MAX, MIN, SUM, MEAN, …).");
-            args.Add(BoundOperandError.Refused(ctx.Edition, $"FUNCTION {sig.Name} table(ALL) argument"));
+            args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"FUNCTION {sig.Name} table(ALL) argument"));
             return true;
         }
         // A REPEATING SUM entry's counter is a table too (ISO §2023:13.18.54.4 GR8a)'s "corresponding occurrence of the
@@ -3505,7 +3505,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // The resolver's ONE reported lookup (kb/Work PB1029 — this arm refused silently; kb/Work PB3287 — and it
             // asked no §2023:13.7.3 SR4 screen of a LINKAGE table the procedure division may not reference): the §2023:8.4.2.1 /
             // §2023:8.4.2.2 report and the LINKAGE screen are FindReportedItem's.
-            args.Add(BoundOperandError.Refused(ctx.Edition, $"table(ALL) reference '{name}'"));
+            args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"table(ALL) reference '{name}'"));
             return true;
         }
         // The table levels on the item's ancestor chain, outermost first — the AccessPath subscript order, from
@@ -3516,7 +3516,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             // The resolver's ONE §2023:8.4.2.3.3 SR2/SR3 report (kb/Work PB1029 — this arm refused silently).
             ctx.Refs.Subscripts.ScreenSubscriptArity(dref, item, innerSegs.Count);
-            args.Add(BoundOperandError.Refused(ctx.Edition, $"table(ALL) subscript count for '{name}'"));
+            args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"table(ALL) subscript count for '{name}'"));
             return true;
         }
 
@@ -3537,7 +3537,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         ? ctx.Refs.Counters.SumCounterOccurrenceCount(countedFamily, i)
                         : ctx.Refs.Places.CurrentOccurrenceCount(level, outerExprs)) is not { } count)
                 {
-                    args.Add(BoundOperandError.Unbuilt(ctx.Edition, level.OccursSpec is { Depending: { } dep }
+                    args.Add(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, level.OccursSpec is { Depending: { } dep }
                         ? $"table(ALL) over OCCURS DEPENDING table '{name}': data-name-1 '{dep.CobolName}' could not be addressed"
                         : $"table(ALL) over dynamic-capacity table '{name}': the table could not be addressed"));
                     return true;
@@ -3548,7 +3548,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 exprs[i] = bound;
             else
             {
-                args.Add(BoundOperandError.Unbuilt(ctx.Edition, $"table(ALL) subscript of '{name}'"));
+                args.Add(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, $"table(ALL) subscript of '{name}'"));
                 return true;
             }
             outerExprs.Add(exprs[i]);
@@ -3565,7 +3565,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 ? ctx.Refs.Counters.SumCounterPlace(counterReport, counterFamily, exprs)
                 : ctx.Refs.ResolveByName(named, exprs)) is not { } element)
         {
-            args.Add(BoundOperandError.Unbuilt(ctx.Edition, $"table(ALL) occurrence of '{name}'"));
+            args.Add(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, $"table(ALL) occurrence of '{name}'"));
             return true;
         }
         // The reference modifier written after the subscripts (kb/Work PB5209), through THE ONE reference-modification tail every
@@ -3578,12 +3578,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             if (!ctx.Refs.RefMods.ScreenRefModCount(written.RefModCount, dref, name)
                 || ctx.Refs.RefMods.ReadScreenedRefMod(dref, written, element.Item, out _) is not { } spec)
             {
-                args.Add(BoundOperandError.Refused(ctx.Edition, $"reference modification of table(ALL) argument '{name}'"));
+                args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"reference modification of table(ALL) argument '{name}'"));
                 return true;
             }
             if (ctx.Refs.RefMods.RefModView(element.Item, element, spec) is not { } view)
             {
-                args.Add(BoundOperandError.Unbuilt(ctx.Edition, $"reference modification of table(ALL) argument '{name}'"));
+                args.Add(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, $"reference modification of table(ALL) argument '{name}'"));
                 return true;
             }
             element = view;

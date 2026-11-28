@@ -221,7 +221,7 @@ internal sealed partial class OoBinder
             ctx.Edition.Error(DiagnosticCatalog.InlineInvocationReceiver,
                 "an inline method invocation's identifier-1 shall be of class object; the predefined object "
                 + "reference NULL shall not be specified (ISO §2023:8.4.3.4.3 SR2)");
-            return BoundExprError.Refused(ctx.Edition, "inline method invocation through NULL");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through NULL");
         }
         if (term?.dataReference() is { } dr0 && ctx.Refs.Probe(dr0) is not null
             && host.Expr.ResolveSending(dr0).Place is { } r0   // a non-place answer is bound (and answered) below
@@ -236,7 +236,7 @@ internal sealed partial class OoBinder
         if (OoBindComputedAtom(target) is { } computed
             && (chained = OoObjectReferenceTemporary(computed, target, DiagnosticCatalog.InlineInvocationReceiver.Code,
                 "an inline method invocation's identifier-1 shall be of class object (ISO §2023:8.4.3.4.3 SR2)")) is null)
-            return BoundExprError.Refused(ctx.Edition, "inline method invocation through a non-object identifier-1");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through a non-object identifier-1");
         // The receiver AS WRITTEN (spaces kept), which every diagnostic about a chained receiver names — never the
         // compiler's temporary.
         string written = WrittenSource.Of(target);
@@ -261,7 +261,7 @@ internal sealed partial class OoBinder
                     $"the inline method invocation '{WrittenSource.Of(seg)}': literal-1 (the method name) shall be a "
                     + "non-zero-length literal of class alphanumeric or national, or a constant-name that stands for "
                     + "one (ISO §2023:8.4.3.4.2; §2023:8.4.3.4.3 SR3 → §2023:14.9.23.3 SR2; §2023:13.10.3 SR2)");
-                return BoundExprError.Refused(ctx.Edition, "inline method invocation method name");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation method name");
             }
             var site = InvocationSite.OfInlineSegment(seg);
             var activation = chained is { } prev
@@ -270,15 +270,15 @@ internal sealed partial class OoBinder
             // Through a parameter-name (kb/Work PB2937): the method, and so the description of the temporary it returns,
             // is each expansion's; the statement is the expansion's too (the funnel keeps BoundDeferredToExpansion).
             if (activation is BoundDeferredToExpansion deferred)
-                return BoundExprError.Carry(deferred.Construct, unbuilt: false);
+                return BoundFailure.Carry<BoundExprError>(deferred.Construct, unbuilt: false);
             if (site.ImplicitReturningPlace is not { } result)
                 // Every failure path already reported (the receiver, roster, arity and conformance
                 // diagnostics are the INVOKE binder's own, re-worded by InvocationSite.Verb).
-                return BoundExprError.Refused(ctx.Edition, $"inline method invocation of \"{methodName}\"");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"inline method invocation of \"{methodName}\"");
             ctx.Data.Procedure.PendingPreOps.Add(activation);
             chained = result;
         }
-        if (chained is not { } place) return BoundExprError.Refused(ctx.Edition, "inline method invocation");
+        if (chained is not { } place) return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation");
 
         // §2023:8.4.3.1.4 GR1g: a reference modifier applies to the identifier on the left — and the identifier
         // on the left of the tail IS the invocation, whose value is the temporary. The ONE ref-mod reading
@@ -287,7 +287,7 @@ internal sealed partial class OoBinder
         if (imi.refModPart() is { Length: > 0 } refMods)
         {
             if (ctx.Refs.RefMods.RefModOf(place, refMods, imi, imi.GetText()) is not { } modified)
-                return BoundExprError.Refused(ctx.Edition, "reference-modified inline method invocation");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, "reference-modified inline method invocation");
             place = modified;
         }
         return new BoundNumRef(place);
@@ -428,7 +428,7 @@ internal sealed partial class OoBinder
             $"the inline method invocation through '{written}': a UNIVERSAL object reference shall "
             + "not be specified as identifier-1 (ISO §2023:8.4.3.4.3 SR2) — use an INVOKE statement, whose "
             + "§2023:14.9.23.4 GR7c dynamic path carries the runtime conformance check");
-        return BoundExprError.Refused(ctx.Edition, "inline method invocation through a universal object reference");
+        return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through a universal object reference");
     }
 
     /// <summary>The operand form of <see cref="OoBindInlineInvocation"/> — the MOVE/DISPLAY/INSPECT/FROM

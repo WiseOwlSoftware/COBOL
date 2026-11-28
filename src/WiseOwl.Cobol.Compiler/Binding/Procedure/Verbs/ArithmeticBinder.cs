@@ -293,7 +293,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
     {
         ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"a boolean COMPUTE receiver takes a boolean expression, "
             + $"not '{WrittenSource.Of(expr)}' (ISO §2023:14.9.8 Format 2 / §2023:8.8.2)");
-        return BoundBoolError.Refused(ctx.Edition, $"COMPUTE boolean receiver takes a boolean expression, not '{WrittenSource.Of(expr)}' "
+        return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"COMPUTE boolean receiver takes a boolean expression, not '{WrittenSource.Of(expr)}' "
             + "(ISO §2023:14.9.8 Format 2)");
     }
 

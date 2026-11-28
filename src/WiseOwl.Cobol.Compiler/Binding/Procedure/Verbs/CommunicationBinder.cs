@@ -248,7 +248,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         int mark = ctx.Edition.ErrorsRecorded;
         BoundOperand operand = BindSendIdentifier(identifier);
         return ctx.Edition.ErrorsRecorded == mark || operand is BoundOperandError ? operand
-            : BoundOperandError.Refused(ctx.Edition, $"SEND operand '{WrittenSource.Of(identifier)}'");
+            : BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"SEND operand '{WrittenSource.Of(identifier)}'");
     }
 
     /// <summary>The ADVANCING phrase's operands (SR3 to SR5 at 85, SR4 to SR6 at 2002). This MCS's devices are oriented to variable-length messages, so vertical
