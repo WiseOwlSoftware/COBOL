@@ -1025,6 +1025,10 @@ is written) and the reader (the ONE decoder) are their two halves:
    every member of every compiler enum (`Enum.GetValues`) and round-trips it through the pair, so a member added
    without a persisted value is red before it can reach the discard. For `ObjectReferenceKind` the forward half already
    exists, `ObjectRefDescriptor.RuntimeKind`, and the vocabulary calls it rather than writing a second mapping.
+   The member names are persisted too: an attribute's named argument is written and read by its NAME, and an enum
+   member's name is the COBOL word it stands for (`Float`, `Double`, `Pointer`, `Decimal`, `Signed`), so no analyzer's
+   naming rule renames them. The runtime's `.editorconfig` turns CA1720 off for `Repository/**.cs` (kb/Work PB6300);
+   a name changes only with a `CobolRepositoryAttribute.CurrentSchemaVersion` bump.
 2. **Nullability is presence.** A named argument the renderer does not write decodes as null; so a nullable value
    (`Occurs`, `DigitPositions`, `DynStructure`, `TypeDeclaration`, `RestrictedTypeDeclaration`, `RestrictedPrototype`,
    `ClauseDecimalPointIsComma`, `CurrencyClass`, every nullable string) is written only when it has one, and attribute
