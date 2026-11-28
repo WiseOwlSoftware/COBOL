@@ -1,9 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections;
-using System.Collections.Concurrent;
-using System.Reflection;
-using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -14,7 +10,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// nested in it is a statement of its own; docs/CONTROL_FLOW_DESIGN.md D20). <see cref="BoundStores"/> is the TOTAL taxonomy of the
 /// STORING positions, one arm per statement leaf; this is the same question over EVERY position, sending ones included, and it
 /// is answered by the one structural fact every bound node shares — it is an immutable record whose fields hold its operands —
+/// read by the GENERATED walk of that state (<see cref="BoundOperandWalk"/>, DESIGN-architecture-review §8.5 (b), kb/Work PB6224),
 /// so a new statement leaf, a new operand shape and a new place kind are covered the day they are added, with no arm to forget.
+/// This class is the reference POLICY over that walk only: which value is a reference, which is no reference of its own, and
+/// which nested statement is entered; which values a node holds (its tuples and lists entered element by element) is the
+/// generator's.
 /// <para><b>What it yields.</b> Every <see cref="Place"/> the statement holds in an operand position, in source order, plus a
 /// <see cref="MemberPlace"/> for each data item a subscript or reference-modification position READS (<c>T (I)</c> references
 /// <c>I</c>). A place that wraps another (a reference-modified, group-image or OCCURS-DEPENDING decoration, the leaves a
@@ -22,7 +22,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// a whole table's) is no reference: the places it reads are the table's (kb/Work PB4854, PB4855).</para>
 /// <para><b>What it never enters.</b> A statement NESTED in the one asked — an IF arm, an inline PERFORM body, a conditional
 /// phrase's imperative statements — because it is a statement of its own (rule 7); and any type outside the operand model
-/// (<see cref="DataItem"/>, file and communication models), whose graphs are not operands. The transparent wrappers one written
+/// (<see cref="DataItem"/>, file and communication models), whose graphs are not operands: the generated walk holds no case
+/// for one. The transparent wrappers one written
 /// statement is made of (<see cref="BoundSequence"/>'s operand-evaluation steps, <see cref="BoundImplicitSeries"/>'s members,
 /// the EC, activation, receiver-bracket and debug wrappers) are entered: they are the statement. The implicit move of a verb's FROM
 /// or INTO phrase (a single <see cref="BoundMove"/> field) is entered too: it is the verb's own operand.</para>
@@ -34,19 +35,23 @@ internal static class BoundReferences
     /// <summary>What <paramref name="statement"/> WRITES a reference to itself, in source order (an operand a node names in
     /// <see cref="IBoundImplicitOperands"/> is one the program did not write, and is left out); <paramref name="except"/> (nodes the statement
     /// holds, compared by reference) are left out too — the planner takes READ INTO's move and each conditional phrase apart itself.</summary>
-    public static Reach Of(BoundStatement statement, IEnumerable<object?>? except = null) => Collect(statement, except ?? []);
+    public static Reach Of(BoundStatement statement, IEnumerable<object?>? except = null) => Collect([statement], except ?? []);
 
-    /// <summary>What an operand tree <paramref name="node"/> (a condition, an expression, a set target, a bound operand)
+    /// <summary>What an operand tree <paramref name="node"/> (a condition, an expression, a set target, a bound operand, a place)
     /// references, in source order.</summary>
-    public static Reach OfOperand(object node) => Collect(node, []);
+    public static Reach OfOperand(object? node) => Collect([node], []);
 
-    private static Reach Collect(object root, IEnumerable<object?> except)
+    /// <summary>What the operand trees <paramref name="nodes"/> reference, in source order (an INTO phrase's receivers).</summary>
+    public static Reach OfOperands(IEnumerable<object> nodes) => Collect(nodes, []);
+
+    private static Reach Collect(IEnumerable<object?> roots, IEnumerable<object?> except)
     {
         var found = new Reach.Builder();
         var skip = new HashSet<object>(ReferenceEqualityComparer.Instance);
         foreach (var part in except)
             if (part is not null) skip.Add(part);   // a part of the statement the caller plans on its own (READ INTO's move, a conditional phrase)
-        Visit(root, found, skip, yieldPlace: true, statementsAreDirect: true);
+        foreach (var root in roots)
+            if (root is not null) Visit(root, found, skip, yieldPlace: true, statementsAreDirect: true);
         return found.Build();
     }
 
@@ -54,17 +59,8 @@ internal static class BoundReferences
     private static bool IsTransparent(BoundStatement s) =>
         s is BoundSequence or BoundImplicitSeries or BoundEcChecked or BoundActivationSite or BoundReceiverBrackets or BoundDebugTriggered;
 
-    /// <summary>The types the walk enters: the bound tree's own nodes and the operand model (places, access paths and positions).
-    /// Everything else — a data item, a file, a communication description — is a graph of its own.</summary>
-    private static bool Enters(Type t) =>
-        t.Namespace == typeof(BoundStatement).Namespace
-        || typeof(Place).IsAssignableFrom(t) || typeof(AccessPath).IsAssignableFrom(t) || typeof(AccessSegment).IsAssignableFrom(t)
-        || typeof(Position).IsAssignableFrom(t) || t == typeof(OffsetTerm)
-        || typeof(WindowCoding).IsAssignableFrom(t) || typeof(AllCount).IsAssignableFrom(t);
-
-    private static void Visit(object? node, Reach.Builder found, HashSet<object> skip, bool yieldPlace, bool statementsAreDirect)
+    private static void Visit(object node, Reach.Builder found, HashSet<object> skip, bool yieldPlace, bool statementsAreDirect)
     {
-        if (node is null) return;
         if (skip.Contains(node))
         {
             // An implied PLACE is no reference of its own, but the positions the program wrote inside it still are: a condition-name
@@ -72,19 +68,6 @@ internal static class BoundReferences
             if (node is Place skippedPlace) VisitFields(skippedPlace, found, skip, yieldPlace: false, statementsAreDirect: false);
             return;
         }
-        var type = node.GetType();
-        if (type.IsPrimitive || type.IsEnum || node is string) return;
-        if (node is ITuple tuple)   // a tuple list's elements are operands too (CANCEL's (name, operand) pairs)
-        {
-            for (int i = 0; i < tuple.Length; i++) Visit(tuple[i], found, skip, yieldPlace, statementsAreDirect);
-            return;
-        }
-        if (node is IEnumerable list && !Enters(type))
-        {
-            foreach (var element in list) Visit(element, found, skip, yieldPlace, statementsAreDirect);
-            return;
-        }
-        if (!Enters(type)) return;
         if (node is IBoundImplicitOperands implied)
             foreach (var operand in implied.ImplicitOperands) skip.Add(operand);   // held for the statement's meaning, never written
         switch (node)
@@ -122,30 +105,21 @@ internal static class BoundReferences
         }
     }
 
-    /// <summary>Every field a record stores — the compiler-generated backing fields of its properties included, which a computed
-    /// property has none of, so the walk reads state and never derived answers — over the whole base chain.</summary>
+    /// <summary>Every value the node's state holds (the generated <see cref="BoundOperandWalk"/>: its fields over the whole base chain, a
+    /// tuple's elements and a list's elements each one value), visited under the flags the node's position gives them.</summary>
     private static void VisitFields(object node, Reach.Builder found, HashSet<object> skip, bool yieldPlace, bool statementsAreDirect)
     {
-        foreach (var field in FieldsOf(node.GetType()))
-        {
-            // A single BoundMove-typed field is the implicit move a verb's FROM or INTO phrase performs (WRITE ... FROM x, READ ... INTO x):
-            // part of the verb's own statement, whose operands the verb explicitly references (X3.23-1985 USE FOR DEBUGGING general rule 5 a).
-            Visit(field.GetValue(node), found, skip, yieldPlace, statementsAreDirect || field.FieldType == typeof(BoundMove));
-        }
+        var walk = new Walk(found, skip, yieldPlace, statementsAreDirect);
+        BoundOperandWalk.Members(node, ref walk, s_member);
     }
 
-    // The operand-bearing fields of each node type, found once: a walk runs per statement (the listing's classification runs one for every
-    // statement of the program, DESIGN-listing.md section 9), and asking the runtime for a type's fields allocates their array each time.
-    private static readonly ConcurrentDictionary<Type, FieldInfo[]> s_fields = new();
+    /// <summary>The flags and accumulators one node's members are visited under.</summary>
+    private readonly record struct Walk(Reach.Builder Found, HashSet<object> Skip, bool YieldPlace, bool StatementsAreDirect);
 
-    private static FieldInfo[] FieldsOf(Type type) => s_fields.GetOrAdd(type, static t =>
-    {
-        var fields = new List<FieldInfo>();
-        for (var c = t; c is not null && c != typeof(object); c = c.BaseType)
-            foreach (var field in c.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
-                if (!(field.FieldType.IsPrimitive || field.FieldType.IsEnum || field.FieldType == typeof(string))) fields.Add(field);
-        return [.. fields];
-    });
+    // A value held where the node declares a BoundMove is the implicit move a verb's FROM or INTO phrase performs (WRITE ... FROM x, READ ...
+    // INTO x): part of the verb's own statement, whose operands the verb explicitly references (X3.23-1985 USE FOR DEBUGGING general rule 5 a).
+    private static readonly BoundMemberVisitor<Walk> s_member = static (object value, Type declared, ref Walk walk) =>
+        Visit(value, walk.Found, walk.Skip, walk.YieldPlace, walk.StatementsAreDirect || declared == typeof(BoundMove));
 }
 
 /// <summary>⛔ THE REFERENCES A BOUND STATEMENT OR OPERAND MAKES, of the two kinds a USE FOR DEBUGGING identifier-1 can be (X3.23-1985 USE FOR DEBUGGING
