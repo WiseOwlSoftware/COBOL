@@ -56,6 +56,29 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
             : ImageInitOfOne(item, useValues, subs, recipe);
     }
 
+    /// <summary>⛔ THE ONE COMPOSER OF A BYTE-ADDRESSED AREA'S INITIAL STORAGE (kb/Work PB6262): the root's initial image
+    /// (<see cref="ImageInitOf"/>) stored at the area's <paramref name="width"/> (<c>CobolStr.Store</c>). A Tier-B REDEFINES
+    /// backing's declaration (<c>PhysicalModel</c>), its static reset and its method-local declaration
+    /// (<c>RecordStructEmitter</c>), an unbound formal's record and an EXTERNAL record's seed (<c>DataEmitter</c>) and both
+    /// halves of a cell (<see cref="NewCell"/>, <see cref="ReseedCell"/>) all ask it, so the declaration, the per-activation
+    /// re-seed and <c>__ResetStatics</c> start from the SAME image by construction: §2023:14.6.2.3.2 makes the initial state
+    /// after a CANCEL that of the first activation.</summary>
+    public string AreaImage(DataItem root, int width, bool useValues = true, Subscripts subs = default,
+        SeedRecipe recipe = SeedRecipe.InitialState) =>
+        RuntimeApi.StrStore(ImageInitOf(root, useValues, subs, recipe), $"{width}");
+
+    /// <summary>A FRESH cell holding <paramref name="root"/>'s initial storage: its image (<see cref="AreaImage"/>) and its
+    /// dynamic-length half (<see cref="CellDynSeeds"/>, kb/Work PB1026). An ADDRESS-OF-taken record's cell, declared and
+    /// re-made per activation (<c>OoEmitter</c>), a formal's fresh area and an EXTERNAL record's cell (<c>DataEmitter</c>).</summary>
+    public string NewCell(DataItem root, int width, bool useValues = true, int? firstOrdinal = null) =>
+        $"new StorageCell {{ Ref = {AreaImage(root, width, useValues)} }}" + CellDynSeeds(root, useValues, firstOrdinal);
+
+    /// <summary>The live cell <paramref name="cell"/> re-seeded IN PLACE with the same two halves <see cref="NewCell"/> makes
+    /// (a static ADDRESS-OF cell's <c>__ResetStatics</c> line, kb/Work PB234), so a pointer taken before the CANCEL still names
+    /// the unit's one copy (§2023:13.5.4 GR1).</summary>
+    public string ReseedCell(string cell, DataItem root, int width) =>
+        $"{cell}.Reinitialize({AreaImage(root, width)}){CellDynSeeds(root)}";
+
     /// <summary>The runs of a fixed table's occurrences that seed alike: the table VALUE's runs where VALUEs apply
     /// (<see cref="TableValueRuns.Of"/>), else one uniform run — the twin of the record-struct lane's, so the
     /// image and bit lanes compose the same occurrences once.</summary>

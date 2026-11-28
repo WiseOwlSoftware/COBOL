@@ -86,14 +86,14 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             {
                 // The class's ONE string backing is the storage; members are windows. Reset once, at the canonical.
                 if (ReferenceEquals(cls.Canonical, root) && ctx.Data.StorageTier.StaticRootFields.Contains(cls.BackingClrName))
-                    stmts.Add($"{cls.BackingClrName} = {RuntimeApi.StrStore(images.ImageInitOf(root), $"{cls.Width}")};   // {root.CobolName ?? "FILLER"} (Tier-B backing)");
+                    stmts.Add($"{cls.BackingClrName} = {images.AreaImage(root, cls.Width)};   // {root.CobolName ?? "FILLER"} (Tier-B backing)");
                 // An ADDRESS-OF-taken record's static StorageCell (kb/Work PB234): re-seeded IN PLACE with the SAME
-                // image its declaration carries (ProgramEmitter's cell initializer — one composer, ImageInitOf), so
-                // a pointer taken before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).
+                // image its declaration carries (ImageInitializer.ReseedCell, NewCell's twin — one composer, kb/Work
+                // PB6262), so a pointer taken before the CANCEL still names the unit's one copy (§2023:13.5.4 GR1).
                 else if (ReferenceEquals(cls.Canonical, root)
                          && ctx.Data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell)
                          && ctx.Data.StorageTier.StaticAddressableCells.Contains(cell))
-                    stmts.Add($"{cell}.Reinitialize({RuntimeApi.StrStore(images.ImageInitOf(root), $"{cls.Width}")}){images.CellDynSeeds(root)};   // {root.CobolName ?? "FILLER"} (ADDRESS-OF cell, §2023:14.6.2.3.2 #2)");
+                    stmts.Add($"{images.ReseedCell(cell, root, cls.Width)};   // {root.CobolName ?? "FILLER"} (ADDRESS-OF cell, §2023:14.6.2.3.2 #2)");
             }
             else if (!root.IsAliasView   // a Tier-A view has no field
                 && ctx.Data.StorageTier.StaticRootFields.Contains(root.ClrName))
@@ -127,7 +127,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
         // class-level `ref` bridge over the cell, and a local of the same name would SHADOW it, splitting the
         // one storage area in two.
         root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: false } cls && ReferenceEquals(cls.Canonical, root)
-            ? (cls.BackingClrName, RuntimeApi.StrStore(images.ImageInitOf(root), $"{cls.Width}"))
+            ? (cls.BackingClrName, images.AreaImage(root, cls.Width))
             : null;
 
     private void EmitStructTypeDecls(DataItem item, CodeWriter w)

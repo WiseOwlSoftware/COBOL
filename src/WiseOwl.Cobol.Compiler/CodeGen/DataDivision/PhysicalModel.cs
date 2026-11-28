@@ -162,7 +162,7 @@ internal sealed class PhysicalModel(EmitContext ctx)
                 // is a window over it. A non-canonical Tier-B member yields no field.
                 if (c.IsCanonical)
                 {
-                    string backingInit = RuntimeApi.StrStore(Images.ImageInitOf(c, subs: subs, recipe: recipe), $"{cls.Width}");
+                    string backingInit = Images.AreaImage(c, cls.Width, subs: subs, recipe: recipe);
                     // ⛔ A BIT ITEM THAT SHARES ITS BYTE (§2023:8.5.1.6.3) STAYS IN ITS RUN, whoever stores it. The class is
                     // one string backing of the canonical's own bits (§2023:13.18.44.4 GR1 — the subject's storage starts
                     // "at the first bit of the data item referenced by data-name-2"), so the backing is the run

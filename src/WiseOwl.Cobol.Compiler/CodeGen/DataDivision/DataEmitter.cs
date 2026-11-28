@@ -47,12 +47,9 @@ internal sealed class DataEmitter
     /// <summary>See <see cref="RecordStructEmitter.MethodRedefinesBackingDecl"/>.</summary>
     public (string Name, string Init)? MethodRedefinesBackingDecl(DataItem root) => _structs.MethodRedefinesBackingDecl(root);
 
-    /// <summary>See <see cref="ImageInitializer.ImageInitOf"/>.</summary>
-    public string ImageInitOf(DataItem item, bool useValues = true) => _images.ImageInitOf(item, useValues);
-
-    /// <summary>See <see cref="ImageInitializer.CellDynSeeds"/>.</summary>
-    public string CellDynSeeds(DataItem item, bool useValues = true, int? firstOrdinal = null) =>
-        _images.CellDynSeeds(item, useValues, firstOrdinal);
+    /// <summary>See <see cref="ImageInitializer.NewCell"/>: an ADDRESS-OF-taken record's cell, declared and re-made per
+    /// activation (<c>OoEmitter</c>).</summary>
+    public string NewCell(DataItem root, int width) => _images.NewCell(root, width);
 
     /// <summary>⛔ THE ONE STATEMENT OF WHAT AN AREA FORMAL BRINGS TO ITS AREA DECISION (kb/Work PB2094, PB2671), for the
     /// program ABI and the method ABI alike: its §2023:8.5.1.12 atoms when it is a VARIABLE-LENGTH group
@@ -78,8 +75,7 @@ internal sealed class DataEmitter
     /// initialized by the description exactly as the program's own is. <paramref name="firstOrdinal"/> is
     /// <see cref="CellDynSeeds"/>'s.</summary>
     public string FreshArea(DataItem formal, int width, int? firstOrdinal = null) =>
-        $"static () => new StorageCell {{ Ref = {UnboundFormalRecord(formal, width)} }}"
-        + CellDynSeeds(formal, useValues: false, firstOrdinal);
+        $"static () => {_images.NewCell(formal, width, useValues: false, firstOrdinal)}";
 
     /// <summary>⛔ THE UNBOUND VALUE OF A LINKAGE FORMAL (kb/Work PB2671; docs/CONFORMANCE.md DOC-A.1-116): what a formal
     /// refers to when no activation bound an argument to it — the main-program entry <c>ICobolProgram.Activate</c>, or
@@ -90,11 +86,10 @@ internal sealed class DataEmitter
     /// elementary items'. ⛔ ITS SHAPE FOLLOWS THE STORAGE, NEVER THE ITEM'S KIND: a CARRIER-resident elementary formal
     /// (<see cref="UnboundFormalCarrier"/>) holds its own field string — one UTF-16 character per national position —
     /// while every RECORD-shaped storage (a group carrier, and any AREA formal's cell, an addressed, REDEFINED or
-    /// floating-point elementary one included) holds the record image (<see cref="ImageInitOf"/>, where a national
+    /// floating-point elementary one included) holds the record image (<see cref="ImageInitializer.AreaImage"/>, where a national
     /// position is two byte characters). Choosing by <c>IsElementary</c> gave an addressed <c>PIC N(2)</c> area a
     /// 2-character image in a 4-position cell, and its first reference died with EC-BOUND-PTR.</summary>
-    public string UnboundFormalRecord(DataItem formal, int width) =>
-        RuntimeApi.StrStore(ImageInitOf(formal, useValues: false), $"{width}");
+    public string UnboundFormalRecord(DataItem formal, int width) => _images.AreaImage(formal, width, useValues: false);
 
     /// <summary>The unbound value of a CARRIER-resident formal's <c>ManagedPointer&lt;string&gt;</c> (see
     /// <see cref="UnboundFormalRecord"/>): an elementary carrier holds the item's own field string with no VALUE applied, which
@@ -114,7 +109,15 @@ internal sealed class DataEmitter
     /// record's initial content depend on statement order. A plain external item seeds with the category
     /// DEFAULT image (§2023:13.18.63.4 GR4a — its VALUE takes effect only during INITIALIZE); a CONSTANT RECORD seeds
     /// with its §2023:13.18.15.4 GR1 INITIALIZE-composed image (§2023:11.9.10.4 GR7, the one external item initialized at
-    /// initial state; the recipe is chosen at the root by <see cref="ValueInitializer.RecipeFor"/>, kb/Work PB1233).</summary>
-    public string ExternalCellSeed(CallExternalBacking ext) =>
-        RuntimeApi.StrStore(ImageInitOf(ext.Record, useValues: ext.Record.IsConstantRecord), $"{ext.Width}");
+    /// initial state; the recipe is chosen at the root by <see cref="ValueInitializer.RecipeFor"/>, kb/Work PB1233).
+    /// <para>The seed is the record's image (<see cref="ImageInitializer.AreaImage"/>), or, when the record has a dynamic-length
+    /// half to seed (only a CONSTANT RECORD's VALUE does, §2023:13.18.63.4 GR4a; kb/Work PB1026), the factory of the fresh
+    /// cell holding both (<see cref="ImageInitializer.NewCell"/>) — seeded ONCE, when the run unit creates the cell.</para></summary>
+    public string ExternalCellSeed(CallExternalBacking ext)
+    {
+        bool values = ext.Record.IsConstantRecord;
+        return _images.CellDynSeeds(ext.Record, values).Length > 0
+            ? $"static () => {_images.NewCell(ext.Record, ext.Width, values)}"
+            : _images.AreaImage(ext.Record, ext.Width, values);
+    }
 }

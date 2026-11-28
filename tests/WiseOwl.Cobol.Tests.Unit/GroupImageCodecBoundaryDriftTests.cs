@@ -93,4 +93,36 @@ public sealed class GroupImageCodecBoundaryDriftTests
             "a stored bit filler is handled outside BitImageCodec — the faces and the run packing read and write it "
             + "there alone (kb/Work PB3564):\n  " + string.Join("\n  ", offenders));
     }
+
+    /// <summary>⛔ AN AREA'S INITIAL STORAGE IS COMPOSED IN ONE PLACE (kb/Work PB6262): the Tier-B backing's declaration, its
+    /// static reset and its method-local declaration, an ADDRESS-OF cell's declaration, per-activation re-seed and static
+    /// re-seed, a formal's fresh area and an EXTERNAL record's seed each wrote <c>StrStore(ImageInitOf(…), width)</c> (and a
+    /// cell its dynamic-length half) for itself, so agreement between the first activation and the state after a CANCEL
+    /// (§2023:14.6.2.3.2) was a coincidence of today's arguments. Every one asks <see cref="ImageInitializer.AreaImage"/> /
+    /// <see cref="ImageInitializer.NewCell"/> / <see cref="ImageInitializer.ReseedCell"/>; no other compiler file asks
+    /// <c>ImageInitOf</c> or wraps a composed image in a <c>StorageCell</c> by hand.</summary>
+    [Fact]
+    [Trait("Sweep", "tree")]
+    public void AnAreasInitialStorage_IsComposedByTheOneComposer()
+    {
+        var offenders = new List<string>();
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen"), "*.cs", SearchOption.AllDirectories))
+        {
+            if (Path.GetFileName(file) is "ImageInitializer.cs") continue;
+            int n = 0;
+            foreach (string line in File.ReadLines(file))
+            {
+                n++;
+                string code = line.TrimStart();
+                if (code.StartsWith("//", StringComparison.Ordinal)) continue;
+                if (code.Contains("ImageInitOf(", StringComparison.Ordinal)
+                    || code.Contains("new StorageCell {{ Ref = {", StringComparison.Ordinal))
+                    offenders.Add($"{Path.GetFileName(file)}:{n}: {code}");
+            }
+        }
+        Assert.True(offenders.Count == 0,
+            "an area's initial storage is composed outside ImageInitializer.AreaImage / NewCell / ReseedCell — the declaration, "
+            + "the per-activation re-seed and __ResetStatics must start from one composition (kb/Work PB6262):\n  "
+            + string.Join("\n  ", offenders));
+    }
 }
