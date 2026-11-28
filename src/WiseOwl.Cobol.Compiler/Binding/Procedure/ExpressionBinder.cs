@@ -584,7 +584,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // wherever an integer item may (SR1) — read from the report's engine instance, never storage.
         : host.Rw.CounterExpr(dref) is { } rcx ? rcx
         : host.Rw.VaryingExpr(dref) is { } rvx ? rvx   // a report VARYING counter in scope (§2023:13.18.64.3 SR2)
-        : IndexFieldOf(dref) is { } ix ? IndexNameExpr(dref, ix, context)
+        : IndexFieldOf(dref) is { } ix ? IndexNameExpr(WrittenSource.Of(dref), ix, context)
         // A constant-name substitutes its literal (§2023:13.10.3 SR2 / §2023:13.10.4 GR1) — in a numeric-expression
         // position only a NUMERIC constant is legal, exactly as for a written literal (§2023:8.8.1.1); a symbolic-character
         // is a figurative constant other than ZERO, never a numeric operand (kb/Work PB1544).
@@ -616,13 +616,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <para>The lane split across r7's four sites is written down once, in
     /// <see cref="ReferenceResolver"/><c>.IndexNameInPositionError</c>: an ARITHMETIC position takes THIS
     /// method's two lanes, an IDENTIFIER slot takes R16's single one.</para></summary>
-    private BoundExpr IndexNameExpr(Core.DataReferenceContext dref, string ix, OperandContext context)
+    internal BoundExpr IndexNameExpr(string written, string ix, OperandContext context)
     {
         if (context.Rules().IndexNameScreen)
         {
             if (ctx.Edition.Permissive)
                 ctx.Edition.Warning(DiagnosticCatalog.IndexNameContext,
-                    $"the index-name '{WrittenSource.Of(dref)}' is used as an arithmetic operand; {ctx.Edition.Edition.AdmitsIndexNameOnly()} "
+                    $"the index-name '{written}' is used as an arithmetic operand; {ctx.Edition.Edition.AdmitsIndexNameOnly()} "
                     + "in a subscript, PERFORM/SEARCH VARYING, SET, or as an operand OF a "
                     + "relation condition, never inside an arithmetic expression"
                     + ctx.Edition.Edition.Cite("", " (§2023:8.8.4.2.13)") + " — accepted under "
@@ -630,13 +630,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             else
             {
                 ctx.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                    $"the index-name '{WrittenSource.Of(dref)}' is not an arithmetic operand ({EditionInfo.Designated(ctx.Edition.Edition.NotArithmetic())}; "
+                    $"the index-name '{written}' is not an arithmetic operand ({EditionInfo.Designated(ctx.Edition.Edition.NotArithmetic())}; "
                     + $"{ctx.Edition.Edition.AdmitsIndexNameOnly()} in a subscript, PERFORM/SEARCH "
                     + "VARYING, SET, or as an operand OF a relation condition, never inside an arithmetic "
                     + "expression" + ctx.Edition.Edition.Cite("", ", §2023:8.8.4.2.13") + "). SET a data item to the index first "
-                    + $"(SET data-item TO {WrittenSource.Of(dref)}) — or --permissive accepts it as the occurrence "
+                    + $"(SET data-item TO {written}) — or --permissive accepts it as the occurrence "
                     + "number");
-                return BoundExprError.Refused(ctx.Edition, $"index-name '{WrittenSource.Of(dref)}' in an arithmetic expression");
+                return BoundExprError.Refused(ctx.Edition, $"index-name '{written}' in an arithmetic expression");
             }
         }
         return new BoundIndexRef(ix);
