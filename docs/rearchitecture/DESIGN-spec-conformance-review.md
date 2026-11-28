@@ -2478,7 +2478,7 @@ comment or a disabled region, the file absent, a remark after the entry, qualifi
 event names, a string literal's anchor, a grammar rule and a document's anchor) and `EveryCSharpFilesSymbols_AgreeWithThePythonResolver`
 (for every tracked C# file under `src/`, Roslyn's declared names and code words and the Python engine's, one digest per
 file). (2) A MOVED READ IS OWED A RE-READ: `code_reads.moved_since(record, ctx)` is the entries of the record that no
-longer resolve in the working tree. (3) `--check` never resolves a location: it prints the count of reads owed a
+longer resolve in the working tree, or that the read's own pin DECLARES in their file and the working tree only mentions there (kb/Work PB6212: the member left and its caller stayed). (3) `--check` never resolves a location: it prints the count of reads owed a
 re-read as information (the audit judges one tree and cannot know what main reads). (4) A LANDING MAY NOT MOVE THE CODE A STORED READ
 NAMES NOR CHANGE THE RULE TEXT IT COVERS (kb/Work PB6056, PB6090): a read owed a re-read is information to the audit and a term of `edition_status.py`'s CODE READS
 part, so a landing that renamed a member a read names (PB2635, five rows; PR #1946, two) turned an edition that read COMPLETE on main NOT

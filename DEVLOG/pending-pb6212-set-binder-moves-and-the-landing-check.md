@@ -38,3 +38,16 @@ adjudication evidence aside) names every site; the members still on `SetBinder` 
 `RefuseNonReceivable`) were left alone.
 
 **Gate.** See the verdict line recorded in the branch's report.
+
+**Branch review (R1-1, R1-2).** The review found that the landing check sees only FUTURE moves: of 119 C# entries in the
+`code-reads-*` stores that their file only calls, 97 (83 reads) DECLARED the member in that file at the read's own pin (e.g.
+`ProcedureTableBuilder.cs#DeclBindUse`, moved to `UseStatementBinder.cs`; `CobolIntrinsics.Exact.cs#ExtremeIndex`;
+`CobolDate.cs#DaysBefore`), so they counted as confirmed with their code gone. The other 22 were call-site citations from the
+start, which the resolver's documented rule allows (PB762). Root fix: `code_reads.moved_since`, the predicate the plan's re-read
+group and `edition_status.py` count, now asks `code_location.location_moved(entry, working tree, the read's own pin)` besides
+"does it resolve": an entry the pin declares and the tree only mentions has moved. Measured at this tree, `code_reads.py
+--check 1985`: 82 reads owed a re-read, 0 before; `edition_status.py --edition 1985` reads NOT COMPLETE on them (the reads are
+owed a reader and a refuter, which this change cannot give: they are the account that owns 1985's re-read campaign's work).
+Self-test `case_28`. A pin absent from the repository fails loudly (a shallow checkout cannot say what the read saw; CI
+fetches full history). R1-2: `SR-14.9.39.3-29`'s notes named the long-gone `SetBinder.cs#DynTryBindSetCapacity` as a location;
+reworded to the former member (`record_verdicts`, notes only, GAP 1 -> 1).

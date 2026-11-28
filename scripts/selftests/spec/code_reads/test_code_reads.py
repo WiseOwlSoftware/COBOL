@@ -738,6 +738,21 @@ def case_27_a_location_the_base_only_mentioned_is_never_a_move(expect):
                      C.code_location.location_moved("a/Anchors.cs#listing-directive-2002", anchor, anchor, pattern, kinds), None)
 
 
+def case_28_a_read_whose_member_left_its_file_is_owed_a_re_read(expect):
+    """kb/Work PB6212 branch review R1-1: `moved_since` (the plan's re-read group, the edition status's count) asks the same
+    question as the landing: an entry the read's OWN pin declared in its file and the tree now only mentions has moved, though
+    the call that stayed behind still resolves. Without it the read counted as confirmed with its code gone."""
+    repo, ctx, records, base, _ = _moving_change()
+    repo.commit("the member moves to another file; the call stays", {F.CODE_FILE: CALL_ONLY, MOVED_FILE: MOVED})
+    got = C.moved_since(records[F.GR8], ctx)
+    expect("the entry the pin declared and the tree only calls is named, with the reason",
+           len(got) == 1 and "'BindEntry' is declared in that file" in got[0] and "only mentioned" in got[0], str(got))
+    expect.equal("`reread` owes both reads", [(r.rule_id, r.fixed, len(r.moved)) for r in C.reread(ctx, records)],
+                 [(F.GR8, None, 1), (F.GR12, None, 1)])
+    repo.commit("the member returns to its file", {F.CODE_FILE: F.CODE})
+    expect.equal("a member declared in its file again is no move", C.moved_since(records[F.GR8], ctx), [])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
