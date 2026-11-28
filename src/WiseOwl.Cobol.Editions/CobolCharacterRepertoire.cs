@@ -31,11 +31,11 @@ public enum WordCharacterPosition
 /// <see cref="Violation"/>, asked of the finished word with the edition in hand — so a character outside Annex B is
 /// named in a diagnostic of its own rather than ending the word with an unexplained "unexpected" (the superset-parse
 /// / bind-narrow doctrine the underscore follows).</para>
-/// <para><b>Editions.</b> The tables are COBOL 2023's Annex B.3; COBOL 2014 holds the earlier repertoire,
-/// derived by reversing Annex E: E.2 item 4 (U+037A deleted at 2023; U+30FB made medial — it was permitted anywhere),
-/// E.3.3 item 4 (characters newly permitted FIRST at 2023 — before, anywhere but first) and E.3.3 item 5 (characters
-/// added at 2023 — absent before). COBOL 2002 has its OWN repertoire, Annex C of that edition (TR 10176:2001, narrower
-/// than 2014's, which is TR 10176:2003; kb/Work PB5702): §2002:8.1.2.1 GR4b bars the special characters of Annex C
+/// <para><b>Editions.</b> The tables are COBOL 2023's Annex B.3; COBOL 2014 has its OWN repertoire, Annex B of that edition
+/// (TR 10176:2003; kb/Work PB6221): §2014:8.1.2.1 GR4b bars the special characters of Annex B and its combining characters
+/// from the first AND the last place of a word, which makes both <see cref="WordCharacterPosition.Medial"/>
+/// (<see cref="Edition2014"/>; Annex E of 2023 reverses to the same characters, <c>AnnexBCDriftTests</c>). COBOL 2002 has its OWN repertoire, Annex C of that edition (TR 10176:2001, narrower
+/// than 2014's; kb/Work PB5702): §2002:8.1.2.1 GR4b bars the special characters of Annex C
 /// and the combining characters of TR 10176:2001 Annex A from the first AND the last place of a word, which makes both
 /// <see cref="WordCharacterPosition.Medial"/>; Annex C does not label the combining characters, so the rows COBOL 2014's
 /// Annex B.3.1 labels combining, within the 2002 repertoire, stand for them (<see cref="Edition2002"/>). COBOL-85 has no extended letters: the gate is the construct
@@ -104,8 +104,7 @@ public static partial class CobolCharacterRepertoire
         return n;
     }
 
-    /// <summary>The edition whose repertoire judges a word at <paramref name="dialectLevel"/>: 2023's Annex B.3, 2014's (2023's with
-    /// Annex E reversed) or 2002's own Annex C (kb/Work PB5702) — the one place the three are told apart.</summary>
+    /// <summary>The edition whose repertoire judges a word at <paramref name="dialectLevel"/>: 2023's Annex B.3, 2014's own Annex B or 2002's own Annex C (kb/Work PB5702) — the one place the three are told apart.</summary>
     private static int RepertoireOf(int dialectLevel) => dialectLevel >= 2023 ? 2023 : dialectLevel >= 2014 ? 2014 : 2002;
 
     /// <summary>Where the edition <paramref name="dialectLevel"/>'s Annex B.3 permits <paramref name="codePoint"/>.
@@ -189,13 +188,9 @@ public static partial class CobolCharacterRepertoire
                         + "basic letters, basic digits, hyphen, underscore and the extended letters of "
                         + judging.CiteFrom2002("Annex C (ISO §2002:8.3.1.1; §2002:8.1.2.1 GR4)",
                             "Annex B (ISO §2023:8.3.2.1; §2023:8.1.3.2 GR4)", "Annex B (ISO §2014:8.3.1.1; §2014:8.1.2.1 GR4)");
-                case WordCharacterPosition.NotFirst when first:
-                    return $"{what} as its first character, " + judging.CiteFrom2002(
-                        "a special or combining character of Annex C, which may not be the first character of a word "
-                            + "(COBOL-2002; ISO §2002:8.1.2.1 GR4b)",
-                        "which Annex B.3 item 2 permits in a word only after the start character (COBOL-2023; ISO §2023:8.3.2.1)",
-                        "a special or combining character of Annex B, which may not be the first character of a word "
-                            + "(COBOL-2014; ISO §2014:8.1.2.1 GR4b)");
+                case WordCharacterPosition.NotFirst when first:   // only COBOL-2023's table has the class (B.3 item 2)
+                    return $"{what} as its first character, which Annex B.3 item 2 permits in a word only after the start "
+                        + "character (COBOL-2023; ISO §2023:8.3.2.1)";
                 case WordCharacterPosition.Medial when first || last:
                     return $"{what} as its {(first ? "first" : "last")} character, " + judging.CiteFrom2002(
                         "a special or combining character of Annex C, which may be neither the first nor the last character of a word "
@@ -280,24 +275,19 @@ public static partial class CobolCharacterRepertoire
         new(() => [(B3Anywhere, WordCharacterPosition.Anywhere), (B3NotFirst, WordCharacterPosition.NotFirst),
                    (B3Medial, WordCharacterPosition.Medial)]);
 
-    /// <summary>The COBOL 2014 classes: 2023's with Annex E reversed.</summary>
+    /// <summary>The COBOL 2014 classes, from that edition's own Annex B (kb/Work PB6221): the letters and digits of B.3.1 are
+    /// permitted anywhere, except that §2014:8.1.2.1 GR4b bars the special characters (B.3.1's special row and B.3.2's
+    /// MIDDLE DOT) and the combining characters (B.3.1's rows labelled combining) from the first and the last place — both
+    /// <see cref="WordCharacterPosition.Medial"/>. Annex B does not sort its characters into 2023's B.3 items, so there is no
+    /// <see cref="WordCharacterPosition.NotFirst"/> class at 2014.</summary>
     private static readonly Lazy<((int First, int Second)[] Set, WordCharacterPosition Position)[]> Edition2014 = new(() =>
     {
-        var added = Expand(E33Item5Added);
-        var madeFirst = Expand(E33Item4MadeFirst);
-        var madeMedial = Expand(E2Item4MadeMedial);
-        var anywhere = Expand(B3Anywhere);
-        var notFirst = Expand(B3NotFirst);
-        var medial = Expand(B3Medial);
-        anywhere.ExceptWith(added);
-        notFirst.ExceptWith(added);
-        anywhere.ExceptWith(madeFirst);
-        notFirst.UnionWith(madeFirst);
-        medial.ExceptWith(madeMedial);
-        anywhere.UnionWith(madeMedial);
-        anywhere.UnionWith(Expand(E2Item4Deleted));
-        return [(Ranges(anywhere), WordCharacterPosition.Anywhere), (Ranges(notFirst), WordCharacterPosition.NotFirst),
-                (Ranges(medial), WordCharacterPosition.Medial)];
+        var medial = Expand(B2014Special);
+        medial.UnionWith(Expand(B2014Additional));
+        medial.UnionWith(Expand(B2014Combining));
+        var anywhere = Expand(B2014Letters);
+        anywhere.ExceptWith(medial);
+        return [(Ranges(anywhere), WordCharacterPosition.Anywhere), (Ranges(medial), WordCharacterPosition.Medial)];
     });
 
     /// <summary>The COBOL 2002 classes, from that edition's own Annex C (kb/Work PB5702): the letters and digits of C.2.1
