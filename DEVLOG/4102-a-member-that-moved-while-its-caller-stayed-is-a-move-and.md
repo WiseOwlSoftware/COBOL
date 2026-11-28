@@ -1,4 +1,4 @@
-## A member that moved while its caller stayed is a move, and the SET design rows name the binder that declares each member
+## Entry 4102 — 2026-11-28 09:42 PST — A member that moved while its caller stayed is a move, and the SET design rows name the binder that declares each member
 
 PB2314 split SetBinder into one binder per SET format family. Two stored 1985 code reads
 (`1985-SR-VI.6.23.3-6`, `1985-GR-VI.6.23.4-8`) kept naming `SetBinder.cs#BindSetCondition`, `DESIGN-binder-bound-tree.md`
@@ -51,3 +51,4 @@ owed a reader and a refuter, which this change cannot give: they are the account
 Self-test `case_28`. A pin absent from the repository fails loudly (a shallow checkout cannot say what the read saw; CI
 fetches full history). R1-2: `SR-14.9.39.3-29`'s notes named the long-gone `SetBinder.cs#DynTryBindSetCapacity` as a location;
 reworded to the former member (`record_verdicts`, notes only, GAP 1 -> 1).
+
