@@ -223,63 +223,65 @@ internal sealed class ValueInitializer(EmitContext ctx)
             return RuntimeApi.DynStore(EmitText.CsLiteral(CobolLiteral.Decode(dv)), item.DynMaxSize.ToString(CultureInfo.InvariantCulture));
         }
 
-        // CCVS leniency: an ALPHANUMERIC literal VALUE on a NUMERIC item is read AS the numeric literal ISO
-        // §2023:13.18.63.3 SR2 asked for (the 85 corpus writes `PIC 999 VALUE "000"` — NC107A's DATA-P; DataBinder's
-        // ValidateValueCategory diagnoses it, COBOL1657, and rewrites it to the number under --permissive).
-        // ⛔ ONE RECIPE FOR BOTH STORAGE AXES (kb/Work PB188). The image arm used to hand-spell
-        // `StrStore(chars, pic.Length)` — the PICTURE's DIGIT COUNT — which was right only while every
-        // StoreAsImage numeric leaf was zoned DISPLAY, where digits and bytes are the same number. Since the
-        // V59/PB164 widening a StoreAsImage leaf can be BYTE-FORM, and then they are not: `PIC 9(4) COMP` is 4
-        // digits and 2 bytes, `PIC 9(18) COMP-5` is 18 and 8, `PIC S9(3) COMP-3` is 3 and 2 — and even a zoned
-        // `PIC S999 SIGN SEPARATE` is 3 and 4. The window a CharImage leaf occupies is item.ImageWidth
-        // (StorageFormPass), so a pic.Length-wide seed displaced every following member of the group image.
-        // Routing through NumFormatImage — the SAME encoder the numeric arm below and ImageInitializer use —
-        // takes the width from the item's own pinned byte form BY CONSTRUCTION, and makes the leniency MEAN the
-        // same thing on both axes: the number, encoded as this item stores numbers.
-        if (effRaw is { } q && q.StartsWith('"') && pic.Category is PicCategory.Numeric && !pic.IsFloat)
-        {
-            string unscaledText = EmitText.UnscaledAtScale(CobolLiteral.Decode(q), pic.Scale);
-            return item.StoreAsImage
-                ? RuntimeApi.NumFormatImage(unscaledText, item.ProfileName)
-                : CarrierInit(unscaledText, pic);
-        }
-
-        // A numeric leaf stored as its character image (whole-group-aliased / Tier-B): initialize to the BYTES
-        // of its unscaled VALUE (zoned digits for DISPLAY, radix-2 / BCD for BINARY / PACKED — V59) (a numeric/figurative VALUE → that value; no VALUE → 0). The _P_ profile is
-        // declared textually earlier (EmitProfiles runs first), so it is initialized before this use.
-        if (item.StoreAsImage)
-        {
-            // A WINDOWED FLOAT member (the Step D arm-1 dissolution) seeds its IEEE window bytes from the
-            // (float-literal or zero) VALUE through the ONE literal recipe (RawValueAsFloat) — the integer
-            // lane would throw NoByteImage on an Ieee profile.
-            // No VALUE: §2023:14.6.2.3.2 action 1's background first (owner decision R53, kb/Work PB1134).
-            if (effRaw is null && NoValueSeed(item, pic, recipe) is { } background) return background;
-            if (pic.IsFloat)
-                return RuntimeApi.NumFormatImageFloat(
-                    effRaw is { } fv && FigurativeInitializer(fv, pic) is null ? RawValueAsFloat(fv, pic) : "0d",
-                    item.ProfileName, pic.IsSingle);
-            string unscaled = effRaw is { } rv && FigurativeInitializer(rv, pic) is null
-                ? EmitText.UnscaledAtScale(rv, pic.Scale)
-                : "0L";
-            return RuntimeApi.NumFormatImage(unscaled, item.ProfileName);
-        }
-
         // ⛔ THE NO-VALUE BRANCH — §2023:14.6.2.3.2 action 1, the BACKGROUND. `pic.DefaultInitializer` is the
         // NO-CLAUSE baseline and stays exactly that; when the OPTIONS paragraph wrote an INITIALIZE clause whose
         // section list selects this item, the background is the specified-fill-character instead. Action 1
         // precedes action 2 (the VALUE seed) and this is the only place that ordering has to appear, because a
-        // field initializer is one expression and every VALUE-bearing path above has already returned.
-        // ONE choke point, shared with the Tier-B image arm — see InitialStateBackground.
-        if (effRaw is not { } raw) return NoValueSeed(item, pic, recipe) ?? pic.DefaultInitializer;
+        // field initializer is one expression. ONE choke point, shared with the Tier-B image arm — see
+        // InitialStateBackground. A numeric leaf stored as its character image (whole-group-aliased / Tier-B) starts at
+        // the zero encoding of its own pinned byte form (a WINDOWED FLOAT member its IEEE zero; owner decision R53,
+        // kb/Work PB1134).
+        if (effRaw is not { } raw)
+            return NoValueSeed(item, pic, recipe)
+                ?? (!item.StoreAsImage ? pic.DefaultInitializer
+                    : pic.IsFloat ? RuntimeApi.NumFormatImageFloat("0d", item.ProfileName, pic.IsSingle)
+                    : RuntimeApi.NumFormatImage("0L", item.ProfileName));
 
-        // ⛔ A NUMERIC-EDITED ITEM'S NUMERIC VALUE IS ONE QUESTION WITH ONE ANSWER (kb/Work PB6261): the record-struct
-        // lane (here) and the Tier-B image lane (ImageInitializer.CarrierInitOfOne) both ask NumericEditedValueSeed.
+        return ElementaryValueSeed(item, pic, raw, numericAsImage: item.StoreAsImage) ?? pic.DefaultInitializer;
+    }
+
+    /// <summary>⛔ THE ONE §2023:13.18.63 VALUE RECIPE PER CATEGORY (kb/Work PB6255): the initial content an item with the VALUE
+    /// <paramref name="raw"/> starts as, in its VALUE CARRIER's units, for BOTH storage lanes — the record-struct field
+    /// (<see cref="InitializerFrom"/>) and the byte-addressed image (<c>ImageInitializer.CarrierInitOfOne</c>, which applies
+    /// only its storage transform on top: a USAGE BIT item's positions packed, a national leaf's characters as byte pairs).
+    /// They used to dispatch the categories twice, in two orders with two arm sets, and the comments of both recorded five
+    /// fixes each made in one lane after the other was found right (kb/Work PB184, PB188, PB208, PB584, PB1910, PB6261).
+    /// Null for a category with no VALUE rule of its own here (the caller's baseline).
+    /// <para>The one storage fact the recipe needs is how a NUMERIC item holds a number (<paramref name="numericAsImage"/>):
+    /// a native carrier takes the C# literal (a figurative its category baseline), an image-stored one the BYTES of its
+    /// pinned byte form (zoned digits for DISPLAY, radix-2 / BCD for BINARY / PACKED, the IEEE window of a float — V59; a
+    /// figurative the zero encoding), so the width is the item's StorageWidth BY CONSTRUCTION (kb/Work PB188).</para></summary>
+    internal string? ElementaryValueSeed(DataItem item, PicInfo pic, string raw, bool numericAsImage)
+    {
+        if (pic.Category is PicCategory.Numeric)
+        {
+            // CCVS leniency: an ALPHANUMERIC literal VALUE on a NUMERIC item is read AS the numeric literal ISO
+            // §2023:13.18.63.3 SR2 asked for (the 85 corpus writes `PIC 999 VALUE "000"` — NC107A's DATA-P; DataBinder's
+            // ValidateValueCategory diagnoses it, COBOL1657, and rewrites it to the number under --permissive) — the
+            // number, encoded as this item stores numbers (kb/Work PB188).
+            if (raw.StartsWith('"') && !pic.IsFloat)
+            {
+                string unscaledText = EmitText.UnscaledAtScale(CobolLiteral.Decode(raw), pic.Scale);
+                return numericAsImage ? RuntimeApi.NumFormatImage(unscaledText, item.ProfileName) : CarrierInit(unscaledText, pic);
+            }
+            string? figurative = FigurativeInitializer(raw, pic);
+            if (numericAsImage)
+                return pic.IsFloat
+                    // A quoted literal never reaches a float here (DataBinder refuses or rewrites it, COBOL1657); the image
+                    // lane's zero for it is kept rather than a literal C# cannot compile.
+                    ? RuntimeApi.NumFormatImageFloat(figurative is null && !raw.StartsWith('"') ? RawValueAsFloat(raw, pic) : "0d",
+                        item.ProfileName, pic.IsSingle)
+                    : RuntimeApi.NumFormatImage(figurative is null ? EmitText.UnscaledAtScale(raw, pic.Scale) : "0L", item.ProfileName);
+            return figurative
+                ?? (pic.IsFloat ? RawValueAsFloat(raw, pic) : CarrierInit(EmitText.UnscaledAtScale(raw, pic.Scale), pic));
+        }
+
+        // ⛔ A NUMERIC-EDITED ITEM'S NUMERIC VALUE IS ONE QUESTION WITH ONE ANSWER (kb/Work PB6261), asked BEFORE the
+        // figurative arm, which would otherwise zero-fill a ZERO the 2023 edition treats as the literal zero (VCR 35).
         if (NumericEditedValueSeed(item, pic, raw) is { } editedSeed) return editedSeed;
 
-        // ⛔ A BOOLEAN ITEM'S VALUE IS ONE QUESTION WITH ONE ANSWER (kb/Work PB584): its declared boolean
-        // POSITIONS. Three lanes used to answer it — this one, the bit-run carrier
-        // (<c>ImageInitializer.OneBitCarrierOf</c>) and the character-image seed — and they disagreed, each in
-        // its own direction. It is asked here so the arms below cannot be extended for one lane only.
+        // ⛔ A BOOLEAN ITEM'S VALUE IS ONE QUESTION WITH ONE ANSWER (kb/Work PB584): its declared boolean POSITIONS, the
+        // CARRIER; whether those positions are packed is the image lane's storage transform, never the recipe's.
         if (pic.Category is PicCategory.Boolean) return BooleanCarrierOf(raw, pic);
 
         // Figurative constants (ZERO / SPACE / HIGH-VALUE / LOW-VALUE / QUOTE / NULL) fill the item to its width.
@@ -292,16 +294,13 @@ internal sealed class ValueInitializer(EmitContext ctx)
 
         return pic.Category switch
         {
-            // A numeric-edited item's NUMERIC VALUE was composed above (EditedImageOfNumericValue); an alphanumeric
+            // A numeric-edited item's NUMERIC VALUE was composed above (NumericEditedValueSeed); an alphanumeric
             // literal stores verbatim (§2023:13.18.63.3 SR7 / NOTE 3: the programmer supplies the edited form).
             // National VALUE stores like alphanumeric on the char substrate (§2023:13.18.63.3 SR5 — the N"…" literal,
-            // already prefix-stripped by DecodeCobolString). The BOOLEAN arm returned above, through
-            // <see cref="BooleanCarrierOf"/>.
+            // already prefix-stripped by DecodeCobolString).
             PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National =>
                 RuntimeApi.StrStore(EmitText.CsLiteral(CobolLiteral.Decode(raw)), $"{pic.Length}"),
-            PicCategory.Numeric when pic.IsFloat => RawValueAsFloat(raw, pic),
-            PicCategory.Numeric => CarrierInit(EmitText.UnscaledAtScale(raw, pic.Scale), pic),
-            _ => pic.DefaultInitializer,
+            _ => null,
         };
     }
 
