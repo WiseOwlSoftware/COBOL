@@ -39,3 +39,14 @@ declarative's `HANDLED` nor the `AFTER CALL` a RESUME would reach). Its below-ed
 they are a separate decision and are listed in the drift test's allowance and registered in the report. Docs updated:
 `CONDITIONS_EXCEPTIONS_DESIGN.md`, `docs/conformance/4/REFMOD-UNCHECKED.md`, `DESIGN-ec-oo-superbatch.md` (the "keep their
 unconditional `CobolFatalException`" doctrine line).
+
+**Gate.** The first gate was red at the public-API baseline order audit (the six new `Unshipped` lines were not in ordinal order; fixed with
+`public_api_baselines.py --write`). The second ran the whole population and found nine tests that expected the named
+`CobolFatalException` from an unchecked abort (`SlotImageRoundTripTests` x6, `OccurrenceTests` x2, `Cobol85EditionVocabularyTests`),
+all updated to the stop that names no condition. The third, at `2f814539cb`: `=== BUILD-LOCAL GATE: GREEN — Conformance 29,467/29,467 ran ·
+Unit 43,099/43,099 ran · RepoDrift 253/253 ran · Characterization up to date (37 cases) ===`; `semgrep/verify.py` PASS, no rule count up. The
+new golden and refusal ran in that gate: `SuiteTest_IsNoWorseThanItsVerdictAllows(edition: "2002", id: "pb6298_unchecked_abort_raises_no_condition")`
+Passed, and `WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic(id: "pb6298_turn_checking_refused_at_85", edition: "85")` Passed
+(`TestResults/build-local/000003-20261128T060627Z/Conformance.trx`). Self-review (architecture, full code, performance, duplication): the
+abort is one method (`UncheckedAbort`), the three new helpers carry no copy of the gate, the cold path allocates one string, and the old
+`afterTheAnswer` exemption in `ArgumentBreachEditionTests` was removed rather than kept.
