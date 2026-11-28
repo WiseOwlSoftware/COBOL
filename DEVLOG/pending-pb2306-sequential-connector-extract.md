@@ -92,3 +92,9 @@ DESIGN-runtime-library decision 6, FILES_DESIGN, D-FRA, DOC-A.1-114.
 
 **Self-review.** One walk, one conversion, one count per form; no allocation added on the read path (one interface call per
 record); no second copy of a rule (the line delimiter rule, the frame decoder and the block arithmetic each moved whole).
+
+**Step 2 gate.** `=== BUILD-LOCAL GATE: GREEN — Conformance 29,461/29,461 ran · Unit 43,089/43,089 ran · RepoDrift 253/253 ran ·
+Characterization 37/37 ran … (run 000002-20261128T012322Z) ===` at 7d8c222c01; at 1f144d313f (the lock witness):
+`GREEN — Conformance up to date · Unit 43,090/43,090 ran · RepoDrift 253/253 ran … (run 000003-20261128T013427Z)`. Linux
+at 1f144d313f: leg unit 43,222/43,222 and leg conformance 29,461/29,461 GREEN; the verdict is RED only on the selftests leg's
+`scripts/hooks/test_forbidden_commands.py`, the open kb/Work PB5390 (no hook is touched here).
