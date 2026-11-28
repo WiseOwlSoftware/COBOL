@@ -628,13 +628,7 @@ public abstract class CobolParserCoreBase : Parser
         for (var ctx = Context; ctx is not null; ctx = ctx.Parent as ParserRuleContext)
             if (ctx.RuleIndex == CobolParserCore.RULE_sentence) { first = ctx.Start; break; }
         if (first is null || first.TokenIndex > from.TokenIndex) return true;
-        var span = new List<IToken>();
-        for (int i = first.TokenIndex; TokenStream.Get(i) is { } t && t.Type != TokenConstants.EOF; i++)
-        {
-            if (t.Channel != Lexer.DefaultTokenChannel) continue;
-            span.Add(new CommonToken(t));
-            if (t.Type == CobolLexer.DOT && i > from.TokenIndex) break;
-        }
+        var span = TokenSpan.Sentence(TokenStream, first.TokenIndex, from.TokenIndex).ConvertAll(t => (IToken)new CommonToken(t));
         // The copies keep the originals' stream indexes until the interpreter's stream renumbers them.
         int at = span.FindIndex(t => t.TokenIndex == from.TokenIndex);
         if (at < 0 || at + taken > span.Count) return true;
@@ -685,9 +679,10 @@ public abstract class CobolParserCoreBase : Parser
     {
         stoppedAfter = -1;
         stray = false;
-        var tokens = new List<IToken>();
-        for (int i = (from ?? TokenStream.LT(1)).TokenIndex; TokenStream.Get(i) is { } t && t.Type != TokenConstants.EOF && t.Type != CobolLexer.DOT; i++)
-            if (t.Channel == Lexer.DefaultTokenChannel) tokens.Add(new CommonToken(t));
+        // The sentence's tokens from the reading's first, its separator period left out: the rule is read up to it.
+        int start = (from ?? TokenStream.LT(1)).TokenIndex;
+        var tokens = TokenSpan.Sentence(TokenStream, start, start).ConvertAll(t => (IToken)new CommonToken(t));
+        if (tokens is [.., var period] && TokenSpan.EndsSentence(period)) tokens.RemoveAt(tokens.Count - 1);
         if (Reading(tokens, rule, out var refusedAt) is { } reading)
         {
             if (reading.Next == TokenConstants.EOF || FollowSet(Atn, rule).Contains(reading.Next)) return true;
@@ -785,15 +780,7 @@ public abstract class CobolParserCoreBase : Parser
                                   || ReservedWordHere(t) is null || !mayName(t));
         if (candidates.Count == 0) return null;
 
-        var span = new List<IToken>();
-        for (int i = first.TokenIndex; i < TokenStream.Size; i++)
-        {
-            var t = TokenStream.Get(i);
-            if (t.Type == TokenConstants.EOF) break;
-            if (t.Channel != Lexer.DefaultTokenChannel) continue;
-            span.Add(t);
-            if (t.Type == CobolLexer.DOT && t.TokenIndex >= offending.TokenIndex) break;
-        }
+        var span = TokenSpan.Sentence(TokenStream, first.TokenIndex, offending.TokenIndex);
         foreach (var word in candidates)
         {
             int at = span.IndexOf(word);
@@ -830,15 +817,8 @@ public abstract class CobolParserCoreBase : Parser
             if (ctx.Start is not { } level
                 || ctx.children?.OfType<ParserRuleContext>().Any(c => c.RuleIndex == CobolParserCore.RULE_dataName) == true)
                 return null;
-            var span = new List<IToken>();
-            for (int i = level.TokenIndex; i < TokenStream.Size; i++)
-            {
-                var t = TokenStream.Get(i);
-                if (t.Type == TokenConstants.EOF) break;
-                if (t.Channel != Lexer.DefaultTokenChannel) continue;
-                span.Add(t);
-                if (t.Type == CobolLexer.DOT && t.TokenIndex >= offending.TokenIndex) break;
-            }
+            // An entry ends at its separator period as a sentence does: the one extent reader.
+            var span = TokenSpan.Sentence(TokenStream, level.TokenIndex, offending.TokenIndex);
             if (span.Count < 3 || span[1] is not { } word || word.TokenIndex >= offending.TokenIndex
                 || ReservedWordHere(word) is null || ClosesAHeader(span[2].Type))
                 return null;
@@ -895,15 +875,7 @@ public abstract class CobolParserCoreBase : Parser
         for (int i = 0; i < TokenStream.Size; i++)
         {
             if (TokenStream.Get(i) is not { } other || other.Type != type || IsBareVerbSentence(other)) continue;
-            int start = i;
-            while (start > 0 && TokenStream.Get(start - 1).Type != CobolLexer.DOT) start--;
-            var sentence = new List<IToken>();
-            for (int j = start; j < TokenStream.Size && TokenStream.Get(j) is { Type: not TokenConstants.EOF } t; j++)
-            {
-                if (t.Channel != Lexer.DefaultTokenChannel) continue;
-                sentence.Add(t);
-                if (t.Type == CobolLexer.DOT && j >= i) break;
-            }
+            var sentence = TokenSpan.Sentence(TokenStream, TokenSpan.SentenceStart(TokenStream, i), i);
             int at = sentence.IndexOf(other);
             if (at >= 0 && ReadsWithTheWordAsAProcedureName(sentence, at, CobolParserCore.RULE_sentence)) references.Add(i);
         }
@@ -927,8 +899,8 @@ public abstract class CobolParserCoreBase : Parser
     /// word, not at the period. A word no statement begins with has no statement reading: the header is its only reading.</summary>
     internal bool IsBareVerbSentence(IToken word)
         => StatementOpeners(Atn).Contains(word.Type)
-           && DefaultNeighbour(word, -1) is { Type: CobolLexer.DOT }
-           && DefaultNeighbour(word, +1) is { Type: CobolLexer.DOT };
+           && TokenSpan.PreviousDefault(TokenStream, word.TokenIndex) is { } before && TokenSpan.EndsSentence(before)
+           && TokenSpan.NextDefault(TokenStream, word.TokenIndex) is { } after && TokenSpan.EndsSentence(after);
 
     /// <summary>⛔ ONE DECISION FOR A BARE VERB (kb/Work PB4283, PB4494): is <paramref name="word"/> a verb that is its sentence's
     /// only word (<see cref="IsBareVerbSentence"/>) with no procedure reference elsewhere to make it a header
@@ -968,16 +940,7 @@ public abstract class CobolParserCoreBase : Parser
     /// (<see cref="IsIncompleteVerbSentence"/>), else null: the token where the statement's missing operand is due, and where
     /// its fault is reported (kb/Work PB4494).</summary>
     internal IToken? PeriodOfAnIncompleteVerbSentence(IToken word)
-        => IsIncompleteVerbSentence(word) ? DefaultNeighbour(word, +1) : null;
-
-    /// <summary>The default-channel token next to <paramref name="token"/> in the direction <paramref name="step"/> (-1 or +1), or
-    /// null at the stream's end.</summary>
-    private IToken? DefaultNeighbour(IToken token, int step)
-    {
-        for (int i = token.TokenIndex + step; i >= 0 && i < TokenStream.Size; i += step)
-            if (TokenStream.Get(i) is { Type: not TokenConstants.EOF } t && t.Channel == Lexer.DefaultTokenChannel) return t;
-        return null;
-    }
+        => IsIncompleteVerbSentence(word) ? TokenSpan.NextDefault(TokenStream, word.TokenIndex) : null;
 
     /// <summary>Whether the last construct <paramref name="ctx"/> matched (its last rule child, and that child's, down the
     /// chain) is a procedure division: the parse completed the division just before the fault (kb/Work PB4284).</summary>
@@ -1659,18 +1622,10 @@ public abstract class CobolParserCoreBase : Parser
         for (RuleContext? context = Context; context is not null; context = context.Parent)
         {
             if (context.RuleIndex == CobolParserCore.RULE_sentence)
-                return (atLookahead ? TokenStream.LA(2) : FollowerType(token)) is CobolLexer.DOT or CobolLexer.SECTION;
+                return (atLookahead ? TokenStream.LA(2) : TokenSpan.NextDefault(TokenStream, token.TokenIndex)?.Type ?? TokenConstants.EOF) is CobolLexer.DOT or CobolLexer.SECTION;
             if (context.RuleIndex == CobolParserCore.RULE_dataDivision) return token.Type == CobolLexer.INTEGERLIT;
         }
         return false;
-    }
-
-    /// <summary>The type of the first default-channel token after <paramref name="token"/>, or EOF.</summary>
-    private int FollowerType(IToken token)
-    {
-        for (int i = token.TokenIndex + 1; i < TokenStream.Size; i++)
-            if (TokenStream.Get(i) is { Channel: TokenConstants.DefaultChannel } next) return next.Type;
-        return TokenConstants.EOF;
     }
 
     /// <summary>⛔ A NUMERIC LITERAL THAT IS THE LEFT OPERAND OF AN ARITHMETIC OPERATOR IS NOT A STANDALONE ARGUMENT

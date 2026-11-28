@@ -65,7 +65,7 @@ public sealed class EmbeddedBlockReading
         for (int i = 0; i < tokens.Count; i++)
         {
             if (!IsExec(tokens[i])) continue;
-            var (opening, language, last) = Scan(tokens, i);
+            var (opening, language, last) = Scan(stream, i);
             if (opening == Opening.Word) return new([]);
             found.Add((i, language, last, opening == Opening.Closed));
             unterminated |= opening == Opening.Unterminated;
@@ -105,33 +105,21 @@ public sealed class EmbeddedBlockReading
     /// IDX</c>, <c>SYMBOLIC CHARACTERS EXEC BEL</c>, <c>ASCENDING KEY IS EXEC B</c>) puts a user-defined word after a
     /// declared EXEC too, and so does any operand list. Which it is, only the grammar knows, and <see cref="Read"/> asks
     /// the parse rather than keep a list of the positions.</para></summary>
-    private static (Opening Opening, string Language, int Last) Scan(IList<IToken> tokens, int exec)
+    private static (Opening Opening, string Language, int Last) Scan(ITokenStream stream, int exec)
     {
-        int at = NextDefault(tokens, exec);
-        if (at < 0 || !IsWord(tokens[at])) return (Opening.Word, "", exec);
-        string language = CobolNames.UpperFold(tokens[at].Text);
-        bool userWord = tokens[at].Type == CobolKeywordTokens.IdentifierType;
-        int last = at;
-        for (at = NextDefault(tokens, at); at >= 0; at = NextDefault(tokens, at))
+        if (TokenSpan.NextDefault(stream, exec) is not { } word || !IsWord(word)) return (Opening.Word, "", exec);
+        string language = CobolNames.UpperFold(word.Text);
+        bool userWord = word.Type == CobolKeywordTokens.IdentifierType;
+        int last = word.TokenIndex;
+        for (var t = TokenSpan.NextDefault(stream, last); t is { Type: not TokenConstants.EOF }; t = TokenSpan.NextDefault(stream, t.TokenIndex))
         {
-            var t = tokens[at];
-            if (t.Type == CobolLexer.DOT && SeparatorRule.IsSeparatorPeriod(t)) break;
-            if (IsWordSpelled(t, "END-EXEC")) return (Opening.Closed, language, at);
-            last = at;
+            // The sentence's end, where the period is also a separator in the text (SR3): before the block is read, the
+            // period of a qualified SQL name (T.A) is a DOT token too, and it is the block's text, not COBOL's period.
+            if (TokenSpan.EndsSentence(t) && SeparatorRule.IsSeparatorPeriod(t)) break;
+            if (IsWordSpelled(t, "END-EXEC")) return (Opening.Closed, language, t.TokenIndex);
+            last = t.TokenIndex;
         }
         return userWord ? (Opening.Unterminated, language, last) : (Opening.Word, "", exec);
-    }
-
-    /// <summary>The index of the next default-channel token after <paramref name="index"/> that is not the end of the
-    /// text, or -1.</summary>
-    private static int NextDefault(IList<IToken> tokens, int index)
-    {
-        for (int i = index + 1; i < tokens.Count; i++)
-        {
-            if (tokens[i].Type == TokenConstants.EOF) return -1;
-            if (tokens[i].Channel == TokenConstants.DefaultChannel) return i;
-        }
-        return -1;
     }
 
     /// <summary>A default-channel IDENTIFIER spelled EXEC. Only a four-character one has its text read.</summary>

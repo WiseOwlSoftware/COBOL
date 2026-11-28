@@ -813,7 +813,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// reservation-gated word (<c>01 MAIN SECTION.</c>) is a name at every slot, and its fault is at SECTION.</summary>
     private static IToken? HeaderAnEntryLoopReadAsAName(Parser recognizer, IToken token)
         => CobolParserCoreBase.ClosesAHeader(token.Type)
-           && PreviousDefault((ITokenStream)recognizer.InputStream, token.TokenIndex) is { } opener
+           && TokenSpan.PreviousDefault((ITokenStream)recognizer.InputStream, token.TokenIndex) is { } opener
            && CobolLexerWordSet.IsReservationGated(opener.Type)
            && new OffendingPosition(recognizer, opener).FollowsALevelNumber
             ? opener
@@ -1766,7 +1766,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             // WHEN OTHER …`) did so because the group has no statement yet, its required imperative-statement-1.
             ParserRuleContext? owner = null;
             var placement = bodyPresent && at.Carried is null
-                ? WhenOtherPlacement(recognizer, PreviousDefault(stream, otherIndex), out owner)
+                ? WhenOtherPlacement(recognizer, TokenSpan.PreviousDefault(stream, otherIndex), out owner)
                 : PhrasePlacement.None;
             if (placement == PhrasePlacement.InPlace && token.TokenIndex == otherIndex && owner is not null)
                 hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2072, 0, [EmptyBlockMessage(StatementOwning(owner), EditionOf(recognizer))]));
@@ -2010,7 +2010,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (!(token.Text is { } spelled && CobolKeywords.StartsWith(spelled, "END-"))
             && !HasStructuralHint(hints)
             && !(recognizer is CobolParserCoreBase { CobolWords.IsEmpty: false } directed
-                 && PreviousDefault(stream, token.TokenIndex) is { } previousWord
+                 && TokenSpan.PreviousDefault(stream, token.TokenIndex) is { } previousWord
                  && directed.CobolWords.DirectingStatementSynonymOf(WrittenSource.Of(previousWord)) is not null)
             && (at.PeriodIsMissingBeforeTheEntrySlot || at.PeriodIsMissingBeforeAnAreaAOpening
                 || expected?.Contains(CobolLexer.DOT) == true && at.APeriodLetsTheSentenceFollow()))
@@ -2325,7 +2325,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 var token = stream.Get(index);
                 if (token.Type is TokenConstants.EOF or CobolLexer.DOT || !Consume(token.Type)) return false;
                 if (Takes(CobolLexer.CONTINUE)) return Consume(CobolLexer.CONTINUE);
-                if (NextDefault(stream, ref index) is null) return false;
+                if (TokenSpan.NextDefault(stream, index) is not { Type: not TokenConstants.EOF } next) return false;
+                index = next.TokenIndex;
             }
             return false;
         }
@@ -2367,8 +2368,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             for (var at = first; at.TokenIndex != token.TokenIndex; )
             {
                 if (at.TokenIndex > token.TokenIndex || at.Type == TokenConstants.EOF) return null;
-                int index = at.TokenIndex;
-                if (NextDefault(stream, ref index) is not { } next) return null;
+                if (TokenSpan.NextDefault(stream, at.TokenIndex) is not { Type: not TokenConstants.EOF } next) return null;
                 walk.startIndex = next.TokenIndex;   // the closure after `at` precedes `next`: its predicates are next's
                 if (!walk.Consume(at.Type)) return null;
                 at = next;
@@ -2874,12 +2874,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private static bool IsEmptyInlineArgumentList(ITokenStream stream, IToken token)
     {
         var open = token.Type == CobolLexer.LPAREN ? token
-            : token.Type == CobolLexer.RPAREN ? PreviousDefault(stream, token.TokenIndex) : null;
-        if (open?.Type != CobolLexer.LPAREN || NextDefault(stream, open.TokenIndex)?.Type != CobolLexer.RPAREN)
+            : token.Type == CobolLexer.RPAREN ? TokenSpan.PreviousDefault(stream, token.TokenIndex) : null;
+        if (open?.Type != CobolLexer.LPAREN || TokenSpan.NextDefault(stream, open.TokenIndex)?.Type != CobolLexer.RPAREN)
             return false;
-        var name = PreviousDefault(stream, open.TokenIndex);
+        var name = TokenSpan.PreviousDefault(stream, open.TokenIndex);
         return name is not null && name.Type is not (CobolLexer.LPAREN or CobolLexer.RPAREN)
-            && PreviousDefault(stream, name.TokenIndex)?.Type == CobolLexer.COLONCOLON;
+            && TokenSpan.PreviousDefault(stream, name.TokenIndex)?.Type == CobolLexer.COLONCOLON;
     }
 
     // ── The CORRESPONDING formats' one receiving item (kb/Work PB6096) ──
@@ -2906,7 +2906,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                         => ("SUBTRACT", "FROM", "§1985:VI.6.26.2", "§2023:14.9.44.2"),
                     _ => (null, null, null, null),
                 };
-                if (verb is not null && d.Stop is { } stop && NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
+                if (verb is not null && d.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
                     return $"{verb} CORRESPONDING names exactly one receiving item: Format "
                         + (verb == "MOVE" ? "2" : "3") + $" is '{verb} {{ CORRESPONDING | CORR }} identifier {joiner} identifier' and no "
                         + "ellipsis follows the receiving identifier (" + CiteRuleAt(recognizer, y1985!, later!) + "), so "
@@ -2949,7 +2949,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
 
         bool notAtEnd = token.Type == CobolLexer.NOT ? IsAtEndAhead(stream, token.TokenIndex + 1)
             : token.Type is CobolLexer.AT or CobolLexer.END
-              && PreviousDefault(stream, token.TokenIndex)?.Type == CobolLexer.NOT
+              && TokenSpan.PreviousDefault(stream, token.TokenIndex)?.Type == CobolLexer.NOT
               && IsAtEndAhead(stream, token.TokenIndex);
         // "No WHEN phrase yet" is asked of the WHEN TOKEN, not of the clause context: single-token insertion
         // reports a missing WHEN from INSIDE the just-entered (Format-2) WHEN clause, whose context already exists.
@@ -2975,7 +2975,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             for (var c = ctx; c is not null; c = c.Parent as ParserRuleContext)
                 for (var d = LastWrittenRuleChild(c); d is not null; d = LastWrittenRuleChild(d))
                     if (d is CobolParserCore.SearchAllStatementContext sa && sa.Stop is { } stop
-                        && NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
+                        && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
                         return "SEARCH ALL with a second WHEN phrase: Format 2 prints exactly ONE WHEN phrase — its "
                             + "ellipsis sits on the [ AND … ] bracket, not on the WHEN brace ("
                             + CiteRuleAt(recognizer, "§1985:VI.6.22.2, with §1985:IV.2.1.5", "§2023:14.9.37.2, with §2023:5.2.7")
@@ -3023,7 +3023,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                         CobolParserCore.DisplayUponContext u => ("DISPLAY … UPON", ("§1985:VI.6.10.2", "§2023:14.9.11.2 Format 1"), u.cobolWord()),
                         _ => (null, default, null),
                     };
-                    if (word?.Stop is { } stop && NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
+                    if (word?.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
                         return MnemonicNameSlot.SuffixMessage(slot!, WrittenSource.Of(word), format.Item1, format.Item2,
                             (y1985, later) => CiteAt(recognizer, y1985, later));
                 }
@@ -3033,16 +3033,16 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             {
                 // SET word … <suffix> … TO {ON | OFF}: the first suffix names its word; the list must end at TO ON/OFF.
                 IToken? suffixed = null;
-                for (var t = NextDefault(stream, set.Start.TokenIndex); t is not null; t = NextDefault(stream, t.TokenIndex))
+                for (var t = TokenSpan.NextDefault(stream, set.Start.TokenIndex); t is not null; t = TokenSpan.NextDefault(stream, t.TokenIndex))
                 {
                     if (t.Type is CobolLexer.DOT or TokenConstants.EOF) return null;
                     if (t.Type == CobolLexer.TO)
-                        return suffixed is not null && NextDefault(stream, t.TokenIndex)?.Type is CobolLexer.ON or CobolLexer.OFF
+                        return suffixed is not null && TokenSpan.NextDefault(stream, t.TokenIndex)?.Type is CobolLexer.ON or CobolLexer.OFF
                             ? MnemonicNameSlot.SuffixMessage("SET … TO ON/OFF", WrittenSource.Of(suffixed), "§1985:VI.6.23.2 Format 3",
                                 "§2023:14.9.39.2 Format 3", (y1985, later) => CiteAt(recognizer, y1985, later))
                             : null;
                     if (suffixed is null && IsMnemonicSuffixStart(t.Type))
-                        suffixed = PreviousDefault(stream, t.TokenIndex);
+                        suffixed = TokenSpan.PreviousDefault(stream, t.TokenIndex);
                 }
                 return null;
             }
@@ -3057,25 +3057,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// <summary>True when the default-channel tokens from <paramref name="index"/> spell <c>[AT] END</c>.</summary>
     private static bool IsAtEndAhead(ITokenStream stream, int index)
     {
-        var t = GetToken(stream, index);
-        while (t is not null && t.Channel != TokenConstants.DefaultChannel) t = GetToken(stream, t.TokenIndex + 1);
-        if (t?.Type == CobolLexer.AT) t = NextDefault(stream, t.TokenIndex);
+        var t = TokenSpan.NextDefault(stream, index - 1);   // the token at index, or the first default-channel one after it
+        if (t?.Type == CobolLexer.AT) t = TokenSpan.NextDefault(stream, t.TokenIndex);
         return t?.Type == CobolLexer.END;
     }
 
-    private static IToken? NextDefault(ITokenStream stream, int index)
-    {
-        for (var t = GetToken(stream, index + 1); t is not null; t = GetToken(stream, t.TokenIndex + 1))
-            if (t.Channel == TokenConstants.DefaultChannel) return t;
-        return null;
-    }
-
-    private static IToken? PreviousDefault(ITokenStream stream, int index)
-    {
-        for (var t = GetToken(stream, index - 1); t is not null; t = GetToken(stream, t.TokenIndex - 1))
-            if (t.Channel == TokenConstants.DefaultChannel) return t;
-        return null;
-    }
 
     /// <summary>The LAST child when it is a rule context; null when it is a token (nothing to the right of a token
     /// can be a just-completed statement). Shared with ConditionalPhraseAssociation.UnownedPhraseMessage.</summary>
@@ -3359,14 +3345,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         IToken? next = token;
         if (token.Type is CobolLexer.IS or CobolLexer.NOT)
         {
-            int i = token.TokenIndex;
-            do next = NextDefault(stream, ref i);
+            do next = TokenSpan.NextDefault(stream, next.TokenIndex) is { Type: not TokenConstants.EOF } word ? word : null;
             while (next is not null && next.Type is CobolLexer.IS or CobolLexer.NOT);
         }
         else
         {
-            int j = token.TokenIndex;
-            if (PreviousDefault(stream, ref j) is not { Type: CobolLexer.IS or CobolLexer.NOT }) return null;
+            if (TokenSpan.PreviousDefault(stream, token.TokenIndex) is not { Type: CobolLexer.IS or CobolLexer.NOT }) return null;
         }
         if (next is null || next.Type == CobolLexer.ZERO || !zeroFamily.Contains(next.Type)) return null;
         return $"The sign condition's general format requires the keyword ZERO here, and "
@@ -3379,26 +3363,6 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             + " To compare against the figurative constant, write a relation condition: '= ZEROS'.";
     }
 
-    private static IToken? PreviousDefault(ITokenStream stream, ref int index)
-    {
-        while (--index >= 0)
-        {
-            var t = stream.Get(index);
-            if (t.Channel == Lexer.DefaultTokenChannel) return t;
-        }
-        return null;
-    }
-
-    private static IToken? NextDefault(ITokenStream stream, ref int index)
-    {
-        while (++index < stream.Size)
-        {
-            var t = stream.Get(index);
-            if (t.Type == TokenConstants.EOF) return null;
-            if (t.Channel == Lexer.DefaultTokenChannel) return t;
-        }
-        return null;
-    }
 
     /// <summary>⛔ THE PARSE AT THE OFFENDING TOKEN — what every hint that infers a cause from parser state reads
     /// (kb/Work PB3832). Every report but a failed adaptive prediction's stands AT its token, and there the parser's own
@@ -3486,7 +3450,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         {
             var stream = (ITokenStream)_recognizer.InputStream;
             if (ClosedJustBefore() is not var (closed, _, walk) || !walk.Consume(Token.Type)) return null;
-            for (int next = Token.TokenIndex; NextDefault(stream, ref next) is { } t; )
+            for (var t = TokenSpan.NextDefault(stream, Token.TokenIndex); t is { Type: not TokenConstants.EOF }; t = TokenSpan.NextDefault(stream, t.TokenIndex))
             {
                 if (!walk.Takes(t.Type)) return new(_recognizer, t, walk, closed);
                 if (t.Type == CobolLexer.DOT || !walk.Consume(t.Type)) break;
@@ -3502,8 +3466,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         private (ParserRuleContext Closed, int Previous, ResimulationWalk Walk)? ClosedJustBefore()
         {
             if (!ParserIsThere || PredictionFailedAt || Token.Type == TokenConstants.EOF) return null;
-            int i = Token.TokenIndex;
-            return PreviousDefault((ITokenStream)_recognizer.InputStream, ref i) is { } previous
+            return TokenSpan.PreviousDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex) is { } previous
                    && LastClosedConstruct(_recognizer.Context as ParserRuleContext, previous.TokenIndex) is { } closed
                    && ResimulationWalk.Over(_recognizer, closed) is { } walk
                 ? (closed, previous.TokenIndex, walk)
@@ -3533,8 +3496,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 if (_recognizer.Context is ParserRuleContext inside && ClosedFormats.IsErrorProduction(inside.RuleIndex))
                     return inside.ChildCount > 0 ? inside : null;
                 // The production is a child of its list's alternative (`dataDescriptionClause`), the last thing the list wrote.
-                int i = Token.TokenIndex;
-                if (PreviousDefault((ITokenStream)_recognizer.InputStream, ref i) is not { } previous) return null;
+                if (TokenSpan.PreviousDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex) is not { } previous) return null;
                 for (var c = LastClosedConstruct(_recognizer.Context as ParserRuleContext, previous.TokenIndex); c is not null;
                      c = LastRuleChild(c))
                     if (ClosedFormats.IsErrorProduction(c.RuleIndex)) return c.Stop?.TokenIndex == previous.TokenIndex ? c : null;
@@ -3595,7 +3557,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         public bool NameLetsTheSourceContinue()
         {
             if (!WalkAfterTheName(out var walk)) return false;
-            var next = NextDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex);
+            var next = TokenSpan.NextDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex);
             return next is not { Type: not TokenConstants.EOF } || walk.Takes(next.Type);
         }
 
@@ -3612,7 +3574,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             if (!WalkAfterTheName(out var walk)) return 0;
             var stream = (ITokenStream)_recognizer.InputStream;
             int reach = 1;
-            for (var next = NextDefault(stream, Token.TokenIndex); next is { Type: not TokenConstants.EOF }; next = NextDefault(stream, next.TokenIndex))
+            for (var next = TokenSpan.NextDefault(stream, Token.TokenIndex); next is { Type: not TokenConstants.EOF }; next = TokenSpan.NextDefault(stream, next.TokenIndex))
             {
                 if (next.Type == CobolLexer.DOT) return walk.Takes(CobolLexer.DOT) ? int.MaxValue : reach;
                 if (!walk.Consume(next.Type)) return reach;
@@ -3709,7 +3671,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         /// <see cref="APeriodLetsTheSentenceFollow"/>.</summary>
         public bool PeriodIsMissingBeforeTheEntrySlot
             => _periodIsMissingBeforeTheEntrySlot ??= FollowsALevelNumber && Walk is { } walk
-               && NextDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex) is { } next
+               && TokenSpan.NextDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex) is { } next
                && walk.TakesAll([CobolLexer.DOT, Token.Type, next.Type]);
 
         private bool? _periodIsMissingBeforeTheEntrySlot;
@@ -3748,7 +3710,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         /// has an entry that prints a level-number and an optional name open
         /// (<see cref="ClosedFormats.LevelNumberEntryRules"/>), kb/Work PB4788.</summary>
         public bool FollowsALevelNumber
-            => _followsALevelNumber ??= !CarriedForward && PreviousDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex) is { } previous
+            => _followsALevelNumber ??= !CarriedForward && TokenSpan.PreviousDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex) is { } previous
                && (ClosedFormats.EntryAwaitingItsName(_recognizer.Context) is { } entry
                    ? previous.TokenIndex == entry.LevelNumber?.TokenIndex
                    : previous.Type == CobolLexer.INTEGERLIT && ParserTokenIndex == previous.TokenIndex
@@ -3770,8 +3732,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             get
             {
                 var stream = (ITokenStream)_recognizer.InputStream;
-                if (CobolParserCoreBase.ClosesAHeader(Token.Type)) return PreviousDefault(stream, Token.TokenIndex) ?? Token;
-                return NextDefault(stream, Token.TokenIndex) is { } next && CobolParserCoreBase.ClosesAHeader(next.Type) ? Token : null;
+                if (CobolParserCoreBase.ClosesAHeader(Token.Type)) return TokenSpan.PreviousDefault(stream, Token.TokenIndex) ?? Token;
+                return TokenSpan.NextDefault(stream, Token.TokenIndex) is { } next && CobolParserCoreBase.ClosesAHeader(next.Type) ? Token : null;
             }
         }
 
@@ -3791,7 +3753,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             if (ClosedFormats.OwnerName(_recognizer.Context) is { } attached) return attached;
             if (CarriedForward || ClosedFormats.EntryAwaitingItsName(_recognizer.Context) is not { Entry: CobolParserCore.DataDescriptionEntryContext, LevelNumber: { } levelNumber })
                 return null;
-            return NextDefault((ITokenStream)_recognizer.InputStream, levelNumber.TokenIndex) is { } written
+            return TokenSpan.NextDefault((ITokenStream)_recognizer.InputStream, levelNumber.TokenIndex) is { } written
                    && written.TokenIndex < Token.TokenIndex && ParserTokenIndex <= written.TokenIndex
                    && ClosedFormats.EntryNameOnlyWords(_recognizer.Atn).Contains(written.Type)
                 ? WrittenSource.Of(written)
@@ -3831,8 +3793,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         public bool SentenceMayBeginAt()
         {
             var stream = (ITokenStream)_recognizer.InputStream;
-            int at = Token.TokenIndex;
-            if (PreviousDefault(stream, ref at) is not { Type: CobolLexer.DOT } period) return false;
+            if (TokenSpan.PreviousDefault(stream, Token.TokenIndex) is not { } period || !TokenSpan.EndsSentence(period)) return false;
             ParserRuleContext? owner = null;
             for (var c = _recognizer.Context; c is not null; c = LastRuleChild(c))
                 if (c.Stop?.TokenIndex == period.TokenIndex) owner = c;
@@ -3863,8 +3824,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         {
             if (Walk is not { } walk || Token.Type == TokenConstants.EOF) return false;
             var stream = (ITokenStream)_recognizer.InputStream;
-            int i = Token.TokenIndex;
-            var before = PreviousDefault(stream, ref i);
+            var before = TokenSpan.PreviousDefault(stream, Token.TokenIndex);
             if (before is { Type: CobolLexer.IDENTIFIER } && !CobolCharacterRepertoire.IsWordAtSomeEdition(CobolWordRule.WrittenText(before)))
                 return false;
             var sentence = SentenceTypesFrom(stream, Token);
@@ -3880,10 +3840,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         private static int[] SentenceTypesFrom(ITokenStream stream, IToken first)
         {
             var types = new List<int> { first.Type };
-            int index = first.TokenIndex;
-            while (types.Last() != CobolLexer.DOT && !CobolParserCoreBase.ClosesAHeader(types.Last())
-                   && types.Count < MaxResimulatedTokens && NextDefault(stream, ref index) is { } next)
-                types.Add(next.Type);
+            for (var next = first; types[^1] != CobolLexer.DOT && !CobolParserCoreBase.ClosesAHeader(types[^1])
+                   && types.Count < MaxResimulatedTokens
+                   && TokenSpan.NextDefault(stream, next.TokenIndex) is { Type: not TokenConstants.EOF } following; next = following)
+                types.Add(following.Type);
             return [.. types];
         }
 
