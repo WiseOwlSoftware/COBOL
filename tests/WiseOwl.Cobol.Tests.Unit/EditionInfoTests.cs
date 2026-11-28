@@ -93,6 +93,34 @@ public sealed class EditionInfoTests
         Assert.Equal(from2014, e.CiteRuleFrom2014("§2014:11.3.2 SR9", "§2023:11.3.3 SR9"));
     }
 
+    /// <summary>kb/Work PB6219: a construct COBOL-2014 removed cites its own rule at COBOL-85 and COBOL-2002, and at COBOL-2014 and
+    /// COBOL-2023, whose texts no longer state it, the 2014 text that records the removal (the PADDING CHARACTER clause's
+    /// §2014:E.2 item 19) — never the COBOL-2002 rule as though it still governed; the plain form carries no "ISO" lead-in.</summary>
+    [Theory]
+    [InlineData(85, "§1985:VII.2.7.4 GR6")]
+    [InlineData(2002, "ISO §2002:12.3.4.3 GR1h")]
+    [InlineData(2014, "ISO §2014:E.2 item 19")]
+    [InlineData(2023, "ISO §2014:E.2 item 19")]
+    public void CiteRuleRemoved2014_NamesTheRuleWhileTheEditionStatesItAndTheRemovalAfter(int year, string expected)
+    {
+        var e = EditionInfo.Of(year);
+        Assert.Equal(expected, e.CiteRuleRemoved2014("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h", "§2014:E.2 item 19"));
+        Assert.Equal(expected.Replace("ISO ", ""), e.CiteRemoved2014("§1985:VII.2.7.4 GR6", "§2002:12.3.4.3 GR1h", "§2014:E.2 item 19"));
+    }
+
+    /// <summary>kb/Work PB6219: <c>CiteFrom2014</c> is <c>CiteRuleFrom2014</c> without the lead-in, so the two agree at every edition.</summary>
+    [Theory]
+    [InlineData(85, "§2014:14.9.4.2 SR14")]
+    [InlineData(2002, "§2014:14.9.4.2 SR14")]
+    [InlineData(2014, "§2014:14.9.4.2 SR14")]
+    [InlineData(2023, "§2023:14.9.4.3 SR14")]
+    public void CiteFrom2014_IsTheIntroducingEditionsRuleForTheEarlierOnes(int year, string expected)
+    {
+        var e = EditionInfo.Of(year);
+        Assert.Equal(expected, e.CiteFrom2014("§2014:14.9.4.2 SR14", "§2023:14.9.4.3 SR14"));
+        Assert.Equal(EditionInfo.Designated(expected), e.CiteRuleFrom2014("§2014:14.9.4.2 SR14", "§2023:14.9.4.3 SR14"));
+    }
+
     [Fact]
     public void EditionDiagnostic_And_Sink_CarryTheStructuredValue()
     {
