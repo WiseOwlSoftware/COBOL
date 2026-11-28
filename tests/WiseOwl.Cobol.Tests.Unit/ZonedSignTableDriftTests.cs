@@ -19,6 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// convention added to <see cref="SignEncoding"/> is checked the moment it exists rather than the day somebody
 /// remembers to widen a test.</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class ZonedSignTableDriftTests
 {
     private static SignEncoding[] All => Enum.GetValues<SignEncoding>();
@@ -158,5 +159,27 @@ public sealed class ZonedSignTableDriftTests
     {
         Assert.Equal([.. All.Select(e => e.ToString().ToLowerInvariant())], ZonedSign.OptionSpellings);
         foreach (string s in ZonedSign.OptionSpellings) Assert.True(ZonedSign.TryParseOption(s, out _));
+    }
+
+    /// <summary>⛔ NO OTHER RUNTIME FILE SPELLS AN OVER-PUNCH TABLE (kb/Work PB6248). The overlapping MOVE kept its own copy
+    /// of the IBM table and wrote the ASCII one as arithmetic, which this class could not see: a third convention would have
+    /// been read and punched there as ASCII. Every table's punched characters (a positive table that is the plain digits
+    /// punches nothing) are looked for, as a string literal's content, in every runtime source file but ZonedSign's.</summary>
+    [Fact]
+    public void NoOtherRuntimeFile_SpellsAnOverPunchTable()
+    {
+        var spelled = All.Select(ZonedSign.Table)
+            .SelectMany(t => new[] { t.Positive, t.Negative })
+            .Where(s => s != "0123456789")
+            .ToArray();
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Runtime"), "*.cs", SearchOption.AllDirectories))
+        {
+            if (Path.GetFileName(file) is "ZonedSign.cs" || file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
+            string text = File.ReadAllText(file);
+            foreach (string table in spelled)
+                Assert.False(text.Contains(table, StringComparison.Ordinal),
+                    $"{Path.GetFileName(file)} spells the over-punch table \"{table}\". ZonedSign is the one place a table is "
+                    + "written; read it through ZonedSign.Table / Punch / TryUnpunch (kb/Work PB803, PB6248).");
+        }
     }
 }

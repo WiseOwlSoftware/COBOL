@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///     callee whose formals cover each byte form, sign arrangement, width class and crossing arm a Format 1 CALL can
 ///     pass, compiled by THIS compiler; the hash reads the boundary's compiler-side decisions in the emitted code — each
 ///     argument's <c>CobolArg</c> (the crossing arm, carrier type and description it carries), the callee's formal
-///     adapters (<c>FormalCrossing</c>, <c>FormalCarrierType</c>), the registered formals and RETURNING item
+///     adapters (<c>ActivationCrossing.Of</c>, <c>FormalCarrierType</c>), the registered formals and RETURNING item
 ///     (<c>RegisteredFormal</c> / <c>RegisteredReturning</c>) and every profile and group atom array they name.</item>
 /// </list>
 /// ⛔ The pin is a FILE nobody edits, <c>src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin</c> (kb/Work PB3610): this class MEASURES the
@@ -237,7 +237,7 @@ public sealed class RuntimeAbiPinDriftTests
         foreach (var call in root.DescendantNodes().OfType<InvocationExpressionSyntax>()
                      .Where(i => i.Expression.ToString() is "ProgramRegistry.CallProgram" or "ProgramRegistry.Register"))
             yield return Tokens(call);
-        // The callee's formal adapters: how each formal is carried and landed (FormalCrossing / FormalCarrierType).
+        // The callee's formal adapters: how each formal is carried and landed (ActivationCrossing.Of / FormalCarrierType).
         foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                      .Where(m => m.Identifier.Text == "Call" && m.ParameterList.Parameters.Count == 2))
             yield return Tokens(method);
