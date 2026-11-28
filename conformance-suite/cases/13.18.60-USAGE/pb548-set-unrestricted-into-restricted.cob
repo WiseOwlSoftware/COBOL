@@ -5,7 +5,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB548 - THE THIRD ARM of SET Format 7. `SET P TO R`, a plain pointer-item sender, reaches
-      *> the binder through setToValueStatement (SetBinder.BindSetPointer), not setAddressStatement
+      *> the binder through setToValueStatement (SetPointerBinder.BindSetPointer), not setAddressStatement
       *> (PtrBinder.BindSetAddress), and it used to check only the operands' CATEGORY: the unrestricted
       *> address in R was stored into the restricted P, and `SET ADDRESS OF L TO P` then described the
       *> first four characters of the PIC X(8) item C as type TT.

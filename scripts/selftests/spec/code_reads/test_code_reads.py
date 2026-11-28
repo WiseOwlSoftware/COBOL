@@ -688,6 +688,56 @@ def case_25_the_landing_check_passes_a_carried_reread_of_the_new_text_and_a_chan
                          lambda y, r, v: base_ctx), 0)
 
 
+#: The binder's code after a change that MOVES `BindEntry` to `Moved.cs` and leaves the call behind (kb/Work PB6212: PB2314 moved
+#: `BindSetCondition` out of `SetBinder.cs`, which still calls it).
+CALL_ONLY = ("namespace WiseOwl.Cobol.Binding;\n// OnlyInAComment\npublic sealed partial class DataBinder\n{\n"
+             "    internal void Run() { BindEntry(); }\n}\n")
+MOVED_FILE = "src/WiseOwl.Cobol.Compiler/Binding/Moved.cs"
+MOVED = "namespace WiseOwl.Cobol.Binding;\npublic sealed class Moved\n{\n    internal void BindEntry() { }\n}\n"
+
+
+def case_26_a_member_moved_out_of_its_file_whose_caller_stayed_is_a_move(expect):
+    """kb/Work PB6212: `symbol_resolves` finds a CALL of the member in the file it left, so the landing check judged the read
+    unmoved; `location_moved` asks whether the base DECLARED the member there and the head only mentions it."""
+    repo, ctx, records, base, _ = _moving_change()
+    repo.commit("the change moves the member to another file; the call stays", {F.CODE_FILE: CALL_ONLY, MOVED_FILE: MOVED})
+    head = repo.git("rev-parse", "HEAD").strip()
+    with C.pins_open(repo.path) as pins:
+        at_head, at_base = pins.at(head), pins.at(base)
+        expect("the resolving predicate still finds the call (the defect: nothing red said the member left)",
+               at_head.symbol_resolves(F.CODE_FILE, "BindEntry"))
+        expect("the declaring predicate does not: the head's file only calls it", not at_head.symbol_declared(F.CODE_FILE, "BindEntry"))
+        expect("the base's file declared it", at_base.symbol_declared(F.CODE_FILE, "BindEntry"))
+        expect("a dotted name is declared as it always was", at_base.symbol_declared(F.CODE_FILE, "DataBinder.BindEntry")
+               and not at_head.symbol_declared(F.CODE_FILE, "DataBinder.BindEntry"))
+        got = C.code_location.location_moved(F.LOCATION, at_head, at_base, ctx.schema.code_location_re,
+                                             C.code_location.document_kinds())
+        expect("the member moved: declared at the base, only called at the head, the reason says so",
+               got is not None and "'BindEntry' is declared in that file" in got and "only mentioned" in got, str(got))
+        moved = C.moved_by(ctx, records, at_head, at_base)
+        expect.equal("moved_by names each read whose entry the change moved out of its file",
+                     [(r.rule_id, len(r.moved)) for r in moved], [(F.GR8, 1), (F.GR12, 1)])
+
+
+def case_27_a_location_the_base_only_mentioned_is_never_a_move(expect):
+    """kb/Work PB6212: only an entry the base DECLARED can be moved out of its file. One the base only called (a read may cite
+    the file that USES a name) or anchors in a string stays resolved while the file keeps mentioning it, and an entry the base
+    did not resolve moved before the change."""
+    repo, ctx, records, base, _ = _moving_change()
+    kinds, pattern = C.code_location.document_kinds(), ctx.schema.code_location_re
+    with C.pins_open(repo.path) as pins:
+        calls = pins.at(base)
+        mentions = C.code_location.Tree(lambda p: {F.CODE_FILE: CALL_ONLY}.get(p), "a tree whose file only calls the member")
+        expect.equal("a call site at the base and at the head is no move",
+                     C.code_location.location_moved(F.LOCATION, mentions, mentions, pattern, kinds), None)
+        expect.equal("an entry the base did not resolve moved before: not this change's",
+                     C.code_location.location_moved(F.LOCATION.replace("BindEntry", "NoSuchMember"), mentions, calls, pattern, kinds), None)
+        expect.equal("a bare path is no symbol, so no move", C.code_location.location_moved(F.CODE_FILE, mentions, calls, pattern, kinds), None)
+        anchor = C.code_location.Tree(lambda p: {"a/Anchors.cs": 'class A { const string Id = "listing-directive-2002"; }'}.get(p), "x")
+        expect.equal("a string-literal anchor is not declared, and that is no move while it stays",
+                     C.code_location.location_moved("a/Anchors.cs#listing-directive-2002", anchor, anchor, pattern, kinds), None)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
