@@ -35,6 +35,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// case red with the original CS1503.
 /// </para>
 /// </remarks>
+[Trait("Sweep", "tree")]
 public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
 {
     /// <summary>Every <see cref="PicCategory"/>, so the population is the model's and not a copy of it.</summary>
@@ -154,7 +155,6 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
     /// READ (a switch arm, an <c>is</c> test); the one other producer is the unresolvable non-resident formal's character
     /// arm, a policy that stages the existing loud rather than a classification.</summary>
     [Fact]
-    [Trait("Sweep", "tree")]
     public void EveryCrossingForm_IsProducedByTheOneClassifier()
     {
         var produced = new System.Text.RegularExpressions.Regex(@"(\?|:|=>|\breturn|[^=!<>]=)\s*CallCrossing\.\w+(?!\s*(=>|\bor\b))");

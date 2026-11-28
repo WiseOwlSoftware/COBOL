@@ -19,6 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// convention added to <see cref="SignEncoding"/> is checked the moment it exists rather than the day somebody
 /// remembers to widen a test.</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class ZonedSignTableDriftTests
 {
     private static SignEncoding[] All => Enum.GetValues<SignEncoding>();
@@ -165,7 +166,6 @@ public sealed class ZonedSignTableDriftTests
     /// been read and punched there as ASCII. Every table's punched characters (a positive table that is the plain digits
     /// punches nothing) are looked for, as a string literal's content, in every runtime source file but ZonedSign's.</summary>
     [Fact]
-    [Trait("Sweep", "tree")]
     public void NoOtherRuntimeFile_SpellsAnOverPunchTable()
     {
         var spelled = All.Select(ZonedSign.Table)
