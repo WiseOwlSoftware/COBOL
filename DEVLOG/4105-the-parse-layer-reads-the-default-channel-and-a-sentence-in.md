@@ -1,4 +1,4 @@
-## The parse layer reads the default channel and a sentence in one place, its screens report one typed shape, and CA1508 is off
+## Entry 4105 — 2026-11-28 12:44 PST — The parse layer reads the default channel and a sentence in one place, its screens report one typed shape, and CA1508 is off
 
 Wave 20262184 group H, four R2 findings of the PB1754 review on the parse layer and the analyzer configuration.
 
@@ -35,3 +35,4 @@ reporting.
 
 Tests: BoolExprAheadBoundaryDriftTests, TokenSpanDriftTests, ScreenReportingDriftTests. No inventory row moves (each note is a
 behavior-neutral restructuring, `closes_rows: []`). No diagnostic code allocated.
+
