@@ -541,24 +541,41 @@ internal static class OoExpansion
 
     private static string SlotKind(Core.CobolWordContext w) => SlotOf(w) ?? "name";
 
+    /// <summary>⛔ THE GRAMMAR RULES THAT DECLARE A USER-DEFINED WORD A CLASS OR INTERFACE DEFINITION'S ENTRIES MAY WRITE, each with the
+    /// type of user-defined word it declares (§2023:8.3.2.2) — the one table <see cref="SlotOf"/> reads (kb/Work PB6237). A
+    /// parameter-name written in one of them breaks §2023:11.3.4 GR6 / §2023:11.6.4 GR4. The grammar marks every position that
+    /// DEFINES a word with a <c>def</c>-prefixed label (<c>defIndexNameList1=indexNameList</c>); <c>OoExpansionDeclarationSlotDriftTests</c>
+    /// holds this table total over every such label that names a name rule, so a rule added to the grammar cannot be missed
+    /// again (an index-name was, since the table was a hand-written list). A word is declared in a source element of its own
+    /// class definition only through the rules a REPOSITORY paragraph or SPECIAL-NAMES paragraph write, which the
+    /// §2023:8.3.2.2 census of the class definition's element already refuses beside the formal (kb/Work PB3154); the
+    /// factory, object and method elements are separate source elements (§2023:8.4.6.1), where this table is the only screen.</summary>
+    internal static readonly IReadOnlyDictionary<Type, string> DeclarationSlots = new Dictionary<Type, string>
+    {
+        [typeof(Core.DataNameContext)] = "data-name",
+        [typeof(Core.ConditionNameContext)] = "condition-name",
+        [typeof(Core.IndexNameListContext)] = "index-name",
+        [typeof(Core.ParagraphNameContext)] = "paragraph-name",
+        [typeof(Core.SectionNameContext)] = "section-name",
+        [typeof(Core.MethodNameContext)] = "method-name",
+        [typeof(Core.FileNameContext)] = "file-name",
+        [typeof(Core.ReportNameContext)] = "report-name",
+        [typeof(Core.PropertyNameContext)] = "property-name",
+        [typeof(Core.CdNameContext)] = "cd-name",
+        [typeof(Core.RecordKeyNameContext)] = "record-key-name",
+    };
+
     /// <summary>The declaration slot a word stands in (walking the short name-rule chain above it), or null.</summary>
     private static string? SlotOf(Core.CobolWordContext w)
     {
         for (var p = w.Parent; p is not null && p is not Core.StatementContext; p = p.Parent)
-            switch (p)
-            {
-                case Core.DataNameContext d: return d.Parent is Core.ScreenDescriptionEntryContext ? "screen-name" : "data-name";
-                case Core.ConditionNameContext: return "condition-name";
-                case Core.ParagraphNameContext: return "paragraph-name";
-                case Core.SectionNameContext: return "section-name";
-                case Core.MethodNameContext: return "method-name";
-                case Core.FileNameContext: return "file-name";
-                case Core.ReportNameContext: return "report-name";
-                case Core.PropertyNameContext: return "property-name";
-                case Core.DataReferenceContext or Core.ClassNameContext or Core.InterfaceNameContext
-                    or Core.RepositoryEntryContext:
-                    return null;
-            }
+        {
+            if (p is Core.DataNameContext { Parent: Core.ScreenDescriptionEntryContext }) return "screen-name";
+            if (DeclarationSlots.TryGetValue(p.GetType(), out var slot)) return slot;
+            if (p is Core.DataReferenceContext or Core.ClassNameContext or Core.InterfaceNameContext
+                or Core.RepositoryEntryContext)
+                return null;
+        }
         return null;
     }
 
