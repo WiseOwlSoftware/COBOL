@@ -52,6 +52,12 @@ says another.
 Every spec's report path is in `coord.reports_dir()`, never under the wave's `scratch` (kb/Work PB2980): the enqueue unit
 and the branch survey read that one directory, and a report anywhere else is never landed.
 
+THE SPEC IS THE GROUP'S OWN (kb/Work PB6357 item 4): its notes, sites, report path, scratch, codes, stop files and an ORIENTATION the
+renderer computes (`orient.py` over the group's files, `orient_text`: each file's outline, the clauses it cites, its tests, what
+earlier implementers learned and its recent commits, so no implementer re-surveys the codebase: orientation was 46 % of every
+implementer's tokens). Every standing rule lives once in `.claude/agents/cobol-implementer.md`. `--no-orient` renders the placeholder
+instead (the planner's self-tests, which have no checkout of the submodule); a failed `orient.py` is an exit 1, never an empty block.
+
 A HOST-I-O GROUP RUNS CI'S LINUX LEGS AT ITS OWN GATE (kb/Work PB3381, MANDATORY-PRACTICES I8). A group whose file set
 (`group_claim`: its `file_set`, or, when that is empty, the set its notes declare) holds a file under HOST_IO
 (`src/WiseOwl.Cobol.Runtime/IO/`: the connectors, the keyed-store engine, the host file medium) is `host_io`, and its spec's
@@ -71,7 +77,8 @@ sys.path.insert(0, str(REPO / 'scripts' / 'spec'))
 import coord  # noqa: E402  (the one definition of the stop files and the reports directory)
 import dispatch_ledger  # noqa: E402  (record_dispatch: THE ledger writer, kb/Work PB3186)
 import inflight  # noqa: E402  (computed_file_set: THE computed file set; Claim, IndexPolicy)
-import mailbox  # noqa: E402  (account_lane: the lane that dispatches the wave, kb/Work PB4190)
+import mailbox  # noqa: E402
+import once_rule  # noqa: E402  (the sentence rule an embedded orientation is held to)  (account_lane: the lane that dispatches the wave, kb/Work PB4190)
 import reports  # noqa: E402  (load_reports: the reports that answer a ledger entry)
 import work  # noqa: E402  (the register: which notes are terminal)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[3] / "scripts"))  # scripts/, for standard_streams
@@ -110,6 +117,44 @@ LINUX_GATE = {
 }
 
 
+#: THE ORIENTATION a spec embeds (kb/Work PB6357 item 4): `orient.py` of the public skills, run over the group's files.
+ORIENT = REPO / 'tools' / 'claude-skills' / 'skills' / 'agent-fleet' / 'references' / 'orient.py'
+#: The longest orientation a spec embeds, in lines: the rest is one `orient.py` call away, named in the block's last line.
+ORIENT_LINES = 260
+NO_ORIENT = ('(no orientation computed for this render: run `python tools/claude-skills/skills/agent-fleet/references/orient.py '
+             '<the group\'s files>` yourself, once, before reading any source file.)')
+
+
+def orient_text(files, run=None):
+    """The orientation block of a spec: `orient.py` over the repository files of `files` that exist, its output with every
+    later copy of a sentence dropped (the once rule, check_practices PB3777: the learned lines of two notes repeat), capped
+    at ORIENT_LINES. `run(argv)` -> (exit status, text) defaults to the real process. Raises RuntimeError when orient.py
+    fails or is missing: a spec without its orientation sends the implementer to re-survey, so it is no silent default."""
+    present = [f for f in files if (REPO / f).is_file()]
+    if not present:
+        return '(the group names no existing file: its notes carry its sites.)'
+    if run is None:
+        if not ORIENT.is_file():
+            raise RuntimeError(f'{ORIENT} is missing: run `git submodule update --init tools/claude-skills`')
+
+        def run(argv):
+            p = subprocess.run(argv, cwd=REPO, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
+            return p.returncode, p.stdout + (p.stderr if p.returncode else '')
+    code, out = run([sys.executable, str(ORIENT), *present])
+    if code:
+        raise RuntimeError(f'orient.py exited {code}: {out.strip()[:300]}')
+    seen, kept = set(), []
+    for line in out.splitlines():
+        counted = [s for s in once_rule.sentences(line) if len(s) >= once_rule.SENTENCE_MIN and ' ' in s]
+        if counted and all(s in seen for s in counted):
+            continue
+        seen.update(counted)
+        kept.append(line.rstrip())
+    if len(kept) > ORIENT_LINES:
+        kept = kept[:ORIENT_LINES] + [f'(... cut at {ORIENT_LINES} lines: `orient.py <the file>` prints the rest.)']
+    return '\n'.join(kept)
+
+
 def host_io(files):
     """True when any file of `files` (repo-relative, either separator) lies under HOST_IO."""
     return any(f.replace('\\', '/').startswith(HOST_IO) for f in files)
@@ -124,15 +169,16 @@ def group_claim(g, claim_of):
     return claim_of(list(dict.fromkeys(PB.findall(g.get('notes', '')))))
 
 
-def render(cfg, g, files, tpl=None):
+def render(cfg, g, files, tpl=None, orient=None):
     """One group's spec: the template filled from the groups file `cfg`, the group `g` and its file set `files`
-    (group_claim's files: they decide the LINUX GATE paragraph) — the one render; the planner's self-test calls it too. Raises
-    KeyError naming a placeholder the inputs do not fill."""
+    (group_claim's files: they decide the LINUX GATE paragraph) — the one render; the planner's self-test calls it too. `orient`
+    is the group's orientation block (orient_text; NO_ORIENT when not given). Raises KeyError naming a placeholder the inputs do
+    not fill."""
     tpl = tpl if tpl is not None else TEMPLATE.read_text(encoding='utf-8')
     if not cfg.get('stop_file'):
         raise KeyError("stop_file (this fleet's own STOP-<scope>, kb/Work PB2483; plan_wave.py writes it)")
     pred = g.get('pred', '')
-    return tpl.format(wave=cfg['wave'], base=cfg['base'], S=str(cfg['scratch']), pred=(pred + '\n') if pred else '',
+    return tpl.format(orient=NO_ORIENT if orient is None else orient, wave=cfg['wave'], base=cfg['base'], S=str(cfg['scratch']), pred=(pred + '\n') if pred else '',
                       global_stop=str(coord.global_stop()), stop_file=cfg['stop_file'], reports=str(coord.reports_dir()),
                       turn_cap=coord.agent_turn_cap(IMPLEMENTER),
                       linux_gate=LINUX_GATE[host_io(files)], **{k: v for k, v in g.items() if k != 'pred'})
@@ -180,6 +226,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('groups', help='the groups file (groups.json)')
     ap.add_argument('--coord', help=f'coordination directory of the dispatch ledger (default ${coord.ENV} or {coord.DEFAULT})')
+    ap.add_argument('--no-orient', action='store_true', help='render the NO_ORIENT placeholder instead of running orient.py over '
+                    'each group\'s files (a test seam: a real dispatch embeds the orientation, kb/Work PB6357 item 4)')
     ap.add_argument('--no-record', action='store_true', help='render and check only, recording nothing in the dispatch '
                     'ledger: the planner\'s first pass, on PEEKED codes, before it reserves any (plan_wave.py, kb/Work PB3114)')
     a = ap.parse_args(argv)
@@ -202,10 +250,14 @@ def main(argv=None):
         return 2
     out = []
     for g in cfg['groups']:
+        files = sorted(group_claim(g, claim_of).files)
         try:
-            body = render(cfg, g, sorted(group_claim(g, claim_of).files), tpl)
+            body = render(cfg, g, files, tpl, None if a.no_orient else orient_text(files))
         except KeyError as e:
             print(f"{a.groups}: group {g.get('letter')}: no value for {e}")
+            return 1
+        except RuntimeError as e:
+            print(f"{a.groups}: group {g.get('letter')}: no orientation: {e}")
             return 1
         # Keyed on the FULL letter, lower-cased: the workflow opens msg-w<wave>-<letter.toLowerCase()>.txt, and a
         # multi-character letter (a dependency successor such as "V2") must not collide with another group's file.

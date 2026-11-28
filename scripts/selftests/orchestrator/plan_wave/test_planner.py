@@ -1075,14 +1075,14 @@ def case_056_the_review_lane_s_prompts_are_pinned_to(expect):
 def case_057_a_rendered_spec_s_turn_cap_is_the_implem(expect):
     global IMPL_CAP, spec0
     # 7c2. THE TURN CAP HAS ONE HOME (kb/Work PB3701). Expected from the rule: the implementer's cap is the `maxTurns` of
-    #      .claude/agents/cobol-implementer.md (the number the harness enforces); a rendered spec says exactly it, in both
-    #      places the template names it, and check_practices refuses a spec that says another, a statement elsewhere that
+    #      .claude/agents/cobol-implementer.md (the number the harness enforces); a rendered spec says exactly it, in the one
+    #      place the template names it (kb/Work PB6357 item 4 cut the second), and check_practices refuses a spec that says another, a statement elsewhere that
     #      differs from its role's maxTurns, a statement whose text is gone, and a spec template that types a number.
     IMPL_CAP = coord.agent_turn_cap("cobol-implementer")
     spec0 = (specs or [""])[0]
-    expect.equal("a rendered spec's turn cap is the implementer's maxTurns, at both places",
-          (f"\nTurn cap {IMPL_CAP} — at the cap" in spec0, f"of the {IMPL_CAP}-turn cap" in spec0, "{turn_cap}" in spec0),
-          (True, True, False))
+    expect.equal("a rendered spec's turn cap is the implementer's maxTurns, at its one place",
+          (f"\nTurn cap {IMPL_CAP} — at the cap" in spec0, spec0.count(f"{IMPL_CAP}"), "{turn_cap}" in spec0),
+          (True, 1, False))
     expect.equal("check_practices accepts a rendered spec whose Turn cap is the maxTurns",
           [m for m in check_practices.check(spec_file, [check_practices.RENDERED_TURN_CAP]) if "Turn cap" in m],
           [])
@@ -1105,14 +1105,15 @@ def case_059_a_rendered_spec_states_no_sentence_twice(expect):
 
 def case_060_and_the_sentence_this_test_repeats_is_on(expect):
     global twice
-    twice = "orientation (grep/read) was 46 % of every implementer's tokens in waves 45–57, re-deriving what earlier waves had already learned."
+    twice = ("Where the standard leaves a choice to the implementor, CLAUDE.md rule 1's precedence decides it (ISO → GnuCOBOL → "
+             "IBM/Micro Focus), and the owner's decision named below is the answer.")
     expect.equal("... and the sentence this test repeats is one the spec states", twice in " ".join(spec0.split()), True)
 
 
 def case_061_and_check_practices_refuses_a_spec_that(expect):
     spec_file.write_text(spec0 + "\n" + twice + "\n", encoding="utf-8", newline="\n")
     expect.equal("... and check_practices refuses a spec that states a sentence twice",
-          [m.startswith("PB3777: states twice: orientation") for m in check_practices.check(spec_file, []) if "PB3777" in m], [True])
+          [m.startswith("PB3777: states twice: Where the standard") for m in check_practices.check(spec_file, []) if "PB3777" in m], [True])
 
 
 def case_062_pb4005_a_one_file_group_s_spec_ends_the(expect):
@@ -3501,7 +3502,7 @@ def case_191_block(expect):
             return pw.main(["--wave", wave, "--budget-points", "3", "--no-branches", "--coord", str(C3114),
                             "--reports", str(TMP / "reports-3114"), "--clusters-json", str(C3114 / "clusters-open.json"),
                             "--half-clusters-json", str(C3114 / "clusters-half.json"), "--scratch", str(scratch),
-                            "--stop-file", str(stop)])
+                            "--stop-file", str(stop), "--no-orient"])
         finally:
             pw.plan, pw.MAKE_SPECS = saved_plan, saved_specs
 
@@ -3568,7 +3569,7 @@ def case_196_pb3114_d_make_dispatch_specs_py_records(expect):
                                             "requirements": {"PB1": ["a requirement no rendered spec carries (3114)"]}}]}),
                     encoding="utf-8", newline="\n")
     expect.equal("PB3114 (d): make_dispatch_specs.py records nothing when its practices check is RED",
-          (mds.main([str(gred), "--coord", str(C3114)]), coord.ledger_groups(C3114)), (1, []))
+          (mds.main([str(gred), "--coord", str(C3114), "--no-orient"]), coord.ledger_groups(C3114)), (1, []))
 
 
 def case_197_pb3528_two_split_branches_sharing_a_file(expect):

@@ -1,6 +1,6 @@
 # {PB} — implementer report (≤ 60 lines; the reviewer and a finisher read every line, so nothing decorative)
 
-**Status:** DONE | SPLIT | PAUSED | GATE-PENDING (+ `**Gate run:** <run directory>`, kb/Work PB3536) · **turns:** N of cap · **worktree:** `<path>` · **branch:** `<branch>` · **base:** `<sha>` · **HEAD:** `<sha>`
+**Status:** READY | DONE | SPLIT | PAUSED | GATE-PENDING (+ `**Gate run:** <run directory>`, kb/Work PB3536). READY (kb/Work PB6357): your targeted tests and cheap audits are green, the whole-population gate has NOT run, and the branch waits for a train (`train.py`); DONE only when a pred told you to gate and it is GREEN · **turns:** N of cap · **worktree:** `<path>` · **branch:** `<branch>` · **base:** `<sha>` · **HEAD:** `<sha>`
 **diffstat:** `git diff --stat <base>..HEAD` last line · **codes used:** COBOL#### (unused ones returned: ####)
 
 (The branch reviewer adds `**Review:** CLEAN <reviewer> <head>` under the Status line through `review_findings.py stamp`
