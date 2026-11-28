@@ -334,7 +334,7 @@ build; there was a predicate that stopped short.
   (kb/Work PB5851; §2023:13.18.63.4 GR5, §1985:VI.5.15.6 GR3). The area of a group VALUE governs every physical field
   below it: a class rooted AT the VALUE group is seeded by the image lane from the group's own area
   (`ImageInitializer.ImageInitOf` → `GroupValueSlicer.AreaOf`), and a class rooted at a MEMBER takes the slice of the
-  area over that member from the ONE positional walk (`GroupValueSlicer.ComposedInit` → `SliceInit`/`SliceBitInit` →
+  area over that member from the ONE positional walk (`FieldInitializer.ComposedInit` → `SliceInit`/`SliceBitInit` →
   `MemberFromSlice`): a Tier-A canonical's typed field decodes its slice like any typed member, a Tier-B canonical's
   backing is seeded from it by `ImageInitializer.BackingSeedOver`, and every redefiner takes no slice (it overlays
   its target's positions, §2023:13.18.44.4 GR1). The walk is TOTAL when an area exists — a member it cannot place

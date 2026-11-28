@@ -318,8 +318,8 @@ copy itself.
 **⛔ THE CLASSIFICATION ASKS THE PLACE'S CODING, NOT ITS SHAPE (kb/Work PB1632).** A cell-backed area (BASED,
 EXTERNAL, or one whose ADDRESS OF is taken) renders every member as a `RedefViewPlace`, and a managed member's
 view carries the `SlotWindow` coding. That view IS the item's storage, not a redefinition of it.
-`CallEmitter.CallPlaceIsManaged` therefore admits `RedefViewPlace { Coding: SlotWindow }` beside the plain
-place, as `CallPlaceIsVarGroup` admits its own `VarGroupWindow` coding. Any other redefinition or
+`ActivationCrossing.Of(Place)` therefore crosses `RedefViewPlace { Coding: SlotWindow }` as the managed item it
+views, as it crosses a `VarGroupWindow` view as its variable-length group. Any other redefinition or
 reference-modification over a pointer stays excluded, because §2023:13.18.44.3 SR12/SR14 and §2023:8.4.3.3.3 SR1 bar both
 on conforming source. `PlaceRenderer.Read`/`Write` already render a slot window
 (`CobolPtr.SlotRead`/`SlotWrite`), so the Managed arm's snapshot and accessor carriers need no second rendering.
@@ -358,7 +358,10 @@ a group formal stays refused (§2023:14.8.2.2 SR2's MOVE), and a rule-2 activati
 same as for a MOVE statement”* (asked through `ParameterConformance.ContentConformanceReason`; kb/Work PB3101).
 
 ⛔ **The ACTIVATING and the ACTIVATED sides now read ONE classification**, `CallCrossing` +
-`CallEmitter.CrossingOf` / `ProgramEmitter.FormalCrossing`. They were two formulations of one rule — a caller
+`ActivationCrossing.Of` in the binding model (kb/Work PB6288: one function over an item and the storage it crosses
+from, for a CALL or INVOKE argument place, a carrier-resident formal's own storage and a host entry's detached image
+storage, `CrossingStorage.HostImage`; it replaced `CallEmitter.CrossingOf`, `ProgramEmitter.FormalCrossing` and
+`HostEntryEmitter.Crossing`, three classifiers over three inputs). They were two formulations of one rule — a caller
 chain of three place predicates and a callee `bool isNum` — and the callee's had only two arms, so a
 `USAGE POINTER` formal was declared `ManagedPointer<string>` over a space image and its first reference was a
 Roslyn CS1503 on conforming source. §2023:14.9.4.3 SR10 bars a FORMAT 1 CALL from passing such an item BY REFERENCE,
@@ -736,7 +739,7 @@ whose occurrences ride beside it as their own carriers (`Elements`; kb/Work PB24
 quantity; `Reshape` / `Overlay` convert it element by element over the element atoms. The emitted pair is
 `AsVarImage()`/`FromVarImage()`, gated on `DataItem.CurrentExtentImageCapable`
 — **the same** capability the §2023:14.9.11.4 GR7 DISPLAY format uses, so a group that displays is a group that
-crosses. The one crossing-form predicate is `CallEmitter.CallPlaceIsVarGroup` (CALL/RETURNING) and
+crosses. The one crossing-form classifier is `ActivationCrossing.Of` (CALL/RETURNING, its `VarGroup` arm) and
 `OoEmitter.OoCrossingType` (the INVOKE signature, box lanes and marshaling); the ADMISSION is decided once, at
 bind, by the §2023:8.5.1.12 walk `ActivationRelations.VariableLengthViolation` asks over the descriptions — the same relation
 the argument, RETURNING and override/implements checks all read.
@@ -1005,7 +1008,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   `CallStringWrite`'s as-if arm (AsBits/FromBits, AsNat/FromNat over the full allocation), which the program ABI,
   the method ABI (`OoEmitter.MethodBoundaryValue` and the formal copy-in) and every INVOKE copy route through;
   `CallEmitter.BoundaryImageWidth` is its text width and it carries no §2023:8.5.1.12 layout.
-- RETURNING a group item: an **image-form** group — every leaf `DataItem.ElementImageCapable`, i.e. character-stored OR any pinned numeric byte form (zoned DISPLAY, binary, packed, COMP-5, IEEE float, INDEX) — is carried; the caller temp deep-clones the description and the image crosses via AsImage/FromImage (§2023:8.4.3.2.4 GR1; §2023:14.2.2 SR5 places no category restriction, and none on usage either). **A function's result temporary has NO category restriction at all (kb/Work PB1419):** FLOAT, BOOLEAN, INDEX, data-pointer, object-reference and every group shape (strongly typed, internal REDEFINES, variable length) are carried by the receiver's own crossing form (`CallEmitter.CrossingOf`), and `UdfBinder.UdfReturningResidue` with its per-shape COBOL1510 refusals is deleted. The boolean-expression channel reads a boolean-returning user function through `ConditionBinder` (a `BoundBoolRef` over the result temp) beside the intrinsic `BoundBoolCall`. What is NOT yet accepted is a function-identifier of class pointer / object / index as the SENDER of a SET statement or as a CALL USING argument (those binders classify a function-identifier as an arithmetic expression), which is a consumer routing matter of its own and not a property of the result temp.
+- RETURNING a group item: an **image-form** group — every leaf `DataItem.ElementImageCapable`, i.e. character-stored OR any pinned numeric byte form (zoned DISPLAY, binary, packed, COMP-5, IEEE float, INDEX) — is carried; the caller temp deep-clones the description and the image crosses via AsImage/FromImage (§2023:8.4.3.2.4 GR1; §2023:14.2.2 SR5 places no category restriction, and none on usage either). **A function's result temporary has NO category restriction at all (kb/Work PB1419):** FLOAT, BOOLEAN, INDEX, data-pointer, object-reference and every group shape (strongly typed, internal REDEFINES, variable length) are carried by the receiver's own crossing form (`ActivationCrossing.Of`), and `UdfBinder.UdfReturningResidue` with its per-shape COBOL1510 refusals is deleted. The boolean-expression channel reads a boolean-returning user function through `ConditionBinder` (a `BoundBoolRef` over the result temp) beside the intrinsic `BoundBoolCall`. What is NOT yet accepted is a function-identifier of class pointer / object / index as the SENDER of a SET statement or as a CALL USING argument (those binders classify a function-identifier as an arithmetic expression), which is a consumer routing matter of its own and not a property of the result temp.
 - **A CALL's RETURNING item conforms by §2023:14.8.3.3, not §2023:9.3.8.2.3 (kb/Work PB1164).** `ParameterConformance.ReturningConformanceReason` is the ONE returning-item half of the returning-items clause, asked by the Format-2 CALL and by INVOKE: two object references conform "as if a SET statement were performed" (§2023:14.8.3.3 rule 1) from the activated returning item into the activating one (a subclass-typed sender into a class-typed or universal receiver is legal; the superclass-into-subclass direction is refused), everything else keeps the description comparison. The run-time delivery (`CobolArgAdapt.StoreReturn<T>` over `ManagedPointer.TryAssign`) stores a subclass-typed result into a superclass-typed or universal carrier.
 - **RETURNING delivery is TOTAL (§2023:14.9.4.4 GR4; kb/Work PB165).** With no caller target the value is discarded —
   GR4 has no receiver. With one, `CobolArgAdapt.StoreReturn` **stores or raises**, never no-ops: legs exist for

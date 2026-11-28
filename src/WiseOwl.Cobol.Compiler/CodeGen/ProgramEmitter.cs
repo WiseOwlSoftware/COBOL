@@ -262,27 +262,6 @@ internal sealed class ProgramEmitter
             _ => FormalTextCarrier(f, textWidth, seeds),
         };
 
-    /// <summary>⛔ THE ONE PLACE A LINKAGE FORMAL'S CROSSING FORM IS DECIDED (kb/Work PB663) — the ACTIVATED
-    /// half of <see cref="CallEmitter.CrossingOf(Place)"/>, which is the ACTIVATING half. Before this there was
-    /// a <c>bool isNum</c> here and a three-predicate chain there: two formulations of one rule, and this one
-    /// had only TWO arms where the model has four, so every formal of class pointer or object-reference fell
-    /// into the CHARACTER arm and was declared as a space-filled <c>ManagedPointer&lt;string&gt;</c> — not a
-    /// wrong value but uncompilable C# (Roslyn CS1503 on the formal's first reference, on conforming source).
-    /// <para>A CARRIER-RESIDENT formal has no <see cref="Place"/> to classify — its storage IS the carrier's
-    /// <c>Value</c> — so it is classified from its own <c>DataItem</c>, by the same three tests in the same
-    /// order: the managed-slot population (<c>SlotWindow.CarriedBySlot</c>), then a native fixed-point leaf,
-    /// then the character image. It can never be VarGroup: residency demands a childless elementary item.</para>
-    /// <para>A non-resident formal whose item resolves to NO place keeps the character arm, whose copy-in
-    /// stages the existing loud — an unresolvable formal must not acquire a silently-typed cell.</para></summary>
-    internal static CallCrossing FormalCrossing(LinkageFormal f, Place? place) =>
-        f.CarrierResident
-            ? SlotWindow.CarriedBySlot(f.Item) ? CallCrossing.Managed
-            : f.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false } && !f.Item.StoreAsImage
-                ? CallCrossing.Native
-                : CallCrossing.Text
-        : place is null ? CallCrossing.Text
-        : CallEmitter.CrossingOf(place);
-
     /// <summary>The <c>T</c> of the formal's <c>ManagedPointer&lt;T&gt;</c> field, one per crossing form.
     /// Native AND Managed carry the formal's OWN cell type (kb/Work R12 + PB663): a wide or unsigned numeric
     /// formal used to get a <c>ManagedPointer&lt;long&gt;</c> cell its carrier-typed reads could not compile
@@ -331,8 +310,13 @@ internal sealed class ProgramEmitter
         var formals = data.Linkage.Formals
             .Select(f =>
             {
+                // A CARRIER-RESIDENT formal has no Place (its storage IS the carrier's Value), so it is classified from its
+                // own DataItem; a non-resident formal whose item resolves to NO place keeps the character arm, whose copy-in
+                // stages the existing loud — an unresolvable formal must not acquire a silently-typed cell (kb/Work PB663).
                 Place? place = f.CarrierResident ? null : places.Of(f.Item);
-                var crossing = FormalCrossing(f, place);
+                var crossing = f.CarrierResident ? ActivationCrossing.Of(f.Item)
+                    : place is null ? CallCrossing.Text
+                    : ActivationCrossing.Of(place);
                 return (Formal: f, Place: place, Crossing: crossing, Carrier: FormalCarrierType(f, crossing));
             })
             .ToList();
@@ -385,7 +369,7 @@ internal sealed class ProgramEmitter
                     CallBridgeKind.ArgumentArea => $"{nameof(CellPointer)}?",
                     // The carrier's cell type is the formal's own crossing form — the ONE dispatch the container
                     // declares it with (a resident formal has no Place, so it classifies from its DataItem).
-                    CallBridgeKind.Carrier => $"ManagedPointer<{FormalCarrierType(b.Formal!, FormalCrossing(b.Formal!, null))}>",
+                    CallBridgeKind.Carrier => $"ManagedPointer<{FormalCarrierType(b.Formal!, ActivationCrossing.Of(b.Formal!.Item))}>",
                     _ => b.Item!.Occurs is not null ? b.Item.ElementType + "[]" : b.Item.ElementType,
                 };
                 w.Line($"private ref {type} {b.MemberClrName} => ref {target};   // GLOBAL item of a containing program (ISO §2023:13.18.27.4 GR2 — container storage, contained visibility)");
@@ -789,7 +773,7 @@ internal sealed class ProgramEmitter
             && CallEmitter.AreaOf(ret, _atoms) is { } area)
             return RuntimeApi.ArgAdaptStoreReturnArea("__ret", area, leafGroup.ByteWidth, CellComponents.PerOccurrence(leafGroup));
         string? atoms = CallEmitter.BoundaryAtoms(ret, _atoms);
-        if (CallEmitter.CallPlaceIsVarGroup(ret))
+        if (ActivationCrossing.Of(ret) is CallCrossing.VarGroup)
             return RuntimeApi.ArgAdaptStoreReturn("__ret", PlaceRenderer.VarGroupBoundaryImage(ret, "RETURNING item"), atoms!);
         string? profile = ret.DescribedItem is { Pic: { Category: PicCategory.Numeric, IsFloat: false, Usage: not Usage.Index } } item
             ? item.ProfileName : null;
