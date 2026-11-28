@@ -33,21 +33,20 @@ internal enum SeedRecipe
     Initialize,
 }
 
-/// <summary>The VALUE-or-default initializer rendering of the DATA DIVISION (P7 Step 9l): an OCCURS table's
-/// array literal, a group's composed initializer (via <see cref="GroupValueSlicer"/>), an elementary item's
-/// VALUE / figurative / COBOL default. Wired by <see cref="DataEmitter"/>.</summary>
+/// <summary>The §2023:13.18.63 VALUE recipe of the DATA DIVISION (P7 Step 9l): an elementary item's VALUE / figurative /
+/// COBOL default in its carrier (<see cref="ElementaryValueSeed"/>), the no-VALUE background, and the one construction of a
+/// dynamic-capacity table. A FIELD's initializer (an OCCURS table's runs, a group's composed members) is
+/// <see cref="FieldInitializer"/>'s, which asks this recipe for every leaf (kb/Work PB6279). Built by
+/// <see cref="DataEmitter"/>.</summary>
 internal sealed class ValueInitializer(EmitContext ctx)
 {
-    /// <summary>The group-VALUE positional distributor (set once by <see cref="DataEmitter"/>).</summary>
-    public GroupValueSlicer Slicer { get; set; } = null!;
-
     /// <summary>THE §2023:14.6.2.3.2 action-1 background (kb/Work PB152) — shared with <see cref="ImageInitializer"/>
     /// so the native-field arm and the Tier-B image arm cannot answer "what fills a VALUE-less item" differently.
     /// One instance per emitter so its section-root sets are built once.</summary>
     public InitialStateBackground Background { get; } = new(ctx);
 
     /// <summary>⛔ THE ONE CHOICE OF SEED RECIPE FOR A ROOT (kb/Work PB1233) — asked at the two roots every seed
-    /// enters through, <see cref="FieldInit"/> (the record-struct lane) and <see cref="ImageInitializer.ImageInitOf"/>
+    /// enters through, <see cref="FieldInitializer.FieldInit"/> (the record-struct lane) and <see cref="ImageInitializer.ImageInitOf"/>
     /// (the image lane), so the lanes cannot answer it differently. A record described with CONSTANT RECORD has
     /// the content "as though the clause had been omitted and the record had been the subject of an INITIALIZE
     /// statement that is specified with" the FILLER phrase, the VALUE phrase with ALL and the DEFAULT phrase
@@ -59,56 +58,9 @@ internal sealed class ValueInitializer(EmitContext ctx)
     internal static SeedRecipe RecipeFor(DataItem root, SeedRecipe requested) =>
         root.IsConstantRecord ? SeedRecipe.Initialize : requested;
 
-    /// <summary>The C# initializer for a field: an array literal for an OCCURS table (every element initialized so
-    /// none is left at <c>default</c>), a composed object-initializer for a group, else the elementary VALUE.
-    /// <para><paramref name="outer"/> is the OCCURRENCE CONTEXT — the subscripts of every OCCURS level already
-    /// entered on the way down from the record root, most inclusive first. It is empty for a level-01/77 field and
-    /// grows by one at each OCCURS entry, so at any leaf it is exactly the tuple §2023:13.18.63.3 SR20 keys a Format 2
-    /// (table) VALUE by, and <see cref="DataItem.ValueAt"/> can answer "what initializes THIS occurrence" without
-    /// the caller knowing which entry in the chain wrote the clause (kb/Work PB505). Threading it is what lets a
-    /// table VALUE live on an entry SUBORDINATE to the OCCURS (SR18) and span several dimensions (GR12's
-    /// odometer); before it, both were refused.</para></summary>
-    /// <param name="recipe">The rule this seed is composed by (<see cref="SeedRecipe"/>) — the initial state
-    /// everywhere except inside the INITIALIZED seed of a dynamic-capacity table's new elements.</param>
-    public string FieldInit(DataItem item, Subscripts outer = default, SeedRecipe recipe = SeedRecipe.InitialState)
-    {
-        recipe = RecipeFor(item, recipe);
-        // A DYNAMIC-capacity table (§2023:13.18.38 Format 4, D9): an out-of-line CobolDynTable seeded per occurrence with
-        // the SAME one-occurrence initializer the fixed path repeats (heed DEVLOG 643 — seed EVERY occurrence). Opens
-        // at FROM (min), raised to the §2023:13.18.63.4 GR16 initial capacity when a table VALUE applies; TO is the
-        // expected capacity.
-        // ⛔ TWO SEEDS WHEN INITIALIZED IS WRITTEN (kb/Work PB1267). The occurrences the table OPENS with belong to
-        // the initial state (this call's own recipe); an element a STATEMENT creates later belongs to §2023:8.5.1.9.5 —
-        // "any elementary items not referenced as receiving operands in a statement that creates new elements in
-        // that table are first initialized as though they had been the subject of a statement of the form
-        // INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT" — so it takes the SeedRecipe.Initialize
-        // composition. The two differ on a VALUE-less numeric-edited leaf (edited ZERO vs the background), under an
-        // OPTIONS INITIALIZE fill, and under a group-level VALUE; where they compose the same text the second seed
-        // is omitted (null), so the common table carries one lambda. Without INITIALIZED "the content of any
-        // unreferenced locations in the new table element and the content of the other new occurrences are
-        // undefined", and the initial-state seed is a conforming choice for it (docs/CONFORMANCE.md DOC-A.1-61).
-        if (item.IsDynamicTable)
-            return DynTableNew(item, item.ElementType, (o, r) => ElementInit(item, outer.With(o), r), recipe,
-                valuesSeedInitialState: true, outer);
-        // ⛔ A FIXED TABLE IS BUILT AT RUN TIME FROM ITS OCCURRENCE RUNS (kb/Work PB1722): one element composed per
-        // run period (TableValueRuns — one uniform run when no table VALUE is in the subtree), never one array-literal
-        // element per occurrence. The literal grew with the element count whether or not a VALUE was written: a
-        // 1000 x 1000 table emitted 20 MB of C# and took 35 s and 1.9 GB to compile.
-        if (item.Occurs is { } n)
-            return OccurrenceRunEmit.Array(item.ElementType, n, TableValueRuns.Of(item, outer, n),
-                o => ElementInit(item, outer.With(o), recipe), outer.Count);
-        return ElementInit(item, outer, recipe);
-    }
-
-    /// <summary>ONE table element / one non-table field at <paramref name="subs"/>: a group composes its members
-    /// (or takes its own §2023:13.18.63.4 GR5 area VALUE), an elementary item takes the literal its VALUE clause gives
-    /// this occurrence.</summary>
-    private string ElementInit(DataItem item, Subscripts subs, SeedRecipe recipe) =>
-        item.IsGroup ? Slicer.ComposedInit(item, subs, recipe) : InitializerFor(item, subs, recipe);
-
     /// <summary>⛔ THE ONE CONSTRUCTION OF A DYNAMIC-CAPACITY TABLE, from the table's OWN OCCURS clause (kb/Work PB1118's
     /// invariant, <c>DynamicCapacityAgreementDriftTests</c>) — for both storage lanes: a record struct's typed
-    /// <c>CobolDynTable&lt;T&gt;</c> (<see cref="FieldInit"/>) and a cell-backed area's table of element cells
+    /// <c>CobolDynTable&lt;T&gt;</c> (<see cref="FieldInitializer.FieldInit"/>) and a cell-backed area's table of element cells
     /// (<c>ImageInitializer.CellDynSeeds</c>; kb/Work PB1042). <paramref name="elementAt"/> composes occurrence
     /// <c>o</c>'s element under a recipe. It opens at FROM (min), raised to the §2023:13.18.63.4 GR16 initial capacity when
     /// a table VALUE seeds the initial state (<paramref name="valuesSeedInitialState"/> false only for a PLAIN external

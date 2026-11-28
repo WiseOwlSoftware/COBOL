@@ -30,7 +30,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// hand-roll that default in the BINDER (<c>CallInitialImage</c>, a second seeder with a char-fill model that
     /// predated the byte forms); one seeder, one flag (kb/Work PB164 — one-mechanism-per-job).</para></summary>
     /// <param name="subs">The OCCURRENCE CONTEXT — the subscripts of every OCCURS level entered on the way down
-    /// from the record root, most inclusive first (the twin of <see cref="ValueInitializer.FieldInit"/>'s, so the
+    /// from the record root, most inclusive first (the twin of <see cref="FieldInitializer.FieldInit"/>'s, so the
     /// two lanes key a Format 2 (table) VALUE the same way).</param>
     public string ImageInitOf(DataItem item, bool useValues = true, Subscripts subs = default,
         SeedRecipe recipe = SeedRecipe.InitialState)
@@ -87,7 +87,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// <summary>⛔ THE SEED OF A SHARED-STORAGE BACKING ROOTED AT A MEMBER OF A GROUP THAT CARRIES A VALUE
     /// (kb/Work PB5851): the backing's storage is <paramref name="over"/> — the positions of the enclosing group's
     /// §2023:13.18.63.4 GR5 area that lie over <paramref name="canonical"/>, handed down by the one positional walk
-    /// (<see cref="GroupValueSlicer.ComposedInit"/>) — and never the canonical's own description, which carries no
+    /// (<see cref="FieldInitializer.ComposedInit"/>) — and never the canonical's own description, which carries no
     /// VALUE (§2023:13.18.63.3 SR13 bars one below a group VALUE). Seeding it from that description is what lost
     /// `01 G VALUE "ABCD". 05 A PIC X(4). 05 B REDEFINES A PIC X(4).` to spaces at every edition.
     /// <para>The canonical of a REDEFINES class never carries OCCURS (§2023:13.18.44.3 SR5), so this is one
