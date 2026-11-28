@@ -985,7 +985,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             }
             if (ecState.UnitHasF3Perform)
             {
-                w.Line("__sel = ExceptionState.RunTopFrame(__ec!, __f);   // GR17 — a matching WHEN preempts the USE declaratives");
+                w.Line("__sel = __en ? ExceptionState.RunTopFrame(__ec!, __f) : DispatchResult.NoHandler;   // GR17 — a matching WHEN preempts the USE declaratives; a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), so no WHEN sees it");
                 using (w.Block("if (__sel == DispatchResult.NoHandler)   // no WHEN matched → the USE tiers")) EmitUseTiers();
             }
             else EmitUseTiers();
