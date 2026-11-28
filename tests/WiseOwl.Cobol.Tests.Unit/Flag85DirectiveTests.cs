@@ -291,6 +291,8 @@ public sealed class Flag85DirectiveTests
     [InlineData("MOVE FUNCTION CHAR(B1) TO FLG.")]                         // an integer ARGUMENT is an arithmetic expression whatever the result
     [InlineData("MOVE FUNCTION SUM(B1 N) TO N.")]                          // the reserved-word forms: arguments through the subscript list
     [InlineData("MOVE FUNCTION RANDOM(B1) TO N.")]
+    [InlineData("IF B1 IS POSITIVE DISPLAY \"X\" END-IF.")]                 // a sign condition compares the operand with zero (§2002:8.8.4.1.6)
+    [InlineData("DISPLAY FUNCTION LENGTH(TB1 OF R1 OF T1 (B1 + 1)).")]      // an expression in the subscript of an argument no operation asks (review finding R1-2)
     public void FlagNativeArithmetic_FlagsAnOperationUsingNativeArithmetic_UnderStandardArithmetic(string operation)
     {
         Assert.Equal(1, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", operation, standard: true))));
@@ -308,6 +310,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("IF N = 1 DISPLAY \"X\" END-IF.")]
     [InlineData("DISPLAY FUNCTION LENGTH(B1).")]            // a function argument that is no arithmetic expression (§2023:15.3 kind s)
     [InlineData("DISPLAY FUNCTION ABS(N).")]
+    [InlineData("IF B1 IS NUMERIC DISPLAY \"X\" END-IF.")]                  // a class condition compares nothing (review finding R1-1)
     [InlineData("DISPLAY TB1 OF R1 OF T1 (B1).")]            // a sole subscript operand selects an occurrence: no arithmetic
     [InlineData("ADD 1 TO TB1 OF R1 OF T1 (B1).")]
     [InlineData("PERFORM VARYING N FROM B1 BY 1 UNTIL N > 2 CONTINUE END-PERFORM.")]   // FROM assigns: not a comparison of B1

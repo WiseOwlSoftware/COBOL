@@ -342,9 +342,23 @@ internal sealed partial class FlagConformancePass
         || expression.Parent switch
         {
             CobolParserCore.FunctionArgumentContext arg => IsArithmeticOperand(arg),
-            CobolParserCore.ValueOperandContext { Parent: CobolParserCore.ComparisonOperandContext
-                or CobolParserCore.EvaluateSubjectContext or CobolParserCore.EvaluateWhenItemContext
-                or CobolParserCore.ValueRangeContext } => true,
+            CobolParserCore.ValueOperandContext { Parent: CobolParserCore.ComparisonOperandContext compared } =>
+                IsComparedOperand(compared),
+            CobolParserCore.ValueOperandContext { Parent: CobolParserCore.EvaluateSubjectContext
+                or CobolParserCore.EvaluateWhenItemContext or CobolParserCore.ValueRangeContext } => true,
+            _ => false,
+        };
+
+    /// <summary>Whether a comparison operand is compared: the operand of a relation, of an abbreviated relation or of a sign
+    /// condition (§2002:8.8.4.1.1.3 and §2002:8.8.4.1.6 compare it with a value). The class condition, the omitted-argument
+    /// condition and a bare operand (a condition-name) compare nothing and perform no arithmetic (§2002:7.2.12.3 GR2).</summary>
+    private static bool IsComparedOperand(CobolParserCore.ComparisonOperandContext operand) =>
+        operand.Parent switch
+        {
+            CobolParserCore.AbbreviatedRelationContext => true,
+            CobolParserCore.ComparisonExpressionContext expression =>
+                expression.comparisonOperator() is not null
+                || expression.POSITIVE() is not null || expression.NEGATIVE() is not null || expression.ZERO() is not null,
             _ => false,
         };
 
@@ -384,6 +398,9 @@ internal sealed partial class FlagConformancePass
         for (RuleContext? c = node.Parent; c is not null; c = c.Parent)
             switch (c)
             {
+                // An argument OperandsOf skips is asked by no enclosing operation, so nothing above it covers what it holds.
+                case CobolParserCore.FunctionArgumentContext arg when !IsArithmeticOperand(arg):
+                    return false;
                 case CobolParserCore.ArithmeticExpressionContext outer when IsOperation(outer):
                 case CobolParserCore.FunctionCallContext call when IsArithmeticFunction(call):
                 case CobolParserCore.AddStatementContext:
