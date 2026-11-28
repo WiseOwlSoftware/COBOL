@@ -3811,7 +3811,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     // error. A zero length is not judged (REF-MOD-ZERO-LENGTH is a per-line directive this data
                     // clause cannot be folded against); the run-time test still owns it.
                     else if (op.RefModStart is { } ctlStart && ctl.Item is { } ctlRmItem
-                             && RefModBinder.LiteralRefModRangeViolation(ctlRmItem, ctlStart, op.RefModLength,
+                             && RefModBinder.FixedPositionCount(ctlRmItem) is { } ctlSize
+                             && RefModBinder.LiteralRefModRangeViolation(ctlSize, ctlStart, op.RefModLength,
                                  omittedLength: op.RefModLength is null, allowZeroLength: true, Edition.Edition) is { } outOfRange)
                         Edition.Error(DiagnosticCatalog.RefModLiteralOutOfRange,
                             $"RD '{model.Name}': CONTROL operand '{op}': {outOfRange}");
