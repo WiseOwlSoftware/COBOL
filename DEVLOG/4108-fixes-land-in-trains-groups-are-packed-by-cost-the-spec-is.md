@@ -1,4 +1,4 @@
-## Fixes land in trains, groups are packed by cost, the spec is the group's own, and the R2 review picks its model per role
+## Entry 4108 — 2026-11-28 13:48 PST — Fixes land in trains, groups are packed by cost, the spec is the group's own, and the R2 review picks its model per role
 
 PB6357 (owner 2026-11-28). The night of 2026-11-27 sixteen single-mechanism groups each paid a whole-population gate, a review,
 a queue run, a DEVLOG entry and a ledger publish, and the reviewer role was 72 % of a day's usage. Five mechanisms, one tooling group:
@@ -35,3 +35,4 @@ the planner's cases, `python scripts/arch/r2_collect.py --self-test`, `python sc
 - R1-2: `train.py build` writes the train's report as `*-report.md.pending`, which no reader of reports sees; `train.py release <id>` renames it to a DONE report only when `enqueue.tested_locally` finds a GREEN gate record covering the train worktree's tip. A red train or a bisection subset is never reviewed or landed before its own gate is GREEN.
 - R1-3: `plan_wave.py` packs file-unions (`clusters.pack_by_cost`) after it has read the in-flight work, and a union running work holds (`file_hold`) is never packed beside a free one.
 - R1-4: `r2_collect.plan_entry` reports no split work for a pair on the `old` mix, which the workflow never adjudicates.
+
