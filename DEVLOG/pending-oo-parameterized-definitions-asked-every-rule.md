@@ -21,6 +21,8 @@ on a parameter-name were already the most-favourable readings (`SetOperands`, `T
 added. `BinderDriver.Bind` now binds the skeletons before `ResolveOverrides`, because a PROPERTY clause's accessors are a fact
 of the bound data.
 
+The new goldens exposed one more defect, found by the 2014 leg: COBOL0838 cited §2023:11.7.3 SR3 at every edition. It now cites the edition in force (§2002:11.6.2 SR3, §2014:11.7.2 SR3, §2023:11.7.3 SR3, each through `cite.py --check`), and the code leaves the 2002 open sweep of `edition-citation-sweep.json`.
+
 For PB6237 the screen's slot list became a table, `OoExpansion.DeclarationSlots`, with `IndexNameListContext` added (and the
 cd-name and record-key-name rules). A sweep of every other declaring slot, in the class and in a method, found each already
 refused; only the index-name list escaped, in the OBJECT, FACTORY and method elements, which are source elements of their own.

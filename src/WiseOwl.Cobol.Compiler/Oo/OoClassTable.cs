@@ -1097,7 +1097,7 @@ public sealed class OoClassTable
                         $"class '{sym.Name}': {kind}method '{m.SourceName}' specifies OVERRIDE but no "
                         + "superclass defines a method with that name"
                         + (sym.Base is null ? " (the class has no INHERITS clause)" : "")
-                        + " (ISO §2023:11.7.3 SR3)");
+                        + $" ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3", "§2023:11.7.3 SR3", y2014: "§2014:11.7.2 SR3")})");
                 continue;
             }
             if (!m.HasOverride)
