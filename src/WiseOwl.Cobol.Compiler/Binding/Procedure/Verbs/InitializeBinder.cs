@@ -378,7 +378,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             // ⛔ GR5c1c MAKES THE RECEIVER'S QUALIFICATION AND SENDER PER-OCCURRENCE, and only a Format-2 (table)
             // VALUE can do that — every other alternative of GR5c answers the same for all occurrences. So the
             // per-occurrence expansion is entered ONLY here, and only under the VALUE phrase; this is the same
-            // fast-path guard `ValueInitializer.FieldInit` takes on the declaration lane, keyed on the same fact.
+            // fast-path guard `FieldInitializer.FieldInit` takes on the declaration lane, keyed on the same fact.
             if (spec.ToValue && item.TableValuePlan is { } plan)
             {
                 ExpandTableValue(cur, item, cat, spec, actions, key, plan);
