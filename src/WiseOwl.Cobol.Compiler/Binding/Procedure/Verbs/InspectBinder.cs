@@ -79,7 +79,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // contexts — a compile diagnostic, not the unresolvable-item runtime stage below.
         // ⛔ Both lanes, deliberately: identifier-1 is an IDENTIFIER SLOT, so there is no occurrence-number
         // coercion to offer under --permissive (the r7 lane split is written down at
-        // ExpressionBinder.ScreenIndexNameOperand and SubscriptBinder.IndexNameInPositionError — kb/Work PB219).
+        // ExpressionBinder.ScreenIndexNameOperand and PositionBinder.IndexNameInPositionError — kb/Work PB219).
         if (host.Expr.IndexFieldOf(ins.dataReference()) is not null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.IndexNameContext,

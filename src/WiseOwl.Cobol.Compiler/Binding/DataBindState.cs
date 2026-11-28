@@ -140,7 +140,7 @@ public sealed class DataBindState
     /// the word FUNCTION (§2023:8.4.3.2.3 SR2 — <c>UPPER-CASE (X)</c> under <c>REPOSITORY. FUNCTION ALL INTRINSIC</c>) and a
     /// property reference (§2023:8.4.3.9 — <c>prop OF obj</c>, whose get/set accessor is a METHOD invocation). Appended at
     /// ProcedureBound, where the binder makes the decision (<c>IntrinsicBinder.KeywordOmittedFunction</c>,
-    /// <c>SubscriptBinder.IsFunctionBearing</c>, <c>ObjectPropertyResolver.ResolveObjectProperty</c>), and read whole by
+    /// <c>PositionBinder.IsFunctionBearing</c>, <c>ObjectPropertyResolver.ResolveObjectProperty</c>), and read whole by
     /// <see cref="Validation.FlagConformancePass"/> for ISO §2023:7.3.14.4 GR4 b ("the source element calls any function, or
     /// invokes any method") instead of re-deriving the rule from syntax. Identity-keyed: a node is a call site or it is
     /// not.</summary>

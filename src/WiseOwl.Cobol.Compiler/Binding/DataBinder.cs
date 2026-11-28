@@ -2173,7 +2173,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>⛔ THE ONE ANSWER to "does the REPOSITORY paragraph in scope identify this word as an
     /// intrinsic-function-name?" (kb/Work PB1083) — asked by the declaration screen (<see cref="DeclareUserWord"/>),
     /// the keyword-omitted function reference (<c>IntrinsicBinder.KeywordOmittedFunction</c>) and the subscript
-    /// renderer's function detection (<c>SubscriptBinder.IsFunctionBearing</c>), which used to ask
+    /// renderer's function detection (<c>PositionBinder.IsFunctionBearing</c>), which used to ask
     /// <c>IntrinsicCatalog.TryGet(written word)</c> three times over and so ignored both halves below.
     /// <list type="bullet">
     /// <item>&gt;&gt;COBOL-WORDS, through the ONE resolution (<c>CobolWordsMap.Resolve</c>, kb/Work PB250): §2023:12.3.8.4

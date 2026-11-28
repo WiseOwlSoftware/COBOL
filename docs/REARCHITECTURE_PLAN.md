@@ -2441,7 +2441,7 @@ result. Run the long legs ONE AT A TIME.
   `PIC X` operand in class alphanumeric. It **converges onto GnuCOBOL's own rejection** of a case they ship as a
   negative test titled *"Non-numeric subscript"*, and it closes an under-reject (before the batch the compiler
   accepted it and digit-decoded the alphanumeric bytes into an occurrence number). Attributed to
-  `SubscriptBinder.ScreenPositionOperandClass`, **new in `4f15f60d`** ([[PB170]]), whose own doc comment names
+  `PositionBinder.ScreenPositionOperandClass`, **new in `4f15f60d`** ([[PB170]]), whose own doc comment names
   the flipped program's exact shape. Blast radius re-measured with `corpus_sweep.py --codes COBOL0844`:
   **3 external cases — 2 unchanged pre-existing controls and this flip.**
   `tests/external/gnucobol-verdict-baseline.tsv` is **REGENERATED in the recording commit** from a fresh
@@ -4134,7 +4134,7 @@ D10.1–D10.5, battery-green at every commit boundary.
 - [x] **Step D10.2 — converge ref-mod** onto the DEFAULT-mode `refModPart` (PB2113: `refModPart` takes REF_LPAREN); delete the ref-mod branch of the binder's
   `InterpretSubscripts`. **COMMIT.**
 - [x] **Step D10.3 — interpreted subscript grammar rule** (PB2113: `subscriptPart : REF_LPAREN subscriptList? REF_RPAREN`;
-  `SubscriptBinder.SegmentsOf` reads one segment per parsed item. The SUBSCRIPT-mode splitter, `HasDepth0Colon` and the
+  `WrittenListReader.SegmentsOf` reads one segment per parsed item. The SUBSCRIPT-mode splitter, `HasDepth0Colon` and the
   captured ref-mod reader are deleted; D10's second half, kb/Work PB2151, replaced `RenderSegment` and the D18 text
   re-parse with the typed position walk, DESIGN-binder-bound-tree.md §3.9) (per §2023:9.4's answer) + rewrite `ReferenceResolver`'s subscript
   interpreters (`HasDepth0Colon`/`InterpretSubscripts`/`SplitSubscriptTokens`/`RenderSegment`/`ResolveSubscriptName`)

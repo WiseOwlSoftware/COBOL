@@ -503,11 +503,11 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // The index-name may be written QUALIFIED (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6), and must be when another
         // table declares the same spelling (SR1) — so the qualifiers are consumed here and the reference is judged
         // by the DECLARATION it resolves to, never by its spelling alone (kb/Work PB919).
-        var reference = WrittenQualifiedName.Of(toks, 0, SubscriptBinder.IsNameToken, out int last);
+        var reference = WrittenQualifiedName.Of(toks, 0, WrittenListReader.IsNameToken, out int last);
         int next = last + 1;
         // identifier-1 is a registered item, so its INDEXED BY names are declarations (DataItem.Indexes, one per IndexNames entry).
         var first = table.Indexes[0];
-        if (!SubscriptBinder.IsNameToken(toks[0])
+        if (!WrittenListReader.IsNameToken(toks[0])
             || !SymbolTable.SpellsIndexName(toks[0], first)
             || (refs.Names.ResolveIndexName(reference, toks[0]) is { Outcome: IndexRefOutcome.Resolved } ix
                 && !ReferenceEquals(ix.Decl, first)))

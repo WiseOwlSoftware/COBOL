@@ -17,25 +17,25 @@
   "rule-id": "1985-SR-IV.4.3.8.4.3-2",
   "verdict": "CONFORMS",
   "requirement": "Each reference-modification leftmost-character-position and length must be an arithmetic expression per §1985:VI.6.2.1 (identifiers of numeric elementary items, numeric literals, ZERO, operators, parentheses, and per IV.4.3.8.3.3 SR4 integer or numeric functions); every such form must be accepted and every other operand (alphanumeric, alphabetic, edited or group items, index-names, index data items, nonnumeric or ALL literals, other figurative constants, alphanumeric functions) refused, in both positions.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#BindPosition; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#MaterializePosition; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenPositionOperandClass; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IndexNameInPositionError; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IllegalPositionMessage; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#PositionRead; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Read; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Value",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#BindPosition; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#MaterializePosition; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ScreenPositionOperandClass; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IndexNameInPositionError; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IllegalPositionMessage; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionRead; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Read; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Value",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenPositionOperandClass",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ScreenPositionOperandClass",
     "switches": "only the cited rule in COBOL0844 text (§1985:IV.4.3.8.4.3 SR2 / §2023:8.4.3.3.3 SR4); the check is IntrinsicArgumentRules.IsArithmeticOperandClass at every edition",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IndexNameInPositionError",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IndexNameInPositionError",
     "switches": "only the cited rules in COBOL1637 text (IndexNameRule.NotAnIdentifier/Contexts and an inline Cite); the refusal is the same",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IllegalPositionMessage",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IllegalPositionMessage",
     "switches": "only the cited rule in COBOL2363 text",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#BindPosition",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#BindPosition",
     "switches": "FigurativeAssociation.GateAllZeroAsArithmeticOperand, the edition edge of ALL ZERO as an operand",
     "same-arm-as-latest": false
    }

@@ -20,13 +20,7 @@ internal static class PositionRenderer
         PositionConstant c => c.Value.ToString(CultureInfo.InvariantCulture),
         PositionWideConstant w => RuntimeApi.OccurrenceOfLiteral(w.Value.ToString(CultureInfo.InvariantCulture)),
         PositionIndexCell ix => ix.Cell,
-        PositionItemRead r => r.Form switch
-        {
-            PositionReadForm.Subscript => RuntimeApi.PositionRead(PlaceRenderer.RenderPath(r.Path, AccessDir.Sending), r.Item.ProfileName, refMod: false),
-            PositionReadForm.RefMod => RuntimeApi.PositionRead(PlaceRenderer.RenderPath(r.Path, AccessDir.Sending), r.Item.ProfileName, refMod: true),
-            PositionReadForm.Digits => RuntimeApi.PositionDigits(PlaceRenderer.RenderPath(r.Path, AccessDir.Sending)),
-            _ => throw new System.InvalidOperationException($"PositionRenderer has no arm for read form {r.Form}"),
-        },
+        PositionItemRead r => ItemRead(r),
         PositionLocal l => l.AsLong ? $"(long){LocalNames.Of(l.Local)}" : LocalNames.Of(l.Local),
         PositionLocalElement e => $"{LocalNames.Of(e.Vector.Local)}[{e.Index.ToString(CultureInfo.InvariantCulture)}]",
         PositionBinary b => $"{Render(b.Left)} {Operator(b.Op)} {Render(b.Right)}",
@@ -38,6 +32,28 @@ internal static class PositionRenderer
             (text, t) => $"{text} + ({RenderIndex(t)} - 1) * {t.Stride.ToString(CultureInfo.InvariantCulture)}"),
         _ => throw new System.InvalidOperationException($"PositionRenderer has no arm for {p.GetType().Name}"),
     };
+
+    /// <summary>A data item read as a position, through the runtime read whose overload set holds the item's carrier. The
+    /// binder admits the read from the item's description (<c>PositionBinder.HasDirectRead</c>, kb/Work PB6301); the carrier
+    /// is this backend's choice, so this backend checks it against the overloads the read declares
+    /// (<see cref="RuntimeApi.PositionReadCarriers"/>, <see cref="RuntimeApi.PositionDigitsCarriers"/>) and fails loud on a
+    /// carrier the text could not bind (kb/Work PB201's CS1503), rather than emit C# that does not compile.</summary>
+    private static string ItemRead(PositionItemRead r)
+    {
+        var carriers = r.Form is PositionReadForm.Digits ? RuntimeApi.PositionDigitsCarriers : RuntimeApi.PositionReadCarriers;
+        if (!carriers.Contains(r.Item.ElementType))
+            throw new System.InvalidOperationException(
+                $"PositionRenderer: '{r.Item.CobolName}' is read as a position ({r.Form}) but its carrier {r.Item.ElementType} has no "
+                + "overload of the runtime position read; the binder's description test and RuntimeApi's carrier sets disagree");
+        string path = PlaceRenderer.RenderPath(r.Path, AccessDir.Sending);
+        return r.Form switch
+        {
+            PositionReadForm.Subscript => RuntimeApi.PositionRead(path, r.Item.ProfileName, refMod: false),
+            PositionReadForm.RefMod => RuntimeApi.PositionRead(path, r.Item.ProfileName, refMod: true),
+            PositionReadForm.Digits => RuntimeApi.PositionDigits(path),
+            _ => throw new System.InvalidOperationException($"PositionRenderer has no arm for read form {r.Form}"),
+        };
+    }
 
     /// <summary>A term's one-based index, tested against the range its <see cref="OffsetTerm.Bound"/> carries (ISO §2023:8.4.2.3.4 GR2,
     /// §2023:13.18.38.4 GR7; kb/Work PB5762, PB5605) — the window's twin of the <c>CobolTable.At</c> a table step renders.</summary>
