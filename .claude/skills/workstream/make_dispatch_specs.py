@@ -72,6 +72,7 @@ import coord  # noqa: E402  (the one definition of the stop files and the report
 import dispatch_ledger  # noqa: E402  (record_dispatch: THE ledger writer, kb/Work PB3186)
 import inflight  # noqa: E402  (computed_file_set: THE computed file set; Claim, IndexPolicy)
 import mailbox  # noqa: E402  (account_lane: the lane that dispatches the wave, kb/Work PB4190)
+import reports  # noqa: E402  (load_reports: the reports that answer a ledger entry)
 import work  # noqa: E402  (the register: which notes are terminal)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[3] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -164,6 +165,17 @@ def computed_claims(coord_dir):
     return lambda ids: once(tuple(ids))
 
 
+def refused_overlaps(cfg, coord_dir, claim_of):
+    """The overlaps of the groups file `cfg` with the dispatches in flight (dispatch_ledger.in_flight_overlaps): the
+    notes and files each group claims (group_claim) against every other running ledger entry."""
+    status = {i.get('id'): i.get('status') for i in work.load()}
+    groups = [{'letter': g['letter'], 'notes': list(dict.fromkeys(PB.findall(g.get('notes', '')))),
+               'files': sorted(group_claim(g, claim_of).files)} for g in cfg['groups']]
+    return dispatch_ledger.in_flight_overlaps(
+        coord_dir, str(cfg['wave']), groups, reports.load_reports(coord.reports_dir(coord_dir), coord_dir),
+        lambda n: status.get(n) in work.TERMINAL_STATUSES)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('groups', help='the groups file (groups.json)')
@@ -181,6 +193,13 @@ def main(argv=None):
     scratch = pathlib.Path(cfg['scratch'])
     ledger = coord.coord_dir(a.coord)
     claim_of = computed_claims(ledger)
+    # NEVER TWO IN-FLIGHT GROUPS ON ONE NOTE OR FILE (kb/Work PB6357 item 2): refused before anything is written, after
+    # the stale entries (older than dispatch_ledger.STALE_DAYS) are pruned
+    for gone in dispatch_ledger.prune_stale(ledger):
+        print(f"pruned the stale ledger entry w{gone['wave']}{gone['letter']} ({', '.join(gone.get('notes', []))})")
+    if overlaps := refused_overlaps(cfg, ledger, claim_of):
+        print('\n'.join(f'{a.groups}: {w}' for w in overlaps))
+        return 2
     out = []
     for g in cfg['groups']:
         try:

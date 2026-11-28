@@ -5,7 +5,8 @@ DESIGN-test-build-ci.md sections 3.17.2 step 3, 3.17.5 and 3.17.6). No agent lan
 (land_lane.py, kb/Work PB3103) runs this per WAITING TO LAND branch, and an agent is dispatched only for what a script
 cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
 
-    python scripts/orchestrator/enqueue.py land <branch> [--worktree <path>] [--lane L] [--fix-first "<cause>"] [--dry-run]
+    python scripts/orchestrator/enqueue.py land <branch> [--worktree <path>] [--lane L] [--fix-first "<cause>"]
+                                                [--solo "<the owner's words>"] [--dry-run]
     python scripts/orchestrator/enqueue.py queue --title "<one-line subject>" --body-file <forensic message>
                                                  [--fix-first "<cause>"] [--dry-run]
     python scripts/orchestrator/enqueue.py checks [--rev HEAD] [--base origin/main]
@@ -19,6 +20,11 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      <branch> runs (<holder>) ===` with exit 13 and nothing touched: it raced the first on the merge, the DEVLOG stamp,
      the push and the gates' files, and on 2026-10-16 the loser's gate deleted the winner's clone mid-test. It is
      no red and no stop (no report line, no finisher): the lane retries it once the lock is free. A dry run takes none.
+  0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3, owner 2026-11-28): a branch that is no TRAIN (train.py: a
+     `train-<id>` branch, or one whose report carries a `Train:` header) is refused, exit 2, nothing touched, while READY
+     branches that it does not contain wait for a train (`train.solo_refusal`): a fix landing alone pays a whole gate,
+     review and queue run that a train shares between N fixes. A `--lane` (the registrar, the golden lane, the clerk), a
+     `--fix-first` landing, and a landing the owner exempts with `--solo "<the owner's words>"` pass.
   1. The worktree must be clean (the paths coord.NEVER_WORK names aside: dirty_paths): a landing carries only commits.
      THE QUEUE GUARD, before anything is merged or gated: `ruleset.py check` must report the merge queue ACTIVE, or the
      exit is 8 with the branch unchanged. Main accepts only queued pull requests (the ruleset binds administrators too),
@@ -205,6 +211,7 @@ import devlog  # noqa: E402  (scripts/: the one definition of a landing's new en
 import gate_slot  # noqa: E402  (the OS lock: the land lock)
 import landing_measure  # noqa: E402
 import git_merge  # noqa: E402  (scripts/: the one merge of main into a branch, plain git, kb/Work PB3610, PB5110)
+import train  # noqa: E402  (the READY branches waiting for a train: the solo landing's refusal, kb/Work PB6357)
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
 import ruleset  # noqa: E402
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line, kb/Work PB3714)
@@ -923,8 +930,12 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
          tested: Callable[[pathlib.Path, str, str], Tested] = tested_locally,
          merge: Callable[[pathlib.Path, str, str], git_merge.Merged] = merge_main,
          measure: Callable[[pathlib.Path, str, int, dict | None], None] | None = None,
-         lane: str | None = None, dry_run: bool = False, fix_first: str | None = None, say: Say = print) -> int:
+         lane: str | None = None, dry_run: bool = False, fix_first: str | None = None, say: Say = print,
+         solo: str | None = None,
+         waiting: Callable[[str, pathlib.Path], tuple[list[str], bool]] | None = None) -> int:
     """THE landing step (module doc); the collaborators are parameters so the self-test drives every exit arm.
+    `waiting(branch, worktree)` is the READY branches waiting for a train that `branch` does not contain, and whether
+    `branch` is itself a train (`train.waiting_for`); `solo` is the owner's stated exemption of a solo landing (step 0b).
     `measure(worktree, branch, pr, fix_first)` writes the queued pull request's landing record (kb/Work PB3028; `queue`
     step 5). `fix_first`: the stated cause of a FIX FIRST landing (kb/Work PB5483), checked before anything is touched;
     every other guard and step is the same, and only the queueing jumps.
@@ -1018,6 +1029,11 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     # either follows it or is a re-run after the merge.
     if _git(wt, "merge-base", "--is-ancestor", here.head, base).returncode == 0:
         return end(0, "NOTHING TO LAND — the branch's tip is already on origin/main (its pull request merged)")
+    # 0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3): refused before anything is merged or queued
+    ready, is_train = (waiting or train.waiting_for)(branch, wt)
+    if why := train.solo_refusal(branch, ready, is_train, solo, bool(lane or first)):
+        blocked(branch, wt, f"BLOCKED: enqueue — {why}")
+        return end(2, f"REFUSED — {why}")
     # 1. THE QUEUE GUARD, before anything is merged: the queue is the only way onto main (module doc).
     st, detail = state()
     if st != ruleset.ACTIVE:
@@ -1575,6 +1591,7 @@ def self_test() -> int:
                      stamped: list[str] | None = None, branch: str = "fix", wtree: pathlib.Path = lw, **kw) -> int:
             """`land` with planted collaborators; the gate lock is the REAL one (`gate_busy` on the scratch worktree)."""
             return land(root, branch, wtree, review=kw.pop("review", reviewed), tested=kw.pop("tested", proved),
+                        waiting=kw.pop("waiting", lambda b, w: ([], False)),
                         gh=gh or fake_gh([], []), state=state, checks=checks,
                         stamp=stamper([] if stamped is None else stamped), blocked=record, say=lines.append, **kw)
 
@@ -2437,6 +2454,8 @@ def main(argv: list[str] | None = None) -> int:
                           "lands only under a CLEAN review stamp at its tip")
     lnd.add_argument("--dry-run", action="store_true", help="say what it would do; change nothing")
     lnd.add_argument("--fix-first", metavar="CAUSE", help=fix_help)
+    lnd.add_argument("--solo", metavar="WORDS", help="the OWNER's exemption of a solo landing while READY branches wait for "
+                     "a train (kb/Work PB6357): his words, recorded in the landing's output")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
@@ -2462,7 +2481,7 @@ def main(argv: list[str] | None = None) -> int:
         return land(cwd, a.branch, a.worktree, gh=ruleset.real_gh, state=queue_state,
                     checks=lambda wt, sha, base: run_checks(sha, base, _script_runner(wt)), lane=a.lane,
                     measure=lambda wt, branch, pr, f: measure_landing(wt, branch, pr, None, 0, f), dry_run=a.dry_run,
-                    fix_first=a.fix_first)
+                    fix_first=a.fix_first, solo=a.solo)
     ap.print_help()
     return 2
 
