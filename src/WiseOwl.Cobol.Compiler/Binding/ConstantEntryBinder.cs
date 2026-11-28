@@ -26,7 +26,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// <list type="bullet">
 /// <item><c>ExpressionBinder.FieldOperand</c> / <c>RefExpr</c> — the ONE dataReference→operand/expression
 /// mappings every verb consumes (MOVE/DISPLAY sources, relations, PERFORM TIMES, arithmetic);</item>
-/// <item><c>SubscriptBinder.ResolveSubscriptName</c> — subscript positions (§2023:13.10.3 SR2: an integer
+/// <item><c>PositionBinder.ResolveSubscriptName</c> — subscript positions (§2023:13.10.3 SR2: an integer
 /// constant-name stands where the format specifies an integer);</item>
 /// <item><see cref="IntegerOperandValue"/> — every integer-n position (the OCCURS bounds, the report-writer LINE, COLUMN,
 /// NEXT GROUP, PAGE and STEP integers, RESERVE, BLOCK CONTAINS, RECORD CONTAINS, DYNAMIC LENGTH LIMIT, PICTURE LOCALE
@@ -330,7 +330,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     private static string WrittenSpecification(Core.ConstantValueContext cv)
     {
         var tokens = new List<Antlr4.Runtime.IToken>();
-        SubscriptBinder.CollectLeafTokens(cv.dataReference() ?? (IParseTree)cv, tokens);
+        WrittenListReader.CollectLeafTokens(cv.dataReference() ?? (IParseTree)cv, tokens);
         string written = string.Join(' ', tokens.Select(t => t.Text));
         return cv.LENGTH() is not null ? "LENGTH OF " + written
             : cv.constantByteLengthWord() is not null ? "BYTE-LENGTH OF " + written
@@ -558,18 +558,18 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             // A subscript is an integer position, and SR2 lets an INTEGER constant-name stand "anywhere that a format
             // specifies a literal of the class and category of constant-name-1" — GR1/GR3 make it that integer
             // literal — so `LENGTH OF E (KI)` with `01 KI CONSTANT AS 2` is a literal subscript (kb/Work PB1232; the
-            // procedure-division twin is SubscriptBinder.ResolveSubscriptName's constant arm).
+            // procedure-division twin is PositionBinder.ResolveSubscriptName's constant arm).
             // §2002:13.9.2 has no such rule (SR3 says only "Data-name-1 and data-name-2 may be qualified"): at 2002 the subscripts
             // are ordinary ones (§2002:8.4.1.2.2), read below by the one subscript reading, and the FORM screen does not apply
             // (kb/Work PB5709; DialectBehavior.ConstantLengthSubscriptsAreLiterals).
             var toks = new List<Antlr4.Runtime.IToken>();
-            SubscriptBinder.CollectLeafTokens(sub, toks);
+            WrittenListReader.CollectLeafTokens(sub, toks);
             // GROUPING-PAREN-ONLY beside the list's own REF_ parens: a nested paren inside the list is a group (no
             // FNARG_ paren can occur without a FUNCTION, which is no literal).
             if (LiteralSubscriptsRequired
                 && toks.Any(t => t.Type is not (Core.INTEGERLIT or Core.REF_LPAREN or Core.REF_RPAREN
                     or Core.LPAREN or Core.RPAREN or Core.FNARG_SEPARATOR or Core.COMMA)
-                && !(SubscriptBinder.IsNameToken(t) && IsIntegerConstant(t))))
+                && !(WrittenListReader.IsNameToken(t) && IsIntegerConstant(t))))
             {
                 owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: all subscripts of the {phrase} "
                     + "operand shall be literals (ISO §2023:13.10.3 SR3)");
@@ -604,7 +604,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             // an arithmetic expression's operands reference numeric data items or are numeric literals; the procedure division
             // refuses the same subscript COBOL0844). The word after FUNCTION is the function's own name, not an operand.
             var written2 = new List<Antlr4.Runtime.IToken>();
-            SubscriptBinder.CollectLeafTokens(w.SubscriptGroup, written2);
+            WrittenListReader.CollectLeafTokens(w.SubscriptGroup, written2);
             // The category test holds the operands outside a function argument list; a name inside one is tested by the called
             // function's OWN argument rule (§2002:15.39.2 AR1 admits an alphanumeric argument for LENGTH, §2002:15.34.2 AR1
             // requires class numeric for INTEGER), and a function whose result is not numeric is no subscript operand
@@ -640,7 +640,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 string? function = frames.Count != 0 ? frames.Peek().Function : null;
                 int argument = frames.Count != 0 ? frames.Peek().Argument : 0;
                 bool topLevel = frames.Count != 0 && frames.Peek().TopLevel;
-                if (!SubscriptBinder.IsNameToken(t) || (i > 0 && written2[i - 1].Type is Core.FUNCTION)) continue;
+                if (!WrittenListReader.IsNameToken(t) || (i > 0 && written2[i - 1].Type is Core.FUNCTION)) continue;
                 var head = new WrittenQualifiedName(t, []);
                 if (owner.Symbols.IdentifyDataName(head, report: false).Count != 0
                     || resolver.Names.ResolveIndexName(head, t).Outcome is not IndexRefOutcome.NotAnIndexName)

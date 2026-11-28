@@ -2,6 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -13,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>SubscriptBinder.PositionRead</c> emits <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read(&lt;field&gt;, _P_n)</c> for a
+/// <c>PositionRenderer</c> renders a <c>PositionItemRead</c> as <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read(&lt;field&gt;, _P_n)</c> for a
 /// NUMERIC subscript, <c>CobolPosition&lt;PositionUse.RefMod&gt;.Read(&lt;field&gt;, _P_n)</c> for a NUMERIC reference-modification bound (the item's own
 /// profile carries its scale, its sign and the byte form §2023:14.6.13.2 GR2's check reads — kb/Work PB1117), and
 /// the profile-less <c>CobolPosition.Digits(&lt;field&gt;)</c> only for a NON-numeric <c>--permissive</c> operand. That is a
@@ -27,9 +29,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// class-tier BASED group whose name is not a field at all).
 /// </para>
 /// <para>
-/// ⚠ This is the drift guard the fix is paired with, not a restatement of it. The fix reads two lists; adding an
-/// overload without widening them leaves the fast path routing a carrier it could now render, and widening them
-/// without the overload puts the CS1503 back. Both directions fail here. The subscript and reference-modification
+/// ⚠ This is the drift guard the fix is paired with, not a restatement of it. The code generator holds two lists
+/// (<c>RuntimeApi.PositionReadCarriers</c>, <c>RuntimeApi.PositionDigitsCarriers</c>); adding an overload without widening
+/// them leaves the fast path routing a carrier it could now render, and widening them without the overload puts the CS1503
+/// back. Both directions fail here. The BINDER decides a direct read from the item's description alone
+/// (<c>PositionBinder.HasDirectRead</c>, kb/Work PB6301: a bound node carries no backend's carrier spelling), so the last
+/// test holds that decision to the lists over every category and usage a description can carry. The subscript and reference-modification
 /// arms cannot diverge: since kb/Work PB2645 they are one generic read whose use is a type argument (they were
 /// <c>CobolTable.Occ</c> and <c>CobolString.RefModPosition</c>, held together by a two-arm assertion here).
 /// </para>
@@ -77,10 +82,10 @@ public sealed class PositionCarrierOverloadDriftTests
     [Fact]
     public void NumericCarriers_AreExactlyTheProfileArityReadOverloads()
     {
-        var declared = new SortedSet<string>(SubscriptBinder.NumericPositionCarriers);
+        var declared = new SortedSet<string>(RuntimeApi.PositionReadCarriers);
         var actual = ProfileArityCarriers(NumericRead, nameof(CobolPosition<PositionUse.Subscript>.Read));
         Assert.True(declared.SetEquals(actual),
-            $"SubscriptBinder.NumericPositionCarriers = [{string.Join(", ", declared)}] but "
+            $"RuntimeApi.PositionReadCarriers = [{string.Join(", ", declared)}] but "
             + $"CobolPosition<use>.Read(x, in NumProfile) accepts [{string.Join(", ", actual)}]. A carrier declared here with "
             + "no overload puts the CS1503 back (kb/Work PB201); an overload with no entry here leaves the fast path "
             + "routing work it could now render.");
@@ -91,10 +96,10 @@ public sealed class PositionCarrierOverloadDriftTests
     [Fact]
     public void NonNumericCarriers_AreExactlyTheDigitsOverloads()
     {
-        var declared = new SortedSet<string>(SubscriptBinder.NonNumericPositionCarriers);
+        var declared = new SortedSet<string>(RuntimeApi.PositionDigitsCarriers);
         var actual = OneArgumentCarriers(typeof(CobolPosition), nameof(CobolPosition.Digits));
         Assert.True(declared.SetEquals(actual),
-            $"SubscriptBinder.NonNumericPositionCarriers = [{string.Join(", ", declared)}] but "
+            $"RuntimeApi.PositionDigitsCarriers = [{string.Join(", ", declared)}] but "
             + $"CobolPosition.Digits(x) accepts [{string.Join(", ", actual)}].");
     }
 
@@ -130,7 +135,40 @@ public sealed class PositionCarrierOverloadDriftTests
             Assert.DoesNotContain("double", set);
             Assert.DoesNotContain("float", set);
         }
-        Assert.DoesNotContain("double", SubscriptBinder.NumericPositionCarriers);
-        Assert.DoesNotContain("double", SubscriptBinder.NonNumericPositionCarriers);
+        Assert.DoesNotContain("double", RuntimeApi.PositionReadCarriers);
+        Assert.DoesNotContain("double", RuntimeApi.PositionDigitsCarriers);
+    }
+
+    /// <summary>⛔ THE BINDER'S DESCRIPTION TEST AND THE BACKEND'S CARRIER SETS AGREE (kb/Work PB6301). The binder admits a direct
+    /// position read from the item's COBOL description (<see cref="PositionBinder.HasDirectRead"/>); the Roslyn backend reads
+    /// the admitted item through the overload set its carrier must be in. Over every category and usage an elementary item
+    /// can be described with, at both carrier widths and both signs, and over a group, the two answers are one: an item is
+    /// admitted exactly when its carrier has an overload. A description admitted with no overload is the CS1503 back; a
+    /// carrier with an overload the description refuses is a position sent to the D18 temporary for nothing.</summary>
+    [Fact]
+    public void TheDescriptionTest_AdmitsExactlyTheCarriersWithAnOverload()
+    {
+        var disagreements = new List<string>();
+        foreach (PicCategory category in Enum.GetValues<PicCategory>())
+            foreach (Usage usage in Enum.GetValues<Usage>())
+                foreach (int digits in new[] { 5, 20 })
+                    foreach (bool signed in new[] { true, false })
+                    {
+                        var item = new DataItem
+                        {
+                            Level = 5, ClrName = "X", CobolName = "X",
+                            Pic = category is PicCategory.Group ? null : new PicInfo(category, usage, digits, digits, 0, signed),
+                        };
+                        if (category is PicCategory.Group)
+                            item.AddMember(new DataItem { Level = 10, ClrName = "Y", CobolName = "Y", Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display, 1, 0, 0, false) });
+                        bool numeric = category is PicCategory.Numeric;
+                        var carriers = numeric ? RuntimeApi.PositionReadCarriers : RuntimeApi.PositionDigitsCarriers;
+                        bool admitted = PositionBinder.HasDirectRead(item, numeric);
+                        if (admitted != carriers.Contains(item.ElementType))
+                            disagreements.Add($"{category}/{usage}/{digits}/{(signed ? "signed" : "unsigned")}: carrier {item.ElementType}, admitted {admitted}");
+                    }
+        Assert.True(disagreements.Count == 0,
+            "PositionBinder.HasDirectRead and RuntimeApi's position-read carrier sets disagree (kb/Work PB6301): "
+            + string.Join("; ", disagreements.Distinct().Take(20)));
     }
 }

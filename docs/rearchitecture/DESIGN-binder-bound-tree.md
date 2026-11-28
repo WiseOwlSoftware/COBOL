@@ -505,7 +505,7 @@ to offer, and `dialect_two_axes` constrains the leniencies this compiler impleme
 | PERFORM VARYING FROM/BY · D18 **subscript** segment | §2023:8.8.1.1 + r7 window; SR10 does NOT list them, so an index **data item** takes axis A (PB215) | `BindIndexNameWindowOperandExpr` / `BindIndexNameWindowExpr` | exempt (r7 lists them) |
 | RW VARYING FROM/BY | §2023:13.18.64.2 → §2023:8.8.1.1; on neither index list (PB215) | `BindExpr` | arithmetic: warn+coerce |
 | D18 **ref-mod** segment | §2023:8.4.3.3.3 SR4 → §2023:8.8.1.1; **r7 does NOT list a ref-mod position** | `BindExpr` (PB170/PB172) | arithmetic: warn+coerce |
-| simple/compound subscript name · ref-mod bound name (the token renderer's fast path) | §2023:8.4.2.3.2 / §2023:8.4.3.3.3 SR4 → §2023:8.8.1.1 | axis A: `SubscriptBinder.ScreenPositionOperandClass`; axis B: `ResolveSubscriptName`'s index arm → `IndexNameInPositionError` (a SEPARATE site — the table used to leave this row's axis B undeclared) | arithmetic: warn+coerce (PB219) |
+| simple/compound subscript name · ref-mod bound name (the token renderer's fast path) | §2023:8.4.2.3.2 / §2023:8.4.3.3.3 SR4 → §2023:8.8.1.1 | axis A: `PositionBinder.ScreenPositionOperandClass`; axis B: `ResolveSubscriptName`'s index arm → `IndexNameInPositionError` (a SEPARATE site — the table used to leave this row's axis B undeclared) | arithmetic: warn+coerce (PB219) |
 | sign-condition operand | §2023:8.8.4.7.3 SR1 → §2023:8.8.1.1 | `BindOperandExpr` — reached by a **wrapper WALK**, not `BindExprCore` (PB171) | arithmetic: warn+coerce |
 | **SOLE** relation / EVALUATE comparand | §2023:8.8.4.2.1 + §2023:15.2 — **exempt**; the operand is a sending item of its own class | `ConditionBinder.ComparisonOperandOf` short-circuits (PB172) — **one body**: EVALUATE's `BindValueOperand` calls it, since §2023:14.9.13.4 GR4a.6 makes each subject/object pair a relation (PB224 aligned two copies by hand; PB1935 made them one). A COMPOUND comparand (an operator, a sign, or enclosing parentheses) is the computed operand of an arithmetic expression (`CompoundOperand`), never the item or literal it encloses (PB1935) | exempt (r7 lists a relation operand) |
 | CALL … USING BY VALUE | §2023:14.9.4.3 SR22 — **exempt** | `BindByValueExpr` + COBOL1628 | exempt |
@@ -1001,7 +1001,7 @@ one — what the evaluate-once identification asks before it hoists).
 
 #### 3.9.2 The binder: the position walk
 
-`SubscriptBinder.BindPosition(node, kind, indexNames)` walks the `functionArgument` PARSE NODE — never its tokens
+`PositionBinder.BindPosition(node, kind, indexNames)` walks the `functionArgument` PARSE NODE — never its tokens
 — through the arithmetic grammar (`additiveExpression` → `multiplicativeExpression` → `powerExpression` →
 `unaryExpression` → `primaryExpression`):
 
@@ -1027,7 +1027,7 @@ one — what the evaluate-once identification asks before it hoists).
   bound check once, on the result.
 
 The PB136 declaration-informed cut (Annex D.3.5.3 `DOG (XCOUNTER (- YCOUNTER))`: a name that cannot be subscripted
-gives its paren to a NEW subscript) is applied to the tree by ONE list reader, `SubscriptBinder.GiveAwayClosingList`,
+gives its paren to a NEW subscript) is applied to the tree by ONE list reader, `WrittenListReader.GiveAwayClosingList`,
 which every list whose items a space separates asks (§2023:8.3.5 SR1): the subscript list (`SegmentsOf`) and, since
 kb/Work PB5781, the argument list of both function-identifier forms (`IntrinsicBinder.ArgumentsOf`; `FUNCTION MIN (A
 (- B))` with A no table is two arguments, the §1985:VI.6.2.3 SR4 reading). A list it gives away is MARKED on the parse

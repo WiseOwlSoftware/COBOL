@@ -1713,6 +1713,20 @@ internal static class RuntimeApi
     /// <c>CobolPosition.Digits(x)</c>, whatever the position's use.</summary>
     public static string PositionDigits(string expr) => $"{nameof(CobolPosition)}.{nameof(CobolPosition.Digits)}({expr})";
 
+    /// <summary>The carrier types <see cref="PositionRead"/>'s <c>CobolPosition&lt;use&gt;.Read(x, in NumProfile)</c> declares
+    /// a parameter for: the field types a NUMERIC position read may name (kb/Work PB201). The text names the field and C#
+    /// overload resolution supplies the conversion, which lets one text serve a carrier the post-bind whole-group analysis
+    /// chooses later, so it is good only for the carriers listed here. <c>PositionCarrierOverloadDriftTests</c> holds the list
+    /// to the runtime method's overloads by reflection and the binder's description test (<c>PositionBinder.HasDirectRead</c>,
+    /// kb/Work PB6301) to the list. <c>Int128</c> is here for a second reason: the D18 segment temporary is a 19-digit integer
+    /// position item, the wide tier, read back through the same read.</summary>
+    public static readonly IReadOnlyList<string> PositionReadCarriers = ["long", "string", "Int128", "ulong", "UInt128"];
+
+    /// <summary>The carrier types <see cref="PositionDigits"/>'s <c>CobolPosition.Digits(x)</c> declares a parameter for: a
+    /// NON-numeric position operand, which only <c>--permissive</c> admits (COBOL0844), held to the runtime overloads by the
+    /// same drift test.</summary>
+    public static readonly IReadOnlyList<string> PositionDigitsCarriers = ["long", "string"];
+
     /// <summary>An integer literal past <c>long</c> as a position — <c>Occurrence.OfLiteral</c>: the saturated <c>long</c>
     /// every accessor positions by, with the literal's exact text for the diagnostic (kb/Work PB2938).</summary>
     public static string OccurrenceOfLiteral(string integerText) =>

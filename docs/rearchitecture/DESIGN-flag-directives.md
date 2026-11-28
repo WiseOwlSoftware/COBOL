@@ -296,7 +296,7 @@ rows (98, 100–113) are directive-driven, not edition gates, so they carry `<!-
     reference §2023:8.4.3.9, whose accessor is a method) — a CALL of a program is deliberately NOT a trigger (GR4 b names
     only function and method). The activations with no syntactic marker are not re-derived from syntax: the BINDER
     records them where it decides them (`DataBindState.ActivationSites`, identity-keyed parse nodes and subscript
-    tokens; sites `IntrinsicBinder.KeywordOmittedFunction`, `SubscriptBinder.IsFunctionBearing`,
+    tokens; sites `IntrinsicBinder.KeywordOmittedFunction`, `PositionBinder.IsFunctionBearing`,
     `ObjectPropertyResolver.ResolveObjectProperty`) and the pass reads that fact back. Because it flags a DIRECTIVE (a frontend `>>TURN`,
     not a parse node), it runs POST-walk: `TurnState.DirectiveLinesNaming` exposes the `>>TURN` lines naming any
     family name (ON/OFF alike; the raw events store the canonical name as-written, so a level-2 `EC-PROGRAM` matches

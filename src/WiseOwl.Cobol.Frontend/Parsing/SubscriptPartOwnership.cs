@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (§2023:8.4.2.3.3 SR2) cannot own it, so the paren begins the NEXT item, a parenthesized expression — Annex D.3.5.3's
 /// <c>DOG (XCOUNTER (- YCOUNTER))</c> is two subscripts, and <c>FUNCTION MIN (A (- B))</c> two arguments, the reading
 /// §1985:VI.6.2.3 SR4 requires of a unary-led expression after an identifier.
-/// <para>Marked by the binder's ONE list reader (<c>SubscriptBinder.GiveAwayClosingList</c>) when it reads the list the item
+/// <para>Marked by the binder's ONE list reader (<c>WrittenListReader.GiveAwayClosingList</c>) when it reads the list the item
 /// stands in, before any operand of it binds, and read by every reader of a written reference
 /// (<c>ReferenceResolver.ReadWritten</c>) and by the edition gate (<c>VersionConformancePass</c>): a paren given away is not
 /// that reference's subscript list. The mark is a weak annotation of the parse node — it lives exactly as long as the

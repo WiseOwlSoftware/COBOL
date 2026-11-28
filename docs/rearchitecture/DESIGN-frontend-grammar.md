@@ -3240,7 +3240,7 @@ regression bisects to one step.
   ZERO`, `- ALL ZERO`, `(ALL ZERO)`), and `primaryExpression`'s arm is `ALL? ZERO_ARITH`, which carries the ALL to the
   binder's §2023:8.3.3.6.3 SR1a edition gate (`ExpressionBinder.ZeroOperand`, the numeric reading of the figurative
   ZERO for both of its parse forms: accepted at 85, COBOL0902 from 2002; kb/Work PB3846; a direct-shape subscript or
-  ref-mod position is read by `SubscriptBinder.BindPosition` as `PositionConstant(0)` and asks the same gate through
+  ref-mod position is read by `PositionBinder.BindPosition` as `PositionConstant(0)` and asks the same gate through
   `FigurativeAssociation.GateAllZeroAsArithmeticOperand`; kb/Work PB3960). ⛔ **A sign touching the digits of the
   next literal is that literal's sign, never the ZERO's operator** (kb/Work PB3962): §2023:8.7.1 makes a binary operator a
   character "preceded by a space and followed by a space", and §2023:8.3.3.3.2 SR2 makes a sign the "leftmost character of
@@ -3306,7 +3306,7 @@ regression bisects to one step.
 > keyword-omitted argument lists are parse nodes, and the binder's hand-rolled splitter and captured-group readers are
 > gone (§9.5 records what each stage became). The SECOND half (kb/Work PB2151, DESIGN-binder-bound-tree.md §3.9): a
 > position is a typed `Position` node from the parse to the code generator. The binder reads each position's PARSE NODE
-> (`SubscriptBinder.BindPosition`); a position it cannot read term by term binds that same node through the
+> (`PositionBinder.BindPosition`); a position it cannot read term by term binds that same node through the
 > expression binder into the §2023:15.4 temporary (`StatementBinder.BindPositionTemporary`); the `subscriptExpressionFragment`
 > grammar entry and its text re-parse are deleted; every offset and ordinal of the place model is a `PositionOffset`;
 > and only `CodeGen.PositionRenderer` turns a position into C#. `PositionCarrierDriftTests` keeps it so. §9.3's
@@ -3427,11 +3427,11 @@ all-or-nothing):**
   carrier, one `RefModBinder.ReadRefMod`.
 - **D10.3** — `subscriptPart : REF_LPAREN subscriptList? REF_RPAREN`, `subscriptList : subscriptItem ((FNARG_SEPARATOR |
   COMMA)? subscriptItem)*`, `subscriptItem : ALL | functionArgument` (the superset: the same paren carries a keyword-omitted
-  argument list; a bare COMMA parses so SeparatorRule names it, COBOL2631). `SubscriptBinder.SegmentsOf` takes one
+  argument list; a bare COMMA parses so SeparatorRule names it, COBOL2631). `WrittenListReader.SegmentsOf` takes one
   token segment per item and applies PB136's declaration-informed cut on the TREE (a dataReference at the item's own
   level whose name cannot be subscripted gives its paren to a new subscript). Each segment carries its parse node, which
   the second half's position walk reads (kb/Work PB2151). The cut is ONE list reader shared with the argument lists
-  (`SubscriptBinder.GiveAwayClosingList`, kb/Work PB5781), and the paren it gives away is marked on the parse node
+  (`WrittenListReader.GiveAwayClosingList`, kb/Work PB5781), and the paren it gives away is marked on the parse node
   (`SubscriptPartOwnership.GiveToNextItem`) so every reader of the reference agrees (DESIGN-binder-bound-tree.md §3.9.2).
 - **D10.4** — the keyword-omitted channel binds the parsed `functionArgument` items (`IntrinsicBinder.ArgumentsOf`);
   `FunctionArgFragment`, `functionArgListFragment` and the lexer's `PrimeFunctionArgs` are deleted. The

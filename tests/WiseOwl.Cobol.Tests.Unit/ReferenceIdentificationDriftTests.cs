@@ -79,7 +79,7 @@ public sealed class ReferenceIdentificationDriftTests
                 $"ReferenceResolver.Identify no longer asks {screen} — the screen moved out of the one identification step.");
         // §2023:13.7.3 SR4 is asked at exactly three sites of the resolver — the identification step (every identifier), the
         // reported lookup of a TABLE name (FindReportedItem) and the queued screen of a subscript or reference-modification
-        // data-name (SubscriptBinder.BindPosition, kb/Work PB5846) — besides the definition.
+        // data-name (PositionBinder.BindPosition, kb/Work PB5846) — besides the definition.
         Assert.Equal(4,Regex.Matches(Code(ReferenceResolver), @"\bScreenLinkageReference\(").Count);
     }
 
@@ -107,7 +107,7 @@ public sealed class ReferenceIdentificationDriftTests
     }
 
     /// <summary>⛔ A NAME LOOKUP THAT REACHES A DATA ITEM FROM THE PROCEDURE DIVISION ASKS THE LINKAGE SCREEN, AND THE SET OF
-    /// FILES THAT LOOK A NAME UP IS CLOSED (kb/Work PB5846). <c>SubscriptBinder.ResolveSubscriptName</c> resolved a subscript
+    /// FILES THAT LOOK A NAME UP IS CLOSED (kb/Work PB5846). <c>PositionBinder.ResolveSubscriptName</c> resolved a subscript
     /// or reference-modification data-name through the unqualified lookup and never reached
     /// <c>ScreenLinkageReference</c>, so a LINKAGE item the procedure division may not reference (§1985:X.5.1 GR4,
     /// §2023:13.7.3 SR4) compiled as <c>T (L2-N)</c> though <c>DISPLAY L2-N</c> was refused. A source file of the binder that
@@ -138,6 +138,7 @@ public sealed class ReferenceIdentificationDriftTests
             ["OdoResolvePass.cs"] = "a data-division clause operand (OCCURS DEPENDING ON data-name-1), never a procedure-division operand",
             ["OccursKeyResolvePass.cs"] = "a data-division clause operand (OCCURS KEY data-name-2), never a procedure-division operand",
             ["ResolveRedefinesPass.cs"] = "data-division clause operands (RENAMES data-name-2 and data-name-3), never a procedure-division operand",
+            ["SubscriptBinder.cs"] = "CannotBeSubscripted asks whether a written name may own the '(' after it (§2023:8.4.2.3.3 SR2, a declaration question, no item used); the subscript data-names themselves are resolved by PositionBinder, which asks the screen",
             ["SortBinder.cs"] = "a SORT table key is identified within data-name-2 (§2023:14.9.40.3 SR14 a)), which ReferenceResolver.ResolveTableOperand identified and screened, so the key lies in a record already screened",
             ["SymbolTable.DataNames.cs"] = "the identification itself (IdentifyDataName); its callers are the files this test reads",
             ["SymbolTable.ConditionNames.cs"] = "the condition-name identification's existence question (DeclaresConditionName), no item used",

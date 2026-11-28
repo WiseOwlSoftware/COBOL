@@ -31,8 +31,8 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// register, a reference-modified reference (<c>(s:l)</c> — G2-1c), or a subscript form not yet handled — so the
 /// caller emits a loud not-implemented guard rather than silently mis-binding.
 /// <para><b>This type is the funnel, and the rules live in the parts it composes</b> (DESIGN-architecture-review §8.3 (4),
-/// kb/Work PB2299, PB2371–PB2375): <see cref="Names"/> (§2023:8.4.2.2 qualification), <see cref="Subscripts"/> (§2023:8.4.2.3, with the
-/// position binder reference modification shares), <see cref="RefMods"/> (§2023:8.4.3.3), <see cref="ObjectProperties"/> (§2023:8.4.3.9),
+/// kb/Work PB2299, PB2371–PB2375): <see cref="Names"/> (§2023:8.4.2.2 qualification), <see cref="Subscripts"/> (§2023:8.4.2.3),
+/// <see cref="Positions"/> (the ordinal-position binder subscripts and reference modifiers share), <see cref="RefMods"/> (§2023:8.4.3.3), <see cref="ObjectProperties"/> (§2023:8.4.3.9),
 /// <see cref="Counters"/> (the REPORT SECTION sum counters, §2023:13.18.54.4 GR5) and <see cref="Places"/> (the model-layer item-to-Place
 /// builder). What stays here is the order they are asked in — the one identification step <c>Identify</c> — the three entries that
 /// answer a closed <see cref="RefResolution"/>, the register views that are no data item (CAPACITY, EXCEPTION-OBJECT, DEBUG-ITEM)
@@ -277,9 +277,14 @@ public sealed class ReferenceResolver
 
     private SubscriptBinder? _subscripts;
 
-    /// <summary>SUBSCRIPTS and the position binder both subscripts and reference modifiers use
-    /// (<see cref="SubscriptBinder"/>, ISO §2023:8.4.2.3).</summary>
+    /// <summary>SUBSCRIPTS (<see cref="SubscriptBinder"/>, ISO §2023:8.4.2.3).</summary>
     internal SubscriptBinder Subscripts => _subscripts ??= new(this, _data);
+
+    private PositionBinder? _positions;
+
+    /// <summary>THE ORDINAL-POSITION BINDER a subscript and a reference modifier's bounds both bind through
+    /// (<see cref="PositionBinder"/>, ISO §2023:8.4.2.3.2 and §2023:8.4.3.3.3 SR4; kb/Work PB6290).</summary>
+    internal PositionBinder Positions => _positions ??= new(this, _data);
 
     /// <summary>Resolve <paramref name="dref"/> as a COMMIT (<paramref name="report"/>) or a PROBE: each is asked of its own
     /// construction (<see cref="Prober"/>), so a commit nested inside a probe's site call commits.</summary>
@@ -589,7 +594,7 @@ public sealed class ReferenceResolver
             }
             else if (suffix.refModPart() is { } rmp) { refModCount++; cleanRef ??= rmp; }
             // A paren the declarations gave to the next item of the list the reference stands in is not its subscript list
-            // (kb/Work PB136, PB5781: SubscriptBinder.GiveAwayClosingList), so the reference is read without it.
+            // (kb/Work PB136, PB5781: WrittenListReader.GiveAwayClosingList), so the reference is read without it.
             else if (suffix.subscriptPart() is { } s) { if (!s.IsGivenToNextItem()) subCtx ??= s; }
             else if (suffix.propertyObject() is { } po)
             {

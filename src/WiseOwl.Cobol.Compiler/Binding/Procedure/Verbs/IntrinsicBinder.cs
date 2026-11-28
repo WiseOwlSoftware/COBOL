@@ -622,7 +622,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>⛔ THE ARGUMENTS AS THE DECLARATIONS READ THEM (kb/Work PB5781), for both function-identifier forms: the
     /// parse's items, with each '(' that a name which cannot be subscripted could not own given to the NEXT argument by the
-    /// ONE list reader the subscript list uses (<see cref="SubscriptBinder.GiveAwayClosingList"/>, kb/Work PB136). An
+    /// ONE list reader the subscript list uses (<see cref="WrittenListReader.GiveAwayClosingList"/>, kb/Work PB136). An
     /// argument list separates its arguments by a space (§2023:8.3.5 SR1), so the parse hung the paren of
     /// <c>FUNCTION MIN (A (- B))</c> on <c>A</c> as a subscript; A is no table, so the paren begins the second argument,
     /// the reading §1985:VI.6.2.3 SR4 prescribes ("it must be immediately preceded by a left parenthesis if that
@@ -636,15 +636,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         for (int i = 0; i < written.Count; i++)
         {
             var arg = written[i];
-            if (SubscriptBinder.GiveAwayClosingList(arg, ctx.Refs.Subscripts.CannotBeSubscripted, out var given)
-                is not SubscriptBinder.ListCut.GivenAway)
+            if (WrittenListReader.GiveAwayClosingList(arg, ctx.Refs.Subscripts.CannotBeSubscripted, out var given)
+                is not WrittenListReader.ListCut.GivenAway)
             {
                 read?.Add(arg);
                 continue;
             }
             read ??= [.. written.Take(i)];
             read.Add(arg);
-            if (SubscriptBinder.GivenAwayOperand(given!) is not { } next)
+            if (WrittenListReader.GivenAwayOperand(given!) is not { } next)
             {
                 using var _ = ctx.Edition.At(given!);
                 ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
@@ -3482,7 +3482,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // this was the one caller that passed none, so the "unknown → no split" fallback stood here and a
         // §2023:8.4.2.3.2 NOTE-2 parenthesized-expression subscript (`T (CTR (- OFF) ALL)`) joined itself to the
         // preceding name. Three callers, one §2023:8.4.2.3.3 SR2 answer.
-        var innerSegs = SubscriptBinder.SegmentsOf(sp, ctx.Refs.Subscripts.CannotBeSubscripted);
+        var innerSegs = WrittenListReader.SegmentsOf(sp, ctx.Refs.Subscripts.CannotBeSubscripted);
         if (!innerSegs.Any(SubscriptBinder.IsAllSegment)) return false;
 
         if (!sig.RepeatsAnArgument)
