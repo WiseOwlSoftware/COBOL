@@ -106,13 +106,12 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.MoveCorrespondingPosition.Code, "{0}");
 
     // ══════════════════════════════════════
-    // COBOL2418/2419: the parse-layer twins of the figurative-spelling keyword refusal (kb/Work PB510) and the
-    // §2023:13.18.40.3 SR7 PICTURE separator-period rule (kb/Work PB569). Same single-sourcing as 2072/2073.
+    // COBOL2418: the parse-layer twin of the figurative-spelling keyword refusal (kb/Work PB510). Same single-sourcing as
+    // 2072/2073. (The token screens, COBOL2419's PICTURE separator-period rule among them, report their catalogue
+    // descriptor itself: ScreenViolation, kb/Work PB6254.)
     // ══════════════════════════════════════
     public static readonly DiagnosticDescriptor COBOL2418 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FigurativeSpellingNotTheKeyword.Code, "{0}");
-    public static readonly DiagnosticDescriptor COBOL2419 = new(
-        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.PictureTrailingSymbolNotLast.Code, "{0}");
 
     // COBOL2994: an inline method invocation's empty parenthesis pair (kb/Work PB1430) — the grammar requires the
     // argument list inside the optional parentheses, and CobolErrorStrategy names the refused shape.
@@ -134,16 +133,6 @@ public static class DiagnosticDescriptors
     // as 2269.
     public static readonly DiagnosticDescriptor COBOL5506 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.WrittenKindNotAdmitted.Code, "{0}");
-
-    // COBOL5818: an embedded precompiler block, EXEC … END-EXEC (kb/Work PB4341) — reported once, at its EXEC, by
-    // EmbeddedBlockReading.Report after the parse. Same single-sourcing as 2269.
-    public static readonly DiagnosticDescriptor COBOL5818 = new(
-        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.EmbeddedPrecompilerBlock.Code, "{0}");
-
-    // COBOL5842: an embedded block left without its END-EXEC (kb/Work PB4381) — reported once, at its EXEC, by
-    // EmbeddedBlockReading.Report after the parse. Same single-sourcing as 2269.
-    public static readonly DiagnosticDescriptor COBOL5842 = new(
-        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.UnterminatedEmbeddedBlock.Code, "{0}");
 
     // ══════════════════════════════════════
     // CBL3620–3622: COPY preprocessing (ISO §2023:7.2.3). All three are unconditional errors: CBL3620 is library
