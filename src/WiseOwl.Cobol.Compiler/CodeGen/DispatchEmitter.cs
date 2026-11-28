@@ -288,7 +288,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
     /// posture) and by the causing statement's place: a statement appearing in a debugging section causes no debugging section (§1985:XV.3.2.4 GR1;
     /// <see cref="EmitterState.EmitDebugCause"/> records it at each transfer), so a statement of a USE procedure the section PERFORMs does (kb/Work
     /// PB5292). Emitted ONLY for a debug-active program.</summary>
-    private void EmitDebugRunner(CodeWriter w)
+    private static void EmitDebugRunner(CodeWriter w)
     {
         using (w.Block("private void __RunDebug(string __nm, int __subjLine, int __ds, int __de, int __ss = 0, int __se = -1)"))
         {

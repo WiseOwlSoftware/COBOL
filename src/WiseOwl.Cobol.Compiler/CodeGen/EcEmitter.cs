@@ -1064,7 +1064,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// whose cross-reference to the RAISE clause is the standard's misprint for GR20, which names "General rules 17, 18, and 19";
     /// docs/CONFORMANCE.md §3, kb/Work PB438) - the composer returns <c>Normal</c> and the raise site's guard continues
     /// after the raiser (nonfatal) or terminates (fatal), whichever handler ran.</summary>
-    public void EmitRunF3(CodeWriter w, bool asLocal)
+    public static void EmitRunF3(CodeWriter w, bool asLocal)
     {
         using (w.Block($"{MemberMod(asLocal)}int __RunF3(int __u, int __pc, int __cu, int __cpc)"))
         {
