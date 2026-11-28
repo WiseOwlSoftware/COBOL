@@ -76,7 +76,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.ReportSumWithoutFunctionKeyword,
                     $"'{fn}' is written without the word FUNCTION where this report description entry owes an operand, and within a "
                     + "report description entry a SUM not preceded by FUNCTION is the SUM clause even when the REPOSITORY declares the "
-                    + $"intrinsic ({ctx.Edition.Edition.CiteRule("§2014:13.18.54.2 SR9", "§2023:13.18.54.3 SR9", y2014: "§2014:13.18.54.2 SR9")}) "
+                    + $"intrinsic ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.54.2 SR9", "§2023:13.18.54.3 SR9")}) "
                     + $"— write 'FUNCTION {fn}'.");
                 return BoundExprError.Refused(ctx.Edition, $"FUNCTION {fn}");
             }
@@ -122,7 +122,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         {
             ctx.Edition.Error(DiagnosticCatalog.FunctionPointerParenthesesRequired,
                 $"{display}: '{name}' is a function-pointer, so the function-identifier shall write its argument "
-                + "list in parentheses — '(' ')' for none (ISO §2023:8.4.3.2.3 SR5)");
+                + $"list in parentheses — '(' ')' for none ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.2.2 SR5", "§2023:8.4.3.2.3 SR5")})");
             return BoundExprError.Refused(ctx.Edition, display);
         }
         return ArgumentsOf(fc.functionArgList()?.functionArgument() ?? []) is { } written
@@ -238,11 +238,17 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return BoundExprError.Refused(ctx.Edition, $"reference modification of {display}");
         }
         if (spec is not { } rm) return BoundExprError.Refused(ctx.Edition, $"reference modification of {display}");
-        // §2023:8.4.3.3.4 GR5b and GR5c: a user-defined function's result is a temporary whose description is the RETURNING item's, so
-        // the literal range screen the data reference meets applies to it (kb/Work PB6304; the intrinsic result's size is
-        // the catalog's, not an item's, and is screened where it is known).
-        if (call is BoundNumRef { Place.Item: { } resultItem }
-            && !ctx.Refs.RefMods.ScreenRefModLiterals(modifier, resultItem, rm, modifier.Start.Line, display))
+        // §2023:8.4.3.3.4 GR5b and GR5c: the literal range screen the data reference meets applies to a function result, whose
+        // positions are a user-defined function's RETURNING item's (its temporary's description, kb/Work PB6304) or the
+        // intrinsic's returned length where its definition fixes it (IntrinsicSig.Length: CURRENT-DATE's 21, UPPER-CASE's
+        // argument-1 width; kb/Work PB6351). A length only the run time knows is the run-time range test's.
+        int? positions = call switch
+        {
+            BoundIntrinsicCall c => WholeResultWidth(c),
+            BoundNumRef { Place.Item: { } resultItem } => RefModBinder.FixedPositionCount(resultItem),
+            _ => null,
+        };
+        if (!ctx.Refs.RefMods.ScreenRefModLiterals(modifier, positions, rm, modifier.Start.Line, display))
             return BoundExprError.Refused(ctx.Edition, $"reference modification of {display}");
         return call switch
         {
@@ -731,7 +737,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // The REPOSITORY paragraph and the user-defined function are COBOL-2002 (§2023:12.3.8.4 GR12); 1985 has neither, so
             // at COBOL-85 the hint would send the reader to a construct the edition lacks (kb/Work PB4950).
             string hint = $"; the compilation group defines FUNCTION-ID {upper} — declare FUNCTION {upper} in this unit's "
-                + "REPOSITORY paragraph to reference it as a user-defined function (ISO §2023:12.3.8.4 GR12)";
+                + "REPOSITORY paragraph to reference it as a user-defined function ("
+                + ctx.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR12", "§2023:12.3.8.4 GR12", y2014: "§2014:12.3.7.3 GR12") + ")";
             string declareHint = ctx.Symbols.GroupDefinesFunction(name) ? ctx.Edition.Edition.Cite("", hint) : "";
             // ⛔ The directive's SR3 lets it name a RESERVED word that never named a function (UNDEFINE "ACCEPT"); it
             // withdrew nothing the FUNCTION keyword could reach, so COBOL1501 is the true answer there. The cause is
@@ -1747,16 +1754,21 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// with the length omitted the positions from a literal leftmost position to the end; null for a length only the run time knows.</summary>
     private static int? ResultWidth(BoundIntrinsicCall call)
     {
-        int? whole = call.Sig.Length switch
-        {
-            { Positions: { } n } => n,
-            { OfArgument1: true } when call.Args is [{ } argument1, ..] => KnownWidth(argument1),
-            _ => null,
-        };
+        int? whole = WholeResultWidth(call);
         if (call.RefMod is not { } rm) return whole;
         if (rm.Length is { } length) return length is PositionConstant { Value: >= 0 and <= int.MaxValue } n ? (int)n.Value : null;
         return whole is { } size && rm.Start is PositionConstant { Value: >= 1 and <= int.MaxValue } left ? size - (int)left.Value + 1 : null;
     }
+
+    /// <summary>The static character positions of a function call's whole returned value, before any reference modification: the
+    /// catalog's <see cref="IntrinsicResultLength"/>, a fixed count or argument-1's own static width; null for a length only the run
+    /// time knows.</summary>
+    private static int? WholeResultWidth(BoundIntrinsicCall call) => call.Sig.Length switch
+    {
+        { Positions: { } n } => n,
+        { OfArgument1: true } when call.Args is [{ } argument1, ..] => KnownWidth(argument1),
+        _ => null,
+    };
 
     /// <summary>DISPLAY-OF / NATIONAL-OF argument rules — DISPLAY-OF (§2023:15.26.3): argument-1 shall be of class
     /// national (r1); argument-2 shall be of class alphabetic or alphanumeric and one character position in
@@ -2043,7 +2055,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // §2023:15.68.2's bracketed stack: argument-2 and the LOCALE keyword are ALTERNATIVES (§2023:5.2.6.2 — at
             // most one of a bracketed stack may be written).
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name}: argument-2 and the LOCALE keyword are "
-                + $"alternatives — at most one may be written ({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)}; §2023:5.2.6.2)");
+                + $"alternatives — at most one may be written ({IntrinsicCitations.Rule(ctx.Edition.Edition, fmt)}; "
+                + $"{ctx.Edition.Edition.CiteFrom2002("§2002:5.1.5.1", "§2023:5.2.6.2", y2014: "§2014:5.2.5.1")})");
             return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} format");
         }
         if (operands.Count is < 1 or > 2)
@@ -3046,7 +3059,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + $"argument-1's usage describes values as far from zero as 1E+{farthestExp} and as near "
                         + $"as 1E{closestExp}, outside the {ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} "
                         + "intermediate's range — the entry shall be such that its values pass an "
-                        + $"IN-ARITHMETIC-RANGE test ({AlgebraicRangeRule(sig)}; §2023:8.8.4.4.4 GR3l)");
+                        + $"IN-ARITHMETIC-RANGE test ({AlgebraicRangeRule(sig)}; "
+                        + $"{ctx.Edition.Edition.CiteFrom2002("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l", y2014: "§2014:8.8.4.1.3.3 GR3l")})");
                     return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} float argument");
                 }
             }
@@ -3214,7 +3228,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (a.OMITTED() is not null)
         {
             ctx.Edition.Error(DiagnosticCatalog.OmittedIntrinsicArgument, "OMITTED shall not be specified as an intrinsic-function argument "
-                + "(ISO §2023:8.4.3.2.3 SR7 — OMITTED applies to user-defined function parameters declared OPTIONAL)");
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR5", "§2023:8.4.3.2.3 SR7", y2014: "§2014:8.4.2.2.2 SR7")} — OMITTED "
+                + "applies to user-defined function parameters declared OPTIONAL)");
             return BoundOperandError.Refused(ctx.Edition, "OMITTED intrinsic argument");
         }
         if (a.fnArgPhraseWord() is { } kw)

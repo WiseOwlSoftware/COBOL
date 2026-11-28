@@ -32,7 +32,7 @@ public static class OoConformance
     /// the overriding method.</summary>
     internal static void ValidateOverrideSignatures(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var cls in table.Classes)
+        foreach (var cls in table.ClassDefinitions)
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
             {
                 if (m.OverrideOf is not { } baseM) continue;
@@ -57,7 +57,7 @@ public static class OoConformance
     /// FACTORY roster are separate interfaces (§2023:11.4), so each is its own pairing.</summary>
     internal static void ValidatePropertyAccessorPairs(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var cls in table.Classes)
+        foreach (var cls in table.ClassDefinitions)
         {
             Check(cls, cls.Methods, cls.FindMethod);
             Check(cls, cls.FactoryMethods, cls.FindFactoryMethod);
@@ -97,11 +97,13 @@ public static class OoConformance
     /// interface formals resolve. The check runs over the §2023:11.8.4 GR2 transitive CLOSURE (direct IMPLEMENTS
     /// + interface-INHERITed + class-INHERITed) per class; each violation is COBOL0841 citing the
     /// numbered rule. RETURNS the covariant-return <see cref="AdapterPair"/>s (P9 R3 — a validation pass
-    /// reports its findings; it does not mutate the symbol table).</summary>
+    /// reports its findings; it does not mutate the symbol table). Asked of every class definition bound as itself
+    /// (<see cref="OoClassTable.ClassDefinitions"/>, kb/Work PB6236): an unexpanded parameterized class is asked the rule
+    /// too and returns no adapter, since nothing emits it.</summary>
     internal static IReadOnlyList<AdapterPair> ValidateImplements(OoClassTable table, SourceMap sources, EditionContext edition)
     {
         var adapters = new List<AdapterPair>();
-        foreach (var cls in table.Classes)
+        foreach (var cls in table.ClassDefinitions)
         {
             Check(cls, table.ImplementsClosure(cls, factory: false), factory: false);
             Check(cls, table.ImplementsClosure(cls, factory: true), factory: true);
@@ -117,6 +119,10 @@ public static class OoConformance
                     var impl = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key (PB303)
                     if (impl is null)
                     {
+                        // A skeleton whose superclass is a parameter-name inherits the ACTUAL's methods, known only in an
+                        // expansion (§2023:9.3.8.2.4): a prototype it does not define may be the actual's, so the missing-method
+                        // question is each expansion's, as ResolveOverrides leaves the override question (kb/Work PB6236 R1-1).
+                        if (cls.FormalBaseName is not null) continue;
                         using var atClass = edition.At(sources.Of(cls).classIdParagraph().className(0));
                         edition.Error(DiagnosticCatalog.InterfaceNotImplemented,
                             $"class '{cls.Name}': the {side}interface '{iface.Name}' requires a method "
@@ -143,6 +149,7 @@ public static class OoConformance
                     // MethodConformanceMismatches's) yet project to different types (the class's own, the prototype's
                     // owner-less CobolObject).
                     if (conforms
+                        && !table.IsSkeleton(cls)   // nothing emits a skeleton, so it has no adapter to emit
                         && impl.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
                         && proto.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } prp
                         && rp.ClrType != prp.ClrType)
@@ -378,7 +385,7 @@ public static class OoConformance
     /// at the class), and an unimplemented interface was accepted. Runs after every interface's prototype formals bound.</summary>
     internal static void ValidateInterfaceInheritance(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var isym in table.Interfaces)
+        foreach (var isym in table.InterfaceDefinitions)
         {
             var byName = new Dictionary<ExternalizedMethodName, List<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>>();
             foreach (var inherited in isym.InheritedClosure())

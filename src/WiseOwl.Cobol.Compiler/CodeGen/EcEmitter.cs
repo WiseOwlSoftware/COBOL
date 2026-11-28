@@ -678,10 +678,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 w.Line($"// RAISE {r.EcName}: checking not enabled — nonfatal, continues as if not raised (ISO §2023:14.6.13.1.4)");
                 return false;
             }
-            // A FATAL exception-name raised with checking off is the §2023:14.6.13.1.3 #8 implementor choice —
-            // this implementation terminates loudly (the §1.4 doctrine; recorded in the deep-dive).
-            w.Line($"throw new CobolFatalException({CsLiteral(r.EcName)}, \"raised by RAISE with checking not enabled "
-                + "(ISO 14.6.13.1.3 #8 - implementor-defined; this implementation terminates)\");");
+            // A FATAL exception-name raised with checking off is the §2023:14.6.13.1.3 GR8 implementor choice — this
+            // implementation terminates loudly (the §1.4 doctrine; recorded in the deep-dive). Nothing is raised
+            // (§2023:14.6.13.1.1), so the stop is the runtime's one unchecked abort, which names no condition an enclosing
+            // or activating statement guard could select (kb/Work PB6298 review R1-1).
+            w.Line($"throw ExceptionState.RaiseNotEnabled({CsLiteral(r.EcName)});   // checking not enabled: no condition is raised (ISO §2023:14.6.13.1.1)");
             return true;
         }
         string stmt = r.WithLocation ? "\"RAISE\"" : "null";
@@ -987,7 +988,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             }
             if (ecState.UnitHasF3Perform)
             {
-                w.Line("__sel = ExceptionState.RunTopFrame(__ec!, __f);   // GR17 — a matching WHEN preempts the USE declaratives");
+                w.Line("__sel = __en ? ExceptionState.RunTopFrame(__ec!, __f) : DispatchResult.NoHandler;   // GR17 — a matching WHEN preempts the USE declaratives; a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), so no WHEN sees it");
                 using (w.Block("if (__sel == DispatchResult.NoHandler)   // no WHEN matched → the USE tiers")) EmitUseTiers();
             }
             else EmitUseTiers();

@@ -36,7 +36,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             if (words.Length > 2)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocaleCategories, $"SET LOCALE USER-DEFAULT {WrittenSource.Of(words[2])}: USER-DEFAULT as the first operand stands alone — "
-                    + "the general format's outer brace is a plain alternation of the category list OR USER-DEFAULT (ISO §2023:14.9.39.2 format 11)");
+                    + $"the general format's outer brace is a plain alternation of the category list OR USER-DEFAULT ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 10", "§2023:14.9.39.2 Format 11", y2014: "§2014:14.9.35.1 Format 11")})");
             }
         }
         else
@@ -62,7 +62,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
                 {
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocaleCategories, $"SET LOCALE {WrittenSource.Of(words[i])}: '{WrittenSource.Of(words[i])}' is not a locale category — "
                         + "the first operand is one or more of LC_ALL, LC_COLLATE, LC_CTYPE, LC_MESSAGES, LC_MONETARY, LC_NUMERIC, LC_TIME, "
-                        + "or USER-DEFAULT (ISO §2023:14.9.39.2 format 11)");
+                        + $"or USER-DEFAULT ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 10", "§2023:14.9.39.2 Format 11", y2014: "§2014:14.9.35.1 Format 11")})");
                 }
                 // §2023:5.2.6.4 — "any single alternative shall be specified only once": the SAME word twice is the violation
                 // (LC_ALL beside LC_TIME is two different alternatives — redundant, legal).
@@ -71,7 +71,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
                 if (duplicate)
                 {
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocaleCategories, $"SET LOCALE {string.Join(' ', words.Skip(1).Take(i).Select(x => x.GetText()))}: the category {w} is specified more than once — each alternative "
-                        + "of the category brace shall be specified at most once (ISO §2023:14.9.39.2 format 11 / §2023:5.2.6.4)");
+                        + $"of the category brace shall be specified at most once ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 10 / §2002:5.1.5.3", "§2023:14.9.39.2 Format 11 / §2023:5.2.6.4", y2014: "§2014:14.9.35.1 Format 11 / §2014:5.2.5.3")})");
                 }
                 categories |= cat;
             }
@@ -88,7 +88,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             if (setsUserDefault)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocaleUserDefaultSource, $"{first} TO {kw.ToUpperInvariant()}: if USER-DEFAULT is specified as the first operand, "
-                    + "identifier-10 or locale-name-1 shall be specified in the TO phrase (ISO §2023:14.9.39.3 SR25)");
+                    + $"identifier-10 or locale-name-1 shall be specified in the TO phrase ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR24", "§2023:14.9.39.3 SR25", y2014: "§2014:14.9.35.2 SR25")})");
             }
             return new BoundSetLocale(categories, false, user ? LocaleSetSource.UserDefault : LocaleSetSource.SystemDefault, null, null);
         }
@@ -109,7 +109,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             if (probe.Item.Pic?.Category is not PicCategory.Pointer)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"{first} TO {toTextWritten}: identifier-10 shall reference an elementary data item of category "
-                    + $"data-pointer (ISO §2023:14.9.39.3 SR27) — '{toTextWritten}' is {(probe.Item.Pic is { } pic ? $"of category {ItemCategory.CategoryName(pic)}" : "a group")}");
+                    + $"data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", y2014: "§2014:14.9.35.2 SR27")}) — '{toTextWritten}' is {(probe.Item.Pic is { } pic ? $"of category {ItemCategory.CategoryName(pic)}" : "a group")}");
             }
             if (host.Expr.ResolveSending(to) is var toAnswer && toAnswer.Place is not { } place)
                 return toAnswer.Refusal(ctx.Edition);   // the resolver's answer (kb/Work PB1030)
@@ -117,8 +117,10 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
         }
         // Neither: the ONE undeclared-locale-name diagnostic, with this site named (SR26).
         ctx.Data.SpecialNames.ResolveLocaleName(to, toText, $"{first} TO {toTextWritten}",
-            "ISO §2023:14.9.39.3 SR26 — locale-name-1 shall be specified in the LOCALE clause of the SPECIAL-NAMES paragraph; "
-            + "or SR27 — identifier-10 shall reference an elementary data item of category data-pointer, and no such item is declared");
+            ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR25", "§2023:14.9.39.3 SR26", y2014: "§2014:14.9.35.2 SR26")
+            + " — locale-name-1 shall be specified in the LOCALE clause of the SPECIAL-NAMES paragraph; or "
+            + ctx.Edition.Edition.CiteFrom2002("SR26", "SR27", y2014: "SR27")
+            + " — identifier-10 shall reference an elementary data item of category data-pointer, and no such item is declared");
         return BoundRejected.Reported(ctx.Edition);
     }
 
@@ -132,7 +134,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
         if (host.Expr.ResolveReceiving(target) is not { } place || place.Item.Pic?.Category is not PicCategory.Pointer)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"SET {WrittenSource.Of(target)} TO LOCALE {(userDefault ? "USER-DEFAULT" : "LC_ALL")}: identifier-11 shall "
-                + "reference an elementary data item of category data-pointer (ISO §2023:14.9.39.3 SR28)");
+                + $"reference an elementary data item of category data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR27", "§2023:14.9.39.3 SR28", y2014: "§2014:14.9.35.2 SR28")})");
         }
         return new BoundSaveLocale(place, userDefault);
     }
