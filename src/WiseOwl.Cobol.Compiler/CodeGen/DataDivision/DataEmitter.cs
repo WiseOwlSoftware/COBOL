@@ -33,7 +33,9 @@ internal sealed class DataEmitter
         phys.Values = _values;
         phys.Images = _images;
         _values.Slicer = slicer;
-        _structs = new RecordStructEmitter(ctx, phys, new GroupImageCodec(phys), _images, _values);
+        var codec = new GroupImageCodec(phys);
+        GroupImageCodec.Observer.Value?.Invoke(codec);
+        _structs = new RecordStructEmitter(ctx, phys, codec, _images, _values);
     }
 
     /// <summary>Emit every WORKING-STORAGE / FILE-SECTION type, profile, index field, and root field.</summary>
