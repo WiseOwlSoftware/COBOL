@@ -65,7 +65,7 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
         item.IsGroup ? ComposedInit(item, subs, recipe) : vals.InitializerFor(item, subs, recipe);
 
     /// <param name="subs">The OCCURRENCE CONTEXT — the subscripts of every OCCURS level entered on the way down
-    /// from the record root (see <see cref="ValueInitializer.FieldInit"/>). It selects WHICH occurrence's
+    /// from the record root (see <see cref="FieldInit"/>). It selects WHICH occurrence's
     /// group-level VALUE this composition deposits (§2023:13.18.63.4 GR12–GR15 through <see cref="DataItem.ValueAt"/>)
     /// and travels on to the members, whose own table VALUEs are keyed by the same tuple.</param>
     /// <param name="recipe">Under <see cref="SeedRecipe.Initialize"/> a group-level VALUE is not applied: §2023:14.9.20.4
