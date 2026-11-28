@@ -49,3 +49,46 @@ citation debt baseline shrank 1,937 to 1,935.
 Characterization up to date … (run 000003-20261124T211930Z) ===`. Linux gate at 360a5989d5: leg unit 43,120/43,120 and
 leg conformance 29,372/29,372 GREEN (the golden included); its verdict is RED only on the selftests leg's
 `scripts/hooks/test_forbidden_commands.py` (398/400 on Linux, 400/400 on Windows; no hook is touched here), a lead.
+
+### Step 2: the record forms leave SequentialConnector as RecordCodec (wave 20262172 group B)
+
+The step-1 branch was cherry-picked onto a274b55504 (the citation baseline regenerated, 1,926 entries), and its first gate
+there was RED in RepoDrift alone: a 1985 row that landed on main since (1985-GR-VII.4.7.4-16) still named
+`SequentialConnector.cs#BeginNextLogicalPage`; a `record_verdicts --edition 1985` batch re-pointed it to `LinageControl.cs`.
+
+**Re-probe.** A census measurement: on this tree the three record forms were one walk (`NextFrame`) whose form was decided at
+about twenty sites (`_lineSequential`, `IsVarying`) over twelve per-form fields.
+
+**The fix shape.** `src/WiseOwl.Cobol.Runtime/IO/RecordCodec.cs`: the abstract `RecordCodec` and one sealed class per form,
+`LineRecordCodec`, `FixedRecordCodec` and `VaryingRecordCodec` (the last two over `BlockRecordCodec`, the logical read offset
+and the block anchor). The connector's constructor chooses the form, the organization first; each OPEN starts it again (a
+new frame index). A codec owns the walk of one physical record (`ReadPhysicalRecord`, with the read side's one CODE-SET
+conversion, §2023:13.18.13.4 GR6 a), the read position, the anchors of the record a REWRITE replaces (§2023:14.9.35.4 GR16,
+GR17), the §2023:14.9.30.4 GR15 remainder, where an ordinal's record starts (GR21) and the record count. It holds no reader
+and sets no status: `NextFrame` hands it the connector's reader after `EnsureReaderCoherent`, and the counting handle stays
+the connector's (`RecordCodec.IConnector`). REWRITE dispatches on the form (`RewriteLine`, `RewriteFramedRecord`,
+`RewriteRecordSequential` take the codec whose record they replace). The write side's framing stays on the connector, since
+it shares the device-line state with the print stream.
+
+**One behaviour changed, a defect the old dispatch hid.** `CountRecords` asked `IsVarying` before the organization, so a LINE
+SEQUENTIAL file with a RECORD VARYING clause was counted as length-framed records, and a sharing EXTEND writer released its
+first record as ordinal 1 over a three-line file (§2023:14.9.51.4 GR19; §2023:9.1.16). The line form counts lines
+(§2023:12.4.5.10.3 GR2). Witnesses: `RecordCodecTests.ALineSequentialVaryingFile_IsCountedByItsLines` ("1" before, "4" after)
+and `ALineSequentialVaryingFile_SharedExtendReleasesLockTheirOwnOrdinals` (the lock table through an observer); both fail
+with the old count put back.
+
+**The boundary's drift tests.** `SharedReadCoherenceDriftTests.EveryPhysicalReadGoesThroughTheOneWalkAndItsCoherenceCheck` is
+re-cut for two files: the connector reads no character itself and calls the codec's walk from `NextFrame` alone; the codec
+keeps no reader, reads characters only in `FillChars` and `ReadPhysicalLine`, and builds its frame medium only in the walk
+(Roslyn). `FrameDecoderDriftTests.FrameReaders` names `VaryingRecordCodec.ReadPhysicalRecord`; the medium-seam test scans
+`RecordCodec.cs` too.
+
+**Rows.** `DOC-A.1-114` and `GR-14.9.30.4-15` re-pointed (`retire-witnesses`), GAP 2023 1 to 1. Docs: the §8.3 row,
+DESIGN-runtime-library decision 6, FILES_DESIGN, D-FRA, DOC-A.1-114.
+
+**Neutrality.** `python scripts/arch/compare_oracle.py --base 45af1055b2` (the step-1 tip): `=== ARCH-ORACLE: IDENTICAL —
+23692 cases ===`. Against a274b55504 9,153 compiled cases differ, by the runtime major in the repository attribute
+("36.0.0.0", step 1's bump).
+
+**Self-review.** One walk, one conversion, one count per form; no allocation added on the read path (one interface call per
+record); no second copy of a rule (the line delimiter rule, the frame decoder and the block arithmetic each moved whole).
