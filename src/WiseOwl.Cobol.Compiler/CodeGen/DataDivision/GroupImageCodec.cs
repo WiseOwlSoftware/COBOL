@@ -136,7 +136,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// the member lies in the LINKAGE SECTION — storage the activating element wrote through ITS OWN description
     /// (§2023:14.2.3 GR8) and which <c>PlaceRenderer.Read</c> already agrees on an elementary reference
     /// (<c>ReadsForeignDynamicLength</c>); <c>"__agree"</c>: the same, decided at run time by the caller.</param>
-    private string CurrentMemberImage(DataItem d, string? agree = null) =>
+    private static string CurrentMemberImage(DataItem d, string? agree = null) =>
         d.IsDynamicTable ? $"{d.ClrName}.CurrentImage({DynElementImage(d)})"
         // §2023:15.50.4 RV7b — a dynamic-length leaf's current content at its current length, as the image it occupies: a
         // NATIONAL leaf's characters are its UTF-16BE byte pairs (D-N1), exactly as a fixed national member's are
@@ -154,7 +154,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// <summary>The lambda that renders ONE element of the dynamic-capacity table <paramref name="d"/> as its image — what
     /// the table's current-extent image concatenates (<see cref="CurrentMemberImage"/>) and what its created element is
     /// carried as (<c>CobolDynTable.CreatedAs</c>, <see cref="EmitVarImageMethods"/>; kb/Work PB2690).</summary>
-    private string DynElementImage(DataItem d) =>
+    private static string DynElementImage(DataItem d) =>
         // A GROUP element of fixed image renders through its AsImage; one that is itself a variable-length group
         // (kb/Work PB244) through its own CurrentImage - each occurrence at its own current extent.
         d.IsGroup ? d.ElementTransferImageCapable ? "static __e => __e.AsImage()" : "static __e => __e.CurrentImage()"

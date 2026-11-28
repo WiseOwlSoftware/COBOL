@@ -466,7 +466,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// <c>ImageInitializer</c>'s character-image seed — the third asker was missing, so a record that was the base of a
     /// REDEFINES (a Tier-B image-backed record) seeded `PIC X(6) VALUE ALL "."` with the parse text `ALL"."`
     /// instead of six periods (kb/Work PB1910 sibling sweep; the image seed is a second copy of this recipe).</summary>
-    public string? AllLiteralInitializer(string raw, PicInfo pic) =>
+    public static string? AllLiteralInitializer(string raw, PicInfo pic) =>
         pic.Category is not PicCategory.Numeric && FigurativeConstants.Classify(raw).AllLiteral is { } allLit
             ? EmitText.CsLiteral(EmitText.RepeatToWidth(CobolLiteral.Decode(allLit), pic.Length))
             : null;
