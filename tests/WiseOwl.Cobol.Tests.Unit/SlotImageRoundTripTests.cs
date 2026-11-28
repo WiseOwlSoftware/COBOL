@@ -161,7 +161,7 @@ public sealed class SlotImageRoundTripTests
             Assert.Equal(before, PointerImage.Of(new CellPointer(cell, 1, stale.Generation)));
             _ = PointerImage.Of(ManagedPointer.At(cell, 1));                                  // the cell's next life: the ended life's base goes
             Assert.Equal((1, 0), PointerImage.BasesHeldFor(cell));
-            Assert.Equal("EC-BOUND-PTR", Assert.Throws<CobolFatalException>(() => CobolPtr.Deref(PointerImage.DataPointerOf(before), 1)).EcName);   // §2023:13.18.5.4 GR4
+            Assert.Contains("EC-BOUND-PTR", Assert.Throws<CobolImplementorFatalException>(() => CobolPtr.Deref(PointerImage.DataPointerOf(before), 1)).Message);   // §2023:13.18.5.4 GR4
         });
     }
 
@@ -179,7 +179,7 @@ public sealed class SlotImageRoundTripTests
         string image = PointerImage.Of(ManagedPointer.At(cell, 1));
         cell.End(StorageEnd.Freed);
         var read = PointerImage.DataPointerOf(image);
-        Assert.Equal("EC-BOUND-PTR", Assert.Throws<CobolFatalException>(() => CobolPtr.Deref(read, 1)).EcName);   // §2023:13.18.5.4 GR4
+        Assert.Contains("EC-BOUND-PTR", Assert.Throws<CobolImplementorFatalException>(() => CobolPtr.Deref(read, 1)).Message);   // §2023:13.18.5.4 GR4
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public sealed class SlotImageRoundTripTests
         Assert.Equal(image, PointerImage.Of(read));                                                       // keeps its eight positions
         Assert.True(ManagedPointer.SameTarget(read, PointerImage.DataPointerOf(image)));
         Assert.False(ManagedPointer.SameTarget(read, ManagedPointer.Null));
-        Assert.Equal("EC-BOUND-PTR", Assert.Throws<CobolFatalException>(() => CobolPtr.Deref(read, 1)).EcName);   // §2023:13.18.5.4 GR4
+        Assert.Contains("EC-BOUND-PTR", Assert.Throws<CobolImplementorFatalException>(() => CobolPtr.Deref(read, 1)).Message);   // §2023:13.18.5.4 GR4
     }
 
     [Fact]
@@ -227,7 +227,7 @@ public sealed class SlotImageRoundTripTests
             var pointer = PointerImage.DataPointerOf(pointerImage);
             Assert.False(pointer.IsNull);
             Assert.Equal(pointerImage, PointerImage.Of(pointer));
-            Assert.Equal("EC-BOUND-PTR", Assert.Throws<CobolFatalException>(() => CobolPtr.Deref(pointer, 1)).EcName);
+            Assert.Contains("EC-BOUND-PTR", Assert.Throws<CobolImplementorFatalException>(() => CobolPtr.Deref(pointer, 1)).Message);
             var program = PointerImage.ProgramPointerOf(programImage);
             Assert.False(program.IsNull);
             Assert.Equal(programImage, PointerImage.Of(program));
@@ -253,7 +253,7 @@ public sealed class SlotImageRoundTripTests
                 Assert.True(ManagedPointer.SameTarget(own, PointerImage.DataPointerOf(PointerImage.Of(own))));
                 string foreign = Big(((otherEpoch + k) << 32) + 1);
                 var read = PointerImage.DataPointerOf(foreign);
-                Assert.Equal("EC-BOUND-PTR", Assert.Throws<CobolFatalException>(() => CobolPtr.Deref(read, 1)).EcName);
+                Assert.Contains("EC-BOUND-PTR", Assert.Throws<CobolImplementorFatalException>(() => CobolPtr.Deref(read, 1)).Message);
                 Assert.Equal(foreign, PointerImage.Of(read));
                 string foreignTag = Big((otherEpoch << 32) | (uint)k);
                 _ = MessageTagImage.Of(new MessageTag("mcs", MessageParty.Server, "S" + k, k));
