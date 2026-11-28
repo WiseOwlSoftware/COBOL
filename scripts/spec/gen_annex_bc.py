@@ -130,6 +130,14 @@ TABLE_SECTIONS = [
     # §2014 Annex B.3.1 labels its combining rows; 2002 Annex C does not, and cites TR 10176:2001 Annex A for them.
     ("B2014Combining", 2014, "##### B.3.1 Characters from TR 10176:2003, Annex A", "##### B.3.2 Additional characters",
      lambda label: "ombining" in label),
+    # §2014 Annex B is COBOL 2014's OWN repertoire (kb/Work PB6221): B.3.1's rows by label (letters and digits permitted
+    # anywhere; the special and the combining rows barred from the first and last place by §2014:8.1.2.1 GR4b) and B.3.2's
+    # MIDDLE DOT, a special character.
+    ("B2014Letters", 2014, "##### B.3.1 Characters from TR 10176:2003, Annex A", "##### B.3.2 Additional characters",
+     lambda label: "pecial" not in label and "ombining" not in label),
+    ("B2014Special", 2014, "##### B.3.1 Characters from TR 10176:2003, Annex A", "##### B.3.2 Additional characters",
+     lambda label: "pecial" in label),
+    ("B2014Additional", 2014, "##### B.3.2 Additional characters", "## Page 793", None),
 ]
 
 
@@ -259,6 +267,9 @@ def render(data: dict[str, list[tuple[int, int]]], names: list[str], namespace: 
         "C2002Letters": "Annex C.2.1 (COBOL 2002): the letters and digits of TR 10176:2001 Annex A, every row but the special characters.",
         "C2002Special": "Annex C.2.1 (COBOL 2002): the special characters of TR 10176:2001 Annex A, barred from the first and last place (§2002:8.1.2.1 GR4b).",
         "C2002Additional": "Annex C.2.2 (COBOL 2002): the characters beyond the basic ones the standard adds (MIDDLE DOT), special characters.",
+        "B2014Letters": "Annex B.3.1 (COBOL 2014): the letters and digits of TR 10176:2003 Annex A, every row but the special and the combining characters.",
+        "B2014Special": "Annex B.3.1 (COBOL 2014): the special characters of TR 10176:2003 Annex A, barred from the first and last place (§2014:8.1.2.1 GR4b).",
+        "B2014Additional": "Annex B.3.2 (COBOL 2014): the characters beyond the basic ones the standard adds (MIDDLE DOT), special characters.",
         "B2014Combining": "Annex B.3.1 (COBOL 2014): the rows labelled combining, which 2002 Annex C leaves unlabelled (§2002:8.1.2.1 GR4b bars them from the first and last place).",
         "D2002Mappings": "Annex D.2 (COBOL 2002): the case mappings (uppercase, lowercase) COBOL 2002's fold applies "
                          "(§2002:8.1.2.1 GR4c), less <see cref=\"NotApplied\"/>.",
@@ -283,7 +294,8 @@ OUTPUTS = [
     (ROOT / "src" / "WiseOwl.Cobol.Editions" / "CobolCharacterRepertoire.Table.cs", "WiseOwl.Cobol.Editions",
      "CobolCharacterRepertoire", "Annex B.3 (characters permitted in user-defined words)",
      ["B3Anywhere", "B3NotFirst", "B3Medial", "E2Item4Deleted", "E2Item4MadeMedial", "E33Item4MadeFirst",
-      "E33Item5Added", "C2002Letters", "C2002Special", "C2002Additional", "B2014Combining"]),
+      "E33Item5Added", "C2002Letters", "C2002Special", "C2002Additional", "B2014Combining",
+      "B2014Letters", "B2014Special", "B2014Additional"]),
     (ROOT / "src" / "WiseOwl.Cobol.Runtime" / "CobolNames.Table.cs", "WiseOwl.Cobol.Runtime", "CobolNames",
      "Annex C.2 (general case mappings, as (uppercase, lowercase) pairs)",
      ["C2Mappings", "E2Item14Deleted", "E33Item6Added", "D2002Mappings", "NotApplied"]),
