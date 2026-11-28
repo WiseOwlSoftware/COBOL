@@ -924,7 +924,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataPtrNullError(string! detail
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DeclarativeNotNormal(int token) -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EnterDeclarative(object! owner) -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EnterStatement(string! stmt, string! loc, string![]! locNames) -> (string? Stmt, string? Loc, string![]? Names)
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExceptionEngine() -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExceptionEngine(WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity! activations) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExceptionObject.get -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExitStatement((string? Stmt, string? Loc, string![]? Names) prior) -> void

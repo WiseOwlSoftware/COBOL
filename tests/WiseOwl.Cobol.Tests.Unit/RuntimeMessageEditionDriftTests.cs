@@ -44,11 +44,11 @@ public sealed class RuntimeMessageEditionDriftTests
     [Fact]
     public void AtCobol85_ARunTimeMessageCitesThe1985Rule()
     {
-        var e = new ExceptionEngine { IsCobol85 = true };
+        var e = new ExceptionEngine(new ModuleStack()) { IsCobol85 = true };
         Assert.Equal("§1989:A.2.14.3 AR1", e.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1"));
         var x = Assert.Throws<CobolImplementorFatalException>(() => e.RefModViolation("reference modification (1:0) out of range"));
         Assert.DoesNotContain("EC-BOUND-REF-MOD", x.Message);
-        var later = new ExceptionEngine();
+        var later = new ExceptionEngine(new ModuleStack());
         Assert.Equal("ISO §2023:15.84.3 AR2", later.EditionRule("§1989:A.2.40.3 AR2", "ISO §2023:15.84.3 AR2"));
         // Checking off: the stop names the condition in its text only, and raises none (kb/Work PB6298).
         Assert.Contains("EC-BOUND-REF-MOD", Assert.Throws<CobolImplementorFatalException>(() => later.RefModViolation("x")).Message);

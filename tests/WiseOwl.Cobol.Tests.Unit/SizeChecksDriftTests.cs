@@ -38,7 +38,7 @@ public sealed class SizeChecksDriftTests
     [Fact]   // Each row's flag exists on the runtime facade, and setting it alone makes SizeChecksEnabled answer exactly its bit.
     public void EveryRow_FlagIsTheRuntimeSwitchOfItsBit()
     {
-        var engine = new ExceptionEngine();
+        var engine = new ExceptionEngine(new ModuleStack());
         foreach (var row in EcState.SizeCheckRows)
         {
             var prop = typeof(ExceptionEngine).GetProperty(row.Flag);

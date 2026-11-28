@@ -1,0 +1,12 @@
+# Analyzer dispositions for every product assembly under src/ (DESIGN-architecture-review section 5.5, "Analyzer rules
+# decided once"). An assembly's own .editorconfig (src/WiseOwl.Cobol.Runtime/.editorconfig) adds its own rules on top.
+#
+# CA1062 (validate arguments of public methods) is OFF, decided once (kb/Work PB6306; the compiler's model members, its
+# 2026-11-27 addendum). Directory.Build.props sets <Nullable>enable</Nullable> for every project, so a non-nullable parameter
+# is the null contract and the compiler checks every caller; a parameter that may really be null is annotated (string?)
+# instead. Each member the rule flags dereferences the parameter before it changes any run-unit or compilation state, so a
+# null from a defect already fails loudly at that first use. An ArgumentNullException.ThrowIfNull guard would be a second
+# null mechanism, checked at run time instead of compile time, on hot paths (every raise, every emitted name). No R4 wave
+# applies CA1062's code fix. Whether a flagged member should be public at all is a separate visibility question (kb/Work PB2750).
+[*.cs]
+dotnet_diagnostic.CA1062.severity = none

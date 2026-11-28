@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -24,7 +25,7 @@ public sealed class PerformFrameStackTests
     [Fact]
     public void EmptyStack_ReturnsNoHandler()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int a = e.RunTopFrame("EC-BOUND-SUBSCRIPT", null);
         Assert.Equal(DispatchResult.NoHandler, a);
     }
@@ -32,7 +33,7 @@ public sealed class PerformFrameStackTests
     [Fact]
     public void SingleFrameMatch_ReturnsTheHandlerAction()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         e.PushPerformFrame(Match("EC-BOUND-SUBSCRIPT", DispatchResult.Normal));
         int a = e.RunTopFrame("EC-BOUND-SUBSCRIPT", null);
         Assert.Equal(DispatchResult.Normal, a);   // handled, continue (GR20 nonfatal / fatal-terminate decided at the raise site)
@@ -41,7 +42,7 @@ public sealed class PerformFrameStackTests
     [Fact]
     public void SingleFrameNoMatch_FallsThroughToUse()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         e.PushPerformFrame(Match("EC-BOUND-SUBSCRIPT", DispatchResult.Normal));
         int a = e.RunTopFrame("EC-SIZE-OVERFLOW", null);
         Assert.Equal(DispatchResult.NoHandler, a);   // → caller runs __EcDispatch (USE), GR17 "otherwise"
@@ -50,7 +51,7 @@ public sealed class PerformFrameStackTests
     [Fact]
     public void InnermostFrameWins_OuterNotConsulted()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         bool outerRan = false;
         e.PushPerformFrame(new PerformFrame { Matcher = (_, _) => { outerRan = true; return DispatchResult.Normal; } });   // outer
         e.PushPerformFrame(Match("EC-BOUND-SUBSCRIPT", DispatchResult.ResumeNext));                                             // inner (top)
@@ -64,7 +65,7 @@ public sealed class PerformFrameStackTests
     {
         // An EC raised in the inner PERFORM's imp-1 that only the OUTER PERFORM's WHEN names must reach the outer
         // handler (GR17 applies to whichever PERFORM's imp-1 is executing; the inner simply does not name it).
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         e.PushPerformFrame(Match("EC-SIZE-OVERFLOW", 7));      // outer names EC-SIZE-OVERFLOW → pc 7
         e.PushPerformFrame(Match("EC-BOUND-SUBSCRIPT", DispatchResult.Normal));   // inner (top) names only EC-BOUND-SUBSCRIPT
         int a = e.RunTopFrame("EC-SIZE-OVERFLOW", null);
@@ -76,7 +77,7 @@ public sealed class PerformFrameStackTests
     {
         // GR21: an exception condition raised during a WHEN handler (imp-2) is NOT re-caught by the same PERFORM.
         // The frame is marked Handling while its matcher runs, so the re-entrant RunTopFrame skips it.
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int reAction = 123;
         e.PushPerformFrame(new PerformFrame
         {
@@ -100,7 +101,7 @@ public sealed class PerformFrameStackTests
         // re-raises EC-INNER, which inner WOULD name — but inner's imp-1 is SUSPENDED (we are deep in a raise from
         // it), so inner must NOT re-catch. Because RunTopFrame marks every frame it visits Handling for the whole
         // resolution, both inner and outer are Handling during outer's handler ⇒ the re-raise falls to USE.
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int reAction = 42;
         e.PushPerformFrame(new PerformFrame     // outer (pushed first)
         {
@@ -120,7 +121,7 @@ public sealed class PerformFrameStackTests
     [Fact]
     public void PushPop_Balances()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         e.PushPerformFrame(Match("EC-BOUND-SUBSCRIPT", DispatchResult.Normal));
         e.PopPerformFrame();
         int a = e.RunTopFrame("EC-BOUND-SUBSCRIPT", null);
@@ -132,7 +133,7 @@ public sealed class PerformFrameStackTests
     {
         // After a full RunTopFrame resolution the frame's Handling flag is cleared, so a subsequent, independent
         // raise (the next statement in imp-1) is dispatched normally.
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         e.PushPerformFrame(Match("EC-BOUND-SUBSCRIPT", DispatchResult.Normal));
         Assert.True(e.RunTopFrame("EC-BOUND-SUBSCRIPT", null) == DispatchResult.Normal);
         int a = e.RunTopFrame("EC-BOUND-SUBSCRIPT", null);   // second raise
