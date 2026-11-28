@@ -234,30 +234,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         var table = Ctx.Table;
         table.CollectParagraphs(pd);
 
-        var bound = new List<BoundParagraph>(table.Paragraphs.Count);
-        for (int i = 0; i < table.Paragraphs.Count; i++)
-        {
-            // Section + cursor as ONE scoped bind position (10s; no method overlay in a program unit) —
-            // §2023:8.4.2.2 in-section resolution + the RESUME SR1/SR2 / §2023:15.30 location anchoring.
-            using var _ = Ctx.EnterMethodScope(table.ParaSections[i], null, i);
-            _inDebuggingSection = table.ParaSections[i] is { IsDebugging: true };   // general rule 1: a debugging section's own statements run no section
-            var sentences = new List<IReadOnlyList<BoundStatement>>();
-            foreach (var sentence in table.Paragraphs[i].Sentences)
-                sentences.Add(sentence.statement().Select(BindStatement).ToList());
-            // The paragraph's LAST executable statement source line — the X3.23-1985 DEBUG-LINE for a FALL THROUGH
-            // trigger (VCR 7.17; only used when the debug facility is active). 0 for an empty paragraph.
-            int lastLine = table.Paragraphs[i].Sentences
-                .SelectMany(s => s.statement()).LastOrDefault() is { } last ? Ctx.SourceLine(last) : 0;
-            bound.Add(new BoundParagraph(table.Paragraphs[i].Cobol, sentences, lastLine));
-        }
-        // Append the exception-checking (Format-3) PERFORM handler pc-ranges (imp-2/3/4) above the whole main pc
-        // space (ISO §2023:14.9.28.4 GR17; §9.1-C). handlerBase == the frozen main count, so
-        // bound[handlerBase + k] is the k-th handler — matching the pc AddF3Handler stored on each BoundExceptionMatch.
-        int handlerBase = bound.Count;
-        bound.AddRange(table.F3Handlers);
-        // §2023:14.9.28.3 SR8's out-of-line "under" (kb/Work PB434) and §1985:XVI.3.3.2-4 (kb/Work PB6007) — asked once the whole pc
-        // space, handler paragraphs included, is bound, because a range anywhere in it may reach any paragraph.
-        Ctx.DecideBoundRangeRules(bound);
+        var (bound, handlerBase) = BindPcSpace(enterMethod: null);   // a program unit has no method overlay
         return new BoundProgram(bound, table.EntryPc, table.Declaratives, Ctx.EcState.BuildFeatures(),
             DebugSubjects: table.DebugSubjects.Count > 0 ? table.DebugSubjects : null,
             DebugTargets: table.DebugTargets.Count > 0 ? table.DebugTargets : null,
@@ -337,52 +314,70 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         }
         Ctx.CurrentMethodScope = null;
 
-        var bound = new List<BoundParagraph>(table.Paragraphs.Count);
+        // The program's per-pc pass (BindPcSpace, kb/Work PB6225) over the class's ONE pc space, with the method overlay: what a
+        // method is as a source element enters while ITS pcs bind.
         OoMethodSymbol? raisingLoadedFor = null;
-        for (int i = 0; i < table.Paragraphs.Count; i++)
+        var (bound, handlerBase) = BindPcSpace(enterMethod: mScope =>
         {
-            // The ordered quadruple (section → method scope → §2023:11.7.4 GR5 data shadowing → cursor) is ONE
-            // scoped operation (10s) — set coherently, restored coherently on dispose.
-            using var _ = Ctx.EnterMethodScope(table.ParaSections[i], table.ParaMethods[i], i);
+            if (!scopeToMethod.TryGetValue(mScope, out var mSym)) return null;
+            // A method IS a source element (§2023:14.9.18.3 SR2/SR4, §2023:14.9.14.3 SR3/SR5 — "the procedure division
+            // header of the source element containing this … statement"): ITS OWN header RAISING phrase is
+            // the per-element state while ITS statements bind. ⛔ It is loaded HERE, in the per-pc pass where
+            // statements bind — it used to be loaded in the roster-registration loop above, which binds no
+            // statement, so every method's GOBACK/EXIT RAISING was checked against the LAST method's header
+            // (kb/Work PB815 — measured: a class whose last method raised CS815 refused the first method's
+            // `GOBACK RAISING` of a FACTORY OF CE815 its own header listed).
+            if (!ReferenceEquals(raisingLoadedFor, mSym))
+            {
+                Ec.EcLoadPdRaising(mSym.Raising);
+                raisingLoadedFor = mSym;
+            }
             // §2023:11.9.4 GR1 (kb/Work PB135): a method's own OPTIONS model governs ITS body only — swapped in
-            // for this pc's sentences (the binder reads ctx.Options per statement; statements bind HERE, in
-            // the per-pc pass, not in the roster registration loop above) and restored after.
-            Scoped<OptionsModel>.RestoreScope? methodOptions = null;
-            if (table.ParaMethods[i] is { } mScope && scopeToMethod.TryGetValue(mScope, out var mSym))
-            {
-                if (mSym.MethodOptions is { } mOpt) methodOptions = data.Procedure.Options.Push(mOpt);
-                // A method IS a source element (§2023:14.9.18.3 SR2/SR4, §2023:14.9.14.3 SR3/SR5 — "the procedure division
-                // header of the source element containing this … statement"): ITS OWN header RAISING phrase is
-                // the per-element state while ITS statements bind. ⛔ It is loaded HERE, in the per-pc pass where
-                // statements bind — it used to be loaded in the roster-registration loop above, which binds no
-                // statement, so every method's GOBACK/EXIT RAISING was checked against the LAST method's header
-                // (kb/Work PB815 — measured: a class whose last method raised CS815 refused the first method's
-                // `GOBACK RAISING` of a FACTORY OF CE815 its own header listed).
-                if (!ReferenceEquals(raisingLoadedFor, mSym))
-                {
-                    Ec.EcLoadPdRaising(mSym.Raising);
-                    raisingLoadedFor = mSym;
-                }
-            }
-            try
-            {
-                var sentences = new List<IReadOnlyList<BoundStatement>>();
-                foreach (var sentence in table.Paragraphs[i].Sentences)
-                    sentences.Add(sentence.statement().Select(BindStatement).ToList());
-                bound.Add(new BoundParagraph(table.Paragraphs[i].Cobol, sentences));
-            }
-            finally { methodOptions?.Dispose(); }
-        }
-        // Append the exception-checking (Format-3) PERFORM handler pc-ranges (imp-2/3/4) above the whole class pc
-        // space (ISO §2023:14.9.28.4 GR17; design SSOT §9.10 — the SAME allocation the program path uses in Bind). A class
-        // with no method-F3 appends nothing and stays byte-identical.
-        int handlerBase = bound.Count;
-        bound.AddRange(table.F3Handlers);
-        Ctx.DecideBoundRangeRules(bound);   // §2023:14.9.28.3 SR8 out-of-line "under" and §1985:XVI.3.3.2-4 — as in Bind (kb/Work PB434, PB6007)
+            // for this pc's sentences (the binder reads ctx.Options per statement; statements bind in the per-pc
+            // pass, not in the roster registration loop above) and restored after.
+            return mSym.MethodOptions is { } mOpt ? data.Procedure.Options.Push(mOpt) : null;
+        });
         StampMethodHandlerSlices(handlerBase, table.F3HandlerMethods, scopeToMethod, roster);
         return new BoundProgram(bound, 0, null, Ctx.EcState.BuildFeatures(), methods,
             F3HandlerBasePc: table.F3Handlers.Count > 0 ? handlerBase : null,
             F3HandlerOwners: table.F3Handlers.Count > 0 ? table.F3HandlerOwners : null);
+    }
+
+    /// <summary>⛔ THE ONE BIND OF A PC SPACE (kb/Work PB6225): the per-pc pass over <see cref="BinderContext.Table"/>'s collected
+    /// paragraphs, which a program unit (<see cref="Bind"/>) and a class's method roster (<see cref="BindMethodRoster"/>) both ask,
+    /// so a per-pc or per-pc-space rule is written once and no unit kind can skip it (PB434 and PB6007 each had to write theirs
+    /// into two copies). Per pc: the section, method scope, §2023:11.7.4 GR5 data shadowing and cursor enter as ONE scoped bind
+    /// position (<see cref="BinderContext.EnterMethodScope"/>: in-section resolution and statement-location anchoring); the owning method's
+    /// own per-element state enters through <paramref name="enterMethod"/> (null for a program unit, which has no method); the
+    /// debugging-section flag is set (§1985:XV.3.2.4 GR1: a debugging section's own statements trigger no debugging section); every
+    /// sentence binds; and the paragraph keeps its LAST executable statement's source line, the X3.23-1985 DEBUG-LINE of a FALL
+    /// THROUGH trigger (VCR 7.17; read only when the debug facility is active, 0 for an empty paragraph). Then the
+    /// exception-checking (Format-3) PERFORM handler pc-ranges are appended above the whole space (§2023:14.9.28.4 GR17;
+    /// design SSOT §9.10), so <c>bound[HandlerBase + k]</c> is the k-th handler, the pc AddF3Handler stored on its
+    /// BoundExceptionMatch; and §2023:14.9.28.3 SR8's out-of-line "under" (kb/Work PB434) and the 1985 segmentation range rules (kb/Work PB6007)
+    /// are asked once the whole space, handler paragraphs included, is bound, because a range anywhere in it may reach any
+    /// paragraph.</summary>
+    private (List<BoundParagraph> Bound, int HandlerBase) BindPcSpace(
+        Func<OoMethodScope, Scoped<OptionsModel>.RestoreScope?>? enterMethod)
+    {
+        var table = Ctx.Table;
+        var bound = new List<BoundParagraph>(table.Paragraphs.Count);
+        for (int i = 0; i < table.Paragraphs.Count; i++)
+        {
+            using var _ = Ctx.EnterMethodScope(table.ParaSections[i], table.ParaMethods[i], i);
+            using var methodState = table.ParaMethods[i] is { } method ? enterMethod?.Invoke(method) : null;
+            _inDebuggingSection = table.ParaSections[i] is { IsDebugging: true };
+            var sentences = new List<IReadOnlyList<BoundStatement>>();
+            foreach (var sentence in table.Paragraphs[i].Sentences)
+                sentences.Add(sentence.statement().Select(BindStatement).ToList());
+            int lastLine = table.Paragraphs[i].Sentences
+                .SelectMany(s => s.statement()).LastOrDefault() is { } last ? Ctx.SourceLine(last) : 0;
+            bound.Add(new BoundParagraph(table.Paragraphs[i].Cobol, sentences, lastLine));
+        }
+        int handlerBase = bound.Count;
+        bound.AddRange(table.F3Handlers);
+        Ctx.DecideBoundRangeRules(bound);
+        return (bound, handlerBase);
     }
 
     /// <summary>Stamp each method's contiguous Format-3 handler sub-range onto its <see cref="OoMethodBinding"/>
