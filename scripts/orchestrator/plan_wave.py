@@ -1137,11 +1137,10 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         clusters = fix_clusters("open", a.clusters_json)
         half_clusters = fix_clusters("half", a.half_clusters_json)
         declare_fix_lane(clusters + half_clusters, declared, REPO / "kb" / "Work")
-        # GROUPING BY COST (kb/Work PB6357 item 2): related file-unions packed into one group up to the MEASURED cap
+        # GROUPING BY COST (kb/Work PB6357 item 2): the packing of related file-unions runs below, once the in-flight work
+        # is read, so a union that running work holds is never packed beside a free one (branch review R1-3)
         pack, pack_why = measured_params.pack_cap(rules["wave"], measured_params.read(cdir / measured_params.GROUP_FILE),
                                                   notes_cap(rules))
-        clusters = pack_by_cost(clusters, pack, rules["wave"]["pack_files_cap"])
-        print(f"  group pack cap {pack} notes, {rules['wave']['pack_files_cap']} files: {pack_why}")
     reports_dir = pathlib.Path(a.reports) if a.reports else coord.reports_dir(a.coord)
     reports = load_reports(reports_dir, cdir)
     if a.no_branches:
@@ -1192,6 +1191,10 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     busy = classify_inflight(raw, meta, reports, states, unlanded)
     if not a.no_branches:   # the units each worktree's and branch's actual diff touches in a shared file (PB3670)
         inflight_units(busy, meta, [cluster_claim(c) for c in clusters + half_clusters], prune_worktrees.git, REPO)
+    if not a.cluster:   # the fix lane (the campaign lane builds its own groups): pack what running work does not hold
+        clusters = pack_by_cost(clusters, pack, rules["wave"]["pack_files_cap"],
+                                held=lambda c: any(x.finished is None and file_hold(c, x.claim) for x in busy.values()))
+        print(f"  group pack cap {pack} notes, {rules['wave']['pack_files_cap']} files: {pack_why}")
     p = plan(notes, clusters, half_clusters, reports, classify, unlanded, rules, budget_points,
              a.max_groups or rules["wave"]["max_groups"], deps=deps, busy=busy,
              held=held_by_dispatch(cdir, reports, terminal), drain=a.drain, carrier=carrier,

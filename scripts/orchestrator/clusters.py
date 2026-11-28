@@ -285,7 +285,8 @@ def _split_by_member(union: list[dict[str, Any]], notes_limit: int) -> list[list
     return bins
 
 
-def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: int) -> list[dict[str, Any]]:
+def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: int,
+                 held: Callable[[Claim], bool] = lambda _claim: False) -> list[dict[str, Any]]:
     """THE FIX LANE'S GROUPING BY COST (kb/Work PB6357 item 2, owner correction 2026-11-28: "whatever best gets the work
     done at lowest cost"; kb/Work/PB6357/2026-11-28-grouping-by-cost.md). The clusters are the planner's units after
     declare_fix_lane (each carries its DECLARED claim, `files` and `members`). Two steps, in the order given:
@@ -297,6 +298,9 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
       2. THE PACKING. Groups of one AREA (the `area:` their notes share; never an empty one) merge, in order, while the
          union stays within `notes_limit` notes and `files_limit` files: fewer, larger groups while they stay reviewable,
          because the fixed cost per group (orientation, spec, build, report) dominates the fix.
+    `held(claim)` says RUNNING work holds a group's claim (plan_wave: `file_hold` over the in-flight work): a held group is
+    never packed with another, since the planner parks every note of a held group and a free group packed beside it would
+    wait for work it shares no file with (branch review R1-3).
     `notes_limit` is never above what one implementer holds (notes_cap: the turn prediction is the diff estimate), and is
     the measured cap (measured_params.pack_cap). A cluster is never split (its notes ride on one file already)."""
     n = len(clusters)
@@ -322,10 +326,15 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
             groups.append(union)
             continue
         groups += _split_by_member(union, notes_limit)
+
+    def is_held(g: list[dict[str, Any]]) -> bool:
+        return held(cluster_claim(_merged(g)))
+
     packed: list[list[dict[str, Any]]] = []
     for g in groups:
         area = group_area(_merged(g))
-        host = next((h for h in packed if area and group_area(_merged(h)) == area
+        host = next((h for h in packed if area and not is_held(g) and not is_held(h)
+                     and group_area(_merged(h)) == area
                      and sum(len(c["notes"]) for h_ in (h, g) for c in h_) <= notes_limit
                      and len(set().union(*(cluster_claim(c).files for h_ in (h, g) for c in h_))) <= files_limit), None)
         if host is None:

@@ -21,7 +21,7 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      the push and the gates' files, and on 2026-10-16 the loser's gate deleted the winner's clone mid-test. It is
      no red and no stop (no report line, no finisher): the lane retries it once the lock is free. A dry run takes none.
   0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3, owner 2026-11-28): a branch that is no TRAIN (train.py: a
-     `train-<id>` branch, or one whose report carries a `Train:` header) is refused, exit 2, nothing touched, while READY
+     `train-<id>` branch, or one whose report carries a `Train:` header) is refused, exit 18 (a wait the lane retries once none waits), nothing touched, while READY
      branches that it does not contain wait for a train (`train.solo_refusal`): a fix landing alone pays a whole gate,
      review and queue run that a train shares between N fixes. A `--lane` (the registrar, the golden lane, the clerk), a
      `--fix-first` landing, and a landing the owner exempts with `--solo "<the owner's words>"` pass.
@@ -227,6 +227,7 @@ EXIT_LAND_BUSY = 13   # another `land` of this branch holds the worktree's land 
 EXIT_UNTESTED = 14    # no recorded GREEN local gate covers the branch's tip: nobody tested it (kb/Work PB3612)
 EXIT_PREDECESSOR_QUEUED = 15   # the branch carries a stamped DEVLOG entry of a still-open pull request: nothing is wrong, main will have it (kb/Work PB3145)
 EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes could not be published to the store ref: no pull request is opened (kb/Work PB5235)
+EXIT_TRAIN_WAITING = 18   # step 0b: READY branches wait for a train and the branch is no train: nothing ran, nothing is red; landed once none waits (kb/Work PB6357 review R1-1)
 EXIT_NOT_JUMPED = 17   # --fix-first: GitHub refused the jump to the queue's front; the pull request is queued at the BACK with auto-merge, as any landing (kb/Work PB5483)
 #: THE LAND LOCK (kb/Work PB3310): `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (gate_slot.ExclusiveLock,
 #: freed when its holder dies, so a dead run never blocks a branch) that one `land` of a branch holds from before its first
@@ -1032,8 +1033,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     # 0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3): refused before anything is merged or queued
     ready, is_train = (waiting or train.waiting_for)(branch, wt)
     if why := train.solo_refusal(branch, ready, is_train, solo, bool(lane or first)):
-        blocked(branch, wt, f"BLOCKED: enqueue — {why}")
-        return end(2, f"REFUSED — {why}")
+        return end(EXIT_TRAIN_WAITING, f"REFUSED — {why}")   # a wait, no report line: it clears once no READY branch waits
     # 1. THE QUEUE GUARD, before anything is merged: the queue is the only way onto main (module doc).
     st, detail = state()
     if st != ruleset.ACTIVE:

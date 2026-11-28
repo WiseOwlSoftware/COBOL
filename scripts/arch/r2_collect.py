@@ -472,7 +472,7 @@ def summary(rep) -> str:
                 len(rep["unverified"]), len(rep["leads"]), len(rep["invalid"]), len(rep["already_tracked"])))
 
 
-def plan_entry(slug: str, shard: str | None, dim: str, pair, votes, files=(), lines=None) -> dict | None:
+def plan_entry(slug: str, shard: str | None, dim: str, pair, votes, files=(), lines=None, mix: str = "new") -> dict | None:
     """One pair's work left, from disk, or None when it has none: the files no finder read (with their lines), the
     findings on disk (their count), the examined null, and per lens the findings no skeptic has decided."""
     ids = sorted(pair["findings"]) if pair else []
@@ -484,9 +484,12 @@ def plan_entry(slug: str, shard: str | None, dim: str, pair, votes, files=(), li
          "votes": {i: {lens: votes[i][lens]["refuted"] for lens in LENSES if lens in votes[i]}
                    for i in ids if any(lens in votes.get(i, {}) for lens in LENSES)},
          "adjudicated": [i for i in ids if ADJUDICATION in votes.get(i, {})]}
-    # SPLIT: all three lenses decided, not unanimously, no adjudication yet: work for the Opus refuter
-    e["split"] = [i for i in ids if ADJUDICATION not in votes.get(i, {}) and all(lens in votes.get(i, {}) for lens in LENSES)
-                  and len({votes[i][lens]["refuted"] for lens in LENSES}) > 1]
+    # SPLIT: all three lenses decided, not unanimously, no adjudication yet: work for the Opus refuter. A pair on the `old`
+    # mix is never adjudicated (the workflow skips it, and collect decides its split findings by majority), so it has none
+    # (branch review R1-4: it would be listed as work left on every launch and no agent could clear it).
+    e["split"] = [] if mix == "old" else [
+        i for i in ids if ADJUDICATION not in votes.get(i, {}) and all(lens in votes.get(i, {}) for lens in LENSES)
+        and len({votes[i][lens]["refuted"] for lens in LENSES}) > 1]
     if slug == GLOBAL_PAIR:   # the clone pass reads census families, not shard files: it is done when it says so
         e["done"] = bool(pair and pair["done"])
         return e if not e["done"] or any(e["undecided"].values()) or e["split"] else None
@@ -534,9 +537,9 @@ def plan_of(args: dict, pairs, votes, only: list[str] | None = None, mix: str = 
         lines = dict(zip(s["files"], s["fileLines"]))
         for d in args["dimensions"]:
             slug = "%s--%s" % (s["id"], d)
-            entries.append(plan_entry(slug, s["id"], d, pairs.get(slug), votes, s["files"], lines))
+            entries.append(plan_entry(slug, s["id"], d, pairs.get(slug), votes, s["files"], lines, mix_of(mix, len(entries))))
     if args.get("duplicationPass") and (only is None or "global" in only):
-        entries.append(plan_entry(GLOBAL_PAIR, None, "duplication", pairs.get(GLOBAL_PAIR), votes))
+        entries.append(plan_entry(GLOBAL_PAIR, None, "duplication", pairs.get(GLOBAL_PAIR), votes, mix=mix_of(mix, len(entries))))
     entries = [e and dict(e, mix=mix_of(mix, i)) for i, e in enumerate(entries)]
     work = [e for e in entries if e]
     used = {e["shard"] for e in work}
@@ -707,6 +710,9 @@ def self_test():
         arm("a finding all three lenses decided, not unanimously, with no adjudication, is the pair's split work",
             f % 1 in {e["slug"]: e for e in pl_split["pairs"]}["s1--architecture"]["split"]
             and f % 2 not in {e["slug"]: e for e in pl_split["pairs"]}["s1--architecture"]["split"])
+        old_pair = {e["slug"]: e for e in plan(out, mix="old")["pairs"]}.get("s1--architecture", {"split": ["no pair"]})
+        arm("a pair on the old mix has no split work (never adjudicated: collect decides it by majority; review R1-4)",
+            old_pair["split"] == [] and old_pair.get("mix") == "old")
         write(adj, [{"type": "adjudication", "finding": f % 1, "upheld": False, "why": "the scenario does not occur"}], broken=False)
         rep_adj = collect(out, tracked)
         arm("an adjudication REFUTES a split finding the majority would have upheld, and is on its record",

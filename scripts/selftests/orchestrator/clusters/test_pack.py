@@ -72,6 +72,15 @@ def case_030_related_unions_of_one_area_pack_into_one_group_up_to_the_caps(expec
     expect.equal("a cluster that merges with nothing is returned as it was", cl.pack_by_cost([one], 8, 12), [one])
 
 
+def case_035_a_union_running_work_holds_is_never_packed_beside_a_free_one(expect):
+    """Branch review R1-3: the planner parks every note of a held group, so packing a free union into it makes the free one wait."""
+    cs = [_c("PB1", ["src/A.cs"], area="parser"), _c("PB2", ["src/B.cs"], area="parser"), _c("PB3", ["src/C.cs"], area="parser")]
+    held_a = lambda claim: "src/A.cs" in claim.files          # running work holds A.cs
+    expect.equal("the held union stays its own group; the free unions still pack together",
+                 _ids(cl.pack_by_cost(cs, 8, 12, held=held_a)), [["PB1"], ["PB2", "PB3"]])
+    expect.equal("with nothing held all three pack", _ids(cl.pack_by_cost(cs, 8, 12)), [["PB1", "PB2", "PB3"]])
+
+
 def case_040_the_area_of_a_group_is_the_one_most_of_its_notes_name(expect):
     c = {"notes": [{"id": "1", "area": "x"}, {"id": "2", "area": "y"}, {"id": "3", "area": "y"}]}
     expect.equal("the most common wins, the first on a tie, none when no note names one",
