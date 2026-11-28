@@ -351,8 +351,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // other OPEN found the file present and takes it FileMode.Open, which refuses a file removed since (kb/Work PB3946).
         var stream = CommitControlled
             ? AtStart(HeldStream(creates ? FileMode.CreateNew : FileMode.Open))
-            : Medium.OpenConnectorStream(HostPath, FileMode.Open, HostAccess(Mode), HostShare,
-                Mode == FileOpenMode.IO ? FileOptions.None : FileOptions.SequentialScan);
+            : Medium.OpenConnectorStream(HostPath, FileMode.Open, HostAccess(Modes.Mode), HostShare,
+                Modes.Mode == FileOpenMode.IO ? FileOptions.None : FileOptions.SequentialScan);
         StreamReader r;
         try
         {
@@ -384,7 +384,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // The file coded character set's STRICT encoding (kb/Work PB690): every write arm refuses a record holding
         // a character with no byte image before it reaches this writer ('91' / '71'), so the exception fallback is
         // the guard that keeps that refusal the only answer — never Latin-1's silent '?'.
-        FileAccess access = HostAccess(Mode);
+        FileAccess access = HostAccess(Modes.Mode);
         Stream stream;
         if (CommitControlled) stream = HeldWriteStream(mode);   // over the kept handle (DESIGN-runtime-library.md 2.2.2.4)
         else try { stream = Medium.OpenConnectorWriteStream(HostPath, mode, access, HostShare); }
@@ -395,9 +395,9 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // handle: it cannot count records off the medium nor announce a presence the host refuses (EBADF is no
         // conflict, OfdRegionLocks), so ReleaseRecord numbers its records by the run unit's mint. EXTEND does not
         // take this arm: it numbers the records already in the file, which it cannot do without reading them.
-        catch (UnauthorizedAccessException) when (Mode is FileOpenMode.Output && access != FileLockPosture.AccessOf(Mode))
+        catch (UnauthorizedAccessException) when (Modes.Mode is FileOpenMode.Output && access != FileLockPosture.AccessOf(Modes.Mode))
         {
-            access = FileLockPosture.AccessOf(Mode);
+            access = FileLockPosture.AccessOf(Modes.Mode);
             stream = Medium.OpenConnectorWriteStream(HostPath, mode, access, HostShare);
         }
         StreamWriter w;
@@ -651,7 +651,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         : base(hostPath, recordWidth, varyMin, varyMax)
     {
         _lineSequential = lineSequential;
-        _codec = RecordCodec.For(lineSequential, IsVarying, this);
+        _codec = RecordCodec.For(lineSequential, Area.IsVarying, this);
         _recordDescribed = recordDescribed;
         _lineEnd = SelectLineEnd();
         Linage = new LinageControl(this);
@@ -660,7 +660,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <summary>⛔ DOES THIS CONNECTOR'S FILE HAVE A RECORD DESCRIPTION THAT A READ WILL CONSUME (kb/Work PB677)? A
     /// file description entry with record description entries does; a REPORT FILE's does not (§2023:13.4.5.3 SR8 lets
     /// a report file carry none, and §2023:9.1.22 makes its content the report writer's print lines), so the
-    /// <see cref="FileConnector.RecordWidth"/> such a connector holds is the widest RD's LINE WIDTH, a figure that is not the
+    /// <see cref="RecordArea.Width"/> such a connector holds is the widest RD's LINE WIDTH, a figure that is not the
     /// length of any record. Every rule that compares the file's bytes with a record length asks this first —
     /// <see cref="NoticeIfLayoutDisagrees"/> is the one such rule today — so the next one cannot treat a
     /// line width as a record length either. Fixed at registration by the emitter's one record-less arm
@@ -800,8 +800,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// establishes an organization afresh (§2023:14.9.27.4 GR18). The meta-page read is the same bounded auxiliary open
     /// <c>KeyedConnector.FixedAttributeConflict</c> takes, paid only by the two writing modes.</para></remarks>
     protected override bool FixedAttributeConflict() =>
-        (IsVarying && !_lineSequential && !RecordFraming.StreamFramingParses(HostPath))
-        || (Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(HostPath));
+        (Area.IsVarying && !_lineSequential && !RecordFraming.StreamFramingParses(HostPath))
+        || (Modes.Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(HostPath));
 
     /// <summary>Whether <paramref name="path"/> holds a paged store of the engine (a RELATIVE or INDEXED file, or the message
     /// control system's store): the paged store of the keyed store engine, whose meta pages say what the file is, damaged or not (<see cref="Store.MetaPage.Describes"/>). A file of
@@ -1015,13 +1015,13 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// Excluded, because a differing physical length is NORMAL for them: LINE SEQUENTIAL (records are delimited,
     /// §2023:9.1.13.2) and RECORD IS VARYING (each record carries its own length prefix, so a mismatch is detected
     /// per record — §2023:14.9.30.4 GR14). Excluded too: a REPORT FILE, which has no record description to disagree
-    /// with — its <see cref="FileConnector.RecordWidth"/> is the widest RD's line width and its bytes are print lines with their
+    /// with — its <see cref="RecordArea.Width"/> is the widest RD's line width and its bytes are print lines with their
     /// terminators and spacing (<see cref="_recordDescribed"/>, kb/Work PB677). Excluded last: a RECORD SEQUENTIAL PRINT FILE
     /// (<see cref="IsRecordSequentialPrintFile"/>), whose print controls between its records make its length no multiple of the
     /// record by construction; only EXTEND reaches the question for one, INPUT and I-O being '37' (kb/Work PB5815).</summary>
     private void NoticeIfLayoutDisagrees()
     {
-        if (_lineSequential || IsVarying || !_recordDescribed || IsRecordSequentialPrintFile) return;
+        if (_lineSequential || Area.IsVarying || !_recordDescribed || IsRecordSequentialPrintFile) return;
         try
         {
             // No existence test at all — not FileInfo.Exists (which swallows an access error into "no file"
@@ -1029,7 +1029,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             // answer the very next one already gives). FileInfo.Length raises FileNotFoundException for an
             // absent file and UnauthorizedAccessException for a refused one, and BOTH catches below mean the
             // same thing here: no notice. A notice is never worth failing an OPEN over.
-            RecordLayoutNotice.CheckFixedLengthFile(HostPath, new FileInfo(HostPath).Length, RecordWidth);
+            RecordLayoutNotice.CheckFixedLengthFile(HostPath, new FileInfo(HostPath).Length, Area.Width);
         }
         catch (IOException) { }              // absent, or unreadable — either way, nothing to report
         catch (UnauthorizedAccessException) { }
@@ -1132,7 +1132,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
         // A fixed-length file's record is as long as its records are (§2023:13.18.43.4 GR6) and the fill is the medium's space, so it is made HERE,
         // while the record is still the one the alphabet converts.
-        image = IsVarying ? external : Format.PadToWidth(external, RecordWidth, national);
+        image = Area.IsVarying ? external : Format.PadToWidth(external, Area.Width, national);
         length = -1;
         national = false;   // the external image is characters: a national item crosses the medium as its byte pairs
         extents = null;
@@ -1191,9 +1191,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     private string WriteRecord(string image, int length, LinagePage? page, RecordExtents? extents, bool national)
     {
         Linage.ClearEndOfPage();   // an end-of-page condition is the CURRENT write's or none (§2023:14.9.51.4 GR27)
-        if (PermanentErrorReplay() is { } stuck) return Status = stuck;   // §2023:9.1.13.1 — a permanent error in effect (kb/Work PB1541)
-        if (!IsOpen || _writer is null && !_fileRemoved) return Status = FileStatusCode.WriteNotOpenForOutput;   // a file a ROLLBACK removed is created again (JournalAppend)
-        if (Mode is not (FileOpenMode.Output or FileOpenMode.Extend)) return Status = FileStatusCode.WriteNotOpenForOutput;
+        if (WriteOpenModeGuard(sequentialAccess: true) is { } notOpen) return Status = notOpen;   // §2023:9.1.13.1, then '48' §2023:9.1.13.7 8 a)
+        if (_writer is null && !_fileRemoved) return Status = FileStatusCode.WriteNotOpenForOutput;   // a file a ROLLBACK removed is created again (JournalAppend)
         // §2023:13.18.34.4 GR6b 2 — "all subsequent WRITE statements referencing the file cause the EC-I-O-LINAGE
         // exception condition to continue to exist until the file is closed". Ahead of everything, because the
         // statement is not executed at all: nothing reaches the medium, nothing is released (GR12), the counter
@@ -1241,17 +1240,17 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             // §2023:14.9.51.4 GR21 drops a line sequential record's trailing spaces; before 2023 the line delimiter only
             // frames the record, which keeps its size (§1985:VII.2.8.4 GR1; LineSequentialFileRules, kb/Work PB5903).
             EmitRecordLine(LineSequentialFileRules
-                ? TrimRecordEnd(IsVarying ? FitRecord(image, len, national) : image, national)
-                : FitRecord(image, len, national), national);
-        else if (IsVarying)
+                ? Area.TrimRecordEnd(Area.IsVarying ? RecordArea.FitRecord(image, len, national) : image, national)
+                : RecordArea.FitRecord(image, len, national), national);
+        else if (Area.IsVarying)
         {
             // The table describes the image the group composed; a record sent at another length (GR13 a) is
             // not that image, so it goes without one rather than with a table that would misdescribe it.
-            string record = FitRecord(image, len, national);
-            EmitFrameHead(len, Framed(record, image, extents).Extents);
+            string record = RecordArea.FitRecord(image, len, national);
+            EmitFrameHead(len, RecordArea.Framed(record, image, extents).Extents);
             EmitRecord(record, national);
         }
-        else EmitRecord(Fit(image), national);
+        else EmitRecord(Area.Fit(image), national);
         ReleaseRecord();   // §2023:14.9.51.4 GR12 — released to the operating environment, and numbered there
         return WriteSucceeded();
     }
@@ -1291,7 +1290,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// DEPENDING value outside the bounds wrote the record with '00'. The two-arm dispatch: the plain arm had the
     /// rule, the print arm never did.</para></summary>
     private int WrittenLength(string image, int length) =>
-        !IsVarying ? RecordWidth : length >= 0 ? length : image.Length;
+        !Area.IsVarying ? Area.Width : length >= 0 ? length : image.Length;
 
     /// <summary>§2023:14.9.51.4 GR14 — <i>"The number of bytes in the runtime representation of literal-1, the data
     /// item referenced by identifier-1, or the record referenced by record-name-1 … shall not be larger than the
@@ -1299,7 +1298,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// rule is violated, the execution of the WRITE statement is unsuccessful and the I-O status of the write file
     /// connector is set to '44'"</i> (§2023:9.1.13.7 item 4 a); §2023:13.18.43.4 GR14a). GR15 then says the write does
     /// not take place, so every write arm asks it before anything reaches the medium.</summary>
-    private bool OutsideVaryingBounds(int len) => IsVarying && (len < VaryMin || len > VaryMax);
+    private bool OutsideVaryingBounds(int len) => Area.IsVarying && (len < Area.VaryMin || len > Area.VaryMax);
 
     /// <summary>Print-control <c>WRITE record [BEFORE] [AFTER] ADVANCING {n LINES | PAGE}</c> (ISO §2023:14.9.51.4
     /// GR25): for
@@ -1324,9 +1323,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         RecordExtents? extents)
     {
         Linage.ClearEndOfPage();   // an end-of-page condition is the CURRENT write's or none (§2023:14.9.51.4 GR27)
-        if (PermanentErrorReplay() is { } stuck) return Status = stuck;   // §2023:9.1.13.1 — a permanent error in effect (kb/Work PB1541)
-        if (!IsOpen || _writer is null && !_fileRemoved) return Status = FileStatusCode.WriteNotOpenForOutput;   // a file a ROLLBACK removed is created again (JournalAppend)
-        if (Mode is not (FileOpenMode.Output or FileOpenMode.Extend)) return Status = FileStatusCode.WriteNotOpenForOutput;
+        if (WriteOpenModeGuard(sequentialAccess: true) is { } notOpen) return Status = notOpen;   // §2023:9.1.13.1, then '48' §2023:9.1.13.7 8 a)
+        if (_writer is null && !_fileRemoved) return Status = FileStatusCode.WriteNotOpenForOutput;   // a file a ROLLBACK removed is created again (JournalAppend)
         if (Linage.Broken) return LinageViolationStatus();   // §2023:13.18.34.4 GR6b 2's latch — see Write()
         if (Format is not null && ExternalRecord(ref image, ref length, ref national, ref extents) is { } untranslated) return Status = untranslated;
         // The ONE length decision (kb/Work PB1190): what the '91' test asks of, GR14's bound, and the characters
@@ -1358,16 +1356,16 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // implementor, so CLAUDE.md rule 1's precedence takes GnuCOBOL's. A line sequential, LINAGE or report stream is
         // text (GnuCOBOL reclassifies the last two line sequential): the record less its trailing spaces, unframed.
         bool recordStream = IsRecordPrintStream;
-        bool framed = recordStream && IsVarying;
+        bool framed = recordStream && Area.IsVarying;
         // ⛔ A LINE-FRAMED FILE OF AN EDITION BEFORE 2023 KEEPS THE RECORD AT ITS SIZE ON THIS ARM TOO (kb/Work PB5914):
         // the line delimiter only frames it (§1985:VII.2.8.4 GR1), so the plain arm's rule (WriteRecord, kb/Work PB5903)
         // binds the ADVANCING write of the same file; §2023:14.9.51.4 GR21's strip is the 2023 line sequential rule.
         // The positioning itself has no image on that file's medium (LineDelimiterOnlyFrames; kb/Work PB5984): Present writes
         // the record and its delimiter, and Position moves LINAGE-COUNTER and writes nothing.
         bool lineDelimiterOnlyFrames = LineDelimiterOnlyFrames;
-        string record = recordStream || lineDelimiterOnlyFrames || IsVarying ? FitRecord(image, len, national) : image;
-        string text = recordStream || lineDelimiterOnlyFrames ? record : TrimRecordEnd(record, national);
-        RecordExtents? frameExtents = framed ? Framed(record, image, extents).Extents : null;   // as WriteRecord's frame
+        string record = recordStream || lineDelimiterOnlyFrames || Area.IsVarying ? RecordArea.FitRecord(image, len, national) : image;
+        string text = recordStream || lineDelimiterOnlyFrames ? record : Area.TrimRecordEnd(record, national);
+        RecordExtents? frameExtents = framed ? RecordArea.Framed(record, image, extents).Extents : null;   // as WriteRecord's frame
         // §2023:14.9.51.4 GR25 e)/f) — the ONE advance, placed before or after the presentation by the statement's
         // own word. On a LINAGE file both halves travel the LOGICAL page (GR25 g), GR26 a)); on any other print
         // file they are the plain stream. The pair is written once, and the page-awareness lives inside
@@ -1495,8 +1493,8 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     public bool Read(bool previous, out string image)
     {
         try { return ReadRecord(previous, out image); }
-        catch (IOException) { image = BlankRecordArea(); return ReadFailed(); }   // '30' — see ReadFailed
-        catch (RecordFormatRefusal refused) { image = BlankRecordArea(); return ReadUnsuccessful(refused.Status); }   // '45' / '30' — see InternalRecord
+        catch (IOException) { image = Area.BlankRecordArea(); return ReadFailed(); }   // '30' — see ReadFailed
+        catch (RecordFormatRefusal refused) { image = Area.BlankRecordArea(); return ReadUnsuccessful(refused.Status); }   // '45' / '30' — see InternalRecord
     }
 
     /// <summary>⛔ THE READ-SIDE MEDIUM BOUNDARY'S ONE CATCH SHAPE (kb/Work PB1512) — the twin of the write side's
@@ -1524,7 +1522,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <summary>The body of <see cref="Read"/>, inside its medium-boundary catch.</summary>
     private bool ReadRecord(bool previous, out string image)
     {
-        image = BlankRecordArea();
+        image = Area.BlankRecordArea();
         if (SequentialReadGuard() is { } guard) return ReadUnsuccessful(guard);   // '47'/'46'/'10' — FileConnector
         if (_reader is null) return ReadUnsuccessful(FileStatusCode.ReadNotOpenForInput);   // '47'
 
@@ -1566,13 +1564,13 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
             // The bound is the maximum size the RECORD DESCRIPTIONS specify (GR15's own words), which is the
             // record area's width except for a variable-length record (MaxRecordSize — kb/Work PB981).
-            bool truncated = line.Length > MaxRecordSize;
+            bool truncated = line.Length > Area.MaxRecordSize;
             if (truncated)
             {
-                NoteRecordRead(line[..MaxRecordSize], null);   // a line carries no extent table
-                image = Fit(CurrentRecord);
+                Area.NoteRecordRead(line[..Area.MaxRecordSize], null);   // a line carries no extent table
+                image = Area.Fit(Area.CurrentRecord);
             }
-            else { NoteRecordRead(line, null); image = Fit(line); }   // §2023:14.9.30.4 GR15 fill — national-aware (kb/Work PB327)
+            else { Area.NoteRecordRead(line, null); image = Area.Fit(line); }   // §2023:14.9.30.4 GR15 fill — national-aware (kb/Work PB327)
             if (!LineSequentialFileRules)
             {
                 // ⛔ BEFORE 2023 THE LINE IS ONLY THE RECORD'S FRAME (LineSequentialFileRules, kb/Work PB5903): the record read
@@ -1580,13 +1578,13 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
                 // than the minimum or longer than the maximum size a record length conflict — "the record is truncated on
                 // the right to the maximum size", the READ successful with '04' — and the next READ reads the next record,
                 // so no remainder is kept. The line sequential character set (GR16's '09') is a 2023 line sequential rule.
-                shortLong = RecordLengthConflicts(line.Length);
+                shortLong = Area.RecordLengthConflicts(line.Length);
             }
             else
             {
                 if (truncated)
                 {
-                    lineForm.KeepRemainder(line[MaxRecordSize..]);
+                    lineForm.KeepRemainder(line[Area.MaxRecordSize..]);
                     lineTooLong = true;
                 }
                 // §2023:14.9.30.4 GR16: "If the execution of the READ statement is successful but the record area
@@ -1601,15 +1599,15 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
                 // character in a dynamic member past the fixed run is '09', as the WRITE's GR23 and the REWRITE's GR17 d)
                 // answer '71' for it (kb/Work PB1563 review R1-1). For every other record the delivered line is at most
                 // RecordWidth wide, so the fitted image is the same subject as before.
-                string delivered = lineTooLong ? CurrentRecord : line;
-                lineBadChar = RecordAreaOutsideLineCharacterSet(Format is not null ? onMedium ?? "" : delivered.Length > RecordWidth ? delivered : image, NationalRecordArea && Format is null);
+                string delivered = lineTooLong ? Area.CurrentRecord : line;
+                lineBadChar = RecordAreaOutsideLineCharacterSet(Format is not null ? onMedium ?? "" : delivered.Length > Area.Width ? delivered : image, Area.National && Format is null);
             }
         }
         else if (NextFrame(out _, out RecordExtents? extents) is { } physicalRecord)
         {
             string data = InternalRecord(physicalRecord);   // FORMAT / SELECT WHEN: the record area's form (§2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3)
-            NoteRecordRead(data, extents);
-            image = Fit(data);   // §2023:14.9.30.4 GR14/GR15 fill — national-aware (kb/Work PB327)
+            Area.NoteRecordRead(data, extents);
+            image = Area.Fit(data);   // §2023:14.9.30.4 GR14/GR15 fill — national-aware (kb/Work PB327)
             // A VARYING record outside the file's min/max is §2023:14.9.30.4 GR14's '04' (§2023:9.1.13.2 GR3): its
             // length is the frame's length word. A FIXED-length record sequential file carries no length at all
             // — §2023:9.1.7.2 makes a record sequential record's length "determined by any information the implementor
@@ -1620,7 +1618,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             // final record is the '04'. A file written under another record length is not detected here — no
             // boundary exists on the medium to detect it by; RecordLayoutNotice reports the arithmetic case at
             // OPEN.
-            shortLong = RecordLengthConflicts(Format is null ? data.Length : _lastExternalLength);   // the RECORD clause bounds the record on the MEDIUM (§2023:14.9.51.4 GR14)
+            shortLong = Area.RecordLengthConflicts(Format is null ? data.Length : _lastExternalLength);   // the RECORD clause bounds the record on the MEDIUM (§2023:14.9.51.4 GR14)
         }
         else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
         _readOrdinal++;   // the record just made available is ordinal N+1 (§2023:9.1.16 lock identity)
@@ -1676,9 +1674,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
 
     bool RecordCodec.IConnector.TranslatesByRecordPlan => Format is not null;
 
-    int RecordCodec.IConnector.MaxRecordSize => MaxRecordSize;
-
-    int RecordCodec.IConnector.RecordWidth => RecordWidth;
+    RecordArea RecordCodec.IConnector.Area => Area;
 
     long RecordCodec.IConnector.CountThrough(Func<Stream, long> count) => WithCountingStream(count);
 
@@ -1722,10 +1718,10 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         if (Format is not null && ExternalRecord(ref image, ref length, ref national, ref extents) is { } untranslated) return Status = untranslated;
         // §2023:13.18.43.4 GR13 — the number of bytes in the record: data-name-1's content (a), else the bytes in the
         // record (b/c), which the compiler passes for a fixed-length file. −1 is the image's own length.
-        int len = length >= 0 ? length : IsVarying ? image.Length : RecordWidth;
+        int len = length >= 0 ? length : Area.IsVarying ? image.Length : Area.Width;
         // §2023:13.18.43.4 GR14a / §2023:9.1.13.7 item 4 a) — a record outside the RECORD IS VARYING bounds, whatever
         // the organization.
-        if (IsVarying && (len < VaryMin || len > VaryMax)) return Status = FileStatusCode.RecordSizeViolation;
+        if (Area.IsVarying && (len < Area.VaryMin || len > Area.VaryMax)) return Status = FileStatusCode.RecordSizeViolation;
         // ⛔ BEFORE 2023 A LINE-FRAMED FILE IS A SEQUENTIAL FILE (LineDelimiterOnlyFrames, kb/Work PB5915): §2023:14.9.35.4 GR17
         // is the line sequential file's rule, and the earlier editions' REWRITE has the sequential size rule alone.
         // The record being replaced is the record form's: the last line a line form read, the last block a block form read.
@@ -1755,7 +1751,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         if (replaced.LastStart < 0 || _reader is not { BaseStream: { CanSeek: true, CanWrite: true } stream })
             return NotRewritableInPlace();
         if (len != replaced.LastCharacters) return Status = FileStatusCode.RecordSizeViolation;   // '44' §1985:VII.4.5.4 GR10
-        string record = FitRecord(image, len, national);
+        string record = RecordArea.FitRecord(image, len, national);
         if (MediumLength(record, national) != replaced.LastBytes) return Status = FileStatusCode.RecordSizeViolation;   // '44': not the same size on the medium
         if (RecordAreaOutsideLineCharacterSet(image, national)) return Status = FileStatusCode.LineRecordInvalidChar;
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
@@ -1774,16 +1770,16 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     {
         // The bytes of the record being replaced are the PHYSICAL record's (CurrentRecord), not LastReadLength, which a READ of a record
         // longer than the RECORD VARYING maximum caps at the maximum (the delivered length, kb/Work PB5480).
-        if (len != CurrentRecord.Length) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR16
+        if (len != Area.CurrentRecord.Length) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR16
         if (replaced.LastBlockStart < 0 || _reader is not { BaseStream: { CanSeek: true, CanWrite: true } stream })
             return NotRewritableInPlace();
-        string record = FitRecord(image, len, national);
+        string record = RecordArea.FitRecord(image, len, national);
         if (RecordHasCharacterWithoutByteImage(record))
             return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' — the WRITE's rule (R47)
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
         int tableCount = replaced.LastTableCount;
         if (tableCount < 0) return OverwriteInPlace(stream, replaced.LastBlockStart, record, national);
-        RecordExtents? replacing = Framed(record, image, extents).Extents;
+        RecordExtents? replacing = RecordArea.Framed(record, image, extents).Extents;
         RecordExtents kept = replacing is not null && replacing.Count == tableCount
             ? replacing : RecordFraming.VoidExtents(tableCount);
         var table = new byte[RecordFraming.ExtentTableBytes(kept)];
@@ -1811,7 +1807,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // place (DOC-A.1-115): under a one-byte encoding that is its length; a UTF-8 character may take two to four.
         // b) is stated before d) and is tested before it (kb/Work PB2834, the line sequential sibling of PB2751's
         // WRITE reorder): MediumLength is total, so it measures a record whose character has no byte image too.
-        string record = FitRecord(image, len, national);
+        string record = RecordArea.FitRecord(image, len, national);
         int bytes = MediumLength(record, national);
         if (bytes > replaced.LastBytes) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR17 b)
         // GR17 d) routes through the SHARED set (kb/Work PB329): a REWRITE and a WRITE of the identical record
@@ -1821,7 +1817,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // c) space-fills to the replaced record's byte length: one space per missing byte — the space is one byte in
         // every encoding, and a NATIONAL area's space is a two-char pair in the image but one UTF-8 byte on the medium.
         int perByte = MediumEncoding is MediumEncoding.Utf8 && national ? NationalImage.BytesPerNational : 1;
-        return OverwriteInPlace(stream, replaced.LastStart, FitRecord(record, len + ((replaced.LastBytes - bytes) * perByte), national), national);   // '00' GR17 c)
+        return OverwriteInPlace(stream, replaced.LastStart, RecordArea.FitRecord(record, len + ((replaced.LastBytes - bytes) * perByte), national), national);   // '00' GR17 c)
     }
 
     /// <summary>A REWRITE whose record cannot be overwritten in place — a stream that cannot seek or write, or no

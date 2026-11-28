@@ -203,7 +203,7 @@ public static class CobolFile
         { Dispatched = true };
     }
 
-    /// <summary>The mode a USE open-mode switch selects on (<see cref="FileConnector.UseModeView"/>); <paramref name="declaredModes"/> is
+    /// <summary>The mode a USE open-mode switch selects on (<see cref="OpenModeMachine.UseModeView"/>); <paramref name="declaredModes"/> is
     /// a bit mask of the mode ordinals the unit has a procedure for.</summary>
     public static int UseModeOf(string name, int declaredModes) => _reg.UseModeOf(name, declaredModes);
 
@@ -219,7 +219,7 @@ public static class CobolFile
     public static void EndModeScope(string name) => _reg.EndModeScope(name);
 
     /// <summary>The open mode of a connector that IS OPEN, null otherwise (ISO §2023:9.1.4) -- the
-    /// §2023:14.9.21.4 GR3 report-file-mode test. See <see cref="FileConnector.OpenModeIfOpen"/> for why this is
+    /// §2023:14.9.21.4 GR3 report-file-mode test. See <see cref="OpenModeMachine.OpenModeIfOpen"/> for why this is
     /// not the USE mode view (<see cref="UseModeOf"/>).</summary>
     public static FileOpenMode? OpenModeIfOpen(string name) => _reg.OpenModeIfOpen(name);
 

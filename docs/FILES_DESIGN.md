@@ -23,6 +23,14 @@ Deep, decision-complete design for the WiseOwl COBOL FILES subsystem (typed reco
 
 **Rejected alternatives.** Re-derive file semantics from scratch (loses 364 tests of edge-case knowledge); a single mega-connector with org branches (less cohesive).
 
+**The base's two collaborators (kb/Work PB2335).** `FileConnector` owns one `OpenModeMachine` (`Modes`) and one `RecordArea`
+(`Area`). The machine is the open mode (§2023:9.1.4: open or not, the mode, the USE-declarative statement mode) and the ONE
+table of the §2023:9.1.13.7 open-mode logic errors, `Transition(FileOperation)`: '41' for OPEN and DELETE FILE, '42' for CLOSE
+and UNLOCK, '47' for READ and START, '48' for WRITE by access mode (item 8 a) and b)), '49' for REWRITE and DELETE RECORD.
+Every guard asks it after the permanent error in effect (§2023:9.1.13.1), which stays the connector's. The area is the record
+description's measures and category, the current record a READ made available, and the one fit, trim, fixed form and
+stored image of a record. Neither sets an I-O status nor reaches the medium: the connector assigns what they answer.
+
 ### D3. Ordering and lookup keys are a typed-derived CobolKey comparable, decoupled from the stored payload: numeric by decoded value, alphanumeric by character image (ordinal or collating-weight, shorter-operand space-extension), composite component-wise.
 
 **Rationale.** One comparison policy shared by indexed files and SORT. Fixes the legacy Latin-1 byte-string sorted-dictionary trick that silently mis-ordered COMP, COMP-3, and signed keys (their on-disk image is not order-preserving). Matches the spec rule to compare the key data item (14.9.30 and 41).
@@ -100,7 +108,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   may be one elementary item of any usage — decodes its own representation from the bytes through
   `ReceivingStore.StorageArea`, the receiving inverse of `OperandText.AsStorageImage` that GR4's group MOVE into an
   elementary receiver also rides, kb/Work PB1556); each out-of-line record takes the CURRENT RECORD at its own length
-  (`FileConnector.CurrentRecord`, written only through `NoteRecordRead` beside `LastReadLength`; a RETURN's
+  (`RecordArea.CurrentRecord`, written only through `NoteRecordRead` beside `LastReadLength`; a RETURN's
   returned image is already that). A variable-length group decomposes it through its generated
   `FromContiguousImage(record, extents)` → `CobolContiguousLayout.Decompose`, the ONE split rule
   (its private `Split` walk) — by the record's own EXTENT TABLE (below) when it describes the record, otherwise
@@ -127,7 +135,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   never record data (§2023:12.4.5.11.4 GR1): `RecordFraming` writes it after a frame's length word, flagged by bit 31 of
   that word, in both the stream shape (a RECORD VARYING record-sequential file) and the store shape (relative and
   indexed — `StoredFrame`); the sort store holds it beside the record and an indexed record's frame in the prime tree carries it; a READ / RETURN hands it back
-  as `FileConnector.CurrentRecordExtents` / `CobolSort.LastReturnedExtents`, written only through `NoteRecordRead`.
+  as `RecordArea.CurrentRecordExtents` / `CobolSort.LastReturnedExtents`, written only through `NoteRecordRead`.
   `CobolContiguousLayout` honours it only when `RecordExtents.Describes` accepts it — the receiving group's
   components at the same fixed-run offsets (§2023:8.5.1.12.2) and the record exactly the characters it describes — so a
   record written through another description, cut to another length, or held where no frame exists (a LINE
@@ -2074,7 +2082,7 @@ GR2, which every connector registration, the SORT/MERGE record length and the fi
 explicit Format 1 integer-1 (GR6: *"Integer-1 specifies the number of bytes contained in each record in the
 file"*; SR3 lets every description be smaller) or, with none, the descriptions' physical width (GR5 a)'s implied
 integer-1). Positions of an integer-1 record that no record description covers are written as spaces (the
-national space in a national record area) — `FileConnector.FitRecord`. `FileModel.VaryMin` / `VaryMax` are GR9 /
+national space in a national record area) — `RecordArea.FitRecord`. `FileModel.VaryMin` / `VaryMax` are GR9 /
 GR10 with ONE formula for the explicit clause that omits an integer and the implied Format 2 clause alike: the
 least / greatest `MinRecordSize` / `MaxRecordSize` over the records.
 
@@ -2438,13 +2446,13 @@ its record type and size are attributes every program using the file shares (§2
 it as `PIC X(20)` reads the same bytes, and no frame or extent table can be added by one program's description. A
 record that holds variable-length members is therefore carried in its fixed form (`FileModel.FixedFormRecords`;
 `CobolContiguousLayout.ToFixedForm`): every member at the position it has at its MAXIMUM size, space padded. ONE
-place decides it on the way out — `FileConnector.FixedForm`, asked by the registry's governed WRITE and REWRITE
+place decides it on the way out — `RecordArea.FixedForm`, asked by the registry's governed WRITE and REWRITE
 entries and by `IndexedConnector.AreaKey` — and ONE on the way in — the READ landing's `fixedForm` flag
 (`SequentialIoEmitter.EmitRecordAreaStore`), which makes `CobolContiguousLayout.Decompose` take each member at its
 maximum width and drop its trailing padding. An indexed key a dynamic member precedes registers as a plain window at
 its fixed-form offset (`KeyedIoEmitter.KeyWindow`), the window the second program names.
 
-**One pad, one trim, keyed on the record area's category (PB679; §2023:14.9.30.4 GR15).** `FileConnector.FitRecord` is the only
+**One pad, one trim, keyed on the record area's category (PB679; §2023:14.9.30.4 GR15).** `RecordArea.FitRecord` is the only
 short-record pad; the indexed key slice, the varying-record store and the blank area an unsuccessful READ returns
 (`BlankRecordArea`) all use it, so a national record area is never padded with a byte-level space. Witnesses (kb/Work
 PB1880): the golden `pb1880_national_pad_record_sequential_and_relative` (the uncovered tail of a WRITE and the short

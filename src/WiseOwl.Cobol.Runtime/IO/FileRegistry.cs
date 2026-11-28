@@ -199,7 +199,7 @@ public sealed class FileRegistry
         CloseDisplaced(cobolName);
         _files[cobolName] = new SequentialConnector(CobolFile.ResolveHostPath(assignTarget), recordWidth,
             lineSequential, varyMin, varyMax)
-        { IsOptional = optional, SelectName = selectName ?? KeyTail(cobolName), Edition = edition, RecordMax = recordMax, Transactions = Sequential, AdvancingDeclared = printFile };
+        { IsOptional = optional, SelectName = selectName ?? KeyTail(cobolName), Edition = edition, Area = { RecordMax = recordMax }, Transactions = Sequential, AdvancingDeclared = printFile };
     }
 
     /// <summary>Register a SELECTed REPORT FILE (§2023:9.1.22; a file description entry with REPORT IS and, legally, no
@@ -252,7 +252,7 @@ public sealed class FileRegistry
     private void Retire(string name)
     {
         if (_files.TryGetValue(name, out var c) && c is KeyedConnector k) k.RetireKept();
-        else if (c is SequentialConnector { CloseKeepsLocks: true, IsOpen: false } covered) _retiredSequential.Add(covered);
+        else if (c is SequentialConnector { CloseKeepsLocks: true, Modes.IsOpen: false } covered) _retiredSequential.Add(covered);
     }
 
     /// <summary>⛔ THE ELEMENT'S NEXT ACTIVATION OPENS WHAT ITS PREVIOUS ONE'S CLOSE KEPT (review finding R1-1): the
@@ -503,13 +503,13 @@ public sealed class FileRegistry
         // so the '07' that describes unit processing is not owed and the close is the plain-successful '00'.
         if (cell.HasFlag(CloseSymbol.CloseUnit))
         {
-            c.SetStatus(!c.IsOpen ? FileStatusCode.FileNotOpen
-                        : absent ? FileStatusCode.Success
-                        : FileStatusCode.PhraseOnNonReelMedium);
+            c.SetStatus(c.Modes.Transition(FileOperation.Close)
+                        ?? (absent ? FileStatusCode.Success
+                        : FileStatusCode.PhraseOnNonReelMedium));
             return;
         }
         // §2023:14.9.6.4 GR1 — the not-open guard, ahead of any closing action.
-        if (!c.IsOpen) { c.SetStatus(FileStatusCode.FileNotOpen); return; }
+        if (c.Modes.Transition(FileOperation.Close) is { } notOpen) { c.SetStatus(notOpen); return; }
         // c) Close file: "Closing operations specified by the implementor are executed." WiseOwl COBOL's are
         // documented at docs/CONFORMANCE.md §7, A.1 item 24 (which makes them a required documented
         // item) — flush/persist/dispose in CloseCore, plus the §2023:14.9.6.4 GR9 lock release here.
@@ -539,7 +539,7 @@ public sealed class FileRegistry
     /// before registering leaves a canceled unit's names unregistered, and "never registered" is a fortiori "not open"
     /// (kb/Work PB154 — Require() here turned CANCEL GR7's no-op into an InvalidOperationException). The guard of
     /// <see cref="CloseIfOpen"/> and of a program's emitted implicit CLOSE (<c>CobolFile.IsOpen</c>; kb/Work PB5847).</summary>
-    public bool IsOpen(string name) => _files.TryGetValue(name, out var c) && c.IsOpen;
+    public bool IsOpen(string name) => _files.TryGetValue(name, out var c) && c.Modes.IsOpen;
 
     /// <summary>CLOSE … WITH LOCK — close, then prevent reopen (a subsequent OPEN is status 38). Only a
     /// SUCCESSFUL close locks: §2023:14.9.6.4 GR1 makes a not-open CLOSE ('42') unsuccessful, and an unsuccessful
@@ -761,44 +761,44 @@ public sealed class FileRegistry
     }
 
     /// <summary>The length of the most recently read record (ISO §2023:13.18.43.4 GR15).</summary>
-    public int LastReadLength(string name) => _files.TryGetValue(name, out var c) ? c.LastReadLength : 0;
+    public int LastReadLength(string name) => _files.TryGetValue(name, out var c) ? c.Area.LastReadLength : 0;
 
     /// <summary>The record the most recent successful READ made available, at its own length
-    /// (<see cref="FileConnector.CurrentRecord"/>); "" for an unknown name.</summary>
-    public string CurrentRecord(string name) => _files.TryGetValue(name, out var c) ? c.CurrentRecord : "";
+    /// (<see cref="RecordArea.CurrentRecord"/>); "" for an unknown name.</summary>
+    public string CurrentRecord(string name) => _files.TryGetValue(name, out var c) ? c.Area.CurrentRecord : "";
 
-    /// <summary>The EXTENT TABLE the current record was sent with (<see cref="FileConnector.CurrentRecordExtents"/>;
+    /// <summary>The EXTENT TABLE the current record was sent with (<see cref="RecordArea.CurrentRecordExtents"/>;
     /// determination D-FRA (v), kb/Work PB1053); null for an unknown name or a record that carries none.</summary>
     public RecordExtents? CurrentRecordExtents(string name) =>
-        _files.TryGetValue(name, out var c) ? c.CurrentRecordExtents : null;
+        _files.TryGetValue(name, out var c) ? c.Area.CurrentRecordExtents : null;
 
     /// <summary>The open-mode view for USE-declarative mode scoping (ISO §2023:14.9.49.4 GR6b–e); −1 unknown/closed.</summary>
-    public int OpenModeOf(string name) => _files.TryGetValue(name, out var c) ? c.OpenModeView : -1;
+    public int OpenModeOf(string name) => _files.TryGetValue(name, out var c) ? c.Modes.OpenModeView : -1;
 
-    /// <summary>The mode a USE open-mode switch selects on (<see cref="FileConnector.UseModeView"/>), −1 unknown.</summary>
-    public int UseModeOf(string name, int declaredModes) => _files.TryGetValue(name, out var c) ? c.UseModeView(declaredModes) : -1;
+    /// <summary>The mode a USE open-mode switch selects on (<see cref="OpenModeMachine.UseModeView"/>), −1 unknown.</summary>
+    public int UseModeOf(string name, int declaredModes) => _files.TryGetValue(name, out var c) ? c.Modes.UseModeView(declaredModes) : -1;
 
     /// <summary>An OPEN statement begins on <paramref name="name"/> in <paramref name="mode"/>: the file is "in the process of being
     /// opened" in it (§1985:VII.4.6.4 GR5 b)–e); §2023:14.9.49.4 GR6 b)–e)) for the statement's whole execution, whatever its
     /// outcome — an OPEN refused for '41' (§2023:14.9.27.4 GR2) or '38' (CLOSE WITH LOCK) included. Ended by <see cref="EndModeScope"/>.</summary>
-    public void BeginOpen(string name, FileOpenMode mode) => Require(name).BeginOpen(mode);
+    public void BeginOpen(string name, FileOpenMode mode) => Require(name).Modes.BeginOpen(mode);
 
     /// <summary>A CLOSE statement begins on <paramref name="name"/>: the mode the file is open in stays the file's mode for the
     /// statement's whole execution, its own USE procedure included, whatever its outcome — a CLOSE that answers '30' included
     /// (§2023:14.9.49.4 GR6 b)–e); kb/Work PB5261). Ended by <see cref="EndModeScope"/>.</summary>
-    public void BeginClose(string name) => Require(name).BeginClose();
+    public void BeginClose(string name) => Require(name).Modes.BeginClose();
 
     /// <summary>The OPEN or CLOSE statement on <paramref name="name"/> ends, its USE procedure run: the file has no statement mode.</summary>
     public void EndModeScope(string name)
     {
-        if (_files.TryGetValue(name, out var c)) c.EndModeScope();
+        if (_files.TryGetValue(name, out var c)) c.Modes.EndModeScope();
     }
 
     /// <summary>The open mode of a connector that IS OPEN (ISO §2023:9.1.4), null when it is not open, when an
     /// OPEN is merely being attempted in a mode (<see cref="BeginOpen"/>), or when no connector of that name is registered
-    /// (<see cref="FileConnector.OpenModeIfOpen"/>). The §2023:14.9.21.4 GR3 report-file-mode test reads this.</summary>
+    /// (<see cref="OpenModeMachine.OpenModeIfOpen"/>). The §2023:14.9.21.4 GR3 report-file-mode test reads this.</summary>
     public FileOpenMode? OpenModeIfOpen(string name) =>
-        _files.TryGetValue(name, out var c) ? c.OpenModeIfOpen : null;
+        _files.TryGetValue(name, out var c) ? c.Modes.OpenModeIfOpen : null;
 
     // ── Keyed verbs (ISO §2023:14.9.51 / §2023:14.9.35 / §2023:14.9.30 / §2023:14.9.41 / §2023:14.9.10) ───────────────────────────────
 
@@ -989,7 +989,7 @@ public sealed class FileRegistry
         if (c.HostPath.Length == 0) { c.SetStatus(FileStatusCode.OptionalFileNotFound); return FileStatusCode.OptionalFileNotFound; }
         string status;
         // '41' GR13 — but a permanent error in effect on the open connector (§2023:9.1.13.1, kb/Work PB1541) answers first.
-        if (c.IsOpen) status = c.PermanentErrorInEffect ?? FileStatusCode.FileAlreadyOpen;
+        if (c.Modes.Transition(FileOperation.DeleteFile) is { } alreadyOpen) status = c.PermanentErrorInEffect ?? alreadyOpen;
         else if (ValidateFixedFileAttributes(c, overridden) is { } conflict)
             status = conflict;                                             // '39' GR18 — see the method
         else if (c.CommitControlled)
@@ -1399,7 +1399,7 @@ public sealed class FileRegistry
         foreach (var (name, c) in _files)
         {
             if (!c.CommitControlled || !OnPhysicalFile(c.HostPath, hostPath)) continue;
-            if (c.IsOpen) return name;
+            if (c.Modes.IsOpen) return name;
             any ??= name;
         }
         return any;
@@ -1516,7 +1516,7 @@ public sealed class FileRegistry
     private void ReleaseKeptOn(string path)
     {
         foreach (var (name, c) in _files.ToArray())
-            if (c is KeyedConnector { IsOpen: false } k && OnPhysicalFile(k.HostPath, path)) ReleaseKeptOf(name, k);
+            if (c is KeyedConnector { Modes.IsOpen: false } k && OnPhysicalFile(k.HostPath, path)) ReleaseKeptOf(name, k);
         foreach (var retired in _retired.Where(r => OnPhysicalFile(r.Kept.HostPath, path)).ToArray())
         {
             retired.Kept.Release();
@@ -1532,7 +1532,7 @@ public sealed class FileRegistry
     {
         foreach (var c in _files.Values)
         {
-            if (c is not KeyedConnector { IsOpen: true } k || !OnPhysicalFile(k.HostPath, path)) continue;
+            if (c is not KeyedConnector { Modes.IsOpen: true } k || !OnPhysicalFile(k.HostPath, path)) continue;
             k.LeaveTheRemovedFile();
             if (k.Physical is { } st) _physical.ForgetFile(st, k.HostPath);
         }
@@ -1545,7 +1545,7 @@ public sealed class FileRegistry
         _files.Values.OfType<SequentialConnector>().Concat(_retiredSequential)
             .Where(s => s.CommitControlled || _retiredSequential.Contains(s))
             .Where(s => s.HostPath.Length > 0 && HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(s.HostPath), hostPath))
-            .OrderBy(s => s.IsOpen ? 0 : 1);
+            .OrderBy(s => s.Modes.IsOpen ? 0 : 1);
 
     /// <summary>⛔ COMMIT one sequential file's transaction (DESIGN-runtime-library.md 2.2.2.6): the covered writers' buffers
     /// released, then the journal's three regions through the handle of the covered connector that holds the file (null when a
@@ -1593,7 +1593,7 @@ public sealed class FileRegistry
         {
             // A creation rolled back removed the file (START A): a connector still open on it is the path's again, so the file
             // its next WRITE creates is learned as its state's (PhysicalFileTable.ForgetFile; kb/Work PB3492's sibling sweep).
-            if (journal.Start == SequentialJournal.StartState.Absent && c.IsOpen && c.Physical is { } st) _physical.ForgetFile(st, c.HostPath);
+            if (journal.Start == SequentialJournal.StartState.Absent && c.Modes.IsOpen && c.Physical is { } st) _physical.ForgetFile(st, c.HostPath);
             c.AfterRollback();
         }
         return StoreStatus.Ok;
@@ -1787,7 +1787,7 @@ public sealed class FileRegistry
     /// short-record pad from the alphanumeric space to the national one.</summary>
     public void RegisterNationalArea(string name)
     {
-        if (_files.TryGetValue(name, out var c)) c.NationalRecordArea = true;
+        if (_files.TryGetValue(name, out var c)) c.Area.National = true;
     }
 
     /// <summary>Declare that the file's RECORD clause has a DEPENDING phrase (§2023:14.9.51.4 GR21/GR22; emitted right after
@@ -1795,7 +1795,7 @@ public sealed class FileRegistry
     /// length, so the connector never trims their trailing spaces.</summary>
     public void RegisterRecordLengthFromDepending(string name)
     {
-        if (_files.TryGetValue(name, out var c)) c.RecordLengthFromDepending = true;
+        if (_files.TryGetValue(name, out var c)) c.Area.LengthFromDepending = true;
     }
 
     /// <summary>Declare the file's RESERVE clause (ISO §2023:12.4.5.14.3 GR1: <i>"If the RESERVE clause is specified, the
@@ -1876,7 +1876,7 @@ public sealed class FileRegistry
     private bool RefusedAsAlreadyOpen(string name, FileOpenMode mode)
     {
         var c = Require(name);   // an unregistered name is a COMPILER defect and LOUD (kb/Work PB140)
-        if (!c.IsOpen) return false;
+        if (!c.Modes.IsOpen) return false;
         _ = c.Open(mode);
         return true;
     }
@@ -1891,7 +1891,7 @@ public sealed class FileRegistry
     /// <summary>The registry owes an ending (§2023:14.6.11 GR2): a file in the open mode, or a transaction standing that
     /// §2023:9.1.18.5 commits at a normal termination.</summary>
     private bool OwesAnEnding() =>
-        _files.Values.Any(c => c.IsOpen) || _retired.Count > 0 || _retiredSequential.Count > 0 || TransactionHolders().Count > 0;
+        _files.Values.Any(c => c.Modes.IsOpen) || _retired.Count > 0 || _retiredSequential.Count > 0 || TransactionHolders().Count > 0;
 
     private void NoteOwing()
     {
@@ -2119,7 +2119,7 @@ public sealed class FileRegistry
     private bool RunUnitHoldsAgainst(string name, string host, Func<ExistingSharingColumn?, bool> refuses)
     {
         foreach (var (other, x) in _files)
-            if (!CobolNames.Same(other, name) && !x.IsOpen && x.KeepsTheFile && HostFile.PhysicalFileComparer.Equals(x.HostPath, host)
+            if (!CobolNames.Same(other, name) && !x.Modes.IsOpen && x.KeepsTheFile && HostFile.PhysicalFileComparer.Equals(x.HostPath, host)
                 && refuses(x.KeptColumn))
                 return true;
         foreach (var s in _retiredSequential)
@@ -2731,7 +2731,7 @@ public sealed class FileRegistry
         bool wantLock = phrase == FileRecordLock.WithLock && LocksEffective(meta, st, name)
             && c is not KeyedConnector { CommitControlled: true };
         // A file of FIXED-length records carries a variable-length record in its fixed form (D-FRA (vi)).
-        var (medium, mediumExtents) = c.FixedForm(image, extents);
+        var (medium, mediumExtents) = c.Area.FixedForm(image, extents);
         // ⛔ §2023:12.4.5.9.4 GR7's ceiling ('54' / '53') is the LAST check of a statement that requests a new lock, and the
         // statement still fails BEFORE the write (§2023:14.9.51.4 GR15): the organization asks the gate once its own rules
         // have passed, immediately before it changes the file (FileConnector.CommitGate, kb/Work PB2848). It used to
@@ -2798,7 +2798,7 @@ public sealed class FileRegistry
             if (ConflictOnLockedRecord(name, st, target, ignoringLock: false, retryKind, retryAmount) is { } conflict)
                 return conflict;
         }
-        var (medium, mediumExtents) = c.FixedForm(image, extents);   // D-FRA (vi), as WriteShared
+        var (medium, mediumExtents) = c.Area.FixedForm(image, extents);   // D-FRA (vi), as WriteShared
         // §2023:12.4.5.9.4 GR7's ceiling, the last check of the statement and still before the update (§2023:14.9.35.4 GR14), asked
         // by the organization through the commit gate exactly as WriteShared does (kb/Work PB2848). Post-conflict-check
         // any surviving lock on the target is this connector's own — re-lock is idempotent per §2023:9.1.16 (a locked record "may be re-accessed
@@ -2905,7 +2905,7 @@ public sealed class FileRegistry
     {
         _ = records;
         var c = Require(name);
-        if (!c.IsOpen) { c.SetStatus(FileStatusCode.FileNotOpen); return; }
+        if (c.Modes.Transition(FileOperation.Unlock) is { } notOpen) { c.SetStatus(notOpen); return; }
         // §2023:9.1.13.1 — a permanent error in effect makes UNLOCK unsuccessful too, with the status that began it
         // (kb/Work PB1541); it releases nothing, like every statement the condition holds.
         if (c.PermanentErrorInEffect is { } stuck) { c.SetStatus(stuck); return; }

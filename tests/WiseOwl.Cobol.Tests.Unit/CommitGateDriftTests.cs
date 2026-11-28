@@ -48,7 +48,7 @@ public sealed class CommitGateDriftTests
             // REWRITE is an operation, so each attempt below re-opens and reads.
             void Reread()
             {
-                if (c.IsOpen) Assert.Equal("00", c.Close());
+                if (c.Modes.IsOpen) Assert.Equal("00", c.Close());
                 Assert.Equal("00", c.Open(FileOpenMode.IO));
                 Assert.True(c.Read(previous: false, out string record));
                 Assert.Equal("AAAAAA", record.TrimEnd());
@@ -96,7 +96,7 @@ public sealed class CommitGateDriftTests
 
             void Reread()
             {
-                if (c.IsOpen) Assert.Equal("00", c.Close());
+                if (c.Modes.IsOpen) Assert.Equal("00", c.Close());
                 Assert.Equal("00", c.Open(FileOpenMode.IO));
                 Assert.Equal("00", c.ReadNext(out _));
             }

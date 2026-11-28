@@ -41,7 +41,7 @@ internal static class ExceptionSelectionEmitter
     /// <summary>The C# expression of the ONE open mode the GR3 b) tier selects on for the file key <c>__f</c>, given the
     /// <c>FileOpenMode</c> ordinals <paramref name="declaredModes"/> (a bit mask) the selector has a procedure or WHEN phrase
     /// for: the mode the file IS open in when one is declared for it, else the mode the executing OPEN or CLOSE is scoped to
-    /// (<c>FileConnector.UseModeView</c>). A file is in a mode's scope when it is "open in the input mode or in the process of
+    /// (<c>OpenModeMachine.UseModeView</c>). A file is in a mode's scope when it is "open in the input mode or in the process of
     /// being opened in the input mode" (§2023:14.9.49.4 GR6, b) to e) alike), so an OPEN refused '41' on a file open in
     /// another mode meets two modes; where both are declared the text names no order and the open mode's runs, as GnuCOBOL's
     /// does (kb/Work PB5878, docs/conformance/3/D-USE-OPEN-MODE-BOTH.md). Both selectors of the tier use this one expression,

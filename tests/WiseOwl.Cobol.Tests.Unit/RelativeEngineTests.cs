@@ -400,8 +400,8 @@ public sealed class RelativeEngineTests
                 r.SetPendingKey(key);
                 Assert.Equal("00", r.ReadRandom(out string got));
                 Assert.Equal(image, got[..image.Length]);
-                Assert.Equal(image.Length, r.LastReadLength);
-                Assert.Equal(ext?.Lengths, r.CurrentRecordExtents?.Lengths);
+                Assert.Equal(image.Length, r.Area.LastReadLength);
+                Assert.Equal(ext?.Lengths, r.Area.CurrentRecordExtents?.Lengths);
             }
             r.SetPendingKey(5);
             Assert.Equal("23", r.ReadRandom(out _));                // a gap: §2023:9.1.13.5 3 a)
