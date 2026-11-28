@@ -1451,9 +1451,10 @@ internal static class RuntimeApi
     // ── STRING / UNSTRING (CobolStringOps; ISO §2023:14.9.43 / §2023:14.9.48) ──
 
     /// <summary>One sending operand's transfer into the STRING working image — <c>CobolStringOps.StringTransfer</c>
-    /// (advances the pointer, latches the overflow flag by ref).</summary>
+    /// (writes the statement's one <c>char[]</c> image in place, advances the pointer, latches the overflow flag by ref;
+    /// kb/Work PB6251). A statement, not an expression.</summary>
     public static string StrTransfer(string acc, string src, string delim, string ptrVar, string ovfVar) =>
-        $"{nameof(CobolStringOps)}.{nameof(CobolStringOps.StringTransfer)}({acc}, {src}, {delim}, ref {ptrVar}, ref {ovfVar})";
+        $"{nameof(CobolStringOps)}.{nameof(CobolStringOps.StringTransfer)}({acc}, {src}, {delim}, ref {ptrVar}, ref {ovfVar});";
 
     /// <summary>One receiving area's extraction — <c>CobolStringOps.UnstringExtract</c> (out-vars for the examined
     /// field, the matched delimiter's content and its position in the DELIMITED list, −1 for none; the call's value

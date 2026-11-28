@@ -253,7 +253,8 @@ public static class CobolInspect
     {
         string t = text ?? "";
         CheckReplacingSizes(kinds, patterns, replacements, figurative);
-        var chars = t.ToCharArray();
+        var edit = new ImageEdit(t);   // the one copy-on-write edit (kb/Work PB6251): the cycle reads t, the writes go here
+        var chars = edit.Buffer;
 
         var never = new bool[kinds.Length];
         for (int k = 0; k < kinds.Length; k++)
@@ -270,7 +271,7 @@ public static class CobolInspect
             else
                 Put(chars, pos, size, repl, figurative is not null && figurative[k]);
         });
-        return new string(chars);
+        return edit.ToImage();
     }
 
     /// <summary>Write one replacement over <paramref name="size"/> matched positions: the replacement itself, or,
@@ -333,13 +334,14 @@ public static class CobolInspect
                 + "§2023:14.9.22.4 GR22 requires equal sizes");
         var (start, end) = Region(t, before, after, backward, beforeFromLeftmost);
         int mapLen = toFigurative ? fromSet.Length : Math.Min(fromSet.Length, toSet.Length);
-        var chars = t.ToCharArray();
+        var edit = new ImageEdit(t);   // the one copy-on-write edit (kb/Work PB6251)
+        var chars = edit.Buffer;
         for (int i = start; i < end; i++)
         {
             int mapIdx = fromSet.IndexOf(chars[i]);   // first occurrence wins (GR23)
             if (mapIdx >= 0 && mapIdx < mapLen)
                 chars[i] = toFigurative ? toSet[mapIdx % toSet.Length] : toSet[mapIdx];   // a figurative is never empty (Put)
         }
-        return new string(chars);
+        return edit.ToImage();
     }
 }

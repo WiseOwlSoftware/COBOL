@@ -76,15 +76,16 @@ public static class NationalImage
     /// manufacture U+2020 national characters instead of national spaces.</summary>
     public static string WriteWindow(string image, int startByte, int positions, string value)
     {
-        var buf = image.ToCharArray();
+        var edit = new ImageEdit(image);   // the one copy-on-write edit (kb/Work PB6251)
+        var buf = edit.Buffer;
         for (int i = 0; i < positions; i++)
         {
             int hi = startByte + BytesPerNational * i;
             if (hi < 0) continue;
-            if (hi + 1 >= buf.Length) break;
+            if (hi + 1 >= edit.Length) break;
             Put(buf, hi, i < value.Length ? value[i] : ' ');
         }
-        return new string(buf);
+        return edit.ToImage();
     }
 
     /// <summary>The national CONTENT a whole storage image becomes in a receiver whose length is the content's — a

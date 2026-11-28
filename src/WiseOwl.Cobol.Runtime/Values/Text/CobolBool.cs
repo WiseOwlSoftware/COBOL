@@ -111,7 +111,8 @@ public static class CobolBool
         if (n == 0 || k <= 0) return v;
         if (circular) { k %= n; if (k == 0) return v; }
         else if (k >= n) return new string('0', n);
-        var arr = v.ToCharArray();
+        var edit = new ImageEdit(v);   // the one copy-on-write edit (kb/Work PB6251)
+        var arr = edit.Buffer;
         for (long it = 0; it < k; it++)
         {
             if (left)
@@ -127,7 +128,7 @@ public static class CobolBool
                 arr[0] = circular ? last : '0';
             }
         }
-        return new string(arr);
+        return edit.ToImage();
     }
 
     /// <summary>⚖ DETERMINATION D-B5 (docs/CONFORMANCE.md §3; kb/Work PB3666) — the characters a boolean data item

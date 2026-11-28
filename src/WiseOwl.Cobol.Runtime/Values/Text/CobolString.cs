@@ -171,12 +171,13 @@ public static class CobolString
         int start = (int)(leftmost.Value - 1);
         int len = omitted ? size - start : (int)length.Value;   // in range (RefModViolation never returns): 0 <= len <= size - start
         if (len == 0) return dst;
-        var arr = dst.ToCharArray();
+        var edit = new ImageEdit(dst);   // the one copy-on-write edit (kb/Work PB6251)
+        var arr = edit.Buffer;
         if (repeat && slice.Length > 0)
             for (int i = 0; i < len; i++) arr[start + i] = slice[i % slice.Length];
         else
             for (int i = 0; i < len; i++) arr[start + i] = i < slice.Length ? slice[i] : pad;
-        return new string(arr);
+        return edit.ToImage();
     }
 
     /// <summary>⛔ A WINDOW THE COMPILER CHOSE, NOT A REFERENCE MODIFICATION THE PROGRAM WROTE (kb/Work PB1707,
@@ -212,9 +213,10 @@ public static class CobolString
         if (start < 0 || start >= dst.Length) return dst;
         int len = length == OmittedRefModLength || length < 0 ? dst.Length - start : Math.Min(length, dst.Length - start);
         if (len <= 0) return dst;
-        var arr = dst.ToCharArray();
+        var edit = new ImageEdit(dst);   // the one copy-on-write edit (kb/Work PB6251)
+        var arr = edit.Buffer;
         for (int i = 0; i < len; i++) arr[start + i] = i < slice.Length ? slice[i] : pad;
-        return new string(arr);
+        return edit.ToImage();
     }
 
     /// <summary>

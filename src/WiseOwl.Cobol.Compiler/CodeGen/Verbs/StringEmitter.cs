@@ -21,10 +21,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// OVERFLOW phrase bodies nest arbitrary statement lists, a cyclic edge no ctor order can satisfy).</summary>
     internal StatementEmitter Statements { get; set; } = null!;
 
-    /// <summary>STRING (ISO §2023:14.9.43): the receiver's character image is materialized into ONE working local (its
-    /// CURRENT content — GR7 preserves every position the transfer does not touch; there is no space filling), each
-    /// sending operand transfers into it via <c>StringTransfer</c> in statement order (GR3), and the
-    /// final image stores back through the receiver's own store path. An operand that can occupy identifier-3's storage
+    /// <summary>STRING (ISO §2023:14.9.43): the receiver's character image is materialized into ONE working <c>char[]</c>
+    /// buffer (its CURRENT content — GR7 preserves every position the transfer does not touch; there is no space filling),
+    /// each sending operand transfers into it in place via <c>StringTransfer</c> in statement order (GR3), and the
+    /// final image becomes a string once and stores back through the receiver's own store path (one buffer per
+    /// statement, kb/Work PB6251: a transfer that rebuilt the whole receiver per sending operand cost O(k·n)). An operand that can occupy identifier-3's storage
     /// (GR10, Annex A.2 item 60 — undefined) is read AT ITS TRANSFER from the storage the earlier transfers stored into,
     /// as libcob <c>cob_string_append</c> does (D-STR1, D-STR2, docs/CONFORMANCE.md), after being identified up front
     /// like every operand (§2023:14.6.4 GR7); every other operand, a function-identifier included (D-STR4), is read once, up front. The pointer initializes from the POINTER item
@@ -89,10 +90,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
             if (dynInto)
             {
                 w.Line($"string {old} = {ReadReceiverImage(s.Into)};");
-                w.Line($"string {acc} = {old}.PadRight({ReceivingStore.DynamicReceivingSize(s.Into.Item)});");
+                w.Line($"char[] {acc} = {old}.PadRight({ReceivingStore.DynamicReceivingSize(s.Into.Item)}).ToCharArray();");
             }
             else
-                w.Line($"string {acc} = {ReadReceiverImage(s.Into)};");
+                w.Line($"char[] {acc} = ({ReadReceiverImage(s.Into)}).ToCharArray();");
             // The POINTER item is identifier-4, written after identifier-3, so its value is taken after identifier-3 is
             // read (the order above). ReceiverBracketEmitter.Receive emits this body inline, so the locals stay in scope
             // for the store-back below.
@@ -107,9 +108,9 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
                     // GR6 advances the pointer once per character moved, so a moved character's position is below the
                     // final pointer: the content reaches position ptr-1 exactly when anything moved (ptr != its start).
                     w.Line(PlaceRenderer.Write(s.Into, ReceivingStore.Characters(s.Into.Item,
-                        $"{acc}.Substring(0, {ptr} != {ptr0} ? global::System.Math.Max({old}.Length, (int)({ptr} - 1)) : {old}.Length)", "")));
+                        $"new string({acc}, 0, {ptr} != {ptr0} ? global::System.Math.Max({old}.Length, (int)({ptr} - 1)) : {old}.Length)", "")));
                 else
-                    WriteImage(s.Into, acc);
+                    WriteImage(s.Into, $"new string({acc})");
             }
             for (int k = 0; k < sendings.Count; k++)
             {
@@ -123,7 +124,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
                     StoreImage();
                     foreach (var (local, read) in sendings[k].Rereads) w.Line($"{local} = {read};");
                 }
-                w.Line($"{acc} = {RuntimeApi.StrTransfer(acc, sendings[k].Source, sendings[k].Delimiter, ptr, ovf)};");
+                w.Line(RuntimeApi.StrTransfer(acc, sendings[k].Source, sendings[k].Delimiter, ptr, ovf));
             }
             StoreImage();
         });
