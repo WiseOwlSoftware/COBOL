@@ -759,8 +759,9 @@ def moved_by(ctx: Context, records: dict[str, dict[str, Any]], head: code_locati
              base: code_location.Tree) -> list["ReRead"]:
     """THE PREDICATE of kb/Work PB6056: the DECIDED reads (confirmed or contradicted, as `reread` takes them) whose code
     the change from `base` to `head` MOVED, in the catalog's order: each has an entry of its `code-location` that resolves
-    in `base` and does not resolve in `head`, and the ReRead names those entries (`moved`, as `moved_since` words them in
-    `head`). An entry that does not resolve in `base` either moved before: that is `moved_since`'s, never this change's.
+    in `base` and does not resolve in `head`, or that `base` DECLARES in its file and `head` only mentions there (the member
+    moved and its caller stayed: `code_location.location_moved`, kb/Work PB6212), and the ReRead names those entries (`moved`).
+    An entry that does not resolve in `base` either moved before: that is `moved_since`'s, never this change's.
     A change that carries the re-read (`import --replace`) holds a record whose entries resolve in `head`, so it is none."""
     sep, pattern, kinds = ctx.schema.code_location_sep, ctx.schema.code_location_re, code_location.document_kinds()
     out = []
@@ -770,9 +771,7 @@ def moved_by(ctx: Context, records: dict[str, dict[str, Any]], head: code_locati
             if record is None or outcome(record, ctx) not in (CONFIRMED, CONTRADICTED):
                 continue
             entries = ctx.schema.split(record["reader"].get("code-location") or "", sep)
-            gone = [p for e in entries
-                    if (p := code_location.location_problem(e, head, pattern, kinds))
-                    and code_location.location_problem(e, base, pattern, kinds) is None]
+            gone = [p for e in entries if (p := code_location.location_moved(e, head, base, pattern, kinds))]
             if gone:
                 out.append(ReRead(rid, None, gone))
     return out
