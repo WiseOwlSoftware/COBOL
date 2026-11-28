@@ -2,7 +2,7 @@
 
 ### `procedure-binding-5--duplication--f1#5` (finding, unify, votes upheld/upheld/upheld)
 
-**Finding:** The identifier-format dispatch (8.4.3.1.2 Format 1 function-identifier, Format 4 inline method invocation, a data reference that may be a keyword-omitted function) is hand-written at nine statement sites, and the copies disagree on which door the function arm goes through
+**Finding:** The identifier-format dispatch (the function-identifier and inline-method-invocation formats of the identifier general format, and a data reference that may be a keyword-omitted function) is hand-written at nine statement sites, and the copies disagree on which door the function arm goes through
 
 **Rule:** two mechanisms for one job (DESIGN-architecture-review section 5.2; dimensions.md 4): MoveBinder.SendingOperand calls itself THE ONE binding of a sending operand, but each statement whose grammar inlines the identifier alternatives writes the same chain again
 
