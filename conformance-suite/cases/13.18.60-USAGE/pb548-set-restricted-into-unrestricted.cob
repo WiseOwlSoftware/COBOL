@@ -5,7 +5,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB548 - the CONVERSE direction over the same third arm of SET Format 7: `SET R TO P`
-      *> with a plain pointer-item sender (setToValueStatement -> SetBinder.BindSetPointer). P is
+      *> with a plain pointer-item sender (setToValueStatement -> SetPointerBinder.BindSetPointer). P is
       *> restricted to type TT; R is an unrestricted USAGE POINTER.
       *> ISO 14.9.39.3 SR19, its unnumbered continuation paragraph: "If identifier-6 references a
       *> restricted data-pointer, either identifier-5 shall reference a data-pointer restricted to the
