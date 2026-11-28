@@ -328,6 +328,9 @@ WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowRollback -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeOverflow -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeTruncation -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.SizeUnderflow -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentFunctionViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundPtrViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataPtrNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EditionRule(string! rule1985, string! later) -> string!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowApplyCommitChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowApplyCommitChecking.set -> void
@@ -1405,6 +1408,9 @@ static WiseOwl.Cobol.Runtime.DecArithmetic.Standard(WiseOwl.Cobol.Runtime.CobolR
 static WiseOwl.Cobol.Runtime.EcFunctions.Statement(int length) -> string!
 static WiseOwl.Cobol.Runtime.EcFunctions.StatementLength(int editionYear) -> int
 static WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.CompletedNotNormally(int result) -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentFunctionViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundPtrViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataPtrNullViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.EditionRule(string! rule1985, string! later) -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowApplyCommitChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowApplyCommitChecking.set -> void

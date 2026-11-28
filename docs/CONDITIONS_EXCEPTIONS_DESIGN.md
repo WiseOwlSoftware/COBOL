@@ -211,6 +211,17 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   against `ExceptionCatalog`'s Table 13 row, so neither mistake can reach a user's program. **Adding a condition**
   = a `CheckingFlags` field + a delegating engine property (+ its static shim forwarder) + a gate-table row + a
   one-line helper. Nothing else, and the drift tests fail if any of the five is missing.
+- **A VIOLATION THAT HAS NO RESULT TO RETURN ENDS THE RUN UNIT, AND WITH CHECKING OFF IT NAMES NO CONDITION (kb/Work PB6298).**
+  Four sites cannot fall back to a lenient value when checking is off — a reference modification outside its item
+  (`RefModViolation`), a dereference of NULL (`DataPtrNullViolation`) or of an invalid address (`BoundPtrViolation`), and an
+  ALL subscript over no occurrence (`ArgumentFunctionViolation`, behind `CobolTable.RequireOccurrences` and
+  `CobolIntrinsics.RequireArguments`). Each is its `…Error` helper (the raise when enabled) followed by the ONE shared stop,
+  `UncheckedAbort`, a `CobolImplementorFatalException`: §2023:14.6.13.1.1 says that with checking not enabled "no exception
+  condition is raised", and a `CobolFatalException` carrying the name would be selected by the emitted guard of an enclosing or
+  activating statement that enables it (`catch … when (EcName == …)`), which would set the last exception status and run a USE
+  declarative for a condition no element raised. The stop's text names the condition and says it was not raised.
+  `UncheckedAbortNamesNoConditionTests` pins both arms of every site and that no runtime source constructs a named
+  `CobolFatalException` outside `FatalIfEnabled` or a listed, gated site.
 - **The EC-ARGUMENT-FUNCTION ambient statement gate.** Intrinsics render inline inside arbitrary expressions;
   threading a checked-mask through every runtime signature would fork each intrinsic into twins. Instead the guard
   wraps the STATEMENT (`ExceptionState.ArgumentFunctionChecking` in the statement's checking scope + try/catch for the F3 dispatch), and
