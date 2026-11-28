@@ -1,9 +1,6 @@
----
-title: "PB6241 finding — ZeroTokenRewriter.AdjacentIndex is one more hand-written default-channel walker"
-note: PB6241
-date: 2026-11-28
-source: E:/COBOL-coord/scratch/reports/w20262184h-PB6250-report.md (New defects 1)
----
+## ZeroTokenRewriter.AdjacentIndex is one more hand-written default-channel walker (2026-11-28)
+
+Source: the PB6250 report (wave 20262184 H), New defects 1.
 
 A tenth site of this note's mechanism: `src/WiseOwl.Cobol.Frontend/Parsing/ZeroTokenRewriter.cs:208`
 (`ZeroTokenRewriter.AdjacentIndex(IList<IToken>, int, bool)`) walks a token list by hand, skipping hidden-channel
