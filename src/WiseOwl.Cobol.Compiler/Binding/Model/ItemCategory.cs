@@ -277,6 +277,15 @@ public static class ItemCategory
     public static bool IsAlphanumericOrNational(Place place, EditionInfo edition) =>
         Admits(Table16Operand.Of(place), place.Item, national: true, edition.AlphabeticIsAlphanumeric);
 
+    /// <summary>Category ALPHANUMERIC asked of a REFERENCE, as an operand rule worded "of category alphanumeric" asks it
+    /// (§2002:A.2.5.2 SR2's RECEIVE identifier-1, the communication KEY operand; kb/Work PB6317): a reference-modified operand
+    /// is the unique data item it creates, whose category <see cref="Table16Operand.Of(Place)"/> reads, and any other
+    /// reference is its item, a group answered by the one §2023:13.18.29.4 GR3 spelling (<see cref="IsAlphanumericGroup"/>:
+    /// at COBOL-2002 too a strongly-typed group's category is its type-name, §2002:8.5.2). The edition axis is
+    /// <see cref="IsAlphanumeric(DataItem, EditionInfo)"/>'s.</summary>
+    public static bool IsAlphanumeric(Place place, EditionInfo edition) =>
+        Admits(Table16Operand.Of(place), place.Item, national: false, edition.AlphabeticIsAlphanumeric);
+
     /// <summary>⛔ THE ONE READER OF "DOES THIS REFERENCE DENOTE AN ELEMENTARY ITEM?" (kb/Work PB5216). A rule worded "shall
     /// reference an elementary item" is asked of the REFERENCE, not of the item behind it: a reference-modified
     /// identifier references "a unique data item" that "is considered an elementary data item" (§1985:IV.4.3.8.4.4 GR5),
