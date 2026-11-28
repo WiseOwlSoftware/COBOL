@@ -380,7 +380,7 @@ call is re-entrant), and `NumStatic/NumStaticExpr/StaticAdditive/StaticMul` are 
 |---|---|
 | `RoslynBackend` | `ICodeGenBackend` impl: drives `ProgramEmitter` per unit, packaging, `.g.cs` write |
 | `ProgramEmitter` | one program/class/interface unit → its C# type + `__Dispatch` + entry wrapper |
-| `DataEmitter` | DATA DIVISION facade in `CodeGen/DataDivision/`: record structs, `NumProfile` decls, fields, initializers, group image codec — over `RecordStructEmitter`/`GroupImageCodec` (with `BitImageCodec`)/`ImageInitializer`/`GroupValueSlicer`/`PhysicalModel`/`ValueInitializer` |
+| `DataEmitter` | DATA DIVISION facade in `CodeGen/DataDivision/`: record structs, `NumProfile` decls, fields, initializers, group image codec — over `RecordStructEmitter`/`GroupImageCodec` (with `BitImageCodec`)/`ImageInitializer`/`GroupValueSlicer`/`PhysicalModel`/`ValueInitializer`/`FieldInitializer` |
 | `DispatchEmitter` | the PC dispatcher (`__Dispatch`, pc cases, ALTER fields) |
 | `StatementEmitter` | the `IBoundStatementVisitor<bool>` core + shared helpers |
 | per-verb emitters | `KeyedIoEmitter`, `SortEmitter`, `StringEmitter`, `InspectEmitter`, `ReportWriterEmitter`, `CallEmitter`, `OoEmitter`, … — real classes over `EmitContext`, invoked by `StatementEmitter` |
@@ -487,8 +487,10 @@ smallest-blast-radius first; each step is behavior-neutral and independently com
   *(Resulting structure: 18 `Verbs/*Emitter` collaborators + `EcEmitter` (cross-cutting, `CodeGen/` root) +
   `NameAllocator` (the §2.5 table's allocator — 15 per-counter sequences) + the `DispatchState`/`EcState`/
   `CallUnitState` typed state model (`EmitterState.cs`). `FieldEmitter` is split five ways — the physical-field
-  model is a distinct 5th concern (`DataDivision/PhysicalModel`); the five are mutually recursive by design, wired
-  by the `DataEmitter` facade. `ProgramEmitter` owns run-unit orchestration + the LIVE `Current` root and re-creates
+  model is a distinct 5th concern (`DataDivision/PhysicalModel`), a DECLARATION-ONLY layout since kb/Work PB6279: a
+  field's initializer is `FieldInitializer`'s (asked where the field is written), so the layout sits below the VALUE
+  recipe (`ValueInitializer`), the image initializer, the group-area slicer and `FieldInitializer`, and the `DataEmitter`
+  facade constructs them in dependency order with no property-wired back-edge. `ProgramEmitter` owns run-unit orchestration + the LIVE `Current` root and re-creates
   it per unit switch (`BeginUnit`); `DispatchEmitter`; `StatementEmitter` (the `IBoundStatementVisitor<bool>`); the
   `UnitEmitters` PER-UNIT composition root constructs all collaborators in acyclic ctor order and property-wires the
   cyclic edges (verbs↔Statements↔Ec, KeyedIo↔SeqIo). Emission reads ZERO bind-host session state — `OoEmitter` takes

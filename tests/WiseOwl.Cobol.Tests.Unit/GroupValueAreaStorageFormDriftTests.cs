@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A GROUP VALUE AREA REACHES EVERY STORAGE FORM BENEATH IT (kb/Work PB5851). §2023:13.18.63.4 GR5: "the group area
 /// is initialized without consideration for the individual elementary or group items contained within this group"
 /// (§1985:VI.5.15.6 GR3 says the same at 1985). The defect was a silent fall-through: when the subtree held a
-/// shared-storage member the record-struct lane (<c>GroupValueSlicer.ComposedInit</c>) took the member-wise default,
+/// shared-storage member the record-struct lane (<c>FieldInitializer.ComposedInit</c>) took the member-wise default,
 /// so one REDEFINES anywhere under the group, even a level down, lost the VALUE for EVERY member at every edition.
 ///
 /// <para>Each case plants a group VALUE over ONE storage form the data model has and reads every member back; the

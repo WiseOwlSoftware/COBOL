@@ -142,12 +142,8 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // own codec writes the zero ENCODING. ISO mandates no initial value for a plain EXTERNAL at all
             // (§2023:14.6.2.3.3 leaves it undefined), so this is a consistency fix, not a corrected answer — but two
             // seeders composing different bytes for one cell is exactly how the next one becomes wrong.
-            var de = new DataEmitter(Ctx);
-            string init = de.ExternalCellSeed(ext);
-            // A dynamic-length item's VALUE seeds the cell's dynamic half ONCE, when the run unit creates the cell
-            // (kb/Work PB1026) — only a CONSTANT RECORD has one here (§2023:13.18.63.4 GR4a for the plain external item).
-            string dynSeeds = de.CellDynSeeds(ext.Record, useValues: ext.Record.IsConstantRecord);
-            if (dynSeeds.Length > 0) init = $"static () => new StorageCell {{ Ref = {init} }}{dynSeeds}";
+            // The seed, or the factory of the cell when a dynamic-length VALUE seeds its dynamic half (kb/Work PB1026).
+            string init = new DataEmitter(Ctx).ExternalCellSeed(ext);
             // ⛔ THE CELL FIRST, THE BACKING OVER IT (kb/Work PB231): the byte image and the area's MANAGED SLOTS
             // are two halves of ONE StorageCell, so naming the cell once and defining the backing as `ref
             // {cell}.Ref` makes that an identity rather than two expressions that happen to agree.
@@ -200,9 +196,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <summary>The fresh <c>StorageCell</c> of an ADDRESS-OF-taken record — seeded with the SAME VALUE-honoring
     /// image expression the Tier-B stored backing uses (the based_pointer first-run lesson: a default image loses
     /// VALUE). ONE composer for the member's declaration and a method's per-activation re-seed.</summary>
-    private string AddressableCellInit(DataItem canonical, int cellWidth) =>
-        $"new StorageCell {{ Ref = {RuntimeApi.StrStore(new DataEmitter(Ctx).ImageInitOf(canonical), $"{cellWidth}")} }}"
-        + new DataEmitter(Ctx).CellDynSeeds(canonical);   // the cell's dynamic-length half (kb/Work PB1026)
+    private string AddressableCellInit(DataItem canonical, int cellWidth) => new DataEmitter(Ctx).NewCell(canonical, cellWidth);
 
     /// <summary>⛔ THE PER-ACTIVATION DATA-POINTER SEEDS — ONE function for the method arm (kb/Work PB956) AND the
     /// cached-singleton program arm (kb/Work PB1132, <c>ProgramEmitter.EmitCallMethod</c>): for each cell-backed root of
@@ -921,7 +915,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// reference-modified operand denotes no item, so it has none. Bind has already run the §2023:8.5.1.12 relation, so the
     /// pair is compatible here, as it is for a MOVE.</summary>
     private static (GroupAtom[] Argument, GroupAtom[] Formal)? FixedArgumentShapes(Place arg, DataItem formal) =>
-        !CallEmitter.CallPlaceIsVarGroup(arg)
+        ActivationCrossing.Of(arg) is not CallCrossing.VarGroup
         && arg.DescribedItem is { IsImageCapable: true } item
         && VariableLengthCompatibility.GroupAtoms(item) is { } argShape
         && VariableLengthCompatibility.GroupAtoms(formal) is { } formalShape
@@ -934,7 +928,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// §2023:14.8.3.2: "shall be compatible, as described in 8.5.1.12"). Null for any other pair — including two
     /// variable-length groups, which cross component-wise (<see cref="VarGroupShapes"/>).</summary>
     private static (GroupAtom[] Variable, GroupAtom[] Fixed)? VarPlaceShapes(Place varSide, DataItem fixedSide) =>
-        CallEmitter.CallPlaceIsVarGroup(varSide) && ItemCategory.IsGroupItem(fixedSide)
+        ActivationCrossing.Of(varSide) is CallCrossing.VarGroup && ItemCategory.IsGroupItem(fixedSide)
         && !VariableLengthCompatibility.IsVariableLength(fixedSide)
         && VariableLengthCompatibility.GroupAtoms(varSide.Item) is { } varShape
         && VariableLengthCompatibility.GroupAtoms(fixedSide) is { } fixedShape
@@ -947,7 +941,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// store overlaid back (<c>CobolVarGroup.Overlay</c>; kb/Work PB480). Null when the shapes are the same (the carrier
     /// crosses as it is) or either side is not a variable-length group.</summary>
     private static (GroupAtom[] PlaceShape, GroupAtom[] OtherShape)? VarGroupShapes(Place place, DataItem other) =>
-        CallEmitter.CallPlaceIsVarGroup(place) && place.DescribedItem is { } item
+        ActivationCrossing.Of(place) is CallCrossing.VarGroup && place.DescribedItem is { } item
         && VariableLengthCompatibility.IsVariableLength(other)
         && VariableLengthCompatibility.GroupAtoms(item) is { } placeShape
         && VariableLengthCompatibility.GroupAtoms(other) is { } otherShape
@@ -967,7 +961,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     private static string OoUnivCallerRead(Place p) =>
         p is RefModPlace ? PlaceRenderer.Read(p)
         // Every universal argument is BY REFERENCE (§2023:14.9.23.3 SR6), so the box reads the argument's STORAGE (kb/Work PB2690).
-        : CallEmitter.CallPlaceIsVarGroup(p) ? PlaceRenderer.VarGroupBoundaryImage(p, "INVOKE argument", byReference: true)
+        : ActivationCrossing.Of(p) is CallCrossing.VarGroup ? PlaceRenderer.VarGroupBoundaryImage(p, "INVOKE argument", byReference: true)
         : ActivationCrossing.LeafCarried(p.Item) ? PlaceRenderer.GroupLeaves(p)
         : p.Item.IsGroup ? CallEmitter.CallStringRead(p)
         : OoUnivImageBridged(p.Item) ? PlaceRenderer.Read(new NumericImagePlace(p))
@@ -985,7 +979,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// receiving item (§2023:14.9.23.4 GR8), recorded like any other store (<see cref="CallEmitter.CallStringWrite"/>).</para></summary>
     private static string OoUnivCallerWrite(Place p, string box, bool argumentView) =>
         p is RefModPlace ? PlaceRenderer.Write(p, $"(string){box}!")
-        : CallEmitter.CallPlaceIsVarGroup(p)
+        : ActivationCrossing.Of(p) is CallCrossing.VarGroup
             ? PlaceRenderer.WriteVarGroupImage(p, $"({RuntimeApi.VarGroupType}){box}!", "INVOKE copy-out into")
         : ActivationCrossing.LeafCarried(p.Item) ? PlaceRenderer.WriteGroupLeaves(p, $"(object?[]){box}!")
         : p.Item.IsGroup ? argumentView ? CallEmitter.BoundaryCopyWrite(p, $"(string){box}!") : CallEmitter.CallStringWrite(p, $"(string){box}!")
@@ -1542,7 +1536,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     }
 
     /// <summary>True when an OO boundary item crosses as the §2023:8.5.1.12 VARIABLE-LENGTH carrier — the THIRD
-    /// crossing form (kb/Work PB204), the exact twin of <c>CallEmitter.CallPlaceIsVarGroup</c> at the CALL
+    /// crossing form (kb/Work PB204), the exact twin of <see cref="ActivationCrossing.Of(Place)"/>'s variable-length arm at the CALL
     /// boundary. §2023:14.9.23.3 contains no prohibition on such an operand and §2023:14.8.2.2 / §2023:14.8.3.2 ADMIT it
     /// subject to compatibility, so an INVOKE crossing one is conforming source.</summary>
     private static bool OoVarGroupCarried(DataItem item) => item.CurrentExtentImageCapable;
@@ -1967,7 +1961,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // claimed onto a cell, kb/Work PB2087/PB2089 — the FixedArgumentShapes twin); a reference-modified receiver
             // denotes no item.
             if (OoVarGroupCarried(rs) && recv.DescribedItem is { } ri
-                && !CallEmitter.CallPlaceIsVarGroup(recv) && ItemCategory.IsGroupItem(ri)
+                && ActivationCrossing.Of(recv) is not CallCrossing.VarGroup && ItemCategory.IsGroupItem(ri)
                 && VariableLengthCompatibility.GroupAtoms(rs) is { } rsShape
                 && VariableLengthCompatibility.GroupAtoms(ri) is { } riShape)
                 w.Line(CallEmitter.CallStringWrite(inv.Returning,

@@ -136,7 +136,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// the member lies in the LINKAGE SECTION — storage the activating element wrote through ITS OWN description
     /// (§2023:14.2.3 GR8) and which <c>PlaceRenderer.Read</c> already agrees on an elementary reference
     /// (<c>ReadsForeignDynamicLength</c>); <c>"__agree"</c>: the same, decided at run time by the caller.</param>
-    private string CurrentMemberImage(DataItem d, string? agree = null) =>
+    private static string CurrentMemberImage(DataItem d, string? agree = null) =>
         d.IsDynamicTable ? $"{d.ClrName}.CurrentImage({DynElementImage(d)})"
         // §2023:15.50.4 RV7b — a dynamic-length leaf's current content at its current length, as the image it occupies: a
         // NATIONAL leaf's characters are its UTF-16BE byte pairs (D-N1), exactly as a fixed national member's are
@@ -154,7 +154,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// <summary>The lambda that renders ONE element of the dynamic-capacity table <paramref name="d"/> as its image — what
     /// the table's current-extent image concatenates (<see cref="CurrentMemberImage"/>) and what its created element is
     /// carried as (<c>CobolDynTable.CreatedAs</c>, <see cref="EmitVarImageMethods"/>; kb/Work PB2690).</summary>
-    private string DynElementImage(DataItem d) =>
+    private static string DynElementImage(DataItem d) =>
         // A GROUP element of fixed image renders through its AsImage; one that is itself a variable-length group
         // (kb/Work PB244) through its own CurrentImage - each occurrence at its own current extent.
         d.IsGroup ? d.ElementTransferImageCapable ? "static __e => __e.AsImage()" : "static __e => __e.CurrentImage()"
@@ -238,8 +238,33 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// DISPLAY / WRITE composer (<see cref="EmitCurrentImageMethod"/>), the activation-boundary carrier
     /// (<see cref="EmitVarImageMethods"/>) and the record layout (<see cref="ContiguousLayout"/>) all read, so the
     /// format on screen, the crossing and the file image can never disagree about what a member is. The gate that
-    /// admits a group (<c>DataItem.CurrentExtentImageCapable</c>) has the same five member kinds.</summary>
-    private List<VarPart> VarParts(DataItem group)
+    /// admits a group (<c>DataItem.CurrentExtentImageCapable</c>) has the same five member kinds.
+    /// <para>⛔ MEMOIZED PER GROUP (kb/Work PB6263), for the reason <see cref="PhysicalModel"/>'s list is: a nested
+    /// variable-length member's <see cref="VarPart.FixedWidth"/> and <see cref="VarPart.DynCount"/> are each the nested
+    /// group's own classification, so unmemoized one call at nesting depth D classified 2^(D+1)-1 groups, and the
+    /// emitter asks it again per group of the chain (a 23-level chain took 93 s to compile). Every input is a fact of
+    /// the DECLARATION (the physical children's names, widths, bit runs and leaf classifications, and the members'
+    /// flags; the layout carries no initializer since kb/Work PB6279), so one entry per group is exact. <see cref="VarPartsBuilds"/> counts the work the memo bounds.</para></summary>
+    private IReadOnlyList<VarPart> VarParts(DataItem group)
+    {
+        if (_varParts.TryGetValue(group, out var cached)) return cached;
+        VarPartsBuilds++;
+        var parts = ClassifyVarParts(group);
+        _varParts[group] = parts;
+        return parts;
+    }
+
+    private readonly Dictionary<DataItem, IReadOnlyList<VarPart>> _varParts = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>How many variable-length groups this codec has CLASSIFIED (<see cref="VarParts"/>) — one per group with
+    /// the memo, the deterministic growth measure <c>DeepNestingTests</c> reads (kb/Work PB6263), never a clock.</summary>
+    internal int VarPartsBuilds { get; private set; }
+
+    /// <summary>Test seam (kb/Work PB6263), <see cref="PhysicalModel.Observer"/>'s twin: receives each codec a
+    /// <see cref="DataEmitter"/> creates; an <see cref="AsyncLocal{T}"/>, so only the test's own compilation reports to it.</summary>
+    internal static readonly AsyncLocal<Action<GroupImageCodec>?> Observer = new();
+
+    private List<VarPart> ClassifyVarParts(DataItem group)
     {
         var composite = group.Children
             .Where(c => c.RedefinesTargetName is null && (c.IsGroup || c.IsElementary)

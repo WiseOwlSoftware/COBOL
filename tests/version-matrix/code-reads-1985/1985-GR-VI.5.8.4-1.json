@@ -2,62 +2,44 @@
  "rule-id": "1985-GR-VI.5.8.4-1",
  "rule-digest": "4d4f91402a3a",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-014",
+  "pin": "cb3e88b601cd3caff60b9138e5f0499ad3312040",
+  "slice": "1985-finish-pb6263-fieldinit",
   "sources": {
-   "reader": "033c718f66fa8327f6c6097812f1d6775bf39f1061001634aaebd3db3ff0ac86",
-   "refuter": "4e2defe6b916e6fb79a025d09c8420aa472c43d66af8d98ecc224e3e85cee037"
+   "reader": "067f944f1c5626762281c19a53454aa64caa8dbbc4624784275d70febcf219c1",
+   "refuter": "632269d882b7c64566e23120b777ed3b781277ca6a6cf1d9ea7e8837a2e91161"
   },
   "imported": {
-   "reader": "676fe5b35940cde43588b6fbe6d600b74f5d440cc67aa698c7a2e2b6467588fe",
-   "refuter": "1bb436f7703730d6850f46189168498ba3eecd5e0a627e8b77efd5e96360638b"
+   "reader": "ede43a0053b8d930761d039b9b484ed0471965eb5996b13a8f4860a271f01095",
+   "refuter": "0f92a5bc07e34af299c86332c2d5226cefcfcfc68736ee8972d303f99542a076"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VI.5.8.4-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, every data description clause of an entry carrying OCCURS other than OCCURS itself (PICTURE, USAGE including INDEX, SIGN, JUSTIFIED, BLANK WHEN ZERO, SYNCHRONIZED, VALUE, the clauses of subordinate entries and their condition-names) applies to each occurrence, for format 1 and format 2 tables and nested tables.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#FieldInit; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#At; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RefReceiving",
+  "requirement": "At --std 85, every data description clause of an entry carrying OCCURS other than OCCURS itself (PICTURE, USAGE, SIGN, JUSTIFIED, BLANK WHEN ZERO, SYNCHRONIZED, VALUE, the clauses of subordinate entries and their condition-names) applies to each occurrence, for format 1 and format 2 tables and nested tables.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/FieldInitializer.cs#FieldInit; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#At; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RefReceiving",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#FieldInit (via the numeric-edited VALUE arm, ctx.Data.DialectLevel at lines 279/286)",
-    "switches": "whether a figurative ZERO VALUE on a numeric-edited item is composed as its edited image (2023) or a zero fill (below 2023); the per-occurrence repetition (OccurrenceRunEmit.Array) is the same at every edition",
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs#NumericEditedValueSeed (ctx.Data.DialectLevel, reached from FieldInitializer.ElementInit through ValueInitializer.InitializerFor/InitializerFrom/ElementaryValueSeed)",
+    "switches": "whether a figurative ZERO VALUE on a numeric-edited item is composed as its edited image (2023) or a zero fill (below 2023, §1985:VI.5.15.4 GR1c); the per-occurrence repetition (OccurrenceRunEmit.Array over FieldInitializer.ElementInit) is the same at every edition",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "Grepped ValueInitializer.cs for DialectLevel|EditionContext|Edition.|CobolVersion|ConstructRegistry: two hits, both the numeric-edited VALUE image, which is not this rule. CobolTable/CobolDynTable are runtime and take no edition. CobolDynTable (OCCURS DYNAMIC) is unreachable at 85: COBOL0900 refuses it.",
+  "edition-search": "Re-read at the branch head after PB6279 moved FieldInit and ElementInit out of ValueInitializer into FieldInitializer (bodies unchanged but for ComposedInit now a FieldInitializer member and DynTableNew static). Grepped FieldInitializer.cs, OccurrenceRunEmit.cs, GroupValueSlicer.cs, ImageInitializer.cs, PhysicalModel.cs and DataEmitter.cs for DialectLevel|Edition|CobolVersion|IsAtLeast: none. ValueInitializer's two DialectLevel reads are NumericEditedValueSeed's numeric-edited ZERO image, not this rule. CobolTable/CobolDynTable are runtime and take no edition; OCCURS DYNAMIC is refused at 85 (COBOL0900).",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the two witnesses cover PICTURE editing, JUSTIFIED, BLANK WHEN ZERO, SIGN SEPARATE, PACKED-DECIMAL, BINARY and DISPLAY usages per occurrence; VALUE on an occurring item (VI.5.15.6 GR5/GR6), SYNCHRONIZED, USAGE INDEX tables, condition-names on an occurring item, nested group occurrences and INITIALIZE of tables are not exercised.",
+  "witnesses-cover": "part: the two witnesses cover PICTURE editing, JUSTIFIED, BLANK WHEN ZERO, SIGN SEPARATE, PACKED-DECIMAL, BINARY and DISPLAY usages per occurrence; VALUE on an occurring item, SYNCHRONIZED, USAGE INDEX tables, condition-names on an occurring item, nested group occurrences and INITIALIZE of tables are not exercised by them (the probes below are).",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/occ1.cob",
-    "printed": "V1[ABABAB] T2[07Z07Z] GC[  A][XYZ] LO1 HI2 HI3 S5[-0007][+0099] IX6[5] B7[   005]",
-    "expected": "VALUE, a group's subordinate VALUEs, JUSTIFIED in a nested table, 88 on each occurrence, SYNC COMP arithmetic, USAGE INDEX per occurrence, BLANK WHEN ZERO per occurrence"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/occ1.cob",
-    "printed": "V3[QQQQ] (VALUE \"Q\" on an ODO subject, N raised from 2 to 4)",
-    "expected": "VI.5.15.6 GR5: initialized as if data-name-1 held the maximum, so every occurrence is Q"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_b4c2565d-c5e-9/probes/occ1.cob",
+    "printed": "V1[ABABAB] T2[07Z07Z] GC[  A][XYZ] V3[QQQQ] LO1 HI2 HI3 S5[-0007][+0099] IX6[5] B7[      ] B7[   005] I1[      ] I2[00       00       ]",
+    "expected": "VALUE, a group's subordinate VALUEs, JUSTIFIED in a nested table, 88 on each occurrence, SYNC COMP arithmetic, USAGE INDEX per occurrence, BLANK WHEN ZERO per occurrence, INITIALIZE per occurrence's category; the same output the read at pin 1df234fa72 recorded"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/occ1.cob",
-    "printed": "I1[      ] I2[00       00       ]",
-    "expected": "INITIALIZE applies each occurrence's category (alphanumeric spaces, numeric zeros)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/occ1.cob (first version)",
-    "printed": "COBOL0900 numeric-literal VALUE for a numeric-edited item (BLANK WHEN ZERO numeric) at 85; COBOL2326 SET index data item TO integer",
-    "expected": "1985 VALUE GR1b requires a nonnumeric literal for a numeric-edited item; SET rules"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-014/odo7.cob",
-    "printed": "COBOL0900 OCCURS DYNAMIC requires COBOL-2014 (targeting COBOL-85)",
-    "expected": "a later edition's OCCURS format refused"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_b4c2565d-c5e-9/probes/rf1.cob",
+    "printed": "G1 [WW04-WW04-WW04-WW04-] C1(2 2 2)=W D1(2 1 1)=04-; J4 [Z  ][Z  ] K4 [000][000]; P4 -012 -011",
+    "expected": "SIGN TRAILING SEPARATE, JUSTIFIED, BLANK WHEN ZERO and COMP-3 apply to each occurrence of three nested and one-level tables; the VALUE is placed independent of JUSTIFIED and BLANK WHEN ZERO (§1985:VI.5.15.4 GR1c)"
    }
   ],
   "citations": [
@@ -66,19 +48,15 @@
     "check": "OK  §1985:VI.5.8.4 GR1  (5.8.4 General Rules)  the text is in GR1"
    },
    {
-    "cite": "§1985:VI.5.15.6 GR6",
-    "check": "OK  §1985:VI.5.15.6 GR6  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR6"
-   },
-   {
-    "cite": "§1985:VI.5.15.6 GR5",
-    "check": "OK  §1985:VI.5.15.6 GR5  (5.15.6 Data Description Entries Other Than Condition-Names)  the text is in GR5"
+    "cite": "§1985:VI.5.15.4 GR1c",
+    "check": "OK  §1985:VI.5.15.4 GR1c  (5.15.4 General Rules)  the text is in GR1c"
    }
   ],
-  "notes": "A table is built from one element initializer repeated per occurrence (OccurrenceRunEmit.Array over ElementInit), and element access goes through CobolTable.At, so every clause of the entry is a property of the element type and holds for each occurrence. The one edition switch on the VALUE path concerns numeric-edited VALUE images, not per-occurrence application.",
+  "notes": "A table is built from one element initializer repeated per occurrence run (FieldInitializer.FieldInit: OccurrenceRunEmit.Array over FieldInitializer.ElementInit, which composes a group through FieldInitializer.ComposedInit/InitOf and a leaf through ValueInitializer.InitializerFor), and element access goes through CobolTable.At, so every clause of the entry is a property of the element type and holds for each occurrence. PB6279 moved the two members out of ValueInitializer (the physical layout no longer carries a field's initializer); the logic is the same.",
   "seeded": true,
   "harm": "",
   "cause": "",
-  "at-2023": "",
+  "at-2023": "rf1: same output but K4 [   ][   ] (the 2023 edited ZERO image, the known edition arm)",
   "repro": "",
   "expected": "",
   "observed": "",
@@ -87,8 +65,8 @@
  "refuter": {
   "rule-id": "1985-GR-VI.5.8.4-1",
   "refutation": "UPHELD",
-  "classes": "c,d",
-  "evidence": "ro1.cob at --std 85: nested table G3 (OCCURS 2 / OCCURS 2) with SIGN LEADING SEPARATE VALUE -5 and JUST VALUE \"Q\" on every occurrence -> [AB-05Q  -05Q  AB-05Q  -05Q  ]; MOVE \"Z\" TO G3J(2,1) -> '  Z' (JUST per occurrence); BLANK WHEN ZERO per occurrence G4[      007]; INITIALIZE per occurrence; SYNC COMP in a table: lengths 5 and 15 (no slack bytes anywhere, standalone or per occurrence, so consistent; VI.5.13.4 GR8 leaves FILLER to the implementor). ro2.cob 'OCCURS 5 TIMES DEPENDING ON N' refused COBOL2789 (1985 format 2 requires integer-1 TO); ro3.cob table VALUE ... FROM (1) refused COBOL0900 at 85, accepted at 2002. cite.py: OK §1985:VI.5.8.4 GR1; OK §1985:VI.5.13.4 GR7a; OK §1985:VI.5.15.6 GR6.",
+  "classes": "d",
+  "evidence": "Code read independently at the branch head (cb3e88b601): FieldInitializer.FieldInit, ElementInit, ComposedInit and InitOf carry no edition read; git show origin/main:ValueInitializer.cs lines 73-107 against FieldInitializer.cs lines 31-65 shows the same body (ComposedInit now the class's own member, DynTableNew static). rf2.cob at --std 85, the clauses the reader's probes left out: A1 OCCURS 3 INDEXED BY X1 holding B1 VALUE ALL \"AB\", C1 VALUE 3 with 88 C1-THREE, D1 COMP SYNC VALUE -21 printed B1(3)=ABAB C1(3)=3, C1-THREE(2) true, D1 -0021 -0020 after ADD 1 TO D1(3) (USAGE, SYNC, VALUE ALL and the condition-name per occurrence, the occurrences independent). The same at --std 2023. Cite: OK  §1985:VI.5.8.4 GR1  (5.8.4 General Rules)  the text is in GR1",
   "edition-sites-missed": [],
   "corrected": ""
  }
