@@ -142,3 +142,12 @@ medium or sets a status. Full code: every guard keeps its order (permanent error
 WRITE's writer check after the mode); the CLOSE UNIT arm's '42' and the DELETE FILE '41' keep their precedence. Performance: one
 switch per guard, no allocation. Duplication: item 8 is one rule now (was four).
 
+**Neutrality.** `python scripts/arch/compare_oracle.py --base bbfe774f5f` (the replayed PB2306 tip): `=== ARCH-ORACLE:
+IDENTICAL — 23764 cases (baseline bbfe774f5f18, new 4b2812376177) ===`. `python scripts/semgrep/verify.py`: PASS.
+
+**PB2335 gate.** `=== BUILD-LOCAL GATE: GREEN — Conformance 29,572/29,572 ran · Unit 43,136/43,136 ran · RepoDrift 260/260
+ran · Characterization 37/37 ran … (run 000002-20261128T175708Z) ===` at 4b28123761. Linux at 4b28123761 (after
+`scripts/wsl/setup-wsl.sh` moved WSL's gh 2.105.0 to the manifest's 2.106.0; the first run stopped NOT RUN [toolchain]): leg
+unit 43,289/43,289 and leg conformance 29,572/29,572 GREEN; the verdict is RED only on the selftests leg's
+`scripts/hooks/test_forbidden_commands.py`, the open kb/Work PB5390.
+
