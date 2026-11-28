@@ -295,7 +295,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
                     item.ProfileName);
             // A Format-6 `ALL literal-1` is the literal repeated to the item's size (§2023:8.3.3.6.4 GR2) — the SAME reader
             // the record-struct lane asks (ValueInitializer.AllLiteralInitializer), or the image seeds the parse text.
-            if (vals.AllLiteralInitializer(raw, pic) is { } allFill) return allFill;
+            if (ValueInitializer.AllLiteralInitializer(raw, pic) is { } allFill) return allFill;
             if (pic.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited)
                 return RuntimeApi.StrStore(EmitText.CsLiteral(CobolLiteral.Decode(raw)), $"{pic.Length}");
             if (pic.Category is PicCategory.National)
