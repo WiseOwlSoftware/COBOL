@@ -1767,6 +1767,13 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// the category test accepted both (kb/Work PB6329).</summary>
     private BoundExpr? SignOperandOf(BoundOperand value, Core.ValueOperandContext? node)
     {
+        if (value is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleDataReference(node?.arithmeticExpression()) is { } ixRef)
+        {
+            // An INDEX-NAME subject (§2023:13.18.38.3 SR7): the written IF IX IS POSITIVE refuses it as an arithmetic
+            // operand, so the splice does too, through the same screen (kb/Work PB6329, review R1-1).
+            using var __ = ctx.Edition.At(node);
+            return host.Expr.IndexNameExpr(WrittenSource.Of(ixRef), ix.IndexField, OperandContext.Arithmetic);
+        }
         if (value is not BoundFieldOperand field) return SignOperandOfComputed(value);
         if (Written(field) is not BoundFieldOperand written)
             // The intermediate of a computed or boolean subject: the written expression's own operands were screened
