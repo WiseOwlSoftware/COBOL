@@ -350,15 +350,17 @@ internal sealed partial class FlagConformancePass
         };
 
     /// <summary>Whether a comparison operand is compared: the operand of a relation, of an abbreviated relation or of a sign
-    /// condition (§2002:8.8.4.1.1.3 and §2002:8.8.4.1.6 compare it with a value). The class condition, the omitted-argument
-    /// condition and a bare operand (a condition-name) compare nothing and perform no arithmetic (§2002:7.2.12.3 GR2).</summary>
+    /// condition (§2002:8.8.4.1.1.3 and §2002:8.8.4.1.6 compare it with a value). The class condition and the omitted-argument
+    /// condition compare nothing and perform no arithmetic (§2002:7.2.12.3 GR2).</summary>
     private static bool IsComparedOperand(CobolParserCore.ComparisonOperandContext operand) =>
         operand.Parent switch
         {
             CobolParserCore.AbbreviatedRelationContext => true,
+            // A comparisonExpression with no operator, class name or OMITTED is a bare operand: a condition-name (no native
+            // item, so nothing to flag) or the object of an abbreviated combined relation (IF N = 1 OR B), whose subject and
+            // operator §2002:8.8.4.2.4 item 1 insert, so it IS compared.
             CobolParserCore.ComparisonExpressionContext expression =>
-                expression.comparisonOperator() is not null
-                || expression.POSITIVE() is not null || expression.NEGATIVE() is not null || expression.ZERO() is not null,
+                expression.OMITTED() is null && expression.refClassConditionName1 is null,
             _ => false,
         };
 
