@@ -67,14 +67,14 @@ internal sealed class _PRG_CHAR_STRING_OPS : ICobolProgram
                         WS_TXT = __ins1;
                     }
 #line (14, 12) - (16, 29) 21 "char_string_ops.cob"
-                    string __strInto0 = WS_OUT;
+                    char[] __strInto0 = (WS_OUT).ToCharArray();
 #line hidden
                     long __strPtr0 = 1;
                     long __strPtr00 = __strPtr0;
                     bool __strOvf0 = false;
-                    __strInto0 = CobolStringOps.StringTransfer(__strInto0, "A", null, ref __strPtr0, ref __strOvf0);
-                    __strInto0 = CobolStringOps.StringTransfer(__strInto0, "-", null, ref __strPtr0, ref __strOvf0);
-                    WS_OUT = __strInto0;
+                    CobolStringOps.StringTransfer(__strInto0, "A", null, ref __strPtr0, ref __strOvf0);
+                    CobolStringOps.StringTransfer(__strInto0, "-", null, ref __strPtr0, ref __strOvf0);
+                    WS_OUT = new string(__strInto0);
 #line (17, 12) - (18, 31) 21 "char_string_ops.cob"
                     string __unsSrc1 = WS_TXT;
 #line hidden
