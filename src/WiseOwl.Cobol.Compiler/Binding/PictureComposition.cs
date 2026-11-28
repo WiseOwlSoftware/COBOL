@@ -447,6 +447,18 @@ internal static class PictureComposition
                 + "control symbols — no more than one floating insertion string may be specified "
                 + "(ISO §2023:13.18.40.3 SR27)");
 
+        // The same SR27 count across KINDS (kb/Work PB6214): a floating string of the currency symbol is a floating insertion
+        // string beside a floating extended one, in either order, so it is a second string. The floating '+' / '-' strings
+        // beside an extended one never reach here: SR12 b refuses '+' and '-' under a FOR phrase (COBOL1596). The Table-10 walk
+        // cannot ask it, because a floating extended string joins no `seen` set (kb/Work PB6177).
+        if (extendedFloatingStrings >= 1)
+            for (int r = 0; r < runs; r++)
+                if (syms[r].Kind == cs && IsFloating(r))
+                    return Fail(DiagnosticCatalog.PictureComposition,
+                        $"character-string-1 holds a floating insertion string of the currency symbol '{cs}' beside a floating "
+                        + "insertion string of extended editing sign control symbols — no more than one floating insertion string "
+                        + "may be specified (ISO §2023:13.18.40.3 SR27)");
+
         // SR12 a) "Character-string-1 shall contain: — at least on[e] one of the symbols from the set 'A', 'N',
         // 'X', 'Z', '1', '9', *', or — at least two occurrences of one of the symbols from the set character-1,
         // 'x', '+', '-', and the currency symbol." (The two printed defects — "at least on one" and the
