@@ -371,7 +371,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// the connector, still open, holds the absent file's placeholder store (OpenCore's absent OPTIONAL INPUT arm).</summary>
     internal void LeaveTheRemovedFile()
     {
-        if (!IsOpen || _fileRemoved) return;
+        if (!Modes.IsOpen || _fileRemoved) return;
         try
         {
             try { _ = Detach(); }
@@ -543,7 +543,7 @@ public abstract partial class KeyedConnector : FileConnector
         // INPUT opener that owes its transaction's writes, to the OPEN that meets it: a SHARING WITH READ ONLY request is
         // refused by the share mode, with its column held, and made again with FileLockPosture.WhenOwedWritesAreAdmitted
         // (FileConnector.Open, kb/Work PB3482), which the connector's column says by owing writes (FileConnector.OwesWrites, kb/Work PB3499).
-        var access = HandleAccess(Mode);
+        var access = HandleAccess(Modes.Mode);
         try { TakeFileLock(taking, access); }
         catch (IOException refusal) when (HostFile.IsSharingRefusal(refusal) && _kept is { Handle: { } kept, Adopted: false })
         {
@@ -930,7 +930,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// two of them after the key rules. Returns the failing status, or null with the record as stored.</summary>
     private protected string? RecordRulesFailure(string image, int length, out string stored)
     {
-        if (Stored(image, length) is not { } record)
+        if (Area.Stored(image, length) is not { } record)
         {
             stored = "";
             return FileStatusCode.RecordSizeViolation;

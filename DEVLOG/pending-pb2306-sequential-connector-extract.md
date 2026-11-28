@@ -1,4 +1,4 @@
-## PB2306: SequentialConnector splits into LinageControl (the LINAGE logical page) and RecordCodec (the record forms)
+## PB2306, PB2335: SequentialConnector splits into LinageControl and RecordCodec, FileConnector into OpenModeMachine and RecordArea
 
 Wave 20262168 group C (PB2306, PB2335, PB2248-PB2256, the kb/Work PB2119 architecture cluster). This branch carries the
 first mechanism of the group, the LINAGE half of the `SequentialConnector` extract that
@@ -98,3 +98,47 @@ Characterization 37/37 ran … (run 000002-20261128T012322Z) ===` at 7d8c222c01;
 `GREEN — Conformance up to date · Unit 43,090/43,090 ran · RepoDrift 253/253 ran … (run 000003-20261128T013427Z)`. Linux
 at 1f144d313f: leg unit 43,222/43,222 and leg conformance 29,461/29,461 GREEN; the verdict is RED only on the selftests leg's
 `scripts/hooks/test_forbidden_commands.py`, the open kb/Work PB5390 (no hook is touched here).
+
+### PB2335: the FileConnector extract (wave 20262184 group B)
+
+Replayed onto fa382278c6 (the PB2306 commits cherry-picked; the cite-resolve baseline regenerated) and gated GREEN
+there before new work: `=== BUILD-LOCAL GATE: GREEN — Conformance 29,572/29,572 ran · Unit 43,119/43,119 ran · RepoDrift
+260/260 ran · Characterization 37/37 ran … (run 000001-20261128T171242Z) ===`.
+
+**Re-probe.** A census measurement (R0-0040, 1,004 lines at 79a4b6c58; 1,758 at the base). Read on the base: the open mode
+was three fields (`_openMode`, `ModeKnown`, which always equalled it, and `Mode`) plus the statement mode, and item 8's
+'48' (§2023:9.1.13.7 GR8) was written by hand four times (`RelativeConnector.Write`, `IndexedConnector.Write`,
+`SequentialConnector.WriteRecord`, `WriteAdvancingRecord`) beside the base's READ, START and REWRITE/DELETE guards and the
+registry's own '41'/'42' tests (CLOSE, CLOSE UNIT, UNLOCK, DELETE FILE).
+
+**Fix shape.** `IO/OpenModeMachine.cs`: the open mode (`IsOpen`, `Mode`, the USE statement mode with `BeginOpen`,
+`BeginClose`, `EndModeScope` and the three views) moved by `Attempt`, `Settle` and `Closed`, which only `FileConnector.Open`
+and `Close` call, and `Transition(FileOperation)`, the one table of §2023:9.1.13.7 GR1, GR2, GR7, GR8 and GR9. Every guard
+asks it after the permanent error in effect (§2023:9.1.13.1), which stays the connector's; `WriteOpenModeGuard(sequentialAccess)`
+replaces the four '48' copies (the access mode alone selects GR8 a) or b), kb/Work PB325). `IO/RecordArea.cs`: the width,
+the RECORD VARYING bounds, the maximum size, the national category, the DEPENDING phrase, the current record with its
+length and extent table, and the one fit, blank area, trim, fixed form, stored image and frame. The connector owns one of
+each (`Modes`, `Area`, both internal); 25 members leave the runtime's public surface (PublicAPI `*REMOVED*`; the runtime
+major was already bumped on this branch). `RecordCodec.IConnector` hands the codec the `RecordArea`. No emitted C# changes:
+the program reaches these only through `CobolFile`.
+
+**Found on the way (I9).** kb/Work PB5528, the `LastReadLength` doc comment stale since PB5480: reworded on its new home to
+the delivered length, capped at the maximum (§1985:VIII.4.5.4 GR16), with `CurrentRecord`'s length named as the physical
+record's (§2023:14.9.35.4 GR16). Landed.
+
+**Witnesses.** `OpenModeMachineBoundaryDriftTests`: no connector declares an open-mode field; no runtime I-O source outside
+the table names one of its statuses (three named exceptions, each with its reason, and a stale exception is red); the
+machine sets no status; every cell of the table against the item texts (ten operations by not-open and the four modes, and
+an OPEN attempting a mode is not open). `RecordAreaBoundaryDriftTests`: no connector declares a record-area field; the area
+holds no medium or connector and sets no status; the current record and its delivered length are one write.
+
+**Rows.** 35 inventory code-locations re-pointed from `FileConnector.cs#<member>` to `RecordArea.cs` / `OpenModeMachine.cs`
+by `record_verdicts` batches with `retire-witnesses` (2023: 18 rows, GAP 1 to 1; 2002: 5, GAP 1130 to 1130; 1985: 12, GAP 0
+to 0). PB2750's sites re-pointed. Docs: the section 8.3 row, FILES_DESIGN D2, D-FRA, D-IO-STATUS-04,
+D-USE-OPEN-MODE-BOTH, D-WRT1, DOC-A.1-146, DRV-GR-14.9.30.4-3.
+
+**Self-review.** Architecture: one owner per fact (the open bit, the mode, the area's measures); neither collaborator holds a
+medium or sets a status. Full code: every guard keeps its order (permanent error first, then the table; the sequential
+WRITE's writer check after the mode); the CLOSE UNIT arm's '42' and the DELETE FILE '41' keep their precedence. Performance: one
+switch per guard, no allocation. Duplication: item 8 is one rule now (was four).
+

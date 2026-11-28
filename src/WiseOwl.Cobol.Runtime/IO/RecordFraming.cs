@@ -103,7 +103,7 @@ internal interface IFrameMedium
 ///   payload    the record, exactly as before
 /// </code>
 /// <para>Like the prefix, the table is stripped before the record area is filled and never counts in a record size
-/// (§2023:12.4.5.11.4 GR1): it reaches the program only as <c>FileConnector.CurrentRecordExtents</c>, which the
+/// (§2023:12.4.5.11.4 GR1): it reaches the program only as <c>RecordArea.CurrentRecordExtents</c>, which the
 /// generated decomposition of a CORRESPONDING variable-length group reads (<c>CobolContiguousLayout.Decompose</c>).
 /// A line sequential line and a fixed-length block have no frame and therefore carry no table.</para>
 /// <para>⛔ AN INDEXED VALUE CARRIES ITS RECORD'S RELEASE ORDINALS (kb/Work PB2693): key count × 8 bytes, the prime

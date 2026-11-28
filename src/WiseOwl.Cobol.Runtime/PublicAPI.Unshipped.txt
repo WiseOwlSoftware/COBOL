@@ -10,6 +10,27 @@
 *REMOVED*WiseOwl.Cobol.Runtime.ExternalDescriptor.Deconstruct(out string! Kind, out int ByteCount, out string? ValueImage, out string? StrongTypeKey, out bool ConstantRecord, out string? FileStatusRef, out string? RelativeKeyRef, out string? LinageRef, out string? SelectFingerprint) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.ExternalDescriptor.ExternalDescriptor(string! Kind, int ByteCount = 0, string? ValueImage = null, string? StrongTypeKey = null, bool ConstantRecord = false, string? FileStatusRef = null, string? RelativeKeyRef = null, string? LinageRef = null, string? SelectFingerprint = null) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.BlankRecordArea() -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.CurrentRecord.get -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.CurrentRecordExtents.get -> WiseOwl.Cobol.Runtime.RecordExtents?
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.Fit(string! s) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.IsOpen.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.IsVarying.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.LastReadLength.get -> int
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.MaxRecordSize.get -> int
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.Mode -> WiseOwl.Cobol.Runtime.IO.FileOpenMode
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.ModeKnown -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.NationalRecordArea.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.NoteRecordRead(string! record, WiseOwl.Cobol.Runtime.RecordExtents? extents) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.OpenModeIfOpen.get -> WiseOwl.Cobol.Runtime.IO.FileOpenMode?
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.OpenModeView.get -> int
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.OpenedModeView.get -> int
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.RecordLengthFromDepending.get -> bool
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.RecordMax.get -> int
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.RecordMax.init -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.Stored(string! image, int length) -> string?
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.TrimRecordEnd(string! image, bool national) -> string!
+*REMOVED*WiseOwl.Cobol.Runtime.IO.FileConnector.UseModeView(int declaredModes) -> int
 *REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.OpenedModeOf(string! name) -> int
 *REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin, int varyMax, string? selectName = null, int edition = 2023, int recordMax = 0) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.FileRegistry.RewriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.RecordExtents? extents = null, bool nationalRecord = false) -> string!
@@ -24,6 +45,9 @@
 *REMOVED*const WiseOwl.Cobol.Runtime.DebugItem.GroupWidth = 86 -> int
 *REMOVED*const WiseOwl.Cobol.Runtime.Exceptions.PerformFrame.NoMatch = -2147483648 -> int
 *REMOVED*const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 1 -> int
+*REMOVED*readonly WiseOwl.Cobol.Runtime.IO.FileConnector.RecordWidth -> int
+*REMOVED*readonly WiseOwl.Cobol.Runtime.IO.FileConnector.VaryMax -> int
+*REMOVED*readonly WiseOwl.Cobol.Runtime.IO.FileConnector.VaryMin -> int
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolArgAdapt.WithValueSending(WiseOwl.Cobol.Runtime.CobolArg arg, System.Func<string!, string!>? storageImage = null) -> WiseOwl.Cobol.Runtime.CobolArg
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.DateOfInteger(long integerDate) -> long
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolDate.DayOfInteger(long integerDate) -> long
@@ -108,6 +132,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.RewriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null, bool nationalRecord = false) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.RecordExtents? areaExtents = null, bool nationalRecord = false) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, string! image, int readSize, int min, int max, WiseOwl.Cobol.Runtime.RecordExtents? extents = null) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.FileConnector.FitRecord(string! s, int width, bool national) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 WiseOwl.Cobol.Runtime.ActivationDescription.AnyLengthClauses.get -> string?
 WiseOwl.Cobol.Runtime.ActivationDescription.AnyLengthClauses.init -> void
@@ -414,7 +439,6 @@ WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.get -> int
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.init -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.GenerateSummary(string? detailName, System.Func<int, bool>? beforeReporting = null) -> void
 WiseOwl.Cobol.Runtime.IO.FileConnector.ProgramStatus.get -> string!
-WiseOwl.Cobol.Runtime.IO.FileConnector.RecordLengthConflicts(int length) -> bool
 WiseOwl.Cobol.Runtime.IO.FileConnector.StartPositioned() -> string!
 WiseOwl.Cobol.Runtime.IO.FileConnector.Unsuccessful(string! status) -> string!
 WiseOwl.Cobol.Runtime.IO.FileRegistry.BeginClose(string! name) -> void

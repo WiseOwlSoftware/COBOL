@@ -246,7 +246,7 @@ public sealed class RelativeConnector : KeyedConnector
 
     private string ReadSequential(out string image, bool previous)
     {
-        image = BlankRecordArea();
+        image = Area.BlankRecordArea();
         if (SequentialReadGuard() is { } pre) return Unsuccessful(pre);   // '47'/'46'/'10' — FileConnector
         if (!FpiValid) return Unsuccessful(FileStatusCode.NoValidNextRecord);   // '46' §2023:9.1.13.7 6a (failed START)
 
@@ -262,17 +262,17 @@ public sealed class RelativeConnector : KeyedConnector
         if (Decoded(value) is not { } read) return Unsuccessful(FileStatusCode.PermanentError);
         _fpi = s; FpiValid = true; _inclusive = false;   // GR21 rule f + rule c's exclusive bound
         _lastSlot = s;
-        NoteRecordRead(read.Image, read.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
-        image = Fit(read.Image);
-        // §1985:VIII.4.5.4 GR16 — outside the reader's record size the READ is successful, with '04' (FileConnector.RecordLengthConflicts)
-        return ReadSucceeded(RecordLengthConflicts(read.Image.Length) ? FileStatusCode.RecordLengthShortLong : FileStatusCode.Success);
+        Area.NoteRecordRead(read.Image, read.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
+        image = Area.Fit(read.Image);
+        // §1985:VIII.4.5.4 GR16 — outside the reader's record size the READ is successful, with '04' (RecordArea.RecordLengthConflicts)
+        return ReadSucceeded(Area.RecordLengthConflicts(read.Image.Length) ? FileStatusCode.RecordLengthShortLong : FileStatusCode.Success);
     }
 
     /// <summary>Format-2 random READ (§2023:14.9.30.4 GR29): the FPI takes the RELATIVE KEY item's value (staged by
     /// <see cref="SetPendingKey"/>); no such record → invalid key '23'; an absent optional file → '23' (GR28).</summary>
     public string ReadRandom(out string image)
     {
-        image = BlankRecordArea();
+        image = Area.BlankRecordArea();
         if (ReadOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);            // '47' §2023:14.9.30.4 GR2
         if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3 b)
         if (_st.Get(_pendingKey, out var value) != StoreStatus.Ok)
@@ -281,10 +281,10 @@ public sealed class RelativeConnector : KeyedConnector
         if (Decoded(value) is not { } rec) return Unsuccessful(FileStatusCode.PermanentError);
         _fpi = _pendingKey; FpiValid = true; _inclusive = false;
         _lastSlot = _pendingKey;
-        NoteRecordRead(rec.Image, rec.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
-        image = Fit(rec.Image);
-        // §1985:VIII.4.5.4 GR16 — outside the reader's record size the READ is successful, with '04' (FileConnector.RecordLengthConflicts)
-        return ReadSucceeded(RecordLengthConflicts(rec.Image.Length) ? FileStatusCode.RecordLengthShortLong : FileStatusCode.Success);
+        Area.NoteRecordRead(rec.Image, rec.Extents);   // §2023:13.18.43.4 GR15 — the stored frame length
+        image = Area.Fit(rec.Image);
+        // §1985:VIII.4.5.4 GR16 — outside the reader's record size the READ is successful, with '04' (RecordArea.RecordLengthConflicts)
+        return ReadSucceeded(Area.RecordLengthConflicts(rec.Image.Length) ? FileStatusCode.RecordLengthShortLong : FileStatusCode.Success);
     }
 
     /// <summary>The record a tree value holds, in the native character set (§2023:13.18.13.4 GR6a); null for a value this
@@ -326,17 +326,9 @@ public sealed class RelativeConnector : KeyedConnector
         // ⛔ The open mode is NOT a disjunct here (kb/Work PB325): a random- or dynamic-access connector open
         // in the extend mode is illegal source (§2023:14.9.27.3 SR2) but a REACHABLE runtime state, and Table 20
         // leaves its WRITE cell blank — item 8 b) below is what it must answer, not GR29 a)'s append.
-        if (PermanentErrorReplay() is { } stuck) return Status = stuck;   // §2023:9.1.13.1 — a permanent error in effect (kb/Work PB1541)
         bool sequentialRelease = Access == KeyedAccess.Sequential;
-        if (sequentialRelease)
-        {
-            if (!IsOpen || Mode is not (FileOpenMode.Output or FileOpenMode.Extend))
-                return Status = FileStatusCode.WriteNotOpenForOutput;      // '48' §2023:9.1.13.7 8a
-        }
-        // §2023:9.1.13.7 8 b) — "If the access mode is dynamic or random, the file connector is not open in the
-        // I-O or output mode"; Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank.
-        else if (!IsOpen || Mode is not (FileOpenMode.IO or FileOpenMode.Output))
-            return Status = FileStatusCode.WriteNotOpenForOutput;          // '48' §2023:9.1.13.7 8b
+        // '48' §2023:9.1.13.7 8 a) by the sequential access mode, else 8 b) (Table 20's Random/Extend and Dynamic/Extend WRITE cells are blank)
+        if (WriteOpenModeGuard(sequentialRelease) is { } notOpen) return Status = notOpen;
         if (RecordRulesFailure(image, length, out string rec) is { } badRecord)
             return Status = badRecord;                                     // '44' §2023:14.9.51.4 GR14, then '91'
         long slot;
@@ -358,7 +350,7 @@ public sealed class RelativeConnector : KeyedConnector
             if (_st.Get(slot, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
             if (present is not null) return Status = FileStatusCode.DuplicateKey;   // '22' §2023:14.9.51.4 GR33a
         }
-        var frame = RecordFraming.EncodeFrame(Framed(rec, image, extents), 0, CodeSet);
+        var frame = RecordFraming.EncodeFrame(RecordArea.Framed(rec, image, extents), 0, CodeSet);
         // The transactions' HOLDINGS (2.2.1.10): after the invalid key conditions (GR33, which ignore locks), before the
         // record is touched — a record number another transaction deleted is still its holding.
         if (HoldingsGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], out bool reevaluate) is { } locked)
@@ -425,7 +417,7 @@ public sealed class RelativeConnector : KeyedConnector
         // accessed") — the record does not exist, '23', as the indexed organization answers (DOC-A.1-104 (4)).
         if (_st.Get(slot, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (present is null) return Status = FileStatusCode.RecordNotFound;                     // '23'
-        var frame = RecordFraming.EncodeFrame(Framed(rec, image, extents), 0, CodeSet);
+        var frame = RecordFraming.EncodeFrame(RecordArea.Framed(rec, image, extents), 0, CodeSet);
         if (HoldingsGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], out bool reevaluate) is { } locked)
             return Status = locked;                                        // '51' (2.2.1.10)
         if (reevaluate) return Rewrite(image, length, extents);            // against the file a rollback restored

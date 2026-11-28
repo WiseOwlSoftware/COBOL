@@ -37,11 +37,9 @@ internal abstract class RecordCodec
         /// record's length on the medium is not the record area's.</summary>
         bool TranslatesByRecordPlan { get; }
 
-        /// <summary>The maximum size the record descriptions specify (§2023:14.9.30.4 GR15's bound).</summary>
-        int MaxRecordSize { get; }
-
-        /// <summary>The record area's width: a fixed block's size.</summary>
-        int RecordWidth { get; }
+        /// <summary>The connector's record area: its width (a fixed block's size) and the maximum size the record
+        /// descriptions specify (§2023:14.9.30.4 GR15's bound).</summary>
+        RecordArea Area { get; }
 
         /// <summary>Run <paramref name="count"/> over a handle of the physical file the connector chooses.</summary>
         long CountThrough(Func<Stream, long> count);
@@ -169,12 +167,12 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
         LastCharacters = record.Length;                 // the record being replaced, in character positions (GR10 before 2023)
         // An over-length read transfers only part (GR17a) — measured in the record area's units, as the READ's own
         // truncation is (§2023:14.9.30.4 GR15; a UTF-8 line's characters, not its bytes), and against the SAME bound: "the
-        // maximum size specified by the record description entries" (MaxRecordSize), which is wider than the character
-        // window for a variable-length group, whose dynamic members lie outside it (D-FRA; kb/Work PB1563 — RecordWidth
+        // maximum size specified by the record description entries" (RecordArea.MaxRecordSize), which is wider than the character
+        // window for a variable-length group, whose dynamic members lie outside it (D-FRA; kb/Work PB1563 — RecordArea.Width
         // called a whole 9-character line of a 3-character fixed run "partial", and the REWRITE of a record the READ
         // delivered in full was '44'). A record-plan record is translated whole (RecordFormat); its length on the medium
         // is not the record area's.
-        LastPartial = !Connector.TranslatesByRecordPlan && record.Length > Connector.MaxRecordSize;
+        LastPartial = !Connector.TranslatesByRecordPlan && record.Length > Connector.Area.MaxRecordSize;
         return record;
     }
 
@@ -285,7 +283,7 @@ internal sealed class FixedRecordCodec(RecordCodec.IConnector connector) : Block
     {
         extents = null;
         frameStart = ReadOffset;
-        var buf = new char[Connector.RecordWidth];
+        var buf = new char[Connector.Area.Width];
         int n = FillChars(reader, buf);
         if (n == 0) return null;
         LastBlockStart = reader.BaseStream.CanSeek ? ReadOffset : -1;
@@ -296,7 +294,7 @@ internal sealed class FixedRecordCodec(RecordCodec.IConnector connector) : Block
     /// <summary>Seeking past the end yields a zero-character read, which is the ordinary at-end.</summary>
     internal override bool TryStartOf(Stream stream, long ordinal, out long start)
     {
-        int width = Connector.RecordWidth;
+        int width = Connector.Area.Width;
         start = width > 0 ? (ordinal - 1) * width : 0;
         return width > 0;
     }
@@ -305,7 +303,7 @@ internal sealed class FixedRecordCodec(RecordCodec.IConnector connector) : Block
     /// (a file's length is metadata).</summary>
     internal override long CountRecords(long from, long to, bool indexWholeFile)
     {
-        int width = Connector.RecordWidth;
+        int width = Connector.Area.Width;
         return width > 0 ? (Math.Min(to, Connector.FileLength) - from) / width : 0;
     }
 }

@@ -319,7 +319,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // own record description says so (§2023:14.9.40.4 GR7a / §2023:14.9.24.4 GR2a), else the alphanumeric one
             // (GR7 c) / GR2 c)); FileModel.ShortRecordFillNational is the one test (kb/Work PB1140); varying SD:
             // each record releases at the size it was READ (GR12b; Read pads the area). The varying arm releases
-            // the CURRENT RECORD itself (FileConnector.CurrentRecord — the area image sliced to LastReadLength
+            // the CURRENT RECORD itself (RecordArea.CurrentRecord — the area image sliced to LastReadLength
             // whenever the record fits the area, and the whole record when a variable-length record reaches past
             // the character area, determination D-FRA, kb/Work PB981), WITH the extent table it was read with
             // (D-FRA (v); kb/Work PB1053), so a variable-length record crosses the sort exactly as it crossed the file.

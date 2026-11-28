@@ -183,7 +183,7 @@ public sealed partial class SequentialConnector : IJournalData
             _kept = false;
         }
         try { return TakeHeld(mode, FileAccess.ReadWrite, HostShare); }
-        catch (UnauthorizedAccessException) when (Mode is FileOpenMode.Input)
+        catch (UnauthorizedAccessException) when (Modes.Mode is FileOpenMode.Input)
         {
             return TakeHeld(FileMode.Open, FileAccess.Read, HostShare);
         }
@@ -592,8 +592,8 @@ public sealed partial class SequentialConnector : IJournalData
     {
         if (_held is { CanWrite: true } held) return held;
         GiveBackHeld();
-        if (!IsOpen) _kept = true;
-        return TakeHeld(create ? FileMode.OpenOrCreate : FileMode.Open, FileAccess.ReadWrite, IsOpen ? HostShare : _heldShare);
+        if (!Modes.IsOpen) _kept = true;
+        return TakeHeld(create ? FileMode.OpenOrCreate : FileMode.Open, FileAccess.ReadWrite, Modes.IsOpen ? HostShare : _heldShare);
     }
 
     /// <inheritdoc/>
@@ -611,7 +611,7 @@ public sealed partial class SequentialConnector : IJournalData
         }
         finally
         {
-            if (IsOpen)
+            if (Modes.IsOpen)
             {
                 _fileRemoved = true;
                 SuspendRunUnitFileLock();
@@ -628,12 +628,12 @@ public sealed partial class SequentialConnector : IJournalData
     /// is restored from the snapshot the last COMMIT or the OPEN took.</summary>
     internal void AfterRollback()
     {
-        if (!IsOpen) return;
+        if (!Modes.IsOpen) return;
         RestorePageSnapshot();
         if (_fileRemoved)
         {
             _writerDiscarded = false;               // the next WRITE builds the writer when it creates the file again
-            if (Mode is FileOpenMode.Input or FileOpenMode.IO)
+            if (Modes.Mode is FileOpenMode.Input or FileOpenMode.IO)
             {
                 OptionalAbsent = true;              // reads AT END ('10')
                 PrevOpWasSuccessfulRead = false;    // a REWRITE answers '43'

@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.51.4-21",
  "rule-digest": "56df982cffc6",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#TrimRecordEnd; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsNationalRecord",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitWrite; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsNationalRecord; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#TrimRecordEnd",
  "test-ref": "conformance:cases/14.9.51-WRITE/pb1191_line_sequential_trailing_space_strip; conformance:cases/14.9.51-WRITE/pb1191_line_sequential_record_category",
  "editions": "2023",
- "notes": "kb/Work PB1191: the strip is keyed on the three things GR21 names. A FD whose RECORD clause has the DEPENDING phrase is untouched (GR22); the alphanumeric space is the space character only (U+00A0 survives); and a WRITE or REWRITE carries record-name-1's own category (FileModel.IsNationalRecord, rendered as nationalRecord: true), so an FD with a national and an alphanumeric record description writes each with its own space, never the area's flag."
+ "notes": "kb/Work PB1191: the strip is keyed on the three things GR21 names. A FD whose RECORD clause has the DEPENDING phrase is untouched (GR22); the alphanumeric space is the space character only (U+00A0 survives); and a WRITE or REWRITE carries record-name-1's own category (FileModel.IsNationalRecord, rendered as nationalRecord: true), so an FD with a national and an alphanumeric record description writes each with its own space, never the area's flag. retired-witness: src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#TrimRecordEnd (the member moved with the record area out of FileConnector into RecordArea (IO/RecordArea.cs), unchanged (kb/Work PB2335, the DESIGN-architecture-review section 8.3 FileConnector extract); the same member witnesses the rule there)"
 }
