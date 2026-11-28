@@ -25,6 +25,11 @@ its CODE:
     member, local function, field, or record-positional parameter (Roslyn's declarations, `DeclaredNames`);
   - a grammar (`.g4`) file: a whole word of its text with `//` and `/* */` comments removed;
   - any other file: a whole word of its text.
+
+A MOVE IS ASKED SEPARATELY (kb/Work PB6212). `symbol_resolves` accepts a mention, a call site included, because a row may cite
+the file that USES a name or the string literal that anchors it; so it cannot say that a member left the file whose caller stayed.
+`Tree.symbol_declared` is the declaration question and `location_moved` the change's: the landing refuses a read whose entry
+the base DECLARES and the head only mentions.
 """
 from __future__ import annotations
 
