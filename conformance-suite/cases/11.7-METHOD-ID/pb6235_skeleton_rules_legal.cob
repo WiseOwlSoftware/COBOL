@@ -20,7 +20,9 @@
       *> SPEAK, and writes GET and SET PROPERTY BAL with one
       *> description.  P6235LF (USING B) overrides SHOW of a superclass
       *> that is the parameter-name B: what B names is known only in an
-      *> expansion, so nothing is asked of the OVERRIDE here.  P6235LP
+      *> expansion, so nothing is asked of the OVERRIDE here, nor of
+      *> the SPEAK its OBJECT and FACTORY IMPLEMENTS P6235LI require
+      *> and an actual B may define (PB6236 review R1-1).  P6235LP
       *> is a parameterized interface inheriting P6235LI.  Nothing
       *> expands any of them and the index-name IX is no parameter-name,
       *> so the program only displays PB6235-OK.
@@ -146,9 +148,16 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS B.
+           CLASS B
+           INTERFACE P6235LI.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       IMPLEMENTS P6235LI.
+       PROCEDURE DIVISION.
+       END FACTORY.
        IDENTIFICATION DIVISION.
        OBJECT.
+       IMPLEMENTS P6235LI.
        PROCEDURE DIVISION.
        METHOD-ID. SHOW OVERRIDE.
        PROCEDURE DIVISION.

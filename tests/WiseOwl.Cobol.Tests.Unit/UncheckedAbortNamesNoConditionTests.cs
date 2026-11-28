@@ -103,13 +103,39 @@ public sealed class UncheckedAbortNamesNoConditionTests
         ["IO/CobolFile.cs"] = (1, "the I-O condition of a fatal file status nothing covers (§2023:9.1.13.1), Dispatched = true"),
     };
 
+    /// <summary>The same census over the code GENERATOR (kb/Work PB6298 review R1-1): an emitted <c>throw new CobolFatalException(…)</c> is
+    /// a raise site of the compiled program, and a RAISE of a fatal name with checking off once emitted one that named the condition.
+    /// Each listed site is either pre-marked <c>Dispatched</c> (the selection already ran, so no guard selects it again) or behind its
+    /// own gate.</summary>
+    private static readonly Dictionary<string, (int Count, string Why)> AllowedEmittedRaiseSites = new()
+    {
+        ["CodeGen/EcEmitter.cs"] = (2, "FatalTermination and the fatal I-O status arm of __IoCheckEc (behind __en): both Dispatched = true, "
+            + "after the selection of an enabled condition (§2023:14.6.13.1.3 GR5/GR7)"),
+        ["CodeGen/Verbs/OoEmitter.cs"] = (2, "OoUnivThrow, behind the GR7c both-elements gate (§2023:14.9.23.4 GR7c); the SET TO EXCEPTION-OBJECT "
+            + "narrow check's EC-OO-UNIVERSAL, an unconditional raise of the same family as the FLAG = null EC-OO-NULL / EC-OO-METHOD rows"),
+    };
+
     private static readonly Regex Construction = new(@"\bnew\s+(Exceptions\.)?CobolFatalException\s*\(", RegexOptions.Compiled);
 
     [Fact]
-    public void NoRuntimeSiteThrowsANamedCondition_ExceptThroughFatalIfEnabledOrAListedGate()
+    public void NoRuntimeSiteThrowsANamedCondition_ExceptThroughFatalIfEnabledOrAListedGate() =>
+        AssertConstructionCensus("WiseOwl.Cobol.Runtime", AllowedRaiseSites,
+            "A runtime site constructs a named CobolFatalException outside ExceptionEngine.FatalIfEnabled (kb/Work PB6298):",
+            "Raise through the engine's …Error / …Violation helper (its unchecked arm is the stop that names no condition), "
+            + "or list the site with the rule that makes its condition exist without a checking gate.");
+
+    [Fact]
+    public void NoEmittedSiteThrowsANamedCondition_ExceptAfterSelectionOrBehindAListedGate() =>
+        AssertConstructionCensus("WiseOwl.Cobol.Compiler", AllowedEmittedRaiseSites,
+            "The code generator emits a named CobolFatalException at an unlisted site (kb/Work PB6298):",
+            "A condition whose checking is not enabled is not raised (ISO §2023:14.6.13.1.1): emit the runtime's unchecked abort "
+            + "(ExceptionState.RaiseNotEnabled or a …Violation helper), or list the site with the gate that makes the condition exist.");
+
+    private static void AssertConstructionCensus(string project, Dictionary<string, (int Count, string Why)> allowedSites,
+        string headline, string remedy)
     {
         var found = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Runtime"), "*.cs", SearchOption.AllDirectories))
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src(project), "*.cs", SearchOption.AllDirectories))
         {
             string full = Path.GetFullPath(file);
             if (full.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
@@ -120,22 +146,20 @@ public sealed class UncheckedAbortNamesNoConditionTests
                 .Count(t => t.Length > 0 && !t.StartsWith("//", StringComparison.Ordinal) && !t.StartsWith("*", StringComparison.Ordinal)
                             && Construction.IsMatch(t));
             if (count > 0)
-                found[Path.GetRelativePath(TestRepo.Src("WiseOwl.Cobol.Runtime"), file).Replace('\\', '/')] = count;
+                found[Path.GetRelativePath(TestRepo.Src(project), file).Replace('\\', '/')] = count;
         }
 
         var problems = new List<string>();
         foreach (var (path, count) in found)
         {
-            if (!AllowedRaiseSites.TryGetValue(path, out var allowed))
+            if (!allowedSites.TryGetValue(path, out var allowed))
                 problems.Add($"{path}: {count} site(s) construct a CobolFatalException and the file is not listed");
             else if (allowed.Count != count)
                 problems.Add($"{path}: {count} site(s), the list allows {allowed.Count} ({allowed.Why})");
         }
-        problems.AddRange(AllowedRaiseSites.Keys.Where(k => !found.ContainsKey(k)).Select(k => $"{k}: listed but constructs none"));
+        problems.AddRange(allowedSites.Keys.Where(k => !found.ContainsKey(k)).Select(k => $"{k}: listed but constructs none"));
         Assert.True(problems.Count == 0,
-            "A runtime site constructs a named CobolFatalException outside ExceptionEngine.FatalIfEnabled (kb/Work PB6298):"
-            + Environment.NewLine + string.Join(Environment.NewLine, problems.Select(p => "    " + p))
-            + Environment.NewLine + "Raise through the engine's …Error / …Violation helper (its unchecked arm is the stop that names no condition), "
-            + "or list the site with the rule that makes its condition exist without a checking gate.");
+            headline + Environment.NewLine + string.Join(Environment.NewLine, problems.Select(p => "    " + p))
+            + Environment.NewLine + remedy);
     }
 }

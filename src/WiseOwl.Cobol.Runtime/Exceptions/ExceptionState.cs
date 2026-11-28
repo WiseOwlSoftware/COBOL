@@ -797,9 +797,10 @@ public sealed class ExceptionEngine
     /// <para>Every checking-gated violation helper that must not return when checking is off ends here (the helper RETURNS the stop and
     /// the caller writes the <c>throw</c>, so the compiler's flow analysis sees the path end):
     /// <see cref="RefModViolation"/>, <see cref="DataPtrNullViolation"/>, <see cref="BoundPtrViolation"/> and
-    /// <see cref="ArgumentFunctionViolation"/>; <c>CobolFatalExceptionSiteDriftTests</c> pins that no runtime site throws a
+    /// <see cref="ArgumentFunctionViolation"/>, and the RAISE of a fatal exception-name whose checking is not enabled
+    /// (<see cref="ExceptionState.RaiseNotEnabled"/>); <c>UncheckedAbortNamesNoConditionTests</c> pins that no runtime or emitted site throws a
     /// condition-naming exception except through <see cref="FatalIfEnabled"/> or a listed always-raised condition.</para></summary>
-    private static CobolImplementorFatalException UncheckedAbort(string ec, string detail) =>
+    internal static CobolImplementorFatalException UncheckedAbort(string ec, string detail) =>
         new(
             $"{detail}; checking for {ec} is not enabled, so no exception condition is raised and the run unit is terminated "
             + "(implementor-defined, ISO §2023:14.6.13.1.1)");
@@ -1973,6 +1974,13 @@ public static class ExceptionState
 
     /// <inheritdoc cref="ExceptionEngine.BoundPtrError"/>
     public static void BoundPtrError(string detail) => E.BoundPtrError(detail);
+
+    /// <summary>The stop a RAISE of a FATAL exception-name ends with when checking for that name is not enabled at the RAISE
+    /// (kb/Work PB6298 review R1-1): §2023:14.6.13.1.1, "if checking for an exception that occurs is not enabled, no exception
+    /// condition is raised", so the stop names no condition an enclosing or activating statement guard could select; whether
+    /// execution continues is the implementor's (§2023:14.6.13.1.3 GR8), and this implementation terminates, through the one
+    /// unchecked abort (<see cref="ExceptionEngine.UncheckedAbort"/>). The emitter writes <c>throw ExceptionState.RaiseNotEnabled(…)</c>.</summary>
+    public static CobolImplementorFatalException RaiseNotEnabled(string ec) => ExceptionEngine.UncheckedAbort(ec, "RAISE " + ec);
 
     /// <inheritdoc cref="ExceptionEngine.BoundPtrViolation"/>
     public static CobolImplementorFatalException BoundPtrViolation(string detail) => E.BoundPtrViolation(detail);

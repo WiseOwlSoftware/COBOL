@@ -119,6 +119,10 @@ public static class OoConformance
                     var impl = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key (PB303)
                     if (impl is null)
                     {
+                        // A skeleton whose superclass is a parameter-name inherits the ACTUAL's methods, known only in an
+                        // expansion (§2023:9.3.8.2.4): a prototype it does not define may be the actual's, so the missing-method
+                        // question is each expansion's, as ResolveOverrides leaves the override question (kb/Work PB6236 R1-1).
+                        if (cls.FormalBaseName is not null) continue;
                         using var atClass = edition.At(sources.Of(cls).classIdParagraph().className(0));
                         edition.Error(DiagnosticCatalog.InterfaceNotImplemented,
                             $"class '{cls.Name}': the {side}interface '{iface.Name}' requires a method "

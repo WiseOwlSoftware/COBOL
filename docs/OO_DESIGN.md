@@ -883,7 +883,8 @@ OVERRIDE / FINAL / redefinition resolution and the PROPERTY-subject screen (`Res
 §2023:13.18.42.3 SR4 — skipped for a skeleton whose superclass is a parameter-name, `OoClassSymbol.FormalBaseName`, the
 inherited set being each expansion's) and the four conformance passes of `OoConformance` (`ValidateInterfaceInheritance`
 §2023:11.6.3 SR5, `ValidateOverrideSignatures` §2023:11.7.3 SR9, `ValidatePropertyAccessorPairs` §2023:8.4.3.9.3 SR7,
-`ValidateImplements` §2023:11.8.3 SR2; a skeleton returns no covariant adapter, nothing emits it) — their pairs that turn on a formal
+`ValidateImplements` §2023:11.8.3 SR2; a skeleton returns no covariant adapter, nothing emits it, and one whose superclass
+is a parameter-name is not asked for a prototype it does not define, which the actual superclass may supply) — their pairs that turn on a formal
 are the most-favourable readings (b) and (a) below (kb/Work PB6235, PB6236). The slot a parameter-name may not stand in
 (§2023:11.3.4 GR6) is asked of the parse tree through `OoExpansion.DeclarationSlots`, a table held total over the grammar's
 `def`-labelled name rules by `OoExpansionDeclarationSlotDriftTests` (an index-name was missed by the former hand-written
