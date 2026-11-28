@@ -28,9 +28,10 @@ public static partial class ConstructRegistry
 
     /// <summary>The code <see cref="Check"/> reports construct <paramref name="id"/> under at <paramref name="edition"/> when that
     /// report is an ERROR, else null (in force, obsolete, or removed under a permissive edition, all of which report a warning
-    /// or nothing). The quiet twin for a binder that asks the construct's edition gate itself (it calls <see cref="Check"/>)
-    /// and also refuses the construct by its own rule: where the gate's report is an error, that error is the one report and
-    /// the binder adds none of its own (kb/Work PB5538, the ENTER statement's binder). It reads the one verdict <see cref="Check"/>
+    /// or nothing). The quiet twin for a binder whose construct's edition gate reports (through <see cref="Check"/>) and which
+    /// also refuses the construct by its own rule: where the gate's report is an error, that error is the one report and the
+    /// binder adds none of its own (kb/Work PB5538, PB6231: the statement binder's one read of a statement gate, StatementBinder.GateRefuses,
+    /// whose gates the version-conformance pass reports). It reads the one verdict <see cref="Check"/>
     /// reports (<see cref="VerdictAt"/>), so the two cannot disagree on whether the gate's report is an error.</summary>
     public static string? GateErrorCodeAt(EditionInfo edition, string id) =>
         VerdictAt(edition, id) is { Severity: EditionSeverity.Error } verdict ? verdict.Code : null;

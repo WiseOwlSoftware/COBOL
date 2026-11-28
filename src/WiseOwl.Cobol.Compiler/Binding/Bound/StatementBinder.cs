@@ -622,7 +622,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// rather than the statement vanishing unrefused (kb/Work PB4771 review R1-1, R2-1). Pure: the probes report nothing.</summary>
     private bool NamesGatedMessageTag(Core.StatementContext s)
     {
-        if (ConstructRegistry.IsAvailable(Ctx.Edition.Edition, Constructs.UsageMessageTag2023)) return false;
+        if (!GateRefuses(Constructs.UsageMessageTag2023)) return false;
         // The statement's OWN nodes, in document order, on a stack of this method's own (kb/Work PB4302's walk): the tree under a nested statement,
         // which is asked on its own, is never touched.
         var pending = new Stack<IParseTree>();
@@ -676,21 +676,17 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// an implementation "include the ENTER statement or not", ISO 2023 has no ENTER and GnuCOBOL refuses it (CLAUDE.md
     /// rule 1), and no language-name is "specified by the implementor" (§1985:VI.6.12.3 SR1), so every ENTER is refused by
     /// name rather than compiled to nothing, which ran a program as if the other-language routine had run.
-    /// <para>The ENTER statement's edition gate is asked HERE (the construct <c>enter-removed-2002</c>, kb/Work PB5538): the
-    /// statement is deleted from COBOL-2002 and the gate's error is the one report, so from 2002 the binder adds no COBOL7240
-    /// to it. Under <c>--permissive</c> the gate only warns, and the statement, which is not provided at any edition, still
-    /// draws the refusal.</para></summary>
-    private BoundRejected BindEnter(Core.EnterStatementContext enter)
-    {
-        const string where = "the ENTER statement";
-        bool gateRefuses = ConstructRegistry.GateErrorCodeAt(data.Edition.Edition, Constructs.EnterRemoved2002) is not null;
-        ConstructRegistry.Check(data.Edition.Edition, data.Edition.Sink, Constructs.EnterRemoved2002, where);
-        return gateRefuses
-            ? BoundRejected.Reported(data.Edition)
+    /// <para>The statement's edition gate (the construct <c>enter-removed-2002</c>) is asked where every statement gate is, on
+    /// recognition by the version-conformance pass (<c>VersionConformancePass.ParseArm.VisitEnterStatement</c>, kb/Work PB6231). The
+    /// statement is deleted from COBOL-2002, so from 2002 that gate's error is the one report and the binder binds the no-op (kb/Work
+    /// PB5538). Under <c>--permissive</c> the gate only warns, and the statement, which is not provided at any edition, still draws
+    /// the refusal.</para></summary>
+    private BoundStatement BindEnter(Core.EnterStatementContext enter) =>
+        GateRefuses(Constructs.EnterRemoved2002)
+            ? new BoundNop()
             : BoundRejected.Report(data.Edition, DiagnosticCatalog.EnterStatementNotProvided,
                 $"ENTER {enter.enterOperand().GetText().ToUpperInvariant()}: this implementation does not provide the ENTER "
                 + "statement (§1985:I.1.5.2.5.5 leaves it to the implementor; no language-name is specified, §1985:VI.6.12.3 SR1)");
-    }
 
     private BoundStatement BindStatementCore(Core.StatementContext s) => s switch
     {
@@ -772,7 +768,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             + data.Edition.Edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:4.2.2") + "). Make the entry point a separate program, or a "
             + "nested program, and CALL it"),
         // ENTER language-name [routine-name] (X3.23-1985 Nucleus, deleted by ISO 2002 — 0902-gated >=2002 by the
-        // version-conformance pass, VCR Table 7 row 7.16): not provided at 85 (kb/Work PB5308), refused by name.
+        // version-conformance pass's parse arm, VCR Table 7 row 7.16; kb/Work PB6231): not provided at 85 (kb/Work PB5308), refused by name.
         _ when s.enterStatement() is { } enter => BindEnter(enter),
         // USE (ISO §2023:14.9.49.3 SR1 — kb/Work PB361). The ONE legal position, the first sentence of a declarative
         // section, is consumed by ProcedureTableBuilder.DeclCollectSection and never reaches this binder, so a USE
@@ -856,7 +852,16 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// that edition a no-op, because the statement parses at EVERY edition (the union grammar, kb/Work PB374, PB3148) and the edition pass's COBOL0900 is the whole
     /// answer there, with no second diagnosis of operands the edition does not give a meaning.</summary>
     private BoundStatement BindIntroducedAt(string construct, Func<BoundStatement> bind) =>
-        ConstructRegistry.IsAvailable(Ctx.Edition.Edition, construct) ? bind() : new BoundNop();
+        GateRefuses(construct) ? new BoundNop() : bind();
+
+    /// <summary>⛔ THE STATEMENT BINDER READS A CONSTRUCT'S EDITION GATE, IT NEVER ASKS ONE (kb/Work PB6231; D7, DESIGN-version-conformance-pipeline.md:
+    /// <c>VersionConformancePass</c> is THE ONE edition gate): whether the gate of <paramref name="construct"/> reports an ERROR at this compilation,
+    /// read from the one verdict <see cref="ConstructRegistry.Check"/> reports (<see cref="ConstructRegistry.GateErrorCodeAt"/>), so the binder's
+    /// quiet branch and the pass's report cannot disagree. Where it does, that report is the whole answer and the binder adds no diagnostic of its
+    /// own: a facility statement below its introduction (<see cref="BindIntroducedAt"/>; a not-yet-introduced construct is an error on both axes),
+    /// ENTER from its removal (<see cref="BindEnter"/>; a removed construct only warns under <c>--permissive</c>, where the binder still refuses it)
+    /// and the message-tag operand screen (<see cref="NamesGatedMessageTag(Core.StatementContext)"/>).</summary>
+    private bool GateRefuses(string construct) => ConstructRegistry.GateErrorCodeAt(Ctx.Edition.Edition, construct) is not null;
 
     /// <summary>COMMIT / ROLLBACK (ISO §2023:14.9.7, §2023:14.9.36; kb/Work PB3338): §2023:14.9.7.3/§2023:14.9.36.3 SR1 rejects the
     /// statement in a RECURSIVE source element at bind (a function and a method are ALWAYS recursive, §2023:8.6.6), and the
