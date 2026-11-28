@@ -15,10 +15,10 @@ options use (`--repository-update`, `--repository-check`) is both "selection" an
 **Decision 2: the set is the rules the three clauses state, asked at the sites the design doc lists (INTERPROGRAM_DESIGN D9).** CALL (count,
 BY REFERENCE and BY CONTENT / BY VALUE argument relations, the address-identifier's class-pointer law, the returning-item presence and
 description rules), INVOKE (count, argument relations, returning item), the function-identifier (count, argument relations) and
-§2023:9.3.8.2.3 for an override and an IMPLEMENTS pair. Not in the set, so asked whatever the option says: a syntax rule of the statement
+§2023:9.3.8.2.3 for an override. Not in the set, so asked whatever the option says: a syntax rule of the statement
 (mode agreement SR19/SR21, OMITTED needing OPTIONAL SR24, bit alignment SR6/SR8, the storage-section screens), the activation boundary's
-carrier residue (no emission exists for it), an argument beyond the last formal (no formal to cross into), an INVOKE RETURNING item for a
-method that declares none (nothing to deliver from), and `ValidateInterfaceInheritance` (it CHOOSES the one inherited prototype that
+carrier residue (no emission exists for it), an argument beyond the last formal (no formal to cross into), a CALL or INVOKE RETURNING item for a
+method or program that declares none (nothing to deliver from), an IMPLEMENTS pair (the emitted class realizes the prototype's signature as a .NET interface member; review round 1 measured the backend failure with it off), and `ValidateInterfaceInheritance` (it CHOOSES the one inherited prototype that
 conforms to the others, so it is a selection, not a check).
 
 **Decision 3: off means the rules are not asked, and the compile proceeds.** PB2652's concern (what the generated activation does with a
