@@ -343,6 +343,11 @@ class IndexedReport:
         """The file name, w<wave><letter>-PB<lead>-report.md: what the survey's evidence prints."""
         return self.path.name
 
+    @property
+    def ready(self) -> bool:
+        """Report.ready: the report says READY, a branch waiting for a train (kb/Work PB6357 item 1)."""
+        return self.status == "READY"
+
 
 def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], bool]) -> list[IndexedReport]:
     """Every fix-lane report, oldest first, through load_reports (coord.REPORT_NAME, the status line), never a fork of
