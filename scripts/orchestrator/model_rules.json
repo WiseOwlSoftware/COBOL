@@ -382,6 +382,20 @@
     "max_groups": 8,
     "max_groups_source": "waves 1011-1015 ran 5 to 7 groups; the budget is the governor, this bounds one wave's groups",
     "codes_per_group": 3,
-    "orchestrator_model": "opus"
+    "orchestrator_model": "opus",
+    "pack_notes_cap": 8,
+    "pack_files_cap": 12,
+    "pack_min_samples": 3,
+    "pack_source": "owner correction 2026-11-28 (kb/Work PB6357/2026-11-28-grouping-by-cost.md): grouping is by cost, not one group per file. Notes that share a site file are one group (up to the cap, then the planner splits by member); beyond that plan_wave packs related file-unions (the same `area`) into one group while it holds at most pack_notes_cap notes and pack_files_cap files, and never more notes than one implementer holds (clusters.notes_cap, whose turn prediction is the diff estimate). Fewer, larger groups are preferred while they stay reviewable, because the fixed cost per group (orientation, spec, build, report) dominates. pack_notes_cap is a SEED: measured_params.pack_cap replaces it with the size whose median tokens per fix (group-fixes.jsonl, written by landing_measure.py group) is lowest, once pack_min_samples groups of a size exist."
+  },
+  "train": {
+    "_doc": "THE TRAIN (kb/Work PB6357 item 1; docs/rearchitecture/DESIGN-orchestrator-loop.md section 17): N file-disjoint READY branches merged into ONE train branch, gated ONCE, reviewed once, landed once. N is a MEASURED parameter (measured_params.train_n over the train-runs.jsonl landing_measure.py writes), starting at n_start.",
+    "n_start": 20,
+    "n_min": 4,
+    "n_max": 30,
+    "window": 5,
+    "min_samples": 3,
+    "shrink_red_rate": 0.5,
+    "n_source": "owner 2026-11-28 (PB6357): \"12, 20, 30 whatever makes sense ... at some point there will be too many causing regressions then additional testing\", measured as gates per fix = (1 + (1-(1-p)^N)*log2 N) / N: at p = 5 % 0.22 at N = 12, 0.19 at 20, 0.16 at 30, so the cap is set by review size and file-disjointness before bisect cost. Start at 20; shrink a quarter when more than half the trains at N red, grow a quarter when the last min_samples all passed and the latest was full."
   }
 }
