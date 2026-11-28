@@ -5,7 +5,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The STRING (ISO/IEC 1989:2023 §2023:14.9.43) and UNSTRING (§2023:14.9.48) runtime kernels over the typed-native string
 /// substrate: values come in and go out as .NET <see cref="string"/>s; the POINTER item travels as a 1-based
-/// <c>ref long</c>. One <see cref="StringTransfer"/> call per STRING sending operand; one
+/// <c>ref long</c>. One <see cref="StringTransfer"/> call per STRING sending operand, each writing the ONE working image the
+/// statement holds (kb/Work PB6251); one
 /// <see cref="UnstringExtract"/> call per UNSTRING receiving area (plus one <see cref="UnstringSkipRun"/> after its
 /// INTO store when the statement has an ALL delimiter) — the emitter unrolls the operand lists and stores the
 /// receivers back through the compiler's established store paths.
@@ -14,8 +15,10 @@ public static class CobolStringOps
 {
     /// <summary>
     /// Transfer ONE STRING sending operand into the receiver image (§2023:14.9.43.4 GR3–GR8). The receiver travels as
-    /// its full character image and only the touched positions change — no space filling is ever applied (GR3a /
-    /// GR7: every untouched position keeps its prior content). A <see langword="null"/> or zero-length
+    /// its full character image in the statement's ONE working buffer <paramref name="image"/>, which the emitter makes
+    /// once per statement and turns into the receiver's content once after the last transfer, so a statement of k sending
+    /// operands into an n-character receiver costs O(n), not O(k·n) (kb/Work PB6251). Only the touched positions change —
+    /// no space filling is ever applied (GR3a / GR7: every untouched position keeps its prior content). A <see langword="null"/> or zero-length
     /// <paramref name="delimiter"/> means DELIMITED BY SIZE (SR9 / GR3c — a zero-length delimiter item behaves as
     /// SIZE); otherwise the transfer stops BEFORE the first occurrence of the delimiter in the sender, and the
     /// delimiter characters are not transferred (GR3b; a delimiter that never occurs — including one longer than
@@ -27,11 +30,10 @@ public static class CobolStringOps
     /// statement, not just the current operand. A sending operand with nothing to move performs no pointer check
     /// (GR8 guards each character move — zero moves, zero checks, no overflow).
     /// </summary>
-    public static string StringTransfer(string? dest, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    public static void StringTransfer(char[] image, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
-        dest ??= "";
         source ??= "";
-        if (overflow) return dest;                                   // GR8a — no further data is transferred
+        if (overflow) return;                                        // GR8a — no further data is transferred
 
         int take = source.Length;                                    // SIZE / no delimiter: the whole sender (GR3c)
         if (delimiter is { Length: > 0 })
@@ -39,16 +41,12 @@ public static class CobolStringOps
             int cut = source.IndexOf(delimiter, StringComparison.Ordinal);
             if (cut >= 0) take = cut;                                // GR3b — stop at, and exclude, the delimiter
         }
-        if (take == 0) return dest;
-
-        char[] chars = dest.ToCharArray();                           // GR7 — only referenced positions change
-        for (int j = 0; j < take; j++)
+        for (int j = 0; j < take; j++)                               // GR7 — only referenced positions change
         {
-            if (pointer < 1 || pointer > dest.Length) { overflow = true; break; }   // GR8 — before each move
-            chars[(int)pointer - 1] = source[j];
+            if (pointer < 1 || pointer > image.Length) { overflow = true; break; }   // GR8 — before each move
+            image[(int)pointer - 1] = source[j];
             pointer++;                                               // GR6 — incremented per character moved
         }
-        return new string(chars);
     }
 
     /// <summary>

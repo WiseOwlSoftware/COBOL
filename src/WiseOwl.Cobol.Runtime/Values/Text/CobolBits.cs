@@ -91,9 +91,9 @@ public static class CobolBits
     /// </summary>
     public static string WriteWindow(string image, int startBit, string bits)
     {
-        var buf = image.ToCharArray();
-        Blit(buf, startBit, bits, bits.Length);
-        return new string(buf);
+        var edit = new ImageEdit(image);   // the one copy-on-write edit (kb/Work PB6251)
+        Blit(edit.Chars, startBit, bits, bits.Length);
+        return edit.ToImage();
     }
 
     /// <summary>
@@ -110,7 +110,7 @@ public static class CobolBits
     /// Shared by <see cref="Pack"/> (into a fresh all-zero image) and <see cref="WriteWindow"/> (into a copy of
     /// an existing one) so the two cannot disagree about which bit is position 1. A position past the end of the
     /// buffer is dropped — the same truncation a short window gets everywhere else.</summary>
-    private static void Blit(char[] buf, int startBit, string bits, int count)
+    private static void Blit(Span<char> buf, int startBit, string bits, int count)
     {
         for (int i = 0; i < count; i++)
         {
