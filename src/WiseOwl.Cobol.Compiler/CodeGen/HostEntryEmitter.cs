@@ -396,18 +396,8 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
     /// <summary>The fixed storage length the argument states: the CALL lane's own rule
     /// (<see cref="CallEmitter.ArgumentLength(DataItem, CallCrossing)"/>) for the detached storage's crossing.</summary>
-    private static int StorageLength(Item f) => CallEmitter.ArgumentLength(f.Description, Crossing(f));
-
-    /// <summary>The crossing of the detached storage (see the class remarks): a fixed-point or character formal its
-    /// (record) image, a variable-length group its variable-length carrier, a floating-point or index formal its native
-    /// cell, a pointer or object reference its managed slot.</summary>
-    private static CallCrossing Crossing(Item f) => f.Type.Kind switch
-    {
-        HostTypeKind.Group when PublishedRecordEmitter.HoldsComponents(f.Description) => CallCrossing.VarGroup,
-        HostTypeKind.Float or HostTypeKind.Index => CallCrossing.Native,
-        HostTypeKind.Pointer or HostTypeKind.ObjectReference or HostTypeKind.MessageTag => CallCrossing.Managed,
-        _ => CallCrossing.Text,
-    };
+    private static int StorageLength(Item f) =>
+        CallEmitter.ArgumentLength(f.Description, ActivationCrossing.Of(f.Description, CrossingStorage.HostImage));
 
     /// <summary>⛔ THE ONE VALIDITY RULE (DESIGN-external-repository §4.3 "Write-back and RETURNING"): the storage's content
     /// decoded into <paramref name="target"/> by its description — a numeric content only when the class test NUMERIC is

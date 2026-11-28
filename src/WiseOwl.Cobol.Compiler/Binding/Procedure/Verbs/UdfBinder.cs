@@ -149,7 +149,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // internal REDEFINES, variable length) — is carried: the temp clones the full description, every operand
         // chokepoint maps the read to a BoundFieldOperand (category drives MOVE Table-16 legality, relation class
         // dispatch, DISPLAY rendering, the boolean-expression channel and the LENGTH fold), and the CALL-ABI
-        // RETURNING delivery (CallEmitter.CrossingOf / CobolArgAdapt.StoreReturn) places the value by the
+        // RETURNING delivery (ActivationCrossing.Of / CobolArgAdapt.StoreReturn) places the value by the
         // receiver's own crossing form. A list of "named residues" stood here until PB1419 and refused whole
         // categories of legal source as COBOL1510; the CALL path the activation shares had long since
         // learned every one of them.
