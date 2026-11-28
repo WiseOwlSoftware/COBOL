@@ -323,7 +323,7 @@ once R1 is approved, held only while running work edits a member of a file it ed
 - **Mythos** (the family's newest Mythos or Fable model id, looked up at dispatch and recorded in that brief, never an id carried over from an earlier brief or this document (MANDATORY-PRACTICES P1; owner 2026-10-07: every model family runs at its latest version); Fable-tier price): R1's author (PB2118; Draft 1 ran on Mythos 5.1) and a second
   adversarial round only if the Opus refuter cannot break the design; explicit owner approval per dispatch, never a
   default.
-- **Opus**: R0 tooling, the R1 refuter, R2 reviewers, extract and unify waves, landers and refuters;
+- **Opus**: R0 tooling, the R1 refuter, the R2 refuter of a split verdict (the R2 finders, completeness passes, null examiners and lens skeptics run on Sonnet since kb/Work PB6357 item 5; see DESIGN-orchestrator-loop.md section 17.5), extract and unify waves, landers and refuters;
   `model_rules.json` routes `^architecture` and `^build/(ci|legacy)` to it.
 - **Sonnet**: census re-runs, the prose and register sweeps, move-and-rename and analyzer waves driven by a Roslyn
   rewriter or a code fix, Delete waves whose items the census measured dead. The §4 oracle proves a mechanical
