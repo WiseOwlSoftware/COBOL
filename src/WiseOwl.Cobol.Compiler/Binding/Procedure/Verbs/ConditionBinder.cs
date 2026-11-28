@@ -1767,12 +1767,16 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// the category test accepted both (kb/Work PB6329).</summary>
     private BoundExpr? SignOperandOf(BoundOperand value, Core.ValueOperandContext? node)
     {
-        if (value is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleDataReference(node?.arithmeticExpression()) is { } ixRef)
+        // An INDEX-NAME subject (§2023:13.18.38.3 SR7): the written IF IX IS POSITIVE refuses it as an arithmetic
+        // operand, so the splice does too, through the same screen (kb/Work PB6329, review R1-1). The subject is the
+        // written operand itself on the single-use path, or the operand an intermediate stands for (Written) when
+        // §2023:14.9.13.3 GR3 materialized one (two or more uses, or one use in a later arm).
+        var writtenValue = value is BoundFieldOperand fv ? Written(fv) : value;
+        if (writtenValue is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleDataReference(node?.arithmeticExpression()) is { } ixRef)
         {
-            // An INDEX-NAME subject (§2023:13.18.38.3 SR7): the written IF IX IS POSITIVE refuses it as an arithmetic
-            // operand, so the splice does too, through the same screen (kb/Work PB6329, review R1-1).
             using var __ = ctx.Edition.At(node);
-            return host.Expr.ScreenIndexNameSignOperand(ix, ixRef);
+            var screenedIx = host.Expr.ScreenIndexNameSignOperand(ix, ixRef);
+            return value is BoundFieldOperand ixField ? new BoundNumRef(ixField.Place) : screenedIx;
         }
         if (value is not BoundFieldOperand field) return SignOperandOfComputed(value);
         if (Written(field) is not BoundFieldOperand written)

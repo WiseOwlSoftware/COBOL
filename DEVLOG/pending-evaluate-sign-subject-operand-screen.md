@@ -34,3 +34,8 @@ relation condition). Fix: new `ExpressionBinder.ScreenIndexNameSignOperand` runs
 `ConditionBinder.SignOperandOf` sends an index-name subject through it (the same strict-refuse / `--permissive`-warn
 verdict as the written form). Golden: `14.9.13-EVALUATE/pb6329-evaluate-sign-index-name-subject` refused at 2002, 2014, 2023
 with COBOL1637.
+
+Review round 1 (R1-1 still open for the multi-use shape): when two or more sign arms (or a later arm) make the subject a
+§2023:14.9.13.3 GR3 intermediate, `SignOperandOf` now reads the operand the intermediate stands for (`Written`) before the
+index-name test, so the screen runs on that path too and the splice returns the intermediate numeric reference. Golden:
+`14.9.13-EVALUATE/pb6329-evaluate-sign-index-name-multi-use-subject` (WHEN POSITIVE + WHEN NEGATIVE), refused at 2002, 2014, 2023 with COBOL1637.
