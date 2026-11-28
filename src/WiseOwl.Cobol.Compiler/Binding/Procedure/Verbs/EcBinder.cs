@@ -228,7 +228,7 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
                 ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule,
                     $"{site.Context} NULL: the predefined NULL references no object, and the object referenced by "
                     + $"identifier-1 is what becomes the exception object in the activating runtime element "
-                    + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object)}; GR1 b) 2.)");
+                    + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object)}; {EcRaiseSite.CurrentExceptionObjectRule(ctx.Edition.Edition)})");
                 return null;
             }
             if (ObjectReferenceOperand(oref, site, DiagnosticCatalog.RaisingObjectOperandRule) is not { } op)
@@ -263,7 +263,7 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
         if (info.Level2Parent is "EC-USER" && !ctx.EcState.PdRaising.Contains(info.Name))
             ctx.Edition.Error(DiagnosticCatalog.EcUserNotSpecifiedInRaising, $"{site.Context} {info.Name}: an EC-USER exception-name shall be "
                 + "specified in the RAISING phrase of the procedure division header "
-                + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Level3)} — otherwise EC-RAISING-NOT-SPECIFIED, Table 13)");
+                + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Level3)} — otherwise EC-RAISING-NOT-SPECIFIED, {EcRaiseSite.RaisingNotSpecifiedTable(ctx.Edition.Edition)})");
         // kb/Work R07: the location operands travel like BoundRaise's — WITH LOCATION per THIS name at THIS
         // line (§2023:7.3.25.4 GR7); the statement name is the Table 12 row (verb's first word: GOBACK, or EXIT —
         // EXIT PROGRAM / FUNCTION / METHOD are formats of the EXIT statement).

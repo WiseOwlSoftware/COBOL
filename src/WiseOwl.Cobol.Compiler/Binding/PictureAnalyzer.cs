@@ -578,7 +578,7 @@ public static class PictureAnalyzer
                 + "of a CURRENCY SIGN clause (written, or implied for '$' from COBOL-2014), so it may be used only to "
                 + $"define a numeric-edited item with usage {(literal7Class is LiteralClass.National ? "national" : "display")}"
                 + $", not one with USAGE {UsageFamilies.UsageWord(usage)} ("
-                + edition.Edition.CiteRule("§2002:12.2.6.2 SR24", "§2023:12.3.7.3 SR28", y2002: "§2002:12.2.6.2 SR24", y2014: "§2014:12.3.6.2 SR28") + ")");
+                + edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR24", "§2023:12.3.7.3 SR28", y2014: "§2014:12.3.6.2 SR28") + ")");
 
         // ── §2023:13.18.60.3 SR20 ── "Only the NATIONAL phrase may be specified in a USAGE clause associated with an
         // elementary data item whose explicit or implicit picture character-string contains the symbol 'N'."
@@ -1409,7 +1409,7 @@ public static class PictureAnalyzer
         if (exp.Length < 2 || exp[0] != '+' || exp[1..].Any(c => c != '9') || (!constructGated && exp.Length - 1 > maxExponent))
         {
             Bad($"the exponent shall be '+' and 1 to {maxExponent} nines (+9, +99, +999 or +9(n)) ("
-                + edition.Edition.CiteRule("§2002:13.16.38.3 GR12", "§2023:13.18.40.4 GR13 b", y2002: "§2002:13.16.38.3 GR12", y2014: "§2014:13.18.40.3 GR12") + ")");
+                + edition.Edition.CiteRuleFrom2002("§2002:13.16.38.3 GR12", "§2023:13.18.40.4 GR13 b", y2014: "§2014:13.18.40.3 GR12") + ")");
             return PicInfo.Recovery(expanded.Length);
         }
         // the significand: an optional leading fixed sign, then Table 10 row E's symbols only
@@ -1464,7 +1464,7 @@ public static class PictureAnalyzer
                 y2002: $"the PICTURE counts {countedDigits} digit position(s) (significand {digits} + exponent {exponentDigits})",
                 y2014: $"the PICTURE's significand has {digits} digit position(s)");
             Bad($"{counted} — the limit is 1 to {maxSignificand} ("
-                + edition.Edition.CiteRule("§2002:13.16.38.2 SR6", "§2023:13.18.40.3 SR15", y2002: "§2002:13.16.38.2 SR6", y2014: "§2014:13.18.40.2 SR12") + ")");
+                + edition.Edition.CiteRuleFrom2002("§2002:13.16.38.2 SR6", "§2023:13.18.40.3 SR15", y2014: "§2014:13.18.40.2 SR12") + ")");
             return PicInfo.Recovery(expanded.Length);
         }
         // ⛔ THE §2023:13.18.60.3 USAGE × PICTURE SCREEN, asked through the ONE function (kb/Work PB646). This arm

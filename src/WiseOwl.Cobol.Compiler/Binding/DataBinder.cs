@@ -1230,7 +1230,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
                 $"{face} '{written}': '{item.CobolName}' is not a table element, so it takes no subscript "
-                + $"({edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2002:8.4.1.2.2 SR2")})");
+                + $"({edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2023:8.4.2.3.3 SR2", y2002: "§2002:8.4.1.2.2 SR2", y2014: "§2014:8.4.1.2.2 SR2")})");
             return false;
         }
         if (subscripts.Count != arity)

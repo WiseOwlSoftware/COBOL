@@ -68,10 +68,10 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
 
     /// <summary>The rule as the program's edition prints it, located and quoted.</summary>
     private string Cite(SyntaxRule rule) =>
-        ctx.Edition.Edition.Cite($"§1985:{rule.Rule1985}: \"{rule.Sentence1985}\"", $"§2002:{rule.Rule2002}: \"{rule.Sentence2002}\"");
+        ctx.Edition.Edition.CiteRemoved2014($"§1985:{rule.Rule1985}: \"{rule.Sentence1985}\"", $"§2002:{rule.Rule2002}: \"{rule.Sentence2002}\"", "§2014:E.2 item 19");
 
     /// <summary>SEND's general format in the program's edition.</summary>
-    private string SendFormat => ctx.Edition.Edition.Cite("§1985:XIV.3.6.2", "§2002:A.2.6.1");
+    private string SendFormat => ctx.Edition.Edition.CiteRemoved2014("§1985:XIV.3.6.2", "§2002:A.2.6.1", "§2014:E.2 item 19");
 
     /// <summary>The cd-name a statement writes, or null after reporting it. A name that is no cd-name and a cd-name of the wrong format are the same code, each quoting the rule.</summary>
     private CommunicationDescription? ResolveCommunicationCd(Core.CobolWordContext word, CdRule rule)

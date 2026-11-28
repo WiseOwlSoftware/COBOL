@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -59,7 +60,7 @@ internal static class RaisingPhrase
                 }
                 else
                     edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, $"{where} {up}: an exception-name here shall be a level-3 "
-                        + "EC-USER name (ISO §2023:14.2.2 SR7)");
+                        + $"EC-USER name ({Sr7(edition.Edition)})");
                 continue;
             }
 
@@ -84,18 +85,37 @@ internal static class RaisingPhrase
                 // printed on the object-class-name-1 line only.
                 if (factory)
                     edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, $"{where} FACTORY OF {up}: '{up}' is an interface, and the "
-                        + "FACTORY phrase belongs to the object-class-name-1 alternative only (ISO §2023:14.2.1 general "
-                        + "format; §2023:14.2.2 SR8)");
+                        + $"FACTORY phrase belongs to the object-class-name-1 alternative only ({GeneralFormat(edition.Edition)} general "
+                        + $"format; {Sr8(edition.Edition)})");
                 else
                     targets.Add(new RaisingTarget(RaisingTargetKind.Interface, up, false));
                 continue;
             }
             edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, factory
-                ? $"{where} FACTORY OF {up}: not a class this source element may reference (ISO §2023:14.2.2 SR8 / "
-                  + "§2023:8.4.6.4)"
+                ? $"{where} FACTORY OF {up}: not a class this source element may reference ({Sr8(edition.Edition)} / "
+                  + $"{RepositoryScope(edition.Edition)})"
                 : $"{where} {up}: not an exception-name, and not a class or interface this source element may "
-                  + "reference (ISO §2023:14.2.2 SR7–SR9 / §2023:8.4.6.4)");
+                  + $"reference ({Sr7ToLast(edition.Edition)} / {RepositoryScope(edition.Edition)})");
         }
         return targets;
     }
+
+    // ⛔ EACH CITATION IS THE RULE OF THE EDITION COMPILED AT (kb/Work PB6219, PB4950). The RAISING phrase is a COBOL-2002 clause
+    // (COBOL-85 refuses it, so the introducing edition's rule stands for it); §2002:14.1.2 numbers it as §2014:14.2.2 and
+    // §2023:14.2.2 do, but states no interface-name rule (its SR8 is the class-name-1 rule, and the phrase takes no interface until 2014).
+
+    /// <summary>SR7: exception-name-1 is a level-3 EC-USER name.</summary>
+    private static string Sr7(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.2 SR7", "§2023:14.2.2 SR7", "§2014:14.2.2 SR7");
+
+    /// <summary>SR8: the class-name alternative is specified in the REPOSITORY paragraph.</summary>
+    private static string Sr8(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.2 SR8", "§2023:14.2.2 SR8", "§2014:14.2.2 SR8");
+
+    /// <summary>SR7 to the last rule of the phrase: SR9 (the interface-name alternative) from COBOL-2014, SR8 before.</summary>
+    private static string Sr7ToLast(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.2 SR7–SR8", "§2023:14.2.2 SR7–SR9", "§2014:14.2.2 SR7–SR9");
+
+    /// <summary>The header's general format.</summary>
+    private static string GeneralFormat(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.1", "§2023:14.2.1", "§2014:14.2.1");
+
+    /// <summary>The scope of a class-name or interface-name of the source element.</summary>
+    private static string RepositoryScope(EditionInfo e) => e.CiteRuleFrom2002("§2002:8.4.5.3", "§2023:8.4.6.4", "§2014:8.4.5.3");
 }

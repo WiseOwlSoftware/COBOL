@@ -218,7 +218,20 @@ public readonly record struct EditionInfo
     /// COBOL-2002 have no such rule (a repeated parameter-name in a USING clause, §2014:11.3.2 SR9, kb/Work PB5753), so the
     /// introducing edition's rule, <paramref name="y2014"/>, stands for both, never an empty citation. The rule's own dialect
     /// behavior decides whether the message is reported below COBOL-2014; this decides only what it cites.</summary>
-    public string CiteRuleFrom2014(string y2014, string later) => Designated(Cite(y2014, later, y2014, y2014));
+    public string CiteRuleFrom2014(string y2014, string later) => Designated(CiteFrom2014(y2014, later));
+
+    /// <summary>The text <see cref="Cite"/> chooses for a construct COBOL-2014 introduced: <paramref name="y2014"/> stands for
+    /// COBOL-85 and COBOL-2002 too, the editions that lack the construct (<see cref="CiteRuleFrom2014"/>).</summary>
+    public string CiteFrom2014(string y2014, string later) => Cite(y2014, later, y2014, y2014);
+
+    /// <summary>⛔ THE RULE OF A CONSTRUCT COBOL-2014 REMOVED (kb/Work PB6219): <paramref name="y1985"/> at COBOL-85 and
+    /// <paramref name="y2002"/> at COBOL-2002, the two editions whose text states it, and at COBOL-2014 and COBOL-2023, whose texts no
+    /// longer do, <paramref name="removedIn2014"/>, the 2014 text that records its removal (an Annex E.2 item, §2014:E.2 item 19 for the
+    /// PADDING CHARACTER clause), never the COBOL-2002 rule as though it still governed there. Printed as <see cref="CiteRule"/> does.</summary>
+    public string CiteRuleRemoved2014(string y1985, string y2002, string removedIn2014) => Designated(CiteRemoved2014(y1985, y2002, removedIn2014));
+
+    /// <summary>The text <see cref="Cite"/> chooses for a construct COBOL-2014 removed (<see cref="CiteRuleRemoved2014"/>).</summary>
+    public string CiteRemoved2014(string y1985, string y2002, string removedIn2014) => Cite(y1985, removedIn2014, y2002, removedIn2014);
 
     /// <summary>⛔ A CITATION AS A MESSAGE PRINTS IT, THE STANDARD NAMED BY THE CITATION'S OWN EDITION (kb/Work PB6013): a rule of
     /// ISO/IEC 1989 (its 2002, 2014 and 2023 editions) is preceded by <c>ISO </c>; a rule of American National Standard
