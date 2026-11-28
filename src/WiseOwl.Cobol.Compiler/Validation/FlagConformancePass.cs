@@ -273,6 +273,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     {
         NoteActivation();
         FlagFunctionCall85(ctx);
+        FlagNativeArithmeticFunction(ctx);
         return base.VisitChildren(ctx);
     }
 
