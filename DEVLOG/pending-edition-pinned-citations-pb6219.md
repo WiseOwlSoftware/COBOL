@@ -22,7 +22,7 @@ records the removal (`§2014:E.2 item 19`) at 2014 and 2023 instead of the 2002 
 
 **The net.** `CiteRuleArgumentDriftTests.NoCiteCall_PassesAnotherEditionsRuleAsAnEditionText` (RepoDrift) reads every `Cite`, `CiteRule`,
 `CiteFrom*`, `CiteRule*` and `CiteRuleRemoved2014` call in `src/` and fails when a constant citation written for an edition begins with
-another edition's prefix (named arguments by name); an 18-row theory pins the scan itself. The open 2002/2014 sweep ratchet
+another edition's prefix (named arguments by name); a 19-row theory pins the scan itself. The open 2002/2014 sweep ratchet
 (`edition-citation-sweep.json`) lost the five codes the manifest no longer offends (COBOL0851, 0858, 2121, 2240, 4250); PB5922's own
 omissions (a call with no `y2002`/`y2014` argument) are untouched. `EditionPinnedCitationTests` renders the changed messages at each
 edition; `ParameterizedClassTests` now pin the 2002 rule at `--std 2002`, the default of its `ErrorsOf`.
