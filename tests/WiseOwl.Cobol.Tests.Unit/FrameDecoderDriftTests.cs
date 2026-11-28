@@ -53,12 +53,13 @@ public sealed class FrameDecoderDriftTests
     ];
 
     /// <summary>Every member that reads frames, by file — the selector's population, so the reach test measures
-    /// something only while it still finds them (feedback_measure_the_selectors_complement).</summary>
+    /// something only while it still finds them (feedback_measure_the_selectors_complement). A member a file declares
+    /// in more than one type is named <c>Type.Method</c>.</summary>
     private static readonly (string File, string[] Methods)[] FrameReaders =
     [
         ("RecordFraming.cs", ["DecodeFrame", "CountFrames", "StreamFramingParses"]),
         ("FrameIndex.cs", ["Extend", "BuildWindow"]),
-        ("SequentialConnector.cs", ["NextFrame"]),
+        ("RecordCodec.cs", ["VaryingRecordCodec.ReadPhysicalRecord"]),
     ];
 
     private static IEnumerable<(string File, string Source)> IoSources() =>
@@ -120,7 +121,10 @@ public sealed class FrameDecoderDriftTests
             var declared = Methods(sources[file]).ToList();
             foreach (string name in methods)
             {
-                var method = declared.SingleOrDefault(m => m.Identifier.Text == name);
+                // "Type.Method" names the override of one record form among its siblings (RecordCodec.cs, kb/Work PB2306).
+                string[] parts = name.Split('.');
+                var method = declared.SingleOrDefault(m => m.Identifier.Text == parts[^1]
+                    && (parts.Length == 1 || m.Parent is TypeDeclarationSyntax { Identifier.Text: var type } && type == parts[0]));
                 Assert.True(method is not null, $"{file} no longer declares the frame reader {name}; update {nameof(FrameReaders)}.");
                 bool reaches = method!.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression switch
                 {

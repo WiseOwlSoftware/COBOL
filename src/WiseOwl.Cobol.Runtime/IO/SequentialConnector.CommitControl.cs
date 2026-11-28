@@ -436,7 +436,7 @@ public sealed partial class SequentialConnector : IJournalData
         try
         {
             if (!testsLocks) return JournalLockTest(Journal?.Id, static _ => false, underMutex: false);
-            long at = _lineSequential ? _lineByteOffset : _readOffset;
+            long at = _codec.ReadPosition;
             long ordinal = previous ? TargetReadOrdinal(previous) : 0;
             return JournalLockTest(Journal?.Id,
                 previous ? h => h.HoldsRecordBefore(ordinal, at) : h => h.HoldsRecordAt(at), underMutex: false);
@@ -648,7 +648,7 @@ public sealed partial class SequentialConnector : IJournalData
         else if (_writer is not null && _held is { CanSeek: true } held && _writer.BaseStream is FileStream) held.Seek(0, SeekOrigin.End);
         if (_reader is { BaseStream.CanSeek: true } reader)
         {
-            reader.BaseStream.Seek(_lineSequential ? _lineByteOffset : _readOffset, SeekOrigin.Begin);
+            reader.BaseStream.Seek(_codec.ReadPosition, SeekOrigin.Begin);
             reader.DiscardBufferedData();
         }
     }

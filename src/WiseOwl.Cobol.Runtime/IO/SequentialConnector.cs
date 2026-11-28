@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// read-position state machine live on the shared <see cref="FileConnector"/> base; the sequential-specific
 /// stream/framing/LINAGE machinery is here.
 /// </summary>
-public sealed partial class SequentialConnector : FileConnector, LinageControl.IDevice
+public sealed partial class SequentialConnector : FileConnector, LinageControl.IDevice, RecordCodec.IConnector
 {
     private readonly bool _lineSequential;
 
@@ -55,32 +55,12 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// one.</summary>
     internal bool DeviceOnOpenLine => _device != DeviceLine.Fresh;
 
-    // The byte offset of the most recently read record's fixed-width block (for the in-place record-sequential
-    // REWRITE) and the LOGICAL read offset it derives from. The logical offset counts characters CONSUMED from
-    // the reader (Latin1 — one byte per character; a record-sequential file is pure fixed-width blocks): the
-    // StreamReader BUFFERS, so BaseStream.Position is the buffer-fill boundary, never the read position —
-    // deriving the block start from it corrupted the rewrite target (IX106A REWRITE-TEST-GF-02).
-    private long _lastReadBlockStart = -1;
-    private long _readOffset;
-    // The component count of the EXTENT TABLE the last-read VARYING frame carried (determination D-FRA (v);
-    // kb/Work PB1053), -1 when it carried none. The table sits immediately before _lastReadBlockStart, so an in-place
-    // REWRITE can replace it with the record's new table — or void it — without changing the frame's size.
-    private int _lastReadTableCount = -1;
-    // §2023:14.9.30.4 GR15 / NOTE 3: the unread tail of an over-length LINE-SEQUENTIAL record — the file position indicator
-    // "next unread character in the record". The next READ returns this (chunked to the record width) before reading a
-    // new physical line, so a program using the GR15 multi-read pattern sees the whole logical line, not silent loss.
-    private string? _lineRemainder;
-    // §2023:14.9.35.4 GR17 (line-sequential REWRITE in place): the byte anchor + data length of the last-read physical
-    // line (the "record being replaced"), and whether that read transferred only PART of the record (an over-length
-    // '06' read or a served remainder) — GR17a then makes a REWRITE '44'. Under Latin1 one char == one byte, so
-    // _lineByteOffset tracks the physical byte position exactly (the same logical-offset discipline as _readOffset).
-    private long _lineByteOffset;
-    private long _lastLineStart = -1;
-    private int _lastLineBytes;
-    // The CHARACTER POSITIONS of the last-read line's record, the whole line however much of it the READ delivered: the size
-    // §1985:VII.4.5.4 GR10 compares a REWRITE against on a line-framed file before 2023 (RewriteFramedRecord, kb/Work PB5915).
-    private int _lastLineCharacters;
-    private bool _lastReadLinePartial;
+    /// <summary>⛔ THIS FILE'S RECORD FORM ON THE READ CHANNEL (<see cref="RecordCodec"/>, kb/Work PB2306): a line, a RECORD
+    /// VARYING frame or a fixed block, chosen once from the organization and the RECORD VARYING clause. It owns the walk
+    /// of one physical record, the read position, the anchors of the record a REWRITE replaces and the record count; this
+    /// connector keeps the reader, the coherence check at the head of the walk (<see cref="NextFrame"/>) and every
+    /// status.</summary>
+    private readonly RecordCodec _codec;
 
     // ── Record-lock identity (ISO §2023:9.1.16 on sequential organization) ────────────────────────────────────────
     // A sequential record's lock identity is its 1-based ORDINAL position in the physical file — two connectors
@@ -101,15 +81,6 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     // medium — when the handle is created (OpenReader), when it is repositioned (SeekToRecord), and when THIS
     // connector is the one that released (NoteRelease) — and compared before every physical frame.
     private long _coherentAt;
-
-    // Where the frames of a RECORD VARYING file start (kb/Work PB3350, DESIGN-runtime-library.md 2.2.3): a checkpoint
-    // per 4096 frames plus a window of the exact starts of the span being read backward, never one offset per record.
-    // The forward walk (NextFrame) feeds the checkpoints for free and a backward READ's target beyond the walked frames
-    // extends them, so a forward READ pays nothing for a facility it never uses; a fixed-width file never needs it (its
-    // offsets are arithmetic) and holds null. The physical frame layout cannot change while a connector is open —
-    // §2023:14.9.35.4 GR16 makes a record-sequential REWRITE size-preserving — so one index per OPEN is enough; OpenCore
-    // replaces it.
-    private FrameIndex? _frameIndex;
 
     /// <summary>The ordinal a sequential Read in the given DIRECTION would deliver (the §2023:14.9.30.4 GR9 pre-read
     /// conflict target — knowable BEFORE the read because sequential retrieval moves by exactly one record).
@@ -328,7 +299,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <c>DiscardBufferedData</c> would be wrong here — it would resume at the fill boundary and skip every
     /// record the buffer had already read ahead of.</para>
     /// <para>An over-length LINE SEQUENTIAL record's unread remainder (§2023:14.9.30.4 GR15 / NOTE 3) is untouched
-    /// on purpose: it is part of a record ALREADY made available, and <c>_lineByteOffset</c> is already past
+    /// on purpose: it is part of a record ALREADY made available, and the line form's read position is already past
     /// its physical line, so re-anchoring neither loses it nor re-reads it.</para>
     /// <para>No sibling of the run unit truncates this file while this connector holds it open: from COBOL-2002 every cell of
     /// Table 19's two OUTPUT request rows is <i>Unsuccessful open</i> (§2023:14.9.27.4; §2023:9.1.13.9 GR1e), and at COBOL-85 an
@@ -351,7 +322,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         if (!anotherRunUnitMayWrite && physical.ReleaseGeneration == _coherentAt) return;
         _coherentAt = physical.ReleaseGeneration;
         if (_reader is not { BaseStream.CanSeek: true } reader) return;
-        reader.BaseStream.Seek(_lineSequential ? _lineByteOffset : _readOffset, SeekOrigin.Begin);
+        reader.BaseStream.Seek(_codec.ReadPosition, SeekOrigin.Begin);
         reader.DiscardBufferedData();
     }
 
@@ -534,50 +505,12 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// (<c>0</c>, <see cref="long.MaxValue"/>) is the OPEN's count above; a sharing writer's release counts only the
     /// bytes appended since its previous one (<see cref="PhysicalOrdinalOfRelease"/>), with the same framing, so
     /// the two can never disagree about what a record is.</para>
-    /// <para><paramref name="index"/> is the frame index the whole-file count of a RECORD VARYING file is taken THROUGH
-    /// (<c>from</c> 0, <c>to</c> <see cref="long.MaxValue"/>), so the one pass both counts and leaves the checkpoints
-    /// (<see cref="FrameIndex.Extend"/>).</para></summary>
-    private long CountRecords(long from, long to, FrameIndex? index = null)
-    {
-        if (to <= from) return 0;
-        if (IsVarying)
-        {
-            // The frame WALK, not ReadStore: CountFrames seeks over every payload instead of materializing it and
-            // stores no offset at all, so counting an existing file costs one pass and O(1) memory (kb/Work PB3350;
-            // ReadStore allocated a string per record purely to take .Count of the list). The REVERSED count is the
-            // whole file's walk made through the index, so the SAME pass leaves every checkpoint the first backward
-            // READ needs (DESIGN-runtime-library.md 2.2.3).
-            return WithCountingStream(fs => index is null ? RecordFraming.CountFrames(fs, from, to) : index.Extend(fs));
-        }
-        if (_lineSequential)
-        {
-            // Counted under the SAME delimiter rule a READ applies (ReadPhysicalLine, DOC-A.1-114): a record ends
-            // at an LF (a CR LF pair ends at its LF) and a lone CR is data, so the count is the LF bytes plus a
-            // final record with no delimiter. StreamReader.ReadLine would also end a record at a lone CR — the
-            // rule kb/Work PB1540 removed from the reader — and decode and allocate a string per line besides.
-            return WithCountingStream(fs => CountLines(fs, from, to));
-        }
-        // Fixed-width record-sequential: arithmetic over the file's length. No handle at all, which is why this
-        // arm never showed PB713 (FileInfo.Length is metadata).
-        return RecordWidth > 0 ? (Math.Min(to, new FileInfo(HostPath).Length) - from) / RecordWidth : 0;
-    }
-
-    /// <summary>The LINE SEQUENTIAL arm of <see cref="CountRecords"/>: the records whose lines start in [<paramref name="from"/>,
-    /// <paramref name="to"/>) of <paramref name="fs"/>.</summary>
-    private static long CountLines(Stream fs, long from, long to)
-    {
-        fs.Seek(from, SeekOrigin.Begin);
-        Span<byte> buffer = stackalloc byte[4096];
-        long n = 0, left = to - from;
-        bool open = false;   // bytes seen since the last delimiter: a final, undelimited record
-        for (int got; left > 0 && (got = fs.Read(buffer[..(int)Math.Min(buffer.Length, left)])) > 0; left -= got)
-        {
-            ReadOnlySpan<byte> chunk = buffer[..got];
-            n += chunk.Count((byte)'\n');
-            open = chunk[^1] != (byte)'\n';
-        }
-        return open ? n + 1 : n;
-    }
+    /// <para>The framing is the record form's (<see cref="RecordCodec.CountRecords"/>): a line sequential file counts
+    /// its lines, a RECORD VARYING file walks its frames, a fixed-length one divides its length. <paramref name="indexWholeFile"/>
+    /// takes the whole-file count of a RECORD VARYING file THROUGH its frame index, so the one pass both counts and leaves
+    /// the backward READ's checkpoints (<see cref="FrameIndex.Extend"/>).</para></summary>
+    private long CountRecords(long from, long to, bool indexWholeFile = false) =>
+        to <= from ? 0 : _codec.CountRecords(from, to, indexWholeFile);
 
     // A varying file's records are length-framed on disk (the ONE RecordFraming 4-byte little-endian length
     // prefix per record — the same framing the keyed connectors' store uses; the physical format is
@@ -718,6 +651,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         : base(hostPath, recordWidth, varyMin, varyMax)
     {
         _lineSequential = lineSequential;
+        _codec = RecordCodec.For(lineSequential, IsVarying, this);
         _recordDescribed = recordDescribed;
         _lineEnd = SelectLineEnd();
         Linage = new LinageControl(this);
@@ -739,7 +673,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// delimiter"</i>. The standard leaves it open, so CLAUDE.md rule 1's precedent decides: GnuCOBOL writes a
     /// line sequential file in the C library's text mode, i.e. the host newline. (It was CR LF on every host
     /// until kb/Work PB1540, so a file written on Linux was not a Linux text file.) The READ side accepts BOTH
-    /// forms on every host — see <see cref="ReadPhysicalLine"/>.</summary>
+    /// forms on every host — see <c>LineRecordCodec.ReadPhysicalLine</c>.</summary>
     internal static readonly string LineSequentialDelimiter = Environment.NewLine;
 
     /// <inheritdoc/>
@@ -894,15 +828,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         _printControl = false;
         _device = DeviceLine.Fresh;
         _lineEnd = SelectLineEnd();   // the registry told HasLinageClause before this OPEN's body ran
-        _lastReadBlockStart = -1;
-        _lastReadTableCount = -1;
-        _readOffset = 0;
-        _lineRemainder = null;
-        _lineByteOffset = 0;
-        _lastLineStart = -1;
-        _lastLineBytes = 0;
-        _lastLineCharacters = 0;
-        _lastReadLinePartial = false;
+        _codec.Open();   // at the start of THIS open's physical file, a RECORD VARYING file's frame index new
         _readOrdinal = 0;
         // ⛔ CLEARED BY EVERY OPEN, so a COBOL-85 REVERSED opening cannot outlive itself: the phrase belongs to
         // the OPEN statement that wrote it, and ReversedPhraseEffect re-establishes it AFTER this body runs
@@ -910,7 +836,6 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         Reversed = false;
         _reversedRecordCount = 0;
         _reversedInapplicable = false;
-        _frameIndex = IsVarying ? new FrameIndex() : null;   // indexes THIS open's physical file
         // §2023:9.1.16 record-lock identity: this connector has released nothing yet. The MINT lives on the shared
         // physical-file state (kb/Work PB739), and only the OUTPUT and EXTEND arms below touch it — INPUT and
         // I-O release no records through this connector and shall not disturb another connector's numbering.
@@ -954,7 +879,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
                     if (ReversedRequested)
                     {
                         // §1985:VII.4.3.4 GR10: a medium that cannot be positioned ignores the phrase (see _reversedInapplicable).
-                        if (_reader.BaseStream.CanSeek) _reversedRecordCount = CountRecords(0, long.MaxValue, _frameIndex);
+                        if (_reader.BaseStream.CanSeek) _reversedRecordCount = CountRecords(0, long.MaxValue, indexWholeFile: true);
                         else _reversedInapplicable = true;
                     }
                     break;
@@ -1627,20 +1552,16 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         bool shortLong = false;
         bool lineTooLong = false;
         bool lineBadChar = false;
-        if (_lineSequential)
+        if (_codec is LineRecordCodec lineForm)
         {
             // §2023:14.9.30.4 GR15: an over-length line-sequential record is truncated on the right to the record width, the
             // READ is SUCCESSFUL with I-O status '06', and the file position indicator references the next unread
             // character IN THE RECORD (NOTE 3) — a subsequent READ continues the remainder up to the line delimiter.
-            // _lineRemainder models that FPI: service a pending remainder before reading a new physical line.
+            // The line form's remainder models that FPI: service a pending remainder before reading a new physical line
+            // (a served remainder is only PART of its physical line, §2023:14.9.35.4 GR17a).
             string? line;
             string? onMedium = null;   // a FORMAT file's line as it stands on the medium: the line character set is about THAT text, not the record area's
-            if (_lineRemainder is not null)
-            {
-                line = _lineRemainder;
-                _lineRemainder = null;
-                _lastReadLinePartial = true;   // a served remainder is only PART of its physical line (§2023:14.9.35.4 GR17a)
-            }
+            if (lineForm.TakeRemainder() is { } remainder) line = remainder;
             else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
             else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
             // The bound is the maximum size the RECORD DESCRIPTIONS specify (GR15's own words), which is the
@@ -1665,7 +1586,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
             {
                 if (truncated)
                 {
-                    _lineRemainder = line[MaxRecordSize..];
+                    lineForm.KeepRemainder(line[MaxRecordSize..]);
                     lineTooLong = true;
                 }
                 // §2023:14.9.30.4 GR16: "If the execution of the READ statement is successful but the record area
@@ -1715,193 +1636,53 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// error rather than a behaviour: a stream that cannot seek, or a LINE SEQUENTIAL file — for which
     /// §2023:14.9.30.3 SR7 forbids the PREVIOUS phrase outright, so the binder has already reported COBOL1720 and
     /// this arm is the defensive floor under <c>--permissive</c>.</para>
-    /// <para>The offset is ARITHMETIC on a fixed-width record-sequential file and comes from the frame index on
-    /// a RECORD VARYING one. ⛔ This member answers only WHERE the record starts; the reposition itself is
+    /// <para>The record form answers where the record starts (<see cref="RecordCodec.TryStartOf"/>: arithmetic on a
+    /// fixed-width record-sequential file, the frame index on a RECORD VARYING one). ⛔ The codec answers only WHERE the
+    /// record starts; the reposition itself is
     /// <see cref="SeekToRecord"/>, the ONE primitive that also resets every derived read fact (kb/Work PB352) —
     /// a second seek-and-discard here would be the same rule written twice.</para></summary>
     private bool SeekToOrdinal(long ordinal)
     {
-        if (_lineSequential || ordinal < 1 || _reader is not { BaseStream: { CanSeek: true } stream }) return false;
-        long start;
-        if (IsVarying)
-        {
-            // A target past the last frame is NOT a positioning failure — it is §2023:14.9.30.4 GR21e, "no record
-            // is found that satisfies the above rules", and the read body reports it as the ordinary at-end
-            // once positioned at the end of data. (Reachable: a PREVIOUS on a freshly opened EMPTY varying
-            // file targets ordinal 1 by rule b and there is no ordinal 1.) The fixed-width branch below gets
-            // this for free, because seeking past the end yields a zero-character read.
-            // The reader exists, so OpenCore ran and gave this RECORD VARYING open its index.
-            if (!_frameIndex!.TryStartOf(stream, ordinal, out start)) start = stream.Length;
-        }
-        else
-        {
-            if (RecordWidth <= 0) return false;
-            start = (ordinal - 1) * RecordWidth;
-        }
+        if (ordinal < 1 || _reader is not { BaseStream: { CanSeek: true } stream } || !_codec.TryStartOf(stream, ordinal, out long start))
+            return false;
         SeekToRecord(start, ordinal - 1);   // the shared read body's post-increment then lands on `ordinal`
         return true;
     }
 
     /// <summary>⛔ THE ONE PHYSICAL FRAMING WALK for the three on-disk shapes a sequential file has — a
-    /// newline-delimited line, a 4-byte-length-prefixed VARYING frame, and a fixed-width block. Advances the
-    /// reader by exactly ONE physical record, returns its RAW data (neither padded nor truncated) and reports
-    /// the record's byte anchor in <paramref name="frameStart"/>; <see langword="null"/> at end-of-data.
-    /// <para>It carries no I-O status, no record-area fill and no <see cref="_lineRemainder"/> chunking: those
-    /// are §2023:14.9.30's rules and belong to <see cref="Read"/>. Extracted so START's record scan
-    /// (<see cref="StartFirstLast"/>) walks the file with the SAME framing the reader uses instead of a second
-    /// copy of it (kb/Work PB352) — the byte anchors it needs are exactly the ones REWRITE already
-    /// tracks.</para>
+    /// newline-delimited line, a length-framed RECORD VARYING frame, and a fixed-width block, each its record form's
+    /// (<see cref="RecordCodec.ReadPhysicalRecord"/>, kb/Work PB2306). Advances the reader by exactly ONE physical
+    /// record, returns its RAW data (neither padded nor truncated) in the native character set and reports the
+    /// record's byte anchor in <paramref name="frameStart"/>; <see langword="null"/> at end-of-data.
+    /// <para>It carries no I-O status, no record-area fill and no §2023:14.9.30.4 GR15 remainder chunking: those
+    /// are §2023:14.9.30's rules and belong to <see cref="Read"/>. START's record scan (<see cref="StartFirstLast"/>)
+    /// walks the file through it too, with the SAME framing the reader uses instead of a second copy of it (kb/Work
+    /// PB352) — the byte anchors it needs are exactly the ones REWRITE already tracks.</para>
     /// <para>⛔ AND IT IS THEREFORE THE ONE PLACE THE READ-AHEAD IS CHECKED AGAINST THE MEDIUM. Being the only
     /// walk is what makes <see cref="EnsureReaderCoherent"/> a property of this connector rather than a
-    /// courtesy at a call site: every character this connector ever reads is read below this line (kb/Work
-    /// PB753; <c>SharedReadCoherenceDriftTests</c> proves the "only" rather than asserting it).</para>
-    /// <para>⛔ AND IT IS THEREFORE THE ONE PLACE §2023:13.18.13.4 GR6 a's CODE-SET conversion happens on the read
-    /// side: the frame comes off the medium in the file's coded character set and leaves this method in the
-    /// NATIVE one, so every rule above it — the record-area fill, the line sequential character-set test, START's
-    /// key scan — reads native characters, which is what those rules are written about (kb/Work PB793).</para>
+    /// courtesy at a call site: the record form holds no reader and is handed this connector's here alone, so every
+    /// character this connector ever reads is read below this line (kb/Work PB753; <c>SharedReadCoherenceDriftTests</c>
+    /// proves the "only" rather than asserting it).</para>
     /// </summary>
     /// <param name="extents">The EXTENT TABLE a RECORD VARYING frame carried (D-FRA (v); kb/Work PB1053); null for
     /// every other frame.</param>
     private string? NextFrame(out long frameStart, out RecordExtents? extents)
     {
         EnsureReaderCoherent();   // kb/Work PB753 — a sibling's release since the buffer was filled
-        extents = null;
-        if (_lineSequential)
-        {
-            frameStart = _lineByteOffset;
-            string? line = ReadPhysicalLine(out int delimBytes);
-            if (line is null) return null;
-            // A UTF-8 byte-order mark opening the file is not record data (LineSequentialEncoding; DOC-A.1-115).
-            int bom = frameStart == 0 && MediumEncoding is MediumEncoding.Utf8
-                      && line.StartsWith(LineSequentialEncoding.Bom, StringComparison.Ordinal)
-                ? LineSequentialEncoding.Bom.Length : 0;
-            _lastLineStart = frameStart + bom;                    // byte anchor of the record (§2023:14.9.35.4 GR17 REWRITE)
-            _lineByteOffset += line.Length + delimBytes;          // the channel is one char per BYTE (past data + delimiter)
-            _lastLineBytes = line.Length - bom;                   // the BYTES the record being replaced occupies
-            string record = FromMedium(bom == 0 ? line : line[bom..]);
-            _lastLineCharacters = record.Length;                  // the record being replaced, in character positions (GR10 before 2023)
-            // An over-length read transfers only part (GR17a) — measured in the record area's units, as the READ's
-            // own truncation is (§2023:14.9.30.4 GR15; a UTF-8 line's characters, not its bytes), and against the SAME
-            // bound: "the maximum size specified by the record description entries" (MaxRecordSize), which is wider
-            // than the character window for a variable-length group, whose dynamic members lie outside it (D-FRA;
-            // kb/Work PB1563 — RecordWidth called a whole 9-character line of a 3-character fixed run "partial", and
-            // the REWRITE of a record the READ delivered in full was '44').
-            _lastReadLinePartial = Format is null && record.Length > MaxRecordSize;   // a FORMAT record is translated whole (RecordFormat); its length on the medium is not the record area's
-            return record;
-        }
-        // The block start is the LOGICAL offset (characters consumed so far — 1:1 with bytes under Latin1),
-        // never BaseStream.Position: the StreamReader buffers ahead, so the base position is the buffer-fill
-        // boundary, not the read position.
-        frameStart = _readOffset;
-        if (IsVarying)
-        {
-            // A length-framed record, read by the ONE frame decoder (RecordFraming.ReadStreamFrame; kb/Work PB2754):
-            // a torn tail, a gap word or a head this writer cannot have produced ends the data here exactly where it
-            // ends the record count and the backward-READ index (CountFrames, FrameIndex), so a forward READ and a backward READ
-            // see the same records. The read offset stays at the frame's start, so a re-anchoring reader
-            // (EnsureReaderCoherent) reads the frame whole once another run unit's WRITE has completed it.
-            _lastReadTableCount = -1;
-            var channel = new ChannelMedium(this);
-            if (!RecordFraming.ReadStreamFrame(ref channel, out FrameHead frame)) return null;
-            extents = frame.Extents;
-            _lastReadTableCount = frame.Extents?.Count ?? -1;
-            long head = frame.HeadBytes;
-            _lastReadBlockStart = _reader!.BaseStream.CanSeek ? _readOffset + head : -1;
-            _readOffset += head + frame.PayloadLength;
-            _frameIndex?.Observe(frameStart, _readOffset);   // the backward-READ index grows with the forward walk, free
-            return FromMedium(channel.Payload!);
-        }
-        var buf = new char[RecordWidth];
-        int n = FillChars(buf);
-        if (n == 0) return null;
-        _lastReadBlockStart = _reader!.BaseStream.CanSeek ? _readOffset : -1;
-        _readOffset += n;
-        return FromMedium(new string(buf, 0, n));
+        return _codec.ReadPhysicalRecord(_reader!, out frameStart, out extents);
     }
 
-    /// <summary>Fill <paramref name="buf"/> exactly (or to end-of-stream), returning the characters read:
-    /// StreamReader.Read may return fewer than requested at an internal buffer boundary, which is not
-    /// end-of-data.</summary>
-    private int FillChars(Span<char> buf)
-    {
-        int total = 0;
-        while (total < buf.Length)
-        {
-            int n = _reader!.Read(buf[total..]);
-            if (n == 0) break;
-            total += n;
-        }
-        return total;
-    }
+    string RecordCodec.IConnector.FromMedium(string mediumImage) => FromMedium(mediumImage);
 
-    /// <summary>This connector's Latin-1 read channel as a frame medium for the ONE frame decoder
-    /// (<see cref="RecordFraming.ReadStreamFrame"/>): one character per medium byte, so a head's characters are
-    /// converted to its bytes once, here, and the decoder never sees a character (kb/Work PB2754).</summary>
-    private struct ChannelMedium(SequentialConnector connector) : IFrameMedium
-    {
-        /// <summary>Up to this many bytes a count read from the medium is admitted without asking the file's length:
-        /// a corrupt one then costs at most this allocation before the short read ends the data, and the common READ
-        /// pays no length query.</summary>
-        private const int UncheckedBytes = 64 * 1024;
+    bool RecordCodec.IConnector.TranslatesByRecordPlan => Format is not null;
 
-        /// <summary>The bytes this frame has consumed past the connector's read offset.</summary>
-        private long _taken;
+    int RecordCodec.IConnector.MaxRecordSize => MaxRecordSize;
 
-        /// <summary>The payload <see cref="TakePayload"/> took, in the medium's characters.</summary>
-        public string? Payload { get; private set; }
+    int RecordCodec.IConnector.RecordWidth => RecordWidth;
 
-        public bool Fill(Span<byte> into)
-        {
-            Span<char> chars = into.Length <= 16 ? stackalloc char[16] : new char[into.Length];
-            chars = chars[..into.Length];
-            if (connector.FillChars(chars) < chars.Length) return false;
-            Encoding.Latin1.GetBytes(chars, into);
-            _taken += into.Length;
-            return true;
-        }
+    long RecordCodec.IConnector.CountThrough(Func<Stream, long> count) => WithCountingStream(count);
 
-        public bool TakePayload(int length)
-        {
-            var buf = new char[length];
-            if (connector.FillChars(buf) < length) return false;
-            Payload = new string(buf);
-            _taken += length;
-            return true;
-        }
-
-        public readonly bool Holds(long bytes) =>
-            bytes <= UncheckedBytes || connector._reader!.BaseStream is not { CanSeek: true } stream
-            || bytes <= stream.Length - (connector._readOffset + _taken);
-    }
-
-    /// <summary>Read one physical line's DATA, up to and consuming its line delimiter, and report the delimiter's
-    /// byte width (0 at a final line with no delimiter) so the caller can track the physical byte offset for a
-    /// line-sequential REWRITE (§2023:14.9.35.4 GR17). Returns null only at end-of-file with no characters read.
-    /// <para>⛔ THE DELIMITER READ IS DOC-A.1-114's (Annex A.1 item 114): an LF, or a CR LF pair, on EVERY host,
-    /// so a file written on either platform reads back on the other — and NOTHING ELSE. A lone CR (one not
-    /// followed by LF) is record DATA, as GnuCOBOL reads it (CLAUDE.md rule 1's precedent, kb/Work PB1540); CR is
-    /// outside the line sequential character set (item 115), so the READ that delivers it answers '09'
-    /// (§2023:14.9.30.4 GR16). Before PB1540 a lone CR ended the record, which is <see cref="StreamReader.ReadLine"/>'s
-    /// rule, not this determination's.</para>
-    /// <para>Char-by-char rather than ReadLine because ReadLine hides the delimiter width, which the byte anchor
-    /// needs (under Latin1 one char == one byte).</para></summary>
-    private string? ReadPhysicalLine(out int delimBytes)
-    {
-        delimBytes = 0;
-        int ci = _reader!.Read();
-        if (ci < 0) return null;                                    // EOF, no data
-        var sb = new StringBuilder();
-        while (true)
-        {
-            char c = (char)ci;
-            if (c == '\n') { delimBytes = 1; break; }
-            if (c == '\r' && _reader.Peek() == '\n') { _reader.Read(); delimBytes = 2; break; }
-            sb.Append(c);
-            ci = _reader.Read();
-            if (ci < 0) break;                                      // final line with no terminator
-        }
-        return sb.ToString();
-    }
+    long RecordCodec.IConnector.FileLength => new FileInfo(HostPath).Length;
 
     // ── REWRITE ──────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1947,9 +1728,14 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         if (IsVarying && (len < VaryMin || len > VaryMax)) return Status = FileStatusCode.RecordSizeViolation;
         // ⛔ BEFORE 2023 A LINE-FRAMED FILE IS A SEQUENTIAL FILE (LineDelimiterOnlyFrames, kb/Work PB5915): §2023:14.9.35.4 GR17
         // is the line sequential file's rule, and the earlier editions' REWRITE has the sequential size rule alone.
-        return !_lineSequential ? RewriteRecordSequential(image, len, extents, national)
-            : LineDelimiterOnlyFrames ? RewriteFramedRecord(image, len, national)
-            : RewriteLine(image, len, national);
+        // The record being replaced is the record form's: the last line a line form read, the last block a block form read.
+        return _codec switch
+        {
+            LineRecordCodec lineForm when LineDelimiterOnlyFrames => RewriteFramedRecord(lineForm, image, len, national),
+            LineRecordCodec lineForm => RewriteLine(lineForm, image, len, national),
+            BlockRecordCodec blockForm => RewriteRecordSequential(blockForm, image, len, extents, national),
+            _ => throw new System.Diagnostics.UnreachableException($"a sequential record form this REWRITE does not know: {_codec.GetType().Name}"),
+        };
     }
 
     /// <summary>The REWRITE of a line-framed file of an edition before 2023 (<see cref="LineDelimiterOnlyFrames"/>), whose
@@ -1958,22 +1744,22 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// the record referenced by record-name-1 is not equal to the number of character positions in the record being replaced,
     /// the execution of the REWRITE statement is unsuccessful, the updating operation does not take place"</i>, with the I-O
     /// status '44' (§1985:VII.1.3.5, a boundary violation: "the record is not the same size as the record being replaced").
-    /// The record being replaced is the WHOLE line the READ took (<see cref="_lastLineCharacters"/>), so the REWRITE after a
+    /// The record being replaced is the WHOLE line the READ took (<see cref="LineRecordCodec.LastCharacters"/>), so the REWRITE after a
     /// READ that truncated a longer line ('04', §1985:VII.4.4.4 GR13) is '44' by this rule and not by 2023's GR17 a). A
     /// record of the same character positions whose characters take another number of bytes on the medium
     /// (<c>docs/conformance/7/DOC-A.1-115.md</c>) cannot replace the line in place either, and is '44' too: on the medium it
     /// is not the same size. The line character set's refusal stays where the WRITE has it (<see cref="WriteRecord"/>'s
     /// '71', an implementor-defined unsuccessful status before 2023, <c>docs/conformance/7/DOC-A.1-150.md</c>).</summary>
-    private string RewriteFramedRecord(string image, int len, bool national)
+    private string RewriteFramedRecord(LineRecordCodec replaced, string image, int len, bool national)
     {
-        if (_lastLineStart < 0 || _reader is not { BaseStream: { CanSeek: true, CanWrite: true } stream })
+        if (replaced.LastStart < 0 || _reader is not { BaseStream: { CanSeek: true, CanWrite: true } stream })
             return NotRewritableInPlace();
-        if (len != _lastLineCharacters) return Status = FileStatusCode.RecordSizeViolation;   // '44' §1985:VII.4.5.4 GR10
+        if (len != replaced.LastCharacters) return Status = FileStatusCode.RecordSizeViolation;   // '44' §1985:VII.4.5.4 GR10
         string record = FitRecord(image, len, national);
-        if (MediumLength(record, national) != _lastLineBytes) return Status = FileStatusCode.RecordSizeViolation;   // '44': not the same size on the medium
+        if (MediumLength(record, national) != replaced.LastBytes) return Status = FileStatusCode.RecordSizeViolation;   // '44': not the same size on the medium
         if (RecordAreaOutsideLineCharacterSet(image, national)) return Status = FileStatusCode.LineRecordInvalidChar;
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
-        return OverwriteInPlace(stream, _lastLineStart, record, national);   // '00': the record replaced, its size and its delimiter unchanged
+        return OverwriteInPlace(stream, replaced.LastStart, record, national);   // '00': the record replaced, its size and its delimiter unchanged
     }
 
     /// <summary>§2023:14.9.35.4 GR16 — <i>"For a record sequential file, if the number of bytes in the data item
@@ -1984,24 +1770,25 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// integer-1 bytes (§2023:13.18.43.4 GR6), so a shorter record description cannot replace one, and GR14 then
     /// leaves the record and the record area as they were. The frame therefore never changes size, which is
     /// what makes the overwrite in place exact.</summary>
-    private string RewriteRecordSequential(string image, int len, RecordExtents? extents, bool national)
+    private string RewriteRecordSequential(BlockRecordCodec replaced, string image, int len, RecordExtents? extents, bool national)
     {
         // The bytes of the record being replaced are the PHYSICAL record's (CurrentRecord), not LastReadLength, which a READ of a record
         // longer than the RECORD VARYING maximum caps at the maximum (the delivered length, kb/Work PB5480).
         if (len != CurrentRecord.Length) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR16
-        if (_lastReadBlockStart < 0 || _reader is not { BaseStream: { CanSeek: true, CanWrite: true } stream })
+        if (replaced.LastBlockStart < 0 || _reader is not { BaseStream: { CanSeek: true, CanWrite: true } stream })
             return NotRewritableInPlace();
         string record = FitRecord(image, len, national);
         if (RecordHasCharacterWithoutByteImage(record))
             return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' — the WRITE's rule (R47)
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check (kb/Work PB2848)
-        if (_lastReadTableCount < 0) return OverwriteInPlace(stream, _lastReadBlockStart, record, national);
+        int tableCount = replaced.LastTableCount;
+        if (tableCount < 0) return OverwriteInPlace(stream, replaced.LastBlockStart, record, national);
         RecordExtents? replacing = Framed(record, image, extents).Extents;
-        RecordExtents kept = replacing is not null && replacing.Count == _lastReadTableCount
-            ? replacing : RecordFraming.VoidExtents(_lastReadTableCount);
+        RecordExtents kept = replacing is not null && replacing.Count == tableCount
+            ? replacing : RecordFraming.VoidExtents(tableCount);
         var table = new byte[RecordFraming.ExtentTableBytes(kept)];
         RecordFraming.EncodeExtentTable(table, kept);
-        return OverwriteInPlace(stream, _lastReadBlockStart - table.Length, table, record, national);
+        return OverwriteInPlace(stream, replaced.LastBlockStart - table.Length, table, record, national);
     }
 
     /// <summary>§2023:14.9.35.4 GR17, the line sequential REWRITE, in its own order: a) a READ that transferred only
@@ -2015,18 +1802,18 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// and comparing the trimmed content let a 10-byte record-name-1 replace a 2-byte line whenever its last
     /// eight bytes were spaces (kb/Work PB1168). The replacement is the record padded to the replaced line's
     /// length, so the physical byte span and the delimiter's position are unchanged.</para></summary>
-    private string RewriteLine(string image, int len, bool national)
+    private string RewriteLine(LineRecordCodec replaced, string image, int len, bool national)
     {
-        if (_lastLineStart < 0 || _reader is not { BaseStream: { CanSeek: true, CanWrite: true } stream })
+        if (replaced.LastStart < 0 || _reader is not { BaseStream: { CanSeek: true, CanWrite: true } stream })
             return NotRewritableInPlace();
-        if (_lastReadLinePartial) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR17 a)
+        if (replaced.LastPartial) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR17 a)
         // b) and c) compare BYTES — the record's bytes ON THE MEDIUM against the bytes of the record it replaces in
         // place (DOC-A.1-115): under a one-byte encoding that is its length; a UTF-8 character may take two to four.
         // b) is stated before d) and is tested before it (kb/Work PB2834, the line sequential sibling of PB2751's
         // WRITE reorder): MediumLength is total, so it measures a record whose character has no byte image too.
         string record = FitRecord(image, len, national);
         int bytes = MediumLength(record, national);
-        if (bytes > _lastLineBytes) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR17 b)
+        if (bytes > replaced.LastBytes) return Status = FileStatusCode.RecordSizeViolation;   // '44' GR17 b)
         // GR17 d) routes through the SHARED set (kb/Work PB329): a REWRITE and a WRITE of the identical record
         // area reach the identical verdict (Annex A.1 item 115).
         if (RecordAreaOutsideLineCharacterSet(image, national)) return Status = FileStatusCode.LineRecordInvalidChar;   // '71' GR17 d)
@@ -2034,7 +1821,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         // c) space-fills to the replaced record's byte length: one space per missing byte — the space is one byte in
         // every encoding, and a NATIONAL area's space is a two-char pair in the image but one UTF-8 byte on the medium.
         int perByte = MediumEncoding is MediumEncoding.Utf8 && national ? NationalImage.BytesPerNational : 1;
-        return OverwriteInPlace(stream, _lastLineStart, FitRecord(record, len + ((_lastLineBytes - bytes) * perByte), national), national);   // '00' GR17 c)
+        return OverwriteInPlace(stream, replaced.LastStart, FitRecord(record, len + ((replaced.LastBytes - bytes) * perByte), national), national);   // '00' GR17 c)
     }
 
     /// <summary>A REWRITE whose record cannot be overwritten in place — a stream that cannot seek or write, or no
@@ -2155,15 +1942,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         _reader!.BaseStream.Seek(byteOffset, SeekOrigin.Begin);
         _reader.DiscardBufferedData();
         _coherentAt = Physical?.ReleaseGeneration ?? 0;
-        _readOffset = byteOffset;
-        _lineByteOffset = byteOffset;
-        _lineRemainder = null;
-        _lastReadBlockStart = -1;
-        _lastReadTableCount = -1;
-        _lastLineStart = -1;
-        _lastLineBytes = 0;
-        _lastLineCharacters = 0;
-        _lastReadLinePartial = false;
+        _codec.Reposition(byteOffset);
         _readOrdinal = ordinalBefore;
     }
 }

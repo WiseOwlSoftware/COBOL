@@ -204,7 +204,7 @@ internal static class RecordFraming
     /// question (<see cref="HostFile.Probe"/> is the ONE place the runtime asks the operating environment about a physical
     /// file, once per OPEN by <c>FileConnector.Open</c>, never by an organization body — <c>HostFileProbeDriftTests</c>,
     /// kb/Work PB323), and could take a second handle on a file the connector holds under a deny-share mode. The walk
-    /// moves the stream position and leaves it where it stops. <c>SequentialConnector.CountRecords</c> hands it an
+    /// moves the stream position and leaves it where it stops. <see cref="VaryingRecordCodec.CountRecords"/> hands it an
     /// auxiliary stream, because it runs where the connector's own handle is a writer.</para>
     /// <para><paramref name="from"/> and <paramref name="to"/> bound the walk to the frames that START in
     /// [<paramref name="from"/>, <paramref name="to"/>): <paramref name="from"/> shall be a frame boundary (kb/Work PB2692
@@ -317,7 +317,7 @@ internal static class RecordFraming
     }
 
     /// <summary><see cref="ReadFrame"/> over a STREAM-LEVEL file, whose frames carry no release ordinals: true for a
-    /// record's frame. The one answer for the forward READ (<c>SequentialConnector.NextFrame</c>), the record count and
+    /// record's frame. The one answer for the forward READ (<see cref="VaryingRecordCodec.ReadPhysicalRecord"/>), the record count and
     /// the backward-READ index (<see cref="FrameIndex"/>) and the OPEN's framing check (<see cref="StreamFramingParses"/>).</summary>
     public static bool ReadStreamFrame<TMedium>(ref TMedium medium, out FrameHead head)
         where TMedium : struct, IFrameMedium =>

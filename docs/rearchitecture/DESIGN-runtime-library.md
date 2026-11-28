@@ -3195,7 +3195,7 @@ capture, its WRITEs are appends); the EC-FLOW conditions of §2023:9.1.18.7 are 
 `docs/CONFORMANCE.md`'s commit row states it when PB3340 lands). §2023:12.4.5.10.3 GR2 makes a line sequential record *"terminated
 by an implementor-defined line delimiter"* and nothing else, so its two changes are the two the journal already undoes: an
 append (truncated by L) and an in-place same-span overwrite (GR17 c), the image of the line's bytes at its anchor
-`_lastLineStart`, length `_lastLineBytes`). A print file's WRITE ADVANCING arm and a LINAGE file's margins and form feeds are
+`LineRecordCodec.LastStart`, length `LineRecordCodec.LastBytes`). A print file's WRITE ADVANCING arm and a LINAGE file's margins and form feeds are
 appends. The byte-order mark of a UTF-8 line sequential file (DOC-A.1-115) is written at creation and is part of the before
 file or lies below L, never inside a record. Nothing in the journal is organization-specific but the ordinal a record names
 (a line's ordinal is its line number, as `_readOrdinal` counts it), which is why one journal serves the three framings and the
@@ -3426,7 +3426,7 @@ recorded in docs/CONFORMANCE.md beside DOC-A.1-75.
 #### 2.2.3 The sequential frame index — bounded memory for the backward READ and a count that stores nothing (kb/Work PB3350)
 
 ⛔ **STATUS.** IMPLEMENTED (kb/Work PB3350, in the SORT and file I/O campaign PB3353; designed 2026-10-19 by the Mythos lane,
-PB3426) in `IO/FrameIndex.cs`, `RecordFraming.CountFrames` and `SequentialConnector._frameIndex`. It replaced
+PB3426) in `IO/FrameIndex.cs`, `RecordFraming.CountFrames` and the RECORD VARYING record form's index (`VaryingRecordCodec`, `IO/RecordCodec.cs`). It replaced
 `RecordFraming.FrameStarts`' `List<long>` — one offset per frame of a RECORD VARYING file, kept for the life of the OPEN by
 `SequentialConnector._varyingStarts` and built in full only to be counted by `CountRecords` — with one walk that yields a
 COUNT and a SPARSE index, so no consumer holds O(records) memory. The members: `FrameIndex.Observe` (the forward walk feeds
@@ -3791,5 +3791,8 @@ Each step is a commit with its own DEVLOG entry and a guard-fast/greenfield-suit
 5. **`Values/` nesting:** ACCEPTED — `Values/{Numeric,Text,Tables}/` landed.
 6. **Sequential connector split:** line- and record-sequential stay in one `SequentialConnector` (the shared
    position/framing state); the LINAGE logical page is its own type, `LinageControl`, which the connector owns and which
-   moves the device only through the connector's travel primitives (kb/Work PB2306; DESIGN-architecture-review §8.3,
-   whose RecordCodec step is the next split of the record forms).
+   moves the device only through the connector's travel primitives, and the record forms of the read channel are
+   `RecordCodec` (`IO/RecordCodec.cs`: a line, a RECORD VARYING frame, a fixed block, one class each, chosen from the
+   organization first and the RECORD VARYING clause second), which owns the walk of one physical record, the read
+   position, the REWRITE anchors and the record count, holds no reader and sets no status (kb/Work PB2306;
+   DESIGN-architecture-review §8.3).
