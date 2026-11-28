@@ -1,4 +1,4 @@
-## The image codec group: nine PB1754 review findings fixed at their roots
+## Entry 4103 — 2026-11-28 11:22 PST — The image codec group: nine PB1754 review findings fixed at their roots
 
 Wave 20262184 group E took nine R2 findings of the PB1754 architecture review, all in or around the data-division image
 codec, and fixed each where its rule belongs. Every note was re-probed on this branch's build first.
@@ -74,3 +74,4 @@ composer, one recipe, one table). Gate runs 000001 and 000002 were RED on two au
 belongs on their classes, and the citation baseline had to shrink by the one entry the enum's move resolved. Run
 000003-20261128T185809Z: `=== BUILD-LOCAL GATE: GREEN — Conformance 29,572/29,572 ran · Unit 43,121/43,121 ran ·
 RepoDrift 260/260 ran · Characterization 37/37 ran (skipped 0) ... ===`.
+
