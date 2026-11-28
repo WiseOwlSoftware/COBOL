@@ -555,10 +555,8 @@ public sealed class Frontend
         // The debugging lines that stay SOURCE: the region lines blanked on the way (their marker is gone from the final
         // stream) and the final stream's own (kb/Work PB2490).
         var sourceDebuggingLines = new List<IToken>();
-        var misplacedDebuggingLines = new List<IToken>();   // the final stream's own (§1985:VI.7.3)
-        var hiddenDebuggingLines = new List<IToken>();      // the final stream's debugging lines that are comment (§1985:VI.7.3, kb/Work PB5990)
-        var commentLines = new HashSet<int>();   // the text lines the final stream makes comment (kb/Work PB5588)
-        var hiddenDebuggingSections = new List<IToken>();   // the final stream's USE FOR DEBUGGING sections made comment (kb/Work PB5986)
+        // The final stream's reading (kb/Work PB6243): each lex attempt's replaces the last, so nothing of a discarded lex survives.
+        var reading = DebuggingLineReading.None;
         LexerErrorListener lexErrors = null!;
         // Where the final lexer met each inline comment, for the source listing only (kb/Work PB5949).
         List<(int Line, int Column)>? commentStarts = null;
@@ -571,15 +569,10 @@ public sealed class Frontend
             errors: () => lexErrors = new LexerErrorListener(),
             debuggingLines: (lexed, lexedText) =>
             {
-                var streamSourceLines = new List<IToken>();
-                misplacedDebuggingLines.Clear();
-                hiddenDebuggingLines.Clear();
-                commentLines.Clear();
-                hiddenDebuggingSections.Clear();
-                if (DebuggingLineRewriter.Rewrite(lexed, streamSourceLines, misplacedDebuggingLines, debuggingSectionsAreComments,
-                        commentLines: commentLines, hiddenLines: hiddenDebuggingLines, hiddenSections: hiddenDebuggingSections) is not { } sourceRegionLine)
+                reading = DebuggingLineRewriter.Rewrite(lexed, debuggingSectionsAreComments);
+                if (reading.FirstSourceRegionLine is not { } sourceRegionLine)
                 {
-                    sourceDebuggingLines.AddRange(streamSourceLines);
+                    sourceDebuggingLines.AddRange(reading.SourceLines);
                     return null;
                 }
                 sourceDebuggingLines.Add(sourceRegionLine);
@@ -591,14 +584,14 @@ public sealed class Frontend
         // parse or bind sees it, so the one place that knows of it says so (kb/Work PB5986).
         // The header's RESULTANT position goes through the map's one conversion: a fixed-form resultant line has lost the sequence
         // and indicator areas, so its raw column is not the physical one (kb/Work PB5986, review R1-1).
-        if (hiddenDebuggingSections.Count > 0 && LineMap.Origin(hiddenDebuggingSections[0].Line) is not null)
+        if (reading.HiddenSections is [var hiddenSection, ..] && LineMap.Origin(hiddenSection.Line) is not null)
         {
-            var hiddenAt = LineMap.Locate(hiddenDebuggingSections[0].Line, hiddenDebuggingSections[0].Column, sourcePath);
+            var hiddenAt = LineMap.Locate(hiddenSection.Line, hiddenSection.Column, sourcePath);
             gates.OnHiddenDebuggingSection(hiddenAt.FileName, hiddenAt.Line + 1, hiddenAt.Column);
         }
         // The COBOL-85 `*>` gate reports after this stage (Parse), yet its error keeps the binder from running like any prior
         // error, so the word-character screen below must know of it now (kb/Work PB5588, review R1-1).
-        priorErrors |= gates.HasProgramTextFloatingComment(commentLines);
+        priorErrors |= gates.HasProgramTextFloatingComment(reading.CommentLines);
         // Only the LAST lexer's errors describe the text the parse reads (kb/Work PB4233): an earlier one lexed a debugging
         // line's carrier this loop has since blanked.
         lexErrors.ReportInto(diagnostics, sourcePath, LineMap);
@@ -679,13 +672,13 @@ public sealed class Frontend
         // carry the facility as obsolete or not at all (docs/CONFORMANCE.md D-DEBUG).
         if (DialectLevel < 2002)
         {
-            ReportMisplacedDebuggingLines(misplacedDebuggingLines, diagnostics, sourcePath);
+            ReportMisplacedDebuggingLines(reading.MisplacedLines, diagnostics, sourcePath);
             if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any)
                 ReportDebuggingLinesBreakingTheProgram(tokens.GetTokens(), sourceDebuggingLines, retypes, edition, cobolWordsMap,
                     sourcePath, areas, diagnostics);
-            if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any && hiddenDebuggingLines.Count > 0)
+            if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any && reading.HiddenLines.Count > 0)
                 ReportDebuggingLinesBreakingTheProgramAsSource(text, sourceDebuggingLines,
-                    hiddenDebuggingLines.Where(h => misplacedDebuggingLines.All(m => m.Line != h.Line)).ToList(), retypes, edition,
+                    reading.HiddenLines.Where(h => reading.MisplacedLines.All(m => m.Line != h.Line)).ToList(), retypes, edition,
                     cobolWordsMap, sourcePath, areas, diagnostics);
         }
 
@@ -694,12 +687,12 @@ public sealed class Frontend
         var textClasses = commentStarts is null ? null
             : SourceTextClassifier.Classify(tokens.GetTokens(), tree, commentStarts, text, edition.Year,
                 ReservedWordSet.Compose(cobolWordsMap));
-        return (tree, parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any, sourceDebuggingLines, commentLines, textClasses);
+        return (tree, parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any, sourceDebuggingLines, reading.CommentLines, textClasses);
     }
 
     /// <summary>§1985:VI.7.3: "A debugging line is only permitted in the separately compiled program after the OBJECT-COMPUTER
     /// paragraph." Each line <see cref="DebuggingLineRewriter.Rewrite"/> found before it is COBOL7060, at the line.</summary>
-    private void ReportMisplacedDebuggingLines(List<IToken> misplaced, DiagnosticBag diagnostics, string sourcePath)
+    private void ReportMisplacedDebuggingLines(IReadOnlyList<IToken> misplaced, DiagnosticBag diagnostics, string sourcePath)
     {
         var descriptor = Editions.Diagnostics.DiagnosticCatalog.DebuggingLineBeforeObjectComputer;
         foreach (var marker in misplaced)
@@ -785,8 +778,7 @@ public sealed class Frontend
         var (asSource, _) = CobolTokenStream.Prepare(asSourceText, edition, retypes, () => lexErrors,
             (lexed, _) =>
             {
-                DebuggingLineRewriter.Rewrite(lexed,
-                    debuggingSectionsAreComments: ConstructRegistry.IsAvailable(edition, Constructs.UseForDebuggingRemoved2002));
+                DebuggingLineRewriter.Rewrite(lexed, ConstructRegistry.IsAvailable(edition, Constructs.UseForDebuggingRemoved2002));
                 return null;
             },
             rewriteZero: true, CobolTokenStream.Retype.WholeText);

@@ -30,7 +30,7 @@ public static class MarginRCutScreen
     /// <summary>The warnings for every token of <paramref name="tokens"/> that ends at margin R with cut text right after it,
     /// except on a line <paramref name="reported"/> already holds a COBOL5788 for: the syntax-error note names that cut, and
     /// one cut is named once. In source order.</summary>
-    public static List<Diagnostic> Warnings(IEnumerable<IToken> tokens, IParseTree tree, IMarginRCutLocator cuts, IReadOnlyList<Diagnostic> reported, EditionInfo edition)
+    public static IReadOnlyList<Diagnostic> Warnings(IEnumerable<IToken> tokens, IParseTree tree, IMarginRCutLocator cuts, IReadOnlyList<Diagnostic> reported, EditionInfo edition)
     {
         var warnings = new List<Diagnostic>();
         var commentEntries = CommentEntryTokens.Of(tree);
