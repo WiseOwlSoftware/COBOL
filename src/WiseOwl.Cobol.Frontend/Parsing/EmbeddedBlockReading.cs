@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -136,25 +137,24 @@ public sealed class EmbeddedBlockReading
         => token.Type == CobolKeywordTokens.IdentifierType
            || CobolKeywordTokens.TryTokenType(token.Text, out int type) && type == token.Type;
 
-    /// <summary>The message of COBOL5818 for a closed block, or of COBOL5842 for an unterminated one, of
-    /// <paramref name="language"/>, the separator period cited in the rule of <paramref name="edition"/>.</summary>
-    private static string Message(string language, bool closed, EditionInfo edition)
+    /// <summary>COBOL5818 for a closed block, or COBOL5842 for an unterminated one, of <paramref name="language"/>, at
+    /// <paramref name="exec"/>, the separator period cited in the rule of <paramref name="edition"/>.</summary>
+    private static ScreenViolation Violation(IToken exec, string language, bool closed, EditionInfo edition)
         => closed
-            ? $"[{Diagnostics.DiagnosticDescriptors.COBOL5818.Code}] EXEC {language}: ISO/IEC 1989 defines no EXEC construct. "
+            ? new(exec, DiagnosticCatalog.EmbeddedPrecompilerBlock, $"EXEC {language}: ISO/IEC 1989 defines no EXEC construct. "
               + $"The text through END-EXEC is an embedded {language} block, the input of a precompiler that translates it to "
               + "COBOL before compilation (ISO §2023:4.2.14), and this implementation has no precompiler. Run the source through "
-              + "the precompiler first and compile the COBOL it writes."
-            : $"[{Diagnostics.DiagnosticDescriptors.COBOL5842.Code}] EXEC {language}: the embedded {language} block has no "
+              + "the precompiler first and compile the COBOL it writes.")
+            : new(exec, DiagnosticCatalog.UnterminatedEmbeddedBlock, $"EXEC {language}: the embedded {language} block has no "
               + $"END-EXEC. The separator period that ends the sentence ({edition.CiteRule("§1985:IV.4.2.1 SR3", "§2023:8.3.5 rule 3")}) comes first, so the block is taken "
-              + "through the text before that period. Write END-EXEC after the block's text and before that period.";
+              + "through the text before that period. Write END-EXEC after the block's text and before that period.");
 
     /// <summary>Does the source hold a block? Then it does not parse, whatever the parse's own syntax errors.</summary>
     public bool Any => _blocks.Count > 0;
 
-    /// <summary>Report each block once, at its EXEC, in source order, through <paramref name="report"/> (the token and the
-    /// message, the shape of a syntax error).</summary>
-    public void Report(Action<IToken, string> report, EditionInfo edition)
+    /// <summary>Report each block once, at its EXEC, in source order, through <paramref name="report"/>.</summary>
+    public void Report(Action<ScreenViolation> report, EditionInfo edition)
     {
-        foreach (var (exec, language, closed) in _blocks) report(exec, Message(language, closed, edition));
+        foreach (var (exec, language, closed) in _blocks) report(Violation(exec, language, closed, edition));
     }
 }
