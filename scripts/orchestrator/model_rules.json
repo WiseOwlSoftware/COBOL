@@ -335,6 +335,38 @@
           "agents": 102,
           "measured": "2026-11-27",
           "source": "r2_cost.py --measure batch-1g over its one Workflow run wf_1c714dc4-53e (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1g/cost-record.json, 2026-11-27)"
+        },
+        {
+          "batch": "1h",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 84505,
+          "findings": 79,
+          "verdicts": 237,
+          "nulls": 0,
+          "finder_tokens": 6887611,
+          "skeptic_tokens": 4337844,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 102,
+          "measured": "2026-11-28",
+          "source": "r2_cost.py --measure batch-1h over its one Workflow run wf_ef630014-531 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1h/cost-record.json, 2026-11-28)"
+        },
+        {
+          "batch": "1i",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 54805,
+          "findings": 43,
+          "verdicts": 129,
+          "nulls": 0,
+          "finder_tokens": 4818997,
+          "skeptic_tokens": 2435367,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 62,
+          "measured": "2026-11-28",
+          "source": "r2_cost.py --measure batch-1i over its one Workflow run wf_8ff9a0a2-b6e (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1i/cost-record.json, 2026-11-28)"
         }
       ]
     },
