@@ -1,4 +1,4 @@
-## COBOL 2014 judges a user-defined word by its own Annex B (PB6221)
+## Entry 4111 — 2026-11-28 15:08 PST — COBOL 2014 judges a user-defined word by its own Annex B (PB6221)
 
 `Edition2014` in `CobolCharacterRepertoire` was 2023's Annex B.3 with Annex E reversed. The reversal kept U+00B5 and the
 other special characters of 2014's Annex B in the `NotFirst` class, so a word ending in one (`01 Xµ`) compiled at
@@ -12,3 +12,4 @@ characters `Medial` and the rest `Anywhere`, as `Edition2002` does (PB5702). The
 spec text, every position to GR4b, and the 2014 repertoire to 2023's Annex E reversed (an independent derivation).
 Goldens: `pb6221-annex-b-special-character-last-in-a-word-2014` and `...-first-in-a-word-2014`, refused at 2014 with
 COBOL2773. No inventory row exists for the rule at 2014, so `closes_rows` stays empty.
+
