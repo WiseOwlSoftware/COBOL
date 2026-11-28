@@ -348,24 +348,16 @@ internal sealed class ObjectClassNames
     /// <summary>The interface's FULL method surface: own prototypes + the INHERITS closure (§2023:9.3.8.2.2), ONE prototype per
     /// method-name. An inherited name cannot also be an own prototype (§2023:11.7.3 SR4b, refused at Build), and a name
     /// inherited from several interfaces presents the prototype every other one conforms to (<see cref="ChooseInheritedPrototype"/>;
-    /// §2023:11.6.3 SR5) — before that pass, and for a name with one prototype, discovery order.</summary>
+    /// §2023:11.6.3 SR5) — before that pass, the nearest (<see cref="OoInterfaceSymbol.InheritedClosure"/>'s order).</summary>
     internal IReadOnlyList<OoMethodSymbol> AllPrototypes(OoInterfaceSymbol iface)
     {
         var surface = new List<OoMethodSymbol>();
         var choice = _conformingChoice.GetValueOrDefault(iface);
         var seen = new HashSet<CobolName>();
-        var stack = new Stack<OoInterfaceSymbol>();
-        var visited = new HashSet<OoInterfaceSymbol>();
-        stack.Push(iface);
-        while (stack.Count > 0)
-        {
-            var i = stack.Pop();
-            if (!visited.Add(i)) continue;
+        foreach (var i in iface.InheritedClosure(includeSelf: true))
             foreach (var m in i.Prototypes)
                 if (NameKeys.Key(m.Name) is var name && seen.Add(name))
                     surface.Add(choice?.GetValueOrDefault(name) ?? m);
-            foreach (var b in i.Inherits) stack.Push(b);
-        }
         return surface;
     }
 
