@@ -11,10 +11,11 @@ namespace WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
 
 /// <summary>The DATA DIVISION emission facade (P7 Step 9l — was <c>Emit/FieldEmitter.cs</c>, split per
 /// DESIGN-codegen-backend §2.5 into <see cref="RecordStructEmitter"/> · <see cref="GroupImageCodec"/> (with its
-/// <see cref="BitImageCodec"/>) · <see cref="ImageInitializer"/> · <see cref="GroupValueSlicer"/> · <see cref="ValueInitializer"/>
-/// over the shared memoized <see cref="PhysicalModel"/>): constructs and WIRES them (they are mutually recursive by design —
-/// a field's Init is a VALUE initializer, a Tier-B backing's seed is an image init, and both walk the
-/// physical model), and forwards the public surface the per-unit emitters consume.</summary>
+/// <see cref="BitImageCodec"/>) · <see cref="ImageInitializer"/> · <see cref="GroupValueSlicer"/> · <see cref="ValueInitializer"/> ·
+/// <see cref="FieldInitializer"/> over the shared memoized, declaration-only <see cref="PhysicalModel"/>): constructs them in
+/// dependency order, each dependency a constructor parameter (kb/Work PB6279: the layout no longer carries a field's
+/// initializer, so nothing is wired back after construction), and forwards the public surface the per-unit emitters
+/// consume.</summary>
 internal sealed class DataEmitter
 {
     private readonly RecordStructEmitter _structs;
@@ -27,15 +28,15 @@ internal sealed class DataEmitter
         _ctx = ctx;
         var phys = new PhysicalModel(ctx);
         PhysicalModel.Observer.Value?.Invoke(phys);
+        // In dependency order, every dependency a constructor parameter (kb/Work PB6279): the declaration-only layout, the
+        // VALUE recipe, the image initializer over it, the group-area slicer, and the field initializer above them all.
         _values = new ValueInitializer(ctx);
-        var slicer = new GroupValueSlicer(ctx, phys);
         _images = new ImageInitializer(ctx, _values);
-        phys.Values = _values;
-        phys.Images = _images;
-        _values.Slicer = slicer;
+        var slicer = new GroupValueSlicer(ctx, _images);
+        var fields = new FieldInitializer(phys, _values, _images, slicer);
         var codec = new GroupImageCodec(phys);
         GroupImageCodec.Observer.Value?.Invoke(codec);
-        _structs = new RecordStructEmitter(ctx, phys, codec, _images, _values);
+        _structs = new RecordStructEmitter(ctx, phys, codec, _images, fields);
     }
 
     /// <summary>Emit every WORKING-STORAGE / FILE-SECTION type, profile, index field, and root field.</summary>

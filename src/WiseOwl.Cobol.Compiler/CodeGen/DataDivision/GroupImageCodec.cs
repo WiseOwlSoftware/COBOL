@@ -244,8 +244,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
     /// group's own classification, so unmemoized one call at nesting depth D classified 2^(D+1)-1 groups, and the
     /// emitter asks it again per group of the chain (a 23-level chain took 93 s to compile). Every input is a fact of
     /// the DECLARATION (the physical children's names, widths, bit runs and leaf classifications, and the members'
-    /// flags), never a <see cref="PhysicalModel.Physical.Init"/>, which no consumer of a part reads, so one entry per
-    /// group is exact. <see cref="VarPartsBuilds"/> counts the work the memo bounds.</para></summary>
+    /// flags; the layout carries no initializer since kb/Work PB6279), so one entry per group is exact. <see cref="VarPartsBuilds"/> counts the work the memo bounds.</para></summary>
     private IReadOnlyList<VarPart> VarParts(DataItem group)
     {
         if (_varParts.TryGetValue(group, out var cached)) return cached;
