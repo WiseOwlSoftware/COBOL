@@ -5,7 +5,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB6329 review R1-1, the multi-use twin of pb6329-evaluate-sign-index-name-subject: two sign arms make the subject a
-      *> 14.9.13.3 GR3 intermediate, and the screen must still judge the index-name as written.
+      *> 14.9.13.4 GR3 intermediate, and the screen must still judge the index-name as written.
       *> `EVALUATE IX WHEN POSITIVE` is `IX IS POSITIVE` (14.9.13.3 SR8), whose operand is an arithmetic expression
       *> (8.8.4.7.3 SR1). An index-name may be specified only as a subscript, in the VARYING phrase of a PERFORM or
       *> SEARCH, in SET, or as an operand in a relation condition (13.18.38.3 SR7), none an arithmetic expression,
