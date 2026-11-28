@@ -13,6 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// prefix exists only because <c>CobolErrorStrategy</c> reaches a listener through ANTLR's string message; no other
 /// front-end file writes one, and nothing forges a syntax error by calling <c>SyntaxError</c> itself.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class ScreenReportingDriftTests
 {
     private static IEnumerable<(string File, string Text)> FrontendSources()
