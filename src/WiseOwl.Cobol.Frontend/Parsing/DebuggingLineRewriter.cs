@@ -52,33 +52,16 @@ public static class DebuggingLineRewriter
     /// <c>WITH DEBUGGING MODE</c> clause. Byte-identical (no token touched) when the text holds no debugging line.
     /// Must run before every other rewriter and every reader of the token list, and after
     /// <see cref="CommonTokenStream.Fill"/>.
-    /// <para>Returns the first debugging line INSIDE A PICTURE OR SUBSCRIPT REGION that is source — the lexer skipped
-    /// its text, so the caller must blank its carrier and lex again (<see cref="WithCarriersBlanked"/>), then call this
-    /// again — or <see langword="null"/> when there is none, which is when the token stream is final.</para>
-    /// <para>When <paramref name="sourceLines"/> is given, the marker of every other debugging line the stream keeps as
-    /// SOURCE is added to it (kb/Work PB2490): the lines the caller may still have to diagnose, because a source line is
-    /// not a comment line and the logical conversion passed it over as one. The list is that of THIS stream — the final
-    /// one's is complete apart from the region lines the caller blanked on the way.</para>
-    /// <para>When <paramref name="hiddenLines"/> is given, the marker of every debugging line this pass makes COMMENT is added to it
-    /// (kb/Work PB5990): the lines of a unit without the mode, which the caller reads as source once more to show the program they
-    /// would form (§1985:VI.7.3, "with or without"). Region lines are among them; <see cref="WithCarriersBlanked"/> turns any marker into source text.</para>
-    /// <para>When <paramref name="commentLines"/> is given, the line of the text (the lexer's, 1-based) of every line this pass
-    /// makes comment is added to it (kb/Work PB5588): each hidden debugging line, and each line of a hidden debugging section,
-    /// "compiled as if they were comment lines" (§1985:VI.4.3.4 GR5, §1985:XV.2.1.3 GR2). The lexer skips a floating comment, so
-    /// no token says what a comment line held; a reader of the TEXT that must not judge a comment line (the COBOL-85 gate of
-    /// <c>*&gt;</c>, <c>SurvivingFloatingComments</c>) asks this set, the one place that decides it.</para>
-    /// <para>When <paramref name="hiddenSections"/> is given, the header token of every USE FOR DEBUGGING section this pass makes comment is
-    /// added to it, so the caller can still say the program holds one: a comment-treated section is an element the obsolete Debug module
-    /// has (§1985:p.XVII-86 (obsolete list item 18)), and the warning mechanism of §1985:I.1.5.2.3 indicates its use whether or not the mode compiles it.</para></summary>
-    public static IToken? Rewrite(CommonTokenStream tokenStream, List<IToken>? sourceLines = null, List<IToken>? misplacedLines = null,
-        bool debuggingSectionsAreComments = false, HashSet<int>? commentLines = null, List<IToken>? hiddenLines = null,
-        List<IToken>? hiddenSections = null)
+    /// <para>Returns what this pass read of THIS stream, built fresh per call (<see cref="DebuggingLineReading"/>, kb/Work
+    /// PB6243), so a caller that lexes again replaces one reading with the next and no marker of a discarded lex survives.</para></summary>
+    public static DebuggingLineReading Rewrite(CommonTokenStream tokenStream, bool debuggingSectionsAreComments = false)
     {
         tokenStream.Fill();
         var tokens = tokenStream.GetTokens();
-        if (tokens is null) return null;
+        if (tokens is null) return DebuggingLineReading.None;
         var lines = DebugLines(tokens);
-        if (lines.Count == 0 && !(debuggingSectionsAreComments && tokens.Any(t => t.Type == CobolLexer.DEBUGGING))) return null;
+        if (lines.Count == 0 && !(debuggingSectionsAreComments && tokens.Any(t => t.Type == CobolLexer.DEBUGGING)))
+            return DebuggingLineReading.None;
 
         var visible = VisibleIndices(tokens, lines);
         var units = new Stack<UnitFrame>();
@@ -86,8 +69,9 @@ public static class DebuggingLineRewriter
         var kept = new List<int>();                          // the region lines that are source (token indices)
         var misplaced = new List<int>();                     // the lines that stand where no debugging line may (token indices)
         var keptSource = new List<int>();                    // the other lines that are source (token indices)
-        var comment = commentLines ?? [];                    // the text lines this pass makes comment
+        var comment = new HashSet<int>();                    // the text lines this pass makes comment
         var hidden = new List<int>();                        // the lines that are comment (token indices)
+        var hiddenSections = new List<IToken>();             // the USE FOR DEBUGGING section headers this pass makes comment
         int nextLine = 0;
         for (int v = 0; v < visible.Count; v++)
         {
@@ -129,14 +113,17 @@ public static class DebuggingLineRewriter
         while (units.Count > 0) Resolve(tokens, units.Pop(), kept, keptSource, misplaced, comment, hidden, hiddenSections);
         Resolve(tokens, outside, kept, keptSource, misplaced, comment, hidden, hiddenSections);
         tokenStream.Seek(0);
-        sourceLines?.AddRange(keptSource.Select(i => tokens[i]));
-        misplacedLines?.AddRange(misplaced.Order().Select(i => tokens[i]));
-        hiddenLines?.AddRange(hidden.Order().Select(i => tokens[i]));
-        return kept.Count == 0 ? null : tokens[kept.Min()];
+        return new DebuggingLineReading(
+            kept.Count == 0 ? null : tokens[kept.Min()],
+            [.. keptSource.Select(i => tokens[i])],
+            [.. misplaced.Order().Select(i => tokens[i])],
+            comment,
+            [.. hidden.Order().Select(i => tokens[i])],
+            hiddenSections);
     }
 
     /// <summary>The text with the carrier of every one of <paramref name="lines"/> (a <see cref="CobolLexer.DEBUG_LINE_IN_REGION"/>
-    /// marker <see cref="Rewrite"/> returned, or any <see cref="CobolLexer.DEBUG_LINE"/> marker it kept or hid) replaced by as many
+    /// marker <see cref="Rewrite"/> read as <see cref="DebuggingLineReading.FirstSourceRegionLine"/>, or any <see cref="CobolLexer.DEBUG_LINE"/> marker it kept or hid) replaced by as many
     /// spaces, so each line becomes plain source at the same columns and every line, column and offset is unchanged. A marker's
     /// text starts with the carrier. A carrier already blank is left as it stands: <paramref name="text"/> may be one this method
     /// has already worked on.</summary>
@@ -297,12 +284,12 @@ public static class DebuggingLineRewriter
     }
 
     private static void Resolve(IList<IToken> tokens, UnitFrame unit, List<int> keptRegionLines, List<int> keptSourceLines,
-        List<int> misplacedLines, HashSet<int> commentLines, List<int> hiddenLines, List<IToken>? hiddenSections)
+        List<int> misplacedLines, HashSet<int> commentLines, List<int> hiddenLines, List<IToken> hiddenSections)
     {
         if (!unit.Mode)
             foreach (var (first, last, lastLine, isSection) in unit.DebuggingSections)
             {
-                if (isSection) hiddenSections?.Add(tokens[first]);
+                if (isSection) hiddenSections.Add(tokens[first]);
                 for (int i = first; i <= last; i++)
                     if (tokens[i].Channel == TokenConstants.DefaultChannel && tokens[i].Type != TokenConstants.EOF)
                         tokens[i] = new CommonToken(tokens[i]) { Channel = CobolLexer.ABSENT_DEBUG_LINE };
@@ -367,4 +354,39 @@ public static class DebuggingLineRewriter
         /// <summary>The USE FOR DEBUGGING sections of the unit (token extents), comment text when the unit has no mode.</summary>
         public List<HiddenSection> DebuggingSections { get; } = [];
     }
+}
+
+/// <summary>⛔ WHAT ONE DEBUGGING-LINE PASS READ OF ONE TOKEN STREAM (<see cref="DebuggingLineRewriter.Rewrite"/>; kb/Work PB6243),
+/// one immutable value built fresh per call, so each lex attempt's reading replaces the last and no caller clears a collector.
+/// <para><paramref name="FirstSourceRegionLine"/>: the first debugging line INSIDE A PICTURE OR SUBSCRIPT REGION that is source —
+/// the lexer skipped its text, so the caller must blank its carrier and lex again
+/// (<see cref="DebuggingLineRewriter.WithCarriersBlanked"/>), then read again — or <see langword="null"/> when there is none,
+/// which is when the token stream is final.</para>
+/// <para><paramref name="SourceLines"/>: the marker of every other debugging line the stream keeps as SOURCE (kb/Work PB2490): the
+/// lines the caller may still have to diagnose, because a source line is not a comment line and the logical conversion passed it
+/// over as one. They are THIS stream's — the final one's are complete apart from the region lines the caller blanked on the way.</para>
+/// <para><paramref name="MisplacedLines"/>: the lines that stand where no debugging line may (§1985:VI.7.3), in source order.</para>
+/// <para><paramref name="CommentLines"/>: the line of the text (the lexer's, 1-based) of every line this pass makes comment (kb/Work
+/// PB5588): each hidden debugging line, and each line of a hidden debugging section, "compiled as if they were comment lines"
+/// (§1985:VI.4.3.4 GR5, §1985:XV.2.1.3 GR2). The lexer skips a floating comment, so no token says what a comment line held; a
+/// reader of the TEXT that must not judge a comment line (the COBOL-85 gate of <c>*&gt;</c>, <c>SurvivingFloatingComments</c>)
+/// asks this set, the one place that decides it.</para>
+/// <para><paramref name="HiddenLines"/>: the marker of every debugging line this pass makes COMMENT (kb/Work PB5990): the lines of a
+/// unit without the mode, which the caller reads as source once more to show the program they would form (§1985:VI.7.3, "with or
+/// without"). Region lines are among them; <see cref="DebuggingLineRewriter.WithCarriersBlanked"/> turns any marker into source
+/// text.</para>
+/// <para><paramref name="HiddenSections"/>: the header token of every USE FOR DEBUGGING section this pass makes comment, so the
+/// caller can still say the program holds one: a comment-treated section is an element the obsolete Debug module has
+/// (§1985:p.XVII-86 (obsolete list item 18)), and the warning mechanism of §1985:I.1.5.2.3 indicates its use whether or not the
+/// mode compiles it.</para></summary>
+public sealed record DebuggingLineReading(
+    IToken? FirstSourceRegionLine,
+    IReadOnlyList<IToken> SourceLines,
+    IReadOnlyList<IToken> MisplacedLines,
+    IReadOnlySet<int> CommentLines,
+    IReadOnlyList<IToken> HiddenLines,
+    IReadOnlyList<IToken> HiddenSections)
+{
+    /// <summary>The reading of a stream that holds no debugging line (and, where sections are comments, no debugging section).</summary>
+    public static DebuggingLineReading None { get; } = new(null, [], [], new HashSet<int>(), [], []);
 }
