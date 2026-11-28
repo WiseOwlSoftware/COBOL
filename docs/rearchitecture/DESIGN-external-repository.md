@@ -2216,7 +2216,7 @@ guarded on both sides of the boundary, each by a recorded version and a fixture 
   branch's own bump and lets the test measure the merged tree (`abi_pin.py bump`, `repin` or `settle`) — a hash is a property
   of the merged tree no branch measured, and `RuntimeAbiPinDriftTests` is red on a wrong resolution.
 - **The compiler side — the call ABI.** The crossing of each boundary item is a COMPILER decision: its crossing arm
-  and carrier type (`CallEmitter.CrossingOf`, `ProgramEmitter.FormalCrossing`/`FormalCarrierType`), the
+  and carrier type (`ActivationCrossing.Of`, `ProgramEmitter.FormalCarrierType`), the
   `NumProfile`/width it registers (`CallEmitter.RegisteredFormal`, `RegisteredReturning`) and the BY VALUE landing
   (`LandForFormal`'s arguments). A compiler-only change there keeps the runtime's hash and major and still makes a new
   caller and an old callee disagree. So the runtime declares `RuntimeAbi.CallAbi`, an integer naming the boundary
@@ -2408,7 +2408,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   Decode(Of(definition)))` holds, and `Same` against the in-group bound pair agrees (landed:
   `RepositoryRoundTripCorpusTests.PrototypeDefinitionPairs`, over the one enumeration `RepositoryRoundTripCorpusTests.Corpus`).
 - **Boundary layout:** a fixture of (usage, picture, group shape) rows covering every byte form, width and crossing
-  arm is rendered by BOTH halves of the boundary — the compiler's `CrossingOf` / `FormalCrossing` arm,
+  arm is rendered by BOTH halves of the boundary — the compiler's `ActivationCrossing.Of` arm,
   `FormalCarrierType`, `RegisteredFormal`/`RegisteredReturning` profile and width, and the runtime codecs' image of a
   sample value; its hash is pinned beside `RuntimeAbi.CallAbi` and the runtime's major version, and the test fails
   when the hash changes without the matching bump (a compiler-side change → `CallAbi`; a codec change → the major,
