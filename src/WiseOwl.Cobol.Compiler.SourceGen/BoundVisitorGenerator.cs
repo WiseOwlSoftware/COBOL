@@ -44,7 +44,20 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         "    " + GeneratedCodeLine +
         "    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]\n" +
         "    internal sealed class " + AttrSimpleName + " : global::System.Attribute { }\n" +
+        "}\n" +
+        "namespace " + ModelAttrNamespace + "\n" +
+        "{\n" +
+        "    /// <summary>Marks a base type of the OPERAND MODEL outside the bound namespace (a place, an access path, a position):\n" +
+        "    /// the generated BoundOperandWalk reads the state of it and of every type deriving from it, as it reads every type of\n" +
+        "    /// the bound namespace.</summary>\n" +
+        "    " + GeneratedCodeLine +
+        "    [global::System.AttributeUsage(global::System.AttributeTargets.Class | global::System.AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]\n" +
+        "    internal sealed class " + ModelAttrSimpleName + " : global::System.Attribute { }\n" +
         "}\n";
+
+    private const string ModelAttrSimpleName = "OperandModelAttribute";
+    private const string ModelAttrNamespace = "WiseOwl.Cobol.Compiler.Binding.Model";
+    private const string ModelAttrFullName = ModelAttrNamespace + "." + ModelAttrSimpleName;
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
@@ -132,6 +145,9 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         // The statement's OWN value parts (fix-queue PB26) — the same completeness-by-construction technique
         // applied to the expression/operand/condition side of a statement instead of its nested statements.
         EmitOwnValueParts(sb, roots, allTypes);
+        // The state every node of the operand model holds (kb/Work PB6224): the walk a reference policy reads
+        // (BoundReferences), so no consumer reads the tree's fields by reflection.
+        EmitOperandWalk(sb, compilation, roots, allTypes);
         return sb.ToString();
     }
 
@@ -292,6 +308,239 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         }
     }
 
+    /// <summary>
+    /// Emit <c>BoundOperandWalk</c> (kb/Work PB6224; DESIGN-architecture-review §8.5 (b)): the STATE every type of the operand
+    /// model holds, handed one value at a time to a caller's policy. The operand model is every type of the bound namespace and
+    /// every type deriving from one marked <c>[OperandModel]</c> (a place, an access path, an access segment, a position, a
+    /// window coding, a current occurrence count, an offset term); the walk covers the ones reachable from the bound tree's
+    /// nodes and those bases through the state they hold, so a helper type that holds no tree (a binder, a visitor) is no case.
+    /// <para><b>What a node's state is.</b> Every instance field over the whole base chain, derived type first, in declaration
+    /// order — an auto-property's compiler-generated backing field included, read through its property, and a computed property
+    /// never read (it holds no state, so the walk reads state and never derived answers). A field the walk cannot read from
+    /// here (private, or a property whose getter is) and that can hold a model value is an <c>#error</c>, never a silent gap.</para>
+    /// <para><b>The one rule for shapes.</b> A value tuple (or a <c>Nullable</c> of one) is entered element by element; a
+    /// collection (any <c>IEnumerable&lt;T&gt;</c> that is no model type itself, <see cref="TryListElement"/>) element by element;
+    /// a scalar (a primitive, an enum, a string) is never handed over, nor is a value whose declared type no model type is
+    /// assignable to (a data item, a file description, a runtime struct); every other value is handed over with the type its
+    /// position declares, and the caller dispatches on it. Each position's handling is decided here, from the declared types,
+    /// once: nothing at run time asks a value whether it is a tuple or a list.</para>
+    /// <para><c>Manifest</c> lists, for every walked type, each field the walk considered and whether it reads it, so the
+    /// drift test can hold the walk to the runtime's own field list (<c>BoundOperandWalkDriftTests</c>).</para>
+    /// </summary>
+    private static void EmitOperandWalk(StringBuilder sb, Compilation compilation, List<INamedTypeSymbol> roots, List<INamedTypeSymbol> allTypes)
+    {
+        var modelAttr = compilation.GetTypeByMetadataName(ModelAttrFullName);
+        var problems = new List<string>();
+        bool InModel(INamedTypeSymbol t) =>
+            t.ContainingNamespace?.ToDisplayString() == AttrNamespace || CarriesModelAttribute(t, modelAttr);
+        var universe = allTypes.Where(t => IsWalkCandidate(t) && InModel(t)).ToList();
+        var hidden = allTypes.Where(t => !t.IsAbstract && t.TypeKind is TypeKind.Class or TypeKind.Struct && !t.IsStatic
+            && t.CanBeReferencedByName && !t.IsImplicitlyDeclared && !IsAccessible(t) && InModel(t)).ToList();
+        bool IsModelType(ITypeSymbol t) => t is INamedTypeSymbol nt && InModel(nt);
+        bool Reads(ITypeSymbol element) => universe.Any(u => IsAssignableTo(u, element));
+
+        // The leaf types a position of declared type `s` hands over (none for a scalar).
+        IEnumerable<ITypeSymbol> Elements(ITypeSymbol s)
+        {
+            if (IsScalar(s)) yield break;
+            if (NullableOf(s) is { } inner) { foreach (var e in Elements(inner)) yield return e; yield break; }
+            if (s.IsTupleType) { foreach (var f in ((INamedTypeSymbol)s).TupleElements) foreach (var e in Elements(f.Type)) yield return e; yield break; }
+            if (!IsModelType(s) && TryListElement(s, out var elem)) { foreach (var e in Elements(elem)) yield return e; yield break; }
+            if (!IsModelType(s) && s.AllInterfaces.Any(i => i.SpecialType == SpecialType.System_Collections_IEnumerable))
+            {
+                // A collection of another shape: nothing a walk enters can be in it, or it is refused.
+                var sequence = s.AllInterfaces.FirstOrDefault(i => i.OriginalDefinition.SpecialType == SpecialType.System_Collections_Generic_IEnumerable_T);
+                if (sequence is null || Elements(sequence.TypeArguments[0]).ToList().Any(Reads))
+                    problems.Add($"a position of type {s.ToDisplayString()} is a collection of a shape the walk does not read (TryListElement)");
+                yield break;
+            }
+            yield return s;
+        }
+
+        // The walked types: the bound nodes and the marked bases' kinds, then every model type a walked field can hold.
+        var walked = new List<INamedTypeSymbol>();
+        var seen = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+        foreach (var u in universe)
+            if (roots.Any(r => DerivesFrom(u, r)) || CarriesModelAttribute(u, modelAttr))
+                if (seen.Add(u)) walked.Add(u);
+        for (int i = 0; i < walked.Count; i++)
+            foreach (var field in StateFields(walked[i]))
+                foreach (var e in Elements(field.Type).ToList())
+                {
+                    foreach (var u in universe)
+                        if (IsAssignableTo(u, e) && seen.Add(u)) walked.Add(u);
+                    foreach (var h in hidden)
+                        if (IsAssignableTo(h, e))
+                            problems.Add($"{walked[i].Name}.{field.Name} can hold {h.ToDisplayString()}, which the walk cannot name");
+                }
+        walked = walked.OrderBy(t => t.ToDisplayString(), System.StringComparer.Ordinal).ToList();
+
+        var methods = new StringBuilder();
+        var arms = new List<(INamedTypeSymbol Type, int Arm)>();
+        var manifest = new StringBuilder();
+        foreach (var t in walked)
+        {
+            var body = new StringBuilder();
+            int n = 0;
+            var listed = new List<string>();
+            foreach (var field in StateFields(t))
+            {
+                string name = field.AssociatedSymbol is IPropertySymbol p ? p.Name : field.Name;
+                bool read = Elements(field.Type).ToList().Any(Reads);
+                listed.Add($"(\"{name}\", {(read ? "true" : "false")})");
+                if (!read) continue;
+                if (!IsReadable(field))
+                {
+                    problems.Add($"{t.ToDisplayString()}.{name} holds model values and is not readable from the generated walk");
+                    continue;
+                }
+                Deliver(body, "        ", "x." + name, field.Type, ref n);
+            }
+            manifest.Append("        (typeof(").Append(Display(t)).Append("), new (string, bool)[] { ")
+                .Append(string.Join(", ", listed)).Append(" }),\n");
+            if (body.Length == 0) continue;
+            int arm = arms.Count;
+            arms.Add((t, arm));
+            methods.Append("    private static void W").Append(arm)
+                .Append("<TState>(object node, ref TState state, BoundMemberVisitor<TState> visit)\n    {\n")
+                .Append("        var x = (").Append(Display(t)).Append(")node;\n")
+                .Append(body).Append("    }\n\n");
+        }
+
+        void Deliver(StringBuilder b, string indent, string expr, ITypeSymbol s, ref int n)
+        {
+            if (!Elements(s).ToList().Any(Reads)) return;
+            if (NullableOf(s) is { } inner)
+            {
+                string v = "v" + n++;
+                b.Append(indent).Append("if (").Append(expr).Append(" is { } ").Append(v).Append(")\n").Append(indent).Append("{\n");
+                Deliver(b, indent + "    ", v, inner, ref n);
+                b.Append(indent).Append("}\n");
+                return;
+            }
+            if (s.IsTupleType)
+            {
+                var elements = ((INamedTypeSymbol)s).TupleElements;
+                string tv = "t" + n++;
+                b.Append(indent).Append("{\n").Append(indent).Append("    var ").Append(tv).Append(" = ").Append(expr).Append(";\n");
+                for (int k = 0; k < elements.Length; k++)
+                    Deliver(b, indent + "    ", tv + ".Item" + (k + 1), elements[k].Type, ref n);
+                b.Append(indent).Append("}\n");
+                return;
+            }
+            if (!IsModelType(s) && TryListElement(s, out var elem))
+            {
+                string l = "l" + n++, e = "e" + n++;
+                b.Append(indent).Append("if (").Append(expr).Append(" is { } ").Append(l).Append(")\n");
+                if (s is INamedTypeSymbol { IsGenericType: true } g
+                    && g.OriginalDefinition.ToDisplayString() == "System.Collections.Generic.IReadOnlyList<T>")
+                {
+                    string k = "k" + n++;
+                    b.Append(indent).Append("    for (int ").Append(k).Append(" = 0; ").Append(k).Append(" < ").Append(l).Append(".Count; ").Append(k).Append("++)\n")
+                        .Append(indent).Append("    {\n").Append(indent).Append("        var ").Append(e).Append(" = ").Append(l).Append('[').Append(k).Append("];\n");
+                }
+                else
+                    b.Append(indent).Append("    foreach (var ").Append(e).Append(" in ").Append(l).Append(")\n").Append(indent).Append("    {\n");
+                Deliver(b, indent + "        ", e, elem, ref n);
+                b.Append(indent).Append("    }\n");
+                return;
+            }
+            string leaf = "v" + n++;
+            b.Append(indent).Append("if (").Append(expr).Append(" is { } ").Append(leaf).Append(") visit(").Append(leaf)
+                .Append(", typeof(").Append(Display(s)).Append("), ref state);\n");
+        }
+
+        sb.Append("\n/// <summary>Hands one value of a node's state to the policy walking it: the value and the type its position declares.</summary>\n");
+        sb.Append(GeneratedCodeLine).Append("internal delegate void BoundMemberVisitor<TState>(object value, global::System.Type declared, ref TState state);\n\n");
+        sb.Append("/// <summary>⛔ THE STATE OF EVERY NODE OF THE OPERAND MODEL, generated (kb/Work PB6224): see BoundVisitorGenerator.EmitOperandWalk.</summary>\n");
+        sb.Append(GeneratedCodeLine).Append("internal static class BoundOperandWalk\n{\n");
+        foreach (var problem in problems.Distinct())
+            sb.Append("#error BoundOperandWalk: ").Append(problem.Replace('\n', ' ')).Append('\n');
+        sb.Append("    private static readonly global::System.Collections.Frozen.FrozenDictionary<global::System.Type, int> s_arms =\n");
+        sb.Append("        global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.Dictionary<global::System.Type, int>\n        {\n");
+        foreach (var (type, arm) in arms)
+            sb.Append("            [typeof(").Append(Display(type)).Append(")] = ").Append(arm).Append(",\n");
+        sb.Append("        });\n\n");
+        sb.Append("    /// <summary>Hand each value <paramref name=\"node\"/>'s state holds to <paramref name=\"visit\"/>, in field order, the\n");
+        sb.Append("    /// node's own type first: nothing for a node of no walked type, or one whose state holds no model value.</summary>\n");
+        sb.Append("    public static void Members<TState>(object node, ref TState state, BoundMemberVisitor<TState> visit)\n    {\n");
+        sb.Append("        if (!s_arms.TryGetValue(node.GetType(), out var arm)) return;\n");
+        sb.Append("        switch (arm)\n        {\n");
+        foreach (var (_, arm) in arms)
+            sb.Append("            case ").Append(arm).Append(": W").Append(arm).Append("(node, ref state, visit); return;\n");
+        sb.Append("        }\n    }\n\n");
+        sb.Append(methods);
+        sb.Append("    /// <summary>Every walked type, with each field of its state the walk considered (a scalar never is) and whether it\n");
+        sb.Append("    /// reads it: the drift test's view of the walk.</summary>\n");
+        sb.Append("    internal static readonly (global::System.Type Type, (string Name, bool Read)[] Members)[] Manifest =\n    [\n");
+        sb.Append(manifest);
+        sb.Append("    ];\n}\n");
+    }
+
+    private static string Display(ITypeSymbol t) =>
+        t.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+
+    /// <summary>The instance fields of <paramref name="t"/>'s state over its whole base chain, its own first, each in declaration
+    /// order; a scalar field (<see cref="IsScalar"/>) holds no model value and is left out.</summary>
+    private static IEnumerable<IFieldSymbol> StateFields(INamedTypeSymbol t)
+    {
+        for (var c = t; c is not null && c.SpecialType is not (SpecialType.System_Object or SpecialType.System_ValueType); c = c.BaseType)
+            foreach (var f in c.GetMembers().OfType<IFieldSymbol>())
+                if (!f.IsStatic && !f.IsConst && !IsScalar(f.Type))
+                    yield return f;
+    }
+
+    /// <summary>A primitive, an enum or a string: a value no walk enters.</summary>
+    private static bool IsScalar(ITypeSymbol t) =>
+        t.TypeKind == TypeKind.Enum || t.SpecialType is SpecialType.System_Boolean or SpecialType.System_Char
+            or SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16 or SpecialType.System_UInt16
+            or SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Int64 or SpecialType.System_UInt64
+            or SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_IntPtr or SpecialType.System_UIntPtr
+            or SpecialType.System_String;
+
+    private static ITypeSymbol? NullableOf(ITypeSymbol t) =>
+        t is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n ? n.TypeArguments[0] : null;
+
+    /// <summary>A type the generated walk can name and cast to: concrete, non-generic, written in source, reachable from the
+    /// assembly (no private or protected type on its nesting chain).</summary>
+    private static bool IsWalkCandidate(INamedTypeSymbol t) =>
+        !t.IsAbstract && t.TypeKind is TypeKind.Class or TypeKind.Struct && !t.IsStatic && t.Arity == 0
+        && t.CanBeReferencedByName && !t.IsImplicitlyDeclared && IsAccessible(t);
+
+    private static bool IsAccessible(INamedTypeSymbol t)
+    {
+        for (var c = t; c is not null; c = c.ContainingType)
+            if (c.DeclaredAccessibility is Accessibility.Private or Accessibility.Protected or Accessibility.ProtectedAndInternal)
+                return false;
+        return true;
+    }
+
+    private static bool IsReadable(IFieldSymbol f)
+    {
+        static bool Open(Accessibility a) => a is Accessibility.Public or Accessibility.Internal or Accessibility.ProtectedOrInternal;
+        return f.AssociatedSymbol is IPropertySymbol p ? p.GetMethod is { } get && Open(get.DeclaredAccessibility) && Open(p.DeclaredAccessibility)
+            : Open(f.DeclaredAccessibility);
+    }
+
+    private static bool CarriesModelAttribute(INamedTypeSymbol t, INamedTypeSymbol? modelAttr)
+    {
+        for (var c = t; c is not null; c = c.BaseType)
+            foreach (var a in c.GetAttributes())
+                if (modelAttr is not null ? SymbolEqualityComparer.Default.Equals(a.AttributeClass, modelAttr)
+                    : a.AttributeClass?.ToDisplayString() == ModelAttrFullName)
+                    return true;
+        return false;
+    }
+
+    /// <summary>A value of runtime type <paramref name="u"/> can stand where <paramref name="declared"/> is declared.</summary>
+    private static bool IsAssignableTo(INamedTypeSymbol u, ITypeSymbol declared)
+    {
+        if (declared.SpecialType == SpecialType.System_Object) return true;
+        for (ITypeSymbol? c = u; c is not null; c = c.BaseType)
+            if (SymbolEqualityComparer.Default.Equals(c, declared)) return true;
+        return u.AllInterfaces.Any(i => SymbolEqualityComparer.Default.Equals(i, declared));
+    }
+
     /// <summary>A non-Bound helper record in our assembly that transitively holds a value node — the value-side twin
     /// of <see cref="IsStatementBearing"/> (e.g. a Receiver holding a Place, a phrase record holding a condition).</summary>
     private static bool IsValueBearing(ITypeSymbol type, List<INamedTypeSymbol> valueRoots, List<INamedTypeSymbol> roots) =>
@@ -427,6 +676,11 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         t.GetMembers().OfType<IPropertySymbol>()
          .Where(p => !p.IsStatic && p.DeclaredAccessibility == Accessibility.Public && p.Parameters.Length == 0);
 
+    /// <summary>⛔ THE ONE COLLECTION RULE every walk this generator emits reads (kb/Work PB6224): a property or field declared
+    /// <c>IReadOnlyList&lt;T&gt;</c>, <c>IEnumerable&lt;T&gt;</c> or <c>IReadOnlyCollection&lt;T&gt;</c> is a collection of
+    /// <paramref name="element"/>, the shapes the bound tree declares its lists in. A concrete collection type (a <c>List&lt;T&gt;</c>, a
+    /// set) is no collection here: the report description's mutable model declares those, and the walks do not enter it (kb/Work
+    /// PB6349). The operand walk refuses, by <c>#error</c>, a position of any other collection shape that could hold a model value.</summary>
     private static bool TryListElement(ITypeSymbol type, out ITypeSymbol element)
     {
         if (type is INamedTypeSymbol { IsGenericType: true } g
