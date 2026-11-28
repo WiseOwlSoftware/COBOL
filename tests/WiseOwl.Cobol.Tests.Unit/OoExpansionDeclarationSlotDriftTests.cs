@@ -22,7 +22,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// grammar defines a word through is either a slot of the table or named here with the reason it is no slot a definition's
 /// entries reach, so a name rule added to the grammar cannot be missed again.
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class OoExpansionDeclarationSlotDriftTests
 {
     /// <summary>The name rules a <c>def</c> label sits on that are NOT declaration slots, each with why.</summary>
