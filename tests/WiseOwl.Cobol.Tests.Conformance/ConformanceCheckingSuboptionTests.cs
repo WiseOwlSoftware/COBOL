@@ -90,8 +90,20 @@ public sealed class ConformanceCheckingSuboptionTests
     [Fact]
     public void ReturningItemPresence_IsCheckedOnly_WithTheSuboptionOn()
     {
-        OnRefusesOffCompiles(Nested("CALL \"CCSIN\" AS NESTED USING BY REFERENCE WS-R RETURNING WS-A", " USING BY REFERENCE L-R"), "COBOL1736");
         OnRefusesOffCompiles(Nested("CALL \"CCSIN\" AS NESTED USING BY REFERENCE WS-R", " USING BY REFERENCE L-R RETURNING L-Q"), "COBOL1736");
+    }
+
+    /// <summary>A RETURNING item the activated program does not declare has nothing to deliver from: refused whatever the suboption says.</summary>
+    [Fact]
+    public void ReturningItemTheCalleeDoesNotDeclare_IsRefused_WhateverTheSuboptionSays()
+    {
+        string source = Nested("CALL \"CCSIN\" AS NESTED USING BY REFERENCE WS-R RETURNING WS-A", " USING BY REFERENCE L-R");
+        foreach (bool checking in new[] { true, false })
+        {
+            var r = EditionHarness.CompileFull(source, 2023, conformanceChecking: checking);
+            Assert.False(r.Ok);
+            Assert.Contains(r.Errors, e => e.Contains("COBOL1736", StringComparison.Ordinal));
+        }
     }
 
     /// <summary>The function-identifier's twin (§2023:8.4.3.2.3 SR13 → §2023:14.8.2; COBOL2470).</summary>
@@ -183,6 +195,71 @@ public sealed class ConformanceCheckingSuboptionTests
             END OBJECT.
             END CLASS CCSCLS.
             """, "COBOL0828");
+
+    /// <summary>§2023:9.3.8.2.3 over an IMPLEMENTS pair (§2023:9.3.11): the emitted class realizes the prototype's signature as a .NET
+    /// interface member, so a method whose formal differs from the prototype's is refused whatever the suboption says (COBOL0841).</summary>
+    [Fact]
+    public void ImplementsPairOfAnotherDescription_IsRefused_WhateverTheSuboptionSays()
+    {
+        const string source =
+            """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. CCSIMP.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS CCSIMC
+                INTERFACE CCSIMI.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 C USAGE OBJECT REFERENCE CCSIMI.
+            01 WS-V PIC 9(4) VALUE 42.
+            PROCEDURE DIVISION.
+            MAIN.
+                INVOKE CCSIMC "NEW" RETURNING C.
+                INVOKE C "SHOW" USING WS-V.
+                STOP RUN.
+            END PROGRAM CCSIMP.
+
+            IDENTIFICATION DIVISION.
+            INTERFACE-ID. CCSIMI.
+            PROCEDURE DIVISION.
+            METHOD-ID. SHOW.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 LK-V PIC 9(4).
+            PROCEDURE DIVISION USING LK-V.
+            END METHOD SHOW.
+            END INTERFACE CCSIMI.
+
+            IDENTIFICATION DIVISION.
+            CLASS-ID. CCSIMC INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE
+                INTERFACE CCSIMI.
+            IDENTIFICATION DIVISION.
+            OBJECT. IMPLEMENTS CCSIMI.
+            PROCEDURE DIVISION.
+            METHOD-ID. SHOW.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 LK-V PIC X(6).
+            PROCEDURE DIVISION USING LK-V.
+            MAIN.
+                CONTINUE.
+            END METHOD SHOW.
+            END OBJECT.
+            END CLASS CCSIMC.
+            """;
+        foreach (bool checking in new[] { true, false })
+        {
+            var r = EditionHarness.CompileFull(source, 2023, conformanceChecking: checking);
+            Assert.False(r.Ok);
+            Assert.Contains(r.Errors, e => e.Contains("COBOL0841", StringComparison.Ordinal));
+        }
+    }
 
     /// <summary>§2023:9.3.8.2.3 over an override (§2023:11.7.3 SR9): PIC 9(5) overriding PIC 9(4) (COBOL0829).</summary>
     [Fact]

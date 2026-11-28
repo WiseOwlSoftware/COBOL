@@ -18,3 +18,5 @@ and the CLI help, and is no input of a skeleton's meaning (`CompileStateDriftTes
 returning presence both ways, function-identifier, INVOKE through an interface, override; each refused on and compiled off at 2002, 2014, 2023),
 `CliParserTests.ConformanceChecking_IsOnByDefault_AndTakesOnOrOff`, and the suite's `pb6127_conformance_checking_off_compiles` (option
 `conformance-checking: off`, output `0007` / `DONE`) and `pb6127_conformance_checking_on_refuses` (COBOL1688). No inventory row carries §2023:4.2.2, so no row closes.
+
+Review round 1: an IMPLEMENTS pair stays asked under off (the emitted class realizes the prototype signature; measured a backend failure CS0535 otherwise), and a CALL RETURNING item the callee does not declare stays asked, as INVOKE does; D9 and the note say so, and two tests pin both.
