@@ -30,7 +30,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// hand-roll that default in the BINDER (<c>CallInitialImage</c>, a second seeder with a char-fill model that
     /// predated the byte forms); one seeder, one flag (kb/Work PB164 — one-mechanism-per-job).</para></summary>
     /// <param name="subs">The OCCURRENCE CONTEXT — the subscripts of every OCCURS level entered on the way down
-    /// from the record root, most inclusive first (the twin of <see cref="ValueInitializer.FieldInit"/>'s, so the
+    /// from the record root, most inclusive first (the twin of <see cref="FieldInitializer.FieldInit"/>'s, so the
     /// two lanes key a Format 2 (table) VALUE the same way).</param>
     public string ImageInitOf(DataItem item, bool useValues = true, Subscripts subs = default,
         SeedRecipe recipe = SeedRecipe.InitialState)
@@ -56,6 +56,29 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
             : ImageInitOfOne(item, useValues, subs, recipe);
     }
 
+    /// <summary>⛔ THE ONE COMPOSER OF A BYTE-ADDRESSED AREA'S INITIAL STORAGE (kb/Work PB6262): the root's initial image
+    /// (<see cref="ImageInitOf"/>) stored at the area's <paramref name="width"/> (<c>CobolStr.Store</c>). A Tier-B REDEFINES
+    /// backing's declaration (<c>PhysicalModel</c>), its static reset and its method-local declaration
+    /// (<c>RecordStructEmitter</c>), an unbound formal's record and an EXTERNAL record's seed (<c>DataEmitter</c>) and both
+    /// halves of a cell (<see cref="NewCell"/>, <see cref="ReseedCell"/>) all ask it, so the declaration, the per-activation
+    /// re-seed and <c>__ResetStatics</c> start from the SAME image by construction: §2023:14.6.2.3.2 makes the initial state
+    /// after a CANCEL that of the first activation.</summary>
+    public string AreaImage(DataItem root, int width, bool useValues = true, Subscripts subs = default,
+        SeedRecipe recipe = SeedRecipe.InitialState) =>
+        RuntimeApi.StrStore(ImageInitOf(root, useValues, subs, recipe), $"{width}");
+
+    /// <summary>A FRESH cell holding <paramref name="root"/>'s initial storage: its image (<see cref="AreaImage"/>) and its
+    /// dynamic-length half (<see cref="CellDynSeeds"/>, kb/Work PB1026). An ADDRESS-OF-taken record's cell, declared and
+    /// re-made per activation (<c>OoEmitter</c>), a formal's fresh area and an EXTERNAL record's cell (<c>DataEmitter</c>).</summary>
+    public string NewCell(DataItem root, int width, bool useValues = true, int? firstOrdinal = null) =>
+        $"new StorageCell {{ Ref = {AreaImage(root, width, useValues)} }}" + CellDynSeeds(root, useValues, firstOrdinal);
+
+    /// <summary>The live cell <paramref name="cell"/> re-seeded IN PLACE with the same two halves <see cref="NewCell"/> makes
+    /// (a static ADDRESS-OF cell's <c>__ResetStatics</c> line, kb/Work PB234), so a pointer taken before the CANCEL still names
+    /// the unit's one copy (§2023:13.5.4 GR1).</summary>
+    public string ReseedCell(string cell, DataItem root, int width) =>
+        $"{cell}.Reinitialize({AreaImage(root, width)}){CellDynSeeds(root)}";
+
     /// <summary>The runs of a fixed table's occurrences that seed alike: the table VALUE's runs where VALUEs apply
     /// (<see cref="TableValueRuns.Of"/>), else one uniform run — the twin of the record-struct lane's, so the
     /// image and bit lanes compose the same occurrences once.</summary>
@@ -64,7 +87,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// <summary>⛔ THE SEED OF A SHARED-STORAGE BACKING ROOTED AT A MEMBER OF A GROUP THAT CARRIES A VALUE
     /// (kb/Work PB5851): the backing's storage is <paramref name="over"/> — the positions of the enclosing group's
     /// §2023:13.18.63.4 GR5 area that lie over <paramref name="canonical"/>, handed down by the one positional walk
-    /// (<see cref="GroupValueSlicer.ComposedInit"/>) — and never the canonical's own description, which carries no
+    /// (<see cref="FieldInitializer.ComposedInit"/>) — and never the canonical's own description, which carries no
     /// VALUE (§2023:13.18.63.3 SR13 bars one below a group VALUE). Seeding it from that description is what lost
     /// `01 G VALUE "ABCD". 05 A PIC X(4). 05 B REDEFINES A PIC X(4).` to spaces at every edition.
     /// <para>The canonical of a REDEFINES class never carries OCCURS (§2023:13.18.44.3 SR5), so this is one
@@ -265,54 +288,18 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         // ⛔ THE ONE READER, shared with ValueInitializer.InitializerFor: the Format-1 VALUE or this occurrence's
         // Format-2 literal (DataItem.ValueAt) — one recipe, both lanes.
         string? effRaw = item.ValueAt(subs);
-        if (useValues && effRaw is { } raw)
-        {
-            // ⛔ THE BOOLEAN ARM IS FIRST, AND THE ORDER IS THE FIX (kb/Work PB584). It used to sit BELOW the
-            // generic figurative arm, so `PIC 1(4) USAGE BIT VALUE ZERO` seeded FOUR carrier characters where
-            // the packed image is ONE — the figurative return knows the item's boolean POSITIONS and nothing
-            // about its storage. MEASURED at f2bbf098b on `01 B PIC 1(4) USAGE BIT VALUE ZERO. 01 BV REDEFINES
-            // B PIC X(1).`: the byte came back 0x30 (the character '0') where §2023:13.18.60.4 GR5's packed image of
-            // four zero bits is 0x00, and B itself then read [0011]. One arm, one reader: the CARRIER is
-            // ValueInitializer.BooleanCarrierOf's answer for every lane, and the USAGE decides only whether
-            // those positions are packed.
-            if (pic.Category is PicCategory.Boolean) return BooleanImageOf(vals.BooleanCarrierOf(raw, pic), pic);
-            // A NUMERIC VALUE on a numeric-edited member (a numeric literal, or the figurative ZERO at 2023) contributes its
-            // EDITED image (§2023:13.18.63.3 SR6) — asked of the ONE seed the record-struct lane asks (kb/Work PB6261),
-            // and BEFORE the figurative arm, which would otherwise zero-fill a ZERO the edition treats as the literal zero.
-            if (vals.NumericEditedValueSeed(item, pic, raw) is { } editedSeed) return editedSeed;
-            if (vals.FigurativeInitializer(raw, pic) is { } fig && pic.Category is not PicCategory.Numeric) return fig;
-            // A NUMERIC member contributes the BYTES of its VALUE through its own pinned byte form — zoned
-            // digits for DISPLAY, radix-2 / BCD for BINARY / PACKED (V59). ⛔ ONE ENCODER, so the width is the
-            // item's StorageWidth BY CONSTRUCTION (kb/Work PB188): the CCVS-leniency spelling that used to sit
-            // here stored `pic.Length` CHARACTERS — the PICTURE's digit count — which for a byte-form member is
-            // simply a different number (`PIC 9(4) COMP` is 4 digits and 2 bytes) and displaced every following
-            // member of the image. The leniency itself survives as what it always meant: an alphanumeric literal
-            // on a numeric item is read AS the numeric literal §2023:13.18.63.3 SR2 asked for (NC107A's
-            // `PIC 999 VALUE "000"` under a REDEFINES), which is the SAME encode — hence one arm, not two.
-            if (pic.Category is PicCategory.Numeric && !pic.IsFloat && vals.FigurativeInitializer(raw, pic) is null)
-                return RuntimeApi.NumFormatImage(
-                    EmitText.UnscaledAtScale(raw.StartsWith('"') ? CobolLiteral.Decode(raw) : raw, pic.Scale),
-                    item.ProfileName);
-            // A Format-6 `ALL literal-1` is the literal repeated to the item's size (§2023:8.3.3.6.4 GR2) — the SAME reader
-            // the record-struct lane asks (ValueInitializer.AllLiteralInitializer), or the image seeds the parse text.
-            if (vals.AllLiteralInitializer(raw, pic) is { } allFill) return allFill;
-            if (pic.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited)
-                return RuntimeApi.StrStore(EmitText.CsLiteral(CobolLiteral.Decode(raw)), $"{pic.Length}");
-            if (pic.Category is PicCategory.National)
-                return RuntimeApi.StrStore(EmitText.CsLiteral(CobolLiteral.Decode(raw)), $"{pic.Length}");
-        }
-        // A FLOAT member's image is its IEEE window bytes (the Step D arm-1 dissolution — the ' '×Length
-        // fall-through seeded ZERO characters for the PICTURE-less float shapes, Length 0): the VALUE
-        // literal through the ONE recipe, else the zero encoding.
-        if (pic.Category is PicCategory.Numeric && pic.IsFloat && !(useValues && effRaw is not null)
-            && vals.NoValueSeed(item, pic, recipe) is { } floatBackground)
-            return floatBackground;   // §2023:14.6.2.3.2 action 1 over a float window (owner decision R53)
+        // ⛔ THE VALUE IS THE ONE RECIPE'S (kb/Work PB6255): ValueInitializer.ElementaryValueSeed answers the item's initial
+        // content in its carrier units — the numeric arm in the item's pinned byte form, the image this lane stores — and
+        // this lane applies only its storage transform: a boolean's positions packed by its usage (BooleanImageOf; a USAGE
+        // BIT VALUE ZERO is one zero byte, never four '0' characters, kb/Work PB584), a national leaf's characters as byte
+        // pairs (ImageInitOfOne).
+        if (useValues && effRaw is { } raw && vals.ElementaryValueSeed(item, pic, raw, numericAsImage: true) is { } seed)
+            return pic.Category is PicCategory.Boolean ? BooleanImageOf(seed, pic) : seed;
+        // A FLOAT member with no VALUE: its IEEE window bytes — §2023:14.6.2.3.2 action 1's background over the window
+        // (owner decision R53), else the zero encoding (the ' '×Length fall-through seeded ZERO characters for the
+        // PICTURE-less float shapes, Length 0).
         if (pic.Category is PicCategory.Numeric && pic.IsFloat)
-            return RuntimeApi.NumFormatImageFloat(
-                useValues && effRaw is { } fraw && !fraw.StartsWith('"')
-                    && vals.FigurativeInitializer(fraw, pic) is null
-                    ? ValueInitializer.RawValueAsFloat(fraw, pic) : "0d",
-                item.ProfileName, pic.IsSingle);
+            return vals.NoValueSeed(item, pic, recipe) ?? RuntimeApi.NumFormatImageFloat("0d", item.ProfileName, pic.IsSingle);
         // ⛔ THE TIER-B IMAGE ARM'S NO-VALUE SEED — §2023:14.6.2.3.2 action 1's BACKGROUND on the image axis
         // (kb/Work PB152). This was the arm PB151 could not reach: the ALLOCATE fix landed with its fill decoder
         // PRIVATE to PtrEmitter, so this fall-through went on hardcoding ' ' / '0' with no way to consult the
