@@ -584,7 +584,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // wherever an integer item may (SR1) — read from the report's engine instance, never storage.
         : host.Rw.CounterExpr(dref) is { } rcx ? rcx
         : host.Rw.VaryingExpr(dref) is { } rvx ? rvx   // a report VARYING counter in scope (§2023:13.18.64.3 SR2)
-        : IndexFieldOf(dref) is { } ix ? IndexNameExpr(WrittenSource.Of(dref), ix, context)
+        : IndexFieldOf(dref) is { } ix ? IndexNameExpr(dref, ix, context)
         // A constant-name substitutes its literal (§2023:13.10.3 SR2 / §2023:13.10.4 GR1) — in a numeric-expression
         // position only a NUMERIC constant is legal, exactly as for a written literal (§2023:8.8.1.1); a symbolic-character
         // is a figurative constant other than ZERO, never a numeric operand (kb/Work PB1544).
@@ -616,8 +616,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <para>The lane split across r7's four sites is written down once, in
     /// <see cref="ReferenceResolver"/><c>.IndexNameInPositionError</c>: an ARITHMETIC position takes THIS
     /// method's two lanes, an IDENTIFIER slot takes R16's single one.</para></summary>
-    internal BoundExpr IndexNameExpr(string written, string ix, OperandContext context)
+    private BoundExpr IndexNameExpr(Core.DataReferenceContext dref, string ix, OperandContext context)
     {
+        var written = WrittenSource.Of(dref);
         if (context.Rules().IndexNameScreen)
         {
             if (ctx.Edition.Permissive)
@@ -712,6 +713,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// non-numeric place is refused here exactly as the written <c>IF X(1:2) IS POSITIVE</c> refuses it, and the verdict
     /// has no second copy. Returns the operand expression, or the refusal.</summary>
     internal BoundExpr ScreenPlaceOperand(Place p) => OperandRef(p, OperandContext.Arithmetic);
+
+    /// <summary>The §2023:13.18.38.3 SR7 index-name screen for an INDEX-NAME selection subject spliced into a sign
+    /// condition (§2023:14.9.13.3 SR8, kb/Work PB6329): the very body the written <c>IF IX IS POSITIVE</c> runs
+    /// (<see cref="IndexNameExpr"/>, under <see cref="OperandContext.Arithmetic"/>), so the verdict has no second copy.</summary>
+    internal BoundExpr ScreenIndexNameSignOperand(BoundIndexRef ix, Core.DataReferenceContext dref) =>
+        IndexNameExpr(dref, ix.IndexField, OperandContext.Arithmetic);
 
     /// <summary>A human-readable description of WHY a place is not a numeric operand — the DESCRIPTION half only.
     /// <para>

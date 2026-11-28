@@ -30,7 +30,7 @@ either builds a compiler temporary or already asks `IsArithmeticOperandClass` (R
 still compiled: `EvaluateSubjectBinder` binds an index-name as `BoundComputedOperand(BoundIndexRef)`, and
 `SignOperandOfComputed` returned it unscreened, while the written `IF IX IS POSITIVE` is refused with COBOL1637
 (§2023:13.18.38.3 SR7: index-name-1 may be specified only as a subscript, in PERFORM/SEARCH VARYING, in SET, or in a
-relation condition). Fix: `ExpressionBinder.IndexNameExpr` now takes the written text and is internal;
+relation condition). Fix: new `ExpressionBinder.ScreenIndexNameSignOperand` runs the private `IndexNameExpr` under the arithmetic context;
 `ConditionBinder.SignOperandOf` sends an index-name subject through it (the same strict-refuse / `--permissive`-warn
 verdict as the written form). Golden: `14.9.13-EVALUATE/pb6329-evaluate-sign-index-name-subject` refused at 2002, 2014, 2023
 with COBOL1637.

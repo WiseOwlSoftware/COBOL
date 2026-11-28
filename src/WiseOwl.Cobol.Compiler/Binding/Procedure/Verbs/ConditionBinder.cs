@@ -1772,7 +1772,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // An INDEX-NAME subject (§2023:13.18.38.3 SR7): the written IF IX IS POSITIVE refuses it as an arithmetic
             // operand, so the splice does too, through the same screen (kb/Work PB6329, review R1-1).
             using var __ = ctx.Edition.At(node);
-            return host.Expr.IndexNameExpr(WrittenSource.Of(ixRef), ix.IndexField, OperandContext.Arithmetic);
+            return host.Expr.ScreenIndexNameSignOperand(ix, ixRef);
         }
         if (value is not BoundFieldOperand field) return SignOperandOfComputed(value);
         if (Written(field) is not BoundFieldOperand written)
