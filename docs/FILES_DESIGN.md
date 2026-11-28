@@ -2634,7 +2634,7 @@ skip-scans in the statement's own direction — GR22 ends the scan at "the end o
 implied, or the beginning of file … if PREVIOUS is specified".
 
 A backward read is a **reposition**, not a second reader: `SeekToOrdinal` positions the stream at the record's
-first character and the ordinary read body then delivers it, which is what keeps `_lastReadBlockStart` (the
+first character and the ordinary read body then delivers it, which is what keeps the block form's `LastBlockStart` (`IO/RecordCodec.cs`, the
 in-place REWRITE anchor, §2023:14.9.35.4 GR5) correct after a PREVIOUS. The offset is arithmetic on a fixed-width
 record-sequential file; on a RECORD VARYING file it comes from `FrameIndex` (a checkpoint per 4096 frames plus a window of the exact starts of the span being read,
 DESIGN-runtime-library.md 2.2.3), a prefix-only walk fed for free by the forward read and extended on demand by a

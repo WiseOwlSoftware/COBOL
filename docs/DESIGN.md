@@ -2225,7 +2225,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     lacks with '91' / '71' (kb/Work PB1150, PB1542) — hands the emitter its correspondence, which the connector
     applies as
     `WiseOwl.Cobol.Runtime.IO.CodeSetConversion` at the ONE physical boundary of each organization —
-    `SequentialConnector.NextFrame` and its `EmitRecord`/`EmitRecordLine`/`OverwriteInPlace` twins, and
+    `SequentialConnector.NextFrame` (its record form's `RecordCodec.ReadPhysicalRecord`) and its `EmitRecord`/`EmitRecordLine`/`OverwriteInPlace` twins, and
     `RecordFraming`'s store payload for RELATIVE and INDEXED. The §2023:9.1.7.2 framing this processor adds AROUND a
     record — the length prefix, the line delimiter — is not data of the record and stays native, kb/Work PB793). **Determinations (implementor items per GR7 c/d/f–k; documented
     in CONFORMANCE.md):** the native ALPHANUMERIC set is the UTF-16 repertoire in code-unit order — ordinal n is

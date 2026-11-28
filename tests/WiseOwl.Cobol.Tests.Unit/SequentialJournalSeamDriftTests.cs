@@ -28,6 +28,7 @@ public sealed class SequentialJournalSeamDriftTests
     {
         string io = TestRepo.Src("WiseOwl.Cobol.Runtime", "IO");
         foreach (string file in Directory.EnumerateFiles(io, "SequentialConnector*.cs")) yield return file;
+        yield return Path.Combine(io, "RecordCodec.cs");   // the connector's record forms (kb/Work PB2306)
         yield return Path.Combine(io, "Sharing", "SequentialJournal.cs");
         yield return Path.Combine(io, "Sharing", "SequentialTransactions.cs");
     }

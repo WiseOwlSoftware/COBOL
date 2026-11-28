@@ -35,7 +35,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <c>docs/CONFORMANCE.md</c> §2 row 27.</para>
 /// <para><b>The boundary.</b> Conversion happens where the record's characters physically cross to or from the
 /// medium and NOWHERE else, so a record area, a key value, a comparison and a lock identity are always in the
-/// native character set: <c>SequentialConnector.NextFrame</c> (the one physical framing walk) and its
+/// native character set: <c>SequentialConnector.NextFrame</c> (the one physical framing walk, its record form's
+/// <see cref="RecordCodec.ReadPhysicalRecord"/>) and its
 /// <c>EmitRecord</c>/<c>EmitRecordLine</c> twins on the write side, and <see cref="RecordFraming"/>'s store
 /// payload for the keyed organizations.</para>
 /// </summary>

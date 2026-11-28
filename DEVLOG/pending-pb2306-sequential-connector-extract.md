@@ -1,4 +1,4 @@
-## PB2306 step 1: the LINAGE logical page leaves SequentialConnector as LinageControl
+## PB2306: SequentialConnector splits into LinageControl (the LINAGE logical page) and RecordCodec (the record forms)
 
 Wave 20262168 group C (PB2306, PB2335, PB2248-PB2256, the kb/Work PB2119 architecture cluster). This branch carries the
 first mechanism of the group, the LINAGE half of the `SequentialConnector` extract that
@@ -45,7 +45,7 @@ allocation; `LinageValuesConform` is still the one GR6b predicate. The first gat
 re-surfaced two baselined non-canonical designators and the new code wrote two more; all four are canonical now and the
 citation debt baseline shrank 1,937 to 1,935.
 
-**Gate.** `=== BUILD-LOCAL GATE: GREEN — Conformance 29,372/29,372 ran · Unit 42,988/42,988 ran · RepoDrift 245/245 ran ·
+**Step 1 gate** (wave 20262168, before the cherry-pick onto a274b55504). `=== BUILD-LOCAL GATE: GREEN — Conformance 29,372/29,372 ran · Unit 42,988/42,988 ran · RepoDrift 245/245 ran ·
 Characterization up to date … (run 000003-20261124T211930Z) ===`. Linux gate at 360a5989d5: leg unit 43,120/43,120 and
 leg conformance 29,372/29,372 GREEN (the golden included); its verdict is RED only on the selftests leg's
 `scripts/hooks/test_forbidden_commands.py` (398/400 on Linux, 400/400 on Windows; no hook is touched here), a lead.

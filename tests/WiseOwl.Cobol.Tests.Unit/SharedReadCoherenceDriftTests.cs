@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -446,21 +448,18 @@ public sealed class SharedReadCoherenceDriftTests
         return c < 0 ? line : line[..c];
     }
 
-    /// <summary>⛔ THE ONE WALK, AND THE CHECK AT ITS HEAD. Every character this connector ever reads comes out
-    /// of <c>FillChars</c> or <c>ReadPhysicalLine</c>, and both are reached only from <c>NextFrame</c>, whose
-    /// first statement is <c>EnsureReaderCoherent()</c> — directly, or through the <c>ChannelMedium</c> that
-    /// <c>NextFrame</c> alone constructs to hand its channel to the one frame decoder (kb/Work PB2754). That is what makes the invalidation a property of the
-    /// connector rather than a courtesy at a call site — a fourth framing, or a second reader loop, cannot be
-    /// added without either passing the check or failing here (kb/Work PB753, and
+    /// <summary>⛔ THE ONE WALK, AND THE CHECK AT ITS HEAD. Every character this connector ever reads comes out of its
+    /// record form (<c>RecordCodec</c>, kb/Work PB2306), through <c>FillChars</c> or <c>ReadPhysicalLine</c>, and the
+    /// form reads only the reader it is HANDED by <c>ReadPhysicalRecord</c>, which the connector calls from
+    /// <c>NextFrame</c> alone, whose first statement is <c>EnsureReaderCoherent()</c>. That is what makes the
+    /// invalidation a property of the connector rather than a courtesy at a call site — a fourth framing, or a second
+    /// reader loop, cannot be added without either passing the check or failing here (kb/Work PB753, and
     /// <c>feedback_two_arm_dispatch</c>: the rule already existed in <c>SeekToRecord</c> for ONE arm).</summary>
     [Fact]
     public void EveryPhysicalReadGoesThroughTheOneWalkAndItsCoherenceCheck()
     {
         string[] lines = File.ReadAllLines(ConnectorSource);
-        var fill = Body(lines, "private int FillChars(");
-        var line = Body(lines, "private string? ReadPhysicalLine(");
         var frame = Body(lines, "private string? NextFrame(");
-        var channel = Body(lines, "private struct ChannelMedium(");
 
         // 1. The check is the first statement of the walk.
         int firstStatement = -1;
@@ -475,52 +474,84 @@ public sealed class SharedReadCoherenceDriftTests
         Assert.True(firstStatement > 0, "NextFrame has no statements.");
         Assert.Contains("EnsureReaderCoherent();", Strip(lines[firstStatement]), StringComparison.Ordinal);
 
-        // 2. Nothing else reads characters out of the reader.
+        // 2. The connector reads no character itself, and hands its reader to the record form from the walk alone.
         var strays = new List<string>();
-        for (int i = 0; i < lines.Length; i++)
+        var handOffs = new List<int>();
+        foreach (string file in Directory.GetFiles(TestRepo.Src("WiseOwl.Cobol.Runtime", "IO"), "SequentialConnector*.cs"))
         {
-            string code = Strip(lines[i]);
-            if (!code.Contains("_reader", StringComparison.Ordinal)) continue;
-            if (!code.Contains(".Read(", StringComparison.Ordinal)
-                && !code.Contains(".Read()", StringComparison.Ordinal)
-                && !code.Contains(".Peek(", StringComparison.Ordinal)
-                && !code.Contains(".ReadLine(", StringComparison.Ordinal)
-                && !code.Contains(".ReadToEnd(", StringComparison.Ordinal)) continue;
-            bool inside = (i >= fill.Start && i <= fill.End) || (i >= line.Start && i <= line.End);
-            if (!inside) strays.Add($"SequentialConnector.cs:{i + 1}: {code.Trim()}");
-        }
-        Assert.True(strays.Count == 0,
-            "A character read from the connector's reader outside FillChars/ReadPhysicalLine. Every physical "
-            + "read shall pass NextFrame's coherence check, or a sibling connector's release can be hidden "
-            + "behind a stale read-ahead (kb/Work PB753). Sites:\n  " + string.Join("\n  ", strays));
-
-        // 3. …and both of those are reached only from the walk.
-        var callers = new List<string>();
-        foreach (string callee in new[] { "FillChars(", "ReadPhysicalLine(" })
-            for (int i = 0; i < lines.Length; i++)
+            string[] source = File.ReadAllLines(file);
+            bool walkFile = Path.GetFileName(file) == "SequentialConnector.cs";
+            for (int i = 0; i < source.Length; i++)
             {
-                string code = Strip(lines[i]);
-                if (!code.Contains(callee, StringComparison.Ordinal)) continue;
-                if (i == fill.Start || i == line.Start) continue;                     // the declarations
-                if (i >= frame.Start && i <= frame.End) continue;                     // the one walk
-                if (i >= fill.Start && i <= fill.End) continue;                       // FillChars' own loop
-                if (i >= channel.Start && i <= channel.End) continue;                 // the walk's frame medium
-                callers.Add($"SequentialConnector.cs:{i + 1}: {code.Trim()}");
+                string code = Strip(source[i]);
+                if (code.Contains(".ReadPhysicalRecord(", StringComparison.Ordinal))
+                {
+                    if (walkFile && i >= frame.Start && i <= frame.End) handOffs.Add(i);
+                    else strays.Add($"{Path.GetFileName(file)}:{i + 1}: {code.Trim()} (the record form called outside NextFrame)");
+                }
+                if (code.Contains("_reader", StringComparison.Ordinal) && ReadsCharacters(code))
+                    strays.Add($"{Path.GetFileName(file)}:{i + 1}: {code.Trim()} (a character read past the record form)");
             }
-        Assert.True(callers.Count == 0,
-            "A framing primitive called from outside NextFrame — the walk is where the coherence check lives, "
-            + "so a second caller is a second, unchecked read path. Sites:\n  " + string.Join("\n  ", callers));
+        }
+        Assert.Single(handOffs);
+        Assert.True(strays.Count == 0,
+            "A physical read of the sequential connector's reader outside its one walk. Every physical read shall pass "
+            + "NextFrame's coherence check, or a sibling connector's release can be hidden behind a stale read-ahead "
+            + "(kb/Work PB753). Sites:\n  " + string.Join("\n  ", strays));
 
-        // 4. …and the frame medium that reads through FillChars is constructed only by the walk.
-        var media = Enumerable.Range(0, lines.Length)
-            .Where(i => Strip(lines[i]).Contains("new ChannelMedium(", StringComparison.Ordinal))
-            .ToList();
-        Assert.NotEmpty(media);
-        Assert.True(media.All(i => i >= frame.Start && i <= frame.End),
-            "A ChannelMedium constructed outside NextFrame — it reads the connector's reader, so a second "
-            + "constructor is a second, unchecked read path. Sites:\n  "
-            + string.Join("\n  ", media.Select(i => $"SequentialConnector.cs:{i + 1}: {lines[i].Trim()}")));
+        // 3. The record form keeps no reader of its own, reads characters only inside its two primitives, and reaches
+        // those only from its walk and the walk's frame medium, which the walk alone constructs.
+        var codec = CSharpSyntaxTree.ParseText(File.ReadAllText(CodecSource)).GetRoot();
+        var held = codec.DescendantNodes()
+            .Where(n => n is FieldDeclarationSyntax { Declaration.Type: var t } && t.ToString().Contains("StreamReader", StringComparison.Ordinal)
+                || n is PropertyDeclarationSyntax { Type: var p } && p.ToString().Contains("StreamReader", StringComparison.Ordinal)
+                || n is ParameterSyntax { Type: var q, Parent.Parent: ClassDeclarationSyntax } && q!.ToString().Contains("StreamReader", StringComparison.Ordinal))
+            .Select(n => n.ToString()).ToList();
+        Assert.True(held.Count == 0, "A record form that keeps a reader can read without the walk's check: " + string.Join("; ", held));
+
+        string[] primitives = ["FillChars", "ReadPhysicalLine"];
+        var codecStrays = new List<string>();
+        int walksSeen = 0;
+        foreach (var call in codec.DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            string name = call.Expression switch
+            {
+                MemberAccessExpressionSyntax m => m.Name.Identifier.Text,
+                IdentifierNameSyntax id => id.Identifier.Text,
+                _ => "",
+            };
+            string member = call.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.Text ?? "";
+            bool inMedium = call.Ancestors().OfType<StructDeclarationSyntax>().Any(s => s.Identifier.Text == "ChannelMedium");
+            int line = call.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+            if (name is "Read" or "Peek" or "ReadLine" or "ReadToEnd" && call.Expression is MemberAccessExpressionSyntax { Expression: var target }
+                && target.ToString() == "reader" && !primitives.Contains(member))
+                codecStrays.Add($"RecordCodec.cs:{line} ({member}): {call} (a character read outside FillChars/ReadPhysicalLine)");
+            if (primitives.Contains(name))
+            {
+                if (member == "ReadPhysicalRecord" || inMedium) walksSeen++;
+                else codecStrays.Add($"RecordCodec.cs:{line} ({member}): {call} (a framing primitive called outside the walk)");
+            }
+        }
+        foreach (var made in codec.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
+                     .Where(o => o.Type.ToString() == "ChannelMedium"))
+        {
+            string member = made.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault()?.Identifier.Text ?? "";
+            if (member != "ReadPhysicalRecord")
+                codecStrays.Add($"RecordCodec.cs:{made.GetLocation().GetLineSpan().StartLinePosition.Line + 1} ({member}): a ChannelMedium made outside the walk");
+        }
+        Assert.True(walksSeen >= 4, $"The sweep found the framing primitives called only {walksSeen} time(s) inside the walk — "
+            + "the record forms moved, and this test no longer measures anything.");
+        Assert.True(codecStrays.Count == 0,
+            "A second, unchecked read path in the record forms — the walk is where the coherence check lives:\n  "
+            + string.Join("\n  ", codecStrays));
     }
+
+    private static string CodecSource => TestRepo.Src("WiseOwl.Cobol.Runtime", "IO", "RecordCodec.cs");
+
+    private static bool ReadsCharacters(string code) =>
+        code.Contains(".Read(", StringComparison.Ordinal) || code.Contains(".Read()", StringComparison.Ordinal)
+        || code.Contains(".Peek(", StringComparison.Ordinal) || code.Contains(".ReadLine(", StringComparison.Ordinal)
+        || code.Contains(".ReadToEnd(", StringComparison.Ordinal);
 
     /// <summary>⛔ ONE BUFFER BETWEEN THE CONNECTOR AND THE MEDIUM, AND IT IS THE CONNECTOR'S INPUT-OUTPUT AREAS.
     /// The connector can discard only the buffer it owns, so the sequential connector's host handles —
