@@ -1,4 +1,4 @@
-## R2 batches 1h and 1i filed: 26 PB1754 notes (codegen, procedure binding, validation), 10 finding files, cost records
+## Entry 4113 — 2026-11-28 15:30 PST — R2 batches 1h and 1i filed: 26 PB1754 notes (codegen, procedure binding, validation), 10 finding files, cost records
 
 One landing carries the filings of two R2 batches at pin 9e65164eb. Each batch was read COMPLETE by one Workflow run; the evidence is the hand check of every filer and collector match.
 
@@ -9,3 +9,4 @@ Batch 1i (shards validation-1, validation-2; run wf_8ff9a0a2-b6e; 62 agents, 7.3
 Five findings of the collector's "already tracked" bucket that belong to a new note of these batches are recorded on it as "Also found as" (PB6373, PB6388, PB6391 and PB6393, the last with two). The collector's bucket named another mechanism for 11 of its 27 findings (4 filed as notes, 5 added to a note of these batches, 1 re-pointed to PB2341, 1 lead), and the filer's already-filed test, which keys on a finding id that repeats across pins, would have dropped 7 of the 22 upheld findings; the matches are recorded in kb/Work/PB3259/2026-11-28-r2-batch-1h-1i-filer-and-collector-matches.md. The filer's site blocks were rewritten by hand to the form `work.py check` reads (PB4080). SetBinder and SortBinder were split after the pin: PB6383, PB6386 and PB6396 carry a Tree-since-the-pin line.
 
 The commit also carries kb/Work/PB6320/2026-11-28-account1-row-override-removed.md (account 1's stale quota row override, decided not to be landed because it lapses at 02:00 on 11-29) and the cost records of 1h and 1i, appended to `cost.r2.batches` in scripts/orchestrator/model_rules.json (kb/Work PB2707).
+
