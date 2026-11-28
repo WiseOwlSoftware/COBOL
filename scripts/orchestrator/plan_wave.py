@@ -198,6 +198,7 @@ import alloc  # noqa: E402
 import coord  # noqa: E402
 import gate_slot  # noqa: E402  (the gate pool a wave's implementers feed: its cap and live holders, kb/Work PB5100)
 import group_sizes  # noqa: E402  (a campaign's measured group size, kb/Work PB4944)
+import measured_params  # noqa: E402  (the measured pack cap of the fix lane's groups, kb/Work PB6357)
 import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocked_by:)
 from standard_streams import ensure_utf8  # noqa: E402
 # The planner's modules, one job each (DESIGN-orchestrator-loop.md section 16.3; their import DAG is section 16.10's,
@@ -205,9 +206,9 @@ from standard_streams import ensure_utf8  # noqa: E402
 from reports import FINISH_STATUSES, Report, load_reports, parse_report  # noqa: E402  (THE fleet-report reader)
 from inflight import (LANDED_CLASSES, Claim, InFlight, IndexPolicy, branch_carrier,  # noqa: E402
                       branch_replays, classify_inflight, collision, collision_hits, declared_sets, git_branch_classifier,
-                      hold, inflight_file_sets, inflight_units, local_branches, survey_states, unlanded_branch_notes)
+                      file_hold, hold, inflight_file_sets, inflight_units, local_branches, survey_states, unlanded_branch_notes)
 from clusters import (Note, add_closed_notes, branch_lead_notes, campaign_clusters, cluster_claim,  # noqa: E402
-                      declare_fix_lane, fold_unsited, harm_weights, lift_tiers, load_fix_clusters, load_notes, notes_cap,
+                      declare_fix_lane, fold_unsited, harm_weights, lift_tiers, load_fix_clusters, load_notes, notes_cap, pack_by_cost,
                       predicted_turns, run_fix_clusters, turn_budget)
 from groups import (FINISH_FIRST, Group, as_group_json, branch_resume, choose_model, finisher_pred,  # noqa: E402
                     group_cost, group_of_cluster, group_requirements, half_clause, join_preds, landing_cost, letters,
@@ -684,7 +685,7 @@ def plan_partition(s: PlanState) -> None:
             met = {o: x for o, x in busy.items()                            # never the group's own work: the branch
                    if lands_through(x) not in g.continues                     # its pred continues (or one it carries,
                    and not x.notes & set(g.notes)                             # PB4352), or a dispatch of its own notes
-                   and collision(mine, x.claim)}                              # (the hold decided those)
+                   and (collision(mine, x.claim) or file_hold(mine, x.claim))}   # (the hold decided those)
             # a branch another group of this wave finishes, or one that lands through it (PB4352): that group's work
             # (PB3528, PB4396, above)
             planned = {o: finisher_of[b] for o, x in met.items() if (b := lands_through(x)) in finisher_of}
@@ -693,10 +694,10 @@ def plan_partition(s: PlanState) -> None:
                 if not decided(f):      # not placed yet: it joins this group's work when placed (one-sided, R1-1)
                     must_join.setdefault(id(f), []).append(g)
             met = {o: x for o, x in met.items() if o not in planned}
-            # RUNNING work HOLDS the group only where a member of one matches a member of the other (hold, kb/Work
-            # PB4452): a shared file, or a file either side claims whole, holds nothing; git's merge is the authority
-            if held_by := {f"{o} [{x.state}]": x for o, x in met.items() if x.finished is None and hold(mine, x.claim)}:
-                hits = collision_hits(mine, {o: x.claim for o, x in held_by.items()}, hold)
+            # RUNNING work HOLDS the group on any shared FILE (file_hold, owner 2026-11-28, kb/Work PB6357 item 2: never two
+            # in-flight groups on one file; the member rule of kb/Work PB4452 governs only the split of an oversize union)
+            if held_by := {f"{o} [{x.state}]": x for o, x in met.items() if x.finished is None and file_hold(mine, x.claim)}:
+                hits = collision_hits(mine, {o: x.claim for o, x in held_by.items()}, file_hold)
                 for i in g.notes:
                     waiting[i] = (COLLISION_WAIT + "; ".join(f"{o} ({hit})" for o, hit in hits)
                                   + ": it waits until that work finishes (then continues it) or is decided")
@@ -1132,6 +1133,11 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         clusters = fix_clusters("open", a.clusters_json)
         half_clusters = fix_clusters("half", a.half_clusters_json)
         declare_fix_lane(clusters + half_clusters, declared, REPO / "kb" / "Work")
+        # GROUPING BY COST (kb/Work PB6357 item 2): related file-unions packed into one group up to the MEASURED cap
+        pack, pack_why = measured_params.pack_cap(rules["wave"], measured_params.read(cdir / measured_params.GROUP_FILE),
+                                                  notes_cap(rules))
+        clusters = pack_by_cost(clusters, pack, rules["wave"]["pack_files_cap"])
+        print(f"  group pack cap {pack} notes, {rules['wave']['pack_files_cap']} files: {pack_why}")
     reports_dir = pathlib.Path(a.reports) if a.reports else coord.reports_dir(a.coord)
     reports = load_reports(reports_dir, cdir)
     if a.no_branches:
