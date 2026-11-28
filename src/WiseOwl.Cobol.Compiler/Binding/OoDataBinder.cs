@@ -229,8 +229,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
 
         if (oru.className() is not { } written) return ObjectRefDescriptor.Universal;
         return DescribeNamedReference(oru, written, factory, only: oru.ONLY() is not null,
-            $"{entryWhere}: USAGE OBJECT REFERENCE", "ISO §2023:13.18.60.2/.4",
-            DiagnosticCatalog.ObjectReferenceInterfacePhrase, "ISO §2023:13.18.60.2; §2023:13.18.60.4 GR22c");
+            $"{entryWhere}: USAGE OBJECT REFERENCE",
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.1; §2002:13.16.58.3 GR14", "§2023:13.18.60.2; §2023:13.18.60.4 GR22",
+                y2014: "§2014:13.18.60.1; §2014:13.18.60.3 GR21"),
+            DiagnosticCatalog.ObjectReferenceInterfacePhrase,
+            Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.1; §2002:13.16.58.3 GR14c", "§2023:13.18.60.2; §2023:13.18.60.4 GR22c",
+                y2014: "§2014:13.18.60.1; §2014:13.18.60.3 GR21c"));
     }
 
     /// <summary>⛔ THE ONE READING OF A WRITTEN <c>[FACTORY OF] class-or-interface-name [ONLY]</c> DESCRIPTION — the

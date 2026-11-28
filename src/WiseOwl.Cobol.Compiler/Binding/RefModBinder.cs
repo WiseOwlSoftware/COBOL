@@ -74,7 +74,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             if (refusal.Outcome == RefOutcome.Reported) _ = refs.ReportOnce(dref);   // the report was made; only the ledger entry is taken
             return null;
         }
-        if (!ScreenRefModLiterals(dref, described, spec, dref.Start.Line))
+        if (!ScreenRefModLiterals(dref, FixedPositionCount(described), spec, dref.Start.Line))
         {
             refusal = RefResolution.Refused(WrittenSource.Of(dref));
             return null;
@@ -100,7 +100,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
                 $"'{what}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
             return null;
         }
-        return ReadRefMod(written[0]) is { } spec && ScreenRefModLiterals(writtenAt, inner.Item, spec, written[0].Start.Line, what)
+        return ReadRefMod(written[0]) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, what)
             ? RefModView(inner.Item, inner, spec) : null;
     }
 
@@ -248,37 +248,44 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// compiler to produce no code for one it detects while checking is not enabled, and GnuCOBOL (cobc/typeck.c,
     /// "offset of '%s' out of bounds" / "length of '%s' out of bounds") refuses it, so the caller reports
     /// <see cref="DiagnosticCatalog.RefModLiteralOutOfRange"/> there and the warning twin where checking is on.
-    /// <para>Only an item of FIXED size is screened — the size is then a compile-time fact: a DYNAMIC LENGTH item
-    /// (§2023:8.5.1.10), an ANY LENGTH item (§2023:13.18.2) and an item with an OCCURS DEPENDING beneath it (or a dynamic
-    /// table) have a run-time size, which is the run-time range test's. <paramref name="start"/> /
+    /// <para>The screen judges a reference against <paramref name="size"/>, the positions of identifier-1: a data item's
+    /// <see cref="FixedPositionCount"/>, or a function result's static width (<c>IntrinsicBinder.ResultRefMod</c>, kb/Work
+    /// PB6351), each null where only the run time knows it. <paramref name="start"/> /
     /// <paramref name="length"/> are null for a position that is not an integer literal; a bound is judged only when
     /// it is known, so <c>X(1:N)</c> is never screened and <c>X(7:N)</c> is refused on its start alone. A length
     /// literal that exceeds the whole item is refused whatever the start, because no start in 1..size can make it fit.
     /// Returns the violated clause's words, or null.</para></summary>
-    internal static string? LiteralRefModRangeViolation(DataItem item, Int128? start,
+    internal static string? LiteralRefModRangeViolation(int size, Int128? start,
         Int128? length, bool omittedLength, bool allowZeroLength, EditionInfo edition)
     {
-        if (item.IsDynamicLength || item.IsAnyLength || HasOdoOnOrBeneathOrDynamicTable(item)) return null;
-        int size = RefModPlace.PositionCount(item);
         if (start is { } s && (s < 1 || s > size))
             return $"leftmost-position {s} is not a position of the {size}-position item ("
-                + edition.CiteRule("§1985:IV.4.3.8.4.4 GR4a", "§2023:8.4.3.3.4 5) b)") + ")";
+                + edition.CiteRule("§1985:IV.4.3.8.4.4 GR4a", "§2023:8.4.3.3.4 GR5b", "§2002:8.4.2.3.3 GR5b", "§2014:8.4.2.3.3 GR5b") + ")";
         if (omittedLength || length is not { } len) return null;
         if (len == 0 && !allowZeroLength)
             return "a zero length is not a positive nonzero integer ("
-                + edition.CiteRule("§1985:IV.4.3.8.4.4 GR4b", "§2023:8.4.3.3.4 GR5c")
-                + "; REF-MOD-ZERO-LENGTH is not on)";
+                + LengthRule(edition) + "; REF-MOD-ZERO-LENGTH is not on)";
         // (written `len > size - s2 + 1`, never `s2 + len - 1 > size`: a literal near Int128's top would wrap the sum;
         // s2 is within 1..size here, so the rewritten form cannot overflow)
         if (len > 0 && (start is { } s2 ? len > size - s2 + 1 : len > size))
             return $"the reference modification ({(start is { } s3 ? s3.ToString() : "…")}:{len}) extends past the "
-                + $"{size}-position item ("
-                + edition.CiteRule("§1985:IV.4.3.8.4.4 GR4b", "§2023:8.4.3.3.4 GR5c") + ")";
+                + $"{size}-position item (" + LengthRule(edition) + ")";
         return null;
     }
 
-    private static bool HasOdoOnOrBeneathOrDynamicTable(DataItem item) =>
-        DataItem.HasOdoOnOrBeneath(item) || item.IsDynamicTable || DataItem.HasVariableLengthSubordinate(item);
+    /// <summary>The length rule of the edition in force: §1985:IV.4.3.8.4.4 GR4b, §2002:8.4.2.3.3 GR5c, §2014:8.4.2.3.3 GR5c,
+    /// §2023:8.4.3.3.4 GR5c.</summary>
+    private static string LengthRule(EditionInfo edition) =>
+        edition.CiteRule("§1985:IV.4.3.8.4.4 GR4b", "§2023:8.4.3.3.4 GR5c", "§2002:8.4.2.3.3 GR5c", "§2014:8.4.2.3.3 GR5c");
+
+    /// <summary>The positions of <paramref name="item"/> when its size is a compile-time fact, else null: a DYNAMIC LENGTH item
+    /// (§2023:8.5.1.10), an ANY LENGTH item (§2023:13.18.2) and an item with an OCCURS DEPENDING beneath it (or a dynamic table)
+    /// have a run-time size, which is the run-time range test's.</summary>
+    internal static int? FixedPositionCount(DataItem item) =>
+        item.IsDynamicLength || item.IsAnyLength || DataItem.HasOdoOnOrBeneath(item) || item.IsDynamicTable
+        || DataItem.HasVariableLengthSubordinate(item)
+            ? null
+            : RefModPlace.PositionCount(item);
 
     /// <summary>The decimal-integer LITERAL a rendered position is, or null when it is anything else (a data-name
     /// read, an expression, a narrowing call) — the screen's "is this position known at compile time". A figurative
@@ -290,7 +297,8 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         _ => null,
     };
 
-    /// <summary>Screen the literal positions of a reference modification of <paramref name="described"/> written at
+    /// <summary>Screen the literal positions of a reference modification of an identifier-1 of <paramref name="size"/> positions
+    /// (null: a size only the run time knows, never screened) written at
     /// <paramref name="line"/> and report a violation once per written reference: the error
     /// (<see cref="DiagnosticCatalog.RefModLiteralOutOfRange"/>, the reference is refused — the caller returns
     /// false) where EC-BOUND-REF-MOD checking is not enabled, the warning twin where it is (the reference binds).
@@ -299,12 +307,13 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// statement exists there for a checking directive to govern, so it reads as not enabled. <paramref name="writtenAt"/> is
     /// the node the report is keyed by and, unless <paramref name="written"/> names it better (a function result's
     /// display), the text the message quotes. Every entry that reference-modifies a described item asks it — the
-    /// syntactic path, an inline method invocation and a user-defined function result (kb/Work PB6304).</summary>
-    internal bool ScreenRefModLiterals(Antlr4.Runtime.ParserRuleContext writtenAt, DataItem described, RefModSpec spec, int line,
+    /// syntactic path, an inline method invocation, a user-defined function result (kb/Work PB6304) and an intrinsic function
+    /// result whose width its definition fixes (kb/Work PB6351).</summary>
+    internal bool ScreenRefModLiterals(Antlr4.Runtime.ParserRuleContext writtenAt, int? size, RefModSpec spec, int line,
         string? written = null)
     {
-        if (refs.Probing) return true;   // R30 purity: a probe never diagnoses (kb/Work PB157)
-        if (LiteralRefModRangeViolation(described, LiteralPosition(spec.Start), LiteralPosition(spec.Length),
+        if (refs.Probing || size is not { } positions) return true;   // R30 purity: a probe never diagnoses (kb/Work PB157)
+        if (LiteralRefModRangeViolation(positions, LiteralPosition(spec.Start), LiteralPosition(spec.Length),
                 spec.Length is null, spec.AllowZeroLength, data.Edition.Edition) is not { } why) return true;
         bool checking = refs.Site?.RefModCheckingAt(line) ?? false;
         if (refs.ReportOnce(writtenAt))

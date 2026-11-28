@@ -59,6 +59,21 @@ public sealed class OoClassTable
     public IReadOnlyList<OoInterfaceSymbol> ParameterizedInterfaces => _parameterizedInterfaces;
     private readonly List<OoInterfaceSymbol> _parameterizedInterfaces = [];
 
+    /// <summary>⛔ EVERY CLASS DEFINITION BOUND AS ITSELF — the emitted classes and the unexpanded parameterized ones — the ONE
+    /// enumeration each syntax-rule pass over class definitions reads (kb/Work PB6235, PB6236): the OVERRIDE / FINAL
+    /// resolution (<see cref="ResolveOverrides"/>) and the post-bind conformance passes (<see cref="OoConformance"/>).
+    /// §2023:9.3.12 makes a parameterized definition a skeleton, but each rule of its text still governs it "whether or not
+    /// anything expands it" (<c>OoDriver.BindParameterized</c>; kb/Work PB2051), so a pass that walks <see cref="Classes"/> alone
+    /// leaves the skeleton's rules unasked. An EXPANDED parameterized definition is in neither list: its expansions are
+    /// <see cref="Classes"/>.</summary>
+    internal IEnumerable<OoClassSymbol> ClassDefinitions => _classes.Concat(_parameterizedClasses);
+
+    /// <summary>The interface twin of <see cref="ClassDefinitions"/>.</summary>
+    internal IEnumerable<OoInterfaceSymbol> InterfaceDefinitions => _interfaces.Concat(_parameterizedInterfaces);
+
+    /// <summary>True for a parameterized class definition bound as itself: a skeleton, which nothing emits.</summary>
+    internal bool IsSkeleton(OoClassSymbol cls) => _parameterizedClasses.Contains(cls);
+
     /// <summary>The classes this compilation IMPORTED from the external repository (DESIGN-external-repository §10.1), in
     /// the order they were first asked for. They are in no other list: nothing emits one, binds its data or walks its
     /// source, and a lookup reaches one by identity (<see cref="SymbolTable.ClassNames.ImportClass"/>) or by its table key
@@ -297,8 +312,8 @@ public sealed class OoClassTable
     {
         if (SourceElementOf(site) is not Core.MethodDefinitionContext md) return null;
         if (_methodsByDefinition.TryGetValue(md, out var known)) return known;
-        var found = _classes.Concat(_parameterizedClasses).SelectMany(c => c.Methods.Concat(c.FactoryMethods))
-            .Concat(_interfaces.Concat(_parameterizedInterfaces).SelectMany(i => i.Prototypes))
+        var found = ClassDefinitions.SelectMany(c => c.Methods.Concat(c.FactoryMethods))
+            .Concat(InterfaceDefinitions.SelectMany(i => i.Prototypes))
             .FirstOrDefault(m => m.Origin is OoSymbolOrigin.Source && ReferenceEquals(_sources.Of(m), md));
         if (found is not null) _methodsByDefinition[md] = found;
         return found;
@@ -611,7 +626,7 @@ public sealed class OoClassTable
         // Interface INHERITS resolution + cycle check (§2023:11.6.3 SR2/SR3/SR6). The INHERITS clause of a PARAMETERIZED
         // interface is asked too (kb/Work PB2051): nothing resolves to a skeleton, so it cannot close a cycle, and a
         // base written as one of its parameter-names resolves as a formal, which each expansion's own clause answers.
-        foreach (var isym in table._interfaces.Concat(table._parameterizedInterfaces))
+        foreach (var isym in table.InterfaceDefinitions)
         {
             // §2023:11.6.3 SR6: "A given interface-name shall not appear more than once in an INHERITS clause" — the rule is
             // about the WRITTEN NAME (two spellings are one name under the Annex C fold, §2023:8.1.3.2 GR3b/GR4 b)), not the interface it resolves to:
@@ -673,7 +688,7 @@ public sealed class OoClassTable
         // prototype of the same roster key (the v1 method resolution signature is the method-name, kb/Work PB1519) is a
         // violation. Asked after the INHERITS graph resolved (it needs the closure) and before any formal binds (the
         // key needs none); a cyclic graph is reported above and the closure walk terminates over it.
-        foreach (var isym in table._interfaces.Concat(table._parameterizedInterfaces))
+        foreach (var isym in table.InterfaceDefinitions)
             foreach (var own in isym.Prototypes)
                 foreach (var inherited in isym.InheritedClosure())
                     if (inherited.FindOwnPrototype(own.RosterKey) is not null)
@@ -935,7 +950,7 @@ public sealed class OoClassTable
         // "staged as a documented follow-up"; a staged rule is an accepted illegal program, so it is enforced. A
         // PARAMETERIZED class's IMPLEMENTS clauses are asked too (kb/Work PB2051); a parameter-name there resolves as a
         // formal, and conformance to whatever it names is each expansion's (§2023:9.3.8.2.4).
-        foreach (var sym in table._classes.Concat(table._parameterizedClasses))
+        foreach (var sym in table.ClassDefinitions)
         {
             CaptureImplements(sources.Of(sym).objectParagraph()?.implementsClause(), sym.Implements,
                 "OBJECT", "ISO §2023:11.8.3 SR1");
@@ -1027,8 +1042,11 @@ public sealed class OoClassTable
     /// </summary>
     public void ResolveOverrides(EditionContext edition)
     {
-        foreach (var sym in _classes)
+        foreach (var sym in ClassDefinitions)
         {
+            // A superclass written as a parameter-name is the actual's, known only in an expansion (§2023:9.3.8.2.4;
+            // kb/Work PB2937): the comparison with its methods is each expansion's, so the skeleton is not asked it.
+            if (sym.FormalBaseName is not null) continue;
             MarkRoster(sym, sym.Methods, sym.Base is null ? null : (n => sym.Base!.FindMethod(n)), "", _sources, edition);
             MarkRoster(sym, sym.FactoryMethods, sym.Base is null ? null : (n => sym.Base!.FindFactoryMethod(n)),
                 "factory ", _sources, edition);
@@ -1079,7 +1097,7 @@ public sealed class OoClassTable
                         $"class '{sym.Name}': {kind}method '{m.SourceName}' specifies OVERRIDE but no "
                         + "superclass defines a method with that name"
                         + (sym.Base is null ? " (the class has no INHERITS clause)" : "")
-                        + " (ISO §2023:11.7.3 SR3)");
+                        + $" ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR3", "§2023:11.7.3 SR3", y2014: "§2014:11.7.2 SR3")})");
                 continue;
             }
             if (!m.HasOverride)

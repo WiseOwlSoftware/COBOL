@@ -141,14 +141,16 @@ internal sealed class BinderDriver
         var oo = new OoDriver(session);   // P9 R1 — the OO bind driver is a binder collaborator, not an emitter seam
         foreach (var iface in table.Interfaces) oo.BindInterfaceData(iface);   // prototype formals (§2023:10.6.2 SR4)
         foreach (var cls in classes) oo.BindClassData(cls);   // ALL signatures before ANY body (D1 pass-1)
+        // The PARAMETERIZED definitions nothing expands bind as themselves, for their own rules, after every emitted
+        // class (their uid bands follow) and outside every later pass that produces code: nothing emits a skeleton (kb/Work
+        // PB2051; OO deep-dive D12). An expanded one is bound through its expansions only (SymbolTable.ExpansionNames.IsExpanded).
+        // They bind BEFORE the override resolution: a skeleton's PROPERTY clause accessors are a fact of its bound data, and
+        // OVERRIDE / FINAL are asked of it like any class definition (kb/Work PB6235).
+        foreach (var iface in table.ParameterizedInterfaces) oo.BindParameterized(iface);
+        foreach (var cls in table.ParameterizedClasses) oo.BindParameterized(cls);
         // OVERRIDE / FINAL over COMPLETE rosters — a PROPERTY clause's accessors exist only once its class's data has
         // bound (ISO §2023:13.18.42.4 GR1/GR2; kb/Work PB1274), and every signature comparison below reads the marking.
         table.ResolveOverrides(edition);
-        // The PARAMETERIZED definitions nothing expands bind as themselves, for their own rules, after every emitted
-        // class (their uid bands follow) and outside every later pass: nothing emits a skeleton (kb/Work PB2051; OO
-        // deep-dive D12). An expanded one is bound through its expansions only (SymbolTable.ExpansionNames.IsExpanded).
-        foreach (var iface in table.ParameterizedInterfaces) oo.BindParameterized(iface);
-        foreach (var cls in table.ParameterizedClasses) oo.BindParameterized(cls);
         // The checking slices of every class half and every method (kb/Work PB2296; CheckingFold), folded once every method
         // symbol exists and before any body binds: §2023:14.9.23.4 GR7c's METHOD-side half at the method's PROCEDURE
         // DIVISION HEADER (TurnState.EnabledAtHeader; kb/Work PB1381), §2023:14.8.4.1's activated-method EC-EXTERNAL mask and

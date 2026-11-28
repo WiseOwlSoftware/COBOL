@@ -2562,7 +2562,8 @@ public sealed record BoundReceiverBrackets(BoundStatement Inner, IReadOnlyList<R
 /// The TURN decision is baked in at bind time (§2023:14.6.13.1.1: an exception condition is raised only when checking
 /// is enabled): <paramref name="Enabled"/> false + nonfatal ⇒ the statement is a no-op (§2023:14.6.13.1.4 first
 /// sentence — "execution continues as if the exception did not occur"); false + fatal ⇒ the implementor-defined
-/// §2023:14.6.13.1.3 #8 case — this implementation terminates loudly (§1.4). The RAISE identifier-1 (exception object)
+/// §2023:14.6.13.1.3 GR8 case — this implementation terminates loudly (§1.4) through the runtime's one unchecked abort, which
+/// names no condition (<c>ExceptionState.RaiseNotEnabled</c>, kb/Work PB6298). The RAISE identifier-1 (exception object)
 /// form binds loud until the OO wave.</summary>
 public sealed record BoundRaise(
     string EcName, bool Fatal, bool Enabled, bool WithLocation, string Location) : BoundStatement;

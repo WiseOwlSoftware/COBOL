@@ -3839,7 +3839,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         {
                             var sym = SpecialNames.ResolveLocaleName(localeName, localeName.GetText(),
                                 $"data item '{cobolName ?? "FILLER"}' PICTURE … LOCALE {WrittenSource.Of(localeName)}",
-                                "ISO §2023:13.18.40.3 SR37 — locale-name-1 shall be specified in the LOCALE clause in the SPECIAL-NAMES paragraph");
+                                Edition.Edition.CiteRuleFrom2002("§2002:13.16.38.2 SR31", "§2023:13.18.40.3 SR37", y2014: "§2014:13.18.40.2 SR34")
+                                + " — locale-name-1 shall be specified in the LOCALE clause in the SPECIAL-NAMES paragraph");
                             if (sym is not null) locale = new LocaleRef(sym);
                         }
                         // integer-1 is an integer-n, so a constant-name may stand for it (§2023:13.10.3 SR2) and the ONE reader
