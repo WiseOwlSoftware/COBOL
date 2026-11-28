@@ -55,7 +55,7 @@ public sealed class ConformanceCheckingSuboptionTests
           """
         + "\nPROCEDURE DIVISION" + innerHeader + ".\n    GOBACK.\nEND PROGRAM CCSIN.\nEND PROGRAM CCSOUT.\n";
 
-    /// <summary>§2023:14.8.2.3.2 rule 2: a PIC 9(4) argument BY REFERENCE against a PIC X(4) formal differs in PICTURE (COBOL1688).</summary>
+    /// <summary>§2023:14.8.2.3.2 GRL2.2: a PIC 9(4) argument BY REFERENCE against a PIC X(4) formal differs in PICTURE (COBOL1688).</summary>
     [Fact]
     public void ByReferenceArgumentOfAnotherPicture_IsCheckedOnly_WithTheSuboptionOn() =>
         OnRefusesOffCompiles(Nested("CALL \"CCSIN\" AS NESTED USING BY REFERENCE WS-A", " USING BY REFERENCE L-X"), "COBOL1688");
@@ -128,7 +128,7 @@ public sealed class ConformanceCheckingSuboptionTests
             """, "COBOL2470");
 
     /// <summary>INVOKE through an interface-typed receiver: a PIC 9(6) argument against the prototype's PIC 9(4) formal
-    /// (§2023:14.9.23.3 SR4e → §2023:14.8.2.3.2 rule 2; COBOL0828).</summary>
+    /// (§2023:14.9.23.3 SR4e → §2023:14.8.2.3.2 GRL2.2; COBOL0828).</summary>
     [Fact]
     public void InvokeArgumentOfAnotherPicture_IsCheckedOnly_WithTheSuboptionOn() =>
         OnRefusesOffCompiles(
@@ -184,7 +184,7 @@ public sealed class ConformanceCheckingSuboptionTests
             END CLASS CCSCLS.
             """, "COBOL0828");
 
-    /// <summary>§2023:9.3.8.2.3 rule 2 over an override (§2023:11.7.3 SR9): PIC 9(5) overriding PIC 9(4) (COBOL0829).</summary>
+    /// <summary>§2023:9.3.8.2.3 over an override (§2023:11.7.3 SR9): PIC 9(5) overriding PIC 9(4) (COBOL0829).</summary>
     [Fact]
     public void OverrideOfAnotherDescription_IsCheckedOnly_WithTheSuboptionOn() =>
         OnRefusesOffCompiles(
