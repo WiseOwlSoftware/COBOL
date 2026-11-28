@@ -176,25 +176,60 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         foreach (var section in pd.sectionDefinition())
         {
             using var _ = ctx.Edition.At(section);   // the section header's position (kb/Work PB82)
-            // A section's paragraphs are contiguous in the pc sequence, so the section IS a pc range:
-            // GO TO section transfers to its first paragraph (ISO §2023:14.9.17), PERFORM section runs first
-            // statement of its first paragraph through last statement of its last (ISO §2023:14.9.28).
-            string sectionName = HeaderName(section.sectionName().procedureName(), "section");
-            ctx.Data.DeclareUserWord(sectionName, UserWordKind.SectionName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
-            var info = new SectionInfo(sectionName, _paras.Count, ctx.SourceLine(section),
-                segment: Segmentation.ValueOf(section.integerLiteral()));
-            // §2023:14.4.3 — a section header may likewise be followed directly by unnamed sentences; they are
-            // the section's first paragraph, so GO TO / PERFORM <section> enters them (§2023:14.9.17/§2023:14.9.28).
-            AddAnonymousParagraph(section.sentence(), info, used);
-            foreach (var p in section.paragraphDefinition())
-                AddParagraph(p.paragraphName().procedureName(), p.sentence(), info, used);
+            var info = OpenSection(section.sectionName().procedureName(), section.integerLiteral(), section, isDeclarative: false);
             // Zero paragraphs ⇒ the range stays EMPTY (§2023:14.4.2) — unless a debugging section is compiled, when the empty
             // section is a procedure a debug trigger can name and so owns its pc (kb/Work PB5568). The declaratives were
             // collected first, so _pendingDebug is complete here.
-            if (_paras.Count == info.StartPc && _pendingDebug.Count > 0) AddEmptyAnonymousParagraph(info, used);
-            info.CloseAt(_paras.Count - 1);
-            ctx.Symbols.DeclareSection(info, section.sectionName().procedureName(), ctx.CurrentMethodScope);
+            CollectSectionBody(info, section.sectionName().procedureName(), section.sentence(),
+                section.paragraphDefinition().Select(p => (p.paragraphName().procedureName(), p.sentence())),
+                emptySectionOwnsPc: _pendingDebug.Count > 0, used);
         }
+    }
+
+    /// <summary>⛔ THE ONE OPENING OF A SECTION, DECLARATIVE OR NOT (kb/Work PB6315): its header name (the one reader,
+    /// <see cref="HeaderName"/>, kb/Work PB4238), its section-name declaration through the one funnel (§2023:8.3.2.2; kb/Work PB65,
+    /// PB1083) and its <see cref="SectionInfo"/> at the next pc with its COBOL-85 segment-number (kb/Work PB5084) and whether it is
+    /// declarative — THE fact §2023:14.9.28.3 SR11 (and GO TO's / ALTER's analogous constraints) asks about, recorded where it is
+    /// known rather than re-derived from pc arithmetic later. Every fact a section header carries is added here once, so a
+    /// declarative and a nondeclarative section cannot come to differ in it (the shape kb/Work PB2921 shipped once).</summary>
+    private SectionInfo OpenSection(Core.ProcedureNameContext header, Core.IntegerLiteralContext? segment,
+        Antlr4.Runtime.ParserRuleContext at, bool isDeclarative)
+    {
+        string name = HeaderName(header, "section");
+        ctx.Data.DeclareUserWord(name, UserWordKind.SectionName);
+        return new SectionInfo(name, _paras.Count, ctx.SourceLine(at), isDeclarative, Segmentation.ValueOf(segment));
+    }
+
+    /// <summary>⛔ THE ONE BODY OF A SECTION, DECLARATIVE OR NOT (kb/Work PB6315). A section's paragraphs are contiguous in the pc
+    /// sequence, so the section IS a pc range: GO TO section transfers to its first paragraph (ISO §2023:14.9.17), PERFORM section
+    /// runs the first statement of its first paragraph through the last statement of its last (ISO §2023:14.9.28). The sentences
+    /// written directly after the header (<paramref name="lead"/>) are the section's first paragraph, §2023:14.4.3's
+    /// paragraph-name-OMITTED one, named nowhere (kb/Work PB990), so GO TO / PERFORM section enters them; then each named paragraph;
+    /// then, for a section with zero paragraphs, one no-op pc when <paramref name="emptySectionOwnsPc"/>; then the range is closed
+    /// and the section declared in the scope the caller entered (a METHOD's section in the method's procedure division,
+    /// §2023:8.3.2.2.28; kb/Work PB1010).</summary>
+    private void CollectSectionBody(SectionInfo info, Core.ProcedureNameContext header, Core.SentenceContext[] lead,
+        IEnumerable<(Core.ProcedureNameContext Name, Core.SentenceContext[] Sentences)> paragraphs, bool emptySectionOwnsPc,
+        HashSet<string> used)
+    {
+        AddAnonymousParagraph(lead, info, used);
+        foreach (var (paragraph, sentences) in paragraphs)
+            AddParagraph(paragraph, sentences, info, used);
+        if (_paras.Count == info.StartPc && emptySectionOwnsPc) AddEmptyAnonymousParagraph(info, used);
+        info.CloseAt(_paras.Count - 1);
+        ctx.Symbols.DeclareSection(info, header, ctx.CurrentMethodScope);
+    }
+
+    /// <summary>⛔ THE ONE WALK OF A DECLARATIVES PORTION (kb/Work PB6315), a program's (<see cref="CollectParagraphs"/>) and a
+    /// method's (<see cref="CollectMethodDeclaratives"/>) alike: each declarative section at its own position (kb/Work PB82).</summary>
+    private void CollectDeclaratives(Core.ProcedureDivisionContext pd, HashSet<string> used)
+    {
+        foreach (var dp in pd.declarativePart())
+            foreach (var sec in dp.declarativeSection())
+            {
+                using var _ = ctx.Edition.At(sec);
+                DeclCollectSection(sec, used);
+            }
     }
 
     /// <summary>⛔ THE ONE READER OF A PROCEDURE HEADER'S NAME (kb/Work PB4238): the bare paragraph-name or section-name
@@ -234,12 +269,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // §2023:14.9.49.3 SR4 admits no other reference into a declarative section from outside it, and
         // ResolveProcedureOperand enforces it, kb/Work PB362). The walk records the BoundDeclarative scopes
         // (StatementBinder.Declaratives.cs).
-        foreach (var dp in pd.declarativePart())
-            foreach (var sec in dp.declarativeSection())
-            {
-                using var _ = ctx.Edition.At(sec);   // the declarative section's position (kb/Work PB82)
-                DeclCollectSection(sec, used);
-            }
+        CollectDeclaratives(pd, used);
         _entryPc = _paras.Count;
         CollectNondeclaratives(pd, used);
 
@@ -418,12 +448,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     {
         _use = new UseStatementBinder(ctx);
         int first = _declaratives.Count;
-        foreach (var dp in pd.declarativePart())
-            foreach (var sec in dp.declarativeSection())
-            {
-                using var _ = ctx.Edition.At(sec);
-                DeclCollectSection(sec, used);
-            }
+        CollectDeclaratives(pd, used);
         return _declaratives.Count == first ? [] : [.. _declaratives.Skip(first)];
     }
 
@@ -433,12 +458,8 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// paragraph shape, e.g. SQ103A), then the named paragraphs.</summary>
     private void DeclCollectSection(Core.DeclarativeSectionContext sec, HashSet<string> used)
     {
-        string name = HeaderName(sec.sectionName().procedureName(), "section");
-        ctx.Data.DeclareUserWord(name, UserWordKind.SectionName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
-        // isDeclarative: THE fact §2023:14.9.28.3 SR11 (and GO TO's / ALTER's analogous constraints) asks about,
-        // recorded where it is known rather than re-derived from pc arithmetic later.
-        var info = new SectionInfo(name, _paras.Count, ctx.SourceLine(sec), isDeclarative: true,
-            segment: Segmentation.ValueOf(sec.integerLiteral()));
+        var info = OpenSection(sec.sectionName().procedureName(), sec.integerLiteral(), sec, isDeclarative: true);
+        string name = info.Name;
 
         // SR1: the first sentence consists of exactly one USE statement.
         var leading = sec.sentence();
@@ -489,9 +510,6 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // declared a paragraph the source never wrote: a legal `PERFORM handler-section` drew COBOL2121 "declared 2
         // times (paragraph 'H' in section 'H'; section 'H')", and §2023:8.3.2.2's one-type-per-word census found the section
         // name used as a paragraph-name.
-        AddAnonymousParagraph(leading.Skip(1).ToArray(), info, used);
-        foreach (var p in sec.declarativeParagraph())
-            AddParagraph(p.paragraphName().procedureName(), p.sentence(), info, used);
         // A declarative section with ZERO paragraphs is legal (§2023:14.9.49.3 SR1 — "zero, one, or more procedural
         // paragraphs"; §2023:14.4.2), and it is still SELECTED: §2023:14.9.49.4 GR3 says "the first declarative that
         // satisfies the selection criteria is executed and no other declaratives are executed", so the search
@@ -499,14 +517,9 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // rather than a second selector shape — and it is the invariant DispatchState.RunUseCall asserts when it
         // refuses an empty PcRange. Relax this and the SELECTOR ARMS, not the renderer, are what must learn to
         // say "selected, ran nothing".
-        if (_paras.Count == info.StartPc)
-            AddEmptyAnonymousParagraph(info, used);
-
-        info.CloseAt(_paras.Count - 1);
-        // A METHOD's declarative section is a name in the METHOD's procedure division (§2023:8.3.2.2.28 — "A section-name
-        // identifies a section in the procedure division"), declared where the method's other sections are — the
-        // same split AddParagraph makes for paragraph-names (kb/Work PB1010).
-        ctx.Symbols.DeclareSection(info, sec.sectionName().procedureName(), ctx.CurrentMethodScope);
+        CollectSectionBody(info, sec.sectionName().procedureName(), [.. leading.Skip(1)],
+            sec.declarativeParagraph().Select(p => (p.paragraphName().procedureName(), p.sentence())),
+            emptySectionOwnsPc: true, used);
 
         if (scope is { } s)
             // ISO §2023:14.9.49.3 SR1: "The remainder of the section shall consist of zero, one, or more procedural
