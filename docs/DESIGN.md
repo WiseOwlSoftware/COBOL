@@ -393,7 +393,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   *not* specified — and its sub-rule a is scoped to a concatenation expression, which is `ConcatFolder`'s rule and
   not this one. §2023:13.18.63.4 GR5 makes the group area the receiving field, so the length is always specified here.
   The fill CHARACTER is GR1's, with the per-format GR4–GR8 identities.)
-  TWO lanes consume it and neither may re-derive it: `GroupValueSlicer.ComposedInit` distributes the area into
+  TWO lanes consume it and neither may re-derive it: `FieldInitializer.ComposedInit` distributes the area into
   the typed-native record-struct fields, and **`ImageInitializer.ImageInitOf`** — THE seeder for every
   character-image backing (Tier-B REDEFINES, EXTERNAL run-unit cells, BASED/ADDRESS-OF cells, OO backings) —
   emits it as the backing's initial image.
