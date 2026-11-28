@@ -27,5 +27,11 @@ before the block is read the period of `T.A` is a DOT token of the block.
 reports it through `CobolErrorListener.Report(ScreenViolation)`; `SyntaxError` alone parses the strategy's prefix and keeps the
 cap. The same probe reports 22. The COBOL2419, COBOL5818 and COBOL5842 frontend twins are deleted.
 
+**Neutrality.** `python scripts/arch/compare_oracle.py --base ee7b1070c3` on the reviewed head (the working tree
+differing only in this entry's design-doc paragraph): `=== ARCH-ORACLE: IDENTICAL — 23763 cases (baseline ee7b1070c32c,
+new e4fb07aa9626-dirty) ===`. The two known differences (screens uncapped, the default-channel sentence end) reach no
+captured case; the unit tests pin them. DESIGN-frontend-grammar §SR7 now describes the one screen shape and its uncapped
+reporting.
+
 Tests: BoolExprAheadBoundaryDriftTests, TokenSpanDriftTests, ScreenReportingDriftTests. No inventory row moves (each note is a
 behavior-neutral restructuring, `closes_rows: []`). No diagnostic code allocated.
