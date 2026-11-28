@@ -113,11 +113,11 @@ internal readonly record struct EcRaiseSite(string Verb, string Clause, string C
     }
 
     /// <summary>⛔ THE GENERAL RULE THAT identifier-1 BECOMES THE CURRENT EXCEPTION OBJECT IN THE ACTIVATING RUNTIME ELEMENT, AS THE
-    /// EDITION COMPILED AT NUMBERS IT (kb/Work PB6219, PB4950): §2023:14.9.18.4 GR1b2 in GOBACK's clause; COBOL-2014 and COBOL-2002 state
+    /// EDITION COMPILED AT NUMBERS IT (kb/Work PB6219, PB4950): §2023:14.9.18.4 GR1b.2 in GOBACK's clause; COBOL-2014 and COBOL-2002 state
     /// it once, in EXIT PROGRAM's (§2014:14.9.13.3 GR3b, §2002:14.8.13.3 GR3b), which GOBACK's RAISING phrase follows there. The
     /// RAISING phrase is a COBOL-2002 construct, so COBOL-85 cites the rule of the edition that introduced it.</summary>
     public static string CurrentExceptionObjectRule(EditionInfo edition) =>
-        edition.CiteRuleFrom2002("§2002:14.8.13.3 GR3b", "§2023:14.9.18.4 GR1b2", "§2014:14.9.13.3 GR3b");
+        edition.CiteRuleFrom2002("§2002:14.8.13.3 GR3b", "§2023:14.9.18.4 GR1b.2", "§2014:14.9.13.3 GR3b");
 
     /// <summary>⛔ THE TABLE THAT NAMES EC-RAISING-NOT-SPECIFIED, AS THE EDITION COMPILED AT NUMBERS IT (kb/Work PB6219): COBOL-2023's
     /// Table 13 is Table 14 of COBOL-2014 and COBOL-2002, whose exception-name tables list the same condition.</summary>

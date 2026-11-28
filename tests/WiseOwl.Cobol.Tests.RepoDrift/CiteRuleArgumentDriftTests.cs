@@ -152,23 +152,23 @@ public sealed class CiteRuleArgumentDriftTests
     }
 
     [Theory]
-    [InlineData("e.CiteRule(\"§2023:12.4.5.2 SR7\", \"§2023:12.4.5.2 SR7\")", 1)]
-    [InlineData("e.CiteRule(\"§1985:VI.4 SR1\", \"§2023:12.4.5.2 SR7\")", 0)]
-    [InlineData("e.CiteRule(\"§1989:A.2.2\", \"§2023:13.7 SR1\")", 0)]
-    [InlineData("e.CiteRule(\"§1985:VI.4 SR1\", \"§2023:12.4.5.2\", \"§2023:12.4.5.2\")", 1)]
-    [InlineData("e.CiteRule(\"§1985:VI.4 SR1\", \"§2023:12.4.5.2\", y2014: \"§2002:12.4.5.2\")", 1)]
-    [InlineData("e.CiteRule(\"§1985:VI.4 SR1\", later: \"§2002:12.4.5.2\")", 1)]
-    [InlineData("e.CiteRuleFrom2002(\"§2002:12.4.5.2\", \"§2023:12.4.5.2\", \"§2014:12.4.5.2\")", 0)]
-    [InlineData("e.CiteRuleFrom2002(\"§2023:12.4.5.2\", \"§2023:12.4.5.2\")", 1)]
-    [InlineData("e.CiteRuleFrom2014(\"§2002:12.4.5.2\", \"§2023:12.4.5.2\")", 1)]
-    [InlineData("e.CiteRuleFrom2014(\"§2014:12.4.5.2\", \"§2023:12.4.5.2\")", 0)]
-    [InlineData("e.CiteFrom2014(\"§2023:12.4.5.2\", \"§2023:12.4.5.2\")", 1)]
-    [InlineData("e.CiteRuleRemoved2014(\"§1985:VII.2.7.4 GR6\", \"§2002:12.3.4.3 GR1h\", \"§2014:E.2 item 19\")", 0)]
-    [InlineData("e.CiteRuleRemoved2014(\"§1985:VII.2.7.4 GR6\", \"§2002:12.3.4.3 GR1h\", \"§2002:G.2 item 3\")", 1)]
-    [InlineData("e.CiteRemoved2014(\"§2002:A.2.6.1\", \"§2002:A.2.6.1\", \"§2014:E.2 item 19\")", 1)]
-    [InlineData("e.Cite(\"§2014:12.4.5.2 text\", \"§2023:12.4.5.2\")", 1)]
-    [InlineData("e.CiteRule($\"{a} text\", \"§2023:12.4.5.2\")", 0)]   // a text that does not begin with a citation is not read
-    [InlineData("e.CiteRule(\"a\", \"§2023:12.4.5.2\", y2002: x ? \"§2002:1\" : \"§2023:1\")", 0)]   // a computed argument is the message's own
+    [InlineData("e.CiteRule(\"§2023:12.4.5.2 SR7\", \"§2023:12.4.5.2 SR7\")", 1)] // citation-audit: example
+    [InlineData("e.CiteRule(\"§1985:VI.4 SR1\", \"§2023:12.4.5.2 SR7\")", 0)] // citation-audit: example
+    [InlineData("e.CiteRule(\"§1989:A.2.2\", \"§2023:13.7 SR1\")", 0)] // citation-audit: example
+    [InlineData("e.CiteRule(\"§1985:VI.4 SR1\", \"§2023:12.4.5.2\", \"§2023:12.4.5.2\")", 1)] // citation-audit: example
+    [InlineData("e.CiteRule(\"§1985:VI.4 SR1\", \"§2023:12.4.5.2\", y2014: \"§2002:12.4.5.2\")", 1)] // citation-audit: example
+    [InlineData("e.CiteRule(\"§1985:VI.4 SR1\", later: \"§2002:12.4.5.2\")", 1)] // citation-audit: example
+    [InlineData("e.CiteRuleFrom2002(\"§2002:12.4.5.2\", \"§2023:12.4.5.2\", \"§2014:12.4.5.2\")", 0)] // citation-audit: example
+    [InlineData("e.CiteRuleFrom2002(\"§2023:12.4.5.2\", \"§2023:12.4.5.2\")", 1)] // citation-audit: example
+    [InlineData("e.CiteRuleFrom2014(\"§2002:12.4.5.2\", \"§2023:12.4.5.2\")", 1)] // citation-audit: example
+    [InlineData("e.CiteRuleFrom2014(\"§2014:12.4.5.2\", \"§2023:12.4.5.2\")", 0)] // citation-audit: example
+    [InlineData("e.CiteFrom2014(\"§2023:12.4.5.2\", \"§2023:12.4.5.2\")", 1)] // citation-audit: example
+    [InlineData("e.CiteRuleRemoved2014(\"§1985:VII.2.7.4 GR6\", \"§2002:12.3.4.3 GR1h\", \"§2014:E.2 item 19\")", 0)] // citation-audit: example
+    [InlineData("e.CiteRuleRemoved2014(\"§1985:VII.2.7.4 GR6\", \"§2002:12.3.4.3 GR1h\", \"§2002:G.2 item 3\")", 1)] // citation-audit: example
+    [InlineData("e.CiteRemoved2014(\"§2002:A.2.6.1\", \"§2002:A.2.6.1\", \"§2014:E.2 item 19\")", 1)] // citation-audit: example
+    [InlineData("e.Cite(\"§2014:12.4.5.2 text\", \"§2023:12.4.5.2\")", 1)] // citation-audit: example
+    [InlineData("e.CiteRule($\"{a} text\", \"§2023:12.4.5.2\")", 0)]   // a text that does not begin with a citation is not read // citation-audit: example
+    [InlineData("e.CiteRule(\"a\", \"§2023:12.4.5.2\", y2002: x ? \"§2002:1\" : \"§2023:1\")", 0)]   // a computed argument is the message's own // citation-audit: example
     public void TheEditionScan_SeesAMisplacedCitation_AndNothingElse(string code, int expected) =>
         Assert.Equal(expected, MisplacedEditionCitations(code).Count());
 
@@ -194,8 +194,8 @@ public sealed class CiteRuleArgumentDriftTests
     [Theory]
     [InlineData("edition.CiteRule(\"\", \"§2023:7.3.25.3 SR3\", \"§2002:7.2.19.2 SR4\")", 1)]
     [InlineData("edition.CiteRule(\"§1985:X.5.1 GR4\", \"§2023:13.7.3 SR4\", y2002: \"\")", 1)]
-    [InlineData("e.CiteRuleFrom2002(\"§2002:7.2.19.2 SR3\", $\"§2023:{c} SR{n}\", y2014: string.Empty)", 1)]
-    [InlineData("e.CiteRuleFrom2014(\"\", \"§2023:11.3.3 SR9\")", 1)]
+    [InlineData("e.CiteRuleFrom2002(\"§2002:7.2.19.2 SR3\", $\"§2023:{c} SR{n}\", y2014: string.Empty)", 1)] // citation-audit: example
+    [InlineData("e.CiteRuleFrom2014(\"\", \"§2023:11.3.3 SR9\")", 1)] // citation-audit: example
     [InlineData("edition.CiteRule(F(\"\", 1), \"§2023:13.7.3 SR4\")", 0)]   // an empty text inside a nested call is not an argument
     [InlineData("edition.CiteRule(\"§1985:X.5.1 GR4\", \"a, b (\\\"\\\")\")", 0)]   // a comma and quotes inside a literal
     [InlineData("edition.Cite(\"\", \", which is a qualified-data-name\")", 0)]   // Cite chooses text and may choose none
