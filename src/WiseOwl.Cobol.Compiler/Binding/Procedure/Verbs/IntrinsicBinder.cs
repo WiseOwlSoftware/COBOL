@@ -238,11 +238,17 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             return BoundExprError.Refused(ctx.Edition, $"reference modification of {display}");
         }
         if (spec is not { } rm) return BoundExprError.Refused(ctx.Edition, $"reference modification of {display}");
-        // §2023:8.4.3.3.4 GR5b and GR5c: a user-defined function's result is a temporary whose description is the RETURNING item's, so
-        // the literal range screen the data reference meets applies to it (kb/Work PB6304; the intrinsic result's size is
-        // the catalog's, not an item's, and is screened where it is known).
-        if (call is BoundNumRef { Place.Item: { } resultItem }
-            && !ctx.Refs.RefMods.ScreenRefModLiterals(modifier, resultItem, rm, modifier.Start.Line, display))
+        // §2023:8.4.3.3.4 GR5b and GR5c: the literal range screen the data reference meets applies to a function result, whose
+        // positions are a user-defined function's RETURNING item's (its temporary's description, kb/Work PB6304) or the
+        // intrinsic's returned length where its definition fixes it (IntrinsicSig.Length: CURRENT-DATE's 21, UPPER-CASE's
+        // argument-1 width; kb/Work PB6351). A length only the run time knows is the run-time range test's.
+        int? positions = call switch
+        {
+            BoundIntrinsicCall c => WholeResultWidth(c),
+            BoundNumRef { Place.Item: { } resultItem } => RefModBinder.FixedPositionCount(resultItem),
+            _ => null,
+        };
+        if (!ctx.Refs.RefMods.ScreenRefModLiterals(modifier, positions, rm, modifier.Start.Line, display))
             return BoundExprError.Refused(ctx.Edition, $"reference modification of {display}");
         return call switch
         {
@@ -1747,16 +1753,21 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// with the length omitted the positions from a literal leftmost position to the end; null for a length only the run time knows.</summary>
     private static int? ResultWidth(BoundIntrinsicCall call)
     {
-        int? whole = call.Sig.Length switch
-        {
-            { Positions: { } n } => n,
-            { OfArgument1: true } when call.Args is [{ } argument1, ..] => KnownWidth(argument1),
-            _ => null,
-        };
+        int? whole = WholeResultWidth(call);
         if (call.RefMod is not { } rm) return whole;
         if (rm.Length is { } length) return length is PositionConstant { Value: >= 0 and <= int.MaxValue } n ? (int)n.Value : null;
         return whole is { } size && rm.Start is PositionConstant { Value: >= 1 and <= int.MaxValue } left ? size - (int)left.Value + 1 : null;
     }
+
+    /// <summary>The static character positions of a function call's whole returned value, before any reference modification: the
+    /// catalog's <see cref="IntrinsicResultLength"/>, a fixed count or argument-1's own static width; null for a length only the run
+    /// time knows.</summary>
+    private static int? WholeResultWidth(BoundIntrinsicCall call) => call.Sig.Length switch
+    {
+        { Positions: { } n } => n,
+        { OfArgument1: true } when call.Args is [{ } argument1, ..] => KnownWidth(argument1),
+        _ => null,
+    };
 
     /// <summary>DISPLAY-OF / NATIONAL-OF argument rules — DISPLAY-OF (§2023:15.26.3): argument-1 shall be of class
     /// national (r1); argument-2 shall be of class alphabetic or alphanumeric and one character position in
