@@ -84,7 +84,8 @@ public sealed partial class DataBinder
                     var localeRef = LocaleRef.Current;
                     if (localeName is not null
                         && SpecialNames.ResolveLocaleName(localeName, localeName.GetText(), $"{where} PICTURE LOCALE {localeName.GetText()}",
-                            "ISO §2023:13.18.40.3 SR37 — locale-name-1 shall be specified in the LOCALE clause in the SPECIAL-NAMES paragraph")
+                            Edition.Edition.CiteRuleFrom2002("§2002:13.16.38.2 SR31", "§2023:13.18.40.3 SR37", y2014: "§2014:13.18.40.2 SR34")
+                                + " — locale-name-1 shall be specified in the LOCALE clause in the SPECIAL-NAMES paragraph")
                             is { } sym)
                         localeRef = new LocaleRef(sym);
                     int size = Math.Max(1, Constants.IntegerOperandValue(rlp.integerOperand(), $"{where} PICTURE LOCALE SIZE")

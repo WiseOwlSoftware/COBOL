@@ -246,7 +246,8 @@ public sealed partial class SpecialNamesBinder
             if (localePhrase.cobolWord() is { } localeName)
             {
                 var sym = ResolveLocaleName(localeName, localeName.GetText(), $"ALPHABET {name}{(national ? " FOR NATIONAL" : "")} IS LOCALE {localeName.GetText()}",
-                    "ISO §2023:12.3.7.3 SR24 — locale-name-2 shall be a locale-name defined by the LOCALE clause");
+                    Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.2 SR21", "§2023:12.3.7.3 SR24", y2014: "§2014:12.3.6.2 SR24")
+                    + " — locale-name-2 shall be a locale-name defined by the LOCALE clause");
                 if (sym is not null) locale = new LocaleCollatingSpec(new LocaleRef(sym));
             }
             if (national) _host.Symbols.Declare(word, new NationalAlphabetDef(null, locale, HasCollatingSequence: true, "LOCALE"));
