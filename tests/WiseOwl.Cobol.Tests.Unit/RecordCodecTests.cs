@@ -43,4 +43,38 @@ public sealed class RecordCodecTests
         }
         finally { FileHarness.TryDelete(host); }
     }
+
+    /// <summary>The same count seen as a lock (I11's lock contention, §2023:9.1.16: <i>"While locked by a given file
+    /// connector, a record is not accessible to another file connector in the same or a different run unit"</i>): two
+    /// connectors sharing a line sequential RECORD VARYING file WITH ALL OTHER extend it, each record WITH LOCK. Their
+    /// records follow the one already present (§2023:14.9.51.4 GR19), so the observer finds ordinals 2 and 3 locked and
+    /// ordinal 1, the record that already existed, free. Each writer numbers its release off the medium
+    /// (<c>PhysicalOrdinalOfRelease</c>), through the same line-form count.</summary>
+    [Fact]
+    public void ALineSequentialVaryingFile_SharedExtendReleasesLockTheirOwnOrdinals()
+    {
+        string host = FileHarness.Tmp("ls-varying-locks");
+        try
+        {
+            var reg = new FileRegistry();
+            foreach (string name in new[] { "S", "A", "B", "O" })
+                reg.Register(name, host, recordWidth: 4, lineSequential: true, optional: false, varyMin: 3, varyMax: 8);
+            reg.OpenStatic("S", FileOpenMode.Output);
+            Assert.Equal(FileStatusCode.Success, reg.WriteShared("S", "SEED", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            reg.Close("S");
+
+            foreach (string name in new[] { "A", "B", "O" })
+                reg.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+            reg.OpenStatic("A", FileOpenMode.Extend);
+            reg.OpenStatic("B", FileOpenMode.Extend);
+            Assert.Equal(FileStatusCode.Success, reg.WriteShared("A", "AAAA", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+            Assert.Equal(FileStatusCode.Success, reg.WriteShared("B", "BBBB", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+            Assert.False(reg.IsLockedByOther("O", "1"), "Ordinal 1 is the record that already existed.");
+            Assert.True(reg.IsLockedByOther("O", "2"), "A's record follows the one line the file held, so it is ordinal 2.");
+            Assert.True(reg.IsLockedByOther("O", "3"), "B's record follows A's, so it is ordinal 3.");
+            reg.Close("A");
+            reg.Close("B");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
 }
