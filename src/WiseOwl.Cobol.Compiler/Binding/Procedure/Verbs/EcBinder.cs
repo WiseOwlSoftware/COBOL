@@ -381,7 +381,7 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
         string what = od.Kind is ObjectRefKind.ActiveClass
             ? $"the class containing it ('{od.Name}', ACTIVE-CLASS)" : $"its declared class '{od.Name}'";
         RaisingTarget? factoryMismatch = null;
-        for (var c = table?.Names.ClassOf(od); c is not null; c = c.Base)
+        foreach (var c in table?.Names.ClassOf(od)?.Lineage() ?? [])
             foreach (var t in raising)
             {
                 if (t.Kind is not RaisingTargetKind.ObjectClass
