@@ -1,4 +1,4 @@
-## The statement binder binds a pc space once and reads an edition gate once
+## Entry 4104 — 2026-11-28 11:47 PST — The statement binder binds a pc space once and reads an edition gate once
 
 Two R2 duplication findings of the PB1754 architecture review on `StatementBinder` (pair bound-tree-3--duplication), fixed
 as behavior-neutral restructurings.
@@ -26,3 +26,4 @@ every construct the binder reads. The re-probe after the change shows the one vi
 the ENTER COBOL0902 now comes in the pass's order, after the bind diagnostics, at the same position and with the same text.
 
 No inventory row (both notes list none); no diagnostic code allocated (COBOL8251-COBOL8253 returned).
+
