@@ -5,6 +5,7 @@ build/test/verify pass"; docs/rearchitecture/DESIGN-orchestrator-loop.md section
 
     python scripts/orchestrator/train.py plan [--n N]                    # the READY branches, the train they make, who waits
     python scripts/orchestrator/train.py build [--n N] [--worktree DIR]  # the train branch + its report, from origin/main
+    python scripts/orchestrator/train.py release <train id>              # the gate was GREEN at the train's tip: publish its DONE report
     python scripts/orchestrator/train.py bisect <train id> [--green|--red]   # the next subset to gate, or the red branch
     python scripts/orchestrator/train.py record <train id> --outcome green|red [--bisect-gates K] [--tokens T]
     python scripts/orchestrator/train.py waiting [--except BRANCH]       # the READY branches waiting for a train
@@ -25,9 +26,14 @@ for the next train, and so does one past N. N is `measured_params.train_n`: 20 t
 THE BUILD. `build` makes the train branch `train-<id>` and its worktree from origin/main, merges each member with a merge
 commit (never a rebase: the members' history stays), and a member whose merge conflicts is aborted and DROPPED to the
 next train (the file-disjoint rule makes it rare: a conflict is a register file or a semantic overlap the files did not
-show). It writes the train's report (`w<wave>t<k>-<lead>-report.md`, DONE, in coord.reports_dir()) naming every member,
-so the existing review lane reviews the ONE train branch and the landing lane lands it through `enqueue.py land`, which
-reads the train worktree's ONE gate record. The members' `DEVLOG/pending-*.md` entries fold into the train's one entry at
+show). It writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` in coord.reports_dir() (no reader of
+reports sees a `.pending` file: the DONE report the review and landing lanes act on must not exist before the gate
+measured the train, kb/Work PB6357 review R1-2), naming every member. The operator gates the train's worktree ONCE; on
+GREEN, `release <train id>` checks the gate record covers the train's tip (`enqueue.tested_locally`, the record the landing
+reads) and renames the file to `...-report.md` with the evidence line, DONE: the existing review lane then reviews the ONE
+train branch and the landing lane lands it through `enqueue.py land`. A RED train is never released (it is bisected);
+a bisection's subset (`build --members`) is released only when its own gate is GREEN, so nothing reviews or lands a
+subset beside the bisection. The members' `DEVLOG/pending-*.md` entries fold into the train's one entry at
 the stamp (devlog.py stamp, kb/Work PB3693).
 
 THE GATE RED. A red train is bisected by halves (`bisect`): the first half of the members is gated as its own train
@@ -46,6 +52,7 @@ import argparse
 import dataclasses
 import json
 import pathlib
+import re
 import subprocess
 import sys
 from typing import Callable, Iterable, Sequence
@@ -64,6 +71,10 @@ REPO = coord.REPO
 REGISTER = ("DEVLOG/", "kb/Work/")
 TRAIN_PREFIX = "train-"
 SOLO_EXEMPT = "--solo"
+#: A built train's report waits under this suffix until its gate is GREEN (`release`): reports' readers glob `*-report.md`.
+PENDING = ".pending"
+GATE_PLACEHOLDER = ("NOT GATED YET: gate the train's worktree ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`), then "
+                    "`python scripts/orchestrator/train.py release <train id>` publishes this report as DONE when the gate is GREEN.")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -236,9 +247,39 @@ def train_report(train_id: str, branch: str, worktree: str, base: str, head: str
              *(f"- `{m.branch}` ({m.report.lead}, report {m.report.path.name}, tip `{m.tip[:12]}`)" for m in members),
              "", "## Dropped to the next train",
              *([f"- `{b}`: {why}" for b, why in dropped.items()] or ["none"]),
-             "", "## Gate", "The ONE whole-population gate of this train: `pwsh scripts/build-local.ps1 -Priority BelowNormal` in the "
-             "train's worktree; its verdict line goes here when it runs.", ""]
-    return name, "\n".join(lines)
+             "", "## Gate", GATE_PLACEHOLDER, ""]
+    return name + PENDING, "\n".join(lines)
+
+
+def release(pending: pathlib.Path, tested: Callable[[pathlib.Path, str, str], tuple[bool, str]]) -> pathlib.Path:
+    """Publish a built train's report (kb/Work PB6357 review R1-2): `tested(worktree, head, base)` (-> (ok, the evidence line),
+    `enqueue.tested_locally` in the real run) must find a GREEN gate record covering the train worktree's tip; then the
+    `.pending` file is renamed to its report name with the evidence line in its Gate section. Raises SystemExit when the
+    gate is not GREEN there: the train stays unreviewed and unlandable."""
+    text = pending.read_text(encoding="utf-8")
+    m_wt = re.search(r"\*\*worktree:\*\* `([^`]+)`", text)
+    m_base = re.search(r"\*\*base:\*\* `([^`]+)`", text)
+    if not (m_wt and m_base and pending.name.endswith(PENDING) and GATE_PLACEHOLDER in text):
+        raise SystemExit(f"{pending}: not an unreleased train report (no worktree, base or gate placeholder)")
+    wt = pathlib.Path(m_wt.group(1))
+    rc, head = git("rev-parse", "HEAD", cwd=wt)
+    if rc:
+        raise SystemExit(f"{wt}: no train worktree to read ({head})")
+    ok, evidence = tested(wt, head, m_base.group(1))
+    if not ok:
+        raise SystemExit(f"NOT RELEASED: {evidence}")
+    out = pending.with_name(pending.name[:-len(PENDING)])
+    out.write_text(text.replace(GATE_PLACEHOLDER, f"GREEN: {evidence}"), encoding="utf-8", newline="\n")
+    pending.unlink()
+    return out
+
+
+def pending_report(train_id: str, reports_dir: pathlib.Path) -> pathlib.Path:
+    """The `.pending` report of train `train_id` (SystemExit when there is none or more than one)."""
+    found = [p for p in reports_dir.glob(f"w*-report.md{PENDING}") if f"**Train:** `{train_id}`" in p.read_text(encoding="utf-8")]
+    if len(found) != 1:
+        raise SystemExit(f"train {train_id}: {len(found)} unreleased report(s) in {reports_dir}, expected one")
+    return found[0]
 
 
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
@@ -285,6 +326,8 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--id", help="the train id (default: the UTC time)")
     b.add_argument("--worktree", help="the train's worktree (default: <repo>/.claude/worktrees/train-<id>)")
     b.add_argument("--members", help="comma-separated READY branches to build (a bisection's subset), instead of the plan")
+    rel = sub.add_parser("release", help="publish a gated train's report (the gate must be GREEN at the train's tip)")
+    rel.add_argument("train")
     q = sub.add_parser("bisect", help="the next subset to gate for a red train, or its red branch")
     q.add_argument("state", help="the bisection's state file (created from --members on the first call)")
     q.add_argument("--members", help="the red train's members, comma-separated (first call)")
@@ -312,6 +355,12 @@ def main(argv: list[str] | None = None) -> int:
         out = bisect_next(state, True if a.green else False if a.red else None)
         path.write_text(json.dumps(out), encoding="utf-8", newline="\n")
         print(f"RED BRANCH: {out['red']}" if "red" in out else "GATE THESE: " + ",".join(out["ask"]))
+        return 0
+    if a.action == "release":
+        import enqueue  # noqa: PLC0415  (the one reader of the gate record a landing reads; it imports this module)
+        out = release(pending_report(a.train, coord.reports_dir()),
+                      lambda wt, head, base: (lambda t: (t.ok, t.text))(enqueue.tested_locally(wt, head, base)))
+        print(f"=== TRAIN {a.train}: RELEASED as {out.name} (DONE, gate GREEN at its tip) ===")
         return 0
     if a.action == "record":
         import landing_measure  # noqa: PLC0415  (writes the record; imported only here)
@@ -347,13 +396,13 @@ def main(argv: list[str] | None = None) -> int:
     tid = a.id or time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     wt = pathlib.Path(a.worktree) if a.worktree else REPO / ".claude" / "worktrees" / f"{TRAIN_PREFIX}{tid}"
     wave = max(c.report.wave for c in chosen)
-    k = 1 + sum(1 for p_ in coord.reports_dir().glob(f"w{wave}t*-report.md"))
+    k = 1 + sum(1 for p_ in coord.reports_dir().glob(f"w{wave}t*-report.md*"))
     branch, merged, dropped = build(chosen, tid, wt, wave, k, coord.reports_dir())
     import landing_measure  # noqa: PLC0415  (the train's record: N in force, size, fixes; the gate patches its outcome)
     landing_measure.record_train(cdir, tid, n_cap=n, size=len(merged), fixes=fixes_of(merged, cdir),
                                  members=[m.branch for m in merged], dropped=sorted(dropped))
     print(f"=== TRAIN {tid}: {branch} in {wt}: {len(merged)} merged, {len(dropped)} dropped; gate it ONCE: "
-          f"pwsh scripts/build-local.ps1 -Priority BelowNormal ===")
+          f"pwsh scripts/build-local.ps1 -Priority BelowNormal, then `train.py release {tid}` ===")
     for br, w_ in dropped.items():
         print(f"  dropped: {br}: {w_}")
     return 0

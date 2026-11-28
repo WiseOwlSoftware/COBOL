@@ -29,3 +29,9 @@ and groups are recorded, so they hold their seeds.
 **Tests.** `scripts/selftests/orchestrator/{train,measured_params,clusters,dispatch_ledger}/`, `.claude/selftests/skills/workstream/make_dispatch_specs/`,
 the planner's cases, `python scripts/arch/r2_collect.py --self-test`, `python scripts/arch/r2_cost.py --self-test`, `node scripts/arch/test_wf_r2_review.mjs`,
 `python .claude/skills/workstream/check_practices.py` GREEN.
+
+### Branch review round 1 (R1-1 to R1-4)
+- R1-1: the solo refusal is a wait, not an environment error. `enqueue.py land` now exits 18 (`EXIT_TRAIN_WAITING`, no `BLOCKED:` report line); `land_lane.WAITS` files it with the retry-when-free exits and `train_wait_free` (`train.waiting_for`) says when the wait is over, so a refused DONE branch is relaunched at the same head once no READY branch waits instead of ending STOPPED.
+- R1-2: `train.py build` writes the train's report as `*-report.md.pending`, which no reader of reports sees; `train.py release <id>` renames it to a DONE report only when `enqueue.tested_locally` finds a GREEN gate record covering the train worktree's tip. A red train or a bisection subset is never reviewed or landed before its own gate is GREEN.
+- R1-3: `plan_wave.py` packs file-unions (`clusters.pack_by_cost`) after it has read the in-flight work, and a union running work holds (`file_hold`) is never packed beside a free one.
+- R1-4: `r2_collect.plan_entry` reports no split work for a pair on the `old` mix, which the workflow never adjudicates.

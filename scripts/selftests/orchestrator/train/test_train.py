@@ -162,12 +162,29 @@ def case_060_build_merges_the_train_drops_a_conflict_and_writes_its_report(expec
                  (wt.git("status", "--porcelain"), (d / "wt/src/A.cs").read_text(), (d / "wt/src/B.cs").read_text(),
                   sorted(p.name for p in (d / "wt/DEVLOG").glob("pending-*.md"))),
                  ("", "a1\n", "b1\n", ["pending-b-a.md", "pending-b-b.md"]))
+    pend = rdir / "w1t1-PB1-report.md.pending"
+    expect.equal("the build writes the train's report as .pending: no report reader sees a DONE report before the gate measured "
+                 "the train (review R1-2), and a second train of the wave numbers past it",
+                 (pend.is_file(), [p_.name for p_ in rdir.glob("w1t*-report.md")], tr.pending_report("T1", rdir) == pend),
+                 (True, [], True))
+    for ok, line in ((False, "no gate run covers the tip"), (True, "run 000002 covers it")):
+        seen = []
+        try:
+            out = tr.release(pend, lambda w, h, b_, ok=ok, line=line: (seen.append((w, h, b_)) or (ok, line)))
+        except SystemExit as exc:
+            out = None
+            msg = str(exc)
+        if not ok:
+            expect.equal("a train whose gate is not GREEN at its tip is NOT released: no report, the pending file stays",
+                         (out, msg.startswith("NOT RELEASED"), pend.is_file(), (rdir / "w1t1-PB1-report.md").exists()),
+                         (None, True, True, False))
     rep = reports.parse_report(rdir / "w1t1-PB1-report.md")
-    expect.equal("the train's report is DONE, names the train branch and head (so the review lane reviews the ONE branch), and "
-                 "every member and the dropped one",
+    expect.equal("a GREEN gate at the train worktree's tip releases it: the report is DONE, names the train branch and head (so the "
+                 "review lane reviews the ONE branch), every member and the dropped one, and carries the gate evidence",
                  (rep is not None and rep.finished, rep and rep.branch, rep and rep.head and rep.head.startswith(wt.git("rev-parse", "HEAD")[:12]),
-                  all(b in (rdir / "w1t1-PB1-report.md").read_text(encoding="utf-8") for b in ("b-a", "b-b", "b-clash"))),
-                 (True, "train-T1", True, True))
+                  all(b in (rdir / "w1t1-PB1-report.md").read_text(encoding="utf-8") for b in ("b-a", "b-b", "b-clash", "run 000002 covers it")),
+                  pend.exists(), str(seen[0][0]) == str(d / "wt")),
+                 (True, "train-T1", True, True, False, True))
 
 
 def case_070_the_train_and_group_records_feed_the_measured_parameters(expect):
@@ -214,8 +231,15 @@ def case_080_enqueue_refuses_a_solo_landing_before_it_merges_or_queues(expect):
                  [land.index(k) for k in ("train.solo_refusal", "st, detail = state()", "review(branch, wt, base)", "merge(wt, branch, base)")]
                  == sorted(land.index(k) for k in ("train.solo_refusal", "st, detail = state()", "review(branch, wt, base)", "merge(wt, branch, base)")),
                  True)
-    expect.equal("the refusal is exit 2 (REFUSED, nothing ran), which the landing lane retries once and never sends a finisher for",
-                 'return end(2, f"REFUSED — {why}")' in land, True)
+    expect.equal("the refusal is exit 18 (a wait, nothing ran, no report line), which the landing lane retries once none waits (review R1-1)",
+                 ('return end(EXIT_TRAIN_WAITING, f"REFUSED — {why}")' in land and 'blocked(branch, wt, f"BLOCKED: enqueue — {why}")' not in land), True)
+    import land_lane as ll
+    from enqueue import EXIT_TRAIN_WAITING
+    expect.equal("the lane files exit 18 with the retry-when-free waits, not the retry-once exits",
+                 (EXIT_TRAIN_WAITING in ll.WAITS, ll.classify({"rc": EXIT_TRAIN_WAITING}) == ll.FREE,
+                  ll.classify({"rc": 2}) == ll.ONCE), (True, True, True))
+    expect.equal("an unreadable worktree is not free for exit 18",
+                 ll.wait_free(EXIT_TRAIN_WAITING, str(scratch_dir("train-nowt-")))[0], False)
     expect.equal("`land --solo` and the exemption of a --lane or --fix-first landing are wired",
                  ('lnd.add_argument("--solo"' in src and "solo=a.solo" in src and "bool(lane or first)" in land), True)
 

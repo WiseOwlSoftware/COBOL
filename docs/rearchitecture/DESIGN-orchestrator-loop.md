@@ -605,6 +605,7 @@ from `Invoke-Unit`, `Wait-Until` (after its STOP check) and the loop. A tick:
 | exit 3, the landing check's STOP (a never-carried path, such as `.claude/settings.local.json`, or a public-API baseline that lists a symbol twice; an edit meeting another branch's only warns, first ready lands, kb/Work PB4452) | a STOP: only a new commit clears it, so it is the enqueue unit's (a finisher), never retried at this head |
 | exit 12, GATE BUSY (another gate held the worktree's gate lock: the gate driver's verdict `BUSY`, exit 3; or the branch's own gate is still running, `gate_runs.live_gate`: the worktree's gate lock is held, which a gate does until its verdict file is written and the OS drops when it dies; nothing ran and nothing is red, kb/Work PB3527, PB3662) | retries at this head once the worktree's gate lock is free and no Linux gate of the tree runs (`wait_free`; kb/Work PB3649); never the enqueue unit's |
 | exit 15, PREDECESSOR QUEUED (the branch merged a predecessor whose pull request is still open into main, so it adds that pull request's stamped DEVLOG entry beside its own and `devlog.landing_entries` finds no single entry to title its pull request with; `enqueue.open_predecessors` names the pull requests; nothing queued, nothing red, no report line, kb/Work PB3145) | retries at this head once the same reader finds no open pull request owning an entry the branch carries (`wait_free`, `predecessor_free`; GitHub unreadable is not free); a predecessor pull request that closed unmerged is no longer open, and the same head then ends exit 6 NO ENTRY, the finisher's; never the enqueue unit's |
+| exit 18, TRAIN WAITING (enqueue step 0b: READY branches wait for a train and the branch is no train, no `--lane`, no `--fix-first`, no `--solo`; nothing ran, nothing is red, no report line, kb/Work PB6357 review R1-1) | retries at this head once `train.waiting_for` finds no READY branch the branch does not contain waiting, or the branch is a train (`wait_free`, `train_wait_free`; an unreadable worktree is not free); never the enqueue unit's |
 | exit 13, another `land` of the branch runs (the worktree's land lock, `<git dir>/cobol-land.lock`, is held: a hand-run `land` beside the lane's, or two by hand; nothing ran, nothing is red, no report line, kb/Work PB3310) | retries at this head once the worktree's land lock is free (`wait_free`); never the enqueue unit's |
 | exit 2 (main moved under every catch-up merge; or GATE NOT RUN: the gate measured nothing, for an ENVIRONMENT cause in `gate_verdict.NOT_RUN_CAUSES` — malformed shared gate settings, a host with no WSL, Python or SDK — or a BRANCH cause main fails the same way at the same step, and so writes no BLOCKED line, kb/Work PB3526; a BRANCH cause main does not share — the tree's gate driver, its population listing, no verdict line — is exit 5, below; or MERGE NOT COMPLETED: a clean merge of main whose ABI-pin settle the host blocked, `merge-blocked` in `gate_verdict.NOT_RUN_CAUSES` — a build output another process holds, a full disk, no SDK — no report line, kb/Work PB3673; the merged tree's own failure, `merge-failed`, is exit 5, below), exit 9 (GitHub refused), or a DIED runner | retries ONCE at this head |
 | exit 8, QUEUE NOT ACTIVE | HALT; relaunches once the operator runs `land_lane.py clear-halt` |
@@ -2574,12 +2575,14 @@ survey names it `READY`, carried by a train branch that contains it). `train.py 
 report of a branch says READY and its HEAD is the tip, the tip is not on main) and the train they make: the first N, oldest
 report first, whose WORK files (everything but `DEVLOG/` and `kb/Work/`, one file per entry) are pairwise disjoint. `build`
 makes `train-<id>` from origin/main, merges each member with a merge commit, drops a member whose merge conflicts to the next
-train, and writes the train's DONE report (`w<wave>t<k>-<lead>-report.md`, a `Train:` header, every member named): the
-existing review lane reviews that ONE branch, the build-local gate runs ONCE in the train's worktree, and the landing lane
-lands it with `enqueue.py land`, whose `devlog.py stamp` folds the members' pending entries into ONE DEVLOG entry. A red train
+train, and writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` (a `Train:` header, every member named; no reader
+of reports sees a `.pending` file, so nothing reviews or lands a train the gate has not measured, review R1-2). The build-local
+gate runs ONCE in the train's worktree; `train.py release <id>` publishes the DONE report only when `enqueue.tested_locally`
+finds a GREEN record covering the train's tip (a RED train, and a bisection's subset, stay unreleased until their own gate is GREEN).
+The existing review lane then reviews that ONE branch, and the landing lane lands it with `enqueue.py land`, whose `devlog.py stamp` folds the members' pending entries into ONE DEVLOG entry. A red train
 is bisected by halves (`train.py bisect`: gate the first half as its own train; GREEN puts the red in the second half, RED
 in the first; about log2 N gates), the red branch drops to the next train, and the rest is re-gated as that train.
-**The solo refusal:** `enqueue.py land <branch>` is refused (exit 2, nothing ran) when the branch is no train and READY
+**The solo refusal:** `enqueue.py land <branch>` is refused (exit 18, a wait the landing lane retries once none waits; nothing ran, no report line) when the branch is no train and READY
 branches it does not contain wait (`train.solo_refusal`); `--lane`, `--fix-first` and the owner's `--solo "<his words>"` pass.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
@@ -2596,7 +2599,7 @@ union of whole-file claims is one group the planner's own overflow (`notes_cap`)
 `area` merge while they hold at most `wave.pack_notes_cap` notes and `wave.pack_files_cap` files (never more notes than
 `clusters.notes_cap`: the turn prediction is the diff estimate). The cap is measured like N: `landing_measure.py group`
 records each returned group's tokens by size (`group-fixes.jsonl`), and `measured_params.pack_cap` follows the size with
-the lowest median tokens per fix (one more tried when the cap in force is the best). Running work holds a group by
+the lowest median tokens per fix (one more tried when the cap in force is the best). The packing runs after the in-flight work is read, and a union running work holds is never packed beside a free one (`pack_by_cost(held=)`, review R1-3). Running work holds a group by
 `inflight.file_hold`, and `make_dispatch_specs.py` refuses a group whose notes or files are in a running ledger entry
 (`dispatch_ledger.in_flight_overlaps`; an entry a report answered is finished work the group continues; an entry older than
 `dispatch_ledger.STALE_DAYS` = 7 is pruned first).
