@@ -195,7 +195,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         {
             using var sendingAt = ctx.Edition.At(sdref);   // the operand's own position, not the statement's (kb/Work PB4383)
             if (host.Expr.ScreenIndexNameOperand(source, WrittenSource.Of(sdref), "a MOVE sending operand"))
-                source = BoundOperandError.Refused(ctx.Edition, $"MOVE of the index-name '{WrittenSource.Of(sdref)}' (ISO §2023:13.18.38.3 r7)");
+                source = BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"MOVE of the index-name '{WrittenSource.Of(sdref)}' (ISO §2023:13.18.38.3 r7)");
         }
         // Identifier-1 is bound; what the receivers register from here on (a function-bearing subscript's temporary,
         // a user-defined function's activation) is THEIR evaluation, which §2023:14.6.4 puts after the sender's. Each receiver
@@ -444,7 +444,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         : send.dataReference() is { } dref ? host.Expr.FieldOperand(dref)
         : send.functionCall() is { } fc ? host.Intrinsic.IntrinsicOperand(fc)
         : send.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
-        : BoundOperandError.Refused(ctx.Edition, position);
+        : BoundFailure.Refused<BoundOperandError>(ctx.Edition, position);
 
     // ── The … FROM and … INTO phrases (kb/Work PB348) ───────────────────────────────────────────────────────
 

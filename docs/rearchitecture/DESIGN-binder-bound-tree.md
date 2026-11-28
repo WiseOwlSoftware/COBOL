@@ -382,9 +382,12 @@ visitor is a COMPILE error. `EmitStatement`, `BoundStoreAnalysis` (renamed from 
 into `IBoundStatementVisitor<T>` implementations. The loud runtime defaults are DELETED. The five error families
 (`BoundUnsupported`/`BoundOperandError`/`BoundExprError`/`BoundConditionError`/`BoundBoolError`) get one
 `IBoundError` marker so a visitor handles "any error node" once. ⛔ **As built (kb/Work PB1029), the error families are CLOSED
-types:** `BoundRejected`, `BoundExprError`, `BoundOperandError` and `BoundBoolError` have private constructors and are
-obtained only through factories (`Report` / `Reported`; `Refused` / `Unbuilt` / `Carry` / `Report`) that put them on
-the `EditionContext` refusal ledger, which `StatementBinder.BindStatement` checks per statement (COBOL2362 for a
+types:** `BoundRejected` has a private constructor and is obtained only through its factories (`Report` / `Reported`), and
+the four value-channel error nodes `BoundExprError`, `BoundOperandError`, `BoundBoolError` and `BoundConditionError` each wrap
+the ONE failure payload `BoundFailure` (kb/Work PB6310: feature and unbuilt mark) behind a private constructor and are made
+only by its four generic factories `BoundFailure.Refused<T>` / `Report<T>` / `Unbuilt<T>` / `Carry<T>` (over
+`IBoundErrorNode<T>`, whose `Of` each node implements explicitly), so every channel has the same factories and the same
+unbuilt mark; those factories put them on the `EditionContext` refusal ledger, which `StatementBinder.BindStatement` checks per statement (COBOL2362 for a
 refusal that drew no error; COBOL1756 for an unbuilt operand) — `DESIGN.md` §1.4 is the contract and
 `RefusalNodeDriftTests` the drift test. The reference resolver's own answer is closed the same way (kb/Work PB1030):
 `RefResolution` — `Place | Reported | Deferred` — from which a caller picks its refusal node, with `DeferredShape` the one

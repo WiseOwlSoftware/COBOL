@@ -56,7 +56,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
             // the same report-section reference again under §2023:13.8.6.2.3 (kb/Work PB4226).
             if (!memo.TryGetValue((c, scopeKey), out var b))
                 memo[(c, scopeKey)] = b = ctx.Data.State.Reports.PresentWhenRefused(c)
-                    ? host.Cond.Refused("a PRESENT WHEN condition refused by ISO §2023:13.15.3 SR16")
+                    ? BoundFailure.Refused<BoundConditionError>(ctx.Edition, "a PRESENT WHEN condition refused by ISO §2023:13.15.3 SR16")
                     : PerEvaluation(() => host.Cond.BindCondition(c));
             return b;
         }
@@ -731,7 +731,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         string reg = isPage ? "PAGE-COUNTER" : "LINE-COUNTER";
         return ctx.Refs.Counters.ReportOf(dref) is { } report
             ? new BoundReportCounterRef(report, isPage, ctx.Data.State.Reports.Depth(report))
-            : BoundExprError.Refused(ctx.Edition, $"{reg} reference '{WrittenSource.Of(dref)}'");
+            : BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{reg} reference '{WrittenSource.Of(dref)}'");
     }
 
     /// <summary>The <see cref="ReportPageCounterPlace"/> for a PAGE-COUNTER RECEIVING reference (ISO §2023:8.4.3.15.3

@@ -122,8 +122,8 @@ public sealed class RefResolution
     {
         RequireNoPlace();
         return Outcome == RefOutcome.Reported
-            ? BoundOperandError.Refused(edition, $"reference '{Written}'")
-            : BoundOperandError.Carry(Feature, unbuilt: true);   // already on the unbuilt ledger (the resolver put it there)
+            ? BoundFailure.Refused<BoundOperandError>(edition, $"reference '{Written}'")
+            : BoundFailure.Carry<BoundOperandError>(Feature, unbuilt: true);   // already on the unbuilt ledger (the resolver put it there)
     }
 
     /// <summary>The EXPRESSION-level node for a reference that did not resolve.</summary>
@@ -131,8 +131,8 @@ public sealed class RefResolution
     {
         RequireNoPlace();
         return Outcome == RefOutcome.Reported
-            ? BoundExprError.Refused(edition, $"reference '{Written}'")
-            : BoundExprError.Carry(Feature, unbuilt: true);
+            ? BoundFailure.Refused<BoundExprError>(edition, $"reference '{Written}'")
+            : BoundFailure.Carry<BoundExprError>(Feature, unbuilt: true);
     }
 
     /// <summary>The CONDITION-level node for a reference that did not resolve.</summary>
@@ -140,7 +140,7 @@ public sealed class RefResolution
     {
         RequireNoPlace();
         return Outcome == RefOutcome.Reported
-            ? BoundBoolError.Refused(edition, $"reference '{Written}'")
-            : BoundBoolError.Carry(Feature, unbuilt: true);
+            ? BoundFailure.Refused<BoundBoolError>(edition, $"reference '{Written}'")
+            : BoundFailure.Carry<BoundBoolError>(Feature, unbuilt: true);
     }
 }

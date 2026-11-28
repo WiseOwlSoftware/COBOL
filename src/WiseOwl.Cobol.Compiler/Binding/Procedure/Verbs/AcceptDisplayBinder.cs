@@ -300,14 +300,14 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             // clean and aborted at run time before).
             if (child is Core.DataReferenceContext && host.Expr.ScreenIndexNameOperand(op, text, "DISPLAY"))
             {
-                ops.Add(BoundOperandError.Refused(ctx.Edition, $"DISPLAY of the index-name '{text}' (ISO §2023:13.18.38.3 r7)"));
+                ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY of the index-name '{text}' (ISO §2023:13.18.38.3 r7)"));
                 continue;
             }
             // The operand-class gate (kb/Work PB148) — every operand shape, literals and intrinsic results
             // included (FUNCTION MAX(IX1 IX2) is class index per §2023:15.2 GR6).
             if (host.Expr.ScreenOperandClass(op, DisplayExcludedClasses, text, "DISPLAY", DisplayClassCite()))
             {
-                ops.Add(BoundOperandError.Refused(ctx.Edition, $"DISPLAY operand '{text}' of an excluded class"));
+                ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY operand '{text}' of an excluded class"));
                 continue;
             }
             ops.Add(op);

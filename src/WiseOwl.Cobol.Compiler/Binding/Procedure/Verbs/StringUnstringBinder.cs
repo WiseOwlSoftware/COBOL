@@ -42,7 +42,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         {
             values[i] = StrUnstrOperand(phrases[i].strUnstrOperand(), "STRING sending operand");
             if (BeginsWithAllWord(phrases[i].strUnstrOperand(), values[i]))   // SR2 — literal-1 shall not be a figurative beginning with the word ALL (a bare symbolic character is not — PB110)
-                values[i] = BoundOperandError.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
+                values[i] = BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                     $"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}' is a figurative constant that "
                     + $"begins with the word ALL, which literal-1 {ctx.Edition.Edition.Cite("must not be", "shall not be")} ({EditionInfo.Designated(Sr(false, 2))})",
                     $"STRING sending ALL literal ({EditionInfo.Designated(Sr(false, 2))})");
@@ -62,7 +62,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             var d = StrUnstrOperand(dp.strUnstrOperand(), "STRING delimiter");
             // SR2 — literal-2 shall not be an ALL figurative; the grammar's (ALL)? token is not in the ISO format.
             if (dp.ALL() is not null || BeginsWithAllWord(dp.strUnstrOperand(), d))
-                d = BoundOperandError.Report(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
+                d = BoundFailure.Report<BoundOperandError>(ctx.Edition, DiagnosticCatalog.StatementOperandRule,
                     $"STRING DELIMITED BY '{(dp.ALL() is not null ? "ALL " : "")}{WrittenSource.Of(dp.strUnstrOperand())}': the delimiter is a figurative constant that begins with "
                     + $"the word ALL, which literal-2 {ctx.Edition.Edition.Cite("must not be", "shall not be")} ({EditionInfo.Designated(Sr(false, 2))})",
                     $"STRING DELIMITED BY ALL literal ({EditionInfo.Designated(Sr(false, 2))})");
@@ -405,11 +405,11 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     /// mutually-exclusive nullable ones that a caller could transpose.</para>
     /// </summary>
     private BoundOperand StrUnstrOperand(Core.StrUnstrOperandContext? op, string role)
-        => op is null ? BoundOperandError.Refused(ctx.Edition, role)
+        => op is null ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, role)
         : op.strUnstrSender() is { } snd ? StrUnstrSender(snd, role)
         : op.literal() is { } lit ? host.Expr.LiteralOperand(lit)
         : op.figurativeConstant() is { } fig ? host.Expr.FigurativeOperand(fig)
-        : BoundOperandError.Refused(ctx.Edition, role);
+        : BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
 
     /// <summary>Bind the narrower SENDER shape — an identifier only (a function-identifier or a data reference),
     /// no literal. This is what §2023:14.9.48.2's `UNSTRING identifier-1` admits, and
@@ -418,7 +418,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         => snd?.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)   // §2023:8.4.3.1.2 Format 4; kb/Work PB428
         : snd?.functionCall() is { } fn ? IntrinsicBinder.OperandOf(host.Intrinsic.BindIntrinsic(fn), functionValue: true)
         : snd?.dataReference() is { } dref ? ScreenedField(dref, role)
-        : BoundOperandError.Refused(ctx.Edition, role);
+        : BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
 
     /// <summary>A sending data reference, screened for an INDEX-NAME (kb/Work R16): STRING/UNSTRING are none
     /// of §2023:13.18.38.3 SR7's five index-name contexts, and this funnel serves all four sending positions — the
@@ -429,7 +429,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         using var operandAt = ctx.Edition.At(dref);   // the operand's own position, not the statement's (kb/Work PB4383)
         var op = host.Expr.FieldOperand(dref);
         return host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(dref), role)
-            ? BoundOperandError.Refused(ctx.Edition, $"{role}: the index-name '{WrittenSource.Of(dref)}' (ISO §2023:13.18.38.3 r7)")
+            ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"{role}: the index-name '{WrittenSource.Of(dref)}' (ISO §2023:13.18.38.3 r7)")
             : op;
     }
 

@@ -312,7 +312,7 @@
       "reason": "compares externalized names or repository-record names from compiled metadata: identity across compilations, not a reference written in this program"
     },
     {
-      "site": "SAME Binding/SubscriptBinder.cs WiseOwl.Cobol.Compiler.Binding.PositionBinder.IllegalPositionMessage CobolNames.Same(segment, \"ALL\")",
+      "site": "SAME Binding/PositionBinder.cs WiseOwl.Cobol.Compiler.Binding.PositionBinder.IllegalPositionMessage CobolNames.Same(segment, \"ALL\")",
       "class": "KEYWORD",
       "reason": "compares a written word with a fixed word of the standard or the implementor (FILLER, ZERO, NEW, an intrinsic function, exception or implementor-name, a register keyword): no user-defined name is resolved"
     },

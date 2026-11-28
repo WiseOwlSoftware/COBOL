@@ -78,7 +78,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // prototype; the reference is its cascade and adds no COBOL1505 (kb/Work PB4822). Asked BEFORE the table: a refused
         // specifier must not let the bare word resolve to a same-named function of the group.
         if (SymbolTable.IsRefusedFunctionReference(function, ctx.Edition))
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (function.Signature is not { } fn)
         {
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
@@ -88,7 +88,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                 + "element is not \"specified previously\") — declare a function prototype (ISO §2023:11.5 / §2023:12.3.8.3 "
                 + "SR10) so its signature is available for a separately-compiled or later target, or place the "
                 + "definition ahead of this element");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         return UdfActivate(name, fn, argCtxs, pointer: null);
     }
@@ -112,10 +112,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // declaration (COBOL1958); an item missing it has already been reported, so there is no prototype to
         // take GR4's characteristics from and nothing further to say here.
         if (ctx.Symbols.FunctionPrototypeOf(pointer.Item) is not { } prototype)
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         string proto = prototype.Word;
         if (SymbolTable.IsRefusedFunctionReference(prototype, ctx.Edition))   // the same cascade (kb/Work PB4822)
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         if (prototype.Signature is not { } fn)
         {
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionPrototypeUnresolved,
@@ -124,7 +124,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                 + "definition specified before this source element nor a FUNCTION-ID … IS PROTOTYPE for it (ISO "
                 + "§2023:12.3.8.4 GR11 a) / b)) — the prototype supplies the characteristics of the activated function "
                 + "(ISO §2023:8.4.3.2.4 GR4) and the result's description (GR1)");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
         return UdfActivate(name, fn, argCtxs, new BoundFieldOperand(pointer));
     }
@@ -139,7 +139,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     {
         if (fn.Returning is null)
             // Ill-formed function definition — COBOL1507 already reported once at the unit.
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name} RETURNING");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} RETURNING");
 
         // ⛔ THE RESULT TEMPORARY HAS NO CATEGORY RESTRICTION (§2023:8.4.3.2.4 GR1 — the temp's "description, class, and
         // category" ARE the RETURNING item's; §2023:14.2.2 SR5 places NO category restriction on a function's RETURNING
@@ -178,7 +178,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                 $"FUNCTION {name.ToUpperInvariant()} takes {fn.Formals.Count} argument(s); {operands.Count} "
                 + "given — arguments correspond positionally to the function's PROCEDURE DIVISION USING "
                 + "formals, and only trailing OPTIONAL formals may be omitted (ISO §2023:14.8.2.1)");
-            return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name} arity");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} arity");
         }
 
         // ⛔ §2023:8.4.3.2.3 SR13 — "If function-prototype-name-1 or function-pointer-name-1 is specified, the rules for
@@ -205,7 +205,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                         $"FUNCTION {name.ToUpperInvariant()} argument {i + 1}: OMITTED corresponds to formal "
                         + $"parameter '{fn.Formals[i].Item.CobolName}', which the function's procedure division "
                         + "header does not describe with the OPTIONAL phrase (ISO §2023:8.4.3.2.3 SR9)");
-                    return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name} argument {i + 1} OMITTED");
+                    return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} argument {i + 1} OMITTED");
                 }
                 callArgs.Add(new BoundCallArg(CobolPassMode.Reference, null, null, Omitted: true) { Formal = fn.Formals[i].Item });
                 continue;
@@ -214,7 +214,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             // breaks (an undefined name, a phrase word, an ALL subscript), and an unbuilt shape is on the ledger the statement
             // funnel announces (COBOL1756). The activation carries that one failure and reports nothing of its own; a second
             // error here named a capability gap where the source was simply wrong.
-            if (operand is BoundOperandError failed) return BoundExprError.Carry(failed.Feature, failed.IsUnbuilt);
+            if (operand is BoundOperandError failed) return BoundFailure.Carry<BoundExprError>(failed.Feature, failed.IsUnbuilt);
             var formal = fn.Formals[i];
             // §2023:8.4.3.2.3 SR10: when the formal corresponding to argument-1 is specified with a BY VALUE phrase,
             // argument-1 shall be of class numeric, object, or pointer. Checked HERE (the one place the
@@ -230,13 +230,13 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                     $"FUNCTION {name.ToUpperInvariant()} argument {i + 1} is of class "
                     + $"{IntrinsicArgumentRules.ClassNameOf(operand, cls)}; an argument passed to a BY VALUE formal parameter "
                     + "shall be of class numeric, object, or pointer (ISO §2023:8.4.3.2.3 SR10)");
-                return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name} argument {i + 1} BY VALUE class");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} argument {i + 1} BY VALUE class");
             }
             // Every argument FORM §2023:8.4.3.2.3 SR8 names has an arm in UdfArg, so an operand it has no arm for is a bound
             // shape this binder has not learned: WiseOwl COBOL's gap, announced once by the statement funnel (COBOL1756), never
             // a source diagnostic (kb/Work PB3227).
             if (UdfArg(operand, argCtxs[i], formal) is not { } arg)
-                return BoundExprError.Unbuilt(ctx.Edition, $"FUNCTION {name.ToUpperInvariant()} argument {i + 1}");
+                return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name.ToUpperInvariant()} argument {i + 1}");
             // §2023:8.4.3.2.3 SR14: with a BY REFERENCE formal and a bit data item argument, the argument "shall be
             // described such that it is aligned on a byte boundary", with literal-only subscripts and ref-mod
             // leftmost position — the SAME proof CALL's §2023:14.9.4.3 SR6 asks, so it is the same method.
@@ -268,7 +268,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // A result whose values ride managed slots is delivered into the temporary's AREA (kb/Work PB1940).
         ctx.Data.ClaimTemporarySlotCarriedCell(temp, "FUNCTION result temporary");
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
-            return BoundExprError.Unbuilt(ctx.Edition, $"FUNCTION {name} result temporary");
+            return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name} result temporary");
 
         // The activation names the callee by its EXTERNALIZED name — the key ProgramRegistry holds it under
         // (§2023:8.3.2.2 2); ordinarily identical to fn.Name, and the AS literal when FUNCTION-ID wrote one, PB303).

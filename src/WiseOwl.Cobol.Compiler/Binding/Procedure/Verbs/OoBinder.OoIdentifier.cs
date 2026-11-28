@@ -50,16 +50,16 @@ internal sealed partial class OoBinder
         string written = WrittenSource.Of(s);
         using var at = ctx.Edition.At(s);   // every refusal below is about the SELF / SUPER word (kb/Work PB4652)
         if (s.SUPER() is not null)
-            return BoundExprError.Report(ctx.Edition, DiagnosticCatalog.SuperPosition,
+            return BoundFailure.Report<BoundExprError>(ctx.Edition, DiagnosticCatalog.SuperPosition,
                 $"'{written}' is written as an operand: SUPER may be specified only as the object in an object-property "
                 + "identifier or as the object used to invoke a method (ISO §2023:8.4.3.8.3 SR3)", "SUPER as an operand");
         if (!host.InMethod || host.OoCurrentClass is not { } cur)
         {
             _ = RefusePredefinedObjectOutsideMethod(written);
-            return BoundExprError.Refused(ctx.Edition, "SELF outside a method");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "SELF outside a method");
         }
         if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForSelf(cur.Name, host.OoInFactory)) is not { } temp)
-            return BoundExprError.Unbuilt(ctx.Edition, "SELF's temporary");
+            return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, "SELF's temporary");
         ctx.Data.Procedure.PendingPreOps.Add(new BoundSelfReference(temp));
         return new BoundNumRef(temp);
     }

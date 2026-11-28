@@ -425,13 +425,15 @@ public sealed record BoundOdoExtent(Place Depending, int MinOccurs, int MaxOccur
     public string? BasedAddress { get; init; }
 }
 
-/// <summary>An operand the binder could not give a meaning to — the backend emits a loud runtime guard (§1.4).
-/// ⛔ THE WRONG USE IS UNREPRESENTABLE (kb/Work PB1029): the constructor is private, and the node is obtainable
-/// only as a <see cref="Refused"/> (the SOURCE is wrong and the site reported the rule — the one statement funnel
-/// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="Unbuilt"/> shape
-/// (WiseOwl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile SILENTLY into a
-/// run-time abort, which is what a STRING sending ALL literal (§2023:14.9.43.3 SR2) did before.</summary>
-public sealed record BoundExprError : BoundExpr
+/// <summary>⛔ THE ONE FAILURE A BOUND ERROR NODE CARRIES, IN EVERY VALUE CHANNEL (kb/Work PB6310, PB1029). An error node
+/// can never compile SILENTLY into a run-time abort: it is obtained only as a REFUSAL (the source is wrong and the site
+/// reported the rule; the one statement funnel fails the compile with the ledger's descriptor if the statement drew no
+/// error), as an UNBUILT shape (WiseOwl COBOL's gap, announced by that funnel as COBOL1756), or CARRIED from another channel's
+/// node already on the ledger. The rule is written here once; each channel's error node (<see cref="BoundExprError"/>,
+/// <see cref="BoundOperandError"/>, <see cref="BoundBoolError"/>, <see cref="BoundConditionError"/>) wraps one and keeps a
+/// private constructor, so every channel has the same four factories and the same unbuilt mark. The four copies this
+/// replaced had drifted: the boolean channel had no Report or Unbuilt, and the condition node no unbuilt mark at all.</summary>
+public readonly record struct BoundFailure
 {
     /// <summary>What could not be bound — the text of the run-time guard.</summary>
     public string Feature { get; }
@@ -439,33 +441,73 @@ public sealed record BoundExprError : BoundExpr
     /// <summary>True for a shape WiseOwl COBOL has not built; false for a refusal of the source.</summary>
     public bool IsUnbuilt { get; }
 
-    private BoundExprError(string feature, bool unbuilt) { Feature = feature; IsUnbuilt = unbuilt; }
+    private BoundFailure(string feature, bool unbuilt) { Feature = feature; IsUnbuilt = unbuilt; }
 
-    /// <summary>The source is wrong and the caller has reported the rule it breaks.</summary>
-    public static BoundExprError Refused(EditionContext edition, string feature)
+    /// <summary>The source is wrong and the caller has reported the rule it breaks: the refusal goes on the ledger under the
+    /// channel's descriptor (<see cref="IBoundErrorNode{TSelf}.RefusalLedger"/>: COBOL2362, <c>UnreportedRefusal</c>, unless the
+    /// channel names its own), which fails the compile if nothing else did.</summary>
+    public static TNode Refused<TNode>(EditionContext edition, string feature) where TNode : IBoundErrorNode<TNode>
     {
-        edition.NoteRefusal(Editions.Diagnostics.DiagnosticCatalog.UnreportedRefusal, feature);
-        return new(feature, unbuilt: false);
+        edition.NoteRefusal(TNode.RefusalLedger, TNode.RefusalNote(feature));
+        return TNode.Of(new(feature, unbuilt: false));
     }
 
-    /// <summary>Report <paramref name="message"/> under <paramref name="rule"/> and return the refusal — the operand
-    /// twin of <see cref="BoundRejected.Report(EditionContext, Editions.Diagnostics.DiagnosticDescriptor, string)"/>.</summary>
-    public static BoundExprError Report(EditionContext edition, Editions.Diagnostics.DiagnosticDescriptor rule,
-        string message, string feature)
+    /// <summary>Report <paramref name="message"/> under <paramref name="rule"/> and return the refusal — the operand twin of
+    /// <see cref="BoundRejected.Report(EditionContext, Editions.Diagnostics.DiagnosticDescriptor, string)"/>.</summary>
+    public static TNode Report<TNode>(EditionContext edition, Editions.Diagnostics.DiagnosticDescriptor rule,
+        string message, string feature) where TNode : IBoundErrorNode<TNode>
     {
         edition.Error(rule, message);
-        return Refused(edition, feature);
+        return Refused<TNode>(edition, feature);
     }
 
     /// <summary>A legal shape WiseOwl COBOL has not built — announced by the statement funnel (COBOL1756).</summary>
-    public static BoundExprError Unbuilt(EditionContext edition, string feature)
+    public static TNode Unbuilt<TNode>(EditionContext edition, string feature) where TNode : IBoundErrorNode<TNode>
     {
         edition.NoteUnbuilt(feature);
-        return new(feature, unbuilt: true);
+        return TNode.Of(new(feature, unbuilt: true));
     }
 
     /// <summary>The SAME failure carried into another value channel — already on the ledger, so not re-noted.</summary>
-    public static BoundExprError Carry(string feature, bool unbuilt) => new(feature, unbuilt);
+    public static TNode Carry<TNode>(string feature, bool unbuilt) where TNode : IBoundErrorNode<TNode> =>
+        TNode.Of(new(feature, unbuilt));
+}
+
+/// <summary>A value channel's error node (<see cref="BoundFailure"/>, kb/Work PB6310): it wraps the one failure, and only
+/// <see cref="BoundFailure"/>'s factories make one (<see cref="Of"/> is implemented explicitly, so it is reachable only through
+/// the constraint those factories carry).</summary>
+public interface IBoundErrorNode<TSelf> where TSelf : IBoundErrorNode<TSelf>
+{
+    /// <summary>The node carrying <paramref name="failure"/>.</summary>
+    static abstract TSelf Of(BoundFailure failure);
+
+    /// <summary>The descriptor an unreported refusal in this channel fails the compile under.</summary>
+    static virtual Editions.Diagnostics.DiagnosticDescriptor RefusalLedger => Editions.Diagnostics.DiagnosticCatalog.UnreportedRefusal;
+
+    /// <summary>The ledger's wording of a refused <paramref name="feature"/>.</summary>
+    static virtual string RefusalNote(string feature) => feature;
+}
+
+/// <summary>An operand the binder could not give a meaning to — the backend emits a loud runtime guard (§1.4).
+/// ⛔ THE WRONG USE IS UNREPRESENTABLE (kb/Work PB1029): the constructor is private, and the node is obtainable
+/// only as a <see cref="Refused"/> (the SOURCE is wrong and the site reported the rule — the one statement funnel
+/// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="Unbuilt"/> shape
+/// (WiseOwl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile SILENTLY into a
+/// run-time abort, which is what a STRING sending ALL literal (§2023:14.9.43.3 SR2) did before.</summary>
+public sealed record BoundExprError : BoundExpr, IBoundErrorNode<BoundExprError>
+{
+    /// <summary>The failure this node carries (<see cref="BoundFailure"/>, kb/Work PB6310).</summary>
+    public BoundFailure Failure { get; }
+
+    /// <summary>What could not be bound — the text of the run-time guard.</summary>
+    public string Feature => Failure.Feature;
+
+    /// <summary>True for a shape WiseOwl COBOL has not built; false for a refusal of the source.</summary>
+    public bool IsUnbuilt => Failure.IsUnbuilt;
+
+    private BoundExprError(BoundFailure failure) { Failure = failure; }
+
+    static BoundExprError IBoundErrorNode<BoundExprError>.Of(BoundFailure failure) => new(failure);
 }
 
 /// <summary>The EXPRESSION twin of <see cref="BoundUdfEvaluated"/>: an operand carrying the function
@@ -892,41 +934,20 @@ public sealed record BoundAllLiteral(string Literal) : BoundOperand
 /// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="Unbuilt"/> shape
 /// (WiseOwl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile SILENTLY into a
 /// run-time abort, which is what a STRING sending ALL literal (§2023:14.9.43.3 SR2) did before.</summary>
-public sealed record BoundOperandError : BoundOperand
+public sealed record BoundOperandError : BoundOperand, IBoundErrorNode<BoundOperandError>
 {
+    /// <summary>The failure this node carries (<see cref="BoundFailure"/>, kb/Work PB6310).</summary>
+    public BoundFailure Failure { get; }
+
     /// <summary>What could not be bound — the text of the run-time guard.</summary>
-    public string Feature { get; }
+    public string Feature => Failure.Feature;
 
     /// <summary>True for a shape WiseOwl COBOL has not built; false for a refusal of the source.</summary>
-    public bool IsUnbuilt { get; }
+    public bool IsUnbuilt => Failure.IsUnbuilt;
 
-    private BoundOperandError(string feature, bool unbuilt) { Feature = feature; IsUnbuilt = unbuilt; }
+    private BoundOperandError(BoundFailure failure) { Failure = failure; }
 
-    /// <summary>The source is wrong and the caller has reported the rule it breaks.</summary>
-    public static BoundOperandError Refused(EditionContext edition, string feature)
-    {
-        edition.NoteRefusal(Editions.Diagnostics.DiagnosticCatalog.UnreportedRefusal, feature);
-        return new(feature, unbuilt: false);
-    }
-
-    /// <summary>Report <paramref name="message"/> under <paramref name="rule"/> and return the refusal — the operand
-    /// twin of <see cref="BoundRejected.Report(EditionContext, Editions.Diagnostics.DiagnosticDescriptor, string)"/>.</summary>
-    public static BoundOperandError Report(EditionContext edition, Editions.Diagnostics.DiagnosticDescriptor rule,
-        string message, string feature)
-    {
-        edition.Error(rule, message);
-        return Refused(edition, feature);
-    }
-
-    /// <summary>A legal shape WiseOwl COBOL has not built — announced by the statement funnel (COBOL1756).</summary>
-    public static BoundOperandError Unbuilt(EditionContext edition, string feature)
-    {
-        edition.NoteUnbuilt(feature);
-        return new(feature, unbuilt: true);
-    }
-
-    /// <summary>The SAME failure carried into another value channel — already on the ledger, so not re-noted.</summary>
-    public static BoundOperandError Carry(string feature, bool unbuilt) => new(feature, unbuilt);
+    static BoundOperandError IBoundErrorNode<BoundOperandError>.Of(BoundFailure failure) => new(failure);
 }
 
 // ── Boolean expressions (ISO §2023:8.8.2; Phase-4 track (a) increment 2) — a SEPARATE value channel from the numeric
@@ -986,25 +1007,20 @@ public sealed record BoundBoolShift(BoundBoolExpr Operand, BoolShiftKind Kind, B
 /// on the ledger from another value channel, which keeps its <see cref="IsUnbuilt"/> mark (an unbuilt shape is WiseOwl
 /// COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile SILENTLY into a
 /// run-time abort, which is what a STRING sending ALL literal (§2023:14.9.43.3 SR2) did before.</summary>
-public sealed record BoundBoolError : BoundBoolExpr
+public sealed record BoundBoolError : BoundBoolExpr, IBoundErrorNode<BoundBoolError>
 {
+    /// <summary>The failure this node carries (<see cref="BoundFailure"/>, kb/Work PB6310).</summary>
+    public BoundFailure Failure { get; }
+
     /// <summary>What could not be bound — the text of the run-time guard.</summary>
-    public string Feature { get; }
+    public string Feature => Failure.Feature;
 
     /// <summary>True for a shape WiseOwl COBOL has not built; false for a refusal of the source.</summary>
-    public bool IsUnbuilt { get; }
+    public bool IsUnbuilt => Failure.IsUnbuilt;
 
-    private BoundBoolError(string feature, bool unbuilt) { Feature = feature; IsUnbuilt = unbuilt; }
+    private BoundBoolError(BoundFailure failure) { Failure = failure; }
 
-    /// <summary>The source is wrong and the caller has reported the rule it breaks.</summary>
-    public static BoundBoolError Refused(EditionContext edition, string feature)
-    {
-        edition.NoteRefusal(Editions.Diagnostics.DiagnosticCatalog.UnreportedRefusal, feature);
-        return new(feature, unbuilt: false);
-    }
-
-    /// <summary>The SAME failure carried into another value channel — already on the ledger, so not re-noted.</summary>
-    public static BoundBoolError Carry(string feature, bool unbuilt) => new(feature, unbuilt);
+    static BoundBoolError IBoundErrorNode<BoundBoolError>.Of(BoundFailure failure) => new(failure);
 }
 
 /// <summary>A boolean expression used as a RELATION operand (ISO §2023:8.8.4.2.2) — the ONE carrier that lets a
@@ -1096,7 +1112,28 @@ public sealed record BoundUserClassCondition(BoundOperand Operand, string Member
 public sealed record BoundCodedSetClassCondition(BoundOperand Operand, string Kind, bool Negated) : BoundCondition;
 
 /// <summary>A condition the binder could not resolve — the backend emits a loud runtime guard (§1.4).</summary>
-public sealed record BoundConditionError(string Feature) : BoundCondition;
+public sealed record BoundConditionError : BoundCondition, IBoundErrorNode<BoundConditionError>
+{
+    /// <summary>The failure this node carries (<see cref="BoundFailure"/>, kb/Work PB6310).</summary>
+    public BoundFailure Failure { get; }
+
+    /// <summary>What could not be bound — the text of the run-time guard.</summary>
+    public string Feature => Failure.Feature;
+
+    /// <summary>True for a shape WiseOwl COBOL has not built (a deferred reference, kb/Work PB1030); false for a refusal.</summary>
+    public bool IsUnbuilt => Failure.IsUnbuilt;
+
+    private BoundConditionError(BoundFailure failure) { Failure = failure; }
+
+    static BoundConditionError IBoundErrorNode<BoundConditionError>.Of(BoundFailure failure) => new(failure);
+
+    /// <summary>The condition channel's ledger names the condition form under its own descriptor (COBOL2319,
+    /// <c>UnreportedConditionRefusal</c>; kb/Work PB982): a program that compiles contains no condition error node.</summary>
+    static Editions.Diagnostics.DiagnosticDescriptor IBoundErrorNode<BoundConditionError>.RefusalLedger =>
+        Editions.Diagnostics.DiagnosticCatalog.UnreportedConditionRefusal;
+
+    static string IBoundErrorNode<BoundConditionError>.RefusalNote(string feature) => $"the condition form {feature}";
+}
 
 /// <summary>A condition carrying the user-defined-function <paramref name="Activations"/> its
 /// <paramref name="Inner"/> predicate consumes, for a CONDITIONALLY or REPEATEDLY evaluated window: each

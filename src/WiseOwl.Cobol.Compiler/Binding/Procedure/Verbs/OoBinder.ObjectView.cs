@@ -57,7 +57,7 @@ internal sealed partial class OoBinder
                 // The shared §2023:8.4.3.8.3 SR1 refusal reports, at the SELF word; the expression channel carries it on.
                 using var atWord = ctx.Edition.At(term);   // kb/Work PB4652
                 _ = RefusePredefinedObjectOutsideMethod($"the object-view '{WrittenSource.Of(ov)}': SELF");
-                return BoundExprError.Refused(ctx.Edition, "object-view of SELF outside a method");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, "object-view of SELF outside a method");
             }
         }
         else if (OoBindComputedTerm(term) is { } computed)
@@ -66,13 +66,13 @@ internal sealed partial class OoBinder
             // references is an object reference (§2023:8.4.3.2.1) — asked of its temporary, named as written.
             if ((source = OoObjectReferenceTemporary(computed, term, DiagnosticCatalog.ObjectViewSubject.Code,
                     "identifier-1 of an object-view shall be of class object (ISO §2023:8.4.3.5.3 SR1)")) is null)
-                return BoundExprError.Refused(ctx.Edition, "object-view of a non-object identifier-1");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, "object-view of a non-object identifier-1");
         }
         else
         {
             var resolved = host.Expr.ResolveSending(term.dataReference()!);
             if (resolved.PlaceOrReported(ctx.Edition) is not { } place)
-                return BoundExprError.Refused(ctx.Edition, "object-view of an unresolved identifier-1");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, "object-view of an unresolved identifier-1");
             if (place.Item.Pic is not { Category: PicCategory.ObjectReference })
                 return RefuseViewSubject(written, "identifier-1 is not of class object (it is not an object reference)");
             source = place;
@@ -96,7 +96,7 @@ internal sealed partial class OoBinder
                     $"the object-view '{written} {phraseText}'", "ISO §2023:8.4.3.5.2",
                     DiagnosticCatalog.ObjectViewInterfacePhrase, "ISO §2023:8.4.3.5.2; §2023:8.4.3.5.4 GR6");
             if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForObjectView(view)) is not { } temp)
-                return BoundExprError.Unbuilt(ctx.Edition, "the object-view's temporary");
+                return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, "the object-view's temporary");
             ctx.Data.Procedure.PendingPreOps.Add(new BoundObjectView(temp, source, view, $"{written} {phraseText}"));
             source = temp;
             written += " " + phraseText;
@@ -121,7 +121,7 @@ internal sealed partial class OoBinder
 
     /// <summary>§2023:8.4.3.5.3 SR1's refusal, naming identifier-1 as written.</summary>
     private BoundExpr RefuseViewSubject(string written, string why) =>
-        BoundExprError.Report(ctx.Edition, DiagnosticCatalog.ObjectViewSubject,
+        BoundFailure.Report<BoundExprError>(ctx.Edition, DiagnosticCatalog.ObjectViewSubject,
             $"the object-view of '{written}': {why} — identifier-1 shall be of class object; the predefined object "
             + "references SUPER and NULL shall not be specified (ISO §2023:8.4.3.5.3 SR1)", "object-view identifier-1");
 }

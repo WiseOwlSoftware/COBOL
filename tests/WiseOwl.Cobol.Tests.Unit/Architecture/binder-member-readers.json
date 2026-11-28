@@ -69,7 +69,7 @@
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.BinderContext",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.KeyedIoBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
+      "WiseOwl.Cobol.Compiler.Binding.PositionBinder",
       "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Validation.SearchAllFormat2Rules",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
@@ -173,7 +173,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.BinderContext",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
+      "WiseOwl.Cobol.Compiler.Binding.PositionBinder",
       "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
       "WiseOwl.Cobol.Compiler.Oo.OoExpansion"
     ],
@@ -296,6 +296,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveRedefinesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveTableValuesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.SynthesizeImpliedPicturesPass",
+      "WiseOwl.Cobol.Compiler.Binding.PositionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.BinderContext",
       "WiseOwl.Cobol.Compiler.Binding.ProcedureHeaderBinder",
       "WiseOwl.Cobol.Compiler.Binding.RefModBinder",
@@ -386,7 +387,7 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsRepositoryIntrinsic": [
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.IntrinsicBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder"
+      "WiseOwl.Cobol.Compiler.Binding.PositionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsTypeDeclarationCondition": [
       "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
@@ -704,7 +705,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
+      "WiseOwl.Cobol.Compiler.Binding.PositionBinder",
       "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation",
       "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass",
@@ -743,6 +744,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveRecordFormatPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveRedefinesPass",
+      "WiseOwl.Cobol.Compiler.Binding.PositionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AcceptDisplayBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.BinderContext",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.CallBinder",

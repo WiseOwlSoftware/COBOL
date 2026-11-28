@@ -197,7 +197,7 @@ internal sealed partial class ControlFlowBinder
         // carries a refused condition rather than a loop the program never asked for.
         var cond = until.condition() is { } c
             ? host.Cond.BindCondition(c)
-            : host.Cond.Refused("an UNTIL EXIT in the varying-phrase (ISO §2023:14.9.28.3 SR8)");
+            : BoundFailure.Refused<BoundConditionError>(ctx.Edition, "an UNTIL EXIT in the varying-phrase (ISO §2023:14.9.28.3 SR8)");
         return new VaryingLevel(var, from.Expr, by.Expr, host.Window.AttachPerEvaluation(cond, untilMark), from.Kind);
     }
 
