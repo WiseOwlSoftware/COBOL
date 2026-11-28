@@ -304,7 +304,7 @@ internal sealed partial class FlagConformancePass
     // clause, or certain integer and numeric functions"; the operations asked are therefore
     //   - the arithmetic statements and the report SUM clause (their own Visit methods);
     //   - an arithmetic expression outside them (VisitArithmeticExpression): one with an operator, or a sole operand that
-    //     is compared (§2002:8.8.1.3.1 rule 1 NOTE: "an arithmetic expression that contains only one operand and no
+    //     is compared (§2002:8.8.1.3.1, the NOTE of its first rule: "an arithmetic expression that contains only one operand and no
     //     operator. For example, IF (A = 1)"; §2002:8.8.4.1.1.3 "the comparison proceeds by the rules of native arithmetic" when
     //     an operand is a native item) or is an argument of a function;
     //   - a numeric or integer function outside them (VisitFunctionCall → FlagNativeArithmeticFunction), asked over the

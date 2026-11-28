@@ -281,7 +281,7 @@ public sealed class Flag85DirectiveTests
     [InlineData("COMPUTE N = B1 + 1.")]
     [InlineData("COMPUTE N = F1 * 2.")]
     [InlineData("IF N > B1 + 2 DISPLAY \"X\" END-IF.")]
-    [InlineData("IF B1 = 1 DISPLAY \"X\" END-IF.")]                          // a compared sole operand: §2002:8.8.1.3.1 rule 1 NOTE (kb/Work PB5744)
+    [InlineData("IF B1 = 1 DISPLAY \"X\" END-IF.")]                          // a compared sole operand: §2002:8.8.1.3.1, the NOTE of its first rule (kb/Work PB5744)
     [InlineData("IF 1 = F1 DISPLAY \"X\" END-IF.")]
     [InlineData("EVALUATE B1 WHEN 1 DISPLAY \"X\" END-EVALUATE.")]
     [InlineData("IF FUNCTION ABS(F1) > 0 DISPLAY \"X\" END-IF.")]            // a numeric function with a native argument

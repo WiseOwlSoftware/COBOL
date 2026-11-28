@@ -9,7 +9,7 @@
 *> arithmetic" while standard arithmetic is in effect. Two operations of that kind are not statements: a numeric function
 *> with an operand of usage binary-long (§2002:8.8.1.3: such an operand is "an operand in ... certain integer and numeric
 *> functions", so native arithmetic is used), and an arithmetic expression of ONE operand compared by a relation
-*> (§2002:8.8.1.3.1 rule 1 NOTE, "IF (A = 1)"). Both are flagged and neither changes the program: B = -3, so
+*> (§2002:8.8.1.3.1, the NOTE of its first rule, "IF (A = 1)"). Both are flagged and neither changes the program: B = -3, so
 *> FUNCTION ABS(B) = 3 (R = 03) and the comparison B = -3 is true.
 *>
 *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN: "03" then "EQ".
