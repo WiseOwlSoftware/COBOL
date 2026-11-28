@@ -460,7 +460,7 @@ internal static class OoExpansion
     /// IS COMPILED UNDER (kb/Work PB6219, PB4950). COBOL-2002, COBOL-2014 and COBOL-2023 number the REPOSITORY paragraph's rules alike in
     /// clauses of their own (§2002:12.2.7.2 and §2002:12.2.7.3, §2014:12.3.7.2 and §2014:12.3.7.3, §2023:12.3.8.3 and §2023:12.3.8.4: SR4
     /// and SR7 name where the actuals are defined, GR1, GR5 and GR8 what the phrase does); the parameterized classes and interfaces are
-    /// §9.3.12 and §9.3.13 of each, and the name's uniqueness is the scope of class-names and interface-names with the user-defined
+    /// §2023:9.3.12 and §2023:9.3.13 (§2002:9.3.12, §2002:9.3.13, §2014:9.3.12, §2014:9.3.13), and the name's uniqueness is the scope of class-names and interface-names with the user-defined
     /// words (§2002:8.4.5.3 and §2002:8.3.1.1.1, §2014:8.4.5.3 and §2014:8.3.1.1.1, §2023:8.4.6.4 and §2023:8.3.2.2). Object orientation
     /// came with COBOL-2002 (COBOL-85 refuses it, COBOL0900), so its rule stands for COBOL-85 (<c>CiteRuleFrom2002</c>, kb/Work PB6175).</summary>
     private static class ExpandsCitations
@@ -483,7 +483,7 @@ internal static class OoExpansion
         public static string ExpansionGround(EditionInfo e) => e.CiteRuleFrom2002("§2002:12.2.7.3 GR1/GR5; §2002:8.3.1.1.1",
             "§2023:12.3.8.4 GR1/GR5; §2023:8.3.2.2", "§2014:12.3.7.3 GR1/GR5; §2014:8.3.1.1.1");
 
-        /// <summary>The parameterized class (§9.3.12) or interface (§9.3.13): two expansions of one name are one externalized name.</summary>
+        /// <summary>The parameterized class (§2023:9.3.12) or interface (§2023:9.3.13): two expansions of one name are one externalized name.</summary>
         public static string Identity(EditionInfo e, bool isInterface) => isInterface
             ? e.CiteRuleFrom2002("§2002:9.3.13", "§2023:9.3.13", "§2014:9.3.13")
             : e.CiteRuleFrom2002("§2002:9.3.12", "§2023:9.3.12", "§2014:9.3.12");

@@ -47,7 +47,7 @@ public sealed class EditionPinnedCitationTests
     [Theory]
     [InlineData(2002, "§2002:14.8.13.3 GR3b")]
     [InlineData(2014, "§2014:14.9.13.3 GR3b")]
-    [InlineData(2023, "§2023:14.9.18.4 GR1b2")]
+    [InlineData(2023, "§2023:14.9.18.4 GR1b.2")]
     public void GobackRaisingNull_CitesTheEditionsExceptionObjectRule(int edition, string citation)
     {
         const string source = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB6219C.\n       PROCEDURE DIVISION.\n"
