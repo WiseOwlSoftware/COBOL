@@ -609,13 +609,12 @@ public sealed class Frontend
             () => ParseCopyOf(tokens.GetTokens(), retypes, edition, cobolWordsMap, sourcePath, areas).Clean);
 
         // ISO §2023:13.18.40.3 SR7 — decided from the characters PICMODE delimited, once per PICTURE clause of every
-        // entry kind (kb/Work PB569). Reported through the syntax-error listener so it is located exactly like a
-        // parse error; the parse itself still runs, so every other diagnostic of the unit is reported too.
-        var sr7 = new CobolErrorListener(diagnostics, sourcePath, LineMap, areas, edition);
+        // entry kind (kb/Work PB569). Reported through the listener's typed screen entry (kb/Work PB6254) so it is located
+        // exactly like a parse error; the parse itself still runs, so every other diagnostic of the unit is reported too.
+        var screens = new CobolErrorListener(diagnostics, sourcePath, LineMap, areas, edition);
         // ISO §2023:6.3.5 SR1 / §2023:6.4.2 — a literal its line ends inside (kb/Work PB3245), FIRST: it is why whatever else its line
         // and the next draw is drawn, and a parse it breaks never reaches the bind-time literal walk.
-        ReportTokenScreens(text, tokens.GetTokens(), edition,
-            (t, message) => sr7.SyntaxError(TextWriter.Null, null!, t, t.Line, t.Column, message, null!));
+        ReportTokenScreens(text, tokens.GetTokens(), edition, screens.Report);
 
         // The parser needs the map as well as the lexer and the rewriter: its text predicates (LOCALE, ORDER,
         // CLASSIFICATION, ATTRIBUTE, the LC_ categories) recognize §2023:8.9/§2023:8.10 words the lexer deliberately does
@@ -640,16 +639,14 @@ public sealed class Frontend
         {
             var blockReports = new DiagnosticBag();
             var blockListener = new CobolErrorListener(blockReports, sourcePath, LineMap, areas, edition);
-            embeddedBlocks.Report((exec, message) =>
-                blockListener.SyntaxError(TextWriter.Null, null!, exec, exec.Line, exec.Column, message, null!), edition);
+            embeddedBlocks.Report(blockListener.Report, edition);
             diagnostics.AddBeforeEffects(blockReports.Diagnostics, parseStart);
         }
 
         // ISO §2023:8.7.1 — the arithmetic operators' own separator context, decided from the characters beside each operator
         // the PARSE TREE found (only the tree says binary, unary or no operator at all) and reported the same way
         // (kb/Work PB2017). The two operator clauses that need no tree (§2023:8.7.3, §2023:8.7.4) were asked with the rest above.
-        ReportArithmeticOperatorScreen(text, tree, edition,
-            (t, message) => sr7.SyntaxError(TextWriter.Null, null!, t, t.Line, t.Column, message, null!));
+        ReportArithmeticOperatorScreen(text, tree, edition, screens.Report);
 
         // ISO §2023:8.3.2.1 / §2023:8.1.3.2 GR4 / Annex B.3 — the characters of every COBOL word the lexer produced. The binder driver
         // screens the words of a tree it binds, but it does not run on a compilation whose frontend reported ANY error
@@ -743,29 +740,24 @@ public sealed class Frontend
     /// (§2023:6.3.5 SR1 / §2023:6.4.2, kb/Work PB3245) FIRST, the PICTURE separator period and the §2023:8.3.5 separator contexts
     /// (kb/Work PB1394). ONE pipeline: the main parse and the as-source reading of a hidden debugging line (kb/Work PB5990) both
     /// run it, so a refusal that applies to source applies to a debugging line taken as source.</summary>
-    private static void ReportTokenScreens(string text, IList<IToken> tokens, EditionInfo edition, Action<IToken, string> report)
+    private static void ReportTokenScreens(string text, IList<IToken> tokens, EditionInfo edition, Action<ScreenViolation> report)
     {
-        LiteralScreen.ReportUnterminated(tokens, edition, (t, descriptor, message) =>
-            report(t, $"[{descriptor.Code}] {message}"));
-        foreach (var pic in PictureSeparatorPeriodRule.Violations(text, tokens))
-            report(pic, $"[{Diagnostics.DiagnosticDescriptors.COBOL2419.Code}] {PictureSeparatorPeriodRule.Message(pic, edition)}");
+        LiteralScreen.ReportUnterminated(tokens, edition, report);
+        foreach (var v in PictureSeparatorPeriodRule.Violations(text, tokens, edition)) report(v);
         // Hidden-channel tokens included: a ';' with no space after it reaches the token stream only there.
-        foreach (var v in SeparatorRule.Violations(text, tokens, edition))
-            report(v.Token, $"[{v.Descriptor.Code}] {v.Message}");
+        foreach (var v in SeparatorRule.Violations(text, tokens, edition)) report(v);
     }
 
     /// <summary>The §2023:8.7.1 arithmetic operators' own separator context, decided from the characters beside each operator the
     /// PARSE TREE found (kb/Work PB2017), and the §1985:VI.6.3 condition operators' (kb/Work PB5989). The tree-level twin of <see cref="ReportTokenScreens"/>, run by the main parse and by the
     /// as-source reading of a hidden debugging line (kb/Work PB5990).</summary>
     private static void ReportArithmeticOperatorScreen(string text, CobolParserCore.CompilationUnitContext tree, EditionInfo edition,
-        Action<IToken, string> report)
+        Action<ScreenViolation> report)
     {
-        foreach (var v in SeparatorRule.ArithmeticOperatorViolations(text, tree, edition))
-            report(v.Token, $"[{v.Descriptor.Code}] {v.Message}");
+        foreach (var v in SeparatorRule.ArithmeticOperatorViolations(text, tree, edition)) report(v);
         // §1985:VI.6.3.1.1 / §1985:VI.6.3.2 — the relational operators' and the logical connectives' separator context, the same
         // way, at the editions that state it (kb/Work PB5989).
-        foreach (var v in SeparatorRule.ConditionOperatorViolations(text, tree, edition))
-            report(v.Token, $"[{v.Descriptor.Code}] {v.Message}");
+        foreach (var v in SeparatorRule.ConditionOperatorViolations(text, tree, edition)) report(v);
     }
 
     /// <summary>§1985:VI.7.3, the other direction of "with or without" (kb/Work PB5990): the stream parsed clean with the
@@ -797,7 +789,7 @@ public sealed class Frontend
         // pass, and must not blame a valid debugging line (review R2-2).
         var hiddenOn = hiddenLines.Select(t => t.Line).ToHashSet();
         int screenLine = lexErrors.FirstLineWhere(hiddenOn.Contains) ?? int.MaxValue;
-        void Note(IToken t, string _) { if (hiddenOn.Contains(t.Line)) screenLine = Math.Min(screenLine, t.Line); }
+        void Note(ScreenViolation v) { if (hiddenOn.Contains(v.Token.Line)) screenLine = Math.Min(screenLine, v.Token.Line); }
         ReportTokenScreens(asSourceText, asSource.GetTokens(), edition, Note);
         var verdict = ParseCopyOf(asSource.GetTokens(), retypes, edition, cobolWordsMap, sourcePath, areas);
         ReportArithmeticOperatorScreen(asSourceText, verdict.Tree, edition, Note);
