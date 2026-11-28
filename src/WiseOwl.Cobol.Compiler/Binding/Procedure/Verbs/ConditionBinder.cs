@@ -826,10 +826,11 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (pc.POSITIVE() is not null || pc.NEGATIVE() is not null || pc.ZERO() is not null)
         {
             char kind = pc.POSITIVE() is not null ? 'P' : pc.NEGATIVE() is not null ? 'N' : 'Z';
-            // A numeric subject value is the sign test's operand as it stands; anything else is refused by the
+            // A data-item subject is screened by the ONE operand screen the written sign condition asks, and a computed
+            // numeric value is the sign test's operand as it stands (SignOperandOf); anything else is refused by the
             // ONE sign body's §2023:8.8.4.7.3 SR1 diagnostic, over the written node (a failing compile — no second
             // activation can run).
-            if (SignOperandOf(subj.Value) is not { } signExpr)
+            if (SignOperandOf(subj.Value, subj.Node) is not { } signExpr)
             {
                 // A boolean-expression selection subject (kb/Work PB1412) has no operand node: it is a boolean
                 // value, never the numeric operand §2023:8.8.4.7.3 SR1 admits, so the sign shape is refused by name.
@@ -1758,10 +1759,35 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The numeric expression an already-bound selection-subject VALUE supplies as a sign-condition
     /// operand (§2023:8.8.4.7.3 SR1 — "any single numeric data item … or any form of arithmetic expression"), or null
-    /// when the value is not numeric (the caller then takes the SR1 diagnostic path).</summary>
-    private static BoundExpr? SignOperandOf(BoundOperand value) => value switch
+    /// when the value has no such operand (the caller then takes the SR1 diagnostic path). ⛔ A DATA ITEM IS JUDGED BY
+    /// THE ONE OPERAND SCREEN the written <c>IF X IS POSITIVE</c> asks (<see cref="ExpressionBinder.ScreenPlaceOperand"/>),
+    /// over the operand AS WRITTEN (<see cref="Written"/> — an intermediate result item is the implementor's device,
+    /// kb/Work PB1468), never by the item's declared category alone: a reference-modified numeric subject is class
+    /// alphanumeric (§2023:8.4.3.3.4 GR6) and an index data item is no arithmetic operand (§2023:13.18.60.3 SR10), and
+    /// the category test accepted both (kb/Work PB6329).</summary>
+    private BoundExpr? SignOperandOf(BoundOperand value, Core.ValueOperandContext? node)
     {
-        BoundFieldOperand { Place: var p } when p.Item.OperandPic?.Category is PicCategory.Numeric => new BoundNumRef(p),
+        if (value is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleDataReference(node?.arithmeticExpression()) is { } ixRef)
+        {
+            // An INDEX-NAME subject (§2023:13.18.38.3 SR7): the written IF IX IS POSITIVE refuses it as an arithmetic
+            // operand, so the splice does too, through the same screen (kb/Work PB6329, review R1-1).
+            using var __ = ctx.Edition.At(node);
+            return host.Expr.ScreenIndexNameSignOperand(ix, ixRef);
+        }
+        if (value is not BoundFieldOperand field) return SignOperandOfComputed(value);
+        if (Written(field) is not BoundFieldOperand written)
+            // The intermediate of a computed or boolean subject: the written expression's own operands were screened
+            // when it was bound, and only a numeric intermediate is a sign operand (a boolean one has none).
+            return field.Place.Item.OperandPic?.Category is PicCategory.Numeric ? new BoundNumRef(field.Place) : null;
+        using var _ = ctx.Edition.At(node);
+        var screened = host.Expr.ScreenPlaceOperand(written.Place);
+        return screened is BoundNumRef ? new BoundNumRef(field.Place) : screened;
+    }
+
+    /// <summary>The expression a computed selection-subject value supplies as a sign operand: its own, unless it is a
+    /// function result of a non-numeric category.</summary>
+    private static BoundExpr? SignOperandOfComputed(BoundOperand value) => value switch
+    {
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } => null,
         BoundComputedOperand c => c.Expr,
         _ => null,
