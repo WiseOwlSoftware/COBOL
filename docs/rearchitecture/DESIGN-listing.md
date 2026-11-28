@@ -1031,9 +1031,9 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     parameter-name), into the same occurrence store `Identify` appends to; a site that asks the funnel twice for one written
     word (`RaisingPhrase.Partition` re-asks a formal under FACTORY OF with `OoNameWant.Class`) records one occurrence, keyed
     by the written token, as `Identify`'s probe flag keeps a probe and its resolution one occurrence. What the tier answers
-    WITHOUT recording is no reference: `GroupClassNamed` and `GroupInterfaceNamed` (a REPOSITORY specifier's own question
-    of the group, §2023:12.3.8.3 SR6, SR9 and SR16, adjudicated by `OoNameResolutionDriftTests`), `ResolveSpecifier` (what
-    a specifier, a declaration, stands for) and the carrier readers (`ClassOf`, `InterfaceOf`, `SkeletonOf`: a read of a
+    WITHOUT recording is no reference: `ResolveSpecifier` (what a specifier, a declaration, stands for, by the one
+    word-to-symbol rule `Lookup` also asks, kb/Work PB6293; the §2023:12.3.8.3 SR6, SR9 and SR16 questions and the expansion
+    placement ask it, adjudicated by `OoNameResolutionDriftTests`), and the carrier readers (`ClassOf`, `InterfaceOf`, `SkeletonOf`: a read of a
     name resolved, and recorded, where it was written).
   - **(a) Every name table is private to the store (`SymbolTable` and the other types of its namespace, `Binding.NameTables`).** `src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs`
     and its partial files OWN every table keyed by a COBOL name whose value is a symbol, of every name class: data,
@@ -1488,7 +1488,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       element hold the class's table key as text, resolved where it was written; their readers hand the tier the carrier
       (`ClassOf(ObjectRefDescriptor)`, `InterfaceOf`, `ClassOf(RaisingTarget)`, `SkeletonOf`), and `OoClassTable.Find` and
       `FindInterface` are deleted. A REPOSITORY specifier's own question of the group (§2023:12.3.8.3 SR6, SR9, SR16) reads the group
-      whatever the scope (`GroupClassNamed`, `GroupInterfaceNamed`, by the written word); `OoNameResolutionDriftTests` adjudicates
+      in the specifier's own scope (`ResolveSpecifier`, the one word-to-symbol rule, kb/Work PB6293); `OoNameResolutionDriftTests` adjudicates
       those callers, as it adjudicated the direct `Find` callers before.
     - *An interface's method SURFACE is keyed by method-name (correction).* `AllPrototypes` presents one prototype per method-name
       and the SR5 choice is keyed by method-name, both user words, so both are the tier's; `MethodRoster`'s interface arm holds the

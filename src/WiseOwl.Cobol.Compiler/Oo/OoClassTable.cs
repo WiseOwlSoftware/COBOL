@@ -120,8 +120,9 @@ public sealed class OoClassTable
     {
         if (!_specifiersAsked.Add(specifier)) return null;
         string identity = externalized ?? word;
-        if ((externalized is null ? Names.GroupClassNamed(specifier.className()) : Names.FindByExternalizedName(externalized)) is not null
-            || IsParameterized(word) || RepositoryScopeFor(specifier).IsFormal(word) || Names.ImportClass(identity) is not null
+        // A parameterized definition or the formal answers before the import is asked; the class is the one the specifier names
+        // (ObjectClassNames.ResolveSpecifier, the one word-to-symbol rule, kb/Work PB6293).
+        if (IsParameterized(word) || RepositoryScopeFor(specifier).IsFormal(word) || Names.ResolveSpecifier(specifier).Class is not null
             || _importer?.Refused(identity, isInterface: false) == true)
             return null;
         return _importer?.Searched(identity, isInterface: false) ?? "no external repository is named";
@@ -162,12 +163,9 @@ public sealed class OoClassTable
                 if (other.className() is { } formalClass && other.CLASS() is not null && scope.IsFormal(formalClass.GetText())
                     || other.interfaceName() is { } formalInterface && other.INTERFACE() is not null && scope.IsFormal(formalInterface.GetText()))
                     found = true;
-                else if (other.className() is { } cn && other.CLASS() is not null && scope.ClassTarget(cn.GetText(), out var clsExt)
-                    && (clsExt is null ? Names.GroupClassNamed(cn) ?? Names.FindByExternalizedName(cn.GetText()) : Names.FindByExternalizedName(clsExt)) is { } cls && ClassHasProperty(cls, identity))
-                    found = true;
-                else if (other.interfaceName() is { } inm && other.INTERFACE() is not null && scope.InterfaceTarget(inm.GetText(), out var ifcExt)
-                    && (ifcExt is null ? Names.GroupInterfaceNamed(inm) ?? Names.FindInterfaceByExternalizedName(inm.GetText()) : Names.FindInterfaceByExternalizedName(ifcExt)) is { } ifc
-                    && ObjectClassNames.AccessorAmong(Names.AllPrototypes(ifc), identity) != '\0')
+                else if ((other.CLASS() is not null || other.INTERFACE() is not null) && Names.ResolveSpecifier(other) is var (cls, ifc)
+                    && (cls is not null && ClassHasProperty(cls, identity)
+                        || ifc is not null && ObjectClassNames.AccessorAmong(Names.AllPrototypes(ifc), identity) != '\0'))
                     found = true;
             }
             if (!found) report(entry, word, externalized);
@@ -191,8 +189,7 @@ public sealed class OoClassTable
     {
         if (!_specifiersAsked.Add(specifier)) return null;
         string identity = externalized ?? word;
-        if ((externalized is null ? Names.GroupInterfaceNamed(specifier.interfaceName()) : Names.FindInterfaceByExternalizedName(externalized)) is not null
-            || IsParameterized(word) || RepositoryScopeFor(specifier).IsFormal(word) || Names.ImportInterface(identity) is not null
+        if (IsParameterized(word) || RepositoryScopeFor(specifier).IsFormal(word) || Names.ResolveSpecifier(specifier).Interface is not null
             || _importer?.Refused(identity, isInterface: true) == true)
             return null;
         return _importer?.Searched(identity, isInterface: true) ?? "no external repository is named";
