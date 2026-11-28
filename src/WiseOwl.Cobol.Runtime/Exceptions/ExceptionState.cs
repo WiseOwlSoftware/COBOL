@@ -16,16 +16,12 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// </summary>
 public sealed class ExceptionEngine
 {
-    /// <summary>An engine with no activation record (a unit test driving the engine directly): every staging is
-    /// taken by the next pickup, since there is no second activation to tell apart.</summary>
-    public ExceptionEngine() { }
-
     /// <summary>The run unit's engine, linked to the run unit's ONE activation record (<see cref="ModuleStack"/>)
     /// so a staged <c>GOBACK / EXIT … RAISING</c> condition can name the activation it was staged FOR
     /// (§2023:14.9.18.4 GR1b; kb/Work PB892 Arm B).</summary>
     public ExceptionEngine(IActivationIdentity activations) => _activations = activations;
 
-    private readonly IActivationIdentity? _activations;
+    private readonly IActivationIdentity _activations;
     /// <summary>The last raised level-3 exception-name (uppercase), or null when no exception condition exists.</summary>
     public string? LastName { get; private set; }
 
@@ -207,12 +203,12 @@ public sealed class ExceptionEngine
     // no pickup in its activator ever takes is simply never raised, which is GR1 b) for an unchecked activator.
 
     /// <summary>The activation a staging made NOW is for — the activator of the running (returning) element.</summary>
-    private long StagingFor => _activations?.ActivatingActivation ?? 0;
+    private long StagingFor => _activations.ActivatingActivation;
 
     /// <summary>A staging made for <paramref name="stagedFor"/> is this pickup's to take: the pickup runs in that
     /// activation. A staging for any other activation is left alone — never raised here, and never discarded
     /// here either, because its own activator's pickup may still be ahead of it.</summary>
-    private bool IsForThisActivation(long stagedFor) => stagedFor == (_activations?.CurrentActivation ?? 0);
+    private bool IsForThisActivation(long stagedFor) => stagedFor == _activations.CurrentActivation;
 
     /// <summary>STAGE an exception condition for the ACTIVATOR (GOBACK / EXIT PROGRAM / method-return … RAISING,
     /// §2023:14.9.18.4 GR1b / §2023:14.9.14.4 GR3). Staging is UNCONDITIONAL and raises nothing here: §2023:14.9.18.4 GR1b localises
@@ -358,7 +354,7 @@ public sealed class ExceptionEngine
     /// running now.</summary>
     public void ConvertObjectPropagationToNamed()
     {
-        _propagated = (OoException, OoExceptionFatal, null, null, _activations?.CurrentActivation ?? 0);
+        _propagated = (OoException, OoExceptionFatal, null, null, _activations.CurrentActivation);
         _propagatedObject = default;
     }
 
@@ -1784,7 +1780,7 @@ public sealed class ExceptionEngine
     /// stamping it with the running activation (<see cref="PerformFrame.Activation"/>).</summary>
     public void PushPerformFrame(PerformFrame f)
     {
-        f.Activation = _activations?.CurrentActivation ?? 0;
+        f.Activation = _activations.CurrentActivation;
         _perform.Add(f);
     }
 
@@ -1808,7 +1804,7 @@ public sealed class ExceptionEngine
     public int RunTopFrame(string ec, string? file)
     {
         var marked = new List<PerformFrame>(4);   // per-raise (the EC path is rare); re-entrancy-safe
-        long running = _activations?.CurrentActivation ?? 0;
+        long running = _activations.CurrentActivation;
         try
         {
             for (int i = _perform.Count - 1; i >= 0; i--)   // innermost → the running activation's outermost frame

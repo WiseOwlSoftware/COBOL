@@ -513,6 +513,13 @@ without a noun that says what); a partial type splits only along named concerns.
      (`brent-tools:performance-diagnosis`).
    - A regression blocks the upgrade, however the release notes describe it.
 
+**Analyzer rules decided once, with no wave:**
+- **CA1062 (validate arguments of public methods) is off** in `src/.editorconfig` for every product assembly
+  (kb/Work PB6306). `Nullable=enable` is the null contract: the compiler checks every caller of a non-nullable
+  parameter, and a parameter that may really be null is annotated instead. A `ThrowIfNull` guard would be a second,
+  run-time null mechanism on hot paths, so no R4 wave applies the rule's code fix. Whether a flagged member should be
+  public at all is a separate visibility question (kb/Work PB2750).
+
 **Considered and set aside** (measured 2026-09-29):
 - **Runtime-native async.** Only 2 files of the current compiler use `async`/`await`, so there is little to gain.
 - **NativeAOT for the CLI.** The compiler runs Roslyn in-process and loads the assemblies it emits, and NativeAOT
