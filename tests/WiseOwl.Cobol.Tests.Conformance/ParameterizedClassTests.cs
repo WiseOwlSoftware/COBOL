@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// an expansion whose actual is itself an expansion — is the golden <c>2002/pb759_parameterized_class</c>. These
 /// cases pin every rejection the syntax and general rules own, the §2023:12.3.8.4 GR1 confinement of the
 /// parameterized name, and the one-report-per-fact rule that keeps a defect in the definition from being
-/// reported once per expansion.
+/// reported once per expansion. They compile at 2002, so each refusal is asked for the 2002 rule it cites (kb/Work PB6118).
 /// </summary>
 public sealed class ParameterizedClassTests
 {
@@ -194,14 +194,14 @@ public sealed class ParameterizedClassTests
     [Fact]
     public void ParameterCountMismatch_2240()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf(Box + Holder
-            + Driver("CLASS PCBOX CLASS PCHOLD CLASS PCHB EXPANDS PCHOLD USING PCBOX PCBOX")), "ISO §2023:12.3.8.4 GR5");
+            + Driver("CLASS PCBOX CLASS PCHOLD CLASS PCHB EXPANDS PCHOLD USING PCBOX PCBOX")), "ISO §2002:12.2.7.3 GR5");
 
     /// <summary>§2023:12.3.8.3 SR4: the parameterized name and each actual "shall be defined in the same REPOSITORY
     /// paragraph where object-class-name-1 is defined" — here the actual is not.</summary>
     [Fact]
     public void ActualNotDeclaredInSameParagraph_2240()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf(Box + Holder
-            + Driver("CLASS PCHOLD CLASS PCHB EXPANDS PCHOLD USING PCBOX")), "ISO §2023:12.3.8.3 SR4");
+            + Driver("CLASS PCHOLD CLASS PCHB EXPANDS PCHOLD USING PCBOX")), "ISO §2002:12.2.7.2 SR4");
 
     /// <summary>§2023:12.3.8.4 GR5 creates a class "from the parameterized class object-class-name-2": a class with no
     /// USING clause has no formal to replace.</summary>
@@ -215,7 +215,7 @@ public sealed class ParameterizedClassTests
     [Fact]
     public void InterfaceSpecifierExpandsAClass_2240()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf(Box + Holder
-            + Driver("CLASS PCBOX CLASS PCHOLD INTERFACE PCIX EXPANDS PCHOLD USING PCBOX")), "ISO §2023:12.3.8.4 GR8");
+            + Driver("CLASS PCBOX CLASS PCHOLD INTERFACE PCIX EXPANDS PCHOLD USING PCBOX")), "ISO §2002:12.2.7.3 GR8");
 
     /// <summary>The formal ELEM is declared by a class-specifier, so the GR5 substitution of an interface for it
     /// would write `CLASS PCIFC` — a class-specifier naming an interface.</summary>
@@ -233,7 +233,7 @@ public sealed class ParameterizedClassTests
             CLASS-ID. PCBOX2.
             END CLASS PCBOX2.
             """ + Driver("CLASS PCBOX CLASS PCBOX2 CLASS PCHOLD "
-                + "CLASS PCHB EXPANDS PCHOLD USING PCBOX CLASS PCHB EXPANDS PCHOLD USING PCBOX2")), "ISO §2023:9.3.12");
+                + "CLASS PCHB EXPANDS PCHOLD USING PCBOX CLASS PCHB EXPANDS PCHOLD USING PCBOX2")), "ISO §2002:9.3.12");
 
     /// <summary>§2023:9.3.12: two specifiers with the same name, definition and actuals are "the same class instance"
     /// — ONE class, so the program compiles (a second emitted type of the same name would be a Roslyn error).</summary>
