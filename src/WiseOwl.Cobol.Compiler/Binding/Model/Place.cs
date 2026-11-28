@@ -13,6 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// resolved <see cref="DataItem"/>s, and (until PHASE 15's D10) transitional index/offset strings — never C# render
 /// text. The C# read/write text is produced by <c>CodeGen.Roslyn.PlaceRenderer</c> (P7 Step 11); the binder never renders.
 /// </summary>
+[OperandModel]
 public closed record Place
 {
     /// <summary>The analyzed PICTURE of the location (<see langword="null"/> for a group item).</summary>
@@ -446,6 +447,7 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
 /// carrier IS its bytes. Every coding keeps the window's byte geometry (<see cref="RedefViewPlace.Offset"/>
 /// and <see cref="RedefViewPlace.Width"/>, in bytes); a coding that also re-expresses the geometry in a finer
 /// unit carries it itself, as <see cref="BitWindow"/> does.</summary>
+[OperandModel]
 public closed record WindowCoding;
 
 /// <summary>A <see cref="RedefViewPlace"/>'s BIT window: the 0-based ABSOLUTE bit offset within the class's one
@@ -883,6 +885,7 @@ public sealed record TableAllPlace(Place Element, LocalVector Indices, IReadOnly
 /// <summary>The RANGE of one ALL subscript level of a <see cref="TableAllPlace"/> (ISO §2023:15.3) — structural, so the
 /// backend renders it: a fixed OCCURS count, an OCCURS DEPENDING table's current count, or a dynamic-capacity table's
 /// current capacity.</summary>
+[OperandModel]
 public closed record AllCount
 {
     /// <summary>The places the count READS to give its range: the OCCURS DEPENDING ON item, the capacity register — none for a fixed count. A
