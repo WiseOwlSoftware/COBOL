@@ -758,7 +758,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // diagnostic" lane; the dynamic Format-1 count check (EC-PROGRAM-ARG-MISMATCH at activation) rides wave C2.
         if (calleeFormals is not null)
         {
-            if (!ParameterConformance.ArgumentCountConforms(calleeFormals, args.Count, f => f.Optional))
+            if (host.Params.CountViolated(calleeFormals, args.Count, f => f.Optional))
                 ctx.Edition.Error(DiagnosticCatalog.CallArgumentCount,
                     $"{calleeWhere} supplies {args.Count} argument(s) where the program declares "
                     + $"{calleeFormals.Count} formal parameter(s); {EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:14.7.1", "§2023:14.8.2.1", y2002: "§2002:14.7.1", y2014: "§2014:14.8.1"))} requires the counts to be "
@@ -835,7 +835,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // latitude: §2023:14.8.3.2 asks for "the same length", not §2023:14.8.2.2 SR1's "same or smaller".
         if (callee is { } calleeSig)
         {
-            if ((returning is null) != (calleeSig.Returning is null))
+            if (host.Params.ChecksConformance && (returning is null) != (calleeSig.Returning is null))
                 ctx.Edition.Error(DiagnosticCatalog.CallReturningConformance,
                     returning is null
                         ? $"{calleeWhere}: the activated program's procedure division header declares "
