@@ -766,6 +766,16 @@ class Tree:
             return symbol in declared.paths
         return whole_word(symbol).search(declared.code) is not None
 
+    def symbol_declared(self, path: str, symbol: str) -> bool:
+        """Is `symbol` DECLARED in `path` (kb/Work PB6212)? `symbol_resolves` accepts any mention in a C# file's code, a call
+        site included, because an inventory row may cite the file that USES a name or the string literal that anchors it; so
+        a member that moved while its caller stayed behind still resolves in the file it left. A C# file DECLARES a simple or a
+        dotted name when it is a suffix of a declared scope path (`CSharpSymbols.paths`). Any other file has no declaration
+        form: its symbol is a literal anchor or a grammar rule, and the mention is the declaration."""
+        if pathlib.PurePosixPath(path).suffix.lower() != ".cs":
+            return self.symbol_resolves(path, symbol)
+        return symbol in self.symbols(path).paths
+
 
 def _decode(data: bytes) -> str:
     return data.decode("utf-8-sig", errors="replace")
@@ -851,6 +861,24 @@ def location_problem(location: str, tree: Tree, pattern: re.Pattern[str], kinds:
         return f"code-location '{location}' - no such file in {tree.label}"
     if symbol and not tree.symbol_resolves(path, symbol):
         return f"code-location '{location}' - '{symbol}' is not in that file's code in {tree.label}"
+    return None
+
+
+def location_moved(location: str, head: Tree, base: Tree, pattern: re.Pattern[str], kinds: frozenset[str]) -> str | None:
+    """Why the change from `base` to `head` MOVED the code `location` names, or None (kb/Work PB6056, PB6212). The code moved
+    when the entry resolved in `base` and does not resolve in `head`, or when `base` DECLARES the symbol in that file and
+    `head` only mentions it there (`Tree.symbol_declared`): the member moved to another file and the file it left still calls it,
+    which the resolving predicate alone reads as unmoved (PB2314 moved `BindSetCondition` out of `SetBinder.cs`, whose call
+    stayed). An entry `base` did not resolve, or resolved only as a mention (a call site, an anchor string), moved before or
+    never named a declaration, so it is not this change's."""
+    if location_problem(location, base, pattern, kinds) is not None:
+        return None
+    if (gone := location_problem(location, head, pattern, kinds)) is not None:
+        return gone
+    path, _, symbol = location.partition("#")
+    if symbol and resolved_here(path, kinds) and base.symbol_declared(path, symbol) and not head.symbol_declared(path, symbol):
+        return (f"code-location '{location}' - '{symbol}' is declared in that file in {base.label} and only mentioned in it "
+                f"in {head.label}: the member moved to another file")
     return None
 
 
