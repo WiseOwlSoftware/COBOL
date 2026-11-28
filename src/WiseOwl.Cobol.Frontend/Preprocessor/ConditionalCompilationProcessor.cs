@@ -989,9 +989,8 @@ public static partial class ConditionalCompilationProcessor
     /// CtCategory.Numeric</c>, as always false, but <c>&gt;&gt;WHEN 2 THRU "Z"</c> reaches it with a numeric subject and
     /// object and an alphanumeric object-3, and only that term refuses the range (the pb1364 negative golden,
     /// conformance-suite/cases/7.3.13-EVALUATE/pb1364-when-after-match-through-non-numeric.cob). The analyzer's code fix
-    /// would delete a spec rule, so the suppression below keeps it and names why.</para></summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1508:Avoid dead conditional code",
-        Justification = "ISO §2023:7.3.13.3 SR12: the object-3 category test is live (>>WHEN 2 THRU \"Z\"; pb1364 golden); kb/Work PB2738")]
+    /// would delete a spec rule; the solution turns the rule off for this guard idiom (WiseOwl.Cobol.globalconfig, kb/Work
+    /// PB6318).</para></summary>
     private static bool MatchWhen(CtValue? subject, string whenText, CompileTimeExpressionEvaluator evaluator,
         DirectiveDiag diag)
     {
