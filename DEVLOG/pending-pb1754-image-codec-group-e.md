@@ -66,3 +66,11 @@ occurrence-lambda parameter `__oN` is normalized (scratch `normdiff.py`: 88 raw,
 The old text named a nested table's lambda after whichever occurrence context first filled the context-blind memo, so
 every level read `__o0`. Each level is now named for its true depth (`__o1`, `__o2`), and a table with no VALUE seeds
 the same value either way. No diagnostic code was used (COBOL8245-8247 returned).
+
+**Self-review and gate.** The self-review covered architecture (one mechanism per job, no back-edge, the model holds no
+C# text), the full code (each arm against the old one and the cited rule), performance (the two memos, no recomputation
+growing with depth: a 40-level variable-length chain compiles in about 5 s) and duplication (one classifier, one
+composer, one recipe, one table). Gate runs 000001 and 000002 were RED on two audits: the new tree sweeps' `Sweep` trait
+belongs on their classes, and the citation baseline had to shrink by the one entry the enum's move resolved. Run
+000003-20261128T185809Z: `=== BUILD-LOCAL GATE: GREEN — Conformance 29,572/29,572 ran · Unit 43,121/43,121 ran ·
+RepoDrift 260/260 ran · Characterization 37/37 ran (skipped 0) ... ===`.
