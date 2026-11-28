@@ -1,4 +1,4 @@
-## EVALUATE WHEN POSITIVE/NEGATIVE/ZERO screens its selection subject through the written sign condition's operand rule
+## Entry 4109 — 2026-11-28 13:58 PST — EVALUATE WHEN POSITIVE/NEGATIVE/ZERO screens its selection subject through the written sign condition's operand rule
 
 **PB6329.** `EVALUATE NUM(1:2) WHEN POSITIVE` (NUM PIC 9(4)) compiled clean, while the written `IF NUM(1:2) IS POSITIVE`
 is refused with COBOL0844, and `EVALUATE IDX WHEN POSITIVE` with IDX an index data item compiled clean too. A
@@ -39,3 +39,4 @@ Review round 1 (R1-1 still open for the multi-use shape): when two or more sign 
 §2023:14.9.13.4 GR3 intermediate, `SignOperandOf` now reads the operand the intermediate stands for (`Written`) before the
 index-name test, so the screen runs on that path too and the splice returns the intermediate numeric reference. Golden:
 `14.9.13-EVALUATE/pb6329-evaluate-sign-index-name-multi-use-subject` (WHEN POSITIVE + WHEN NEGATIVE), refused at 2002, 2014, 2023 with COBOL1637.
+
