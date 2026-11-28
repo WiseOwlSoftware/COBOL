@@ -47,7 +47,7 @@ the code was read at (`code_location.PinnedTree`, by the rule the gate holds the
 Python twin, kept one rule by a parity fixture and a whole-tree comparison in the C# gate) and refuses a slice with an
 entry that does not resolve there, naming the rule, the entry and the pin. That is the only time a read's locations are
 judged: code moves, and a read made at an older commit is not wrong because it did, it is OLD. `moved_since` (an entry no
-longer resolves in the working tree) puts such a row in `plan`'s RE-READ group beside a contradicted read whose fix has
+longer resolves in the working tree, or is declared in its file at the pin and only mentioned there now, kb/Work PB6212) puts such a row in `plan`'s RE-READ group beside a contradicted read whose fix has
 landed (`fixed_since`), each with its reason; nothing is red for it. `verify-pins` is the hand verb that resolves every
 stored record at its own pin (the records imported before the rule); it is not part of `--check`, because a pin's commit
 may be absent from a shallow checkout.
@@ -751,16 +751,31 @@ def moved_since(record: dict[str, Any], ctx: Context, tree: code_location.Tree |
     """THE PREDICATE of kb/Work PB5863: the entries of `record`'s `code-location` that no longer resolve in the working tree
     (`tree`, by default the tree at `ctx.root`), each with why; empty when none has moved. The read resolved at its pin (the
     import's rule), so an entry that does not resolve now names code that moved since the read: the row is owed a re-read,
-    and nothing is wrong with the record."""
-    return location_problems(record["reader"], tree or code_location.working_tree(ctx.root), ctx)
+    and nothing is wrong with the record. An entry the pin DECLARES in its file and the tree only mentions there has moved
+    too (the member left, its caller stayed: `code_location.location_moved`, kb/Work PB6212): the resolving rule alone reads
+    it as unmoved, which counted ninety-seven such entries of the 1985 reads as confirmed. A pin that is no commit of the
+    repository fails loudly, as `status_at` does (a shallow checkout cannot say what the read saw)."""
+    tree = tree or code_location.working_tree(ctx.root)
+    sep, pattern, kinds = ctx.schema.code_location_sep, ctx.schema.code_location_re, code_location.document_kinds()
+    pin = record["read"]["pin"]
+    with pins_open(ctx.root) as pins:
+        if not pins.is_commit(pin):
+            raise SystemExit(f"{TOOL}: {record['rule-id']}: the pin {pin} is no commit of the repository at {ctx.root}, so "
+                             f"what the read's entries declared there cannot be told (fetch the history)")
+        at_pin = pins.at(pin)
+        entries = ctx.schema.split(record["reader"].get("code-location") or "", sep)
+        return [p for e in entries
+                if (p := code_location.location_problem(e, tree, pattern, kinds)
+                    or code_location.location_moved(e, tree, at_pin, pattern, kinds))]
 
 
 def moved_by(ctx: Context, records: dict[str, dict[str, Any]], head: code_location.Tree,
              base: code_location.Tree) -> list["ReRead"]:
     """THE PREDICATE of kb/Work PB6056: the DECIDED reads (confirmed or contradicted, as `reread` takes them) whose code
     the change from `base` to `head` MOVED, in the catalog's order: each has an entry of its `code-location` that resolves
-    in `base` and does not resolve in `head`, and the ReRead names those entries (`moved`, as `moved_since` words them in
-    `head`). An entry that does not resolve in `base` either moved before: that is `moved_since`'s, never this change's.
+    in `base` and does not resolve in `head`, or that `base` DECLARES in its file and `head` only mentions there (the member
+    moved and its caller stayed: `code_location.location_moved`, kb/Work PB6212), and the ReRead names those entries (`moved`).
+    An entry that does not resolve in `base` either moved before: that is `moved_since`'s, never this change's.
     A change that carries the re-read (`import --replace`) holds a record whose entries resolve in `head`, so it is none."""
     sep, pattern, kinds = ctx.schema.code_location_sep, ctx.schema.code_location_re, code_location.document_kinds()
     out = []
@@ -770,9 +785,7 @@ def moved_by(ctx: Context, records: dict[str, dict[str, Any]], head: code_locati
             if record is None or outcome(record, ctx) not in (CONFIRMED, CONTRADICTED):
                 continue
             entries = ctx.schema.split(record["reader"].get("code-location") or "", sep)
-            gone = [p for e in entries
-                    if (p := code_location.location_problem(e, head, pattern, kinds))
-                    and code_location.location_problem(e, base, pattern, kinds) is None]
+            gone = [p for e in entries if (p := code_location.location_moved(e, head, base, pattern, kinds))]
             if gone:
                 out.append(ReRead(rid, None, gone))
     return out

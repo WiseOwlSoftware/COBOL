@@ -2478,13 +2478,13 @@ comment or a disabled region, the file absent, a remark after the entry, qualifi
 event names, a string literal's anchor, a grammar rule and a document's anchor) and `EveryCSharpFilesSymbols_AgreeWithThePythonResolver`
 (for every tracked C# file under `src/`, Roslyn's declared names and code words and the Python engine's, one digest per
 file). (2) A MOVED READ IS OWED A RE-READ: `code_reads.moved_since(record, ctx)` is the entries of the record that no
-longer resolve in the working tree. (3) `--check` never resolves a location: it prints the count of reads owed a
+longer resolve in the working tree, or that the read's own pin DECLARES in their file and the working tree only mentions there (kb/Work PB6212: the member left and its caller stayed). (3) `--check` never resolves a location: it prints the count of reads owed a
 re-read as information (the audit judges one tree and cannot know what main reads). (4) A LANDING MAY NOT MOVE THE CODE A STORED READ
 NAMES NOR CHANGE THE RULE TEXT IT COVERS (kb/Work PB6056, PB6090): a read owed a re-read is information to the audit and a term of `edition_status.py`'s CODE READS
 part, so a landing that renamed a member a read names (PB2635, five rows; PR #1946, two) turned an edition that read COMPLETE on main NOT
 COMPLETE with every check green. The landing's own check, `code_read_landing.py` (run by `enqueue.py checks` from the merged head's tree,
 exit 6), refuses the change from origin/main to the merged head when `code_reads.moved_by` finds a stored read of an older edition with a
-`code-location` entry that resolves in main and no longer resolves in the head, whatever that edition's status on main (decision
+`code-location` entry that resolves in main and no longer resolves in the head, or that main's file DECLARES and the head's file only mentions (`code_location.location_moved`, kb/Work PB6212: the resolving predicate accepts a call site, so a member that moved while its caller stayed behind, PB2314's `BindSetCondition`, resolved at the head and no check said it left), whatever that edition's status on main (decision
 2026-11-22 in the note: a pass for an edition not COMPLETE on main let un-resolved pins accumulate while the edition was open for other
 reasons). The store, the rows and the schema are read as committed at the head it judges, never from a working tree. It names the rows and
 the remedy, the re-read on the branch (`plan`, a reader and a refuter, `import --replace`); a branch that carries it passes, and code that
@@ -2495,7 +2495,7 @@ text changed) is the second way a landing turns a read owed with no diff line sh
 of six rules, their `rule-digest`s changed, and 1985 gained six code-read terms with every check green), so the same check asks
 `code_reads.staled_by` (a record that decided its row at main, by `outcome`, and leaves the row `owed` at the head: the audit's and
 `edition_status.py`'s own predicates, no second one) and refuses it naming each row with both digests and the same remedy, the re-read
-on the branch (`import --replace` against the corrected text); a branch that carries it passes. Self-tests: `case_19` to `case_25` of `scripts/selftests/spec/code_reads/test_code_reads.py`.
+on the branch (`import --replace` against the corrected text); a branch that carries it passes. Self-tests: `case_19` to `case_27` of `scripts/selftests/spec/code_reads/test_code_reads.py`.
 `verify-pins` (above) is the one hand verb for the records imported before the import resolved
 at the pin; it is no part of `--check`, because a pin's commit may be absent from a shallow CI checkout. The inventory's
 own `code-location` cells are unchanged: they describe the current compiler, `EveryCodeLocation_ResolvesInTheTree` still
