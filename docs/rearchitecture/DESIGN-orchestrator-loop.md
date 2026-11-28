@@ -1043,9 +1043,10 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    planned as its CONTINUATION, its `pred` telling it to merge each such branch first (no `after:`: the branch is not
    in this wave); a group HOLDING against RUNNING work (a ledger group with no report yet, a branch IN FLIGHT, STOPPED,
    BOUNCED or undecided as DECISION) waits, the hold and the owner's state named, so an undecided branch is
-   decided rather than planned over. RUNNING work HOLDS a group only where a member of one matches a member of the
-   other (`inflight.hold`, kb/Work PB4452, the owner 2026-11-02: "Non overlapping edits to the same file typically will
-   merge without conflict"): a shared file holds nothing, and neither does a file either side claims whole. A group's own work never collides: the branch its `pred` already continues
+   decided rather than planned over. RUNNING work HOLDS a group on any shared FILE (`inflight.file_hold`, kb/Work PB6357
+   item 2, the owner 2026-11-28: never two in-flight groups on one file; it replaced the member rule of kb/Work PB4452 for
+   running work, and `make_dispatch_specs.py` refuses the same overlap against the dispatch ledger, section 17). The member
+   rule (`inflight.hold`) governs the groups of ONE wave and the landing check. A group's own work never collides: the branch its `pred` already continues
    (`Group.continues`), a dispatch of its own notes, a branch whose report or commit subjects name its notes (an
    earlier attempt). A ledger group a report answers (its slug) is read through its branch, never its declared set; a
    LANDED branch is gone. No open note reserves a file: a slice holds a group only through the members its work edits. The
@@ -1160,8 +1161,8 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    earlier group's on ANY file both claim (the whole file, or a shared member: `inflight.collision` over `unit_meet`,
    the question the in-flight check asks too, kb/Work PB3696) is that group's WORK, absorbed into it (`Group.absorb`:
    its notes, claim, pred and continued branches; a finisher's makes it a finisher), and a group meeting several
-   groups of the wave unites them, while the result fits the group size. Past that size (multiple editors per file,
-   kb/Work PB4452, owner 2026-11-02) a group sharing only FILES joins the first group on them with room or runs BESIDE
+   groups of the wave unites them, while the result fits the group size. Past that size (kb/Work PB4452, owner
+   2026-11-02, kept within a wave by kb/Work PB6357) a group sharing only FILES joins the first group on them with room or runs BESIDE
    them as a group of its own; only one sharing a MEMBER (`inflight.hold`) is the group's **overflow**
    (`Group.overflow`): its notes wait, named, and the next wave plans them ONTO the branch the group leaves (item 1's
    continuation). `check_practices.py` (O2) refuses two groups of a groups file that edit the same member, with no
@@ -2557,3 +2558,61 @@ modules after PB5433), `self_tests.py`, `self_test_inputs.py`, `self_test_clock.
 - **`self_test_arms.py`'s `DECLARED` and `gate_audits.AUDITS`** stay hand declarations: each names a design's requirement
   (an arm the design requires, an audit the gate runs), which no structure can derive; their churn (11 and 13 hunks in 14
   days) is below the conflict cost of the rest.
+
+
+## 17. Trains, grouping by cost, and the lean spec (kb/Work PB6357; owner 2026-11-28)
+
+The owner's measure (kb/Work PB6357 evidence): on 2026-11-27 sixteen single-mechanism groups each paid a whole-population
+gate (about 12 minutes, 29.5 k Conformance and 43 k Unit cases), a review, a merge-queue run, a DEVLOG entry and a ledger
+publish, and the reviewer role alone was 72 % of a day's usage. The gate, the review, the queue run and the publish are
+PER-LANDING costs that do not scale with the size of the fix, so the unit of landing is a TRAIN, and every drift between
+the rule and the tooling is a test.
+
+**17.1 The train (`scripts/orchestrator/train.py`).** An implementer runs only its targeted tests and the cheap audits and
+reports `READY` (`reports.Report.ready`: never `finished`, so no review, finisher or landing reads it as DONE; the branch
+survey names it `READY`, carried by a train branch that contains it). `train.py plan` lists the READY branches (the newest
+report of a branch says READY and its HEAD is the tip, the tip is not on main) and the train they make: the first N, oldest
+report first, whose WORK files (everything but `DEVLOG/` and `kb/Work/`, one file per entry) are pairwise disjoint. `build`
+makes `train-<id>` from origin/main, merges each member with a merge commit, drops a member whose merge conflicts to the next
+train, and writes the train's DONE report (`w<wave>t<k>-<lead>-report.md`, a `Train:` header, every member named): the
+existing review lane reviews that ONE branch, the build-local gate runs ONCE in the train's worktree, and the landing lane
+lands it with `enqueue.py land`, whose `devlog.py stamp` folds the members' pending entries into ONE DEVLOG entry. A red train
+is bisected by halves (`train.py bisect`: gate the first half as its own train; GREEN puts the red in the second half, RED
+in the first; about log2 N gates), the red branch drops to the next train, and the rest is re-gated as that train.
+**The solo refusal:** `enqueue.py land <branch>` is refused (exit 2, nothing ran) when the branch is no train and READY
+branches it does not contain wait (`train.solo_refusal`); `--lane`, `--fix-first` and the owner's `--solo "<his words>"` pass.
+
+**17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
+log2 N) / N, which at p = 5 % is 0.22 at N = 12, 0.19 at 20, 0.16 at 30. N starts at `model_rules.json` `train.n_start`
+(20); `train.py build` records each train (`train-runs.jsonl`: the N in force, size, fixes) and `train.py record` its
+outcome and bisect gates; `measured_params.train_n` shrinks N a quarter when more than half of the last trains at it
+reded and grows it a quarter when the last three all passed and the latest was full, within `n_min`/`n_max`, and holds a new
+N until `min_samples` trains have measured it. `landing_measure.py summary` prints gates per fix by train size, N in force and why.
+
+**17.3 Groups are packed by cost, not one per file (owner correction 2026-11-28, kb/Work/PB6357/2026-11-28-grouping-by-cost.md).**
+`clusters.pack_by_cost`, after `declare_fix_lane`: (1) the hard invariant: clusters whose declared claims share a FILE are
+one group, transitively; a union over the cap is split BY MEMBER (same-member work stays together), never by file, and a
+union of whole-file claims is one group the planner's own overflow (`notes_cap`) splits; (2) the packing: groups of one
+`area` merge while they hold at most `wave.pack_notes_cap` notes and `wave.pack_files_cap` files (never more notes than
+`clusters.notes_cap`: the turn prediction is the diff estimate). The cap is measured like N: `landing_measure.py group`
+records each returned group's tokens by size (`group-fixes.jsonl`), and `measured_params.pack_cap` follows the size with
+the lowest median tokens per fix (one more tried when the cap in force is the best). Running work holds a group by
+`inflight.file_hold`, and `make_dispatch_specs.py` refuses a group whose notes or files are in a running ledger entry
+(`dispatch_ledger.in_flight_overlaps`; an entry a report answered is finished work the group continues; an entry older than
+`dispatch_ledger.STALE_DAYS` = 7 is pruned first).
+
+**17.4 The lean spec.** The rendered spec carries only the group's content: notes, sites, report path, scratch, codes, stop
+files, the Linux paragraph and an ORIENTATION the renderer computes (`orient.py` over the group's files, deduplicated and
+capped; a failed run is an error). The standing rules live ONCE in `.claude/agents/cobol-implementer.md` (the work in order,
+the checkpoint, the goldens, the register, the DEVLOG, the self-review, the report), where the public skills are read by need
+(engineering-standards when a mechanism is added, dotnet-engineering for C#, spec-oracle for ISO semantics, variant-analysis for
+a defect's siblings; each self-review agent when the diff warrants it). `check_practices.py` holds the split: the template
+and the agent definition tell no implementer to run the whole-population gate, and each states its sentences once. Supervision:
+a landing is a train, so the ledger-publish message (`--unless-pending`, one per main stamp) is one mail per train, and a group
+waiting for a gate slot is `queued` or heartbeating, never a STALL (progress.py, kb/Work PB5097).
+
+**17.5 The R2 review's models (kb/Work PB6357 item 5).** `wf_r2_review.js` picks the model per role, not per agent file:
+finders, completeness passes, null examiners and the three lens skeptics run on Sonnet; Opus runs only the refuter that
+adjudicates a finding the lens skeptics SPLIT on (`adjudicate-<pair>--c<j>.jsonl`, `r2_collect.py`: an adjudication decides a
+split, the majority decides the rest). `r2_collect.py --launch --mix new|old|ab` selects the mix (`ab`: even pairs new, odd pairs
+old, batch 2a's A/B), and `r2_cost.py --measure` records tokens per upheld finding per model family.

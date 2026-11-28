@@ -31,8 +31,8 @@ gathering"; "use this new rolling functionality as it reduces context and token 
   `fix_clusters.py`: `model_rules.json` `wave.turns_per_group` + `wave.turns_per_note` per note, under
   `wave.turn_budget_fraction` of the implementer's turn cap), never by a note count; a note on a file a finished
   in-flight branch holds is planned ONTO that branch (its pred merges it first; groups.json `continues`). Past what one
-  implementer holds (multiple editors per file, kb/Work PB4452): work sharing only FILES runs beside the group as a
-  group of its own; work on a MEMBER the group edits is the group's OVERFLOW (groups.json `overflow`), which the next
+  implementer holds (kb/Work PB4452, within one wave; against RUNNING work any shared FILE holds, kb/Work PB6357 item 2):
+  work sharing only FILES runs beside the group as a group of its own; work on a MEMBER the group edits is the group's OVERFLOW (groups.json `overflow`), which the next
   wave plans onto the branch
   the group leaves. The chain lands ONCE, with its last link: the dispatch ledger keeps both records and the branch
   survey reads a link reviewed CLEAN that a later link carries, or will carry, IN FLIGHT (`prune_worktrees.py`
@@ -118,3 +118,16 @@ gathering"; "use this new rolling functionality as it reduces context and token 
   give a note's `**Sites:**` paragraph its members (`path#Member`, or `` `path` (`member`, ...) ``, a `:line` after
   the path optional: MANDATORY-PRACTICES R3, `work.SITES_RULE`), or `(whole: why)` when the change takes the file throughout (`work.py check` refuses a code file named with neither, and a name the
   file does not declare, for a held note: kb/Work PB3797), or the planner claims the whole file (one step with the wave's other groups on it, and a whole claim neither holds nor is held by RUNNING work: `inflight.hold` needs a member on both sides, kb/Work PB4452); a note with no site block holds nothing and is planned UNPARTITIONED, never held.
+
+## Trains (kb/Work PB6357, owner 2026-11-28)
+
+An implementer runs NO whole-population gate: its targeted tests and the cheap audits, then `READY`. `python scripts/orchestrator/train.py plan`
+lists the READY branches and the train they make (N pairwise file-disjoint ones, N from `measured_params.train_n`, 20 to start); `build` merges them
+into `train-<id>` in its own worktree, drops a member that conflicts to the next train and writes the train's DONE report, which the review lane
+reviews once; gate the train ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`), `train.py record <id> --outcome green|red`, and the landing
+lane lands it with ONE DEVLOG entry. A red train: `train.py bisect <state file> --members a,b,... [--green|--red]` names the next subset to gate
+(`train.py build --members`) until it ends on the red branch, which drops to the next train. `enqueue.py land` refuses a branch that is no train
+while READY branches wait (`--solo "<the owner's words>"` exempts one). Each returned group's tokens are recorded with
+`landing_measure.py group <slug> --notes N --files F --transcript <agent transcript> --cap C`, and the group cap follows the measured tokens per fix.
+Groups: notes sharing a site file are one group (a union over the cap splits by member); related file-unions of one area are packed up to
+`wave.pack_notes_cap` (`clusters.pack_by_cost`); `make_dispatch_specs.py` refuses a group whose notes or files a RUNNING ledger entry holds.
