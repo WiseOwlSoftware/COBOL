@@ -1,0 +1,141 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Tests.Shared;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit;
+
+/// <summary>
+/// ⛔ A LOUD ABORT WITH CHECKING OFF RAISES NO CONDITION, SO IT NAMES NONE TO A STATEMENT GUARD (kb/Work PB6298).
+///
+/// <para><b>The rule.</b> §2023:14.6.13.1.1: "If no exception is detected during the execution of a statement or if checking for
+/// an exception that occurs is not enabled, no exception condition is raised", and §2023:14.9.18.4 GR1b raises a condition in the
+/// activating element only "if checking for that exception condition is enabled in the activating runtime element". Where the
+/// standard names no outcome for the unchecked violation (a reference modification outside its item, a dereference of NULL or of
+/// an invalid address, an ALL subscript over no occurrence) the run unit is terminated (the implementor-defined result, NOTE 3
+/// of §2023:14.6.13.1.1). The termination cannot be a <see cref="CobolFatalException"/>: the emitted guard of an ENCLOSING or
+/// ACTIVATING statement that enables the name catches it by name, sets the last exception status and runs the USE declarative
+/// for a condition that was never raised anywhere.</para>
+///
+/// <para><b>What this pins.</b> Each of the four sites ends an unchecked violation with <see cref="CobolImplementorFatalException"/>
+/// and leaves the last exception status alone; with checking on, the same site records the condition and throws the named
+/// <see cref="CobolFatalException"/>. And no runtime source throws a condition-naming exception except through
+/// <c>ExceptionEngine.FatalIfEnabled</c> or a site whose own gate is listed, with its reason, in <see cref="AllowedRaiseSites"/>.</para>
+/// </summary>
+public sealed class UncheckedAbortNamesNoConditionTests
+{
+    private const string RefMod = "EC-BOUND-REF-MOD";
+    private const string DataPtrNull = "EC-DATA-PTR-NULL";
+    private const string BoundPtr = "EC-BOUND-PTR";
+    private const string ArgumentFunction = "EC-ARGUMENT-FUNCTION";
+
+    /// <summary>Run <paramref name="violation"/> on a fresh run unit with the flag for <paramref name="ec"/> off, then on.</summary>
+    private static void AssertTheTwoArms(string ec, Action<ExceptionEngine> enable, Action<ExceptionEngine> violation)
+    {
+        var off = new ExceptionEngine();
+        var stop = Assert.Throws<CobolImplementorFatalException>(() => violation(off));
+        Assert.Contains(ec, stop.Message);
+        Assert.Contains("no exception condition is raised", stop.Message);
+        Assert.Null(off.LastName);   // nothing recorded: the condition does not exist
+
+        var on = new ExceptionEngine();
+        enable(on);
+        var raised = Assert.Throws<CobolFatalException>(() => violation(on));
+        Assert.Equal(ec, raised.EcName);
+        Assert.Equal(ec, on.LastName);
+        Assert.True(on.LastFatal);
+    }
+
+    [Fact]
+    public void RefModViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
+        AssertTheTwoArms(RefMod, e => e.BoundRefModChecking = true, e => e.RefModViolation("reference modification (0:1) out of range"));
+
+    [Fact]
+    public void DataPtrNullViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
+        AssertTheTwoArms(DataPtrNull, e => e.DataPtrNullChecking = true, e => throw e.DataPtrNullViolation("NULL dereference"));
+
+    [Fact]
+    public void BoundPtrViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
+        AssertTheTwoArms(BoundPtr, e => e.BoundPtrChecking = true, e => throw e.BoundPtrViolation("invalid address"));
+
+    [Fact]
+    public void ArgumentFunctionViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
+        AssertTheTwoArms(ArgumentFunction, e => e.ArgumentFunctionChecking = true,
+            e => throw e.ArgumentFunctionViolation("empty argument list"));
+
+    /// <summary>The three callers of the shared path outside the engine, through the ambient run unit: the reference-modification
+    /// evaluator (<c>CobolString.RefMod</c>), the table(ALL) enumeration (<c>CobolTable.RequireOccurrences</c>) and the variadic
+    /// intrinsic bodies (<c>CobolIntrinsics.RequireArguments</c>). Unchecked, none names a condition; the status stays unset.</summary>
+    [Fact]
+    public void TheCallersOfTheSharedPath_AreUncheckedByDefault_AndSetNothing()
+    {
+        Assert.Contains(RefMod, Assert.Throws<CobolImplementorFatalException>(() => CobolString.RefMod("AB", 1, 5)).Message);
+        Assert.Contains(ArgumentFunction, Assert.Throws<CobolImplementorFatalException>(() => CobolTable.RequireOccurrences(0)).Message);
+        Assert.Contains(ArgumentFunction, Assert.Throws<CobolImplementorFatalException>(() => CobolIntrinsics.RequireArguments(0, "SUM")).Message);
+        Assert.Null(ExceptionState.LastName);
+
+        ExceptionState.ArgumentFunctionChecking = true;
+        try
+        {
+            Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => CobolTable.RequireOccurrences(0)).EcName);
+            Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => CobolIntrinsics.RequireArguments(0, "SUM")).EcName);
+            Assert.Equal(ArgumentFunction, ExceptionState.LastName);
+        }
+        finally { ExceptionState.ArgumentFunctionChecking = false; }
+    }
+
+    /// <summary>Every runtime site that constructs a <see cref="CobolFatalException"/> directly, by file, with the number of sites and
+    /// why each is not an unchecked abort. A new site makes this test red: it goes through <c>ExceptionEngine.FatalIfEnabled</c> (a
+    /// checking-gated condition whose unchecked arm is the shared abort path, <c>UncheckedAbort</c>), or it is listed here with the
+    /// rule that makes the condition exist without a checking gate. A site that raises a condition when its checking is off is
+    /// the defect of kb/Work PB6298, wherever it is.</summary>
+    private static readonly Dictionary<string, (int Count, string Why)> AllowedRaiseSites = new()
+    {
+        ["Exceptions/ExceptionState.cs"] = (1, "ExceptionEngine.FatalIfEnabled: the one raise, taken only when the checking flag is on"),
+        ["Control/CobolObject.cs"] = (5, "EC-OO-UNIVERSAL x3, each behind OoUniversalChecking / the both-elements gate (§2023:14.9.23.4 GR7c); "
+            + "EC-OO-METHOD and EC-OO-NULL, the FLAG = null rows of EcEmitter's gate table (unconditional raise sites)"),
+        ["Control/ActivationStack.cs"] = (1, "EC-OO-METHOD, a FLAG = null row of EcEmitter's gate table (§2023:14.9.23.4 GR7b)"),
+        ["Control/ProgramRegistry.cs"] = (1, "EC-PROGRAM-NOT-FOUND of a program-address operand, behind the carrying statement's checkNotFound"),
+        ["Control/ExternalStore.cs"] = (1, "re-throws a CobolCallException's own condition name at a method activation"),
+        ["IO/CobolFile.cs"] = (1, "the I-O condition of a fatal file status nothing covers (§2023:9.1.13.1), Dispatched = true"),
+    };
+
+    private static readonly Regex Construction = new(@"\bnew\s+(Exceptions\.)?CobolFatalException\s*\(", RegexOptions.Compiled);
+
+    [Fact]
+    public void NoRuntimeSiteThrowsANamedCondition_ExceptThroughFatalIfEnabledOrAListedGate()
+    {
+        var found = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Runtime"), "*.cs", SearchOption.AllDirectories))
+        {
+            string full = Path.GetFullPath(file);
+            if (full.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
+                || full.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+                continue;
+            int count = File.ReadAllLines(file)
+                .Select(l => l.Trim())
+                .Count(t => t.Length > 0 && !t.StartsWith("//", StringComparison.Ordinal) && !t.StartsWith("*", StringComparison.Ordinal)
+                            && Construction.IsMatch(t));
+            if (count > 0)
+                found[Path.GetRelativePath(TestRepo.Src("WiseOwl.Cobol.Runtime"), file).Replace('\\', '/')] = count;
+        }
+
+        var problems = new List<string>();
+        foreach (var (path, count) in found)
+        {
+            if (!AllowedRaiseSites.TryGetValue(path, out var allowed))
+                problems.Add($"{path}: {count} site(s) construct a CobolFatalException and the file is not listed");
+            else if (allowed.Count != count)
+                problems.Add($"{path}: {count} site(s), the list allows {allowed.Count} ({allowed.Why})");
+        }
+        problems.AddRange(AllowedRaiseSites.Keys.Where(k => !found.ContainsKey(k)).Select(k => $"{k}: listed but constructs none"));
+        Assert.True(problems.Count == 0,
+            "A runtime site constructs a named CobolFatalException outside ExceptionEngine.FatalIfEnabled (kb/Work PB6298):"
+            + Environment.NewLine + string.Join(Environment.NewLine, problems.Select(p => "    " + p))
+            + Environment.NewLine + "Raise through the engine's …Error / …Violation helper (its unchecked arm is the stop that names no condition), "
+            + "or list the site with the rule that makes its condition exist without a checking gate.");
+    }
+}
