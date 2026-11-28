@@ -1492,8 +1492,8 @@ public abstract class CobolParserCoreBase : Parser
     /// shared <c>comparisonExpression</c> rule (whose modification regressed subscript/ref-mod comparisons at
     /// 2002+, DEVLOG 621) — a normal comparison (no B-op ahead) returns false and falls to comparisonExpression
     /// unchanged. The scan stops at the condition's end: a period, the logical connectives (AND/OR/THEN/ELSE),
-    /// a WHEN / ALSO / END-* / UNTIL / VARYING, or any statement-starting keyword (so it never crosses into an IF body),
-    /// and is window-capped. Read-only over the token stream — safe for ANTLR's repeated prediction calls.
+    /// a WHEN / ALSO / END-* / UNTIL / VARYING, or any token a statement begins with (<see cref="StatementOpeners"/>, so it
+    /// never crosses into an IF body), and is window-capped. Read-only over the token stream — safe for ANTLR's repeated prediction calls.
     /// </summary>
     protected bool boolExprAhead()
     {
@@ -1549,19 +1549,11 @@ public abstract class CobolParserCoreBase : Parser
                 case CobolLexer.VARYING:
                 case CobolLexer.TIMES:
                 case TokenConstants.EOF:
-                // Statement-starting keywords — the condition ends where the IF/WHEN body begins, so the scan
-                // must never cross into a body that might itself contain a boolean COMPUTE.
-                case CobolLexer.ACCEPT: case CobolLexer.ADD: case CobolLexer.ALLOCATE: case CobolLexer.CALL:
-                case CobolLexer.CANCEL: case CobolLexer.CLOSE: case CobolLexer.COMPUTE: case CobolLexer.CONTINUE:
-                case CobolLexer.DELETE: case CobolLexer.DISPLAY: case CobolLexer.DIVIDE: case CobolLexer.EVALUATE:
-                case CobolLexer.EXIT: case CobolLexer.FREE: case CobolLexer.GOBACK: case CobolLexer.GO:
-                case CobolLexer.INITIALIZE: case CobolLexer.INSPECT: case CobolLexer.INVOKE: case CobolLexer.MERGE:
-                case CobolLexer.MOVE: case CobolLexer.MULTIPLY: case CobolLexer.NEXT: case CobolLexer.OPEN:
-                case CobolLexer.PERFORM: case CobolLexer.RAISE: case CobolLexer.READ: case CobolLexer.RELEASE:
-                case CobolLexer.RESUME: case CobolLexer.RETURN: case CobolLexer.REWRITE: case CobolLexer.SEARCH:
-                case CobolLexer.SET: case CobolLexer.SORT: case CobolLexer.START: case CobolLexer.STOP:
-                case CobolLexer.STRING: case CobolLexer.SUBTRACT: case CobolLexer.UNSTRING: case CobolLexer.WRITE:
-                case CobolLexer.IF:
+                    return false;
+                // A statement's verb: the condition ends where the IF/WHEN body begins, so the scan never crosses into a
+                // body that may itself hold a boolean COMPUTE. The verbs are the grammar's, read off the ATN
+                // (StatementOpeners, kb/Work PB6250), never a list: a statement the grammar gains ends the scan too.
+                case int when StatementOpeners(Atn).Contains(t):
                     return false;
             }
             prev = t;
