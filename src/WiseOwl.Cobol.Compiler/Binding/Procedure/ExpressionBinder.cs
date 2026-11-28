@@ -591,7 +591,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         : LiteralAliasOf(dref) is { } alias
             ? alias.Constant is { Category: PicCategory.Numeric } k ? NumericLiteralExpr(k.Text)
                 : NonNumericAliasExpr(alias)
-        : ctx.Refs.Resolve(dref) is var r && r.Place is { } p ? OperandRef(dref, p, context)
+        : ctx.Refs.Resolve(dref) is var r && r.Place is { } p ? OperandRef(p, context)
         : r.ExprError(ctx.Edition);   // kb/Work PB1030 — the resolver's answer picks Refused or Unbuilt
     }
 
@@ -655,7 +655,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// §2023:8.8.1.1)", raised by <see cref="NonNumericAliasExpr"/> for a non-numeric constant-name and for a
     /// national/boolean literal in this same position. A data item is the third shape of ONE rule, not a new rule.
     /// </para></summary>
-    private BoundExpr OperandRef(Core.DataReferenceContext dref, Place p, OperandContext context)
+    private BoundExpr OperandRef(Place p, OperandContext context)
     {
         // BOTH arithmetic contexts (kb/Work PB155): ArithmeticIndexWindow differs ONLY in the index-name
         // interception (handled before this point), exactly as the enum doc states — R29 flipped eleven call
@@ -704,6 +704,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         }
         return new BoundNumRef(p);
     }
+
+    /// <summary>The §2023:8.8.1.1 operand screen over a RESOLVED place that is read as an arithmetic-expression operand
+    /// without being re-bound from its reference — an EVALUATE selection subject spliced into a sign condition
+    /// (§2023:14.9.13.3 SR8, kb/Work PB6329). It is the very body <see cref="RefExpr"/> runs after resolution, so a
+    /// reference-modified subject (§2023:8.4.3.3.4 GR6, class alphanumeric), a group, an index data item or any other
+    /// non-numeric place is refused here exactly as the written <c>IF X(1:2) IS POSITIVE</c> refuses it, and the verdict
+    /// has no second copy. Returns the operand expression, or the refusal.</summary>
+    internal BoundExpr ScreenPlaceOperand(Place p) => OperandRef(p, OperandContext.Arithmetic);
 
     /// <summary>A human-readable description of WHY a place is not a numeric operand — the DESCRIPTION half only.
     /// <para>
