@@ -1,4 +1,4 @@
-## A floating extended string beside a floating currency string is two floating insertion strings (PB6214)
+## Entry 4110 — 2026-11-28 15:08 PST — A floating extended string beside a floating currency string is two floating insertion strings (PB6214)
 
 Re-probe at `--std 2023`: `PIC LL$$9` and `PIC $$LL9` (each with `EDITING L FOR NEGATIVE`) bound clean, while `++LL9`, `LL++9` and `--LL9` were
 already COBOL1596 (SR12 b) and `$$++9` COBOL1935. The Table-10 walk cannot ask the pair: a floating extended string joins no `seen` set
@@ -8,3 +8,4 @@ NOTE 5), COBOL1934, in either order. `LL$9`, `$LL99`, `$$99` and `LLLZZ9` stay l
 
 Goldens: negative `pb6214-picture-floating-extended-beside-floating-currency` (refused at 2023, COBOL1934; the EDITING phrase is a 2023
 introduction); unit theory `AFloatingExtendedString_BesideAFloatingCurrencyString_IsRefusedBySR27`. No inventory row closed (`closes_rows: []`).
+
