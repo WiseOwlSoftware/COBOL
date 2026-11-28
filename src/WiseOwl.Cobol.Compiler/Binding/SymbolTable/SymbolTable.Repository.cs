@@ -125,8 +125,8 @@ public sealed partial class SymbolTable
             if (prior != specification)
                 _data.Edition.Error(DiagnosticCatalog.RepositoryProgramSpecifier,
                     $"REPOSITORY '{name}' is specified more than once with different specifications ('{prior}' then "
-                    + $"'{specification}'); ISO §2023:12.3.8.3 syntax rule 1 requires all the specifications for one name to be "
-                    + "identical");
+                    + $"'{specification}'); {_data.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.2 SR1", "§2023:12.3.8.3 SR1", y2014: "§2014:12.3.7.2 SR1")} "
+                    + "requires all the specifications for one name to be identical");
             return priorExternalized;
         }
         _repositorySpecified[key] = (specification, externalized);
