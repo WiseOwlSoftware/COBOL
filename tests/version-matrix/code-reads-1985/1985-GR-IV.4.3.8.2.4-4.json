@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-IV.4.3.8.2.4-4",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 a subscript written data-name-2 {+|-} integer-2 or index-name-1 {+|-} integer-3 must select the occurrence whose number is the data item's value (or the index's occurrence number) incremented or decremented by the integer, in every dimension, for qualified data-names, signed/COMP data-names, condition-name subscripts and variable-occurrence tables; the forms outside the 1985 format (integer zero or signed, compound expressions) are another rule's refusal.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#BindPosition; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionRead; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IndexCellOf; src/WiseOwl.Cobol.Frontend/Parsing/Cobol85OperandForms.cs#IsSubscript",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#BindPosition; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#PositionRead; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IndexCellOf; src/WiseOwl.Cobol.Frontend/Parsing/Cobol85OperandForms.cs#IsSubscript",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSubscriptPart",

@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-IV.4.3.8.2.4-2",
   "verdict": "CONFORMS",
   "requirement": "The value an index-name holds must correspond to an occurrence number of an element of its table, the correspondence being the implementor's; the compiler must define one and apply it consistently wherever COBOL-85 lets an index be set, varied, compared, saved in an index data item or used as a subscript (direct and relative indexing), in one- and multi-dimensional and OCCURS DEPENDING ON tables.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IndexCellOf; src/WiseOwl.Cobol.Compiler/Binding/Model/Position.cs#PositionIndexCell; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PositionRenderer.cs#Render; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#Emit; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Digits",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ResolveSubscriptName; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IndexCellOf; src/WiseOwl.Cobol.Compiler/Binding/Model/Position.cs#PositionIndexCell; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PositionRenderer.cs#Render; src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/RecordStructEmitter.cs#Emit; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Digits",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenCobol85SubscriptDataNames",
@@ -25,7 +25,7 @@
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IndexNameInPositionError",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#IndexNameInPositionError",
     "switches": "only the cited rule in COBOL1637 text (IndexNameRule Cite 1985/2023)",
     "same-arm-as-latest": true
    }
