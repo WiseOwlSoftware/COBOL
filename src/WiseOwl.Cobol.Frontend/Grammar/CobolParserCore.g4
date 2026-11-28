@@ -1571,8 +1571,8 @@ entryStatement
 
 // ENTER language-name-1 [routine-name-1] — the other-language entry statement, which this implementation does not
 // provide (kb/Work PB5308: §1985:I.1.5.2.5.5 leaves it to the implementor, and GnuCOBOL refuses it). It parses so the
-// refusal can name the statement: StatementBinder.BindEnter reports COBOL7240 at 85, and the EditionValidator flags it
-// COBOL0902 >=2002 (`enter-removed-2002`, VCR Table 7 row 7.16).
+// refusal can name the statement: StatementBinder.BindEnter reports COBOL7240 at 85, and the VersionConformancePass parse arm
+// flags it COBOL0902 >=2002 (`enter-removed-2002`, VCR Table 7 row 7.16; kb/Work PB6231).
 // language-name-1 is deliberately NOT cobolWord: it is a SYSTEM-name (`ENTER COBOL.` is the canonical '85
 // switch-back and COBOL is an '85 reserved word — a cobolWord slot would trip the §2023:8.9 funnel 0901 on
 // source this refusal names). The classic `ENTER LINKAGE.` idiom collides with the LINKAGE SECTION keyword, so
