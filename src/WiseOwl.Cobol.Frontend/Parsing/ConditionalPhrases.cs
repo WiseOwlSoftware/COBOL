@@ -495,8 +495,8 @@ public static class ConditionalPhraseAssociation
     {
         Span<int> types = [TokenConstants.EOF, TokenConstants.EOF, TokenConstants.EOF];
         int n = 0;
-        for (int i = index; i < stream.Size && n < types.Length; i++)
-            if (stream.Get(i) is { Channel: TokenConstants.DefaultChannel } t) types[n++] = t.Type;
+        for (var t = TokenSpan.NextDefault(stream, index - 1); t is not null && n < types.Length; t = TokenSpan.NextDefault(stream, t.TokenIndex))
+            types[n++] = t.Type;
         return ConditionalPhrases.KindOfLeadingTokens(types[0], types[1], types[2]);
     }
 
