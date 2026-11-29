@@ -227,6 +227,20 @@ internal static class Program
                     result.AddError($"--suppress: {problem}.");
         });
 
+        // kb/Work PB6127: ISO §2023:4.2.2 — the warning mechanism "shall provide a suboption for selection or suppression of
+        // checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3, Returning items, and in
+        // 9.3.8.2.3, Conformance between interfaces". This is that suboption (docs/INTERPROGRAM_DESIGN.md D9):
+        // on (the default) reports each violation as the compile-time error it is; off asks none of those rules, and the standard
+        // defines no result for a nonconforming activation. An unknown value is a CLI argument error.
+        var conformanceCheckingOption = new Option<string?>("--conformance-checking")
+        {
+            Description = "Whether the compilation checks the conformance rules for parameters, returning items and interfaces "
+                + "(ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3): on (default — a violation is a compile-time error) or off (no such "
+                + "check at compile time).",
+            HelpName = string.Join("|", OnOffSpellings),
+        };
+        conformanceCheckingOption.Validators.Add(result => ValidateOnOff(result, "--conformance-checking"));
+
         // kb/Work PB2100: ISO §2023:8.13 — "The implementor shall provide a mechanism that allows the user to specify whether to
         // update the external repository when a compilation unit is compiled." This is that mechanism
         // (DESIGN-external-repository §9.1): on (the default) writes every published unit's signature into the module, off
@@ -344,7 +358,7 @@ internal static class Program
             + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
-            signEncodingOption, numericDisplayOption, sourceFormatOption, flagExtensionsOption, suppressOption, repositoryUpdateOption,
+            signEncodingOption, numericDisplayOption, sourceFormatOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
@@ -384,6 +398,8 @@ internal static class Program
             _ = TryParseOnOff(parse.GetValue(repositoryUpdateOption), out bool repositoryUpdate);
             // Likewise: on, the documented default (DESIGN-external-repository §9.2).
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
+            // Likewise: on, the documented default (kb/Work PB6127).
+            _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
             // No --repository is the output directory (null), never an empty search space.
             string[]? repositories = parse.GetValue(repositoryOption) is { Length: > 0 } named ? named : null;
 
@@ -412,7 +428,7 @@ internal static class Program
                 parse.GetValue(copyOption) ?? [], parse.GetValue(runOption),
                 signEncoding, sourceFormat, parse.GetValue(flagExtensionsOption), numericDisplay, repositoryUpdate,
                 repositories, parse.GetValue(referenceOption) ?? [], repositoryCheck, listing,
-                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null);
+                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking);
         }
 
         // The root's OWN action: a bare `cobol <source>` compiles.
@@ -599,7 +615,7 @@ internal static class Program
         return value is not null && Array.IndexOf(StdSpellings, value) >= 0 && int.TryParse(value, out year);
     }
 
-    /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>) accepts.</summary>
+    /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>, <c>--conformance-checking</c>) accepts.</summary>
     internal static readonly string[] OnOffSpellings = ["on", "off"];
 
     /// <summary>Parse an on/off option's value (case-insensitive); an absent value is the default, on, and answers
@@ -635,7 +651,7 @@ internal static class Program
             FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
             RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
             ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
-            Suppress: options.Suppress));
+            Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking));
 
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
         // diagnostics; the request admits exactly one format there (ListingRequest.FormatsProblem). It is streamed (kb/Work PB5941)

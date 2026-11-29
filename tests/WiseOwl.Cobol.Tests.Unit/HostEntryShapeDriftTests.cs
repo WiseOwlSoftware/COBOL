@@ -441,7 +441,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
             string at = $"{c.Edition}/{c.Id}";
             try
             {
-                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, repositoryUpdate: false);
+                var comp = RepositoryCodecTests.BindFile(c.Path, c.Edition, c.Format, repositoryUpdate: false, conformanceChecking: c.ConformanceChecking);
                 string generated = new WiseOwl.Cobol.Compiler.CodeGen.CSharpEmitter().EmitBound(comp, "corpus");
                 var entries = comp.EntryUnits.ToList();
                 var expected = WiseOwl.Cobol.Compiler.CodeGen.RepositoryAttributeRenderer.IndexOf(comp.Interfaces, comp.ClassUnits, comp.Expansions, entries)

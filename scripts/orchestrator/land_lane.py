@@ -95,6 +95,9 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                                                                    re-armed; the enqueue unit dispatches its finisher
                                                                    or reviewer, and re-arms a stop resolved with no
                                                                    new commit (`rearm`)
+     Before the candidates are decided, THE TRAIN LANE's step (`step_trains`, train_lane.py, kb/Work PB6398): it plans,
+     builds, gates, releases, records and bisects the train the READY branches wait for, so an exit 18 waits on work the
+     loop runs, and a branch a train took this tick is waited on no longer.
      A launch writes the attempt and starts `land_lane.py run <attempt>` DETACHED through scripts/detached.py (the one
      launch that outlives its caller's tree kill, kb/Work PB3536), which runs `enqueue.py land <branch> --worktree <wt>` with its output in
      the log and records the outcome. (A permission refusal cannot happen here: a script has no permission layer.)
@@ -1472,7 +1475,10 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
          alive: Callable[[dict[str, Any]], bool] = runner_alive,
          wait_free: Callable[[int | None, str], tuple[bool, str]] = wait_free,
          argv_for: Callable[[dict[str, Any]], list[str] | None] = lambda row: None,
-         effects: WatchEffects | None = None, now: dt.datetime | None = None, say: Say = print) -> int:
+         effects: WatchEffects | None = None, now: dt.datetime | None = None, say: Say = print,
+         trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None = None) -> int:
+    """THE TICK (module doc). `trains(cdir, repo, say)` is the train lane's step (kb/Work PB6398; `train_lane.real_step`
+    unless a self-test plants one), run after the stops and before the landings are decided."""
     d = lane_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
     lock = ExclusiveLock.try_take(d / TICK_LOCK, f"land_lane.py tick (pid {os.getpid()}, {now_utc():%Y-%m-%d %H:%M:%S}Z)")
@@ -1500,6 +1506,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
         if why:
             say(f"land lane: {why}: no landing starts (a running one finishes)")
             return 0
+        step_trains(cdir, repo, trains, say)
         pending = drop_stale_rearms(cdir, rows, say)
         failed = 0
         for row in candidates(rows, order, branches, pending):
@@ -1525,6 +1532,21 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
             say(f"land lane: {row['name']} @{row['tip'][:12]}: enqueue.py land started ({dec.why}; pid {rec['pid']}, "
                 f"{rec['log']})")
         return 1 if failed else 0
+
+
+def step_trains(cdir: pathlib.Path, repo: pathlib.Path, trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None,
+                say: Say) -> None:
+    """THE TRAIN LANE'S STEP (kb/Work PB6398; train_lane.py): every tick plans, builds, gates, releases, records and
+    bisects the trains READY branches wait for, so a landing refused exit 18 (TRAIN WAITING) is waiting on work the loop
+    runs. Before the landings: a branch a train took this tick is waited on no longer. Never fatal, like the tick: a
+    step that fails is said with its cause, and the landings go on."""
+    if trains is None:
+        import train_lane  # noqa: PLC0415  (it imports train, which imports enqueue: only the tick needs it)
+        trains = train_lane.real_step
+    try:
+        trains(cdir, repo, say)
+    except Exception as exc:  # noqa: BLE001  (the lane's contract: a failed step is said, never the tick's end)
+        say(f"train lane: the step failed ({type(exc).__name__}: {exc}); the landings go on")
 
 
 # ── the runner ─────────────────────────────────────────────────────────────────────────────────────────────────────

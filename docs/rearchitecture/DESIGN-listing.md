@@ -156,7 +156,7 @@ The design names the structures each part reads. Every claim is from the tree at
 |---|---|
 | The physical text of every file read, tabs expanded | `ReferenceFormatMap.PhysicalText` (src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatMap.cs), one map per file in `CopyProcessor.ReferenceFormats`, each pass's maps returned by `Frontend.RunTextStages` |
 | Fixed or free form of each physical line | `ReferenceFormatMap.AreaAt`, `ReferenceFormatMap.Create` (format changes by line) |
-| The indicator area of a fixed-form line | `FixedFormLine.Indicator` (src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs): `internal`, THE one reader of fixed-form columns (kb/Work PB1966), and the front end grants `InternalsVisibleTo` to `WiseOwl.Cobol.Tests.Unit` only, so the Compiler cannot read it |
+| The indicator area of a fixed-form line | `FixedFormLine.Indicator` (src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs): `internal`, THE one reader of fixed-form columns (kb/Work PB1966), and the front end grants `InternalsVisibleTo` to two test assemblies only (`WiseOwl.Cobol.Tests.Unit`, and `WiseOwl.Cobol.Tests.Conformance` for the parse oracle's observer, kb/Work PB2350), so the Compiler cannot read it |
 | The kind of each fixed-form line | `FixedFormConverter.KindOf` classifies each line it converts into a PRIVATE enum `FixedFormConverter.LineKind` (`Source`, `Comment` for both '*' and '/', `Continuation`, `Debugging`, `CcvsExcluded`, `NotAnIndicator`) and keeps no record of the answer; `FixedFormConverter._inCommentEntry` knows a comment-entry line; `FreeFormConverter.Convert` classifies free-form lines the same way, unrecorded |
 | Resultant line to physical file, line and column | `SourceLineMap.Origin`, `SourceLineMap.Locate`, `LineOrigin.Spans`, `OriginSpan.Layout` (src/WiseOwl.Cobol.Frontend/Common/SourceLineMap.cs); `Frontend.LineMap` |
 | Lines a false `>>IF`/`>>WHEN` branch omitted | `LineOrigin.Omitted`, `SourceLineMap.IsOmitted`, marked in `ConditionalCompilationProcessor.Run.Render` |
@@ -504,8 +504,8 @@ no-listing behaviour of DOC-A.1-53/54 and §2023:7.3.12.4 GR2's implementor-defi
 
 #### 4.4.1 The kind of each physical line: `PhysicalLineKind` and `ReferenceFormatMap.KindAt`
 
-The Compiler cannot read `FixedFormLine` (internal; the front end's only `InternalsVisibleTo` is
-`WiseOwl.Cobol.Tests.Unit`, and none is added for this), and must not: `FixedFormLine` is THE one reader of fixed-form
+The Compiler cannot read `FixedFormLine` (internal; the front end grants `InternalsVisibleTo` to two test assemblies
+only, `WiseOwl.Cobol.Tests.Unit` and `WiseOwl.Cobol.Tests.Conformance`, and none is added for this), and must not: `FixedFormLine` is THE one reader of fixed-form
 columns (kb/Work PB1966), and a second reader of position 7 in the listing would misplace the indicator of a line whose
 sequence area holds a supplementary-plane character. The boundary is therefore a public RESULT, not public access to
 the reader. The normalizer already classifies every line it converts (`FixedFormConverter.KindOf`) and throws the answer
@@ -2047,13 +2047,14 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
   - *`StorePositionsOf` asks every place the statement holds, by instance (correction).* It is `BoundReferences.Of(s)`'s places,
     and the places linked since the statement's mark, each asked of the exhaustive visitor with a match on that instance, the
     statement alone (`direct`), a store into a window `WriteInPart`; a binder's temporary is no written operand and is skipped.
-    The linked places are asked too because a node may hold an operand's place where `BoundReferences` does not enter: a
-    `BoundSetConditions` holds each conditional variable in a tuple (kb/Work PB5925's dated file `2026-11-20-step-7b-2-built`,
-    lead 3). `StatementBinder.BindStatement` holds both marks and classifies through `DataBinder.ClassifyOccurrences` and `EntryStore.Classify`
+    The linked places are asked too because a store position need not be an explicit reference: `BoundReferences` reaches every
+    operand position through the generated walk (a `BoundSetConditions` tuple's conditional variable included, kb/Work PB5957), but
+    its policy leaves out an operand the program did not write (`IBoundImplicitOperands`, the conditional variable a SET
+    condition-name TO TRUE stores into, kb/Work PB5296), and that store still pairs with the condition-name's occurrence. `StatementBinder.BindStatement` holds both marks and classifies through `DataBinder.ClassifyOccurrences` and `EntryStore.Classify`
     (the bound layer names no symbol-table type: `ArchitectureEdgesDriftTests` refused the first build's direct use), which also records each
     store position that pairs with no occurrence of the statement (`UnpairedStorePositions`, the pairing test's input).
   - *The classification asks the places the visitor asks, `StorePositionsAmong` (correction, step 9b).* Walking every statement's fields
-    for its places (`BoundReferences.Of`, reflection over the bound tree, a node's fields found by the runtime on every visit) and asking
+    for its places (`BoundReferences.Of`, then reflection over the bound tree, now the generated `BoundOperandWalk`) and asking
     one visitor per place was 3.2 MB of IX113A's 5.8 MB of cross-reference allocation (section 9). The classification now runs ONE survey
     pass of the exhaustive visitor whose match answers no (so no arm stops early) and notes each place an arm asks about that stands for an
     occurrence still to classify (`EntryStore.Awaits`: linked since the statement's mark, not yet classified), then asks the kind of those
@@ -2110,8 +2111,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     `SymbolTable.RecordData`, which asks the entry (`DataEntryOf`, which throws for a candidate that has none) only when the group records
     references; `ReferenceStoreKindDriftTests.NoFunnelAsksADataEntry_ExceptThroughTheGuardedRecord` holds it.
   - *What is not built, each a lead of kb/Work PB5925's dated file `2026-11-20-step-7b-2-built`:* the LINAGE-COUNTER, LINE-COUNTER,
-    PAGE-COUNTER and EXCEPTION-OBJECT registers have no entry, so their references record nothing (lead 2); `BoundReferences` does not enter
-    a value tuple (lead 3); the statistics' counts of names and uses (section 4.1's table, lead 6); a `--permissive` ambiguous reference records
+    PAGE-COUNTER and EXCEPTION-OBJECT registers have no entry, so their references record nothing (lead 2); the statistics' counts of names and uses (section 4.1's table, lead 6); a `--permissive` ambiguous reference records
     no occurrence (lead 7); the oracle's corpus is the NIST programs (lead 8).
 
 #### 6.7.2 The mechanism, and today's inventory as evidence
@@ -3378,8 +3378,8 @@ and `ListingExceptionRegionTests`; the `All` row measured (section 9).
 **What is not built (checked at step 9b against every section of this document; kb/Work PB5954 records the decision).** Each part below
 is a kb/Work item, never a silent gap:
 - Section 6.7.1, "Step 7b, as built": the special registers LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER and EXCEPTION-OBJECT have no entry
-  (kb/Work PB5956); `BoundReferences` does not enter a value tuple (PB5957); a `--permissive` first-declaration resolution records no
-  occurrence (PB5960). (An index-name's store, a whole table's store and a literal CALL target are built, step 7b review round 1.)
+  (kb/Work PB5956); a `--permissive` first-declaration resolution records no occurrence (PB5960). (`BoundReferences` enters a value
+  tuple: the generated operand walk, kb/Work PB5957, PB6224.) (An index-name's store, a whole table's store and a literal CALL target are built, step 7b review round 1.)
 - Section 4.1's table: the statistics' counts of names and uses (kb/Work PB5959).
 - Section 10: the occurrence oracle's corpus is the NIST programs (an analysis of a per-edition corpus: kb/Work PB5961).
 - Section 2.2's two 2002 DOC rows (`2002-DOC-B.1-90`, `-165`): documented in DOC-A.1-117 and DOC-A.1-200 but held at GAP by kb/Work
