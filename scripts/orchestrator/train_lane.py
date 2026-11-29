@@ -25,7 +25,8 @@ THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in fl
            (scripts/detached.py) as a `landing`-class gate (COBOL_GATE_CLASS, gate_slot's service order: the train's gate
            is the landing of N fixes), so it takes a gate slot like every other loop gate and outlives the tick. The
            gate's own record is read back (`outcome`: the worktree's gate lock says RUNNING; then its newest verdict
-           record AT the gated head: GREEN, RED, or another reading such as NOT RUN, which is no verdict about the train).
+           record that THIS launch made, at the gated head: GREEN, RED, or another reading such as NOT RUN, which is
+           no verdict about the train).
   4. GREEN `train.release_train` publishes the DONE report (the review lane reviews the ONE train branch, the landing lane
            lands it with one DEVLOG entry), `record --outcome green` with the bisection's gates, and the cycle ends.
   5. RED   the train's report is shelved (`train.shelve`) and the train bisected (`train.bisect_next`): its first half is
@@ -70,6 +71,9 @@ HOLD = "hold.json"
 HISTORY = "history.jsonl"
 #: A launched gate with no run record yet is STARTING this long (pwsh, the interpreter and the gate driver start).
 START_GRACE_S = 600
+#: A run directory named this many seconds before its launch was recorded is still that launch's (the two clocks are one
+#: host's, read a moment apart); a relaunch comes a landing-lane tick (300 s) after the run it replaces.
+RUN_SLACK_S = 60
 #: A gate that gave no verdict is launched this many times in all before the cycle gives up and holds.
 GATE_TRIES = 2
 #: How long the lane holds after a train whose gate gave no verdict twice, or whose build failed.
@@ -87,7 +91,7 @@ STARTED_BY: dict[str, tuple[str, str]] = {
     "train.py build": ("build_train", "fx.build("),          # the real build: train.build
     "build-local.ps1": ("launch_gate", "fx.launch("),         # the real launch: launch_detached_gate
     "train.py release": ("on_green", "fx.release("),           # the real release: train.release_train
-    "train.py record": ("finish", "fx.record("),               # the real record: landing_measure.record_train
+    "train.py record": ("finish", "fx.record("),               # the real record: train.record_outcome
     "train.py bisect": ("on_red", "train.bisect_next("),
 }
 
@@ -114,7 +118,7 @@ class Effects:
     release: Callable[[str], str]                                # train id -> the released report's name (SystemExit: refused)
     shelve: Callable[[str, str], None]                           # (train id, why): its pending report becomes .red
     mark_red: Callable[[str, str], None]                         # (branch, why): its READY report becomes SPLIT
-    record: Callable[..., None]                                  # landing_measure.record_train(cdir, id, **fields)
+    record: Callable[..., None]                                  # (id, outcome=, bisect_gates=): train.record_outcome
     record_built: Callable[[str, int, list[train.Ready], dict[str, str]], None]
     notify: Callable[[str, str], None]                           # (subject, body) to the account's lane
     now: Callable[[], float] = time.time
@@ -339,6 +343,10 @@ def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str]:
     if busy := enqueue.gate_busy(wt):
         return "RUNNING", busy
     for run in gate_runs.run_dirs(wt / gate_runs.RUN_ROOT)[::-1]:
+        # only a run THIS launch made: a relaunch's predecessor left its own record (NOT RUN, say) at the same head
+        age = gate_runs.run_age_s(run, now)
+        if age is None or age > now - float(g["launched"]) + RUN_SLACK_S:
+            continue
         rec = gate_runs.read_record(run)
         if rec is None or not same_commit(str(rec.get("head") or ""), g["head"]):
             continue
@@ -364,7 +372,6 @@ def launch_detached_gate(worktree: str, log: pathlib.Path) -> int:
 
 
 def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
-    import landing_measure  # noqa: PLC0415
     import measured_params  # noqa: PLC0415
     import reports as reports_mod  # noqa: PLC0415
     rdir = coord.reports_dir(str(cdir))
@@ -406,7 +413,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         release=lambda tid: train.release_train(tid, rdir).name,
         shelve=lambda tid, why: train.shelve(train.pending_report(tid, rdir), why),
         mark_red=mark_red,
-        record=lambda tid, **f: landing_measure.record_train(cdir, tid, **f),
+        record=lambda tid, **f: train.record_outcome(cdir, tid, f["outcome"], f["bisect_gates"], rdir),
         record_built=lambda tid, n, merged, dropped: train.record_built(cdir, tid, n, merged, dropped),
         notify=notify)
 
