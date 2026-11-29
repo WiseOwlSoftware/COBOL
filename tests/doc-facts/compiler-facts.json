@@ -45,6 +45,11 @@
       "changedIn": 2023
     },
     {
+      "id": "any-length-admits-value",
+      "vcrRow": "7.130",
+      "changedIn": 2014
+    },
+    {
       "id": "block-contains-range-ordered",
       "vcrRow": "7.108",
       "changedIn": 2002
@@ -1255,6 +1260,7 @@
     "COBOL7736",
     "COBOL7737",
     "COBOL7933",
+    "COBOL7987",
     "COBOL8092"
   ],
   "cliOptions": [

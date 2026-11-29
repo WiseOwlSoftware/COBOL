@@ -221,7 +221,10 @@ public static class DataClauseKinds
     /// before (kb/Work PB487).
     /// <para>⛔ CO-permitted, so neither length clause is in it: the subject's OWN bit is OR-ed in at the check
     /// site, which is exactly what makes <c>ANY LENGTH DYNAMIC LENGTH</c> on one entry a violation of BOTH rules
-    /// rather than of neither.</para></summary>
+    /// rather than of neither.</para>
+    /// <para>⚠ COBOL-2002's ANY LENGTH list has no VALUE (§2002:13.14.2 SR16; kb/Work PB5708): the binder removes it there
+    /// (<c>DataBinder.AnyLengthCoPermitted</c>, through <c>DialectBehavior.AnyLengthAdmitsValue</c>). DYNAMIC LENGTH begins in
+    /// 2014, where its list is this one.</para></summary>
     public const DataClauseKind LengthClauseCoPermitted =
         DataClauseKind.Picture | DataClauseKind.Usage | DataClauseKind.Value;
 }
