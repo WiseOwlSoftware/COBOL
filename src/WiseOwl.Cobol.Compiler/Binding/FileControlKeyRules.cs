@@ -1,253 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Frozen;
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
-
-/// <summary>The role a key operand plays in a file control entry — the axis the ORGANIZATION formats of
-/// ISO/IEC 1989:2023 §2023:12.4.5.1 are cut on: a prime RECORD KEY and an ALTERNATE RECORD KEY belong to Format 1
-/// (indexed), a RELATIVE KEY to Format 2 (relative).</summary>
-internal enum FileKeyRole
-{
-    /// <summary>RECORD KEY IS data-name-1, or record-key-name-1 SOURCE IS data-name-2 … (ISO §2023:12.4.5.12) — Format 1,
-    /// exactly one clause per entry.</summary>
-    PrimeRecordKey,
-
-    /// <summary>ALTERNATE RECORD KEY IS data-name-1, or record-key-name-1 SOURCE IS data-name-2 … (ISO §2023:12.4.5.6) —
-    /// Format 1, zero or more clauses per entry.</summary>
-    AlternateRecordKey,
-
-    /// <summary>RELATIVE KEY IS data-name-1 (ISO §2023:12.4.5.13) — Format 2, at most one per entry.</summary>
-    RelativeKey,
-
-    /// <summary>NOT A KEY CLAUSE: the file control ENTRY itself, for a rule whose subject is the entry rather
-    /// than one operand of it — §2023:12.4.5.2 SR8, SR9 and SR11's SECOND sentence, <i>"The associated file description
-    /// entry shall not be a sort-merge file description entry"</i>, which is broken by an entry that specifies
-    /// §2023:12.4.5.1's Format 1, 2 or 3 in ANY of its ways, including by writing only
-    /// <c>ORGANIZATION IS INDEXED</c> with no key clause at all; SR13, the SD's own rule that its entry is Format 4;
-    /// and SR11's FIRST sentence, Format 3 for a file that is not sequential. It contributes exactly ONE operand,
-    /// with a null name, so a rule about the entry is the same kind of row as a rule about an operand.</summary>
-    Entry,
-}
-
-/// <summary>The KIND of file a rule is screened on — the set that <see cref="FileControlKeyRule.ScreenedOn"/>
-/// names. One member per <see cref="FileOrganization"/>, plus <see cref="SortMerge"/> for a file described by a
-/// sort-merge file description entry, which §2023:12.4.5.1's Format 4 gives no organization to speak of.
-/// <para>⛔ IT IS A SET, NOT A SCALAR, and that is the whole shape of kb/Work PB742. The column used to be one
-/// <see cref="FileOrganization"/> meaning "the organization whose §2023:12.4.5.1 format carries this clause", which
-/// conflated two different facts: WHICH FORMAT the clause belongs to (a function of the key role, and fixed) and
-/// WHICH FILES the rule is in force over. They are the same set for every rule stated INSIDE a format, and they
-/// are DISJOINT for §2023:12.4.5.2 SR8/SR9, which are stated about a clause appearing where its format does not
-/// apply. A scalar column cannot express the second, so those two rules had no row and no site at all
-/// (feedback_model_the_rule_shape_not_one_case).</para></summary>
-[Flags]
-internal enum FileKinds
-{
-    None = 0,
-    Sequential = 1 << FileOrganization.Sequential,
-    LineSequential = 1 << FileOrganization.LineSequential,
-    Relative = 1 << FileOrganization.Relative,
-    Indexed = 1 << FileOrganization.Indexed,
-
-    /// <summary>A file described by a sort-merge file description entry (an SD). Not an organization: §2023:12.4.5.1
-    /// Format 4 admits only the SEQUENTIAL phrase, and §2023:12.4.5.2 SR13 requires the SD.</summary>
-    SortMerge = 1 << 8,
-
-    /// <summary>Every organization — the four §2023:12.4.5.10.3 phrases, no sort-merge file.</summary>
-    AnyOrganization = Sequential | LineSequential | Relative | Indexed,
-}
-
-/// <summary>ONE operand of a file control entry, as the screen sees it: the clause's data-name-1 as WRITTEN
-/// (<paramref name="Name"/>, null when the clause is absent), what it resolved to (<paramref name="Item"/>, null
-/// when it referenced nothing describable), and the cursor its rules report at.
-/// <para>An ABSENT clause is an operand too — with a null name — because §2023:12.4.5.1's required members and
-/// §2023:12.4.5.2 SR10 are violated by the absence itself. Modelling absence as a missing operand instead would need a
-/// second kind of rule and a second arm to dispatch on, which is the shape this file exists to avoid.</para>
-/// <para><paramref name="ClauseFace"/> is the clause's name as the standard prints it, and it is the ONLY
-/// spelling of it: every message below renders it rather than repeating a literal, so a role and its
-/// diagnostics cannot drift apart.</para>
-/// <para>⛔ A SOURCE-PHRASE CLAUSE IS ONE OPERAND PER data-name-2 (kb/Work PB1099 Q1). §2023:12.4.5.12.3 SR1–SR4 and
-/// §2023:12.4.5.6.3 SR1–SR3/SR5 are each stated of "data-name-1 and data-name-2" (or "each data-name-2"), so the rows
-/// that screen data-name-1 screen every data-name-2 by the same predicate — <paramref name="Source"/> is the
-/// phrase and <paramref name="SourceIndex"/> the operand's position in it (−1 for data-name-1). A rule about the
-/// CLAUSE rather than an operand — the §2023:12.4.5.2 SR8 placement rows, SR4's coincidence, SR7's SUPPRESS WHEN —
-/// asks only the clause's <see cref="IsClauseHead"/> operand, so a clause is reported once whatever its
-/// operand count.</para>
-/// <para><paramref name="SuppressWhen"/> is an ALTERNATE RECORD KEY clause's SUPPRESS WHEN literal-1 as read
-/// (§2023:12.4.5.6.3 SR7's subject); null on every other role, on a clause without the phrase, and on every
-/// data-name-2 after the first.</para>
-/// <para><paramref name="Ordinal"/> is an ALTERNATE RECORD KEY clause's position among the entry's alternate
-/// clauses as written — what lets §2023:12.4.5.6.3 SR4's "another alternate record key" exclude the clause itself
-/// without excluding a SECOND clause that names the same item; 0 on every other role.</para>
-/// <para><paramref name="Edition"/> is the edition the entry is compiled under: a rule worded "category alphanumeric" is asked
-/// through <see cref="ItemCategory.IsAlphanumeric(DataItem, EditionInfo)"/>, which admits an alphabetic item at COBOL-2002 alone
-/// (§2002:8.5.2.1; kb/Work PB5871).</para>
-/// <para><paramref name="Refused"/>: this operand was refused and reported while it was resolved, so no row speaks about it
-/// again (<see cref="FileControlKeyRules.Screen"/>).</para></summary>
-internal readonly record struct FileKeyOperand(
-    FileKeyRole Role, string ClauseFace, string? Name, DataItem? Item, DiagnosticCursor At, EditionInfo Edition,
-    SuppressWhenOperand? SuppressWhen = null, int Ordinal = 0, RecordKeySource? Source = null, int SourceIndex = -1,
-    IReadOnlyList<int>? Subscripts = null, bool Refused = false)
-{
-    /// <summary>The occurrence of <see cref="Item"/> the operand's integer-literal subscripts select (COBOL-2002, §2002:5.1.3;
-    /// kb/Work PB5602): empty when none was written.</summary>
-    public IReadOnlyList<int> Occurrence => Subscripts ?? [];
-
-    /// <summary>The operand the clause-level rules ask: data-name-1, or the first data-name-2 of a SOURCE phrase.</summary>
-    public bool IsClauseHead => SourceIndex <= 0;
-
-    /// <summary>Which operand of the general format this is, as a message names it.</summary>
-    public string OperandFace => Source is null ? "data-name-1" : "data-name-2";
-
-    /// <summary>The operand as a message names it: data-name-1, or <c>record-key-name-1 SOURCE … data-name-2</c>.</summary>
-    public string Written => Source is null ? $"'{Name}'" : $"'{Source.Name}' SOURCE operand '{Name}'";
-
-    /// <summary>The first data-name-2 as a message names it — the operand the same-category rows compare against:
-    /// its name and what it is, or the bare phrase on an operand that carries no SOURCE phrase.</summary>
-    public string FirstSourceFace => Source?.Operands[0] is { Item: { } first } op
-        ? $"'{op.Operand.Name}' is {ItemCategory.Face(first)}" : "the first data-name-2 is of another category";
-
-    /// <summary>§2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2's last sentence — "All occurrences of data-name-2 shall be of the
-    /// same category" — broken by this data-name-2 when its category differs from the FIRST data-name-2's (the one
-    /// record-key-name-1 takes its class and category from, SR5 / SR6). Only an operand both of whose items are of a
-    /// category SR2 admits is compared: SR2's own category row speaks about any other.</summary>
-    public bool CategoryDiffersFromFirstSource =>
-        Source is not null && SourceIndex > 0 && Item is { } mine && Source.Operands[0].Item is { } first
-        && ItemCategory.IsAlphanumericOrNational(mine, Edition) && ItemCategory.IsAlphanumericOrNational(first, Edition)
-        && ItemCategory.IsAlphanumeric(mine, Edition) != ItemCategory.IsAlphanumeric(first, Edition);
-}
-
-/// <summary>The four general formats of ISO/IEC 1989:2023 §2023:12.4.5.1, as the set a clause is printed in.</summary>
-[Flags]
-internal enum FileFormats
-{
-    None = 0,
-
-    /// <summary>Format 1 (indexed).</summary>
-    Format1 = 1,
-
-    /// <summary>Format 2 (relative).</summary>
-    Format2 = 2,
-
-    /// <summary>Format 3 (sequential).</summary>
-    Format3 = 4,
-
-    /// <summary>Format 4 (sort-merge): SELECT [OPTIONAL], ASSIGN and [ [ORGANIZATION IS] SEQUENTIAL ] — nothing else.</summary>
-    Format4 = 8,
-}
-
-/// <summary>ONE clause of a file control entry that is not common to all four formats, with the formats whose
-/// printed diagram carries it and the test for "this entry wrote it". SELECT and OPTIONAL are in every format and so
-/// in no row; ASSIGN, in every format too, is <see cref="RequiredClause"/>'s (it is required, not merely carried).</summary>
-/// <param name="Face">The clause as a diagnostic names it — the ONLY spelling of it.</param>
-/// <param name="Carried">The §2023:12.4.5.1 formats that print the clause. <c>FileControlKeyRuleDriftTests</c>
-/// re-derives every row's set from the printed diagrams, so the table cannot drift from the standard.</param>
-/// <param name="Written">Whether this entry wrote the clause (in the sense of <paramref name="Carried"/>:
-/// <c>ACCESS MODE IS RANDOM</c> is a different row from <c>ACCESS MODE IS SEQUENTIAL</c>, because Format 3 prints
-/// only the second).</param>
-internal readonly record struct EntryClause(string Face, FileFormats Carried, Func<FileModel, bool> Written);
-
-/// <summary>ONE clause that a §2023:12.4.5.1 general format prints with NO bracket around it, so every entry of that
-/// format shall specify it (kb/Work PB4236). The figure notes state the reading: "No choice indicators appear
-/// anywhere in this figure — every stacked group is a plain brace (exactly one) or a plain bracket (zero or
-/// one)". ASSIGN is such a clause in all four formats; the prime RECORD KEY is one in Format 1.</summary>
-/// <param name="Face">The clause as a diagnostic names it, and as the diagram opens its line — the ONLY spelling
-/// of it. <c>FileControlKeyRuleDriftTests</c> finds every line of the four diagrams that opens with no bracket and
-/// requires exactly one row whose face the line begins with, so a clause a later edition prints unbracketed fails
-/// there until it is a row.</param>
-/// <param name="Printed">The formats whose diagram prints the clause unbracketed; the kinds of file the clause is
-/// required of follow from it (<see cref="RequiredClause.ScreenedOn"/>) and are not restated.</param>
-/// <param name="Applies">The entry-level precondition beyond the kind: a file control entry exists
-/// (<see cref="FileModel.HasSelect"/>), or the indexed file has the FD the key names a record of.</param>
-/// <param name="Written">Whether this entry wrote the clause, in either of its general-format forms.</param>
-internal readonly record struct RequiredClause(
-    string Face, FileFormats Printed, Func<FileModel, bool> Applies, Func<FileModel, bool> Written)
-{
-    /// <summary>The kinds of file whose entry is in one of the <see cref="Printed"/> formats: Format 1 is the indexed
-    /// file's, Format 2 the relative file's, Format 3 the sequential (record or line) file's, Format 4 the
-    /// sort-merge file's (§2023:12.4.5.2 SR8, SR9, SR11, SR13).</summary>
-    public FileKinds ScreenedOn =>
-        (Printed.HasFlag(FileFormats.Format1) ? FileKinds.Indexed : 0)
-        | (Printed.HasFlag(FileFormats.Format2) ? FileKinds.Relative : 0)
-        | (Printed.HasFlag(FileFormats.Format3) ? FileKinds.Sequential | FileKinds.LineSequential : 0)
-        | (Printed.HasFlag(FileFormats.Format4) ? FileKinds.SortMerge : 0);
-
-    /// <summary>The formats a message names: the one format, or all four.</summary>
-    public string FormatsFace => Printed switch
-    {
-        FileFormats.Format1 => "Format 1",
-        FileFormats.Format2 => "Format 2",
-        FileFormats.Format3 => "Format 3",
-        FileFormats.Format4 => "Format 4",
-        _ => "Formats 1 to 4",
-    };
-
-    /// <summary>The kind of file a one-format message addresses ("indexed ", with its space), or nothing when the
-    /// clause is required of every kind.</summary>
-    public string KindFace => Printed switch
-    {
-        FileFormats.Format1 => "indexed ",
-        FileFormats.Format2 => "relative ",
-        FileFormats.Format3 => "sequential ",
-        FileFormats.Format4 => "sort-merge ",
-        _ => "",
-    };
-}
-
-/// <summary>ONE syntax rule of the file control entry stated about a key clause.</summary>
-/// <param name="RuleId">The traceability-inventory row this rule closes (<c>SR-12.4.5.12.3-1</c>). The drift test
-/// keys on this. A requirement a GENERAL FORMAT states rather than a numbered rule (an unbracketed clause) has
-/// no id and is a <see cref="RequiredClause"/>, not a row.</param>
-/// <param name="Clause">The clause number, exactly as <c>scripts/spec/cite.py --check</c> takes it.</param>
-/// <param name="Citation">The citation as it appears in the shipped diagnostic — clause plus printed ordinal.</param>
-/// <param name="RuleText">A verbatim span of the PRINTED rule, long enough to identify it. The drift test asserts
-/// this span is inside <paramref name="Clause"/>'s own region of <c>specs/ISO_COBOL_2023.md</c>, so an inherited or
-/// drifted clause number turns a test red instead of shipping (CLAUDE.md rule 1).</param>
-/// <param name="ScreenedOn">The SET of file kinds this rule is in force over. For a rule stated inside a format
-/// it is exactly that format's own kind (a RECORD KEY rule screens indexed files); for §2023:12.4.5.2 SR8/SR9 it is
-/// DISJOINT from the format's kind, because those rules are about a clause written where its format does not
-/// apply. See <see cref="FileKinds"/> for why it may not be a scalar.</param>
-/// <param name="Role">Which clause of the entry the rule is stated about (<see cref="FileKeyRole.Entry"/> for a
-/// rule stated about the entry itself).</param>
-/// <param name="Applies">The entry-level precondition beyond the kind (an access mode, a present FD).</param>
-/// <param name="Violated">Whether this operand breaks the rule.</param>
-/// <param name="Message">The diagnostic body — what the operand IS, then the rule, then the citation.</param>
-/// <param name="Code">The diagnostic this row reports under. Almost every row is COBOL0863's own subject —
-/// "a file control entry's key clause breaks one of its syntax rules" — which is why the code is a column with a
-/// default rather than a parameter every row restates. §2023:12.4.5.2 SR8/SR9/SR11's SECOND sentence and SR13 are the
-/// exception: their subject is the FILE DESCRIPTION ENTRY, not a key clause, and their remedy is a different edit,
-/// so they carry their own code (COBOL1900); SR11's FIRST sentence is about the file's organization and has
-/// COBOL2912.</param>
-internal sealed record FileControlKeyRule(
-    string RuleId,
-    string Clause,
-    string Citation,
-    string RuleText,
-    FileKinds ScreenedOn,
-    FileKeyRole Role,
-    Func<FileModel, bool> Applies,
-    Func<FileModel, FileKeyOperand, bool> Violated,
-    Func<FileModel, FileKeyOperand, string> Message,
-    DiagnosticDescriptor? Code = null)
-{
-    /// <summary>The <see cref="RuleId"/> of the 2023 rows a COBOL-85 row REPLACES at COBOL-85 (kb/Work PB5361): the same obligation
-    /// under the 1985 numbering and wording, so the program is told the rule its edition prints and is not told twice. Set only on
-    /// a row of <c>Rules1985</c>; <c>FileControlKeyRules.RulesFor</c> drops, below COBOL-2002, the rows of that id REPORTED UNDER THE
-    /// SAME <see cref="Diagnostic"/> (kb/Work PB4950): one 2023 rule id can hold two arms under two codes (§2023:12.4.5.2 SR11's
-    /// sort-merge sentence, COBOL1900, and its organization sentence, COBOL2912), and a 1985 row replaces only the arm it restates.</summary>
-    public string? Supersedes { get; init; }
-
-    /// <summary>The descriptor <see cref="FileControlKeyRules.Screen"/> reports this row under.</summary>
-    public DiagnosticDescriptor Diagnostic => Code ?? DiagnosticCatalog.FileKeyClauseRule;
-
-    /// <summary>Whether this COBOL-85 row replaces the 2023 row <paramref name="row"/> below COBOL-2002: <see cref="Supersedes"/> names
-    /// its id and both report under one diagnostic.</summary>
-    public bool Replaces(FileControlKeyRule row) => Supersedes == row.RuleId && Diagnostic.Code == row.Diagnostic.Code;
-}
-
 /// <summary>
 /// ⛔ THE ONE SCREEN FOR THE FILE CONTROL ENTRY'S KEY SYNTAX RULES (ISO/IEC 1989:2023 §2023:12.4.5), run from
 /// <c>FileControlBinder.ResolveFiles</c> over EVERY declared file once the data forest is indexed.
@@ -275,16 +35,18 @@ internal sealed record FileControlKeyRule(
 /// members hide (kb/Work PB354 found two that way, PB699 a third). One row per rule, one loop, one report site:
 /// adding the next key rule is a row, and <c>FileControlKeyRuleDriftTests</c> re-derives every row's RULE TEXT
 /// from <c>specs/ISO_COBOL_2023.md</c> so a row can neither carry an inherited clause number nor go stale.</para>
-/// <para>EDITIONS. Every rule here is present in all four supported editions (85 · 2002 · 2014 · 2023) — the
-/// RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses and their syntax rules all predate COBOL-85 — so
-/// the table needs no edition column and the negatives reject at every edition. A rule COBOL-85 states DIFFERENTLY is
-/// a row of its own in <see cref="Rules1985"/>, in force below COBOL-2002 only (§1985:IX.2.7.3 SR3 and §1985:IX.2.5.3 SR3:
-/// a group holding an OCCURS DEPENDING ON table, kb/Work PB5445), and COBOL-2002's wider "variable-length data item" is
-/// <see cref="Rules2002"/>, in force at 2002 alone. A rule that arrived with a later
-/// edition would add one, and its gate would ride <c>EditionContext</c> exactly as every other introduction does.
-/// The one edition arm is the SORT-MERGE entry's: below COBOL-2002 it is SELECT and ASSIGN only (§1985:XI.2.3.3 SR2),
-/// one rule that answers every clause the SD rows would, so <see cref="Screen"/> asks it instead of them there
-/// (kb/Work PB5071; <see cref="FileModel.BeyondAssign"/>).</para>
+/// <para>⛔ EDITIONS ARE A COLUMN, NOT A SWITCH (kb/Work PB6474). The RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses
+/// and their syntax rules all predate COBOL-85, and every edition prints most of them in the words <see cref="Rules"/> quotes,
+/// so a 2023 row is in force at every edition by default. Where an edition prints a rule DIFFERENTLY, the rule is a row of
+/// its own whose <see cref="FileControlKeyRule.Window"/> is that edition alone and which RESTATES the 2023 row it stands for
+/// (<see cref="FileControlKeyRule.Supersedes"/>): <see cref="Rules1985"/> (below COBOL-2002: the 1985 numbering and wording, and
+/// §1985:IX.2.7.3 SR3 and §1985:IX.2.5.3 SR3's group holding an OCCURS DEPENDING ON table, kb/Work PB5445), <see cref="Rules2002"/>
+/// (COBOL-2002's wider "variable-length data item") and <see cref="Rules2014"/> (the 2014 OCCURS rule). A 2023 row whose words a
+/// lower edition does not print at all carries a window from the edition that does. <see cref="RulesFor"/> is then one filter
+/// for every edition: the rows the edition's window holds, less the 2023 rows a held row restates. The SORT-MERGE entry is
+/// one such case: below COBOL-2002 it is SELECT and ASSIGN only (§1985:XI.2.3.3 SR2), one rule that answers every clause the
+/// 2002+ sort-merge rows would, so it is a 1985 row and those rows are windowed from 2002 (kb/Work PB5071;
+/// <see cref="FileModel.BeyondAssign"/>).</para>
 /// <para>⚖ THE SIBLING SITE. Entry rules that are decidable from the CLAUSES ALONE — §2023:12.4.5.5.2 SR2 (no DYNAMIC
 /// or RANDOM on a sequential file, kb/Work PB692) and the §2023:12.4.5.9.3 SR2 screen beside it — stay inline in
 /// <c>FileControlBinder.BindFileControl</c>, because they need nothing resolved and can report as the entry is read.
@@ -326,7 +88,7 @@ internal static class FileControlKeyRules
     /// first: the "clause absent" and "operand references nothing in a record of this file" rows are mutually
     /// exclusive by construction, and every operand rule below them tests <c>Item</c>, which both of those leave
     /// null.</summary>
-    private static readonly FileControlKeyRule[] Rules =
+    internal static readonly ImmutableArray<FileControlKeyRule> Rules =
     [
         // ── Format 1 (indexed) — the prime RECORD KEY ────────────────────────────────────────────────────────
         // ⚠ ITS REQUIREDNESS IS NOT A ROW HERE: §2023:12.4.5.1 prints `RECORD KEY IS …` with no bracket, which is a rule
@@ -363,13 +125,20 @@ internal static class FileControlKeyRules
             (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}, but the first data-name-2 "
                 + $"{op.FirstSourceFace}; all occurrences of data-name-2 shall be of the same category (ISO §2023:12.4.5.12.3 SR2)"),
 
+        // ⛔ THE OCCURS BANS OF THE THREE KEY CLAUSES ARE COBOL-2023'S WORDS (kb/Work PB5602, PB6072), so the three rows are in force at
+        // 2023 alone. §2002:12.3.4.12.2 SR1, §2002:12.3.4.5.2 SR1 and §2002:12.3.4.13.2 SR1 each say only "may be qualified" (a
+        // data-name-n at COBOL-2002 includes subscription if needed, §2002:5.1.3), so at 2002 the key names the occurrence its
+        // integer-literal subscripts select and an unsubscripted table element is §2002:8.4.1.2.2 SR5's omitted subscript, which
+        // DataBinder.ScreenOperandOccurrence screens once the operand resolves; 2014 prints "shall not be subscripted" instead
+        // (§2014:12.4.4.11.2 SR1), and its rows and the 1985 ones restate these (Rules2014, Rules1985).
         new("SR-12.4.5.12.3-1", "12.4.5.12.3", "ISO §2023:12.4.5.12.3 SR1",
             "Data-name-1 and data-name-2 shall not be subject to any OCCURS clauses",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
             (_, op) => op.Item is { } i && RecordLayout.IsSubjectToOccurs(i),
             (_, op) => $"{op.ClauseFace} {op.Written} is subject to an OCCURS clause; {op.OperandFace} shall not be "
-                + "(ISO §2023:12.4.5.12.3 SR1)"),
+                + "(ISO §2023:12.4.5.12.3 SR1)")
+        { Window = Cobol2023 },
 
         // SR3 — kb/Work PB1073. §2023:8.5.1.11.1 defines the term: "a dynamic-capacity table or a dynamic-length
         // elementary item". The TABLE arm is a key under an OCCURS clause and SR1 above already reports it (a
@@ -444,7 +213,8 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.Item is { } i && RecordLayout.IsSubjectToOccurs(i),
             (_, op) => $"{op.ClauseFace} {op.Written} is subject to an OCCURS clause; {op.OperandFace} shall not "
-                + "be (ISO §2023:12.4.5.6.3 SR1)"),
+                + "be (ISO §2023:12.4.5.6.3 SR1)")
+        { Window = Cobol2023 },
 
         // SR3 — the ALTERNATE RECORD KEY twin of §2023:12.4.5.12.3 SR3 above, same one-arm reading (kb/Work PB1073).
         new("SR-12.4.5.6.3-3", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR3",
@@ -550,7 +320,8 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.Item is { } i && RecordLayout.IsSubjectToOccurs(i),
             (_, op) => $"{op.ClauseFace} '{op.Name}' is subject to an OCCURS clause; data-name-1 shall not be "
-                + "(ISO §2023:12.4.5.13.3 SR1)"),
+                + "(ISO §2023:12.4.5.13.3 SR1)")
+        { Window = Cobol2023 },
 
         new("SR-12.4.5.13.3-2", "12.4.5.13.3", "ISO §2023:12.4.5.13.3 SR2",
             "shall reference an unsigned integer data item whose description does not contain the picture symbol",
@@ -582,6 +353,8 @@ internal static class FileControlKeyRules
                 + "be specified only for a relative file (ISO §2023:12.4.5.2 SR9)"),
 
         // ── The ENTRY — §2023:12.4.5.2 SR8 / SR9's SECOND sentence ───────────────────────────────────────────────
+        // ⚠ EVERY SORT-MERGE ROW IS IN FORCE FROM COBOL-2002: the 1985 sort-merge entry is SELECT and ASSIGN only (§1985:XI.2.3.2,
+        // §1985:XI.2.3.3 SR2), not Format 4, and its one rule is a row of Rules1985 that answers every clause these would.
         // ⛔ ONE SENTENCE, PRINTED TWICE. "The associated file description entry shall not be a sort-merge file
         // description entry" closes both SR8 and SR9 verbatim, so both rows quote it and both report under the
         // same code: the violation is not a key clause's, it is the ENTRY's, and the remedy is to describe the
@@ -597,7 +370,8 @@ internal static class FileControlKeyRules
                 + $"control entry specifies the indexed format ({IndexedFormatMarker(f)}); the file description "
                 + "entry associated with ISO §2023:12.4.5.1 Format 1 shall not be a sort-merge file description entry "
                 + "(ISO §2023:12.4.5.2 SR8)",
-            DiagnosticCatalog.FileControlFormatOnSortMerge),
+            DiagnosticCatalog.FileControlFormatOnSortMerge)
+        { Window = From2002 },
 
         new("SR-12.4.5.2-9", "12.4.5.2", "ISO §2023:12.4.5.2 SR9",
             "The associated file description entry shall not be a sort-merge file description entry",
@@ -608,7 +382,8 @@ internal static class FileControlKeyRules
                 + $"control entry specifies the relative format ({RelativeFormatMarker(f)}); the file description "
                 + "entry associated with ISO §2023:12.4.5.1 Format 2 shall not be a sort-merge file description entry "
                 + "(ISO §2023:12.4.5.2 SR9)",
-            DiagnosticCatalog.FileControlFormatOnSortMerge),
+            DiagnosticCatalog.FileControlFormatOnSortMerge)
+        { Window = From2002 },
 
         // ── The ENTRY — §2023:12.4.5.2 SR11 and SR13 (kb/Work PB773) ─────────────────────────────────────────────
         // SR11 is SR8/SR9's twin one format over: Format 3 (sequential) is specified by a clause that ONLY Format 3
@@ -625,7 +400,8 @@ internal static class FileControlKeyRules
                 + $"control entry specifies the sequential format ({SequentialFormatMarker(f)}); the file description "
                 + "entry associated with ISO §2023:12.4.5.1 Format 3 shall not be a sort-merge file description entry "
                 + "(ISO §2023:12.4.5.2 SR11)",
-            DiagnosticCatalog.FileControlFormatOnSortMerge),
+            DiagnosticCatalog.FileControlFormatOnSortMerge)
+        { Window = From2002 },
 
         new("SR-12.4.5.2-11", "12.4.5.2", "ISO §2023:12.4.5.2 SR11",
             "Format 3 shall be specified only for a sequential file or a report file",
@@ -651,7 +427,8 @@ internal static class FileControlKeyRules
                 + $"it writes {SharedClauseBeyondFormat4(f)}, which Format 4 does not print; Format 4 is the entry "
                 + "of a sort-merge file and the file description entry associated with it shall be a sort-merge "
                 + "file description entry (ISO §2023:12.4.5.2 SR13)",
-            DiagnosticCatalog.FileControlFormatOnSortMerge),
+            DiagnosticCatalog.FileControlFormatOnSortMerge)
+        { Window = From2002 },
     ];
 
     // ── Which §2023:12.4.5.1 FORMAT an entry specifies ───────────────────────────────────────────────────────────
@@ -666,7 +443,7 @@ internal static class FileControlKeyRules
     private const FileFormats Formats123 = FileFormats.Format1 | FileFormats.Format2 | FileFormats.Format3;
     private const FileFormats Formats12 = FileFormats.Format1 | FileFormats.Format2;
 
-    private static readonly EntryClause[] EntryClauses =
+    internal static readonly ImmutableArray<EntryClause> EntryClauses =
     [
         new("ORGANIZATION IS INDEXED", FileFormats.Format1, f => f.Organization is FileOrganization.Indexed),
         new("a RECORD KEY clause", FileFormats.Format1, f => f.RecordKeyOperand is not null),
@@ -715,7 +492,7 @@ internal static class FileControlKeyRules
     /// test derives the set from the printed diagrams and refuses a line that opens unbracketed with no row.
     /// <para>SELECT is also unbracketed, and is the entry itself. SORT-MERGE: Format 4 prints ASSIGN, and an SD's
     /// entry is Format 4 (§2023:12.4.5.2 SR13), so the clause is required of it too.</para></summary>
-    private static readonly RequiredClause[] RequiredClauses =
+    internal static readonly ImmutableArray<RequiredClause> RequiredClauses =
     [
         new("ASSIGN", FileFormats.Format1 | FileFormats.Format2 | FileFormats.Format3 | FileFormats.Format4,
             f => f.HasSelect, f => f.AssignWritten),
@@ -820,7 +597,7 @@ internal static class FileControlKeyRules
     /// NOT forbid. A different rule, so its own rows, in force below COBOL-2002 only (<see cref="Screen"/> adds them there) and
     /// re-derived from <c>specs/ANSI_COBOL_1985.md</c> by <c>FileControlKeyRuleDriftTests</c>. The 1985 SOURCE phrase does not
     /// exist, so every operand is a data-name-1.</summary>
-    private static readonly FileControlKeyRule[] Rules1985 =
+    internal static readonly ImmutableArray<FileControlKeyRule> Rules1985 = In(Cobol85,
     [
         // ⛔ SR2 OF BOTH KEY CLAUSES, THE 1985 PRINTING (kb/Work PB5361): "Data-name-1 must reference a data item of the category
         // alphanumeric within a record description entry associated with the file-name to which the … clause is subordinate" —
@@ -982,7 +759,24 @@ internal static class FileControlKeyRules
                 + "and indexed file control entries print no such clause (§1985:VIII.2.3.2, §1985:IX.2.3.2)",
             DiagnosticCatalog.FileControlFormat3OnKeyedFile)
         { Supersedes = "SR-12.4.5.2-11" },
-    ];
+
+        // ⛔ THE 1985 SORT-MERGE ENTRY IS SELECT AND ASSIGN ONLY (kb/Work PB5071). §1985:XI.2.3.2 prints
+        // `SELECT file-name-1 ASSIGN TO {implementor-name-1 | literal-1} …` and §1985:XI.2.3.3 SR2 says "Since file-name-1
+        // represents a sort or merge file, only the ASSIGN clause is permitted to follow file-name-1 in the FILE-CONTROL
+        // paragraph." — Format 4's OPTIONAL and [ORGANIZATION IS] SEQUENTIAL are COBOL-2002's. One rule answers every clause an
+        // SD's entry writes, one report per clause (as the 2002+ rows report one per clause beyond Format 4), so the 2023
+        // sort-merge rows are windowed from 2002 rather than reporting beside it.
+        new("1985-SR-XI.2.3.3-2", "XI.2.3.3", "§1985:XI.2.3.3 SR2",
+            "only the ASSIGN clause is permitted to follow file-name-1",
+            FileKinds.SortMerge, FileKeyRole.ClauseBeyondAssign,
+            _ => true,
+            (_, _) => true,
+            (f, op) => $"file '{f.CobolName}' is described by a sort-merge file description entry, but its file control entry "
+                + $"writes {op.Name}; §1985:XI.2.3.3 SR2: \"Since file-name-1 represents a sort or merge file, only the ASSIGN clause "
+                + "is permitted to follow file-name-1 in the FILE-CONTROL paragraph.\" (§1985:XI.2.3.2 prints SELECT file-name-1 "
+                + "ASSIGN TO and nothing else)",
+            DiagnosticCatalog.FileControlFormatOnSortMerge),
+    ]);
 
     /// <summary>One <see cref="Rules1985"/> row from its <see cref="Rule1985"/> designation: the id, clause, citation and quoted text are
     /// the designation's, so a row cannot cite a clause its text is not in, and it REPLACES the 2023 row
@@ -1008,7 +802,7 @@ internal static class FileControlKeyRules
     /// the capture refuses where it is written; the 2023 words "shall not be subject to any OCCURS clauses" are not in it. A key that
     /// names a table element is then an unsubscripted table element reference, which §2014:8.4.1.2.2 SR5 refuses, so each 2023 OCCURS
     /// row is replaced at 2014 by that rule, the one the other editions below 2023 cite for the same refusal.</summary>
-    private static readonly FileControlKeyRule[] Rules2014 =
+    internal static readonly ImmutableArray<FileControlKeyRule> Rules2014 = In(Cobol2014,
     [
         .. new[] { "SR-12.4.5.12.3-1", "SR-12.4.5.6.3-1", "SR-12.4.5.13.3-1" }.Select(id => Restating(
             id, "2014-SR-8.4.1.2.2-5", "8.4.1.2.2", "ISO §2014:8.4.1.2.2 SR5",
@@ -1016,7 +810,7 @@ internal static class FileControlKeyRules
             (_, op) => $"{op.ClauseFace} {(op.Role is FileKeyRole.RelativeKey ? $"'{op.Name}'" : op.Written)} is subject to an OCCURS clause, so naming it "
                 + $"is a table element reference, which shall be subscripted, and {(op.Role is FileKeyRole.RelativeKey ? "data-name-1" : op.OperandFace)} "
                 + "is written without a subscript (ISO §2014:8.4.1.2.2 SR5)")),
-    ];
+    ]);
 
     /// <summary>⛔ THE 2002 READING OF THE SAME RULE (kb/Work PB5445, review R1-1). COBOL-2002 words the rule as the 2023 text does
     /// — "Data-name-1 and data-name-2 shall not reference a variable-length data item" (§2002:12.3.4.12.2 SR3 for the RECORD KEY,
@@ -1026,7 +820,7 @@ internal static class FileControlKeyRules
     /// So at COBOL-2002 alone a group holding an OCCURS DEPENDING ON table is refused, and <see cref="Rules"/>' IsDynamicLength
     /// test (which a 2002 program cannot meet) is no screen of it. Re-derived from <c>specs/ISO_COBOL_2002.md</c> by
     /// <c>FileControlKeyRuleDriftTests</c>.</summary>
-    private static readonly FileControlKeyRule[] Rules2002 =
+    internal static readonly ImmutableArray<FileControlKeyRule> Rules2002 = In(Cobol2002,
     [
         new("2002-SR-12.3.4.12.2-3", "12.3.4.12.2", "§2002:12.3.4.12.2 SR3",
             "shall not reference a variable-length data item",
@@ -1044,57 +838,42 @@ internal static class FileControlKeyRules
             (_, op) => $"{op.ClauseFace} {op.Written} is a group item that contains a variable-table OCCURS clause "
                 + "(OCCURS DEPENDING ON), so it is a variable-length data item and shall not be referenced "
                 + "(§2002:12.3.4.5.2 SR3 and §2002:13.16.36.3 GR8)"),
-    ];
+    ]);
 
-    /// <summary>The COBOL-85 rows, for <c>FileControlKeyRuleDriftTests</c> — the only reason it is not private.</summary>
-    internal static IReadOnlyList<FileControlKeyRule> Catalog1985 => Rules1985;
+    /// <summary>Every row of every edition, in the order a program hears them: the 2023 rows, then each lower edition's own (only one
+    /// lower edition's rows are in force at any edition, so the rows in force keep that order).</summary>
+    private static readonly ImmutableArray<FileControlKeyRule> Table = [.. Rules, .. Rules1985, .. Rules2002, .. Rules2014];
 
-    /// <summary>The COBOL-2002 rows, for <c>FileControlKeyRuleDriftTests</c> — the only reason it is not private.</summary>
-    internal static IReadOnlyList<FileControlKeyRule> Catalog2002 => Rules2002;
+    /// <summary>The rows in force at each edition (<see cref="RulesFor"/>), computed once.</summary>
+    private static readonly FrozenDictionary<int, ImmutableArray<FileControlKeyRule>> InForce = ByEdition();
 
-    /// <summary>The rows in force at <paramref name="edition"/>: the 2023 table everywhere, plus the 1985 rows below COBOL-2002
-    /// and the 2002 rows at COBOL-2002 alone (2014 and 2023 define "variable-length data item" without a group of ODO).</summary>
-    private static FileControlKeyRule[] RulesFor(EditionContext edition) => edition.DialectLevel switch
+    private static FrozenDictionary<int, ImmutableArray<FileControlKeyRule>> ByEdition()
     {
-        < 2002 => Rules85,
-        2002 => Rules02,
-        2014 => Rules14,
-        _ => Rules,
-    };
+        var byYear = new Dictionary<int, ImmutableArray<FileControlKeyRule>>();
+        foreach (int year in EditionInfo.All)
+        {
+            var held = Table.Where(r => r.Window.IsInForceAt(year)).ToList();
+            byYear[year] = [.. held.Where(r => !held.Any(n => n.Replaces(r)))];
+        }
+        return byYear.ToFrozenDictionary();
+    }
 
-    private static readonly FileControlKeyRule[] Rules14 =
-        [.. Rules.Where(r => Rules2014.All(n => !n.Replaces(r))), .. Rules2014];
+    /// <summary>⛔ THE ROWS IN FORCE AT <paramref name="edition"/>, ONE FILTER FOR EVERY EDITION (kb/Work PB6474): each row whose
+    /// <see cref="FileControlKeyRule.Window"/> holds the edition, less the 2023 rows a held row restates under the same diagnostic
+    /// (<see cref="FileControlKeyRule.Replaces"/>). A rule a new edition adds or rewords is a row with its window; no arm here
+    /// names an edition.</summary>
+    internal static ImmutableArray<FileControlKeyRule> RulesFor(EditionInfo edition) => InForce[edition.Year];
 
-    /// <summary>The COBOL-2014 rows, for <c>FileControlKeyRuleDriftTests</c> — the only reason it is not private.</summary>
-    internal static IReadOnlyList<FileControlKeyRule> Catalog2014 => Rules2014;
+    /// <summary>A group of rows in force in <paramref name="window"/> alone: one lower edition's own rows.</summary>
+    private static ImmutableArray<FileControlKeyRule> In(EditionWindow window, FileControlKeyRule[] rows) =>
+        [.. rows.Select(r => r with { Window = window })];
 
-    private static readonly FileControlKeyRule[] Rules85 =
-        [.. Rules.Where(r => Rules1985.All(n => !n.Replaces(r))), .. Rules1985];
-
-    /// <summary>⛔ THE 2023 ROWS COBOL-2002's TEXT DOES NOT PRINT (kb/Work PB5602): the OCCURS bans of the three key clauses. §2002:12.3.4.12.2 SR1,
-    /// §2002:12.3.4.5.2 SR1 and §2002:12.3.4.13.2 SR1 each say only "may be qualified" — a data-name-n at COBOL-2002 includes
-    /// subscription if needed (§2002:5.1.3) — so the key names the occurrence its integer-literal subscripts select, and an
-    /// unsubscripted table element is §2002:8.4.1.2.2 SR5's omitted subscript, which <c>DataBinder.ScreenOperandOccurrence</c> screens
-    /// once the operand resolves. The 2014 text added the ban (§2014:12.4.4.11.2 SR1 "shall not be subscripted"). The pair is the row's
-    /// 2023 id and the 2002 clause whose syntax rules lack it, for <c>FileControlKeyRuleDriftTests</c>.</summary>
-    internal static readonly (string RuleId, string Clause2002)[] Absent2002 =
-    [
-        ("SR-12.4.5.12.3-1", "12.3.4.12.2"),
-        ("SR-12.4.5.6.3-1", "12.3.4.5.2"),
-        ("SR-12.4.5.13.3-1", "12.3.4.13.2"),
-    ];
-
-    private static readonly FileControlKeyRule[] Rules02 =
-        [.. Rules.Where(r => Absent2002.All(a => a.RuleId != r.RuleId)), .. Rules2002];
-
-    /// <summary>The table, for <c>FileControlKeyRuleDriftTests</c> — the only reason it is not private.</summary>
-    internal static IReadOnlyList<EntryClause> EntryClauseCatalog => EntryClauses;
-
-    /// <summary>The table, for <c>FileControlKeyRuleDriftTests</c> — the only reason it is not private.</summary>
-    internal static IReadOnlyList<RequiredClause> RequiredClauseCatalog => RequiredClauses;
-
-    /// <summary>The table, for <c>FileControlKeyRuleDriftTests</c> — the only reason it is not private.</summary>
-    internal static IReadOnlyList<FileControlKeyRule> Catalog => Rules;
+    // The windows the rows carry. Properties rather than fields, so no row initializer above can read one before it is set.
+    private static EditionWindow Cobol85 => new(85, RemovedIn: 2002);
+    private static EditionWindow Cobol2002 => new(2002, RemovedIn: 2014);
+    private static EditionWindow Cobol2014 => new(2014, RemovedIn: 2023);
+    private static EditionWindow Cobol2023 => new(2023);
+    private static EditionWindow From2002 => new(2002);
 
     /// <summary>Screen one file control entry against every rule of its organization. Called once per file from
     /// <c>FileControlBinder.ResolveFiles</c>, so a file is reported once however many statements name it — the
@@ -1113,31 +892,16 @@ internal static class FileControlKeyRules
         // now, so a global veto here would silence exactly the two rows written for the case (kb/Work PB742).
         // The kind is computed ONCE per entry; every row's set is tested against it.
         var kind = KindOf(file);
-        var rules = RulesFor(edition);
-        // ⛔ THE 1985 SORT-MERGE ENTRY IS SELECT AND ASSIGN ONLY (kb/Work PB5071). §1985:XI.2.3.2 prints
-        // `SELECT file-name-1 ASSIGN TO {implementor-name-1 | literal-1} …` and §1985:XI.2.3.3 SR2 says "Since
-        // file-name-1 represents a sort or merge file, only the ASSIGN clause is permitted to follow file-name-1 in
-        // the FILE-CONTROL paragraph." — Format 4's OPTIONAL and [ORGANIZATION IS] SEQUENTIAL are COBOL-2002's. That one
-        // rule answers every clause an SD's entry writes, so below 2002 it REPLACES the 2023 sort-merge rows
-        // (§2023:12.4.5.2 SR8, SR9, SR11, SR13: each is a clause beyond the 1985 entry) rather than reporting beside them.
-        bool sortMerge1985 = kind == FileKinds.SortMerge && edition.DialectLevel < 2002;
-        // One report per clause, as the 2002+ rows report one per clause beyond Format 4.
-        foreach (var beyond in file.BeyondAssign)
-        {
-            if (!sortMerge1985) break;
-            using var at = edition.At(beyond.At);
-            edition.Error(DiagnosticCatalog.FileControlFormatOnSortMerge, $"file '{file.CobolName}' is described by a "
-                + $"sort-merge file description entry, but its file control entry writes {beyond.Written}; §1985:XI.2.3.3 "
-                + "SR2: \"Since file-name-1 represents a sort or merge file, only the ASSIGN clause is permitted to follow "
-                + "file-name-1 in the FILE-CONTROL paragraph.\" (§1985:XI.2.3.2 prints SELECT file-name-1 ASSIGN TO and "
-                + "nothing else)");
-        }
+        var rules = RulesFor(edition.Edition);
+        // The clauses an entry may not write after ASSIGN at all come first (the 1985 sort-merge entry, §1985:XI.2.3.3 SR2): the
+        // program hears which clauses its entry may not have before anything about the one it may.
+        ScreenRole(file, edition, rules, kind, FileKeyRole.ClauseBeyondAssign);
         // ⛔ THE ASSIGN CLAUSE'S FORMAT-LEVEL REFUSALS (kb/Work PB5587, PB5565): a figurative constant or a numeric literal as
         // literal-1 (the two arms of §2023:12.4.5.2 SR4, COBOL2645) and a list the SR5 determination does not allow
-        // (COBOL2256) are 2023 rules. The 1985 sort-merge entry has none of them
-        // (§1985:XI.2.3.2 prints `ASSIGN TO {implementor-name-1 | literal-1} …`, §1985:XI.2.3.3 restricts only what may
-        // follow the ASSIGN clause), so the entry's kind decides, here, where it is known.
-        if (!sortMerge1985)
+        // (COBOL2256) are 2023 rules. An entry that may write nothing after ASSIGN — the 1985 sort-merge entry, whose row is in
+        // force exactly there — has none of them (§1985:XI.2.3.2 prints `ASSIGN TO {implementor-name-1 | literal-1} …`,
+        // §1985:XI.2.3.3 restricts only what may follow the ASSIGN clause), so the entry's kind decides, here, where it is known.
+        if (!HasApplicableRule(rules, file, kind, FileKeyRole.ClauseBeyondAssign))
             foreach (var (code, cursor, before, rule2023, after) in file.EntryShapeFindings)
             {
                 using var at = edition.At(cursor);
@@ -1155,24 +919,27 @@ internal static class FileControlKeyRules
                 + $": the {required.Face} clause is printed with no bracket around it, so the "
                 + "entry shall specify it)");
         }
-        // Role-outer: each role's operands are enumerated ONCE for all of its rules, so a file control entry
-        // costs one iterator per role rather than one per rule.
-        foreach (var role in Roles)
+        foreach (var role in Roles) ScreenRole(file, edition, rules, kind, role);
+    }
+
+    /// <summary>Every row of <paramref name="role"/> in <paramref name="rules"/> over every operand the role contributes. Role-outer:
+    /// each role's operands are enumerated ONCE for all of its rules, so a file control entry costs one iterator per role rather
+    /// than one per rule.</summary>
+    private static void ScreenRole(
+        FileModel file, EditionContext edition, ImmutableArray<FileControlKeyRule> rules, FileKinds kind, FileKeyRole role)
+    {
+        if (!HasApplicableRule(rules, file, kind, role)) return;   // a relative entry never enumerates a RECORD KEY
+        foreach (var op in FileKeyOperands.Operands(file, role, edition.Edition))
         {
-            if (!HasApplicableRule(rules, file, kind, role)) continue;   // a relative entry never enumerates a RECORD KEY
-            foreach (var op in Operands(file, role, edition.Edition))
+            if (op is { Item: null, Refused: true }) continue;
+            foreach (var rule in rules)
             {
-                if (op is { Item: null, Refused: true }) continue;
-                foreach (var rule in rules)
-                {
-                    if (rule.Role != role || (rule.ScreenedOn & kind) == 0 || sortMerge1985
-                        || !rule.Applies(file) || !rule.Violated(file, op)) continue;
-                    using var _ = edition.At(file.ClauseOrEntryAt(op.At));
-                    edition.Error(rule.Diagnostic, rule.Message(file, op));
-                    // A refused RELATIVE KEY item is no key the file's statements may be judged against (kb/Work PB6041):
-                    // START's SR4/SR5 identity would otherwise tell the program to name the very item this rule refuses.
-                    if (role == FileKeyRole.RelativeKey && op.Name is not null) file.RelativeKeyRefused = true;
-                }
+                if (rule.Role != role || (rule.ScreenedOn & kind) == 0 || !rule.Applies(file) || !rule.Violated(file, op)) continue;
+                using var _ = edition.At(file.ClauseOrEntryAt(op.At));
+                edition.Error(rule.Diagnostic, rule.Message(file, op));
+                // A refused RELATIVE KEY item is no key the file's statements may be judged against (kb/Work PB6041):
+                // START's SR4/SR5 identity would otherwise tell the program to name the very item this rule refuses.
+                if (role == FileKeyRole.RelativeKey && op.Name is not null) file.RelativeKeyRefused = true;
             }
         }
     }
@@ -1186,7 +953,8 @@ internal static class FileControlKeyRules
 
     /// <summary>Whether any rule of <paramref name="role"/> is in force for this entry — the file's kind and the
     /// entry-level precondition, both cheap, tested before an operand is materialized.</summary>
-    private static bool HasApplicableRule(FileControlKeyRule[] rules, FileModel file, FileKinds kind, FileKeyRole role)
+    private static bool HasApplicableRule(
+        ImmutableArray<FileControlKeyRule> rules, FileModel file, FileKinds kind, FileKeyRole role)
     {
         foreach (var rule in rules)
             if (rule.Role == role && (rule.ScreenedOn & kind) != 0 && rule.Applies(file)) return true;
@@ -1194,65 +962,8 @@ internal static class FileControlKeyRules
     }
 
     /// <summary>The roles, in the order a program hears about them — the §2023:12.4.5.1 format order (prime key,
-    /// alternate keys, relative key), with the ENTRY last because its rule is about what the others add up to.</summary>
+    /// alternate keys, relative key), with the ENTRY last because its rule is about what the others add up to. The clauses written
+    /// past ASSIGN (<see cref="FileKeyRole.ClauseBeyondAssign"/>) are screened before all of them, in <see cref="Screen"/>.</summary>
     private static readonly FileKeyRole[] Roles =
         [FileKeyRole.PrimeRecordKey, FileKeyRole.AlternateRecordKey, FileKeyRole.RelativeKey, FileKeyRole.Entry];
-
-    /// <summary>One operand per data-name-2 of a SOURCE phrase (kb/Work PB1099 Q1), in the order specified; the
-    /// SUPPRESS WHEN operand rides the first only, so SR7 is asked once per clause.</summary>
-    private static IEnumerable<FileKeyOperand> SourceOperands(FileKeyRole role, string face, RecordKeySource source,
-                                                              SuppressWhenOperand? suppressWhen, int ordinal, EditionInfo edition)
-    {
-        for (int k = 0; k < source.Operands.Count; k++)
-        {
-            var op = source.Operands[k];
-            yield return new FileKeyOperand(role, face, op.Operand.Name, op.Item, op.At, edition,
-                SuppressWhen: k == 0 ? suppressWhen : null, Ordinal: ordinal, Source: source, SourceIndex: k, Subscripts: op.Subscripts,
-                Refused: op.Refused);
-        }
-    }
-
-    /// <summary>The operands a role contributes to the entry. A RECORD KEY or ALTERNATE RECORD KEY clause written
-    /// with a SOURCE phrase contributes one operand per data-name-2 (<see cref="SourceOperands"/>), so a rule about
-    /// the CLAUSE rather than the operand tests <see cref="FileKeyOperand.IsClauseHead"/> or it reports once per
-    /// data-name-2. Otherwise the prime and relative roles contribute EXACTLY ONE operand, with a null name when the
-    /// clause is absent, which is what lets an absence rule and an operand rule be the same kind of row.</summary>
-    private static IEnumerable<FileKeyOperand> Operands(FileModel file, FileKeyRole role, EditionInfo edition)
-    {
-        switch (role)
-        {
-            case FileKeyRole.PrimeRecordKey:
-                // A SOURCE-phrase clause contributes its data-name-2 operands; an absent clause, one operand with a
-                // null name (which every row below tests; the clause's ABSENCE is RequiredClauses' subject).
-                if (file.RecordKeySource is { } pks)
-                    foreach (var op in SourceOperands(role, "RECORD KEY", pks, null, 0, edition)) yield return op;
-                else
-                    yield return new FileKeyOperand(role, "RECORD KEY", file.RecordKeyOperand?.Name, file.PrimeKey?.Item,
-                        file.RecordKeyAt, edition, Subscripts: file.RecordKeySubscripts, Refused: file.RecordKeyRefused);
-                break;
-            case FileKeyRole.AlternateRecordKey:
-                // The clauses AS WRITTEN, not FileModel.AlternateKeys: a clause whose data-name-1 resolved to
-                // nothing is absent from the resolved list, and that is precisely the case SR2 speaks about.
-                for (int i = 0; i < file.AlternateKeyNames.Count; i++)
-                {
-                    var alt = file.AlternateKeyNames[i];
-                    if (alt.Source is { } aks)
-                        foreach (var op in SourceOperands(role, "ALTERNATE RECORD KEY", aks, alt.SuppressWhen, i, edition)) yield return op;
-                    else
-                        yield return new FileKeyOperand(role, "ALTERNATE RECORD KEY", alt.Operand.Name, alt.Item, alt.At, edition,
-                            SuppressWhen: alt.SuppressWhen, Ordinal: i, Subscripts: alt.Subscripts, Refused: alt.Refused);
-                }
-                break;
-            case FileKeyRole.RelativeKey:
-                yield return new FileKeyOperand(role, "RELATIVE KEY", file.RelativeKeyOperand?.Name, file.RelativeKeyItem,
-                    file.RelativeKeyAt, edition, Refused: file.RelativeKeyRefused);
-                break;
-            case FileKeyRole.Entry:
-                // Exactly one, with no name and no item: the ENTRY is the subject, and the rows on this role
-                // read the FileModel. The cursor is the entry's own, which is where a rule about the entry's
-                // FORMAT has to report — no single clause is the violation.
-                yield return new FileKeyOperand(role, "file control entry", null, null, file.EntryAt, edition);
-                break;
-        }
-    }
 }
