@@ -1067,12 +1067,13 @@ figurativeConstant
     ;
 
 // ==========================================
-// IDENTIFIERS (§2023:8.4)
+// IDENTIFIERS
 // ==========================================
 // "Additional forms of reference are identifiers and condition-names" (§2023:8.4.1): the data reference with its
 // qualifiers, subscripts and reference modifier, the address-identifiers, the receiving-position identifier
 // forms and the object-reference operand with its object-view and predefined object references. The
-// function-identifier (functionCall) is above; the inline method invocation is the OO facility's (CobolOO.g4).
+// function-identifier (functionCall; "A function-identifier references the unique data item that results from the
+// evaluation of a function", §2023:8.4.3.2.1) is above; the inline method invocation is the OO facility's (CobolOO.g4).
 
 dataReferenceList
     : refDataReference1=dataReference (COMMA? refDataReference2=dataReference)*

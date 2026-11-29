@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-// The PROCEDURE DIVISION (ISO §2023:14): "The procedure division in a function, a method, or a program
+// The PROCEDURE DIVISION: "The procedure division in a function, a method, or a program
 // contains statements that are to be executed" (§2023:14.1). The division header, the declaratives, the
 // sections, paragraphs and sentences, the statement dispatcher, the shared arithmetic rules and phrases, and
 // the nucleus statements; a facility's statements are in its own fragment (CobolIO.g4, CobolControlFlow.g4,

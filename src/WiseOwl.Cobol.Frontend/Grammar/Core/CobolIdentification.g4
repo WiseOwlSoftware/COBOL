@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-// The IDENTIFICATION DIVISION (ISO §2023:11): "The identification division identifies the program, function, class,
+// The IDENTIFICATION DIVISION: "The identification division identifies the program, function, class,
 // factory object, object, method, or interface" (§2023:11.1). Its header, the PROGRAM-ID and FUNCTION-ID
 // paragraphs, the OPTIONS paragraph and the obsolete comment-entry paragraphs; the class, factory, object,
 // interface and method paragraphs are the OO facility's (CobolOO.g4).
