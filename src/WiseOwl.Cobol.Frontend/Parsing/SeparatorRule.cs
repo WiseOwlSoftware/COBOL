@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Parsing;
 
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
