@@ -266,7 +266,7 @@ internal static class RecordClauseRules
             (_, s) => s.Depending?.Section is { } sec
                 && sec is not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage),
             (f, _, s, ed) => $"{f.EntryFace} '{f.CobolName}': the RECORD clause's DEPENDING ON '{s.Depending?.CobolName}' "
-                + $"is described in the {(s.Depending?.Section is { } sec ? DataBinder.SectionWords(sec) : "file section")}; "
+                + $"is described in the {(s.Depending?.Section is { } sec ? sec.Words() : "file section")}; "
                 + Sr6Sentence(ed),
             DiagnosticCatalog.RecordDependingOperand)
             { Of1985 = new("VII.3.8.3", 4, "in the Working-Storage or Linkage Section") },

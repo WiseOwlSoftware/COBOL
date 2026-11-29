@@ -196,7 +196,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// (kb/Work PB208), the level-88 literals of format 3 and the report-section literals of format 4 (kb/Work
     /// PB586 — the first called here directly and the second not at all, and that is how SR2's range half never
     /// reached either), and directly by exactly one other kind of site: the
-    /// group-level VALUE (<c>DataBinder.GroupValue</c>). A NEW direct caller inherits only ONE of SR2's
+    /// group-level VALUE (<c>CheckGroupValueDeclarationsPass</c>). A NEW direct caller inherits only ONE of SR2's
     /// two halves — the CLASS half here, never the RANGE half <see cref="ValidateNumericValue"/> carries —
     /// so route it through the funnel unless its subject cannot be of category numeric at all, which is the
     /// group arm's standing reason (§2023:8.5.2.1 gives a group item category alphanumeric, national or

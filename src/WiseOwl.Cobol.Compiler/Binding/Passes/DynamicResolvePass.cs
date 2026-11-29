@@ -56,7 +56,7 @@ internal sealed class DynamicResolvePass : IBindPass
             {
                 using var __ = binder.Edition.At(item.ReferenceSite);
                 binder.Edition.Error(DiagnosticCatalog.DynamicCapacityTableInFileSection, $"OCCURS DYNAMIC on '{subject}': a dynamic-capacity table shall not be "
-                    + "defined in the FILE SECTION (ISO §2023:8.5.1.9.1)" + DataBinder.ViaReference(item));
+                    + "defined in the FILE SECTION (ISO §2023:8.5.1.9.1)" + item.ViaReference);
             }
 
             // SR28 (:19987): integer-4 (FROM) shall be nonnegative and integer-5 (TO), if both present, shall be

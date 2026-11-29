@@ -1400,8 +1400,9 @@ the seed half from the container's table and read by `SymbolTable.Identify`'s co
 declared local entry hiding them structurally; listing step 6b slice 3, kb/Work PB5932), and `InheritStep.DropShadowed` (the merge half, and
 `OoDriver` for a class half) drops those a nearer name hides and hides the inherited symbolic-characters; the inherited
 subtrees join its own name indexes with their depth. `ConstantEntryBinder` (`DataBinder.Constants`, PB2358) owns the unit's
-constant tables and every reader of a constant-name; the CONSTANT RECORD predicates stay with the data binder
-(`DataBinder.ConstantRecord.cs`) and `DeclaredNearerThan` lives with the name classes (`DataBinder.NonDataNames.cs`).
+constant tables and every reader of a constant-name; the CONSTANT RECORD subtree walk is the data item's own
+(`DataItem.IsWithinConstantRecord`, a parent-chain walk that reads no binder state) and its receiving prohibition is the
+receiving chokepoint's (`ExpressionBinder.ConstantStoreProhibition`; kb/Work PB6448), and `DeclaredNearerThan` lives with the name classes (`DataBinder.NonDataNames.cs`).
 A pass declares its views on its `IBindPass` class, and `ValidateDag` checks
 the declarations against the phase order at startup: a value slice is written only in its phase and read only after
 it; a fact set is appended only in a phase that declares it, read early only by a pass that says so, and read whole

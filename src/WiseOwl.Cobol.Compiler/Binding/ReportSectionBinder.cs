@@ -2724,7 +2724,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 // character-string contains the symbol 'S'" — and SR2, through the ONE elementary-subject test the
                 // data description entry reads (kb/Work PB537: this arm had no screen at all).
                 if (ownSign is not null
-                    && DataBinder.SignClauseElementaryDefect(pic, picText, "report group description entry", Edition.Edition,
+                    && ClauseSubjectRules.SignClauseElementaryDefect(pic, picText, "report group description entry", Edition.Edition,
                         reportGroup: true) is { } signDefect)
                 {
                     Edition.Error(DiagnosticCatalog.SignClauseSubject,
@@ -2738,7 +2738,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 // division's CheckClauseSubjects, and these are its predicates, not a second copy of them (kb/Work
                 // PB507, PB1288). The clause is cleared on a violation, as the data division clears it, so nothing
                 // downstream applies it to an item it may not describe.
-                if (blankWhenZero && DataBinder.BlankWhenZeroViolation(pic, Edition.Edition) is { } bwzFault)
+                if (blankWhenZero && ClauseSubjectRules.BlankWhenZeroViolation(pic, Edition.Edition) is { } bwzFault)
                 {
                     // A recovery profile (the PICTURE refused by its own rule) has no category to judge (kb/Work PB5191).
                     if (!pic.IsRecovery)
@@ -2746,7 +2746,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                             $"RD '{model.Name}' entry '{entryName ?? "FILLER"}': {bwzFault}");
                     blankWhenZero = false;
                 }
-                if (justified && DataBinder.JustifiedViolation(pic, Edition.Edition) is { } justifiedFault)
+                if (justified && ClauseSubjectRules.JustifiedViolation(pic, Edition.Edition) is { } justifiedFault)
                 {
                     Edition.Error(DiagnosticCatalog.ClauseSubjectCategory,
                         $"RD '{model.Name}' entry '{entryName ?? "FILLER"}': {justifiedFault}");

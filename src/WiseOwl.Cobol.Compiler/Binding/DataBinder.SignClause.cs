@@ -53,7 +53,7 @@ public sealed partial class DataBinder
     /// clause without SEPARATE, and a report group entry that is a GROUP and writes one, are each refused through its
     /// construct row. Asked ONCE per WRITTEN entry over the flat entry array (the <see cref="ReportSectionBinder.ScreenReportEntryClausePresence"/>
     /// shape), never per §2023:13.18.38 replay; the 2023 subject rules (SR1/SR2 for an elementary entry) are
-    /// <see cref="SignClauseElementaryDefect"/>'s, asked by the walk where the printable item's picture is known.</summary>
+    /// <see cref="ClauseSubjectRules.SignClauseElementaryDefect"/>'s, asked by the walk where the printable item's picture is known.</summary>
     internal void ScreenReportSignClauses(Core.ReportGroupEntryContext[] entries, ReportModel model)
     {
         if (Edition.DialectLevel >= 2002) return;
@@ -69,42 +69,5 @@ public sealed partial class DataBinder
             if (ReportSectionBinder.IsReportGroupEntry(entries, i))
                 ConstructRegistry.Check(Edition.Edition, Edition.Sink, Constructs.ReportGroupSign2002, where);
         }
-    }
-
-    /// <summary>⛔ THE ONE ELEMENTARY-SUBJECT TEST for the SIGN clause, read by the data description entry
-    /// (<see cref="CheckSignClausesPass.Run"/>) and the report group description entry (<c>BindReportEntry</c>) alike:
-    /// SR1's first two bullets are one test — "a numeric … entry whose picture character-string contains the
-    /// symbol 'S'" — and SR2 names "an elementary item" of either kind. Null when legal, or when the entry's
-    /// PICTURE was itself refused (a recovery profile answers no question about the source).</summary>
-    /// <param name="pic">The entry's analyzed PICTURE / usage profile, its usage already inherited.</param>
-    /// <param name="pictureText">The picture character-string the entry WROTE (null when none).</param>
-    /// <param name="entryKind">"data description entry" / "report group description entry", for the message.</param>
-    /// <param name="reportGroup">Whether the entry is a report group description entry: COBOL-85 states the two rules once for the
-    /// Nucleus's data description entry (§1985:VI.5.12.3) and once for the Report Writer's (§1985:XIII.3.17.3), and the message
-    /// cites the one of the entry's own module (kb/Work PB5993).</param>
-    internal static string? SignClauseElementaryDefect(PicInfo? pic, string? pictureText, string entryKind, EditionInfo edition,
-        bool reportGroup)
-    {
-        if (pic is null || pic.IsRecovery) return null;
-        // SR1 — the PICTURE character-string describes a signed numeric item, and it was WRITTEN (a PICTURE-less signed
-        // usage such as BINARY-LONG SIGNED or FLOAT-LONG has no character-string to hold an S). The rule asks the PICTURE,
-        // not the item's category: at --std 85 BLANK WHEN ZERO makes PIC S9(5) numeric edited (§1985:VI.5.4.4 GR2) and the
-        // PICTURE still contains the 'S', and Table 1 of §1985:XIII.3.9.3 SR11 marks SIGN and BLANK WHEN ZERO permitted
-        // together (kb/Work PB5790). The 2002 and later texts refuse that PICTURE under the BLANK WHEN ZERO rule first.
-        if (!pic.PictureIsSignedNumeric || pictureText is null)
-            return $"the SIGN clause may be specified for an elementary {entryKind} only when it is numeric and its "
-                + $"picture character-string contains the symbol 'S' ({edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR1" : "§1985:VI.5.12.3 SR1", "§2023:13.18.52.3 SR1")}) — this entry "
-                + (pictureText is null
-                    ? $"has no PICTURE clause (USAGE {UsageFamilies.UsageWord(pic.Usage)})"
-                    : pic.Category is PicCategory.Numeric
-                        ? $"is numeric but PICTURE {pictureText} has no 'S'"
-                        : $"is of category {ItemCategory.CategoryName(pic)} (PICTURE {pictureText})");
-        // SR2 — the usage of the elementary subject, written or inherited (§2023:13.18.60.4 GR1).
-        if (pic.Usage is not (Usage.Display or Usage.National))
-            return "the usage of an elementary item for which the SIGN clause is specified shall be "
-                + edition.Cite("display", "display or national") + " ("
-                + edition.CiteRule(reportGroup ? "§1985:XIII.3.17.3 SR2" : "§1985:VI.5.12.3 SR2", "§2023:13.18.52.3 SR2")
-                + $") — this entry's usage is {UsageFamilies.UsageWord(pic.Usage)}";
-        return null;
     }
 }

@@ -512,7 +512,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                       + "reference to it requires qualification; the PROPERTY clause may be specified only for an "
                       + "elementary item whose name does not require qualification for uniqueness of reference "
                       + "(ISO §2023:13.18.42.3 SR3)"
-                : data.IsConstantRecordItem(subject) && !pc.NoSet
+                : subject.IsWithinConstantRecord && !pc.NoSet
                     ? "it is in a CONSTANT RECORD, which cannot be stored into, and the clause does not say WITH NO "
                       + "SET; if the PROPERTY clause is specified in a data item described with the CONSTANT RECORD "
                       + "clause, or in any data item subordinate to one, the SET phrase shall be specified "
