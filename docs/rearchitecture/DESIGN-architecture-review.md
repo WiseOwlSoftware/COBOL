@@ -2375,7 +2375,7 @@ the one INITIALIZE statement (§2023:14.9.20.4 GR4), whose validity is asked of 
 SR4), so `StatementChildren` does not enter it and no walker gates an expanded receiver as a written MOVE
 (`EcArgumentFunctionGateDriftTests.StatementChildren_DoesNotEnterTheInitializeExpansion`). A derived answer over an
 expansion is an abstract method every leaf overrides (`InitializeAction.Receivers`, `ValidateStep.Elements`), a method
-so that no walk reads it as state; and `ValueChildren` (the value nodes a
+so that no walk reads it as state. Beside them is `ValueChildren` (the value nodes a
 value node holds directly, the same read of every property, through lists, helper records and value tuples), which
 `BoundValueWalk.SelfAndDescendants` recurses over: the ONE walk the EC operand declarations ask (kb/Work PB6223, PB6328). The report
 description a GENERATE or TERMINATE holds by reference is a cyclic model the generator does not enter; `ReportValueWalk` walks it once per node
