@@ -161,7 +161,7 @@ BINARY_SHORT    : 'BINARY-SHORT' ;
 BINARY_LONG     : 'BINARY-LONG' ;
 BINARY_DOUBLE   : 'BINARY-DOUBLE' ;
 // COBOL-2002 OPTIONS-paragraph clause words (ISO §2023:11.9). All are CONTEXT-SENSITIVE — reserved only inside the
-// OPTIONS paragraph — so each is ALSO listed in cobolWord (CobolParserCore.g4) and mirrored in DataNameTokens
+// OPTIONS paragraph — so each is ALSO listed in cobolWord (CobolWords.g4) and mirrored in DataNameTokens
 // above, keeping it legal as a user-defined name everywhere else. Hyphenated forms must precede IDENTIFIER so
 // maximal-munch + first-rule-wins picks the whole keyword (e.g. 'STANDARD-BINARY' over IDENTIFIER); a bare
 // 'STANDARD' still lexes as STANDARD, and 'WC-COBOL' still lexes as one IDENTIFIER. Corpus-checked: zero of these

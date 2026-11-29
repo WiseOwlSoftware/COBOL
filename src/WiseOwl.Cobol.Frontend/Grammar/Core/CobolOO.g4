@@ -5,10 +5,11 @@
 // §2023:11.7 METHOD-ID, §2023:11.8 OBJECT + §2023:14.9.23 INVOKE). This is a version-factored
 // fragment imported by CobolParserCore.g4 — OO rule BODIES live here; the minimal HOOK alternatives
 // (classDefinition in compilationGroup, invokeStatement in statement, objectReferenceUsage in usageKeyword) are added
-// to the core rules they extend, each parsing at every edition and introduction-gated after the parse through
+// to the rules they extend (CobolParserCore.g4, CobolProcedure.g4, CobolData.g4), each parsing at every edition and
+// introduction-gated after the parse through
 // ConstructRegistry (VersionConformancePass for the class/interface definitions and INVOKE, PicInfo.ParseUsage
 // for USAGE OBJECT REFERENCE) — no parse-time edition read (kb/Work PB2291).
-// Imported (no options block); shares CobolLexer's tokens and references core rules (environmentDivision, dataDivision,
+// Shares CobolLexer's tokens and references the other fragments' rules (environmentDivision, dataDivision,
 // procedureDivision, cobolWord, objectReference, literal, dataReference, arithmeticExpression).
 
 parser grammar CobolOO;
@@ -143,7 +144,7 @@ endClassHeader
 
 // ── INVOKE statement (ISO §2023:14.9.23) ──
 // INVOKE {class-name | object-ref} "method" [USING …] [RETURNING id]. objectReference (dataReference | NULL_ | SELF |
-// SUPER) is the SET-pointer rule in CobolParserCore.g4; a class-name and an object reference are both data-references
+// SUPER) is the identifier rule in CobolExpressions.g4; a class-name and an object reference are both data-references
 // syntactically (the binder distinguishes them by resolved symbol kind).
 invokeStatement
     : INVOKE invokeTarget invokeMethodName invokeUsing? invokeReturning?
@@ -202,7 +203,7 @@ invokeUsing
 // boxes 325.97–336.30, 325.96–336.30 and 325.90–336.24 — NONE of them has a horizontal rule in its band,
 // while REFERENCE (96.3%), CONTENT (95.4%), VALUE (92.9%), OMITTED (95.0%), USING (92.8%) and RETURNING
 // (96.2%) all carry one. §2023:8.3.2.4.3. The same shape is already spelled `BY?` in CALL's three phrases
-// (CobolParserCore.g4 callByReference / callByValue / callByContent) and in the procedure-division header
+// (CobolProcedure.g4 callByReference / callByValue / callByContent) and in the procedure-division header
 // (CobolData.g4), so this brings the last copy into line rather than inventing a posture.
 // ⚠ NOTHING DOWNSTREAM KEYS ON `BY`: InvocationArg.OfInvokeArgument selects the passing mode from `arg.VALUE()`,
 // `arg.REFERENCE()` and `arg.CONTENT()` — the UNDERLINED words — and VersionConformancePass
@@ -250,7 +251,7 @@ invokeArgument
     | arithmeticExpression
     ;
 
-// identifier-4 is a RECEIVING operand, so it is the one `receivingIdentifier` (CobolParserCore.g4): an object-view,
+// identifier-4 is a RECEIVING operand, so it is the one `receivingIdentifier` (CobolExpressions.g4): an object-view,
 // SELF, SUPER or NULL written there is refused by its own rule at the receiving chokepoint (kb/Work PB1425, PB1551).
 invokeReturning
     : RETURNING receivingIdentifier

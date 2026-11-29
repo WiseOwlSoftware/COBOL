@@ -290,7 +290,7 @@ public abstract class CobolParserCoreBase : Parser
     // `SORT … WITH DUPLICATES IN ORDER` a COBOL0901 at every edition from 2002. ORDER is now a token with a
     // `cobol-words.json` nameSlot row (the FORMAT precedent), so `orderTableClause` matches its own two keywords
     // and the funnel's OrderTableClause slot-0 exemption is gone too. The clause stays UNGATED by edition and
-    // still precedes `implementorSwitchEntry`; `Grammar/Core/CobolSpecialNames.g4` carries the reasons.
+    // still precedes `implementorSwitchEntry`; `Grammar/Core/CobolEnvironment.g4` carries the reasons.
 
     /// <summary>SET screen-name-1 ATTRIBUTE … (ISO §2023:14.9.39.2 Format 6 — Annex A.4.2 item 24; kb/Work PB260) —
     /// a LEFT-EDGE predicate (LT(1) is the SET token itself): true when the word ATTRIBUTE stands somewhere in

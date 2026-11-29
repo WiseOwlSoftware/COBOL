@@ -1,14 +1,280 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-// SPECIAL-NAMES paragraph and all its clauses.
-// Imported by CobolParserCore.g4 — no options block.
+// The ENVIRONMENT DIVISION (ISO §2023:12): its header and the configuration section, whose paragraphs are
+// SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES and REPOSITORY (§2023:12.3.1: "the SPECIAL-NAMES
+// paragraph, which provides a means for specifying the currency sign" ...), so the SPECIAL-NAMES paragraph
+// and all its clauses are here too. The input-output section is the file facility's (CobolIO.g4).
+// Imported by CobolParserCore.g4. A rule lives in the fragment of the clause or statement whose general format
+// defines it (DESIGN-architecture-review §8.4; kb/Work PB2410), so the clause → rule address of the
+// spec-grammar-conformance audit is the clause → fragment layout of these files.
 
-parser grammar CobolSpecialNames;
+parser grammar CobolEnvironment;
 
 options {
     tokenVocab = CobolLexer;
 }
+
+
+// ==========================================
+// ENVIRONMENT DIVISION
+// ==========================================
+
+environmentDivision
+    : ENVIRONMENT DIVISION DOT
+      configurationSection?
+      inputOutputSection?
+    ;
+
+// ==========================================
+// CONFIGURATION SECTION
+// ==========================================
+
+configurationSection
+    : CONFIGURATION SECTION DOT configurationParagraph*
+    ;
+
+// ⛔ THE §2023:12.3.2 GENERAL FORMAT IS CLOSED (kb/Work PB829; RENDERED from the printed page — PDF p313 / folio 283):
+// `CONFIGURATION SECTION.` followed by an optional source-computer-paragraph, object-computer-paragraph,
+// special-names-paragraph and repository-paragraph — four bracketed paragraphs, and nothing else. The last
+// alternative is the error production, NOT a vendor hook (see Core/CobolExpressions.g4#unrecognizedClause); the
+// DOT is written HERE because a PARAGRAPH is period-terminated and the shared production is not.
+// `configurationParagraph*` is order-free and repeatable, a SUPERSET of the figure's fixed sequence of once-only
+// brackets (§2023:5.2.1, §2023:5.2.6.2): ClosedFormatPass narrows it from the ClauseCardinalities row (COBOL2987 out of
+// order, COBOL2423 repeated; kb/Work PB1508), as it does the OPTIONS paragraph's clauses.
+configurationParagraph
+    : sourceComputerParagraph
+    | objectComputerParagraph
+    | specialNamesParagraph
+    | repositoryParagraph
+    | unrecognizedClause DOT   // ⛔ LAST — refused BY NAME by ClosedFormatPass (COBOL1971)
+    ;
+
+// REPOSITORY paragraph (COBOL-2002, ISO §2023:12.3.8) — declares the program prototypes, function prototypes, classes,
+// interfaces and properties a source element references, plus the intrinsic-function-names usable without the word
+// FUNCTION. Each entry starts with its specifier keyword, so the rule cannot over-run into the next section.
+// ⛔ ONE SEPARATOR PERIOD: §2023:12.3.8.2 prints `REPOSITORY. [ { specifier } … . ]` — the period inside the bracket, once,
+// after the last specifier. The `DOT?` after every entry is a PUNCTUATION SUPERSET kept so a period after each entry
+// (or none after the last) is refused BY NAME, not as a bare parse error: ClosedFormatPass reads the periods through
+// ParagraphPeriods (COBOL3407 / COBOL3408; kb/Work PB2727). It was a silent "period-per-entry style" tolerance.
+// ⛔ EVERY SPECIFIER THAT PRINTS `[ AS literal-n ]` CARRIES THE ONE `externalizedNamePhrase` (kb/Work PB974; rendered
+// PDF p334-335 / folios 304-305 — AS underlined, the phrase bracketed, after the declared name and BEFORE the class and
+// interface specifiers' EXPANDS phrase). §2023:12.3.8.4 GR2: "literal-1, literal-2, literal-3, or literal-5 is the
+// externalized name by which the class, interface, function, or program, respectively, is known to the operating
+// environment", and the property specifier's literal-4 names the property the declared classes implement. The local
+// name stays the word the source element writes; what it RESOLVES to is found by the literal — RepositoryScope
+// (class / interface), BinderDriver.UserFunctionsOf (function), BinderDriver.ProgramPrototypesOf (program) and
+// ReferenceResolver.ResolveObjectProperty (property). The PROGRAM specifier had it alone (kb/Work PB237) and the
+// other four refused `CLASS BOXY AS "R11BOX"` with COBOL0901 (AS reserved).
+// ⛔ AND THE INTRINSIC SPECIFIER TAKES A LIST: `FUNCTION { intrinsic-function-name-1 } … INTRINSIC` (same page) — one
+// name only refused `FUNCTION PI E INTRINSIC` (COBOL0307). The user-defined-function specifier is the one-name form
+// WITHOUT INTRINSIC; ALL(*) tells the two apart on the trailing INTRINSIC keyword.
+repositoryParagraph
+    : REPOSITORY DOT (repositoryEntry DOT?)*
+    ;
+
+repositoryEntry
+    : FUNCTION ALL INTRINSIC
+    | FUNCTION nnFunctionName1=functionName+ INTRINSIC
+    | FUNCTION defFunctionName1=functionName externalizedNamePhrase?   // §2023:12.3.8.2 user-defined-function-specifier [AS literal-5]
+    | CLASS defClassName1=className externalizedNamePhrase? nnExpandsPhrase1=expandsPhrase?   // OO (2002): CLASS class-name [AS literal-1] [EXPANDS …] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); className rule in Core/CobolOO.g4
+    | INTERFACE defInterfaceName1=interfaceName externalizedNamePhrase? nnExpandsPhrase2=expandsPhrase?   // OO (2002): the interface specifier [AS literal-2] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (entry-leading keyword in a closed alt set)
+    | PROGRAM defProgramPrototypeName1=programPrototypeName externalizedNamePhrase?   // §2023:12.3.8.2 program-specifier (2002) — kb/Work PB237; introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry; position-safe (entry-leading keyword in a closed alt set — no configuration paragraph, section header or division header begins with the PROGRAM token)
+    | PROPERTY defPropertyName1=propertyName externalizedNamePhrase?     // OO (2002): the property specifier [AS literal-4] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (§2023:8.4.3.9.3 SR1)
+    ;
+
+// §2023:12.3.8.2 class-specifier / interface-specifier `[ EXPANDS object-class-name-2 USING { object-class-name-3 |
+// interface-name-1 } … ]` (the interface twin: interface-name-3 USING { object-class-name-4 | interface-name-4 } …)
+// — the EXPANSION of a parameterized class or interface (§2023:12.3.8.4 GR5/GR8, §2023:9.3.12/§2023:9.3.13; kb/Work PB759).
+// EXPANDS is a §2023:8.10 CONTEXT-SENSITIVE word ("class-specifier and interface-specifier of the REPOSITORY
+// paragraph"), never reserved, so it is read by TEXT at the left edge (expandsAhead) rather than tokenized — the
+// LOCALE / STEP discipline. The phrase is its own rule so `repositoryEntry.className()` stays the ONE declared
+// name RepositoryScope collects: the parameterized name and the actuals are REFERENCES, each of which §2023:12.3.8.3
+// SR4/SR7 requires to be declared by its own specifier in the same paragraph. The specifier itself is already
+// introduction-gated (RepositoryClass2002 / RepositoryInterface2002), so the phrase needs no gate of its own.
+expandsPhrase
+    : {expandsAhead()}? nnCobolWord1=cobolWord refExpandsTarget1=expandsTarget USING refExpandsActual1=expandsActual+
+    ;
+
+expandsTarget
+    : nameCobolWord1=cobolWord
+    ;
+
+expandsActual
+    : nameCobolWord1=cobolWord
+    ;
+
+// §2023:12.3.8.2 program-specifier: `PROGRAM program-prototype-name-1 [ AS literal-3 ]` (PDF page 334 rendered — PROGRAM
+// and AS underlined, the AS phrase bracketed). program-prototype-name-1 is a user-defined word (§2023:8.4.6.8), so it
+// rides `cobolWord` like every sibling name rule; literal-3's §2023:12.3.8.3 SR2 class screen (alphanumeric or national,
+// not a figurative constant, not zero-length) is a BIND-time narrowing of the deliberately wide `literal`, matching
+// the cancelTarget/callTarget discipline. The phrase itself is the SHARED `externalizedNamePhrase` above.
+programPrototypeName
+    : nameCobolWord1=cobolWord
+    ;
+
+// SOURCE-COMPUTER. [computer-name-1] . (ISO §2023:12.3.5.2 — computer-name-1 is OPTIONAL; §2023:12.3.5.3 SR1: without it the
+// second period may be omitted). ⛔ THE FORMAT IS CLOSED (kb/Work PB830; RENDERED from the printed page — PDF p314 /
+// folio 284): after the optional name there is NOTHING but the period. The empty paragraph was legal in X3.23-1985
+// too. The WITH DEBUGGING MODE clause is modelled as its own clause so its edition gate reads a NODE
+// (VersionConformancePass ParseArm.VisitDebuggingModeClause: obsolete 2002, removed 2014 — §2014:12.3.4.1 prints
+// `SOURCE-COMPUTER. [ computer-name-1 ] .`).
+// ⛔ THE CLAUSE STANDS WITH OR WITHOUT THE NAME (kb/Work PB5609). §1985:VI.4.3.2 hangs it off a REQUIRED name,
+// `[ computer-name [ WITH DEBUGGING MODE ] . ]`, but §2002:12.2.4.1 (rendered, PDF p212 / folio 190) prints two
+// INDEPENDENT brackets, `SOURCE-COMPUTER. [ computer-name-1 ] [ WITH DEBUGGING MODE ] .`, so the name-less
+// `SOURCE-COMPUTER. WITH DEBUGGING MODE.` is legal at 2002. The grammar parses the superset; the name-less clause is
+// the 2002 relaxation `computer-name-optional-2002` (VisitSourceComputerParagraph, COBOL0900 below 2002), the
+// OBJECT-COMPUTER clauses' twin. It was a nested `(computerName debuggingModeClause?)?`, the 1985 shape at every
+// edition, and the name-less clause drew a bare COBOL1971 at 2002. Everything else after the name or the clause is the
+// error production, refused BY NAME by ClosedFormatPass (COBOL1970). It used to be `computerAttributes : ~DOT+`, an
+// UNGATED token sink that accepted `SOURCE-COMPUTER. IBM-370 WIBBLE WOBBLE.` at every edition in silence.
+// ⛔ THE SECOND PERIOD IS A PUNCTUATION SUPERSET (kb/Work PB3370): `DOT?` even after a computer-name, and the period
+// §2023:12.3.5.3 SR1 does not let go is refused BY NAME by ClosedFormatPass through ParagraphPeriods (COBOL3408). It is
+// what makes the optional name's prediction COMMIT: when the name's paragraph and the configuration section's error
+// production both fail at the same token (`SOURCE-COMPUTER. XYZ GLOBAL.` — XYZ is a computer-name or an unrecognized
+// paragraph, and GLOBAL fits neither), ANTLR's error-time prediction takes the lowest alternative that has already
+// LEFT the rule, and with a required period only the exit alternative had: XYZ was read as a configuration paragraph
+// and GLOBAL drew a bare COBOL0307. With the period optional the name's alternative leaves the rule too, so it wins,
+// and CobolErrorStrategy names GLOBAL in THIS format (COBOL1970). objectComputerParagraph is the same shape.
+// A LITERAL after the name is the other half (kb/Work PB3373, PB3390): the error production opens at any literal too
+// (Core/CobolExpressions.g4#unrecognizedClause — the unsigned integer and the comma decimals included, since no
+// level-number follows this list), so `SOURCE-COMPUTER. XYZ "LIT".` and `SOURCE-COMPUTER. XYZ 12.` are ambiguous
+// rather than readable only as a name-less paragraph and an unrecognized `XYZ "LIT"` paragraph, and the tie goes to
+// the name.
+sourceComputerParagraph
+    : SOURCE_COMPUTER DOT ((nnComputerName1=computerName debuggingModeClause? | debuggingModeClause) unrecognizedClause?)? DOT?
+    ;
+
+// X3.23-1985 `WITH DEBUGGING MODE` (the '85 debug facility's compile-time switch; WITH is not underlined). Obsolete at
+// 2002 and removed at 2014 (owner decision kb/Work R61) — VCR row 7.9, `debugging-mode-removed-2014`. Its presence also
+// decides the USE FOR DEBUGGING posture (ConfigurationSlice.DebuggingModeDeclared, VCR row 7.17) and keeps the unit's fixed-form
+// debugging lines as source (DebuggingLineRewriter, which reads the clause from the TOKENS: a change to this rule's
+// shape — the optional WITH, the clause's place in the paragraph, after the name or without one — is a change to
+// DeclaresMode there).
+debuggingModeClause
+    : WITH? DEBUGGING MODE
+    ;
+
+// OBJECT-COMPUTER. [computer-name-1] [ | CHARACTER CLASSIFICATION … | PROGRAM COLLATING SEQUENCE … | ]… . (ISO
+// §2023:12.3.6.2 — the name is OPTIONAL and the two clauses may follow the period directly, in any order, each at most
+// once — the figure notes; SR4: with nothing at all the second period may be omitted). X3.23-1985 hung MEMORY SIZE /
+// PROGRAM COLLATING SEQUENCE / SEGMENT-LIMIT off a REQUIRED name — the clauses WITHOUT a name are the 2002
+// relaxation, gated on recognition (VersionConformancePass ParseArm.VisitObjectComputerParagraph,
+// computer-name-optional-2002 — kb/Work PB78: `OBJECT-COMPUTER. PROGRAM COLLATING SEQUENCE IS REV.` was `unexpected
+// 'PROGRAM'`).
+// ⛔ THE FORMAT IS CLOSED (kb/Work PB830; RENDERED — PDF p315 / folio 285): the clause list is the two standard
+// clauses, plus the two X3.23-1985 clauses ISO 2002 deleted — MEMORY SIZE and SEGMENT-LIMIT, MODELLED as clauses
+// so their deleted-2002 gates read a NODE — and then the error production, refused BY NAME by ClosedFormatPass
+// (COBOL1970). The '85 clauses used to be a `~DOT` token SINK behind the name (`computerAttributes`), which
+// swallowed `OBJECT-COMPUTER. IBM-370 WIBBLE WOBBLE.` at every edition AND, because the sink ran to the period,
+// REJECTED the '85 format's own printed order `MEMORY SIZE … PROGRAM COLLATING SEQUENCE … SEGMENT-LIMIT …` —
+// the sink ate PROGRAM COLLATING SEQUENCE's position and SEGMENT-LIMIT after it had nowhere to go.
+// ⛔ THE OPTIONAL computer-name-1 IS GUARDED BY THE CLAUSE LOOKAHEAD (kb/Work PB695). Once CHARACTER and PROGRAM
+// became optional words, both clauses can OPEN with an ordinary word (`CLASSIFICATION …`) or with a token the
+// name slot would otherwise have to be told apart from, and `(computerName …)?` is greedy: without the guard
+// `OBJECT-COMPUTER. CLASSIFICATION IS SYSTEM-DEFAULT.` binds CLASSIFICATION as the computer name and the rest
+// is mis-read. The predicate is LEFT-EDGE (it steers the enter/skip decision of the optional group);
+// mid-alternative it would let the group be entered and then throw.
+// ⛔ THE SECOND PERIOD IS A PUNCTUATION SUPERSET (kb/Work PB3370), sourceComputerParagraph's reason: with it required,
+// `OBJECT-COMPUTER. XYZ GLOBAL.` read XYZ as an unrecognized configuration paragraph. §2023:12.3.6.3 SR4 lets it go only
+// when neither the name nor a clause is written; ClosedFormatPass refuses it otherwise (COBOL3408). A literal
+// after the name resolves to the name the same way (kb/Work PB3373, sourceComputerParagraph's note).
+objectComputerParagraph
+    : OBJECT_COMPUTER DOT ({!objectComputerClauseAhead()}? nnComputerName1=computerName)? objectComputerClause* DOT?
+    ;
+
+objectComputerClause
+    : programCollatingSequenceClause
+    | characterClassificationClause
+    | memorySizeClause         // X3.23-1985 only — deleted 2002 (VCR row 7.7)
+    | segmentLimitClause       // X3.23-1985 only — deleted 2002 (VCR row 7.8)
+    | unrecognizedClause       // ⛔ LAST — refused BY NAME by ClosedFormatPass (COBOL1970)
+    ;
+
+// X3.23-1985 `MEMORY SIZE integer-1 {WORDS | CHARACTERS | MODULES}` (§1985:VI.4.4.2, the printed page VI-11): MEMORY is
+// underlined and SIZE is NOT, so SIZE is an optional word and `MEMORY 8 WORDS` is the same clause (kb/Work PB4919).
+// MEMORY, WORDS and MODULES are not lexer tokens (none is reserved at 2002+), so the clause is recognized by the TEXT
+// of its words through the parser base's one word funnel — the left-edge predicate reads MEMORY followed by the SIZE
+// token or by integer-1, the unit predicate the unit word.
+memorySizeClause
+    : {memorySizeAhead()}? IDENTIFIER SIZE? integerLiteral (CHARACTERS | {memoryUnitAhead()}? IDENTIFIER)
+    ;
+
+// X3.23-1985 `SEGMENT-LIMIT IS segment-number` (the Segmentation module; IS is not underlined). Recognized by
+// TEXT for the same reason — SEGMENT-LIMIT is no lexer token.
+segmentLimitClause
+    : {segmentLimitAhead()}? IDENTIFIER IS? integerLiteral
+    ;
+
+// CHARACTER CLASSIFICATION {IS locale-phrase-1 [locale-phrase-2] | {FOR ALPHANUMERIC IS locale-phrase-1 | FOR
+// NATIONAL IS locale-phrase-2}…} (§2023:12.3.6.2), locale-phrase = locale-name | LOCALE | SYSTEM-DEFAULT | USER-DEFAULT.
+// ⛔ PARSED SO IT CAN BE DIAGNOSED, NOT SO IT CAN BE USED — an §2023:A.4.9 item 7 optional-locale element ("OBJECT-COMPUTER
+// paragraph, CHARACTER CLASSIFICATION clause"); the binder emits the documented-non-support COBOL1518 the LOCALE
+// clause carries (kb/Work PB78 — it was swallowed silently by the attribute sink after a name, a parse error without
+// one). CLASSIFICATION is not a token (an ordinary word at '85), so the arm is predicated on the word's text after
+// the CHARACTER token; the four locale-phrase spellings are all words here — the binder never gets to tell them
+// apart, since the clause is rejected whole.
+// ⛔ CHARACTER AND FOR ARE OPTIONAL WORDS (kb/Work PB695, §2023:5.2.3): printed folio 285's underline census for
+// §2023:12.3.6.2 is exactly {ALPHANUMERIC, CLASSIFICATION, LOCALE, NATIONAL, OBJECT-COMPUTER., SEQUENCE,
+// SYSTEM-DEFAULT, USER-DEFAULT} — the rule under `CHARACTER CLASSIFICATION` covers CLASSIFICATION alone, and
+// the FOR of `FOR ALPHANUMERIC IS locale-phrase-1` carries none. `CLASSIFICATION IS SYSTEM-DEFAULT.` and
+// `CHARACTER CLASSIFICATION NATIONAL IS L2.` are both conforming and were both rejected.
+// ⛔ THE PREDICATE MOVED TO THE LEFT EDGE. It used to sit after the CHARACTER token, where it could only be
+// asserted once the alternative had already been chosen; with CHARACTER optional the rule opens on an ordinary
+// word and the predicate has to STEER prediction, not throw after it (the `feedback_left_edge_predicates`
+// shape). classificationAhead() therefore reads the CHARACTER-then-CLASSIFICATION pair or a bare leading
+// CLASSIFICATION, and demands the clause actually continue — a lone word before the period is a computer-name.
+characterClassificationClause
+    : {classificationAhead()}? CHARACTER? formatWord (classificationForPhrase+ | IS? refLocalePhrase1=localePhrase refLocalePhrase2=localePhrase?)
+    ;
+
+classificationForPhrase
+    : FOR? (ALPHANUMERIC | NATIONAL) IS? refLocalePhrase1=localePhrase
+    ;
+
+// §2023:12.3.6.2 locale-phrase-1 / locale-phrase-2: { locale-name-1 | LOCALE | SYSTEM-DEFAULT | USER-DEFAULT } — three
+// KEYWORDS (formatWord, kb/Work PB764) and one REFERENCE to a SPECIAL-NAMES locale-name (§2023:12.3.6.3 SR3).
+localePhrase
+    : {wordAhead("LOCALE", "SYSTEM-DEFAULT", "USER-DEFAULT")}? formatWord
+    | refCobolWord1=cobolWord
+    ;
+
+// PROGRAM COLLATING SEQUENCE {IS alphabet-name-1 [alphabet-name-2] | {FOR ALPHANUMERIC IS alphabet-name-1 |
+// FOR NATIONAL IS alphabet-name-2}…} (ISO §2023:12.3.6.2). The 85 surface is the single-name IS form; the second
+// name and the FOR forms arrived with the national class (2002) — introduction-gated on recognition by
+// VersionConformancePass ParseArm.VisitProgramCollatingSequenceClause (program-collating-national-2002).
+// collatingForPhrase is the ONE shared FOR-class subrule (CobolIO.g4 — SORT/MERGE reuse it).
+// ⛔ PROGRAM IS AN OPTIONAL WORD TOO (kb/Work PB695): folio 285 prints `PROGRAM COLLATING SEQUENCE` with the
+// rule under SEQUENCE only, so `SEQUENCE IS REV.` and `COLLATING SEQUENCE IS REV.` are conforming spellings.
+// COLLATING was already relaxed and PROGRAM was not — the two-word head was half-measured.
+// ⛔ ALPHABET-NAME-2 IS NEVER THE NEXT CLAUSE (kb/Work PB5298): §1985:XVI.2.2.2 prints [SEGMENT-LIMIT IS segment-number]
+// right after this clause, and SEGMENT-LIMIT, MEMORY and CLASSIFICATION open their clauses as bare words, so the optional
+// second name asks the one clause-or-name question the computer-name slot asks.
+programCollatingSequenceClause
+    : PROGRAM? COLLATING? SEQUENCE (collatingForPhrase+ | IS? refCobolWord1=cobolWord ({!objectComputerClauseAhead()}? refCobolWord2=cobolWord)?)
+    ;
+
+// computer-name-1 is a SYSTEM-NAME (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1, §1985:XVI.2.2.3 SR1: "Computer-name is a
+// system-name"), a COBOL word whose one standard restriction beyond its formation is §2023:8.3.2.1 SR1's "Reserved words
+// shall not be used as user-defined words or system-names" (§1985:IV.4.2.2.1.3 alike). So a reservation-gated word §2023:8.9
+// leaves FREE at the targeted edition is a legal computer-name, and the `reservedGatedWord` arm is where the slot takes it:
+// its match frees the word, and the token-level gate (ReservationGateRewriter) retypes it and parses again (kb/Work PB5804).
+// Without the arm the optional name let the parse LEAVE the paragraph at a word that heads a later edition's construct, so
+// `OBJECT-COMPUTER. CLASS-ID.` at COBOL-85 opened a class definition and failed at the next token, never at the word, and
+// the gate's second witness (a syntax error AT the free word) never fired; a word that heads nothing (TYPEDEF) reached the
+// name through that witness. ⛔ THE ARM IS TAKEN ONLY WHERE THE WORD IS FREE (gatedWordFreeHere, a left-edge predicate, so
+// it steers the optional slot's enter/skip decision): where §2023:8.9 reserves the word the slot is a system-name that may
+// not be it, and the empty paragraph followed by the construct the word heads is the reading (`OBJECT-COMPUTER.` then
+// `REPOSITORY.` at 2023). Migration-blind on purpose, the entryNameHere reason: --permissive never changes the reading of
+// conforming source.
+computerName
+    : nameCobolWord1=cobolWord
+    | {gatedWordFreeHere()}? nameReservedGatedWord1=reservedGatedWord
+    ;
+
+// ==========================================
+// SPECIAL-NAMES PARAGRAPH (§2023:12.3.7)
+// ==========================================
 
 // SPECIAL-NAMES.
 specialNamesParagraph
@@ -364,5 +630,3 @@ crtStatusClause
 cursorClause
     : CURSOR IS? refDataReference1=dataReference
     ;
-
-

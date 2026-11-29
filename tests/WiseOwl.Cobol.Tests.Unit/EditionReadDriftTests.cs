@@ -130,17 +130,17 @@ public sealed class EditionReadDriftTests
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4 | openClause | is2002"] = (1, Verdict.WordStatus),
         // SET LOCALE: setLocaleAhead's `|| Edition.Has(2002)` decides whether LOCALE and USER-DEFAULT are §2023:8.9 user
         // words (two receivers of a COBOL-85 SET) or the Format-11 keywords.
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | setLocaleStatement | setLocaleAhead"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | setLocaleStatement | setLocaleAhead"] = (1, Verdict.WordStatus),
         // The bare-verb facility statements COMMIT and ROLLBACK: is the verb reserved here (below 2023 `COMMIT.` is a
         // paragraph header). VALIDATE left this read for the union grammar and its introduction gate (kb/Work PB3148).
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | statement | facilityWord"] = (2, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | statement | facilityWord"] = (2, Verdict.WordStatus),
         // §2023:14.5.3.3: a Table 12 [NOT] phrase joins the innermost open statement whose general format, as the edition
         // prints it, admits it (kb/Work PB3830).
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | conditionalPhrases | conditionalPhraseAssociates"] = (1, Verdict.PhraseAssociation),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | conditionalPhrases | conditionalPhraseAssociates"] = (1, Verdict.PhraseAssociation),
         // DISPLAY's operand loop stops at COL / COLS / COLUMNS only where §2023:8.9 reserves them (kb/Work PB260).
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | displayStatement | screenPositionAhead"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | displayStatement | screenPositionAhead"] = (1, Verdict.WordStatus),
         // The SPECIAL-NAMES CRT STATUS and CURSOR clauses: CRT and CURSOR are reserved from 2002.
-        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolSpecialNames.g4 | specialNameEntry | reservedHere"] = (2, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | specialNameEntry | reservedHere"] = (2, Verdict.WordStatus),
         // The generated user-word slot (single-sourced from cobol-words.json): a keyword that continues the
         // enclosing format is not a user word here, and a declared reservation-gated word is recorded.
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4 | cobolWord | keywordContinuesHere"] = (67, Verdict.WordStatus),
@@ -158,11 +158,11 @@ public sealed class EditionReadDriftTests
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4 | reservedGatedWord | gatedDeclaration"] = (1, Verdict.WordStatus),
         // The computer-name slot takes a reservation-gated word only where §2023:8.9 leaves it free here; where it reserves the
         // word the optional name is skipped for the construct the word heads (kb/Work PB5804).
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | computerName | gatedWordFreeHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4 | computerName | gatedWordFreeHere"] = (1, Verdict.WordStatus),
         // A paragraph or section header names a word §2023:8.9 reserves here only where its period or SECTION follows it;
         // elsewhere the word is its keyword (a stray END-DISPLAY beginning a sentence, kb/Work PB4132 review R1-1).
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | paragraphName | procedureHeaderHere"] = (1, Verdict.WordStatus),
-        ["src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4 | sectionName | procedureHeaderHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | paragraphName | procedureHeaderHere"] = (1, Verdict.WordStatus),
+        ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4 | sectionName | procedureHeaderHere"] = (1, Verdict.WordStatus),
         // The lexer: the Annex C spelling of a word at the edition, and whether a '(' after a word the edition
         // reserves can open a subscript (kb/Work PB1465).
         ["src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4 | LPAREN | OnDefaultLParen"] = (1, Verdict.WordStatus),

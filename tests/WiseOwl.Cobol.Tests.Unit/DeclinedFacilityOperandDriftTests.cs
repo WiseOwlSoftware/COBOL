@@ -31,7 +31,7 @@ public sealed class DeclinedFacilityOperandDriftTests
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "MessagingBinder.cs");
 
     private static readonly string GrammarPath =
-        TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "CobolParserCore.g4");
+        TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolProcedure.g4");
 
     /// <summary>The statement rules whose operands a binder reads for their identifier rules, each with the number of
     /// <c>dataReference</c> operands the grammar gives it (<c>ValidateBinder</c> for VALIDATE (kb/Work PB5577),
@@ -112,7 +112,7 @@ public sealed class DeclinedFacilityOperandDriftTests
         foreach (var (rule, (inGrammar, reason)) in Roster)
         {
             var m = Regex.Match(grammar, @"^" + rule + @"\s*\r?\n\s*:(?<body>.*?)\r?\n\s*;", RegexOptions.Multiline | RegexOptions.Singleline);
-            Assert.True(m.Success, $"grammar rule '{rule}' not found in CobolParserCore.g4");
+            Assert.True(m.Success, $"grammar rule '{rule}' not found in CobolProcedure.g4");
             int refs = Regex.Matches(m.Groups["body"].Value, @"\bdataReference\b").Count;
             Assert.True(refs == inGrammar,
                 $"{rule} gives {refs} dataReference operand(s) in the grammar, the roster expects {inGrammar} ({reason}). "

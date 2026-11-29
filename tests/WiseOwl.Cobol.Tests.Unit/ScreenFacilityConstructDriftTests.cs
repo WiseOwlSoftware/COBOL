@@ -283,7 +283,7 @@ public sealed class ScreenFacilityConstructDriftTests
 
     /// <summary>Every single-word lexer token the SCREEN surface references, paired with each edition. The
     /// surface is <c>CobolScreen.g4</c> plus the two SPECIAL-NAMES screen clauses in
-    /// <c>CobolSpecialNames.g4</c>; the population keeps only the words ISO §2023:8.9 leaves FREE at at least one
+    /// <c>CobolEnvironment.g4</c>; the population keeps only the words ISO §2023:8.9 leaves FREE at at least one
     /// edition, because a word §2023:8.9 reserves everywhere was never the user's to lose.</summary>
     public static IEnumerable<object[]> ScreenSurfaceWordCases() =>
         from word in ScreenSurfaceWords()
@@ -592,13 +592,13 @@ public sealed class ScreenFacilityConstructDriftTests
     {
         string screen = ScreenGrammar();
         string specialNames = StripComments(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolSpecialNames.g4")));
+            TestRepo.Src("WiseOwl.Cobol.Frontend", "Grammar", "Core", "CobolEnvironment.g4")));
         var surface = new StringBuilder(screen);
         foreach (string rule in ExternalScreenSurfaceRules)
         {
             var m = Regex.Match(specialNames, @"^" + rule + @"\s*\r?\n\s*:(?<body>.*?)^\s*;\s*$",
                 RegexOptions.Multiline | RegexOptions.Singleline);
-            Assert.True(m.Success, $"the screen-surface rule '{rule}' was not found in CobolSpecialNames.g4 — "
+            Assert.True(m.Success, $"the screen-surface rule '{rule}' was not found in CobolEnvironment.g4 — "
                 + "the derivation is partial and every word that rule alone contributes is unguarded");
             surface.Append('\n').Append(m.Groups["body"].Value);
         }
