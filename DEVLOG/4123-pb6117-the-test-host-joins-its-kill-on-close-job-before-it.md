@@ -1,4 +1,4 @@
-## PB6117: the test host joins its kill-on-close job before it starts a child
+## Entry 4123 — 2026-11-28 19:49 PST — PB6117: the test host joins its kill-on-close job before it starts a child
 
 **The flake.** `ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm` went red in five gates with `AssignProcessToJobObject failed for process N`, thrown by `KillOnCloseJob.Assign` from `ProcessObserver.Observe`. The message dropped the Win32 error, so nobody could classify the red.
 
@@ -16,3 +16,4 @@ The cause is ERROR_ACCESS_DENIED from the window between `Process.Start` and the
 **Tests.** The PB5057 kill test is kept. `TheHost_IsInItsJobBeforeItStartsAChild` is false on every run under the old shape. `AChildThatJoinsAJobOfItsOwnFirst_IsStillInTheHostsJob` uses a python child that joins its own job and reports on stdout; the test acts only after that message, with no clock. The child is still in the host's job, and a job that already holds a process refuses the child with error 5, as the gates' job did. Targeted runs, each repeated three times, were green: the Unit ProcessObservation and LiveProcess tests, the RepoDrift ArchReviewFleet and ProcessObservation drift tests, and the Conformance MessagingProcessTests (25/25).
 
 **Rows.** None. This is a process-only test-infrastructure defect: `closes_rows: []`.
+
