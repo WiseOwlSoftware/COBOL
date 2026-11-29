@@ -319,6 +319,34 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.True(ImplicitFormatOps.None.Equals(ImplicitFormatOps.Place([Push(2), Pop(4)], origins, formats)));
     }
 
+    // ── the one pairing (kb/Work PB6441) ─────────────────────────────────────────────────────────────────────
+
+    /// <summary>The ops nest, so each POP closes the latest open PUSH: an inner PERFORM's pair inside an outer one's
+    /// pairs inner first, in the order the POPs stand.</summary>
+    [Fact]
+    public void Pairs_MatchesEachPopWithTheLatestOpenPush()
+    {
+        DirectiveStackOp Push(int l) => new(l, DirectiveStackKind.Push, null);
+        DirectiveStackOp Pop(int l) => new(l, DirectiveStackKind.Pop, null);
+        Assert.Equal([(1, 2), (0, 3), (4, 5)],
+            ExceptionPerformDirectiveScope.Pairs([Push(1), Push(2), Pop(3), Pop(4), Push(5), Pop(6)]));
+        Assert.Empty(ExceptionPerformDirectiveScope.Pairs([]));
+    }
+
+    /// <summary>An op without its partner is a broken invariant of the producer, never source text: the pairing throws,
+    /// and so does every consumer that pairs through it, the walker's boundaries included (they once skipped an
+    /// unmatched POP silently).</summary>
+    [Fact]
+    public void Pairs_AnUnmatchedOp_Throws_InEveryConsumer()
+    {
+        DirectiveStackOp Push(int l) => new(l, DirectiveStackKind.Push, null);
+        DirectiveStackOp Pop(int l) => new(l, DirectiveStackKind.Pop, null);
+        Assert.Throws<InvalidOperationException>(() => ExceptionPerformDirectiveScope.Pairs([Pop(1)]));
+        Assert.Throws<InvalidOperationException>(() => ExceptionPerformDirectiveScope.Pairs([Push(1), Push(2), Pop(3)]));
+        Assert.Throws<InvalidOperationException>(() => LogicalLineConverter.NormalizeToFreeFormMapped(
+            "           DISPLAY \"A\".\n", null, "t.cob", initialFixed: true, out _, implicitOps: [Pop(1)]));
+    }
+
     // ── fixture ───────────────────────────────────────────────────────────────────────────────────────────────
 
     private static WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.CompilationUnitContext Parse(InitialReferenceFormat initial, string source, string? copyDir = null)
