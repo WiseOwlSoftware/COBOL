@@ -870,12 +870,25 @@ through the same `NewClassSymbol` / `NewInterfaceSymbol` and roster collection t
 `ParameterizedClasses` / `ParameterizedInterfaces` and out of every name lookup, and asks it the header rules every
 definition is asked (CLASS-ID / INTERFACE-ID / METHOD-ID AS literal, duplicate METHOD-ID, the INHERITS and IMPLEMENTS
 REPOSITORY rules). `OoDriver.BindParameterized` then binds its environment and data divisions and its method
-headers as itself, after every emitted class, and KEEPS the forests (`OoDriver.SkeletonClasses` /
+headers as itself, after every emitted class and BEFORE `OoClassTable.ResolveOverrides` (a PROPERTY clause's accessors are a
+fact of the bound data), and KEEPS the forests (`OoDriver.SkeletonClasses` /
 `SkeletonInterfaceData`, carried on `GroupBindContext` outside `AllBinders`): no pass that produces code sees
 them, and the edition pass's data gates (`VersionConformancePass.GateData`) read them as they read every emitted
 class's, together with every INTERFACE's prototype forest, which no gate read either (kb/Work PB2937) — so a
 `USAGE FLOAT-BINARY-64` in an unexpanded skeleton, or on an interface prototype's formal, is COBOL0900 below
-2014. A parameter-name resolves through the one
+2014. Every syntax rule asked of a class
+or interface definition after the bind reads the ONE enumeration of the definitions bound as themselves
+(`OoClassTable.ClassDefinitions` / `InterfaceDefinitions`: the emitted ones and these unexpanded skeletons): the
+OVERRIDE / FINAL / redefinition resolution and the PROPERTY-subject screen (`ResolveOverrides`, §2023:11.7.3 SR3 / SR4,
+§2023:13.18.42.3 SR4 — skipped for a skeleton whose superclass is a parameter-name, `OoClassSymbol.FormalBaseName`, the
+inherited set being each expansion's) and the four conformance passes of `OoConformance` (`ValidateInterfaceInheritance`
+§2023:11.6.3 SR5, `ValidateOverrideSignatures` §2023:11.7.3 SR9, `ValidatePropertyAccessorPairs` §2023:8.4.3.9.3 SR7,
+`ValidateImplements` §2023:11.8.3 SR2; a skeleton returns no covariant adapter, nothing emits it, and one whose superclass
+is a parameter-name is not asked for a prototype it does not define, which the actual superclass may supply) — their pairs that turn on a formal
+are the most-favourable readings (b) and (a) below (kb/Work PB6235, PB6236). The slot a parameter-name may not stand in
+(§2023:11.3.4 GR6) is asked of the parse tree through `OoExpansion.DeclarationSlots`, a table held total over the grammar's
+`def`-labelled name rules by `OoExpansionDeclarationSlotDriftTests` (an index-name was missed by the former hand-written
+list, kb/Work PB6237). A parameter-name resolves through the one
 funnel as a FORMAL (`OoNameResult.IsFormal`, from the scope's own USING clause, asked before any group
 class of the same spelling). §2023:11.3.4 GR6 lets it stand "only where an object-class-name or an interface-name is
 permitted", so a reference typed by it takes the alternative its REPOSITORY specifier declares, marked FORMAL

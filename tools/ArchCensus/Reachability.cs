@@ -347,9 +347,7 @@ internal sealed class Reachability(LoadedSolution solution, TypeInventory invent
 
     private Origin OriginOf(string projectName, SyntaxTree tree)
     {
-        // A use from a reader project is a test use; a use from an EXCLUDED project (the legacy engine, which no census
-        // project references and which references no census project) is never product use either, so it ranks
-        // with the tests rather than keeping a member alive.
+        // A use from a reader project is a test use: it ranks with the tests rather than keeping a member alive.
         LoadedProject? project = solution.Projects.FirstOrDefault(p => p.Name == projectName);
         if (project is null || !project.IsCensus)
         {
