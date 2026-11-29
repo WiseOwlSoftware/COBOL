@@ -372,6 +372,39 @@ def mark_red(report: Report, why: str) -> None:
                            newline="\n")
 
 
+def counted_gates(worktree: pathlib.Path) -> int:
+    """The whole-population gates a train's worktree RAN (kb/Work PB6398): its gate runs whose verdict record reads GREEN
+    or RED (a NOT RUN or BUSY gate measured nothing), less the REUSED answers (a re-gate of an unchanged tree runs
+    nothing), at least 1. A train whose first gate went RED and whose branch was fixed and gated again took every one of
+    those gates, and its record says so (2026-11-29: train 20261129T010941Z took 3, recorded as 1)."""
+    import gate_runs  # noqa: PLC0415  (scripts/: the run store)
+    import gate_verdict  # noqa: PLC0415  (scripts/: the one reader of a verdict)
+    measured = (gate_verdict.GREEN_READING, gate_verdict.RED_READING)
+    verdicts = [str(rec.get("verdict", "")) for run in gate_runs.run_dirs(worktree / gate_runs.RUN_ROOT)
+                if (rec := gate_runs.read_record(run))]
+    return max(1, sum(1 for v in verdicts if "REUSED" not in v and gate_verdict.read_verdict(v) in measured))
+
+
+def train_worktree(train_id: str, reports_dir: pathlib.Path) -> pathlib.Path | None:
+    """The worktree train `train_id`'s report names (released, pending or shelved), or None when no report names it."""
+    for p in sorted(reports_dir.glob("w*-report.md*")) if reports_dir.is_dir() else []:
+        text = p.read_text(encoding="utf-8", errors="replace")[:2000]
+        if f"**Train:** `{train_id}`" in text and (m := re.search(r"\*\*worktree:\*\* `([^`]+)`", text)):
+            return pathlib.Path(m.group(1))
+    return None
+
+
+def record_outcome(cdir: pathlib.Path, train_id: str, outcome: str, bisect_gates: int, reports_dir: pathlib.Path,
+                   tokens: int | None = None) -> dict:
+    """THE one record of a train's outcome (the `record` verb and the train lane): the gates its own worktree ran
+    (`counted_gates`, read from the gate records, never assumed 1) plus the bisection's subset gates."""
+    import landing_measure  # noqa: PLC0415
+    wt = train_worktree(train_id, reports_dir)
+    own = counted_gates(wt) if wt is not None and wt.is_dir() else None
+    return landing_measure.record_train(cdir, train_id, outcome=outcome, bisect_gates=bisect_gates, tokens=tokens,
+                                        own_gates=own)
+
+
 def record_built(cdir: pathlib.Path, train_id: str, n: int, merged: Sequence[Ready], dropped: dict[str, str]) -> None:
     """The train's record as it is built (landing_measure's train file: the N in force, its size, fixes, members and the
     dropped); its gate patches the outcome (`record`)."""
@@ -459,8 +492,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"=== TRAIN {a.train}: RELEASED as {out.name} (DONE, gate GREEN at its tip) ===")
         return 0
     if a.action == "record":
-        import landing_measure  # noqa: PLC0415  (writes the record; imported only here)
-        rec = landing_measure.record_train(cdir, a.train, outcome=a.outcome, bisect_gates=a.bisect_gates, tokens=a.tokens)
+        rec = record_outcome(cdir, a.train, a.outcome, a.bisect_gates, coord.reports_dir(), a.tokens)
         print(f"train {rec['train']}: {rec['outcome']}, {rec['gates']} gate(s) for {rec['fixes']} fix(es)")
         return 0
     reps = reports_mod.load_reports(coord.reports_dir(), cdir)

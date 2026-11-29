@@ -95,6 +95,9 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                                                                    re-armed; the enqueue unit dispatches its finisher
                                                                    or reviewer, and re-arms a stop resolved with no
                                                                    new commit (`rearm`)
+     Before the candidates are decided, THE TRAIN LANE's step (`step_trains`, train_lane.py, kb/Work PB6398): it plans,
+     builds, gates, releases, records and bisects the train the READY branches wait for, so an exit 18 waits on work the
+     loop runs, and a branch a train took this tick is waited on no longer.
      A launch writes the attempt and starts `land_lane.py run <attempt>` DETACHED through scripts/detached.py (the one
      launch that outlives its caller's tree kill, kb/Work PB3536), which runs `enqueue.py land <branch> --worktree <wt>` with its output in
      the log and records the outcome. (A permission refusal cannot happen here: a script has no permission layer.)

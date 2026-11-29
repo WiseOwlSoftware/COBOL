@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 import selftest_cases
-from scratch_repo import scratch_dir
+from scratch_repo import ScratchRepo, scratch_dir
 from standard_streams import ensure_utf8
 
 tl = selftest_cases.subject(__file__)   # scripts/orchestrator/train_lane.py
@@ -245,6 +245,36 @@ def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_spli
     expect("a report that no longer says READY is refused, never rewritten", refused_twice)
 
 
+def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
+    import json
+    d = scratch_dir("train-lane-outcome-")
+    wt = ScratchRepo.init(d / "wt")
+    wt.commit("base", {"a.txt": "a\n"})
+    head = wt.git("rev-parse", "HEAD")
+    root = d / "wt" / "TestResults" / "build-local"
+    now = time.time()
+
+    def run(n: int, at: float, verdict: str) -> None:
+        r = root / f"{n:06d}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(at))}"
+        r.mkdir(parents=True)
+        (r / "verdict.json").write_text(json.dumps({"verdict": verdict, "line": f"=== BUILD-LOCAL GATE: {verdict} ===",
+                                                    "head": head}), encoding="utf-8", newline="\n")
+    run(1, now - 900, "NOT RUN [interpreter] — no python")     # the previous launch's record, at the same head
+    g = {"worktree": str(d / "wt"), "head": head, "launched": now - 30, "pid": None}
+    expect.equal("a relaunch whose run has no record yet is starting, never the previous launch's NOT RUN",
+                 tl.gate_outcome(g, now)[0], "RUNNING")
+    expect.equal("past the start grace with no record of its own and no live launcher: no verdict",
+                 tl.gate_outcome({**g, "launched": now - tl.START_GRACE_S - 60}, now)[0], "NONE")
+    expect.equal("... and the previous launch's record counts for the launch that made it",
+                 tl.gate_outcome({**g, "launched": now - 960}, now)[0], "NONE")
+    run(2, now - 10, "RED — 3 failed [Unit]")
+    expect.equal("this launch's RED record is RED", tl.gate_outcome(g, now)[0], "RED")
+    run(3, now - 5, "GREEN — 72000 passed")
+    expect.equal("this launch's newest record decides: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
+    expect.equal("a record of another head is not this train's",
+                 tl.gate_outcome({**g, "head": "0" * 40, "launched": now - tl.START_GRACE_S - 60}, now)[0], "NONE")
+
+
 def case_110_the_landing_lane_tick_steps_the_trains_after_its_stops(expect):
     d = scratch_dir("train-lane-tick-")
     cdir = d / "coord"
@@ -256,7 +286,7 @@ def case_110_the_landing_lane_tick_steps_the_trains_after_its_stops(expect):
     expect.equal("every tick steps the train lane", calls, [cdir])
     land_lane.tick(cdir, d, survey=survey, say=said.append, trains=lambda c, r, s: 1 / 0)
     expect("a failed step is said, and the tick goes on", any("train lane: the step failed (ZeroDivisionError" in s for s in said), said)
-    (cdir / "STOP").write_text("", encoding="utf-8")
+    (cdir / "STOP").write_text("", encoding="utf-8", newline="\n")
     land_lane.tick(cdir, d, survey=survey, say=said.append, trains=lambda c, r, s: calls.append(c))
     expect.equal("under a stop the train lane is not stepped (a running gate finishes)", calls, [cdir])
 
@@ -288,7 +318,7 @@ def case_120_drift_every_command_a_loop_refusal_names_is_started_by_the_loop(exp
     real = inspect.getsource(tl.real_effects) + inspect.getsource(tl.launch_detached_gate)
     expect("the loop's own effects run the commands: the gate, the release, the record",
            all(k in real for k in ("build-local.ps1 -Priority BelowNormal", "launch=launch_detached_gate",
-                                   "train.release_train(", "landing_measure.record_train(", "train.build(")))
+                                   "train.release_train(", "train.record_outcome(", "train.build(")))
     tick_src = inspect.getsource(land_lane.tick)
     expect("the landing lane's tick steps the train lane after its stops and before its landings",
            tick_src.index("if why:") < tick_src.index("step_trains(") < tick_src.index("candidates("))
