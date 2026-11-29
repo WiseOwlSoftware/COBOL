@@ -2269,17 +2269,17 @@ joined the table the same way, which is the table doing its job: a tenth format 
   figures were read for ellipses — the §2023:13.16.2 data description entry, the §2023:13.15.2 report group description entry,
   the §2023:13.4.5.2 file description entry, the §2023:13.4.6.2 SD entry, the §2023:12.4.5.1 file control entry and the
   §2023:12.3.7.2 SPECIAL-NAMES paragraph — and classifies each grammar alternative of the list as once-only, as an element
-  that DOES repeat (`ClauseList.Repeatable`: the file control entry's ALTERNATE RECORD KEY and collating-sequence
+  that DOES repeat (`ClauseFigure.Repeatable`: the file control entry's ALTERNATE RECORD KEY and collating-sequence
   clauses, the declined validation clauses, the SPECIAL-NAMES clauses with an ellipsis) or as no element of the figure
-  at all (`ClauseList.NotInFigure`: an error production, another edition's clause or paragraph, which that edition's
+  at all (`ClauseFigure.NotInFigure`: an error production, another edition's clause or paragraph, which that edition's
   gate refuses; kb/Work PB5171); `ClosedFormatPass.VisitChildren` counts every clause list's
-  elements against it and reports COBOL2423 through the one `UnrepeatedElements` reader the RD entry already uses (a row whose figure sits in choice indicators, `ClauseList.ChoiceIndicators`, reports COBOL2104 through `ChoiceIndicators.AtMostOnce` instead: one rule, one code).
+  elements against it and reports COBOL2423 through the one `UnrepeatedElements` reader the RD entry already uses (a row whose figure sits in choice indicators, `ClauseFigure.ChoiceIndicators`, reports COBOL2104 through `ChoiceIndicators.AtMostOnce` instead: one rule, one code).
   `ClauseCardinalityDriftTests` makes the table total: every closed format is a row or a reviewed exemption
   (I-O-CONTROL repeats its elements, SOURCE-COMPUTER holds one), so a new
   closed format cannot arrive without its figure being read for ellipses.
 - **And the ORDER half (kb/Work PB1508).** §2023:5.2.1: the elements of a general format "shall be written in the
   compilation group in the sequence given in the general format, unless otherwise specified by the rules of that
-  format". Every row DECIDES its order through `ClauseList.Sequence`: null where a syntax rule frees it (§2023:13.16.3 SR4,
+  format". Every row DECIDES its order through `ClauseFigure.Sequence`: null where a syntax rule frees it (§2023:13.16.3 SR4,
   §2023:13.15.3 SR2, §2023:13.4.5.3 SR2, §2023:12.4.5.2 SR1) or where the order is an open analysis (the 2002+ SPECIAL-NAMES
   paragraph, kb/Work PB1578), else every element of the figure in printed sequence, a repeatable one ranked like a
   once-only one (kb/Work PB5171) — the §2023:11.9.2 OPTIONS
@@ -2296,13 +2296,21 @@ joined the table the same way, which is the table doing its job: a tenth format 
   (the X3.23-1985 Identification Division format, §1985:VI.3.2.1.1; `docs/VERSION_CHANGE_REFERENCE.md` row 7.10)
   and leaves OPTIONS (a 2002 introduction) and REMARKS (the COBOL-74 carryover) uncounted; from 2002 the §2023:11.2.1
   figure ranks OPTIONS alone and the removed comment paragraphs are the removal gate's. A diagnostic names the
-  figure's authority (`ClauseList.Format`: "ISO §2023:11.2.1" or "ANSI X3.23-1985"), and the drift test holds every
-  figure of the chain to the row's obligations. **The OBJECT-COMPUTER paragraph is a row of this table (kb/Work
+  format by its edition's own subclause (`ClauseList.Format`, a `GeneralFormat`: `ISO §2023:11.2.1` from 2002,
+  `§1985:VI.3.2.1` at 85), and the drift test holds every figure of the chain to the row's obligations. **One general
+  format, one name (kb/Work PB6452).** `Frontend/Cst/GeneralFormat.cs` holds each closed general format once: its 2023
+  subclause, the 1985 subclauses that print it (one per I-O module where each module prints its own), its subject, its
+  noun ("clause" or "paragraph") and its format label, and the one citation `CitationIn(edition)`. The three tables
+  that screen a closed format (`ClauseCardinalities` for counts and order, `ClosedFormats` for the words it does not
+  print, `ParagraphPeriods` for its periods) reference it and keep only their own deltas, so a repeated clause, an
+  unrecognized one and a misplaced period of the same entry cite the same subclause; its private constructor keeps
+  every format in `GeneralFormat.All`, and `GeneralFormatDriftTests` holds every row to that list and each shared key
+  to one format. **The OBJECT-COMPUTER paragraph is a row of this table (kb/Work
   PB3133), and the table is the ONE reader of its counts** — the binder used to count PROGRAM COLLATING SEQUENCE and
   CHARACTER CLASSIFICATION itself (COBOL1652, deleted) while `ClauseCardinalityDriftTests` exempted the list, so the
   1985 figure's cardinality and order had no reader at all. From 2002 the §2023:12.3.6.2 figure encloses the two clauses in
   choice indicators within brackets (rendered from the printed page): §2023:5.2.6.4 admits each alternative at most once, in
-  any order (`Sequence` null), and a repeat is COBOL2104 (`ClauseList.ChoiceIndicators`: ClosedFormatPass reports it through `ChoiceIndicators.AtMostOnce`, the one reader of §2023:5.2.6.4, never as a bracket without an ellipsis). Below 2002 the COBOL-85 figure ranks MEMORY SIZE,
+  any order (`Sequence` null), and a repeat is COBOL2104 (`ClauseFigure.ChoiceIndicators`: ClosedFormatPass reports it through `ChoiceIndicators.AtMostOnce`, the one reader of §2023:5.2.6.4, never as a bracket without an ellipsis). Below 2002 the COBOL-85 figure ranks MEMORY SIZE,
   PROGRAM COLLATING SEQUENCE and SEGMENT-LIMIT once each in that sequence (quoted: §1985:VI.4.4.2 and the composite
   language skeleton of Section V print each clause in its own bracket with no ellipsis, VCR row 7.7); CHARACTER CLASSIFICATION (a 2002 introduction) and
   the 1985 clauses at 2002+ are the removal and introduction gates', so each figure leaves them uncounted. The OPTIONS
