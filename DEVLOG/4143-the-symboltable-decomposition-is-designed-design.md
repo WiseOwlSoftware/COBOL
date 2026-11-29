@@ -1,4 +1,4 @@
-## The SymbolTable decomposition is designed: DESIGN-architecture-review §8.3 (10), thirteen steps (kb/Work PB6476)
+## Entry 4143 — 2026-11-29 11:53 PST — The SymbolTable decomposition is designed: DESIGN-architecture-review §8.3 (10), thirteen steps (kb/Work PB6476)
 
 `SymbolTable` is one partial class of 5,927 lines in the 36 files of `src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/`
 (`wc -l` at main 94837ef50e). Listing step 6b gathered every name table into it after R1 was approved, so §8.3 had no entry
@@ -49,3 +49,4 @@ listing step 6b) and row 9 names it; §8.5 says why an identification's answer i
 
 **Checks:** `work.py check`, `audit_code_citations.py --check`, `audit_doc_citations.py --check`, `doc_audits.py --check`,
 `line_endings.py --check` and `rename_retired_names.py --check`, each run at this commit's tree (verdicts in the commit message).
+
