@@ -35,3 +35,11 @@ reader, no hot path. `orient.py`'s `_MODS` is in the public skill submodule, so 
 Verdict lines: `=== SELF-TESTS: GREEN — 11 ran in 32s ...`; RepoDrift filtered `Passed! - Failed: 0, Passed: 37` and
 `Passed: 12`; `=== BUILD TARGETS: GREEN ...`; `=== INERT LANE CHECK: GREEN ...`; semgrep verify `PASS`; `work.py check`
 `5446 work items, all well-formed`.
+
+**Train red, fixed (wave 20262199 A).** Train 20261129T072145Z's gate failed fast on LINE ENDINGS: the case file's
+planted-JSON write (`test_vocabulary.py:26`, `write_text(..., encoding="utf-8")`) did not state `newline=`, so on Windows
+it writes CRLF (kb/Work PB3029). It now states `newline="\n"`. The first branch never ran that audit, because the gate
+stopped every other audit at the first red (PB3061). So this re-run took the whole `gate_audits.AUDITS` list, 35 audits,
+on the cherry-picked tree. All 35 are GREEN, including `=== LINE ENDINGS: CLEAN — 55941 tracked text files ...` and
+`=== SELF-TESTS: GREEN — 239 ran in 176s`. FLEET PRACTICES was GREEN once the worktree's `tools/claude-skills`
+submodule was checked out. RepoDrift filtered: `Passed! - Failed: 0, Passed: 49`.
