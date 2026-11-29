@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Common;         // CobolLiteral — the ONE literal
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;  // BoundUnit / OoClassUnit — the bound model (P6)
 using WiseOwl.Cobol.Compiler.Binding.Passes; // GroupBindContext — this pass is the manifest's NAMED terminal pass (P6 Step 4)
-using WiseOwl.Cobol.Compiler.Binding.Procedure;   // ConditionBinder.MapOperator — the ONE relational-operator fold (the START KEY gate)
+using WiseOwl.Cobol.Compiler.Binding.Procedure;   // Segmentation, StatementPosition, ProcedureNameShape, ProcedureReach
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog / EditionDiagnostic / EditionCodes / EditionSeverity(Policy) — the §2023:8.9 funnel
 using WiseOwl.Cobol.Frontend.Cst;            // SetToStatementCst — the one reading of SET Format 7's spelling (kb/Work PB4231)
@@ -3454,15 +3454,16 @@ internal sealed class VersionConformancePass
         /// operators LESS, NOT GREATER, or LESS OR EQUAL in the START statement are dependent on the capabilities of
         /// the processor"</c> OK) binds that set to READ … PREVIOUS as ONE reverse-access capability — the
         /// capability <see cref="VisitReadDirection"/> gates at 2002. The operator is folded by
-        /// <see cref="ConditionBinder.MapOperator"/>, the fold the binder gives the same START
-        /// (<c>KeyedIoBinder</c>), so "reverse" is decided once: <c>&lt;</c> and <c>&lt;=</c> are exactly GR9 b)'s
-        /// LESS / NOT GREATER / LESS OR EQUAL, and NOT LESS (<c>&gt;=</c>) stays in the COBOL-85 forward set. On
+        /// <see cref="RelationalOperators.Of"/>, the fold the binder gives the same START
+        /// (<c>KeyedIoBinder</c>), so "reverse" is decided once: <see cref="RelationalOperator.Less"/> and
+        /// <see cref="RelationalOperator.LessOrEqual"/> are exactly GR9 b)'s LESS / NOT GREATER / LESS OR EQUAL, and
+        /// NOT LESS (<see cref="RelationalOperator.GreaterOrEqual"/>) stays in the COBOL-85 forward set. On
         /// the parse arm, like its two START siblings, because the operator is a PARSE fact: an ill-organized or
         /// unbindable START still names the edition of what it wrote.</summary>
         public override object? VisitStartKeyPhrase(CobolParserCore.StartKeyPhraseContext ctx)
         {
             var op = ctx.comparisonOperator();
-            if (ConditionBinder.MapOperator(op.GetText()) is "<" or "<=")
+            if (RelationalOperators.Of(op) is RelationalOperator.Less or RelationalOperator.LessOrEqual)
                 _p.Check(Constructs.StartReverseOperators2002,
                     "START … KEY " + string.Join(" ", op.children.Select(t => t.GetText())));
             return base.VisitChildren(ctx);
