@@ -637,9 +637,9 @@ names as they are at the time the test runs):
 | 4 | `frontend.parse` | `WiseOwl.Cobol.Frontend.Parsing` (the generated parser's too, through `AntlrNamespace`; `.Generated` absorbed, R0-0222, PB2245), `WiseOwl.Cobol.Frontend.Cst`, `WiseOwl.Cobol.Frontend.Expressions` | the compilation stage's syntax: lexer, parser, parse tree, compile-time expressions (§2023:7.1) |
 | 5 | `frontend.preprocessor` | `WiseOwl.Cobol.Frontend.Preprocessor` | the text manipulation stage (§2023:7.1) |
 | 6 | `frontend.pipeline` | `WiseOwl.Cobol.Frontend` | the front-end orchestrator |
-| 7 | `compiler.model` | `WiseOwl.Cobol.Compiler.Binding.Model` | the compile-time facts: items, places, files, options, the symbol table, the bound unit; after §8.3 (1) and (4), `DataBindResult` and `PlaceBuilder` |
+| 7 | `compiler.model` | `WiseOwl.Cobol.Compiler.Binding.Model` | the compile-time facts: items, places, files, options, the bound unit; after §8.3 (1) and (4), `DataBindResult` and `PlaceBuilder` |
 | 8 | `compiler.bound` | `WiseOwl.Cobol.Compiler.Binding.Bound` | the bound tree (the seven `[BoundNode]` roots and their leaves) |
-| 9 | `compiler.binding` | `WiseOwl.Cobol.Compiler.Binding`, `.Binding.Procedure`, `.Binding.Procedure.Verbs`, `.Binding.Passes`, `.Binding.Repository`, `.Binding.Validation`, `WiseOwl.Cobol.Compiler.Oo` | data and procedure binding (§2023:10.3's source units; §13, §14) |
+| 9 | `compiler.binding` | `WiseOwl.Cobol.Compiler.Binding`, `.Binding.Procedure`, `.Binding.Procedure.Verbs`, `.Binding.Passes`, `.Binding.Repository`, `.Binding.Validation`, `WiseOwl.Cobol.Compiler.Oo` | data and procedure binding (§2023:10.3's source units; §13, §14); the symbol table (`Binding/SymbolTable/`, which declares `WiseOwl.Cobol.Compiler.Binding` since listing step 6b; §8.3 (10) makes its folder and namespace `.Binding.NameTables`, in this layer) |
 | 10 | `compiler.validation` | `WiseOwl.Cobol.Compiler.Validation` | the post-bind passes and the one edition gate |
 | 11 | `compiler.codegen` | `WiseOwl.Cobol.Compiler.CodeGen`, `.CodeGen.DataDivision`, `.CodeGen.Emit`, `.CodeGen.Roslyn`, `.CodeGen.Verbs` | the backends behind `ICodeGenBackend` (§2023:14.1's statements rendered) |
 | 12 | `compiler.pipeline` | `WiseOwl.Cobol.Compiler` (root: `CompilerDriver`; `BinderDriver` and `BackendFactory` after §8.3) | the driver, a composition root |
@@ -1145,7 +1145,7 @@ concerns and the member-name subjects, its `measure` the sizes and fan), the res
 members and partials, the target types are named, and the seam each exposes is named. That is all this section holds.
 The order of extraction and what blocks each one are register content: each candidate is one Extract note
 (PB2296–PB2347, `census_ids:` naming its finding), and the note carries its sites, its measures, its order code and
-its `blocked_by`. Where this section designs an extraction ORDER (the nine entries below), the candidate's note is
+its `blocked_by`. Where this section designs an extraction ORDER (the ten entries below), the candidate's note is
 step 1 and every later step is its own note, blocked by the step before it, because `plan_wave.py` groups NOTES
 (`plan_wave.py:217-221`): one note is one wave, so a decomposition the planner must run as eleven waves is eleven
 notes. The steps, their sites and their blockers are records in the targets file and the notes it renders
@@ -1813,6 +1813,161 @@ grouping its members by runtime namespace inside the one type is enough to make 
 not change (`CobolDec`, `CobolEdit`, `CobolDate`) does not (the notes carry the blockers). The chain edits `RuntimeApi.cs`
 and the binding and code-generation files that call it (the note carries the count), so it is not a leaf: it is B.
 
+**(10) `WiseOwl.Cobol.Compiler.Binding.SymbolTable`** — no candidate of the R0 record: listing step 6b gathered every name table
+into it after R1 was approved (`DESIGN-listing.md` section 6.7.1), and the R2 review found it (kb/Work PB6258, PB6291, PB6274,
+PB6275, PB6278, PB6368; the R2 pin's census names it R0-0003, a different record's id from (3)'s). **Designed 2026-11-29 (kb/Work
+PB6476, the decision record); nothing below is built except PB6278.** Its notes are R2 findings and hand-filed step notes, not
+records of the targets file, so `file_census_notes.py --rerender` does not own them.
+*Responsibilities, from the partials and the members.* One `partial class` in the files of `Binding/SymbolTable/`, which declare
+`namespace WiseOwl.Cobol.Compiler.Binding`. Seven things live in it:
+- **The compilation group's tier**, one object per group and no member of an element's table: the object-class-names and
+  interface-names with their import and their answers (`SymbolTable.ClassNames`), the REPOSITORY scope of one source element read
+  from the parse tree (`SymbolTable.RepositoryScope`), the function units by word (`SymbolTable.UnitNames`), the
+  parameterized-definition tier (`SymbolTable.ExpansionNames`, `SymbolTable.FormalSubstitution`), the entries and the occurrence
+  ledger (`SymbolTable.EntryStore`, `SymbolTable.Entry`), and the per-source-element census of "Within a source element, a given
+  user-defined word may be used as only one type of user-defined word" (§2023:8.3.2.2; `SymbolTable.UserWordCensus`).
+- **Comparisons of written names that read no table**: CORRESPONDING pairing (`SymbolTable.CorrespondingMembers`,
+  `SymbolTable.NamesakeCounts`), the LINKAGE helpers (`SymbolTable.AddressedNames`, `SymbolTable.AddressedBy`,
+  `SymbolTable.RedefinedAmong`, `SymbolTable.IsRedefinedAmong`, `SymbolTable.NeedsQualificationAmong`), the END-marker checks
+  (`SymbolTable.EndMarkerAgrees`, `SymbolTable.EndMarkerNamesAny`) and the constant reader that walks the parse tree before any
+  table exists (`SymbolTable.IdentifyConstantBeforeBind`). They are members only because the ownership rule admits a name
+  comparison nowhere else.
+- **A pass that reports**: `SymbolTable.ResolveProgramPrototypes` and `SymbolTable.ResolveFunctionPrototypes` take the unit, the
+  `RepositoryResolver` and the `ElementBinders`, resolve every specifier and report REPO-1 and COBOL2969;
+  `SymbolTable.RepeatedRepositorySpecification` reports the §2023:12.3.8.3 SR1 difference ("all the specifications for that name
+  shall be identical").
+- **The element's tables, one name class per partial, each a set of fields on the one type**: configuration-section names (nine
+  classes, `SymbolTable.Configuration.cs`), cd-names, property specifiers, DEBUG-ITEM registers, procedure-names, program and
+  function specifiers with their prototypes, file-names with the record keys, report-names with the report section's entries, sum
+  counters and VARYING counters, constant-names (own, per method, inherited), type-names with the lapsed members, index-names,
+  CAPACITY registers, and the data-names, condition-names, screen-names and data entries with the qualification walk.
+- **The rules across classes**: the method tier's precedence (`SymbolTable.TryNearestTable` with `SymbolTable.MethodDeclaresWord`,
+  "the use of that word in this method refers to the declaration in this method", §2023:11.7.4 GR5; written again per class, PB6275),
+  the nearest-declaring narrowing (`SymbolTable.NearestDeclaring`), the one enumeration of the name set
+  (`SymbolTable.NearestInNameSet`, as built by PB6278) and the inherit and hide sweeps a contained element runs.
+- **The recording funnel**: `SymbolTable.Identify` (two overloads) and the typed data-name, condition-name, index-name, file and
+  report questions beside it, which record the occurrence and make the `IdentifiedName`.
+- **The declaration facts**: `SymbolTable.Declarations`, which answers only `DeclarationFact`.
+
+*The ownership unit is the namespace, and its name is `NameTables`.* `NameTableOwnershipDriftTests` rules (1), (2) and (5) define
+"inside the one store" as lexically inside the type, so a table, a `CobolName` or a name comparison can only be a member or a
+nested type of `SymbolTable`: the rule that keeps names in one place is also what makes the type grow. The unit becomes the
+namespace `WiseOwl.Cobol.Compiler.Binding.NameTables`, folder `Binding/NameTables/` (§8.2 rule 1): a type of that namespace may
+hold a name table, make a `CobolName` and compare names, and nothing outside it may. A type cannot be the unit, because every
+sibling table would then need a second rule to admit it; a folder path cannot, because §8.2 rule 1 already makes the folder and
+the namespace one fact. The folder cannot keep its name: a namespace `Binding.SymbolTable` beside the type `Binding.SymbolTable`
+makes every `SymbolTable` in `Binding` bind to the namespace (CS0118, kb/Work PB6368). The type keeps its name, which every
+caller and design document uses for the element's table; the folder takes the name of what it holds. `Symbols` is not
+used: `WiseOwl.Cobol.Compiler.Symbols` is the snapshot's layer (`compiler.symbols`), and a second `Symbols` segment under
+`Binding` would hide it from every partially qualified name there. The namespace joins `compiler.binding` (§8.1 row 9; the table
+reads the binder and the binder reads the table, which one layer permits).
+C# has no namespace-private access, so what the compiler enforced through `private` the drift rule enforces by symbol: rule (2)
+refuses, outside the namespace, a `CobolName` construction and any call that takes a `string` and gives a `CobolName`
+(`NameKeys.Key`, below); rule (1) refuses a name-keyed table; rule (5) classifies a name comparison.
+
+*Target types,* every one a top-level type of `Binding.NameTables` in a file of its own name (§8.2 rules 2 to 5; the `…Names`
+suffix is the house form the nested tables already use, and each name is the name class the standard gives):
+- *The keys.* `NameKeys` (static: `Key`, `WordOf`, the two `PositionOf`), the one maker of a `CobolName` from text.
+- *The group tier.* `ObjectClassNames` (was `ClassNames`: the SPECIAL-NAMES class-names are a different class, `NameClass.ClassName`,
+  and the two must not share a word), `RepositoryScope`, `FunctionUnitNames` (was `UnitNames`), `ExpansionNames` with
+  `FormalSubstitution`, `EntryStore` with `NameEntry` (was `Entry`) and `NameDeclaration<T>`, in one file (its `Occurrences`
+  partial folds in: one store, under the size bar), `UserWordCensus`, and `DeclarationRefusals` (the declaration funnel's
+  report-once sets, `SymbolTable.FirstRefusal`, with the `DeclarationRefusal` enum). `UserWordCensus.ConflictMessage` stays where it
+  is: two reporters word one conflict through it.
+- *The comparisons.* `CorrespondingMembers<T>`, `NamesakeCounts`, `LinkageNames` (static, with `AddressedNames`), `EndMarkerNames`
+  (static) and `PreBindConstants` (static). A static comparison whose subject has a table goes to that table's type
+  (`SymbolTable.DirectiveNamesFile` and `SymbolTable.DistinctFileNamesWritten` to `FileNames`, `SymbolTable.CdEntryNamesElsewhere` to
+  `CommunicationNames`, `SymbolTable.RepeatedIndexNames` and `SymbolTable.SpellsIndexName` to `IndexNames`,
+  `SymbolTable.NamesContainedProgramHolding` and `SymbolTable.IsRefusedFunctionReference` to `PrototypeNames`).
+- *The pass.* `RepositoryPrototypeBinder` (`Binding/`, beside `RepositoryResolver` and outside the namespace: it holds no table) resolves the specifiers
+  and reports; the store answers and never reports. It reads the specifiers the table declares, in declaration order, and hands
+  back each resolved prototype by its written word, which the table keys and joins to the specifier's entry. The SR1 comparison
+  stays a fact of the table (the first specification of a name); its report moves to the one member of the binder both callers ask.
+- *The element's handle on the group's entries.* `ElementEntries`: enter a declaration, the entry of a symbol, join a later answer,
+  record an occurrence (the four `SymbolTable.Record` overloads, `SymbolTable.RecordData`, `SymbolTable.OccurrenceOf`,
+  `SymbolTable.NoteRedefinesWritten`, `SymbolTable.RecordRedefinition`). Every class table is constructed over it, so no table
+  holds the `SymbolTable` to reach the entries.
+- *The class tables.* `ConfigurationNames` (the nine classes; today's private generic becomes `ConfigurationClassNames<T>`),
+  `CommunicationNames`, `PropertyNames`, `DebugRegisterNames`, `ProcedureNames` (today's private generic becomes
+  `ProcedureDefinitions<T>`; `ProcedureSite`, `ParagraphDefinition` and `ProcedureCandidates` beside it), `PrototypeNames` (program
+  and function specifiers, prototypes and containing definitions), `FileNames` (with the record-key names), `ReportNames` (with
+  `VaryingCounterNames`, `ReportSite` and `ReportCandidates<T>`), `ConstantNames` (the element's: today's private per-tier class
+  becomes `ConstantTier`), `TypeNames` (with the lapsed members), `IndexNames`, `CapacityRegisterNames`, `ConditionNames`,
+  `DataNames` (data-names, screen-names and the data entries) and `QualifierChains` (the one qualification walk the data-name,
+  condition-name and index-name candidates share). A table takes the binder's facts it reads as the value slices of (1)
+  (`ForestSlice`, the report, file and inherited slices) and the `Scope` as an argument; none takes the `DataBinder`.
+- *The method tier.* `TieredNames<T>` (PB6275): one keyed table with a method tier over an element tier and the one GR5 hide, which
+  the data-name, condition-name, type-name, index-name, CAPACITY-register and constant tables are built from. The class-specific
+  parts stay with their class (the lapsed type members, the index-name's data-name-wins rule).
+- *The name set.* `NameSet`: the one enumeration PB6278 built, as one ordered list of rows, a `NameSetClass` flag and the table
+  that answers `DeclarationFact?` for it in both views (as declared, and as a reference in a scope can name it). The arm order is
+  the list's order, written once. `Declarations` (top level, the same name) selects from it.
+- *What `SymbolTable` keeps.* The composition of the tables of one element, the recording funnel, and the sweeps that run over
+  several tables (`SymbolTable.InheritGlobalItem`, the inherit and hide-shadowed calls of a contained element). One file, no
+  nested type, no name-keyed field, no static member.
+
+*Typed identification is a token, not a union (PB6274).* `IdentifiedName.Symbol` is `object`, and the type each `NameClass`
+answers is a paragraph of its doc comment that every caller restates with `is` or `as`; an arm whose answer type changes still
+compiles, and its callers silently take their not-declared branch. The class a position asks for already fixes the answer's
+type, so the request carries it: `NameClassOf<T>`, one `static readonly` token per identifiable class in `NameClasses`
+(`NameClasses.Constant` is a `NameClassOf<ConstantDef>`, `NameClasses.File` a `NameClassOf<FileModel>`), and
+`SymbolTable.Identify<T>(written, NameClassOf<T>, report, …)` answers `IdentifiedName<T>?`, whose `Symbol` is a `T`. A token holds
+its `NameClass`, how its name is read (one word, or a reference rule's context) and its typed resolver, so `SymbolTable.SymbolNamed`,
+`SymbolTable.ReportSymbolNamed` and `SymbolTable.ConfigurationNamed`, the three `object`-returning switches, are gone: an arm of the
+wrong type does not compile, and a caller that asks one class and tests another type has nothing to test. The enum stays what
+the snapshot and the listing read (`compiler.symbols` names no binder type), and the token is the binder's.
+A union was the alternative PB6274 named. It is not taken, for three reasons. C# 15 unions are not adopted here: the owner
+approved `closed` and left unions "a later candidate only" (kb/Work PB6168, §8.5), so a union is an owner decision this design
+does not need. A union of every symbol kind would still be ONE answer type for every class, so the caller would still switch and
+the mismatch PB6274 describes would still compile. And a union boxes its case, on a path the listing budget already keeps
+unboxed (`SymbolTable.IdentifyIndexName`). The one class whose answer IS a sum, the procedure-name (a paragraph, a section, or the
+candidates of an ambiguous reference), gets a `closed` record of three cases, `ProcedureIdentification` (§8.5), which its one
+reader switches over with no default arm.
+
+*Seams:* `NameClassOf<T>` and `IdentifiedName<T>` (what a reference asks and is answered); `ElementEntries` (what a table enters
+and records through); `TieredNames<T>` (the method tier); `NameSet`'s row (what a class contributes to the cross-class ranking);
+`RepositoryPrototypeBinder` over `PrototypeNames`' declare-and-answer members. A new name class is then one table type, one token
+and one row, and each of the three is refused by a test when it is missing.
+
+*Order,* leaves first, the rename before the extractions and the two unifications before the tables they simplify. Each step is one
+note and one wave, proven by `python scripts/arch/compare_oracle.py` IDENTICAL against its base (§4.1): steps 1, 2, 5, 6 and 8 to
+13 move code and change no expression that reaches a bound node or a diagnostic; steps 3, 4 and 7 change how an answer is typed,
+found or reported, and the oracle's diagnostic stream, in order, is the proof that they did not change which. A difference is a
+`kind: defect` lead, never part of the wave. The fix-lane branches live on 2026-11-29 that touch these files land first (two of
+the files they change are `DeclarationFact.cs` and `SymbolTable.UserWordCensus.cs`), so each step is cut from the main of its day
+and its sites are re-read there.
+1. **PB6258** — the ownership unit (move and rename): the folder and the namespace, `NameTableShape` and the inside test read the
+   namespace, `architecture-edges.json` gains the namespace in `compiler.binding`; closes PB6368. Pinned by
+   `NameTableOwnershipDriftTests` (its planted compilation gains a sibling type that is admitted and an outside table that is
+   refused) and `ArchitectureEdgesDriftTests`.
+2. **PB6291** — `ObjectClassNames`, `RepositoryScope` and `NameKeys`. Pinned by rule (2)'s new arm and by the new
+   `NameTableCompositionDriftTests`, a ratchet over `SymbolTable`'s nested types, name-keyed fields and static members that every
+   later step lowers and none may raise.
+3. **PB6274** — typed identification. Pinned by the new `IdentificationAnswerDriftTests`: every `NameClass` member is the class of
+   exactly one token or is listed with the typed funnel that answers it, and no member of the namespace answers an `object`
+   symbol.
+4. **PB6275** — `TieredNames<T>`. Pinned by `NameTableCompositionDriftTests`: no type of the namespace but `TieredNames<T>`
+   reads a method tier or asks the GR5 hide.
+5. **PB6477** — the rest of the group tier (`EntryStore`, `FunctionUnitNames`, `ExpansionNames`, `UserWordCensus`,
+   `DeclarationRefusals`).
+6. **PB6478** — the comparisons (`CorrespondingMembers<T>`, `NamesakeCounts`, `LinkageNames`, `EndMarkerNames`, `PreBindConstants`).
+7. **PB6479** — `RepositoryPrototypeBinder`. Pinned by the new `NameTablesReportNothingDriftTests`: no type of the namespace calls a
+   diagnostic sink, classified where one still does.
+8. **PB6480** — `ElementEntries` and the leaf tables (`ConfigurationNames`, `CommunicationNames`, `PropertyNames`,
+   `DebugRegisterNames`).
+9. **PB6481** — `ProcedureNames`, `PrototypeNames`, `FileNames`.
+10. **PB6482** — `ReportNames`, `ConstantNames`.
+11. **PB6483** — `TypeNames`, `IndexNames`, `CapacityRegisterNames`.
+12. **PB6484** — `DataNames`, `ConditionNames`, `QualifierChains`.
+13. **PB6485** — `NameSet`'s rows and `Declarations`; the ratchet reaches zero. Pinned by `GlobalNameClassDriftTests` (every
+    `NameSetClass` flag has exactly one row) and rule (4).
+Steps 5, 6 and 8 to 12 are pinned by the ratchet of step 2 and by the drift tests that read the moved file today
+(`OoNameResolutionDriftTests`, `UserWordDeclarationDriftTests`, `DataBindStateBoundaryDriftTests`,
+`ProcedureNameUniquenessDriftTests`, `CapacityRegisterReferenceDriftTests`, `QualifiedNameClassDriftTests`,
+`ReferenceIdentificationDriftTests`, `GlobalNameClassDriftTests`), each moved to the new type in the step that moves its subject.
+PB6278 is not a step: it landed (wave 20262194) and step 13 keeps its one enumeration and its one tie rule.
+*Steps:* PB6258, PB6291, PB6274, PB6275, PB6477–PB6485.
+
 **The other 43**, from the same record (responsibilities from the finding's subjects and concerns; each row's note
 carries its order and blockers):
 
@@ -2045,6 +2200,14 @@ statement record gains an operand property, a hand switch misses it and `FUNCTIO
 PB26 again. So (b) is never hand-written: it stays generated from the type structure for every root,
 and `[BoundNode]` stays as the marker of the walk's roots (the partition `EcArgumentFunctionGateDriftTests:96-115`
 pins, `BoundNodeRootPartition_IsExplicit`), whatever mechanism dispatches over that root.
+
+**The answer of a name identification is typed by its request, not by a hierarchy (§8.3 (10), kb/Work PB6274).** The symbols a
+written name can denote (`ConstantDef`, `FileModel`, `ReportModel`, `ProgramPrototype`, a configuration-section definition, a
+candidate set, ...) share no base and are never dispatched over as one sum: a position asks ONE class and reads ONE type. So they
+are neither a `closed` hierarchy nor a union; the class token `NameClassOf<T>` carries the answer's type and `Identify<T>` returns
+it. The one sum among them is the procedure-name's answer (a paragraph, a section, or the candidates of an ambiguous reference),
+which becomes the `closed` record `ProcedureIdentification` with three cases, switched over by its one reader with no default
+arm. Designed, not built.
 
 **The mechanism: C# 15 `closed`, not unions (owner 2026-11-24, kb/Work PB6168).** C# 15 shipped two features for this:
 the `closed` class modifier and union types. `closed` fits these hierarchies, and the owner approved it after a
