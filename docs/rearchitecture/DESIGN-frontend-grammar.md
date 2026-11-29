@@ -460,11 +460,14 @@ kb/Work PB4284), and the word draws COBOL0901 as every other reserved header doe
 (`MOVE READ TO X`) is not this rule's: its error falls at the word and is still the strategy's own report.
 
 The user-word reading is decided on the TOKEN, before the parse that counts (`Parsing/ReservationGateRewriter`;
-its `ParseToFixpoint` is THE gate loop, and EVERY whole-group parse calls it — the greenfield
-`Frontend.LexAndParse` and the legacy differential oracle's `Compilation.LexAndParse` alike, because both parse
-this grammar and a front end that skips the loop can never read a gated word as a name; train 49 dropped PB655
-over exactly that third arm, and `ReservationGateParseEntryDriftTests` now fails on any source file that calls
-`compilationUnit()` without the loop). A parse pass that meets a gated word the compile edition leaves free
+its `ParseToFixpoint` is THE gate loop, and EVERY whole-group parse calls it — the group's own parse
+(`Frontend.LexAndParse`), its copies (`Frontend.ParseCopyOf`) and a recorded skeleton's re-parse
+(`FragmentParse.ParseUnit`) alike, because a front end that skips the loop can never read a gated word as a name; train 49
+dropped PB655 over exactly such an arm). Every round of the loop is the ONE whole-group pass, `CobolTokenStream.ParsePass`
+(kb/Work PB6253): which words a round frees depends on the offenders its error recovery reports, and when the skeleton's
+re-parse wrote its own pass under ANTLR's default strategy it could read the defining group's text another way.
+`ReservationGateParseEntryDriftTests` fails on any source file but `CobolTokenStream.cs` that calls `compilationUnit()`
+and on any caller of the pass but the loop; `GroupParseAgreementDriftTests` parses one group both ways. A parse pass that meets a gated word the compile edition leaves free
 (`userWordHere`) either in a `reservedGatedWord` user-word slot (or the computer-name system-name slot, which offers it only where the word is free, kb/Work PB5804), or as the offending token of a syntax error
 (the keyword reading failed, and the only other reading §2023:8.9 leaves is a user-defined word — this is how a name
 introduced in a slot that does not offer `reservedGatedWord`, an index-name or a SPECIAL-NAMES class-name,
