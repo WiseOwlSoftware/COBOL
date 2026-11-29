@@ -8,8 +8,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// ⛔ THE RULE THAT A REFERENCE IDENTIFIES ONE RESOURCE, IN THE EDITION IN FORCE (kb/Work PB4950): a message that says a
 /// reference identifies no resource, or the wrong kind of one, cites <see cref="Citation"/> and quotes <see cref="Quote"/>
 /// through <see cref="EditionInfo.Cite"/>, so a program compiled at <c>--std 85</c> reads the 1985 rule and one compiled
-/// later reads §2023:8.4.2.1. The ONE place the two wordings are written: every undefined-name, wrong-kind-of-name and
-/// unidentified-procedure message asks it.
+/// later reads its own edition's clause, §2002:8.4.1, §2014:8.4.1 or §2023:8.4.2.1, all three in the same words (kb/Work PB5978).
+/// The ONE place the two wordings are written: every undefined-name, wrong-kind-of-name and unidentified-procedure message asks it.
 /// <para>The 1985 rule is §1985:IV.4.3.8, Uniqueness of Reference: "In order to use a resource, a statement in a COBOL
 /// program must contain a reference which uniquely identifies that resource".</para>
 /// </summary>
@@ -17,7 +17,7 @@ internal static class UniqueReferenceRule
 {
     /// <summary>The rule's citation in the edition form, without the "ISO " lead-in.</summary>
     public static string Citation(this EditionInfo edition) =>
-        edition.Cite("§1985:IV.4.3.8", "§2023:8.4.2.1");
+        edition.Cite("§1985:IV.4.3.8", "§2023:8.4.2.1", y2002: "§2002:8.4.1", y2014: "§2014:8.4.1");
 
     /// <summary>The words the rule is quoted by. <paramref name="inOrderTo"/> selects the longer 2023 sentence that opens
     /// "In order to use a resource,".</summary>

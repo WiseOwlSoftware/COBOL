@@ -148,9 +148,9 @@ internal sealed class OdoResolvePass : IBindPass
                         ? $"'{writtenDep}' {declared.DeclaredAs(writtenDep, depName, binder.Edition.Edition)} ({binder.Edition.Edition.Quoted()})"
                         : dependingOperand.Qualifiers.Count > 0
                         ? "is not defined under the given qualifiers ("
-                          + binder.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2.1")
+                          + binder.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2.1", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")
                           + ": uniqueness shall be established through qualification)"
-                        : $"is not defined ({binder.Edition.Edition.CiteRule("§1985:VI.5.8", "§2023:13.18.38")} Format 2)") + via);
+                        : $"is not defined ({binder.Edition.Edition.CiteRule("§1985:VI.5.8", "§2023:13.18.38", y2002: "§2002:13.16.36", y2014: "§2014:13.18.38")} Format 2)") + via);
                 continue;
             }
             // The ambiguity (§2023:8.4.2.2.3 SR1) is a fact of the declaration too when every candidate lies inside the copy that
