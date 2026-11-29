@@ -39,6 +39,8 @@ namespace WiseOwl.Cobol.Cli;
 /// one (§1985:IV.7.1); off by default at the later editions, which leave it to the implementor (§2023:7.3.18.3 GR1).</param>
 /// <param name="Suppress">The warnings not reported (<c>--suppress</c>, repeatable; kb/Work PB2652, owner decision D20): each a code, a
 /// descriptor id or a family key (<see cref="WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression"/>). Null for none.</param>
+/// <param name="ConformanceChecking">Whether the compilation checks the conformance rules of ISO §2023:14.8.2, 14.8.3 and 9.3.8.2.3
+/// (<c>--conformance-checking on|off</c>; kb/Work PB6127, ISO §2023:4.2.2). Defaults to on.</param>
 internal sealed record CliOptions(
     string SourcePath,
     string? OutputPath,
@@ -56,4 +58,5 @@ internal sealed record CliOptions(
     IReadOnlyList<string>? ReferencePaths = null,
     bool RepositoryCheck = true,
     WiseOwl.Cobol.Listing.ListingRequest? Listing = null,
-    IReadOnlyList<string>? Suppress = null);
+    IReadOnlyList<string>? Suppress = null,
+    bool ConformanceChecking = true);
