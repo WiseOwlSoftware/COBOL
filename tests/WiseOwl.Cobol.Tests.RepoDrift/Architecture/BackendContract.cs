@@ -244,7 +244,7 @@ internal static class BackendContract
             "Model.DataItem.ExternalStorageName()", "Model.FileModel.ExternalAreaName()", "Model.FileModel.ExternalAreaPrefix",
             // an expansion's key and the labeled digests it is made of: compared for identity, written as attribute strings (kb/Work PB2104)
             "Model.ExpansionIdentity.Key", "Model.ExpansionIdentity.Parts",
-            "Model.StrongTypeModel.EssentialCharacteristicsKey()", "Model.StrongTypeModel.InvariantRecordText()",
+            "Model.StrongTypeModel.EssentialCharacteristicsKey()", "Model.StrongTypeModel.AnalyzedProfileKey()",
             "Model.StrongTypeModel.TypeIdentityKey()", "Model.StrongTypeModel+TypeRestriction.Key",
             "Model.StrongTypeModel.ElementaryLayoutKey()", "Model.DynamicLengthStructure.DefinitionKey",
             "Model.DynamicLengthStructure.KeyOf()", "Model.ObjectRefDescriptor.Identity",
