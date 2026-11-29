@@ -57,24 +57,15 @@ public sealed class ImplicitFormatOps : IEquatable<ImplicitFormatOps>
         var at = new SourceOrigin[ops.Count];
         for (int i = 0; i < ops.Count; i++) at[i] = origins[Math.Clamp(ops[i].Line, 1, origins.Count) - 1].Origin;
 
-        // The ops nest (every exception-checking PERFORM contributes a PUSH then a POP, in token order): pair each POP
-        // with its PUSH and keep the pair only when a written format directive of their one file lies between them.
+        // Keep a pair (ExceptionPerformDirectiveScope.Pairs) only when a written format directive of their one file lies
+        // between them.
         var keep = new bool[ops.Count];
-        var open = new Stack<int>();
-        for (int i = 0; i < ops.Count; i++)
+        foreach (var (push, pop) in ExceptionPerformDirectiveScope.Pairs(ops))
         {
-            if (ops[i].Kind == DirectiveStackKind.Push) { open.Push(i); continue; }
-            if (open.Count == 0)
-                throw new InvalidOperationException(
-                    "§2023:14.9.28.4 GR14 implicit POP ALL without its PUSH ALL — ExceptionPerformDirectiveScope emits them in pairs");
-            int push = open.Pop();
-            if (at[push].File == at[i].File && formats.TryGetValue(at[i].File, out var map)
-                && map.DirectiveLines.Any(d => d > at[push].Line && d < at[i].Line))
-                keep[push] = keep[i] = true;
+            if (at[push].File == at[pop].File && formats.TryGetValue(at[pop].File, out var map)
+                && map.DirectiveLines.Any(d => d > at[push].Line && d < at[pop].Line))
+                keep[push] = keep[pop] = true;
         }
-        if (open.Count > 0)
-            throw new InvalidOperationException(
-                "§2023:14.9.28.4 GR14 implicit PUSH ALL without its POP ALL — ExceptionPerformDirectiveScope emits them in pairs");
 
         var byFile = new Dictionary<string, List<DirectiveStackOp>>(StringComparer.Ordinal);
         for (int i = 0; i < ops.Count; i++)
