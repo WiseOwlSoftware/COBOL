@@ -90,6 +90,9 @@ internal static class BackendContract
         ]),
         new(NeutralKind.ClrName,
         [
+            // the generated operand walk's manifest: the field and property names of each walked node, read by its drift test only
+            // (BoundOperandWalkDriftTests, kb/Work PB6224)
+            "Bound.BoundOperandWalk.Manifest()",
             // where an expansion's types live and what this module calls them (kb/Work PB2104)
             "Model.ExpansionPlacement.ClrNamespace", "Model.ExpansionPlacement.FactoryTypeName", "Model.ExpansionPlacement.LocalFactoryName",
             "Model.ExpansionPlacement.LocalName", "Model.ExpansionPlacement.TypeName", "Model.ExpansionPlacements.ByName",
