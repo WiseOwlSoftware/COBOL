@@ -1,4 +1,4 @@
-## PB6170: one C# modifier vocabulary, by position, for every repository tool that reads C# by pattern
+## Entry 4136 — 2026-11-29 09:51 PST — PB6170: one C# modifier vocabulary, by position, for every repository tool that reads C# by pattern
 
 **The mechanism.** Six tools read C# declarations by regular expression or token set, and each wrote the words that may
 open a declaration by hand: ten copies (`code_location.MODIFIERS`/`LOCAL_MODIFIERS`, `drift_rules.TYPE_DECL`/`CLASS`/`_TYPE`
@@ -43,3 +43,4 @@ stopped every other audit at the first red (PB3061). So this re-run took the who
 on the cherry-picked tree. All 35 are GREEN, including `=== LINE ENDINGS: CLEAN — 55941 tracked text files ...` and
 `=== SELF-TESTS: GREEN — 239 ran in 176s`. FLEET PRACTICES was GREEN once the worktree's `tools/claude-skills`
 submodule was checked out. RepoDrift filtered: `Passed! - Failed: 0, Passed: 49`.
+
