@@ -1,4 +1,6 @@
-## PB6224/PB5957: BoundReferences reads the generated operand walk; its reflection walk is deleted
+## Entry 4118 — 2026-11-28 18:24 PST — PB6224/PB5957: BoundReferences reads the generated operand walk; its reflection walk is deleted; The census has no excluded role: a project outside census and reader is refused (PB2683)
+
+### PB6224/PB5957: BoundReferences reads the generated operand walk; its reflection walk is deleted
 
 **What.** `BoundVisitorGenerator` emits a third structural walk beside `StatementChildren`, `OwnValueParts` and `ValueChildren`:
 `BoundOperandWalk.Members`, the state of every node of the operand model, handed one value at a time to a policy with the type its
@@ -18,3 +20,27 @@ policy (PB5296), so the pairing test keeps asking the links, and the comments no
 **Proof.** The generator's earlier outputs are byte-identical (the emitted `BoundVisitors.g.cs` diffed before and after). New
 `BoundOperandWalkDriftTests` (4 facts) hold the generated walk to the runtime's own field names and order, read flags and reachable
 types. The section 4 oracle (`python scripts/arch/compare_oracle.py`, base 160c4134d602), at the code head 61829ca8ad39: `=== ARCH-ORACLE: IDENTICAL — 23782 cases (baseline 160c4134d602, new 61829ca8ad39) ===`. The first run differed in one case (`suite/85/pb4810-debug-explicit-references`: a USE FOR DEBUGGING fire for X OF G2 after MOVE CORRESPONDING), because `BoundCorresponding.ImplicitOperands` names its pair lists whole; the walk now offers each held list to the policy before its elements (`IBoundMemberVisitor.Enters`).
+
+### The census has no excluded role: a project outside census and reader is refused (PB2683)
+
+The architecture census's scope rule (`scripts/arch/census.py`, THE SCOPE RULE) had a third role, `excluded`, for the
+legacy `Legacy.*` engine, justified as "leaving it out changes no number about the product". That was false for
+reachability: census `79a4b6c58` counted members as used whose only callers were legacy (PB2194 found 187 dead
+`DiagnosticDescriptors` members where that census named 46). Re-probe: `git grep -n "Descriptors.CBL0901" 79a4b6c58`
+still shows the legacy-only caller; the current solution has no `Legacy.*` project, so the arm partitioned nothing.
+
+Fix: the arm is deleted from the script (`LEGACY_PREFIX`, the `excluded` key of `scope_of`) and from the Roslyn host
+(`CensusScope.Excluded`, `LoadedSolution.ExcludedRole` and its skip, the `OriginOf` comment). A project in neither role
+is now refused like any unclassified project. A new self-test arm plants `Legacy.Compiler` and requires the refusal,
+and `ArchCensusDriftTests` holds the arm by name.
+
+The note's other item, re-measuring open Delete notes pinned to `79a4b6c58`, found none: every pinned Delete note is
+landed or retired, and the open Delete notes (PB2290, PB6305, PB6344, PB6396) cite no ids from that census.
+
+Self-review: the sibling sweep (`git grep -n -i "excluded\|LEGACY_PREFIX"` over scripts, tools/ArchCensus and tests)
+found no other reader of the scope's `excluded` key; `member_index.py` calls `walk_scope` and reads only census and
+readers. The older records' `"excluded": []` stay as frozen evidence.
+
+Tests: `census.py --self-test` PASS (31 arms); `ArchCensus --self-test` PASS (5 arms); `ArchCensusDriftTests` Passed 5,
+Failed 0; `self_tests.py --only scripts/arch/census.py` and `--only scripts/arch/member_index.py` GREEN.
+
