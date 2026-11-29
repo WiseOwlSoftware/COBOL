@@ -1,0 +1,8 @@
+{
+ "rule-id": "2002-SR-13.16.61.2-9",
+ "rule-digest": "d80f18eae62d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindCondition",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr9-table-format-condition; conformance:cases/13.16-Data-description/pb5713-condition-name-table-value",
+ "notes": "§2002:13.16.61.2 SR9 forbids formats 1 and 2 in a condition-name entry. Format 1 (VALUE IS literal-1) is written exactly as a one-literal format 3, so the observable violation is format 2 (the table phrase, literal FROM (subscripts) [TO (subscripts)]); BindCondition refuses it COBOL7987 and binds no value (kb/Work PB5713: it used to bind a condition with no value, and SET TO TRUE crashed the emitter)."
+}
