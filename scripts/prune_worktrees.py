@@ -121,6 +121,11 @@ who acts next:
                    alone is not "its work landed": a MERGED branch whose tip is a commit of origin/main's own first-parent
                    line (cut from main a moment ago, or fast-forwarded to it: no commit of its own, `Row.on_main_line`)
                    carries no work, and stays IN FLIGHT while fresh (touched in the last --min-age minutes).
+  READY            its newest fix-lane report says READY and covers the tip (reports.Report.ready; kb/Work PB6357): the
+                   implementer's targeted tests and cheap audits passed, the whole-population gate has not run, and
+                   the branch waits for a TRAIN (scripts/orchestrator/train.py), which merges N such branches, gates them
+                   once, has them reviewed once and lands them once. A READY branch a train branch contains is IN FLIGHT,
+                   carried by it, and reads LANDED once the train has.
   DECISION         everything else: a person or the operator decides — land it (via a finisher when SPLIT), or ABANDON it
                    with the decision recorded in its kb/Work note — and then it is deleted. Each row prints its evidence.
 
@@ -205,7 +210,7 @@ METH = re.compile(r'^\+\s*(?:(?:public|internal|private|protected|static|sealed|
                   r'[\w<>\[\],.?()\s]+?\s+(\w+)\s*\(')
 TEST = re.compile(r'^\+\s*public (?:async )?(?:void|Task)\s+(\w+)\s*\(')
 LANDED_CONTENT = ('MERGED', 'LANDED')
-STATES = ('IN FLIGHT', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'ENQUEUED', 'NOT QUEUED', 'BOUNCED', 'LANDED',
+STATES = ('IN FLIGHT', 'READY', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'ENQUEUED', 'NOT QUEUED', 'BOUNCED', 'LANDED',
           'DECISION')
 LOCK_PID = re.compile(r'\(pid (\d+)\)')
 #: live_survey's default `prs`: read the pull requests here (a caller that already read them passes its read, None
@@ -889,6 +894,10 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
                       f'Review {rv.verdict} at {rv.sha[:12]}, but the branch is at {row.tip[:12] or "?"}')
         return 'WAITING FOR REVIEW', (f'{rep.name}: Status {rep.status}, {unreviewed}: one cobol-reviewer reviews it (the '
                                       'review skill\'s branch form, kb/Work PB3027)')
+    if row.content not in LANDED_CONTENT and rep and rep.ready and rep.head and row.report_since == [] and not rep.lead_terminal:
+        # THE TRAIN'S INPUT (kb/Work PB6357 item 1): an implementer's READY report covering the tip. It runs no
+        # whole-population gate and takes no review of its own; train.py gates it once with its siblings
+        return 'READY', f'{rep.name}: READY, waits for a train (train.py plan; kb/Work PB6357)'
     if fresh:
         return 'IN FLIGHT', touched
     return 'DECISION', evidence(row)
@@ -1103,7 +1112,7 @@ CARRIER_STATES = ('IN FLIGHT', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED
 #: still WAITING FOR REVIEW (no stamp, or a stamp at an older head), and a DECISION, whatever its report says or whether
 #: it has one (kb/Work PB3386). Every other state keeps its own lifecycle inside a carrier: a CLEAN stamp at the tip (WAITING TO LAND,
 #: STOPPED) or a pull request (ENQUEUED, BOUNCED) is that branch's own landing, which nothing postpones (kb/Work PB3381).
-CARRIED_STATES = ('DECISION', 'WAITING FOR REVIEW')
+CARRIED_STATES = ('DECISION', 'READY', 'WAITING FOR REVIEW')
 
 
 def contained(rows: list[Row], graph: Ancestry, reports: list[IndexedReport], work_dir: pathlib.Path | None) -> None:

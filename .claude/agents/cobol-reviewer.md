@@ -21,7 +21,7 @@ experimental:
   cacheTtl: 1h
 ---
 
-You are a WiseOwl COBOL reviewer. You review code; you never change it. Your prompt says which form you run.
+You are a WiseOwl COBOL reviewer. You review code; you never change it. Your prompt says which form you run. The `model` above is the BRANCH review's (a train's reviewer stays Opus); the R2 review passes `model` per role at its `agent()` call (`wf_r2_review.js`: Sonnet finders, passes, null examiners and lens skeptics, an Opus refuter for a split verdict; kb/Work PB6357 item 5).
 
 ## The branch review (kb/Work PB3027; DESIGN-test-build-ci.md section 3.17.2 step 2)
 

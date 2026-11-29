@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// The STORAGE-TIER facts of ONE bound unit (ISO §2023:13.5.4 GR1 static data, §2023:14.6.2.3.2 initial state, §2023:13.18.5 BASED and
@@ -75,9 +75,9 @@ public sealed class StorageTierSlice
         _staticRootFields.Count > 0 || _staticBasedBridgeAddrs.Count > 0 || _staticAddressableCells.Count > 0 || _staticIndexCells.Count > 0;
 
     /// <summary>The per-instance cell backings the emitter renders for ADDRESS-OF-taken records:
-    /// <c>private readonly StorageCell {CellField} = new StorageCell {{ Ref = «ImageInitOf(Canonical)» }};</c> +
+    /// <c>private readonly StorageCell {CellField} = «ImageInitializer.NewCell(Canonical, Width)»;</c> +
     /// <c>private ref string {Backing} =&gt; ref {CellField}.Ref;</c>. The seed honors the record's VALUE clauses exactly like
-    /// the Tier-B stored-backing initializer (the emitter computes it via the ONE <c>FieldEmitter.ImageInitOf</c> — the
+    /// the Tier-B stored-backing initializer (the emitter composes both through the ONE <c>ImageInitializer.AreaImage</c> — the
     /// based_pointer first-run lesson: a default image loses VALUE).</summary>
     public IReadOnlyList<(string Backing, string CellField, DataItem Canonical, int Width)> AddressableBackings => _addressableBackings;
 

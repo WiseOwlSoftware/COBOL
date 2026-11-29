@@ -319,8 +319,7 @@ public static partial class CobolIntrinsics
         if (n != 0) return;
         string why = $"FUNCTION {function} was evaluated over an EMPTY argument list — the evaluation of an ALL "
             + $"subscript shall result in at least one argument ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3")})";
-        Exceptions.ExceptionState.ArgumentError(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal)
-        throw new Exceptions.CobolFatalException("EC-ARGUMENT-FUNCTION", why);
+        throw Exceptions.ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal), else a stop that raises none (PB6298)
     }
 
     /// <summary>

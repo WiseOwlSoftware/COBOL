@@ -2,13 +2,13 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -71,12 +71,9 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </remarks>
 public static class SeparatorRule
 {
-    /// <summary>One violation: the token that carries it, its descriptor, and the message.</summary>
-    public readonly record struct Violation(IToken Token, DiagnosticDescriptor Descriptor, string Message);
-
     /// <summary>Every §2023:8.3.5 rule 2 / 3 / 5 violation in <paramref name="tokens"/> (all channels, in source order),
     /// judged against <paramref name="text"/>, the exact character sequence the tokens were lexed from.</summary>
-    public static IEnumerable<Violation> Violations(string text, IList<IToken> tokens, EditionInfo edition)
+    public static IEnumerable<ScreenViolation> Violations(string text, IList<IToken> tokens, EditionInfo edition)
     {
         int reportedCloseStop = -2;   // a literal's closing-delimiter violation already covers the boundary after it
         for (int i = 0; i < tokens.Count; i++)
@@ -199,9 +196,9 @@ public static class SeparatorRule
     /// rules refuse <c>-A</c> there as no literal, COBOL1902).</para>
     /// <para>Tokens are judged by their own source indices, so the tree may come from the unit's text or from a
     /// directive operand lexed apart (kb/Work PB1616) — each caller passes the text its tree was lexed from.</para></summary>
-    public static IReadOnlyList<Violation> ArithmeticOperatorViolations(string text, IParseTree tree, EditionInfo edition)
+    public static IReadOnlyList<ScreenViolation> ArithmeticOperatorViolations(string text, IParseTree tree, EditionInfo edition)
     {
-        List<Violation>? found = null;
+        List<ScreenViolation>? found = null;
         void Judge(IToken? op, string name, bool unary)
         {
             if (op is null || op.StartIndex < 0) return;   // a missing token of an error-recovered parse has no characters
@@ -250,10 +247,10 @@ public static class SeparatorRule
     /// special character word, so a reserved word (§1985:IV.4.2.2.1.3.1), and each of its tokens is judged like a word's. A left
     /// parenthesis stands in for the space only directly before a NOT (the determination D-85-OPERATOR-SPACING,
     /// <c>docs/conformance/3/</c>); on every other side of these operators it does not.</para></summary>
-    public static IReadOnlyList<Violation> ConditionOperatorViolations(string text, IParseTree tree, EditionInfo edition)
+    public static IReadOnlyList<ScreenViolation> ConditionOperatorViolations(string text, IParseTree tree, EditionInfo edition)
     {
         if (!edition.ConditionOperatorsNeedSeparatorSpaces) return [];
-        List<Violation>? found = null;
+        List<ScreenViolation>? found = null;
         void Judge(ITerminalNode word, string name, string clause, bool parenBefore = false)
         {
             var op = word.Symbol;

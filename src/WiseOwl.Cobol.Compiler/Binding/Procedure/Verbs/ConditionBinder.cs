@@ -1,19 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -300,7 +299,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         && c.Call.Args[1] is BoundNumericLiteral { Text: { } t }
         // THE ONE integer-literal reader (kb/Work PB1579): an int.TryParse read an 11-digit length as "runtime" and
         // the length-1 tests failed open; saturated, it is a static width that is not 1.
-        && WiseOwl.Cobol.Validation.IntegerOperandRules.TryHostValue(t, out int w) ? w : null;
+        && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(t, out int w) ? w : null;
 
     /// <summary>The COMPILE-TIME length of a boolean item operand, or null when it is a run-time quantity. A
     /// reference-modified operand is the §2023:8.4.3.3.4 GR5 unique data item of the SLICE's positions
@@ -827,10 +826,11 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (pc.POSITIVE() is not null || pc.NEGATIVE() is not null || pc.ZERO() is not null)
         {
             char kind = pc.POSITIVE() is not null ? 'P' : pc.NEGATIVE() is not null ? 'N' : 'Z';
-            // A numeric subject value is the sign test's operand as it stands; anything else is refused by the
+            // A data-item subject is screened by the ONE operand screen the written sign condition asks, and a computed
+            // numeric value is the sign test's operand as it stands (SignOperandOf); anything else is refused by the
             // ONE sign body's §2023:8.8.4.7.3 SR1 diagnostic, over the written node (a failing compile — no second
             // activation can run).
-            if (SignOperandOf(subj.Value) is not { } signExpr)
+            if (SignOperandOf(subj.Value, subj.Node) is not { } signExpr)
             {
                 // A boolean-expression selection subject (kb/Work PB1412) has no operand node: it is a boolean
                 // value, never the numeric operand §2023:8.8.4.7.3 SR1 admits, so the sign shape is refused by name.
@@ -905,7 +905,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.8.4.2.1's list of the simple conditions has no member that is a bare truth word — and they are
         // written only as an EVALUATE selection subject or selection object (§2023:14.9.13.3 SR7b; GR3 f), GR4 a) 4.).
         // EVALUATE decides its own TRUE/FALSE pairs by Table 15 and never binds one as a condition
-        // (EvaluateBinder.BindWhenItem), so a word that reaches here is in an IF, a PERFORM UNTIL, a SEARCH WHEN or
+        // (WhenPhraseBinder.BindWhenItem), so a word that reaches here is in an IF, a PERFORM UNTIL, a SEARCH WHEN or
         // an operand of NOT / AND / OR / XOR, where the standard has no meaning for it (kb/Work PB1668).
         return Refused($"condition '{ReportTruthWordAsCondition(p.booleanLiteral())}'");
     }
@@ -1740,7 +1740,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>The operand each implementor's intermediate result item stands for (§2023:14.9.13.4 GR3's EVALUATE subject
-    /// value — <c>EvaluateBinder.BindSubjectValue</c>), keyed by the intermediate operand INSTANCE the statement's
+    /// value — <c>EvaluateSubjectBinder.BindSubjectValue</c>), keyed by the intermediate operand INSTANCE the statement's
     /// pairs all share. ⛔ THE §2023:8.8.4.2 OPERAND RULES ARE ABOUT THE OPERAND THE PROGRAMMER WROTE, the principle
     /// <c>SendingValueTemp.Materialize</c> states for its own store: re-running them against the intermediate judges a
     /// description the implementor chose. An index-name subject's intermediate is a numeric item, so without this
@@ -1759,10 +1759,39 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The numeric expression an already-bound selection-subject VALUE supplies as a sign-condition
     /// operand (§2023:8.8.4.7.3 SR1 — "any single numeric data item … or any form of arithmetic expression"), or null
-    /// when the value is not numeric (the caller then takes the SR1 diagnostic path).</summary>
-    private static BoundExpr? SignOperandOf(BoundOperand value) => value switch
+    /// when the value has no such operand (the caller then takes the SR1 diagnostic path). ⛔ A DATA ITEM IS JUDGED BY
+    /// THE ONE OPERAND SCREEN the written <c>IF X IS POSITIVE</c> asks (<see cref="ExpressionBinder.ScreenPlaceOperand"/>),
+    /// over the operand AS WRITTEN (<see cref="Written"/> — an intermediate result item is the implementor's device,
+    /// kb/Work PB1468), never by the item's declared category alone: a reference-modified numeric subject is class
+    /// alphanumeric (§2023:8.4.3.3.4 GR6) and an index data item is no arithmetic operand (§2023:13.18.60.3 SR10), and
+    /// the category test accepted both (kb/Work PB6329).</summary>
+    private BoundExpr? SignOperandOf(BoundOperand value, Core.ValueOperandContext? node)
     {
-        BoundFieldOperand { Place: var p } when p.Item.OperandPic?.Category is PicCategory.Numeric => new BoundNumRef(p),
+        // An INDEX-NAME subject (§2023:13.18.38.3 SR7): the written IF IX IS POSITIVE refuses it as an arithmetic
+        // operand, so the splice does too, through the same screen (kb/Work PB6329, review R1-1). The subject is the
+        // written operand itself on the single-use path, or the operand an intermediate stands for (Written) when
+        // §2023:14.9.13.4 GR3 materialized one (two or more uses, or one use in a later arm).
+        var writtenValue = value is BoundFieldOperand fv ? Written(fv) : value;
+        if (writtenValue is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleDataReference(node?.arithmeticExpression()) is { } ixRef)
+        {
+            using var __ = ctx.Edition.At(node);
+            var screenedIx = host.Expr.ScreenIndexNameSignOperand(ix, ixRef);
+            return value is BoundFieldOperand ixField ? new BoundNumRef(ixField.Place) : screenedIx;
+        }
+        if (value is not BoundFieldOperand field) return SignOperandOfComputed(value);
+        if (Written(field) is not BoundFieldOperand written)
+            // The intermediate of a computed or boolean subject: the written expression's own operands were screened
+            // when it was bound, and only a numeric intermediate is a sign operand (a boolean one has none).
+            return field.Place.Item.OperandPic?.Category is PicCategory.Numeric ? new BoundNumRef(field.Place) : null;
+        using var _ = ctx.Edition.At(node);
+        var screened = host.Expr.ScreenPlaceOperand(written.Place);
+        return screened is BoundNumRef ? new BoundNumRef(field.Place) : screened;
+    }
+
+    /// <summary>The expression a computed selection-subject value supplies as a sign operand: its own, unless it is a
+    /// function result of a non-numeric category.</summary>
+    private static BoundExpr? SignOperandOfComputed(BoundOperand value) => value switch
+    {
         BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } => null,
         BoundComputedOperand c => c.Expr,
         _ => null,
@@ -1848,7 +1877,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Bind a <c>valueOperand</c> as a comparison operand: the ONE body of <see cref="ComparisonOperand"/>,
-    /// the boolean-alt unwrap path, and EVALUATE's subject and object operands (<c>EvaluateBinder.BindValueOperand</c>,
+    /// the boolean-alt unwrap path, and EVALUATE's subject and object operands (<c>EvaluateOperands.BindValueOperand</c>,
     /// whose pair §2023:14.9.13.4 GR4a.6 "is considered to be a conditional expression" of the form
     /// <c>selection-subject = selection-object</c>). The EVALUATE binder used to keep an
     /// arm-for-arm copy of this dispatch (kb/Work PB224 aligned its order by hand); kb/Work PB1935 found both copies

@@ -1,23 +1,21 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;                // ParserRuleContext — the source-element walk
-using WiseOwl.Cobol.Binding;              // FlagState / PictureAnalyzer / EditionContext
-using WiseOwl.Cobol.Binding.Bound;        // BoundDeclarative (a unit's or method's USE declaratives)
-using WiseOwl.Cobol.Binding.Model;        // Usage / PicCategory / PicInfo
-using WiseOwl.Cobol.Binding.Passes;       // GroupBindContext
+using WiseOwl.Cobol.Compiler.Binding;              // FlagState / PictureAnalyzer / EditionContext
+using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundDeclarative (a unit's or method's USE declaratives)
+using WiseOwl.Cobol.Compiler.Binding.Model;        // Usage / PicCategory / PicInfo
+using WiseOwl.Cobol.Compiler.Binding.Passes;       // GroupBindContext
 using WiseOwl.Cobol.Compiler.Oo;          // OoSymbolOrigin (a method symbol's origin)
-using WiseOwl.Cobol.Common;               // CobolLiteral (the one literal decoder)
+using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral (the one literal decoder)
 using WiseOwl.Cobol.Editions;             // IDiagnosticSink / EditionDiagnostic / EditionSeverity
 using WiseOwl.Cobol.Editions.Diagnostics; // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Cst;         // DataReferenceCst.Register / SpecialRegister
-using WiseOwl.Cobol.Frontend.Generated;   // CobolParserCore / CobolParserCoreBaseVisitor
-using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore / CobolParserCoreBaseVisitor
 using WiseOwl.Cobol.Frontend.Preprocessor;// FlagDirective / FlagOption / FlagOptions / FlagDirectiveLine
 using WiseOwl.Cobol.Runtime.IO;           // FileOpenMode (the USE-declarative open-mode ordinal, I-O-DECLARATIVE)
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Symbols;                // NameClass (the symbol table's lookup)
 
-namespace WiseOwl.Cobol.Validation;
+namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// The migration-flagging pass (ISO §2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14) — a sibling to
@@ -275,6 +273,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     {
         NoteActivation();
         FlagFunctionCall85(ctx);
+        FlagNativeArithmeticFunction(ctx);
         return base.VisitChildren(ctx);
     }
 
@@ -534,7 +533,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// files, then its containers' GLOBAL ones, nearest first: the table's file-name rule), or null. A probe: the binder
     /// identified and reported the same reference where it bound its statement.</summary>
     private FileModel? FileByName(CobolParserCore.FileNameContext? name)
-        => name is null ? null : _currentData?.Symbols.Identify(name, NameClass.File, report: false)?.Symbol as FileModel;
+        => name is null ? null : _currentData?.Symbols.IdentifyFile(name, report: false);
 
     /// <summary>The <see cref="FileModel"/> a WRITE/REWRITE targets: the explicit <c>FILE file-name</c> when written,
     /// else the file whose record descriptions include the record the <paramref name="record"/> reference RESOLVES to
@@ -554,7 +553,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     public override object? VisitTerminateStatement(CobolParserCore.TerminateStatementContext ctx)
     {
         foreach (var report in ctx.reportName())
-            if (_currentData?.Symbols.Identify(report, NameClass.Report, report: false)?.Symbol is ReportModel { HasVarying: true })
+            if (_currentData?.Symbols.IdentifyReport(report, report: false) is { HasVarying: true })
             {
                 Flag(FlagOption.Flag02TerminateWithVarying, ctx.Start.Line,
                     "the TERMINATE of a report whose description contains a VARYING clause");

@@ -1,15 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Oo;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -149,7 +149,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // internal REDEFINES, variable length) — is carried: the temp clones the full description, every operand
         // chokepoint maps the read to a BoundFieldOperand (category drives MOVE Table-16 legality, relation class
         // dispatch, DISPLAY rendering, the boolean-expression channel and the LENGTH fold), and the CALL-ABI
-        // RETURNING delivery (CallEmitter.CrossingOf / CobolArgAdapt.StoreReturn) places the value by the
+        // RETURNING delivery (ActivationCrossing.Of / CobolArgAdapt.StoreReturn) places the value by the
         // receiver's own crossing form. A list of "named residues" stood here until PB1419 and refused whole
         // categories of legal source as COBOL1510; the CALL path the activation shares had long since
         // learned every one of them.
@@ -188,7 +188,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // PIC 9(4) BY REFERENCE formal and an OBJECT REFERENCE C1 ONLY argument reached an OBJECT REFERENCE C1
         // formal with no diagnostic. §2023:14.8.3 needs no screen here: the result temporary IS a clone of the
         // RETURNING item (GR1), so the returning pair conforms by construction.
-        var site = new ActivationSite($"FUNCTION {name.ToUpperInvariant()}", "§2023:8.4.3.2.3 SR13",
+        var site = new ActivationSite($"FUNCTION {name.ToUpperInvariant()}",
+            ctx.Edition.Edition.Cite("§2002:8.4.2.2.2 SR11", "§2023:8.4.3.2.3 SR13", y2002: "§2002:8.4.2.2.2 SR11", y2014: "§2014:8.4.2.2.2 SR13"),
             DiagnosticCatalog.FunctionArgumentConformance);
         var callArgs = new List<BoundCallArg>(operands.Count);
         for (int i = 0; i < operands.Count; i++)

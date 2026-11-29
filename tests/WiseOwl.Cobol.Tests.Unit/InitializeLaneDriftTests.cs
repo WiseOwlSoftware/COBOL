@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>ALL TO VALUE THEN TO DEFAULT</c> wrote SPACES over the values the statement exists to restore. A THIRD
 /// carrier would repeat that exactly, and nothing would fail.</para>
 /// <para><b>2. The action vocabulary.</b> <c>InitializeEmitter.EmitAction</c> switches over
-/// <see cref="T:WiseOwl.Cobol.Binding.Bound.InitializeAction"/> with NO default arm — an action the binder composes
+/// <see cref="T:WiseOwl.Cobol.Compiler.Binding.Bound.InitializeAction"/> with NO default arm — an action the binder composes
 /// and the emitter does not know is dropped WITHOUT a diagnostic, and the store the standard requires simply
 /// never happens. The vocabulary grew (PB393's loop, PB418's per-occurrence select) and will grow again.</para>
 /// </summary>
@@ -31,6 +31,9 @@ public sealed class InitializeLaneDriftTests
 {
     private static readonly string BinderPath =
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "InitializeBinder.cs");
+
+    private static readonly string ReplacingBinderPath =
+        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ReplacingPhraseBinder.cs");
 
     private static readonly string BoundPath =
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "BoundInitialize.cs");
@@ -105,7 +108,7 @@ public sealed class InitializeLaneDriftTests
         {
             string before = code[Math.Max(0, site.Index - 400)..site.Index];
             Assert.True(before.Contains("ScreenImplicitSet(", StringComparison.Ordinal),
-                "an InitializeSetFrom is constructed without SetBinder.ScreenImplicitSet in the same expression: the implicit "
+                "an InitializeSetFrom is constructed without SetPointerBinder.ScreenImplicitSet in the same expression: the implicit "
                 + "SET of §2023:14.9.20.4 GR4 must be held to its receiver's §2023:14.9.39.3 SR12/SR19/SR20/SR22 rules (kb/Work PB3817).");
         }
     }
@@ -183,11 +186,11 @@ public sealed class InitializeLaneDriftTests
 
         Assert.Equal(printed.OrderBy(x => x, StringComparer.Ordinal).ToList(), GrammarCategoryWords());
 
-        var members = Enum.GetValues<WiseOwl.Cobol.Binding.Bound.InitializeCategory>();
+        var members = Enum.GetValues<WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategory>();
         Assert.Equal(printed.Length, members.Length);
         Assert.Equal(
             printed.OrderBy(x => x, StringComparer.Ordinal).ToList(),
-            members.Select(WiseOwl.Cobol.Binding.Bound.InitializeCategories.Spelling)
+            members.Select(WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategories.Spelling)
                 .OrderBy(x => x, StringComparer.Ordinal).ToList());
 
         // InitializeCategorySet is a bitmask over the ordinals; more than 31 members would silently drop one.
@@ -318,14 +321,15 @@ public sealed class InitializeLaneDriftTests
     /// which is exactly what happened while INITIALIZE was not among <c>MoveTable16.Refusal</c>'s call sites and
     /// <c>InitializeEmitter</c> synthesised its <c>BoundMove</c> past <c>MoveBinder</c> entirely.</summary>
     [Fact]
-    public void InitializeBinder_AsksTheOneMoveValidityScreen()
+    public void TheReplacingPhraseBinder_AsksTheOneMoveValidityScreen()
     {
-        string code = CodeOf(BinderPath);
+        // The REPLACING phrase is ReplacingPhraseBinder's since kb/Work PB2344; SR4 is a rule of that phrase.
+        string code = CodeOf(ReplacingBinderPath);
         // kb/Work PB878: the WHOLE chain (SR2, SR6-SR8, SR9, SR10) through the one composite entry — never a
         // hand composition of the per-rule readers, which is how SR9 went unasked here.
         foreach (string member in new[] { "MoveTable16.Validity", "MoveTable16.SenderClassRefusal" })
             Assert.True(code.Contains(member, StringComparison.Ordinal),
-                $"InitializeBinder no longer calls {member}. ISO §2023:14.9.20.3 SR4 makes the validity of the "
+                $"ReplacingPhraseBinder no longer calls {member}. ISO §2023:14.9.20.3 SR4 makes the validity of the "
                 + "implicit MOVE a condition on the REPLACING phrase, and MoveTable16 is the ONE place that "
                 + "answers it — for MOVE, for the INVOKE argument crossing (§2023:14.8.2.3.3 rule 2d) and for this.");
     }
@@ -340,12 +344,12 @@ public sealed class InitializeLaneDriftTests
     [Fact]
     public void EveryCategoryName_IsScreenedByExactlyOneHalfOfSyntaxRule4()
     {
-        foreach (var cat in WiseOwl.Cobol.Binding.Bound.InitializeCategories.All)
+        foreach (var cat in WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategories.All)
         {
-            bool set = WiseOwl.Cobol.Binding.Bound.InitializeCategories.IsSetForm(cat);
-            bool move = WiseOwl.Cobol.Binding.Bound.InitializeCategories.Table16Receiver(cat) is not null;
+            bool set = WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategories.IsSetForm(cat);
+            bool move = WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategories.Table16Receiver(cat) is not null;
             Assert.True(set ^ move,
-                $"category-name {WiseOwl.Cobol.Binding.Bound.InitializeCategories.Spelling(cat)} is "
+                $"category-name {WiseOwl.Cobol.Compiler.Binding.Bound.InitializeCategories.Spelling(cat)} is "
                 + (set ? "BOTH a SET-form category and carries a Table-16 receiving position — two halves of "
                        + "ISO §2023:14.9.20.3 SR4 would screen the same REPLACING pair"
                        : "screened by NEITHER half of ISO §2023:14.9.20.3 SR4: it is not one of GR4's five SET-form "

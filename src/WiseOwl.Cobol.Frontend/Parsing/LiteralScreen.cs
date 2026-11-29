@@ -2,12 +2,11 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;              // CobolLiteral — the ONE literal codec and its shape rules
+using WiseOwl.Cobol.Frontend.Common;              // CobolLiteral — the ONE literal codec and its shape rules; ExpansionToken — the one token-to-cursor rule, the expansion region included
 using WiseOwl.Cobol.Editions;             // Constructs, ConstructRegistry — the literal-format edition gates
 using WiseOwl.Cobol.Editions.Diagnostics; // DiagnosticCatalog
-using WiseOwl.Cobol.Frontend.Common;      // ExpansionToken — the one token-to-cursor rule, the expansion region included
 using WiseOwl.Cobol.Frontend.Expressions; // ArithmeticFormationRules — the ONE §2023:8.3.3.3.2 rule-2 contiguity test
-using WiseOwl.Cobol.Frontend.Generated;   // CobolParserCore contexts of the signed literal slots
+using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore contexts of the signed literal slots
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -224,20 +223,20 @@ public static class LiteralScreen
     /// the parse fails, and a unit whose parse fails is never bound, so the bind-time walk would not see the one literal
     /// that explains the failure. <c>Frontend</c> asks it of the unit's token stream beside the other post-lex rules
     /// (<c>SeparatorRule</c>, <c>PictureSeparatorPeriodRule</c>), and the conditional-compilation stage of each directive
-    /// fragment's tree (<see cref="ReportUnterminated(IParseTree, EditionInfo, Action{IToken, DiagnosticDescriptor, string})"/>), whose
+    /// fragment's tree (<see cref="ReportUnterminated(IParseTree, EditionInfo, Action{ScreenViolation})"/>), whose
     /// lexing is apart from the unit's. <see cref="CobolLiteral.SyntaxViolation"/> never sees one: an open literal is no
     /// well-formed literal, so it has no content for the §2023:8.3.3 rules to judge and no format to gate.</para>
     /// <para>A token on the <c>ABSENT_DEBUG_LINE</c> channel belongs to a debugging line that is a comment (kb/Work
     /// PB1705), and one of an embedded precompiler block's text is another language (kb/Work PB4341), so neither is a
     /// literal (<see cref="ProgramText"/>).</para></summary>
-    public static bool ReportUnterminated(IEnumerable<IToken> tokens, EditionInfo edition, Action<IToken, DiagnosticDescriptor, string> report)
+    public static bool ReportUnterminated(IEnumerable<IToken> tokens, EditionInfo edition, Action<ScreenViolation> report)
     {
         bool clean = true;
         foreach (var t in tokens)
         {
             if (!ProgramText.Holds(t) || !LiteralTokens.Types.Contains(t.Type)
                 || !CobolLiteral.IsUnterminated(t.Text)) continue;
-            report(t, DiagnosticCatalog.LiteralUnterminated, UnterminatedMessage(t.Text, edition));
+            report(new(t, DiagnosticCatalog.LiteralUnterminated, UnterminatedMessage(t.Text, edition)));
             clean = false;
         }
         return clean;
@@ -274,9 +273,9 @@ public static class LiteralScreen
         + "terminated by a floating continuation indicator\" (in fixed form, §2023:6.3.5 1) also admits a hyphen in the indicator "
         + "area of the next line)";
 
-    /// <summary><see cref="ReportUnterminated(IEnumerable{IToken}, EditionInfo, Action{IToken, DiagnosticDescriptor, string})"/> over
+    /// <summary><see cref="ReportUnterminated(IEnumerable{IToken}, EditionInfo, Action{ScreenViolation})"/> over
     /// every token of a parsed compiler-directive fragment — the tokens the fragment's own lexing produced.</summary>
-    public static bool ReportUnterminated(IParseTree tree, EditionInfo edition, Action<IToken, DiagnosticDescriptor, string> report) =>
+    public static bool ReportUnterminated(IParseTree tree, EditionInfo edition, Action<ScreenViolation> report) =>
         ReportUnterminated(Tokens(tree), edition, report);
 
     private static readonly char[] Quotes = ['"', '\''];

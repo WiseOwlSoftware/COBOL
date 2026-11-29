@@ -3,7 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 
@@ -12,7 +12,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <summary>
 /// ANTLR4 error listener that feeds syntax errors into a <see cref="DiagnosticBag"/>.
 /// Extracts [COBOLxxxx] diagnostic codes from messages produced by CobolErrorStrategy
-/// and caps total errors at <see cref="MaxErrors"/> to prevent cascading noise. Given the compilation's
+/// and caps the parse's errors at <see cref="MaxErrors"/> to prevent cascading noise. The token screens report through its
+/// typed entry, <see cref="Report(ScreenViolation)"/>, located the same way. Given the compilation's
 /// <see cref="IMarginRCutLocator"/> it also names the margin-R cut that may be why a syntax error stands where it does
 /// (<see cref="NoteMarginRCut"/>, kb/Work PB2555).
 /// </summary>
@@ -21,8 +22,8 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
     : BaseErrorListener
 {
     /// <summary>
-    /// Maximum number of parse errors to report per file.
-    /// After this limit, additional errors are silently dropped.
+    /// Maximum number of parse errors (<see cref="SyntaxError"/>) to report per file.
+    /// After this limit, additional parse errors are silently dropped.
     /// </summary>
     public const int MaxErrors = 20;
 
@@ -39,6 +40,13 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
     /// many syntax errors stand beside it (kb/Work PB2555).</summary>
     private readonly HashSet<(string File, int Line)> _cutNoted = [];
 
+    /// <summary>A syntax error of the parse. ⛔ THE CODE IS THE STRATEGY'S (kb/Work PB693, PB4132): <c>CobolErrorStrategy</c>
+    /// reaches a listener only through the message of ANTLR's <c>NotifyErrorListeners</c>, so it writes its diagnosis's code
+    /// as a <c>[COBOLxxxx]</c> prefix, read off here; a message without one is the generic COBOL0001. The §2023:8.9 arm, a
+    /// syntax error on a reserved reservation-gated word written where a user-defined word stands (COBOL0901), is decided
+    /// where every other diagnosis of the token is ranked (CobolErrorStrategy.ReservedWordUse), so a misplaced keyword's own
+    /// diagnosis, a stray END-DISPLAY's COBOL0306, is never overwritten after the fact here. The parse's errors are capped
+    /// at <see cref="MaxErrors"/>, the cascade one fault starts.</summary>
     public override void SyntaxError(
         TextWriter output,
         IRecognizer recognizer,
@@ -51,11 +59,6 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
         if (_errorCount >= MaxErrors)
             return;
 
-        // Extract the [COBOLxxxx] code prefix from the message if present. ⛔ THE CODE IS THE STRATEGY'S (kb/Work PB693,
-        // PB4132). The §2023:8.9 arm, a syntax error on a reserved reservation-gated word written where a user-defined word
-        // stands (COBOL0901), is decided where every other diagnosis of the token is ranked
-        // (CobolErrorStrategy.ReservedWordUse), so a misplaced keyword's own diagnosis, a stray END-DISPLAY's COBOL0306,
-        // is never overwritten after the fact here.
         string code = Diagnostics.DiagnosticDescriptors.COBOL0001.Code;
         string message = msg;
         if (msg.StartsWith('['))
@@ -74,19 +77,31 @@ public sealed class CobolErrorListener(DiagnosticBag diagnostics, string sourceP
             return;
 
         _errorCount++;
+        Report(recognizer, offendingSymbol, line, charPositionInLine, code, message);
+    }
 
+    /// <summary>⛔ ONE VIOLATION A TOKEN SCREEN FOUND, REPORTED AS AN ERROR AT ITS TOKEN (kb/Work PB6254): located, spanned
+    /// and explained exactly as a syntax error is, its code taken from its descriptor. A screen's violations are each a
+    /// rule of their own, not the cascade of one fault, so <see cref="MaxErrors"/> does not cap them.</summary>
+    public void Report(ScreenViolation violation)
+        => Report(null, violation.Token, violation.Token.Line, violation.Token.Column, violation.Descriptor.Code, violation.Message);
+
+    /// <summary>Report <paramref name="message"/> under <paramref name="code"/> at <paramref name="offending"/>, after the
+    /// notes that may explain it.</summary>
+    private void Report(IRecognizer? recognizer, IToken? offending, int line, int charPositionInLine, string code, string message)
+    {
         // ANTLR's `line` and `charPositionInLine` count the RESULTANT text (after the reference-format conversion,
         // COPY, REPLACE and continuation joins). The map names the file, physical line AND column the user edits (a
         // copybook's own path and line for an error inside copied text — kb/Work PB82; the column of the physical
         // line, not of the program-text area the fixed-form conversion kept — kb/Work PB1688, PB1801).
         var location = lineMap?.Locate(line, charPositionInLine, sourcePath)
                        ?? new SourceOrigin(sourcePath, line).ToLocation(charPositionInLine);
-        var span = new TextSpan(offendingSymbol?.StartIndex ?? 0,
-            offendingSymbol?.StopIndex ?? 0);
+        var span = new TextSpan(offending?.StartIndex ?? 0,
+            offending?.StopIndex ?? 0);
         // ⛔ A CAUSE READS BEFORE ITS EFFECT (kb/Work PB4131): the cut precedes the error it may explain.
-        NoteMarginRCut(recognizer, offendingSymbol, location);
-        NoteWithdrawnWord(recognizer, offendingSymbol, location);
-        NoteDirectingStatementSynonym(recognizer, offendingSymbol, location);
+        NoteMarginRCut(recognizer, offending, location);
+        NoteWithdrawnWord(recognizer, offending, location);
+        NoteDirectingStatementSynonym(recognizer, offending, location);
         diagnostics.ReportError(code, message, location, span);
     }
 

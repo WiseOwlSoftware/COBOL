@@ -1,11 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
 /// <summary>
 /// The Roslyn backend's sole renderer of a <see cref="Place"/> lvalue to C# read/write text
@@ -68,7 +71,7 @@ internal static class PlaceRenderer
         GroupImagePlace g => GroupImageAs(g.Inner, AccessDir.Sending, "reference modification of group"),
         // A BIT GROUP reference-modified in BIT POSITIONS (ISO §2023:8.4.3.3.4 GR5a; §2023:8.4.3.3.3 SR1's last sentence;
         // §2023:13.18.29.4 GR1b's as-if PICTURE 1(m)) — kb/Work PB173. AsBits() is the generated unpacked boolean
-        // string (GroupImageCodec.EmitBitMethods, already emitted for every bit group); the RefModPlace above
+        // string (BitImageCodec.EmitBitMethods, already emitted for every bit group); the RefModPlace above
         // then slices IT, so GR5a's units are structural rather than a per-site adjustment. ⛔ THROUGH THE ONE
         // BIT READER, which carries §2023:13.18.38.4 GR8a's current-extent arm exactly as the GroupImagePlace arm
         // above does — the capability guard the image twin also carries is UNREACHABLE here and deliberately
@@ -376,7 +379,7 @@ internal static class PlaceRenderer
     // Unreachable: every concrete Place subtype has an explicit arm above (there is no Place.Read()/Write() to fall
     // back to since the structural-Place migration completed). A new subtype without an arm trips this at run time.
     private static System.InvalidOperationException Unhandled(Place p) =>
-        new($"CodeGen.PlaceRenderer has no arm for Place subtype '{p.GetType().Name}'");
+        new($"CodeGen.Roslyn.PlaceRenderer has no arm for Place subtype '{p.GetType().Name}'");
 
     /// <summary>The counter a sum counter place addresses, for the read and the write alike (kb/Work PB1271): its id,
     /// or — for an occurrence of a REPEATING entry's counter — the family's first id, the extent of each OCCURS level

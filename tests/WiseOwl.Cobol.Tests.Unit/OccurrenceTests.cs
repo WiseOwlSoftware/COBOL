@@ -164,7 +164,7 @@ public sealed class OccurrenceTests
         for (int i = 0; i < 20; i++) pow20 *= 10;
         Occurrence back = CobolPosition<PositionUse.RefMod>.Read((UInt128)3402823669209384634UL * pow20, Profile(39, 20));
         Assert.Equal(3402823669209384634L, back.Value);
-        Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException>(
+        Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException>(
             () => CobolPosition<PositionUse.RefMod>.Read(UInt128.MaxValue, Profile(39, 2)));
     }
 
@@ -203,11 +203,11 @@ public sealed class OccurrenceTests
     public void RefModRaise_NamesTheExactPositions()
     {
         Occurrence wide = CobolPosition<PositionUse.RefMod>.Read(I("100000000000000000001"), Profile(21, 0));
-        string read = Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException>(() => CobolString.RefMod("ABCDE", wide, 1)).Message;
+        string read = Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException>(() => CobolString.RefMod("ABCDE", wide, 1)).Message;
         Assert.Contains("(100000000000000000001:1) out of range for a 5-position item", read);
-        string write = Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException>(() => CobolString.SpliceInto("ABCDE", 1, wide, "z")).Message;
+        string write = Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException>(() => CobolString.SpliceInto("ABCDE", 1, wide, "z")).Message;
         Assert.Contains("(1:100000000000000000001) out of range for a 5-position receiver", write);
-        string address = Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException>(
+        string address = Assert.Throws<WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException>(
             () => CobolString.RefModStartOffset(wide, CobolString.OmittedRefModLength, 5)).Message;
         Assert.Contains("(100000000000000000001:) out of range for a 5-position item", address);
         Assert.Equal("BC", CobolString.RefMod("ABCDE", 2, 2));

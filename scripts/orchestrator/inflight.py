@@ -418,6 +418,16 @@ def hold(mine: Claim, theirs: Claim) -> str | None:
     return None
 
 
+def file_hold(mine: Claim, theirs: Claim) -> str | None:
+    """THE rule by which RUNNING work holds a group (owner 2026-11-28, kb/Work PB6357 item 2, superseding the member
+    rule of `hold` for running work): the first shared FILE, whatever the members, because two in-flight groups are
+    never on one file. An empty claim shares nothing. `make_dispatch_specs.py` refuses the same overlap against the
+    dispatch ledger (dispatch_ledger.in_flight_overlaps), so a group the planner plans is a group that renders. `hold`
+    stays the rule of the member split of one oversize union within a wave (check_practices.py) and of the landing check."""
+    shared = sorted(mine.files & theirs.files)
+    return shared[0] if shared else None
+
+
 def collision_hits(mine: Claim, busy: Mapping[str, Claim],
                    rule: Callable[[Claim, Claim], str | None] = collision) -> list[tuple[str, str]]:
     """The in-flight owners a group meets, each with what they share, as (owner, hit), by one meeting rule (`collision`,

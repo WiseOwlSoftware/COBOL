@@ -1,12 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.CodeGen;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol;
+namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
 /// Drives the WiseOwl COBOL compile pipeline end-to-end: COBOL source → typed-native C# → a runnable .NET assembly.
@@ -23,8 +22,8 @@ public static class CompilerDriver
     /// (<see cref="Editions.EditionInfo"/>; kb/Work PB2619). REQUIRED: the driver has no default edition of its own. The
     /// command line builds it with <see cref="Editions.EditionInfo.Of(int, bool)"/> from <c>--std</c> (defaulting to
     /// <see cref="Editions.EditionInfo.Latest"/>, owner decision DEVLOG 519; docs/VERSION_TEST_MATRIX_DESIGN.md §10 #2) and
-    /// <c>--permissive</c>, so a year outside <see cref="Editions.EditionInfo.All"/> is refused at the composition root and is
-    /// unrepresentable here. Permissive accepts constructs the targeted edition REMOVED, emitting a warning and the
+    /// <c>--permissive</c>. A year outside <see cref="Editions.EditionInfo.All"/> is unrepresentable (the type's one constructor
+    /// is behind <c>Of</c>), and a <c>default(EditionInfo)</c> is refused when the options are made (kb/Work PB6082). Permissive accepts constructs the targeted edition REMOVED, emitting a warning and the
     /// pre-removal semantics (the documented migration mode, VERSION_TEST_MATRIX_DESIGN §10 #1); strict (the default for every
     /// named <c>--std</c>) rejects them. Introduction gating is unaffected.</param>
     /// <param name="CopyPaths">Directories searched for COPY copybooks, in order.</param>
@@ -49,8 +48,8 @@ public static class CompilerDriver
     /// COBOL2894 warning. Orthogonal to <paramref name="Edition"/>.</param>
     /// <param name="NumericDisplay">The form DISPLAY gives a numeric operand (CLI <c>--numeric-display</c>; kb/Work
     /// PB3505, owner decision PB3467). ISO §2023:14.9.11.4 GR1 leaves the device conversion to the implementor (Annex A.1
-    /// item 56): the default is <see cref="Binding.NumericDisplayForm.Decimal"/> (the decimal point and a leading
-    /// sign, GnuCOBOL 3.2.0's default form) and <see cref="Binding.NumericDisplayForm.Digits"/> keeps the digit image.
+    /// item 56): the default is <see cref="Binding.Model.NumericDisplayForm.Decimal"/> (the decimal point and a leading
+    /// sign, GnuCOBOL 3.2.0's default form) and <see cref="Binding.Model.NumericDisplayForm.Digits"/> keeps the digit image.
     /// Orthogonal to <paramref name="Edition"/>: every edition grants the same latitude.</param>
     /// <param name="RepositoryUpdate">Whether the compilation updates the external repository (CLI
     /// <c>--repository-update on|off</c>, default on; ISO §2023:8.13: "The implementor shall provide a mechanism that allows the
@@ -85,7 +84,7 @@ public static class CompilerDriver
         SignEncoding SignEncoding = SignEncoding.Ibm,
         Frontend.Preprocessor.InitialReferenceFormat SourceFormat = Frontend.Preprocessor.InitialReferenceFormat.Fixed,
         bool FlagExtensions = false,
-        Binding.NumericDisplayForm NumericDisplay = Binding.NumericDisplayForm.Decimal,
+        Binding.Model.NumericDisplayForm NumericDisplay = Binding.Model.NumericDisplayForm.Decimal,
         bool RepositoryUpdate = true,
         IReadOnlyList<string>? RepositoryPaths = null,
         IReadOnlyList<string>? ReferencePaths = null,
@@ -93,6 +92,13 @@ public static class CompilerDriver
         WiseOwl.Cobol.Listing.ListingRequest? Listing = null,
         IReadOnlyList<string>? Suppress = null)
     {
+        /// <summary>The edition, refused at the composition root when it names none (kb/Work PB6082): a
+        /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
+        /// compilation reads it, since <see cref="Editions.EditionInfo.Of(int, bool)"/> re-reads its year.</summary>
+        public Editions.EditionInfo Edition { get; init => field = Named(value); } = Named(Edition);
+
+        private static Editions.EditionInfo Named(Editions.EditionInfo edition) => Editions.EditionInfo.Of(edition.Year, edition.Permissive);
+
         /// <summary>The identity this compilation's one class or interface PUBLISHES as an expansion of a parameterized definition: set by
         /// the compilation of an expansion's own assembly (<see cref="ExpansionAssemblies"/>, DESIGN-external-repository §10.5), whose source
         /// is the expansion's text and so cannot state the specifier that asked for it. Null for every compilation a user asks for.</summary>
@@ -192,13 +198,13 @@ public static class CompilerDriver
         // each file it lists by its digest, so only a compilation that writes one hashes what it reads.
         if (options.Listing is not { } request) return CompileCore(options, new Frontend.CompilationInputs(), listing: null);
         var inputs = new Frontend.CompilationInputs { DigestsFiles = true };
-        var facts = new WiseOwl.Cobol.Listing.Building.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
-            options.Edition, Binding.Procedure.IntrinsicBinder.CompileClock,
+        var facts = new WiseOwl.Cobol.Compiler.Listing.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
+            options.Edition, Binding.Procedure.Verbs.IntrinsicBinder.CompileClock,
             request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options) ? OptionsSectionBuilder.Build(options) : []);
         var result = CompileCore(options, inputs, facts);
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list (DESIGN-listing.md section 4.6)
         facts.DepositDiagnostics(result.Diagnostics);   // every return carries them (DESIGN-listing.md section 6.3)
-        if (WiseOwl.Cobol.Listing.Building.ListingWriter.Write(facts, ListingOutcomeOf(result.Status)) is not { } written) return result;
+        if (WiseOwl.Cobol.Compiler.Listing.ListingWriter.Write(facts, ListingOutcomeOf(result.Status)) is not { } written) return result;
         return result with
         {
             Listing = written.Document,
@@ -250,7 +256,7 @@ public static class CompilerDriver
     /// <summary>The compilation itself, every return point of it; <paramref name="listing"/> collects the listing's facts, or is
     /// null when none is asked for.</summary>
     private static Result CompileCore(Options options, Frontend.CompilationInputs inputs,
-        WiseOwl.Cobol.Listing.Building.ListingFacts? listing)
+        WiseOwl.Cobol.Compiler.Listing.ListingFacts? listing)
     {
         if (!inputs.FileExists(options.SourcePath))
             return new Result(Outcome.SourceNotFound, "", null, [$"source file not found: {options.SourcePath}"], [])
@@ -313,9 +319,9 @@ public static class CompilerDriver
             // kb/Work PB4721: the screens of the bind skip a word or literal the client wrote into this expansion's text.
             ClientWritten = options.ClientWritten,
             // DESIGN-listing.md section 9: the bind finishes the symbol table only for a listing that reads it.
-            RecordsSymbols = listing is not null && WiseOwl.Cobol.Listing.Building.ListingFacts.ReadsSymbols(listing.Request),
-            RecordsNames = listing is not null && WiseOwl.Cobol.Listing.Building.ListingFacts.ReadsNames(listing.Request),
-            RecordsReferences = listing is not null && WiseOwl.Cobol.Listing.Building.ListingFacts.ReadsReferences(listing.Request),
+            RecordsSymbols = listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsSymbols(listing.Request),
+            RecordsNames = listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsNames(listing.Request),
+            RecordsReferences = listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsReferences(listing.Request),
         };
         // ⛔ The >>COBOL-WORDS directive's SR3/SR4 verdict (COBOL1623, ISO §2023:7.3.10.3) is judged HERE, on the directive stage's map
         // and before the frontend gate: it needs no parse tree, so a program that also fails to parse reports it beside the parse

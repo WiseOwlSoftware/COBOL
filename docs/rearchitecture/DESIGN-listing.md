@@ -157,7 +157,7 @@ The design names the structures each part reads. Every claim is from the tree at
 | The physical text of every file read, tabs expanded | `ReferenceFormatMap.PhysicalText` (src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatMap.cs), one map per file in `CopyProcessor.ReferenceFormats`, each pass's maps returned by `Frontend.RunTextStages` |
 | Fixed or free form of each physical line | `ReferenceFormatMap.AreaAt`, `ReferenceFormatMap.Create` (format changes by line) |
 | The indicator area of a fixed-form line | `FixedFormLine.Indicator` (src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs): `internal`, THE one reader of fixed-form columns (kb/Work PB1966), and the front end grants `InternalsVisibleTo` to `WiseOwl.Cobol.Tests.Unit` only, so the Compiler cannot read it |
-| The kind of each fixed-form line | `ReferenceFormatProcessor.FixedFormConverter.KindOf` classifies each line it converts into a PRIVATE enum `FixedFormConverter.LineKind` (`Source`, `Comment` for both '*' and '/', `Continuation`, `Debugging`, `CcvsExcluded`, `NotAnIndicator`) and keeps no record of the answer; `FixedFormConverter._inCommentEntry` knows a comment-entry line; `FreeFormConverter.Convert` classifies free-form lines the same way, unrecorded |
+| The kind of each fixed-form line | `FixedFormConverter.KindOf` classifies each line it converts into a PRIVATE enum `FixedFormConverter.LineKind` (`Source`, `Comment` for both '*' and '/', `Continuation`, `Debugging`, `CcvsExcluded`, `NotAnIndicator`) and keeps no record of the answer; `FixedFormConverter._inCommentEntry` knows a comment-entry line; `FreeFormConverter.Convert` classifies free-form lines the same way, unrecorded |
 | Resultant line to physical file, line and column | `SourceLineMap.Origin`, `SourceLineMap.Locate`, `LineOrigin.Spans`, `OriginSpan.Layout` (src/WiseOwl.Cobol.Frontend/Common/SourceLineMap.cs); `Frontend.LineMap` |
 | Lines a false `>>IF`/`>>WHEN` branch omitted | `LineOrigin.Omitted`, `SourceLineMap.IsOmitted`, marked in `ConditionalCompilationProcessor.Run.Render` |
 | COPY expansion, its depth, the copybook found | `CopyProcessor.ExpandCopiesOneLevel` (the `expandCopybook` callback gets the depth and the resultant line piece where the copybook begins), `CopyProcessor.ResolveOneCopy` (`OneCopyResult`: outcome, path, mapped text), `CopyProcessor.ParseCopyStatement` (reads SUPPRESS) |
@@ -251,7 +251,7 @@ the solution. A renderer therefore cannot reach a binder, parser or emitter type
 enforced by the compiler, and `docs/rearchitecture/architecture-edges.json` gives the project its own lowest layer so
 `ArchitectureEdgesDriftTests` keeps it so. (Step 1:) the layers are by NAMESPACE, so the builder in the Compiler cannot share
 the model's namespace: the model and renderers are `WiseOwl.Cobol.Listing` and `WiseOwl.Cobol.Listing.Text` (layer
-`listing`), the builder is `WiseOwl.Cobol.Listing.Building` (layer `compiler.listing`, which may use `listing`, the front
+`listing`), the builder is `WiseOwl.Cobol.Compiler.Listing` (layer `compiler.listing`, which may use `listing`, the front
 end's `frontend.pipeline`, `frontend.preprocessor` and `frontend.common`, and `editions`). The builder names no type of the
 composition root: the driver hands `ListingFacts` plain values (the source path, the output path, the `EditionInfo`, the
 compile-clock delegate) and maps its own `Outcome` to `ListingOutcome`, so no edge runs from `compiler.listing` up to
@@ -519,7 +519,7 @@ away; the design keeps it:
 - Recorded where the decision is made, with no new reading of any column: `FixedFormConverter.ConvertLine` (the
   indicator kind, `CommentEntry` while `_inCommentEntry`, `CommentEntryCandidate` for a carried candidate,
   `Directive` for a `>>` line, `Blank`), `FreeFormConverter.Convert` (free form: `Source`, `Comment` for a `*>` line,
-  `DebuggingLine` for `>>D`, `Directive`, `CommentEntry`, `Blank`) and `ReferenceFormatProcessor.NormalizeToFreeFormMapped`
+  `DebuggingLine` for `>>D`, `Directive`, `CommentEntry`, `Blank`) and `LogicalLineConverter.NormalizeToFreeFormMapped`
   (a discarded `>>SOURCE` line is `Directive`). Each writes into a `PhysicalLineKind[]` allocated beside the text's
   `ReferenceFormatMap` (one byte per physical line). (Step 1:) the classifiers record the INDICATOR's answer, and the
   shared `LogicalLineBuilder` refines a line where IT decides it, through its one `Classify`: `Blank` (no program text),
@@ -839,7 +839,7 @@ or any binder type. Each attribute is written into the entry by the binder at th
 | level, name, definition position | the data division binder when it declares the item (`DataBinder.BindEntry`, from `DataItem.Level`, `CobolName`, `DeclaredAt`) |
 | section | the same (`DataItem.Section`, `EntrySection`) |
 | usage, picture, category | the same, once the picture is settled (`PicInfo`, `DataItem.PictureText`) |
-| OCCURS / DEPENDING ON / INDEXED BY | the same (`DataItem.Occurs`, `OccursSpec`, `Indexes`); the DEPENDING ON object and each index are entries of their own, linked by entry id |
+| OCCURS / DEPENDING ON / INDEXED BY | the same (`DataItem.Occurs`, `OccursSpec`, `Indexes`); the DEPENDING ON object and each index are entries of their own, linked by entry id. A table of dynamic capacity (Format 4) carries no minimum or maximum: `DataAttributes.DynamicCapacity` (`FROM`, `TO`, `INITIALIZED` as written, from `OccursSpec.InitialCap`, `ExpectedMax`, `Initialized`) is the fact, and the row prints `OCCURS DYNAMIC [FROM n] [TO m] [INITIALIZED]` (§2023:13.18.38.4 GR16, GR17) |
 | REDEFINES / RENAMES | the redefinition and renames passes (`DataItem.RedefinesTarget`, `Renames`), as entry ids |
 | GLOBAL / EXTERNAL / BASED | the declaring binder (`HasGlobalClause`, `HasExternalClause`, `IsBased`) |
 | offset in its record (first occurrence), length in character positions and bytes | the layout step that computes them (`RecordLayout.OffsetInRootWithEveryIndexOne`, `ItemLength.Positions`, `RecordLayout.OccupiedBytes`), once the sizes are final |
@@ -858,7 +858,7 @@ names every connector (`BinderDriver`, after `QualifyClassFiles`).
 
 - **The snapshot is plain values in a layer of its own.** `SymbolTableSnapshot`, `SymbolEntry`, `NameClass`, `SymbolPosition`
   and one attributes record per class (`ProgramAttributes`, `DataAttributes`, `ConditionAttributes`, `IndexAttributes`,
-  `ConstantAttributes`, `FileNameAttributes`) live in `WiseOwl.Cobol.Symbols` (src/WiseOwl.Cobol.Compiler/Symbols/), the layer
+  `ConstantAttributes`, `FileNameAttributes`) live in `WiseOwl.Cobol.Compiler.Symbols` (src/WiseOwl.Cobol.Compiler/Symbols/), the layer
   `compiler.symbols` of architecture-edges.json, which depends on nothing; the binder, the listing builder and the driver may use
   it. So the builder reads the table and cannot reach a binder type, by the layering test.
 - **Attributes are read off the symbol once the bind is finished, not written beside it (correction).** "Each attribute is
@@ -1140,7 +1140,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
   one store of names, decides where the grown `SymbolTable` lives (kb/Work PB5932).
 - **(Step 6b, as built so far, with the corrections the code proved.)**
   - *Where the table lives.* In the BINDER layer, not the model: `src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/`, namespace
-    `WiseOwl.Cobol.Binding` (`compiler.binding`). The one store owns tables of binder types (`FileModel`, `ReportModel`,
+    `WiseOwl.Cobol.Compiler.Binding` (`compiler.binding`). The one store owns tables of binder types (`FileModel`, `ReportModel`,
     `ConstantDef`, the OO symbols) and resolves through the binder, so it cannot be backend input; the move ended the three
     tolerated `compiler.model` -> `compiler.binding` pairs it held. `Scope` stays in the model (`Binding/Model/Scope.cs`).
     `SymbolTable` is ONE type written as a partial class, one file per name class (`SymbolTable.Communication.cs`,
@@ -1555,7 +1555,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *A name the record carries is resolved from the record.* A SELECT WHEN clause's condition-name (§2023:13.18.51.1: it "specifies a
       condition-name condition under which a record description entry is associated" with a record) is text the
       record holds; `ResolveRecordFormatPass` read the condition table by it. `SelectWhenConditionsOf(DataItem record)` reads it in the
-      table, as slice 6 resolved a restricted pointer's prototype from its item.
+      table, as slice 6 resolved a restricted pointer's prototype from its item, in the scope that owns the record (a method's own
+      LOCAL-STORAGE or LINKAGE record resolves through the method tier first, §2023:11.7.4 GR5; kb/Work PB6276).
     - *An end marker's name is the table's question at every kind of unit (correction).* The OO lane made `ClassNames.EndMarkerAgrees`
       for END CLASS, END INTERFACE and END METHOD, while END PROGRAM and END FUNCTION still compared text in `EndMarkerPass`.
       `SymbolTable.EndMarkerAgrees` and `EndMarkerNamesAny` (the test that the markers of nested programs are out of order) answer all five, before any
@@ -2046,13 +2047,14 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
   - *`StorePositionsOf` asks every place the statement holds, by instance (correction).* It is `BoundReferences.Of(s)`'s places,
     and the places linked since the statement's mark, each asked of the exhaustive visitor with a match on that instance, the
     statement alone (`direct`), a store into a window `WriteInPart`; a binder's temporary is no written operand and is skipped.
-    The linked places are asked too because a node may hold an operand's place where `BoundReferences` does not enter: a
-    `BoundSetConditions` holds each conditional variable in a tuple (kb/Work PB5925's dated file `2026-11-20-step-7b-2-built`,
-    lead 3). `StatementBinder.BindStatement` holds both marks and classifies through `DataBinder.ClassifyOccurrences` and `EntryStore.Classify`
+    The linked places are asked too because a store position need not be an explicit reference: `BoundReferences` reaches every
+    operand position through the generated walk (a `BoundSetConditions` tuple's conditional variable included, kb/Work PB5957), but
+    its policy leaves out an operand the program did not write (`IBoundImplicitOperands`, the conditional variable a SET
+    condition-name TO TRUE stores into, kb/Work PB5296), and that store still pairs with the condition-name's occurrence. `StatementBinder.BindStatement` holds both marks and classifies through `DataBinder.ClassifyOccurrences` and `EntryStore.Classify`
     (the bound layer names no symbol-table type: `ArchitectureEdgesDriftTests` refused the first build's direct use), which also records each
     store position that pairs with no occurrence of the statement (`UnpairedStorePositions`, the pairing test's input).
   - *The classification asks the places the visitor asks, `StorePositionsAmong` (correction, step 9b).* Walking every statement's fields
-    for its places (`BoundReferences.Of`, reflection over the bound tree, a node's fields found by the runtime on every visit) and asking
+    for its places (`BoundReferences.Of`, then reflection over the bound tree, now the generated `BoundOperandWalk`) and asking
     one visitor per place was 3.2 MB of IX113A's 5.8 MB of cross-reference allocation (section 9). The classification now runs ONE survey
     pass of the exhaustive visitor whose match answers no (so no arm stops early) and notes each place an arm asks about that stands for an
     occurrence still to classify (`EntryStore.Awaits`: linked since the statement's mark, not yet classified), then asks the kind of those
@@ -2109,8 +2111,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     `SymbolTable.RecordData`, which asks the entry (`DataEntryOf`, which throws for a candidate that has none) only when the group records
     references; `ReferenceStoreKindDriftTests.NoFunnelAsksADataEntry_ExceptThroughTheGuardedRecord` holds it.
   - *What is not built, each a lead of kb/Work PB5925's dated file `2026-11-20-step-7b-2-built`:* the LINAGE-COUNTER, LINE-COUNTER,
-    PAGE-COUNTER and EXCEPTION-OBJECT registers have no entry, so their references record nothing (lead 2); `BoundReferences` does not enter
-    a value tuple (lead 3); the statistics' counts of names and uses (section 4.1's table, lead 6); a `--permissive` ambiguous reference records
+    PAGE-COUNTER and EXCEPTION-OBJECT registers have no entry, so their references record nothing (lead 2); the statistics' counts of names and uses (section 4.1's table, lead 6); a `--permissive` ambiguous reference records
     no occurrence (lead 7); the oracle's corpus is the NIST programs (lead 8).
 
 #### 6.7.2 The mechanism, and today's inventory as evidence
@@ -2172,11 +2173,11 @@ semantic model; the LSP server had not indexed the worktree; `WiseOwl.Cobol.Runt
 restore and declares no binder member) gives the paths into those tables today:
 | Lookup or entry (today) | Its callers | Converges |
 |---|---|---|
-| `ReferenceResolver.Resolve` / `ResolveImpl` -> `ResolveImplCore` -> `ReferenceResolver.Identify` | `ExpressionBinder.FieldOperand`, `RefExpr`, `ResolveSending`, `ResolveReceiving`; `ObjectPropertyResolver.ResolveObjectProperty`, `ViewOfQualifiedItem`; `ProcedureTableBuilder.ReportUnresolvedDebugOperand`; `ReferenceResolver.CapacityRegisterFor` | `Identify` moves into `SymbolTable`; `ResolveImplCore` calls it |
-| `ReferenceResolver.ResolveForItem` (a condition-name's conditional variable) | `ConditionBinder.AnalyzeBareOperand`, `SetBinder.BindSetCondition` | the condition-name was identified by `ConditionBinder.ConditionOf` (next row), which records the use; `ResolveForItem` takes its `IdentifiedName` |
-| `ConditionBinder.ConditionOf` | `ConditionBinder.AnalyzeBareOperand`, `ReportMisqualifiedCondition`; `SetBinder.BindSetCondition`; `SetAlterBinder.SwitchCondOf`; `SearchAllFormat2Rules.CheckConditionNameSide` | becomes `SymbolTable.Identify(dref, NameClass.Condition, ...)` (since step 6b's remainder slice 1, the typed `SymbolTable.IdentifyConditionName(WrittenQualifiedName, report)`, not a `NameClass.Condition` arm: section 6.7.1's correction "A qualifiable class's typed method") |
+| `ReferenceResolver.Resolve` / `ResolveImpl` -> `ResolveImplCore` -> `ReferenceResolver.Identify` | `ExpressionBinder.FieldOperand`, `RefExpr`, `ResolveSending`, `ResolveReceiving`; `ObjectPropertyResolver.ResolveObjectProperty`, `ViewOfQualifiedItem`; `DebugDeclarativeResolver.ReportUnresolvedDebugOperand`; `ReferenceResolver.CapacityRegisterFor` | `Identify` moves into `SymbolTable`; `ResolveImplCore` calls it |
+| `ReferenceResolver.ResolveForItem` (a condition-name's conditional variable) | `ConditionBinder.AnalyzeBareOperand`, `SetConditionBinder.BindSetCondition` | the condition-name was identified by `ConditionBinder.ConditionOf` (next row), which records the use; `ResolveForItem` takes its `IdentifiedName` |
+| `ConditionBinder.ConditionOf` | `ConditionBinder.AnalyzeBareOperand`, `ReportMisqualifiedCondition`; `SetConditionBinder.BindSetCondition`; `SetAlterBinder.SwitchCondOf`; `SearchAllFormat2Rules.CheckConditionNameSide` | becomes `SymbolTable.Identify(dref, NameClass.Condition, ...)` (since step 6b's remainder slice 1, the typed `SymbolTable.IdentifyConditionName(WrittenQualifiedName, report)`, not a `NameClass.Condition` arm: section 6.7.1's correction "A qualifiable class's typed method") |
 | `ReferenceResolver.ResolveForAddressOf` -> `Identify` | `PtrBinder.PtrBindAddressOf` | through `Identify` already; keeps it |
-| `ReferenceResolver.ResolveTableOperand` -> `NameResolution.FindReportedItem` | `SortBinder.SortBindTable`, `SortBinder.SortAddFileKeys`, `StatementValidation.ResolveSearchTable` | `Identify(dref, NameClass.TableOperand, ...)`; `FindReportedItem` is deleted (since step 6b's remainder slice 1, `FindReportedItem(dref, WrittenQualifiedName)` is kept, over `NameResolution.DataItemNamed`: the reported lookup of a table name, which asks the LINKAGE screen) |
+| `ReferenceResolver.ResolveTableOperand` -> `NameResolution.FindReportedItem` | `SortBinder.SortBindTable`, `SortMergePhraseBinder.SortAddFileKeys`, `StatementValidation.ResolveSearchTable` | `Identify(dref, NameClass.TableOperand, ...)`; `FindReportedItem` is deleted (since step 6b's remainder slice 1, `FindReportedItem(dref, WrittenQualifiedName)` is kept, over `NameResolution.DataItemNamed`: the reported lookup of a table name, which asks the LINKAGE screen) |
 | `PlaceBuilder.WholeTable` (place of a whole table, after the table operand was identified) | `InitializeBinder.BindInitializeTarget`, `SearchBinder.WrittenTable`, `SortBinder.SortBindTable` | takes the `IdentifiedName` (links the place) |
 | `NameResolution.FindReportedItem` | `IntrinsicBinder.TryBindAllArgument`, `ReferenceResolver.ResolveTableOperand` | deleted; both through `Identify` (since step 6b's remainder slice 1, kept: `FindReportedItem(dref, WrittenQualifiedName)` over `DataItemNamed`, as the row above says) |
 | `ReferenceResolver.ResolveByName` -> `NameResolution.FindItem` | `IntrinsicBinder.TryBindAllArgument` | replaced by `PlaceBuilder.PlaceForItem(IdentifiedName, ...)` on the name `TryBindAllArgument` already identified (since step 6b's remainder slice 1, kept as `ResolveByName(WrittenQualifiedName, ...)` over `DataItemNamed`; the `IdentifiedName` comes with the entry ids, part D) |
@@ -2255,11 +2256,11 @@ read from what every backend produces, the ASSEMBLY and its PORTABLE PDB:
   backends, and like IBM's LIST it is long, so it is on request only. Recommendation recorded: keep it off in
   `standard` and on in `all`.
 - **Backend neutrality is a test.** `ListingBackendNeutralityDriftTests` (RepoDrift): the built `WiseOwl.Cobol.Listing`
-  assembly references no `Microsoft.CodeAnalysis*` assembly, and the documents of the `WiseOwl.Cobol.Listing.Building`
-  namespace in the Compiler (the builder) reference no type from `Microsoft.CodeAnalysis*` or `WiseOwl.Cobol.CodeGen*` (a Roslyn
+  assembly references no `Microsoft.CodeAnalysis*` assembly, and the documents of the `WiseOwl.Cobol.Compiler.Listing`
+  namespace in the Compiler (the builder) reference no type from `Microsoft.CodeAnalysis*` or `WiseOwl.Cobol.Compiler.CodeGen*` (a Roslyn
   semantic check of every referenced symbol) and contain no `.g.cs` path. It holds because backend diagnostics reach the
   builder as the front end's `Diagnostic`, which (step 3) is the seam's own diagnostic type (section 6.3). The Roslyn backend's `#line` writing lives in
-  `WiseOwl.Cobol.CodeGen`, behind the seam; the listing never sees it.
+  `WiseOwl.Cobol.Compiler.CodeGen`, behind the seam; the listing never sees it.
 
 **As built (step 8), with the corrections the code proved:**
 
@@ -3116,9 +3117,9 @@ the 1985 minimum, so PB5923 closes first.
   green (`ArchReviewFleetDriftTests`); and whatever public API baseline `python scripts/public_api_baselines.py --check`
   asks of a new product assembly.
 - Front end, line kinds (section 4.4.1): `src/WiseOwl.Cobol.Frontend/Preprocessor/PhysicalLineKind.cs` (new, replacing
-  `FixedFormConverter.LineKind`), recorded in `ReferenceFormatProcessor.FixedFormConverter.KindOf`,
-  `ReferenceFormatProcessor.FixedFormConverter.ConvertLine`, `ReferenceFormatProcessor.FreeFormConverter.Convert` and
-  `ReferenceFormatProcessor.NormalizeToFreeFormMapped`; stored by `ReferenceFormatMap.Create` and answered by
+  `FixedFormConverter.LineKind`), recorded in `FixedFormConverter.KindOf`,
+  `FixedFormConverter.ConvertLine`, `FreeFormConverter.Convert` and
+  `LogicalLineConverter.NormalizeToFreeFormMapped`; stored by `ReferenceFormatMap.Create` and answered by
   `ReferenceFormatMap.KindAt`.
 - Front end, provenance: `src/WiseOwl.Cobol.Frontend/Preprocessor/TextStageTrace.cs` (inclusion events only in this step)
   recorded in `CopyProcessor.ExpandCopiesOneLevel` (from `ResolveOneCopy`'s result) and
@@ -3185,7 +3186,7 @@ table when it exists.
 
 **Step 6 - the symbol table's entries and attributes, and the data map. BUILT (branch `listing-step-6`; the corrections above
 marked "step 6").** The finished table (`SymbolTableFinish.Of`, `SymbolTableWriter`, `SymbolTableSnapshot` in
-`WiseOwl.Cobol.Symbols`), deposited by the driver when `EditionContext.RecordsSymbols`; `DataMapBuilder`, `LineAnnotationBuilder`
+`WiseOwl.Cobol.Compiler.Symbols`), deposited by the driver when `EditionContext.RecordsSymbols`; `DataMapBuilder`, `LineAnnotationBuilder`
 with `ListingLine.Margin` for definition lines, `DataMapText`, the program attributes, `--listing-sections data-map`; the
 benchmark's `All` row. (Step 6, kb/Work PB5932:) the ONE store, below, is split out as step 6b: it is a restructuring of the
 whole binder's name resolution (65 tables, 194 members, 124 + 130 + 40 comparison sites, section 6.7.2), which the data map does
@@ -3377,8 +3378,8 @@ and `ListingExceptionRegionTests`; the `All` row measured (section 9).
 **What is not built (checked at step 9b against every section of this document; kb/Work PB5954 records the decision).** Each part below
 is a kb/Work item, never a silent gap:
 - Section 6.7.1, "Step 7b, as built": the special registers LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER and EXCEPTION-OBJECT have no entry
-  (kb/Work PB5956); `BoundReferences` does not enter a value tuple (PB5957); a `--permissive` first-declaration resolution records no
-  occurrence (PB5960). (An index-name's store, a whole table's store and a literal CALL target are built, step 7b review round 1.)
+  (kb/Work PB5956); a `--permissive` first-declaration resolution records no occurrence (PB5960). (`BoundReferences` enters a value
+  tuple: the generated operand walk, kb/Work PB5957, PB6224.) (An index-name's store, a whole table's store and a literal CALL target are built, step 7b review round 1.)
 - Section 4.1's table: the statistics' counts of names and uses (kb/Work PB5959).
 - Section 10: the occurrence oracle's corpus is the NIST programs (an analysis of a per-edition corpus: kb/Work PB5961).
 - Section 2.2's two 2002 DOC rows (`2002-DOC-B.1-90`, `-165`): documented in DOC-A.1-117 and DOC-A.1-200 but held at GAP by kb/Work
