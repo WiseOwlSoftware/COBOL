@@ -1,6 +1,6 @@
 # PB6278, 2026-11-29: landed, and not a step of the SymbolTable decomposition
 
-The design is DESIGN-architecture-review §8.3 (10) (decision record kb/Work PB6476). This file was written beside the note, which was not edited (CLAUDE.md rule 8).
+The design is DESIGN-architecture-review §8.3 (10) (decision record kb/Work PB6476). This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
 This note landed in wave 20262194 (its own text: `SymbolTable.NearestInNameSet` is the one enumeration and the one tie
 rule, and `GlobalNameClassDriftTests` pins the one list). The design therefore does not schedule it. Its result is the seam step

@@ -1,9 +1,8 @@
 # PB6274, 2026-11-29: this note is step 3 of the SymbolTable decomposition
 
-The design is DESIGN-architecture-review §8.3 (10) (decision record kb/Work PB6476). This file was written beside the note, which was not edited (CLAUDE.md rule 8).
+The design is DESIGN-architecture-review §8.3 (10) (decision record kb/Work PB6476). This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
-**Runs after step 2 (PB6291).** The note's `blocked_by` reads `[]` because the note was not edited; the dispatch that
-takes it sets `blocked_by: ["PB6291"]`. The design decides the note's open alternative:
+**Runs after step 2 (PB6291)**, which the note's `blocked_by` names. The design decides the note's open alternative:
 
 - **A token, not a union.** `NameClassOf<T>`, one `static readonly` token per identifiable class in `NameClasses`
   (`NameClasses.Constant` is a `NameClassOf<ConstantDef>`), and `SymbolTable.Identify<T>(written, NameClassOf<T>, report, …)`

@@ -1835,7 +1835,9 @@ records of the targets file, so `file_census_notes.py --rerender` does not own t
 - **A pass that reports**: `SymbolTable.ResolveProgramPrototypes` and `SymbolTable.ResolveFunctionPrototypes` take the unit, the
   `RepositoryResolver` and the `ElementBinders`, resolve every specifier and report REPO-1 and COBOL2969;
   `SymbolTable.RepeatedRepositorySpecification` reports the §2023:12.3.8.3 SR1 difference ("all the specifications for that name
-  shall be identical").
+  shall be identical"). Three more members report: `SymbolTable.ClassNames.Resolve` words the not-declared refusals of an
+  object-class-name or interface-name (two `EditionContext.Error` calls), `SymbolTable.SumCounterOperand85` reports the ambiguous
+  sum-counter reference, and `SymbolTable.ClosesConstantCycle` asks the constant binder to report the cycle.
 - **The element's tables, one name class per partial, each a set of fields on the one type**: configuration-section names (nine
   classes, `SymbolTable.Configuration.cs`), cd-names, property specifiers, DEBUG-ITEM registers, procedure-names, program and
   function specifiers with their prototypes, file-names with the record keys, report-names with the report section's entries, sum
@@ -1861,9 +1863,23 @@ caller and design document uses for the element's table; the folder takes the na
 used: `WiseOwl.Cobol.Compiler.Symbols` is the snapshot's layer (`compiler.symbols`), and a second `Symbols` segment under
 `Binding` would hide it from every partially qualified name there. The namespace joins `compiler.binding` (§8.1 row 9; the table
 reads the binder and the binder reads the table, which one layer permits).
-C# has no namespace-private access, so what the compiler enforced through `private` the drift rule enforces by symbol: rule (2)
-refuses, outside the namespace, a `CobolName` construction and any call that takes a `string` and gives a `CobolName`
-(`NameKeys.Key`, below); rule (1) refuses a name-keyed table; rule (5) classifies a name comparison.
+C# has no namespace-private access, so what the compiler enforced through `private` the drift rule enforces by symbol. Rule (1)
+refuses a name-keyed table outside the namespace and rule (5) classifies a name comparison there. Rule (2) has two halves, and
+the second cannot stay as it is written:
+- *The key half.* Outside the namespace, no `CobolName` is constructed and no call takes a `string` and gives a `CobolName`
+  (`NameKeys.Key`, below).
+- *The lookup half becomes a CALL-SITE rule.* Today `NameTableOwnership.Lookups` reads DECLARATIONS: it refuses every member that
+  is not effectively private, takes a `CobolName` and gives a binder type. A nested table's lookups are effectively private
+  because the nested type is; lifted to an `internal` top-level type, each one turns the rule red (`ConfigurationNames<T>`'s and
+  `ProcedureNames<T>`'s lookups, `IndexNameTable.Candidates`, `TieredNames<T>`, the resolvers `NameClasses` calls). Exempting the
+  declarations of the namespace and stopping there would be unsafe: code outside it can already hold a `CobolName`
+  (`SymbolTable.WordOf` answers one to `VersionConformancePass`), so it could call a table's `internal` lookup directly, skip the
+  recording funnel, and the cross-reference listing would silently lose that reference. So the half reads CALLS: outside the
+  namespace, every invocation, indexer access or method-group conversion of a member that takes a `CobolName` and gives a
+  binder type (returned or `out`) is refused, wherever the member is declared; a DECLARATION of such a member is admitted inside
+  the namespace and refused outside it, as today. The recording funnel is then the only door, whatever accessibility C# lets the
+  tables have. Step 1 makes this change and plants both cases (an `internal` lookup of a sibling type of the namespace, admitted;
+  a call to it from another namespace with a key from `WordOf`, refused).
 
 *Target types,* every one a top-level type of `Binding.NameTables` in a file of its own name (§8.2 rules 2 to 5; the `…Names`
 suffix is the house form the nested tables already use, and each name is the name class the standard gives):
@@ -1883,6 +1899,18 @@ suffix is the house form the nested tables already use, and each name is the nam
   and reports; the store answers and never reports. It reads the specifiers the table declares, in declaration order, and hands
   back each resolved prototype by its written word, which the table keys and joins to the specifier's entry. The SR1 comparison
   stays a fact of the table (the first specification of a name); its report moves to the one member of the binder both callers ask.
+  The other three reporters leave in the same step, each becoming a fact with its reporter outside the namespace:
+  `ObjectClassNames.Resolve` becomes `OoNameResolution.Resolve` (`Oo/`), which asks `ObjectClassNames.Lookup` and, when it finds
+  nothing, `ObjectClassNames.WhyUnresolved`, a closed answer (the standard class not declared in the REPOSITORY paragraph, a
+  definition of the group not declared there, no definition) that it words with the caller's code and rule;
+  `SymbolTable.SumCounterOperand85` answers the register, nothing, or the count of the counters the reference cannot tell apart,
+  and its two callers (`ReportSectionBinder`, `OdoResolvePass`) report through one member of the report section binder;
+  `SymbolTable.ClosesConstantCycle` answers the re-entered constant and `ConstantEntryBinder` reports it. After the step the
+  namespace calls no diagnostic sink and hands no `EditionContext` to a callee, with no classified exception.
+  *One thing is not a report and stays:* a recording point records the USE of a word in the §2023:8.3.2.2 census of the element
+  it is written in (`ObjectClassNames.Lookup` through `OoClassTable.RecordReferenceUse`, `SymbolTable.Identify` through
+  `DataBinder.RecordConfigurationNameUse`), and the census's owner, outside the namespace, reports a conflict. The table calls
+  no sink there.
 - *The element's handle on the group's entries.* `ElementEntries`: enter a declaration, the entry of a symbol, join a later answer,
   record an occurrence (the four `SymbolTable.Record` overloads, `SymbolTable.RecordData`, `SymbolTable.OccurrenceOf`,
   `SymbolTable.NoteRedefinesWritten`, `SymbolTable.RecordRedefinition`). Every class table is constructed over it, so no table
@@ -1892,13 +1920,21 @@ suffix is the house form the nested tables already use, and each name is the nam
   `ProcedureDefinitions<T>`; `ProcedureSite`, `ParagraphDefinition` and `ProcedureCandidates` beside it), `PrototypeNames` (program
   and function specifiers, prototypes and containing definitions), `FileNames` (with the record-key names), `ReportNames` (with
   `VaryingCounterNames`, `ReportSite` and `ReportCandidates<T>`), `ConstantNames` (the element's: today's private per-tier class
-  becomes `ConstantTier`), `TypeNames` (with the lapsed members), `IndexNames`, `CapacityRegisterNames`, `ConditionNames`,
+  becomes `ConstantTier`, and a method's is held by its `MethodTier`), `TypeNames` (with the lapsed members), `IndexNames`, `CapacityRegisterNames`, `ConditionNames`,
   `DataNames` (data-names, screen-names and the data entries) and `QualifierChains` (the one qualification walk the data-name,
   condition-name and index-name candidates share). A table takes the binder's facts it reads as the value slices of (1)
   (`ForestSlice`, the report, file and inherited slices) and the `Scope` as an argument; none takes the `DataBinder`.
-- *The method tier.* `TieredNames<T>` (PB6275): one keyed table with a method tier over an element tier and the one GR5 hide, which
-  the data-name, condition-name, type-name, index-name, CAPACITY-register and constant tables are built from. The class-specific
-  parts stay with their class (the lapsed type members, the index-name's data-name-wins rule).
+- *The method tier.* The GR5 hide is a question ACROSS classes: a method's declaration of a word in any class hides the object's
+  name of it in every class, so no one class table can answer it. Today `SymbolTable.MethodDeclaresWord` answers it from two
+  places, the method's tables (`SymbolTable.MethodNames`, whose `Declares` asks each) and the constant table's per-method tier
+  (`SymbolTable._methodConstants`, its declared names and its other words), and `OoDataBinder.ActiveMethodDeclares` asks it from
+  outside. Its owner becomes `MethodTier`, one method's own tables of EVERY class, the constant tier included, with the one
+  `Declares(CobolName)`; `MethodTiers` holds an element's tiers by method scope and answers `Declares(method, word)`, which is
+  what `OoDataBinder.ActiveMethodDeclares` asks. `TieredNames<T>` (PB6275) is the one lookup over them: a class's table in the
+  method's `MethodTier` first, then `MethodTiers.Declares` (the hide), then the element's table. The data-name, condition-name,
+  type-name, index-name, CAPACITY-register and constant tables are each a `TieredNames<T>` over the shared `MethodTiers`, so no
+  class holds a method table of its own. The class-specific parts stay with their class (the lapsed type members, the
+  index-name's data-name-wins rule).
 - *The name set.* `NameSet`: the one enumeration PB6278 built, as one ordered list of rows, a `NameSetClass` flag and the table
   that answers `DeclarationFact?` for it in both views (as declared, and as a reference in a scope can name it). The arm order is
   the list's order, written once. `Declarations` (top level, the same name) selects from it.
@@ -1925,8 +1961,9 @@ candidates of an ambiguous reference), gets a `closed` record of three cases, `P
 reader switches over with no default arm.
 
 *Seams:* `NameClassOf<T>` and `IdentifiedName<T>` (what a reference asks and is answered); `ElementEntries` (what a table enters
-and records through); `TieredNames<T>` (the method tier); `NameSet`'s row (what a class contributes to the cross-class ranking);
-`RepositoryPrototypeBinder` over `PrototypeNames`' declare-and-answer members. A new name class is then one table type, one token
+and records through); `TieredNames<T>` over `MethodTiers` (the method tier and its one hide); `NameSet`'s row (what a class contributes to the cross-class ranking);
+`RepositoryPrototypeBinder` over `PrototypeNames`' declare-and-answer members, and the closed facts the other reporters word. A
+new name class is then one table type, one token
 and one row, and each of the three is refused by a test when it is missing.
 
 *Order,* leaves first, the rename before the extractions and the two unifications before the tables they simplify. Each step is one
@@ -1937,22 +1974,31 @@ found or reported, and the oracle's diagnostic stream, in order, is the proof th
 the files they change are `DeclarationFact.cs` and `SymbolTable.UserWordCensus.cs`), so each step is cut from the main of its day
 and its sites are re-read there.
 1. **PB6258** — the ownership unit (move and rename): the folder and the namespace, `NameTableShape` and the inside test read the
-   namespace, `architecture-edges.json` gains the namespace in `compiler.binding`; closes PB6368. Pinned by
-   `NameTableOwnershipDriftTests` (its planted compilation gains a sibling type that is admitted and an outside table that is
-   refused) and `ArchitectureEdgesDriftTests`.
-2. **PB6291** — `ObjectClassNames`, `RepositoryScope` and `NameKeys`. Pinned by rule (2)'s new arm and by the new
+   namespace, rule (2)'s lookup half becomes the call-site rule above, the keys of the two classification files
+   (`string-parameter-members.json`, `name-comparisons.json`) follow the namespace, `architecture-edges.json` gains the namespace
+   in `compiler.binding`; closes PB6368. Pinned by `NameTableOwnershipDriftTests`: its planted compilation gains a sibling type
+   with a name table and an `internal` lookup (admitted), the same table in another namespace (refused) and a call to the lookup
+   from another namespace (refused); and it gains an assertion that EVERY type name of `NameTableShape` resolves in the
+   compilation (the store's namespace, `CobolName`, `DeclarationFact`, `CobolNames`, each `Opaque` and each `MadeOnlyByTable`
+   name), because the made-only-by-the-table check drops a name that no longer resolves and a moved type would lose its check
+   with the test still green. And `ArchitectureEdgesDriftTests`.
+2. **PB6291** — `ObjectClassNames`, `RepositoryScope` and `NameKeys`. Pinned by rule (2)'s key half (a planted `NameKeys.Key` call
+   outside the namespace) and by the new
    `NameTableCompositionDriftTests`, a ratchet over `SymbolTable`'s nested types, name-keyed fields and static members that every
    later step lowers and none may raise.
 3. **PB6274** — typed identification. Pinned by the new `IdentificationAnswerDriftTests`: every `NameClass` member is the class of
    exactly one token or is listed with the typed funnel that answers it, and no member of the namespace answers an `object`
    symbol.
-4. **PB6275** — `TieredNames<T>`. Pinned by `NameTableCompositionDriftTests`: no type of the namespace but `TieredNames<T>`
-   reads a method tier or asks the GR5 hide.
+4. **PB6275** — `MethodTier`, `MethodTiers` and `TieredNames<T>`. Pinned by `GlobalNameClassDriftTests` (its reflection read moves
+   to `MethodTier`: `Declares` asks every table the tier holds, the constant tier among them) and by
+   `NameTableCompositionDriftTests`: `MethodTiers.Declares` is the only member that answers whether a method declares a word, and
+   no type of the namespace but `TieredNames<T>` reads or writes a table of a `MethodTier`.
 5. **PB6477** — the rest of the group tier (`EntryStore`, `FunctionUnitNames`, `ExpansionNames`, `UserWordCensus`,
    `DeclarationRefusals`).
 6. **PB6478** — the comparisons (`CorrespondingMembers<T>`, `NamesakeCounts`, `LinkageNames`, `EndMarkerNames`, `PreBindConstants`).
-7. **PB6479** — `RepositoryPrototypeBinder`. Pinned by the new `NameTablesReportNothingDriftTests`: no type of the namespace calls a
-   diagnostic sink, classified where one still does.
+7. **PB6479** — every report leaves the namespace: `RepositoryPrototypeBinder`, `OoNameResolution.Resolve`, the sum-counter
+   ambiguity and the constant cycle. Pinned by the new `NameTablesReportNothingDriftTests`: no member of a type of the namespace
+   calls a diagnostic sink or hands an `EditionContext` to a callee, with no classification file.
 8. **PB6480** — `ElementEntries` and the leaf tables (`ConfigurationNames`, `CommunicationNames`, `PropertyNames`,
    `DebugRegisterNames`).
 9. **PB6481** — `ProcedureNames`, `PrototypeNames`, `FileNames`.

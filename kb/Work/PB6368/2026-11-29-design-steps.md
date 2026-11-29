@@ -1,6 +1,6 @@
 # PB6368, 2026-11-29: the naming decision is taken; step 1 of the SymbolTable decomposition closes this note
 
-The design is DESIGN-architecture-review §8.3 (10) (decision record kb/Work PB6476). This file was written beside the note, which was not edited (CLAUDE.md rule 8).
+The design is DESIGN-architecture-review §8.3 (10) (decision record kb/Work PB6476). This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
 **Decided (kb/Work PB6476, decision 2):** the folder becomes `Binding/NameTables/` and its namespace
 `WiseOwl.Cobol.Compiler.Binding.NameTables`; the type keeps the name `SymbolTable`. `Symbols`, this note's example, is not used:
