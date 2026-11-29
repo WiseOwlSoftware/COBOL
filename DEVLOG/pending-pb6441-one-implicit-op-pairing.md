@@ -18,4 +18,5 @@ its own, so no real input reaches it unbalanced, and an unbalanced list now thro
 `ExceptionPerformSourceFormatScopeTests`. Targeted: the unit filter over ExceptionPerform*, LogicalLineConversionBoundaryDrift,
 ReferenceFormatLogicalConversion, DirectiveStateStack and DocCommentShapeDrift tests, `Passed! - Failed: 0, Passed: 113`;
 the conformance filter over the PB1066 PERFORM cases, `Passed! - Failed: 0, Passed: 9`; the behavior-neutrality oracle
-`compare_oracle.py` (see the report). No inventory row: behavior-neutral restructuring.
+`compare_oracle.py`, `=== ARCH-ORACLE: IDENTICAL — 23858 cases (baseline a14a9e360221, new b1627305f5cd) ===`;
+`semgrep/verify.py` PASS with no rule's count raised; `work.py check` all well-formed. No inventory row: behavior-neutral restructuring.
