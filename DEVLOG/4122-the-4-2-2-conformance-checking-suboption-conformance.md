@@ -1,4 +1,4 @@
-## The 4.2.2 conformance-checking suboption: `--conformance-checking on|off`
+## Entry 4122 — 2026-11-28 19:44 PST — The 4.2.2 conformance-checking suboption: `--conformance-checking on|off`
 
 kb/Work PB6127 (wave 20262186 group H). ISO §2023:4.2.2 requires the warning mechanism to "provide a suboption for selection or suppression of
 checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3, Returning items, and in 9.3.8.2.3,
@@ -20,3 +20,4 @@ returning presence both ways, function-identifier, INVOKE through an interface, 
 `conformance-checking: off`, output `0007` / `DONE`) and `pb6127_conformance_checking_on_refuses` (COBOL1688). No inventory row carries §2023:4.2.2, so no row closes.
 
 Review round 1: an IMPLEMENTS pair stays asked under off (the emitted class realizes the prototype signature; measured a backend failure CS0535 otherwise), and a CALL RETURNING item the callee does not declare stays asked, as INVOKE does; D9 and the note say so, and two tests pin both.
+
