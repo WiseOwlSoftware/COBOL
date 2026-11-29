@@ -403,6 +403,12 @@
    ],
    "why": "the CURRENCY SIGN clause of the SPECIAL-NAMES paragraph, §2002:12.2.6, whose literal-7 and literal-8 rules (§2002:12.2.6.2 SR18, SR22) name no hexadecimal form at 2002 (kb/Work PB5595, PB6031, VCR row 7.116)"
   },
+  "any-length-admits-value": {
+   "sections": [
+    "13.14"
+   ],
+   "why": "the data description entry's syntax rules, §2002:13.14.2, whose SR16 permits no VALUE clause with ANY LENGTH at 2002 (kb/Work PB5708, VCR row 7.118)"
+  },
   "exception-statement-is-63-characters": {
    "sections": [
     "15.27"
