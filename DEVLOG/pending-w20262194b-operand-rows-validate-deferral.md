@@ -11,7 +11,9 @@ alone (PB543, PB5734), and VALIDATE identifier-1's class closure (§2023:14.9.50
 `MessageTagItem`, `ObjectItem`, `PointerItem` and `OtherClassItem`, so `OperandClassScreen.ClassesOf` gives every Table 2
 class a member and a closure written as exclusions is a row. Five rows join `OperandPositions` (`StringPointer`,
 `UnstringPointer`, `UnstringCountIn`, `UnstringTallying`, each COBOL1651 with its 1985 rule; `ValidateIdentifier`,
-COBOL4778); each position makes one `Screen` call and the private tests are deleted. VALIDATE's elements (GR2) and SEND's
+COBOL4778); each position makes one `Screen` call and the private tests are deleted. The self-review found the screen's
+reference-modified description citing 2023's rule ("alphanumeric or national") at `--std 85`; it now cites
+§1985:IV.4.3.8.4.4 GR5 there. VALIDATE's elements (GR2) and SEND's
 integer operands (`CommunicationBinder.IsIntegerItem`) ask the new `OperandClassScreen.IsIn`. Codes are unchanged; the
 messages take the register's wording. `OperandClassScreenDriftTests` holds 11 rows against nine shapes (a trailing-P
 integer and a pointer added; the pointer selects SET Format 7 and is held to "refused"). Three inventory rows
@@ -27,5 +29,7 @@ dropped. Witness `pb6395-validate-special-register-operand` (refuse-at 2002, 201
 implicit-series binder that drops a deferred operand.
 
 Targeted tests: Unit `FullyQualifiedName~DriftTests` and the door tests, 30620 passed; RepoDrift
-`SpecTraceabilityInventory`, 22 passed; Conformance (VALIDATE, STRING, UNSTRING, SEND cases and their screen tests) 1063
-run, the new golden's three refusals passed.
+`SpecTraceabilityInventory`, 22 passed; Conformance (VALIDATE, STRING, UNSTRING, SEND and refmod cases and their screen
+tests), 1618 passed, the new golden's three refusals among them. The neutrality oracle (`compare_oracle.py` against the base
+ee11a40ed040): every differing case is a reworded diagnostic with the same code at the same position, plus the three
+added pb6395 cases; no emitted C# differs.
