@@ -291,85 +291,95 @@ public static class StrongTypeModel
         None,
     }
 
-    /// <summary>One member of the analyzed PICTURE / SIGN / USAGE profile (<see cref="PicInfo"/>), with how the relation
-    /// compares it and how the key renders it.</summary>
-    internal readonly record struct ProfileMember(string Name, ProfileCompare Compare, ProfileKeySlot Key, Func<PicInfo, object?> Of);
-
-    /// <summary>⛔ THE ONE LIST OF THE ANALYZED PROFILE'S MEMBERS, READ BY BOTH THE RELATION AND THE KEY (kb/Work PB6369).
-    /// <see cref="SameAnalyzedProfile"/> compares each <see cref="ProfileCompare.Value"/> member and
-    /// <see cref="AnalyzedProfileKey"/> renders each slot from the same entries, so a member joins the relation and the
-    /// key together or not at all; a new <see cref="PicInfo"/> property no longer joins every emitted key silently, and
-    /// <c>AnalyzedProfileMembersDriftTests</c> fails until it is listed here or in <see cref="NotEssentialProfileMembers"/>.
-    /// <para>The slots are in <see cref="PicInfo"/>'s declaration order and spell the key text the record's synthesized
+    /// <summary>⛔ THE ONE LIST OF THE ANALYZED PROFILE'S MEMBERS, READ BY BOTH THE RELATION AND THE KEY (kb/Work PB6369):
+    /// each value names the <see cref="PicInfo"/> member it stands for, and <see cref="ProfileMemberOf"/> says how the
+    /// relation compares it and how the key renders it. <see cref="SameAnalyzedProfile"/> compares each
+    /// <see cref="ProfileCompare.Value"/> member and <see cref="AnalyzedProfileKey"/> renders each slot from the same
+    /// answers, so a member joins the relation and the key together or not at all; a new <see cref="PicInfo"/> property
+    /// no longer joins every emitted key silently, and <c>AnalyzedProfileMembersDriftTests</c> fails until it is listed
+    /// here or in that test's not-essential list.
+    /// <para>The values are in <see cref="PicInfo"/>'s declaration order and spell the key text the record's synthesized
     /// <c>ToString</c> gave before this list existed, the computed properties included, so every type-identity key a
     /// program already carries is unchanged (§2023:14.8.2.2 compares keys across separately compiled programs). The
     /// computed properties are functions of the compared members, so keying them keeps equal keys ⇔ equal relations.
     /// <see cref="PicInfo.WrittenDigitPositions"/> is the stored digit-position count the relation compares;
     /// <see cref="PicInfo.DigitPositions"/>, the count it defaults to, is the one the key renders.</para></summary>
-    internal static readonly IReadOnlyList<ProfileMember> AnalyzedProfile =
-    [
-        new(nameof(PicInfo.Category), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.Category),
-        new(nameof(PicInfo.Usage), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.Usage),
-        new(nameof(PicInfo.Length), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.Length),
-        new(nameof(PicInfo.Digits), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.Digits),
-        new(nameof(PicInfo.Scale), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.Scale),
-        new(nameof(PicInfo.Signed), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.Signed),
-        new(nameof(PicInfo.SignKind), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.SignKind),
-        new(nameof(PicInfo.IsRecovery), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.IsRecovery),
-        new(nameof(PicInfo.BlankWhenZeroSigned), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.BlankWhenZeroSigned),
-        new(nameof(PicInfo.PictureIsSignedNumeric), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.PictureIsSignedNumeric),
-        new(nameof(PicInfo.AnalyzedCategory), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.AnalyzedCategory),
-        // a restricted data-pointer: compared by SameRestriction, keyed by EssentialCharacteristicsKey's restricted segment
-        new(nameof(PicInfo.RestrictedTypeName), ProfileCompare.OwnArm, ProfileKeySlot.Empty, static p => p.RestrictedTypeName),
-        new(nameof(PicInfo.RestrictedTypeDecl), ProfileCompare.OwnArm, ProfileKeySlot.Empty, static p => p.RestrictedTypeDecl),
-        // a restricted program- or function-pointer: compared and keyed by the prototype it names (kb/Work PB4107)
-        new(nameof(PicInfo.RestrictedPrototypeName), ProfileCompare.OwnArm, ProfileKeySlot.Empty, static p => p.RestrictedPrototypeName),
-        new(nameof(PicInfo.PackedNoSign), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.PackedNoSign),
-        new(nameof(PicInfo.FloatLittleEndian), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.FloatLittleEndian),
-        new(nameof(PicInfo.IsFloatEdited), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.IsFloatEdited),
-        // compared by value (LocaleEditSpec's equality IS the "Additionally" rule, kb/Work PB1475), keyed by its own segment
-        new(nameof(PicInfo.LocaleEdit), ProfileCompare.Value, ProfileKeySlot.Empty, static p => p.LocaleEdit),
-        new(nameof(PicInfo.EditMask), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.EditMask),
-        new(nameof(PicInfo.CurrencyString), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.CurrencyString),
-        // not essential (kb/Work PB5614): exception 1 compares currency STRINGS, which Clause carries
-        new(nameof(PicInfo.CurrencyClass), ProfileCompare.Not, ProfileKeySlot.Empty, static p => p.CurrencyClass),
-        new(nameof(PicInfo.Clause), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.Clause),
-        new(nameof(PicInfo.DecimalPointIsComma), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.DecimalPointIsComma),
-        // an IReadOnlyList, whose record equality is reference equality: compared element-wise, keyed by its own segment
-        new(nameof(PicInfo.EditingRules), ProfileCompare.OwnArm, ProfileKeySlot.Empty, static p => p.EditingRules),
-        new(nameof(PicInfo.IsCharacterEdited), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsCharacterEdited),
-        new(nameof(PicInfo.IsAlphabetic), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.IsAlphabetic),
-        new(nameof(PicInfo.IsWide), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsWide),
-        new(nameof(PicInfo.IsIntegerDescription), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsIntegerDescription),
-        new(nameof(PicInfo.IsUnscaledInteger), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsUnscaledInteger),
-        new(nameof(PicInfo.TrailingPScaling), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.TrailingPScaling),
-        new(nameof(PicInfo.LeadingPScaling), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.LeadingPScaling),
-        new(nameof(PicInfo.HasPScaling), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.HasPScaling),
-        new(nameof(PicInfo.IsClassNumericFixedPoint), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsClassNumericFixedPoint),
-        new(nameof(PicInfo.IsClassNumeric), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsClassNumeric),
-        new(nameof(PicInfo.IsUnsignedWideBinary), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsUnsignedWideBinary),
-        new(nameof(PicInfo.IsUnsignedLongBinary), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsUnsignedLongBinary),
-        new(nameof(PicInfo.UnscaledDigitBound), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.UnscaledDigitBound),
-        new(nameof(PicInfo.DigitPositions), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.DigitPositions),
-        new(nameof(PicInfo.WrittenDigitPositions), ProfileCompare.Value, ProfileKeySlot.None, static p => p.WrittenDigitPositions),
-        new(nameof(PicInfo.HoldsSign), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.HoldsSign),
-        new(nameof(PicInfo.ObjectRef), ProfileCompare.Value, ProfileKeySlot.Value, static p => p.ObjectRef),
-        new(nameof(PicInfo.ClrType), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.ClrType),
-        new(nameof(PicInfo.IsFloat), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsFloat),
-        new(nameof(PicInfo.IsSingle), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsSingle),
-        new(nameof(PicInfo.DefaultInitializer), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.DefaultInitializer),
-        new(nameof(PicInfo.ByteForm), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.ByteForm),
-        new(nameof(PicInfo.HasImageByteForm), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.HasImageByteForm),
-        new(nameof(PicInfo.IsCharacterFormNumeric), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.IsCharacterFormNumeric),
-        new(nameof(PicInfo.Truncation), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.Truncation),
-        new(nameof(PicInfo.BytesPerPosition), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.BytesPerPosition),
-        new(nameof(PicInfo.StorageWidth), ProfileCompare.Not, ProfileKeySlot.Value, static p => p.StorageWidth),
-    ];
+    internal enum ProfileMember
+    {
+        Category, Usage, Length, Digits, Scale, Signed, SignKind, IsRecovery, BlankWhenZeroSigned, PictureIsSignedNumeric,
+        AnalyzedCategory, RestrictedTypeName, RestrictedTypeDecl, RestrictedPrototypeName, PackedNoSign, FloatLittleEndian,
+        IsFloatEdited, LocaleEdit, EditMask, CurrencyString, CurrencyClass, Clause, DecimalPointIsComma, EditingRules,
+        IsCharacterEdited, IsAlphabetic, IsWide, IsIntegerDescription, IsUnscaledInteger, TrailingPScaling, LeadingPScaling,
+        HasPScaling, IsClassNumericFixedPoint, IsClassNumeric, IsUnsignedWideBinary, IsUnsignedLongBinary, UnscaledDigitBound,
+        DigitPositions, WrittenDigitPositions, HoldsSign, ObjectRef, ClrType, IsFloat, IsSingle, DefaultInitializer, ByteForm,
+        HasImageByteForm, IsCharacterFormNumeric, Truncation, BytesPerPosition, StorageWidth,
+    }
 
-    /// <summary>The <see cref="PicInfo"/> members that are neither compared nor keyed: a property added to the record for
-    /// a purpose other than §2023:8.5.3.1's essential characteristics is listed here, so the drift test knows it was
-    /// classified and the emitted keys stay unchanged. Empty while every member is in <see cref="AnalyzedProfile"/>.</summary>
-    internal static readonly IReadOnlyList<string> NotEssentialProfileMembers = [];
+    /// <summary>Every <see cref="ProfileMember"/>, in key-slot order.</summary>
+    internal static readonly IReadOnlyList<ProfileMember> AnalyzedProfile = Enum.GetValues<ProfileMember>();
+
+    /// <summary>How the relation compares member <paramref name="m"/> of <paramref name="p"/>, how the key renders it, and
+    /// its value.</summary>
+    internal static (ProfileCompare Compare, ProfileKeySlot Key, object? Value) ProfileMemberOf(PicInfo p, ProfileMember m) => m switch
+    {
+        ProfileMember.Category => (ProfileCompare.Value, ProfileKeySlot.Value, p.Category),
+        ProfileMember.Usage => (ProfileCompare.Value, ProfileKeySlot.Value, p.Usage),
+        ProfileMember.Length => (ProfileCompare.Value, ProfileKeySlot.Value, p.Length),
+        ProfileMember.Digits => (ProfileCompare.Value, ProfileKeySlot.Value, p.Digits),
+        ProfileMember.Scale => (ProfileCompare.Value, ProfileKeySlot.Value, p.Scale),
+        ProfileMember.Signed => (ProfileCompare.Value, ProfileKeySlot.Value, p.Signed),
+        ProfileMember.SignKind => (ProfileCompare.Value, ProfileKeySlot.Value, p.SignKind),
+        ProfileMember.IsRecovery => (ProfileCompare.Value, ProfileKeySlot.Value, p.IsRecovery),
+        ProfileMember.BlankWhenZeroSigned => (ProfileCompare.Not, ProfileKeySlot.Value, p.BlankWhenZeroSigned),
+        ProfileMember.PictureIsSignedNumeric => (ProfileCompare.Not, ProfileKeySlot.Value, p.PictureIsSignedNumeric),
+        ProfileMember.AnalyzedCategory => (ProfileCompare.Not, ProfileKeySlot.Value, p.AnalyzedCategory),
+        // a restricted data-pointer: compared by SameRestriction, keyed by EssentialCharacteristicsKey's restricted segment
+        ProfileMember.RestrictedTypeName => (ProfileCompare.OwnArm, ProfileKeySlot.Empty, p.RestrictedTypeName),
+        ProfileMember.RestrictedTypeDecl => (ProfileCompare.OwnArm, ProfileKeySlot.Empty, p.RestrictedTypeDecl),
+        // a restricted program- or function-pointer: compared and keyed by the prototype it names (kb/Work PB4107)
+        ProfileMember.RestrictedPrototypeName => (ProfileCompare.OwnArm, ProfileKeySlot.Empty, p.RestrictedPrototypeName),
+        ProfileMember.PackedNoSign => (ProfileCompare.Value, ProfileKeySlot.Value, p.PackedNoSign),
+        ProfileMember.FloatLittleEndian => (ProfileCompare.Value, ProfileKeySlot.Value, p.FloatLittleEndian),
+        ProfileMember.IsFloatEdited => (ProfileCompare.Value, ProfileKeySlot.Value, p.IsFloatEdited),
+        // compared by value (LocaleEditSpec's equality IS the "Additionally" rule, kb/Work PB1475), keyed by its own segment
+        ProfileMember.LocaleEdit => (ProfileCompare.Value, ProfileKeySlot.Empty, p.LocaleEdit),
+        ProfileMember.EditMask => (ProfileCompare.Value, ProfileKeySlot.Value, p.EditMask),
+        ProfileMember.CurrencyString => (ProfileCompare.Value, ProfileKeySlot.Value, p.CurrencyString),
+        // not essential (kb/Work PB5614): exception 1 compares currency STRINGS, which Clause carries
+        ProfileMember.CurrencyClass => (ProfileCompare.Not, ProfileKeySlot.Empty, p.CurrencyClass),
+        ProfileMember.Clause => (ProfileCompare.Value, ProfileKeySlot.Value, p.Clause),
+        ProfileMember.DecimalPointIsComma => (ProfileCompare.Not, ProfileKeySlot.Value, p.DecimalPointIsComma),
+        // an IReadOnlyList, whose record equality is reference equality: compared element-wise, keyed by its own segment
+        ProfileMember.EditingRules => (ProfileCompare.OwnArm, ProfileKeySlot.Empty, p.EditingRules),
+        ProfileMember.IsCharacterEdited => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsCharacterEdited),
+        ProfileMember.IsAlphabetic => (ProfileCompare.Value, ProfileKeySlot.Value, p.IsAlphabetic),
+        ProfileMember.IsWide => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsWide),
+        ProfileMember.IsIntegerDescription => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsIntegerDescription),
+        ProfileMember.IsUnscaledInteger => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsUnscaledInteger),
+        ProfileMember.TrailingPScaling => (ProfileCompare.Not, ProfileKeySlot.Value, p.TrailingPScaling),
+        ProfileMember.LeadingPScaling => (ProfileCompare.Not, ProfileKeySlot.Value, p.LeadingPScaling),
+        ProfileMember.HasPScaling => (ProfileCompare.Not, ProfileKeySlot.Value, p.HasPScaling),
+        ProfileMember.IsClassNumericFixedPoint => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsClassNumericFixedPoint),
+        ProfileMember.IsClassNumeric => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsClassNumeric),
+        ProfileMember.IsUnsignedWideBinary => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsUnsignedWideBinary),
+        ProfileMember.IsUnsignedLongBinary => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsUnsignedLongBinary),
+        ProfileMember.UnscaledDigitBound => (ProfileCompare.Not, ProfileKeySlot.Value, p.UnscaledDigitBound),
+        ProfileMember.DigitPositions => (ProfileCompare.Not, ProfileKeySlot.Value, p.DigitPositions),
+        ProfileMember.WrittenDigitPositions => (ProfileCompare.Value, ProfileKeySlot.None, p.WrittenDigitPositions),
+        ProfileMember.HoldsSign => (ProfileCompare.Not, ProfileKeySlot.Value, p.HoldsSign),
+        ProfileMember.ObjectRef => (ProfileCompare.Value, ProfileKeySlot.Value, p.ObjectRef),
+        ProfileMember.ClrType => (ProfileCompare.Not, ProfileKeySlot.Value, p.ClrType),
+        ProfileMember.IsFloat => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsFloat),
+        ProfileMember.IsSingle => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsSingle),
+        ProfileMember.DefaultInitializer => (ProfileCompare.Not, ProfileKeySlot.Value, p.DefaultInitializer),
+        ProfileMember.ByteForm => (ProfileCompare.Not, ProfileKeySlot.Value, p.ByteForm),
+        ProfileMember.HasImageByteForm => (ProfileCompare.Not, ProfileKeySlot.Value, p.HasImageByteForm),
+        ProfileMember.IsCharacterFormNumeric => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsCharacterFormNumeric),
+        ProfileMember.Truncation => (ProfileCompare.Not, ProfileKeySlot.Value, p.Truncation),
+        ProfileMember.BytesPerPosition => (ProfileCompare.Not, ProfileKeySlot.Value, p.BytesPerPosition),
+        ProfileMember.StorageWidth => (ProfileCompare.Not, ProfileKeySlot.Value, p.StorageWidth),
+        _ => throw new ArgumentOutOfRangeException(nameof(m), m, "a profile member with no compare, key slot or value"),
+    };
 
     /// <summary>The analyzed profile's segment of <see cref="EssentialCharacteristicsKey"/>: each
     /// <see cref="AnalyzedProfile"/> slot as <c>Name = value</c> inside <c>PicInfo { … }</c>, the text the record's
@@ -383,11 +393,12 @@ public static class StrongTypeModel
         bool first = true;
         foreach (var m in AnalyzedProfile)
         {
-            if (m.Key is ProfileKeySlot.None) continue;
+            var (_, slot, value) = ProfileMemberOf(p, m);
+            if (slot is ProfileKeySlot.None) continue;
             if (!first) text.Append(", ");
             first = false;
-            text.Append(m.Name).Append(" = ");
-            if (m.Key is ProfileKeySlot.Value) text.Append(m.Of(p));
+            text.Append(m.ToString()).Append(" = ");
+            if (slot is ProfileKeySlot.Value) text.Append(value);
         }
         return text.Append(" }").ToString();
     }
@@ -504,7 +515,7 @@ public static class StrongTypeModel
         // corresponding currency strings are the same"), which Clause carries, and SR28 ties a symbol's literal-7 class to the item's USAGE, which
         // the member compare asks. Asked as a member it made the default '$' (no literal-7 at COBOL-2002) differ from a clause's "$" under another symbol.
         foreach (var m in AnalyzedProfile)
-            if (m.Compare is ProfileCompare.Value && !Equals(m.Of(x), m.Of(y))) return false;
+            if (ProfileMemberOf(x, m) is (ProfileCompare.Value, _, var xv) && !Equals(xv, ProfileMemberOf(y, m).Value)) return false;
         if ((x.RestrictedTypeName is not null || y.RestrictedTypeName is not null)
             && !SameRestriction(PointerRestriction(a), PointerRestriction(b), within)) return false;
         if ((x.RestrictedPrototypeName is not null || y.RestrictedPrototypeName is not null)
