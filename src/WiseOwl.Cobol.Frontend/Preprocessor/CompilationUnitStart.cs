@@ -23,9 +23,28 @@ internal static class CompilationUnitStart
     /// unit's identification division — the header (or its <c>ID DIVISION</c> abbreviation), or, the header being
     /// optional, the unit's own first paragraph.</summary>
     public static bool IsAt(string trimmed)
-        => CobolKeywords.StartsWith(trimmed, "IDENTIFICATION DIVISION")   // keywords: the basic letters alone (kb/Work PB4240)
-        || CobolKeywords.StartsWith(trimmed, "ID DIVISION")
-        || UnitParagraphNames.Any(name => CobolKeywords.StartsWith(trimmed, name));
+    {
+        var first = NextWord(trimmed, 0, out int after);
+        if (first.IsEmpty) return false;
+        if (CobolKeywords.Same(first, "IDENTIFICATION") || CobolKeywords.Same(first, "ID"))   // keywords: the basic letters alone (kb/Work PB4240)
+            return CobolKeywords.Same(NextWord(trimmed, after, out _), "DIVISION");   // any run of separator spaces between the words (§2023:8.3.2.1; kb/Work PB6439)
+        foreach (string name in UnitParagraphNames)
+            if (CobolKeywords.Same(first, name)) return true;   // a whole word, never a prefix: PROGRAM-IDX is a user's name
+        return false;
+    }
+
+    /// <summary>The text-word of <paramref name="text"/> at or after <paramref name="from"/>: the separator spaces are
+    /// skipped, then the run of word characters is returned (empty when none), and <paramref name="after"/> is the index
+    /// past it.</summary>
+    private static ReadOnlySpan<char> NextWord(string text, int from, out int after)
+    {
+        int i = from;
+        while (i < text.Length && CobolSpace.IsSeparator(text[i])) i++;
+        int start = i;
+        while (i < text.Length && CobolCharacterRepertoire.IsWordCharacter(text[i])) i++;
+        after = i;
+        return text.AsSpan(start, i - start);
+    }
 
     /// <summary>The paragraphs that open a compilation unit's identification division when its header is left out
     /// (§2023:11.2.1 General format: program-id-paragraph, function-id-paragraph, class-id-paragraph,
