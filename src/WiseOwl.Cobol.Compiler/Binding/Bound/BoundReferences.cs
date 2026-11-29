@@ -110,16 +110,21 @@ internal static class BoundReferences
     private static void VisitFields(object node, Reach.Builder found, HashSet<object> skip, bool yieldPlace, bool statementsAreDirect)
     {
         var walk = new Walk(found, skip, yieldPlace, statementsAreDirect);
-        BoundOperandWalk.Members(node, ref walk, s_member);
+        BoundOperandWalk.Members(node, ref walk);
     }
 
     /// <summary>The flags and accumulators one node's members are visited under.</summary>
-    private readonly record struct Walk(Reach.Builder Found, HashSet<object> Skip, bool YieldPlace, bool StatementsAreDirect);
+    private readonly record struct Walk(Reach.Builder Found, HashSet<object> Skip, bool YieldPlace, bool StatementsAreDirect) : IBoundMemberVisitor
+    {
+        // A value held where the node declares a BoundMove is the implicit move a verb's FROM or INTO phrase performs (WRITE ... FROM x,
+        // READ ... INTO x): part of the verb's own statement, whose operands the verb explicitly references (X3.23-1985 USE FOR DEBUGGING
+        // general rule 5 a).
+        public void Visit(object value, Type declared) =>
+            BoundReferences.Visit(value, Found, Skip, YieldPlace, StatementsAreDirect || declared == typeof(BoundMove));
 
-    // A value held where the node declares a BoundMove is the implicit move a verb's FROM or INTO phrase performs (WRITE ... FROM x, READ ...
-    // INTO x): part of the verb's own statement, whose operands the verb explicitly references (X3.23-1985 USE FOR DEBUGGING general rule 5 a).
-    private static readonly BoundMemberVisitor<Walk> s_member = static (object value, Type declared, ref Walk walk) =>
-        Visit(value, walk.Found, walk.Skip, walk.YieldPlace, walk.StatementsAreDirect || declared == typeof(BoundMove));
+        // A list an implicit-operand node names whole (a group MOVE's element moves, MOVE CORRESPONDING's pairs) is no reference.
+        public bool Enters(object collection) => !Skip.Contains(collection);
+    }
 }
 
 /// <summary>⛔ THE REFERENCES A BOUND STATEMENT OR OPERAND MAKES, of the two kinds a USE FOR DEBUGGING identifier-1 can be (X3.23-1985 USE FOR DEBUGGING
