@@ -291,7 +291,7 @@ def simple_name(type_id: str) -> str:
 
 @dataclass
 class FileLayout:
-    """One authored file as §8.2 rules 2-3 read it. `types` are the top-level types with a declaration in it (a
+    """One authored file as the design's §8.2 rules 2-3 read it. `types` are the top-level types with a declaration in it (a
     nested type lives in its container's file and is judged with it), `public` those declared public, `own` those it
     is named for, `family` the root(s) its other public types may derive from, `strays` the public types outside it."""
     file: str
@@ -319,17 +319,17 @@ def authored_files(t: dict) -> list[str]:
 
 def names_file(t: dict, file: str) -> bool:
     """Whether `file` is named for `t`: its stem is the type's name, or, for a partial declared in several files, the
-    type's name and the concern the partial holds (`DataBinder.Reports.cs`, §8.2 rule 4)."""
+    type's name and the concern the partial holds (`DataBinder.Reports.cs`, the design's §8.2 rule 4)."""
     stem, name = Path(file).stem, simple_name(t["id"])
     return stem == name or (len(authored_files(t)) > 1 and stem.startswith(name + "."))
 
 
 def file_layouts(raw: dict) -> dict[str, FileLayout]:
-    """Every authored file of the census, by path, read by §8.2 rules 2-3. The family rule, stated once: a public type
+    """Every authored file of the census, by path, read by the design's §8.2 rules 2-3. The family rule, stated once: a public type
     beside the file's own type belongs to its family when it names that type as a direct base (the closed node family
     of rule 2, `SharedHarnessLayoutDriftTests`' rule for tests/_shared/); a file named for none of its types is a
     family file of a closed root declared elsewhere when more of its public types derive directly from that one
-    `closed` root (§8.5) than from any other, and at least two do (the verb-family files of BoundStatement's leaves,
+    `closed` root (the design's §8.5) than from any other, and at least two do (the verb-family files of BoundStatement's leaves,
     BoundCall.cs and BoundSort.cs): its name is the family's concern, and a public type beside the leaves is a stray."""
     by_id = {t["id"]: t for t in raw["types"]}
     tops: dict[str, list[dict]] = defaultdict(list)
@@ -673,7 +673,7 @@ def findings(raw: dict, gods: list[dict], dead: list[dict], layouts: dict[str, F
 
 
 def layout_findings(layouts: dict[str, FileLayout]) -> list[dict]:
-    """One finding per file and rule (§8.2 rules 2-3), the kinds `file_census_notes.py` files and a design record's
+    """One finding per file and rule (the design's §8.2 rules 2-3), the kinds `file_census_notes.py` files and a design record's
     `claims` name (`multi-type-file`, `misnamed-file`): every rule-2 file, then every rule-3 file, each by path."""
     out = []
     for lay in (x for x in layouts.values() if x.multi_type):
@@ -724,11 +724,11 @@ def build_record(sha: str, date: str, scope: dict, raw: dict, population: list[d
             "folderNamespace": "a partial agrees when its namespace is the project's root namespace plus its folders",
             "files": "the files a type's authored declarations live in (DESIGN-architecture-review §8.2 rule 6)",
             "publicTypesInFile": "for a top-level authored type, per file of `files`, the public top-level types that "
-                                 "file declares (§8.2 rule 2: one, or a closed family: every other public type names "
+                                 "file declares (the design's §8.2 rule 2: one, or a closed family: every other public type names "
                                  "the file's own type, or the closed root its leaves share, as a direct base); null "
                                  "for a nested or generated type",
             "fileNameMatches": "for a top-level authored type, whether a file of `files` is named for it (the stem is "
-                               "its name, or its name and a partial's concern, §8.2 rules 3-4); null for a nested or "
+                               "its name, or its name and a partial's concern, the design's §8.2 rules 3-4); null for a nested or "
                                "generated type",
             "godClass": f"an authored type of at least {GOD_CLASS_LINES} lines; data-ize when fields are at least "
                         f"{DATA_TABLE_SHARE:.0%} of its members",

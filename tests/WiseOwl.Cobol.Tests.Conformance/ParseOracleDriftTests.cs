@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ THE TOKEN-STREAM AND PARSE-TREE OBSERVATION HEARS EVERY READING OF A COMPILE, THE SAME WAY EVERY TIME (kb/Work
-/// PB2350; docs/rearchitecture/DESIGN-architecture-review.md §4 item 3, §4.2). The grammar waves' oracle is
+/// PB2350; docs/rearchitecture/DESIGN-architecture-review.md §4.2, §4 item 3). The grammar waves' oracle is
 /// <see cref="ParseReadings"/> over <c>ArchOracle.Population</c> (the population <c>ArchOracleDriftTests</c> pins, so a
 /// new golden is observed with no edit); this holds what makes its comparison mean something: a reading a compile makes
 /// besides the whole-group parse (a directive's expression fragment) is heard; a reading the process memoizes is not

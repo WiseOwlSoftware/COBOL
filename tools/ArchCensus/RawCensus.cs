@@ -46,7 +46,7 @@ internal sealed record RawPartial(string File, int Start, int End, string? Folde
 /// accessibility (<c>public</c>, <c>internal</c>, <c>private</c>…), <c>Bases</c> the full metadata names of its direct
 /// base class (none for <c>object</c>, <c>ValueType</c> and <c>Enum</c>) and of the interfaces its own base list names,
 /// and <c>Closed</c> whether a declaration carries the C# <c>closed</c> modifier (DESIGN-architecture-review §8.5): the
-/// facts <c>census.py</c>'s layout rules (§8.2 rules 2-3) read.</summary>
+/// facts <c>census.py</c>'s layout rules (the design's §8.2 rules 2-3) read.</summary>
 internal sealed record RawType(
     string Id,
     string Project,
