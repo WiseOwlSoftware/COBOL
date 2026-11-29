@@ -117,6 +117,7 @@ from typing import ClassVar
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csharp_lexer  # noqa: E402  — THE one lexer of a C# source, shared with source_reads (kb/Work PB5230 review R2-1)
+import csharp_modifiers  # noqa: E402  — THE C# modifier vocabulary by position (kb/Work PB6170)
 import lane_classification  # noqa: E402  — THE classification: what is inert, what is tooling no compiler test reads
 import source_reads
 from standard_streams import ensure_utf8  # noqa: E402
@@ -1241,13 +1242,15 @@ INTERPOLATED_HEAD = re.compile(r'(?:\$@?|@\$)"([^"{}\\]*)\{')
 #: A member that IS the repository root under another name (`static string HostRoot => TestRepo.Root;`): each use of it
 #: is judged as a use of `TestRepo.Root` (kb/Work PB5230 R1-5), so an alias cannot hide a read.
 ROOT_ALIAS = re.compile(r"\bstatic\s+string\s+(\w+)\s*(?:=>|\{\s*get;\s*\}\s*=)\s*TestRepo\.Root\s*;")
+#: The modifiers a type declaration may carry, from the one vocabulary every tool builds its pattern from (kb/Work PB6170).
+_TYPE_MODIFIERS = csharp_modifiers.alternation(csharp_modifiers.TYPE)
 #: The top-level type a source declares first: an alias's declaring type.
-FIRST_TYPE = re.compile(r"^(?:(?:internal|public|static|sealed|partial|abstract|closed|file|readonly)\s+)*"
+FIRST_TYPE = re.compile(r"^(?:" + _TYPE_MODIFIERS + r"\s+)*"
                         r"(?:class|record|struct)\s+(\w+)", re.MULTILINE)
 STRING = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 #: A TOP-LEVEL type declaration (no indentation): what another source must name to use a tests/_shared file. Nested types
 #: (`Row`, `Edition`) are reached through their outer type, and their common names would link every file to every other.
-TYPE_DECL = re.compile(r"^(?:(?:internal|public|static|sealed|partial|abstract|closed|file|readonly)\s+)*"
+TYPE_DECL = re.compile(r"^(?:" + _TYPE_MODIFIERS + r"\s+)*"
                        r"(?:class|record|struct|enum|interface)\s+(\w+)", re.MULTILINE)
 #: A listing of a helper's directory by a literal pattern: `Directory.EnumerateFiles(TestRepo.Scripts(), "guard*.sh")`.
 LISTING = re.compile(r"Directory\.(?:Enumerate|Get)(?:Files|Directories|FileSystemEntries)\(\s*TestRepo\.(\w+)"
