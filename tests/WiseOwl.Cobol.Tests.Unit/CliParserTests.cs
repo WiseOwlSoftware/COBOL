@@ -278,6 +278,19 @@ public sealed class CliParserTests
         Assert.Contains(Errors("a.cob", "--suppress", "COBOL9999X"), m => m.Contains("--suppress: 'COBOL9999X' is not a diagnostic"));
     }
 
+    /// <summary><c>--conformance-checking on|off</c> (kb/Work PB6127; ISO §2023:4.2.2's suboption for the conformance rules) is on by
+    /// default, takes one value, and refuses any other as an argument error.</summary>
+    [Fact]
+    public void ConformanceChecking_IsOnByDefault_AndTakesOnOrOff()
+    {
+        Assert.True(Resolve("a.cob").ConformanceChecking);
+        Assert.True(Resolve("a.cob", "--conformance-checking", "on").ConformanceChecking);
+        var off = Resolve("--conformance-checking", "off", "a.cob");
+        Assert.False(off.ConformanceChecking);
+        Assert.Equal("a.cob", off.SourcePath);
+        Assert.Contains(Errors("a.cob", "--conformance-checking", "maybe"), m => m.Contains("--conformance-checking must be one of on, off"));
+    }
+
     [Fact]
     public void Flags_And_Full_Sweep_Pattern()
     {

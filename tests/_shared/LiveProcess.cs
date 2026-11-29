@@ -42,10 +42,11 @@ internal sealed class LiveProcess : IDisposable
         psi.StandardOutputEncoding = new UTF8Encoding(false);
         psi.StandardErrorEncoding = new UTF8Encoding(false);
         psi.StandardInputEncoding = new UTF8Encoding(false);
+        // Dispose's kill runs in this host; a host that dies first must not leave the child running, so the child is born
+        // in the host's kill-on-close job: binding it after the start loses a race to the child (kb/Work PB5057, PB6117).
+        HostBoundChildren.BindHost();
         var process = Process.Start(psi)
                       ?? throw new HarnessNonObservationException($"Process.Start returned null for '{psi.FileName} {psi.Arguments}'");
-        // Dispose's kill runs in this host; a host that dies first must not leave the child running (kb/Work PB5057).
-        HostBoundChildren.Bind(process);
         var live = new LiveProcess(process, $"{psi.FileName} {psi.Arguments}");
         process.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (live._stderr) live._stderr.AppendLine(e.Data); };
         process.BeginErrorReadLine();
@@ -103,6 +104,9 @@ internal sealed class LiveProcess : IDisposable
     }
 
     public bool HasExited => _process.HasExited;
+
+    /// <summary>The operating-system process id.</summary>
+    public int Id => _process.Id;
 
     /// <summary>What the program wrote to stderr so far.</summary>
     public string Stderr { get { lock (_stderr) return _stderr.ToString(); } }
