@@ -1,4 +1,4 @@
-## PB6168 review R1: buildgraph and the drift-rule test index know `closed`, the architecture review names the closed mechanism, and PB6206 is filed
+## Entry 4127 — 2026-11-28 21:22 PST — PB6168 review R1: buildgraph and the drift-rule test index know `closed`, the architecture review names the closed mechanism, and PB6206 is filed
 
 PB6168 (C# 15 `closed` hierarchies, wave 1) landed in DEVLOG 4069. Its branch review round 1
 (lane-review-closed-hierarchies-wave1-r1-254) found two more things, and that fix never reached main:
@@ -18,3 +18,4 @@ for over two hours.
 The finisher merged origin/main (ca3d376210). One conflict, in the R0-0018/R0-0019 rows of DESIGN-architecture-review:
 the ConditionBinder row keeps the `closed` wording, and the SetBinder row takes main's landed SET dispatch
 (PB2314, PB2155).
+
