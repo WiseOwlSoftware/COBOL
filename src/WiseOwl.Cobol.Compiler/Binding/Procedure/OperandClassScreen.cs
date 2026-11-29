@@ -218,7 +218,7 @@ internal static class OperandClassScreen
     public static bool Screen(EditionContext edition, OperandPosition pos, Place p, string text)
     {
         if (Admits(pos, p)) return true;
-        Report(edition, pos, text, Describe(p));
+        Report(edition, pos, text, Describe(p, edition.Edition));
         return false;
     }
 
@@ -271,9 +271,14 @@ internal static class OperandClassScreen
             $"{pos.Statement} {pos.Operand} '{text}' shall reference {pos.Requirement} ({edition.Edition.CiteRule(pos.Rule1985 ?? pos.Rule, pos.Rule)}); "
             + $"'{text}' is {what}");
 
-    private static string Describe(Place p)
+    /// <summary>What <paramref name="p"/> is, in the words of the edition in force: a reference-modified operand cites its own
+    /// edition's rule (COBOL-85 has no national category, and "the categories numeric, numeric edited, and alphanumeric edited
+    /// are considered class and category alphanumeric", §1985:IV.4.3.8.4.4 GR5).</summary>
+    private static string Describe(Place p, EditionInfo edition)
     {
-        if (p.DenotedItem is null) return "reference-modified, which makes it alphanumeric or national (ISO §2023:8.4.3.3.4 GR6)";
+        if (p.DenotedItem is null)
+            return $"reference-modified, which makes it {edition.Cite("alphanumeric", "alphanumeric or national")} "
+                + $"({edition.CiteRule("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6")})";
         if (p.Item.IsGroup) return "a group item";
         return IntrinsicArgumentRules.ClassOfItem(p.Item) switch
         {
