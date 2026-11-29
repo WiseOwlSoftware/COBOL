@@ -50,6 +50,16 @@ internal static class RuleFixtures
         {
             public int RangeCount => 0;
         }
+        public closed record Node;
+        public sealed record Leaf(int N) : Node, IComparable<Leaf>
+        {
+            public int CompareTo(Leaf? other) => 0;
+        }
+        public interface IShape : IDisposable;
+        public enum Kind { A }
+        public record struct Point(int X);
+        public class Generic<T>;
+        public sealed class Derived : Generic<int>;
         """;
 
     public static int Run(TextWriter output)
@@ -58,7 +68,7 @@ internal static class RuleFixtures
             .Split(Path.PathSeparator)
             .Select(p => MetadataReference.CreateFromFile(p));
         CSharpCompilation compilation = CSharpCompilation.Create("RuleFixtures",
-            [CSharpSyntaxTree.ParseText(Planted)], references,
+            [CSharpSyntaxTree.ParseText(Planted, new CSharpParseOptions(LanguageVersion.Preview))], references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
 
@@ -88,6 +98,18 @@ internal static class RuleFixtures
             ("Table", "ForeignCount"), ("Inner", "RangeCount")];
         Arm("a constant, a counter field, a computed count and another type's table size are not a table's size",
             All(false, notSizes), Judge(notSizes));
+
+        INamedTypeSymbol Type(string name) => compilation.GetTypeByMetadataName(name)
+            ?? throw new CensusRefusal($"rule fixture: planted type {name} is missing");
+        string Bases(string name) => string.Join(",", TypeInventory.DirectBases(Type(name)));
+        string[] planted = ["Node", "Leaf", "IShape", "Kind", "Point", "Derived"];
+        string facts = string.Join("; ", planted.Select(n => $"{n}: closed={TypeInventory.IsClosed(Type(n))} bases=[{Bases(n)}]"));
+        Arm("the closed modifier is read from the declaration, and only a closed root carries it",
+            TypeInventory.IsClosed(Type("Node")) && planted.Skip(1).All(n => !TypeInventory.IsClosed(Type(n))), facts);
+        Arm("a type's direct bases are its base class and the interfaces it names, never object, ValueType, Enum or a record's own IEquatable",
+            Bases("Leaf") == "Node,System.IComparable`1" && Bases("IShape") == "System.IDisposable"
+            && Bases("Kind") == "" && Bases("Point") == "" && Bases("Node") == ""
+            && Bases("Derived") == "Generic`1", facts);
 
         foreach ((string name, bool passed, string detail) in results)
         {

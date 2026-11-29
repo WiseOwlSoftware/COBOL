@@ -121,12 +121,16 @@ gathering"; "use this new rolling functionality as it reduces context and token 
 
 ## Trains (kb/Work PB6357, owner 2026-11-28)
 
-An implementer runs NO whole-population gate: its targeted tests and the cheap audits, then `READY`. `python scripts/orchestrator/train.py plan`
-lists the READY branches and the train they make (N pairwise file-disjoint ones, N from `measured_params.train_n`, 20 to start); `build` merges them
-into `train-<id>` in its own worktree, drops a member that conflicts to the next train and writes the train's report as `.pending`; gate the train ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`), then `train.py release <id>`
-(GREEN only) publishes the DONE report the review lane reviews once, `train.py record <id> --outcome green|red`, and the landing lane lands it with ONE DEVLOG entry. A red train: `train.py bisect <state file> --members a,b,... [--green|--red]` names the next subset to gate
-(`train.py build --members`) until it ends on the red branch, which drops to the next train. `enqueue.py land` refuses a branch that is no train
-while READY branches wait (`--solo "<the owner's words>"` exempts one). Each returned group's tokens are recorded with
+An implementer runs NO whole-population gate: its targeted tests and the cheap audits, then `READY`. THE LOOP RUNS THE TRAIN (kb/Work PB6398,
+`scripts/orchestrator/train_lane.py`, stepped by every landing-lane tick; design section 17.6): it plans a train when READY branches wait and N are
+waiting, a gate slot is free, or the oldest has waited `train.max_wait_min`; builds it (`train.py build`: N pairwise file-disjoint READY branches,
+N from `measured_params.train_n`, merged into `train-<id>` in its own worktree, a conflicting member dropped to the next train, the report `.pending`);
+gates it ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`, a detached `landing`-class gate in a gate slot); on GREEN releases it (the DONE
+report the review lane reviews once, the landing lane lands with ONE DEVLOG entry) and records it; on RED shelves it (`.red`) and bisects by halves,
+releasing each GREEN subset, until the red member, whose report turns SPLIT (its finisher), and records it red. No operator step:
+`python scripts/orchestrator/train_lane.py status` shows the train in flight, and `train.py plan|build|release|bisect|record` remain the same
+functions by hand (a hand-built train is carried like the lane's). `enqueue.py land` refuses a branch that is no train
+while READY branches no live train carries wait (`--solo "<the owner's words>"` exempts one). Each returned group's tokens are recorded with
 `landing_measure.py group <slug> --notes N --files F --transcript <agent transcript> --cap C`, and the group cap follows the measured tokens per fix.
 Groups: notes sharing a site file are one group (a union over the cap splits by member); related file-unions of one area are packed up to
 `wave.pack_notes_cap` (`clusters.pack_by_cost`); `make_dispatch_specs.py` refuses a group whose notes or files a RUNNING ledger entry holds.

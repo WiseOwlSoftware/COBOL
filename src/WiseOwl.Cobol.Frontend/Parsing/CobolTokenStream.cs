@@ -27,6 +27,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// A reading chooses WHICH debugging-line step, whether ZERO is rewritten and which retype applies — each an explicit
 /// argument, never a default, because the fragment copies that once inherited an answer by omission were both defects
 /// (PB50, PB54; <see cref="FragmentParse"/>) — but it never chooses the order.
+/// <para>Because every reading passes here, the token-stream and parse-tree differential observes them here
+/// (<see cref="IReadingObserver"/>, kb/Work PB2350): each lexer's errors, each prepared stream and each parser's trees.</para>
 /// </summary>
 public static class CobolTokenStream
 {
@@ -69,6 +71,7 @@ public static class CobolTokenStream
         setup?.Invoke(lexer);
         lexer.RemoveErrorListeners();
         lexer.AddErrorListener(errors);
+        if (IReadingObserver.Current.Value is { } observer) lexer.AddErrorListener(observer.LexerErrors(lexer));
         return lexer;
     }
 
@@ -90,6 +93,7 @@ public static class CobolTokenStream
         if (rewriteZero) ZeroTokenRewriter.Rewrite(tokens);
         if (retype == Retype.WholeText) retypes.Rewrite(tokens);
         else retypes.RewriteSlice(tokens);
+        IReadingObserver.Current.Value?.Prepared(tokens, (CobolLexer)tokens.TokenSource);
         return (tokens, text);
     }
 
@@ -102,6 +106,7 @@ public static class CobolTokenStream
         var parser = new CobolParserCore(tokens) { Edition = edition, CobolWords = words };
         parser.RemoveErrorListeners();
         if (errors is not null) parser.AddErrorListener(errors);
+        if (IReadingObserver.Current.Value is { } observer) parser.AddParseListener(observer.ParseListener(parser));
         return parser;
     }
 

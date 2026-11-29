@@ -104,11 +104,13 @@ public sealed class CobolPtrTests
     [Fact]
     public void Deref_Null_And_OutOfBounds_AreLoud()
     {
-        Assert.Equal("EC-DATA-PTR-NULL",
-            Assert.Throws<CobolFatalException>(() => CobolPtr.Deref(ManagedPointer.Null, 1)).EcName);   // §2023:13.18.5.4 GR3
+        // Checking OFF: no condition is raised (§2023:14.6.13.1.1), so the stop is the one that names none (kb/Work PB6298).
+        Assert.Contains("EC-DATA-PTR-NULL",
+            Assert.Throws<CobolImplementorFatalException>(() => CobolPtr.Deref(ManagedPointer.Null, 1)).Message);   // §2023:13.18.5.4 GR3
         var cell = new StorageCell { Ref = "ABCDE" };
-        Assert.Equal("EC-BOUND-PTR",
-            Assert.Throws<CobolFatalException>(() => CobolPtr.Deref(ManagedPointer.At(cell, 4), 5)).EcName);   // GR4 — window past the end
+        Assert.Contains("EC-BOUND-PTR",
+            Assert.Throws<CobolImplementorFatalException>(() => CobolPtr.Deref(ManagedPointer.At(cell, 4), 5)).Message);   // GR4 — window past the end
+        Assert.Null(ExceptionState.LastName);
         Assert.Same(cell, CobolPtr.Deref(ManagedPointer.At(cell, 4), 1));   // the last byte is addressable
     }
 
@@ -264,7 +266,7 @@ public sealed class CobolPtrTests
         var alias = CobolPtr.UpBy(p, 1);
         Assert.True(CobolPtr.Free(p, out bool na1).IsNull);
         Assert.False(na1);
-        Assert.Equal("EC-BOUND-PTR", Assert.Throws<CobolFatalException>(() => CobolPtr.Deref(alias, 1)).EcName);
+        Assert.Contains("EC-BOUND-PTR", Assert.Throws<CobolImplementorFatalException>(() => CobolPtr.Deref(alias, 1)).Message);
         // (b) NULL: no-op.
         Assert.True(CobolPtr.Free(ManagedPointer.Null, out bool na2).IsNull);
         Assert.False(na2);

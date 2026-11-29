@@ -428,6 +428,8 @@
     "window": 5,
     "min_samples": 3,
     "shrink_red_rate": 0.5,
+    "max_wait_min": 60,
+    "max_wait_source": "kb/Work PB6398: the train lane builds a train when N READY branches wait, when a gate slot is free, or when the oldest READY report has waited this long, so a busy gate pool delays a train by at most an hour",
     "n_source": "owner 2026-11-28 (PB6357): \"12, 20, 30 whatever makes sense ... at some point there will be too many causing regressions then additional testing\", measured as gates per fix = (1 + (1-(1-p)^N)*log2 N) / N: at p = 5 % 0.22 at N = 12, 0.19 at 20, 0.16 at 30, so the cap is set by review size and file-disjointness before bisect cost. Start at 20; shrink a quarter when more than half the trains at N red, grow a quarter when the last min_samples all passed and the latest was full."
   }
 }
