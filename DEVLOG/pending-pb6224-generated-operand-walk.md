@@ -17,4 +17,4 @@ policy (PB5296), so the pairing test keeps asking the links, and the comments no
 
 **Proof.** The generator's earlier outputs are byte-identical (the emitted `BoundVisitors.g.cs` diffed before and after). New
 `BoundOperandWalkDriftTests` (4 facts) hold the generated walk to the runtime's own field names and order, read flags and reachable
-types. The section 4 oracle (`python scripts/arch/compare_oracle.py`, base 160c4134d602): ORACLE_VERDICT_PLACEHOLDER
+types. The section 4 oracle (`python scripts/arch/compare_oracle.py`, base 160c4134d602), at 917c95faba7b: `=== ARCH-ORACLE: IDENTICAL — 23782 cases (baseline 160c4134d602, new 917c95faba7b) ===`. The first run differed in one case (`suite/85/pb4810-debug-explicit-references`: a USE FOR DEBUGGING fire for X OF G2 after MOVE CORRESPONDING), because `BoundCorresponding.ImplicitOperands` names its pair lists whole; the walk now offers each held list to the policy before its elements (`IBoundMemberVisitor.Enters`).

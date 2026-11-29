@@ -34,7 +34,7 @@ public sealed class BoundOperandWalkDriftTests
          typeof(BoundPerformControl), typeof(BoundSetTarget)];
 
     private static readonly Dictionary<Type, (string Name, bool Read)[]> Walked =
-        BoundOperandWalk.Manifest.ToDictionary(m => m.Type, m => m.Members);
+        BoundOperandWalk.Manifest().ToDictionary(m => m.Type, m => m.Members);
 
     /// <summary>The runtime's operand model: the bound namespace's types and every kind of a marked base, concrete and written in source.</summary>
     private static bool InModel(Type t) =>
