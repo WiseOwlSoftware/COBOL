@@ -678,6 +678,12 @@ public enum DialectBehavior
     /// which identifies neither formal uniquely (§2002:8.4.1), and every occurrence an expansion replaces is such a reference
     /// (kb/Work PB5753; VCR row 7.129). Both editions are QUOTED. The consumer is <c>OoExpansion.Expand</c>.</summary>
     ParameterNameAppearsOnceInUsingClause = 73,
+    /// <summary>§2014:13.16.2 SR17 — "If the ANY LENGTH clause is specified, the only other clauses permitted are level-number,
+    /// entry-name, PICTURE, USAGE, and VALUE" (§2023:13.16.3 SR17 the same). COBOL-2002 permits no VALUE: "the only other clauses
+    /// permitted are level-number, entry-name, PICTURE, and USAGE" (§2002:13.14.2 SR16), so at <c>--std 2002</c> an ANY LENGTH
+    /// entry with a VALUE clause is refused (kb/Work PB5708). The consumer is <c>DataBinder.BindEntry</c>'s ANY LENGTH screen
+    /// (<c>DataClauseKinds.AnyLengthCoPermitted</c>).</summary>
+    AnyLengthAdmitsValue = 74,
 }
 
 /// <summary>
@@ -1034,6 +1040,10 @@ public static class DialectBehaviors
             "7.129", "§2014:11.3.2 SR9", "§2002:11.2.3 GR5",
             "a given parameter-name shall not appear more than once in the USING clause of a CLASS-ID or INTERFACE-ID paragraph only "
             + "from COBOL-2014; at COBOL-2002 a repeated parameter-name names two formal parameters, and a reference to it is not unique"),
+        new(DialectBehavior.AnyLengthAdmitsValue, "any-length-admits-value", 2014,
+            "7.130", "§2014:13.16.2 SR17", "§2002:13.14.2 SR16",
+            "an ANY LENGTH entry may also specify a VALUE clause only from COBOL-2014; COBOL-2002 permits only the level-number, "
+            + "entry-name, PICTURE and USAGE"),
     ];
 
     static DialectBehaviors()

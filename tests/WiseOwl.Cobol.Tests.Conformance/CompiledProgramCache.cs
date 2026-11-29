@@ -356,7 +356,10 @@ internal static class CompiledProgramCache
     /// <summary>One <see cref="Frontend.Diagnostics.Diagnostic"/> as stored. A location's resultant line and frame
     /// (<see cref="Frontend.Common.SourceLocation.Frame"/>) are not: a frame names a line map of the process that compiled, and only a
     /// listing reads them, whose compilation reads the clock and is never stored (<see cref="Cacheability"/>). Its edition flag
-    /// (<see cref="Frontend.Diagnostics.Diagnostic.Flag"/>) is.</summary>
+    /// (<see cref="Frontend.Diagnostics.Diagnostic.Flag"/>) is, and so is its descriptor
+    /// (<see cref="Frontend.Diagnostics.Diagnostic.Descriptor"/>), by its id: a cache hit that dropped it handed a test a record with
+    /// no descriptor, so <c>WarningSuppressionTests.TheTurnWarning_IsReportedWithoutTheOption</c> passed on a fresh compile and
+    /// failed on every later one (kb/Work PB2652's record identity; found by wave 20262150 group B's re-gate).</summary>
     private sealed record StoredDiagnostic(string Code, Frontend.Diagnostics.DiagnosticSeverity Severity, string Message,
         string? File, int Position, int Line, int Column, int SpanStart, int SpanLength, Editions.EditionFlag? Flag, string? DescriptorId)
     {

@@ -1355,7 +1355,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                   ? $"'{written}' {declared.DeclaredAs(written, name, Edition.Edition)} ({Edition.Edition.Quoted()})"
                   : Symbols.DeclaresDataNameSpelled(operand, Model.Scope.Program)
                   ? $"'{name}' is declared, but not under the given qualifier{(quals.Count == 1 ? "" : "s")} "
-                    + $"({Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2")} — qualification shall establish uniqueness)"
+                    + $"({Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")} — qualification shall establish uniqueness)"
                   : $"no declaration in this source element gives the name '{name}' ({Edition.Edition.Quoted()})"));
         return null;
     }
@@ -3159,6 +3159,26 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             foreach (var clause in clauses.dataDescriptionClause())
                 if (clause.valueClause() is { } value)
                 {
+                    // ⛔ THE TABLE FORMAT IS NOT A CONDITION-NAME FORMAT (kb/Work PB5713). The grammar admits every VALUE format
+                    // through one rule, so `88 C VALUE 1 FROM (1)` parsed, bound a condition with NO value (the literals sit in
+                    // the table phrase, never in a valueItem), and SET C TO TRUE then indexed the empty list and crashed the
+                    // emitter. The entry is refused and binds no value: the refusal ends the compilation before any statement
+                    // that names the condition is emitted. Before COBOL-2002 the table format does not exist and its edition gate
+                    // (COBOL0900, value-table-format-2002) is the one refusal.
+                    if (value.valueClauseTablePhrase() is { Length: > 0 })
+                    {
+                        if (ConstructRegistry.IsAvailable(Edition.Edition, Constructs.ValueTableFormat2002))
+                            Edition.Error(DiagnosticCatalog.ValueTableFormatOnConditionName,
+                                $"condition-name '{name}': the VALUE clause is written in the table format (literal FROM (subscripts) "
+                                + "[TO (subscripts)]), which describes the initial value of table elements; "
+                                + Edition.Edition.Cite(
+                                    "",   // unreachable: the table format's edition gate refuses it below COBOL-2002
+                                    "a condition-name entry is \"88 condition-name-1 value-clause\", \"where value-clause is described in "
+                                        + "13.18.63, VALUE clause (condition-name format)\" (ISO §2023:13.16.2)",
+                                    y2002: "\"Formats 1 and 2 shall not be specified in a condition-name entry\" (ISO §2002:13.16.61.2 SR9)",
+                                    y2014: "\"Formats 1 and 2 shall not be specified in a condition-name entry\" (ISO §2014:13.18.63.2 SR10)"));
+                        continue;
+                    }
                     // Format 3 prints `{ VALUE IS | VALUES ARE }`; Format 5 detaches the connective entirely
                     // (its [IS/ARE] bracket sits before INVALID/VALID), and it is refused BY NAME at bind
                     // (COBOL1708), so screening its head here would be a second diagnostic on one entry.
@@ -4537,12 +4557,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // ⛔ Over the written clause set (kb/Work PB487). The former `||` chain listed ten decode flags and
             // still could not see ALIGNED, CONSTANT RECORD, DYNAMIC LENGTH, GLOBAL, GROUP-USAGE, PROPERTY,
             // SAME AS, SELECT WHEN or the validation clauses — nine of the fourteen clauses SR17 excludes.
-            else if ((written & ~(DataClauseKind.AnyLength | DataClauseKinds.LengthClauseCoPermitted))
-                     is var alBad && alBad != DataClauseKind.None)
+            // ⛔ COBOL-2002 PERMITS NO VALUE (kb/Work PB5708): §2002:13.14.2 SR16 lists only level-number, entry-name, PICTURE and
+            // USAGE; the VALUE clause joins the list from 2014 (§2014:13.16.2 SR17), DialectBehavior.AnyLengthAdmitsValue.
+            else if ((written & ~(DataClauseKind.AnyLength | AnyLengthCoPermitted)) is var alBad && alBad != DataClauseKind.None)
             {
                 Edition.Error(DiagnosticCatalog.AnyLengthOtherClauses, $"{entryWhere}: with the ANY LENGTH clause the only other clauses "
-                    + "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR17); "
-                    + $"this entry also specifies {DataClauseKinds.Name(alBad)}");
+                    + Edition.Edition.Cite(
+                        "",   // unreachable: ANY LENGTH's own edition gate refuses it at COBOL-85
+                        "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR17)",
+                        y2002: "permitted are level-number, entry-name, PICTURE, and USAGE (ISO §2002:13.14.2 SR16)",
+                        y2014: "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2014:13.16.2 SR17)")
+                    + $"; this entry also specifies {DataClauseKinds.Name(alBad)}");
                 isAnyLength = false;
             }
             // §2023:13.18.2.3 SR2 (the level half — checkable right here): an elementary LEVEL 1 entry only
@@ -4708,6 +4733,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // or prefixed, carries the usageKeyword node.
         return usage.GetChild(0).GetText();
     }
+
+    /// <summary>The clauses an ANY LENGTH entry may write besides the level-number, the entry-name and the ANY LENGTH clause, in the
+    /// edition in force: <see cref="DataClauseKinds.LengthClauseCoPermitted"/> (PICTURE, USAGE and VALUE) from COBOL-2014
+    /// (§2014:13.16.2 SR17, §2023:13.16.3 SR17), without VALUE at COBOL-2002 (§2002:13.14.2 SR16; kb/Work PB5708).</summary>
+    private DataClauseKind AnyLengthCoPermitted =>
+        DialectBehaviors.IsActive(DialectBehavior.AnyLengthAdmitsValue, Edition.DialectLevel)
+            ? DataClauseKinds.LengthClauseCoPermitted
+            : DataClauseKinds.LengthClauseCoPermitted & ~DataClauseKind.Value;
 
     /// <summary>⛔ THE ONE §2023:13.18.63.3 SR33 PHRASE SET — the VALUE-clause phrases that exist ONLY in format 3
     /// (condition-name) or format 5 (content-validation), named for the diagnostic, or null when the clause
@@ -5693,7 +5726,33 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // GR1 applies a group's clause to "each numeric item subordinate to the group", with no usage
         // condition of its own; ApplyEffectiveSign holds the §2023:13.18.52.3 SR2 usage pair, once.
         if (item.OwnSign is null && effective is not null) ApplyEffectiveSign(item, effective);
+        if (item.Children.Count == 0) ScreenNationalGroupSign(item, effective);
         foreach (var c in item.Children) InheritSignWalk(c, effective);
+    }
+
+    /// <summary>⛔ THE SIGN HALF OF THE GROUP-USAGE NATIONAL RULE (kb/Work PB5711): §2023:13.18.29.3 SR3, "Any signed numeric data
+    /// items shall be described with the SIGN IS SEPARATE clause" (§2002:13.16.27.2 SR3 and §2014:13.18.29.2 SR3 say the same), of
+    /// an elementary item subordinate to a national group. Asked here, where <paramref name="effective"/> is the clause the item
+    /// is described with, its own or the nearest enclosing one (§2023:13.18.52.4 GR1), so a SIGN IS SEPARATE written on the group
+    /// satisfies it; the usage walk has already implied GROUP-USAGE NATIONAL on every subordinate group (SR3's last sentence), so
+    /// the parent's clause is the enclosing national group's. A leaf of a TYPE or SAME AS copy whose national group lies in the
+    /// same copy is answered where its declaration is written (<see cref="AnsweredByTypeDeclaration"/>, kb/Work PB3682).</summary>
+    private void ScreenNationalGroupSign(DataItem item, SignSpec? effective)
+    {
+        if (item.Parent is not { GroupUsage: GroupUsage.National } group
+            || item.Pic is not { Category: PicCategory.Numeric, Signed: true, IsRecovery: false }
+            || effective is { Separate: true }
+            // Before COBOL-2002 the clause's own edition gate (COBOL0900, group-usage-clause-2002) is the one refusal.
+            || !ConstructRegistry.IsAvailable(Edition.Edition, Constructs.GroupUsageClause2002))
+            return;
+        using var _ = Edition.At(item);
+        using var __ = Edition.Muted(AnsweredByTypeDeclaration(item, group));
+        Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.CobolName ?? "FILLER"}': a signed numeric item "
+            + $"subordinate to the GROUP-USAGE NATIONAL group '{group.CobolName ?? "FILLER"}' is described "
+            + (effective is null ? "with no SIGN clause" : "with a SIGN clause that is not SEPARATE")
+            + "; \"Any signed numeric data items shall be described with the SIGN IS SEPARATE clause\" ("
+            + Edition.Edition.CiteRuleFrom2002("§2002:13.16.27.2 SR3", "§2023:13.18.29.3 SR3", y2014: "§2014:13.18.29.2 SR3")
+            + ")");
     }
 
     /// <summary>The SIGN clause <paramref name="item"/>'s ancestors hand down to it — the nearest enclosing one,

@@ -208,14 +208,12 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     }
 
     /// <summary>The "equal to" relational operator of ISO §2023:8.8.4.2.2, in any of its spellings — the ONE operator
-    /// Format 2's general format prints (<c>IS EQUAL TO</c> and <c>IS =</c>). Every other cell of the operator
-    /// table, and every negated form, is excluded BY NAME rather than by absence, so a new operator alternative in
-    /// the grammar cannot silently become "equality" here.</summary>
+    /// Format 2's general format prints (<c>IS EQUAL TO</c> and <c>IS =</c>). The relation is read by
+    /// <see cref="RelationalOperators.Of"/>, the one fold of a written relational operator (kb/Work PB6334), which is
+    /// total over the grammar's alternatives and throws on any other: a new operator alternative cannot silently
+    /// become "equality" here.</summary>
     private static bool IsEqualTo(Core.ComparisonOperatorContext? op) =>
-        op is not null && op.NOT() is null
-        && op.GREATER() is null && op.LESS() is null && op.NOTEQUAL() is null
-        && op.LT() is null && op.GT() is null && op.LTEQUAL() is null && op.GTEQUAL() is null
-        && (op.EQUALS() is not null || op.EQUAL() is not null);
+        op is not null && RelationalOperators.Of(op) == RelationalOperator.Equal;
 
     /// <summary>SR8 (with SR12's data-name arm) — data-name-1 / data-name-2: referenced in the KEY phrase, and
     /// subscripted by the first index-name of identifier-1 with no '+' or '–' after it.</summary>
