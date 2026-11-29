@@ -1,4 +1,4 @@
-## PB6280: a floating-point edited VALUE literal is parsed once
+## Entry 4130 — 2026-11-28 22:10 PST — PB6280: a floating-point edited VALUE literal is parsed once
 
 `ValueInitializer.EditedImageOfNumericValue` composed a floating-point numeric-edited item's VALUE image by asking
 `TryParseFloatLiteral(raw, out _, out _)` only for its bool, then re-parsing the same text twice in the local
@@ -18,3 +18,4 @@ No golden: behavior-neutral (no inventory row; `closes_rows: []` with its reason
 naming ValueInitializer plus `~Edit` 5254/5254 passed; conformance `pb66_float_*` / `pb99_floating_*` 6/6 passed
 (they seed `VALUE 1.5E+3`, `VALUE ZERO` and comma-mode `VALUE 1,5E+3` float-edited items). Neutrality: the
 DESIGN-architecture-review §4 oracle, `=== ARCH-ORACLE: IDENTICAL — 23833 cases (baseline 9ee2c7f38153, new ec984ba1686f-dirty) ===`.
+
