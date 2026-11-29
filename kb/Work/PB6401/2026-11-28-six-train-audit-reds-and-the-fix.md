@@ -22,7 +22,7 @@ MAJOR by this evidence: each slip cost a train its gate start and every member i
 2. READY requires it GREEN: `.claude/agents/cobol-implementer.md` step 8, the dispatch-spec template, the report template's
    Gate section, MANDATORY-PRACTICES T1.
 3. `train.build` runs it on the merged train before the gate (`train.gate_audits`, `parse_audits`, `audit_offenders`) and
-   drops each member whose changed path a red audit names, rebuilding the train without it; a red no member explains is the
+   drops each member whose changed path a red audit names (through PB6398's `mark_red`: its report turns SPLIT under `## Train audits RED`), rebuilding the train without it; a red no member explains is the
    gate's. This also keeps an audit slip's fix on the MEMBER branch rather than the train branch (the audit half of PB6402's
    second effect); a test red found by the gate still is not.
 4. `train.release` writes the gated tip as the report's HEAD and lists the commits made on the train after its build (the
@@ -32,7 +32,7 @@ MAJOR by this evidence: each slip cost a train its gate start and every member i
    `scripts/selftests/orchestrator/train/test_train.py`.
 
 **Sites:** `scripts/gate.py#audits_only`, `scripts/gate.py#audit_change`, `scripts/gate_audits.py#AUDITS_VERDICT`,
-`scripts/orchestrator/train.py#build`, `scripts/orchestrator/train.py#audit_offenders`, `scripts/orchestrator/train.py#release`,
+`scripts/orchestrator/train.py#build`, `scripts/orchestrator/train.py#mark_red`, `scripts/orchestrator/train_lane.py` (docstring), `scripts/orchestrator/train.py#audit_offenders`, `scripts/orchestrator/train.py#release`,
 `.claude/agents/cobol-implementer.md`, `.claude/skills/workstream/templates/dispatch-spec-implementer.md`,
 `.claude/skills/workstream/templates/implementer-report-template.md`, `.claude/skills/workstream/templates/MANDATORY-PRACTICES.md`,
 `.claude/skills/workstream/references/rolling-wave.md`, `docs/rearchitecture/DESIGN-orchestrator-loop.md`,
