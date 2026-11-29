@@ -36,6 +36,13 @@ a bisection's subset (`build --members`) is released only when its own gate is G
 subset beside the bisection. The members' `DEVLOG/pending-*.md` entries fold into the train's one entry at
 the stamp (devlog.py stamp, kb/Work PB3693).
 
+THE AUDITS FIRST (kb/Work PB6401; DESIGN-orchestrator-loop.md section 17.7). Before the report is written, `build` runs the
+gate's audits alone on the merged train (`gate_audits`: the train tree's own `scripts/gate.py --audits-only`). An audit red
+names its path, so it is attributed for free (`audit_offenders`): each member whose changed path a red audit's finding spells
+drops to the next train with the audit and the line, the train is rebuilt from its base without it, and the audits run
+again; a red no member's path explains is left to the gate and its bisection. `release` writes the gated tip as the report's
+HEAD and lists the commits made on the train after its build (`**built:**` is the build's head).
+
 THE GATE RED. A red train is bisected by halves (`bisect`): the first half of the members is gated as its own train
 (`build --members`), GREEN means the red is in the second half, RED means the first; the search ends on ONE branch, which
 drops to the next train (its implementer or a finisher fixes it) while the rest are re-gated as that next train. About
