@@ -357,7 +357,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         if (opCtx is not null && be.Length >= 2)
         {
             BoundOperand left = BindBoolOrValueOperand(be[0]);
-            string op = BoundComparisonOperator.Of(RelationalOperators.Of(opCtx));
+            string op = BoundOperatorOf(RelationalOperators.Of(opCtx));
             BoundOperand right = BindBoolOrValueOperand(be[1]);
             // A relation of boolean expressions is a boolean relation (§2023:8.8.4.2.2 Format 2): no abbreviation follows
             // it (§2023:8.8.4.12.3 SR1; kb/Work PB1391). The carry holds no subject — the relation is not one an
@@ -964,7 +964,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             return Refused("abbreviated relation with no preceding relation subject");
         }
         RelationalOperator written = RelationalOperators.Of(ar.comparisonOperator());
-        string op = BoundComparisonOperator.Of(negateOperator ? written.Negated() : written);
+        string op = BoundOperatorOf(negateOperator ? written.Negated() : written);
         carry.Op = op;
         statedObject = ComparisonOperand(ar.comparisonOperand());
         return WrittenRelational(subject, op, statedObject);
@@ -1325,7 +1325,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // A fully-stated relation establishes the subject + operator for any following abbreviated relation in the
             // sequence (ISO §2023:8.8.4.12.4 GR1 — "the last preceding stated subject … and the last stated operator").
             BoundOperand subject = ComparisonOperand(operands[0]);
-            string op = BoundComparisonOperator.Of(RelationalOperators.Of(opCtx));
+            string op = BoundOperatorOf(RelationalOperators.Of(opCtx));
             carry.Subject = subject;
             carry.Op = op;
             BoundOperand right = ComparisonOperand(operands[1]);
@@ -2104,6 +2104,21 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
 
     // ── Helpers ─────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The spelling a relation takes in the bound tree: the comparison <see cref="BoundRelational.Op"/> and
+    /// <see cref="BoundKeyedStart.Op"/> carry (the tolerated L9 leak of DESIGN-backend-abstraction §1.3: a C# operator on
+    /// the bound tree). The relation itself is decided once, by <see cref="RelationalOperators.Of"/> (kb/Work PB6334);
+    /// this is the one place the binder spells it.</summary>
+    public static string BoundOperatorOf(RelationalOperator op) => op switch
+    {
+        RelationalOperator.Equal => "==",
+        RelationalOperator.NotEqual => "!=",
+        RelationalOperator.Less => "<",
+        RelationalOperator.LessOrEqual => "<=",
+        RelationalOperator.Greater => ">",
+        RelationalOperator.GreaterOrEqual => ">=",
+        _ => throw new ArgumentOutOfRangeException(nameof(op), op, "not a relational operator"),
+    };
 
     public static Core.DataReferenceContext? SoleDataRef(Core.ArithmeticExpressionContext expr) =>
         SolePrimary(expr)?.dataReference();

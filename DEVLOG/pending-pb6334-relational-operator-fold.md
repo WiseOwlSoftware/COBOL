@@ -16,7 +16,7 @@ types to a closed `RelationalOperator` enum. It is total over the grammar's alte
 relation token. `Negated` is now the only negation table. All the consumers call it: ConditionBinder's three relation
 sites, `KeyedIoBinder.BindStart`, `VersionConformancePass.VisitStartKeyPhrase`, `SearchAllFormat2Rules.IsEqualTo` and
 the `>>IF` evaluator's `CceRelation`, which now switches on the enum. The bound tree still carries a comparison string;
-`BoundComparisonOperator.Of` is the one place that string is spelled. `ControlFlowBinder.IsIntegerLiteralText` now passes
+`ConditionBinder.BoundOperatorOf` is the one place that string is spelled. `ControlFlowBinder.IsIntegerLiteralText` now passes
 `StringComparison.Ordinal` (CA1307). Design docs: CONDITIONS_EXCEPTIONS_DESIGN's operator-mapping sentence and the
 switch-expression example in DESIGN.md and PROJECT_ORG_DESIGN.md now name the fold.
 

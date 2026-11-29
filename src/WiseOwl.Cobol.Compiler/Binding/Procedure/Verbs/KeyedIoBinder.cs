@@ -477,7 +477,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     + "entry has no RELATIVE KEY clause, so there is no key to compare. Add a RELATIVE KEY "
                     + "clause to the SELECT, or write an explicit KEY phrase.");
             }
-            return new BoundKeyedStart(file, KeyedStartMode.Key, BoundComparisonOperator.Of(op), -1, operand, null, invalid) { OperandImplied = operandImplied };
+            return new BoundKeyedStart(file, KeyedStartMode.Key, ConditionBinder.BoundOperatorOf(op), -1, operand, null, invalid) { OperandImplied = operandImplied };
         }
 
         int keyIndex = -1;
@@ -526,7 +526,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             return BoundRejected.OnRefusedClause(ctx.Edition);   // GR15's prime key was refused where it is written (kb/Work PB6041)
         if (operand is null && namedKey is null)
             return new BoundUnsupported($"START on '{name}' with no resolvable RECORD KEY item");
-        return new BoundKeyedStart(file, KeyedStartMode.Key, BoundComparisonOperator.Of(op), keyIndex, operand, length, invalid)
+        return new BoundKeyedStart(file, KeyedStartMode.Key, ConditionBinder.BoundOperatorOf(op), keyIndex, operand, length, invalid)
             { NamedKey = namedKey, OperandImplied = primeKeyImplied };
     }
 

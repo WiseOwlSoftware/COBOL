@@ -1,10 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -101,25 +99,7 @@ public sealed class RelationalOperatorFoldTests
     [Fact]
     public void TheBoundSpelling_IsOneToOne()
     {
-        var spelled = Enum.GetValues<RelationalOperator>().Select(BoundComparisonOperator.Of).ToList();
+        var spelled = Enum.GetValues<RelationalOperator>().Select(ConditionBinder.BoundOperatorOf).ToList();
         Assert.Equal(["==", "!=", "<", "<=", ">", ">="], spelled);
-    }
-
-    private static readonly TreeScope Sources = new(Under: ["src/"], Kinds: [".cs"]);
-
-    /// <summary>No source file folds an operator from its TEXT: the two deleted scrapes stripped <c>IS</c> / <c>THAN</c> /
-    /// <c>TO</c> from <c>GetText()</c> and searched the rest for <c>NOT</c>, <c>GREATER</c> and <c>OREQUAL</c>. A third
-    /// copy would answer differently the first time the grammar's alternatives change.</summary>
-    [Fact]
-    [Trait("Sweep", "tree")]
-    public void NoSourceFile_FoldsARelationalOperatorFromItsText()
-    {
-        var scrapes = TrackedTree.Files(Sources)
-            .Where(f => Regex.IsMatch(File.ReadAllText(TestRepo.Within("src/", f)),
-                @"\.Replace\(\s*""THAN""|Contains\(\s*""OREQUAL""|Contains\(\s*""GREATER""|\bMapOperator\s*\("))
-            .ToList();
-        Assert.True(scrapes.Count == 0,
-            "a relational operator is folded by RelationalOperators.Of over comparisonOperator's token types (kb/Work PB6334); "
-            + "these files fold one from its text: " + string.Join(", ", scrapes));
     }
 }

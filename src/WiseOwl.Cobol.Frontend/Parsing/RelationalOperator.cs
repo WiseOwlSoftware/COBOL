@@ -42,7 +42,7 @@ public static class RelationalOperators
             : op.GTEQUAL() is not null ? RelationalOperator.GreaterOrEqual
             : op.LT() is not null ? RelationalOperator.Less
             : op.GT() is not null ? RelationalOperator.Greater
-            : throw new ArgumentException($"'{op.GetText()}' carries no relational-operator token of comparisonOperator", nameof(op));
+            : throw new ArgumentException($"'{WrittenSource.Of(op)}' carries no relational-operator token of comparisonOperator", nameof(op));
         return op.NOT() is not null ? written.Negated() : written;
     }
 
