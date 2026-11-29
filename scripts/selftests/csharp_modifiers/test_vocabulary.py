@@ -23,7 +23,7 @@ def case_00_the_positions_agree(expect):
 
 def case_01_a_position_that_repeats_a_word_is_refused(expect):
     path = scratch_dir("csharp-modifiers-") / "words.json"
-    path.write_text('{"about": "x", "type": {"about": "y", "words": ["public", "public"]}}', encoding="utf-8")
+    path.write_text('{"about": "x", "type": {"about": "y", "words": ["public", "public"]}}', encoding="utf-8", newline="\n")
     try:
         cs.load(path)
         got = "loaded"
