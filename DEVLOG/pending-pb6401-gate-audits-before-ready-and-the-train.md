@@ -8,8 +8,9 @@ The fix keeps one list. `python scripts/gate.py --audits-only` runs the gate's a
 change scope (`audit_change`, now shared with `Gate._audits`) and the same `Host.audits` over `gate_audits.AUDITS`. It prints
 its own verdict line, `=== GATE AUDITS: ... ===`. The implementer definition (step 8), the dispatch-spec template, the report
 template and MANDATORY-PRACTICES T1 require it GREEN before READY. `train.build` runs it on the merged train first and names
-each member whose changed path a red audit spells (`audit_offenders`). It drops that member to the next train and rebuilds
-without it, so an audit red costs no gate and no bisection. A red that no member explains is left to the gate. `train.release`
+each member whose changed path a red audit spells (`audit_offenders`). It drops that member through PB6398's `mark_red` (its report
+turns SPLIT under `## Train audits RED`, so no plan retakes it and the planner schedules its finisher) and rebuilds without
+it, so an audit red costs no gate and no bisection. The train lane builds through the same `train.build`. A red that no member explains is left to the gate. `train.release`
 now writes the gated tip as the report's HEAD and lists the commits made on the train after its build. The build-time HEAD
 had kept two released trains out of the review lane until the operator fixed their reports by hand.
 
