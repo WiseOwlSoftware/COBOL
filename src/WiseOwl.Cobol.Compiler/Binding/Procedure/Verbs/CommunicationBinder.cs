@@ -273,8 +273,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     }
 
     /// <summary>Whether a bound SEND operand is an integer data item whose description also meets <paramref name="describedAs"/>, judged from the operand as bound
-    /// (kb/Work PB5384). A data item asks the one integer classifier (<see cref="IntrinsicResultType.IsIntegerOperand(BoundOperand)"/>), which refuses an index data
-    /// item and a reference-modified item (an alphanumeric or national unique data item, §2023:8.4.3.3.4 GR6, §1985:IV.4.3.8.4.4 GR5); an inline method invocation
+    /// (kb/Work PB5384). A data item asks the one operand-class classifier of the identifier positions (<see cref="OperandClassScreen.IsIn"/>, kb/Work PB6384), which
+    /// refuses an index data item and a reference-modified item (an alphanumeric or national unique data item, §2023:8.4.3.3.4 GR6, §1985:IV.4.3.8.4.4 GR5); an inline method invocation
     /// is its temporary item, "with the same class, category, and content" as the method's returning item (§2002:8.4.2.4.3 GR1), so it is asked the same. A
     /// LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER is an integer special register, asked through its implicit description, whose size is the LINAGE page size's
     /// (§1985:VII.1.3.7). ⛔ AN INTRINSIC FUNCTION HAS A TYPE AND NO DESCRIPTION (kb/Work PB5603): its temporary item's "description and category are specified by the
@@ -285,7 +285,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     private static bool IsIntegerItem(BoundOperand? operand, Func<PicInfo, bool>? describedAs) => operand switch
     {
         BoundOperandError or null => true,
-        BoundFieldOperand { Place.Item.Pic: { } pic } field => IntrinsicResultType.IsIntegerOperand(field) && (describedAs?.Invoke(pic) ?? true),
+        BoundFieldOperand { Place: { Item.Pic: { } pic } place } =>
+            OperandClassScreen.IsIn(place, OperandClasses.IntegerItem) && (describedAs?.Invoke(pic) ?? true),
         // A folded function value (FUNCTION LENGTH of a fixed item) answers by its function's type, never its text (IsIntegerOperand).
         BoundNumericLiteral { FunctionValue: true } folded => describedAs is null && IntrinsicResultType.IsIntegerOperand(folded),
         // A constant-name of an integer value stands for integer-1 (§2023:13.10.3 SR2: "anywhere that a format specifies a
