@@ -1,0 +1,3 @@
+# PB6170 addendum (2026-11-29): train branch train-20261129T072145Z abandoned as superseded by main
+
+`train-20261129T072145Z` ABANDONED, superseded by main: its four commits are the three of `worktree-wf_1bef086d-cac-1` (abandoned in `2026-11-29-branch-superseded.md`) and the train's merge of them. It changes the same thirteen files as that branch, each byte-identical to the branch's copy (`git diff worktree-wf_1bef086d-cac-1 train-20261129T072145Z -- <the thirteen files>` is empty), so it carries nothing that the earlier addendum did not already find on main. The branch and its worktree may be deleted.

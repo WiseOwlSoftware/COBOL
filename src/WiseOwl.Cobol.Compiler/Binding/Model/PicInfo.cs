@@ -512,8 +512,9 @@ public sealed record PicInfo(
     /// category-national picture's edit mask, which is what the category IS in this model (the same
     /// <c>{ Category, EditMask: not null }</c> pair alphanumeric-edited uses). A fact of the analysed picture, so it
     /// lives on the picture, and the binder asks it without reading the validation layer (kb/Work PB2421). A METHOD, never a
-    /// property: a property joins the record's synthesized text, which <c>StrongTypeModel</c>'s type-identity key compiles
-    /// into the program, so a derived property would change every strong type's emitted key.</summary>
+    /// property: a property must be classified in <c>StrongTypeModel.AnalyzedProfile</c> (whose slots the type-identity
+    /// key compiled into the program renders) or <c>StrongTypeModel.NotEssentialProfileMembers</c> (kb/Work PB6369), and
+    /// this derived fact is neither compared nor keyed.</summary>
     public string? ConstructId() =>
         IsFloatEdited ? Constructs.PicExternalFloat2002
         : this is { Category: PicCategory.National, EditMask: not null } ? Constructs.NationalEdited2002

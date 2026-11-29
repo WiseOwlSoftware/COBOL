@@ -594,23 +594,33 @@ public sealed class CompileTimeExpressionEvaluator
     /// <summary>A constant-conditional relation (§2023:7.3.8.2 SR1a / §2023:7.3.8.3 GR2): SR1a.1 both operands same category;
     /// SR1a.2 non-numeric operands admit only equal/unequal; numeric compared by value; non-numeric compared by
     /// binary character/bit value, LENGTH-SENSITIVE (unequal length ⇒ unequal, no collating). The relation-level
-    /// <c>NOT</c> is part of the relational operator (§2023:8.8.4.2.2), so <see cref="MapOperator"/> folds it.</summary>
+    /// <c>NOT</c> is part of the relational operator (§2023:8.8.4.2.2), so <see cref="RelationalOperators.Of"/>, the one fold of
+    /// a written relational operator, folds it.</summary>
     private bool? CceRelation(CtValue left, CtValue right, Core.ComparisonOperatorContext opCtx, string where)
     {
         if (left.Category != right.Category)
         { ReportDirective(where, $"the operands of a constant-conditional relation shall be of the same category ('{left.Category}' vs '{right.Category}', ISO §2023:7.3.8.2 SR1a.1)"); return null; }
-        string op = MapOperator(opCtx.GetText());
+        RelationalOperator op = RelationalOperators.Of(opCtx);
         if (left.Category == CtCategory.Numeric)
         {
             int cmp = CobolDec.Compare(left.Number, right.Number);
-            return op switch { "==" => cmp == 0, "!=" => cmp != 0, "<" => cmp < 0, ">" => cmp > 0, "<=" => cmp <= 0, ">=" => cmp >= 0, _ => false };
+            return op switch
+            {
+                RelationalOperator.Equal => cmp == 0,
+                RelationalOperator.NotEqual => cmp != 0,
+                RelationalOperator.Less => cmp < 0,
+                RelationalOperator.Greater => cmp > 0,
+                RelationalOperator.LessOrEqual => cmp <= 0,
+                RelationalOperator.GreaterOrEqual => cmp >= 0,
+                _ => throw new ArgumentOutOfRangeException(nameof(opCtx), op, "not a relational operator"),
+            };
         }
-        if (op is not ("==" or "!="))
+        if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
         { ReportDirective(where, "a non-numeric constant-conditional relation admits only IS EQUAL / IS NOT EQUAL (ISO §2023:7.3.8.2 SR1a.2)"); return null; }
         // §2023:7.3.8.3 GR2 — Alphanumeric/National binary + LENGTH-sensitive; §2023:8.8.4.2.8 — Boolean right-zero-extends
         // the shorter operand (GR2's length-sensitivity is for operands "not numeric or boolean").
         bool eq = left.RelationalEquals(right);
-        return op == "==" ? eq : !eq;
+        return op == RelationalOperator.Equal ? eq : !eq;
     }
 
     // ── shared small helpers ─────────────────────────────────────────────────────────────────────────────────────
@@ -657,23 +667,4 @@ public sealed class CompileTimeExpressionEvaluator
         for (int i = 0; i < t.ChildCount; i++) if (ContainsToken(t.GetChild(i), type)) return true;
         return false;
     }
-
-    /// <summary>Normalize a <c>comparisonOperator</c>'s concatenated text to <c>==</c>/<c>!=</c>/<c>&lt;</c>/<c>&gt;</c>/
-    /// <c>&lt;=</c>/<c>&gt;=</c> (the §2023:8.8.4.2 relational-operator set). Mirrors the runtime binder's mapping — a small
-    /// CFG-independent pure function duplicated across the Frontend↔Compiler layer boundary.</summary>
-    private static string MapOperator(string raw)
-    {
-        string t = raw.ToUpperInvariant().Replace("IS", "").Replace("THAN", "").Replace("TO", "");
-        if (t.Contains("<>")) return "!=";
-        bool not = t.Contains("NOT");
-        bool orEqual = t.Contains(">=") || t.Contains("<=") || t.Contains("OREQUAL");
-        string baseOp =
-            t.Contains('>') || t.Contains("GREATER") ? (orEqual ? ">=" : ">")
-            : t.Contains('<') || t.Contains("LESS") ? (orEqual ? "<=" : "<")
-            : "==";
-        return not ? NegateOp(baseOp) : baseOp;
-    }
-
-    private static string NegateOp(string op) => op switch
-    { ">" => "<=", ">=" => "<", "<" => ">=", "<=" => ">", "==" => "!=", _ => "==" };
 }
