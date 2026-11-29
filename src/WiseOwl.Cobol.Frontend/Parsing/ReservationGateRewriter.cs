@@ -198,10 +198,9 @@ public static class ReservationGateRewriter
     /// <c>--permissive</c>).</summary>
     private static bool RuleSpells(int rule, int tokenType)
     {
-        foreach (var state in CobolParserCore._ATN.states)
-            if (state.ruleIndex == rule)
-                for (int i = 0; i < state.NumberOfTransitions; i++)
-                    if (state.Transition(i) is { IsEpsilon: false, Label: { } label } && label.Contains(tokenType)) return true;
+        foreach (var state in ParserGrammarFacts.StatesOf(rule))
+            for (int i = 0; i < state.NumberOfTransitions; i++)
+                if (state.Transition(i) is { IsEpsilon: false, Label: { } label } && label.Contains(tokenType)) return true;
         return false;
     }
 

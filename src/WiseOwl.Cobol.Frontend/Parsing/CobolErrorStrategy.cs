@@ -134,7 +134,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // re-read found the whole sentence sound with the word as a name, so the one fault covers it through its period,
         // and the recovery discards that tail as orphaned.
         if (violation is null && recognizer is CobolParserCoreBase parser && parser.ReservedProcedureName(at.Token,
-                t => ScopeTerminator(recognizer, t.Type) is null) is { } word)
+                t => ParserGrammarFacts.ScopeTerminator(t.Type) is null) is { } word)
         {
             (named, violation) = (word.Word, word.Message);
             if (named != at.Token)
@@ -201,7 +201,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         // Only a terminator no open statement owns (hint 13's test): one an open statement takes is that statement's, and
         // a fault reported at it (the empty block it ends, COBOL2072) is that statement's own.
-        if (_leftByRecovery.Count == 0 || UnownedScopeTerminator(recognizer, at.Token.Type, at.OpenRules()) is not { } terminator)
+        if (_leftByRecovery.Count == 0 || UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not { } terminator)
             return false;
         if (!TakenByALeftStatement(recognizer, at.Token, left => terminator.Statements.Contains(recognizer.RuleNames[left.Rule]), consume: true, out _))
             return false;
@@ -225,7 +225,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         var stream = (ITokenStream)recognizer.InputStream;
         var token = stream.LT(1);
-        if (ScopeTerminator(recognizer, token.Type) is not { } terminator) return false;
+        if (ParserGrammarFacts.ScopeTerminator(token.Type) is not { } terminator) return false;
         int open = -1;
         for (RuleContext? c = recognizer.Context; c is not null && open < 0; c = c.Parent)
             if (c is ParserRuleContext { Start: { } begun } && terminator.Statements.Contains(recognizer.RuleNames[c.RuleIndex]))
@@ -258,8 +258,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         var stream = (ITokenStream)recognizer.InputStream;
         var token = stream.LT(1);
-        if (token.Type is CobolLexer.DOT or TokenConstants.EOF || ScopeTerminator(recognizer, token.Type) is not null
-            || BeginsAStatement(recognizer, token.Type)
+        if (token.Type is CobolLexer.DOT or TokenConstants.EOF || ParserGrammarFacts.ScopeTerminator(token.Type) is not null
+            || BeginsAStatement(token.Type)
             || OpenStatementTaking(recognizer, token.Type) is not { Start: { } begun })
             return;
         while (TakenByALeftStatement(recognizer, token, left => left.Start > begun.TokenIndex, consume: false, out var left))
@@ -280,10 +280,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// enclosing statement's block takes (<see cref="OpenStatementTaking"/> finds that statement open), and no phrase of any
     /// statement: it ends no left statement (ISO §2023:14.5.3.3 GR4b) ends a contained statement at "the next phrase of any
     /// containing statement", not at the next statement of a containing block).</summary>
-    private static bool BeginsAStatement(Parser recognizer, int type)
-        => (_statementStarts ??= recognizer.Atn.NextTokens(recognizer.Atn.ruleToStartState[CobolParserCore.RULE_statement])).Contains(type);
-
-    private static IntervalSet? _statementStarts;
+    private static bool BeginsAStatement(int type) => ParserGrammarFacts.StatementOpeners.Contains(type);
 
     /// <summary>The statement open on the parser's stack that takes a token of type <paramref name="type"/> as one of its own
     /// phrases here, or null: the first rule invocation, going out from the parser's position through the rules that may end
@@ -300,7 +297,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             {
                 if (ReferenceEquals(c, recognizer.Context)) return null;
                 for (; c is not null; c = c.Parent)
-                    if (ClosedByATerminator(recognizer, c.RuleIndex)) return c as ParserRuleContext;
+                    if (ParserGrammarFacts.ClosedByATerminator(c.RuleIndex)) return c as ParserRuleContext;
                 return null;
             }
             if (!local.Contains(TokenConstants.EPSILON) || c.invokingState < 0) return null;
@@ -327,7 +324,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// (<see cref="ResimulationWalk.TakesPhraseAt"/>).</summary>
     private bool ContinuesAStatementTheRecoveryLeft(Parser recognizer, OffendingPosition at)
     {
-        if (_leftByRecovery.Count == 0 || at.Token.Type == CobolLexer.DOT || ScopeTerminator(recognizer, at.Token.Type) is not null
+        if (_leftByRecovery.Count == 0 || at.Token.Type == CobolLexer.DOT || ParserGrammarFacts.ScopeTerminator(at.Token.Type) is not null
             // Only where the statement before the word is complete: a statement still short of an operand
             // (IF A MOVE B TO ADD 1 TO ELSE …) is refused at the word by its own fault.
             || !at.AStatementMayEndBefore()
@@ -343,7 +340,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// its WHEN OTHER), or null: the statement hint 0h names for a word no phrase of it may be (kb/Work PB4449).</summary>
     private string? NameOfALeftStatementPrinting(Parser recognizer, IToken token)
         => _leftByRecovery.Count > 0
-           && TakenByALeftStatement(recognizer, token, left => TokensAfterANestedStatement(left.Rule).Contains(token.Type),
+           && TakenByALeftStatement(recognizer, token, left => ParserGrammarFacts.TokensAfterANestedStatement(left.Rule).Contains(token.Type),
                consume: false, out var taker)
            && taker!.Statement is ParserRuleContext statement
             ? StatementName(statement)
@@ -385,62 +382,6 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             if (consume) _leftByRecovery.RemoveAt(i);
             taker = left;
             return true;
-        }
-        return false;
-    }
-
-    /// <summary>The positions just after an imperative block (<c>statementBlock</c>) of the statement of <paramref name="rule"/>:
-    /// for each call of <c>statementBlock</c> in the rules the statement reaches (not into statements: a nested
-    /// statement's phrases are its own), the ATN state that follows the call and the return states of the calls from the
-    /// statement's rule down to the rule holding it, outermost first. Where the statement's format may be followed by a
-    /// phrase, one of these is the position it stands at (the ELSE of an IF, the WHEN and WHEN OTHER of an EVALUATE, the
-    /// WHEN of a SEARCH, the NOT of a paired conditional phrase). Read once per rule from the ATN, so a phrase a statement
-    /// gains tomorrow is one.</summary>
-    private static (int Follow, int[] Frames)[] BlockFollows(ATN atn, int rule)
-        => BlockFollowsByRule.GetOrAdd(rule, r =>
-        {
-            var found = new List<(int, int[])>();
-            CollectBlockFollows(atn, r, [], found, [r]);
-            return [.. found];
-        });
-
-    private static readonly ConcurrentDictionary<int, (int Follow, int[] Frames)[]> BlockFollowsByRule = new();
-
-    /// <summary>Adds to <paramref name="found"/> the state after each call of <c>statementBlock</c> in
-    /// <paramref name="rule"/> and in the rules it reaches, with the return states of the calls on the way
-    /// (<paramref name="frames"/>); <paramref name="inProgress"/> are the rules of the path, which a recursive grammar
-    /// would enter again.</summary>
-    private static void CollectBlockFollows(ATN atn, int rule, List<int> frames, List<(int, int[])> found, HashSet<int> inProgress)
-    {
-        foreach (var state in StatesByRule.Value[rule])
-            for (int i = 0; i < state.NumberOfTransitions; i++)
-            {
-                if (state.Transition(i) is not RuleTransition call) continue;
-                int callee = call.target.ruleIndex;
-                if (callee == CobolParserCore.RULE_statementBlock) found.Add((call.followState.stateNumber, [.. frames]));
-                else if (callee != CobolParserCore.RULE_statement && ReachesABlock(atn, callee, []) && inProgress.Add(callee))
-                {
-                    frames.Add(call.followState.stateNumber);
-                    CollectBlockFollows(atn, callee, frames, found, inProgress);
-                    frames.RemoveAt(frames.Count - 1);
-                    inProgress.Remove(callee);
-                }
-            }
-    }
-
-    /// <summary>Does <paramref name="rule"/> call <c>statementBlock</c>, directly or through the rules it calls (not into
-    /// statements)?</summary>
-    private static bool ReachesABlock(ATN atn, int rule, HashSet<int> visiting)
-    {
-        if (!visiting.Add(rule)) return false;
-        foreach (var state in atn.states)
-        {
-            if (state is null || state.ruleIndex != rule) continue;
-            for (int i = 0; i < state.NumberOfTransitions; i++)
-                if (state.Transition(i) is RuleTransition call
-                    && (call.target.ruleIndex == CobolParserCore.RULE_statementBlock
-                        || (call.target.ruleIndex != CobolParserCore.RULE_statement && ReachesABlock(atn, call.target.ruleIndex, visiting))))
-                    return true;
         }
         return false;
     }
@@ -488,12 +429,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// a stray one (COBOL0306, ISO §2023:14.5.3.2).</summary>
     private void NoteLeft(Parser recognizer, int rule, int start, RuleContext statement, IToken? faultAt)
     {
-        if (!ClosedByATerminator(recognizer, rule)) return;
+        if (!ParserGrammarFacts.ClosedByATerminator(rule)) return;
         var enclosing = EnclosingStatement(recognizer, statement, rule);
         if (_leftByRecovery.Exists(l => l.Rule == rule && l.Start == start && ReferenceEquals(l.Statement, statement)
                                         && ReferenceEquals(l.Enclosing, enclosing)))
             return;
-        if (faultAt is not null && ScopeTerminator(recognizer, faultAt.Type) is { } own
+        if (faultAt is not null && ParserGrammarFacts.ScopeTerminator(faultAt.Type) is { } own
             && own.Statements.Contains(recognizer.RuleNames[rule]))
             return;
         _leftByRecovery.Add(new(rule, start, statement, enclosing));
@@ -535,9 +476,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         bool endsInABlock = false;
         for (var c = previous; c is not null; c = LastRuleChild(c))
         {
-            if (ClosedByATerminator(recognizer, c.RuleIndex))
+            if (ParserGrammarFacts.ClosedByATerminator(c.RuleIndex))
             {
-                if (c.Stop is { } stop && ScopeTerminator(recognizer, stop.Type) is { } own
+                if (c.Stop is { } stop && ParserGrammarFacts.ScopeTerminator(stop.Type) is { } own
                     && own.Statements.Contains(recognizer.RuleNames[c.RuleIndex]))
                     break;
                 unterminated.Add(c);
@@ -558,8 +499,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         string name = recognizer.RuleNames[rule];
         for (var c = statement.Parent; c is not null; c = c.Parent)
-            if (ClosedByATerminator(recognizer, c.RuleIndex)
-                && !_scopeTerminators!.Values.Any(t => t.Statements.Contains(name) && t.Statements.Contains(recognizer.RuleNames[c.RuleIndex])))
+            if (ParserGrammarFacts.ClosedByATerminator(c.RuleIndex)
+                && !ParserGrammarFacts.ScopeTerminators.Values.Any(t => t.Statements.Contains(name) && t.Statements.Contains(recognizer.RuleNames[c.RuleIndex])))
                 return c;
         return null;
     }
@@ -584,7 +525,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private static bool EndedWithItsTerminator(Parser recognizer, RuleContext statement)
         => statement is ParserRuleContext { ChildCount: > 0 } ended
            && ended.GetChild(ended.ChildCount - 1) is ITerminalNode { Symbol: { } last }
-           && ScopeTerminator(recognizer, last.Type) is { } own
+           && ParserGrammarFacts.ScopeTerminator(last.Type) is { } own
            && own.Statements.Contains(recognizer.RuleNames[ended.RuleIndex]);
 
     /// <summary>The nearest statement above <paramref name="block"/> that an explicit scope terminator closes (the one
@@ -592,38 +533,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private static ParserRuleContext? OwningStatement(Parser recognizer, RuleContext block)
     {
         for (var c = block.Parent as ParserRuleContext; c is not null; c = c.Parent as ParserRuleContext)
-            if (ClosedByATerminator(recognizer, c.RuleIndex)) return c;
+            if (ParserGrammarFacts.ClosedByATerminator(c.RuleIndex)) return c;
         return null;
     }
-
-    /// <summary>Is <paramref name="rule"/> the rule of a statement an explicit scope terminator closes?</summary>
-    private static bool ClosedByATerminator(Parser recognizer, int rule)
-    {
-        _scopeTerminators ??= BuildScopeTerminators(recognizer);
-        string name = recognizer.RuleNames[rule];
-        return _scopeTerminators.Values.Any(t => t.Statements.Contains(name));
-    }
-
-    /// <summary>The rule of a statement an explicit scope terminator closes that a token of type
-    /// <paramref name="tokenType"/> begins (EVALUATE: <c>evaluateStatement</c>), or null; read once from the ATN.</summary>
-    private static int? TerminatedStatementOpenedBy(Parser recognizer, int tokenType)
-    {
-        if (_terminatedStatementOpeners is null)
-        {
-            _scopeTerminators ??= BuildScopeTerminators(recognizer);
-            var openers = new Dictionary<int, int>();
-            foreach (string name in _scopeTerminators.Values.SelectMany(t => t.Statements))
-            {
-                int rule = Array.IndexOf(recognizer.RuleNames, name);
-                foreach (int type in recognizer.Atn.NextTokens(recognizer.Atn.ruleToStartState[rule]).ToIntegerList())
-                    openers.TryAdd(type, rule);
-            }
-            _terminatedStatementOpeners = openers;
-        }
-        return _terminatedStatementOpeners.TryGetValue(tokenType, out int found) ? found : null;
-    }
-
-    private static Dictionary<int, int>? _terminatedStatementOpeners;
 
     /// <summary>Did the last report retype a word ahead of the parser so that the construct is parsed afresh from the
     /// decision's first token (<see cref="ReadsAsTheNameAhead"/>)? Its recovery then resumes there (<see cref="Recover"/>).</summary>
@@ -726,11 +638,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // Where the slot yields to what follows the entry it is neither, and a header keyword a period lets follow is the
         // period's wherever it stands (kb/Work PB4706): `01 LOCAL-STORAGE SECTION.`, `01 A PIC X` then `LOCAL-STORAGE SECTION.`.
         if (recognizer is not CobolParserCoreBase parser || at.EntrySlotYields
-            || (at.WritesAHeader && HeaderWords(recognizer.Atn).Contains(at.Token.Type) && at.APeriodLetsTheSentenceFollow())
+            || (at.WritesAHeader && ParserGrammarFacts.HeaderWords.Contains(at.Token.Type) && at.APeriodLetsTheSentenceFollow())
             || parser.ReservedUserWordViolation(at.Token, atAName: at.EntryNameIsDue) is not { } violation)
             return null;
         // No terminator ends a statement where an entry's name is due: END-IF there is a reserved word written as a name.
-        if (!at.EntryNameIsDue && UnownedScopeTerminator(recognizer, at.Token.Type, at.OpenRules()) is not null && at.AStatementMayEndBefore())
+        if (!at.EntryNameIsDue && UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not null && at.AStatementMayEndBefore())
             return null;
         // A verb that is its sentence's only word (`FREE.`) is a use of the word as a name only where a procedure reference
         // elsewhere shows one; with none it is the verb's statement lacking its operand, whose own report stands
@@ -894,7 +806,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             && ClosedFormatResidue(recognizer, new OffendingPosition(recognizer, word), predictionFailedAt: true) is { } residue)
         {
             recognizer.Consume();
-            ConsumeUntil(recognizer, GetErrorRecoverySet(recognizer).Subtract(ResidueRunTokens(residue.Production)));
+            ConsumeUntil(recognizer, GetErrorRecoverySet(recognizer).Subtract(ParserGrammarFacts.ResidueRunTokens(residue.Production)));
         }
         else if (e is NoViableAltException { StartToken: { } start, OffendingToken: { } dead }
                  && dead.TokenIndex > start.TokenIndex && start.Type != CobolLexer.DOT && !_reparsedFromItsStart
@@ -902,8 +814,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         {
             recognizer.Consume();
             // The verb consumed opens a statement of its own where the rule that failed is the dispatcher above it.
-            if (!ClosedByATerminator(recognizer, recognizer.Context.RuleIndex)
-                && TerminatedStatementOpenedBy(recognizer, start.Type) is { } opened)
+            if (!ParserGrammarFacts.ClosedByATerminator(recognizer.Context.RuleIndex)
+                && ParserGrammarFacts.TerminatedStatementOpenedBy(start.Type) is { } opened)
                 NoteLeft(recognizer, opened, start.TokenIndex, recognizer.Context, e.OffendingToken);
         }
         // The rule returns after this recovery: a statement an explicit scope terminator closes is left before its end.
@@ -923,7 +835,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             // be taken by the statement ENCLOSING it, whose recovery set holds the same word (IF A IF B END-IF END-IF),
             // and the enclosing statement's own terminator would be a stray one.
             if (input.LT(1) is { } at && at.TokenIndex == e.OffendingToken?.TokenIndex
-                && ScopeTerminator(recognizer, at.Type) is { } own && own.Statements.Contains(recognizer.RuleNames[recognizer.Context.RuleIndex]))
+                && ParserGrammarFacts.ScopeTerminator(at.Type) is { } own && own.Statements.Contains(recognizer.RuleNames[recognizer.Context.RuleIndex]))
             {
                 _orphansItsTail = false;
                 ReportMatch(recognizer);
@@ -938,7 +850,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             // (`IF A EVALUATE W WHEN 1 IF B ELSE …`: the outer IF's ELSE), and everything after the word would be read as that
             // statement's (kb/Work PB4447).
             if (input.LT(1) is { } phraseAt && phraseAt.TokenIndex == e.OffendingToken?.TokenIndex
-                && ClosedByATerminator(recognizer, recognizer.Context.RuleIndex)
+                && ParserGrammarFacts.ClosedByATerminator(recognizer.Context.RuleIndex)
                 && ResimulationWalk.AfterABlockOf(recognizer, recognizer.Context.RuleIndex).TakesPhraseAt(input, phraseAt.TokenIndex))
             {
                 _leftByRecovery.Find(l => ReferenceEquals(l.Statement, recognizer.Context))?.Phrases.Add(phraseAt.TokenIndex);
@@ -966,7 +878,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var input = (ITokenStream)recognizer.InputStream;
         // A unit that ends at its period returns here before it: what follows the terminator is its tail, discarded to the
         // period (FinishUnitTailDiscard); only a list that goes on (Sync) or a rule inside the unit parses on after it.
-        if (EndsWithPeriod(recognizer.Context.RuleIndex)) _leftStatementsTerminator = -1;
+        if (ParserGrammarFacts.EndsWithPeriod(recognizer.Context.RuleIndex)) _leftStatementsTerminator = -1;
         var at = (recognizer.State, recognizer.Context?.invokingState ?? -1);
         if (_lastRecoveryIndex == input.Index && _recoveriesAtIndex.Contains(at)) recognizer.Consume();
         if (_lastRecoveryIndex != input.Index) _recoveriesAtIndex.Clear();
@@ -1025,80 +937,13 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         if (!_discardedUnitTail) return;
         _discardedUnitTail = false;
-        if (EndsWithPeriod(recognizer.Context.RuleIndex) && ((ITokenStream)recognizer.InputStream).LA(1) == CobolLexer.DOT)
+        if (ParserGrammarFacts.EndsWithPeriod(recognizer.Context.RuleIndex) && ((ITokenStream)recognizer.InputStream).LA(1) == CobolLexer.DOT)
             recognizer.Consume();
     }
 
     private bool _discardedUnitTail;
 
     private static readonly IntervalSet UnitEnd = IntervalSet.Of(CobolLexer.DOT);
-
-    /// <summary>Does the rule end at a separator period: some path through it takes a DOT as its last token (the
-    /// sentence, <c>statement+ DOT</c>; an entry)? Read from the ATN once per rule, so a unit the grammar adds
-    /// tomorrow is one.</summary>
-    private static bool EndsWithPeriod(int rule)
-        => EndsWithPeriodRules.GetOrAdd(rule, static r => EndsWithPeriodIn(CobolParserCore._ATN, r));
-
-    private static readonly ConcurrentDictionary<int, bool> EndsWithPeriodRules = new();
-
-    /// <summary>Every rule that ends at a separator period (<see cref="EndsWithPeriod"/>), by name: the units whose tail a
-    /// discarded fault leaves at the period, the list the drift test of the recovery reads
-    /// (<c>ParseRecoveryUnitTailTests</c>, kb/Work PB4173).</summary>
-    internal static IReadOnlyList<string> PeriodTerminatedUnits(Parser recognizer)
-        => [.. Enumerable.Range(0, recognizer.RuleNames.Length).Where(EndsWithPeriod).Select(r => recognizer.RuleNames[r])];
-
-    private static bool EndsWithPeriodIn(ATN atn, int rule)
-    {
-        var stop = atn.ruleToStopState[rule];
-        foreach (var state in atn.states.Where(s => s is not null && s.ruleIndex == rule))
-            for (int i = 0; i < state.NumberOfTransitions; i++)
-                if (state.Transition(i) is { IsEpsilon: false } t and not NotSetTransition
-                    && t.Label is { Count: 1 } label && label.Contains(CobolLexer.DOT) && ReachesEnd(t.target, stop))
-                    return true;
-        return false;
-    }
-
-    /// <summary>Does <paramref name="from"/> reach <paramref name="stop"/> over epsilon edges alone, without calling a
-    /// rule?</summary>
-    private static bool ReachesEnd(ATNState from, ATNState stop)
-    {
-        var seen = new HashSet<int>();
-        var work = new Stack<ATNState>([from]);
-        while (work.TryPop(out var state))
-        {
-            if (state == stop) return true;
-            if (!seen.Add(state.stateNumber)) continue;
-            for (int i = 0; i < state.NumberOfTransitions; i++)
-                if (state.Transition(i) is { IsEpsilon: true } and not RuleTransition)
-                    work.Push(state.Transition(i).target);
-        }
-        return false;
-    }
-
-    /// <summary>Every token a unit of rule <paramref name="rule"/> may hold anywhere in it: the labels of the token edges
-    /// of the rule and of every rule it calls, transitively. A token outside it cannot be part of the unit's tail.</summary>
-    private static IntervalSet TokensWithin(int rule)
-        => TokensWithinRules.GetOrAdd(rule, static r => TokensWithinIn(CobolParserCore._ATN, r));
-
-    private static readonly ConcurrentDictionary<int, IntervalSet> TokensWithinRules = new();
-
-    private static IntervalSet TokensWithinIn(ATN atn, int rule)
-    {
-        var tokens = new IntervalSet();
-        var seen = new HashSet<int>();
-        var work = new Stack<int>([rule]);
-        while (work.TryPop(out int r))
-        {
-            if (!seen.Add(r)) continue;
-            foreach (var state in atn.states.Where(s => s is not null && s.ruleIndex == r))
-                for (int i = 0; i < state.NumberOfTransitions; i++)
-                    if (state.Transition(i) is RuleTransition call) work.Push(call.target.ruleIndex);
-                    else if (state.Transition(i) is { IsEpsilon: false } t and not NotSetTransition && t.Label is { } label)
-                        tokens.AddAll(label);
-        }
-        tokens.SetReadonly(true);
-        return tokens;
-    }
 
     /// <summary>⛔ THE DISCARD OF A UNIT'S TAIL ENDS AT ITS PERIOD, OR WHERE THE STRUCTURE AROUND THE UNIT RESUMES
     /// (kb/Work PB3843, PB4134, PB4214). The tail of a faulted sentence or entry belongs to the unit up to its separator
@@ -1138,7 +983,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         private UnitTailDiscard(Parser recognizer, ParserRuleContext unit)
         {
             (_recognizer, _unit, _unitRule) = (recognizer, unit, unit.RuleIndex);
-            _opener = SoleOpener(unit.RuleIndex);
+            _opener = ParserGrammarFacts.SoleOpener(unit.RuleIndex);
             var atn = recognizer.Atn;
             for (var c = unit.Parent as ParserRuleContext; c is not null; c = c.Parent as ParserRuleContext)
             {
@@ -1152,7 +997,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         public static UnitTailDiscard? Of(Parser recognizer)
         {
             for (var c = recognizer.Context; c is not null; c = c.Parent as ParserRuleContext)
-                if (EndsWithPeriod(c.RuleIndex)) return new(recognizer, c);
+                if (ParserGrammarFacts.EndsWithPeriod(c.RuleIndex)) return new(recognizer, c);
             return null;
         }
 
@@ -1181,7 +1026,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         {
             int first = input.LA(1), second = input.LA(2);
             if (first is TokenConstants.EOF or CobolLexer.DOT) return false;
-            if (second == CobolLexer.DOT && TokensWithin(_unitRule).Contains(first)) return false;
+            if (second == CobolLexer.DOT && ParserGrammarFacts.TokensWithin(_unitRule).Contains(first)) return false;
             if (_opener >= 0 && first == _opener && BeginsTheNextUnit(input)) return true;
             foreach (var (container, follow) in _containers)
             {
@@ -1203,40 +1048,6 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 head[length] = input.LA(length + 1);
             return _nextUnit.TakesAll(head[..length]);
         }
-    }
-
-    /// <summary>The one token type the rule <paramref name="rule"/> begins with, or -1 where it begins with any of
-    /// several or may be empty: a data description entry opens with its level-number, a sentence with any verb. Read
-    /// from the ATN once per rule.</summary>
-    private static int SoleOpener(int rule)
-        => SoleOpeners.GetOrAdd(rule, static r =>
-        {
-            var atn = CobolParserCore._ATN;
-            var first = atn.NextTokens(atn.ruleToStartState[r]);
-            return first.Count == 1 && !first.Contains(TokenConstants.EPSILON) ? first.MinElement : -1;
-        });
-
-    private static readonly ConcurrentDictionary<int, int> SoleOpeners = new();
-
-    /// <summary>Every token a run of the error production's form <paramref name="production"/> may hold: the union of
-    /// the FIRST sets of the run pieces the form calls (<c>residueOpening</c>, <c>residueItem</c>, and in
-    /// <c>unrecognizedClause</c> <c>residueInteger</c>: words, every literal token but the reserved ones, a sign, the
-    /// concatenation's <c>&amp;</c>, the unsigned integer where the form holds it), read from the ATN once per form, so
-    /// a piece or token either form admits tomorrow is held here too.</summary>
-    private static IntervalSet ResidueRunTokens(int production)
-        => ResidueRunTokenSets.GetOrAdd(production, static rule => ResidueRunTokenSet(CobolParserCore._ATN, rule));
-
-    private static readonly ConcurrentDictionary<int, IntervalSet> ResidueRunTokenSets = new();
-
-    private static IntervalSet ResidueRunTokenSet(ATN atn, int production)
-    {
-        var set = new IntervalSet();
-        foreach (var state in atn.states.Where(s => s is not null && s.ruleIndex == production))
-            for (int i = 0; i < state.NumberOfTransitions; i++)
-                if (state.Transition(i) is RuleTransition call)
-                    set.AddAll(atn.NextTokens(call.target));
-        set.SetReadonly(true);
-        return set;
     }
 
     protected override void ReportInputMismatch(Parser recognizer, InputMismatchException e)
@@ -1550,7 +1361,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var stream = (ITokenStream)recognizer.InputStream;
         int la1 = stream.LA(1);
         return la1 != TokenConstants.EOF && !local.Contains(la1) && stream.LA(2) == CobolLexer.DOT
-               && !HeaderWords(atn).Contains(la1) && !atn.NextTokens(state, recognizer.Context).Contains(la1);
+               && !ParserGrammarFacts.HeaderWords.Contains(la1) && !atn.NextTokens(state, recognizer.Context).Contains(la1);
     }
 
     private static bool IsClosedFormatResidueAhead(Parser recognizer)
@@ -1560,7 +1371,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // Inside the production itself (its word run, in either form) the residue CONTINUES:
         // `SOURCE-COMPUTER. XYZ WIBBLE GLOBAL.` stands in the paragraph's single optional residue, and no loop of the
         // list's own would Sync once the run ended (kb/Work PB3370).
-        if (!ClosedFormats.IsErrorProduction(state.ruleIndex) && !ReachesErrorProduction(atn, state)) return false;
+        if (!ClosedFormats.IsErrorProduction(state.ruleIndex) && !ParserGrammarFacts.ReachesErrorProduction(state)) return false;
         var token = recognizer.CurrentToken;
         if (token.Type is CobolLexer.IDENTIFIER or TokenConstants.EOF || atn.NextTokens(state).Contains(token.Type))
             return false;   // the production takes an IDENTIFIER itself; a token the rule continues with is legal
@@ -1575,42 +1386,6 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                && ClosedFormatResidue(recognizer, at, predictionFailedAt: false) is not null
                && !at.EndsARunBeforeTheNextSentence;
     }
-
-    /// <summary>Per ATN state: does its closure — epsilon edges, every rule call entered, and a call to a rule that can
-    /// match empty stepped over — reach a call of the error production (either form) without leaving the state's rule?
-    /// It does not pop out of the rule, so it is a pre-filter, not the answer: <see cref="ClosedFormatResidue"/> decides with
-    /// the real context. A list that may end is still caught, at the Sync of the loop that holds it. Cached in a
-    /// static because the ATN is a static of the generated parser; a benign race recomputes the same answer.</summary>
-    private static bool ReachesErrorProduction(ATN atn, ATNState start)
-    {
-        var cache = _reachesErrorProduction ??= new sbyte[atn.states.Count];
-        if (cache[start.stateNumber] != 0) return cache[start.stateNumber] > 0;
-        bool reaches = false;
-        var visited = new HashSet<int>();
-        var work = new Stack<ATNState>();
-        work.Push(start);
-        while (!reaches && work.TryPop(out var state))
-        {
-            if (!visited.Add(state.stateNumber) || state is RuleStopState) continue;
-            for (int i = 0; i < state.NumberOfTransitions && !reaches; i++)
-            {
-                var t = state.Transition(i);
-                if (t is RuleTransition call)
-                {
-                    reaches = ClosedFormats.IsErrorProduction(call.target.ruleIndex);
-                    work.Push(call.target);
-                    // Step over the call only when the called rule can match empty (its rule-local next set, which
-                    // the ATN caches, holds EPSILON): a call that must consume a token ends the closure here.
-                    if (atn.NextTokens(call.target).Contains(TokenConstants.EPSILON)) work.Push(call.followState);
-                }
-                else if (t.IsEpsilon) work.Push(t.target);
-            }
-        }
-        cache[start.stateNumber] = reaches ? (sbyte)1 : (sbyte)-1;
-        return reaches;
-    }
-
-    private static sbyte[]? _reachesErrorProduction;
 
     private static bool IsOpenParen(int ttype) =>
         ttype is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN;
@@ -1754,7 +1529,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             var afterOther = GetToken(stream, otherIndex + 1);
             if (afterOther?.Type == CobolLexer.EXCEPTION) afterOther = GetToken(stream, otherIndex + 2);
             bool bodyPresent = afterOther is not null
-                && StatementBlockStart(recognizer).Contains(afterOther.Type);
+                && ParserGrammarFacts.StatementBlockStart.Contains(afterOther.Type);
             // A body that is present says the phrase is misplaced only where no parse can take the phrase here: when the
             // construct the prediction closed takes it, and its parse dies later (`WHEN OTHER IF LENGTH OF X`), the
             // phrase is in place and the fault is where that parse dies (kb/Work PB3832; OffendingPosition.Carried).
@@ -1885,7 +1660,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // cannot take the word, and which names the statement whose own syntax prints the word, the IF of a second
         // ELSE) and from the fact that no period lets the sentence that starts at the word follow
         // (OffendingPosition.APeriodLetsTheSentenceFollow), so the sentence is never a missing period's.
-        if (!HasStructuralHint(hints) && expected is not null && ScopeTerminator(recognizer, token.Type) is null
+        if (!HasStructuralHint(hints) && expected is not null && ParserGrammarFacts.ScopeTerminator(token.Type) is null
             && !at.OpensTheNextEntry && !at.APeriodLetsTheSentenceFollow() && at.StatementThatEndedBefore() is { } endedStatement)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, 0,
                 [$"The {endedStatement} statement ends before this token: no general format of {endedStatement} "
@@ -1911,9 +1686,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         bool constantNamesPrinted = recognizer is not CobolParserCoreBase constantParser || constantParser.PrintsConstantName;
         // A token the reference format puts after a separator period (OffendingPosition.OpensTheNextEntry, kb/Work PB6018) is
         // refused by no kind: hint 14 names the missing period.
-        if (!HasStructuralHint(hints) && !at.EntrySlotYields && !at.OpensTheNextEntry && ScopeTerminator(recognizer, token.Type) is null
+        if (!HasStructuralHint(hints) && !at.EntrySlotYields && !at.OpensTheNextEntry && ParserGrammarFacts.ScopeTerminator(token.Type) is null
             && at.Admitted() is { } admitted
-            && AdmittedKinds.Refusal(token, admitted.Tokens, admitted.Words, admitted.WordChangesNothing, StatementBlockStart(recognizer),
+            && AdmittedKinds.Refusal(token, admitted.Tokens, admitted.Words, admitted.WordChangesNothing, ParserGrammarFacts.StatementBlockStart,
                    at.APeriodLetsTheSentenceFollow, theEditionPrints, constantNamesPrinted || !admitted.WordsStandForLiterals,
                    at.ClosedConstructCouldTake, EditionOf(recognizer),
                    token.Type == CobolLexer.DOT ? StatementOpenAtAPeriod(recognizer) : null, out bool anOperandIsDue) is { } kindMsg)
@@ -1923,7 +1698,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // boundary's, which admits what a sentence begins with: the statement arm of the PB4224 refusal. A user-defined
         // word there may be a paragraph-name whose period is missing, which hint 14 says; it is not asked.
         else if (!HasStructuralHint(hints) && token.Type != CobolLexer.IDENTIFIER && at.SentenceMayBeginAt()
-                 && AdmittedKinds.Refusal(token, StatementBlockStart(recognizer), [], _ => false, StatementBlockStart(recognizer),
+                 && AdmittedKinds.Refusal(token, ParserGrammarFacts.StatementBlockStart, [], _ => false, ParserGrammarFacts.StatementBlockStart,
                         () => false, theEditionPrints, aUserWordIsPrinted: true, () => null, EditionOf(recognizer), null, out _) is { } sentenceMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, 0, [sentenceMsg]));
 
@@ -1981,7 +1756,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0300, 10));
 
         // 13. A misplaced explicit scope terminator (ISO §2023:14.5.3.2): UnownedScopeTerminator.
-        if (UnownedScopeTerminator(recognizer, token.Type, ruleStack) is { } terminator)
+        if (UnownedScopeTerminator(token.Type, ruleStack) is { } terminator)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0306, 5, [terminator.Word, terminator.StatementName]));
 
         // 14. Missing period at end of sentence — a GUESS, and the lowest-priority one here, so it is suppressed
@@ -2060,7 +1835,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private static string? StatementOpenAtAPeriod(Parser recognizer)
     {
         if (recognizer.Context.RuleIndex is CobolParserCore.RULE_statement or CobolParserCore.RULE_paragraphDefinition
-            && recognizer.CurrentToken is { Type: not CobolLexer.DOT } verb && BeginsAStatement(recognizer, verb.Type)
+            && recognizer.CurrentToken is { Type: not CobolLexer.DOT } verb && BeginsAStatement(verb.Type)
             && ReservedWords.Find(verb.Text)?.IsReservedAt(EditionOf(recognizer).Year) == true)
             return verb.Text.ToUpperInvariant();
         return OpenStatementName(recognizer.Context);
@@ -2071,7 +1846,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private static string? OpenStatementName(ParserRuleContext? context)
     {
         for (var c = context; c is not null; c = c.Parent as ParserRuleContext)
-            if (IsStatementRule(c.RuleIndex)) return StatementName(c);
+            if (ParserGrammarFacts.IsStatementRule(c.RuleIndex)) return StatementName(c);
         return null;
     }
 
@@ -2080,9 +1855,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// <c>setIndexStatement</c>, one per SET format), the rule that dispatches them (SET, never SET INDEX).</summary>
     private static string StatementName(ParserRuleContext context)
     {
-        while (context.Parent is ParserRuleContext parent && IsStatementRule(parent.RuleIndex)) context = parent;
+        while (context.Parent is ParserRuleContext parent && ParserGrammarFacts.IsStatementRule(parent.RuleIndex)) context = parent;
         string rule = CobolParserCore.ruleNames[context.RuleIndex];
-        return SplitCamelCase(rule[..^StatementSuffix.Length]).ToUpperInvariant();
+        return SplitCamelCase(rule[..^ParserGrammarFacts.StatementSuffix.Length]).ToUpperInvariant();
     }
 
     // ── A reserved word or a literal at a closed general format's error production (kb/Work PB2533, PB3373) ──
@@ -2159,7 +1934,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // ⛔ A HEADER'S OPENING WORD IS NO CLAUSE EITHER, BUT IT ENDS A RUN THE SAME WAY (kb/Work PB4845): in `01 W-A PIC X VALEU`
         // then `LINKAGE SECTION.` the run VALEU is named above whatever ended it; a header word that ends no run is the
         // generic diagnosis's (HeaderWords).
-        if (HeaderWords(atn).Contains(token.Type)) return null;
+        if (ParserGrammarFacts.HeaderWords.Contains(token.Type)) return null;
         int k = at.Lookahead;
         var probe = walk.Probe();
         // A token that may begin what follows the period is the missing period's, unless it HEADS a longer literal: the
@@ -2220,42 +1995,6 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         return WrittenSource.Of(token);
     }
 
-    /// <summary>The words that OPEN a division, section or paragraph header — the first token of a rule whose next
-    /// token, within that rule, is a separator period or the word SECTION or DIVISION (<c>FILE-CONTROL .</c>,
-    /// <c>WORKING-STORAGE SECTION</c>, <c>PROCEDURE DIVISION</c>) — read ONCE from the ATN. Such a word where a clause
-    /// list stands is a header written out of order (an I-O-CONTROL paragraph before FILE-CONTROL) or after a missing
-    /// period, a STRUCTURE error, and naming it "not a clause of the I-O-CONTROL paragraph" would send the reader to
-    /// the wrong rule; <see cref="ClosedFormatResidue"/> leaves it to the generic diagnosis. A clause keyword never
-    /// qualifies: no clause rule writes a separator period. Cached in a static, as the other ATN-derived sets are.</summary>
-    private static IntervalSet HeaderWords(ATN atn)
-    {
-        if (_headerWords is { } cached) return cached;
-        var closers = new IntervalSet(CobolLexer.DOT, CobolLexer.SECTION, CobolLexer.DIVISION);
-        var words = new IntervalSet();
-        foreach (var ruleStart in atn.ruleToStartState)
-        {
-            // The rule's left edge: the token edges reachable from its start state through epsilon edges alone.
-            var visited = new HashSet<int>();
-            var work = new Stack<ATNState>();
-            work.Push(ruleStart);
-            while (work.TryPop(out var state))
-            {
-                if (!visited.Add(state.stateNumber)) continue;
-                for (int i = 0; i < state.NumberOfTransitions; i++)
-                {
-                    var t = state.Transition(i);
-                    if (t is RuleTransition) continue;   // a rule that opens with another rule opens with a word of THAT rule
-                    if (t.IsEpsilon) work.Push(t.target);
-                    else if (t is AtomTransition atom && atn.NextTokens(atom.target).And(closers).Count > 0)
-                        words.AddAll(atom.Label);
-                }
-            }
-        }
-        return _headerWords = words;
-    }
-
-    private static IntervalSet? _headerWords;
-
     /// <summary>How far past the parser a closed format's residue may stand (<see cref="ClosedFormatResidue"/>,
     /// <see cref="WrittenResidueItem"/>): a clause-list prediction that failed further ahead than this is not at a
     /// position anyone would call the list's place, and the 0g hint says nothing. It bounds that reading only, never the
@@ -2303,7 +2042,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         public static ResimulationWalk AfterABlockOf(Parser recognizer, int rule)
         {
             var atn = recognizer.Atn;
-            return new(recognizer, [.. BlockFollows(atn, rule).Select(b => new ATNConfig(atn.states[b.Follow], 1,
+            return new(recognizer, [.. ParserGrammarFacts.BlockFollows(rule).Select(b => new ATNConfig(atn.states[b.Follow], 1,
                 b.Frames.Aggregate<int, PredictionContext>(EmptyPredictionContext.Instance,
                     (parent, frame) => SingletonPredictionContext.Create(parent, frame))))]);
         }
@@ -2628,11 +2367,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                     if (ruleIndex == CobolParserCore.RULE_statementBlock) nowInBlock = true;
                     else if (ruleIndex != CobolParserCore.RULE_statement || above.Count > 0) continue;
                 }
-                else if (rule.EndsWith(StatementSuffix, StringComparison.Ordinal))
+                else if (rule.EndsWith(ParserGrammarFacts.StatementSuffix, StringComparison.Ordinal))
                 {
                     PredictionContext branch = SingletonPredictionContext.Create(stack.GetParent(i), returnState);
                     for (int k = above.Count - 1; k >= 0; k--) branch = SingletonPredictionContext.Create(branch, above[k]);
-                    yield return (branch, SplitCamelCase(rule[..^StatementSuffix.Length]).ToUpperInvariant());
+                    yield return (branch, SplitCamelCase(rule[..^ParserGrammarFacts.StatementSuffix.Length]).ToUpperInvariant());
                     continue;
                 }
                 above.Add(returnState);
@@ -3082,25 +2821,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         return null;
     }
 
-    // ── The explicit scope terminators (kb/Work PB2770) ──
-
-    /// <summary>An explicit scope terminator (ISO §2023:14.5.3.2): its reserved word, the statement-name it is defined for
-    /// (Table 12 pairs END-x with x), and the grammar's statement rules that match it.</summary>
-    private sealed record ScopeTerminatorInfo(string Word, string StatementName, HashSet<string> Statements);
-
-    private static Dictionary<int, ScopeTerminatorInfo>? _scopeTerminators;
-
-    /// <summary>The scope terminator a token TYPE is, or null — read ONCE from the ATN, never from the token's text:
-    /// a lexer word spelled END-x that some <c>…Statement</c> rule matches in its own body is the terminator of the
-    /// statements those rules spell (END-SEARCH → searchStatement and searchAllStatement). END-OF-PAGE, which only a
-    /// WRITE phrase matches, and a user-defined word spelled END-… (END-INVOKE is no ISO word, kb/Work PB758) are
-    /// no terminator, so the misplaced-terminator hint never names a statement for them. Cached in a static because
-    /// the ATN is a static of the generated parser; a benign race recomputes the same map.</summary>
-    private static ScopeTerminatorInfo? ScopeTerminator(Parser recognizer, int tokenType)
-    {
-        _scopeTerminators ??= BuildScopeTerminators(recognizer);
-        return _scopeTerminators.GetValueOrDefault(tokenType);
-    }
+    // ── The explicit scope terminators (kb/Work PB2770): ParserGrammarFacts.ScopeTerminators ──
 
     /// <summary>The explicit scope terminator (ISO §2023:14.5.3.2) a token TYPE is when no open statement owns it: keyed on
     /// the type and on the statement rules the ATN says can match it (kb/Work PB2770), never on the word's spelling, so
@@ -3108,66 +2829,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// is no terminator at all. Null where the type is no terminator, an open rule (<paramref name="openRules"/>, the
     /// position's <see cref="OffendingPosition.OpenRules"/>) owns it, or the open rules are unknown. The one question
     /// hint 13 (COBOL0306) and the §2023:8.9 decision (<see cref="ReservedWordUse"/>, kb/Work PB4132) ask.</summary>
-    private static ScopeTerminatorInfo? UnownedScopeTerminator(Parser recognizer, int tokenType, string[]? openRules)
-        => ScopeTerminator(recognizer, tokenType) is { } terminator && openRules is not null
+    private static ScopeTerminatorInfo? UnownedScopeTerminator(int tokenType, string[]? openRules)
+        => ParserGrammarFacts.ScopeTerminator(tokenType) is { } terminator && openRules is not null
            && !openRules.Any(terminator.Statements.Contains)
             ? terminator
             : null;
-
-    /// <summary>Every explicit scope terminator the grammar spells, as its reserved word (<c>END-ADD</c>): the list
-    /// the drift test of the recovery sweeps (<c>ParseRecoveryTailTests</c>, kb/Work PB3843), read from the same map
-    /// the misplaced-terminator hint reads, so a terminator a statement gains tomorrow is swept the day it is added.</summary>
-    internal static IReadOnlyList<string> ScopeTerminatorWords(Parser recognizer)
-    {
-        _scopeTerminators ??= BuildScopeTerminators(recognizer);
-        return [.. _scopeTerminators.Values.Select(t => t.Word).Order(StringComparer.Ordinal)];
-    }
-
-    /// <summary>The token types of every explicit scope terminator the grammar spells, from the same map.</summary>
-    private static IEnumerable<int> ScopeTerminatorTypes(Parser recognizer)
-    {
-        _scopeTerminators ??= BuildScopeTerminators(recognizer);
-        return _scopeTerminators.Keys;
-    }
-
-    private static Dictionary<int, ScopeTerminatorInfo> BuildScopeTerminators(Parser recognizer)
-    {
-        const string prefix = "END-";
-        var map = new Dictionary<int, ScopeTerminatorInfo>();
-        foreach (var state in recognizer.Atn.states)
-        {
-            if (state is null) continue;
-            string rule = recognizer.RuleNames[state.ruleIndex];
-            if (!rule.EndsWith(StatementSuffix, StringComparison.Ordinal)) continue;
-            for (int i = 0; i < state.NumberOfTransitions; i++)
-            {
-                var t = state.Transition(i);
-                if (t is not (Antlr4.Runtime.Atn.AtomTransition or Antlr4.Runtime.Atn.SetTransition)
-                    || t is Antlr4.Runtime.Atn.NotSetTransition || t.Label is null)
-                    continue;
-                foreach (int type in t.Label.ToIntegerList())
-                {
-                    string? word = recognizer.Vocabulary.GetLiteralName(type)?.Trim('\'');
-                    if (word is null || !word.StartsWith(prefix, StringComparison.Ordinal)) continue;
-                    if (!map.TryGetValue(type, out var info))
-                        map[type] = info = new(word, word[prefix.Length..], new HashSet<string>(StringComparer.Ordinal));
-                    info.Statements.Add(rule);
-                }
-            }
-        }
-        return map;
-    }
-
-    // ── The required-imperative test (kb/Work PB396) ──
-
-    /// <summary>FIRST(<c>statementBlock</c>) — every token that can begin the grammar's imperative-statement
-    /// operand — read ONCE from the ATN. Cached in a static because the ATN is a static of the generated parser;
-    /// a benign race recomputes the same set.</summary>
-    private static IntervalSet? _statementBlockStart;
-
-    private static IntervalSet StatementBlockStart(Parser recognizer)
-        => _statementBlockStart ??= recognizer.Atn.NextTokens(
-               recognizer.Atn.ruleToStartState[CobolParserCore.RULE_statementBlock]);
 
     // ── Where a WHEN OTHER phrase stands (kb/Work PB4300) ──
 
@@ -3200,12 +2866,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         owner = null;
         if (when is null) return PhrasePlacement.None;
-        var (phrases, callers) = WhenOtherRules(recognizer.Atn);
+        var (phrases, callers) = ParserGrammarFacts.WhenOtherRules;
         // A prediction that failed ahead of the parser looked through tokens no rule context holds yet: where they begin
         // a construct that takes the phrase, the phrase stands in THAT construct, which the parse tree cannot show.
         var stream = (ITokenStream)recognizer.InputStream;
         for (int i = stream.LT(1).TokenIndex; i < when.TokenIndex; i++)
-            if (WhenOtherOwnerOpeners(recognizer.Atn).Contains(stream.Get(i).Type)) return PhrasePlacement.Unread;
+            if (ParserGrammarFacts.WhenOtherOwnerOpeners.Contains(stream.Get(i).Type)) return PhrasePlacement.Unread;
         for (var c = recognizer.Context; c is not null; c = c.Parent as ParserRuleContext)
         {
             if (phrases.Contains(c.RuleIndex) && c.Start.TokenIndex < when.TokenIndex) return PhrasePlacement.Misplaced;
@@ -3222,71 +2888,6 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         }
         return PhrasePlacement.None;
     }
-
-    /// <summary>The rules that spell a WHEN OTHER phrase (whose first two tokens are WHEN and OTHER), and the rules
-    /// that call one: read ONCE from the ATN.</summary>
-    private static WhenOtherRuleSets WhenOtherRules(ATN atn)
-    {
-        if (_whenOtherRules is { } cached) return cached;
-        var phrases = new HashSet<int>();
-        for (int r = 0; r < atn.ruleToStartState.Length; r++)
-            if (FirstTokenEdges(atn, atn.ruleToStartState[r]).Any(t => t.Label.Contains(CobolLexer.WHEN)
-                    && FirstTokenEdges(atn, t.target).Any(o => o.Label.Contains(CobolLexer.OTHER))))
-                phrases.Add(r);
-        var callers = new HashSet<int>();
-        foreach (var state in atn.states)
-            for (int i = 0; state is not null && i < state.NumberOfTransitions; i++)
-                if (state.Transition(i) is RuleTransition call && phrases.Contains(call.target.ruleIndex))
-                    callers.Add(state.ruleIndex);
-        return _whenOtherRules = new WhenOtherRuleSets(phrases, callers);
-    }
-
-    /// <summary>The WHEN OTHER rule sets, a reference type so that the lazily published cache cannot tear.</summary>
-    private sealed record WhenOtherRuleSets(HashSet<int> Phrases, HashSet<int> Callers);
-
-    private static WhenOtherRuleSets? _whenOtherRules;
-
-    /// <summary>The tokens that begin a rule that calls a WHEN OTHER rule (EVALUATE, PERFORM), read once from the ATN.</summary>
-    private static IntervalSet WhenOtherOwnerOpeners(ATN atn)
-    {
-        if (_whenOtherOwnerOpeners is { } cached) return cached;
-        var openers = new IntervalSet();
-        foreach (int caller in WhenOtherRules(atn).Callers) openers.AddAll(atn.NextTokens(atn.ruleToStartState[caller]));
-        openers.Remove(TokenConstants.EPSILON);
-        return _whenOtherOwnerOpeners = openers;
-    }
-
-    private static IntervalSet? _whenOtherOwnerOpeners;
-
-    /// <summary>The token edges reachable from <paramref name="from"/> over epsilon edges alone, calling no rule.</summary>
-    private static IEnumerable<Transition> FirstTokenEdges(ATN atn, ATNState from)
-    {
-        var seen = new HashSet<int>();
-        var work = new Stack<ATNState>([from]);
-        while (work.TryPop(out var state))
-        {
-            if (!seen.Add(state.stateNumber)) continue;
-            for (int i = 0; i < state.NumberOfTransitions; i++)
-            {
-                var t = state.Transition(i);
-                if (t is RuleTransition) continue;
-                if (t.IsEpsilon) work.Push(t.target);
-                else if (t is not NotSetTransition && t.Label is not null) yield return t;
-            }
-        }
-    }
-
-    private static IntervalSet[]? _figurativeFamilies;
-
-    /// <summary>The §2023:8.3.3.6.2 figurative-word families — ZERO/ZEROS/ZEROES, SPACE/SPACES, HIGH-VALUE/HIGH-VALUES,
-    /// LOW-VALUE/LOW-VALUES, QUOTE/QUOTES — each the FIRST set of the grammar rule that writes the family's
-    /// interchangeability once (kb/Work PB510). Derived from the ATN, never spelled here.</summary>
-    public static IntervalSet[] FigurativeFamilies(Parser recognizer)
-        => _figurativeFamilies ??= [.. new[]
-            {
-                CobolParserCore.RULE_zeroWord, CobolParserCore.RULE_spaceWord, CobolParserCore.RULE_highValueWord,
-                CobolParserCore.RULE_lowValueWord, CobolParserCore.RULE_quoteWord,
-            }.Select(r => recognizer.Atn.NextTokens(recognizer.Atn.ruleToStartState[r]))];
 
     /// <summary>The words of the edition in force: <paramref name="y1985"/> at COBOL-85, <paramref name="later"/> from 2002 (kb/Work PB4950,
     /// <see cref="EditionInfo.Cite"/>), so a syntax diagnostic cites the rule of the edition the program is compiled under.</summary>
@@ -3309,7 +2910,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private static string? FigurativeSpellingMessage(Parser recognizer, IToken token, OffendingPosition at)
     {
         if (SignConditionSpellingMessage(recognizer, token) is { } signMsg) return signMsg;
-        var family = FigurativeFamilies(recognizer).FirstOrDefault(f => f.Contains(token.Type));
+        var family = ParserGrammarFacts.FigurativeFamilies.FirstOrDefault(f => f.Contains(token.Type));
         if (family is null) return null;
         var expected = at.Expected();
         if (expected is null || expected.Contains(token.Type)) return null;
@@ -3341,7 +2942,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // figurative spelling elsewhere (VALUE IS ZEROS) is a figurative position, never a sign condition.
         if (!recognizer.GetRuleInvocationStack().Contains("procedureDivision")) return null;
         var stream = (ITokenStream)recognizer.InputStream;
-        var zeroFamily = FigurativeFamilies(recognizer)[0];
+        var zeroFamily = ParserGrammarFacts.FigurativeFamilies[0];
         IToken? next = token;
         if (token.Type is CobolLexer.IS or CobolLexer.NOT)
         {
@@ -3481,8 +3082,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         /// cannot be computed (kb/Work PB4132).</summary>
         public bool AStatementMayEndBefore()
             => Expected() is { } expected
-               && (expected.Contains(CobolLexer.DOT) || !expected.And(StatementBlockStart(_recognizer)).IsNil
-                   || ScopeTerminatorTypes(_recognizer).Any(expected.Contains));
+               && (expected.Contains(CobolLexer.DOT) || !expected.And(ParserGrammarFacts.StatementBlockStart).IsNil
+                   || ParserGrammarFacts.ScopeTerminators.Keys.Any(expected.Contains));
 
         /// <summary>⛔ THE FOREIGN WORD RUN THE TOKEN ENDS (kb/Work PB4301): the error production's node (either form) the
         /// parser stands inside (<c>SELECT F1 ASIGN TO</c>: the run ASIGN, which the TO the production cannot hold ends,
@@ -3746,7 +3347,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         /// parser's context, and, where a prediction failed AHEAD of the parser (<c>01 W-A MOVE.</c>: the decision at the
         /// entry's optional name looked past W-A and died at MOVE, with the parser still before the name) the data-name
         /// has not been attached to that context, so the name is the word written after the level-number when that word can
-        /// only be an entry-name (<see cref="ClosedFormats.EntryNameOnlyWords"/>) and the parser has not passed it. Null
+        /// only be an entry-name (<see cref="ParserGrammarFacts.EntryNameOnlyWords"/>) and the parser has not passed it. Null
         /// where the entry is unnamed or the reading is ambiguous.</summary>
         public string? OwnerName()
         {
@@ -3755,7 +3356,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 return null;
             return TokenSpan.NextDefault((ITokenStream)_recognizer.InputStream, levelNumber.TokenIndex) is { } written
                    && written.TokenIndex < Token.TokenIndex && ParserTokenIndex <= written.TokenIndex
-                   && ClosedFormats.EntryNameOnlyWords(_recognizer.Atn).Contains(written.Type)
+                   && ParserGrammarFacts.EntryNameOnlyWords.Contains(written.Type)
                 ? WrittenSource.Of(written)
                 : null;
         }
@@ -3799,7 +3400,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 if (c.Stop?.TokenIndex == period.TokenIndex) owner = c;
                 else if (owner is not null) break;
             return owner is not null && ResimulationWalk.Over(_recognizer, owner, throughItsPeriods: true) is { } walk
-                   && StatementBlockStart(_recognizer).ToIntegerList().TrueForAll(walk.Takes);
+                   && ParserGrammarFacts.StatementBlockStart.ToIntegerList().TrueForAll(walk.Takes);
         }
 
         /// <summary>The rules open at the token, or null.</summary>
@@ -3869,7 +3470,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 || walk.Consume(Token.Type))
                 return null;
             for (ParserRuleContext? c = ended; c is not null; c = c.Parent as ParserRuleContext)
-                if (IsStatementRule(c.RuleIndex) && TokensAfterANestedStatement(c.RuleIndex).Contains(Token.Type))
+                if (ParserGrammarFacts.IsStatementRule(c.RuleIndex) && ParserGrammarFacts.TokensAfterANestedStatement(c.RuleIndex).Contains(Token.Type))
                     return StatementName(c);
             // A statement the recovery left is no ancestor of the one that ended, though it is the one whose format prints the
             // token (a second ELSE after `IF A DISPLAY "Q" IF B END-IF ELSE DISPLAY "Z"`, kb/Work PB4449).
@@ -3888,7 +3489,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 if (StatementEndingAt(child, last) is { } deeper) return deeper;
                 break;
             }
-            return IsStatementRule(context.RuleIndex) ? context : null;
+            return ParserGrammarFacts.IsStatementRule(context.RuleIndex) ? context : null;
         }
 
         /// <summary>The statement whose required imperative-statement is EMPTY at the token, named from its RULE
@@ -3898,81 +3499,13 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         /// after a condition the token wrongly continued (<c>IF A NOT &lt;&gt; B</c>).</summary>
         public string? EmptyBlockOwner()
         {
-            var start = StatementBlockStart(_recognizer);
+            var start = ParserGrammarFacts.StatementBlockStart;
             if (start.Contains(Token.Type)) return null;   // it CAN start a statement: a later error
             // A block begun at the token expects every statement start. Where the parser stands at the token, its own
             // expected set rules that out without a walk: a necessary condition, never the test.
             if (ParserIsThere && Expected() is { } expected && !start.ToIntegerList().TrueForAll(expected.Contains)) return null;
             return Walk?.EmptyBlockOwner(Token.Type);
         }
-    }
-
-    /// <summary>The one suffix that marks a statement's grammar rule (<c>ifStatement</c>, <c>searchAllStatement</c>):
-    /// a statement is named from its rule, never from a table.</summary>
-    private const string StatementSuffix = "Statement";
-
-    /// <summary>Is the grammar rule a statement's (<c>writeStatement</c>)? The dispatcher <c>statement</c> and
-    /// <c>statementBlock</c> are not.</summary>
-    private static bool IsStatementRule(int rule)
-        => CobolParserCore.ruleNames[rule].EndsWith(StatementSuffix, StringComparison.Ordinal);
-
-    /// <summary>⛔ THE TOKENS A STATEMENT'S OWN FORMAT PRINTS AFTER A STATEMENT IT HOLDS (kb/Work PB906, review R1-1): for
-    /// every call a rule of the statement's own syntax (the statement's rule and every rule it calls except another
-    /// statement, and the dispatcher and block rules that lead to every statement) makes to a nested statement or block,
-    /// the tokens that may follow the call there, continued through the end of the rule it stands in into the rule that
-    /// called that one, up to the statement's own end. For IF these are ELSE and END-IF, for PERFORM and EVALUATE
-    /// their END-x and WHEN, for the conditional phrases the NOT ... phrase and END-x; the tokens of the condition
-    /// before the nested statement (<c>=</c>, <c>AND</c>, <c>&gt;</c>) are not. A token in the set is one the
-    /// statement can still be waiting for once the statement it holds is complete, so a second ELSE is the IF's; a token
-    /// outside it is no enclosing statement's but the complete statement's own. Read from the ATN once per rule, so a
-    /// phrase added to a format tomorrow is in it.</summary>
-    private static IntervalSet TokensAfterANestedStatement(int statementRule)
-        => AfterNestedStatementTokenSets.GetOrAdd(statementRule, AfterNestedStatementTokenSet);
-
-    private static readonly ConcurrentDictionary<int, IntervalSet> AfterNestedStatementTokenSets = new();
-
-    /// <summary>The ATN's states grouped by the rule they belong to, built once: the ATN is a static of the generated parser.</summary>
-    private static readonly Lazy<ILookup<int, ATNState>> StatesByRule = new(
-        static () => CobolParserCore._ATN.states.Where(s => s is not null).ToLookup(s => s.ruleIndex));
-
-    private static bool IsStatementOrDispatcher(int rule)
-        => IsStatementRule(rule) || rule is CobolParserCore.RULE_statement or CobolParserCore.RULE_statementBlock;
-
-    private static IntervalSet AfterNestedStatementTokenSet(int statementRule)
-    {
-        var atn = CobolParserCore._ATN;
-        // the rules of the statement's own syntax, the calls each makes to a rule of it (the way back up from a rule's
-        // end) and the calls to a nested statement or block
-        var own = new HashSet<int> { statementRule };
-        var callsTo = new Dictionary<int, List<RuleTransition>>();
-        var nested = new List<RuleTransition>();
-        for (var work = new Stack<int>([statementRule]); work.TryPop(out int rule); )
-            foreach (var state in StatesByRule.Value[rule])
-                for (int i = 0; i < state.NumberOfTransitions; i++)
-                {
-                    if (state.Transition(i) is not RuleTransition call) continue;
-                    int callee = call.target.ruleIndex;
-                    if (IsStatementOrDispatcher(callee)) { nested.Add(call); continue; }
-                    if (!callsTo.TryGetValue(callee, out var callers)) callsTo[callee] = callers = [];
-                    callers.Add(call);
-                    if (own.Add(callee)) work.Push(callee);
-                }
-        var set = new IntervalSet();
-        var visited = new HashSet<ATNState>();
-        var tails = new Stack<ATNState>(nested.Select(call => call.followState));
-        while (tails.TryPop(out var from))
-        {
-            if (!visited.Add(from)) continue;
-            var next = atn.NextTokens(from);
-            set.AddAll(next);
-            // the rule may end here: what follows its caller follows the nested statement too, up to the statement's own end
-            if (next.Contains(TokenConstants.EPSILON) && from.ruleIndex != statementRule
-                && callsTo.TryGetValue(from.ruleIndex, out var up))
-                foreach (var call in up) tails.Push(call.followState);
-        }
-        set.Remove(TokenConstants.EPSILON);
-        set.SetReadonly(true);
-        return set;
     }
 
     private static string SplitCamelCase(string name)
@@ -4006,7 +3539,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// (ClosedFormatDriftTests holds the equality). Read from the ATN once. It used to be STRINGLIT, INTEGERLIT and
     /// DECIMALLIT alone, so a national, boolean, hexadecimal or floating-point literal was "no literal" to every hint
     /// below (kb/Work PB3373).</summary>
-    private static bool IsLiteral(IToken token) => LiteralTokens.Whole.Contains(token.Type);
+    private static bool IsLiteral(IToken token) => ParserGrammarFacts.WholeLiterals.Contains(token.Type);
 
     private static bool IsInRule(string[]? ruleStack, string ruleName)
         => ruleStack?.Any(r => CobolNames.Same(r, ruleName)) == true;

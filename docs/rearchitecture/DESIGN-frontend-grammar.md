@@ -478,7 +478,7 @@ are reported. Where §2023:8.9 RESERVES the word nothing is retyped: a declarati
 `reservedGatedWord` and `VersionConformancePass`'s funnel answers with the targeted COBOL0901 (`VisitReservedGatedWord`,
 which hangs on the RULE — a new user-defined-word slot needs no C#), and any other reference fails to parse and its
 syntax error is reported as COBOL0901 by `CobolErrorStrategy.ReservedWordUse` (below). **The word class is the gated words AND the
-verbs (kb/Work PB4208).** A word `statement` can begin with (`CobolParserCoreBase.StatementOpeners`, read off the ATN) that §2023:8.9
+verbs (kb/Work PB4208).** A word `statement` can begin with (`ParserGrammarFacts.StatementOpeners`, read off the ATN) that §2023:8.9
 reserves at this edition is the same misuse written as an operand whether or not the edition gates it: `MOVE CONTINUE TO W-X.`
 drew COBOL0001 and a COBOL2269 at TO (CONTINUE parses as a statement of its own, so the recovery resumed at it), `MOVE EVALUATE
 TO W-X.` three. Only a gated word or a verb is named so: a reserved word that begins no statement (`MOVE TO W-X.` misses its
@@ -488,7 +488,7 @@ misused name, the fault is the missing receiver (kb/Work PB4207), so `ReservedWo
 the statement the word would begin is a complete reading (`CobolParserCoreBase.ReadStatementAt`, a speculative
 `ParserInterpreter` parse of `statement` from the OFFENDING token up to the separator period, which a failed prediction has not
 reached — the one helper, `ReadingParses`, that also answers `entryNameHere`'s clause reading; a reading is COMPLETE when it parses and
-ends at the period or at a token of the rule's context-free `FollowSet`, read off the generated ATN, and `ReadingParsesFollowDriftTests`
+ends at the period or at a token of the rule's context-free `ParserGrammarFacts.FollowSet`, read off the generated ATN, and `ReadingParsesFollowDriftTests`
 pins the two facts of the grammar that carry it: TO, '=', GIVING and FROM never follow a statement, the next verb and the scope
 terminators do). Where it parses the report is the
 ordinary one and the recovery resumes at the verb, the statement read as written; where it does not (`GOBACK` in `MOVE GOBACK TO
@@ -1681,6 +1681,19 @@ target:
 ### 3.9 Error recovery
 
 - The two-stage SLL(bail)→LL(recover) strategy stays.
+- ⛔ **Every fact the parse layer derives from the generated grammar has one home, `Parsing/ParserGrammarFacts.cs`
+  (kb/Work PB6454, PB6458).** The statement openers, the block follows of a statement, the explicit scope terminators,
+  the rules that end at a separator period and the tokens they hold, a unit's sole opener, the residue-run tokens, the
+  states whose closure reaches the error production, the header words, the WHEN OTHER rules, the figurative families,
+  the user-word spellings, the whole literals, the entry-name-only words, the tokens after a nested statement and the
+  context-free FOLLOW sets are each read from `CobolParserCore._ATN` once, never from a recognizer argument, and
+  memoized one of two ways: a `Lazy<T>` for a fact over the whole grammar, a `PerIndex<T>` (an array indexed by rule
+  or state, a value written before its flag) for a fact per rule or per state. The states of a rule are listed one way
+  (`StatesOf`), and every epsilon closure is the one walker `Closure(state, ClosureEdges)`, whose argument says
+  whether it enters calls (stepping over a nullable one), follows predicate edges and expands a rule's stop state; a
+  change in how one of those edges is treated is made once. `CobolErrorStrategy`, `AdmittedKinds`,
+  `CobolParserCoreBase`, `ReservationGateRewriter` and `TokenRetypes` read the facts; the drift tests that sweep a fact
+  read its observation member (`PeriodTerminatedUnits`, `ScopeTerminatorWords`).
 - ⛔ **The SLL pass carries NO error listener** (kb/Work PB396). SLL is an APPROXIMATION of LL: it can fail on
   input full LL prediction accepts, and when it fails the LL pass re-derives every diagnostic from token 0. A
   listener attached across both passes therefore reported each real syntax error TWICE — once in ANTLR's own
@@ -1922,7 +1935,7 @@ target:
   fifth shape: the position takes a user-defined word or a literal and no punctuation or operator (so the element
   before the token is incomplete: `OCCURS 0 TO TIMES`, `DISPLAY WHEN OTHER`), and a reserved word stands there. The
   sentence lists the user-defined word once (the context words `cobolWord` also takes are spellings of it,
-  `AdmittedKinds.UserWordSpellings`), the words and the literals; the report leaves no tail to discard
+  `ParserGrammarFacts.UserWordSpellings`), the words and the literals; the report leaves no tail to discard
   (`DiagnosticHint.LeavesNoTail`), the keyword opens the next element. A set with punctuation (`NUMVAL(A FROM`) is not
   said: an operand is not due after a whole argument. **The parser's admitted set after a completed operand is not the
   set that may follow it (kb/Work PB4426):** the parser leaves its optional phrases early (the condition of an IF, the
@@ -2109,7 +2122,7 @@ joined the table the same way, which is the table doing its job: a tenth format 
   `01 LINKAGE PIC X.` is no header and keeps COBOL0901. And the refusal of a word AFTER the name names the entry even
   when the prediction failed ahead of the parser, before the data-name was attached to the entry's context
   (`01 W-A MOVE.`): `OffendingPosition.OwnerName` falls back to the word written after the level-number when it is
-  a token only the data-name rule begins (`ClosedFormats.EntryNameOnlyWords`: FIRST(dataName) less the clause starts,
+  a token only the data-name rule begins (`ParserGrammarFacts.EntryNameOnlyWords`: FIRST(dataName) less the clause starts,
   the error production's opening not counted) and the parser has not passed it. Pinned by
   `ClosedFormatReservedWordTests` (`DanglingLevelNumberBeforeASectionHeader_IsTheMissingPeriod`,
   `ReservedWordAfterANameOrAClause_IsStillNotAClause`) and the `pb4645-*`/`pb4646-*` conformance cases.
@@ -2535,7 +2548,7 @@ costs the header (the sentences after it are parsed afresh). It is a resumption 
 without its period is the same list's next element, and the discard ate it up to ITS period: `01 X PIC X OCCURS "A" TIMES` then
 `01 Y PIC 9 VALUE IS.` drew two diagnostics where three are due, the fault in Y lost. A sentence cannot resume at its own list's next
 element (its next sentence begins with a verb the sentence itself may hold), so only a unit that opens with one token type
-(`UnitTailDiscard.SoleOpener`, read from the ATN: the level-number of an entry) is told from its own tail by that token. And the
+(`ParserGrammarFacts.SoleOpener`, read from the ATN: the level-number of an entry) is told from its own tail by that token. And the
 token alone is not enough, since the entry holds integers (`OCCURS 2 STEP 3`, STEP a word behind a text predicate the walk does not
 run): the opener and the two tokens after it must be what the unit's own follow takes, the head of an entry (`01 Y PIC`, `01 Y.`),
 walked with the error productions left out (`ResimulationWalk.After(…, skipsErrorProductions: true)`; a residue run takes any word, and
@@ -2569,7 +2582,7 @@ right after a statement it completed, that statement (re-simulated over every pa
 cannot take the token, no period lets the sentence follow, and the token is no scope terminator (COBOL0306 names that), the
 fault is a phrase the statement's general formats do not print there: hint 0h draws COBOL2269 naming the statement and citing ISO
 §2023:5.2.1, an unprinted phrase, a bracket's second alternative, a repeated or out-of-sequence phrase alike. The statement named
-is the innermost one whose format prints the word AFTER a statement it holds (`CobolErrorStrategy.TokensAfterANestedStatement`, read
+is the innermost one whose format prints the word AFTER a statement it holds (`ParserGrammarFacts.TokensAfterANestedStatement`, read
 from the ATN: the tokens that may follow a nested statement or block, through the end of the rules of the statement's own syntax: the
 IF of a second ELSE, not the DISPLAY before it; a SET format is named SET); a word an enclosing statement prints only before its
 nested statement (the `>` of an IF's condition after `IF c MOVE 1 TO A > 2`) ends no enclosing statement, so the nested one is named. A literal of a category the position does not take is no "data-name expected" guess
