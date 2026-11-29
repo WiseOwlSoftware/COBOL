@@ -117,67 +117,67 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
             if (period == licensed) continue;
             using var at = _edition.At(period.Symbol);
             _edition.Error(DiagnosticCatalog.ParagraphInteriorPeriod,
-                $"{row.Subject} paragraph: a separator period follows '{WrittenOpening(sentences[i].Entries[^1])}' "
+                $"{row.Format.Subject}: a separator period follows '{WrittenOpening(sentences[i].Entries[^1])}' "
                 + $"and the paragraph goes on with '{WrittenOpening(sentences[i + 1].Entries[0])}' — the "
-                + $"{EditionInfo.Designated(row.FormatCitation(_edition.Edition))} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); delete this period");
+                + $"{row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); delete this period");
         }
         if (sentences[^1].Period is null)
         {
             var last = sentences[^1].Entries[^1];
             using var at = _edition.At(last.Stop);
             _edition.Error(DiagnosticCatalog.ParagraphPeriodMissing,
-                $"{row.Subject} paragraph: it ends after '{WrittenOpening(last)}' without a separator period — the "
-                + $"{EditionInfo.Designated(row.FormatCitation(_edition.Edition))} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); write the period");
+                $"{row.Format.Subject}: it ends after '{WrittenOpening(last)}' without a separator period — the "
+                + $"{row.Format.CitationIn(_edition.Edition)} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); write the period");
         }
     }
 
     /// <summary>Count the once-only elements <paramref name="container"/>'s clause children fill and diagnose each that is
     /// written more than once (ISO §2023:5.2.6.2, §2023:5.2.7), through the ONE <see cref="UnrepeatedElements"/> reader the
     /// RD entry already uses — or, for a figure whose clauses sit in choice indicators (§2023:5.2.6.4,
-    /// <see cref="ClauseList.ChoiceIndicators"/>), through <see cref="ChoiceIndicators"/>. Reported at the SECOND occurrence — the one that makes the entry non-conforming. Where
-    /// the list's figure fixes the order (<see cref="ClauseList.Sequence"/>), an element written after one the figure
+    /// <see cref="ClauseFigure.ChoiceIndicators"/>), through <see cref="ChoiceIndicators"/>. Reported at the SECOND occurrence — the one that makes the entry non-conforming. Where
+    /// the list's figure fixes the order (<see cref="ClauseFigure.Sequence"/>), an element written after one the figure
     /// prints LATER is refused too (§2023:5.2.1; kb/Work PB1508), at the element written out of place, a repeatable
     /// element ranked like a once-only one (kb/Work PB5171). The figure is the
     /// one the targeted edition prints (<see cref="ClauseList.At"/>; kb/Work PB2532 — the COBOL-85 identification
     /// division's comment-entry paragraphs are counted and ranked at 85 only).</summary>
     private void ScreenClauseRepetition(ParserRuleContext container)
     {
-        Dictionary<(string Format, Type Element), (ClauseList List, int Count, ParserRuleContext First, ParserRuleContext Second)>? seen = null;
+        Dictionary<(GeneralFormat Format, Type Element), (ClauseList List, ClauseFigure Figure, int Count, ParserRuleContext First, ParserRuleContext Second)>? seen = null;
         (int Rank, ParserRuleContext Clause)? latest = null;   // the element the figure prints LAST among those written so far
         for (int i = 0; i < container.ChildCount; i++)
         {
             if (container.GetChild(i) is not ParserRuleContext clause
                 || !ClauseCardinalities.ByClauseContext.TryGetValue(clause.GetType(), out var row)) continue;
-            var list = row.At(_edition.DialectLevel);
-            if (ClauseCardinalities.ElementOf(list, clause) is not { } element) continue;
-            if (!list.Repeats(element))
+            var figure = row.At(_edition.DialectLevel);
+            if (ClauseCardinalities.ElementOf(figure, clause) is not { } element) continue;
+            if (!figure.Repeats(element))
             {
                 seen ??= [];
-                var key = (list.Format, element);
+                var key = (row.Format, element);
                 seen[key] = seen.TryGetValue(key, out var prior)
-                    ? (list, prior.Count + 1, prior.First, prior.Count == 1 ? clause : prior.Second)
-                    : (list, 1, clause, clause);
+                    ? (row, figure, prior.Count + 1, prior.First, prior.Count == 1 ? clause : prior.Second)
+                    : (row, figure, 1, clause, clause);
             }
             // A repeatable element is ranked too: the 1985 SPECIAL-NAMES figure orders its repeatable clauses (kb/Work PB5171).
-            if (list.RankOf(element) is not { } rank) continue;
+            if (figure.RankOf(element) is not { } rank) continue;
             // An EQUAL rank is a repeat — the count above reports a once-only one, the figure's ellipsis licenses a
             // repeatable one; only a strictly lower rank is out of order.
-            if (latest is { } last && rank < last.Rank) ReportOutOfOrder(container, list, clause, last.Clause);
+            if (latest is { } last && rank < last.Rank) ReportOutOfOrder(container, row.Format, clause, last.Clause);
             else latest = (rank, clause);
         }
         if (seen is null) return;
-        foreach (var (list, count, first, second) in seen.Values)
+        foreach (var (list, figure, count, first, second) in seen.Values)
         {
             if (count < 2) continue;
             using var at = _edition.At(second);
             // A paragraph list (the identification division, the CONFIGURATION SECTION) names its elements
-            // "paragraph"s, as the closed-format refusal does; every other list holds clauses.
-            string noun = ClosedFormats.Of(first.GetType())?.Noun ?? "clause";
-            string subject = $"{list.Subject}{OwnerSuffix(container)}", written = $"the {noun} '{WrittenOpening(first)}'";
+            // "paragraph"s, as the closed-format refusal does: both read the one format's noun (kb/Work PB6452).
+            string subject = $"{list.Format.Subject}{OwnerSuffix(container)}", written = $"the {list.Format.Noun} '{WrittenOpening(first)}'";
+            string format = list.Format.CitationIn(_edition.Edition);
             // A figure whose clauses sit in CHOICE INDICATORS is §2023:5.2.6.4's, read by the ONE choice-indicator reader
             // (COBOL2104); any other repeated bracket is §2023:5.2.6.2 / §2023:5.2.7's (COBOL2423; kb/Work PB3133, review R1-1).
-            if (list.ChoiceIndicators) ChoiceIndicators.AtMostOnce(_edition, count, subject, written, list.FormatIn(_edition.Edition));
-            else UnrepeatedElements.AtMostOnce(_edition, count, subject, written, list.FormatIn(_edition.Edition), orderFree: list.Sequence is null);
+            if (figure.ChoiceIndicators) ChoiceIndicators.AtMostOnce(_edition, count, subject, written, format);
+            else UnrepeatedElements.AtMostOnce(_edition, count, subject, written, format, orderFree: figure.Sequence is null);
         }
     }
 
@@ -185,13 +185,13 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
     /// written in the compilation group in the sequence given in the general format, unless otherwise specified by
     /// the rules of that format." Reported at <paramref name="clause"/>, the element written after
     /// <paramref name="printedLater"/> although the figure prints it first (COBOL2987).</summary>
-    private void ReportOutOfOrder(ParserRuleContext container, ClauseList list, ParserRuleContext clause,
+    private void ReportOutOfOrder(ParserRuleContext container, GeneralFormat format, ParserRuleContext clause,
         ParserRuleContext printedLater)
     {
         using var at = _edition.At(clause);
         _edition.Error(DiagnosticCatalog.FormatElementOutOfOrder,
-            $"{list.Subject}{OwnerSuffix(container)}: '{WrittenOpening(clause)}' is written after "
-            + $"'{WrittenOpening(printedLater)}', but {list.FormatIn(_edition.Edition)}'s general format prints it before — no rule "
+            $"{format.Subject}{OwnerSuffix(container)}: '{WrittenOpening(clause)}' is written after "
+            + $"'{WrittenOpening(printedLater)}', but {format.CitationIn(_edition.Edition)}'s general format prints it before — no rule "
             + "of that format frees the order, so the elements shall be written in the sequence the format gives "
             + $"({_edition.Edition.Cite("§1985:IV.2.1", "§2023:5.2.1")})");
     }
