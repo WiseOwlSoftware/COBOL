@@ -232,7 +232,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         // all-float list stays in the float lane below (its content IS the double), and the arithmetic
         // statistical family (SUM / MEAN / RANGE / MIDRANGE — equivalent arithmetic expressions) keeps the D16
         // native float lane a float operand selects.
-        if (sig.Name is "MAX" or "MIN" or "ORD-MAX" or "ORD-MIN" or "MEDIAN" && !ic.ComparesStrings
+        if (IntrinsicCarrierRules.SelectionFunctions.Contains(sig.Name) && !ic.ComparesStrings
             && IntrinsicCarrierRules.SelectionNeedsExactLane(AnyRealArgument(ic), AllRealArguments(ic),
                 AnyFloatItemArgument(ic), AnyApproximateArgument(ic), IntrinsicCarrierRules.ReturnsMeanOfMiddlePair(sig.Name, ic.Args))
             && RenderDec(ic) is { } decSelection)
