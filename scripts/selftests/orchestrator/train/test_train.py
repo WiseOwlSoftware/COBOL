@@ -254,6 +254,57 @@ def case_090_the_survey_names_a_ready_branch_and_carries_it_through_a_train(expe
                   and "rep.ready and rep.head and row.report_since == []" in src), True)
 
 
+def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_them_again(expect):
+    # kb/Work PB6398 sibling, 2026-11-29 17:32: train 20261129T010941Z, released as w20262188t1-PB6224-report.md and not
+    # yet landed, was proposed again by `train.py plan`, both members.
+    d = scratch_dir("train-released-")
+    a = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
+    b = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
+    _report(d, 1, "c", "PB3", "READY", "b-c", "3333333")
+    ms = [tr.Ready("b-a", a, "11111119", frozenset({"src/A.cs"})), tr.Ready("b-b", b, "22222229", frozenset({"src/B.cs"}))]
+    name, text = tr.train_report("T7", "train-T7", str(d / "wt"), "f" * 40, "e" * 40, 1, "PB1", 1, ms, {})
+    (d / name[:-len(tr.PENDING)]).write_text(text.replace(tr.GATE_PLACEHOLDER, "GREEN: run 3"), encoding="utf-8", newline="\n")
+    tips = {"b-a": "11111119", "b-b": "22222229", "b-c": "33333339", "train-T7": "e" * 40}
+    carried = tr.live_trains(d, tips.get, lambda br: False)
+    ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False, lambda br: ["src/x.cs"], carried)
+    expect.equal("a RELEASED (DONE) train whose branch is not landed carries its members: plan offers only the rest",
+                 ([r.branch for r in ready], sorted(refused)), (["b-c"], ["b-a", "b-b"]))
+    expect.equal("once the train branch lands, it carries nothing (its members are on main)",
+                 tr.live_trains(d, tips.get, lambda br: br == "train-T7"), {})
+    src = (SCRIPTS / "orchestrator" / "train.py").read_text(encoding="utf-8")
+    body = src[src.index("\ndef main("):]
+    expect("`train.py plan`, `build` and `waiting` read the live trains",
+           "carried = live_trains(coord.reports_dir()" in body and "ready_branches(reps, tip_of, landed, changed, carried)" in body)
+
+
+def case_110_a_train_s_gates_are_counted_from_its_gate_records(expect):
+    import json
+    import time
+    d = scratch_dir("train-gates-")
+    wt = d / "wt"
+    root = wt / "TestResults" / "build-local"
+    for i, v in enumerate(["RED — RETIRED NAMES audit", "RED — 1 failed [Unit]", "GREEN — 72000 passed",
+                           "GREEN — REUSED: tree abc at head def was gated", "NOT RUN [interpreter] — no python"], 1):
+        r = root / f"{i:06d}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime(1_800_000_000 + i))}"
+        r.mkdir(parents=True)
+        (r / "verdict.json").write_text(json.dumps({"verdict": v, "line": v, "head": "e" * 40}), encoding="utf-8", newline="\n")
+    expect.equal("the gates a train ran: every GREEN or RED record, never a REUSED answer or a NOT RUN",
+                 (tr.counted_gates(wt), tr.counted_gates(d / "none")), (3, 1))
+    rdir = d / "reports"
+    rdir.mkdir()
+    ms = [tr.Ready("b-a", _report(rdir, 1, "a", "PB1", "READY", "b-a", "1111111"), "1111111", frozenset())]
+    name, text = tr.train_report("T8", "train-T8", str(wt), "f" * 40, "e" * 40, 1, "PB1", 1, ms, {})
+    (rdir / name[:-len(tr.PENDING)]).write_text(text, encoding="utf-8", newline="\n")
+    cdir = d / "coord"
+    cdir.mkdir()
+    lm.record_train(cdir, "T8", n_cap=20, size=1, fixes=3, members=["b-a"])
+    rec = tr.record_outcome(cdir, "T8", "green", 0, rdir)
+    expect.equal("`record --outcome green` counts the train worktree's gates (3: two RED fixed on the train branch, then GREEN), "
+                 "never 1", (rec["gates"], rec["own_gates"]), (3, 3))
+    rec = tr.record_outcome(cdir, "T8", "red", 2, rdir)
+    expect.equal("a bisection's subset gates add to them", rec["gates"], 5)
+
+
 def _scratch_train(d: Path, branches: dict[str, dict[str, str]]):
     """A scratch repository with an origin and one READY branch per entry ({branch: its files}), and their READY reports."""
     repo = ScratchRepo.init(d / "repo")
@@ -273,7 +324,7 @@ def _scratch_train(d: Path, branches: dict[str, dict[str, str]]):
     return repo, rdir, ms
 
 
-def case_100_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
+def case_130_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
     from gate_host import Host  # noqa: PLC0415  (the real printer of the audit blocks)
 
     class Planted(Host):
@@ -301,7 +352,7 @@ def case_100_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
                  ({}, {}))
 
 
-def case_110_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
+def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
     d = scratch_dir("train-audit-build-")
     repo, rdir, ms = _scratch_train(d, {"b-a": {"src/A.cs": "a1\n"}, "b-bad": {"src/B.cs": "b1\n", "kb/Work/PB9.md": "x\n"}})
     calls: list[str] = []
@@ -328,6 +379,20 @@ def case_110_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
     expect("the drop names the audit, the path and the fix, and the train's report carries the pre-check's verdict",
            "RETIRED NAMES names kb/Work/PB9.md" in dropped.get("b-bad", "") and "--audits-only" in dropped.get("b-bad", "")
            and "GREEN — planted" in tr.pending_report("T2", rdir).read_text(encoding="utf-8"), dropped.get("b-bad", ""))
+    bad, good = reports.parse_report(ms[1].report.path), reports.parse_report(ms[0].report.path)
+    expect.equal("the dropped member goes through mark_red, the drop a red bisection makes (kb/Work PB6398): its report turns "
+                 "SPLIT with a `## Train audits RED` section, so no later plan retakes it; the member that rode keeps READY",
+                 (bad.status, bad.ready, "## Train audits RED\nAUDIT RED" in bad.path.read_text(encoding="utf-8"),
+                  good.ready, [r.branch for r in tr.ready_branches([bad, good], lambda b: repo.git("rev-parse", b),
+                                                                    lambda b: False, lambda b: [])[0]]),
+                 ("SPLIT", False, True, True, ["b-a"]))
+    import inspect  # noqa: PLC0415
+    lane_src = (SCRIPTS / "orchestrator" / "train_lane.py").read_text(encoding="utf-8")
+    params = inspect.signature(tr.build).parameters
+    expect("ONE build path: the train lane's real build is `train.build` with its defaults, so the loop's trains run the real "
+           "pre-check (`gate_audits`) and the real drop (`mark_red`), never a planted or skipped one",
+           params["audits"].default is tr.gate_audits and params["mark"].default is None
+           and "train.build(members, tid, wt, wave, k, rdir)" in lane_src and "audits=" not in lane_src)
     (d / "two").mkdir()
     repo2, rdir2, ms2 = _scratch_train(d / "two", {"b-x": {"src/A.cs": "a1\n"}})
     unexplained = tr.AuditRun(tr.AUDITS_VERDICT + "RED — WORK REGISTER RED ===", ("WORK REGISTER",),
@@ -342,7 +407,7 @@ def case_110_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
            and "the gate (and its bisection) decides" in tr.pending_report("T3", rdir2).read_text(encoding="utf-8"))
 
 
-def case_120_release_writes_the_gated_tip_and_the_commits_after_the_build(expect):
+def case_150_release_writes_the_gated_tip_and_the_commits_after_the_build(expect):
     d = scratch_dir("train-release-tip-")
     repo, rdir, ms = _scratch_train(d, {"b-a": {"src/A.cs": "a1\n"}})
     saved = tr.REPO
@@ -365,7 +430,6 @@ def case_120_release_writes_the_gated_tip_and_the_commits_after_the_build(expect
                  (seen == [tip], bool(rep and rep.head and tip.startswith(rep.head)), f"**built:** `{built[:12]}`" in text,
                   "## Commits on the train after its build" in text and "the audit fix" in text),
                  (True, True, True, True))
-
 
 if __name__ == "__main__":
     ensure_utf8()

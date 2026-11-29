@@ -36,6 +36,15 @@ def case_020_n_shrinks_a_quarter_when_more_than_half_the_trains_red(expect):
     expect.equal("N never shrinks below n_min", mp.train_n(RULES, [_t("red", 5), _t("red", 5), _t("red", 5)])[0], 4)
 
 
+def case_025_a_train_with_no_outcome_is_no_sample(expect):
+    nulls = [{"train": "t", "n_cap": 20, "size": 20, "outcome": None, "fixes": 10, "gates": 0} for _ in range(3)]
+    n, why = mp.train_n(RULES, nulls)
+    expect.equal("three full trains that never got a verdict (kb/Work PB6398 R1-1): no sample, N holds, never grows",
+                 (n, "0 of 3" in why), (20, True))
+    expect.equal("a red beside outcome-less records is still the only sample counted",
+                 mp.train_n(RULES, [_t("red"), _t("red"), nulls[0], _t("red")])[0], 15)
+
+
 def case_030_n_grows_a_quarter_when_every_recent_train_passed_and_the_latest_was_full(expect):
     full = [_t("green"), _t("green"), _t("green")]
     expect.equal("three green full trains at N=20: N grows by a quarter to 25", mp.train_n(RULES, full)[0], 25)

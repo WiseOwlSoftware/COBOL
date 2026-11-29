@@ -14,6 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <see cref="PositionItemRead"/> of that temporary, so §2023:8.4.2.3.4 GR1b's integrality rule is asked once, of the
 /// result.</para>
 /// </summary>
+[OperandModel]
 public abstract record Position
 {
     /// <summary>The value when this position is a single integer constant within the host's <c>int</c> — the
@@ -213,6 +214,7 @@ public sealed record PositionOffset(Position Origin, IReadOnlyList<OffsetTerm> T
 /// <paramref name="Index"/>-th occurrence of a level whose occurrences are <paramref name="Stride"/> units apart.</summary>
 /// <param name="Bound">The range the subscript is tested against where the term locates a table element by arithmetic
 /// (a Tier-B view window, kb/Work PB5762); null for a term whose index is in range by construction.</param>
+[OperandModel]
 public readonly record struct OffsetTerm(Position Index, long Stride, OccurrenceBound? Bound = null);
 
 /// <summary>The checks a subscript term carries: ISO §2023:8.4.2.3.4 GR2 — the subscript lies within 1 through
