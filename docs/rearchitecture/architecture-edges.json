@@ -464,7 +464,7 @@
       "from": "WiseOwl.Cobol.Compiler.Binding",
       "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
       "uses": 4,
-      "walkUses": 2,
+      "walkUses": 3,
       "removedBy": [
         "PB2395"
       ],
@@ -479,6 +479,13 @@
         },
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
+          "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
+          "removedBy": [
+            "PB2395"
+          ]
+        },
+        {
+          "from": "WiseOwl.Cobol.Compiler.Binding.LiteralEnvironment",
           "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants",
           "removedBy": [
             "PB2395"

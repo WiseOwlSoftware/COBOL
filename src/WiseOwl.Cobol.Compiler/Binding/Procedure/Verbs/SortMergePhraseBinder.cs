@@ -342,18 +342,27 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
         foreach (var g in givingFiles)
         {
             if (g.Organization != FileOrganization.Indexed || g.PrimeKey is not { } prime) continue;
-            string? why = null;
-            if (first.Descending)
-                why = "the first specification of data-name-1 is associated with a DESCENDING phrase";
-            else if (PrimeKeyBytes(prime) is (false, _))
-                continue;   // a key with no window: its clause's own rules have reported it
-            else if (PrimeKeyBytes(prime).Run is not { } pw)
-                why = $"the prime record key '{prime.Face}' is the concatenation of data-name-2 operands that are not "
-                    + "one run of bytes in its record (ISO §2023:12.4.5.12.4 GR2), so no data item occupies its byte positions";
-            else if (pw.Offset != first.Offset || pw.Bytes != first.Length)
-                why = $"the first key occupies bytes {first.Offset + 1}..{first.Offset + first.Length} of its record but the "
-                    + $"prime record key '{prime.Face}' occupies bytes {pw.Offset + 1}..{pw.Offset + pw.Bytes}";
-            if (why is null) continue;
+            // ONE decision over the first key's direction and the prime key's window, the window computed once; the
+            // conforming arm is an explicit continue, so no arm leaves the reason unset (kb/Work PB6386).
+            string why;
+            switch (first.Descending, PrimeKeyBytes(prime))
+            {
+                case (true, _):
+                    why = "the first specification of data-name-1 is associated with a DESCENDING phrase";
+                    break;
+                case (false, (false, _)):
+                    continue;   // a key with no window: its clause's own rules have reported it
+                case (false, (true, null)):
+                    why = $"the prime record key '{prime.Face}' is the concatenation of data-name-2 operands that are not "
+                        + "one run of bytes in its record (ISO §2023:12.4.5.12.4 GR2), so no data item occupies its byte positions";
+                    break;
+                case (false, (true, { } pw)) when pw.Offset != first.Offset || pw.Bytes != first.Length:
+                    why = $"the first key occupies bytes {first.Offset + 1}..{first.Offset + first.Length} of its record but the "
+                        + $"prime record key '{prime.Face}' occupies bytes {pw.Offset + 1}..{pw.Offset + pw.Bytes}";
+                    break;
+                default:
+                    continue;   // an ASCENDING first key on exactly the prime key's bytes: the conforming case
+            }
             return ctx.Validation.RejectStatementOperand($"{(merge ? "MERGE" : "SORT")} GIVING file '{g.CobolName}' is an indexed file, "
                 + $"so the first key shall be ASCENDING and lie at the prime record key's byte location and size: {why} "
                 + $"({(merge ? ctx.Edition.Edition.Cite("§1985:XI.4.1.3 SR10", "ISO §2023:14.9.24.3 SR10") : ctx.Edition.Edition.Cite("§1985:XI.4.4.3 SR8", "ISO §2023:14.9.40.3 SR9"))})");
