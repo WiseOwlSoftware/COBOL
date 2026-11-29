@@ -278,7 +278,7 @@ def case_100_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
 
     class Planted(Host):
         def audit_commands(self, tooling):
-            return (("RETIRED NAMES", ["-c", "print('    kb/Work/PB9.md:64: spells CobolSharp'); raise SystemExit(1)"]),
+            return (("RETIRED NAMES", ["-c", "print('    kb/Work/PB9.md:64: spells an old name'); raise SystemExit(1)"]),
                     ("SELF-TESTS", ["-c", "print('self-test scripts/x.py: GREEN in 1s')"]))
 
         def audit_prerequisites(self):
@@ -290,7 +290,7 @@ def case_100_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
     expect.equal("the gate's own audit blocks (Host.audits, the real printer) parse to the red audit and its finding lines; "
                  "a passed self-test's line is no finding",
                  (run.green, run.reds, run.findings.get("RETIRED NAMES")),
-                 (False, ("RETIRED NAMES",), ("    kb/Work/PB9.md:64: spells CobolSharp",)))
+                 (False, ("RETIRED NAMES",), ("    kb/Work/PB9.md:64: spells an old name",)))
     off = tr.audit_offenders(run, {"b-doc": ["kb/Work/PB9.md", "DEVLOG/pending-x.md"], "b-near": ["Work/PB9.md", "kb/Work/PB9.m"],
                                    "b-other": ["src/A.cs"]})
     expect.equal("the member that changes the path a red audit names is the offender, named with the audit and the line; a "
@@ -311,7 +311,7 @@ def case_110_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
         calls.append("with-bad" if bad else "without-bad")
         if bad:
             return tr.AuditRun(tr.AUDITS_VERDICT + "RED — RETIRED NAMES RED ===", ("RETIRED NAMES",),
-                               {"RETIRED NAMES": ("    kb/Work/PB9.md:1: spells CobolSharp",)})
+                               {"RETIRED NAMES": ("    kb/Work/PB9.md:1: spells an old name",)})
         return GREEN_AUDITS
     saved = tr.REPO
     tr.REPO = repo.path
