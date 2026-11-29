@@ -594,7 +594,7 @@ internal static class FileControlKeyRules
     /// elementary item or a dynamic-capacity table), which <see cref="Rules"/> screens; COBOL-85 says something else — "Data-name-1
     /// must not reference a group item that contains a variable occurrence data item" (§1985:IX.2.7.3 SR3 for the RECORD KEY,
     /// §1985:IX.2.5.3 SR3 for the ALTERNATE RECORD KEY) — a group holding an OCCURS DEPENDING ON table, which the 2023 rules do
-    /// NOT forbid. A different rule, so its own rows, in force below COBOL-2002 only (<see cref="Screen"/> adds them there) and
+    /// NOT forbid. A different rule, so its own rows, in force below COBOL-2002 only (the group's window) and
     /// re-derived from <c>specs/ANSI_COBOL_1985.md</c> by <c>FileControlKeyRuleDriftTests</c>. The 1985 SOURCE phrase does not
     /// exist, so every operand is a data-name-1.</summary>
     internal static readonly ImmutableArray<FileControlKeyRule> Rules1985 = In(Cobol85,
@@ -658,8 +658,8 @@ internal static class FileControlKeyRules
         // ⛔ THE OCCURS BAN OF THE THREE KEY CLAUSES, THE 1985 PRINTING (kb/Work PB5627). COBOL-85 has no rule that an operand "shall not
         // be subject to any OCCURS clauses"; it has §1985:IV.4.3.8.2.3 SR4, "Each table element reference must be subscripted except
         // when such reference appears" in four contexts that are none of these clauses, and the clauses' formats write no subscript. One
-        // rule, so one designation (ClauseOperandRules1985.TableElementSubscripted) and three rows, each REPLACING its 2023 row below
-        // COBOL-2002.
+        // rule, so one designation (ClauseOperandRules1985.TableElementSubscripted) and three rows, each RESTATING its 2023 row (which
+        // is COBOL-2023's alone) at COBOL-85.
         Of1985(ClauseOperandRules1985.TableElementSubscripted, "SR-12.4.5.12.3-1",
             (_, op) => $"{op.ClauseFace} {op.Written} is subject to an OCCURS clause, so naming it is a table element reference, which must be "
                 + $"subscripted, and {op.OperandFace} is written without a subscript ({ClauseOperandRules1985.TableElementSubscripted.Citation})"),
@@ -801,7 +801,7 @@ internal static class FileControlKeyRules
     /// RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses (§2014:12.4.4.11.2 SR1, §2014:12.4.4.5.2 SR1, §2014:12.4.4.12.2 SR1), which
     /// the capture refuses where it is written; the 2023 words "shall not be subject to any OCCURS clauses" are not in it. A key that
     /// names a table element is then an unsubscripted table element reference, which §2014:8.4.1.2.2 SR5 refuses, so each 2023 OCCURS
-    /// row is replaced at 2014 by that rule, the one the other editions below 2023 cite for the same refusal.</summary>
+    /// row is restated at 2014 by that rule, the one the other editions below 2023 cite for the same refusal.</summary>
     internal static readonly ImmutableArray<FileControlKeyRule> Rules2014 = In(Cobol2014,
     [
         .. new[] { "SR-12.4.5.12.3-1", "SR-12.4.5.6.3-1", "SR-12.4.5.13.3-1" }.Select(id => Restating(
