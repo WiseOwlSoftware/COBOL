@@ -151,6 +151,13 @@ internal readonly record struct BitAlignmentRule(string Clause, string Alignment
 /// </summary>
 internal sealed class ParameterConformance(BinderContext ctx, StatementBinder host)
 {
+    /// <summary>⛔ IS THE §2023:4.2.2 CONFORMANCE-CHECKING SUBOPTION ON (kb/Work PB6127)? The one question every asker of a rule of
+    /// §2023:14.8.2 (Parameters) or §2023:14.8.3 (Returning items) puts before it (<see cref="EditionContext.ConformanceChecking"/>):
+    /// false under <c>--conformance-checking off</c>, and the rule is not asked. What is not a conformance RULE stays asked whatever
+    /// the suboption says: the carrier residue (<see cref="CheckArgument"/>, <see cref="ReturningCarrierResidue"/>) is a limit of
+    /// the activation boundary, and every syntax rule of the statement (the passing mode, OMITTED needing OPTIONAL).</summary>
+    internal bool ChecksConformance => ctx.Edition.ConformanceChecking;
+
     /// <summary>⛔ THE ONE STATEMENT OF §2023:14.8.2.1's COUNT RULE, for every activation that knows its callee's formals (CALL, INVOKE,
     /// a function-identifier; kb/Work PB3227): "The number of arguments in the activating element shall be equal to the number of
     /// formal parameters in the activated element, with the exception of trailing formal parameters that are specified with an
@@ -158,6 +165,14 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// <paramref name="count"/> arguments conform to <paramref name="formals"/>, each of which <paramref name="optional"/> asks.</summary>
     internal static bool ArgumentCountConforms<TFormal>(IReadOnlyList<TFormal> formals, int count, Func<TFormal, bool> optional) =>
         count <= formals.Count && formals.Skip(count).All(optional);
+
+    /// <summary>The count rule asked as a CHECK, for the three activations that report a count mismatch (CALL, INVOKE, a
+    /// function-identifier; kb/Work PB6127): is <paramref name="count"/> a violation to report? Under
+    /// <c>--conformance-checking off</c> a SHORTFALL is not asked (the omitted trailing formals take the omitted carrier, as an
+    /// OPTIONAL one does), but an argument beyond the last formal parameter is refused whatever the suboption says: it has no
+    /// formal parameter to cross into, which is no conformance verdict (<see cref="ChecksConformance"/>).</summary>
+    internal bool CountViolated<TFormal>(IReadOnlyList<TFormal> formals, int count, Func<TFormal, bool> optional) =>
+        !ArgumentCountConforms(formals, count, optional) && (ChecksConformance || count > formals.Count);
 
     /// <summary>One bound argument against its corresponding formal parameter, reported under
     /// <paramref name="site"/>. <paramref name="position"/> is 1-based. An OMITTED argument is never asked:
@@ -191,6 +206,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
                 + $"an object-reference or pointer leaf; the argument conforms (ISO §2023:14.8.2.2 — both of the same type), but {residue}");
             return;
         }
+        if (!ChecksConformance) return;
         if (arg.DataAddress is not null || arg.ProgramAddress is not null)
         {
             if (host.Ptr.AddressConformanceReason(formal, arg.DataAddress, arg.ProgramAddress) is { } awhy)
@@ -243,6 +259,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// <param name="subject">How the diagnostic names the argument, e.g. <c>CALL … AS NESTED argument 2</c>.</param>
     internal void GateFigurativeEdition(DataItem formal, BoundOperand? value, string subject)
     {
+        if (!ChecksConformance) return;
         if (value is null || FigurativeAssociation.Sr5FigurativeText(value) is not { } figText) return;
         if (formal.Pic is not { Category: PicCategory.NumericEdited }
             || FigurativeAssociation.Sr5ReceiverOf(formal) is not { } receiver) return;
@@ -293,6 +310,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     internal string? ReturningConformanceReason(DataItem activated, DataItem receiving,
         ObjectRefDescriptor? invokedWith = null)
     {
+        if (!ChecksConformance) return null;
         if (activated.Pic is { Category: PicCategory.ObjectReference } sendPic
             && receiving.Pic is { Category: PicCategory.ObjectReference } recvPic)
             return host.OoClasses is { } classes
@@ -370,6 +388,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
     /// <param name="invokedWith">INVOKE only: how the method is invoked (§2023:14.8.2.3.3's ACTIVE-CLASS alternatives).</param>
     internal string? ContentConformanceReason(DataItem formal, BoundCallArg arg, ObjectRefDescriptor? invokedWith = null)
     {
+        if (!ChecksConformance) return null;
         if (formal.Pic is { Category: PicCategory.ObjectReference } formalPic
             && arg.Place?.DescribedItem?.Pic is { Category: PicCategory.ObjectReference } argumentPic)
             return WiseOwl.Cobol.Compiler.Oo.OoConformance.ObjectReferenceContentMismatch(host.OoClasses, formalPic, argumentPic,

@@ -74,6 +74,12 @@ public static class CompilerDriver
     /// <param name="Suppress">The warnings the compilation does not report (CLI <c>--suppress NAME</c>, repeatable; kb/Work PB2652, owner
     /// decision D20): each a diagnostic code, a catalog descriptor's id or its family key (<see cref="WarningSuppression"/>). An error is
     /// never muted. Null or empty reports every warning.</param>
+    /// <param name="ConformanceChecking">Whether the compilation checks the set of conformance rules of ISO §2023:14.8.2 (Parameters),
+    /// §2023:14.8.3 (Returning items) and §2023:9.3.8.2.3 (Conformance between interfaces) at compile time (CLI
+    /// <c>--conformance-checking on|off</c>, default on; kb/Work PB6127). §2023:4.2.2: the warning mechanism "shall provide a suboption
+    /// for selection or suppression of checking for violations of the set of conformance rules". Off asks none of those rules at bind
+    /// time (<see cref="Binding.EditionContext.ConformanceChecking"/>; docs/INTERPROGRAM_DESIGN.md D9), and the standard defines no
+    /// result for a nonconforming activation.</param>
     public sealed record Options(
         string SourcePath,
         Editions.EditionInfo Edition,
@@ -90,7 +96,8 @@ public static class CompilerDriver
         IReadOnlyList<string>? ReferencePaths = null,
         bool RepositoryCheck = true,
         WiseOwl.Cobol.Listing.ListingRequest? Listing = null,
-        IReadOnlyList<string>? Suppress = null)
+        IReadOnlyList<string>? Suppress = null,
+        bool ConformanceChecking = true)
     {
         /// <summary>The edition, refused at the composition root when it names none (kb/Work PB6082): a
         /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
@@ -313,6 +320,9 @@ public static class CompilerDriver
             FlagExtensions = options.FlagExtensions,
             // kb/Work PB2652: --suppress rides the same object, and is asked by the one way a warning is kept.
             Suppression = suppression,
+            // kb/Work PB6127: the §2023:4.2.2 conformance-checking suboption rides the same object, and is read by the
+            // conformance checks alone (EditionContext.ConformanceChecking).
+            ConformanceChecking = options.ConformanceChecking,
             // kb/Work PB4319: --repository-update rides the same per-compilation object to the binder, which writes each
             // published unit's record at the end of the bind. A check-only compile writes no module, so it publishes nothing.
             RepositoryUpdate = options.RepositoryUpdate && !options.CheckOnly,

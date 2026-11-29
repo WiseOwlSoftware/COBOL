@@ -983,7 +983,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // list of arguments" (§2023:9.3.6 match rule 1 states the same equality for method resolution). The trap-#3
         // rule still holds for everything else: an arity mismatch is LOUD — a silently dropped/extra argument
         // would shift every following slot (the legacy DEVLOG-449 blocker: the first USING bound to RETURNING).
-        if (!ParameterConformance.ArgumentCountConforms(formals, argCtxs.Count, f => f.Optional))
+        if (host.Params.CountViolated(formals, argCtxs.Count, f => f.Optional))
         {
             string why = argCtxs.Count > formals.Count ? ""
                 : $" — only trailing OPTIONAL formal parameters may be omitted, and '{formals.Skip(argCtxs.Count).First(f => !f.Optional).Item.CobolName}' is not OPTIONAL";
@@ -1049,7 +1049,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 $"{site.Verb} \"{m.Name}\" RETURNING: the method declares no RETURNING item (ISO §2023:14.9.23.4 GR8 / "
                 + "§2023:14.8.3 — nothing to deliver)");
         }
-        if (retRef is null && m.Binding!.Returning is not null)
+        if (host.Params.ChecksConformance && retRef is null && m.Binding!.Returning is not null)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.InvokeArgumentNotConforming,
                 $"INVOKE \"{m.Name}\": the method declares a RETURNING item ('{m.Binding!.Returning.CobolName}') — "
@@ -1206,7 +1206,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (arg.Address is { } addrCtx)
         {
             if (host.Ptr.BindAddressIdentifier(addrCtx, verb + " USING") is not { } ao) return null;
-            if (host.Ptr.AddressConformanceReason(formal, ao.Data, ao.Program) is { } awhy)
+            if (host.Params.ChecksConformance && host.Ptr.AddressConformanceReason(formal, ao.Data, ao.Program) is { } awhy)
             {
                 Err($"USING argument '{WrittenSource.Of(addrCtx)}' (an address-identifier) does not conform to "
                     + $"formal parameter '{formal.CobolName}': {awhy}");
@@ -1459,7 +1459,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // item it windows, and there is no second comparator for it here.
             if (byReference)
             {
-                if (ByReferenceArgumentReason(place, oof, host.OoClasses, invokedWith, OoConformance.SetRules(ctx.Edition.Edition)) is { } why)
+                if (host.Params.ChecksConformance
+                    && ByReferenceArgumentReason(place, oof, host.OoClasses, invokedWith, OoConformance.SetRules(ctx.Edition.Edition)) is { } why)
                 {
                     Err($"USING argument '{argText}' does not match or conform to formal parameter "
                         + $"'{formal.CobolName}' BY REFERENCE: {why}"

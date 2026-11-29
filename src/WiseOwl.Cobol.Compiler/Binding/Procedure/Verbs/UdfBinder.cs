@@ -172,7 +172,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // formal parameters that are specified with an OPTIONAL phrase in the procedure division header of the
         // activated element and omitted from the list of arguments" — the callee's program-ABI adapters answer a
         // missing trailing slot as the omitted carrier (§2023:8.4.3.2.4 GR7), exactly as they do for CALL.
-        if (!ParameterConformance.ArgumentCountConforms(fn.Formals, operands.Count, f => f.Optional))
+        if (host.Params.CountViolated(fn.Formals, operands.Count, f => f.Optional))
         {
             ctx.Edition.Error(DiagnosticCatalog.UserFunctionArgumentRule,
                 $"FUNCTION {name.ToUpperInvariant()} takes {fn.Formals.Count} argument(s); {operands.Count} "
