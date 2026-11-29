@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
+    <!-- The token-stream and parse-tree differential observes every reading through IReadingObserver (kb/Work PB2350). -->
+    <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
   </ItemGroup>
 
   <ItemGroup>

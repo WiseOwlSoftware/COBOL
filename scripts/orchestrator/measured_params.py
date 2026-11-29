@@ -65,7 +65,10 @@ def predicted_gates_per_fix(p: float, n: int) -> float:
 def train_n(train_rules: Mapping[str, Any], trains: Sequence[Mapping[str, Any]]) -> tuple[int, str]:
     """-> (the train size N in force, why), from `model_rules.json` `train` and the train records (module docstring)."""
     n = trains[-1].get("n_cap", train_rules["n_start"]) if trains else train_rules["n_start"]
-    at_n = [t for t in trains if t.get("n_cap") == n][-train_rules["window"]:]
+    # A sample is a train whose gate decided it: a built record with no outcome (still gating, or given up with no
+    # verdict, train_lane.no_verdict) says nothing about the red rate, and counted it would read as a pass (kb/Work PB6398
+    # review R1-1).
+    at_n = [t for t in trains if t.get("n_cap") == n and t.get("outcome") in ("green", "red")][-train_rules["window"]:]
     if len(at_n) < train_rules["min_samples"]:
         return n, f"{len(at_n)} of {train_rules['min_samples']} trains measured at N={n}: it holds"
     reds = sum(1 for t in at_n if t.get("outcome") == "red")
