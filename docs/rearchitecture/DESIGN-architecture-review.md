@@ -2251,6 +2251,17 @@ statement dispatcher (636–1026), the shared arithmetic rules and ADD, SUBTRACT
 (1027–1200), MOVE, CALL, ENTRY, ENTER, CANCEL, SET (1201–1843), ACCEPT, DISPLAY, GOBACK, RAISE/RESUME and the reusable
 exception phrases (1844–2001).
 
+**Landed (kb/Work PB2410, 2026-11-28).** The regroup the target below describes is the tree: `CobolParserCore.g4` is
+69 lines and five rules, the compilation-group skeleton (`compilationUnit`, `compilationGroup`, `programUnit`, `nestedProgram`,
+`endProgramHeader`) and the import list; `CobolIdentification` (34 rules), `CobolEnvironment` (51: the
+division, the configuration section and the SPECIAL-NAMES fragment folded in, so `CobolSpecialNames.g4` is gone) and
+`CobolProcedure` (92) are new; `CobolExpressions` gained the 24 identifier rules ("Additional forms of reference are identifiers and condition-names", §2023:8.4.1) that the core
+held among its statements (`dataReference` and its suffixes, the subscripts and reference modifier, the three
+address-identifiers, `receivingIdentifier` and its forms, `objectReference` with its view and `selfAndSuper`), beside
+the function-identifier (`functionCall`) it already held — the target's rule placing each in the fragment
+of the clause that defines it, which the list of `CobolProcedure`'s contents below did not name. The cut moved each
+rule whole with its comments and changed no body; the parse oracle compared 23,835 cases IDENTICAL.
+
 **Edition reads in the grammar: a rule over bodies, not a list of spellings.** Most semantic predicates are lookahead
 disambiguation (`{boolExprAhead()}?`, `{!numericLiteralIsLeftOperand()}?` …). **The rule:** EDITION STATE is the
 parser's `Edition` (`Parsing/CobolParserCoreBase.cs:26`, whose getter is `protected` so that nothing outside the
@@ -2326,7 +2337,7 @@ dispatcher, the shared arithmetic rules, and the nucleus verbs the core holds to
 `CobolControlFlow`, `CobolIO`, `CobolOO`, `CobolReportWriter`, `CobolScreen`, `CobolDeclined` and `CobolExpressions`
 keep their families. The core keeps the §10 compilation-group skeleton (`compilationUnit`, `compilationGroup`, the
 program, class and interface shells and end markers) and the import list, and nothing else. The parse arm of §8.3 (6)
-dispatches by the same fragments; the regroup is kb/Work PB2410. What ANTLR's import rules give and withhold, and the design's use of each: a parser
+dispatches by the same fragments; the regroup is kb/Work PB2410 (landed, above). What ANTLR's import rules give and withhold, and the design's use of each: a parser
 grammar may import parser grammars, their rules merge, the importing grammar's rule wins over an imported one of the
 same name, and imported fragments may reference each other's rules — that is how the ten fragments already work. When
 two IMPORTED grammars define the same rule, ANTLR keeps the first one it finds, depth-first in import order, so the

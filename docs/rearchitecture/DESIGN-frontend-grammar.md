@@ -291,23 +291,29 @@ Key decisions, each expanded below:
 ### 3.1 Grammar fragment factoring (unchanged shape, corrected membership)
 
 The two generated units stay: `Grammar/Core/CobolLexer.g4` (lexer) and `Grammar/CobolParserCore.g4`
-(parser). The parser keeps importing Core fragments, but the import list is corrected:
+(parser). The parser grammar is the compilation-group skeleton ("A structured compilation group consists of zero, one, or
+more compilation units", §2023:10.1: `compilationUnit`, `compilationGroup`, `programUnit`, `nestedProgram`,
+`endProgramHeader`) and the import list, and nothing else; every other rule lives
+in the fragment of the clause or statement whose general format defines it (DESIGN-architecture-review §8.4, the
+regroup of kb/Work PB2410), and no rule name is defined in two files (`GrammarRuleUniquenessDriftTests`):
 
 ```
-import CobolExpressions, CobolData, CobolSpecialNames, CobolReportWriter,
-       CobolIO, CobolControlFlow, CobolOO, CobolScreen;
+import CobolIdentification, CobolEnvironment, CobolData, CobolProcedure, CobolExpressions, CobolReportWriter, CobolIO,
+       CobolControlFlow, CobolOO, CobolScreen, CobolDeclined, CobolCommunication, CobolWords;
 ```
 
-`CobolExtensionsJsonXml` is **removed from the import list** (D5). Fragment responsibilities are re-stated as
-a one-line banner at the top of each fragment (there is currently no per-fragment ownership note):
+`CobolExtensionsJsonXml` is **removed from the import list** (D5). Each fragment states what it owns in a banner
+at its top:
 
 | Fragment | Owns | Version-gated content (construct-id annotated; gated by the pass) |
 |---|---|---|
-| `CobolExpressions.g4` | arithmetic/condition/boolean tiers, FUNCTION calls, literals | boolean operator tiers (2002), XOR (2023) |
+| `CobolIdentification.g4` | the identification division ("The identification division identifies the program", §2023:11.1): its header, PROGRAM-ID/FUNCTION-ID, the OPTIONS paragraph, the obsolete comment-entry paragraphs | the header-optional unit (2002), OPTIONS (2002) |
+| `CobolEnvironment.g4` | the environment division: its header, the configuration section (SOURCE-COMPUTER, OBJECT-COMPUTER, REPOSITORY) and SPECIAL-NAMES with ALPHABET/CLASS/CURRENCY ("the SPECIAL-NAMES paragraph, which provides a means for specifying the currency sign", §2023:12.3.1) | REPOSITORY (2002), FOR NATIONAL (2002) |
+| `CobolProcedure.g4` | the procedure division ("contains statements that are to be executed", §2023:14.1): its header, declaratives, sections, paragraphs, sentences, the statement dispatcher, the shared arithmetic rules, the nucleus statements (ADD … COMPUTE, MOVE, CALL, ENTRY, ENTER, CANCEL, SET, ALLOCATE, FREE, ACCEPT, DISPLAY, GOBACK, RAISE, RESUME) | RAISE/RESUME/RAISING (2002) |
+| `CobolExpressions.g4` | arithmetic/condition/boolean tiers, FUNCTION calls, literals, the identifiers ("Additional forms of reference are identifiers and condition-names", §2023:8.4.1: data reference, qualification, subscripts, reference modification, address-identifiers, receiving forms, object references) | boolean operator tiers (2002), XOR (2023) |
 | `CobolData.g4` | level entries, PIC, USAGE (incl. the shared `encodingPhrase`/`endiannessPhrase` the OPTIONS clauses also cite), OCCURS(+DYNAMIC), REDEFINES, VALUE, TYPEDEF/TYPE | OCCURS DYNAMIC (2014), TYPEDEF/TYPE/BASED/PROPERTY (2002), the USAGE float format phrases (2014) |
-| `CobolSpecialNames.g4` | SPECIAL-NAMES, ALPHABET/CLASS/CURRENCY | FOR NATIONAL (2002) |
 | `CobolIO.g4` | FILE-CONTROL/SELECT, OPEN/READ/…, SORT/MERGE, sharing/lock | SHARING/LOCK/RETRY/UNLOCK (2002) |
-| `CobolControlFlow.g4` | IF/EVALUATE/PERFORM/GO/CALL/RAISE/RESUME | RAISE/RESUME/RAISING (2002) |
+| `CobolControlFlow.g4` | IF/EVALUATE/PERFORM/GO TO/SEARCH/ALTER/USE/EXIT/STOP/CONTINUE | PERFORM LOCATION (2023) |
 | `CobolOO.g4` | CLASS/INTERFACE/METHOD, INVOKE, **inline method invocation** (`::`, §2023:8.4.3.4) | all (2002) |
 | `CobolReportWriter.g4` | RD, report groups | — |
 | `CobolScreen.g4` | SCREEN SECTION (parse-only today) | — |

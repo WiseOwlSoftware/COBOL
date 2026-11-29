@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-// THE COMPILATION GROUP (ISO §2023:10): "A structured compilation group consists of zero, one, or more compilation
+// THE COMPILATION GROUP: "A structured compilation group consists of zero, one, or more compilation
 // units" (§2023:10.1). This grammar holds that skeleton (the group, the program unit and its nested programs,
 // the END PROGRAM marker; the class and interface shells are CobolOO.g4's) and the import list, and nothing else
 // (DESIGN-architecture-review §8.4; kb/Work PB2410): every other rule lives in the fragment of the clause or

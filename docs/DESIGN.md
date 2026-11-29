@@ -1898,8 +1898,9 @@ follows §16.*
 ```
 src/WiseOwl.Cobol.Frontend/
   WiseOwl.Cobol.Frontend.csproj          (carries the ANTLR codegen targets)
-  Grammar/         CobolParserCore.g4, CobolDialect/OO/JsonXml/Generics.g4, CobolPreprocessor.g4
-    Core/          CobolLexer.g4, CobolData/ControlFlow/Expressions/IO/OO/ReportWriter/Screen/SpecialNames.g4
+  Grammar/         CobolParserCore.g4 (the compilation-group skeleton and the import list)
+    Core/          CobolLexer.g4, CobolIdentification/Environment/Data/Procedure/Expressions/ControlFlow/IO/OO/
+                   ReportWriter/Screen/Declined/Communication/Words.g4 (the parser fragments, DESIGN-architecture-review §8.4)
   Generated/       CobolLexer.cs, CobolParserCore.cs, *Visitor.cs  (build output; git-ignored or tracked per current policy)
   Parsing/         CobolParserCoreBase.cs, CobolErrorListener.cs, CobolErrorStrategy.cs, ZeroTokenRewriter.cs
   Preprocessor/    LogicalLineConverter.cs, FixedFormConverter.cs, FreeFormConverter.cs, LogicalLineBuilder.cs,

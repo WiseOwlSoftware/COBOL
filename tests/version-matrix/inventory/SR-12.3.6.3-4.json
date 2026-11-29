@@ -2,8 +2,8 @@
  "rule-id": "SR-12.3.6.3-4",
  "rule-digest": "c9c504f8f247",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#objectComputerParagraph",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph",
  "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb78_object_computer_optional_name",
  "editions": "85,2002,2014,2023",
- "notes": "kb/Work PB78 (2026-08-18): with neither computer-name-1 nor any clause the second period may be omitted — the whole entry is optional in the grammar (`OBJECT-COMPUTER.` directly followed by the next paragraph parses)."
+ "notes": "kb/Work PB78 (2026-08-18): with neither computer-name-1 nor any clause the second period may be omitted — the whole entry is optional in the grammar (`OBJECT-COMPUTER.` directly followed by the next paragraph parses). retired-witness: src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#objectComputerParagraph (moved, unchanged, by the parser grammar regroup (kb/Work PB2410; DESIGN-architecture-review section 8.4): the rule now lives in the fragment of its division)"
 }

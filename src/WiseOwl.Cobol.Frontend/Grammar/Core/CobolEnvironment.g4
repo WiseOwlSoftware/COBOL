@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-// The ENVIRONMENT DIVISION (ISO §2023:12): its header and the configuration section, whose paragraphs are
+// The ENVIRONMENT DIVISION (§2023:12.1: "This division allows specification of the configuration of the compiling
+// computer and the object computer"): its header and the configuration section, whose paragraphs are
 // SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES and REPOSITORY (§2023:12.3.1: "the SPECIAL-NAMES
 // paragraph, which provides a means for specifying the currency sign" ...), so the SPECIAL-NAMES paragraph
 // and all its clauses are here too. The input-output section is the file facility's (CobolIO.g4).
@@ -273,7 +274,7 @@ computerName
     ;
 
 // ==========================================
-// SPECIAL-NAMES PARAGRAPH (§2023:12.3.7)
+// SPECIAL-NAMES PARAGRAPH
 // ==========================================
 
 // SPECIAL-NAMES.
