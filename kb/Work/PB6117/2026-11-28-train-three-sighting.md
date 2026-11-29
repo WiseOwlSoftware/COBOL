@@ -1,8 +1,5 @@
----
-title: "PB6117 sighting 5: train 20261129T021542Z run 000001"
-note: PB6117
-date: 2026-11-28
----
+# PB6117 sighting 5: train 20261129T021542Z run 000001 (2026-11-28)
+
 `ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm` failed again with `System.ComponentModel.Win32Exception :
 AssignProcessToJobObject failed for process 47840` (`KillOnCloseJob.Assign`, `tests/_shared/HostBoundChildren.cs:82`, from
 `ProcessObserver.Observe`, `ProcessObserver.cs:170`), in the gate of train `20261129T021542Z` (log
