@@ -1,0 +1,15 @@
+## R2 batch 3a (pin 9e65164eb3a9): 1 finding on this note
+
+### `preprocessor-2--duplication--f1#2` (finding, extract, votes upheld/upheld/upheld)
+
+**Finding:** The comment-entry header/candidate/body arms are written three times: fixed converter, free converter, and the carried-candidate converter
+
+**Rule:** two mechanisms for one job, one rule in one place (DESIGN-architecture-review §5.2; dimensions.md 4)
+
+**Scenario:** FixedFormConverter.ConvertLine (lines 101-125), FreeFormConverter.Convert (lines 333-350) and ReferenceFormatProcessor.ConvertCommentEntryCandidate each spell out the same three outcomes (emit the header via CommentEntryHeader plus Discard(CommentEntryStart), or Classify as CommentEntryCandidate plus Discard plus AddCarrier(CommentEntryCarrier.Encode), or discard a body line); the pin test is written as IsPinned in one converter and inline pins?.Contains in the other. A new rule (a fourth class of entry line, a listing change to what is discarded) must be made in all three and the compiler cannot say one was missed, as CommentEntryText arms are switched in one place and if-chained in another.
+
+**Target:** One comment-entry emitter owned by the extracted comment-entry concern of the ReferenceFormatProcessor split (R0-0032): it takes (CommentEntryText, area, site, isFixed) and does the Classify/Discard/Emit/AddCarrier work once; the three callers only decide the CommentEntryText, and the pin test lives with the division decision.
+
+**Finding sites (the pin's):** src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatProcessor.LogicalConversion.cs:101-125 (FixedFormConverter.ConvertLine); src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatProcessor.LogicalConversion.cs:333-350 (FreeFormConverter.Convert); src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatProcessor.LogicalConversion.cs:238-251 (FixedFormConverter.CommentEntryOf and IsPinned); src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatProcessor.LogicalConversion.cs:365-375 (FreeFormConverter.BeginsCommentEntry)
+
+The finding is about this note's own target and was written at the pin, before PB2328 landed (commit 419dcd991e): the comment-entry header, candidate and body arms are written three times (fixed converter, free converter and the carried-candidate converter), and the finding puts one emitter in the comment-entry concern of the split. The split now exists (LogicalLineConverter, FixedFormConverter, FreeFormConverter and LogicalLineBuilder), so the site lines are the pin's and the members are in the new files. It is recorded here and not filed apart; the finding `preprocessor-2--code--f2#2` (the design row says the split landed while the pin still had one file) was refuted by the adjudication and is not filed. Of the 2 members the findings name, 0 are declared in the files the sites name on the tree after the pin; not found there: WiseOwl.Cobol.Frontend.Preprocessor.ReferenceFormatProcessor.FixedFormConverter.ConvertLine, WiseOwl.Cobol.Frontend.Preprocessor.ReferenceFormatProcessor.FreeFormConverter.Convert. The sites are the pin's.
