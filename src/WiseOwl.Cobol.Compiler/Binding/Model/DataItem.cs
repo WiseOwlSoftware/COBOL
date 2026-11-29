@@ -1727,6 +1727,11 @@ public sealed class DataItem
         IsDynamicTable ? $"CobolDynTable<{ElementType}>"
         : Occurs is not null ? ElementType + "[]"
         : ElementType;
+
+    /// <summary>The type the listing's data map names for this item's field (<see cref="FieldType"/> for every item but a table of
+    /// dynamic capacity): a dynamic table is the COBOL fact, a dynamic table of its element type, never the runtime's generic class
+    /// that holds it (kb/Work PB6354; the map's OCCURS DYNAMIC phrases say the rest).</summary>
+    public string ListedFieldType => IsDynamicTable ? $"dynamic table of {ElementType}" : FieldType;
     // (The ClrType back-compat alias is DELETED — P5.10: zero readers, grep-proven by the topology audit.)
 
     /// <summary>

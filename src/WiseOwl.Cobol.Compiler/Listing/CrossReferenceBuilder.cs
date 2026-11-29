@@ -19,7 +19,8 @@ internal static class CrossReferenceBuilder
     /// its copy member's name and sort key by <see cref="ListingInclusion.Id"/>; <paramref name="dataItems"/> is the
     /// data map's numbering when the listing holds the data map (each symbol it lists links to its entry), else null.</summary>
     public static ListingCrossReference Build(SymbolTableSnapshot symbols, IReadOnlyList<ListingInclusion> inclusions,
-        IReadOnlyDictionary<int, (string Name, string Fold)> members, ListingLineIndex index, FrontendFacts frontend, IReadOnlyList<LineDraft> drafts, IReadOnlyDictionary<int, int>? dataItems)
+        IReadOnlyDictionary<int, (string Name, string Fold)> members, ListingLineIndex index, FrontendFacts frontend, IReadOnlyList<LineDraft> drafts, IReadOnlyDictionary<int, int>? dataItems,
+        IReadOnlyList<ListingProgram> units)
     {
         // The symbols in their final order first, then each symbol's references made once with its id (a reference is immutable, so
         // none is copied to take the id: DESIGN-listing.md section 9).
@@ -58,7 +59,7 @@ internal static class CrossReferenceBuilder
                 d.Unreferenced));
         }
         return new ListingCrossReference(listed,
-            Performs(listed, ProcedureAt(listed), line => drafts[line - 1].Program), Calls(listed, drafts));
+            Performs(listed, ProcedureAt(listed), line => drafts[line - 1].Program), Calls(listed, drafts, units));
     }
 
     /// <summary>A symbol before its id: what orders it, and what makes its references (an entry's, or a copy member's inclusions).</summary>
@@ -177,8 +178,11 @@ internal static class CrossReferenceBuilder
 
     /// <summary>The CALL graph: each reference to a program (one of the compilation group's, or the external program a literal names),
     /// program-prototype or function-prototype name written in a CALL or CANCEL statement or activating a function, from the source unit
-    /// the line stands in. A literal target is the occurrence the bind recorded at the literal (section 6.7.1, "The program-name literal").</summary>
-    private static List<ListingEdge> Calls(IReadOnlyList<ListingSymbol> symbols, IReadOnlyList<LineDraft> drafts)
+    /// the line stands in: a program's own symbol, else (a method, a function: units that are no cross-reference symbol) the unit's name
+    /// as <see cref="ListingEdge.FromUnit"/>. A literal target is the occurrence the bind recorded at the literal (section 6.7.1, "The
+    /// program-name literal").</summary>
+    private static List<ListingEdge> Calls(IReadOnlyList<ListingSymbol> symbols, IReadOnlyList<LineDraft> drafts,
+        IReadOnlyList<ListingProgram> units)
     {
         var unitSymbol = new Dictionary<int, int>();
         foreach (var s in symbols)
@@ -190,8 +194,12 @@ internal static class CrossReferenceBuilder
                 for (int i = 0; i < symbol.References.Count; i++)
                     if (symbol.References[i] is { Use: not ListingUse.Defined, Line: { } line, Verb: { } verb }
                         && (symbol.Kind == ListingSymbolKind.FunctionPrototype || verb is "CALL" or "CANCEL"))
-                        edges.Add(new ListingEdge(drafts[line - 1].Program is { } p && unitSymbol.TryGetValue(p, out int unit) ? unit : null,
-                            symbol.Id, line, verb));
+                    {
+                        int? at = drafts[line - 1].Program;
+                        int? from = at is { } p && unitSymbol.TryGetValue(p, out int unit) ? unit : null;
+                        edges.Add(new ListingEdge(from, symbol.Id, line, verb,
+                            from is null && at is { } u && units.FirstOrDefault(x => x.Id == u) is { } own ? own.Name : null));
+                    }
         edges.Sort(static (a, b) => (a.Line ?? int.MaxValue).CompareTo(b.Line ?? int.MaxValue));
         return edges;
     }

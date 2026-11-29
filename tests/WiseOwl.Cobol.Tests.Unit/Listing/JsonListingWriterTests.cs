@@ -81,7 +81,7 @@ public sealed class JsonListingWriterTests
                 null, null, null, [], null, null, null, false, false, false, null, 9, null, null, null, [], false, true, null),
              new ListingDataItem(10, ListingDataItemKind.Data, "DYN", 0, 7, 8, 5, null, "WORKING-STORAGE", "DISPLAY", "X", "ALPHANUMERIC",
                 null, null, null, [], null, null, null, false, false, false, null, 1, null, null, null, [], false, false,
-                new ListingDynamicCapacity(5, 100, true))],
+                new ListingDynamicCapacity(5, 100, true, null))],
             [new ListingFileEntry(1, "F", 0, 1, 12, false, "INDEXED", "DYNAMIC", [1], true, false,
                 new ListingFileKey("REC", [1], false), [new ListingFileKey("N", [2], true)], null, [7], "MAIN.F", null),
              new ListingFileEntry(2, "S", null, null, null, true, "SEQUENTIAL", "SEQUENTIAL", [], false, true, null, [], 2, [], "S",

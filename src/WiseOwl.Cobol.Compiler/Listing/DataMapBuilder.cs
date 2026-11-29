@@ -78,7 +78,9 @@ internal static class DataMapBuilder
                         Item(d.DependingOn), [.. d.Indexes.Select(i => Item(i)).OfType<int>()], Item(d.Redefines), Item(d.RenamesFrom),
                         Item(d.RenamesThru), d.Global, d.External, d.Based, d.Offset, d.Length, d.Bytes, d.NativeField, d.NativeType, [],
                         d.TypeDeclaration, d.Implicit,
-                        d.DynamicCapacity is { } dynamic ? new ListingDynamicCapacity(dynamic.From, dynamic.To, dynamic.Initialized) : null));
+                        d.DynamicCapacity is { } dynamic
+                            ? new ListingDynamicCapacity(dynamic.From, dynamic.To, dynamic.Initialized, Item(dynamic.CapacityRegister)) : null,
+                        Item(d.CapacityOf)));
                     break;
                 case ConditionAttributes c:
                     items.Add(new ListingDataItem(items.Count + 1, ListingDataItemKind.Condition, entry.Name, at.Program, at.Line, at.Column,
