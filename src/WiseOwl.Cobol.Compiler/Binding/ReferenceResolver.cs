@@ -4,18 +4,17 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// Resolves a <c>dataReference</c> parse node to a <see cref="Place"/> — the single entry point every verb uses to
@@ -147,7 +146,7 @@ public sealed class ReferenceResolver
     /// materializer's <c>return "1"</c> short-circuit made <c>E(FUNCTION INTEGER(2))</c> bind occurrence ONE — a
     /// WRONG ANSWER, live since PB157 landed the flag. A comment cannot hold that invariant; a return type can.
     /// A caller that has finished discriminating asks <see cref="Resolve"/> for the Place that enters the tree,
-    /// which is the pattern <c>SetBinder.BindSetLocale</c> already used.</para></summary>
+    /// which is the pattern <c>SetLocaleBinder.BindSetLocale</c> already used.</para></summary>
     public ProbeResult? Probe(Core.DataReferenceContext dref) =>
         ResolveImpl(dref, report: false).Place is { } p
             ? new ProbeResult(p.Item, p is RefModPlace rm ? rm.Category : p.Item.OperandPic?.Category,
@@ -359,10 +358,8 @@ public sealed class ReferenceResolver
         // no-THROUGH form's forward to data-name-2's place.
         // An implicitly-defined name that is no storage item (DEBUG-CONTENTS) brings its own place; every other item's is built.
         PlaceGap gap = default;
-        var inner = Linked(id.ImplicitPlace ?? Places.PlaceForItem(item, id.IndexExprs!, out gap), dref.Start);
+        var inner = WrittenPlace(dref, id.ImplicitPlace ?? Places.PlaceForItem(item, id.IndexExprs!, out gap), report);
         if (inner is null) return ItemFailure(dref, gap);
-        // The implicit half of the LINKAGE screen (kb/Work PB5876): an OCCURS DEPENDING ON object the operand's extent reads.
-        if (report) Names.ScreenImplicitLinkageReferences(dref, inner);
 
         if (cleanRef is null) return RefResolution.Resolved(inner, "");
         // identifier-1's DESCRIPTION is the item its place stands for, not the name as written: for a no-THROUGH
@@ -459,7 +456,7 @@ public sealed class ReferenceResolver
         if (_data.State.Implicit.DebugRegisters.Count > 0 && dref.dataReferenceSuffix().All(suffix => suffix.refModPart() is not null)
             && _data.Symbols.Identify(dref.cobolWord(), NameClass.DebugRegister, report) is { Symbol: DebugRegisterPlace dbg })
         {
-            if (!RefMods.ScreenRefModCount(dref, written, name)) return Ends(Refused());
+            if (!RefMods.ScreenRefModCount(written.RefModCount, dref, name)) return Ends(Refused());
             return new Identified(null, dbg.RegisterItem, written, [], dbg);
         }
 
@@ -479,7 +476,7 @@ public sealed class ReferenceResolver
         // `??=` kept the FIRST of each of the two carriers a ref-mod then had and one outranked the other, so
         // `MOVE A (3:4)(2:2)` COMPILED CLEAN and returned A(2:2) — a silent wrong value, not a composition and not
         // a rejection.
-        if (!RefMods.ScreenRefModCount(dref, written, name)) return Ends(Refused());
+        if (!RefMods.ScreenRefModCount(written.RefModCount, dref, name)) return Ends(Refused());
 
         // A reference whose chain ends in a non-word object (SELF, SUPER, a view, a function, NULL) is never a data name.
         DataItem? item = written.PropertyObject is not null ? null
@@ -533,6 +530,7 @@ public sealed class ReferenceResolver
     /// <see cref="Resolve"/> (kb/Work PB1030), with a deferral put on the unbuilt ledger the same way.</summary>
     public RefResolution ResolveForItem(Core.DataReferenceContext dref, DataItem item)
     {
+        using var _ = _data.Edition.At(dref);   // positioned at the reference, as ResolveHere is (kb/Work PB4383)
         bool savedSegment = SegmentDeferred;
         SegmentDeferred = false;
         try
@@ -540,12 +538,27 @@ public sealed class ReferenceResolver
             // SR2 names the CONDITIONAL VARIABLE for a condition-name reference (§2023:8.4.2.3 Format 2), which is
             // exactly the item this entry is handed — so the ONE subscript reading applies unchanged (kb/Work PB877).
             var answer = Subscripts.ReadSubscripts(dref, item, SubscriptBinder.SubscriptGroupOf(dref), out var indexExprs)
-                ?? (Linked(Places.PlaceForItem(item, indexExprs, out var gap), dref.Start) is { } place
+                ?? (WrittenPlace(dref, Places.PlaceForItem(item, indexExprs, out var gap), !Probing) is { } place
                     ? RefResolution.Resolved(place, "") : ItemFailure(dref, gap));
             if (answer.Outcome == RefOutcome.Deferred) _data.Edition.NoteUnbuilt(answer.Feature);
             return answer;
         }
         finally { SegmentDeferred = savedSegment; }
+    }
+
+    /// <summary>⛔ THE PLACE HALF'S ONE TAIL FOR A WRITTEN REFERENCE (kb/Work PB6303): the item's <paramref name="built"/> place linked to
+    /// the occurrence the symbol table recorded at the reference (<see cref="Linked{T}(T, Antlr4.Runtime.IToken)"/>), then — when this
+    /// resolver commits (<paramref name="report"/>) — the implicit half of the LINKAGE screen: an OCCURS DEPENDING ON object the
+    /// operand's extent reads is a reference to that object (§2023:8.4.5, "contributes to, or is affected by, the execution of the
+    /// statement"), and a LINKAGE item the procedure division may not reference draws COBOL2746 (§2023:13.7.3 SR4; kb/Work PB5876).
+    /// Every entry that builds a committed place for a written reference ends here — <see cref="ResolveImplCore"/> for an
+    /// identifier and <see cref="ResolveForItem"/> for a condition-name's conditional variable — so a third entry cannot drop the
+    /// screen again. Null when the place could not be built.</summary>
+    private Place? WrittenPlace(Core.DataReferenceContext dref, Place? built, bool report)
+    {
+        var place = Linked(built, dref.Start);
+        if (place is not null && report) Names.ScreenImplicitLinkageReferences(dref, place);
+        return place;
     }
 
     /// <summary>⛔ THE ONE DECOMPOSITION OF A <c>dataReference</c> AS WRITTEN (kb/Work PB443). Three resolutions
@@ -656,7 +669,7 @@ public sealed class ReferenceResolver
             : _data.Symbols.GroupEntries.Link(place, _data.Symbols.OccurrenceOf(head));
 
     /// <summary>The same link for an index-name receiver (an index-name's cell is held as a field name, so the receiver node is the
-    /// reference: <see cref="SetBinder.SetTargetOf"/>, SEARCH's VARYING phrase).</summary>
+    /// reference: <see cref="SetIndexBinder.SetTargetOf"/>, SEARCH's VARYING phrase).</summary>
     internal Bound.SetIndexTarget Linked(Bound.SetIndexTarget target, Antlr4.Runtime.IToken head) =>
         !_data.Symbols.GroupEntries.RecordsReferences ? target
             : _data.Symbols.GroupEntries.Link(target, _data.Symbols.OccurrenceOf(head));
@@ -888,7 +901,7 @@ public sealed class ReferenceResolver
     internal bool IsExceptionObjectRegister(Core.DataReferenceContext dref) =>
         _data.Edition.Edition.Has(2002)
         && dref.dataReferenceSuffix().Length == 0
-        && Procedure.OoBinder.OoIsExceptionObject(dref.GetText(), _data.CobolWords);
+        && Procedure.Verbs.OoBinder.OoIsExceptionObject(dref.GetText(), _data.CobolWords);
 
     /// <summary>The place of one entry of the X3.23-1985 DEBUG-ITEM group (kb/Work PB4903), reached by the entry the group lists
     /// (MOVE CORRESPONDING's pair walk), or <see langword="null"/> for an item that is no register entry.</summary>

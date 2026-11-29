@@ -648,6 +648,42 @@ public enum DialectBehavior
     /// (kb/Work PB5705; VCR row 7.125). §2023:8.4.3.11.3 has no such rule: its GR2 (§2023:8.4.3.11.4) types the group by position.
     /// Both editions are QUOTED. The consumer is <c>AddressOfOperandScreen.Admit</c>.</summary>
     AddressOfSubordinateStrongGroupNeedsNoOwnTypeClause = 69,
+    /// <summary>§2023:7.3.25.3 SR3 — "No exception-name-1 and file-name-1 combination shall be specified more than once in a TURN
+    /// directive", so from 2023 a name may be written again with another file-name (<c>&gt;&gt;TURN EC-I-O F1 EC-I-O F2 CHECKING ON</c>).
+    /// §2014:7.3.20.2 SR3 and §2002:7.2.19.2 SR3 key on the name alone — "No exception-name shall be specified more than once in one
+    /// TURN directive" — and their SR4 keeps "No file-name shall be specified more than once for one exception condition", so below
+    /// 2023 that directive is refused (kb/Work PB5725; VCR row 7.126). Both editions are QUOTED. The consumer is
+    /// <c>TurnDirectiveProcessor.ParseTurn</c>.</summary>
+    TurnDirectiveRepeatsOnlyNameFileCombination = 70,
+    /// <summary>§2023:10.6.2 SR4c — "The only clauses that may be specified in the SPECIAL-NAMES paragraph are the ALPHABET clause, the
+    /// CURRENCY clause, the DECIMAL-POINT clause, the LOCALE clause, and the SYMBOLIC-CHARACTERS clause" of a program, function or
+    /// method prototype. §2014:10.6.2 SR4c and §2002:10.5.2 SR5c list only "the LOCALE clause, the CURRENCY clause, and the
+    /// DECIMAL-POINT clause", so at <c>--std 2002</c> and <c>--std 2014</c> an ALPHABET or SYMBOLIC CHARACTERS clause in a prototype is
+    /// refused COBOL2272 (kb/Work PB5706; VCR row 7.127). Both editions are QUOTED. The consumer is
+    /// <c>PrototypeUnitRules.AdmittedInPrototype</c>.</summary>
+    PrototypeSpecialNamesAdmitAlphabetAndSymbolic = 71,
+    /// <summary>§2014:12.3.6.2 SR26 — "Literal-8 shall be an alphanumeric or national literal consisting of a single character"
+    /// (§2023:12.3.7.3 SR26 the same), and neither edition has a rule against repeating a literal-8: two clauses may give the same
+    /// symbol the same string (§2014:12.3.6.2 SR21; §2023:12.3.7.3 SR21 "unless they specify identical currency strings").
+    /// COBOL-2002 asks more of the PICTURE SYMBOL literal: "Literal-8 shall be an alphanumeric literal consisting of a single
+    /// character. It shall not be a figurative constant. No two occurrences of literal-8 may be the same value" (§2002:12.2.6.2
+    /// SR22), so at <c>--std 2002</c> a national literal-8 and a repeated literal-8 are refused (kb/Work PB5707; VCR row 7.128).
+    /// Both editions are QUOTED. The consumers are <c>SpecialNamesBinder.CurrencyOperandOf</c> and
+    /// <c>SpecialNamesBinder.SwitchBindCurrency</c>.</summary>
+    CurrencyPictureSymbolLiteralAlphanumericAndUnique = 72,
+    /// <summary>§2014:11.3.2 SR9 (CLASS-ID) and §2014:11.6.2 SR7 (INTERFACE-ID) — "A given parameter-name shall not appear more than
+    /// once in a USING clause" (§2023:11.3.3 SR9, §2023:11.6.3 SR7 the same). COBOL-2002 has no such rule: §2002:11.2.2 ends at SR9 and
+    /// §2002:11.5.2 at SR5, and "Parameter-name-1 is the name given to the formal parameter" (§2002:11.2.3 GR5, §2002:11.5.3 GR3), so
+    /// at <c>--std 2002</c> <c>USING P P</c> names two formal parameters P and is accepted; what 2002 refuses is a REFERENCE to P,
+    /// which identifies neither formal uniquely (§2002:8.4.1), and every occurrence an expansion replaces is such a reference
+    /// (kb/Work PB5753; VCR row 7.129). Both editions are QUOTED. The consumer is <c>OoExpansion.Expand</c>.</summary>
+    ParameterNameAppearsOnceInUsingClause = 73,
+    /// <summary>§2014:13.16.2 SR17 — "If the ANY LENGTH clause is specified, the only other clauses permitted are level-number,
+    /// entry-name, PICTURE, USAGE, and VALUE" (§2023:13.16.3 SR17 the same). COBOL-2002 permits no VALUE: "the only other clauses
+    /// permitted are level-number, entry-name, PICTURE, and USAGE" (§2002:13.14.2 SR16), so at <c>--std 2002</c> an ANY LENGTH
+    /// entry with a VALUE clause is refused (kb/Work PB5708). The consumer is <c>DataBinder.BindEntry</c>'s ANY LENGTH screen
+    /// (<c>DataClauseKinds.AnyLengthCoPermitted</c>).</summary>
+    AnyLengthAdmitsValue = 74,
     /// <summary>§2014:15.87.2 AR1 — "The argument rules for the TEST-NUMVAL-C function are the same as those specified in 15.63,
     /// NUMVAL-C function, Arguments" (§2023:15.94.3 AR1 the same), so from 2014 TEST-NUMVAL-C asks argument-1 of CATEGORY
     /// alphanumeric or national and argument-2 of the NUMVAL-C content rules (§2014:15.63.2 AR1, AR2). The 2002 text states its
@@ -656,7 +692,7 @@ public enum DialectBehavior
     /// <c>--std 2002</c> an edited argument-1 (a class alphanumeric item) is legal and a currency string such as "U1" is
     /// scanned as written (kb/Work PB5721). The consumers are <c>IntrinsicBinder.BindNumvalCFamily</c> (the content screen and
     /// <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>) and the TEST-NUMVAL-C row of <c>IntrinsicArgumentRules</c>.</summary>
-    TestNumvalCImportsNumvalCArgumentRules = 70,
+    TestNumvalCImportsNumvalCArgumentRules = 75,
     /// <summary>§2014:8.3.1.2.2.2, items 2 and 3 — a floating-point numeric literal's significand "shall be from 1 to 36 digits in
     /// length" and its exponent "shall have a maximum of four digits" (§2023:8.3.3.3.3 SR3 says the exponent's, and its SR2 the
     /// significand's, the same; §2014:E.3 item 20: the
@@ -664,7 +700,7 @@ public enum DialectBehavior
     /// digits" (§2002:8.3.1.2.2.2, items 2, 3), so at <c>--std 2002</c> a 32-to-36-digit significand or a four-digit exponent is
     /// refused (kb/Work PB5613, PB6039). The consumer is <c>SpecialNamesBinder.NormalizeNumericLiteral</c>, the one funnel of the
     /// expression and VALUE paths, through <c>NumericLiteral.CheckFloatingPointForm</c>.</summary>
-    FloatingLiteralWideLimits = 71,
+    FloatingLiteralWideLimits = 76,
 }
 
 /// <summary>
@@ -1004,13 +1040,34 @@ public static class DialectBehaviors
             "7.125", "§2023:8.4.3.11.4 GR2", "§2014:8.4.2.11.2 SR5",
             "ADDRESS OF a group subordinate to a strongly-typed group item is admitted from COBOL-2023, which types it by position; "
             + "at COBOL-2002 and COBOL-2014 identifier-1 shall be defined with a TYPE clause of its own referencing a STRONG declaration"),
+        new(DialectBehavior.TurnDirectiveRepeatsOnlyNameFileCombination, "turn-directive-repeats-only-name-file-combination", 2023,
+            "7.126", "§2023:7.3.25.3 SR3", "§2014:7.3.20.2 SR3",
+            "a TURN directive may name one exception-name twice, with different file-names, from COBOL-2023, which refuses only a "
+            + "repeated exception-name and file-name combination; at COBOL-2002 and COBOL-2014 no exception-name shall be specified "
+            + "more than once in one TURN directive"),
+        new(DialectBehavior.PrototypeSpecialNamesAdmitAlphabetAndSymbolic, "prototype-special-names-admit-alphabet-and-symbolic", 2023,
+            "7.127", "§2023:10.6.2 SR4c", "§2014:10.6.2 SR4c",
+            "a prototype's SPECIAL-NAMES paragraph may specify the ALPHABET and SYMBOLIC-CHARACTERS clauses only from COBOL-2023; "
+            + "at COBOL-2002 and COBOL-2014 it is limited to the LOCALE, CURRENCY and DECIMAL-POINT clauses"),
+        new(DialectBehavior.CurrencyPictureSymbolLiteralAlphanumericAndUnique, "currency-picture-symbol-literal-alphanumeric-and-unique", 2014,
+            "7.128", "§2014:12.3.6.2 SR26", "§2002:12.2.6.2 SR22",
+            "a CURRENCY SIGN PICTURE SYMBOL literal-8 may be a national literal and may repeat another clause's literal-8 only from "
+            + "COBOL-2014; COBOL-2002 asks an alphanumeric literal-8 and no two occurrences of the same value"),
+        new(DialectBehavior.ParameterNameAppearsOnceInUsingClause, "parameter-name-appears-once-in-using-clause", 2014,
+            "7.129", "§2014:11.3.2 SR9", "§2002:11.2.3 GR5",
+            "a given parameter-name shall not appear more than once in the USING clause of a CLASS-ID or INTERFACE-ID paragraph only "
+            + "from COBOL-2014; at COBOL-2002 a repeated parameter-name names two formal parameters, and a reference to it is not unique"),
+        new(DialectBehavior.AnyLengthAdmitsValue, "any-length-admits-value", 2014,
+            "7.130", "§2014:13.16.2 SR17", "§2002:13.14.2 SR16",
+            "an ANY LENGTH entry may also specify a VALUE clause only from COBOL-2014; COBOL-2002 permits only the level-number, "
+            + "entry-name, PICTURE and USAGE"),
         new(DialectBehavior.TestNumvalCImportsNumvalCArgumentRules, "test-numval-c-imports-numval-c-argument-rules", 2014,
-            "7.126", "§2014:15.87.2 AR1", "§2002:15.76.2 AR1",
+            "7.131", "§2014:15.87.2 AR1", "§2002:15.76.2 AR1",
             "TEST-NUMVAL-C asks argument-1 of category alphanumeric or national and argument-2 of NUMVAL-C's content rules "
             + "only from COBOL-2014; COBOL-2002 asks argument-1 of class alphanumeric or national and argument-2 only the "
             + "same class"),
         new(DialectBehavior.FloatingLiteralWideLimits, "floating-literal-wide-limits", 2014,
-            "7.127", "§2014:8.3.1.2.2.2", "§2002:8.3.1.2.2.2",
+            "7.132", "§2014:8.3.1.2.2.2", "§2002:8.3.1.2.2.2",
             "a floating-point literal may have a 36-digit significand and a four-digit exponent only from COBOL-2014; "
             + "COBOL-2002 allows 31 and three"),
     ];

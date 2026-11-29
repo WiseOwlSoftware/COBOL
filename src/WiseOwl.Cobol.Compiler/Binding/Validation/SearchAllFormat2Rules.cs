@@ -3,18 +3,18 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Validation;
+namespace WiseOwl.Cobol.Compiler.Binding.Validation;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
 /// ⛔ THE FORMAT-2 <c>SEARCH ALL</c> OPERAND MODEL and the seven syntax rules written over it (ISO §2023:14.9.37.3
@@ -207,14 +207,12 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     }
 
     /// <summary>The "equal to" relational operator of ISO §2023:8.8.4.2.2, in any of its spellings — the ONE operator
-    /// Format 2's general format prints (<c>IS EQUAL TO</c> and <c>IS =</c>). Every other cell of the operator
-    /// table, and every negated form, is excluded BY NAME rather than by absence, so a new operator alternative in
-    /// the grammar cannot silently become "equality" here.</summary>
+    /// Format 2's general format prints (<c>IS EQUAL TO</c> and <c>IS =</c>). The relation is read by
+    /// <see cref="RelationalOperators.Of"/>, the one fold of a written relational operator (kb/Work PB6334), which is
+    /// total over the grammar's alternatives and throws on any other: a new operator alternative cannot silently
+    /// become "equality" here.</summary>
     private static bool IsEqualTo(Core.ComparisonOperatorContext? op) =>
-        op is not null && op.NOT() is null
-        && op.GREATER() is null && op.LESS() is null && op.NOTEQUAL() is null
-        && op.LT() is null && op.GT() is null && op.LTEQUAL() is null && op.GTEQUAL() is null
-        && (op.EQUALS() is not null || op.EQUAL() is not null);
+        op is not null && RelationalOperators.Of(op) == RelationalOperator.Equal;
 
     /// <summary>SR8 (with SR12's data-name arm) — data-name-1 / data-name-2: referenced in the KEY phrase, and
     /// subscripted by the first index-name of identifier-1 with no '+' or '–' after it.</summary>

@@ -3061,7 +3061,7 @@ public static class DiagnosticCatalog
     // kb/Work PB1427 — the ONE §2023:8.4.3.10.3 SR1 context screen for the predefined NULL. It replaced the per-statement
     // NULL arms (STOP/GOBACK status 1704, DISPLAY 1694, MOVE 0809 …) that each re-stated the rule for one verb while
     // every verb nobody had written an arm for ran NULL as LOW-VALUE (STRING, INSPECT, UNSTRING, FUNCTION LENGTH).
-    // Reported only through WiseOwl.Cobol.Binding.PredefinedNullRule (PredefinedNullContextDriftTests).
+    // Reported only through WiseOwl.Cobol.Compiler.Binding.PredefinedNullRule (PredefinedNullContextDriftTests).
     public static readonly DiagnosticDescriptor PredefinedNullContext = new(
         "COBOL2576", "predefined-null-context", EditionSeverity.Error,
         "NULL is written where ISO §2023:8.4.3.10.3 syntax rule 1 does not admit it. NULL is an identifier — the "
@@ -3189,7 +3189,8 @@ public static class DiagnosticCatalog
         "A GROUP-USAGE clause violates one of its syntax rules: it is specified on an entry that is not a group item, "
         + "on a strongly-typed group, or on a variable-length group (SR1); a USAGE clause is explicitly specified on "
         + "the same entry (SR2/SR3 — the usage is implied); or a subordinate group declares the other GROUP-USAGE "
-        + "(SR2/SR3 — every subordinate group is the same, explicitly or implicitly).",
+        + "(SR2/SR3 — every subordinate group is the same, explicitly or implicitly); or a signed numeric item subordinate to a "
+        + "national group is not described with the SIGN IS SEPARATE clause (SR3).",
         "ISO §2023:13.18.29.3",
         No1985Rule: No1985GroupUsage);
     // kb/Work PB93: a REDEFINES data-name-2 / RENAMES data-name-2/-3 that names no preceding entry was accepted
@@ -4976,7 +4977,7 @@ public static class DiagnosticCatalog
         "An ALPHABET clause names a code-name-1 (alphanumeric) or code-name-2 (national) this implementation does "
         + "not support. ISO §2023:12.3.7.3 SR15 leaves the supported names to the implementor — 'if any' — and this one "
         + "supports ASCII and EBCDIC as code-name-1 and NO code-name-2 (owner decision, kb/Work PB793; the set is "
-        + "the table WiseOwl.Cobol.Binding.ImplementorCodeNames, which is also what the message's own list is generated "
+        + "the table WiseOwl.Cobol.Compiler.Binding.ImplementorCodeNames, which is also what the message's own list is generated "
         + "from, and CONFORMANCE.md §7 items 183/184/185 publish it with what each name means). The OTHER words "
         + "that may stand alone in an alphabet definition are the general format's own keywords (NATIVE, "
         + "STANDARD-1, STANDARD-2 for the alphanumeric branch; NATIVE, UCS-4, UTF-8, UTF-16 for the national one; "
@@ -6625,6 +6626,20 @@ public static class DiagnosticCatalog
         "ISO §2023:13.18.63.3 / §2023:13.18.63.2",
         Rule1985: "§1985:VI.5.15.5 GR2");
 
+    /// <summary>COBOL7987 — a level-88 condition-name entry whose VALUE clause is written in the table format (Format 2,
+    /// <c>literal FROM (subscripts) [TO (subscripts)]</c>), the converse of <see cref="ValueFormatRequiresLevel88"/> (kb/Work PB5713).
+    /// The grammar admits every VALUE format through one rule, so the entry bound a condition with no value and
+    /// <c>SET C TO TRUE</c> crashed the emitter (ArgumentOutOfRangeException in SetEmitter.EmitSet).</summary>
+    public static readonly DiagnosticDescriptor ValueTableFormatOnConditionName = new(
+        "COBOL7987", "value-table-format-on-condition-name", EditionSeverity.Error,
+        "A condition-name entry's VALUE clause is written in the table format. §2023:13.16.2 Format 3: \"88 condition-name-1 "
+        + "value-clause\", \"where value-clause is described in 13.18.63, VALUE clause (condition-name format)\"; COBOL 2002 and "
+        + "2014 say it as a syntax rule, \"Formats 1 and 2 shall not be specified in a condition-name entry\" (§2002:13.16.61.2 SR9, "
+        + "§2014:13.18.63.2 SR10). The table format describes the initial values of table elements and associates no value with "
+        + "a condition.",
+        "ISO §2023:13.16.2; ISO/IEC 1989:2002 §13.16.61.2 SR9; ISO/IEC 1989:2014 §13.18.63.2 SR10",
+        No1985Rule: No1985TableValue);
+
     /// <summary>COBOL2168 — a VALUE clause on a data item of class index, message-tag, object or pointer
     /// (ISO §2023:13.16.3 SR10; §2023:13.18.63.3 SR9 restates four of those usages by name), whether the entry wrote the
     /// USAGE clause or acquired it from its group (§2023:13.18.60.4 GR1). SR9's four usages were screened two at a
@@ -7102,7 +7117,7 @@ public static class DiagnosticCatalog
             + "usage rule for the operand of those tests is a code of its own (COBOL-85's DISPLAY rule), so the 2002 phrases "
             + "that reach this code at COBOL-85 are edition gates and cite the edition where they begin, kb/Work PB4950.");
     // COBOL2205 ("mcs-message-tag-set-unsupported") is RETIRED, NEVER REALLOCATE IT: SET Format 17 (message-tag)
-    // binds since kb/Work PB4740 (SetBinder.BindMessageTagSet).
+    // binds since kb/Work PB4740 (SetPointerBinder.BindMessageTagSet).
 
     /// <summary>Two definitions in one compilation group externalize the SAME name to the operating
     /// environment (kb/Work PB660). ISO §2023:8.3.2.2 states the rule as two sentences over one list, so this is one
@@ -7272,7 +7287,8 @@ public static class DiagnosticCatalog
         + "LOCALE clause, and the SYMBOLIC-CHARACTERS clause. d) The environment division shall not contain an "
         + "input-output section. e) The data division may contain only a linkage section. f) The procedure "
         + "division shall contain only a procedure division header.\" A prototype describes a signature; it has "
-        + "no storage and no statements of its own.",
+        + "no storage and no statements of its own. At COBOL-2002 and COBOL-2014 item c) lists only the LOCALE, "
+        + "CURRENCY and DECIMAL-POINT clauses (§2002:10.5.2 SR5c; §2014:10.6.2 SR4c; kb/Work PB5706).",
         "ISO §2023:10.6.2 SR4",
         No1985Rule: No1985Function);
 
@@ -7870,9 +7886,12 @@ public static class DiagnosticCatalog
         Rule1985: "§1985:IV.2.1.4 / §1985:IV.2.1.5 / §1985:IV.2.1");
 
     /// <summary>COBOL2987 — an element of a general format whose printed sequence binds is written after one the
-    /// figure prints later (§2023:5.2.1; kb/Work PB1508). The OPTIONS paragraph (§2023:11.9.2) and the CONFIGURATION SECTION
-    /// (§2023:12.3.2) print a fixed sequence of separate brackets and no rule of either frees the order; the grammar parses
-    /// them order-free and <c>ClosedFormatPass</c> reads the sequence from <c>ClauseCardinalities</c>.</summary>
+    /// figure prints later (§2023:5.2.1; kb/Work PB1508). Two emitters (kb/Work PB5671): the OPTIONS paragraph (§2023:11.9.2) and
+    /// the CONFIGURATION SECTION (§2023:12.3.2) print a fixed sequence of separate brackets and no rule of either frees the order,
+    /// so the grammar parses them order-free and <c>ClosedFormatPass</c> reads the sequence from <c>ClauseCardinalities</c>; and a
+    /// WRITE whose retry phrase or WITH LOCK phrase follows its INVALID KEY phrases, which every edition's Format 2 prints after
+    /// them (§2002:14.8.47.1, §2014:14.9.47.1, §2023:14.9.51.2), is refused by
+    /// <c>VersionConformancePass.ParseArm.GateRetryLockPlace</c>.</summary>
     public static readonly DiagnosticDescriptor FormatElementOutOfOrder = new(
         "COBOL2987", "format-element-out-of-order", EditionSeverity.Error,
         "A clause or paragraph is written ahead of one its general format prints before it. ISO §2023:5.2.1: \"The words, "
@@ -7880,8 +7899,9 @@ public static class DiagnosticCatalog
         + "group in the sequence given in the general format, unless otherwise specified by the rules of that "
         + "format.\" Where no rule of the format licenses any order — the OPTIONS paragraph (§2023:11.9.2: ARITHMETIC, "
         + "DEFAULT ROUNDED, ENTRY-CONVENTION, FLOAT-BINARY, FLOAT-DECIMAL, INITIALIZE, INTERMEDIATE ROUNDING) and the "
-        + "CONFIGURATION SECTION (§2023:12.3.2: SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES, REPOSITORY) — write the "
-        + "elements in the printed sequence.",
+        + "CONFIGURATION SECTION (§2023:12.3.2: SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES, REPOSITORY), and the WRITE "
+        + "statement's retry and WITH LOCK phrases, which its Format 2 prints before the INVALID KEY phrases (§2023:14.9.51.2) — "
+        + "write the elements in the printed sequence.",
         "ISO §2023:5.2.1",
         Rule1985: "§1985:IV.2.1");
 
@@ -9148,7 +9168,7 @@ public static class DiagnosticCatalog
         "VCR Table 7 row 7.6 (X3.23-1985 MULTIPLE FILE TAPE clause)");
 
     // kb/Work PB5086: the MULTIPLE FILE TAPE clause's membership was parsed and dropped, so the three rules that read it had
-    // nothing to ask. Emitted by StatementValidation.CheckOpenModeForFile (EXTEND, GR20 d) and SortBinder.ScreenMultipleFileReels
+    // nothing to ask. Emitted by StatementValidation.CheckOpenModeForFile (EXTEND, GR20 d) and SortMergePhraseBinder.ScreenMultipleFileReels
     // (MERGE), wherever the clause compiles (from 2002 it is also COBOL0902, removed).
     public static readonly DiagnosticDescriptor OpenExtendMultipleFileReel = new(
         "COBOL6814", "open-extend-multiple-file-reel", EditionSeverity.Error,

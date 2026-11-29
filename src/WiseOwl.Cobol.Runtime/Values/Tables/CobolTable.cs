@@ -292,8 +292,7 @@ public static class CobolTable
         if (count != 0) return;
         string why = "a table(ALL) intrinsic argument ranged over no occurrences — the ALL subscript shall result in at least one argument ("
             + ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3") + ")";
-        ExceptionState.ArgumentError(why);                          // EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable)
-        throw new CobolFatalException("EC-ARGUMENT-FUNCTION", why);  // the undefined case is defined LOUD, checking or not
+        throw ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable), else a stop that raises none (PB6298)
     }
 
     /// <summary>⛔ A FIXED TABLE'S INITIAL ELEMENTS, built at run time: <paramref name="element"/> composes occurrence

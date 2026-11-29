@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
-using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 public sealed partial class SymbolTable
 {
@@ -53,19 +53,15 @@ public sealed partial class SymbolTable
                 ? _table.TryResolveUnqualified(name, scope, out _)
                 : _table.TryResolve(name, scope, out _);
             // ⛔ THE NON-DATA DECLARATIONS OF THE SPELLING ARE RANKED TOGETHER, by the depth of the element that declares each
-            // (§2023:8.4.6.2.1 GR3), kb/Work PB4219, PB4432): the classes NonConditionDeclarationsOf offers (constant-name, index-name,
-            // file-name; the CAPACITY register has its own one lookup) and a condition-name. The nearest wins; at EQUAL depth one element declares both, a
-            // §2023:8.3.2.2 conflict reported at the declaration, and the first offered keeps the answer as it always has.
-            DeclarationFact? nearest = null;
-            void Offer(DeclarationFact candidate)
-            {
-                if (nearest is not { } best || candidate.Depth < best.Depth) nearest = candidate;
-            }
-            foreach (var other in NonConditionDeclarationsOf(name, qualifiers, scope, dataName)) Offer(other);
-            // A data-name the ranked lookup leaves standing answers for itself; the condition-name never takes it.
-            if (!dataName && _table.TryResolveCondition(name, scope, out var conditions))
-                Offer(new(DeclarationKind.ConditionName, Depth: conditions.Min(c => _data.State.Forest.DeclaringDepth(c.Parent))));
-            if (nearest is { } answer) return answer;
+            // (§2023:8.4.6.2.1 GR3; kb/Work PB4219, PB4432), by the one resolver of the name set in the reference's scope (kb/Work
+            // PB6278): the nearest wins; at EQUAL depth one element declares both, a §2023:8.3.2.2 conflict reported at the
+            // declaration, and the resolver's first arm keeps the answer. A data-name the ranked lookup leaves standing answers for
+            // itself, so only an index-name is ranked beside it (SymbolTable.IndexCandidates has already weighed it against the
+            // data-name). The inherited GLOBAL constant is still in the table until the unit's data division has bound
+            // (InheritStep.DropShadowed), so the data division's own clause operands meet it here, where a contained program's own
+            // level-88 of the spelling must outrank it.
+            if (_table.NearestInNameSet(name, qualifiers, dataName ? NameSetClass.IndexName : ReferenceableOtherThanData, scope)
+                is { } answer) return answer;
             if (dataName) return null;
             if (qualifiers.Count == 0 && _table.TypeDeclarationNamed(Key(name), scope) is not null) return new(DeclarationKind.TypeName);
             // §2023:13.18.58.4 GR1: "Subordinate data description entries, condition-name entries, and RENAMES clauses are part of
@@ -81,44 +77,12 @@ public sealed partial class SymbolTable
             return null;
         }
 
-        /// <summary>THE NAME CLASSES BESIDE A CONDITION-NAME THAT <see cref="OtherThanData"/> WORDS, each with the depth of the element
-        /// that declares it (kb/Work PB4432): the constant-name, the index-name, the file-name (this element's own SELECT or a
-        /// containing element's GLOBAL file, §2023:13.18.27.4 GR1), the report-name and this element's cd-name (never inherited, so
-        /// depth 0; kb/Work PB4713), in the order a tie at one depth keeps, the order of <see cref="SymbolTable.NearestInNameSet"/>'s
-        /// arms. It answers "what is this name declared as", so it offers only a declaration a reference can still name (a hidden
-        /// GLOBAL file or report is no answer) and carries what the wording needs (a refused constant); whether a declaration of
-        /// ANOTHER class hides a tier is the one resolver's question, never this list's (kb/Work PB5975). (A named CAPACITY register is
-        /// not in it: the register has ONE lookup, <c>ReferenceResolver.CapacityRegisterFor</c>, which judges the written reference,
-        /// <c>CapacityRegisterReferenceDriftTests</c>.)
-        /// <paramref name="dataName"/> is whether the ranked data-name lookup left a data item standing: it answers for
-        /// itself, so the constant and the file are not offered beside it (an index-name is, because
-        /// <c>SymbolTable.IndexCandidates</c> has already weighed it against the data-name). The inherited
-        /// GLOBAL constant is still in the table until the unit's data division has bound (<c>InheritStep.DropShadowed</c>), so
-        /// the data division's own clause operands meet it here, where a contained program's own level-88 of the spelling
-        /// must outrank it.</summary>
-        private IEnumerable<DeclarationFact> NonConditionDeclarationsOf(
-            string name, IReadOnlyList<string> qualifiers, Scope scope, bool dataName)
-        {
-            if (qualifiers.Count == 0 && !dataName && _table.IsConstantName(name))
-                yield return new(DeclarationKind.ConstantName, DeclarationRefused: _table.IsRefusedConstantName(name),
-                    Depth: _table.InheritedConstantDepthOf(name));
-            // An index-name that the written qualifiers reach NONE of is still the declaration a refusal words ("declared, but not
-            // under the given qualifiers"), but the reference does not name it: it ranks behind every other class (int.MaxValue),
-            // so a qualified `RELF OF X` that only a container's GLOBAL level-88 satisfies is not hidden by an own `INDEXED BY RELF`
-            // (§2023:8.4.6.2.1 GR2: qualification is applied over the whole set before rule 3 ranks it; kb/Work PB4432 review R2-1).
-            if (_table.IndexCandidates(name, qualifiers, scope) is { } indexes)
-                yield return new(DeclarationKind.IndexName,
-                    Depth: indexes.Count > 0 ? indexes.NearestDepth(i => _data.State.Forest.DeclaringDepth(i.Table)) : int.MaxValue);
-            if (!dataName && qualifiers.Count == 0 && _table.FileNamed(Key(name), NameReach.Visible) is { } file)
-                yield return new(DeclarationKind.FileName, Depth: _data.State.Inherited.FileDepth(file));
-            // A report-name: this element's own RD, or a containing element's GLOBAL one a nearer declaration does not hide
-            // (§1985:X.1.3.8.2 GR3a; kb/Work PB5973). It takes no qualifier.
-            if (!dataName && qualifiers.Count == 0 && _table.ReportNameDepth(Key(name)) is { } reportDepth)
-                yield return new(DeclarationKind.ReportName, Depth: reportDepth);
-            // A cd-name is this element's own (2002 8.4.5), so it ranks at depth 0 (kb/Work PB4713).
-            if (!dataName && qualifiers.Count == 0 && _table._cds.ContainsKey(Key(name)))
-                yield return new(DeclarationKind.CdName);
-        }
+        /// <summary>What <paramref name="name"/> IS declared as, whatever the class: the nearest declaration of the spelling that the written
+        /// <paramref name="qualifiers"/> reach, among every class of §1985:X.1.3.8.2 GR1's set (<see cref="SymbolTable.NearestInNameSet"/>), a
+        /// data item included, which <see cref="OtherThanData"/> never answers. For a refusal of an operand of the wrong CATEGORY, which
+        /// must say what the operand is (kb/Work PB6355); null when no class declares it.</summary>
+        public DeclarationFact? NearestDeclaration(string name, IReadOnlyList<string> qualifiers) =>
+            _table.NearestInNameSet(name, qualifiers, NameSetClass.All, referencedIn: null);
 
         /// <summary>Does the data description entry <paramref name="entry"/> declare <paramref name="word"/> (its own data-name, never a
         /// subordinate's)? Asked of the entry whose description is being bound (<c>DataBinder.IsBeingDescribed</c>, §2023:13.10.3 SR4).</summary>
@@ -148,7 +112,7 @@ public sealed partial class SymbolTable
             if (tier.Count == 0) return null;
             int depth = _data.State.Forest.DeclaringDepth(tier[0].Parent);
             return depth > 0 && _table.NearestInNameSet(name, qualifiers, NameSetClass.ConstantName | NameSetClass.IndexName
-                       | NameSetClass.FileName | NameSetClass.ReportName | NameSetClass.CdName) is { } hider && hider.Depth < depth
+                       | NameSetClass.FileName | NameSetClass.ReportName | NameSetClass.CdName, referencedIn: null) is { } hider && hider.Depth < depth
                 ? hider
                 : null;
         }
@@ -160,7 +124,7 @@ public sealed partial class SymbolTable
         /// reading as if the container's RD did not exist.</summary>
         public DeclarationFact? ReportNameHiddenBy(string name) =>
             _table.HiddenReportDepth(name) is { } reportDepth
-            && _table.NearestInNameSet(name, [], NameSetClass.All & ~NameSetClass.ReportName) is { } hider && hider.Depth < reportDepth
+            && _table.NearestInNameSet(name, [], NameSetClass.All & ~NameSetClass.ReportName, referencedIn: null) is { } hider && hider.Depth < reportDepth
                 ? hider
                 : null;
 
@@ -170,7 +134,7 @@ public sealed partial class SymbolTable
         /// REWRITE, DELETE and START of a name this way hidden name the data item, and their refusal says so.</summary>
         public DeclarationFact? FileNameHiddenBy(string name) =>
             InheritedFile(name) is { } global
-            && _table.NearestInNameSet(name, [], NameSetClass.All & ~NameSetClass.FileName) is { } hider && hider.Depth < global.Depth
+            && _table.NearestInNameSet(name, [], NameSetClass.All & ~NameSetClass.FileName, referencedIn: null) is { } hider && hider.Depth < global.Depth
                 ? hider
                 : null;
 
@@ -185,7 +149,7 @@ public sealed partial class SymbolTable
                 if (record.CobolName is not { } recordName || Key(recordName) != Key(name)) continue;
                 // The record's own containment distance (a GLOBAL record under a non-GLOBAL FD has no file depth, §2023:13.18.27.3 SR1b).
                 int depth = _data.State.Inherited.DataRoots.First(r => ReferenceEquals(r.Root, record)).Depth;
-                return _table.NearestInNameSet(name, [], NameSetClass.All) is { } hider && hider.Depth < depth ? hider : null;
+                return _table.NearestInNameSet(name, [], NameSetClass.All, referencedIn: null) is { } hider && hider.Depth < depth ? hider : null;
             }
             return null;
         }

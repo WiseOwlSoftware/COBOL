@@ -8,9 +8,9 @@ using DiagnosticSeverity = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity
 using WarningSuppression = WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression;
 using WiseOwl.Cobol.Runtime;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The per-compilation EDITION context — the bind-side half of the four-compilers-in-one mission. As of
@@ -40,10 +40,9 @@ namespace WiseOwl.Cobol.Binding;
 public sealed class EditionContext(int dialectLevel, bool permissive = false) : IDiagnosticSink
 {
     /// <summary>The immutable edition value — the SINGLE source of the dialect year + the permissive axis (P5).
-    /// Constructed with the non-validating record ctor to preserve the historical tolerance of any
-    /// <paramref name="dialectLevel"/>; NEW code that needs the {85,2002,2014,2023} guard uses
-    /// <see cref="Editions.EditionInfo.Of(int, bool)"/>.</summary>
-    public EditionInfo Edition { get; } = new(dialectLevel, permissive);
+    /// Built by <see cref="Editions.EditionInfo.Of(int, bool)"/>, so a <paramref name="dialectLevel"/> outside
+    /// <see cref="Editions.EditionInfo.All"/> is refused here, where the context is made (kb/Work PB6082).</summary>
+    public EditionInfo Edition { get; } = EditionInfo.Of(dialectLevel, permissive);
 
     /// <summary>This context AS the structured report channel handed to
     /// <see cref="Editions.ConstructRegistry.Check"/> (it bridges to the legacy string channels via
@@ -185,6 +184,13 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary>The warnings this compilation does not record (<c>--suppress</c>; <see cref="WarningSuppression"/>, kb/Work PB2652), asked
     /// by <see cref="AddWarningOnce"/>, the one way a warning is kept. An error is never muted.</summary>
     public WarningSuppression Suppression { get; init; } = WarningSuppression.None;
+
+    /// <summary>⛔ THE §2023:4.2.2 CONFORMANCE-CHECKING SUBOPTION (<c>--conformance-checking on|off</c>; kb/Work PB6127): "This warning
+    /// mechanism shall provide a suboption for selection or suppression of checking for violations of the set of conformance rules
+    /// specified in 14.8.2, Parameters and 14.8.3, Returning items, and in 9.3.8.2.3, Conformance between interfaces." When false the
+    /// binder asks none of those rules (<c>ParameterConformance</c>, <c>OoConformance</c>): the activation is bound as for any
+    /// callee and the standard defines no result for a nonconforming one (docs/INTERPROGRAM_DESIGN.md D9). On by default.</summary>
+    public bool ConformanceChecking { get; init; } = true;
 
     /// <summary>The <see cref="IDiagnosticSink.Cursor"/> — REAL here (the interface default is a no-op).</summary>
     public DiagnosticCursor Cursor { get; set; }

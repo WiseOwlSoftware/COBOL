@@ -3,7 +3,8 @@
 using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -291,7 +292,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
                 nameof(CompilerDriver.Options.SourcePath) => [twin],
                 nameof(CompilerDriver.Options.OutputPath) => [Path.Combine(_dir, "run", "other.dll")],
                 _ when current is EditionInfo edition =>
-                    [edition with { Year = edition.Year == 2002 ? 2014 : 2002 }, edition with { Permissive = !edition.Permissive }],
+                    [EditionInfo.Of(edition.Year == 2002 ? 2014 : 2002, edition.Permissive), edition with { Permissive = !edition.Permissive }],
                 _ => [Flip(property.PropertyType, current)],
             };
             foreach (object? flipped in flips)
@@ -503,7 +504,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         {
             // The ANTLR tool's generated recognizers expose display-name tables (channelNames, modeNames) as
             // public static arrays; they are build output the compiler never assigns, not a settable input.
-            foreach (var type in asm.GetExportedTypes().Where(t => t.Namespace != "WiseOwl.Cobol.Frontend.Generated"))
+            foreach (var type in asm.GetExportedTypes().Where(t => t.Namespace != "WiseOwl.Cobol.Frontend.Parsing"))
             {
                 const BindingFlags flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly;
                 offenders.AddRange(type.GetFields(flags).Where(f => !f.IsInitOnly && !f.IsLiteral)

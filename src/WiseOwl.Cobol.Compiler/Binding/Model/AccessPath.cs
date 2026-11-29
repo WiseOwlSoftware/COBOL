@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The access direction of a subscripted OCCURS DYNAMIC element (data-model D9): a SENDING read (benign
 /// scratch on out-of-range) vs a RECEIVING write (grows-and-seeds the table past its current capacity). A fixed
@@ -13,8 +13,9 @@ public enum AccessDir { Sending, Receiving }
 /// <see cref="AccessSegment"/>s the BACKEND renders to a C# lvalue expression (a field chain, table accessors), so a
 /// <see cref="MemberPlace"/>/<see cref="RedefViewPlace"/>/<see cref="CapacityRegisterPlace"/> carries STRUCTURE, not
 /// C# text. A table segment's subscript INDEX is a typed <see cref="Position"/> (kb/Work PB2151;
-/// DESIGN-binder-bound-tree.md §3.9). The rendering lives in <c>CodeGen.PlaceRenderer.RenderPath</c>.
+/// DESIGN-binder-bound-tree.md §3.9). The rendering lives in <c>CodeGen.Roslyn.PlaceRenderer.RenderPath</c>.
 /// </summary>
+[OperandModel]
 public sealed record AccessPath(IReadOnlyList<AccessSegment> Segments)
 {
     /// <summary>Extend the path with one trailing segment (used by the cursor walks in the binder).</summary>
@@ -26,7 +27,8 @@ public sealed record AccessPath(IReadOnlyList<AccessSegment> Segments)
 }
 
 /// <summary>One step of an <see cref="AccessPath"/>.</summary>
-public abstract record AccessSegment;
+[OperandModel]
+public closed record AccessSegment;
 
 /// <summary>⛔ THE ROOT OF AN ACCESS PATH, its first segment: storage named by an allocated CLR name
 /// (<see cref="RootFieldSegment"/>) or a local of the generated method named by its identity
@@ -35,7 +37,7 @@ public abstract record AccessSegment;
 /// PARAMETER's storage whose reference can raise its *-ARG-OMITTED condition (kb/Work PB971), and the backend then
 /// renders the root through the runtime guard. A path step that asks "is this a root" asks this type, so a third kind of
 /// root (kb/Work PB4380 added the second's three residual producers) is answered everywhere at once.</summary>
-public abstract record RootSegment(OmittedFormalGuard? Guard) : AccessSegment;
+public closed record RootSegment(OmittedFormalGuard? Guard) : AccessSegment;
 
 /// <summary>A root named by an allocated CLR name (DESIGN-backend-abstraction §1.1): a static or instance MEMBER of the
 /// program class — a data item's storage, a Tier-B class's backing or cell, a program's formal carrier.
@@ -78,7 +80,7 @@ public sealed record CellBackingSegment : AccessSegment
 /// <c>BoundUnit.AnchorOf</c> (kb/Work PB1133) and carried as structure on a GLOBAL bridge
 /// (<c>CallBridge</c>), so no model string holds the access text (kb/Work PB4320; DESIGN-backend-abstraction §1.3
 /// L7); each backend spells it.</summary>
-public abstract record ContainerAnchor
+public closed record ContainerAnchor
 {
     private ContainerAnchor() { }
 

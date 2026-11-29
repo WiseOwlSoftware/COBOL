@@ -5,13 +5,12 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
-
-using WiseOwl.Cobol.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
 
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -118,7 +117,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             : $" (counting {(count == 1 ? "a REPORT SECTION entry" : $"{count} REPORT SECTION entries")} of that spelling)";
         string msg;
         // The uniqueness rule is the edition's own (kb/Work PB5627): §1985:IV.4.3.8.1 SRL2.1 below COBOL-2002.
-        string rule = data.Edition.Edition.Cite("§1985:IV.4.3.8.1 SRL2.1", "ISO §2023:8.4.2.2");
+        string rule = data.Edition.Edition.Cite("§1985:IV.4.3.8.1 SRL2.1", "ISO §2023:8.4.2.2", y2002: "ISO §2002:8.4.1.1", y2014: "ISO §2014:8.4.1.1");
         // ⛔ A DECLARED CONDITION-NAME (kb/Work PB567): one qualified by a data-name it is NOT subordinate to (`IS-A OF
         // H1`, H1 an unrelated record; `IS-A OF G1 OF S`, real ancestors in reversed order) is worded by the one
         // misqualified-condition text. Every other kind — an alphabet-name (kb/Work R38: GnuCOBOL's INSPECT CONVERTING
@@ -280,8 +279,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             + (data.Edition.Edition.Cite(
                 "reference (§1985:X.5.1 GR4): the record is not an operand of the USING phrase of the Procedure "
                     + "Division header, nor a redefinition or renaming of one. Name it in the header.",
-                "reference (" + data.Edition.Edition.CiteRule("", "§2023:13.7.3 SR4", y2002: "§2002:13.6.2 SR4",
-                        y2014: "§2014:13.7.2 SR4")
+                "reference (" + data.Edition.Edition.CiteRuleFrom2002("§2002:13.6.2 SR4", "§2023:13.7.3 SR4",
+                        "§2014:13.7.2 SR4")
                     + "): the record is not an operand of the USING or RETURNING phrase of the procedure division header, "
                     + "not a redefinition or renaming of one, and not BASED. Name it in the header, or describe it BASED ("
                     + data.Edition.Edition.Cite("", "§2023:13.18.5", y2002: "§2002:13.16.5", y2014: "§2014:13.18.5") + ").")));

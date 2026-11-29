@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// (<see cref="ProgramTable.RunMain"/>) which writes the diagnostic to stderr and exits NONZERO — the settled §18.16
 /// implementor choice (DESIGN). Runtime-side (not the generated <c>Main</c>) so a fatal from ANY runtime
 /// element reaches the surface, incl. a separately-compiled CALLed module. RunMain's finally then performs the
-/// §2023:14.6.11 attempt at the implicit-CLOSE part of termination. Also thrown — as the documented implementor choice
-/// of §2023:14.6.13.1.3 #8 (checking NOT enabled,
-/// loud-failure doctrine §1.4) — for a RAISE of a fatal exception-name whose checking is off.
+/// §2023:14.6.11 attempt at the implicit-CLOSE part of termination. NEVER thrown for a condition whose checking is not
+/// enabled (§2023:14.6.13.1.1: no condition is raised): that stop is a <see cref="CobolImplementorFatalException"/>, which
+/// names none (<see cref="ExceptionState.RaiseNotEnabled"/> for a RAISE, kb/Work PB6298).
 /// <para>NOT sealed (kb/Work PB75): <see cref="CobolSizeError"/> — the size error condition of §2023:14.7.5, whose no-phrase
 /// disposition is "processing proceeds as specified in 14.6.13.1.3" — is a fatal exception condition too, so it derives
 /// from this type: an arithmetic statement's own <c>catch (CobolSizeError)</c> takes it first (the SIZE ERROR phrase /

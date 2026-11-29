@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The ISO §2023:8.5.2.1 Table-2 CLASSES.</summary>
 /// <remarks>
@@ -1437,6 +1437,23 @@ internal static partial class IntrinsicArgumentRules
         _ => null,
     };
 
+    /// <summary>The clause that bars a constant-name of <paramref name="category"/> from argument <paramref name="position"/>
+    /// (0-based) of <paramref name="function"/>, or <see langword="null"/> when the position admits it or has no general class
+    /// screen (fail open, like every screen here). The data division has no bound operand for a constant-name written in a
+    /// constant entry's subscript, so the class is read from the constant's category through the same
+    /// <see cref="Verified"/> schema and <see cref="Admissible"/> set the procedure division's <see cref="Violation"/> uses
+    /// (kb/Work PB6174).</summary>
+    public static string? ConstantArgumentClause(string function, int position, PicCategory category, EditionInfo edition)
+    {
+        if (!Verified.TryGetValue(new StandardWord(function), out var schema)
+            || schema.At(position) is not { } rule
+            || Admissible(rule.Kind) is not { } classes
+            || ClassOfCategory(category) is not { } cls
+            || classes.Contains(cls))
+            return null;
+        return EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause));
+    }
+
     /// <summary>The classes §2023:15.59.3 / §2023:15.63.3 / §2023:15.71.3 AR1 / §2023:15.72.3 AR1 EXCLUDE from a polymorphic
     /// (MAX/MIN/ORD-MAX/ORD-MIN) argument: "shall not be of class boolean, message-tag, object, or pointer".</summary>
     public static readonly CobolClass[] PolymorphicExcluded =
@@ -1893,7 +1910,7 @@ internal static partial class IntrinsicArgumentRules
     /// r2). The leaves beneath an item or a call are not the spine's.</summary>
     private static bool WrittenWithFraction(BoundExpr e) => e switch
     {
-        BoundNumLiteral l => l.Carrier is not null || !WiseOwl.Cobol.Common.NumericLiteral.IsIntegerLiteralForm(l.Text),
+        BoundNumLiteral l => l.Carrier is not null || !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(l.Text),
         BoundBinary b => b.Op == '/' || WrittenWithFraction(b.Left) || WrittenWithFraction(b.Right),
         BoundNegate n => WrittenWithFraction(n.Operand),
         BoundPower pw => WrittenWithFraction(pw.Base) || WrittenWithFraction(pw.Exp),
@@ -1977,7 +1994,7 @@ internal static partial class IntrinsicArgumentRules
     private const int MaxFoldedExponent = 64;
 
     /// <summary>
-    /// ⛔ THE ONE EXACT DECODE both literal screens read — <see cref="WiseOwl.Cobol.Common.NumericLiteral.TryParseExact"/>,
+    /// ⛔ THE ONE EXACT DECODE both literal screens read — <see cref="WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParseExact"/>,
     /// "the ONE exact parser the binder's range checks, the standard-decimal literal operand and the VALUE
     /// initializer share", which handles the FIXED-POINT form (§2023:8.3.3.3.2) and the FLOATING-POINT form
     /// (§2023:8.3.3.3.3, whose GR5 value is "the algebraic product of the value of its significand and the quantity
@@ -1992,7 +2009,7 @@ internal static partial class IntrinsicArgumentRules
     private static bool TryLiteralValue(string text, out System.Numerics.BigInteger unscaled, out int exp10)
     {
         unscaled = 0;
-        bool ok = WiseOwl.Cobol.Common.NumericLiteral.TryParseExact(text.Replace(',', '.'), out var sig, out exp10);
+        bool ok = WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParseExact(text.Replace(',', '.'), out var sig, out exp10);
         if (ok) unscaled = sig;
         return ok;
     }

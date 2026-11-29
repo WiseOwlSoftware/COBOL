@@ -25,6 +25,7 @@ the form `--output=out.dll`.
 | `--permissive` | accepts a construct the chosen edition removed, with a warning in place of the error; see [Editions](../editions/) |
 | `--flag-extensions` | warns (COBOL2894) at every use of a nonstandard extension the compiler accepts; see [Editions](../editions/) |
 | `--suppress <NAME>` | does not report a warning (repeatable): `NAME` is a diagnostic code (`COBOL2187`), a diagnostic id or a suppress key (`recognized-not-implemented`); an error is never suppressed, and a name no diagnostic has is refused |
+| `--conformance-checking <on\|off>` | whether the compilation checks the conformance rules for parameters, returning items and interfaces (ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3), each violation a compile-time error (default `on`); `off` asks none of them, so the program compiles and the standard defines no result for a nonconforming activation |
 | `--source-format <fixed\|free\|auto>` | the reference format the source starts in (default `fixed`); see [Source format and COPY libraries](../source-format/) |
 | `--copy <DIR>` | a directory searched for COPY library text; repeat the option for several |
 | `--sign-encoding <ibm\|ascii>` | how DISPLAY stores the sign of a signed item whose sign is not SEPARATE (default `ibm`) |
@@ -84,7 +85,7 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | 64 | `--run` was given for a library, which has no main program to run |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
 | 66 | the source file was not found |
-| 70 | an internal error: the C# the compiler generated was refused by Roslyn |
+| 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
 | 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |
 
 With `--run` the status is the program's own: the value of the `STATUS n` of a `STOP RUN` (or of a main program's

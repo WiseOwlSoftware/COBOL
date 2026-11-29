@@ -25,6 +25,11 @@ its CODE:
     member, local function, field, or record-positional parameter (Roslyn's declarations, `DeclaredNames`);
   - a grammar (`.g4`) file: a whole word of its text with `//` and `/* */` comments removed;
   - any other file: a whole word of its text.
+
+A MOVE IS ASKED SEPARATELY (kb/Work PB6212). `symbol_resolves` accepts a mention, a call site included, because a row may cite
+the file that USES a name or the string literal that anchors it; so it cannot say that a member left the file whose caller stayed.
+`Tree.symbol_declared` is the declaration question and `location_moved` the change's: the landing refuses a read whose entry
+the base DECLARES and the head only mentions.
 """
 from __future__ import annotations
 
@@ -40,6 +45,7 @@ from typing import Callable, Iterable
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 ANCHOR_KINDS = REPO / "tests" / "doc-facts" / "inventory-anchor-kinds.json"
@@ -53,10 +59,10 @@ KEYWORDS = frozenset("""abstract as base break case catch checked class const co
 explicit extern false finally fixed for foreach goto if implicit in interface internal is lock namespace new null operator
 out override params private protected public readonly ref return sealed sizeof stackalloc static struct switch this throw
 true try typeof unchecked unsafe using virtual volatile while""".split())
-#: The modifiers a member declaration may open with (and `ref`/`readonly`/`scoped`, which also open a `ref` type).
-MODIFIERS = frozenset("""public private protected internal static readonly const volatile virtual override abstract sealed
-extern unsafe new partial async required file fixed ref scoped""".split())
-LOCAL_MODIFIERS = frozenset(("static", "async", "unsafe", "extern"))
+#: The modifiers a declaration in a type's body may open with, a nested type's included (and `ref`/`readonly`/`scoped`,
+#: which also open a `ref` type), and a local function's: the one vocabulary (scripts/csharp_modifiers.py, kb/Work PB6170).
+MODIFIERS = csharp_modifiers.DECLARATION
+LOCAL_MODIFIERS = csharp_modifiers.LOCAL_FUNCTION
 #: The contextual words of a pattern: `(1, true) or (3, true) => ...` in a switch expression is an arm, never a local function.
 PATTERN_WORDS = frozenset(("and", "or", "not", "when"))
 #: The two-character operators kept whole (never `>>`: a generic argument list closes one `>` at a time).
@@ -766,6 +772,16 @@ class Tree:
             return symbol in declared.paths
         return whole_word(symbol).search(declared.code) is not None
 
+    def symbol_declared(self, path: str, symbol: str) -> bool:
+        """Is `symbol` DECLARED in `path` (kb/Work PB6212)? `symbol_resolves` accepts any mention in a C# file's code, a call
+        site included, because an inventory row may cite the file that USES a name or the string literal that anchors it; so
+        a member that moved while its caller stayed behind still resolves in the file it left. A C# file DECLARES a simple or a
+        dotted name when it is a suffix of a declared scope path (`CSharpSymbols.paths`). Any other file has no declaration
+        form: its symbol is a literal anchor or a grammar rule, and the mention is the declaration."""
+        if pathlib.PurePosixPath(path).suffix.lower() != ".cs":
+            return self.symbol_resolves(path, symbol)
+        return symbol in self.symbols(path).paths
+
 
 def _decode(data: bytes) -> str:
     return data.decode("utf-8-sig", errors="replace")
@@ -851,6 +867,24 @@ def location_problem(location: str, tree: Tree, pattern: re.Pattern[str], kinds:
         return f"code-location '{location}' - no such file in {tree.label}"
     if symbol and not tree.symbol_resolves(path, symbol):
         return f"code-location '{location}' - '{symbol}' is not in that file's code in {tree.label}"
+    return None
+
+
+def location_moved(location: str, head: Tree, base: Tree, pattern: re.Pattern[str], kinds: frozenset[str]) -> str | None:
+    """Why the change from `base` to `head` MOVED the code `location` names, or None (kb/Work PB6056, PB6212). The code moved
+    when the entry resolved in `base` and does not resolve in `head`, or when `base` DECLARES the symbol in that file and
+    `head` only mentions it there (`Tree.symbol_declared`): the member moved to another file and the file it left still calls it,
+    which the resolving predicate alone reads as unmoved (PB2314 moved `BindSetCondition` out of `SetBinder.cs`, whose call
+    stayed). An entry `base` did not resolve, or resolved only as a mention (a call site, an anchor string), moved before or
+    never named a declaration, so it is not this change's."""
+    if location_problem(location, base, pattern, kinds) is not None:
+        return None
+    if (gone := location_problem(location, head, pattern, kinds)) is not None:
+        return gone
+    path, _, symbol = location.partition("#")
+    if symbol and resolved_here(path, kinds) and base.symbol_declared(path, symbol) and not head.symbol_declared(path, symbol):
+        return (f"code-location '{location}' - '{symbol}' is declared in that file in {base.label} and only mentioned in it "
+                f"in {head.label}: the member moved to another file")
     return None
 
 

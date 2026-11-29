@@ -1,13 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -70,11 +69,17 @@ internal static class AssignTargetRule
                 + "implementation allows ONE operand naming the file, or a device class ("
                 + string.Join(" or ", DeviceClasses.Order(StringComparer.Ordinal)) + ") followed by ONE operand "
                 + "naming the file (docs/CONFORMANCE.md §7 DOC-A.1-71)"
-                + (targets.Length == 2 ? (first.cobolWord() is null
+                + (targets.Length == 2 ? (IsLiteral(first)
                     ? " — here the first operand is a literal, not a device class"
                     : $" — here '{WrittenSource.Of(first)}' is not a device class this implementation provides") : "")));
         return Text(edition, env, targets[^1], file);
     }
+
+    /// <summary>Whether an operand is a LITERAL for the two-operand message. The grammar parses the token NULL as the predefined NULL at every edition
+    /// (<see cref="Text"/>), so a nonnumeric-literal context holding it is no literal: it is the reserved identifier from COBOL-2002 and the word
+    /// implementor-name-1 at COBOL-85, where §1985:IV.4.2.2.1 leaves it free (§1985:VII.2.3.3 SR3; kb/Work PB5802, PB6074).</summary>
+    private static bool IsLiteral(Core.AssignTargetContext t) =>
+        t.numericLiteral() is not null || t.nonNumericLiteral() is { } nn && nn.predefinedNull() is null;
 
     /// <summary>The physical name one operand gives. literal-1 is screened against §2023:12.4.5.2 SR4 — "an alphanumeric
     /// literal ... neither a figurative constant nor a zero-length literal" — and decoded (a §2023:8.8.3 concatenation
@@ -92,14 +97,14 @@ internal static class AssignTargetRule
                     $"ASSIGN TO {WrittenSource.Of(num)}: literal-1 shall be an alphanumeric literal (", Sr4Later, ")"));
             return "";
         }
-        if (t.nonNumericLiteral() is not { } nn) return WordText(edition, env, t.cobolWord(), t.cobolWord().GetText());
+        if (t.nonNumericLiteral() is not { } nn) return WordText(edition, env, t.cobolWord(), CobolWordRule.WrittenText(t.cobolWord()));
         // ⛔ NULL IS A RESERVED WORD ONLY WHERE THE EDITION RESERVES IT (kb/Work PB5802). The grammar parses the token as the
         // predefined NULL at every edition, but where it is free (COBOL-85: §1985:IV.4.2.2.1, reserved words and system-names
         // form disjoint sets, and NULL is not in the 1985 reserved-word list) it is implementor-name-1, a system-name whose
         // allowable content the implementor defines (§1985:VII.2.3.3 SR3) — the word reads as any other, so NULL names the
         // file as NULLS does.
         if (nn.predefinedNull() is not null && UnreservedKeywordReference.IsFreeAt("NULL", edition))
-            return WordText(edition, env, nn, nn.GetText());
+            return WordText(edition, env, nn, CobolWordRule.WrittenText(nn));
         void Refuse(string why, bool zeroLength = false) =>
             Report(edition, nn, $"ASSIGN TO {WrittenSource.Of(nn)}: literal-1 {why} ("
                 + EditionInfo.Designated(zeroLength ? edition.Edition.Cite("§1985:IV.4.2.2.2.1", "§2023:12.4.5.2 SR4") : Sr4(edition, Rule1985Of(file))) + ")");

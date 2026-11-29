@@ -1,20 +1,21 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
 
 /// <summary>⛔ THE §2023:13.18.63.4 GR5 GROUP-VALUE AREA, <b>IN THE UNIT THE GROUP'S OWN STORAGE IS MEASURED IN</b> —
 /// <paramref name="Text"/> is the area's contents and <paramref name="Bits"/> says whether those are BOOLEAN
 /// POSITIONS (a bit group, §2023:13.18.29.4 GR1b) or CHARACTER positions (every other group).
 ///
 /// <para>The unit travels WITH the area rather than being re-derived by each consumer, because the two consumers
-/// — the record-struct lane (<see cref="GroupValueSlicer.ComposedInit"/>) and the character-image lane
-/// (<see cref="GroupImageCodec.ImageInitOf"/>) — must never disagree about it. Restating "is this a bit group?"
-/// at a call site is how <c>GroupImageCodec.ImageInitOfOne</c> came to carry a NARROWER copy of the previous
+/// — the record-struct lane (<see cref="FieldInitializer.ComposedInit"/>) and the character-image lane
+/// (<see cref="ImageInitializer.ImageInitOf"/>) — must never disagree about it. Restating "is this a bit group?"
+/// at a call site is how <c>ImageInitializer.ImageInitOfOne</c> came to carry a NARROWER copy of the previous
 /// exclusion (kb/Work PB207); one producer, one answer.</para>
 /// <para>⛔ <b>The area is never materialized at its full width</b> (kb/Work PB1722): it is
 /// <paramref name="Head"/> (the literal's own positions) followed by <paramref name="Unit"/> repeated to
@@ -108,39 +109,28 @@ internal readonly record struct GroupArea(string Head, string Unit, int Width, b
 /// initializes the whole area as ONE value of the group's own category, sliced positionally over EVERY physical
 /// field of the subtree at compile time — typed members and Tier-B backings alike (kb/Work PB5851); a group with no
 /// VALUE takes the member-wise composed initializer. Wired by <see cref="DataEmitter"/>.</summary>
-internal sealed class GroupValueSlicer(EmitContext ctx, PhysicalModel phys)
+internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
 {
-    /// <param name="subs">The OCCURRENCE CONTEXT — the subscripts of every OCCURS level entered on the way down
-    /// from the record root (see <see cref="ValueInitializer.FieldInit"/>). It selects WHICH occurrence's
-    /// group-level VALUE this composition deposits (§2023:13.18.63.4 GR12–GR15 through <see cref="DataItem.ValueAt"/>)
-    /// and travels on to the members, whose own table VALUEs are keyed by the same tuple.</param>
-    /// <param name="recipe">Under <see cref="SeedRecipe.Initialize"/> a group-level VALUE is not applied: §2023:14.9.20.4
-    /// GR5 c) 1. b qualifies only "a data-item format VALUE clause … specified in the data description entry of the
-    /// elementary data item", so the members compose one by one (kb/Work PB1267).</param>
-    public string ComposedInit(DataItem group, Subscripts subs = default, SeedRecipe recipe = SeedRecipe.InitialState)
-    {
-        // A GROUP-level VALUE initializes the whole AREA (ISO §2023:13.18.63.4 GR5) — the ONE area rule lives in
-        // AreaOf, which also says which UNIT the area is measured in; here it distributes over the subordinate
-        // items POSITIONALLY at compile time (NC104A `01 MOVE29A VALUE "$123.45". 02 MOVE30 PIC $999.99.`).
-        // ⛔ WHEN AN AREA EXISTS THE DISTRIBUTION IS TOTAL (kb/Work PB5851). It used to be taken only when the
-        // subtree held no shared-storage member, and every other subtree fell to the member-wise default below —
-        // each member initialized from its OWN description as though the group carried no VALUE. A REDEFINES
-        // anywhere under the group (`01 G VALUE "ABCD". 05 A PIC X(4). 05 B REDEFINES A PIC X(4).`, or one pair a
-        // level down) lost the VALUE for EVERY member, at every edition. The comment that justified it said a
-        // Tier-B backing "applies the SAME AreaOf rule to the same group" — true only when the class is rooted AT
-        // the group carrying the VALUE; a class rooted at a MEMBER asked AreaOf of the member, which has none.
-        // Now the walk below gives every physical field its slice: a typed member decodes it, a Tier-B backing
-        // rooted at a member is seeded from it (GroupImageCodec.BackingSeedOver), and a member it cannot place is
-        // an internal error naming the item — never the member-wise default.
-        if (recipe is SeedRecipe.InitialState && AreaOf(group, ctx, subs) is { } area)
-            return area.Bits ? SliceBitInit(group, area, subs.Count) : SliceInit(group, area, subs.Count);
-        var parts = phys.PhysicalChildrenOf(group, subs, recipe).Select(f => $"{f.Name} = {f.Init}");
-        return $"new {group.StructName} {{ {string.Join(", ", parts)} }}";
-    }
+    /// <summary>The initializer a group's §2023:13.18.63.4 GR5 AREA gives it, distributed POSITIONALLY over its subordinate items
+    /// at compile time (NC104A `01 MOVE29A VALUE "$123.45". 02 MOVE30 PIC $999.99.`), or null when no area governs it (no
+    /// group VALUE, or a recipe other than the initial state) and the members compose one by one
+    /// (<see cref="FieldInitializer.ComposedInit"/>). The ONE area rule lives in <see cref="AreaOf"/>, which also says which
+    /// UNIT the area is measured in.
+    /// <para>⛔ WHEN AN AREA EXISTS THE DISTRIBUTION IS TOTAL (kb/Work PB5851). It used to be taken only when the subtree
+    /// held no shared-storage member, and every other subtree fell to the member-wise default — each member initialized
+    /// from its OWN description as though the group carried no VALUE. A REDEFINES anywhere under the group
+    /// (`01 G VALUE "ABCD". 05 A PIC X(4). 05 B REDEFINES A PIC X(4).`, or one pair a level down) lost the VALUE for EVERY
+    /// member, at every edition. Now every physical field takes its slice: a typed member decodes it, a Tier-B backing
+    /// rooted at a member is seeded from it (<see cref="ImageInitializer.BackingSeedOver"/>), and a member it cannot place
+    /// is an internal error naming the item — never the member-wise default.</para></summary>
+    public string? AreaInit(DataItem group, Subscripts subs, SeedRecipe recipe) =>
+        recipe is SeedRecipe.InitialState && AreaOf(group, ctx, subs) is { } area
+            ? area.Bits ? SliceBitInit(group, area, subs.Count) : SliceInit(group, area, subs.Count)
+            : null;
 
     /// <summary>⛔ THE §2023:13.18.63.4 GR5 GROUP-VALUE AREA RULE — the one place that says what a group-level VALUE
     /// puts in the group's storage, ridden by BOTH initializer lanes: this slicer (the typed-native record-struct
-    /// fields) and <see cref="GroupImageCodec.ImageInitOf"/> (the character-image backings — Tier-B REDEFINES,
+    /// fields) and <see cref="ImageInitializer.ImageInitOf"/> (the character-image backings — Tier-B REDEFINES,
     /// EXTERNAL cells, BASED records, OO cells). Returns the area's contents PLUS its unit
     /// (<see cref="GroupArea"/>), padded / right-truncated to the group's own width per GR7, or null when the
     /// entry carries no VALUE or an operand form that is not an area fill.
@@ -233,7 +223,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, PhysicalModel phys)
     /// <list type="bullet">
     ///   <item>A member that is the canonical of a Tier-B REDEFINES class is stored as the class's ONE string
     ///     backing (<see cref="PhysicalModel"/>): the backing is seeded from the slice by the image lane
-    ///     (<see cref="GroupImageCodec.BackingSeedOver"/>), padded to the class width. Its redefiners are views
+    ///     (<see cref="ImageInitializer.BackingSeedOver"/>), padded to the class width. Its redefiners are views
     ///     over that backing and take no slice of their own (the walks skip them).</item>
     ///   <item>A native CHARACTER-FORM numeric leaf decodes its zoned slice to the unscaled value through the one
     ///     <c>ParseDisplay</c> every image read uses — both usages §2023:13.18.60.4 GR7/GR8 name, through
@@ -256,7 +246,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, PhysicalModel phys)
     private (string Field, string Init) MemberFromSlice(DataItem c, GroupArea slice, Func<DataItem, GroupArea, string> sliceGroup)
     {
         if (c.Class is { Tier: RedefinesTier.StringCanonical } cls)
-            return (cls.BackingClrName, RuntimeApi.StrStore(phys.Codec.BackingSeedOver(c, slice), $"{cls.Width}"));
+            return (cls.BackingClrName, RuntimeApi.StrStore(images.BackingSeedOver(c, slice), $"{cls.Width}"));
         if (c.IsGroup) return (c.ClrName, sliceGroup(c, slice));
         if (!c.StoreAsImage && c.Pic is { IsCharacterFormNumeric: true })
             return (c.ClrName, $"({c.ElementType}){RuntimeApi.NumParseDisplay(EmitText.CsLiteral(slice.Text), c.ProfileName)}");

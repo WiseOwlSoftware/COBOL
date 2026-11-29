@@ -1,13 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -368,18 +367,18 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // the reorder: `START SQF KEY IS = SQ-REC WITH LENGTH 2` on a sequential file violates SR8 AND SR2 and
         // reported NEITHER.
         var kp = st.startKeyPhrase();
-        string op = kp?.comparisonOperator() is { } oc ? ConditionBinder.MapOperator(oc.GetText()) : "==";   // GR8/GR15 — EQUAL
+        RelationalOperator op = kp?.comparisonOperator() is { } oc ? RelationalOperators.Of(oc) : RelationalOperator.Equal;   // GR8/GR15 — EQUAL
         // §2023:14.9.41.3 SR3 has TWO halves: relational-operator "is a relational operator specified in the
         // general-relation format of 8.8.4.2, Simple relation conditions, with the exception of the relational
         // operators 'IS NOT EQUAL TO' or 'IS NOT='". The MEMBERSHIP half is the grammar's: comparisonOperator IS
         // the printed general-relation operator set, so `NOT >=` and its spellings never reach this binder (kb/Work
         // PB333 screened them here; kb/Work PB1034 moved the screen to the one rule every condition shares). Only
         // the EXCLUSION half is START's own.
-        if (op == "!=")
+        if (op == RelationalOperator.NotEqual)
         {
             ctx.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': the relational operator shall not be "
                 + "'IS NOT EQUAL TO' (ISO §2023:14.9.41.3 SR3)");
-            op = "==";
+            op = RelationalOperator.Equal;
         }
         // WITH LENGTH (§2023:14.9.41.4 GR13–GR14 partial-key count) is a COBOL-2002 introduction; the edition gate fires
         // on RECOGNITION in the VersionConformancePass parse arm (VisitStartWithLength). SR8 tests
@@ -478,7 +477,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                     + "entry has no RELATIVE KEY clause, so there is no key to compare. Add a RELATIVE KEY "
                     + "clause to the SELECT, or write an explicit KEY phrase.");
             }
-            return new BoundKeyedStart(file, KeyedStartMode.Key, op, -1, operand, null, invalid) { OperandImplied = operandImplied };
+            return new BoundKeyedStart(file, KeyedStartMode.Key, ConditionBinder.BoundOperatorOf(op), -1, operand, null, invalid) { OperandImplied = operandImplied };
         }
 
         int keyIndex = -1;
@@ -527,7 +526,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
             return BoundRejected.OnRefusedClause(ctx.Edition);   // GR15's prime key was refused where it is written (kb/Work PB6041)
         if (operand is null && namedKey is null)
             return new BoundUnsupported($"START on '{name}' with no resolvable RECORD KEY item");
-        return new BoundKeyedStart(file, KeyedStartMode.Key, op, keyIndex, operand, length, invalid)
+        return new BoundKeyedStart(file, KeyedStartMode.Key, ConditionBinder.BoundOperatorOf(op), keyIndex, operand, length, invalid)
             { NamedKey = namedKey, OperandImplied = primeKeyImplied };
     }
 

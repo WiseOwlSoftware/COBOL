@@ -1,13 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -53,6 +52,11 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private static IReadOnlyList<Position>? OccurrenceKey(Place place) =>
         PlaceCursor.OccurrencePositions(place) ?? (place.DenotedItem is { SubscriptArity: 0 } ? [] : null);
 
+    /// <summary>The classes "the elements of the operand" are drawn from: every item "except for items of class index, object, or
+    /// pointer" (§2023:14.9.50.4 GR2), asked of the one operand-class classifier. A message-tag item is left out as well: stage one
+    /// has no check for its content.</summary>
+    private const OperandClasses ElementClasses = OperandClasses.NumericElementaryItem | OperandClasses.OtherClassItem;
+
     private int _loopVar;   // program-unique loop-counter ordinal
 
     /// <summary>The next per-occurrence loop counter of the unit, by its identity (kb/Work PB4321): the backend names it.</summary>
@@ -78,7 +82,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         var item = cur.Item;
         if (item.IsElementary)
         {
-            if (item.Pic is { } pic && (pic.Category == PicCategory.NumericEdited || pic.IsCharacterEdited))
+            if (item.Pic is { } pic && ItemCategory.IsEditedCategory(pic))
             {
                 // §2023:14.9.50.4 GR6 a: the check against the PICTURE of an edited item is not built (design section 6, S4); passing it
                 // as valid would report a record the standard calls invalid, so the operand is refused.
@@ -86,8 +90,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 return false;
             }
             var place = cur.ToPlace();
-            if (IntrinsicArgumentRules.ClassOfPlace(place) is not (CobolClass.Index or CobolClass.Object or CobolClass.Pointer or CobolClass.MessageTag)
-                && FormatTest(place, item) is { } test)
+            if (OperandClassScreen.IsIn(place, ElementClasses) && FormatTest(place, item) is { } test)
                 steps.Add(new ValidateElement(place, test));
             return true;
         }
@@ -162,8 +165,21 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             ok = false;
         }
 
-        // An unresolvable reference was reported by the resolver (an undefined name, a subscript on a non-table item).
-        if (host.Expr.ResolveSending(dref).Place is not { } place) return null;
+        // An unresolvable reference was reported by the resolver (an undefined name, a subscript on a non-table item). A shape the
+        // resolver DEFERS is reported here, never dropped (kb/Work PB6395): the statement is a series of implicit VALIDATEs (GR3)
+        // and a member left out of it would validate the others and skip this one, so it fails the compile like every other
+        // part of an operand this stage cannot validate. A special register is no "data item described in the file, linkage,
+        // local-storage, or working-storage section" (SR1), so that deferral is SR1's refusal; a reference-modified operand
+        // (SR1's second sentence, reported above) is not reported twice.
+        var answer = host.Expr.ResolveSending(dref);
+        if (ok && answer.Outcome == RefOutcome.Deferred && answer.Shape == DeferredShape.UnroutedSpecialRegister)
+        {
+            ctx.Edition.Error(DiagnosticCatalog.ValidateOperandForm,
+                $"VALIDATE '{written}' — identifier-1 is a special register, and it shall reference a data item described in the "
+                + "file, linkage, local-storage, or working-storage section (ISO §2023:14.9.50.3 SR1)");
+            return null;
+        }
+        if ((ok ? answer.PlaceOrReported(ctx.Edition) : answer.Place) is not { } place) return null;
 
         if (place.DenotedItem is not { } item) return null;   // a reference-modified place: SR1 spoke above
 
@@ -175,14 +191,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             ok = false;
         }
 
-        if (IntrinsicArgumentRules.ClassOfPlace(place) is CobolClass.Index or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer)
-        {
-            ctx.Edition.Error(DiagnosticCatalog.ValidateOperandClass,
-                $"VALIDATE '{written}' — identifier-1 is of class {IntrinsicArgumentRules.ClassNameOf(place)}, and "
-                + "VALIDATE shall not reference a data item of class index, message-tag, object, or pointer "
-                + "(ISO §2023:14.9.50.3 SR2)");
-            ok = false;
-        }
+        if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.ValidateIdentifier, place, written)) ok = false;
 
         if (item.Level == 66)
         {

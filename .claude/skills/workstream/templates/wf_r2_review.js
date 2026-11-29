@@ -6,6 +6,7 @@ export const meta = {
     { title: 'Review', detail: 'finders read the unread remainder of their shard WHOLE (two, from opposite ends, over 4,000 lines); a finisher reads what is still unread' },
     { title: 'Examine nulls', detail: 'a pair that found nothing is examined by an agent trying to find what the finders missed' },
     { title: 'Verify', detail: 'every finding not yet decided under a lens, in chunks of four, by that lens\'s skeptic (site, rule, scenario); two must fail to refute' },
+    { title: 'Adjudicate', detail: 'a finding the three lens skeptics split on is decided by one Opus refuter (PB6357 item 5); a unanimous one is not' },
   ],
 }
 
@@ -37,6 +38,12 @@ for (const e of A.pairs)
     throw new Error('pair ' + e.slug + ' has no shard or no [file, lines] unread list: rewrite the plan with r2_collect.py --launch')
 const COLLECT = 'python scripts/arch/r2_collect.py'
 const TWO_FINDERS_OVER = 4000   // lines: a remainder this big gets a second finder starting from its other end (base review Scale: audit)
+// ⛔ THE MODEL FOLLOWS THE ROLE, NOT THE AGENT FILE (owner 2026-11-28, kb/Work PB6357 item 5): `cobol-reviewer` pins Opus, and
+// the seven R2 batches of 2026-11-27 ran ~770 agents on it, 72 % of a day's usage. Finders, completeness passes, null
+// examiners and the lens skeptics run on Sonnet; Opus only for the refuter that adjudicates a finding the skeptics split on.
+// A pair of mix 'old' (r2_collect.py --launch --mix old|ab, the A/B of batch 2a) runs every role on Opus with no adjudication.
+const ROLE_MODEL = { find: 'sonnet', finish: 'sonnet', null: 'sonnet', skeptic: 'sonnet', refute: 'opus' }
+const modelFor = (label, mix) => mix === 'old' ? 'opus' : ROLE_MODEL[label.split(':')[0]]
 const CHUNK = 4                 // findings per skeptic transcript (one 80-turn refuter deciding 15 capped out at #11; B6)
 const LENSES = {
   site: 'SITE: is every site real and current in the pin (read it), are the files and members exactly the ones a wave would edit, and is it already an open kb/Work note (grep kb/Work for the file and the member) or already planned by DESIGN-architecture-review §8.3 (decompositions) or DESIGN-architecture-review §8.7 (notes)?',
@@ -97,9 +104,11 @@ async function slot(fn) {
 }
 let STOPPED = false
 // the stop flag is set INSIDE the slot, before it is released, so the next queued agent sees it
-const run = (prompt, opts) => STOPPED ? Promise.resolve(null) : slot(async () => {
+const run = (prompt, { mix, ...opts }) => STOPPED ? Promise.resolve(null) : slot(async () => {
   if (STOPPED) return null
-  const r = await agent(prompt, { agentType: 'cobol-reviewer', ...opts })
+  const model = modelFor(opts.label, mix)
+  if (!model) throw new Error('no model for the role of ' + opts.label)
+  const r = await agent(prompt, { agentType: 'cobol-reviewer', model, ...opts })
   if (r && r.stopped) STOPPED = true
   return r
 })
@@ -119,6 +128,13 @@ const SKEPTIC_OUT = { type: 'object', properties: {
   }, required: ['finding', 'refuted', 'why'] } },
   stopped: { type: 'boolean' },
 }, required: ['verdicts', 'stopped'] }
+
+const ADJ_OUT = { type: 'object', properties: {
+  adjudicated: { type: 'array', items: { type: 'object', properties: {
+    finding: { type: 'string' }, upheld: { type: 'boolean' }, why: { type: 'string' },
+  }, required: ['finding', 'upheld', 'why'] } },
+  stopped: { type: 'boolean' },
+}, required: ['adjudicated', 'stopped'] }
 
 function finderPrompt(p, k, files, order) {
   const list = files.length ? files.join('\n') : '(none: every file of the shard is marked read — run --status once and return the pair\'s state)'
@@ -164,6 +180,19 @@ YOUR CHECKPOINT FILE: ${OUT}\\refute-${p.slug}--c${j}--${lens}.jsonl — one lin
 YOUR lens you would change: ${'site: files, sites, members, existing_note; rule: design_ref, wave_kind, severity; scenario: measurement, harm, spec_refs'.split('; ').find(x => x.startsWith(lens))}}}.`
 }
 
+function refuterPrompt(p, ids, j) {
+  return `${COMMON}
+
+TASK: you are the REFUTER of the pair ${p.slug}, the one Opus agent of the batch. The three lens skeptics SPLIT on each finding below
+(two agreed, one refuted, or the reverse): decide each ONE on its merits, trying to refute it; default to upheld=false when the
+evidence is not decisive. Read each finding's full record and the three lens verdicts FROM DISK: the "finding" lines in
+${OUT}\\review-${p.slug}--f*.jsonl or ${OUT}\\null-${p.slug}.jsonl, the "verdict" lines in ${OUT}\\refute-${p.slug}--c*--*.jsonl; the
+spec, the code of the pin and the design decide, not the skeptics' count.
+FINDINGS: ${ids.join(', ')}
+Skip a finding that --status shows an "adjudication" for. YOUR CHECKPOINT FILE: ${OUT}\\adjudicate-${p.slug}--c${j}.jsonl — one line per finding:
+{"type": "adjudication", "finding": "<id>", "upheld": true|false, "why": "..."}.`
+}
+
 // A finding is NEW to this launch when an agent of this launch wrote it: a finder number above the plan's (every new
 // agent takes a new number) or the null examiner of a pair whose null was unexamined. Every other id the agents return
 // was on disk when the plan was made, and the plan's `undecided` already lists it under each lens that has not decided it.
@@ -180,10 +209,28 @@ async function verify(p, e, ids) {
     const todo = [...new Set([...(e.undecided[lens] || []), ...fresh])].sort()
     for (let i = 0, j = 1; i < todo.length; i += CHUNK, j++) {
       const c = todo.slice(i, i + CHUNK)
-      jobs.push(() => run(skepticPrompt(p, c, j, lens), { label: `skeptic:${p.slug}:c${j}:${lens}`, phase: 'Verify', schema: SKEPTIC_OUT }))
+      jobs.push(async () => ({ lens, r: await run(skepticPrompt(p, c, j, lens), { label: `skeptic:${p.slug}:c${j}:${lens}`, phase: 'Verify', schema: SKEPTIC_OUT, mix: e.mix }) }))
     }
   }
-  return (await parallel(jobs)).filter(Boolean).length
+  const got = (await parallel(jobs)).filter(x => x && x.r)
+  // the lens verdicts so far: on disk when the plan was made (e.votes), plus what this launch's skeptics returned
+  const votes = {}
+  for (const [id, v] of Object.entries(e.votes || {})) votes[id] = { ...v }
+  for (const { lens, r } of got) for (const v of r.verdicts || []) (votes[v.finding] ||= {})[lens] = v.refuted
+  const decided = new Set(e.adjudicated || [])
+  const split = Object.entries(votes)
+    .filter(([id, v]) => !decided.has(id) && Object.keys(LENSES).every(l => typeof v[l] === 'boolean') && new Set(Object.values(v)).size > 1)
+    .map(([id]) => id).sort()
+  let refuters = 0
+  if (e.mix !== 'old' && split.length && !STOPPED) {
+    const adj = []
+    for (let i = 0, j = 1; i < split.length; i += CHUNK, j++) {
+      const c = split.slice(i, i + CHUNK)
+      adj.push(() => run(refuterPrompt(p, c, j), { label: `refute:${p.slug}:c${j}`, phase: 'Adjudicate', schema: ADJ_OUT, mix: e.mix }))
+    }
+    refuters = (await parallel(adj)).filter(Boolean).length
+  }
+  return { skeptics: got.length, split: split.length, refuters }
 }
 
 async function reviewPair(e) {
@@ -199,7 +246,7 @@ async function reviewPair(e) {
     const lines = rest.reduce((n, f) => n + (linesOf.get(f) || 0), 0)
     const lists = lines > TWO_FINDERS_OVER ? [['forward', rest], ['reverse', [...rest].reverse()]] : [['forward', rest]]
     const got = await parallel(lists.map(([order, list]) => { const kk = ++k; return () =>
-      run(finderPrompt(p, kk, list, order), { label: `${kind}:${p.slug}:f${kk}`, phase: 'Review', schema: FINDER_OUT }) }))
+      run(finderPrompt(p, kk, list, order), { label: `${kind}:${p.slug}:f${kk}`, phase: 'Review', schema: FINDER_OUT, mix: e.mix }) }))
     got.forEach(absorb)
   }
   // the review: what no finder of the pair has read, from disk; a pair the plan shows fully read starts no finder
@@ -216,12 +263,12 @@ async function reviewPair(e) {
   const unread = unreadAtStart.filter(f => !read.has(f))
   if (unread.length) log(`${p.slug}: INCOMPLETE — ${unread.length} file(s) unread; a null result here is not accepted (r2_collect.py)`)
   if (!e.findings && !ids.size && !unread.length && !e.null_checked && !STOPPED) {
-    const n = await run(nullPrompt(p), { label: `null:${p.slug}`, phase: 'Examine nulls', schema: NULL_OUT })
+    const n = await run(nullPrompt(p), { label: `null:${p.slug}`, phase: 'Examine nulls', schema: NULL_OUT, mix: e.mix })
     absorb(n)
   }
-  const skeptics = (e.findings || ids.size) && !STOPPED ? await verify(p, e, ids) : 0
+  const v = (e.findings || ids.size) && !STOPPED ? await verify(p, e, ids) : { skeptics: 0, split: 0, refuters: 0 }
   return { pair: p.slug, files: p.shard.files, unreadAtStart: unreadAtStart.length, unread: unread.length,
-    findings: Math.max(e.findings, ids.size), skeptics }
+    findings: Math.max(e.findings, ids.size), skeptics: v.skeptics, split: v.split, refuters: v.refuters }
 }
 
 async function clonePass(e) {
@@ -238,11 +285,12 @@ RULES the clone detector cannot see across subsystems — the same decision (an 
 written in two subsystems — and report those you can show. One family is ONE finding however many shards it touches. Append
 {"type": "read", "file": "<family id>"} per family decided (skip the families --status shows read) and {"type": "done"} at the end.
 YOUR CHECKPOINT FILE: ${OUT}\\review-${g.slug}--f${e.finders + 1}.jsonl; your finding id prefix: ${g.slug}--f${e.finders + 1}.`,
-      { label: `find:${g.slug}`, phase: 'Review', schema: FINDER_OUT })
+      { label: `find:${g.slug}`, phase: 'Review', schema: FINDER_OUT, mix: e.mix })
     if (r) r.findings.forEach(i => ids.add(i))
   }
-  const skeptics = (e.findings || ids.size) && !STOPPED ? await verify(g, e, ids) : 0
-  return { pair: g.slug, files: 0, unreadAtStart: 0, unread: 0, findings: Math.max(e.findings, ids.size), skeptics }
+  const v = (e.findings || ids.size) && !STOPPED ? await verify(g, e, ids) : { skeptics: 0, split: 0, refuters: 0 }
+  return { pair: g.slug, files: 0, unreadAtStart: 0, unread: 0, findings: Math.max(e.findings, ids.size),
+    skeptics: v.skeptics, split: v.split, refuters: v.refuters }
 }
 
 log(`R2 batch ${A.batch}: ${A.pairs.length} pair(s) with work left (${A.decidedPairs} decided, not planned), ${WIDTH} agents at a time, pin ${PIN_COMMIT.slice(0, 12)}, the plan of ${A.planOf} from disk`)

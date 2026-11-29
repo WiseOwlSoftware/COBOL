@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.CommandLine;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -209,10 +209,10 @@ public sealed class CliParserTests
     [Fact]
     public void NumericDisplay_DefaultsToDecimal_SelectsDigits_AndRejectsAnythingElse()
     {
-        Assert.Equal(WiseOwl.Cobol.Binding.NumericDisplayForm.Decimal, Resolve("a.cob").NumericDisplay);
-        Assert.Equal(WiseOwl.Cobol.Binding.NumericDisplayForm.Decimal, Resolve("a.cob", "--numeric-display", "decimal").NumericDisplay);
-        Assert.Equal(WiseOwl.Cobol.Binding.NumericDisplayForm.Digits, Resolve("a.cob", "--numeric-display=digits").NumericDisplay);
-        Assert.Equal(WiseOwl.Cobol.Binding.NumericDisplayForm.Digits, Resolve("a.cob", "--numeric-display", "DIGITS").NumericDisplay);
+        Assert.Equal(WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Decimal, Resolve("a.cob").NumericDisplay);
+        Assert.Equal(WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Decimal, Resolve("a.cob", "--numeric-display", "decimal").NumericDisplay);
+        Assert.Equal(WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Digits, Resolve("a.cob", "--numeric-display=digits").NumericDisplay);
+        Assert.Equal(WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Digits, Resolve("a.cob", "--numeric-display", "DIGITS").NumericDisplay);
         Assert.Contains(Errors("a.cob", "--numeric-display", "1"), m => m.Contains("--numeric-display must be one of"));
         Assert.Contains(Errors("a.cob", "--numeric-display", "ebcdic"), m => m.Contains("--numeric-display must be one of"));
         Assert.NotEmpty(Errors("a.cob", "--numeric-display", "--run"));
@@ -278,6 +278,19 @@ public sealed class CliParserTests
         Assert.Contains(Errors("a.cob", "--suppress", "COBOL9999X"), m => m.Contains("--suppress: 'COBOL9999X' is not a diagnostic"));
     }
 
+    /// <summary><c>--conformance-checking on|off</c> (kb/Work PB6127; ISO §2023:4.2.2's suboption for the conformance rules) is on by
+    /// default, takes one value, and refuses any other as an argument error.</summary>
+    [Fact]
+    public void ConformanceChecking_IsOnByDefault_AndTakesOnOrOff()
+    {
+        Assert.True(Resolve("a.cob").ConformanceChecking);
+        Assert.True(Resolve("a.cob", "--conformance-checking", "on").ConformanceChecking);
+        var off = Resolve("--conformance-checking", "off", "a.cob");
+        Assert.False(off.ConformanceChecking);
+        Assert.Equal("a.cob", off.SourcePath);
+        Assert.Contains(Errors("a.cob", "--conformance-checking", "maybe"), m => m.Contains("--conformance-checking must be one of on, off"));
+    }
+
     [Fact]
     public void Flags_And_Full_Sweep_Pattern()
     {
@@ -311,5 +324,65 @@ public sealed class CliParserTests
     {
         foreach (var outcome in Enum.GetValues<CompilerDriver.Outcome>())
             Assert.InRange(Program.ExitCode(outcome), 0, 73);
+    }
+
+    /// <summary>kb/Work PB6060: an exception a compiler pass throws reaches the user as a named internal error with the whole exception
+    /// text and status 70, never the runtime's raw unhandled-exception output, and never the 65 of a refused program. The throw
+    /// is made inside a command's action, the route <c>Parse(args).Invoke()</c> takes, so the test also holds that
+    /// <c>System.CommandLine</c> does not swallow it first.</summary>
+    [Fact]
+    public void AnExceptionInsideACommand_IsReportedAsAnInternalCompilerError_WithStatus70()
+    {
+        var root = new RootCommand("probe");
+        root.SetAction(new Func<ParseResult, int>(_ => throw new InvalidOperationException("the pass fell over")));
+        var error = new StringWriter();
+
+        int status = Program.RunGuarded(["x.cob", "--std", "2023"], () => root.Parse([]).Invoke(Program.InvocationWithoutDefaultHandler), error);
+
+        Assert.Equal(70, status);
+        Assert.Equal(Program.InternalErrorExitCode, status);
+        string text = error.ToString();
+        Assert.Contains("internal compiler error", text);
+        Assert.Contains("cobol x.cob --std 2023", text);
+        Assert.Contains("WiseOwl.Cobol.Tests.Unit.CliParserTests", text);   // the pass: the innermost compiler type that threw
+        Assert.Contains("InvalidOperationException: the pass fell over", text);
+        Assert.Contains(" at ", text);   // the stack is printed, not hidden
+    }
+
+    /// <summary>kb/Work PB6060: the batch verbs run their entries in a parallel loop, which wraps a throw in an
+    /// <see cref="AggregateException"/>; the pass named is the one that threw, not the loop's wrapper.</summary>
+    [Fact]
+    public void AnExceptionInAParallelEntry_NamesThePassThatThrew()
+    {
+        var error = new StringWriter();
+
+        int status = Program.RunGuarded(["check-batch", "m.tsv"], () =>
+        {
+            ThrowWrapped();
+            return 0;
+        }, error);
+
+        Assert.Equal(70, status);
+        Assert.Contains("WiseOwl.Cobol.Tests.Unit.CliParserTests", error.ToString());
+    }
+
+    /// <summary>What a parallel loop does with an entry's throw: it surfaces as the one inner exception of an <see cref="AggregateException"/>.</summary>
+    private static void ThrowWrapped()
+    {
+        try { throw new InvalidOperationException("entry fault"); }
+        catch (InvalidOperationException e) { throw new AggregateException(e); }
+    }
+
+    /// <summary>kb/Work PB6060: a command that finishes passes its own status through the guard unchanged.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(65)]
+    [InlineData(73)]
+    public void ACommandThatReturns_KeepsItsStatus(int status)
+    {
+        var error = new StringWriter();
+
+        Assert.Equal(status, Program.RunGuarded(["x.cob"], () => status, error));
+        Assert.Equal("", error.ToString());
     }
 }

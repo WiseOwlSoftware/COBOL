@@ -57,6 +57,7 @@ from pathlib import Path
 from typing import Iterable, Sequence
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
 
 HEADER, FOOTER, PREAMBLE, MODULE, IMPORTS, OWN = ("<header>", "<footer>", "<preamble>", "<module>", "<imports>",
                                                  "<own>")
@@ -262,9 +263,9 @@ def _skip_group(toks: list[tuple[str, int]], i: int) -> int:
 
 #: The modifiers a member header can carry before its type: a `(` group right after one of them (or at the header's
 #: start, or after `<`) is a TUPLE TYPE, never the parameter list (`private static (char[] A, bool B) Render(...)`).
-_MODIFIERS = frozenset(("public", "private", "protected", "internal", "static", "readonly", "virtual", "override",
-                        "abstract", "sealed", "async", "extern", "unsafe", "new", "partial", "volatile", "const",
-                        "required", "file", "ref", "scoped", "fixed", "implicit", "explicit"))
+#: The one vocabulary's declaration modifiers (scripts/csharp_modifiers.py, kb/Work PB6170), with the two words of a
+#: conversion operator's header (`public static implicit operator T(...)`), which are no modifier but never its name.
+_MODIFIERS = csharp_modifiers.DECLARATION | {"implicit", "explicit"}
 
 
 def _parameter_list_name(head: list[str], i: int) -> str | None:

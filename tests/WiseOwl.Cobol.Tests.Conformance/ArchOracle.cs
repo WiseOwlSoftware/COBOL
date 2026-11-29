@@ -3,6 +3,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -362,6 +363,11 @@ public static class ArchOracle
     /// that read the compile clock, <c>ambient</c> for one that read another ambient input; <c>!</c> for each when the case
     /// threw), and the paths outside its scratch directory it probed and did not find (<c>|</c>-separated), the program
     /// differential's input (kb/Work PB4333; scripts/gate_differential.py).
+    /// <c>parse --out DIR [--only IDS] [--jobs N]</c> compiles every case (or only those IDS names) under the token-stream and parse-tree observer
+    /// (<see cref="ParseReadings"/>, kb/Work PB2350; DESIGN-architecture-review.md §4.2) and writes, under DIR, each case's
+    /// token streams (<c>&lt;id&gt;.tokens.txt.gz</c>) and parse-tree shapes (<c>&lt;id&gt;.trees.txt.gz</c>), gzipped (the
+    /// NIST programs' streams are large), and <c>cases.tsv</c>: id, population, SHA-256 of the tokens text, SHA-256 of the
+    /// trees text (each of the uncompressed text).
     /// <c>list</c> prints the population (id TAB population) without compiling. Exit 0 on success; 2 on a usage
     /// error; 3 when the compiled-program cache is on (the oracle must observe the compiler); 4 when a case threw.
     /// </summary>
@@ -375,7 +381,7 @@ public static class ArchOracle
             switch (args[i])
             {
                 case "--out" when i + 1 < args.Length: outDir = args[++i]; break;
-                case "--only" when i + 1 < args.Length && verb == "digests": only = args[++i]; break;
+                case "--only" when i + 1 < args.Length && verb is "digests" or "parse": only = args[++i]; break;
                 case "--jobs" when i + 1 < args.Length && int.TryParse(args[i + 1], out int j) && j > 0: jobs = j; i++; break;
                 default: return Usage(stderr, $"unrecognized argument '{args[i]}'");
             }
@@ -388,8 +394,8 @@ public static class ArchOracle
             return 0;
         }
 
-        if (verb is not ("capture" or "digests") || outDir is null)
-            return Usage(stderr, "expected 'list', 'capture --out DIR' or 'digests --out FILE'");
+        if (verb is not ("capture" or "parse" or "digests") || outDir is null)
+            return Usage(stderr, "expected 'list', 'capture --out DIR', 'parse --out DIR' or 'digests --out FILE'");
         if (CompiledProgramCache.Enabled)
         {
             stderr.WriteLine($"error: the compiled-program cache is on; run with {CompiledProgramCache.SwitchVariable}=off");
@@ -428,10 +434,22 @@ public static class ArchOracle
         Parallel.For(0, cases.Count, new ParallelOptions { MaxDegreeOfParallelism = jobs }, i =>
         {
             var c = cases[i];
+            string stem = Path.Combine(outDir, c.Id.Replace('/', Path.DirectorySeparatorChar));
+            if (verb == "parse")
+            {
+                ParseReadings.Observation p;
+                try { p = ParseReadings.Observe(() => c.Observe()); }
+                catch (Exception ex) { failures.Add($"{c.Id}: {ex.GetType().Name}: {ex.Message}"); return; }
+                Directory.CreateDirectory(Path.GetDirectoryName(stem)!);
+                WriteGzip(stem + ".tokens.txt.gz", p.Tokens);
+                WriteGzip(stem + ".trees.txt.gz", p.Trees);
+                lines[i] = $"{c.Id}\t{c.Population}\t{Sha256(p.Tokens)}\t{Sha256(p.Trees)}";
+                return;
+            }
+
             Observation o;
             try { o = c.Observe(); }
             catch (Exception ex) { failures.Add($"{c.Id}: {ex.GetType().Name}: {ex.Message}"); return; }
-            string stem = Path.Combine(outDir, c.Id.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(stem)!);
             File.WriteAllText(stem + ".diag.txt", o.Diagnostics);
             if (o.CSharp is not null) File.WriteAllText(stem + ".g.cs", o.CSharp);
@@ -453,8 +471,16 @@ public static class ArchOracle
     private static int Usage(TextWriter stderr, string message)
     {
         stderr.WriteLine($"error: {message}");
-        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | digests --out FILE [--only IDS] [--jobs N]");
+        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | digests --out FILE [--only IDS] [--jobs N]");
         return 2;
+    }
+
+    /// <summary>The UTF-8 text gzipped into <paramref name="path"/>.</summary>
+    private static void WriteGzip(string path, string text)
+    {
+        using var file = File.Create(path);
+        using var gzip = new System.IO.Compression.GZipStream(file, System.IO.Compression.CompressionLevel.Fastest);
+        gzip.Write(Encoding.UTF8.GetBytes(text));
     }
 
     /// <summary>Lower-case hex SHA-256 of the UTF-8 text.</summary>

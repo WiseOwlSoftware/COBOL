@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using CodeSetConversion = WiseOwl.Cobol.Runtime.IO.CodeSetConversion;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE ONE literal-phrase collating-sequence / coded-character-set model (ISO §2023:12.3.6 PROGRAM COLLATING
@@ -132,7 +132,7 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
     {
         char low = specOrder[0];
         char high = WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue;
-        while (pos.ContainsKey(high) && high > (char)0) high--;
+        while (pos.ContainsKey(high) && high > WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue) high--;
         if (pos.ContainsKey(high))               // the whole block is specified — GR8's tie rule over it
         {
             ushort maxPos = positions.Max();
@@ -208,7 +208,7 @@ public sealed record AlphabetDef(CollatingTable? Table, LocaleCollatingSpec? Loc
     public char HighValue => Table?.HighValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue;
 
     /// <summary>The sequence's LOW-VALUE character (§2023:12.3.7.4 GR9 / §2023:8.3.3.6.4 GR7).</summary>
-    public char LowValue => Table?.LowValue ?? (char)0;
+    public char LowValue => Table?.LowValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue;
 
     /// <summary>The CODED CHARACTER SET this alphabet defines (ISO §2023:12.3.7.4 GR7 Table 6; kb/Work PB110), or null
     /// for a LOCALE alphabet — Table 6's one blank coded-character-set row (the reference sites raise COBOL1669
@@ -268,7 +268,7 @@ public sealed record NationalAlphabetDef(CollatingTable? Table, LocaleCollatingS
     public char HighValue => Table?.HighValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue;
 
     /// <summary>The national LOW-VALUE character (§2023:12.3.7.4 GR9): the table's, else U+0000.</summary>
-    public char LowValue => Table?.LowValue ?? (char)0;
+    public char LowValue => Table?.LowValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue;
 
     /// <summary>The CODED CHARACTER SET this alphabet defines (Table 6; null for LOCALE — see the alphanumeric twin).</summary>
     public CodedCharacterSet? CodedSet => Locale is not null ? null : new CodedCharacterSet(Phrase, National: true, Table, CodeName);

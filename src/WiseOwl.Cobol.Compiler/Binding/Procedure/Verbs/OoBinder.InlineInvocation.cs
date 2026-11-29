@@ -1,12 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -51,7 +50,7 @@ internal readonly record struct InvocationArg(
     /// inner one, so each repetition is <c>[BY phrase] operand</c>, and an argument written without a phrase takes its
     /// mode from its formal (§2023:14.9.23.3 SR14, §2023:14.9.23.4 GR6): in <c>USING BY CONTENT G N</c>, N goes BY
     /// REFERENCE to a BY REFERENCE formal. CALL's carry-over, §2023:14.9.4.4 GR5, is a Format 1 rule with no INVOKE twin
-    /// (CallBinder.CarriedModeAfter), so never thread a carried mode through this reader.</para></summary>
+    /// (CallArgumentModes.CarriedAfter), so never thread a carried mode through this reader.</para></summary>
     public static InvocationArg OfInvokeArgument(Core.InvokeArgumentContext a)
     {
         bool keywordLess = a.VALUE() is null && a.REFERENCE() is null && a.CONTENT() is null;
@@ -285,9 +284,9 @@ internal sealed partial class OoBinder
         // on the left of the tail IS the invocation, whose value is the temporary. The ONE ref-mod reading
         // (ReferenceResolver) is asked for it, so §2023:8.4.3.3.3's rules screen the temp exactly as they screen
         // any other data item.
-        foreach (var rm in imi.refModPart())
+        if (imi.refModPart() is { Length: > 0 } refMods)
         {
-            if (ctx.Refs.RefMods.RefModOf(place, rm, imi.GetText()) is not { } modified)
+            if (ctx.Refs.RefMods.RefModOf(place, refMods, imi, imi.GetText()) is not { } modified)
                 return BoundExprError.Refused(ctx.Edition, "reference-modified inline method invocation");
             place = modified;
         }

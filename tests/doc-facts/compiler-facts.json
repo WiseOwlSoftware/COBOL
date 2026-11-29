@@ -45,6 +45,11 @@
       "changedIn": 2023
     },
     {
+      "id": "any-length-admits-value",
+      "vcrRow": "7.130",
+      "changedIn": 2014
+    },
+    {
       "id": "block-contains-range-ordered",
       "vcrRow": "7.108",
       "changedIn": 2002
@@ -95,6 +100,11 @@
       "changedIn": 2014
     },
     {
+      "id": "currency-picture-symbol-literal-alphanumeric-and-unique",
+      "vcrRow": "7.128",
+      "changedIn": 2014
+    },
+    {
       "id": "divide-remainder-signed-subsidiary",
       "vcrRow": "7.110",
       "changedIn": 2002
@@ -131,7 +141,7 @@
     },
     {
       "id": "floating-literal-wide-limits",
-      "vcrRow": "7.127",
+      "vcrRow": "7.132",
       "changedIn": 2014
     },
     {
@@ -250,9 +260,19 @@
       "changedIn": 2002
     },
     {
+      "id": "parameter-name-appears-once-in-using-clause",
+      "vcrRow": "7.129",
+      "changedIn": 2014
+    },
+    {
       "id": "perform-varying-after-init-inner-first",
       "vcrRow": "7.53",
       "changedIn": 2002
+    },
+    {
+      "id": "prototype-special-names-admit-alphabet-and-symbolic",
+      "vcrRow": "7.127",
+      "changedIn": 2023
     },
     {
       "id": "record-contains-range-binds-record-size",
@@ -386,8 +406,13 @@
     },
     {
       "id": "test-numval-c-imports-numval-c-argument-rules",
-      "vcrRow": "7.126",
+      "vcrRow": "7.131",
       "changedIn": 2014
+    },
+    {
+      "id": "turn-directive-repeats-only-name-file-combination",
+      "vcrRow": "7.126",
+      "changedIn": 2023
     },
     {
       "id": "unphrased-size-error-is-fatal",
@@ -1245,9 +1270,11 @@
     "COBOL7736",
     "COBOL7737",
     "COBOL7933",
+    "COBOL7987",
     "COBOL8092"
   ],
   "cliOptions": [
+    "--conformance-checking",
     "--copy",
     "--flag-extensions",
     "--flat",
@@ -1601,6 +1628,11 @@
     "PerformVaryingIdentifierFromIndex",
     "SearchVaryingIdentifier",
     "SetIndexAssignmentReceiver",
+    "StringPointer",
+    "UnstringCountIn",
+    "UnstringPointer",
+    "UnstringTallying",
+    "ValidateIdentifier",
     "WriteAdvancingIdentifier"
   ]
 }

@@ -77,6 +77,9 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                 request is still open (kb/Work PB3145; nothing queued, nothing red)  retried at this head once no open
                                                                    pull request into main owns an entry the branch
                                                                    carries (`wait_free`); never the enqueue unit's
+       exit 18 — TRAIN WAITING: READY branches wait for a train and the branch is no train (enqueue step 0b, kb/Work
+                PB6357; nothing ran, nothing red)           retried at this head once none waits (`wait_free`); never
+                                                            the enqueue unit's
        exit 12 — GATE BUSY: a gate of the worktree was running or retried at this head once the worktree's gate lock
                 starting when the landing would write the worktree   is free (`wait_free`; a gate holds it until
                 (kb/Work PB3527, PB3662, PB4204); nothing written,   its verdict is written); never the enqueue
@@ -92,6 +95,9 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                                                                    re-armed; the enqueue unit dispatches its finisher
                                                                    or reviewer, and re-arms a stop resolved with no
                                                                    new commit (`rearm`)
+     Before the candidates are decided, THE TRAIN LANE's step (`step_trains`, train_lane.py, kb/Work PB6398): it plans,
+     builds, gates, releases, records and bisects the train the READY branches wait for, so an exit 18 waits on work the
+     loop runs, and a branch a train took this tick is waited on no longer.
      A launch writes the attempt and starts `land_lane.py run <attempt>` DETACHED through scripts/detached.py (the one
      launch that outlives its caller's tree kill, kb/Work PB3536), which runs `enqueue.py land <branch> --worktree <wt>` with its output in
      the log and records the outcome. (A permission refusal cannot happen here: a script has no permission layer.)
@@ -140,7 +146,7 @@ sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
-                     QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
+                     EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
 from gate_slot import ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
 from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller, kb/Work PB3536)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line, kb/Work PB3714)
@@ -155,7 +161,8 @@ EXIT_STATE = 2           # enqueue.py: usage or state, among them "main moved un
 #: the branch, so neither is ever the enqueue unit's (kb/Work PB2701; PB3527: a held gate lock was read as a red).
 WAITS = {EXIT_GATE_BUSY: "the worktree's gate lock (a running gate holds it until its verdict is written)",
          EXIT_LAND_BUSY: "the worktree's land lock",
-         EXIT_PREDECESSOR_QUEUED: "the open pull request of the predecessor whose DEVLOG entry it carries"}
+         EXIT_PREDECESSOR_QUEUED: "the open pull request of the predecessor whose DEVLOG entry it carries",
+         EXIT_TRAIN_WAITING: "the READY branches waiting for a train (enqueue step 0b: none may wait, or the branch is a train)"}
 # How old survey.json may be before next_unit.py treats the lane as not ticking (the supervisor ticks every
 # -LandLaneSeconds, 300 by default, for as long as it lives, unit or no unit, and once as each unit starts).
 SURVEY_MAX_AGE_MIN = 30
@@ -634,10 +641,28 @@ def predecessor_free(worktree: str, gh: Callable[[list[str]], tuple[int, str, st
     return True, ""
 
 
+def train_wait_free(worktree: str) -> tuple[bool, str]:
+    """Whether exit 18's wait is over (kb/Work PB6357 review R1-1): no READY branch the worktree's branch does not contain
+    waits for a train, or the branch is itself a train (`train.waiting_for`, the reader step 0b of `land` asked). An
+    unreadable worktree is NOT free (with why)."""
+    import enqueue  # noqa: PLC0415
+    import train  # noqa: PLC0415
+    try:
+        here = enqueue.worktree_state(pathlib.Path(worktree))
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, f"{worktree} could not be read ({exc})"
+    if here is None or not here.branch:
+        return False, f"{worktree} has no branch checked out"
+    ready, is_train = train.waiting_for(here.branch, pathlib.Path(worktree))
+    if is_train or not ready:
+        return True, ""
+    return False, f"{len(ready)} READY branch(es) wait for a train: " + ", ".join(sorted(ready)[:5])
+
+
 def wait_free(rc: int | None, worktree: str, *,
               gh: Callable[[list[str]], tuple[int, str, str]] | None = None) -> tuple[bool, str]:
     """Whether what a retry-when-free exit (WAITS) waits on is free now: exit 12, the worktree's gate lock is free; exit 13, the worktree's land lock
-    is free; exit 15, no open pull request owns a DEVLOG entry the branch carries (`gh`: GitHub's reader, the real one
+    is free; exit 18, no READY branch waits for a train (or the branch is one); exit 15, no open pull request owns a DEVLOG entry the branch carries (`gh`: GitHub's reader, the real one
     unless a self-test plants it)."""
     if rc == EXIT_PREDECESSOR_QUEUED:
         import ruleset  # noqa: PLC0415
@@ -646,6 +671,8 @@ def wait_free(rc: int | None, worktree: str, *,
         return gate_lock_free(worktree)
     if rc == EXIT_LAND_BUSY:
         return land_lock_free(worktree)
+    if rc == EXIT_TRAIN_WAITING:
+        return train_wait_free(worktree)
     raise ValueError(f"exit {rc} is no retry-when-free exit (WAITS)")
 
 
@@ -1448,7 +1475,10 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
          alive: Callable[[dict[str, Any]], bool] = runner_alive,
          wait_free: Callable[[int | None, str], tuple[bool, str]] = wait_free,
          argv_for: Callable[[dict[str, Any]], list[str] | None] = lambda row: None,
-         effects: WatchEffects | None = None, now: dt.datetime | None = None, say: Say = print) -> int:
+         effects: WatchEffects | None = None, now: dt.datetime | None = None, say: Say = print,
+         trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None = None) -> int:
+    """THE TICK (module doc). `trains(cdir, repo, say)` is the train lane's step (kb/Work PB6398; `train_lane.real_step`
+    unless a self-test plants one), run after the stops and before the landings are decided."""
     d = lane_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
     lock = ExclusiveLock.try_take(d / TICK_LOCK, f"land_lane.py tick (pid {os.getpid()}, {now_utc():%Y-%m-%d %H:%M:%S}Z)")
@@ -1476,6 +1506,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
         if why:
             say(f"land lane: {why}: no landing starts (a running one finishes)")
             return 0
+        step_trains(cdir, repo, trains, say)
         pending = drop_stale_rearms(cdir, rows, say)
         failed = 0
         for row in candidates(rows, order, branches, pending):
@@ -1501,6 +1532,21 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
             say(f"land lane: {row['name']} @{row['tip'][:12]}: enqueue.py land started ({dec.why}; pid {rec['pid']}, "
                 f"{rec['log']})")
         return 1 if failed else 0
+
+
+def step_trains(cdir: pathlib.Path, repo: pathlib.Path, trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None,
+                say: Say) -> None:
+    """THE TRAIN LANE'S STEP (kb/Work PB6398; train_lane.py): every tick plans, builds, gates, releases, records and
+    bisects the trains READY branches wait for, so a landing refused exit 18 (TRAIN WAITING) is waiting on work the loop
+    runs. Before the landings: a branch a train took this tick is waited on no longer. Never fatal, like the tick: a
+    step that fails is said with its cause, and the landings go on."""
+    if trains is None:
+        import train_lane  # noqa: PLC0415  (it imports train, which imports enqueue: only the tick needs it)
+        trains = train_lane.real_step
+    try:
+        trains(cdir, repo, say)
+    except Exception as exc:  # noqa: BLE001  (the lane's contract: a failed step is said, never the tick's end)
+        say(f"train lane: the step failed ({type(exc).__name__}: {exc}); the landings go on")
 
 
 # ── the runner ─────────────────────────────────────────────────────────────────────────────────────────────────────

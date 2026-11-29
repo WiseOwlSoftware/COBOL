@@ -1,16 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>
 /// The Report Writer half of the Roslyn backend (ISO/IEC 1989:2023 §2023:13.14–§2023:13.18 / §2023:14.9.16/.21/.46;
@@ -250,9 +252,12 @@ internal sealed class ReportWriterEmitter(
         bool slotPerPlacement = presentSlot >= 0 && PresenceSlotCount(f) > 1;
         string[] tests = [.. presentSlot >= 0 && !slotPerPlacement ? [RuntimeApi.ReportIsPresent(r.CsIndex, gi, presentSlot)] : (string[])[],
                           .. f.GroupIndicate ? [$"__RPT_{r.CsIndex}.GroupIndicatePresent"] : (string[])[]];
-        // An absent repetition 0 of a STEPped entry still fixes the step anchors: §2023:13.18.38.4 GR12 measures every later
-        // repetition from the column repetition 0 would occupy, so EVERY operand's seed is written OUTSIDE every presence test
-        // — the field's and each placement's — at the column the operands before it would leave the horizontal counter on.
+        // An absent repetition 0 of a STEPped entry still fixes the step anchors: §2023:13.18.38.4 GR12b measures every later
+        // repetition from the column the items occupy in the preceding repetition, and a WHOLLY absent field occupies none, so its
+        // layout is the one its entry takes when present (kb/Work PB6178): EVERY operand's hoisted seed is written OUTSIDE every
+        // presence test — the field's and each placement's — at the column the operands before it would leave the horizontal
+        // counter on. The hoist serves a wholly absent field and an absent operand 0; a LATER operand (repetition > 0) of a
+        // PRESENT field has its anchor rewritten from the live counter INSIDE the field guard (below, kb/Work PB6146).
         EmitAnchorSeeds(f, w);
         using IDisposable? guard = tests.Length > 0
             ? w.Block($"if ({string.Join(" && ", tests)})   // presence (§2023:13.18.41.4 GR2b / §2023:13.18.28.4 GR1 / §2023:13.18.38.4 GR13)")
@@ -262,6 +267,12 @@ internal sealed class ReportWriterEmitter(
             // VARYING counters (§2023:13.18.64.4 GR3/GR4): each placement runs in its OWN block that declares every counter in
             // scope at the value its declaring entry's occurrence gives it, so a SOURCE, a subscript or a FROM/BY
             // expression names a counter by its one compose-local variable whichever placement of whichever field reads it.
+            // A present operand's anchor is the column GR8 gives it NOW: an absent earlier operand never advanced the horizontal
+            // counter (§2023:13.18.41.4 GR2b), so the hoisted seed — which assumes every earlier operand present — would put
+            // this operand at a column no GR8 computation reaches (kb/Work PB6146). Operand 0 reads the same counter the hoisted
+            // seed does, so only a later operand needs the rewrite.
+            if (rep > 0 && f.Columns[rep].Kind == ReportColumnKindModel.AnchorSeed)
+                w.Line($"__ra{f.Columns[rep].AnchorId} = __hc + {f.Columns[rep].Value};   // §2023:13.18.14.4 GR8 — the live counter, an absent earlier operand left it in place");
             using IDisposable? occurrence = f.Varyings.Count > 0
                 ? w.Block($"// VARYING counters at placement {rep + 1} (§2023:13.18.64.4 GR3)") : null;
             EmitVaryingCounters(r, f.Varyings, rep, w);
@@ -289,8 +300,9 @@ internal sealed class ReportWriterEmitter(
                 case ReportColumnKindModel.AnchorSeed:
                     // Repetition 0 of a STEP'd repeating entry whose COLUMN operand is relative: place as GR8
                     // says AND remember the column, because §2023:13.18.38.4 GR12 measures the later repetitions from
-                    // the column this one occupies, not from the horizontal counter (which holds its RIGHTMOST); the seed
-                    // itself was written before the presence tests (EmitAnchorSeeds).
+                    // the column this one occupies, not from the horizontal counter (which holds its RIGHTMOST); the
+                    // anchor is the one written for this operand — repetition 0's hoisted seed (EmitAnchorSeeds), or, for a later
+                    // operand, the live-counter rewrite at the top of this iteration.
                     w.Line($"{RuntimeApi.ReportPlace(r.CsIndex, "__ln", $"__ra{spec.AnchorId}", image)};");
                     w.Line($"__hc = __ra{spec.AnchorId} + {f.PrintItem.DisplayTextWidth - 1};   // §2023:13.18.14.4 GR9");
                     break;
@@ -307,8 +319,9 @@ internal sealed class ReportWriterEmitter(
     /// <summary>Write the step anchor of every operand of <paramref name="f"/>'s multiple COLUMN clause that is the seed of one
     /// (<see cref="ReportColumnKindModel.AnchorSeed"/>), before any presence test (§2023:13.18.38.4 GR12: "the column repetition 0
     /// would occupy"). Each seed is the column its operand takes when every operand before it is present (§2023:13.18.14.4
-    /// GR8/GR9), tracked as a base expression plus a constant, so an absent earlier operand leaves the later anchors where
-    /// they would be — the placement then reads the anchor, never writes it.</summary>
+    /// GR8/GR9), tracked as a base expression plus a constant: the column the operand would occupy for a later repetition when its whole
+    /// field is absent. A field that IS present rewrites each later operand's anchor from the live counter just before the placement
+    /// (<see cref="EmitFieldPlacements"/>), because an absent earlier operand never advanced it (§2023:13.18.41.4 GR2b; kb/Work PB6146).</summary>
     private static void EmitAnchorSeeds(ReportFieldModel f, CodeWriter w)
     {
         if (!f.Columns.Any(c => c.Kind == ReportColumnKindModel.AnchorSeed)) return;

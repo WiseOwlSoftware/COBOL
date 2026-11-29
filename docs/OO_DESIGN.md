@@ -870,12 +870,25 @@ through the same `NewClassSymbol` / `NewInterfaceSymbol` and roster collection t
 `ParameterizedClasses` / `ParameterizedInterfaces` and out of every name lookup, and asks it the header rules every
 definition is asked (CLASS-ID / INTERFACE-ID / METHOD-ID AS literal, duplicate METHOD-ID, the INHERITS and IMPLEMENTS
 REPOSITORY rules). `OoDriver.BindParameterized` then binds its environment and data divisions and its method
-headers as itself, after every emitted class, and KEEPS the forests (`OoDriver.SkeletonClasses` /
+headers as itself, after every emitted class and BEFORE `OoClassTable.ResolveOverrides` (a PROPERTY clause's accessors are a
+fact of the bound data), and KEEPS the forests (`OoDriver.SkeletonClasses` /
 `SkeletonInterfaceData`, carried on `GroupBindContext` outside `AllBinders`): no pass that produces code sees
 them, and the edition pass's data gates (`VersionConformancePass.GateData`) read them as they read every emitted
 class's, together with every INTERFACE's prototype forest, which no gate read either (kb/Work PB2937) — so a
 `USAGE FLOAT-BINARY-64` in an unexpanded skeleton, or on an interface prototype's formal, is COBOL0900 below
-2014. A parameter-name resolves through the one
+2014. Every syntax rule asked of a class
+or interface definition after the bind reads the ONE enumeration of the definitions bound as themselves
+(`OoClassTable.ClassDefinitions` / `InterfaceDefinitions`: the emitted ones and these unexpanded skeletons): the
+OVERRIDE / FINAL / redefinition resolution and the PROPERTY-subject screen (`ResolveOverrides`, §2023:11.7.3 SR3 / SR4,
+§2023:13.18.42.3 SR4 — skipped for a skeleton whose superclass is a parameter-name, `OoClassSymbol.FormalBaseName`, the
+inherited set being each expansion's) and the four conformance passes of `OoConformance` (`ValidateInterfaceInheritance`
+§2023:11.6.3 SR5, `ValidateOverrideSignatures` §2023:11.7.3 SR9, `ValidatePropertyAccessorPairs` §2023:8.4.3.9.3 SR7,
+`ValidateImplements` §2023:11.8.3 SR2; a skeleton returns no covariant adapter, nothing emits it, and one whose superclass
+is a parameter-name is not asked for a prototype it does not define, which the actual superclass may supply) — their pairs that turn on a formal
+are the most-favourable readings (b) and (a) below (kb/Work PB6235, PB6236). The slot a parameter-name may not stand in
+(§2023:11.3.4 GR6) is asked of the parse tree through `OoExpansion.DeclarationSlots`, a table held total over the grammar's
+`def`-labelled name rules by `OoExpansionDeclarationSlotDriftTests` (an index-name was missed by the former hand-written
+list, kb/Work PB6237). A parameter-name resolves through the one
 funnel as a FORMAL (`OoNameResult.IsFormal`, from the scope's own USING clause, asked before any group
 class of the same spelling). §2023:11.3.4 GR6 lets it stand "only where an object-class-name or an interface-name is
 permitted", so a reference typed by it takes the alternative its REPOSITORY specifier declares, marked FORMAL
@@ -906,7 +919,14 @@ part in `ResolvePointerRestrictions`, and the edition pass walks their bound tre
 skeleton's WRITTEN superclass is its `Base` as an ordinary class's is, so SUPER binds against it.
 
 **Diagnostics.** COBOL2239 — the definition's own rules (§2023:11.3.3 SR8/SR9, §2023:11.6.3 SR4/SR7, §2023:11.3.4 GR6 /
-§2023:11.6.4 GR4, §2023:12.3.8.3 SR3), reported on the skeleton whether or not anything expands it. COBOL2240 — the
+§2023:11.6.4 GR4, §2023:12.3.8.3 SR3), reported on the skeleton whether or not anything expands it, each cited in the edition
+compiled under (`OoExpansion.HeaderRules`; kb/Work PB4950, PB5753). The repeated parameter-name rule (§2023:11.3.3 SR9 /
+§2023:11.6.3 SR7) arrives in COBOL-2014 (§2014:11.3.2 SR9 / §2014:11.6.2 SR7; `DialectBehavior.ParameterNameAppearsOnceInUsingClause`,
+VCR row 7.129). At 2002 `USING P P` names two formal parameters P (§2002:11.2.3 GR5 / §2002:11.5.3 GR3), so the clause is
+accepted and every occurrence of P an expansion would replace, other than the formal's own REPOSITORY specifier, is
+refused COBOL2239 as a reference that identifies neither formal (§2002:8.4.1). The predicate that chooses those occurrences is
+the substitution's own (`OoExpansion.IsUserWordOccurrence`), so the refused set and the replaced set cannot drift; with
+every reference refused, which actual replaces the specifier in an expansion changes nothing. COBOL2240 — the
 EXPANDS phrase (§2023:12.3.8.3 SR4/SR7, §2023:12.3.8.4 GR5/GR8, kind, identity). A reference to the skeleton anywhere but
 a REPOSITORY paragraph is refused by `SymbolTable.ClassNames.Resolve` through the REFERRING construct's own code with
 the §2023:12.3.8.4 GR1/GR7 reason (`OoClassTable.IsParameterized`). The whole surface rides the CLASS-ID /
