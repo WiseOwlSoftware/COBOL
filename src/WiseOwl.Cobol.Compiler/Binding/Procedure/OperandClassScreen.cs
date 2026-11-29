@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
 using WiseOwl.Cobol.Editions;
-namespace WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>The operand CLASSES a statement's identifier-position syntax rule can enumerate. Each member is one
 /// phrase the standard writes, read through the ONE §2023:8.5.2.1 Table-2 classifier
@@ -29,6 +30,25 @@ internal enum OperandClasses
 
     /// <summary>"a numeric elementary item" — class NUMERIC (fixed- or floating-point), elementary.</summary>
     NumericElementaryItem = 1 << 2,
+
+    /// <summary>"an elementary numeric integer data item" whose picture character-string does not use "the symbol 'P'"
+    /// (§2023:14.9.43.3 SR7, §2023:14.9.48.3 SR5 and SR6): an <see cref="IntegerItem"/> of scale exactly zero
+    /// (<see cref="PicInfo.IsUnscaledInteger"/>), so a trailing-P integer, which <see cref="IntegerItem"/> admits, is not one.</summary>
+    UnscaledIntegerItem = 1 << 3,
+
+    /// <summary>§2023:8.5.2.1 Table 2's class MESSAGE-TAG.</summary>
+    MessageTagItem = 1 << 4,
+
+    /// <summary>§2023:8.5.2.1 Table 2's class OBJECT (an object reference).</summary>
+    ObjectItem = 1 << 5,
+
+    /// <summary>§2023:8.5.2.1 Table 2's class POINTER (a data-, program- or function-pointer).</summary>
+    PointerItem = 1 << 6,
+
+    /// <summary>Every §2023:8.5.2.1 Table 2 class no other member names: alphabetic, alphanumeric, boolean and national, an
+    /// edited item and a group among them. A rule that closes a position by EXCLUDING classes (§2023:14.9.50.3 SR2) admits
+    /// this member beside <see cref="NumericElementaryItem"/>.</summary>
+    OtherClassItem = 1 << 7,
 }
 
 /// <summary>ONE statement operand position whose syntax rule closes the operand to a set of classes: the
@@ -104,12 +124,49 @@ internal static class OperandPositions
         "an integer data item",
         OperandClasses.IntegerItem, DiagnosticCatalog.WriteAdvancingOperand, Rule1985: "§1985:VII.4.7.3 SR4");
 
+    /// <summary>ISO §2023:14.9.43.3 SR7 — STRING … WITH POINTER identifier-4 (kb/Work PB6384; PB543 and PB5734 were each fixed
+    /// in a private integer predicate of the STRING binder). The rule's size half ("of sufficient size to contain a value equal
+    /// to 1 plus the size of the data item referenced by identifier-3") is not a class and is asked beside this row by
+    /// <c>StringUnstringBinder.PointerTooSmall</c> under the same diagnostic.</summary>
+    public static readonly OperandPosition StringPointer = new(
+        "STRING WITH POINTER", "identifier-4", "§2023:14.9.43.3 SR7",
+        "an elementary numeric integer data item without the symbol P",
+        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.25.3 SR5");
+
+    /// <summary>ISO §2023:14.9.48.3 SR6 — UNSTRING … WITH POINTER identifier-7 (kb/Work PB6384). Its size half is asked beside
+    /// this row, as STRING's is.</summary>
+    public static readonly OperandPosition UnstringPointer = new(
+        "UNSTRING WITH POINTER", "identifier-7", "§2023:14.9.48.3 SR6",
+        "an elementary numeric integer data item without the symbol P",
+        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.27.3 SR5");
+
+    /// <summary>ISO §2023:14.9.48.3 SR5 over identifier-6 — UNSTRING … COUNT IN (kb/Work PB6384).</summary>
+    public static readonly OperandPosition UnstringCountIn = new(
+        "UNSTRING COUNT IN", "identifier-6", "§2023:14.9.48.3 SR5",
+        "an integer data item without the symbol P",
+        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.27.3 SR4");
+
+    /// <summary>ISO §2023:14.9.48.3 SR5 over identifier-8 — UNSTRING … TALLYING IN (kb/Work PB6384).</summary>
+    public static readonly OperandPosition UnstringTallying = new(
+        "UNSTRING TALLYING IN", "identifier-8", "§2023:14.9.48.3 SR5",
+        "an integer data item without the symbol P",
+        OperandClasses.UnscaledIntegerItem, DiagnosticCatalog.StringUnstringOperandRule, Rule1985: "§1985:VI.6.27.3 SR4");
+
+    /// <summary>ISO §2023:14.9.50.3 SR2 — VALIDATE identifier-1 (kb/Work PB6384), a closure written as the classes it EXCLUDES
+    /// ("shall not reference a data item of class index, message-tag, object, or pointer"), so the row admits every other
+    /// class. VALIDATE is a COBOL-2002 statement, and 1985 has no rule to cite.</summary>
+    public static readonly OperandPosition ValidateIdentifier = new(
+        "VALIDATE", "identifier-1", "§2023:14.9.50.3 SR2",
+        "a data item of a class other than index, message-tag, object, or pointer",
+        OperandClasses.NumericElementaryItem | OperandClasses.OtherClassItem, DiagnosticCatalog.ValidateOperandClass);
+
     /// <summary>Every row (the drift test holds this against the declared fields, so a row cannot be declared
     /// and forgotten here).</summary>
     public static IReadOnlyList<OperandPosition> All { get; } =
     [
         GoToDependingSelector, SearchVaryingIdentifier, SetIndexAssignmentReceiver,
         PerformVaryingIdentifier, PerformVaryingIdentifierFromIndex, WriteAdvancingIdentifier,
+        StringPointer, UnstringPointer, UnstringCountIn, UnstringTallying, ValidateIdentifier,
     ];
 }
 
@@ -132,22 +189,36 @@ internal static class OperandClassScreen
         if (p.DenotedItem is null) return OperandClasses.None;
         return IntrinsicArgumentRules.ClassOfItem(p.Item) switch
         {
-            null => OperandClasses.IntegerItem | OperandClasses.IndexDataItem | OperandClasses.NumericElementaryItem,
+            null => Undecidable,
             CobolClass.Index => OperandClasses.IndexDataItem,
+            CobolClass.MessageTag => OperandClasses.MessageTagItem,
+            CobolClass.Object => OperandClasses.ObjectItem,
+            CobolClass.Pointer => OperandClasses.PointerItem,
             CobolClass.Numeric => OperandClasses.NumericElementaryItem
-                | (p.Pic is { IsIntegerDescription: true } ? OperandClasses.IntegerItem : OperandClasses.None),
-            _ => OperandClasses.None,
+                | (p.Pic is { IsIntegerDescription: true } ? OperandClasses.IntegerItem : OperandClasses.None)
+                | (p.Pic is { IsUnscaledInteger: true } ? OperandClasses.UnscaledIntegerItem : OperandClasses.None),
+            _ => OperandClasses.OtherClassItem,
         };
     }
 
+    /// <summary>Every member: the answer for an operand whose class is not statically decidable, which every row admits.</summary>
+    private const OperandClasses Undecidable = OperandClasses.IntegerItem | OperandClasses.IndexDataItem
+        | OperandClasses.NumericElementaryItem | OperandClasses.UnscaledIntegerItem | OperandClasses.MessageTagItem
+        | OperandClasses.ObjectItem | OperandClasses.PointerItem | OperandClasses.OtherClassItem;
+
+    /// <summary>True when <paramref name="p"/> is in one of <paramref name="classes"/>: the question a rule that is not a row
+    /// asks of the same classifier (the elements of a VALIDATE operand, §2023:14.9.50.4 GR2; a SEND operand that is "an
+    /// integer data item").</summary>
+    public static bool IsIn(Place p, OperandClasses classes) => (ClassesOf(p) & classes) != 0;
+
     /// <summary>True when <paramref name="p"/> is in a class <paramref name="pos"/> admits.</summary>
-    public static bool Admits(OperandPosition pos, Place p) => (ClassesOf(p) & pos.Admits) != 0;
+    public static bool Admits(OperandPosition pos, Place p) => IsIn(p, pos.Admits);
 
     /// <summary>Screen a data-item operand at <paramref name="pos"/>; false (after reporting) when refused.</summary>
     public static bool Screen(EditionContext edition, OperandPosition pos, Place p, string text)
     {
         if (Admits(pos, p)) return true;
-        Report(edition, pos, text, Describe(p));
+        Report(edition, pos, text, Describe(p, edition.Edition));
         return false;
     }
 
@@ -200,15 +271,21 @@ internal static class OperandClassScreen
             $"{pos.Statement} {pos.Operand} '{text}' shall reference {pos.Requirement} ({edition.Edition.CiteRule(pos.Rule1985 ?? pos.Rule, pos.Rule)}); "
             + $"'{text}' is {what}");
 
-    private static string Describe(Place p)
+    /// <summary>What <paramref name="p"/> is, in the words of the edition in force: a reference-modified operand cites its own
+    /// edition's rule (COBOL-85 has no national category, and "the categories numeric, numeric edited, and alphanumeric edited
+    /// are considered class and category alphanumeric", §1985:IV.4.3.8.4.4 GR5).</summary>
+    private static string Describe(Place p, EditionInfo edition)
     {
-        if (p.DenotedItem is null) return "reference-modified, which makes it alphanumeric or national (ISO §2023:8.4.3.3.4 GR6)";
+        if (p.DenotedItem is null)
+            return $"reference-modified, which makes it {edition.Cite("alphanumeric", "alphanumeric or national")} "
+                + $"({edition.CiteRule("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6")})";
         if (p.Item.IsGroup) return "a group item";
         return IntrinsicArgumentRules.ClassOfItem(p.Item) switch
         {
             CobolClass.Index => "an index data item",
             CobolClass.Numeric when p.Pic is { IsFloat: true } => "a floating-point numeric item",
             CobolClass.Numeric when p.Pic is { IsIntegerDescription: false } => "a numeric item that is not an integer",
+            CobolClass.Numeric when p.Pic is { IsUnscaledInteger: false } => "an integer data item whose picture contains the symbol P",
             CobolClass.Numeric => "an integer data item",
             { } c => $"of class {IntrinsicArgumentRules.Name(c)}",   // the ONE Table-2 class spelling
             null => "of an undecidable class",

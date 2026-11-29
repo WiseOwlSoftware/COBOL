@@ -4,7 +4,6 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -85,18 +84,21 @@ public static class ReservationGateRewriter
     /// (<see cref="ZeroTokenRewriter"/>); a pass that fails at that sign has found an arithmetic expression's slot, so
     /// <see cref="ZeroSignReading"/> makes the ZERO that expression's operand and the source is
     /// parsed again. Every whole-group parse therefore gets both decisions from the one entry.</para>
-    /// <para><paramref name="parsePass"/> parses the whole stream once from token 0 into the bag it is handed, and
-    /// attaches the listener it is handed to its AUTHORITATIVE pass only (never a speculative SLL pass, which can
-    /// fail where full LL succeeds) — that listener is the gate's second witness,
-    /// <see cref="CobolParserCoreBase.NoteGatedOffender"/>.</para>
+    /// <para>Every round runs the ONE whole-group pass (<see cref="CobolTokenStream.ParsePass"/>, kb/Work PB6253), so every
+    /// caller's rounds recover from an error alike and see the same offenders. The pass attaches the gate's second witness
+    /// (<see cref="CobolParserCoreBase.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
+    /// round's own bag to its AUTHORITATIVE pass only (never a speculative SLL pass, which can fail where full LL succeeds).
+    /// The answer carries the last round's tree and the offending tokens of its syntax errors, in report order.</para>
     /// <para>⛔ A THIRD ROUND PUTS A KEYWORD BACK (kb/Work PB4933, PB4958): before a word's retype, the pass's tree says
     /// which of its tokens it read in a keyword position (<see cref="KeywordsReadIn"/>); a later pass whose user-word reading
     /// of such a token fails (<see cref="NameReadingsRefused"/>) gives it its keyword type again
     /// (<see cref="TokenRetypes.KeptKeywords"/>), and the source is parsed again. Each such round keeps at least one more
     /// token of a finite set, so the loop still ends.</para></summary>
-    public static CobolParserCore.CompilationUnitContext ParseToFixpoint(CobolParserCore parser,
+    /// <param name="listener">The caller's diagnosing listener of one round, built over that round's bag; null for a reading
+    /// that only asks whether the text parses.</param>
+    public static GatedParse ParseToFixpoint(CobolParserCore parser,
         CommonTokenStream tokens, TokenRetypes retypes, DiagnosticBag diagnostics,
-        Func<DiagnosticBag, IAntlrErrorListener<IToken>, CobolParserCore.CompilationUnitContext> parsePass)
+        Func<DiagnosticBag, IAntlrErrorListener<IToken>?> listener)
     {
         // Seeded with the words an earlier attempt already found declared (the caller's retypes; kb/Work PB1669), so a
         // later round's decisions ADD to them instead of replacing them.
@@ -109,7 +111,7 @@ public static class ReservationGateRewriter
         {
             var passDiagnostics = new DiagnosticBag();
             var witness = new OffenderWitness();
-            var tree = parsePass(passDiagnostics, witness);
+            var tree = CobolTokenStream.ParsePass(parser, tokens, listener(passDiagnostics), witness);
             // The words the recovery of this pass read as names (kb/Work PB4218) are the pass's own repair: put back before
             // the gate looks for the keyword tokens it retypes, and before another pass reads the stream.
             parser.RestoreWordsReadAsNames();
@@ -135,9 +137,13 @@ public static class ReservationGateRewriter
             if (zeroSigns.Revise(witness.Offenders)) continue;
             foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
             tree.TokenRetypes = retypes;
-            return tree;
+            return new GatedParse(tree, witness.Offenders);
         }
     }
+
+    /// <summary>The answer of <see cref="ParseToFixpoint"/>: the last round's tree, its <c>TokenRetypes</c> set, and the
+    /// offending tokens of that round's syntax errors in report order (empty when it parsed clean).</summary>
+    public readonly record struct GatedParse(CobolParserCore.CompilationUnitContext Tree, IReadOnlyList<IToken> Offenders);
 
     /// <summary>Feeds each syntax error's offending token to the gate's second witness
     /// (<see cref="CobolParserCoreBase.NoteGatedOffender"/>, the parser holds that set) and keeps the tokens for the
@@ -173,7 +179,7 @@ public static class ReservationGateRewriter
         {
             if (node is ITerminalNode { Symbol: { } symbol } terminal)
             {
-                if (terminal is not IErrorNode && symbol.TokenIndex >= 0 && CobolLexer.IsReservationGated(symbol.Type)
+                if (terminal is not IErrorNode && symbol.TokenIndex >= 0 && CobolLexerWordSet.IsReservationGated(symbol.Type)
                     && terminal.Parent is ParserRuleContext { RuleIndex: var rule } && rule != CobolParserCore.RULE_reservedGatedWord
                     && words.Contains(CobolNames.UpperFold(symbol.Text)) && !refused.Contains(symbol.StartIndex)
                     && (spells.TryGetValue((rule, symbol.Type), out bool known) ? known : spells[(rule, symbol.Type)] = RuleSpells(rule, symbol.Type)))
@@ -243,7 +249,7 @@ public static class ReservationGateRewriter
         {
             var tok = list[i];
             int keywordType = tok is RetypedToken retyped ? retyped.KeywordType : tok.Type;
-            if (tok.Channel != Lexer.DefaultTokenChannel || !CobolLexer.IsReservationGated(keywordType)) continue;
+            if (tok.Channel != Lexer.DefaultTokenChannel || !CobolLexerWordSet.IsReservationGated(keywordType)) continue;
             // By WORD, not by type alone: the decision is §2023:8.9's, and §2023:8.9 is keyed by spelling (the PB250 text rule).
             bool asName = freed.Contains(CobolNames.UpperFold(tok.Text)) && !kept.Contains(tok.StartIndex);
             if (asName == tok is RetypedToken) continue;

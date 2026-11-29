@@ -248,12 +248,39 @@ def transcript_tokens(path: Path, kinds=("input_tokens", "output_tokens", "cache
 def agent_kind(label: str) -> str:
     if GLOBAL_PAIR in label:
         return "duplication"
-    return {"find": "finder", "finish": "finder", "null": "null", "skeptic": "skeptic"}.get(label.split(":")[0], "other")
+    return {"find": "finder", "finish": "finder", "null": "null", "skeptic": "skeptic",
+            "refute": "refuter"}.get(label.split(":")[0], "other")
 
 
-def measure(out: Path, wf_dirs: list[Path]) -> dict:
+def model_family(model: str) -> str:
+    """The family of a model id a transcript records (`claude-sonnet-5-5` -> sonnet): opus, sonnet, haiku, or the id
+    itself when it names none, so an unknown model shows in the record, never hides under another's name."""
+    m = re.search(r"opus|sonnet|haiku", model or "")
+    return m.group(0) if m else (model or "unknown")
+
+
+def transcript_model(path: Path) -> str:
+    """The model family of one agent transcript: the `message.model` of its first assistant message."""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            m = json.loads(line).get("message")
+        except json.JSONDecodeError:
+            continue
+        if isinstance(m, dict) and m.get("model"):
+            return model_family(m["model"])
+    return "unknown"
+
+
+def per_upheld(by_model: dict, upheld: int) -> dict:
+    """Tokens per UPHELD finding, per model family, from `by_model` {family: tokens} (PB6357 item 5: the number the
+    Sonnet-versus-Opus mix is judged by). None per model when no finding was upheld: a division by nothing says nothing."""
+    return {fam: (round(t / upheld) if upheld else None) for fam, t in sorted(by_model.items())}
+
+
+def measure(out: Path, wf_dirs: list[Path], upheld: int | None = None) -> dict:
     """The batch's record for model_rules.json `cost.r2.batches`: its work from the batch directory, its tokens by
-    agent kind from the agent transcripts of every Workflow run that worked on it."""
+    agent kind and by model family from the agent transcripts of every Workflow run that worked on it, and the tokens
+    per upheld finding per model (`upheld`: the count `r2_collect.collect` files, read from the batch when not given)."""
     sys.path.insert(0, str(HERE))
     import r2_collect  # noqa: E402
     args = json.loads((out / "batch-args.json").read_text(encoding="utf-8"))
@@ -261,17 +288,24 @@ def measure(out: Path, wf_dirs: list[Path]) -> dict:
     shard_pairs = {n: p for n, p in pairs.items() if n != GLOBAL_PAIR}
     ids = {fid for p in shard_pairs.values() for fid in p["findings"]}
     tok = defaultdict(int)
+    by_model = defaultdict(int)
     agents = 0
     for d in wf_dirs:
         for meta in sorted(d.glob("agent-*.meta.json")):
             t = meta.with_name(meta.name.replace(".meta.json", ".jsonl"))
             if not t.exists():
                 continue
-            tok[agent_kind(json.loads(meta.read_text(encoding="utf-8")).get("description", ""))] += transcript_tokens(t)
+            n = transcript_tokens(t)
+            tok[agent_kind(json.loads(meta.read_text(encoding="utf-8")).get("description", ""))] += n
+            by_model[transcript_model(t)] += n
             agents += 1
     if tok.get("other"):
         raise SystemExit("agents of no R2 kind in %s: not an R2 batch's runs" % ", ".join(map(str, wf_dirs)))
+    if upheld is None:
+        upheld = len(r2_collect.collect(out)["upheld"])
     return {"batch": str(args["batch"]), "pin": args["pinCommit"][:12],
+            "tokens_by_model": dict(by_model), "upheld": upheld, "tokens_per_upheld_by_model": per_upheld(by_model, upheld),
+            "refuter_tokens": tok["refuter"],
             "line_dimensions": sum(s["lines"] for s in args["shards"]) * len(args["dimensions"]),
             "findings": len(ids), "verdicts": sum(len(v) for f, v in votes.items() if f in ids),
             "nulls": sum(1 for p in shard_pairs.values() if p["null_checked"]),
@@ -349,7 +383,19 @@ def self_test() -> int:
             transcript_tokens(t) == 61 + 5)
     arm("agents are classed by their label", [agent_kind(x) for x in (
         "find:a--code:f1", "finish:a--code:f2", "null:a--code", "skeptic:a--code:c1:site", "find:global--duplication",
-        "skeptic:global--duplication:c1:rule")] == ["finder", "finder", "null", "skeptic", "duplication", "duplication"])
+        "skeptic:global--duplication:c1:rule", "refute:a--code:c1")] ==
+        ["finder", "finder", "null", "skeptic", "duplication", "duplication", "refuter"])
+    arm("a model id is its family; an unknown model keeps its own name",
+        [model_family(x) for x in ("claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-4", "mythos-5", "")] ==
+        ["opus", "sonnet", "haiku", "mythos-5", "unknown"])
+    arm("tokens per upheld finding, per model: a division by no finding is None, never zero",
+        per_upheld({"sonnet": 900, "opus": 300}, 3) == {"opus": 100, "sonnet": 300}
+        and per_upheld({"opus": 5}, 0) == {"opus": None})
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp) / "agent-y.jsonl"
+        t.write_text('{"type": "user"}\n' + json.dumps({"message": {"id": "m", "model": "claude-sonnet-5-5", "usage": {}}}) + "\n",
+                     encoding="utf-8", newline="\n")
+        arm("a transcript's model is its first assistant message's", transcript_model(t) == "sonnet")
     live = rates(rules())
     arm("model_rules.json records at least one measured batch with a clone pass",
         live["batches"] and live["duplication_pass"] and live["finder_per_line"] > 0)

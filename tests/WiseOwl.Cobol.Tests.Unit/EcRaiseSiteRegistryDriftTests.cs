@@ -2,15 +2,16 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -245,7 +246,6 @@ public sealed class EcRaiseSiteRegistryDriftTests
         ["BoundMerge"] = "File is the SD merge file, not a connector; the USING and GIVING files are",
         ["BoundRelease"] = "File is the SD sort file RELEASE writes to; its conditions are the sort-merge names (EcBinder.NodeKindRaises)",
         ["BoundReturn"] = "File is the SD sort file RETURN reads from; its conditions are the sort-merge names (EcBinder.NodeKindRaises)",
-        ["BoundRejected"] = "RefusedSortMergeFile is the SD file of a REFUSED SORT/MERGE (kb/Work PB5496); a refused statement is never emitted, so it wraps nothing",
     };
 
     [Fact]

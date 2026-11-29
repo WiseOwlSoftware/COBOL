@@ -357,8 +357,10 @@ CLASSIFICATION = Classification(inert={
                                                              "cite.check)",
     "specs/ANSI_COBOL_1985.md": "RecordClauseRuleDriftTests (the Since column's 1985 side, kb/Work PB5196)",  # spec_pdf: names-the-file
     "specs/ISO_COBOL_2002.md": "RecordClauseRuleDriftTests (the Since column's 2002 side, kb/Work PB5196) and "  # spec_pdf: names-the-file
-                               "CompilerDirectiveWordsDriftTests (its 8.12 table, kb/Work PB5599)",
-    "specs/ISO_COBOL_2014.md": "CompilerDirectiveWordsDriftTests (its 8.12 table, kb/Work PB5599)",  # spec_pdf: names-the-file
+                               "CompilerDirectiveWordsDriftTests (its 8.12 table, kb/Work PB5599) and EcRaiseSiteDriftTests (the "
+                               "EXIT, GOBACK and RAISE syntax rules, kb/Work PB6175)",
+    "specs/ISO_COBOL_2014.md": "CompilerDirectiveWordsDriftTests (its 8.12 table, kb/Work PB5599) and "  # spec_pdf: names-the-file
+                               "EcRaiseSiteDriftTests (the EXIT, GOBACK and RAISE syntax rules, kb/Work PB6175)",
     "specs/ISO_COBOL_2023.md": "the standard's text, the ORACLE (CLAUDE.md rule 1): ~45 Unit and Conformance classes derive their "  # spec_pdf: names-the-file
                           "expected tables from it",
     "src/WiseOwl.Cobol.Analyzers/AnalyzerReleases.Shipped.md": "the build's analyzers' release-tracking record, an AdditionalFile "
@@ -436,6 +438,12 @@ CLASSIFICATION = Classification(inert={
                                      "and RepoDrift's GateLegDriftTests (the gated projects and the weights' assemblies, "
                                      "kb/Work PB5230)",
        "scripts/ci_workflow.py": "imported by scripts/test_population.py",
+       "scripts/csharp_modifiers.json": "scripts/csharp_modifiers.py (imported by scripts/spec/drift_rules.py and "
+                                        "code_location.py, which RepoDrift runs) and scripts/gen-vault-reference.ps1 (the "
+                                        "build's Exec step and VaultReferenceGeneratorDriftTests): the C# modifier words",
+       "scripts/csharp_modifiers.py": "imported by scripts/spec/drift_rules.py and code_location.py (RepoDrift's "
+                                      "TrackedTreeScopeDriftTests, TestRepoDriftTests, SpecTraceabilityInventoryDriftTests) "
+                                      "and scripts/arch/source_units.py",
        "scripts/detached.py": "imported by scripts/orchestrator/coord.py",
        "scripts/filter_population.py": "its self-test reads the built test assemblies",
        "scripts/gen-cobol-words.ps1": "a generator whose output a compiler drift test checks",
@@ -480,6 +488,8 @@ CLASSIFICATION = Classification(inert={
        "scripts/telemetry/usage_report.py": "imported by scripts/orchestrator/budget.py",
        "scripts/test_population.py": "every gate leg: it plans the population the compiler tests run",
        "toolchain.env": "every compiler test and the build: the SDK they run on (the toolchain manifest, kb/Work PB4007)",
+       "tools/ArchCensus/RuleFixtures.cs": "RepoDrift's ArchCensusDriftTests (CensusHost_DeclaresEveryRuleFixtureArm "
+                                           "holds the host's rule-fixture arms by name, kb/Work PB2744)",
        "tools/ArchCensus/TestArtifacts.cs": "RepoDrift's ArchCensusDriftTests (CensusHost_NamesTheLocatorTheDriftTestsCall "
                                             "pins its LocatorMetadataName to typeof(TestRepo), kb/Work PB3201)",
        "tools/rr/rr.war": "scripts/gen-grammar-diagrams.ps1 (the build's Exec and GrammarDiagramGeneratorDriftTests)",

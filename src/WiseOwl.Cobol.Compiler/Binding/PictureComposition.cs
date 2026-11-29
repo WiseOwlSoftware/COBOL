@@ -3,7 +3,7 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The Table-10 ROLE a picture symbol OCCURRENCE plays (ISO/IEC 1989:2023 §2023:13.18.40.6, Table 10 — Format 1
@@ -426,6 +426,39 @@ internal static class PictureComposition
                 + "symbols (each fixed occurrence, and each floating string of one character-1, is one) — either ONE "
                 + "or TWO may be used (ISO §2023:13.18.40.3 SR24)");
 
+        // SR27 admits ONE floating insertion string in character-string-1 ("No more than one of the following may be
+        // specified in character-string-1: a string of two or more symbols '+' / '-' / currency symbol, ..."; NOTE 5:
+        // `+++$$$` is invalid), and the extended editing sign control symbols are floating insertion symbols beside
+        // them (§2023:13.18.40.5 GR6). The Table-10 walk asks that of '+', '-' and the currency symbol, which it gives
+        // floating roles; a floating extended string is asked only what may PRECEDE it (kb/Work PB6177) and joins no
+        // `seen` set (`PIC LLLL9.99F`, Annex D.24, ends in a fixed extended symbol that the cs-trailing cell refuses
+        // after a floating cs), so the count of strings is made here: a second run of the same extended symbol that something other than a transparent
+        // symbol separates (`PIC LL9LL`), or a run of another extended character-1 (`PIC LL99FF`), is a second
+        // string (kb/Work PB6116).
+        int extendedFloatingStrings = 0;
+        for (int r = 0; r < runs; r++)
+        {
+            if (!IsFloating(r) || !char1Extended.Contains(syms[r].Kind)) continue;
+            if (!ContinuesEarlierRun(syms, r, char1, decimalSep, grouping)) extendedFloatingStrings++;
+        }
+        if (extendedFloatingStrings > 1)
+            return Fail(DiagnosticCatalog.PictureComposition,
+                $"character-string-1 holds {extendedFloatingStrings} floating insertion strings of extended editing sign "
+                + "control symbols — no more than one floating insertion string may be specified "
+                + "(ISO §2023:13.18.40.3 SR27)");
+
+        // The same SR27 count across KINDS (kb/Work PB6214): a floating string of the currency symbol is a floating insertion
+        // string beside a floating extended one, in either order, so it is a second string. The floating '+' / '-' strings
+        // beside an extended one never reach here: SR12 b refuses '+' and '-' under a FOR phrase (COBOL1596). The Table-10 walk
+        // cannot ask it, because a floating extended string joins no `seen` set (kb/Work PB6177).
+        if (extendedFloatingStrings >= 1)
+            for (int r = 0; r < runs; r++)
+                if (syms[r].Kind == cs && IsFloating(r))
+                    return Fail(DiagnosticCatalog.PictureComposition,
+                        $"character-string-1 holds a floating insertion string of the currency symbol '{cs}' beside a floating "
+                        + "insertion string of extended editing sign control symbols — no more than one floating insertion string "
+                        + "may be specified (ISO §2023:13.18.40.3 SR27)");
+
         // SR12 a) "Character-string-1 shall contain: — at least on[e] one of the symbols from the set 'A', 'N',
         // 'X', 'Z', '1', '9', *', or — at least two occurrences of one of the symbols from the set character-1,
         // 'x', '+', '-', and the currency symbol." (The two printed defects — "at least on one" and the
@@ -557,8 +590,7 @@ internal static class PictureComposition
         // A PICTURE EDITING character-1 stays transparent to this walk in EITHER form, for the reason the role map
         // below records: it constrains no neighbour, and breaking a floating run on one would answer a Table-10
         // question the standard does not ask here (kb/Work PB528).
-        bool Embedded(char c) => WiseOwl.Cobol.Runtime.CobolEdit.IsSimpleInsertionSymbol(c, grouping)
-            || c == decimalSep || char1.Contains(c);
+        bool Embedded(char c) => IsEmbedded(c, char1, decimalSep, grouping);
         // ⛔ THE FLOATING INSERTION SYMBOLS are §2023:13.18.40.5 GR6's own list, all four kinds: "The currency
         // symbol, the EXTENDED EDITING SIGN CONTROL SYMBOLS, if specified, and the fixed editing sign control
         // symbols '+' and '-' are used as the floating insertion symbols." The extended ones are exactly the
@@ -583,6 +615,26 @@ internal static class PictureComposition
             }
         }
         return floating;
+    }
+
+    /// <summary>Does <paramref name="c"/> continue a floating insertion string it stands inside or to the immediate right
+    /// of — a simple insertion symbol, the decimal point, or a PICTURE character-1 (§2023:13.18.40.5 GR6; see
+    /// <see cref="MarkFloating"/>)?</summary>
+    private static bool IsEmbedded(char c, IReadOnlySet<char> char1, char decimalSep, char grouping) =>
+        WiseOwl.Cobol.Runtime.CobolEdit.IsSimpleInsertionSymbol(c, grouping) || c == decimalSep || char1.Contains(c);
+
+    /// <summary>Does run <paramref name="at"/> continue the floating string of the nearest earlier run of its own kind:
+    /// is every run between the two floating-string-transparent (<see cref="IsEmbedded"/>)?</summary>
+    private static bool ContinuesEarlierRun(List<Sym> syms, int at, IReadOnlySet<char> char1, char decimalSep,
+        char grouping)
+    {
+        char kind = syms[at].Kind;
+        for (int j = at - 1; j >= 0; j--)
+        {
+            if (syms[j].Kind == kind) return true;
+            if (!IsEmbedded(syms[j].Kind, char1, decimalSep, grouping)) return false;
+        }
+        return false;
     }
 
     private static IEnumerable<char> Doubled(IReadOnlySet<char> char1, char cs)
@@ -615,6 +667,7 @@ internal static class PictureComposition
         var roleA = new PicRole[n];      // the first candidate role
         var roleB = new PicRole[n];      // the second, where the occurrence is position-ambiguous
         var live = new bool[n];
+        var floatingExtended = new bool[n];   // a floating extended string: asked what precedes it, never what follows it
         var ambiguous = new List<int>(4);
         for (int i = 0; i < n; i++)
         {
@@ -634,7 +687,13 @@ internal static class PictureComposition
             //    precedence, so it constrains no neighbour (`PIC LL EDITING L IS ":"` is the shape SR12 a) names as
             //    sufficient; kb/Work PB528);
             //  - a FLOATING extended string is floating insertion (rule 6), and §2023:13.18.40.6 states the 'cs'
-            //    mapping for the NON-floating column and row alone;
+            //    mapping for the NON-floating column and row alone. Rule 6 makes the string stand for "the leading
+            //    numeric character positions" (and ends it at "the first character position for which no floating
+            //    insertion editing is specified"), so what may PRECEDE it is the floating rows' question — a digit
+            //    position before it (`PIC 99LL`) is the blank cell `PIC 99++` and `PIC 99$$` hit — and the string
+            //    is asked of the matrix as a floating symbol, left or right of the point, but never ENTERS the
+            //    walk's set of seen roles: what may FOLLOW it is not Table 10's to say (Annex D.24's fixed trailing
+            //    `F` in `LLLL9.99F`, the adjudicated `PIC LLLZZ9` of SR12 b; kb/Work PB6177);
             //  - the ORDER OF ONE CURRENCY-LIKE SYMBOL AGAINST ANOTHER is not the matrix's: the blank
             //    leading-currency-before-trailing-currency cell would refuse the very pairs SR25 ("the first
             //    occurrence of the EDITING phrase shall be for the leftmost symbol … the second … for the rightmost
@@ -647,6 +706,11 @@ internal static class PictureComposition
                 {
                     live[i] = true;
                     roleA[i] = PicRole.CurrencyLeading; roleB[i] = PicRole.CurrencyTrailing; ambiguous.Add(i);
+                }
+                else if (char1Extended.Contains(c))
+                {
+                    live[i] = true; floatingExtended[i] = true;
+                    roleA[i] = left ? PicRole.FloatCurrencyLeft : PicRole.FloatCurrencyRight;
                 }
                 else live[i] = false;
                 continue;
@@ -720,7 +784,13 @@ internal static class PictureComposition
                 for (int occurrence = 0; occurrence < Math.Min(2, syms[j].Count); occurrence++)
                 {
                     tests++;
-                    int refused = seen & ~MayPrecede[(int)role[j]];
+                    int mayPrecede = MayPrecede[(int)role[j]];
+                    // A floating extended string is a floating insertion string of the currency kind or the sign kind:
+                    // whatever may precede either may precede it (the currency symbol's row admits a leading sign,
+                    // the sign's a fixed currency symbol).
+                    if (floatingExtended[j])
+                        mayPrecede |= MayPrecede[(int)(role[j] == PicRole.FloatCurrencyLeft ? PicRole.FloatSignLeft : PicRole.FloatSignRight)];
+                    int refused = seen & ~mayPrecede;
                     // The pair-of-currency-likes exemption (see the role map above): a fixed currency symbol is bounded to
                     // ONE by SR24, so before extended symbols took these roles a currency role was never in `seen` when
                     // a currency role was asked and the exemption removed nothing.
@@ -734,11 +804,11 @@ internal static class PictureComposition
                         for (int i = 0; i <= j; i++)
                         {
                             tests++;
-                            if (live[i] && role[i] == culprit) { bad = (syms[i].At, syms[j].At + occurrence); break; }
+                            if (live[i] && !floatingExtended[i] && role[i] == culprit) { bad = (syms[i].At, syms[j].At + occurrence); break; }
                         }
                         break;
                     }
-                    seen |= 1 << (int)role[j];
+                    if (!floatingExtended[j]) seen |= 1 << (int)role[j];
                 }
             }
             if (bad.First < 0) { WalkObserver.Value?.Invoke(tests); return true; }
@@ -832,7 +902,7 @@ internal sealed class PictureShape
         LeadingP = leadingP;
         TrailingP = trailingP;
         // §2023:13.18.40.3 SR27 admits one floating string per character-string (the Table-10 walk refuses a second
-        // of '+', '-' or the currency symbol), so the first floating run names it.
+        // of "+", "-" or the currency symbol, Validate a second extended one), so the first floating run names it.
         for (int r = 0; r < runs.Count; r++)
         {
             if (!floating[r]) continue;

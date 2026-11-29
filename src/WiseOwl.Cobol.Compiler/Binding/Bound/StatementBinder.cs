@@ -1,19 +1,19 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 using Core = CobolParserCore;
 
@@ -22,8 +22,15 @@ using Core = CobolParserCore;
 /// <see cref="Place"/>, decodes every literal, and binds every expression / condition / statement into a bound node
 /// exactly once (DESIGN §2). The backend then renders the bound tree — it never re-walks the parse tree.
 /// </summary>
-public sealed partial class StatementBinder(DataBinder data, ReferenceResolver refs)
+public sealed partial class StatementBinder(DataBinder data) : IStatementSite
 {
+    private ReferenceResolver? _refs;
+
+    /// <summary>The PROCEDURE resolver of this binder's unit: constructed with this binder as its statement site
+    /// (<see cref="IStatementSite"/>, kb/Work PB3230), so every reference this binder resolves can carry a function-bearing
+    /// position, a reference-modified occurs-depending operand and an object property whose object no word spells.</summary>
+    private ReferenceResolver Refs => _refs ??= new ReferenceResolver(data, this);
+
     // ── The Step-10 collaborator seam (P7; the phase doc's §Step 10 AS-BUILT PLAN): ONE BinderContext per
     //    binder instance (= per unit / class roster) and ONE instance of each verb collaborator (their
     //    counters/memos are per-unit lifetime). Lazy — the primary-ctor fields are captured, not fields, so
@@ -37,7 +44,7 @@ public sealed partial class StatementBinder(DataBinder data, ReferenceResolver r
     private MoveBinder? _moveBinder;
     private CorrespondingBinder? _corrBinder;
     private InitializeBinder? _initializeBinder;
-    private BinderContext Ctx => _binderCtx ??= new BinderContext(data, refs);
+    private BinderContext Ctx => _binderCtx ??= new BinderContext(data, Refs);
     private InspectBinder Inspect => _inspectBinder ??= new InspectBinder(Ctx, this);
     private EvaluateBinder Evaluate => _evaluateBinder ??= new EvaluateBinder(Ctx, this);
     private StringUnstringBinder Strings => _stringUnstringBinder ??= new StringUnstringBinder(Ctx, this);
@@ -181,29 +188,31 @@ public sealed partial class StatementBinder(DataBinder data, ReferenceResolver r
     /// procedure division?" with a method/not-method bit and admit the other three §2023:14.2.2 SR10 elements.</para></summary>
     internal bool InMethod => Ctx.SourceElement is SourceElementKind.MethodDefinition;
 
-    /// <summary>Install the D18 segment-materialization hook on this binder's <see cref="ReferenceResolver"/>
-    /// (fix-queue PB17). Called from BOTH procedure-bind entry points — <see cref="Bind"/> and
-    /// <see cref="BindMethodRoster"/> — because the primary constructor has no body to install it in, and because
-    /// a resolver only needs the hook once a PROCEDURE DIVISION is actually being bound. Idempotent.
-    /// <para>⛔ THESE TWO (the materializer and the EC-BOUND-REF-MOD checking query) ARE THE ONLY EDGES FROM THE
-    /// PROCEDURE BINDER BACK INTO THE RESOLVER, and they are delegates, not type references: the dependency is
-    /// one-way by design (<c>StatementBinder(DataBinder, ReferenceResolver)</c>), so a resolver that never gets them
-    /// keeps the pre-D18 loud posture — which is exactly what the DATA-division throwaway resolvers in
-    /// <c>DataBinder.Constants</c>/<c>Ptr</c> should have.</para></summary>
-    private void AttachSegmentMaterializer()
-    {
-        refs.Subscripts.MaterializeSegment ??= BindPositionTemporary;
-        refs.FreezeOdoExtent ??= FreezeOdoExtentBeforeRefMod;   // §2023:14.6.4 steps 6 → 7 (kb/Work PB1123)
-        // The second edge, of the same shape: the literal reference-modification range screen asks whether
-        // EC-BOUND-REF-MOD checking is enabled at the reference's line (kb/Work PB1707 part 1). Read through
-        // Ctx.EcState.Turn AT CALL TIME, so an exception-checking PERFORM's GR14 overlay is the state it sees.
-        refs.RefMods.RefModCheckingAt ??= line => Ctx.EcState.Turn.Enabled("EC-BOUND-REF-MOD", null, line);
-        // The object of an object property that a word cannot spell — SELF, SUPER, a view, a function (§2023:8.4.3.1.2
-        // Format 7; kb/Work PB1425) — and the view of a qualified data item written as one chain: both are bound by the
-        // OO binder, which owns the method context and the view's temporaries, through the same one-way edge.
-        refs.ObjectProperties.BindPropertyObject ??= Oo.OoBindPropertyObject;
-        refs.ObjectProperties.ApplyObjectView ??= Oo.OoApplyObjectView;
-    }
+    // ── The statement site (IStatementSite, kb/Work PB3230): what the procedure resolver asks of the statement it
+    //    resolves for. The resolver is constructed with this binder (Refs), so a procedure resolver is one from its
+    //    first resolution; the DATA-division resolvers are constructed with no site and keep the pre-D18 loud posture. ──
+
+    /// <summary>D18 (fix-queue PB17): <see cref="BindPositionTemporary"/>.</summary>
+    SegmentValue IStatementSite.MaterializeSegment(Core.ArithmeticExpressionContext expression, SegmentPosition position,
+        int line) => BindPositionTemporary(expression, position, line);
+
+    /// <summary>§2023:14.6.4 steps 6 → 7 (kb/Work PB1123): <see cref="FreezeOdoExtentBeforeRefMod"/>.</summary>
+    Place IStatementSite.FreezeOdoExtent(Place inner, int preOpMark, int line) =>
+        FreezeOdoExtentBeforeRefMod(inner, preOpMark, line);
+
+    /// <summary>The literal reference-modification range screen's question (kb/Work PB1707 part 1), read through
+    /// <c>Ctx.EcState.Turn</c> AT CALL TIME, so an exception-checking PERFORM's GR14 overlay is the state it sees.</summary>
+    bool IStatementSite.RefModCheckingAt(int line) => Ctx.EcState.Turn.Enabled("EC-BOUND-REF-MOD", null, line);
+
+    /// <summary>The object of an object property that a word cannot spell — SELF, SUPER, a view, a function (§2023:8.4.3.1.2
+    /// Format 7; kb/Work PB1425): bound by the OO binder, which owns the method context and the view's temporaries.</summary>
+    PropertyReceiver? IStatementSite.BindPropertyObject(Core.PropertyObjectContext propertyObject,
+        Core.CobolWordContext? superQualifier, bool probe) => Oo.OoBindPropertyObject(propertyObject, superQualifier, probe);
+
+    /// <summary>The view of a qualified data item written as one chain (<c>A OF G AS C</c>, §2023:8.4.3.1.4 GR1a before c)),
+    /// bound by the OO binder like every object view.</summary>
+    Place? IStatementSite.ApplyObjectView(Place subject, Core.ObjectViewContext view, Core.DataReferenceContext written) =>
+        Oo.OoApplyObjectView(subject, view, written);
 
     /// <summary>The ONE guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
     /// clause expressions of the reports THIS unit declares, when it declares any. A program unit and a class's method
@@ -216,7 +225,6 @@ public sealed partial class StatementBinder(DataBinder data, ReferenceResolver r
     /// <summary>Bind a program unit's PROCEDURE DIVISION into a <see cref="BoundProgram"/>.</summary>
     public BoundProgram Bind(Core.ProgramUnitContext program)
     {
-        AttachSegmentMaterializer();
         // Report-section PRESENT WHEN conditions + VARYING expressions (§2023:13.18.41/§2023:13.18.64) bind through the
         // procedure-phase binders (they resolve ordinary data references) — before statement binding, and even
         // for a PD-less unit (the report emission does not require a PROCEDURE DIVISION).
@@ -226,30 +234,7 @@ public sealed partial class StatementBinder(DataBinder data, ReferenceResolver r
         var table = Ctx.Table;
         table.CollectParagraphs(pd);
 
-        var bound = new List<BoundParagraph>(table.Paragraphs.Count);
-        for (int i = 0; i < table.Paragraphs.Count; i++)
-        {
-            // Section + cursor as ONE scoped bind position (10s; no method overlay in a program unit) —
-            // §2023:8.4.2.2 in-section resolution + the RESUME SR1/SR2 / §2023:15.30 location anchoring.
-            using var _ = Ctx.EnterMethodScope(table.ParaSections[i], null, i);
-            _inDebuggingSection = table.ParaSections[i] is { IsDebugging: true };   // general rule 1: a debugging section's own statements run no section
-            var sentences = new List<IReadOnlyList<BoundStatement>>();
-            foreach (var sentence in table.Paragraphs[i].Sentences)
-                sentences.Add(sentence.statement().Select(BindStatement).ToList());
-            // The paragraph's LAST executable statement source line — the X3.23-1985 DEBUG-LINE for a FALL THROUGH
-            // trigger (VCR 7.17; only used when the debug facility is active). 0 for an empty paragraph.
-            int lastLine = table.Paragraphs[i].Sentences
-                .SelectMany(s => s.statement()).LastOrDefault() is { } last ? Ctx.SourceLine(last) : 0;
-            bound.Add(new BoundParagraph(table.Paragraphs[i].Cobol, sentences, lastLine));
-        }
-        // Append the exception-checking (Format-3) PERFORM handler pc-ranges (imp-2/3/4) above the whole main pc
-        // space (ISO §2023:14.9.28.4 GR17; §9.1-C). handlerBase == the frozen main count, so
-        // bound[handlerBase + k] is the k-th handler — matching the pc AddF3Handler stored on each BoundExceptionMatch.
-        int handlerBase = bound.Count;
-        bound.AddRange(table.F3Handlers);
-        // §2023:14.9.28.3 SR8's out-of-line "under" (kb/Work PB434) and §1985:XVI.3.3.2-4 (kb/Work PB6007) — asked once the whole pc
-        // space, handler paragraphs included, is bound, because a range anywhere in it may reach any paragraph.
-        Ctx.DecideBoundRangeRules(bound);
+        var (bound, handlerBase) = BindPcSpace(enterMethod: null);   // a program unit has no method overlay
         return new BoundProgram(bound, table.EntryPc, table.Declaratives, Ctx.EcState.BuildFeatures(),
             DebugSubjects: table.DebugSubjects.Count > 0 ? table.DebugSubjects : null,
             DebugTargets: table.DebugTargets.Count > 0 ? table.DebugTargets : null,
@@ -276,7 +261,6 @@ public sealed partial class StatementBinder(DataBinder data, ReferenceResolver r
     /// </summary>
     public BoundProgram BindMethodRoster(OoClassSymbol cls, IReadOnlyList<OoMethodSymbol> roster)
     {
-        AttachSegmentMaterializer();
         // The report section of an object or factory binds its PRESENT WHEN / VARYING / SOURCE / SUM operands exactly
         // as a program unit's does, once, before any method body — a report operand is a written reference bound in the
         // PROCEDURE phase (kb/Work PB482, PB1292), and a class's methods are where that phase runs for it.
@@ -330,52 +314,70 @@ public sealed partial class StatementBinder(DataBinder data, ReferenceResolver r
         }
         Ctx.CurrentMethodScope = null;
 
-        var bound = new List<BoundParagraph>(table.Paragraphs.Count);
+        // The program's per-pc pass (BindPcSpace, kb/Work PB6225) over the class's ONE pc space, with the method overlay: what a
+        // method is as a source element enters while ITS pcs bind.
         OoMethodSymbol? raisingLoadedFor = null;
-        for (int i = 0; i < table.Paragraphs.Count; i++)
+        var (bound, handlerBase) = BindPcSpace(enterMethod: mScope =>
         {
-            // The ordered quadruple (section → method scope → §2023:11.7.4 GR5 data shadowing → cursor) is ONE
-            // scoped operation (10s) — set coherently, restored coherently on dispose.
-            using var _ = Ctx.EnterMethodScope(table.ParaSections[i], table.ParaMethods[i], i);
+            if (!scopeToMethod.TryGetValue(mScope, out var mSym)) return null;
+            // A method IS a source element (§2023:14.9.18.3 SR2/SR4, §2023:14.9.14.3 SR3/SR5 — "the procedure division
+            // header of the source element containing this … statement"): ITS OWN header RAISING phrase is
+            // the per-element state while ITS statements bind. ⛔ It is loaded HERE, in the per-pc pass where
+            // statements bind — it used to be loaded in the roster-registration loop above, which binds no
+            // statement, so every method's GOBACK/EXIT RAISING was checked against the LAST method's header
+            // (kb/Work PB815 — measured: a class whose last method raised CS815 refused the first method's
+            // `GOBACK RAISING` of a FACTORY OF CE815 its own header listed).
+            if (!ReferenceEquals(raisingLoadedFor, mSym))
+            {
+                Ec.EcLoadPdRaising(mSym.Raising);
+                raisingLoadedFor = mSym;
+            }
             // §2023:11.9.4 GR1 (kb/Work PB135): a method's own OPTIONS model governs ITS body only — swapped in
-            // for this pc's sentences (the binder reads ctx.Options per statement; statements bind HERE, in
-            // the per-pc pass, not in the roster registration loop above) and restored after.
-            Scoped<OptionsModel>.RestoreScope? methodOptions = null;
-            if (table.ParaMethods[i] is { } mScope && scopeToMethod.TryGetValue(mScope, out var mSym))
-            {
-                if (mSym.MethodOptions is { } mOpt) methodOptions = data.Procedure.Options.Push(mOpt);
-                // A method IS a source element (§2023:14.9.18.3 SR2/SR4, §2023:14.9.14.3 SR3/SR5 — "the procedure division
-                // header of the source element containing this … statement"): ITS OWN header RAISING phrase is
-                // the per-element state while ITS statements bind. ⛔ It is loaded HERE, in the per-pc pass where
-                // statements bind — it used to be loaded in the roster-registration loop above, which binds no
-                // statement, so every method's GOBACK/EXIT RAISING was checked against the LAST method's header
-                // (kb/Work PB815 — measured: a class whose last method raised CS815 refused the first method's
-                // `GOBACK RAISING` of a FACTORY OF CE815 its own header listed).
-                if (!ReferenceEquals(raisingLoadedFor, mSym))
-                {
-                    Ec.EcLoadPdRaising(mSym.Raising);
-                    raisingLoadedFor = mSym;
-                }
-            }
-            try
-            {
-                var sentences = new List<IReadOnlyList<BoundStatement>>();
-                foreach (var sentence in table.Paragraphs[i].Sentences)
-                    sentences.Add(sentence.statement().Select(BindStatement).ToList());
-                bound.Add(new BoundParagraph(table.Paragraphs[i].Cobol, sentences));
-            }
-            finally { methodOptions?.Dispose(); }
-        }
-        // Append the exception-checking (Format-3) PERFORM handler pc-ranges (imp-2/3/4) above the whole class pc
-        // space (ISO §2023:14.9.28.4 GR17; design SSOT §9.10 — the SAME allocation the program path uses in Bind). A class
-        // with no method-F3 appends nothing and stays byte-identical.
-        int handlerBase = bound.Count;
-        bound.AddRange(table.F3Handlers);
-        Ctx.DecideBoundRangeRules(bound);   // §2023:14.9.28.3 SR8 out-of-line "under" and §1985:XVI.3.3.2-4 — as in Bind (kb/Work PB434, PB6007)
+            // for this pc's sentences (the binder reads ctx.Options per statement; statements bind in the per-pc
+            // pass, not in the roster registration loop above) and restored after.
+            return mSym.MethodOptions is { } mOpt ? data.Procedure.Options.Push(mOpt) : null;
+        });
         StampMethodHandlerSlices(handlerBase, table.F3HandlerMethods, scopeToMethod, roster);
         return new BoundProgram(bound, 0, null, Ctx.EcState.BuildFeatures(), methods,
             F3HandlerBasePc: table.F3Handlers.Count > 0 ? handlerBase : null,
             F3HandlerOwners: table.F3Handlers.Count > 0 ? table.F3HandlerOwners : null);
+    }
+
+    /// <summary>⛔ THE ONE BIND OF A PC SPACE (kb/Work PB6225): the per-pc pass over <see cref="BinderContext.Table"/>'s collected
+    /// paragraphs, which a program unit (<see cref="Bind"/>) and a class's method roster (<see cref="BindMethodRoster"/>) both ask,
+    /// so a per-pc or per-pc-space rule is written once and no unit kind can skip it (PB434 and PB6007 each had to write theirs
+    /// into two copies). Per pc: the section, method scope, §2023:11.7.4 GR5 data shadowing and cursor enter as ONE scoped bind
+    /// position (<see cref="BinderContext.EnterMethodScope"/>: in-section resolution and statement-location anchoring); the owning method's
+    /// own per-element state enters through <paramref name="enterMethod"/> (null for a program unit, which has no method); the
+    /// debugging-section flag is set (§1985:XV.3.2.4 GR1: a debugging section's own statements trigger no debugging section); every
+    /// sentence binds; and the paragraph keeps its LAST executable statement's source line, the X3.23-1985 DEBUG-LINE of a FALL
+    /// THROUGH trigger (VCR 7.17; read only when the debug facility is active, 0 for an empty paragraph). Then the
+    /// exception-checking (Format-3) PERFORM handler pc-ranges are appended above the whole space (§2023:14.9.28.4 GR17;
+    /// design SSOT §9.10), so <c>bound[HandlerBase + k]</c> is the k-th handler, the pc AddF3Handler stored on its
+    /// BoundExceptionMatch; and §2023:14.9.28.3 SR8's out-of-line "under" (kb/Work PB434) and the 1985 segmentation range rules (kb/Work PB6007)
+    /// are asked once the whole space, handler paragraphs included, is bound, because a range anywhere in it may reach any
+    /// paragraph.</summary>
+    private (List<BoundParagraph> Bound, int HandlerBase) BindPcSpace(
+        Func<OoMethodScope, Scoped<OptionsModel>.RestoreScope?>? enterMethod)
+    {
+        var table = Ctx.Table;
+        var bound = new List<BoundParagraph>(table.Paragraphs.Count);
+        for (int i = 0; i < table.Paragraphs.Count; i++)
+        {
+            using var _ = Ctx.EnterMethodScope(table.ParaSections[i], table.ParaMethods[i], i);
+            using var methodState = table.ParaMethods[i] is { } method ? enterMethod?.Invoke(method) : null;
+            _inDebuggingSection = table.ParaSections[i] is { IsDebugging: true };
+            var sentences = new List<IReadOnlyList<BoundStatement>>();
+            foreach (var sentence in table.Paragraphs[i].Sentences)
+                sentences.Add(sentence.statement().Select(BindStatement).ToList());
+            int lastLine = table.Paragraphs[i].Sentences
+                .SelectMany(s => s.statement()).LastOrDefault() is { } last ? Ctx.SourceLine(last) : 0;
+            bound.Add(new BoundParagraph(table.Paragraphs[i].Cobol, sentences, lastLine));
+        }
+        int handlerBase = bound.Count;
+        bound.AddRange(table.F3Handlers);
+        Ctx.DecideBoundRangeRules(bound);
+        return (bound, handlerBase);
     }
 
     /// <summary>Stamp each method's contiguous Format-3 handler sub-range onto its <see cref="OoMethodBinding"/>
@@ -620,7 +622,7 @@ public sealed partial class StatementBinder(DataBinder data, ReferenceResolver r
     /// rather than the statement vanishing unrefused (kb/Work PB4771 review R1-1, R2-1). Pure: the probes report nothing.</summary>
     private bool NamesGatedMessageTag(Core.StatementContext s)
     {
-        if (ConstructRegistry.IsAvailable(Ctx.Edition.Edition, Constructs.UsageMessageTag2023)) return false;
+        if (!GateRefuses(Constructs.UsageMessageTag2023)) return false;
         // The statement's OWN nodes, in document order, on a stack of this method's own (kb/Work PB4302's walk): the tree under a nested statement,
         // which is asked on its own, is never touched.
         var pending = new Stack<IParseTree>();
@@ -674,21 +676,17 @@ public sealed partial class StatementBinder(DataBinder data, ReferenceResolver r
     /// an implementation "include the ENTER statement or not", ISO 2023 has no ENTER and GnuCOBOL refuses it (CLAUDE.md
     /// rule 1), and no language-name is "specified by the implementor" (§1985:VI.6.12.3 SR1), so every ENTER is refused by
     /// name rather than compiled to nothing, which ran a program as if the other-language routine had run.
-    /// <para>The ENTER statement's edition gate is asked HERE (the construct <c>enter-removed-2002</c>, kb/Work PB5538): the
-    /// statement is deleted from COBOL-2002 and the gate's error is the one report, so from 2002 the binder adds no COBOL7240
-    /// to it. Under <c>--permissive</c> the gate only warns, and the statement, which is not provided at any edition, still
-    /// draws the refusal.</para></summary>
-    private BoundRejected BindEnter(Core.EnterStatementContext enter)
-    {
-        const string where = "the ENTER statement";
-        bool gateRefuses = ConstructRegistry.GateErrorCodeAt(data.Edition.Edition, Constructs.EnterRemoved2002) is not null;
-        ConstructRegistry.Check(data.Edition.Edition, data.Edition.Sink, Constructs.EnterRemoved2002, where);
-        return gateRefuses
-            ? BoundRejected.Reported(data.Edition)
+    /// <para>The statement's edition gate (the construct <c>enter-removed-2002</c>) is asked where every statement gate is, on
+    /// recognition by the version-conformance pass (<c>VersionConformancePass.ParseArm.VisitEnterStatement</c>, kb/Work PB6231). The
+    /// statement is deleted from COBOL-2002, so from 2002 that gate's error is the one report and the binder binds the no-op (kb/Work
+    /// PB5538). Under <c>--permissive</c> the gate only warns, and the statement, which is not provided at any edition, still draws
+    /// the refusal.</para></summary>
+    private BoundStatement BindEnter(Core.EnterStatementContext enter) =>
+        GateRefuses(Constructs.EnterRemoved2002)
+            ? new BoundNop()
             : BoundRejected.Report(data.Edition, DiagnosticCatalog.EnterStatementNotProvided,
                 $"ENTER {enter.enterOperand().GetText().ToUpperInvariant()}: this implementation does not provide the ENTER "
                 + "statement (§1985:I.1.5.2.5.5 leaves it to the implementor; no language-name is specified, §1985:VI.6.12.3 SR1)");
-    }
 
     private BoundStatement BindStatementCore(Core.StatementContext s) => s switch
     {
@@ -770,7 +768,7 @@ public sealed partial class StatementBinder(DataBinder data, ReferenceResolver r
             + data.Edition.Edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:4.2.2") + "). Make the entry point a separate program, or a "
             + "nested program, and CALL it"),
         // ENTER language-name [routine-name] (X3.23-1985 Nucleus, deleted by ISO 2002 — 0902-gated >=2002 by the
-        // version-conformance pass, VCR Table 7 row 7.16): not provided at 85 (kb/Work PB5308), refused by name.
+        // version-conformance pass's parse arm, VCR Table 7 row 7.16; kb/Work PB6231): not provided at 85 (kb/Work PB5308), refused by name.
         _ when s.enterStatement() is { } enter => BindEnter(enter),
         // USE (ISO §2023:14.9.49.3 SR1 — kb/Work PB361). The ONE legal position, the first sentence of a declarative
         // section, is consumed by ProcedureTableBuilder.DeclCollectSection and never reaches this binder, so a USE
@@ -854,7 +852,16 @@ public sealed partial class StatementBinder(DataBinder data, ReferenceResolver r
     /// that edition a no-op, because the statement parses at EVERY edition (the union grammar, kb/Work PB374, PB3148) and the edition pass's COBOL0900 is the whole
     /// answer there, with no second diagnosis of operands the edition does not give a meaning.</summary>
     private BoundStatement BindIntroducedAt(string construct, Func<BoundStatement> bind) =>
-        ConstructRegistry.IsAvailable(Ctx.Edition.Edition, construct) ? bind() : new BoundNop();
+        GateRefuses(construct) ? new BoundNop() : bind();
+
+    /// <summary>⛔ THE STATEMENT BINDER READS A CONSTRUCT'S EDITION GATE, IT NEVER ASKS ONE (kb/Work PB6231; D7, DESIGN-version-conformance-pipeline.md:
+    /// <c>VersionConformancePass</c> is THE ONE edition gate): whether the gate of <paramref name="construct"/> reports an ERROR at this compilation,
+    /// read from the one verdict <see cref="ConstructRegistry.Check"/> reports (<see cref="ConstructRegistry.GateErrorCodeAt"/>), so the binder's
+    /// quiet branch and the pass's report cannot disagree. Where it does, that report is the whole answer and the binder adds no diagnostic of its
+    /// own: a facility statement below its introduction (<see cref="BindIntroducedAt"/>; a not-yet-introduced construct is an error on both axes),
+    /// ENTER from its removal (<see cref="BindEnter"/>; a removed construct only warns under <c>--permissive</c>, where the binder still refuses it)
+    /// and the message-tag operand screen (<see cref="NamesGatedMessageTag(Core.StatementContext)"/>).</summary>
+    private bool GateRefuses(string construct) => ConstructRegistry.GateErrorCodeAt(Ctx.Edition.Edition, construct) is not null;
 
     /// <summary>COMMIT / ROLLBACK (ISO §2023:14.9.7, §2023:14.9.36; kb/Work PB3338): §2023:14.9.7.3/§2023:14.9.36.3 SR1 rejects the
     /// statement in a RECURSIVE source element at bind (a function and a method are ALWAYS recursive, §2023:8.6.6), and the

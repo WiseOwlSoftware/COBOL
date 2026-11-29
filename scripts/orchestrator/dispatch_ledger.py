@@ -82,6 +82,49 @@ def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, A
     return new
 
 
+#: A ledger entry older than this is STALE (owner decision, kb/Work PB6357 item 2): no dispatch runs for a week (the
+#: implementer ceiling is hours), so an entry that old is a dispatch that never reported, and it holds nothing.
+STALE_DAYS = 7
+
+
+def prune_stale(coord_dir: pathlib.Path, now: float | None = None) -> list[dict[str, Any]]:
+    """Drop the dispatch-ledger entries older than STALE_DAYS (their `at`; an entry with no time is as old as time
+    itself) and return them, rewriting the ledger only when one went. The one expiry the ledger has: release_dispatch
+    stays the way to drop a dispatch that is younger (an aborted wave)."""
+    now = time.time() if now is None else now
+    groups = coord.ledger_groups(coord_dir)
+    old = [g for g in groups if now - (g["at"] if isinstance(g.get("at"), (int, float)) else 0.0) > STALE_DAYS * 86400]
+    if old:
+        coord.write_json(coord_dir / coord.DISPATCH_LEDGER, {"groups": [g for g in groups if g not in old]})
+    return old
+
+
+def in_flight_overlaps(coord_dir: pathlib.Path, wave: str, groups: Sequence[Mapping[str, Any]],
+                       reports: Sequence[Report], terminal: Callable[[str], bool]) -> list[str]:
+    """Why a dispatch may not be rendered (kb/Work PB6357 item 2, owner 2026-11-28: never two in-flight groups on one
+    file), as messages: each group of `groups` (`{"letter", "notes", "files"}`, a set of paths) is checked against every
+    OTHER live ledger entry still RUNNING: one no report answers (`answers`), whose notes are not all terminal, and of
+    another wave (a group of the wave being rendered is its own re-render, or the member-split sibling of an oversize
+    union, which check_practices.py holds to the same-member rule). A shared note or a shared file refuses; an entry a
+    report answered is finished work the new group continues (plan_wave joins it), never an overlap. Stale entries
+    (prune_stale) are no entry."""
+    out: list[str] = []
+    live = [e for e in coord.ledger_groups(coord_dir) if str(e["wave"]) != str(wave)
+            and not all(terminal(i) for i in e.get("notes", [])) and not any(answers(r, e) for r in reports)]
+    for g in groups:
+        notes, files = set(g.get("notes", [])), {f.replace(chr(92), "/") for f in g.get("files", [])}
+        for e in live:
+            shared_notes = sorted(i for i in notes & set(e.get("notes", [])) if not terminal(i))
+            shared_files = sorted(files & {f.replace(chr(92), "/") for f in e.get("files", [])})
+            if shared_notes or shared_files:
+                out.append(f"group {g['letter']} shares {', '.join(shared_notes + shared_files[:5])}"
+                           f"{' (+%d more files)' % (len(shared_files) - 5) if len(shared_files) > 5 else ''} with the "
+                           f"in-flight dispatch {ledger_slug(e)}: never two in-flight groups on one note or file "
+                           f"(kb/Work PB6357); wait for {ledger_slug(e)} to report, or release it (plan_wave.py --release "
+                           f"{ledger_slug(e)}) if it was aborted")
+    return out
+
+
 def held_by_dispatch(coord_dir: pathlib.Path, reports: list[Report], terminal: Callable[[str], bool]) -> dict[str, str]:
     """{open note: the dispatch holding it}: every note a dispatch-ledger group names (coord.ledger_groups, the entries
     inflight_file_sets reads as source 3) unless the note is terminal or the group is answered (`answers`: its own
@@ -118,7 +161,7 @@ def release_dispatch(coord_dir: pathlib.Path, selector: str) -> list[dict[str, A
 #: The partition's measurement (kb/Work PB3670 item 5): one JSON line per wave a plan dispatches, in the coordination
 #: directory, read by `--partition-summary`.
 PARTITION_MEASURE = "partition-measure.jsonl"
-COLLISION_WAIT = "same-member collision with in-flight work "
+COLLISION_WAIT = "same-file collision with in-flight work "
 
 
 def partition_record(wave: str, groups: Sequence[Group], waiting: Mapping[str, str],

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -66,6 +66,8 @@ public sealed class Intrinsic1989ModuleDriftTests
         string later = IntrinsicCitations.Clause(at85, "ABS", "§2023:15.7.3 r1");
         Assert.Contains("(targeting COBOL-85)", later);
         Assert.StartsWith("§2023:15.7.3 r1", later);
-        Assert.Equal("§2023:15.84.3 r1", IntrinsicCitations.Clause(EditionInfo.Of(2002), "SQRT", "§2023:15.84.3 r1"));
+        Assert.Equal("§2002:15.68.2 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2002), "SQRT", "§2023:15.84.3 AR1"));
+        Assert.Equal("§2014:15.78.2 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2014), "SQRT", "§2023:15.84.3 AR1"));
+        Assert.Equal("§2023:15.84.3 AR1", IntrinsicCitations.Clause(EditionInfo.Of(2023), "SQRT", "§2023:15.84.3 AR1"));
     }
 }

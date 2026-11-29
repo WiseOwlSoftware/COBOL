@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 /// <summary>
 /// ⛔ THE PUBLISHED RECORD STRUCT (DESIGN-external-repository §4.3, the host-type table's group rows; kb/Work PB2099): the
@@ -222,8 +224,14 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
             using (w.Block($"internal static bool __TryGet(string __s, StorageCell? __c, int __at, string __name, ref global::System.FormatException? __bad, out {name} __r)"))
             {
                 w.Line($"__r = new {name}();");
-                if (!BitLayout.IsBitItem(group))
-                    w.Line($"__r.__image = __s.Substring(__at / 8, {width});");
+                // The image is kept by every record that publishes AsImage or FromImage, nested ones included (each struct
+                // emits both, and __Land reads it): the positions no member covers (FILLER) keep the content read, whatever the
+                // usage (a USAGE BIT group keeps its FILLER bits, kb/Work PB6270, PB6371). A BIT group is placed in bits
+                // (ISO §2023:8.5.1.6.3), so it may start mid-byte: its image is its own bit window read from the parent's
+                // image and packed from bit zero, ceil(bits / 8) characters whose trailing bits are zero.
+                w.Line(BitLayout.IsBitItem(group)
+                    ? $"__r.__image = {RuntimeApi.BitsPack(RuntimeApi.BitsReadWindow("__s", "__at", $"{BitLayout.WidthBits(group)}"), $"{BitLayout.WidthBits(group)}")};"
+                    : $"__r.__image = __s.Substring(__at / 8, {width});");
                 w.Line("bool __ok = true;");
                 foreach (var m in members) EmitGet(root, group, m, w);
                 w.Line("return __ok;");

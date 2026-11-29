@@ -2,8 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -354,9 +355,9 @@ public sealed class FileControlKeyRuleDriftTests
         {
             // An ALTERNATE RECORD KEY operand carries a SUPPRESS WHEN literal-1 too, so the §2023:12.4.5.6.3 SR7 rows
             // render the operand they actually describe (kb/Work PB1072).
-            var op = new FileKeyOperand(rule.Role, "KEY", "K", item, default,
+            var op = new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2023),
                 SuppressWhen: new SuppressWhenOperand("ALL 'AB'", SuppressWhenForm.AllLiteral,
-                    WiseOwl.Cobol.Common.LiteralClass.Alphanumeric, "AB", null));
+                    WiseOwl.Cobol.Frontend.Common.LiteralClass.Alphanumeric, "AB", null));
             string message = rule.Message(file, op);
             Assert.Contains(rule.Citation, message);
             // …and as the second data-name-2 of a SOURCE phrase (kb/Work PB1099), the operand shape every rule stated
@@ -434,13 +435,13 @@ public sealed class FileControlKeyRuleDriftTests
                 Assert.True(inFormat, $"§1985:{rule.Clause} has no general format containing \"{rule.RuleText}\".");
                 var fmtFile = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
                 var fmtItem = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-                Assert.Contains(rule.Citation, rule.Message(fmtFile, new FileKeyOperand(rule.Role, "KEY", "K", fmtItem, default)));
+                Assert.Contains(rule.Citation, rule.Message(fmtFile, new FileKeyOperand(rule.Role, "KEY", "K", fmtItem, default, EditionInfo.Of(85))));
                 continue;
             }
             var m = Regex.Match(rule.RuleId, @"^1985-SR-(?<clause>[IVX]+\.[0-9.]+)-(?<n>\d+)$");
             Assert.True(m.Success, $"rule-id '{rule.RuleId}' is not the 1985 inventory's 1985-SR-<clause>-<n> (or 1985-FMT-<clause>-<key>) shape.");
             Assert.Equal(rule.Clause, m.Groups["clause"].Value);
-            // Chapter IV prints its subclause headings without the markdown marks the other chapters carry (4.3.8.2.3 Syntax Rules).
+            // Every 1985 subclause title is a markdown heading (e.g. "###### 4.3.8.2.3 Syntax Rules"); the leading marks are trimmed to compare the title text.
             string subsection = rule.Clause[(rule.Clause.IndexOf('.') + 1)..] + " Syntax Rules";
             string numbered = $"({m.Groups["n"].Value}) ";
             bool found = false;
@@ -455,7 +456,7 @@ public sealed class FileControlKeyRuleDriftTests
             Assert.DoesNotContain(Norm(rule.RuleText), text2023);
             var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default)));
+            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(85))));
         }
     }
 
@@ -484,7 +485,7 @@ public sealed class FileControlKeyRuleDriftTests
             Assert.True(found, $"§2002:{rule.Clause} has no numbered syntax rule {m.Groups["n"].Value} containing \"{rule.RuleText}\".");
             var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-            string message = rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default));
+            string message = rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2002)));
             Assert.Contains(rule.Citation, message);
             Assert.Contains("§2002:13.16.36.3 GR8", message);
         }
@@ -519,7 +520,7 @@ public sealed class FileControlKeyRuleDriftTests
             Assert.Same(from2023.Violated, rule.Violated);
             var file = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F" };
             var item = new DataItem { Level = 5, CobolName = "K", ClrName = "K" };
-            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default)));
+            Assert.Contains(rule.Citation, rule.Message(file, new FileKeyOperand(rule.Role, "KEY", "K", item, default, EditionInfo.Of(2014))));
         }
     }
 

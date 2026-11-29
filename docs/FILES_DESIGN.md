@@ -92,7 +92,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   SORT-MERGE AREA clause (§1985:XIII.2.4.3 SR2). SR10 stays the file-area format at every edition: §1985:XI.2.5.3 SR5c's
   "that SAME clause" is not read to take in SAME RECORD AREA, which the validated NIST program ST135A writes. One
   code, `COBOL2738`, names the rule in its message. The SORT and MERGE statements read the same model
-  (`SortBinder.ScreenSameClauses`, §2023:14.9.40.3 SR10 / §2023:14.9.24.3 SR11).
+  (`SortMergePhraseBinder.ScreenSameClauses`, §2023:14.9.40.3 SR10 / §2023:14.9.24.3 SR11).
 - `FileModel.AreaRecord` is the largest CHARACTER-window record (the first record only when every record is out of
   line); `FileModel.OutOfLineRecords` is every other out-of-line record of the file and of its SAME peers.
 - **READ / RETURN** go through ONE store, `SequentialIoEmitter.EmitRecordAreaStore`: the character half takes the
@@ -163,16 +163,16 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   an UNSTRUCTURED member then takes what is left beyond the fixed material and the later structured members' minimum.
 - **The implied RECORD clause** (§2023:13.18.43.4 GR5, implementor-defined) is Format 2 exactly when a record is
   variable-length (`FileModel.ImpliesVariableFormat`; `RecordSizeVaries` is the one question every registration
-  and `SortBinder.SortVaryingOf` ask). `MaxRecordSize` counts a dynamic-length item at its maximum size (GR8 b) —
+  and `SortMergePhraseBinder.SortVaryingOf` ask). `MaxRecordSize` counts a dynamic-length item at its maximum size (GR8 b) —
   the only variable-length member a record can hold, since COBOL1526 refuses a dynamic-capacity table under any
   FD / SD record (§2023:8.5.1.9.1 SR3; kb/Work PB1604); `FileModel.RecordMax` reaches the connector as `RecordMax`, the
   §2023:14.9.30.4 GR14/GR15 truncation bound, separately from the area width the image is padded to — an unlimited
   dynamic-length record must not size every READ's area buffer.
-- **SD records.** `SortBinder.SortRecordOf` admits a variable-length record whose extent composes.
+- **SD records.** `SortMergePhraseBinder.SortRecordOf` admits a variable-length record whose extent composes.
 - **A key that FOLLOWS a variable-length member** (kb/Work PB1025; CONFORMANCE.md §3 D-KWV) — a SORT/MERGE key or an
   indexed RECORD KEY / ALTERNATE RECORD KEY — has no fixed position in the contiguous image, so it is located PER
   RECORD. `RecordLayout.KeyWindowOf` is the ONE bind-time answer: the key's FIXED-run offset and its furthest reach
-  (every preceding member at its maximum), read by `SortBinder.SortAddFileKeys` (§2023:14.9.40.3 SR6g /
+  (every preceding member at its maximum), read by `SortMergePhraseBinder.SortAddFileKeys` (§2023:14.9.40.3 SR6g /
   §2023:14.9.24.3 SR4g, COBOL0874), the `FileControlKeyRules` rows for §2023:12.4.5.12.3 SR4 and §2023:12.4.5.6.3 SR5
   (COBOL0863) and `KeyedIoEmitter.KeyWindow`. At run time the record type's ONE `CobolContiguousLayout`
   (emitted beside `FromContiguousImage` as the static `__contiguous`, exposed through `__Contiguous`) serves both
@@ -213,7 +213,7 @@ PB1053).
 
 ### D7. The serialized record image of a MIXED-USAGE record (fixed-point BINARY/PACKED leaves beside string-stored leaves) is the generated `AsImage()`/`FromImage()` image — each such leaf contributes its TRUE BYTES (radix-2 two's complement or BCD, exactly `PicInfo.StorageWidth` of them), and a SORT/MERGE key over it is decoded from that byte window through the key leaf's own profile.
 
-**Rationale.** ISO §2023:13.18.60.4 GR4 (BINARY) and GR11 (PACKED-DECIMAL) make a numeric item's representation — including the algebraic sign — implementor-defined; `DESIGN.md` §14.4's total rule defines it ONCE for every byte boundary, and the record codec rides the same definition (singular-pattern: `IRecordCodec` for these records IS the generated pair — WRITE/RELEASE send `AsImage()`, READ/RETURN distribute via `FromImage()`; `SequentialIoEmitter.EmitImageInto`, `SortBinder.SortRecordOf`). **The SORT/MERGE consequence is load-bearing and is stated ONCE, in `DESIGN.md` §14.4 ("THE SORT/MERGE KEY CONSEQUENCE"); this decision does not restate it.** What D7 adds is the file-side half: the key's window is in record-image BYTES (`RecordLayout.KeyWindowOf`, length `DataItem.ByteWidth`, §2023:14.9.40.3 SR6e) because the image IS the bytes, so a key needs no width or offset translation (`ImageWidth` and `ByteWidth` are one fact, `ImageWidthIsStorageWidthTests`), and the descriptor carries the key LEAF (`BoundSortMergeKey.Item`) rather than a sign form of its own — there is no image-specific sign convention to carry, and the leaf's `SignKind` (a DISPLAY concern, `BinaryMinus` for a binary/packed leaf) is never consulted by `CobolSort`. The on-disk width of such a record is the sum of its leaves' storage widths, the form IBM / Micro Focus / GnuCOBOL write; a file written by a build before the V59 re-base carries the zoned digit form and is not readable (`DESIGN.md` §14.4 MIGRATION note). Float (COMP-1/2), COMP-5 and INDEX leaves are INSIDE the codec too (kb/Work PB164, R40): each has its storage image, and a record of any of them — group or elementary — round-trips through the record area by the one decode `ReceivingStore.StorageArea`, the inverse of `OperandText.AsStorageImage` (kb/Work PB1556). Proven by ST108A/ST127A/ST133A/ST134A + `MixedUsageRecordImageDifferentialTests` (SORT and MERGE keys in both directions over signed BINARY and PACKED leaves, the RELEASE/RETURN and WRITE/READ round trips, and the MERGE sequence-error path in both verdicts).
+**Rationale.** ISO §2023:13.18.60.4 GR4 (BINARY) and GR11 (PACKED-DECIMAL) make a numeric item's representation — including the algebraic sign — implementor-defined; `DESIGN.md` §14.4's total rule defines it ONCE for every byte boundary, and the record codec rides the same definition (singular-pattern: `IRecordCodec` for these records IS the generated pair — WRITE/RELEASE send `AsImage()`, READ/RETURN distribute via `FromImage()`; `SequentialIoEmitter.EmitImageInto`, `SortMergePhraseBinder.SortRecordOf`). **The SORT/MERGE consequence is load-bearing and is stated ONCE, in `DESIGN.md` §14.4 ("THE SORT/MERGE KEY CONSEQUENCE"); this decision does not restate it.** What D7 adds is the file-side half: the key's window is in record-image BYTES (`RecordLayout.KeyWindowOf`, length `DataItem.ByteWidth`, §2023:14.9.40.3 SR6e) because the image IS the bytes, so a key needs no width or offset translation (`ImageWidth` and `ByteWidth` are one fact, `ImageWidthIsStorageWidthTests`), and the descriptor carries the key LEAF (`BoundSortMergeKey.Item`) rather than a sign form of its own — there is no image-specific sign convention to carry, and the leaf's `SignKind` (a DISPLAY concern, `BinaryMinus` for a binary/packed leaf) is never consulted by `CobolSort`. The on-disk width of such a record is the sum of its leaves' storage widths, the form IBM / Micro Focus / GnuCOBOL write; a file written by a build before the V59 re-base carries the zoned digit form and is not readable (`DESIGN.md` §14.4 MIGRATION note). Float (COMP-1/2), COMP-5 and INDEX leaves are INSIDE the codec too (kb/Work PB164, R40): each has its storage image, and a record of any of them — group or elementary — round-trips through the record area by the one decode `ReceivingStore.StorageArea`, the inverse of `OperandText.AsStorageImage` (kb/Work PB1556). Proven by ST108A/ST127A/ST133A/ST134A + `MixedUsageRecordImageDifferentialTests` (SORT and MERGE keys in both directions over signed BINARY and PACKED leaves, the RELEASE/RETURN and WRITE/READ round trips, and the MERGE sequence-error path in both verdicts).
 
 **Rejected alternatives.** (1) A fixed-width ZONED DIGIT image per binary/packed leaf (`Pic.Digits` characters, trailing-overpunch sign — the form this decision carried before the V59 re-base): it contradicted the compiler's own pinned widths (`BYTE-LENGTH` and `LENGTH` of one group disagreed) and wrote a `PIC 9(4) COMP` to disk as the ASCII digits, a second representation beside the byte form every other boundary uses; full reasons in `DESIGN.md` §14.4's named losers. (2) A sign form of the key descriptor distinct from the leaf's profile (a retired `PicInfo` member carried it): with the image equal to the bytes there is nothing for it to differ from, and a second description of the same bytes is exactly how a key comes to sort by the wrong sign convention, silently. (3) Leading-separate-sign images (width = Digits+1 — would change `ImageWidth` and every offset computation).
 
@@ -1394,7 +1394,7 @@ description entry and its remedy is a different edit.
 **A rule with two obligations gets a row per arm, sharing one rule-id** (kb/Work PB743). §2023:12.4.5.12.3 SR2 and
 §2023:12.4.5.6.3 SR2 each join a CATEGORY and a LOCATION with the word "within"; PB699 screened the location half
 alone, so a `PIC 9(5)` prime key built an index on an operand the standard forbids, silently. The category arm
-reads `ItemCategory.IsAlphanumericOrNational` — the ONE §2023:8.5.2 category reader, shared with §2023:12.4.5.2 SR7's
+reads `ItemCategory.IsAlphanumericOrNational(item, edition)` — the ONE §2023:8.5.2 category reader (its edition axis admits a PIC A item at COBOL-2002 alone, §2002:8.5.2.1; kb/Work PB5871), shared with §2023:12.4.5.2 SR7's
 ASSIGN … USING screen — which admits an alphanumeric group item (§2023:13.18.29.4 GR3) and a national group and
 refuses alphabetic, numeric, edited, boolean and the PICTURE-less usages. The inventory row earns CONFORMS only
 when both rows are live, which is why PB699 recorded no verdict for either.
@@ -1894,7 +1894,7 @@ the programmer actually wrote (`the implicit MOVE of RELEASE … FROM to SRT-REC
   unit without it); **(4)** `MarkRefModStoreImage`; **(5)** visibility to the post-bind passes that walk
   `StatementChildren` (the CORRESPONDING and GOBACK moves are child statements). INITIALIZE's phrase carries
   `ValidityAskedByStatement`: §2023:14.9.20.3 SR4 asks the validity question once per REPLACING CATEGORY
-  (`InitializeBinder.CheckReplacingMoveValidity`) and the GR6a/GR6c senders are valid by construction, so the
+  (`ReplacingPhraseBinder.CheckReplacingMoveValidity`) and the GR6a/GR6c senders are valid by construction, so the
   per-receiver screens stay silent while (2)–(4) still run. Its edition half, §2023:14.9.25.3 SR5, is asked by
   `VersionConformancePass.GateInitialize` over `BoundInitialize.Replacing` through the same
   `FigurativeAssociation.GateSr5` rows `GateMove` asks (kb/Work PB879) — and the BY CONTENT activation arm asks them too,
@@ -2874,19 +2874,23 @@ rows; derive 85↔2002 gating from the 2002 standard / the ISO2023_CONFORMANCE_P
 - **READ PREVIOUS is not COBOL-85** (a 2002 introduction — §2002:F.2 item 109, kb/Work PB3965): rejected at 85 on
   EVERY organization (the gate is one parse arm, `VisitReadDirection`, in the VersionConformancePass; it used to be two arms and
   the sequential one did not carry it — kb/Work PB334). FLAG-14 flags every READ PREVIOUS (row 108).
-  ⚠ **The 2014→2023 after-OPEN change (row 29) is the INDEXED leg only.** Annex E.2 item 22 ("READ PREVIOUS
-  statement following an OPEN statement. Ensure that an at end condition occurs.") is INFORMATIVE and names the
-  rule it amended: §2023:14.9.30.4 GR21's indexed sub-rule d.3, which in the 2023 text reads "If no such record is
-  found or PREVIOUS is specified and the previous operation on the file was an OPEN statement, the at end
-  condition exists." The RELATIVE and SEQUENTIAL sub-rule blocks print rule b) unamended — "the first existing
-  record that is selected is made available, regardless of whether NEXT or PREVIOUS is specified" — so on those
-  two organizations the after-OPEN behaviour is **identical at 2002, 2014 and 2023** and the connector takes no
-  edition parameter for it. Both legs are now asserted at all three editions —
-  `conformance:{2002,2014,2023}/pb334_read_previous_sequential` (sequential) and
-  `conformance:{2002,2014,2023}/pb343_read_previous_relative` (relative, kb/Work PB343, which also removed the
-  carve-out from the legacy engine's `RelativeFileHandler`). The relative golden's SPARSE-file phase is what
-  makes rule b) falsifiable: with the lowest record at RRN 5, OPEN's indicator of 1 names an empty slot, so
-  PREVIOUS and NEXT can only name the same record if the rule ignores the direction.
+  ⚠ **The 2014→2023 after-OPEN change (row 29) reaches INDEXED and RELATIVE; SEQUENTIAL is unchanged.** Annex E.2 item 22
+  ("READ PREVIOUS statement following an OPEN statement. Ensure that an at end condition occurs.") is INFORMATIVE; the
+  INDEXED sub-rule d.3 of §2023:14.9.30.4 GR21 carries the at end sentence, "If no such record is found or PREVIOUS is
+  specified and the previous operation on the file was an OPEN statement, the at end condition exists." The RELATIVE
+  and SEQUENTIAL blocks print rule b) — "the first existing record that is selected is made available, regardless of
+  whether NEXT or PREVIOUS is specified" — so at 2023 PREVIOUS and NEXT after an OPEN name the same record on those two
+  organizations. Below 2023 the after-OPEN PREVIOUS is §2002:14.8.29.3 GR18c.2 (§2014:14.9.29.3 GR19c.2), "the first
+  existing record in the physical file whose record number or key value is less than or equal to the file position
+  indicator", and OPEN sets a sequential or relative file's indicator to 1 (§2002:14.8.26.3 GR12). SEQUENTIAL records
+  are numbered densely from 1, so record 1 answers at every edition (`pb334_read_previous_sequential`). A RELATIVE file
+  can be sparse: `RelativeConnector.SelectSequentialSlot` asks `DialectBehaviors.IsActive(
+  RelativeReadPreviousAfterOpenComparesFpi, Edition)` (VCR row 7.123, kb/Work PB5742) and below 2023 seeks the last
+  record at most the indicator, so a file whose lowest record is RRN 5 is at end ('10') for the PREVIOUS that follows
+  the OPEN, while a START's indicator names an existing record and PREVIOUS still returns it. Both legs are asserted —
+  `conformance:{2002,2014,2023}/pb334_read_previous_sequential` and
+  `conformance:{2002,2014,2023}/pb343_read_previous_relative` (kb/Work PB343, PB5742); the relative golden's SPARSE-file
+  phase (S1) is where the editions differ.
   ⚠ **The INDEXED leg IS gated, and the `<=2014` answer is the ordinary comparison, not the first record**
   (kb/Work PB344, corrected by kb/Work PB5639). `IndexedConnector.SelectSequentialRecord` asks
   `DialectBehaviors.IsActive(IndexedReadPreviousAfterOpenAtEnd, Edition)`: at 2023 a PREVIOUS immediately after an

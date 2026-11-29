@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Collation;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
-using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 /// <summary>
 /// ⛔ THE CONFIGURATION SLICE of ONE bound unit (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296
@@ -110,6 +110,11 @@ public sealed class ConfigurationSlice
     /// r25 is the picture-symbol default, not a competing string).</summary>
     internal HashSet<string> ExplicitCurrencyStrings { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The PICTURE SYMBOL literals (literal-8) this unit's own CURRENCY SIGN clauses wrote, for §2002:12.2.6.2 SR22's "No two
+    /// occurrences of literal-8 may be the same value" (kb/Work PB5707). Not inherited: SR22 counts occurrences in one source unit's
+    /// SPECIAL-NAMES paragraph, and a contained unit restating its container's clause is not a second occurrence there.</summary>
+    internal HashSet<char> PictureSymbolLiterals { get; } = new();
+
     /// <summary>True once a clause named '$' as literal-7 or literal-8 (r25 — the implied clause is then NOT added).</summary>
     internal bool DollarSpecified { get; set; }
 
@@ -127,11 +132,16 @@ public sealed class ConfigurationSlice
     /// <summary>The number of distinct explicitly specified currency strings (for the r3 diagnostic's text).</summary>
     public int ExplicitCurrencyStringCount => ExplicitCurrencyStrings.Count;
 
-    /// <summary>r25's implied clause: after the SPECIAL-NAMES walk, '$' → "$" joins the set unless a clause
-    /// specified '$' as literal-7 or literal-8. Idempotent (a re-walk cannot double it).</summary>
-    internal void FinalizeCurrencySigns()
+    /// <summary>After the SPECIAL-NAMES walk, '$' → "$" joins the set unless a clause specified '$' as literal-7 or literal-8.
+    /// From COBOL-2014 it joins as r25's implied clause, whose alphanumeric literal-7 SR28 asks of every use
+    /// (<see cref="CurrencyDefinition.ImpliedDollar"/>); at COBOL-2002 no such clause exists and it joins as the default currency
+    /// sign, with no literal-7 for SR24 to ask (<see cref="CurrencyDefinition.DefaultDollar"/>; kb/Work PB5614). The edge is the register's
+    /// (<see cref="DialectBehavior.ImpliedDollarCurrencyClause"/>). Idempotent (a re-walk cannot double it).</summary>
+    internal void FinalizeCurrencySigns(int dialectLevel)
     {
-        if (!DollarSpecified) DeclaredCurrencySigns.TryAdd('$', CurrencyDefinition.ImpliedDollar);
+        if (!DollarSpecified)
+            DeclaredCurrencySigns.TryAdd('$', DialectBehaviors.IsActive(DialectBehavior.ImpliedDollarCurrencyClause, dialectLevel)
+                ? CurrencyDefinition.ImpliedDollar : CurrencyDefinition.DefaultDollar);
     }
 
     /// <summary>True when SOURCE-COMPUTER declares WITH DEBUGGING MODE (the X3.23-1985 compile-time debug

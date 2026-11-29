@@ -1,16 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Communication;
-using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -129,11 +128,11 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         return new BoundCommunicationStatement(verb, cd, CommunicationAreaOf(cd)) { Path = path, Key = keyOperand };
     }
 
-    /// <summary>SR4's "defined as alphanumeric": a reference of category alphanumeric (<see cref="IsCommunicationAlphanumericArea(Place, EditionInfo)"/>), a nonnumeric literal
+    /// <summary>SR4's "defined as alphanumeric": a reference of category alphanumeric (<see cref="ItemCategory.IsAlphanumeric(Place, EditionInfo)"/>), a nonnumeric literal
     /// or an alphanumeric function. A figurative constant whose class only its receiver decides, and an operand already refused, are not asked again.</summary>
     private bool IsAlphanumericKey(BoundOperand key) => key switch
     {
-        BoundFieldOperand { Place: var place } => IsCommunicationAlphanumericArea(place, ctx.Edition.Edition),
+        BoundFieldOperand { Place: var place } => ItemCategory.IsAlphanumeric(place, ctx.Edition.Edition),
         BoundOperandError => true,
         _ => IntrinsicArgumentRules.ClassOf(key) is null or CobolClass.Alphanumeric,
     };
@@ -145,12 +144,12 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
             : BoundRejected.Reported(ctx.Edition);
 
     /// <summary>A.2.5: the RECEIVE statement. SR2: "Identifier-1 shall reference a data item of category alphanumeric", asked of the reference
-    /// (<see cref="IsCommunicationAlphanumericArea(Place, EditionInfo)"/>).</summary>
+    /// (<see cref="ItemCategory.IsAlphanumeric(Place, EditionInfo)"/>).</summary>
     internal BoundStatement BindReceive(Core.CommunicationReceiveStatementContext s)
     {
         var cd = ResolveCommunicationCd(s.cobolWord(), ReceiveRule);
         if (host.Expr.ResolveReceiving(s.receivingIdentifier()) is not { } into) return BoundRejected.Reported(ctx.Edition);
-        if (Prints2002 && !IsCommunicationAlphanumericArea(into, ctx.Edition.Edition))
+        if (Prints2002 && !ItemCategory.IsAlphanumeric(into, ctx.Edition.Edition))
             using (ctx.Edition.At(s.receivingIdentifier()))
                 ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"RECEIVE INTO {WrittenSource.Of(s.receivingIdentifier())}: the item is not of category alphanumeric; "
                     + "§2002:A.2.5.2 SR2: \"Identifier-1 shall reference a data item of category alphanumeric.\"");
@@ -166,27 +165,16 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
         };
     }
 
-    /// <summary>Whether a reference is alphanumeric for RECEIVE's identifier-1 and the KEY operand, asked of the REFERENCE (kb/Work PB5384): a reference-modified
-    /// operand is the unique data item it creates, whose category a numeric or numeric edited base rewrites to alphanumeric ("the categories numeric, numeric
-    /// edited, and alphanumeric edited are considered class and category alphanumeric", §1985:IV.4.3.8.4.4 GR5; §2023:8.4.3.3.4 GR6), read by the one reader of
-    /// that rule (<see cref="Table16Operand.Of(Place)"/>, whose rider keeps an alphabetic slice alphabetic). Any other reference is its item.
-    /// <para>At COBOL-2002 an alphabetic item stands as an alphanumeric one (<see cref="EditionInfo.AlphabeticIsAlphanumeric"/>,
-    /// §2002:8.5.2.1; kb/Work PB5615), so RECEIVE's identifier-1 may be PIC A there.</para></summary>
-    private static bool IsCommunicationAlphanumericArea(Place place, EditionInfo edition) => place is RefModPlace
-        ? Table16Operand.Of(place) is { Category: PicCategory.Alphanumeric } v && (!v.IsAlphabetic || edition.AlphabeticIsAlphanumeric)
-        : IsCommunicationAlphanumericArea(place.Item, edition);
-
-    private static bool IsCommunicationAlphanumericArea(DataItem item, EditionInfo edition) =>
-        item.IsGroup ? item.GroupUsage is GroupUsage.None
-        : item.Pic is { Category: PicCategory.Alphanumeric } pic && (!pic.IsAlphabetic || edition.AlphabeticIsAlphanumeric);
-
     /// <summary>A.2.6: the SEND statement.</summary>
     internal BoundStatement BindSend(Core.CommunicationSendStatementContext s)
     {
         var cd = ResolveCommunicationCd(s.cobolWord(), SendRule);
         BoundOperand? text = s.sendIdentifier() is { } written ? BindSendIdentifier(written) : null;
-        if (text is not null && IntrinsicArgumentRules.ClassOf(text) is not (null or CobolClass.Alphanumeric)
-            && !(ctx.Edition.Edition.AlphabeticIsAlphanumeric && IntrinsicArgumentRules.ClassOf(text) is CobolClass.Alphabetic))
+        // SR2 asks a CLASS (§2002:A.2.6.2 SR2), so the refined numeric-edited member is read through Table 2's class column: a display
+        // numeric-edited item is class alphanumeric (§2002:8.5.2), a national one class national (kb/Work PB5722).
+        CobolClass? sendClass = text is null ? null : IntrinsicArgumentRules.ClassOf(text) is { } sent ? IntrinsicArgumentRules.TableTwoClass(sent) : null;
+        if (sendClass is not (null or CobolClass.Alphanumeric)
+            && !(ctx.Edition.Edition.AlphabeticIsAlphanumeric && sendClass is CobolClass.Alphabetic))
         {
             using var at = ctx.Edition.At(s.sendIdentifier());
             if (Prints2002)
@@ -285,8 +273,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     }
 
     /// <summary>Whether a bound SEND operand is an integer data item whose description also meets <paramref name="describedAs"/>, judged from the operand as bound
-    /// (kb/Work PB5384). A data item asks the one integer classifier (<see cref="IntrinsicResultType.IsIntegerOperand(BoundOperand)"/>), which refuses an index data
-    /// item and a reference-modified item (an alphanumeric or national unique data item, §2023:8.4.3.3.4 GR6, §1985:IV.4.3.8.4.4 GR5); an inline method invocation
+    /// (kb/Work PB5384). A data item asks the one operand-class classifier of the identifier positions (<see cref="OperandClassScreen.IsIn"/>, kb/Work PB6384), which
+    /// refuses an index data item and a reference-modified item (an alphanumeric or national unique data item, §2023:8.4.3.3.4 GR6, §1985:IV.4.3.8.4.4 GR5); an inline method invocation
     /// is its temporary item, "with the same class, category, and content" as the method's returning item (§2002:8.4.2.4.3 GR1), so it is asked the same. A
     /// LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER is an integer special register, asked through its implicit description, whose size is the LINAGE page size's
     /// (§1985:VII.1.3.7). ⛔ AN INTRINSIC FUNCTION HAS A TYPE AND NO DESCRIPTION (kb/Work PB5603): its temporary item's "description and category are specified by the
@@ -297,7 +285,8 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     private static bool IsIntegerItem(BoundOperand? operand, Func<PicInfo, bool>? describedAs) => operand switch
     {
         BoundOperandError or null => true,
-        BoundFieldOperand { Place.Item.Pic: { } pic } field => IntrinsicResultType.IsIntegerOperand(field) && (describedAs?.Invoke(pic) ?? true),
+        BoundFieldOperand { Place: { Item.Pic: { } pic } place } =>
+            OperandClassScreen.IsIn(place, OperandClasses.IntegerItem) && (describedAs?.Invoke(pic) ?? true),
         // A folded function value (FUNCTION LENGTH of a fixed item) answers by its function's type, never its text (IsIntegerOperand).
         BoundNumericLiteral { FunctionValue: true } folded => describedAs is null && IntrinsicResultType.IsIntegerOperand(folded),
         // A constant-name of an integer value stands for integer-1 (§2023:13.10.3 SR2: "anywhere that a format specifies a

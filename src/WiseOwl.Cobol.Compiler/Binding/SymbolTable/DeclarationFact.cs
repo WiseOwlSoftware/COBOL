@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>What a name written where a data item is required is declared as, when no data item answers it
 /// (<see cref="SymbolTable.Declarations.OtherThanData"/>).</summary>
@@ -100,11 +100,13 @@ internal readonly record struct DeclarationFact(
     /// constant entry at all (ISO/IEC 1989:2002 introduced it).</summary>
     public string ClassPhrase(EditionInfo edition) => Kind switch
     {
+        DeclarationKind.ScreenEntry => "a SCREEN SECTION entry",
+        DeclarationKind.AlphabetName => "an alphabet-name (an ALPHABET clause of the SPECIAL-NAMES paragraph)",
         DeclarationKind.ConstantName => edition.Cite("a constant-name (a CONSTANT entry, which COBOL-85 does not define)",
             "a constant-name (a CONSTANT entry, ISO §2023:13.10)", y2002: "a constant-name (a CONSTANT entry, ISO §2002:13.9)",
             y2014: "a constant-name (a CONSTANT entry, ISO §2014:13.10)"),
         DeclarationKind.IndexName => "an index-name (an INDEXED BY phrase, "
-            + edition.CiteRule("§1985:VI.5.8", "§2023:13.18.38", y2002: "§2002:13.16.36.1", y2014: "§2014:13.18.38.1") + ")",
+            + edition.CiteRule("§1985:VI.5.8", "§2023:13.18.38", y2002: "§2002:13.16.36", y2014: "§2014:13.18.38") + ")",
         DeclarationKind.ConditionName => "a condition-name (a level-88 entry)",
         DeclarationKind.FileName => "a file-name (a file control entry, "
             + edition.CiteRule("§1985:VII.2.3", "§2023:12.4.5", y2002: "§2002:12.3.4", y2014: "§2014:12.4.4") + ")",

@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using DialectBehavior = WiseOwl.Cobol.Runtime.DialectBehavior;
@@ -120,6 +120,14 @@ public sealed partial class SpecialNamesBinder
             if (what is null)
                 value = new(k.Text, hex, k.Category is PicCategory.National ? LiteralClass.National : LiteralClass.Alphanumeric);
         }
+        // §2002:12.2.6.2 SR22 asks literal-8 an ALPHANUMERIC literal; the national form is §2014:12.3.6.2 SR26's (kb/Work PB5707).
+        if (value is { Class: LiteralClass.National } && op == CurrencyOperand.Literal8
+            && !DialectBehaviors.IsActive(DialectBehavior.CurrencyPictureSymbolLiteralAlphanumericAndUnique, Edition.DialectLevel))
+        {
+            Report($"CURRENCY SIGN {spelling}: {op.Name} shall be an alphanumeric literal consisting of a single character — this is a national literal "
+                + $"({EditionInfo.Designated("§2002:12.2.6.2 SR22")})");
+            // The symbol is still named: binding it keeps a later PIC U... from cascading behind the clause's one diagnostic (kb/Work PB1920).
+        }
         if (value is not null) return value;
         // At COBOL-85 a numeric literal-6 breaks GR11 ("The literal must be nonnumeric"); SR12 names only the figurative
         // constant (kb/Work PB4950).
@@ -174,6 +182,15 @@ public sealed partial class SpecialNamesBinder
             {
                 Edition.Error(DiagnosticCatalog.CurrencySignClauseForm, "CURRENCY SIGN: the PICTURE SYMBOL literal shall be a single "
                     + "character (ISO §2023:12.3.7.3 SR26)");
+                return;
+            }
+            // §2002:12.2.6.2 SR22: "No two occurrences of literal-8 may be the same value" — dropped from the 2014 text, whose SR21
+            // lets two clauses give the same symbol the identical string (kb/Work PB5707).
+            if (!Cfg.PictureSymbolLiterals.Add(literal8[0])
+                && !DialectBehaviors.IsActive(DialectBehavior.CurrencyPictureSymbolLiteralAlphanumericAndUnique, Edition.DialectLevel))
+            {
+                Edition.Error(DiagnosticCatalog.CurrencySymbolRule, $"CURRENCY SIGN: the PICTURE SYMBOL literal '{literal8[0]}' is already "
+                    + $"the literal-8 of an earlier clause ({EditionInfo.Designated("§2002:12.2.6.2 SR22")})");
                 return;
             }
             ValidateCurrencyChar(literal8[0], "PICTURE SYMBOL literal");   // r27 — same forbidden set as r22
@@ -255,7 +272,8 @@ public sealed partial class SpecialNamesBinder
         {
             Edition.Error(DiagnosticCatalog.CurrencySymbolRule, $"CURRENCY SIGN: the symbol '{symbol}' is already bound to "
                 + $"{(bound.LiteralClass is LiteralClass.National ? "national " : "")}\"{bound.Text}\" "
-                + $"(ISO §2023:12.3.7.3 SR21; SR28)");
+                // COBOL-2002 has no SR21; its uniqueness rule is literal-8's (§2002:12.2.6.2 SR22) beside SR24's class rule.
+                + $"({Edition.Edition.CiteRule("§2002:12.2.6.2 SR22; SR24", "§2023:12.3.7.3 SR21; SR28", y2002: "§2002:12.2.6.2 SR22; SR24", y2014: "§2014:12.3.6.2 SR21; SR28")})");
             return;
         }
         Cfg.DeclaredCurrencySigns[key] = defined;
@@ -355,13 +373,13 @@ internal sealed record CurrencySymbolExclusion(string UppercaseLetters, bool Eve
 /// of a PICTURE character-string and the exclusion list's letter test all ask it, so they cannot disagree. A COBOL basic
 /// letter folds by the Annex mapping at every edition (§2002:8.1.2.1 GR3). A character outside the repertoire folds by its
 /// invariant-culture upper case (the implementor's equivalence, DOC-A.1-43) from COBOL-2014, where the text lets the
-/// implementor specify the additional characters and their equivalence (§2014:12.3.6.2 SR20); below 2014 it is equivalent to
-/// no COBOL letter, so <c>ſ</c> (U+017F) is no <c>S</c> and stays the symbol it was written as.</summary>
+/// implementor specify the additional characters and their equivalence (§2014:12.3.6.2 SR20). Below 2014 the text grants no
+/// such equivalence, so a character outside the repertoire is equivalent to no other character and stays the symbol it was
+/// written as: <c>ſ</c> (U+017F) is no <c>S</c>, and <c>é</c> is no <c>É</c> (1985: "All other lowercase letters are not
+/// equivalent to their corresponding uppercase representations", §1985:VI.5.9.3 SR3; 2002 has no counterpart of 2014's SR20;
+/// kb/Work PB6130, PB6162).</summary>
 internal static class CurrencySymbolEquivalence
 {
-    internal static char Fold(char c, int dialectLevel)
-    {
-        char upper = char.ToUpperInvariant(c);
-        return dialectLevel < 2014 && !char.IsAscii(c) && char.IsAscii(upper) ? c : upper;
-    }
+    internal static char Fold(char c, int dialectLevel) =>
+        dialectLevel < 2014 && !char.IsAscii(c) ? c : char.ToUpperInvariant(c);
 }

@@ -1,15 +1,17 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
 /// <summary>
 /// The EC exception-condition slice of the Roslyn backend (ISO/IEC 1989:2023 §2023:14.6.13;
@@ -521,9 +523,12 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // §2023:14.9.18.4 GR6 — a GOBACK executed within the RANGE of one of THIS program's GLOBAL declaratives
         // (kb/Work PB409). Before this row the name was a catalog entry with no raise site and no gate, so
         // `>>TURN EC-FLOW-GLOBAL-GOBACK CHECKING ON` was accepted and wired nothing — a green compile that read
-        // as support. Its Table 13 neighbour EC-FLOW-GLOBAL-EXIT has no row because the standard states no
-        // general rule that SETS it (see ExceptionEngine.FlowGlobalGobackError).
+        // as support.
         ("EC-FLOW-GLOBAL-GOBACK", "FlowGlobalGobackChecking"),  // §2023:14.9.18.4 GR6 — GOBACK in a global declarative's range
+        // §2002:14.8.13.3 GR2 / §2014:14.9.13.3 GR2 — an EXIT PROGRAM, EXIT FUNCTION or EXIT METHOD executed within the range
+        // of a global declarative of the same element. A row at EVERY edition is harmless: from 2023 no statement declares the
+        // name (§2023 states no rule that sets it, DialectBehavior.FlowGlobalExitIsNeverSet), so no gate ever reads it.
+        ("EC-FLOW-GLOBAL-EXIT", "FlowGlobalExitChecking"),
         // The sort-merge flow conditions (kb/Work PB349). Before these rows the three names were catalog entries
         // with no gate, no flag and no raise site, so `>>TURN EC-FLOW-RELEASE CHECKING ON` compiled clean and
         // wired nothing. Each rides a flag CobolSort's statement entry consults against the store's phase.
@@ -589,11 +594,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// activating and activated" (§2023:14.8.4.1 for the EC-EXTERNAL trio, §2023:14.9.23.4 GR7c for EC-OO-UNIVERSAL), so the
     /// flag is read by an ACTIVATION BOUNDARY — <c>ExceptionEngine.ExternalActivatingMask</c> at the CALL boundary and
     /// a method prologue, a generated <c>__CobolInvoke</c> — and never by an <c>ExceptionEngine …Error</c> helper.
-    /// Derived from <see cref="Binding.Procedure.EcBinder.ExternalNames"/> so a fourth checkable EC-EXTERNAL name
+    /// Derived from <see cref="Binding.Procedure.Verbs.EcBinder.ExternalNames"/> so a fourth checkable EC-EXTERNAL name
     /// joins by construction; <c>ExceptionRaiseHelperDriftTests</c> exempts exactly these from the helper census and
     /// asserts the EC-EXTERNAL flags' boundary reader instead (kb/Work PB1138).</summary>
     internal static readonly IReadOnlySet<string> ActivatingHalfGates =
-        new HashSet<string>([.. Binding.Procedure.EcBinder.ExternalNames, "EC-OO-UNIVERSAL"], StringComparer.Ordinal);
+        new HashSet<string>([.. Binding.Procedure.Verbs.EcBinder.ExternalNames, "EC-OO-UNIVERSAL"], StringComparer.Ordinal);
 
     /// <summary>The inner EC dispatch of a checked statement: the fatal ambient gates enabled at it (with USE F3
     /// dispatch on the raise) or, when none is enabled, a plain statement emission. Wrapped by
@@ -673,10 +678,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 w.Line($"// RAISE {r.EcName}: checking not enabled — nonfatal, continues as if not raised (ISO §2023:14.6.13.1.4)");
                 return false;
             }
-            // A FATAL exception-name raised with checking off is the §2023:14.6.13.1.3 #8 implementor choice —
-            // this implementation terminates loudly (the §1.4 doctrine; recorded in the deep-dive).
-            w.Line($"throw new CobolFatalException({CsLiteral(r.EcName)}, \"raised by RAISE with checking not enabled "
-                + "(ISO 14.6.13.1.3 #8 - implementor-defined; this implementation terminates)\");");
+            // A FATAL exception-name raised with checking off is the §2023:14.6.13.1.3 GR8 implementor choice — this
+            // implementation terminates loudly (the §1.4 doctrine; recorded in the deep-dive). Nothing is raised
+            // (§2023:14.6.13.1.1), so the stop is the runtime's one unchecked abort, which names no condition an enclosing
+            // or activating statement guard could select (kb/Work PB6298 review R1-1).
+            w.Line($"throw ExceptionState.RaiseNotEnabled({CsLiteral(r.EcName)});   // checking not enabled: no condition is raised (ISO §2023:14.6.13.1.1)");
             return true;
         }
         string stmt = r.WithLocation ? "\"RAISE\"" : "null";
@@ -829,32 +835,19 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     {
         using (w.Block($"{MemberMod(asLocal)}int __EcDispatch(string __ec, string __f)"))
         {
-            void Tier(string comment, Func<string, Binding.Model.FileModel?, int, string?> condition)
+            // The tiers in GR3's order, source order within each; the tier is the bound entry's and the test is the one
+            // renderer's that the PERFORM Format-3 WHEN matcher shares (§2023:14.9.28.4 GR17; kb/Work PB2723).
+            foreach (var tier in Enum.GetValues<ExceptionSelectionTier>())
             {
                 bool any = false;
                 for (int i = 0; i < decls.Count; i++)
-                {
-                    foreach (var (ec, file) in decls[i].EcEntries ?? [])
-                        if (condition(ec, file, i) is { } cond)
+                    foreach (var entry in decls[i].EcEntries ?? [])
+                        if (entry.Tier == tier)
                         {
-                            if (!any) { w.Line(comment); any = true; }
-                            w.Line($"if ({cond}) return {dispatch.RunUseCall(i, decls[i].Range)};");
+                            if (!any) { w.Line(ExceptionSelectionEmitter.Banner(tier)); any = true; }
+                            w.Line($"if ({ExceptionSelectionEmitter.Test(entry)}) return {dispatch.RunUseCall(i, decls[i].Range)};");
                         }
-                }
             }
-            bool L3(string ec) => ExceptionCatalog.TryGet(ec, out var i) && i.Level == 3;
-            bool L2(string ec) => ExceptionCatalog.TryGet(ec, out var i) && i.Level == 2;
-
-            Tier("// GR3c — file-scoped level-3 entries", (ec, f, i) =>
-                f is not null && L3(ec) ? $"__f == {FileKeyExpr(f)} && __ec == {CsLiteral(ec)}" : null);
-            Tier("// GR3d — file-scoped level-2 entries", (ec, f, i) =>
-                f is not null && L2(ec) ? $"__f == {FileKeyExpr(f)} && ExceptionCatalog.UnderLevel2(__ec, {CsLiteral(ec)})" : null);
-            Tier("// GR3e — level-3 entries", (ec, f, i) =>
-                f is null && L3(ec) ? $"__ec == {CsLiteral(ec)}" : null);
-            Tier("// GR3f — level-2 entries", (ec, f, i) =>
-                f is null && L2(ec) ? $"ExceptionCatalog.UnderLevel2(__ec, {CsLiteral(ec)})" : null);
-            Tier("// GR3g — the level-1 EC-ALL entry", (ec, f, i) =>
-                f is null && CobolNames.Same(ec, ExceptionCatalog.EcAll) ? "true" : null);
             w.Line("return DispatchResult.NoHandler;   // no qualifying declarative (GR3g tail)");
         }
         w.Line();
@@ -995,10 +988,8 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             }
             if (ecState.UnitHasF3Perform)
             {
-                w.Line("bool __wh = false;");
-                w.Line("__sel = ExceptionState.RunTopFrame(__ec!, __f, out __wh);   // GR17 — a matching WHEN preempts the USE declaratives");
-                w.Line("if (!__wh) __sel = DispatchResult.NoHandler;   // no WHEN matched → fall to the USE tiers below");
-                using (w.Block("if (!__wh)")) EmitUseTiers();
+                w.Line("__sel = __en ? ExceptionState.RunTopFrame(__ec!, __f) : DispatchResult.NoHandler;   // GR17 — a matching WHEN preempts the USE declaratives; a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), so no WHEN sees it");
+                using (w.Block("if (__sel == DispatchResult.NoHandler)   // no WHEN matched → the USE tiers")) EmitUseTiers();
             }
             else EmitUseTiers();
             w.Line("if (DispatchResult.SuppressesFatal(__sel)) return __sel;   // RESUME redirected/suppressed (§2023:14.9.33)");
@@ -1054,9 +1045,13 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     {
         using (w.Block($"{MemberMod(asLocal)}int __EcPerform(string __ec, string __f)"))
         {
-            w.Line("int __a = ExceptionState.RunTopFrame(__ec, __f.Length == 0 ? null : __f, out bool __h);");
-            w.Line($"return __h ? __a : {(ecState.UnitHasF3 ? "__EcDispatch(__ec, __f)" : "DispatchResult.NoHandler")};   "
-                + "// GR17/18 win over USE; else the USE tiers / NoHandler");
+            if (ecState.UnitHasF3)
+            {
+                w.Line("int __a = ExceptionState.RunTopFrame(__ec, __f.Length == 0 ? null : __f);");
+                w.Line("return __a != DispatchResult.NoHandler ? __a : __EcDispatch(__ec, __f);   // GR17/18 win over USE; else the USE tiers");
+            }
+            else
+                w.Line("return ExceptionState.RunTopFrame(__ec, __f.Length == 0 ? null : __f);   // GR17/18; no USE Format 3: NoHandler is the answer");
         }
         w.Line();
     }
@@ -1069,7 +1064,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// whose cross-reference to the RAISE clause is the standard's misprint for GR20, which names "General rules 17, 18, and 19";
     /// docs/CONFORMANCE.md §3, kb/Work PB438) - the composer returns <c>Normal</c> and the raise site's guard continues
     /// after the raiser (nonfatal) or terminates (fatal), whichever handler ran.</summary>
-    public void EmitRunF3(CodeWriter w, bool asLocal)
+    public static void EmitRunF3(CodeWriter w, bool asLocal)
     {
         using (w.Block($"{MemberMod(asLocal)}int __RunF3(int __u, int __pc, int __cu, int __cpc)"))
         {

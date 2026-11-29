@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.MSBuild;
 
 namespace WiseOwl.Cobol.Tools.ArchCensus;
@@ -10,7 +11,6 @@ internal sealed class LoadedSolution : IDisposable
 {
     public const string CensusRole = "census";
     public const string ReaderRole = "reader";
-    public const string ExcludedRole = "excluded";
 
     // The workspace outlives the load: SymbolFinder's confirmation queries run against its solution afterwards.
     private readonly MSBuildWorkspace workspace;
@@ -80,11 +80,6 @@ internal sealed class LoadedSolution : IDisposable
         foreach (Project project in solution.Projects.OrderBy(p => p.Name, StringComparer.Ordinal))
         {
             string role = roles[project.Name];
-            if (role == ExcludedRole)
-            {
-                continue;
-            }
-
             Compilation compilation = await project.GetCompilationAsync()
                 ?? throw new CensusRefusal($"{project.Name}: the workspace produced no compilation");
             var errors = compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Take(5).ToList();
@@ -92,6 +87,15 @@ internal sealed class LoadedSolution : IDisposable
             {
                 throw new CensusRefusal($"{project.Name} does not compile in the workspace (build the solution first):\n  "
                                         + string.Join("\n  ", errors));
+            }
+
+            // An analyzer reference the workspace could not resolve (its assembly not built at the configuration the
+            // reference pins) would drop a source generator's types silently and crash SymbolFinder later; refuse it here.
+            var unresolved = project.AnalyzerReferences.OfType<UnresolvedAnalyzerReference>().Select(r => r.FullPath).ToList();
+            if (unresolved.Count > 0)
+            {
+                throw new CensusRefusal($"{project.Name} has an analyzer reference the workspace could not resolve (build it "
+                                        + "at the configuration its reference pins):\n  " + string.Join("\n  ", unresolved));
             }
 
             string projectDir = Path.GetDirectoryName(project.FilePath!)!;
@@ -123,7 +127,6 @@ internal sealed class LoadedSolution : IDisposable
     {
         var named = scope.Census.Select(n => (Name: n, Role: CensusRole))
             .Concat(scope.Readers.Select(n => (Name: n, Role: ReaderRole)))
-            .Concat(scope.Excluded.Select(n => (Name: n, Role: ExcludedRole)))
             .ToList();
         var twice = named.GroupBy(x => x.Name).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         var inSolution = solution.Projects.Select(p => p.Name).ToHashSet(StringComparer.Ordinal);

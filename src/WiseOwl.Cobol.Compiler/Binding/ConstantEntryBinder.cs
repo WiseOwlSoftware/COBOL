@@ -2,20 +2,19 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// THE CONSTANT-ENTRY BINDER of one unit (kb/Work PB2358; ISO/IEC 1989:2023 §2023:13.10 constant entry + §2023:13.18.15 CONSTANT
@@ -293,7 +292,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         Core.ConstantEntryBodyContext body, string name, int entryLine, string where, bool demanded, out bool waits)
     {
         waits = false;
-        bool isGlobal = body.GLOBAL() is not null;
+        bool isGlobal = body.globalClause() is not null;
         if (body.cobolWord() is { } variable)   // FROM compilation-variable-name-1 (§2023:13.10.2)
             return BindConstantFrom(name, isGlobal, variable, entryLine, where);
         var cv = body.constantValue();
@@ -433,12 +432,9 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// (<see cref="BindConstantStringLiteral"/>), the pre-bind reader (<c>SymbolTable.IdentifyConstantBeforeBind</c>) and the AS-phrase
     /// screen (<see cref="ExternalizedName"/>), whose literal and constant-name operands therefore decode alike.</summary>
     internal static ConcatFolder.Folded LiteralTokenValue(Core.NonNumericLiteralContext nn, string where) =>
-        // ⛔ EVERY alternative is named: a new nonNumericLiteral arm fails loudly here instead of being decoded as the
-        // last one listed.
-        nn.STRINGLIT() is { } s ? new(PicCategory.Alphanumeric, CobolLiteral.Decode(s.GetText()))
-        : nn.HEXLIT() is { } x ? new(PicCategory.Alphanumeric, CobolLiteral.DecodeHex(x.GetText()))
-        : nn.NATLIT() is { } nat ? new(PicCategory.National, CobolLiteral.Decode(nat.GetText()))
-        : nn.BOOLLIT() is { } b ? new ConcatFolder.Folded(PicCategory.Boolean, CobolLiteral.Decode(b.GetText()))
+        // ⛔ The quoted literal is read by the one QuotedLiteral reader (kb/Work PB2725); any other nonNumericLiteral arm
+        // fails loudly here instead of being decoded as a literal.
+        QuotedLiteral.In(nn) is { } literal ? ConcatFolder.Folded.Of(literal)
         : throw new InvalidOperationException($"{where}: nonNumericLiteral alternative '{WrittenSource.Of(nn)}' has no "
             + "decoding — the grammar rule grew an arm this decoder does not read");
 
@@ -547,7 +543,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 + $"{operand} (ISO §2023:13.10.2), a data-name, and a data-name is not reference-modified");
             return null;
         }
-        var resolver = new ReferenceResolver(owner);
+        var resolver = new ReferenceResolver(owner, site: null);
         int subscripts = 0;   // the subscripts as written — §2023:8.4.2.3.3 SR2/SR3/SR5's operand, screened below
         if (w.SubscriptGroup is { } sub)
         {
@@ -563,11 +559,15 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             // specifies a literal of the class and category of constant-name-1" — GR1/GR3 make it that integer
             // literal — so `LENGTH OF E (KI)` with `01 KI CONSTANT AS 2` is a literal subscript (kb/Work PB1232; the
             // procedure-division twin is SubscriptBinder.ResolveSubscriptName's constant arm).
+            // §2002:13.9.2 has no such rule (SR3 says only "Data-name-1 and data-name-2 may be qualified"): at 2002 the subscripts
+            // are ordinary ones (§2002:8.4.1.2.2), read below by the one subscript reading, and the FORM screen does not apply
+            // (kb/Work PB5709; DialectBehavior.ConstantLengthSubscriptsAreLiterals).
             var toks = new List<Antlr4.Runtime.IToken>();
             SubscriptBinder.CollectLeafTokens(sub, toks);
             // GROUPING-PAREN-ONLY beside the list's own REF_ parens: a nested paren inside the list is a group (no
             // FNARG_ paren can occur without a FUNCTION, which is no literal).
-            if (toks.Any(t => t.Type is not (Core.INTEGERLIT or Core.REF_LPAREN or Core.REF_RPAREN
+            if (LiteralSubscriptsRequired
+                && toks.Any(t => t.Type is not (Core.INTEGERLIT or Core.REF_LPAREN or Core.REF_RPAREN
                     or Core.LPAREN or Core.RPAREN or Core.FNARG_SEPARATOR or Core.COMMA)
                 && !(SubscriptBinder.IsNameToken(t) && IsIntegerConstant(t))))
             {
@@ -585,7 +585,92 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         // subscript ("All subscripts of data-name-1 and data-name-2 shall be literals"); whether one may be
         // written at all, and how many, is §2023:8.4.2.3.3's, and a constant entry is not among SR5's seven
         // exemptions. `CONSTANT AS LENGTH OF PLAIN (1)` over a non-table item compiled and yielded 7.
-        if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
+        // From 2014 the subscripts are literals (SR3), so they are only counted; at 2002 they are ordinary subscripts and the one
+        // reading (names, index-names, association, arity) takes them (kb/Work PB5709).
+        if (LiteralSubscriptsRequired || w.SubscriptGroup is null)
+        {
+            if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
+        }
+        else if (resolver.Subscripts.ReadSubscripts(dref, item, w.SubscriptGroup, out _) is { } unread)
+        {
+            // A Reported answer has its diagnostic. A Deferred one is a position this data-division resolver has no statement to
+            // evaluate (a function-identifier, a decimal literal, a non-integer constant-name): §2002:8.4.1.2.2 writes the
+            // subscript as an arithmetic expression with no literal rule, GR1b makes a non-integer value a RUN-TIME condition,
+            // and the length never depends on the value (§2002:13.9.3 GR5/GR6), so it is accepted and only its count was read
+            // (kb/Work PB5709, review R1-1).
+            if (unread.Outcome is not RefOutcome.Deferred) return null;
+            // Every written name must still answer: an undefined one is reported here, inside a function argument too (nothing binds
+            // a constant entry's subscript again, so no later pass would see it), and a constant-name must be numeric (§2002:8.8.1:
+            // an arithmetic expression's operands reference numeric data items or are numeric literals; the procedure division
+            // refuses the same subscript COBOL0844). The word after FUNCTION is the function's own name, not an operand.
+            var written2 = new List<Antlr4.Runtime.IToken>();
+            SubscriptBinder.CollectLeafTokens(w.SubscriptGroup, written2);
+            // The category test holds the operands outside a function argument list; a name inside one is tested by the called
+            // function's OWN argument rule (§2002:15.39.2 AR1 admits an alphanumeric argument for LENGTH, §2002:15.34.2 AR1
+            // requires class numeric for INTEGER), and a function whose result is not numeric is no subscript operand
+            // (§2002:8.8.1). `frames` is the paren nesting: a function's argument list (with the argument ordinal), a
+            // reference-subscript list, or a grouping paren, which takes its enclosing frame's meaning (kb/Work PB6174).
+            var frames = new Stack<SubscriptFrame>();
+            for (int i = 0; i < written2.Count; i++)
+            {
+                var t = written2[i];
+                switch (t.Type)
+                {
+                    case Core.FNARG_LPAREN:
+                        var enclosing = frames.Count != 0 ? frames.Peek().Function : null;
+                        string? called = i >= 2 && written2[i - 2].Type is Core.FUNCTION ? written2[i - 1].Text.ToUpperInvariant() : null;
+                        frames.Push(new SubscriptFrame(called, Own: true, TopLevel: enclosing is null));
+                        if (called is not null && enclosing is null && FunctionResultIsNotNumeric(called))
+                        {
+                            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': FUNCTION "
+                                + $"{called} returns a non-numeric value, and a subscript is an arithmetic expression whose operands "
+                                + "are numeric (ISO §2002:8.4.1.2.2, §2002:8.8.1)");
+                            return null;
+                        }
+                        continue;
+                    case Core.REF_LPAREN: frames.Push(new SubscriptFrame(null, Own: true)); continue;
+                    case Core.LPAREN:
+                        frames.Push(frames.Count != 0 ? frames.Peek() with { Own = false } : new SubscriptFrame(null, Own: false));
+                        continue;
+                    case Core.FNARG_RPAREN or Core.REF_RPAREN or Core.RPAREN: if (frames.Count != 0) frames.Pop(); continue;
+                    case Core.FNARG_SEPARATOR or Core.COMMA:
+                        if (frames.Count != 0 && frames.Peek() is { Own: true, Function: not null }) frames.Push(frames.Pop().NextArgument());
+                        continue;
+                }
+                string? function = frames.Count != 0 ? frames.Peek().Function : null;
+                int argument = frames.Count != 0 ? frames.Peek().Argument : 0;
+                bool topLevel = frames.Count != 0 && frames.Peek().TopLevel;
+                if (!SubscriptBinder.IsNameToken(t) || (i > 0 && written2[i - 1].Type is Core.FUNCTION)) continue;
+                var head = new WrittenQualifiedName(t, []);
+                if (owner.Symbols.IdentifyDataName(head, report: false).Count != 0
+                    || resolver.Names.ResolveIndexName(head, t).Outcome is not IndexRefOutcome.NotAnIndexName)
+                    continue;
+                var constant = owner.Symbols.Identify(WrittenWord.Of(t), NameClass.Constant, report: false)?.Symbol as ConstantDef;
+                if (constant is null)
+                    owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the subscript "
+                        + $"'{t.Text}' names no data item, index-name or constant-name (subscripting, ISO §2002:8.4.1.2.2)");
+                else if (function is not null)
+                {
+                    if (IntrinsicArgumentRules.ConstantArgumentClause(function, argument, constant.Category, owner.Edition.Edition)
+                        is { } clause)
+                        owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the argument "
+                            + $"constant-name '{t.Text}' is not of a class FUNCTION {function} admits ({clause})");
+                    else if (topLevel && constant.Category != PicCategory.Numeric && IntrinsicCatalog.TryGet(function, out var decided)
+                        && decided.Result is IntrinsicResultRule.FollowsUniformArguments)
+                        owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': FUNCTION "
+                            + $"{function} of the non-numeric constant-name '{t.Text}' returns a non-numeric value, and a subscript is "
+                            + "an arithmetic expression whose operands are numeric (ISO §2002:8.4.1.2.2, §2002:8.8.1)");
+                    else continue;
+                }
+                else if (constant.Category != PicCategory.Numeric)
+                    owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the subscript "
+                        + $"constant-name '{t.Text}' is not numeric, and a subscript is an arithmetic expression whose operands are "
+                        + "numeric (ISO §2002:8.4.1.2.2, §2002:8.8.1)");
+                else continue;
+                return null;
+            }
+            if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
+        }
         // §2023:13.10.4 GR5/GR6 measure the item AS DESCRIBED — its implied PICTURE, TYPE / SAME AS composition, group USAGE
         // and group SIGN applied — and the pipeline that applies them has not run yet (kb/Work PB2465): the operand's
         // description is completed now, by the same passes, before anything below reads it.
@@ -626,6 +711,24 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         string text = width.ToString(CultureInfo.InvariantCulture);
         return new ConstantDef(name, PicCategory.Numeric, text, text, isGlobal, text, spec, WrittenLiteral: null);
     }
+
+    /// <summary>One paren of a constant entry's subscript list as <c>BindConstantLength</c> reads it: the function whose
+    /// argument list it opens (null for a reference-subscript list), whether the paren is the frame's own (a grouping paren
+    /// takes its enclosing frame's meaning and counts no separators), and the ordinal of the argument being read
+    /// (kb/Work PB6174).</summary>
+    private readonly record struct SubscriptFrame(string? Function, bool Own, int Argument = 0, bool TopLevel = false)
+    {
+        public SubscriptFrame NextArgument() => this with { Argument = Argument + 1 };
+    }
+
+    /// <summary>Does <paramref name="function"/>, written as a subscript operand, return a non-numeric value (§2002:8.8.1: an
+    /// arithmetic expression's operands are numeric)? The catalog's §15.x.1 result type decides: a string or boolean row is
+    /// not numeric. A function whose type follows its arguments (MAX, MIN) is judged at its constant-name argument.</summary>
+    private static bool FunctionResultIsNotNumeric(string function) =>
+        IntrinsicCatalog.TryGet(function, out var sig)
+        && sig.Result is IntrinsicResultRule.Fixed or IntrinsicResultRule.FollowsArgument1 or IntrinsicResultRule.FollowsConcatArguments
+            or IntrinsicResultRule.FollowsDestinationFormat
+        && sig.Type is IntrinsicType.Alphanumeric or IntrinsicType.National or IntrinsicType.Boolean;
 
     /// <summary>The data item a length phrase's operand names (kb/Work PB1231). No clause of §2023:13.10 orders a constant
     /// entry after the item it measures, and §2023:13.10.3 SR4 — "The length of data-name-1 or data-name-2 shall not be
@@ -776,17 +879,17 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// that a format specifies a literal of the class and category of constant-name-1"; §2023:13.10.4 GR1/GR3 — "as if
     /// literal-1 … were written where constant-name-1 is written"). Because the constant stands for the literal, the
     /// substituted value meets what the WRITTEN literal meets: §2023:5.5 SR1's "unsigned and nonzero unless otherwise
-    /// specified in the associated rules" (the clause's own exception, <see cref="WiseOwl.Cobol.Validation.IntegerOperandRules.Classify"/>)
+    /// specified in the associated rules" (the clause's own exception, <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.Classify"/>)
     /// and the host limit (COBOL2427, which <c>IntegerOperandPass</c> raises for a literal pre-bind and which a
     /// constant can only meet here, where its value is known). Null (reported) for a non-integer, a negative or zero-
     /// where-nonzero, an over-limit or an unknown constant-name.</summary>
     /// <param name="operand">The operand node of the clause that prints the <c>integer-n</c>.</param>
     /// <param name="where">The construct as the calling site names it, for a diagnostic.</param>
     internal int? IntegerOperandValue(Core.IntegerOperandContext operand, string where) =>
-        IntegerOperandText(operand, where) is { } text ? WiseOwl.Cobol.Validation.IntegerOperandRules.HostValue(text) : null;
+        IntegerOperandText(operand, where) is { } text ? WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(text) : null;
 
     /// <summary>The same reader for a clause whose <c>integer-n</c> is read at FULL width, not as an
-    /// <see cref="int"/> (<see cref="WiseOwl.Cobol.Validation.IntegerOperandRules.FullValueSlots"/>: the DYNAMIC LENGTH LIMIT):
+    /// <see cref="int"/> (<see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.FullValueSlots"/>: the DYNAMIC LENGTH LIMIT):
     /// the operand's integer as digits, the literal as written or the constant's canonical integer, with every refusal
     /// of <see cref="IntegerOperandValue"/> except the host limit, which a full-width slot does not have.</summary>
     internal string? IntegerOperandText(Core.IntegerOperandContext operand, string where) =>
@@ -799,7 +902,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// <c>integerOperand</c>. Null when refused (and reported).</summary>
     internal int? ConstantOperandValue(Core.DataReferenceContext dref, string where) =>
         ConstantIntegerText(dref, dref.cobolWord(), where) is { } text
-            ? WiseOwl.Cobol.Validation.IntegerOperandRules.HostValue(text) : null;
+            ? WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(text) : null;
 
     /// <summary>⛔ A CONSTANT-NAME THAT STANDS FOR AN <c>integer-n</c> (ISO §2023:13.10.3 SR2), asked once per operand node
     /// — the <c>integerOperand</c> grammar rule's cobolWord arm, and the bare <c>dataReference</c> a clause that prints
@@ -815,11 +918,11 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     {
         string word = written.GetText();
         string what = "the OCCURS bound";
-        if (WiseOwl.Cobol.Validation.IntegerOperandRules.OwnerOf(operand) is not Core.OccursClauseContext)
+        if (WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.OwnerOf(operand) is not Core.OccursClauseContext)
         {
             // The clause is named once, in the construct position of the sentence, so the operand reads as itself.
             what = "the integer operand";
-            where = $"{where} ({WiseOwl.Cobol.Validation.IntegerOperandRules.ConstructName(operand)})";
+            where = $"{where} ({WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.ConstructName(operand)})";
         }
         if (ConstantNamed(written, report: true) is { } k)
         {
@@ -829,14 +932,14 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             // LITERAL pre-bind (COBOL2427), and a constant is known only here, so the same verdict is raised here
             // — never a saturated bound handed to the layout, which then tried to allocate it.
             if (k is { Category: PicCategory.Numeric, IntegerText: { } it }
-                && WiseOwl.Cobol.Validation.IntegerOperandRules.TryHostValue(it, out int kv, out bool beyondLimit))
+                && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(it, out int kv, out bool beyondLimit))
             {
                 // A FULL-WIDTH slot (DYNAMIC LENGTH LIMIT, PERFORM … TIMES) has no host limit to pass — the same
                 // exemption IntegerOperandRules.BeyondHostLimit gives the written literal.
-                if (beyondLimit && !WiseOwl.Cobol.Validation.IntegerOperandRules.IsFullValueSlot(operand))
+                if (beyondLimit && !WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.IsFullValueSlot(operand))
                 {
                     owner.Edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
-                        WiseOwl.Cobol.Validation.IntegerOperandRules.BeyondLimitMessage(where, $"{what} '{word}', the integer {it},", owner.Edition.DialectLevel));
+                        WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage(where, $"{what} '{word}', the integer {it},", owner.Edition.DialectLevel));
                     return null;
                 }
                 // §2023:5.5 SR1 — "unsigned": a negative literal is not an integer-n, so a constant that is one is not the
@@ -849,8 +952,8 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                         + "literal were written)");
                     return null;
                 }
-                if (kv == 0 && WiseOwl.Cobol.Validation.IntegerOperandRules.Classify(operand, owner.Edition.DialectLevel).Kind
-                        == WiseOwl.Cobol.Validation.IntegerSlotKind.NonZero)
+                if (kv == 0 && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.Classify(operand, owner.Edition.DialectLevel).Kind
+                        == WiseOwl.Cobol.Compiler.Validation.IntegerSlotKind.NonZero)
                 {
                     owner.Edition.Error(DiagnosticCatalog.IntegerOperandZero, $"{where}: {what} '{word}' is the integer 0, and "
                         + "the integer operand shall be nonzero — ISO §2023:5.5 1): an integer-n \"shall be unsigned and "
@@ -875,6 +978,11 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                   "(ISO §2023:5.5 1)), and COBOL-85 has no constant-name to stand for one"));
         return null;
     }
+
+    /// <summary>Whether every subscript of a LENGTH OF / BYTE-LENGTH OF operand shall be a literal: §2014:13.10.2 SR3 and
+    /// §2023:13.10.3 SR3 say so, §2002:13.9.2 SR3 does not (kb/Work PB5709; <see cref="DialectBehavior.ConstantLengthSubscriptsAreLiterals"/>).</summary>
+    private bool LiteralSubscriptsRequired =>
+        DialectBehaviors.IsActive(DialectBehavior.ConstantLengthSubscriptsAreLiterals, owner.Edition.DialectLevel);
 
     /// <summary>⛔ WHETHER THE COMPILE EDITION HAS A CONSTANT-NAME TO STAND WHERE A FORMAT SPECIFIES A LITERAL (kb/Work
     /// PB4435): ISO §2023:13.10.3 SR2 puts one "anywhere that a format specifies a literal", and the constant entry that

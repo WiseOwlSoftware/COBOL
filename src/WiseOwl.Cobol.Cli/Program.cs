@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.CommandLine;
 using System.Diagnostics;
-using WiseOwl.Cobol;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
@@ -35,7 +35,48 @@ internal static class Program
         // rule, one place: WiseOwl.Cobol.Runtime.IO.StandardStreams, which the other process entry, a compiled program's
         // Main (ProgramTable.RunModule), calls too; a host entry never does (kb/Work PB3193).
         WiseOwl.Cobol.Runtime.IO.StandardStreams.EnsureUtf8();
-        return Parse(args).Invoke();
+        return RunGuarded(args, () => Parse(args).Invoke(InvocationWithoutDefaultHandler), Console.Error);
+    }
+
+    /// <summary>System.CommandLine's own handler catches an exception an action throws, prints its text and answers 1, the status of a
+    /// generic failure: switched off, the exception reaches <see cref="RunGuarded"/>, the one handler (kb/Work PB6060).</summary>
+    internal static readonly InvocationConfiguration InvocationWithoutDefaultHandler = new() { EnableDefaultExceptionHandler = false };
+
+    /// <summary>The exit status of a compiler fault: POSIX sysexits EX_SOFTWARE, the code <see cref="ExitCode"/> gives the backend's
+    /// refusal of the C# this compiler generated. Both say the compiler is wrong, never the program: a refusal of the source is 65.</summary>
+    internal const int InternalErrorExitCode = 70;
+
+    /// <summary>⛔ THE ONE LAST LINE OF DEFENCE of every verb (kb/Work PB6060): the compile, <c>--run</c>, the listing and both batch verbs
+    /// all start from <see cref="Main"/>, and an exception a compiler pass throws used to leave it as the runtime's raw unhandled-exception
+    /// text, which a user cannot tell from a refusal of the program. This names the fault (the command line, and the pass: the innermost
+    /// compiler type on the stack) and prints the whole exception, stack included, so nothing is hidden or swallowed; the status is
+    /// <see cref="InternalErrorExitCode"/>. It is not a licence to throw: the fault is a defect of its pass. A run's own exit status passes
+    /// through unchanged, and an exception of the compiled program is its own process's, never this one's.</summary>
+    internal static int RunGuarded(IReadOnlyList<string> args, Func<int> invoke, TextWriter error)
+    {
+        try
+        {
+            return invoke();
+        }
+        catch (Exception e)
+        {
+            error.WriteLine($"internal compiler error: {FaultingPass(e)} threw {e.GetType().Name} while running `cobol {string.Join(' ', args)}`."
+                + " This is a defect in the compiler, not in the COBOL source; please report it with the source and this text.");
+            error.WriteLine(e.ToString());
+            return InternalErrorExitCode;
+        }
+    }
+
+    /// <summary>The compiler type that threw: the innermost stack frame in a <c>WiseOwl.Cobol</c> namespace (past the parallel-loop wrapper's
+    /// <see cref="AggregateException"/>), else the exception's own declaring site, else <c>the compiler</c>.</summary>
+    private static string FaultingPass(Exception e)
+    {
+        Exception innermost = e;
+        while (innermost is AggregateException { InnerExceptions: [var only] }) innermost = only;
+        string? type = new StackTrace(innermost, fNeedFileInfo: false).GetFrames()
+            .Select(f => f.GetMethod()?.DeclaringType)
+            .FirstOrDefault(t => t?.Namespace is { } ns && ns.StartsWith("WiseOwl.Cobol", StringComparison.Ordinal))?.FullName;
+        return type ?? "the compiler";
     }
 
     /// <summary>The name of the batch-check command, a verb whose first word is not a source file.</summary>
@@ -186,6 +227,20 @@ internal static class Program
                     result.AddError($"--suppress: {problem}.");
         });
 
+        // kb/Work PB6127: ISO §2023:4.2.2 — the warning mechanism "shall provide a suboption for selection or suppression of
+        // checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3, Returning items, and in
+        // 9.3.8.2.3, Conformance between interfaces". This is that suboption (docs/INTERPROGRAM_DESIGN.md D9):
+        // on (the default) reports each violation as the compile-time error it is; off asks none of those rules, and the standard
+        // defines no result for a nonconforming activation. An unknown value is a CLI argument error.
+        var conformanceCheckingOption = new Option<string?>("--conformance-checking")
+        {
+            Description = "Whether the compilation checks the conformance rules for parameters, returning items and interfaces "
+                + "(ISO 4.2.2; 14.8.2, 14.8.3, 9.3.8.2.3): on (default — a violation is a compile-time error) or off (no such "
+                + "check at compile time).",
+            HelpName = string.Join("|", OnOffSpellings),
+        };
+        conformanceCheckingOption.Validators.Add(result => ValidateOnOff(result, "--conformance-checking"));
+
         // kb/Work PB2100: ISO §2023:8.13 — "The implementor shall provide a mechanism that allows the user to specify whether to
         // update the external repository when a compilation unit is compiled." This is that mechanism
         // (DESIGN-external-repository §9.1): on (the default) writes every published unit's signature into the module, off
@@ -303,7 +358,7 @@ internal static class Program
             + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`).")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
-            signEncodingOption, numericDisplayOption, sourceFormatOption, flagExtensionsOption, suppressOption, repositoryUpdateOption,
+            signEncodingOption, numericDisplayOption, sourceFormatOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
@@ -343,6 +398,8 @@ internal static class Program
             _ = TryParseOnOff(parse.GetValue(repositoryUpdateOption), out bool repositoryUpdate);
             // Likewise: on, the documented default (DESIGN-external-repository §9.2).
             _ = TryParseOnOff(parse.GetValue(repositoryCheckOption), out bool repositoryCheck);
+            // Likewise: on, the documented default (kb/Work PB6127).
+            _ = TryParseOnOff(parse.GetValue(conformanceCheckingOption), out bool conformanceChecking);
             // No --repository is the output directory (null), never an empty search space.
             string[]? repositories = parse.GetValue(repositoryOption) is { Length: > 0 } named ? named : null;
 
@@ -371,7 +428,7 @@ internal static class Program
                 parse.GetValue(copyOption) ?? [], parse.GetValue(runOption),
                 signEncoding, sourceFormat, parse.GetValue(flagExtensionsOption), numericDisplay, repositoryUpdate,
                 repositories, parse.GetValue(referenceOption) ?? [], repositoryCheck, listing,
-                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null);
+                parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking);
         }
 
         // The root's OWN action: a bare `cobol <source>` compiles.
@@ -558,7 +615,7 @@ internal static class Program
         return value is not null && Array.IndexOf(StdSpellings, value) >= 0 && int.TryParse(value, out year);
     }
 
-    /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>) accepts.</summary>
+    /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>, <c>--conformance-checking</c>) accepts.</summary>
     internal static readonly string[] OnOffSpellings = ["on", "off"];
 
     /// <summary>Parse an on/off option's value (case-insensitive); an absent value is the default, on, and answers
@@ -594,7 +651,7 @@ internal static class Program
             FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
             RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
             ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
-            Suppress: options.Suppress));
+            Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking));
 
         // `--listing-output -`: the one format requested goes to standard output (DESIGN-listing.md section 8), before the
         // diagnostics; the request admits exactly one format there (ListingRequest.FormatsProblem). It is streamed (kb/Work PB5941)

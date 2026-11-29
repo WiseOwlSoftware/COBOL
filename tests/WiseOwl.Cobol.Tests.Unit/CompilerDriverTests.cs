@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -48,6 +48,18 @@ public sealed class CompilerDriverTests : WiseOwlCobolTestBase
             """);
         Assert.True(ok, detail);
         Assert.Equal("NAME=BOB   \r\nN=0005", stdout);
+    }
+
+    /// <summary>kb/Work PB6082: the driver's options refuse a <c>default(EditionInfo)</c> where they are made, in the constructor and
+    /// in a <c>with</c> expression alike, so no compilation runs for an edition that does not exist.</summary>
+    [Fact]
+    public void CompilerDriver_Options_RefuseADefaultEdition()
+    {
+        string source = Path.Combine(TempDir, "does-not-exist.cob");
+        Assert.Throws<InvalidOperationException>(() => new CompilerDriver.Options(source, default));
+        var options = new CompilerDriver.Options(source, EditionInfo.Of(2014, permissive: true));
+        Assert.Throws<InvalidOperationException>(() => options with { Edition = default });
+        Assert.Equal(EditionInfo.Of(2014, permissive: true), options.Edition);
     }
 
     [Fact]

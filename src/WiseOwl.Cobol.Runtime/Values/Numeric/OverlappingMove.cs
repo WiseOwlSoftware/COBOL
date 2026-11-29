@@ -239,22 +239,50 @@ public static class OverlappingMove
         public SignEncoding Encoding => P.SignEncoding;
     }
 
+    // ⛔ THE PUNCHED CHARACTERS ARE ZonedSign's (kb/Work PB6248, PB803): this lane reads and writes them through
+    // ZonedSign.Table / TryUnpunch, never a copy, and names no convention. What is its own is libcob's handling of what
+    // the tables do not settle, and libcob has two algorithms, told apart by the SHAPE of the convention's table:
+    //  * a SIGN-IN-ZONE convention (every punched character keeps its digit in its low nibble, each sign one zone): the
+    //    library treats the sign as zone arithmetic (COB_D2I reads the digit through it, so nothing is unpunched for a
+    //    PACKED receiver; a sign is OR-ed into the zone; a byte in neither table reads as a positive zero);
+    //  * any other (a translated convention): the library translates the character through the table both ways, unpunches
+    //    in place for a PACKED receiver and punches back after the store, and reads a byte in neither table by its low nibble.
+
+    /// <summary>Does the convention keep each punched character's digit in its low nibble, with one zone per sign?</summary>
+    private static bool IsSignInZone(SignPunchTable t)
+    {
+        for (int d = 0; d < 10; d++)
+            if ((t.Positive[d] & 0x0F) != d || (t.Negative[d] & 0x0F) != d
+                || (t.Positive[d] & ~0x0F) != (t.Positive[0] & ~0x0F) || (t.Negative[d] & ~0x0F) != (t.Negative[0] & ~0x0F))
+                return false;
+        return true;
+    }
+
+    /// <summary><see cref="IsSignInZone"/> of every convention, indexed by <see cref="SignEncoding"/> as ZonedSign's tables are.</summary>
+    private static readonly bool[] SignInZone = [.. Enum.GetValues<SignEncoding>().Select(e => IsSignInZone(ZonedSign.Table(e)))];
+
     /// <summary>The operand's sign as the library reads it: 1 non-negative, -1 negative, 0 unsigned item. With
-    /// <paramref name="adjust"/> (the PACKED receiver's reader) an over-punched sign under the IBM convention is
-    /// UNPUNCHED IN PLACE and reported as 2 / -2, to be punched back once the store is done.</summary>
+    /// <paramref name="adjust"/> (the PACKED receiver's reader) a translated convention's over-punched sign is
+    /// UNPUNCHED IN PLACE and reported as 2 / -2, to be punched back once the store is done; a sign-in-zone convention's
+    /// is only read, since the digit the receiver takes is already the byte's low nibble.</summary>
     private static int SignOf(char[] m, in Zoned f, bool adjust)
     {
         if (!f.P.Signed) return 0;
         int p = f.SignAt;
         if (f.Separate) return m[p] == '-' ? -1 : 1;
         if (IsDigit(m[p]) || m[p] == ' ') return 1;
-        if (f.Encoding == SignEncoding.Ibm)
+        var t = ZonedSign.Table(f.Encoding);
+        bool zone = SignInZone[(int)f.Encoding];
+        if (adjust && zone) return (m[p] & 0xF0) == (t.Negative[0] & 0xF0) ? -1 : 1;
+        int sign = 1;
+        if (ZonedSign.TryUnpunch(f.Encoding, m[p], out int digit, out bool negative))
         {
-            int s = UnpunchIbm(m, p);
-            return adjust ? (s < 0 ? -2 : 2) : s;
+            m[p] = (char)('0' + digit);
+            if (negative) sign = -1;
         }
-        if (adjust) return (m[p] & 0xF0) == 0x70 ? -1 : 1;
-        return UnpunchAscii(m, p);
+        // A byte in neither table: a positive digit, by its low nibble under a translated convention (a non-digit one is zero).
+        else m[p] = zone || (m[p] & 0x0F) > 9 ? '0' : (char)('0' + (m[p] & 0x0F));
+        return adjust ? 2 * sign : sign;
     }
 
     private static void PutSignAdjusted(char[] m, in Zoned f, int sign)
@@ -262,6 +290,10 @@ public static class OverlappingMove
         if (sign is 2 or -2) PutSign(m, f, sign == 2 ? 1 : -1);
     }
 
+    /// <summary>Write <paramref name="sign"/> (-1 negative, else positive) at the operand's sign position. A sign-in-zone
+    /// convention ORs the sign's zone into the byte (no change for a positive sign whose zone is the digits'); a translated
+    /// one turns a digit into its punched character, leaves a character already punched with that sign, and makes
+    /// anything else that sign's punched zero.</summary>
     private static void PutSign(char[] m, in Zoned f, int sign)
     {
         if (!f.P.Signed) return;
@@ -270,48 +302,12 @@ public static class OverlappingMove
         {
             char c = sign == -1 ? '-' : '+';
             if (m[p] != c) m[p] = c;
-        }
-        else if (f.Encoding == SignEncoding.Ibm) PunchIbm(m, p, sign);
-        else if (sign == -1) m[p] = (char)(m[p] | 0x40);
-    }
-
-    /// <summary>The ASCII convention's reader: a negative digit is <c>digit + 0x40</c> (<c>p</c> to <c>y</c>); it is
-    /// replaced by the plain digit and -1 returned; a byte that is no digit at all reads as a positive zero.</summary>
-    private static int UnpunchAscii(char[] m, int p)
-    {
-        if (m[p] >= 'p' && m[p] <= 'y') { m[p] = (char)(m[p] & ~0x40); return -1; }
-        if (IsDigit(m[p])) return 1;
-        m[p] = '0';
-        return 1;
-    }
-
-    private const string IbmPositive = "{ABCDEFGHI";
-    private const string IbmNegative = "}JKLMNOPQR";
-
-    /// <summary>The IBM convention's reader: <c>{ A–I</c> positive, <c>} J–R</c> negative, the plain digit left and
-    /// reported 0 (unsigned), anything else a positive digit by its low nibble (a non-digit one is zero).</summary>
-    private static int UnpunchIbm(char[] m, int p)
-    {
-        int k = IbmPositive.IndexOf(m[p]);
-        if (k >= 0) { m[p] = (char)('0' + k); return 1; }
-        k = IbmNegative.IndexOf(m[p]);
-        if (k >= 0) { m[p] = (char)('0' + k); return -1; }
-        if (IsDigit(m[p])) return 0;
-        m[p] = (m[p] & 0x0F) > 9 ? '0' : (char)('0' + (m[p] & 0x0F));
-        return 1;
-    }
-
-    /// <summary>The IBM convention's writer: a digit becomes its punched character (positive or negative); a byte
-    /// that already is a punched character of the sign asked for stays; anything else becomes a punched zero.</summary>
-    private static void PunchIbm(char[] m, int p, int sign)
-    {
-        if (sign == -1)
-        {
-            if (IsDigit(m[p])) m[p] = IbmNegative[m[p] - '0'];
-            else if (IbmNegative.IndexOf(m[p]) < 0) m[p] = '}';
             return;
         }
-        if (IsDigit(m[p])) m[p] = IbmPositive[m[p] - '0'];
-        else if (IbmPositive.IndexOf(m[p]) < 0) m[p] = '{';
+        var t = ZonedSign.Table(f.Encoding);
+        string punched = sign == -1 ? t.Negative : t.Positive;
+        if (SignInZone[(int)f.Encoding]) m[p] = (char)(m[p] | (punched[0] ^ '0'));
+        else if (IsDigit(m[p])) m[p] = punched[m[p] - '0'];
+        else if (punched.IndexOf(m[p]) < 0) m[p] = punched[0];
     }
 }

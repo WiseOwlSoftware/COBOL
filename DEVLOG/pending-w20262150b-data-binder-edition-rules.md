@@ -21,7 +21,7 @@ and a run at 2002 of the conforming spelling (`-012 007+ 005`).
 
 **PB5708 (an edition difference).** COBOL-2002 lets an ANY LENGTH entry write only the level-number, entry-name, PICTURE and USAGE
 (§2002:13.14.2 SR16); 2014 added VALUE. The co-permitted set was 2023's at every edition. The difference is a register row,
-`DialectBehavior.AnyLengthAdmitsValue` (VCR 7.118, both edges quoted), asked by `DataBinder.AnyLengthCoPermitted`; COBOL5978 cites
+`DialectBehavior.AnyLengthAdmitsValue` (VCR 7.130, both edges quoted), asked by `DataBinder.AnyLengthCoPermitted`; COBOL5978 cites
 each edition's rule. Witnesses: refused at 2002, and at 2014 a run that shows the VALUE taking effect only through INITIALIZE
 (§2014:13.18.63.3 GR3).
 

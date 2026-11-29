@@ -1,47 +1,17 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
-
-/// <summary>⛔ THE FOUR CROSSING FORMS of one operand's storage at an activation boundary (kb/Work PB663), and
-/// the ONE vocabulary both sides of it speak: the ACTIVATING element builds its argument carrier in this shape
-/// (<see cref="CallEmitter.RefCarrier"/>) and the ACTIVATED element declares and adopts its formal's carrier in
-/// the same one (<c>ProgramEmitter</c>'s formal loop). They used to be two independent formulations of one
-/// rule — a caller chain of three predicates and a callee <c>bool isNum</c> — and the callee's had no arm for a
-/// managed-reference item at all, so a <c>USAGE POINTER</c> formal was declared as a space-filled
-/// <c>ManagedPointer&lt;string&gt;</c> and the generated C# did not compile.
-/// <para>The four are exhaustive over what storage a COBOL item can BE in this model: a native scalar field, a
-/// fixed-width character image, the §2023:8.5.1.12 variable-length component carrier, and a managed slot holding a
-/// reference that has no byte image (<c>SlotWindow.CarriedBySlot</c>). <c>LinkageCarrierDriftTests</c> derives
-/// its population from <see cref="PicCategory"/> itself, so a category added to the model is a RED TEST rather
-/// than a silent fall into the character arm.</para></summary>
-internal enum CallCrossing
-{
-    /// <summary>The item's own native carrier cell — a fixed-point or floating-point numeric leaf
-    /// (<c>ManagedPointer&lt;long|ulong|Int128|UInt128|double|float&gt;</c>; kb/Work R12 + PB238).</summary>
-    Native,
-
-    /// <summary>The fixed-width CHARACTER IMAGE (<c>ManagedPointer&lt;string&gt;</c>) — alphanumeric, national,
-    /// boolean, numeric-edited, a zoned-image numeric leaf, a Tier-B window, and any fixed-length group.</summary>
-    Text,
-
-    /// <summary>The §2023:8.5.1.12 variable-length group carrier (<c>ManagedPointer&lt;CobolVarGroup&gt;</c>;
-    /// kb/Work PB204).</summary>
-    VarGroup,
-
-    /// <summary>A MANAGED SLOT — class pointer (data / program / function) or class object-reference, whose
-    /// value is a managed reference with no byte image (<c>ManagedPointer&lt;ManagedPointer|ProgramPointer|
-    /// FunctionPointer|«class»?&gt;</c>; kb/Work PB663 + PB231).</summary>
-    Managed,
-}
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>The CALL / CANCEL / GOBACK / EXIT PROGRAM verb emitter (P7 Step 9m, BATCH-3a — a real collaborator
 /// over the per-unit <see cref="EmitContext"/>; ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.9.14 / §2023:14.9.18): the activation
@@ -270,7 +240,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             : RuntimeApi.ExternalizedNameInEdition(OperandText.AsString(c.DynamicName!, num),
                 ctx.Data.DialectLevel);   // GR3b — the identifier's value at CALL time (GR3a: read once), formed in the edition's spelling (PB2991)
         return $"ProgramRegistry.CallProgram({nameExpr}, {head}"
-            + $"{(c.IsFunction ? ", notFoundEc: \"EC-FUNCTION-NOT-FOUND\"" : "")}"   // §2023:8.4.3.2.4 GR6b
+            + $"{(c.IsFunction ? $", notFoundEc: \"{Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", ctx.Data.DialectLevel)}\", asFunction: true" : "")}"   // §2023:8.4.3.2.4 GR6b; §2002:8.4.2.2.3 GR5 names EC-PROGRAM-NOT-FOUND
             + $"{site});";
     }
 
@@ -717,7 +687,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// formal are both four long. A USAGE INDEX item, a pointer or object reference and a variable-length group state none
     /// (their conformance is another rule's); ONLY a RETURNING item's FIT uses <see cref="BoundaryLength"/> alone, because a
     /// native cell is not fitted.</summary>
-    internal static int ArgumentLength(Place p) => ArgumentLength(p.DescribedItem, CrossingOf(p));
+    internal static int ArgumentLength(Place p) => ArgumentLength(p.DescribedItem, ActivationCrossing.Of(p));
 
     /// <summary>The rule of <see cref="ArgumentLength(Place)"/> for storage of <paramref name="item"/>'s description that
     /// crosses as <paramref name="crossing"/> — also the .NET host entry's detached storage, which is no place
@@ -847,7 +817,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     internal static int BoundaryLength(Place p) =>
         // DescribedItem is null for a reference-modified view, which is an alphanumeric slice with no item length of
         // its own (§2023:8.4.3.3.4 GR5/GR6); the identity question is the model's, never re-derived here (kb/Work PB602).
-        BoundaryLength(p.DescribedItem, CrossingOf(p));
+        BoundaryLength(p.DescribedItem, ActivationCrossing.Of(p));
 
     /// <summary>The rule of <see cref="BoundaryLength(Place)"/> for storage of <paramref name="item"/>'s description that
     /// crosses as <paramref name="crossing"/> (see <see cref="ArgumentLength(DataItem, CallCrossing)"/>).</summary>
@@ -983,7 +953,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // cannot be, so it is a VIEW, read when (if ever) it is asked for — a variable-length one has no character
             // image at all (kb/Work PB3139), and an eager snapshot of it staged that loud on every CALL.
             string contentRecord = ContentRecordArgument(a, p);
-            string snapshot = contentRecord != "" ? RuntimeApi.ReadOnlyTextView(CallContentRead(p)) : CrossingOf(p) switch
+            string snapshot = contentRecord != "" ? RuntimeApi.ReadOnlyTextView(CallContentRead(p)) : ActivationCrossing.Of(p) switch
             {
                 CallCrossing.VarGroup => RuntimeApi.VarGroupCell(PlaceRenderer.VarGroupBoundaryImage(p, "CALL argument")),
                 CallCrossing.Text => $"ManagedPointer<string>.Cell({CallContentRead(p)})",
@@ -1340,7 +1310,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// through <c>FromImage</c> — the deep-dive group round-trip). One arm per <see cref="CallCrossing"/>, so
     /// the ACTIVATING element's carrier and the ACTIVATED element's formal are built from the ONE
     /// classification and cannot drift apart (kb/Work PB663).</summary>
-    public string RefCarrier(Place p) => CrossingOf(p) switch
+    public string RefCarrier(Place p) => ActivationCrossing.Of(p) switch
     {
         // §2023:14.8.2.2's variable-length sentence, realized (kb/Work PB204): the carrier is the group's
         // current-extent components, aliased through the SAME OverField shape every other form uses.
@@ -1377,63 +1347,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// receiver, so that pairing is a conformance violation to report, never a crossing to invent.</para>
     /// </summary>
     internal static bool CallPlaceIsString(Place p) =>
-        p is RedefViewPlace || p.Item.IsGroup || p.Item.StoreAsImage
-        || p.Item.Pic?.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
-            or PicCategory.National or PicCategory.Boolean;   // string-stored (D-N1/D-B1): both ABI sides are C# strings, char-correct
-
-    /// <summary>True when a place crosses the activation boundary as the §2023:8.5.1.12 VARIABLE-LENGTH carrier
-    /// (kb/Work PB204) — the THIRD crossing form beside the native cell and the flat character image. A
-    /// variable-length group has no fixed record window, so <see cref="CallStringRead"/>'s flat image is not
-    /// invertible for it; <c>CobolVarGroup</c> carries the fixed run and the ordered variable-length components
-    /// instead. Deliberately NARROWER than "is a variable-length group": it also demands
-    /// <see cref="DataItem.CurrentExtentImageCapable"/>, so a shape outside that gate (an OCCURS DEPENDING
-    /// member, an in-element runtime length) still takes the ordinary arms and still stages the documented
-    /// Tier-C loud — a residue keeps its loud rather than acquiring a half-built crossing.
-    /// <para>⛔ <see cref="CallPlaceIsString"/> deliberately still answers TRUE for such a place. Its consumers
-    /// that this mechanism did NOT convert (ReportWriterEmitter's CONTROL restore) therefore keep routing
-    /// through <see cref="CallStringRead"/>, whose group arm stages the Tier-C loud — the SAFE fallback. Making
-    /// it answer false would have sent those sites down the NATIVE arm instead, which is the wrong answer
-    /// rather than a loud one.</para></summary>
-    internal static bool CallPlaceIsVarGroup(Place p) =>
-        // CurrentExtentImageCapable ALREADY implies both `IsGroup` and `!IsImageCapable` — a variable-length
-        // group has a dynamic child whose own IsImageCapable is false, so the group's is too. The conjuncts
-        // are left out rather than restated: a redundant conjunct is a claim that can rot.
-        // A cell-backed variable-length group view (kb/Work PB1026) IS such a group: its carrier is the cell's.
-        (p is not RedefViewPlace and not RefModPlace || p is RedefViewPlace { Coding: VarGroupWindow })
-        && p.Item.CurrentExtentImageCapable;
-
-    /// <summary>True when a place crosses the activation boundary as a MANAGED SLOT — the FOURTH crossing form
-    /// (kb/Work PB663). It is exactly <c>SlotWindow.CarriedBySlot</c>, the ONE test the data model already uses
-    /// for "does this item's value ride the area's managed slots rather than its bytes?" (kb/Work PB231), so
-    /// the boundary and the storage cannot disagree about the population: class pointer (data / program /
-    /// function) and class object-reference.
-    /// <para>⛔ The test is asked of the place's CODING, never of its shape (kb/Work PB1632). A cell-backed area —
-    /// BASED, EXTERNAL, or one whose ADDRESS OF is taken — renders EVERY member as a <see cref="RedefViewPlace"/>,
-    /// and a managed member's view carries the <see cref="SlotWindow"/> coding: that view IS the item's storage,
-    /// not a redefinition of it. Excluding every RedefViewPlace sent <c>SET WP TO ADDRESS OF WP</c> +
-    /// <c>CALL … BY CONTENT WP</c> to the character arm, where the COMPILER threw for want of a pointer's image,
-    /// although §2023:14.8.2.3.3 2) makes a pointer argument conform "as if a SET statement were performed". The
-    /// same rule <see cref="CallPlaceIsVarGroup"/> applies to its own cell coding.</para>
-    /// <para>Any OTHER <see cref="RedefViewPlace"/> or a <see cref="RefModPlace"/> stays excluded, and the exclusion
-    /// is stated rather than relied on: §2023:13.18.44.3 SR12 ("The REDEFINES clause shall not be specified for a data
-    /// item of class object, message-tag, or pointer …") and SR14 (the same list for data-name-2) bar both ends
-    /// of a redefinition, and §2023:8.4.3.3.3 SR1's list admits reference modification only for character-class and
-    /// display/national numeric operands — so neither shape can stand over such an item on conforming source,
-    /// and a nonconforming one keeps the character arm's existing loud rather than acquiring a slot it has no
-    /// storage for.</para></summary>
-    internal static bool CallPlaceIsManaged(Place p) =>
-        (p is not RedefViewPlace and not RefModPlace || p is RedefViewPlace { Coding: SlotWindow })
-        && SlotWindow.CarriedBySlot(p.Item);
-
-    /// <summary>⛔ THE ONE classification of a place's crossing form, in priority order, for BOTH sides of the
-    /// boundary (kb/Work PB663). Managed first — a pointer item is neither a group nor a character shape, so
-    /// the order only makes the intent legible; VarGroup before Text because <see cref="CallPlaceIsString"/>
-    /// deliberately still answers true for a variable-length group (see its own remark).</summary>
-    internal static CallCrossing CrossingOf(Place p) =>
-        CallPlaceIsManaged(p) ? CallCrossing.Managed
-        : CallPlaceIsVarGroup(p) ? CallCrossing.VarGroup
-        : CallPlaceIsString(p) ? CallCrossing.Text
-        : CallCrossing.Native;
+        // string-stored (D-N1/D-B1): both ABI sides are C# strings, char-correct. A view's storage is its backing's characters.
+        p is RedefViewPlace || ActivationCrossing.StringCarried(p.Item);
 
     /// <summary>The C# carrier type of a place that crosses in its OWN storage type rather than as an image —
     /// <see cref="CallCrossing.Native"/> and <see cref="CallCrossing.Managed"/> alike. It is the item's own
@@ -1638,9 +1553,9 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
 
     /// <summary>Emit GOBACK (ISO §2023:14.9.18): move the RETURNING source into the header RETURNING item (GR2 — the
     /// activation result), stage a RAISING exception condition for the activator (the EC model — picked up at
-    /// the activating statement's pickup, and never raised when the activator emitted none — kb/Work PB892), then raise <see cref="ProgramReturn"/> —
-    /// caught at THIS program's activation entry, returning control to the activator (called program) or ending
-    /// the run unit (main program, GR3).</summary>
+    /// the activating statement's pickup, and never raised when the activator emitted none — kb/Work PB892), then return to
+    /// THIS program's activation entry (<see cref="DispatchState.ReturnToActivator"/>: directly, or by <see cref="ProgramReturn"/>),
+    /// returning control to the activator (called program) or ending the run unit (main program, GR3).</summary>
     public bool EmitGoback(BoundGoback g)
     {
         var w = ctx.Writer;
@@ -1660,6 +1575,10 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             w.Line($"if ({inGlobalRange}) ExceptionState.FlowGlobalGobackError(\"a GOBACK statement executed "
                 + "within the range of a USE ... GLOBAL declarative procedure of the same program "
                 + "(ISO 14.9.18.4 GR6)\");");
+        // §2002:14.8.17.3 GR1/GR3 (kb/Work PB5715): a GOBACK in a function, or in a program under a calling element, "operates as if
+        // executing" the EXIT FUNCTION / EXIT PROGRAM statement, so it also sets EC-FLOW-GLOBAL-EXIT (§2002:14.8.13.3 GR2). A
+        // GOBACK in a main program operates as STOP (GR2) and sets nothing; `__asCalled` is true in every function activation.
+        EmitFlowGlobalExit("a GOBACK statement operating as an EXIT PROGRAM or EXIT FUNCTION statement", calledOnly: true);
         // The move was BOUND by CallBinder.BindGoback (kb/Work PB880) into the header's RETURNING item. A RETURNING
         // source with no such item has no move: the binder folded it into Status (the main-program exit status,
         // kb/Work PB4335), emitted below with the written status phrase.
@@ -1676,8 +1595,25 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // guard on __asCalled, the same activation flag EmitExitProgram uses.
         if (g.Status is { } st)
             w.Line($"if (!__asCalled) {RuntimeApi.SetExitStatus(num.ExitStatus(st))};   // §2023:14.9.18.4 GR3/GR10 — a main program passes the status");
-        w.Line("throw new ProgramReturn();   // return to the activator; in a main program ≡ STOP (ISO §2023:14.9.18.4 GR2/GR3)");
+        w.Line($"{dispatch.ReturnToActivator(inMethod: false)}   // return to the activator; in a main program ≡ STOP (ISO §2023:14.9.18.4 GR2/GR3)");
         return true;
+    }
+
+    /// <summary>The EC-FLOW-GLOBAL-EXIT raise (§2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2): "If an EXIT statement is executed within the
+    /// range of a declarative procedure whose USE statement contains the GLOBAL phrase and that USE statement is specified in the same
+    /// function, method, or program as the function format, method format, or program format EXIT statement respectively, the
+    /// EC-FLOW-GLOBAL-EXIT exception condition is set to exist." The ONE test of "within the range" is
+    /// <see cref="DispatchState.InGlobalDeclarativeRangeTest"/>, the same as GOBACK's GR6. ⛔ CHECKING-GATED at EMIT: <see cref="EcEmitter.EnabledHere"/>
+    /// is false from 2023, whose binder declares no such raise (<c>DialectBehavior.FlowGlobalExitIsNeverSet</c>), so a 2023 program
+    /// keeps byte-identical generated source. <paramref name="calledOnly"/> is a GOBACK's own gate: it is an EXIT only when it returns
+    /// to an activator (a function always does; a program does while <c>__asCalled</c>).</summary>
+    private void EmitFlowGlobalExit(string statement, bool calledOnly)
+    {
+        if (dispatch.InGlobalDeclarativeRangeTest is not { } inGlobalRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT"))
+            return;
+        string called = calledOnly ? "__asCalled && " : "";
+        ctx.Writer.Line($"if ({called}({inGlobalRange})) ExceptionState.FlowGlobalExitError(\"{statement} executed within the range of a "
+            + "USE ... GLOBAL declarative procedure of the same element (ISO §2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2)\");");
     }
 
     /// <summary>Emit EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2): GR2 — in a program NOT under the control
@@ -1687,12 +1623,16 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     public void EmitExitProgram(BoundExitProgram ep)
     {
         var w = ctx.Writer;
+        // §2002:14.8.13.3 GR2 / §2014:14.9.13.3 GR2 (kb/Work PB5715): FIRST, like GOBACK's GR6 — the condition exists when the statement
+        // is executed, before GR6's return. __asCalled-gated: in a program not under a calling runtime element GR5 treats the statement as
+        // CONTINUE and "No exception condition is raised" (§2002:14.8.13.3 GR5, §2014:14.9.13.3 GR5), the more specific rule.
+        EmitFlowGlobalExit("an EXIT PROGRAM statement", calledOnly: true);
         if (ep.Raising is null)
         {
             using (w.Block("if (__asCalled)   // ISO §2023:14.9.14.4 GR2: CONTINUE in a non-called program; GR3: return in a called one"))
             {
                 Debug.LandBeforeTransfer();   // the return is the transfer: the enclosing statements' after-statement debugging sections run first
-                w.Line("throw new ProgramReturn();");
+                w.Line(dispatch.ReturnToActivator(inMethod: false));
             }
             return;
         }
@@ -1700,7 +1640,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         {
             Debug.LandBeforeTransfer();
             EmitRaisingStage(ep.Raising, "EXIT PROGRAM");
-            w.Line("throw new ProgramReturn();   // return to the activator (ISO §2023:14.9.14.4 GR3)");
+            w.Line($"{dispatch.ReturnToActivator(inMethod: false)}   // return to the activator (ISO §2023:14.9.14.4 GR3)");
         }
     }
 

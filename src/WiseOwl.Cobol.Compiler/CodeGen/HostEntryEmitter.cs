@@ -1,11 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 /// <summary>
 /// ⛔ THE .NET HOST ENTRY — A GENERATED CALLER (DESIGN-external-repository §4.3, §4.4; kb/Work PB2099). For every
@@ -39,8 +42,10 @@ namespace WiseOwl.Cobol.CodeGen;
 /// shape a variable-length record's area states, so the activated program's formal is laid over it.</param>
 /// <param name="dataEmitterFor">A unit's data-division emitter, which states the DESCRIPTION'S fresh cell of a formal
 /// (<see cref="DataEmitter.FreshArea"/>) for a record the host builds an area of.</param>
+/// <param name="editionYear">The ISO edition the compilation targets, which names the condition a function's locate miss raises
+/// (<see cref="Editions.ExceptionNameRule.NameInEdition"/>; kb/Work PB6107).</param>
 internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable atoms,
-    Func<DataBindResult, DataEmitter> dataEmitterFor)
+    Func<DataBindResult, DataEmitter> dataEmitterFor, int editionYear)
 {
     /// <summary>Emit the host-entry class of every unit the compilation publishes (<paramref name="entryUnits"/>,
     /// <see cref="BoundCompilation.EntryUnits"/>: DESIGN-external-repository §7.2), each named by the one allocator in the module
@@ -236,7 +241,9 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         string args = formals.Count == 0 ? "global::System.Array.Empty<CobolArg>()"
             : $"new CobolArg[] {{ {string.Join(", ", formals.Select(Arg))} }}";
         string ret = returning is null ? "null" : ArgOver(returning, CobolPassMode.Reference);
-        string notFound = unit.IsFunction ? ", notFoundEc: \"EC-FUNCTION-NOT-FOUND\"" : "";
+        string notFound = unit.IsFunction
+            ? $", notFoundEc: \"{Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", editionYear)}\", asFunction: true"
+            : "";
         bool decodes = formals.Any(f => !f.ByValue) || returning is not null;
         if (decodes) w.Line("global::System.FormatException? __hbad = null;");
         // 3. The one activation boundary — the outermost one (callerPath null), with the activating half of GR3 d) on.
@@ -389,18 +396,8 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
     /// <summary>The fixed storage length the argument states: the CALL lane's own rule
     /// (<see cref="CallEmitter.ArgumentLength(DataItem, CallCrossing)"/>) for the detached storage's crossing.</summary>
-    private static int StorageLength(Item f) => CallEmitter.ArgumentLength(f.Description, Crossing(f));
-
-    /// <summary>The crossing of the detached storage (see the class remarks): a fixed-point or character formal its
-    /// (record) image, a variable-length group its variable-length carrier, a floating-point or index formal its native
-    /// cell, a pointer or object reference its managed slot.</summary>
-    private static CallCrossing Crossing(Item f) => f.Type.Kind switch
-    {
-        HostTypeKind.Group when PublishedRecordEmitter.HoldsComponents(f.Description) => CallCrossing.VarGroup,
-        HostTypeKind.Float or HostTypeKind.Index => CallCrossing.Native,
-        HostTypeKind.Pointer or HostTypeKind.ObjectReference or HostTypeKind.MessageTag => CallCrossing.Managed,
-        _ => CallCrossing.Text,
-    };
+    private static int StorageLength(Item f) =>
+        CallEmitter.ArgumentLength(f.Description, ActivationCrossing.Of(f.Description, CrossingStorage.HostImage));
 
     /// <summary>⛔ THE ONE VALIDITY RULE (DESIGN-external-repository §4.3 "Write-back and RETURNING"): the storage's content
     /// decoded into <paramref name="target"/> by its description — a numeric content only when the class test NUMERIC is

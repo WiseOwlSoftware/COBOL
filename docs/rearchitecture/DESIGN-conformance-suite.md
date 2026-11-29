@@ -16,7 +16,7 @@ need not use the NIST structure as that is a 40+ year old designs. We can modern
 COBOL compiler" can run the suites (expected results are outputs and diagnosis sites, never WiseOwl codes, and the suite
 can be licensed on its own); that they are "A: one tree, generated" (§4); that revision 1's case format, tree, harness
 and migration "Looks right"; and "Pilot now, rest after GAP": the move and the pilot now, the clause-by-clause
-completion after zero GAP and zero known defects (kb/Work PB2911).
+completion after zero GAP (kb/Work PB2911; the owner released its "zero known defects" half on 2026-11-24).
 
 **Success** is one suite per edition (85, 2002, 2014, 2023, and 2027 once published), each witnessing every rule of its
 edition that a program can observe, inherited rules included, and every coverage point of those rules (§3.4), by tests
@@ -330,6 +330,11 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   sequence is associated with the figurative constant HIGH-VALUE" (§2023:12.3.7.4 GR 8; GR 9 likewise for LOW-VALUE). A
   reference-modified display numeric item is alphanumeric (§2023:8.4.3.3.4 GR6c and allowed unless signed without SIGN
   SEPARATE: "Neither the representation nor the position of that operational sign is specified" (§2023:13.18.52.4 GR 4).
+- **The lint reads the text the compiler reads.** Text manipulation comes first: a `COPY ... REPLACING` phrase is applied to the
+  library text it copies and each `REPLACE` statement to the text after it, by the comparison cycle of §1985:XII.2.4 GR5 (a REPLACE statement's: §1985:XII.3.4 GR6)
+  (`cobol_source.replace_text`, `apply_replace_statements`), so pseudo-text holding the word DISPLAY is no DISPLAY statement
+  and an operand a replacement introduces is judged (kb/Work PB3178: nine REPLACE tests and two COPY tests were refused
+  for text no compiler reads).
 - **The lint judges the storage an operand shows.** A group is allowed only when every item it holds is alphanumeric,
   numeric-edited, or unsigned or separately signed display numeric, and none is SYNCHRONIZED ("The effect of this clause
   is defined by the implementor", §2023:13.18.55.4 GR 9). An item whose storage another entry describes (REDEFINES, the
@@ -583,6 +588,14 @@ review.md section 10.6). So a free-form case a 1985 row needs as its witness is 
 free-form test no 1985 row names is left as it is. A test whose subject is free form itself or the `--source-format`
 option stays free form and witnesses no 1985 row.
 
+**A witness cites its row (kb/Work PB6067).** The inventory's `test-ref` and a case's `rules` are two statements of one
+fact, and `generate.py` refuses them differing (`_check_store_witnesses`): a case a row names as its own witness holds the
+row in `rules`, or, for an older edition's row KEPT into a later rule (`next.to`), that rule, because a case accepted at
+2002 or later cannot cite a 1985 row (`check_cases`: the older row's band is its own edition). A case that no cite of the
+row can hold, because it is accepted at an edition outside the band of every candidate (an introduction gate, or a rule
+whose row is not yet widened down to the case's edition), is exempt. A witness that does not state the row it is listed
+under is retired from the row (`record_verdicts.py` `retire-witnesses`), never left to be read as one.
+
 **The converter.** `python conformance-suite/harness/reformat.py [--dry-run] <case.cob>...` (S8's tool, §13) rewrites a
 free-form case and each library text it declares and copies, IN PLACE, in the 1985 layout (§1985:IV.7): division,
 section and paragraph headers, paragraph-names, FD/SD/CD/RD, level-numbers 01 and 77, DECLARATIVES and end markers in
@@ -653,7 +666,9 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   under a clause none of its rules belongs to, or with no rules outside `_unassigned/`; editions outside a band or
   window; a rule whose band begins after every construct its test is written in (PB870), unless the row's `notes` name
   it; a flagged line whose control is unaccepted at its editions, an obsolete or archaic flagged line at an edition where
-  its control holds another element of that kind, and a mark no line names; free form at 85 in `cases/`; a STOP
+  its control holds another element of that kind, and a mark no line names; free form ACCEPTED or FLAGGED at 85 in
+  `cases/` (a free-form REFUSAL test may refuse there, §3.6); a test the inventory names as a row's witness whose `rules`
+  do not cite the row (§3.6, kb/Work PB6067); a STOP
   statement in a test that is not marked `main` and enters a grouped program; a test not marked `main` holding no program
   definition that is not a prototype (none today, `rev3e/noprog.py`); a test with no `accept`, no flagged line and no
   WiseOwl diagnosis; an accepted test that displays nothing; a literal beginning `*TEST `; an undeclared COPY (a COPY
@@ -680,14 +695,14 @@ read "none 0" at 85, so the report adds these axes.
 **An edition whose own text is held** (1985 and 2002 today: `inputs.older`) is counted on that edition's catalog, never on
 the newest edition's rows banded at it (revision 4, kb/Work PB6047): `harness/obligations.py` counts each row once under the
 first witness kind that holds, non-support, suite (a cleared test that accepts the edition names it), determination,
-derivation, accepted-uncleared (only tests not yet cleared), refusal-only (only a test WiseOwl refuses or the suite flags),
+derivation, accepted-uncleared (only `cases/` tests not yet cleared), wiseowl-tree-only (only `wiseowl/` tests, a tree that joins no suite, so authoring, kb/Work PB6104), refusal-only (only a test WiseOwl refuses or the suite flags),
 other-edition-only, then, for a row no header names, header-omits (its inventory `test-ref` names a test that accepts the
-edition ALONE, whose header only lacks the row: `obligations.py --repair-headers` writes it, no agent), shared-test (the
+edition ALONE and sits in `cases/`, whose header only lacks the row: `obligations.py --repair-headers` writes it, no agent), shared-test (the
 `test-ref` tests accept another edition too, and the generator refuses a test accepted outside the band of a rule it names,
 so the row needs an edition-only test: authoring, Stage 3) and no-test (authoring). Measured at the 1985 catalog (2026-11-22, after the
 header repair): 3,109 rows, of which 9 are documented non-support and 115 derivations; of the 2,985 observable rows 24 have a
-cleared test, 2,276 only an uncleared accepted test, 340 only a refusal test, and 345 are named by no header (224
-shared-test, 121 no-test; the 302 header-omits rows were repaired, 178 headers). The 85 figures in the axes below were
+cleared test, 2,258 only an uncleared `cases/` test, 18 only a `wiseowl/` test, 340 only a refusal test, and 345 are named
+by no header (219 shared-test, 126 no-test; the 302 header-omits rows were repaired, 178 headers). The 85 figures in the axes below were
 measured on the 2023 rows banded at 85 and are the 2023 suite's cut, not the 85 suite's.
 
 - **WiseOwl-only, split** into a `cases/` test at this edition not yet cleared, one at another edition only, and an xUnit
@@ -776,7 +791,9 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   into the baseline; `generate.py --check` refuses a measurement naming a test of no population, a failure with no bucket
   or cause, a cause outside the three and a citation off the held text. The 85 run took 1,624 tests from the 2026-11-22
   measurement (no conformance-suite file had changed since) and the 138 tests PB6048's header repair added to the
-  population from a run of their own; a changed test's record is stale until `record` is run again.
+  population from a run of their own; a changed test's record is stale until `record` is run again. A run of some
+  tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that
+  rewrote a test re-measures it with a run of that test alone.
 - **Results** are JUnit XML and JSON, one result per test naming its file, totalled per edition, clause and placement
   class, INTERFERENCE apart, with CHANGES against the compiler's baseline, so a second compiler is a regression net, not
   a permanently red leg. A run is RED when a verdict differs from its record and is FAIL or NO VERDICT or was a recorded
@@ -941,8 +958,14 @@ otherwise (2,448, 2,385 of them units whose program sets no reference at all: Se
 file-I/O programs). A flag unit maps through Appendix C.1: the catalog marks each obsolete row `obsolete: C.1(n)` and the
 flagged statement names the element n; an element with one row maps to it, one with several is `ambiguous`; the 177 FIPS
 flags are `excluded` (`fips-pub-21-1`). An entry's `basis: "mechanical"` marks what the tool reproduces and `--check`
-enforces; Stage 4's adjudicated entries carry another basis and the audit holds them only to the program's facts and the
-catalog's rows. `unmet(edition)`, the status line's NIST term, counts the units still owed at row level: every `open` unit,
+enforces; Stage 4's adjudicated entries carry `basis: "adjudicated: <reason>"` (any other basis is a broken record that
+`--build` keeps and reports and `--check` refuses), and the audit holds them only to the program's facts and the
+catalog's rows. **A rebuild keeps an adjudication** (kb/Work PB6131): `--build` merges each program's file by unit name, writes
+every adjudicated entry back verbatim, and reports (verdict `BUILD RED`) each kept one whose recorded facts (lines, FEATURE,
+ANSI-REFERENCE, flag) the program now contradicts or whose unit the program no longer has, so a decision is never silently
+overwritten nor silently kept stale; a unit adjudicated twice stops the build before any file is written. `--check` runs the
+same merge and refuses a file in which a rebuild would change an adjudicated entry. The files are written as UTF-8 bytes
+with LF line ends. `unmet(edition)`, the status line's NIST term, counts the units still owed at row level: every `open` unit,
 every `unenumerated` site and every `rows` unit with a row that no cleared test, determination or derivation witnesses (6,931
 of 6,931 at landing). The coverage points are PB6050's: a `rows` unit is subsumed at row level only until `coverage.py`
 exists.
@@ -984,6 +1007,16 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    loudly (exit 2). Today: rows 2,961 · points 994 · NIST 6,931 · second compiler 0 · transcription UNMEASURED.
 1. **The pilot** (PB3178, re-scoped): one slice of about 100 rows end to end with the real tools; its cost per row, per
    test cleared, per test written and per NIST unit sets the stop rule of every later stage (above twice: redesign).
+   **Measured 2026-11-23** on INSPECT (VI.6.18), the PICTURE clause (VI.5.9), COPY (XII.2) and REPLACE (XII.3), 105 rows:
+   the suite witnesses 75 of the 104 observable rows (2 before), 73 rows closed in the whole catalog. Of the 86 tests the
+   slice accepts at 85, 34 cleared as they were (lint-clean, WiseOwl PASS, a GnuCOBOL verdict recorded), 21 after a
+   mechanical rewrite of each DISPLAY of an unsigned numeric item through a numeric-edited item (output equal to the old
+   `.out` under zero suppression, checked by a run), 11 once the lint read the text after REPLACE (a lint defect, not a
+   test defect), and 20 stay (15 a numeric DISPLAY the rewrite does not reach: a table item, a multi-line DISPLAY, a
+   test with a library text or a second program unit; 3 unclassifiable names, 1 function result, 1 operand `.`).
+   Five rows with no test got one written from the text (five tests, each PASS on WiseOwl and GnuCOBOL with the expected
+   output derived from the rule). 11 of the 74 NIST INSPECT units of NC115A, NC216A and NC221A were adjudicated to rows.
+   The cost is in `kb/Work/PB3178/2026-11-23-pilot-measurement.md`.
 2. **Clear the existing tests.** A test clears when the portability lint passes, WiseOwl passes it at 85, its expected
    output is the one the 1985 reads recorded for its row, and its GnuCOBOL verdict is recorded; two compilers agreeing
    clear it with no agent. The residue is bucketed by cause, one fix train per bucket.

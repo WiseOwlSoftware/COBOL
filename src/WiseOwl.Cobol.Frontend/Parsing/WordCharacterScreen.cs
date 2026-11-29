@@ -5,7 +5,6 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -191,7 +190,7 @@ public static class WordCharacterScreen
             if (end - start >= 2 && hasMinus && !hasOperator)
             {
                 var text = new System.Text.StringBuilder();
-                for (int i = start; i < end; i++) text.Append(_chain[i].Token.Text);
+                for (int i = start; i < end; i++) text.Append(CobolWordRule.WrittenText(_chain[i].Token));
                 string word = text.ToString();
                 if (!IsSignedInteger(word))
                 {
@@ -265,7 +264,7 @@ public static class WordCharacterScreen
     {
         text = null;
         if (token.Type != CobolLexer.IDENTIFIER) return false;
-        text = token.Text;
+        text = CobolWordRule.WrittenText(token);
         return text.Contains('_') || CobolCharacterRepertoire.HasExtendedCharacter(text);
     }
 

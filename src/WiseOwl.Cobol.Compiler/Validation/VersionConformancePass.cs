@@ -1,23 +1,22 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;        // Place subtypes (RefModPlace, …), PicCategory, Usage
-using WiseOwl.Cobol.Common;         // CobolLiteral — the ONE literal decoder / §2023:8.3.3 hex-grouping rule (R03)
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;  // BoundUnit / OoClassUnit — the bound model (P6)
-using WiseOwl.Cobol.Binding.Passes; // GroupBindContext — this pass is the manifest's NAMED terminal pass (P6 Step 4)
-using WiseOwl.Cobol.Binding.Procedure;   // ConditionBinder.MapOperator — the ONE relational-operator fold (the START KEY gate)
+using WiseOwl.Cobol.Compiler.Binding;        // Place subtypes (RefModPlace, …), PicCategory, Usage
+using WiseOwl.Cobol.Frontend.Common;         // CobolLiteral — the ONE literal decoder / §2023:8.3.3 hex-grouping rule (R03); CobolWordRule — the ONE §2023:8.3.2.1 word-length ceiling (shared with the directive stages)
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;  // BoundUnit / OoClassUnit — the bound model (P6)
+using WiseOwl.Cobol.Compiler.Binding.Passes; // GroupBindContext — this pass is the manifest's NAMED terminal pass (P6 Step 4)
+using WiseOwl.Cobol.Compiler.Binding.Procedure;   // ConditionBinder.MapOperator — the ONE relational-operator fold (the START KEY gate)
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog / EditionDiagnostic / EditionCodes / EditionSeverity(Policy) — the §2023:8.9 funnel
-using WiseOwl.Cobol.Frontend.Common;        // CobolWordRule — the ONE §2023:8.3.2.1 word-length ceiling (shared with the directive stages)
 using WiseOwl.Cobol.Frontend.Cst;            // SetToStatementCst — the one reading of SET Format 7's spelling (kb/Work PB4231)
 using WiseOwl.Cobol.Frontend.Expressions;    // BooleanOperatorGate — the ONE boolean-operator introduction gate (both lanes)
-using WiseOwl.Cobol.Frontend.Generated;     // CobolParserCore / CobolLexer / CobolParserCoreBaseVisitor — the parse-tree arm
-using WiseOwl.Cobol.Frontend.Parsing;       // CobolKeywordTokens — the reverse vocab map (>>COBOL-WORDS SR3/SR4 category); WrittenSource
+using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore / CobolLexer / CobolParserCoreBaseVisitor — the parse-tree arm; CobolKeywordTokens — the reverse vocab map (>>COBOL-WORDS SR3/SR4 category); WrittenSource
 using WiseOwl.Cobol.Runtime;                // CobolNames — the ONE Annex C word fold (kb/Work PB1402)
 
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
-namespace WiseOwl.Cobol.Validation;
+namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// THE single post-bind edition-conformance pass (rearch PHASE-03 Step 14;
@@ -63,7 +62,7 @@ namespace WiseOwl.Cobol.Validation;
 /// (14g.3, parse-arm); file SHARING/LOCK-MODE + SPECIAL-NAMES FOR + PD RETURNING/RAISING (14g.4, parse-arm — the recon's
 /// bound-arm SHARING/LOCK-MODE reclassified for the same drop-proof reason); FUNCTION- and PROGRAM-PROTOTYPE (parse-arm
 /// over the shared <c>prototypePhrase</c> since kb/Work PB894; 14g.5 had it bound-arm) + REPOSITORY CLASS/INTERFACE/PROPERTY (14g.5, parse-arm) + the external-float /
-/// national-edited PICTURE forms (14g.5, bound-arm via <see cref="PictureConstructId"/> — each keyed on the
+/// national-edited PICTURE forms (14g.5, bound-arm via <see cref="PicInfo.ConstructId"/> — each keyed on the
 /// analyzed <c>PicInfo</c>'s own shape: <c>IsFloatEdited</c>, and a category-national picture's <c>EditMask</c>).
 /// The one principled exception is the
 /// UDF-invocation gate (an intrinsic FUNCTION and a user-function call are
@@ -224,7 +223,7 @@ internal sealed class VersionConformancePass
             if (!ranges.TryGetValue((file, release), out var range))
                 ranges[(file, release)] = range = procedures.Range(prog, file, release);
             if (range.ContainsKey(pc)) continue;
-            if (procedures.Refused.Contains(file)) continue;   // a statement for this file was refused, its procedures' ranges are unknown, so the use is no cascade of ours (kb/Work PB5496)
+            if (procedures.Unresolved.Contains((file, release))) continue;   // a refused statement's phrase for this file names no procedure: the range the use stands in is unknown, so it is no cascade of ours (kb/Work PB5496, PB6068)
             if (pc < prog.EntryPc && DeclarativeExecutableFromRange(prog, range, pc)) continue;   // a declarative the range may execute: GR7/GR10
             if (_calledFromRange.TryGetValue(prog, out var reached) && reached.Contains((file, release))) continue;   // a CALLed program's statements
             using var _ = _sink.At(node.At);
@@ -282,22 +281,29 @@ internal sealed class VersionConformancePass
     };
 
     /// <summary>A program's SORT and MERGE procedures and its RELEASE and RETURN statements, each with the pc of its paragraph: what
-    /// <see cref="GateReleaseReturnRange"/> and <see cref="CalledFromRange"/> both read, collected by one walk. <see cref="Refused"/> holds the
-    /// file of every refused SORT or MERGE: its procedures' ranges are unknown, so a RELEASE or RETURN for it is no cascade of ours (kb/Work PB5496).</summary>
+    /// <see cref="GateReleaseReturnRange"/> and <see cref="CalledFromRange"/> both read, collected by one walk. A refused SORT or MERGE contributes the ranges its phrases name
+    /// to <see cref="Inputs"/> and <see cref="Outputs"/> like a bound one (kb/Work PB5496), so a RELEASE or RETURN written there is no cascade of ours and
+    /// one written elsewhere is still judged (kb/Work PB6068); <see cref="Unresolved"/> holds the (file, RELEASE) direction of every refused phrase whose
+    /// names resolve to no procedure, the one case where the range of a use is unknown.</summary>
     private sealed record SortMergeProcedures(
         List<(PcRange Range, FileModel File)> Inputs,
         List<(PcRange Range, FileModel File)> Outputs,
         List<(BoundStatement Node, FileModel File, bool Release, int Pc)> Uses,
-        HashSet<FileModel> Refused)
+        HashSet<(FileModel File, bool Release)> Unresolved)
     {
         public static SortMergeProcedures Of(BoundProgram prog)
         {
-            var procedures = new SortMergeProcedures([], [], [], new HashSet<FileModel>(ReferenceEqualityComparer.Instance));
+            var procedures = new SortMergeProcedures([], [], [], []);
             void Collect(BoundStatement s, int pc)
             {
                 switch (s)
                 {
-                    case BoundRejected { RefusedSortMergeFile: { } rf }: procedures.Refused.Add(rf); break;
+                    case BoundRejected { RefusedSortMerge: { } rf }:
+                        if (rf.Input is { } rip) procedures.Inputs.Add((rip, rf.File));
+                        if (rf.Output is { } rop) procedures.Outputs.Add((rop, rf.File));
+                        if (rf.InputUnresolved) procedures.Unresolved.Add((rf.File, true));
+                        if (rf.OutputUnresolved) procedures.Unresolved.Add((rf.File, false));
+                        break;
                     case BoundSort so:
                         if (so.InputProcedure is { } ip) procedures.Inputs.Add((ip, so.File));
                         if (so.OutputProcedure is { } op) procedures.Outputs.Add((op, so.File));
@@ -447,7 +453,7 @@ internal sealed class VersionConformancePass
     /// permit wherever that paragraph is also reached from outside the procedure. Each diagnostic is positioned at its
     /// statement through the cursor the binder captured on the node. The other two regions of the same rules are the
     /// exception-checking PERFORM's (<c>EcBinder.CheckCrossStatementBans</c>) and the declarative procedure's
-    /// (<c>SortBinder.ScreenDeclarativePlacement</c>).</summary>
+    /// (<c>SortMergePhraseBinder.ScreenDeclarativePlacement</c>).</summary>
     private void GateSortMergeProcedures(BoundProgram prog)
     {
         // Pass A — the prohibited paragraph-pc ranges.
@@ -764,23 +770,9 @@ internal sealed class VersionConformancePass
     private void GateDataItem(DataItem item, string where)
     {
         using var _ = _sink.At(item);   // the entry's own position, captured when it was bound (kb/Work PB82, PB1925)
-        string? id = (item.Pic is { } pic ? PictureConstructId(pic) : null) ?? UsageConstructId(item);
+        string? id = item.Pic?.ConstructId() ?? UsageConstructId(item);
         if (id is { } gate) Check(gate, where);
     }
-
-    /// <summary>The 2002-introduction gate a PICTURE's SHAPE carries (or null when version-invariant) — the ONE
-    /// function for every Analyze site: the forest / report printable items (<see cref="GateDataItem"/>) and the
-    /// report SUM-counter scale Analyze (<c>ReportSumModel.SkeletonGate</c>, ReportSectionBinder.cs — a distinct call
-    /// whose PicInfo is otherwise discarded, DEVLOG 740). The floating-point numeric-edited form (symbol E — LIVE,
-    /// data-model design D21 / kb/Work PB66) keys on <see cref="PicInfo.IsFloatEdited"/>; NATIONAL-EDITED (§2023:8.5.2.11
-    /// / §2023:13.18.40.4 GR10 — LIVE since kb/Work PB492) on the category-national picture's EDIT MASK, which is what
-    /// the category IS in this model (the same <c>{ Category, EditMask: not null }</c> pair alphanumeric-edited
-    /// uses). It used to ride a <c>PicInfo.SkeletonGate</c> string because the analyzer RECOVERED the category to
-    /// Alphanumeric and no category key could see it; the category is real now and the carrier is gone.</summary>
-    internal static string? PictureConstructId(PicInfo pic) =>
-        pic.IsFloatEdited ? Constructs.PicExternalFloat2002
-        : pic is { Category: PicCategory.National, EditMask: not null } ? Constructs.NationalEdited2002
-        : null;
 
     /// <summary>The 2002-introduction USAGE / PICTURE-category of a resolved item, or null when version-invariant.
     /// Keyed on the resolved <c>(OwnUsage, Pic.Category, Pic.Usage)</c>: <see cref="DataItem.OwnUsage"/> is mandatory
@@ -1274,10 +1266,11 @@ internal sealed class VersionConformancePass
         }
 
         /// <summary>F.2 item 61: "The GLOBAL clause may be specified in level 1 data description entries in the linkage
-        /// section."</summary>
+        /// section." The item's subject is the DATA DESCRIPTION entry, so the gate asks the clause's host: the one
+        /// <c>globalClause</c> is also a constant entry's (kb/Work PB2724), and a constant entry is not one.</summary>
         public override object? VisitGlobalClause(CobolParserCore.GlobalClauseContext ctx)
         {
-            if (HasAncestor<CobolParserCore.LinkageSectionContext>(ctx))
+            if (ctx.Parent is CobolParserCore.DataDescriptionClauseContext && HasAncestor<CobolParserCore.LinkageSectionContext>(ctx))
                 _p.Check(Constructs.LinkageGlobal2002, "the GLOBAL clause in the linkage section");
             return base.VisitChildren(ctx);
         }
@@ -1486,10 +1479,10 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>NEXT SENTENCE — ARCHAIC in 2023 (0903 warning; VCR 90; P2.6).</summary>
+        /// <summary>NEXT SENTENCE — ARCHAIC from 2002 (§2002:G.1 item 3; 0903 warning; VCR 90; P2.6).</summary>
         public override object? VisitNextSentenceStatement(CobolParserCore.NextSentenceStatementContext ctx)
         {
-            _p.Check(Constructs.NextSentenceArchaic2023, "the NEXT SENTENCE phrase");
+            _p.Check(Constructs.NextSentenceArchaic2002, "the NEXT SENTENCE phrase");
             return base.VisitChildren(ctx);
         }
 
@@ -1660,7 +1653,7 @@ internal sealed class VersionConformancePass
             // PICTURE format 2 (the LOCALE phrase, §2023:13.18.40.2) — a COBOL-2002 introduction with the locale
             // facility (A.4.9 item 8; kb/Work PB64 T6). Recognition-based here in the PARSE arm because the
             // binder recovers/clears on every SR32–SR37 violation, so a bound-arm gate would drop the 0900 on
-            // exactly those paths. NOT also in PictureConstructId — the two arms are disjoint by the class
+            // exactly those paths. NOT also in PicInfo.ConstructId — the two arms are disjoint by the class
             // contract and a double gate doubles the diagnostic.
             if (ctx.pictureLocalePhrase() is not null) _p.Check(Constructs.PictureLocaleFormat22002, "the PICTURE LOCALE phrase (format 2)");
             return base.VisitChildren(ctx);
@@ -1809,33 +1802,30 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>A strongly-typed EXTERNAL type declaration (ISO §2023:13.18.22.3 SR1/SR5; §2023:8.5.3; Annex E.3.3 item 20) —
-        /// a COBOL-2023 introduction: E.3.3 item 20 ("External data items may now be strongly typed"), corroborated by
-        /// E.2 item 10 ("previously external items could not be strongly typed"), so
-        /// it is specifically the <c>STRONG</c>+<c>EXTERNAL</c> combination on a level-1 TYPEDEF that is new. A WEAK
-        /// <c>TYPEDEF IS EXTERNAL</c> (no STRONG) was already valid in COBOL-2002 (§2023:13.18.58.3 SR3), so it is NOT gated
-        /// here; plain EXTERNAL is 1985-continuous and plain TYPEDEF is the separate COBOL-2002 gate above. Gate on the
-        /// CO-OCCURRENCE of the EXTERNAL clause with a STRONG TYPEDEF clause on ONE dataDescriptionEntry. SR5 forces a
-        /// strongly-typed external record's type to itself be a strong external type declaration, so gating the
-        /// DECLARATION covers both faces (the declaration AND the "strongly-typed external item" that must reference
-        /// it). Recognition-based, keyed on the externalClause node (the TYPEDEF/DEVLOG-734 drop-proof lesson: a
-        /// bound-arm gate would lose the 0900 whenever RegisterTypeDecl rejects the typedef). Fires once per written
-        /// strong-external-typedef entry.</summary>
+        /// <summary>An EXTERNAL type declaration (ISO §2023:13.18.22.3 SR1 "in level 1 type declarations"; §2023:13.18.58.3 SR3) —
+        /// a COBOL-2023 introduction, strong or weak alike (kb/Work PB5710). §2002:13.14.2 SR5 and §2014:13.16.2 SR5 both read
+        /// "The EXTERNAL clause shall not be specified in the same data description entry as the REDEFINES, TYPEDEF, or BASED
+        /// clause", so EXTERNAL and TYPEDEF in one entry is refused below 2023, whether or not the TYPEDEF is STRONG; 2023's
+        /// §2023:13.16.3 SR5 drops TYPEDEF from that list and §2023:13.18.22.3 SR1 admits the type declaration. The strong
+        /// form is additionally a 2023 novelty by Annex E.3.3 item 20 (E.2 item 10: "previously external items could not be
+        /// strongly typed"), but the weak form was never valid in 2002 (the former reading took the 2023 sentence of
+        /// §2023:13.18.58.3 SR3 for a 2002 rule). Gate on the CO-OCCURRENCE of the EXTERNAL clause with a TYPEDEF clause on
+        /// ONE dataDescriptionEntry. Recognition-based, keyed on the externalClause node (the TYPEDEF/DEVLOG-734 drop-proof
+        /// lesson: a bound-arm gate would lose the 0900 whenever RegisterTypeDecl rejects the typedef). Fires once per
+        /// written external type declaration.</summary>
         public override object? VisitExternalClause(CobolParserCore.ExternalClauseContext ctx)
         {
-            if (InGatedDataEntry(ctx) && EntryHasStrongTypedef(ctx))
-                _p.Check(Constructs.ExternalTypeDeclaration2023, "a strongly-typed EXTERNAL type declaration");
+            if (InGatedDataEntry(ctx) && EntryHasTypedef(ctx))
+                _p.Check(Constructs.ExternalTypeDeclaration2023, "an EXTERNAL type declaration");
             return base.VisitChildren(ctx);
         }
 
-        /// <summary>Whether the dataDescriptionEntry enclosing <paramref name="ctx"/> also carries a <c>TYPEDEF STRONG</c>
-        /// clause — i.e. <paramref name="ctx"/> (an externalClause) sits on a STRONGLY-TYPED type DECLARATION (the 2023
-        /// combination, E.3 item 10), not a plain external data item nor a weak (COBOL-2002) external type declaration.
-        /// externalClause and typedefClause are both <c>dataDescriptionClause</c> alternatives under the entry's
-        /// <c>dataDescriptionClauses</c> list, so the sibling scan is over that list; <c>typedefClause.STRONG()</c> is
-        /// the STRONG phrase (the same test <c>DataBinder</c> uses at its typedef bind, §2023:13.18.58.2).</summary>
-        private static bool EntryHasStrongTypedef(Antlr4.Runtime.RuleContext ctx) =>
-            EntryHasClause(ctx, c => c.typedefClause()?.STRONG() is not null);
+        /// <summary>Whether the dataDescriptionEntry enclosing <paramref name="ctx"/> also carries a <c>TYPEDEF</c> clause
+        /// (STRONG or not) — i.e. <paramref name="ctx"/> (an externalClause) sits on a type DECLARATION, not a plain
+        /// external data item. externalClause and typedefClause are both <c>dataDescriptionClause</c> alternatives under the
+        /// entry's <c>dataDescriptionClauses</c> list, so the sibling scan is over that list.</summary>
+        private static bool EntryHasTypedef(Antlr4.Runtime.RuleContext ctx) =>
+            EntryHasClause(ctx, c => c.typedefClause() is not null);
 
         /// <summary>Whether the data description entry being walked is part of the description or redefinition of an
         /// external data record (F.2 item 145's third subject). ⛔ THE RECORD, NOT THE ENTRY (kb/Work PB5072):
@@ -2689,6 +2679,12 @@ internal sealed class VersionConformancePass
         /// <summary>ALTER (ISO §2023:14.9.2) — obsolete '85, REMOVED by 2002 (one Check for a compound ALTER).</summary>
         public override object? VisitAlterStatement(CobolParserCore.AlterStatementContext ctx)
         { _p.Check(Constructs.AlterRemoved2002, "the ALTER statement"); return base.VisitChildren(ctx); }
+
+        /// <summary>ENTER (§1985:VI.6.12.2) — obsolete '85, REMOVED by 2002 (VCR Table 7 row 7.16), gated on recognition like ALTER (kb/Work
+        /// PB6231: the binder used to ask this gate itself). The statement is provided at no edition: <c>StatementBinder.BindEnter</c> reads
+        /// this gate's verdict and refuses the statement with COBOL7240 where the verdict is no error (at 85, and under <c>--permissive</c>).</summary>
+        public override object? VisitEnterStatement(CobolParserCore.EnterStatementContext ctx)
+        { _p.Check(Constructs.EnterRemoved2002, "the ENTER statement"); return base.VisitChildren(ctx); }
 
         /// <summary>DELETE FILE (ISO 2023 §2023:14.9.10 Format 2) — a COBOL-2023 introduction. Recognition-based so a
         /// below-2023 DELETE FILE names its edition even when the file is undeclared (the binder returns a
@@ -3813,7 +3809,7 @@ internal sealed class VersionConformancePass
             // every statement position is bound by rule and the funnel has nothing to add (kb/Work PB922).
             // A DECLARATION still keeps the funnel: the walk stops at the enclosing statement, and a data
             // description entry has none — which is what must reject `01 EXCEPTION-OBJECT PIC X.`
-            if (Binding.Procedure.OoBinder.OoIsExceptionObject(ctx.Start.Text, _cobolWords))
+            if (Binding.Procedure.Verbs.OoBinder.OoIsExceptionObject(ctx.Start.Text, _cobolWords))
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);

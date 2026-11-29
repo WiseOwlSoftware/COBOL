@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#AnyLengthCoPermitted; src/WiseOwl.Cobol.Frontend/Cst/DataClauseKind.cs#LengthClauseCoPermitted",
  "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-any-length-value-refused; conformance:cases/13.16-Data-description/pb487-any-length-excluded-clauses",
- "notes": "§2002:13.14.2 SR16: with ANY LENGTH the only other clauses permitted are level-number, entry-name, PICTURE and USAGE. BindEntry screens the WRITTEN clause set against DataBinder.AnyLengthCoPermitted, which at 2002 is PICTURE and USAGE (DialectBehavior.AnyLengthAdmitsValue: VALUE joins from 2014, VCR row 7.118); any other clause is COBOL5978 citing SR16 (kb/Work PB5708: VALUE used to be accepted at 2002)."
+ "notes": "§2002:13.14.2 SR16: with ANY LENGTH the only other clauses permitted are level-number, entry-name, PICTURE and USAGE. BindEntry screens the WRITTEN clause set against DataBinder.AnyLengthCoPermitted, which at 2002 is PICTURE and USAGE (DialectBehavior.AnyLengthAdmitsValue: VALUE joins from 2014, VCR row 7.130); any other clause is COBOL5978 citing SR16 (kb/Work PB5708: VALUE used to be accepted at 2002)."
 }

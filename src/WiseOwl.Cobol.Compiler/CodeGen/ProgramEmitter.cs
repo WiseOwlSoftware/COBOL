@@ -1,15 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>
 /// The RUN-UNIT emission orchestrator (P7 Step 9n — the inter-program half formerly on the
@@ -38,7 +41,7 @@ internal sealed class ProgramEmitter
 
     /// <summary>The WHEN-COMPILED stamp for THIS compilation (§2023:15.99.3 RV2 — "the date and time of compilation
     /// of the compilation unit that contains this function"), captured once per <c>EmitBound</c> through the
-    /// injectable <see cref="Binding.Procedure.IntrinsicBinder.CompileClock"/> seam (deep-dive D6) and shared
+    /// injectable <see cref="Binding.Procedure.Verbs.IntrinsicBinder.CompileClock"/> seam (deep-dive D6) and shared
     /// by every unit of the run unit — contained source units bake the CONTAINING compilation's stamp (r2's
     /// second sentence). Per-compilation, NOT per-process (kb/Work PB120): a long-lived compiler process gives
     /// each successive compilation its OWN capture.</summary>
@@ -51,7 +54,7 @@ internal sealed class ProgramEmitter
     {
         var recorder = inputs ?? new WiseOwl.Cobol.Frontend.CompilationInputs();
         _whenCompiledStamp = new Lazy<string>(
-            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(Binding.Procedure.IntrinsicBinder.CompileClock)),
+            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(Binding.Procedure.Verbs.IntrinsicBinder.CompileClock)),
             LazyThreadSafetyMode.None);
     }
 
@@ -162,7 +165,8 @@ internal sealed class ProgramEmitter
         // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
         // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
         new HostEntryEmitter(comp.SignEncoding, _atoms,
-            data => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null)))).Emit(comp.EntryUnits,
+            data => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null))),
+            comp.Edition).Emit(comp.EntryUnits,
             units.Where(u => u.Parent is null).Select(u => u.ClassName)
                 .Concat(classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames))
                 .Concat(comp.Interfaces.Select(i => i.ClrName))
@@ -258,27 +262,6 @@ internal sealed class ProgramEmitter
             _ => FormalTextCarrier(f, textWidth, seeds),
         };
 
-    /// <summary>⛔ THE ONE PLACE A LINKAGE FORMAL'S CROSSING FORM IS DECIDED (kb/Work PB663) — the ACTIVATED
-    /// half of <see cref="CallEmitter.CrossingOf(Place)"/>, which is the ACTIVATING half. Before this there was
-    /// a <c>bool isNum</c> here and a three-predicate chain there: two formulations of one rule, and this one
-    /// had only TWO arms where the model has four, so every formal of class pointer or object-reference fell
-    /// into the CHARACTER arm and was declared as a space-filled <c>ManagedPointer&lt;string&gt;</c> — not a
-    /// wrong value but uncompilable C# (Roslyn CS1503 on the formal's first reference, on conforming source).
-    /// <para>A CARRIER-RESIDENT formal has no <see cref="Place"/> to classify — its storage IS the carrier's
-    /// <c>Value</c> — so it is classified from its own <c>DataItem</c>, by the same three tests in the same
-    /// order: the managed-slot population (<c>SlotWindow.CarriedBySlot</c>), then a native fixed-point leaf,
-    /// then the character image. It can never be VarGroup: residency demands a childless elementary item.</para>
-    /// <para>A non-resident formal whose item resolves to NO place keeps the character arm, whose copy-in
-    /// stages the existing loud — an unresolvable formal must not acquire a silently-typed cell.</para></summary>
-    internal static CallCrossing FormalCrossing(LinkageFormal f, Place? place) =>
-        f.CarrierResident
-            ? SlotWindow.CarriedBySlot(f.Item) ? CallCrossing.Managed
-            : f.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false } && !f.Item.StoreAsImage
-                ? CallCrossing.Native
-                : CallCrossing.Text
-        : place is null ? CallCrossing.Text
-        : CallEmitter.CrossingOf(place);
-
     /// <summary>The <c>T</c> of the formal's <c>ManagedPointer&lt;T&gt;</c> field, one per crossing form.
     /// Native AND Managed carry the formal's OWN cell type (kb/Work R12 + PB663): a wide or unsigned numeric
     /// formal used to get a <c>ManagedPointer&lt;long&gt;</c> cell its carrier-typed reads could not compile
@@ -327,8 +310,13 @@ internal sealed class ProgramEmitter
         var formals = data.Linkage.Formals
             .Select(f =>
             {
+                // A CARRIER-RESIDENT formal has no Place (its storage IS the carrier's Value), so it is classified from its
+                // own DataItem; a non-resident formal whose item resolves to NO place keeps the character arm, whose copy-in
+                // stages the existing loud — an unresolvable formal must not acquire a silently-typed cell (kb/Work PB663).
                 Place? place = f.CarrierResident ? null : places.Of(f.Item);
-                var crossing = FormalCrossing(f, place);
+                var crossing = f.CarrierResident ? ActivationCrossing.Of(f.Item)
+                    : place is null ? CallCrossing.Text
+                    : ActivationCrossing.Of(place);
                 return (Formal: f, Place: place, Crossing: crossing, Carrier: FormalCarrierType(f, crossing));
             })
             .ToList();
@@ -381,7 +369,7 @@ internal sealed class ProgramEmitter
                     CallBridgeKind.ArgumentArea => $"{nameof(CellPointer)}?",
                     // The carrier's cell type is the formal's own crossing form — the ONE dispatch the container
                     // declares it with (a resident formal has no Place, so it classifies from its DataItem).
-                    CallBridgeKind.Carrier => $"ManagedPointer<{FormalCarrierType(b.Formal!, FormalCrossing(b.Formal!, null))}>",
+                    CallBridgeKind.Carrier => $"ManagedPointer<{FormalCarrierType(b.Formal!, ActivationCrossing.Of(b.Formal!.Item))}>",
                     _ => b.Item!.Occurs is not null ? b.Item.ElementType + "[]" : b.Item.ElementType,
                 };
                 w.Line($"private ref {type} {b.MemberClrName} => ref {target};   // GLOBAL item of a containing program (ISO §2023:13.18.27.4 GR2 — container storage, contained visibility)");
@@ -630,7 +618,7 @@ internal sealed class ProgramEmitter
                 foreach (var root in unit.Data.Forest.LocalStorageRoots)
                 {
                     if (unit.Data.Linkage.SuppressedRootFields.Contains(root.ClrName)) continue;
-                    if (root.Class is { Tier: RedefinesTier.Alias } && !root.IsCanonical) continue;   // Tier-A view — no field
+                    if (root.IsAliasView) continue;   // Tier-A view — no field
                     if (fields.MethodRedefinesBackingDecl(root) is { } bkl)   // Tier-B canonical → the ONE string backing
                         w.Line($"{bkl.Name} = {bkl.Init};   // LOCAL-STORAGE {root.CobolName} (Tier-B backing) — initial state each activation (§2023:13.6.4 GR1 / §2023:14.6.2.3.2)");
                     else if (root.Class is { Tier: RedefinesTier.StringCanonical })
@@ -785,7 +773,7 @@ internal sealed class ProgramEmitter
             && CallEmitter.AreaOf(ret, _atoms) is { } area)
             return RuntimeApi.ArgAdaptStoreReturnArea("__ret", area, leafGroup.ByteWidth, CellComponents.PerOccurrence(leafGroup));
         string? atoms = CallEmitter.BoundaryAtoms(ret, _atoms);
-        if (CallEmitter.CallPlaceIsVarGroup(ret))
+        if (ActivationCrossing.Of(ret) is CallCrossing.VarGroup)
             return RuntimeApi.ArgAdaptStoreReturn("__ret", PlaceRenderer.VarGroupBoundaryImage(ret, "RETURNING item"), atoms!);
         string? profile = ret.DescribedItem is { Pic: { Category: PicCategory.Numeric, IsFloat: false, Usage: not Usage.Index } } item
             ? item.ProfileName : null;

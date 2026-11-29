@@ -2,12 +2,12 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 
-using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The three general formats of the file description entry (ISO/IEC 1989:2023 §2023:13.4.5.2, rendered from
 /// the printed pages, folios 342-343) as a SET, so one table row can name every format that contains a clause.
@@ -56,6 +56,10 @@ internal sealed record FileDescriptionClauseRow(
 {
     /// <summary>The formats whose printed clause list contains the clause in <paramref name="edition"/>'s text.</summary>
     public FileDescriptionFormat FormatsIn(EditionInfo edition) => edition.Has(2002) ? Formats : Formats1985 ?? Formats;
+
+    /// <summary>The clause's edition window: introduced in <see cref="IntroducedIn"/>, removed by 2002 when
+    /// <see cref="DeletedAt2002"/>. Whether the clause is in force at an edition is the window's answer (kb/Work PB2620).</summary>
+    public EditionWindow Window => new(IntroducedIn, DeletedAt2002 ? 2002 : null);
 }
 
 /// <summary>⛔ THE ONE PLACE THE FILE DESCRIPTION ENTRY'S FORMAT IS DECIDED AND ITS CLAUSE ADMISSIBILITY IS ASKED
@@ -79,7 +83,8 @@ internal static class FileDescriptionFormats
     /// Format columns are the rendered §2023:13.4.5.2 lists.</summary>
     public static readonly IReadOnlyList<FileDescriptionClauseRow> Rows =
     [
-        new(typeof(Core.FileGlobalExternalClauseContext), "IS EXTERNAL / IS GLOBAL clause", FileDescriptionFormat.All),
+        new(typeof(Core.ExternalClauseContext), "IS EXTERNAL clause", FileDescriptionFormat.All),
+        new(typeof(Core.GlobalClauseContext), "IS GLOBAL clause", FileDescriptionFormat.All),
         new(typeof(Core.FormatClauseContext), "FORMAT clause", FileDescriptionFormat.Sequential, IntroducedIn: 2002),
         new(typeof(Core.BlockContainsClauseContext), "BLOCK CONTAINS clause", FileDescriptionFormat.All),
         new(typeof(Core.RecordClauseContext), "RECORD clause", FileDescriptionFormat.All),
@@ -192,6 +197,6 @@ internal static class FileDescriptionFormats
     public static string Admitted(EditionInfo edition, FileDescriptionFormat format) =>
         string.Join(", ", Rows
             .Where(r => (r.FormatsIn(edition) & format) != 0
-                && (edition.Year < 2002 ? r.IntroducedIn <= 85 : !r.DeletedAt2002))
+                && r.Window.IsInForceAt(edition.Year))
             .Select(r => r.Name));
 }

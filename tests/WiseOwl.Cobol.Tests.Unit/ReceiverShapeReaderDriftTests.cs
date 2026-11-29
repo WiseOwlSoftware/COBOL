@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -89,7 +89,7 @@ public sealed class ReceiverShapeReaderDriftTests
         foreach (string fn in IntrinsicCarrierRules.ExactParseFunctions.Concat(IntrinsicCarrierRules.SdidiQuotientFunctions))
         {
             // The sets name the FUNCTION (kb/Work PB4370); the renderer's arms are labelled with its runtime body.
-            string method = IntrinsicCarrierRuleKeyDriftTests.RuntimeMethodOf(fn);
+            string method = IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn);
             Assert.DoesNotContain($"case \"{method}\"", code, StringComparison.Ordinal);
             Assert.True(Regex.IsMatch(code, $"\"{method}\"\\s*(=>|when)"),
                 $"RenderDec has no SDIDI arm for FUNCTION {fn} ({method}), which IntrinsicCarrierRules.ReturnsExactParse / ReturnsSdidiQuotient routes to it");
