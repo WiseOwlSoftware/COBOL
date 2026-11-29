@@ -39,6 +39,26 @@ public sealed class OoDefinitionRulesDriftTests
     }
 
     [Fact]
+    public void EverySection_HasItsOwnNameAndPlacementPhrase()
+    {
+        var names = new HashSet<string>();
+        foreach (var section in Enum.GetValues<OoDataSection>())
+        {
+            Assert.True(names.Add(OoDefinitionRules.SectionName(section)), $"{section} shares a name");
+            Assert.False(string.IsNullOrEmpty(OoDefinitionRules.AdmittedIn(section)));
+        }
+        Assert.Equal("COMMUNICATION SECTION", OoDefinitionRules.SectionName(OoDataSection.Communication));
+        Assert.Contains("program definition", OoDefinitionRules.AdmittedIn(OoDataSection.Communication));
+    }
+
+    [Theory]
+    [InlineData("Method", "§2002:10.5.2 SR4")]
+    [InlineData("Factory", "§2002:A")]
+    [InlineData("Instance", "§2002:A")]
+    public void TheCommunicationSection_IsRefusedByThe2002Rule(string kind, string clause) =>
+        Assert.Equal(clause, OoDefinitionRules.RefusedBy(Enum.Parse<OoDefinition>(kind), OoDataSection.Communication));
+
+    [Fact]
     public void TheTablesSections_AreTheGrammarsDataDivisionSections()
     {
         var grammar = typeof(CobolParserCore.DataDivisionContext)
