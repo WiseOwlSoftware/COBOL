@@ -55,7 +55,7 @@ internal readonly record struct RecordClauseSubject(DataItem? Record, int MinByt
 /// drifted clause number turns a test red instead of shipping (CLAUDE.md rule 1).</param>
 /// <param name="Format">The §2023:13.18.43.2 general format the rule is printed under. §2023:13.18.43.3 heads its rules
 /// FORMAT 1 / FORMAT 2 / FORMAT 3, so this column is the standard's own, not an invention — and it is a SCALAR
-/// here, unlike <c>FileControlKeyRules.ScreenedOn</c>, because every rule in this subclause is stated inside the
+/// here, unlike <see cref="FileControlKeyRule.ScreenedOn"/>, because every rule in this subclause is stated inside the
 /// format it screens; the subclause states no rule about a clause written where its format does not apply.</param>
 /// <param name="Subject">What the rule speaks about (see <see cref="RecordRuleSubject"/>).</param>
 /// <param name="Since">The first edition (<see cref="EditionContext.DialectLevel"/>: 85, 2002, 2014 or 2023) whose text carries the rule.
