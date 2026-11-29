@@ -193,7 +193,7 @@ def case_070_a_gate_with_no_verdict_is_regated_once_then_the_lane_holds(expect):
 
 def case_075_a_bisection_subset_with_no_verdict_keeps_the_trains_red(expect):
     w = World(["b-a", "b-b"], red={"b-b"})
-    w.step()                              # the train's own gate: RED (b-b is in it), so the bisection starts
+    w.step(2)                             # build and gate; the train's own gate reads RED (b-b is in it): the bisection starts
     w.verdicts = ["NONE", "NONE"]         # the first subset tells nothing, twice
     w.run_out()
     expect.equal("the train already gated RED: giving up on its subset records it red with the bisection's gate (PB6398 R1-1)",
