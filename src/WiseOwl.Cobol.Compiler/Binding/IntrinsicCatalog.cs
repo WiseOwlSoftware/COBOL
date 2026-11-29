@@ -308,7 +308,7 @@ public static class IntrinsicCatalog
         Add(new("INTEGER-OF-DATE", IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, "i", IntrinsicBind.Runtime, false, 85)); // §2023:15.46
         Add(new("INTEGER-OF-DAY", IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, "i", IntrinsicBind.Runtime, false, 85));   // §2023:15.47
 
-        // ── COBOL-2002 additions (implemented where the runtime body is trivial; Deferred otherwise) ─────────
+        // ── COBOL-2002 additions (every row binds Runtime or Fold; IntrinsicBindDriftTests holds it) ─────────
         // ABS is a 2002 function (ISO/IEC 1989:2002 Annex F.2 item 78 heads the new-function list with it), NOT a
         // 2014 one: every IntroducedIn below is held to the committed per-edition introduction lists by
         // IntrinsicIntroductionDriftTests (kb/Work PB4296).
@@ -362,12 +362,10 @@ public static class IntrinsicCatalog
         Add(new("HIGHEST-ALGEBRAIC", IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, "n", IntrinsicBind.Fold, false, 2002, Result: IntrinsicResultRule.IntegerFollowsArgument1)); // §2023:15.43.1 (compile-time PICTURE fold)
         Add(new("LOWEST-ALGEBRAIC", IntrinsicType.Numeric, IntrinsicArity.Fixed, 1, 1, "n", IntrinsicBind.Fold, false, 2002, Result: IntrinsicResultRule.IntegerFollowsArgument1));  // §2023:15.58.1 (compile-time PICTURE fold)
         Add(new("INTEGER-OF-BOOLEAN", IntrinsicType.Integer, IntrinsicArity.Fixed, 1, 1, "s", IntrinsicBind.Runtime, false, 2002)); // §2023:15.45 — the unsigned MSB-first value of the bit configuration (r1)
-        // The A.4.9 locale module (optional): the FOUR locale functions are documented non-support until their
-        // increment lands (owner decision Q1, 2026-08-18 — the module IS being implemented, §12 of
-        // DESIGN-locale-facility sequences it), and they take a bare POSITIONAL [locale-name-1] (no LOCALE
-        // keyword, §2023:15.51.2/.52.2/.53.2/.54.2). STANDARD-COMPARE (§2023:15.85) is A.4.9 item 11 but NOT
-        // locale-dependent — it consumes an ISO/IEC 14651:2020 cultural ordering table (SPECIAL-NAMES ORDER
-        // TABLE, §2023:12.3.7.4 GR17) — and it is IMPLEMENTED (kb/Work PB101 T7, owner decision Q4): support IS
+        // The A.4.9 locale module (optional, claimed: DESIGN-locale-facility): the four locale functions take a bare POSITIONAL
+        // [locale-name-1], no LOCALE keyword (§2023:15.51.2 `FUNCTION LOCALE-COMPARE ( argument-1 argument-2 [ locale-name-1 ] )`,
+        // and .52.2/.53.2/.54.2 alike). STANDARD-COMPARE (§2023:15.85) is A.4.9 item 11 but NOT locale-dependent: it consumes
+        // an ISO/IEC 14651:2020 cultural ordering table (SPECIAL-NAMES ORDER TABLE, §2023:12.3.7.4 GR17), and its support is
         // claimed under A.3 item 25 over the derived CLDR/UCA collation engine, so its row binds Runtime.
         // ⛔ LOCALE-DATE AND LOCALE-TIME BOTH READ `"is"` — ARGUMENT-1 AS AN INTEGER — AND BOTH WERE WRONG
         // (fix-queue PB27). §2023:15.52.3 AR1 and §2023:15.53.3 AR1 each say "Argument-1 shall be of class ALPHANUMERIC OR
@@ -377,11 +375,7 @@ public static class IntrinsicCatalog
         // ⚠ ANNEX D DISAGREES AND DOES NOT GOVERN: D.31.4.2 describes argument-1 as "a date in standard date
         // form (YYYYMMDD)", which reads as an integer — but Annex D is marked `(informative)` and §1167 calls it
         // an explanation of features, so clause 15 and Table 21 decide. A concepts annex is not a rule.
-        // ⚙ Until PB64 T4 the column was never read (the rows bound as documented non-support, so
-        // COBOL1518 fired first) — a dead lookup is also an unverified one
-        // (feedback_a_dead_lookup_is_also_unverified); the Verified schemas re-derived it before the rows
-        // went live. PB1 is the standing proof of the cost of skipping that re-derivation.
-        // LIVE since kb/Work PB64 T4 (DESIGN-locale-facility §4.7/§4.8): the trailing 'l' is §2023:15.3 argument type 8, a
+        // DESIGN-locale-facility §4.7/§4.8: the trailing 'l' is §2023:15.3 argument type 8 (AR8), a
         // LOCALE-NAME — a word resolved in the SPECIAL-NAMES locale table by IntrinsicBinder.BindLocaleFunction, never an
         // operand (IntrinsicArgumentRules.NonOperandArgumentKinds['l']). The runtime methods are CobolLocale.*.
         Add(new("LOCALE-COMPARE", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 3, "ssl", IntrinsicBind.Runtime, false, 2002)); // §2023:15.51 (A.4.9 item 2) — Table 21 `Alph1/Anum1/Nat1, Alph2/Anum2/Nat2, Loc3`
@@ -390,20 +384,17 @@ public static class IntrinsicCatalog
         // ⛔ 2014, not 2002 (kb/Work R28, decided 2026-08-08): the WG4 CD 1.2 (2009) Annex D.2 item 4 lists
         // BOTH among "the intrinsic functions ... introduced in this committee draft International Standard"
         // (the draft of ISO 1989:2014). They were previously windowed 2002, over-accepting at --std 2002.
-        Add(new("LOCALE-TIME-FROM-SECONDS", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, "nl", IntrinsicBind.Runtime, false, 2014)); // §2023:15.54 (A.4.9 item 5) — LIVE (PB64 T4)
+        Add(new("LOCALE-TIME-FROM-SECONDS", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 1, 2, "nl", IntrinsicBind.Runtime, false, 2014)); // §2023:15.54 (A.4.9 item 5)
         Add(new("SECONDS-PAST-MIDNIGHT", IntrinsicType.Numeric, IntrinsicArity.Fixed, 0, 0, "", IntrinsicBind.Runtime, false, 2014, ValueSource: IntrinsicValueSource.RunUnitState)); // §2023:15.80 — NUMERIC (fractional seconds); the RunUnit.Clock seam, scale 7
         // STANDARD-COMPARE (§2023:15.85.2: `FUNCTION STANDARD-COMPARE ( argument-1 argument-2 [ ordering-name-1 ]
-        // [ argument-4 ] )`) — LIVE since kb/Work PB101 T7 (BindStandardCompare + CobolIntrinsics.StandardCompare).
-        // ⛔ THE ARGKINDS COLUMN WAS `"ssis"`, WHICH IS THE FORMAT READ BACKWARDS: position 3 is the
-        // ORDERING-NAME (§2023:15.3 argument type 12 — a NAME, never an operand) and position 4 is the integer
-        // ordering level (§2023:15.85.3 AR6). It never contradicted anything because Bind = Unsupported made the column
-        // a dead lookup (feedback_a_dead_lookup_is_also_unverified) — the exact PB1 shape, and the reason the row
-        // was re-derived from §2023:15.85.2 rather than trusted. `'o'` is the ordering-name kind; it never reaches an
-        // operand list (the bespoke binder consumes the word), so IntrinsicArgumentRules.NonOperandArgumentKinds
-        // carries its disposition and the drift test holds catalog vocabulary and screen vocabulary in agreement.
-        // The IntroducedIn 2002 is now ENFORCED rather than suppressed (Bind is no longer Unsupported): ORDER and
-        // its clause are 2002 reservations (reserved-words.json ORDER r85 false / r2002 true), and Annex E lists
-        // no STANDARD-COMPARE delta — VERSION_CHANGE_REFERENCE records the derivation and its limits.
+        // [ argument-4 ] )`) binds through IntrinsicBinder.BindStandardCompare onto CobolIntrinsics.StandardCompare.
+        // ⛔ THE ARGKINDS COLUMN IS `"ssoi"`, READ FROM THE FORMAT: position 3 is the ORDERING-NAME (§2023:15.3 argument type 12
+        // (AR12), a NAME, never an operand) and position 4 the integer ordering level (§2023:15.85.3 AR6). `'o'` is the
+        // ordering-name kind; it never reaches an operand list (the bespoke binder consumes the word), so
+        // IntrinsicArgumentRules.NonOperandArgumentKinds carries its disposition and the drift test holds catalog vocabulary
+        // and screen vocabulary in agreement. IntroducedIn 2002: ORDER and its clause are 2002 reservations
+        // (reserved-words.json ORDER r85 false / r2002 true), and Annex E lists no STANDARD-COMPARE delta;
+        // VERSION_CHANGE_REFERENCE records the derivation and its limits.
         Add(new("STANDARD-COMPARE", IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 4, "ssoi", IntrinsicBind.Runtime, false, 2002)); // §2023:15.85 (A.4.9 item 11 + A.3 item 25 — support claimed)
         // The TEST validators (§2023:15.90/§2023:15.91/§2023:15.93/§2023:15.94) — verdict chains beside their value parsers:
         // the date pair is year-before-month-before-day (D.31.3.8/9 confirm codes 0/1/2[/3]); the NUMVAL
