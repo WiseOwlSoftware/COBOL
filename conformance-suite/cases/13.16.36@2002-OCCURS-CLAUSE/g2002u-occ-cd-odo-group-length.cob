@@ -16,7 +16,7 @@
       *> SR9); SV is a strongly-typed group in working-storage, since an
       *> item of a STRONG type shall not be implicitly redefined
       *> (§2002:13.16.55.2 SR4), as a CD record is.
-      *> FUNCTION LENGTH measures as a sending item (§2002:15.39.3 RV4 b),
+      *> FUNCTION LENGTH measures as a sending item (§2002:15.39.3 RV4b),
       *> in alphanumeric, national or boolean positions (RV3, RV2, RV1).
       *> EXPECTED, DERIVED FROM THE 2002 TEXT:
       *> A-RECV  alphanumeric, a): N=5 fills "-----"; N=2 then "ABCDE" is

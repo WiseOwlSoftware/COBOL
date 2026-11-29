@@ -13,7 +13,7 @@
       *> one of them creates outside that range sets EC-RANGE-INDEX.
       *> The table is in a record under an OUTPUT CD (§2002:A.1.2.2 SR9),
       *> OCCURS 5, so occurrence numbers -4 through 10 must be legal.
-      *> The index moves by PERFORM VARYING only: §2002:14.8.35.3 GR3 b)
+      *> The index moves by PERFORM VARYING only: §2002:14.8.35.3 GR3b
       *> makes a SET UP/DOWN BY outside the table's subscripts a
       *> bound-subscript failure, so SET cannot reach these values.
       *> The implementor range is the signed 64-bit interval

@@ -14,7 +14,7 @@
       *> (§2002:13.16.55.3 GR1) and the subject shows it is ignored:
       *>  - working-storage, elementary (X / Y of TYPE T VALUE "AAA") and
       *>    group (Z / W of TYPE GV VALUE "QQ12"), at initial state
-      *>    (§2002:13.16.61.3 GR4 c);
+      *>    (§2002:13.16.61.3 GR4c);
       *>  - a record under an output CD (CR), at initial state; CR is the
       *>    CD's only record, so it may carry a VALUE (§2002:A.1.2.2 SR9,
       *>    "only the first redefinition may contain VALUE clauses");

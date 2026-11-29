@@ -10,7 +10,7 @@
       *> and edited items.
       *> WJ1 WJ   §2002:13.16.61.3 GR7 - "initialization is not affected
       *>          by a JUSTIFIED clause": X(4) JUSTIFIED RIGHT VALUE "AB"
-      *>          is "AB  " (§2002:14.5.8 rule 5, left aligned), for the
+      *>          is "AB  " (§2002:14.5.8 item 5, left aligned), for the
       *>          elementary item (format 1) and for each occurrence of
       *>          the format 2 table. Fails if the value is right aligned.
       *> WN       §2002:13.16.61.3 GR7 - 1.5 FROM (1) in 9V99 OCCURS 2 is

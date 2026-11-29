@@ -49,11 +49,11 @@
       *>       then IX's own VALUE 3 is placed: IX=3, and after MOVE 5
       *>       TO IX all five OD occurrences are Z. Fails if only three
       *>       occurrences are seeded.
-      *> C1    §2002:13.16.61.3 GR10 and SR24 via §2002:14.6.7 rule 1 -
+      *> C1    §2002:13.16.61.3 GR10 and SR24 via §2002:14.6.7 item 1 -
       *>       1 THRU 3 includes both ends: 1 and 3 true, 4 false;
       *>       §2002:13.16.61.3 GR17 - SET C1-LOW TO FALSE places 50; the
       *>       initial 5 is also a false value (GR17 NOTE).
-      *> A1    §2002:13.16.61.3 GR10 and SR24 via §2002:14.6.7 rule 2 -
+      *> A1    §2002:13.16.61.3 GR10 and SR24 via §2002:14.6.7 item 2 -
       *>       "AA" THRU "AZ" IN STANDARD-1 (ASCII order): AA, AB, AZ in
       *>       range, BA not.
        IDENTIFICATION DIVISION.
