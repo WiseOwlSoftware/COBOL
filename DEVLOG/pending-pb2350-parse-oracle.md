@@ -38,4 +38,4 @@ a refusal, a NIST program and a matrix cell. Sections are well formed. A lexer e
 DESIGN-architecture-review §4.2 (new) and §8.4/§8.7, plus DESIGN-listing (the front end now grants
 `InternalsVisibleTo` to Conformance too), DOC_INDEX and README.
 
-No code changed behavior and no inventory row moved. PB2350 lands with `closes_rows: []`, as an instrument note.
+The product hook is neutral: `compare_oracle.py` (emit) against the base 8cd20505f2 gave `=== ARCH-ORACLE: IDENTICAL — 23833 cases (baseline 8cd20505f259, new 46fa22d887e7)`, the base's manifest naming no kind. No inventory row moved. PB2350 lands with `closes_rows: []`, as an instrument note.
