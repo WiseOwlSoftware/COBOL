@@ -63,6 +63,22 @@ def case_20_the_real_host_counts_the_one_list(expect):
            not any(f'"{n}"' in body or cmd[0] in body for n, cmd in AUDITS), body[:200])
 
 
+#: Where READY is defined, each of which must require the audits-only run and name its verdict line (kb/Work PB6401).
+READY_TEXTS = (".claude/agents/cobol-implementer.md", ".claude/skills/workstream/templates/dispatch-spec-implementer.md",
+               ".claude/skills/workstream/templates/implementer-report-template.md")
+
+
+def case_30_ready_requires_the_audits_only_run(expect):
+    for rel in READY_TEXTS:
+        text = (gate_mod.REPO / rel).read_text(encoding="utf-8")
+        expect(f"{rel} requires `python scripts/gate.py --audits-only` and its GREEN verdict line before READY (one command, "
+               "never a copied list of audits that drifts from the gate's)",
+               "python scripts/gate.py --audits-only" in text and gate_mod.AUDITS_VERDICT.strip() + " GREEN" in text, rel)
+    src = (gate_mod.REPO / "scripts" / "gate.py").read_text(encoding="utf-8")
+    expect("the CLI the texts name exists: gate.py's --audits-only runs `audits_only` over the real Host",
+           '"--audits-only"' in src and "return audits_only(Host(), args.base)" in src)
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

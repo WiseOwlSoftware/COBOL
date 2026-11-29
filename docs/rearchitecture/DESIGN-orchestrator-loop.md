@@ -2619,3 +2619,24 @@ finders, completeness passes, null examiners and the three lens skeptics run on 
 adjudicates a finding the lens skeptics SPLIT on (`adjudicate-<pair>--c<j>.jsonl`, `r2_collect.py`: an adjudication decides a
 split, the majority decides the rest). `r2_collect.py --launch --mix new|old|ab` selects the mix (`ab`: even pairs new, odd pairs
 old, batch 2a's A/B), and `r2_cost.py --measure` records tokens per upheld finding per model family.
+
+**17.7 The gate's audits before READY and before the train's gate (kb/Work PB6401).** A train gates the merged tree, so one
+member's audit slip reds every member, and until PB6401 an implementer's cheap audits were a hand-copied subset of the gate's
+(work.py check, the semgrep verify, check_practices): on 2026-11-28 two trains went RED six times on audits (RETIRED NAMES,
+LINE ENDINGS, CODE CITATIONS, BUILD TARGETS) before any test ran, each a slip its member could have seen in seconds, each fixed
+on the train branch by hand. Three parts, one list. (1) `python scripts/gate.py --audits-only [--base <sha>]` (`gate.audits_only`)
+is the gate's audit phase alone: the same base, measured tree and lane (`Host.lane`), the same change scope (`gate.audit_change`,
+shared with `Gate._audits`) and the same `Host.audits` over `gate_audits.AUDITS`, with no lock, run directory, slot, build, test
+host or record; it prints the gate's audit blocks and one verdict line, `=== GATE AUDITS: GREEN|RED — … ===`
+(`gate_audits.AUDITS_VERDICT`). The drift test (`scripts/selftests/gate/test_audits_only.py`) plants the gate and the run over
+one world and requires the same tooling flag and change scope at `Host.audits`, a body that names no audit, and the three READY
+texts naming the command. (2) READY requires it GREEN at the committed head (`cobol-implementer.md` step 8, the dispatch-spec
+template, the report template's Gate section). (3) `train.build` runs it on the merged train from the train's own tree
+(`train.gate_audits`) before the gate: `train.parse_audits` reads the blocks as `Host.audits` prints them, and
+`train.audit_offenders` names each member whose changed path (the register's included) a red audit's finding line spells; those
+members are dropped to the next train with the audit, the path and the line, the train is reset to its base and rebuilt without
+them, and the audits run again. A red no member's path explains (main's own, a prerequisite) drops nobody and is the gate's and
+its bisection's. The train's report carries the pre-check's verdict line. `train.release` writes the gated tip as the report's
+HEAD (the build's head stays as `built`) and lists the commits made on the train after its build: a report whose HEAD is the
+build's while fixes sit on the train describes no commit of the tip, and the survey held such trains IN FLIGHT, unseen by the
+review lane (trains 20261129T010941Z and 20261129T013226Z).

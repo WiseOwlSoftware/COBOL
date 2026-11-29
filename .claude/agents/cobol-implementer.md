@@ -66,7 +66,9 @@ its whole context uncached after every one.
 8. TARGETED TESTS AND CHEAP AUDITS, NOT THE GATE (kb/Work PB6357): you do NOT run the whole-population gate; the train does, once, for N READY branches. Run (output redirected to a log in your scratch
    directory, the counts read): `dotnet test --filter` over the tests that cover what you changed (MANDATORY-PRACTICES P12's filter rules), including each golden and negative you ADDED (quote its `UnitTestResult`
    from the run's `Conformance.trx`: `generate.py --check` proves a test well-formed, not that it ran, I7); `python scripts/self_tests.py --only <the self-test of a script you changed>`;
-   `python scripts/spec/work.py check`; `python scripts/semgrep/verify.py`, which must not increase any rule's count; and `python .claude/skills/workstream/check_practices.py` when you changed the workstream tooling.
+   `python scripts/semgrep/verify.py`, which must not increase any rule's count; and LAST, on your committed head, `python scripts/gate.py --audits-only`, the gate's own audit set (gate_audits.AUDITS: work.py check,
+   check_practices, the citations, line endings, retired names, build targets and every other audit the gate runs before any test, the script self-tests among them when you touched a script), which must print
+   `=== GATE AUDITS: GREEN` before you report READY (kb/Work PB6401: six train gates went RED on audits a member could have seen in seconds; the train now drops a member whose path an audit names).
    Linux is the merge group's (CI), never yours, unless your spec names a LINUX GATE paragraph.
 9. REGISTER, IN THE COMMIT THAT LANDS A NOTE: flip each note's `status` and write its `closes_rows`; a row the fix re-verdicted LEAVES `inventory_rows` and ARRIVES in `closes_rows` (kb/Work PB245), and a landing that
    closed none writes `closes_rows: []` with a `closes_rows_reason:`. Every inventory change is a `record_verdicts` BATCH under your scratch directory (`python scripts/spec/record_verdicts.py --dry-run <batch>`, then apply;
