@@ -75,7 +75,7 @@ internal sealed class ParseReadings : IReadingObserver
         }
 
         // Only the reading's LAST lexer describes the stream (an earlier one lexed a debugging-line carrier the reading
-        // has since blanked, kb/Work PB4233); the earlier lexers' errors are dropped with them.
+        // has since blanked, kb/Work PB4233), so an earlier lexer's errors are never written.
         if (lexerErrors.Remove(lexer, out var errors))
         {
             foreach (string e in errors)
@@ -85,7 +85,6 @@ internal sealed class ParseReadings : IReadingObserver
                 tokens.Append('\n');
             }
         }
-        lexerErrors.Clear();
         tokens.Append("mode ").Append(ModeName(lexer, lexer.CurrentMode));
         foreach (int m in lexer.ModeStack)
             tokens.Append(' ').Append(ModeName(lexer, m));
