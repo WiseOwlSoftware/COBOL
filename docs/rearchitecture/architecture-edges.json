@@ -85,7 +85,8 @@
         "WiseOwl.Cobol.Compiler.Binding.Passes",
         "WiseOwl.Cobol.Compiler.Binding.Validation",
         "WiseOwl.Cobol.Compiler.Oo",
-        "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs"
+        "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs",
+        "WiseOwl.Cobol.Compiler.Binding.NameTables"
       ]
     },
     {

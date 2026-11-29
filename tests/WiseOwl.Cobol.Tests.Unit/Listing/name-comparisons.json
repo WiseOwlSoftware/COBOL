@@ -317,16 +317,6 @@
       "reason": "compares a written word with a fixed word of the standard or the implementor (FILLER, ZERO, NEW, an intrinsic function, exception or implementor-name, a register keyword): no user-defined name is resolved"
     },
     {
-      "site": "SAME Binding/SymbolTable/DeclarationFact.cs WiseOwl.Cobol.Compiler.Binding.DeclarationFact.DeclaredAs CobolNames.Same(written, name)",
-      "class": "MESSAGE",
-      "reason": "chooses the wording of a diagnostic: nothing is resolved"
-    },
-    {
-      "site": "SAME Binding/SymbolTable/DeclarationFact.cs WiseOwl.Cobol.Compiler.Binding.DeclarationFact.DeclaredAs CobolNames.Same(written, name) #2",
-      "class": "MESSAGE",
-      "reason": "chooses the wording of a diagnostic: nothing is resolved"
-    },
-    {
       "site": "SAME Binding/TurnState.cs WiseOwl.Cobol.Compiler.Binding.TurnState.ProfileAt CobolNames.Same(x.Ec, e.Ec)",
       "class": "KEYWORD",
       "reason": "compares a written word with a fixed word of the standard or the implementor (FILLER, ZERO, NEW, an intrinsic function, exception or implementor-name, a register keyword): no user-defined name is resolved"

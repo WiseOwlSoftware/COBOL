@@ -1,0 +1,158 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
+
+/// <summary>The name classes of §1985:X.1.3.8.2 GR1's set as the one resolver <c>SymbolTable.NearestInNameSet</c> reads them, a set of
+/// them being a question's classes. Each member is named after the <see cref="DeclarationKind"/> its declarations are answered as
+/// (<c>GlobalNameClassDriftTests</c> holds the two lists and the resolver's arms to one another, kb/Work PB5975).</summary>
+[Flags]
+internal enum NameSetClass
+{
+    /// <summary>No class.</summary>
+    None = 0,
+    /// <summary>An ordinary data description entry's data-name (a record-name among them).</summary>
+    DataItem = 1 << 0,
+    /// <summary>The data-name of a report group description entry, a SUM entry's included.</summary>
+    ReportEntry = 1 << 1,
+    /// <summary>A sum counter, held off the data-names in the table's own counters.</summary>
+    ReportSumCounter = 1 << 2,
+    /// <summary>A level-88 condition-name.</summary>
+    ConditionName = 1 << 3,
+    /// <summary>A constant-name.</summary>
+    ConstantName = 1 << 4,
+    /// <summary>An index-name.</summary>
+    IndexName = 1 << 5,
+    /// <summary>A file-name.</summary>
+    FileName = 1 << 6,
+    /// <summary>A report-name.</summary>
+    ReportName = 1 << 7,
+    /// <summary>A cd-name (this element's own only).</summary>
+    CdName = 1 << 8,
+    /// <summary>A named CAPACITY register.</summary>
+    CapacityRegister = 1 << 9,
+    /// <summary>Every class.</summary>
+    All = (1 << 10) - 1,
+}
+
+public sealed partial class SymbolTable
+{
+    /// <summary>The classes of the name set a reference can be refused as naming when it names no data item, the ones
+    /// <see cref="Declarations.OtherThanData"/> asks <see cref="NearestInNameSet"/> for in a reference's scope (kb/Work PB6278). The
+    /// other classes are answered by the data-name lookup itself (a data item, a report entry, a sum counter) or by their own one
+    /// lookup (a CAPACITY register, <c>ReferenceResolver.CapacityRegisterFor</c>, <c>CapacityRegisterReferenceDriftTests</c>).</summary>
+    internal const NameSetClass ReferenceableOtherThanData = NameSetClass.ConstantName | NameSetClass.IndexName
+        | NameSetClass.FileName | NameSetClass.ReportName | NameSetClass.CdName | NameSetClass.ConditionName;
+
+    /// <summary>⛔ THE ONE RESOLVER OF §1985:X.1.3.8.2 ACROSS NAME CLASSES (kb/Work PB5975; §2023:8.4.6.2.1 is its successor). GR1:
+    /// "The set of names to be used for determination of a referenced object consists of all names which are defined in program B
+    /// and all global names which are defined in program A and in any programs which directly or indirectly contain program A. Using
+    /// this set of names, the normal rules for qualification and any other rules for uniqueness of reference are applied until one or
+    /// more objects is identified." GR3a: "If the name is declared in program B, the object in program B is the referenced object",
+    /// whatever class it is declared as (§1985:X.1.3.8: a reference "even when it is a different type of user-defined word, is to the
+    /// object which that program describes"). So the question every lookup asks of its own nearest tier, "is the spelling declared
+    /// NEARER, in another class?", is ONE question over the whole set: the nearest declaration of <paramref name="name"/> of the
+    /// <paramref name="classes"/> asked, that the written <paramref name="qualifiers"/> reach, as a fact (its kind, its depth, its
+    /// entry's line, and for a constant whether its entry was refused), or null when the set holds none. A class that takes no
+    /// qualifier (a file-name, report-name, constant-name, cd-name, sum counter or CAPACITY register held by spelling) is in the set
+    /// only for an unqualified reference: qualification is applied first, and a qualified reference does not identify it. A type
+    /// declaration's condition-name identifies nothing alone (§2023:13.18.58.4 GR1), so it is not in the set.
+    /// <para>⛔ ONE ENUMERATION, TWO VIEWS OF IT (kb/Work PB6278). With <paramref name="referencedIn"/> null the answer ranks every
+    /// declaration of the set AS DECLARED: a declaration that its own nearer declaration hides is still in the set at its own depth
+    /// (whatever hides it is nearer still, so no "nearer than" answer changes). Every narrowing asks it so — the data-name and
+    /// condition-name tiers (<see cref="NearestDeclaringData"/>, <see cref="NearestDeclaringConditions"/>), the classes resolved
+    /// before them (<see cref="NearerNameOfAnotherClassHides"/>), the inherited names a nearer declaration hides
+    /// (<see cref="Declarations.DeclaredNearerThan"/>), and the refusals that say what hides a name
+    /// (<see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>, <see cref="Declarations.ReportNameHiddenBy"/>). With a
+    /// scope, it ranks only what a reference written in that scope can still NAME, each class read through its own lookup there (the
+    /// method tier of an index-name and a condition-name, §2023:11.7.4 GR5; a hidden GLOBAL file or report is no answer; an index-name
+    /// its qualifiers reach none of ranks behind every other class): <see cref="Declarations.OtherThanData"/>'s question, asked of
+    /// <see cref="ReferenceableOtherThanData"/> only. Each class is ONE arm holding both views, so a class added here is ranked against
+    /// every other class in both at once, and no class pair is remembered by hand. At a tie the first arm keeps the answer (at one
+    /// depth one element declares both, a §2023:8.3.2.2 conflict reported at the declaration).</para></summary>
+    private DeclarationFact? NearestInNameSet(string name, IReadOnlyList<string> qualifiers, NameSetClass classes, Scope? referencedIn)
+    {
+        if (referencedIn is not null && (classes & ~ReferenceableOtherThanData) != 0)
+            throw new ArgumentException($"the name set's referenceable view has no arm for {classes & ~ReferenceableOtherThanData}", nameof(classes));
+        DeclarationFact? nearest = null;
+        var key = Key(name);
+        bool unqualified = qualifiers.Count == 0;
+        if ((classes & NameSetClass.DataItem) != 0 && _dataNames.TryGetValue(key, out var items))
+            foreach (var item in items)
+                if (QualifierChainMatches(item, qualifiers))
+                    Offer(new(DeclarationKind.DataItem, Depth: _data.State.Forest.DeclaringDepth(item), Line: item.ReferenceSite.DeclaredAt.Line));
+        if ((classes & NameSetClass.ReportEntry) != 0 && _data.State.Reports.Visible.Count != 0
+            && EntriesNamed(name, qualifiers) is [var (entryReport, entry), ..])
+            Offer(new(entry.IsSumCounter ? DeclarationKind.ReportSumCounter : DeclarationKind.ReportEntry,
+                Depth: _data.State.Reports.Depth(entryReport)));
+        if ((classes & NameSetClass.ReportSumCounter) != 0 && unqualified && _sumCounters.TryGetValue(key, out var counters))
+            foreach (var (counterReport, _) in counters)
+                Offer(new(DeclarationKind.ReportSumCounter, Depth: _data.State.Reports.Depth(counterReport)));
+        if ((classes & NameSetClass.ConstantName) != 0 && unqualified && IsConstantName(name))
+            Offer(new(DeclarationKind.ConstantName, DeclarationRefused: IsRefusedConstantName(name), Depth: InheritedConstantDepthOf(name)));
+        if ((classes & NameSetClass.IndexName) != 0)
+        {
+            if (referencedIn is { } scope)
+            {
+                // The index-name lookup itself (§2023:8.4.2.2.2 Format 3), which has weighed a nearer declaration of every other class.
+                // One that the written qualifiers reach NONE of is still the declaration a refusal words ("declared, but not under the
+                // given qualifiers"), but the reference does not name it: it ranks behind every other class (int.MaxValue), so a
+                // qualified `RELF OF X` that only a container's GLOBAL level-88 satisfies is not hidden by an own `INDEXED BY RELF`
+                // (§2023:8.4.6.2.1 GR1: qualification is applied over the whole set before GR3 ranks it; kb/Work PB4432 review R2-1).
+                if (IndexCandidates(name, qualifiers, scope) is { } named)
+                    Offer(new(DeclarationKind.IndexName,
+                        Depth: named.Count > 0 ? named.NearestDepth(i => _data.State.Forest.DeclaringDepth(i.Table)) : int.MaxValue,
+                        Line: IndexLine(named)));
+            }
+            else if (_indexNames.Declares(key)
+                && _indexNames.Candidates(key, d => IndexQualifierChainMatches(d, qualifiers), out int indexDepth) is { Count: > 0 } indexes)
+                Offer(new(DeclarationKind.IndexName, Depth: indexDepth, Line: IndexLine(indexes)));
+        }
+        // A file-name: this element's own SELECT, else a containing element's GLOBAL file (§2023:13.18.27.4 GR1), as declared hidden
+        // or not (the qualifier reach), as named only when no nearer declaration hides it.
+        if ((classes & NameSetClass.FileName) != 0 && unqualified
+            && FileNamed(key, referencedIn is null ? NameReach.Qualifier : NameReach.Visible) is { } file)
+            Offer(new(DeclarationKind.FileName, Depth: _data.State.Inherited.FileDepth(file), Line: file.EntryAt.Line));
+        // A report-name: this element's own RD, or a containing element's GLOBAL one, as named only when no nearer declaration hides it
+        // (§1985:X.1.3.8.2 GR3a; kb/Work PB5973).
+        if ((classes & NameSetClass.ReportName) != 0 && unqualified && _visibleReports.TryGetValue(key, out var report)
+            && (referencedIn is null || !_hiddenReportNames.Contains(key)))
+            Offer(new(DeclarationKind.ReportName, Depth: _data.State.Reports.Depth(report), Line: report.At.Line));
+        if ((classes & NameSetClass.CdName) != 0 && unqualified && _cds.ContainsKey(key))
+            Offer(new(DeclarationKind.CdName));   // a cd-name is this element's own (§1985:X.1.3.8), never inherited
+        if ((classes & NameSetClass.ConditionName) != 0)
+        {
+            if (referencedIn is { } scope)
+            {
+                // The condition-name lookup itself, the method tier first (§2023:11.7.4 GR5); a data-name it leaves standing is the
+                // caller's, which never asks this class beside one (Declarations.OtherThanData).
+                if (TryResolveCondition(name, scope, out var resolved))
+                    foreach (var c in resolved)
+                        Offer(new(DeclarationKind.ConditionName, Depth: _data.State.Forest.DeclaringDepth(c.Parent), Line: c.DeclaredAt.Line));
+            }
+            else if (_conditionNames.TryGetValue(key, out var conditions))
+                foreach (var c in conditions)
+                    if (!DataBinder.IsTypeDeclarationCondition(c) && ConditionQualifierChainMatches(c, qualifiers))
+                        Offer(new(DeclarationKind.ConditionName, Depth: _data.State.Forest.DeclaringDepth(c.Parent), Line: c.DeclaredAt.Line));
+        }
+        if ((classes & NameSetClass.CapacityRegister) != 0 && unqualified && NearestCapacityRegisterTable(name) is { } table)
+            Offer(new(DeclarationKind.CapacityRegister, Depth: _data.State.Forest.DeclaringDepth(table), Line: table.ReferenceSite.DeclaredAt.Line));
+        return nearest;
+
+        void Offer(DeclarationFact candidate)
+        {
+            if (nearest is not { } best || candidate.Depth < best.Depth) nearest = candidate;
+        }
+
+        static int IndexLine(NameCandidates<IndexDeclaration> indexes) =>
+            indexes.Single is { } index ? index.Table.ReferenceSite.DeclaredAt.Line : 0;
+    }
+
+    /// <summary>Is <paramref name="name"/> declared, in one of <paramref name="classes"/> and reached by the written
+    /// <paramref name="qualifiers"/>, in a source element NEARER than <paramref name="depth"/> (<see cref="NearestInNameSet"/>)? A tie
+    /// is not nearer: at one depth one element declares both, a conflict of its own (§1985:IV.4.2.2.1.1, §2023:8.3.2.2). Free at depth
+    /// 0, where nothing is nearer.</summary>
+    private bool DeclaredNearerInNameSet(string name, IReadOnlyList<string> qualifiers, int depth, NameSetClass classes) =>
+        depth > 0 && NearestInNameSet(name, qualifiers, classes, referencedIn: null) is { } nearer && nearer.Depth < depth;
+}

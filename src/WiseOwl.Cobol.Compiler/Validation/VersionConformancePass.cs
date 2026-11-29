@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding;        // Place subtypes (RefModPlace, …), PicCategory, Usage
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;        // Place subtypes (RefModPlace, …), PicCategory, Usage
 using WiseOwl.Cobol.Frontend.Common;         // CobolLiteral — the ONE literal decoder / §2023:8.3.3 hex-grouping rule (R03); CobolWordRule — the ONE §2023:8.3.2.1 word-length ceiling (shared with the directive stages)
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;  // BoundUnit / OoClassUnit — the bound model (P6)

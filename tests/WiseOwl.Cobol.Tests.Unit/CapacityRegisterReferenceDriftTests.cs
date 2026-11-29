@@ -37,9 +37,9 @@ public sealed class CapacityRegisterReferenceDriftTests
     /// <summary>The register names' one home since listing step 6b (kb/Work PB5932): the table, its insert, its one lookup and its
     /// declaration questions.</summary>
     private static readonly string RegistersPath =
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.CapacityRegisters.cs");
+        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.CapacityRegisters.cs");
     private static readonly string IdentifyPath =
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Identify.cs");
+        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Identify.cs");
 
     /// <summary>⛔ ONE lookup path. The register name tables are the symbol table's (listing step 6b, kb/Work PB5932):
     /// <c>SymbolTable._capacityRegisters</c> (the element's) and <c>MethodNames.CapacityRegisters</c> (a method's own, kb/Work
@@ -69,7 +69,7 @@ public sealed class CapacityRegisterReferenceDriftTests
     /// only inside it.</summary>
     private static readonly (string File, string Method, string Path)[] ShadowingPredicates =
     [
-        ("SymbolTable.MethodNames.cs", "Declares", TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.MethodNames.cs")),
+        ("SymbolTable.MethodNames.cs", "Declares", TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.MethodNames.cs")),
     ];
 
     /// <summary>⛔ A shadowing predicate's file reads a register map ONLY inside the predicate, so a reference lookup

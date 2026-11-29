@@ -1025,7 +1025,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     of the group, §2023:12.3.8.3 SR6, SR9 and SR16, adjudicated by `OoNameResolutionDriftTests`), `ResolveSpecifier` (what
     a specifier, a declaration, stands for) and the carrier readers (`ClassOf`, `InterfaceOf`, `SkeletonOf`: a read of a
     name resolved, and recorded, where it was written).
-  - **(a) Every name table is private to `SymbolTable`.** `src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.cs`
+  - **(a) Every name table is private to the store (`SymbolTable` and the other types of its namespace, `Binding.NameTables`).** `src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs`
     and its partial files OWN every table keyed by a COBOL name whose value is a symbol, of every name class: data,
     condition, index, procedure (`ProcedureNames<T>`, step 6b slice 2), file (`FileSlice`, `FileNameScope`, `InheritedGlobals.Files`, the `SELECT` table),
     report, report group, report VARYING, sum counter, CD (`CommunicationSlice`), screen, the CONFIGURATION SECTION names
@@ -1070,10 +1070,12 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     the word, `CobolNames.UpperFold`), made only by `SymbolTable` from a parser token. So "a member that takes a name"
     has a type a test can see.
   - **`NameTableOwnershipDriftTests` (Unit, Roslyn over the compiled `WiseOwl.Cobol.Compiler`).** Red on: (1) any
-    field or property OUTSIDE `SymbolTable`, of any accessibility, whose type is or implements a dictionary or lookup
+    field or property OUTSIDE the store (since DESIGN-architecture-review §8.3 (10) step 1, every type of the namespace
+    `WiseOwl.Cobol.Compiler.Binding.NameTables` is inside it), of any accessibility, whose type is or implements a dictionary or lookup
     keyed by `CobolName` or `string` whose value (or element, or an open type parameter) is a binder type: a new table
-    anywhere is caught by its type; (2) any non-private member outside `SymbolTable` that takes a `CobolName` and
-    returns, or gives through an `out` parameter, a binder type; (3) any non-private member outside `SymbolTable` that
+    anywhere is caught by its type; (2) any USE outside the store (an invocation, an indexer access, a method-group conversion)
+    of a member that takes a `CobolName` and returns, or gives through an `out` parameter, a binder type, wherever that member
+    is declared, and any non-private declaration of one outside the store; (3) any non-private member, the store's included, that
     takes a `string` and returns a binder type and is not in the committed classification
     `tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json`, where each entry says why its string is no
     COBOL name (a C# identifier, a message, a clause keyword) and which may only shrink. A new lookup by string is red
@@ -1085,7 +1087,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     therefore holds the binder's only comparison of names, and `NameTableOwnershipDriftTests` rule (5), through the
     `SemanticModel` (by symbol, not by text), is red on every invocation of `CobolNames.Same`, every use of
     `CobolNames.Comparer`, and every `==`, `!=` or `string.Equals` of which one operand is a binder symbol's `string`
-    name property or a `CobolNames.Fold` or `UpperFold` call, anywhere in `WiseOwl.Cobol.Compiler` outside `SymbolTable`, and every call there of one of the table's static `bool`
+    name property or a `CobolNames.Fold` or `UpperFold` call, anywhere in `WiseOwl.Cobol.Compiler` outside the store's namespace, and every call there of one of the store's static `bool`
     equalities over a `string` that is handed a binder symbol's name property for the string or, for a binder-typed parameter, a
     lambda's parameter or a `foreach` variable (step 6b-r5 review round 1: an equality of the table made the caller's comparison),
     unless the site is in the shrink-only `tests/WiseOwl.Cobol.Tests.Unit/Listing/name-comparisons.json` with one of the
@@ -1139,15 +1141,17 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
   put `Finish` there). The finishing is therefore `SymbolTableFinish.Of` in the binder layer. Step 6b, which makes the table the
   one store of names, decides where the grown `SymbolTable` lives (kb/Work PB5932).
 - **(Step 6b, as built so far, with the corrections the code proved.)**
-  - *Where the table lives.* In the BINDER layer, not the model: `src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/`, namespace
-    `WiseOwl.Cobol.Compiler.Binding` (`compiler.binding`). The one store owns tables of binder types (`FileModel`, `ReportModel`,
+  - *Where the table lives.* In the BINDER layer, not the model: `src/WiseOwl.Cobol.Compiler/Binding/NameTables/`, namespace
+    `WiseOwl.Cobol.Compiler.Binding.NameTables` (`compiler.binding`). The one store owns tables of binder types (`FileModel`, `ReportModel`,
     `ConstantDef`, the OO symbols) and resolves through the binder, so it cannot be backend input; the move ended the three
     tolerated `compiler.model` -> `compiler.binding` pairs it held. `Scope` stays in the model (`Binding/Model/Scope.cs`).
     `SymbolTable` is ONE type written as a partial class, one file per name class (`SymbolTable.Communication.cs`,
     `SymbolTable.Files.cs`, ...), with `SymbolTable.Identify.cs` and `SymbolTable.Declarations.cs` beside them: one store
-    without one file of every class's code. The rules below read "inside the one store" as inside that type, which is
-    why it grew into a god class; `DESIGN-architecture-review.md` §8.3 (10) designs its decomposition (the ownership unit becomes
-    the namespace `WiseOwl.Cobol.Compiler.Binding.NameTables`, each table a type of it; kb/Work PB6258, PB6476), not yet built.
+    without one file of every class's code. The rules below read "inside the one store" as inside the NAMESPACE
+    `WiseOwl.Cobol.Compiler.Binding.NameTables` (a symbol of any type declared there, `NameTableShape.Store`; kb/Work PB6258,
+    PB6476): read as inside the one type, they made it a god class. `DESIGN-architecture-review.md` §8.3 (10) designs its
+    decomposition into types of that namespace; its first step (the namespace, and rule (2)'s lookup half read at the call
+    site) is built, the extractions are not.
   - *`DeclarationFact` is the fact the questions already answered (correction).* The data division's declaration questions
     (`DataBinder.NonDataNames.cs`, deleted) answered `NonDataDeclaration`: a kind (screen entry, alphabet-name, constant-name,
     index-name, condition-name, type-name, a type declaration's member or condition, file-name, cd-name), the type's name, whether
