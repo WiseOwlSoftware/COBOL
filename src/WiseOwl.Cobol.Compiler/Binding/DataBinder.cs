@@ -5750,7 +5750,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + $"subordinate to the GROUP-USAGE NATIONAL group '{group.CobolName ?? "FILLER"}' is described "
             + (effective is null ? "with no SIGN clause" : "with a SIGN clause that is not SEPARATE")
             + "; \"Any signed numeric data items shall be described with the SIGN IS SEPARATE clause\" ("
-            + Edition.Edition.CiteRule("", "§2023:13.18.29.3 SR3", y2002: "§2002:13.16.27.2 SR3", y2014: "§2014:13.18.29.2 SR3")
+            + Edition.Edition.CiteRuleFrom2002("§2002:13.16.27.2 SR3", "§2023:13.18.29.3 SR3", y2014: "§2014:13.18.29.2 SR3")
             + ")");
     }
 
