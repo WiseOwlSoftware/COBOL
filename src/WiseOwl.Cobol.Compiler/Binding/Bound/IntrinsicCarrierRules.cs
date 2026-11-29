@@ -166,7 +166,7 @@ internal static class IntrinsicCarrierRules
         floatFamily || !anyFloatItemArgument;
 
     /// <summary>
-    /// ⛔ DOES A SELECTION LIST (MAX, MIN, ORD-MAX, ORD-MIN, an odd MEDIAN) NEED THE EXACT LANE TO DELIVER THE SELECTED ARGUMENT FROM ITS OWN
+    /// ⛔ DOES A SELECTION LIST (<see cref="SelectionFunctions"/>: MAX, MIN, ORD-MAX, ORD-MIN, an odd MEDIAN) NEED THE EXACT LANE TO DELIVER THE SELECTED ARGUMENT FROM ITS OWN
     /// CARRIER (kb/Work PB65 RV-15.59.4-1 D2, PB4622)? Asked by <c>IntrinsicRenderer.RenderNum</c> and <c>FunctionValueLane.Of</c> alike.
     /// §2023:15.59.4 RV1, §2023:15.63.4 RV1 and §2023:15.61.1 return "the content of the argument" selected, so the value is the selected argument's own:
     /// <list type="bullet">
@@ -219,6 +219,60 @@ internal static class IntrinsicCarrierRules
     /// <c>ReceiverShapeReaderDriftTests</c> can hold each member's runtime body against the renderer (no <c>RenderNum</c>
     /// arm of its own, an SDIDI arm in <c>RenderDec</c>) instead of restating the list.</summary>
     internal static readonly FrozenSet<string> ExactParseFunctions = new[] { "NUMVAL", "NUMVAL-C", "NUMVAL-F" }.ToFrozenSet(StringComparer.Ordinal);
+
+    /// <summary>The functions (their catalog names, kb/Work PB2627) <c>IntrinsicRenderer.RenderDec</c> has a body for under NATIVE
+    /// arithmetic — the functions that, handed an SDIDI-carried argument, compute on the SDIDI instead of in binary64.
+    /// <c>FunctionValueLaneDriftTests</c> derives the set from the renderer's switch, so a body added there without a
+    /// line here fails the build of the gate. (SQRT and FACTORIAL have arms too, but only
+    /// <c>when num.StandardDecimal</c>: a native call to either keeps its lane. A MAX, MIN, ORD-MAX or ORD-MIN whose arguments are
+    /// compared as strings, <see cref="BoundIntrinsicCall.ComparesStrings"/>, has none.)</summary>
+    internal static readonly FrozenSet<string> NativeSdidiBodies = new[]
+    {
+        "NUMVAL", "NUMVAL-C", "NUMVAL-F", "COMBINED-DATETIME", "SIGN", "ABS", "INTEGER", "INTEGER-PART", "FRACTION-PART",
+        "MOD", "REM", "MAX", "MIN", "ORD-MAX", "ORD-MIN", "SUM", "RANGE", "MEAN",
+        "MEDIAN", "MIDRANGE", "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE",
+    }.ToFrozenSet(StringComparer.Ordinal);
+
+    /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as an EXACT scale-0 value
+    /// rather than on the SDIDI: SIGN reads an SDIDI argument and returns +1, 0 or -1 (§2023:15.81.1), and ORD-MAX / ORD-MIN
+    /// compare on the SDIDI and return "the ordinal number that corresponds to the position of the argument-1 having the
+    /// greatest [least] value" (§2023:15.71.4 RV1 / §2023:15.72.4 RV1). That value is an ordinary scaled integer, so a function above
+    /// one reads it as an exact operand (<see cref="FunctionValueLane.CarrierKind.Fixed"/>). <c>FunctionValueLaneDriftTests</c> derives this set from
+    /// the renderer's switch (the native arms built as <c>new NumX(...)</c>).</summary>
+    internal static readonly FrozenSet<string> NativeSdidiBodiesWithExactResult = new[]
+    {
+        "SIGN", "ORD-MAX", "ORD-MIN",
+    }.ToFrozenSet(StringComparer.Ordinal);
+
+    /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as a run-time-scaled EXACT value
+    /// (<c>NumX.Exact</c>) that its consumer reads as the SDIDI image it lowers to (<c>NumericRenderer.LowerWide</c>): SUM, RANGE, MEAN and
+    /// MIDRANGE, which return an exact value so that a binary64 argument a nested selection handed them can make the value a binary64's
+    /// content (<c>CobolIntrinsics.TryBinary64Body</c>, kb/Work PB4923), VARIANCE, STANDARD-DEVIATION, ANNUITY and PRESENT-VALUE, which do the same
+    /// for the same reason (kb/Work PB4979), and MAX / MIN / MEDIAN, which return "the content of the argument"
+    /// selected (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.61.1) as the exact value it is, whole (kb/Work PB4730). They are predicted
+    /// as the SDIDI (<see cref="FunctionValueLane.CarrierKind.Dec"/>) because that is how the function above one receives them: ANNUITY (MEDIAN (T (ALL)) 3)
+    /// computes on the SDIDI and returns its exact value, and a prediction of <see cref="FunctionValueLane.CarrierKind.Fixed"/> sent the same call to a
+    /// COMP-2 intermediate in a multi-receiver MOVE (kb/Work PB4980; §2023:15.4.1: "the returned value is the same for all instances of
+    /// a given function"). <c>FunctionValueLaneDriftTests</c> derives this set from the renderer's switch (the native arms built by <c>Exact(...)</c>).</summary>
+    internal static readonly FrozenSet<string> NativeSdidiBodiesWithWholeResult = new[]
+    {
+        "SUM", "RANGE", "MEAN", "MIDRANGE", "MAX", "MIN", "MEDIAN",
+        "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE",
+    }.ToFrozenSet(StringComparer.Ordinal);
+
+    /// <summary>The pure selections, which a MIXED list takes onto the SDIDI under native arithmetic so the compared and
+    /// selected argument keeps its own carrier: MAX / MIN return "the content of the argument-1 having the greatest
+    /// [least] value" (§2023:15.59.4 RV1 / §2023:15.63.4 RV1), ORD-MAX / ORD-MIN "the ordinal number that corresponds to the position
+    /// of the argument-1 having the greatest [least] value" (§2023:15.71.4 RV1 / §2023:15.72.4 RV1), and MEDIAN over an odd count the
+    /// middle argument (§2023:15.61.1 "returns the content of the argument whose value is the middle value"; §2023:15.61.4 RV2 makes
+    /// an even count the arithmetic mean of the two middle values, which is not a selection). Every comparison is made
+    /// "according to the rules for simple conditions" (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.71.4 RV2 / §2023:15.72.4 RV2 / §2023:15.61.4 RV3).
+    /// The one statement of the set <see cref="SelectionNeedsExactLane"/> is asked for, read by <c>IntrinsicRenderer.RenderNum</c>'s selection
+    /// arm and by <c>FunctionValueLane.Of</c> alike (kb/Work PB6311), so the two cannot name different selections.</summary>
+    internal static readonly FrozenSet<string> SelectionFunctions = new[]
+    {
+        "MAX", "MIN", "ORD-MAX", "ORD-MIN", "MEDIAN",
+    }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>An exact scaled operand: its unscaled digits (<c>NumX.Digits</c>, 0 when it has no bound of its own: an
     /// intrinsic's value, a windowed or image-decoded read), its scale and whether it is a table(ALL) argument, which stands for an
