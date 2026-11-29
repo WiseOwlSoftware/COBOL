@@ -291,7 +291,8 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// (§2023:8.3.3.3.2 / §2023:8.3.3.3 — the literal's written form decides; DECIMAL-POINT IS COMMA is normalized by
     /// <c>ExpressionBinder.CheckLiteral</c> before this, so only the dot form reaches here).</summary>
     private static bool IsIntegerLiteralText(string text) =>
-        !text.Contains('.') && !text.Contains('E') && !text.Contains('e');
+        !text.Contains('.', StringComparison.Ordinal) && !text.Contains('E', StringComparison.Ordinal)
+        && !text.Contains('e', StringComparison.Ordinal);
 
     private void StatusError(string what, string stopRule, string gobackRule) =>
         ctx.Edition.Error(DiagnosticCatalog.TerminationStatusOperand,
