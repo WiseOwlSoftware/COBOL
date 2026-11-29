@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ THE TOKEN-STREAM AND PARSE-TREE OBSERVATION OF ONE COMPILE (kb/Work PB2350; docs/rearchitecture/
-/// DESIGN-architecture-review.md §4 item 3, §4.2): the oracle of every grammar and lexer wave. It is the second
+/// DESIGN-architecture-review.md §4.2, §4 item 3): the oracle of every grammar and lexer wave. It is the second
 /// observation of each <see cref="ArchOracle"/> case, made while the case compiles exactly as the emitted-C# observation
 /// does, so its population is the same enumerator's (<c>ArchOracle.Population</c>), never a second list of inputs.
 /// <para><b>Tokens</b>, one section per stream a reading prepared (<see cref="CobolTokenStream.Prepare"/>), in the order

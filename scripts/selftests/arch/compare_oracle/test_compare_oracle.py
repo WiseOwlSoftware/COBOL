@@ -29,7 +29,7 @@ def _manifest(directory: Path, cases: dict[str, list[str]], kind: str | None) ->
     if kind is None:
         data = json.loads(path.read_text(encoding="utf-8"))
         del data["kind"]
-        path.write_text(json.dumps(data), encoding="utf-8")
+        path.write_text(json.dumps(data), encoding="utf-8", newline="\n")
     return path
 
 

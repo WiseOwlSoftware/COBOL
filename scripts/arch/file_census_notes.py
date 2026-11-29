@@ -121,12 +121,12 @@ NOT_FILED = {"god-class": "decomposition targets come from R1 (kb/Work PB2118): 
              "test-only-family": "NEEDS-OPUS: 'only tests use it' is a judgment",
              "test-only-type": "NEEDS-OPUS: 'only tests use it' is a judgment",
              "claimed-by-design": "a designed record of the --targets file already covers this finding's file",
-             "layout-needs-targets": "a §8.2 rule 2-3 finding is filed only against the design record's claims: pass "
+             "layout-needs-targets": "a the design's §8.2 rule 2-3 finding is filed only against the design record's claims: pass "
                                      "--targets"}
 # DESIGN-architecture-review §8.2 rules 2-3 (the census's per-type columns, rule 6; kb/Work PB2351): the finding kinds a
 # designed record's `claims` name, and the model each routes to.
 LAYOUT_KINDS = {"multi-type-file": "Sonnet (a rewriter-driven move of each type outside the file's family, R69 §4); a "
-                                   "type it judges a member of the type beside it (§8.2 rule 2's companion) returns "
+                                   "type it judges a member of the type beside it (the design's §8.2 rule 2's companion) returns "
                                    "NEEDS-OPUS",
                 "misnamed-file": "Sonnet (a rename, census-measured, mechanical)"}
 WAVE_OF_KIND = {"dead-artifact": "delete", "unreachable-type": "delete", "unreachable-family": "delete",

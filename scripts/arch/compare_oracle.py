@@ -16,7 +16,7 @@ A committed baseline could describe only the tree it was recorded on, and GitHub
 request on a tree no branch ever recorded (its group is built on every group queued ahead of it): two input-changing
 landings queued together left two baselines, or one behind the other's inputs, and bounced (PB3107).
 
-THE PARSE KIND (--parse; kb/Work PB2350; DESIGN-architecture-review.md §4 item 3, §4.2) compares the token streams
+THE PARSE KIND (--parse; kb/Work PB2350; DESIGN-architecture-review.md §4.2, §4 item 3) compares the token streams
 and parse-tree shapes of the same population instead: the oracle of every grammar and lexer wave, which shows its
 IDENTICAL line (`=== PARSE-ORACLE: ...`) or explains every listed case. A base older than the parse kind has no
 `capture_oracle.py --parse`, and its capture fails (exit 2, never a verdict).
