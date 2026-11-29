@@ -282,21 +282,15 @@ public static class LogicalLineConverter
     /// </list>
     /// A pair whose POP boundary is not past its PUSH boundary (<c>L &lt;= P</c>: END-PERFORM on the line imperative-
     /// statement-1 ends on) brackets no line, so no directive can lie between — it is dropped whole, which keeps the
-    /// remaining boundaries nested. Ties keep token order, so an inner PERFORM's POP precedes an outer one's.</summary>
+    /// remaining boundaries nested. Ties keep token order, so an inner PERFORM's POP precedes an outer one's. The pairs are
+    /// <see cref="ExceptionPerformDirectiveScope.Pairs"/>'s (kb/Work PB6441): <see cref="ImplicitFormatOps.Place"/> hands each file
+    /// only whole pairs of its own, so an op without its partner here is a broken invariant and throws.</summary>
     private static List<(int BeforeLine, DirectiveStackKind Kind)> ImplicitBoundaries(IReadOnlyList<DirectiveStackOp> ops)
     {
         var boundaries = new List<(int BeforeLine, DirectiveStackKind Kind)>();
         if (ops.Count == 0) return boundaries;
-        var open = new Stack<int>();
-        var pairs = new List<(int Push, int Pop)>();
-        for (int i = 0; i < ops.Count; i++)
-        {
-            if (ops[i].Kind == DirectiveStackKind.Push) { open.Push(i); continue; }
-            if (open.Count == 0) continue;   // a POP with no PUSH of this text saves nothing to restore
-            pairs.Add((open.Pop(), i));
-        }
         var kept = new List<(int Order, int BeforeLine, DirectiveStackKind Kind)>();
-        foreach (var (push, pop) in pairs)
+        foreach (var (push, pop) in ExceptionPerformDirectiveScope.Pairs(ops))
         {
             int pushBefore = ops[push].Line + 1, popBefore = ops[pop].Line;
             if (popBefore <= pushBefore - 1) continue;   // END-PERFORM on or before the line that ends imperative-statement-1
