@@ -80,7 +80,7 @@ import re
 import sys
 from typing import Callable, NamedTuple
 
-# The grammar is SPLIT ACROSS TWELVE FILES — CobolParserCore.g4 plus Grammar/Core/*.g4. An earlier version of this
+# The grammar is SPLIT ACROSS MANY FILES — CobolParserCore.g4 plus Grammar/Core/*.g4. An earlier version of this
 # script read only the root file and therefore scanned a fraction of the rules, reporting a reassuring "3
 # candidates" that was an artifact of not looking. `grammar_source` is THE reader of all of them (kb/Work PB3204):
 # it excludes the build-time COPIES under obj/, blanks comments and actions, and refuses an empty population.

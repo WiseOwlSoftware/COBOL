@@ -35,7 +35,7 @@ public sealed class ArithmeticModeScreenDriftTests : WiseOwlCobolTestBase
     /// the production's name in the .g4 — that is what ties the table to the grammar sweep below.</summary>
     private static readonly Dictionary<string, string> Fixtures = new()
     {
-        // identificationParagraph is the PROGRAM-ID / FUNCTION-ID arm (CobolParserCore.g4) — both spellings are
+        // identificationParagraph is the PROGRAM-ID / FUNCTION-ID arm (CobolIdentification.g4) — both spellings are
         // covered, since a function's identification body is a different path through the same production.
         ["identificationParagraph"] = $"""
                    IDENTIFICATION DIVISION.

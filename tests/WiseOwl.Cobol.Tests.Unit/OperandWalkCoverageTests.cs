@@ -59,7 +59,7 @@ public sealed class OperandWalkCoverageTests
 
     private static readonly string[] GrammarFiles =
     [
-        "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4",
+        "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4",
         "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4",
     ];
 
