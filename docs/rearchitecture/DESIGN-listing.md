@@ -1145,7 +1145,9 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     tolerated `compiler.model` -> `compiler.binding` pairs it held. `Scope` stays in the model (`Binding/Model/Scope.cs`).
     `SymbolTable` is ONE type written as a partial class, one file per name class (`SymbolTable.Communication.cs`,
     `SymbolTable.Files.cs`, ...), with `SymbolTable.Identify.cs` and `SymbolTable.Declarations.cs` beside them: one store
-    without one file of every class's code.
+    without one file of every class's code. The rules below read "inside the one store" as inside that type, which is
+    why it grew into a god class; `DESIGN-architecture-review.md` §8.3 (10) designs its decomposition (the ownership unit becomes
+    the namespace `WiseOwl.Cobol.Compiler.Binding.NameTables`, each table a type of it; kb/Work PB6258, PB6476), not yet built.
   - *`DeclarationFact` is the fact the questions already answered (correction).* The data division's declaration questions
     (`DataBinder.NonDataNames.cs`, deleted) answered `NonDataDeclaration`: a kind (screen entry, alphabet-name, constant-name,
     index-name, condition-name, type-name, a type declaration's member or condition, file-name, cd-name), the type's name, whether
