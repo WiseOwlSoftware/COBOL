@@ -323,10 +323,14 @@ internal sealed class ValueInitializer(EmitContext ctx)
         bool zeroFigurative = FigurativeKind(raw) == 'Z';
         if (zeroFigurative && dialectLevel < 2023) return null;
         if (pic.IsFloatEdited)
-            return zeroFigurative || TryParseFloatLiteral(raw, out _, out _)
-                ? RuntimeApi.EditComposeFloat(zeroFigurative ? Int128.Zero : ParsedSig(raw), zeroFigurative ? 0 : ParsedExp(raw),
-                    pic.EditMask!, item.BlankWhenZero, decimalPointIsComma, pic.EditingRules)
-                : null;
+        {
+            // ONE parse of the literal: its significand and power of ten are the operands (kb/Work PB6280).
+            Int128 sig = Int128.Zero;
+            int exp10 = 0;
+            if (!zeroFigurative && !TryParseFloatLiteral(raw, out sig, out exp10)) return null;
+            return RuntimeApi.EditComposeFloat(sig, exp10, pic.EditMask!, item.BlankWhenZero, decimalPointIsComma,
+                pic.EditingRules);
+        }
         if (zeroFigurative)
             return RuntimeApi.EditCompose(Int128.Zero, pic.Scale, pic.EditMask!, item.BlankWhenZero,
                 pic.CurrencyString, decimalPointIsComma, pic.EditingRules);
@@ -334,9 +338,6 @@ internal sealed class ValueInitializer(EmitContext ctx)
             ? RuntimeApi.EditCompose(uv, sc, pic.EditMask!, item.BlankWhenZero, pic.CurrencyString,
                 decimalPointIsComma, pic.EditingRules)
             : null;
-
-        static Int128 ParsedSig(string r) { TryParseFloatLiteral(r, out var s, out _); return s; }
-        static int ParsedExp(string r) { TryParseFloatLiteral(r, out _, out int e); return e; }
     }
 
     /// <summary>Parse a numeric literal — the FLOATING-POINT form too (ISO §2023:8.3.3.3.3: two fixed-point literals joined by
