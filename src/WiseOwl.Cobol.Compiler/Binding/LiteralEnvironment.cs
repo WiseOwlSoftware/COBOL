@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Symbols;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The compile-time context a §2023:8.8.3 concatenation expression folds in (kb/Work PB1406): the two things an
@@ -71,19 +71,18 @@ internal sealed class LiteralEnvironment
     public bool RefusesSymbolicCharacters { get; }
 
     /// <summary>The HIGH-VALUE character a figurative of class <paramref name="cat"/> stands for here
-    /// (§2023:8.3.3.6.4 GR6).</summary>
+    /// (§2023:8.3.3.6.4 GR6): inside SPECIAL-NAMES the native extreme (§2023:12.3.7.4 GR10), elsewhere the ONE
+    /// fill-character rule, <c>FigurativeConstants.FillChar</c>, over this position's program collating sequences
+    /// (kb/Work PB6346: the class dispatch is never written a second time here).</summary>
     public char HighValue(PicCategory cat) => _inSpecialNames
         ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue
-        : cat is PicCategory.National && _natCollate is { } nat ? nat.HighValue
-        : cat is not (PicCategory.National or PicCategory.Boolean) && _collate is { } alnum ? alnum.HighValue
-        : WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue;
+        : WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar('H', _collate, cat, _natCollate);
 
     /// <summary>The LOW-VALUE character a figurative of class <paramref name="cat"/> stands for here
-    /// (§2023:8.3.3.6.4 GR7).</summary>
-    public char LowValue(PicCategory cat) => _inSpecialNames ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue
-        : cat is PicCategory.National && _natCollate is { } nat ? nat.LowValue
-        : cat is not (PicCategory.National or PicCategory.Boolean) && _collate is { } alnum ? alnum.LowValue
-        : '\0';
+    /// (§2023:8.3.3.6.4 GR7), by the same two arms as <see cref="HighValue"/>.</summary>
+    public char LowValue(PicCategory cat) => _inSpecialNames
+        ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue
+        : WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar('L', _collate, cat, _natCollate);
 
     /// <summary>The constant the written word <paramref name="word"/> names here, or null (§2023:13.10.3 SR2), through the
     /// table's one lookup.</summary>

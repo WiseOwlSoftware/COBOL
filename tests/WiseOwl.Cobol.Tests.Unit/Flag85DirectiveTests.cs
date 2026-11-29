@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -129,7 +130,8 @@ public sealed class Flag85DirectiveTests
         "       01 NG.\n" +
         "          05 NT PIC X OCCURS 1 TO 3 DEPENDING ON ZN.\n" +
         "       01 B1 USAGE BINARY-LONG.\n" +
-        "       01 F1 USAGE FLOAT-LONG.\n";
+        "       01 F1 USAGE FLOAT-LONG.\n" +
+        "       01 K2 CONSTANT AS 2.\n";
 
     private static string Program(string directive, string body, bool standard = false, string mode = "STANDARD") =>
         "       IDENTIFICATION DIVISION.\n" +
@@ -192,6 +194,8 @@ public sealed class Flag85DirectiveTests
     [InlineData("CORRESPONDING", "ADD CORRESPONDING R1 (I) TO R2 (2).", "ADD CORRESPONDING R1 (1) TO R2 (2).")]
     [InlineData("CORRESPONDING", "SUBTRACT CORR R1 (I) FROM R2 (2).", "SUBTRACT CORR R1 (1) FROM R2 (2).")]
     [InlineData("CORRESPONDING", "MOVE CORRESPONDING R1 (I) TO R2 (2).", "MOVE CORRESPONDING R1 (3) TO R2 (2).")]
+    [InlineData("CORRESPONDING", "MOVE CORRESPONDING R1 (I) TO R2 (2).", "MOVE CORRESPONDING R1 (K2) TO R2 (2).")]   // §2002:13.9.2 SR2: a constant-name is a constant (kb/Work PB5745)
+    [InlineData("CORRESPONDING", "ADD CORRESPONDING R1 (K2) TO R2 (I).", "ADD CORRESPONDING R1 (K2) TO R2 (K2).")]
     [InlineData("DE-EDITING", "MOVE ED TO N.", "MOVE N TO ED.")]
     [InlineData("DIVIDE", "DIVIDE S BY 3 GIVING US REMAINDER N.", "DIVIDE US BY 3 GIVING S REMAINDER N.")]
     [InlineData("DIVIDE", "DIVIDE 3 INTO S GIVING US REMAINDER N.", "DIVIDE US BY 3 GIVING US REMAINDER N.")]
@@ -277,6 +281,19 @@ public sealed class Flag85DirectiveTests
     [InlineData("COMPUTE N = B1 + 1.")]
     [InlineData("COMPUTE N = F1 * 2.")]
     [InlineData("IF N > B1 + 2 DISPLAY \"X\" END-IF.")]
+    [InlineData("IF B1 = 1 DISPLAY \"X\" END-IF.")]                          // a compared sole operand: §2002:8.8.1.3.1, the NOTE of its first rule (kb/Work PB5744)
+    [InlineData("IF 1 = F1 DISPLAY \"X\" END-IF.")]
+    [InlineData("EVALUATE B1 WHEN 1 DISPLAY \"X\" END-EVALUATE.")]
+    [InlineData("IF FUNCTION ABS(F1) > 0 DISPLAY \"X\" END-IF.")]            // a numeric function with a native argument
+    [InlineData("DISPLAY FUNCTION ABS(B1).")]
+    [InlineData("MOVE FUNCTION MAX(B1 N) TO N.")]
+    [InlineData("MOVE FUNCTION INTEGER(F1 + 1) TO N.")]
+    [InlineData("MOVE FUNCTION CHAR(B1) TO FLG.")]                         // an integer ARGUMENT is an arithmetic expression whatever the result
+    [InlineData("MOVE FUNCTION SUM(B1 N) TO N.")]                          // the reserved-word forms: arguments through the subscript list
+    [InlineData("MOVE FUNCTION RANDOM(B1) TO N.")]
+    [InlineData("IF N = 1 OR B1 DISPLAY \"X\" END-IF.")]                 // the bare object of an abbreviated combined relation is compared (§2002:8.8.4.2.4 item 1; review finding R2-1)
+    [InlineData("IF B1 IS POSITIVE DISPLAY \"X\" END-IF.")]                 // a sign condition compares the operand with zero (§2002:8.8.4.1.6)
+    [InlineData("DISPLAY FUNCTION LENGTH(TB1 OF R1 OF T1 (B1 + 1)).")]      // an expression in the subscript of an argument no operation asks (review finding R1-2)
     public void FlagNativeArithmetic_FlagsAnOperationUsingNativeArithmetic_UnderStandardArithmetic(string operation)
     {
         Assert.Equal(1, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", operation, standard: true))));
@@ -291,6 +308,13 @@ public sealed class Flag85DirectiveTests
     [InlineData("COMPUTE N = N + 1.")]
     [InlineData("ADD US TO N.")]
     [InlineData("MOVE B1 TO N.")]          // a MOVE is no arithmetic operation
+    [InlineData("IF N = 1 DISPLAY \"X\" END-IF.")]
+    [InlineData("DISPLAY FUNCTION LENGTH(B1).")]            // a function argument that is no arithmetic expression (§2023:15.3 kind s)
+    [InlineData("DISPLAY FUNCTION ABS(N).")]
+    [InlineData("IF B1 IS NUMERIC DISPLAY \"X\" END-IF.")]                  // a class condition compares nothing (review finding R1-1)
+    [InlineData("DISPLAY TB1 OF R1 OF T1 (B1).")]            // a sole subscript operand selects an occurrence: no arithmetic
+    [InlineData("ADD 1 TO TB1 OF R1 OF T1 (B1).")]
+    [InlineData("PERFORM VARYING N FROM B1 BY 1 UNTIL N > 2 CONTINUE END-PERFORM.")]   // FROM assigns: not a comparison of B1
     public void FlagNativeArithmetic_DoesNotFlagAnOperationWithNoNativeOperand(string operation) =>
         Assert.Equal(0, Flags("COBOL7391", Compile(Program(">>FLAG-NATIVE-ARITHMETIC ON", operation, standard: true))));
 

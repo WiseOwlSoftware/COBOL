@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE ONE DEFINITION OF WHAT A SOURCE ELEMENT SAYS OF AN EXTERNAL RECORD, as the run unit compares it (kb/Work PB5996): the
@@ -25,11 +25,11 @@ namespace WiseOwl.Cobol.Binding;
 internal static class ExternalRecordDescription
 {
     /// <summary>The description <paramref name="backing"/>'s source element gives of its external record: its size in the
-    /// characters (bytes) of its one shared image, the record name's OWN VALUE clause specification as a canonical key
+    /// characters (bytes) of its one shared image (null for a variable-length record, <see cref="DefinesItsSize"/>), the record name's OWN VALUE clause specification as a canonical key
     /// (<see cref="ValueSpecificationKey"/>), the external strong TYPE name (upper-folded), and the CONSTANT RECORD presence.</summary>
     public static ExternalDescriptor Of(CallExternalBacking backing) => new(
         "record",
-        ByteCount: backing.Width,
+        ByteCount: DefinesItsSize(backing) ? backing.Width : null,
         ValueImage: backing.Record.RawValue is { } rv ? ValueSpecificationKey(rv) : null,
         StrongTypeKey: backing.Record.StrongType && backing.Record.TypeName is { } tn ? CobolNames.UpperFold(tn) : null,
         ConstantRecord: backing.Record.IsConstantRecord);

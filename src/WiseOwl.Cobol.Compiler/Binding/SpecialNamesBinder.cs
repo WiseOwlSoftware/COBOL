@@ -1,16 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Symbols;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Collation;
 
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -79,21 +78,21 @@ public sealed partial class SpecialNamesBinder
     /// call this directly.</summary>
     public string NormalizeNumericLiteral(string text)
     {
-        // The normalization ALGORITHM is the ONE shared WiseOwl.Cobol.Common.NumericLiteral.Normalize (Frontend), so the
+        // The normalization ALGORITHM is the ONE shared WiseOwl.Cobol.Frontend.Common.NumericLiteral.Normalize (Frontend), so the
         // compile-time expression evaluator applies the identical §2023:12.3.7.4 GR14a rule; the binder retains ownership
         // of the COBOL0895 diagnostic (its own channel/descriptor), routing the returned issue to it verbatim.
-        string norm = Common.NumericLiteral.Normalize(text, Cfg.DecimalPointIsComma, out var issue);
+        string norm = Frontend.Common.NumericLiteral.Normalize(text, Cfg.DecimalPointIsComma, out var issue);
         switch (issue)
         {
-            case Common.NumericSeparatorIssue.DecimalPointUnderCommaMode:
+            case Frontend.Common.NumericSeparatorIssue.DecimalPointUnderCommaMode:
                 Edition.Error(DiagnosticCatalog.NumericLiteralDecimalSeparator,
                     $"numeric literal '{text}': under DECIMAL-POINT IS COMMA the "
-                    + $"decimal separator is the comma ({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a")}); '.' is not valid in a numeric literal");
+                    + $"decimal separator is the comma ({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a", "§2002:12.2.6.3 GR14a", "§2014:12.3.6.3 GR14a")}); '.' is not valid in a numeric literal");
                 break;
-            case Common.NumericSeparatorIssue.CommaWithoutCommaMode:
+            case Frontend.Common.NumericSeparatorIssue.CommaWithoutCommaMode:
                 Edition.Error(DiagnosticCatalog.NumericLiteralDecimalSeparator,
                     $"numeric literal '{text}': a comma decimal separator requires "
-                    + $"DECIMAL-POINT IS COMMA ({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a; §2023:8.3.3.3.2 admits only '.' as the decimal point")})");
+                    + $"DECIMAL-POINT IS COMMA ({Edition.Edition.CiteRule("§1985:VI.4.5.4 GR12", "§2023:12.3.7.4 GR14a; §2023:8.3.3.3.2 admits only '.' as the decimal point", "§2002:12.2.6.3 GR14a; §2002:8.3.1.2.2.1 admits only '.' as the decimal point", "§2014:12.3.6.3 GR14a; §2014:8.3.1.2.2.1 admits only '.' as the decimal point")})");
                 break;
         }
         // §2023:8.3.3.3.3 SR2/SR3/SR4 (kb/Work PB99) — the floating-point literal's FORM, checked HERE because both the
@@ -101,14 +100,14 @@ public sealed partial class SpecialNamesBinder
         // The digit limits are the edition's (kb/Work PB5613, PB6039): §2002:8.3.1.2.2.2, items 2-3 say 31 and three, §2014:8.3.1.2.2.2
         // rules 2-3 and §2023:8.3.3.3.3 SR2/SR3 say 36 and four; each message cites its own edition's rule.
         bool wideLimits = DialectBehaviors.IsActive(DialectBehavior.FloatingLiteralWideLimits, Edition.Edition.Year);
-        if (Common.NumericLiteral.IsFloatingPointForm(norm)
-            && Common.NumericLiteral.CheckFloatingPointForm(norm, wideLimits) is var fissue && fissue != Common.NumericLiteral.FloatingLiteralIssue.None)
+        if (Frontend.Common.NumericLiteral.IsFloatingPointForm(norm)
+            && Frontend.Common.NumericLiteral.CheckFloatingPointForm(norm, wideLimits) is var fissue && fissue != Frontend.Common.NumericLiteral.FloatingLiteralIssue.None)
             Edition.Error(DiagnosticCatalog.FloatingLiteral, $"floating-point numeric literal '{text}': " + fissue switch
             {
-                Common.NumericLiteral.FloatingLiteralIssue.SignificandDigits => $"the significand shall be from 1 to "
-                    + $"{(wideLimits ? Common.NumericLiteral.WideSignificandDigits : Common.NumericLiteral.NarrowSignificandDigits)} digits in length "
+                Frontend.Common.NumericLiteral.FloatingLiteralIssue.SignificandDigits => $"the significand shall be from 1 to "
+                    + $"{(wideLimits ? Frontend.Common.NumericLiteral.WideSignificandDigits : Frontend.Common.NumericLiteral.NarrowSignificandDigits)} digits in length "
                     + $"({Edition.Edition.CiteRule("", "§2023:8.3.3.3.3 SR2", "§2002:8.3.1.2.2.2, item 2", "§2014:8.3.1.2.2.2, item 2")})",
-                Common.NumericLiteral.FloatingLiteralIssue.ExponentDigits => $"the exponent shall have a maximum of "
+                Frontend.Common.NumericLiteral.FloatingLiteralIssue.ExponentDigits => $"the exponent shall have a maximum of "
                     + $"{Edition.Edition.Cite("", "four", "three", "four")} digits "
                     + $"({Edition.Edition.CiteRule("", "§2023:8.3.3.3.3 SR3", "§2002:8.3.1.2.2.2, item 3", "§2014:8.3.1.2.2.2, item 3")})",
                 _ => "when all the digits of the significand are zero, all the digits of the exponent shall be zero and neither part shall have a negative sign "
@@ -156,7 +155,7 @@ public sealed partial class SpecialNamesBinder
                 + withdrawn.WithdrawnSyntax("the DECIMAL-POINT IS COMMA clause", "COMMA"));
         else
             Edition.Error(DiagnosticCatalog.DecimalPointFormInvalid, $"DECIMAL-POINT IS {written}: the only form is "
-                + $"DECIMAL-POINT IS COMMA ({Edition.Edition.CiteRule("§1985:VI.4.5.2", "§2023:12.3.7")})");
+                + $"DECIMAL-POINT IS COMMA ({Edition.Edition.CiteRule("§1985:VI.4.5.2", "§2023:12.3.7.2", "§2002:12.2.6.1", "§2014:12.3.6.1")})");
     }
 
     /// <summary>Populate the switch registry from the SPECIAL-NAMES paragraph's switch-name clauses (ISO §2023:12.3.7
@@ -330,7 +329,7 @@ public sealed partial class SpecialNamesBinder
         {
             if (CollatingAlphabetFault(WrittenAlphabet(alnumWord), national: false) is { } fault)
                 Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE", alnumWord.GetText(),
-                    national: false, fault, Edition.Edition.Cite("§1985:VI.4.5.4 GR4", "ISO §2023:12.3.6.3 SR1")));
+                    national: false, fault, Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4", "§2023:12.3.6.3 SR1", "§2002:12.2.5.2 SR1", "§2014:12.3.5.2 SR1")));
             else if (_host.Symbols.Identify(alnumWord, NameClass.Alphabet, report: true)?.Symbol is AlphabetDef def)
                 Cfg.Collating = def.IsIdentity ? null : def;
         }
@@ -338,7 +337,7 @@ public sealed partial class SpecialNamesBinder
         {
             if (CollatingAlphabetFault(WrittenAlphabet(natWord), national: true) is { } fault)
                 Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE FOR NATIONAL",
-                    natWord.GetText(), national: true, fault, "ISO §2023:12.3.6.3 SR2"));
+                    natWord.GetText(), national: true, fault, Edition.Edition.CiteRuleFrom2002("§2002:12.2.5.2 SR2", "§2023:12.3.6.3 SR2", "§2014:12.3.5.2 SR2")));
             else if (_host.Symbols.Identify(natWord, NameClass.NationalAlphabet, report: true)?.Symbol is NationalAlphabetDef def)
                 Cfg.NationalCollating = def.IsIdentity ? null : def;   // null for NATIVE/UCS-4 — the identity fast path (D-N3)
         }
@@ -435,7 +434,7 @@ public sealed partial class SpecialNamesBinder
         {
             Edition.Error(DiagnosticCatalog.OrderTableRepeated, $"ORDER TABLE {name}: the ORDER TABLE clause may be specified only once "
                 + "in a SPECIAL-NAMES paragraph — its general format brackets it without an ellipsis, unlike the "
-                + $"repeatable clauses (ISO §2023:12.3.7.2); '{declaredOrderings.Names.First()}' is already declared");
+                + $"repeatable clauses ({Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.1", "§2023:12.3.7.2", "§2014:12.3.6.1")}); '{declaredOrderings.Names.First()}' is already declared");
             return;
         }
         _host.Symbols.DeclareOrderingName(name1.Start, text);
@@ -446,15 +445,15 @@ public sealed partial class SpecialNamesBinder
         string? failure = CollationEngine.ResolveLocale(text).Failure?.Message;
         Edition.Warning(DiagnosticCatalog.OrderTableUnresolved, $"ORDER TABLE {name} IS {raw}: "
             + (failure is null
-                ? $"'{text}' does not name a cultural ordering table this implementation provides (ISO §2023:12.3.7.4 "
-                  + "GR17 leaves literal-9's allowable content to the implementor: the default table "
+                ? $"'{text}' does not name a cultural ordering table this implementation provides (" + $"{Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2014:12.3.6.3 GR17")}"
+                  + " leaves literal-9's allowable content to the implementor: the default table "
                   + $"'{string.Join("', '", CollationEngine.DefaultOrderingTableNames)}' — the default table's name in COBOL 2002, "
                   + "2014 and 2023 — case-insensitive, space and underscore ignored — or a CLDR locale tag naming a tailored collation)"
                 : $"the site collation data for '{text}' cannot be used ({failure}), so it names no cultural "
-                  + "ordering table this implementation provides (ISO §2023:12.3.7.4 GR17 leaves literal-9's allowable "
+                  + "ordering table this implementation provides (" + $"{Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2014:12.3.6.3 GR17")}" + " leaves literal-9's allowable "
                   + "content to the implementor)")
             + $". Every FUNCTION STANDARD-COMPARE reference to {name} will set EC-ORDER-NOT-SUPPORTED at run time "
-            + "(§2023:15.85.4 r2)");
+            + $"({IntrinsicCitations.BareRule(Edition.Edition, "§2023:15.85.4 RV2")})");
     }
 }
 

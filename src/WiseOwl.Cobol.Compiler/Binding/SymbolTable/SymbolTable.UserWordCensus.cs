@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 public sealed partial class SymbolTable
 {
@@ -77,13 +77,20 @@ public sealed partial class SymbolTable
                 "(§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, can belong to one and only "
                 + "one of these disjoint sets\"); the exceptions are the segment-numbers and the level-numbers, and the one set of "
                 + "condition-names, data-names and record-names",
-                "(ISO §2023:8.3.2.2); the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or "
-                + "section-name, and the constant-name / data-name / property-name / record-key-name / record-name group")
+                $"(ISO §2023:8.3.2.2){LaterExceptions}",
+                y2002: $"(ISO §2002:8.3.1.1.1){LaterExceptions}",
+                y2014: $"(ISO §2014:8.3.1.1.1){LaterExceptions}")
             + (UserWordKinds.IsCopyName(first) || UserWordKinds.IsCopyName(second)
                 ? "; below COBOL-2002 a COPY statement's text-name and library-name are user-defined words of disjoint sets of "
                   + "their own (§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, can belong to "
                   + "one and only one of these disjoint sets\")"
                 : "");
+
+        /// <summary>The exceptions COBOL-2002, 2014 and 2023 list after the rule, in the same words in each (§2002:8.3.1.1.1,
+        /// §2014:8.3.1.1.1, §2023:8.3.2.2; kb/Work PB5978).</summary>
+        private const string LaterExceptions =
+            "; the exceptions are a compilation-variable-name, a level-number that matches a paragraph-name or section-name, and the "
+            + "constant-name / data-name / property-name / record-key-name / record-name group";
 
         private readonly Dictionary<(CobolName Word, UserWordKind Kind), int> _unqualifiedDeclarations = [];
 

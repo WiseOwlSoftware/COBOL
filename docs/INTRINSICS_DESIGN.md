@@ -117,15 +117,18 @@ RETURN-TYPE DISCIPLINE (§2023:15.2) — the spine, with examples:
   C#:    F = CobolNum.Store((long)CobolIntrinsics.FactorialI128(20), 0, _P_F);
          // integer functions → long; FACTORIAL/large products compute in Int128, size-error past Int128 range.
 
-THE CATALOG (declarative, in WiseOwl.Cobol.Binding):
+THE CATALOG (declarative, in WiseOwl.Cobol.Compiler.Binding):
 
   enum IntrinsicType { Alphanumeric, Boolean, National, Numeric, Integer, Index }  // ISO §2023:15.2
   enum ArgArity     { Fixed, OptionalTrailing, Variadic }                          // §2023:15.3
   enum IntrinsicBind { Fold, Runtime }                                             // compile-time vs runtime call
   readonly record struct IntrinsicSig(string Name, IntrinsicType Type, PicCategory ResultCategory,
-      ArgArity Arity, int MinArgs, int? MaxArgs, string RuntimeMethod, IntrinsicBind Bind,
+      ArgArity Arity, int MinArgs, int? MaxArgs, IntrinsicBind Bind,
       int IntroducedIn, int? RemovedIn);  // edition window (85/2002/2014/2023) from docs/VERSION_CHANGE_REFERENCE.md;
       // the binder rejects a FUNCTION outside its window for the year of Options.Edition with a per-edition diagnostic (D8)
+      // ⛔ The row names NO runtime member (kb/Work PB2627): Name is the function's identity and every consumer keys on it —
+      // the bound layer's carrier rules and the backend's arms, which name each body they emit through a nameof-anchored
+      // RuntimeApi constant (RuntimeApi.IntrinsicBody.Factorial).
   static class IntrinsicCatalog {
       static readonly Dictionary<string,IntrinsicSig> _t = new(StringComparer.OrdinalIgnoreCase){ ... ~95 rows ... };
       public static bool TryGet(string name, out IntrinsicSig sig) => _t.TryGetValue(name, out sig);
@@ -150,12 +153,11 @@ direct call to the same `WiseOwl.Cobol.Runtime` method):
      if (name.Equals("LENGTH",IC)) return new NumX($"{FoldLength(arg0)}L", 0);     // §2023:15.50 compile-time fold
      var sig = IntrinsicCatalog.Get(name);
      var args = BindIntrinsicArgs(fc, sig);                                         // table(ALL) expanded, typed per sig
-     return sig.Type switch {
-        IntrinsicType.Integer  => new NumX($"CobolIntrinsics.{sig.RuntimeMethod}({IntArgs(args)})", 0),
-        IntrinsicType.Numeric when IsFloatFn(sig) =>
-            new NumX($"(long)(CobolIntrinsics.{sig.RuntimeMethod}({DblArgs(args)}) * {Pow10(_targetScale)})", _targetScale),
-        IntrinsicType.Numeric  => /* exact: emit a CobolIntrinsics.*Scaled returning unscaled long at a known scale */,
-        _ => throw ... };
+     return sig.Name switch {                        // the arm is the FUNCTION's; the body it emits is a RuntimeApi constant
+        "FACTORIAL" => new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.Factorial, IntArgs(args)), 0),
+        _ when sig.Float => RenderFloat(ic, Binary64Body(sig)),   // the one function → binary64-body table
+        ...                                          /* exact: a CobolIntrinsics body at a known scale */
+        _ => Loud(...) };
   }
 
 SPECIAL REGISTERS — synthesized DataItems (in DataBinder bootstrap), reusing the normal read/store paths:
@@ -169,7 +171,7 @@ SPECIAL REGISTERS — synthesized DataItems (in DataBinder bootstrap), reusing t
   long _len_of_X = 18;   // PIC byte-size computed from PIC+USAGE metadata (NOT stored anywhere at runtime)
   // ADDRESS OF X → ManagedPointer; LINAGE-COUNTER/LINE-COUNTER/PAGE-COUNTER → owned by file/RW subsystem.
 
-FIGURATIVE CONSTANTS — context-materialized at the use site (WiseOwl.Cobol.Binding.Figurative):
+FIGURATIVE CONSTANTS — context-materialized at the use site (WiseOwl.Cobol.Compiler.Binding.Figurative):
 
   enum Fig { None, Zero, Space, HighValue, LowValue, Quote, Null, AllLiteral }
   // MOVE ZERO TO X → CobolString.Store(new string('0', width), width)  [alphanumeric receiver]
@@ -179,11 +181,11 @@ FIGURATIVE CONSTANTS — context-materialized at the use site (WiseOwl.Cobol.Bin
   // MOVE LOW-VALUES  TO X → CobolString.Store(new string('\0', width), width)
   // MOVE ALL "AB" TO X(5) → CobolString.Store("ABABA", 5)              [§2023:8.3.3.6 repeat-to-width-then-trim]
 
-INITIALIZE — compile-time walk → typed stores (WiseOwl.Cobol.CodeGen):
+INITIALIZE — compile-time walk → typed stores (WiseOwl.Cobol.Compiler.CodeGen):
   // INITIALIZE REC → for each elementary leaf: numeric→Store(0L,...); alphanumeric→Store(spaces,...)
   // INITIALIZE REC REPLACING NUMERIC BY 1 / TO VALUE → per-leaf override; OCCURS → emitted as a for-loop over the array.
 
-SET — dispatch by target kind (WiseOwl.Cobol.CodeGen.EmitSet):
+SET — dispatch by target kind (WiseOwl.Cobol.Compiler.CodeGen.EmitSet):
   // SET IDX TO 3            → IDX = 3;                       (index = long)
   // SET P TO ADDRESS OF X   → P = ManagedPointer.Of(ref X);
   // SET SW TO ON/OFF        → SW = true/false;              (mnemonic switch = bool)
@@ -240,7 +242,7 @@ The seven shapes, and the functions each covers:
 
 **MAX/MIN in full** (§2023:15.59.1/§2023:15.63.1, over the uniform §2023:15.59.3/§2023:15.63.3 AR2 argument list): alphabetic or alphanumeric → an ALPHANUMERIC result (the selected string); NATIONAL → a NATIONAL result (the selected national string — NOT alphanumeric); INDEX → an INDEX result; all-integer → an INTEGER result; otherwise → NUMERIC. The size of an alphanumeric or national result is the size of the selected argument-1 (§2023:15.59.4/§2023:15.63.4 RV3). ⚠ The INDEX row is **not** a `PicCategory` — an index item is PICTURE-less and this model carries it as `PicInfo.IndexItem`, category Numeric with usage Index, so a category-keyed test would route it to the numeric arm and, since its scale is 0, answer INTEGER: a plausible wrong type rather than a visible failure.
 
-**ORD-MAX §2023:15.71 / ORD-MIN §2023:15.72 are `Fixed` and share none of this.** They always return an integer ordinal — their §2023:15.71.1/§2023:15.72.1 clauses carry no result-type table at all — but they DO dispatch their comparison to the string body by the same argument category. That `RuntimeMethod` choice is deliberately kept separate from the result-type resolution in the binder: folding the two together is what made the old code read as if MAX's type and MAX's comparison body were one decision.
+**ORD-MAX §2023:15.71 / ORD-MIN §2023:15.72 are `Fixed` and share none of this.** They always return an integer ordinal — their §2023:15.71.1/§2023:15.72.1 clauses carry no result-type table at all — but they DO dispatch their comparison to the string body by the same argument category. That choice is a fact the binder records on the call, `BoundIntrinsicCall.ComparesStrings` (kb/Work PB2627), deliberately kept separate from the result-type resolution: folding the two together is what made the old code read as if MAX's type and MAX's comparison body were one decision.
 
 **The FORMATTED-\* family is the row most easily read backwards.** Their type follows argument-1 — the FORMAT literal (§2023:15.38.3 AR1 and siblings admit "a national or alphanumeric literal") — so `FUNCTION FORMATTED-DATE(N"YYYYMMDD" D)` is a NATIONAL function even though what it renders is an integer date.
 
@@ -829,7 +831,7 @@ RANGE and MIDRANGE do (PB4923): `MAX (F M2)` returns F's binary64 content when F
 `VARIANCE (FUNCTION MAX (F M2) M)` is then the binary64 body `VARIANCE (F M)` takes (DOC-A.1-92b). Their binary64 value is always an
 approximation (these four are the §2023:15.4.1 floating-math family, `IntrinsicCarrierRules.Binary64ResultIsApproximation`) and lands
 by its shortest round-trip decimal; with only fixed-point arguments the body is the exact one below. The four are members of
-`FunctionValueLane.NativeSdidiBodiesWithWholeResult`. Pinned by `conformance-suite/cases/15.98.4-Returned-value-rules/pb4979_functions_over_a_nested_selection_of_a_float_are_binary64`.
+`IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult`. Pinned by `conformance-suite/cases/15.98.4-Returned-value-rules/pb4979_functions_over_a_nested_selection_of_a_float_are_binary64`.
 
 **Under native arithmetic the value is the exact expression's, divided once (PB4111).** A 34-digit evaluation was the
 second way to lose the value: `VarianceDec`'s mean is a 34-digit quotient, and a mean off by δ adds exactly δ² to the
@@ -938,7 +940,7 @@ operand (`ExpressionBinder.LiteralAliasOf`, constant-name then data item before 
 operand (`DataBinder.RawValueOperandText`, constant-name before the symbolic-character), `SET LOCALE … TO`,
 `WRITE … ADVANCING`, a bare class-word operand (`ConditionBinder.BareClassWord`), FUNCTION STANDARD-COMPARE's
 argument-4 positions (`IntrinsicBinder.BindStandardCompare`), and the trailing `IN alphabet-name-1` of a THROUGH range
-(`EvaluateBinder.BindRangeHigh` probes the qualified reference; `DataBinder.RangeAlphabetPhraseOf`'s IN-omitted peel
+(`WhenPhraseBinder.BindRangeHigh` probes the qualified reference; `DataBinder.RangeAlphabetPhraseOf`'s IN-omitted peel
 yields to a constant-name). A position that admits the configuration-section type ONLY (a class condition, `DISPLAY …
 UPON`, an ORDER TABLE position 3 of four) resolves the inherited name and lets the census refuse a same-spelled own
 item, which refuses exactly the programs §2023:8.4.6.1's reading does. Two configuration-section names of different types

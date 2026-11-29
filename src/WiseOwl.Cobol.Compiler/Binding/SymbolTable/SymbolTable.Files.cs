@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Symbols;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
-using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 /// <summary>How far a file-name lookup reaches: <see cref="Visible"/>, the element's own file-names and its containers'
 /// GLOBAL ones (§2023:13.18.27.4 GR1); <see cref="Own"/>, the element's own alone, for a position that names an entry of
@@ -96,6 +96,13 @@ public sealed partial class SymbolTable
             if (file.HoldsRecord(record)) return file;
         return null;
     }
+
+    /// <summary>The file the written file-name identifies at <paramref name="reach"/>, or null: <see cref="Identify(Antlr4.Runtime.ParserRuleContext,
+    /// NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/> asked for the file-name class, its occurrence recorded when
+    /// <paramref name="report"/> is true. The typed file-name question, so a caller outside the binding layer (the flag pass of
+    /// compiler.validation) names no compiler.symbols type (kb/Work PB6173; docs/rearchitecture/architecture-edges.json).</summary>
+    internal FileModel? IdentifyFile(Antlr4.Runtime.ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
+        => Identify(written, NameClass.File, report, reach)?.Symbol as FileModel;
 
     /// <summary>Every file of this element and of each containing program, GLOBAL or not, shadowed or not: this element's own
     /// files, then each container's, nearest first. A container's file need not be GLOBAL for an item it names

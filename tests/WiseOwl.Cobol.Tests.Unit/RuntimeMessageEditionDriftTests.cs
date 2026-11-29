@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -50,6 +50,9 @@ public sealed class RuntimeMessageEditionDriftTests
         Assert.DoesNotContain("EC-BOUND-REF-MOD", x.Message);
         var later = new ExceptionEngine();
         Assert.Equal("ISO §2023:15.84.3 AR2", later.EditionRule("§1989:A.2.40.3 AR2", "ISO §2023:15.84.3 AR2"));
+        // Checking off: the stop names the condition in its text only, and raises none (kb/Work PB6298).
+        Assert.Contains("EC-BOUND-REF-MOD", Assert.Throws<CobolImplementorFatalException>(() => later.RefModViolation("x")).Message);
+        later.BoundRefModChecking = true;
         Assert.Equal("EC-BOUND-REF-MOD", Assert.Throws<CobolFatalException>(() => later.RefModViolation("x")).EcName);
     }
 

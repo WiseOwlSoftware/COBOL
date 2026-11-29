@@ -1,12 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using Antlr4.Runtime.Atn;
-using Antlr4.Runtime.Misc;   // ParseCanceledException (thrown by BailErrorStrategy on the SLL pass)
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -334,7 +331,7 @@ public sealed class Frontend
         // The edition-aware overload carries the fixed-form continuation gates (VCR rows 2/94, W3): only the
         // column-aware pass can see the col-7 indicator, so the per-edition obligations emit HERE. Mapped (kb/Work
         // PB82): a fixed-form continuation JOINS physical lines, and the map records which line each output came from.
-        var text = ReferenceFormatProcessor.NormalizeToFreeFormMapped(raw, referenceFormatGates, sourcePath,
+        var text = LogicalLineConverter.NormalizeToFreeFormMapped(raw, referenceFormatGates, sourcePath,
             InitialFormat.InitialFixed(), out var formats, ccvsIndicators: NistTestName is not null,   // kb/Work PB1494
             implicitOps: implicitOps.For(sourcePath),   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in the source (kb/Work PB1066)
             pins: pins,   // the comment-entry candidates a previous run proved to be program text (kb/Work PB4281)
@@ -499,9 +496,8 @@ public sealed class Frontend
     private static int CountLines(string s) => s.Count(c => c == '\n');
 
     /// <summary>
-    /// Phase 1 — lex + parse. Uses the proven two-stage strategy: fast SLL prediction first (with a
-    /// <see cref="BailErrorStrategy"/> so an ambiguity throws rather than hangs), falling back to full LL on
-    /// failure. The <c>ZERO</c>→<c>ZERO_ARITH</c> token rewrite runs between lexing and parsing to avoid an
+    /// Phase 1 — lex + parse. Each parse is the one whole-group pass (<see cref="CobolTokenStream.ParsePass"/>: fast SLL
+    /// prediction first, falling back to full LL on failure) inside the §2023:8.9 gate loop. The <c>ZERO</c>→<c>ZERO_ARITH</c> token rewrite runs between lexing and parsing to avoid an
     /// exponential-prediction ambiguity. Returns the tree the parser built and whether it is the program's (no syntax
     /// error was reported); the tree of a parse that reported errors is the parser's RECOVERED one, for the one reader that
     /// can use it (<see cref="Parse"/>'s §2023:14.9.28.4 GR14 op placement) and never an answer to hand on.
@@ -610,13 +606,12 @@ public sealed class Frontend
             () => ParseCopyOf(tokens.GetTokens(), retypes, edition, cobolWordsMap, sourcePath, areas).Clean);
 
         // ISO §2023:13.18.40.3 SR7 — decided from the characters PICMODE delimited, once per PICTURE clause of every
-        // entry kind (kb/Work PB569). Reported through the syntax-error listener so it is located exactly like a
-        // parse error; the parse itself still runs, so every other diagnostic of the unit is reported too.
-        var sr7 = new CobolErrorListener(diagnostics, sourcePath, LineMap, areas, edition);
+        // entry kind (kb/Work PB569). Reported through the listener's typed screen entry (kb/Work PB6254) so it is located
+        // exactly like a parse error; the parse itself still runs, so every other diagnostic of the unit is reported too.
+        var screens = new CobolErrorListener(diagnostics, sourcePath, LineMap, areas, edition);
         // ISO §2023:6.3.5 SR1 / §2023:6.4.2 — a literal its line ends inside (kb/Work PB3245), FIRST: it is why whatever else its line
         // and the next draw is drawn, and a parse it breaks never reaches the bind-time literal walk.
-        ReportTokenScreens(text, tokens.GetTokens(), edition,
-            (t, message) => sr7.SyntaxError(TextWriter.Null, null!, t, t.Line, t.Column, message, null!));
+        ReportTokenScreens(text, tokens.GetTokens(), edition, screens.Report);
 
         // The parser needs the map as well as the lexer and the rewriter: its text predicates (LOCALE, ORDER,
         // CLASSIFICATION, ATTRIBUTE, the LC_ categories) recognize §2023:8.9/§2023:8.10 words the lexer deliberately does
@@ -633,7 +628,7 @@ public sealed class Frontend
         // ReservationGateRewriter.ParseToFixpoint re-parses until no newly declared free gated word remains.
         int parseStart = diagnostics.Diagnostics.Count;   // the parse's own reports start here (the cause below is placed among them)
         var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, diagnostics,
-            (bag, witness) => ParsePass(parser, tokens, bag, witness, sourcePath, areas, edition));
+            bag => new CobolErrorListener(bag, sourcePath, LineMap, areas, edition)).Tree;
 
         // ISO §2023:4.2.14 — each embedded precompiler block, reported once at its EXEC and placed among the parse's reports by
         // position (kb/Work PB4341); a source that holds one did not parse, whatever the parse's own errors.
@@ -641,16 +636,14 @@ public sealed class Frontend
         {
             var blockReports = new DiagnosticBag();
             var blockListener = new CobolErrorListener(blockReports, sourcePath, LineMap, areas, edition);
-            embeddedBlocks.Report((exec, message) =>
-                blockListener.SyntaxError(TextWriter.Null, null!, exec, exec.Line, exec.Column, message, null!), edition);
+            embeddedBlocks.Report(blockListener.Report, edition);
             diagnostics.AddBeforeEffects(blockReports.Diagnostics, parseStart);
         }
 
         // ISO §2023:8.7.1 — the arithmetic operators' own separator context, decided from the characters beside each operator
         // the PARSE TREE found (only the tree says binary, unary or no operator at all) and reported the same way
         // (kb/Work PB2017). The two operator clauses that need no tree (§2023:8.7.3, §2023:8.7.4) were asked with the rest above.
-        ReportArithmeticOperatorScreen(text, tree, edition,
-            (t, message) => sr7.SyntaxError(TextWriter.Null, null!, t, t.Line, t.Column, message, null!));
+        ReportArithmeticOperatorScreen(text, tree, edition, screens.Report);
 
         // ISO §2023:8.3.2.1 / §2023:8.1.3.2 GR4 / Annex B.3 — the characters of every COBOL word the lexer produced. The binder driver
         // screens the words of a tree it binds, but it does not run on a compilation whose frontend reported ANY error
@@ -744,29 +737,24 @@ public sealed class Frontend
     /// (§2023:6.3.5 SR1 / §2023:6.4.2, kb/Work PB3245) FIRST, the PICTURE separator period and the §2023:8.3.5 separator contexts
     /// (kb/Work PB1394). ONE pipeline: the main parse and the as-source reading of a hidden debugging line (kb/Work PB5990) both
     /// run it, so a refusal that applies to source applies to a debugging line taken as source.</summary>
-    private static void ReportTokenScreens(string text, IList<IToken> tokens, EditionInfo edition, Action<IToken, string> report)
+    private static void ReportTokenScreens(string text, IList<IToken> tokens, EditionInfo edition, Action<ScreenViolation> report)
     {
-        LiteralScreen.ReportUnterminated(tokens, edition, (t, descriptor, message) =>
-            report(t, $"[{descriptor.Code}] {message}"));
-        foreach (var pic in PictureSeparatorPeriodRule.Violations(text, tokens))
-            report(pic, $"[{Diagnostics.DiagnosticDescriptors.COBOL2419.Code}] {PictureSeparatorPeriodRule.Message(pic, edition)}");
+        LiteralScreen.ReportUnterminated(tokens, edition, report);
+        foreach (var v in PictureSeparatorPeriodRule.Violations(text, tokens, edition)) report(v);
         // Hidden-channel tokens included: a ';' with no space after it reaches the token stream only there.
-        foreach (var v in SeparatorRule.Violations(text, tokens, edition))
-            report(v.Token, $"[{v.Descriptor.Code}] {v.Message}");
+        foreach (var v in SeparatorRule.Violations(text, tokens, edition)) report(v);
     }
 
     /// <summary>The §2023:8.7.1 arithmetic operators' own separator context, decided from the characters beside each operator the
     /// PARSE TREE found (kb/Work PB2017), and the §1985:VI.6.3 condition operators' (kb/Work PB5989). The tree-level twin of <see cref="ReportTokenScreens"/>, run by the main parse and by the
     /// as-source reading of a hidden debugging line (kb/Work PB5990).</summary>
     private static void ReportArithmeticOperatorScreen(string text, CobolParserCore.CompilationUnitContext tree, EditionInfo edition,
-        Action<IToken, string> report)
+        Action<ScreenViolation> report)
     {
-        foreach (var v in SeparatorRule.ArithmeticOperatorViolations(text, tree, edition))
-            report(v.Token, $"[{v.Descriptor.Code}] {v.Message}");
+        foreach (var v in SeparatorRule.ArithmeticOperatorViolations(text, tree, edition)) report(v);
         // §1985:VI.6.3.1.1 / §1985:VI.6.3.2 — the relational operators' and the logical connectives' separator context, the same
         // way, at the editions that state it (kb/Work PB5989).
-        foreach (var v in SeparatorRule.ConditionOperatorViolations(text, tree, edition))
-            report(v.Token, $"[{v.Descriptor.Code}] {v.Message}");
+        foreach (var v in SeparatorRule.ConditionOperatorViolations(text, tree, edition)) report(v);
     }
 
     /// <summary>§1985:VI.7.3, the other direction of "with or without" (kb/Work PB5990): the stream parsed clean with the
@@ -798,7 +786,7 @@ public sealed class Frontend
         // pass, and must not blame a valid debugging line (review R2-2).
         var hiddenOn = hiddenLines.Select(t => t.Line).ToHashSet();
         int screenLine = lexErrors.FirstLineWhere(hiddenOn.Contains) ?? int.MaxValue;
-        void Note(IToken t, string _) { if (hiddenOn.Contains(t.Line)) screenLine = Math.Min(screenLine, t.Line); }
+        void Note(ScreenViolation v) { if (hiddenOn.Contains(v.Token.Line)) screenLine = Math.Min(screenLine, v.Token.Line); }
         ReportTokenScreens(asSourceText, asSource.GetTokens(), edition, Note);
         var verdict = ParseCopyOf(asSource.GetTokens(), retypes, edition, cobolWordsMap, sourcePath, areas);
         ReportArithmeticOperatorScreen(asSourceText, verdict.Tree, edition, Note);
@@ -831,71 +819,9 @@ public sealed class Frontend
         // index (ReadingParses), and a lazily fetched stream has not fetched them (kb/Work PB5466).
         copy.Fill();
         var parser = NewParser(copy, edition, cobolWordsMap, areas);
-        var first = new FirstOffender();
-        var tree = ReservationGateRewriter.ParseToFixpoint(parser, copy, retypes, new DiagnosticBag(), (bag, witness) =>
-        {
-            first.Offender = null;   // only the last pass of the gate's loop describes the stream
-            return ParsePass(parser, copy, bag, new Tee(witness, first), sourcePath, areas, edition);
-        });
-        return (parser.NumberOfSyntaxErrors == 0, first.Offender, tree);
-    }
-
-    /// <summary>Remembers the offending token of the first syntax error of a pass.</summary>
-    private sealed class FirstOffender : BaseErrorListener
-    {
-        public IToken? Offender { get; set; }
-
-        public override void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol, int line,
-            int charPositionInLine, string msg, RecognitionException e) => Offender ??= offendingSymbol;
-    }
-
-    /// <summary>Two listeners that hear every syntax error.</summary>
-    private sealed class Tee(IAntlrErrorListener<IToken> a, IAntlrErrorListener<IToken> b) : BaseErrorListener
-    {
-        public override void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol, int line,
-            int charPositionInLine, string msg, RecognitionException e)
-        {
-            a.SyntaxError(output, recognizer, offendingSymbol, line, charPositionInLine, msg, e);
-            b.SyntaxError(output, recognizer, offendingSymbol, line, charPositionInLine, msg, e);
-        }
-    }
-
-    /// <summary>One parse of the whole token stream from token 0: fast SLL prediction first (with a
-    /// <see cref="BailErrorStrategy"/> so an ambiguity throws rather than hangs), falling back to full LL on
-    /// failure.</summary>
-    private CobolParserCore.CompilationUnitContext ParsePass(CobolParserCore parser, CommonTokenStream tokens,
-        DiagnosticBag diagnostics, IAntlrErrorListener<IToken> gateWitness, string sourcePath, FixedFormAreas areas,
-        EditionInfo edition)
-    {
-        tokens.Seek(0);
-        parser.Reset();
-        parser.RemoveErrorListeners();
-        // ⛔ THE SLL PASS IS SPECULATIVE AND MUST NOT DIAGNOSE (kb/Work PB396). SLL is an APPROXIMATION of LL:
-        // it can fail on input full LL prediction accepts, and when it fails the LL pass below re-derives every
-        // diagnostic from token 0 — so a listener attached across both passes reported each real syntax error
-        // TWICE (once with ANTLR's own wording from BailErrorStrategy's inherited ReportError, once with
-        // CobolErrorStrategy's), and reported a FALSE error whenever SLL was merely the weaker predictor. The
-        // listener is therefore attached to the AUTHORITATIVE pass only. Measured on `IF X = 1 END-IF`: two
-        // errors at the same (8,12) before, one after.
-        try
-        {
-            parser.Interpreter.PredictionMode = PredictionMode.SLL;
-            parser.ErrorHandler = new BailErrorStrategy();
-            return parser.compilationUnit();
-        }
-        catch (Exception e) when (e is ParseCanceledException or RecognitionException)
-        {
-            // SLL bailed on a genuine parse ambiguity/mismatch (BailErrorStrategy throws ParseCanceledException,
-            // wrapping a RecognitionException) — retry with full LL prediction and the diagnostic-collecting error
-            // strategy. A NON-parse exception (a predicate/lexer-action bug) now propagates instead of being
-            // silently retried under LL, where it would surface as a misleading generic syntax error. (Rearch P1.)
-            tokens.Seek(0);
-            parser.Reset();
-            parser.Interpreter.PredictionMode = PredictionMode.LL;
-            parser.ErrorHandler = new CobolErrorStrategy();
-            parser.AddErrorListener(new CobolErrorListener(diagnostics, sourcePath, LineMap, areas, edition));
-            parser.AddErrorListener(gateWitness);
-            return parser.compilationUnit();
-        }
+        var parse = ReservationGateRewriter.ParseToFixpoint(parser, copy, retypes, new DiagnosticBag(),
+            bag => new CobolErrorListener(bag, sourcePath, LineMap, areas, edition));
+        // The last round's first offender: only the last round of the gate's loop describes the stream.
+        return (parser.NumberOfSyntaxErrors == 0, parse.Offenders.FirstOrDefault(), parse.Tree);
     }
 }

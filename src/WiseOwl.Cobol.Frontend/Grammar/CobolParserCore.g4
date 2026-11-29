@@ -236,7 +236,7 @@ identificationParagraph
     ;
 
 // OPTIONS paragraph (COBOL-2002, ISO §2023:11.9) — fully parsed into a structured clause tree (the model is consumed
-// program-wide; see WiseOwl.Cobol.Binding.OptionsModel / OptionsBinder). §2023:11.9.2 (RENDERED, PDF p302 / folio 272) prints
+// program-wide; see WiseOwl.Cobol.Compiler.Binding.OptionsModel / OptionsBinder). §2023:11.9.2 (RENDERED, PDF p302 / folio 272) prints
 // `OPTIONS.`, seven SEPARATE brackets in a fixed sequence, and an independent `[.]` (kb/Work PB1508):
 // - ORDER AND REPETITION. Each clause begins with a distinct keyword token, so `optionsClause+` is LL(1)-clean, but it
 //   is a SUPERSET: §2023:5.2.1 binds the printed sequence (no §2023:11.9.3 rule frees it) and a bracket admits its clause once.
@@ -1571,8 +1571,8 @@ entryStatement
 
 // ENTER language-name-1 [routine-name-1] — the other-language entry statement, which this implementation does not
 // provide (kb/Work PB5308: §1985:I.1.5.2.5.5 leaves it to the implementor, and GnuCOBOL refuses it). It parses so the
-// refusal can name the statement: StatementBinder.BindEnter reports COBOL7240 at 85, and the EditionValidator flags it
-// COBOL0902 >=2002 (`enter-removed-2002`, VCR Table 7 row 7.16).
+// refusal can name the statement: StatementBinder.BindEnter reports COBOL7240 at 85, and the VersionConformancePass parse arm
+// flags it COBOL0902 >=2002 (`enter-removed-2002`, VCR Table 7 row 7.16; kb/Work PB6231).
 // language-name-1 is deliberately NOT cobolWord: it is a SYSTEM-name (`ENTER COBOL.` is the canonical '85
 // switch-back and COBOL is an '85 reserved word — a cobolWord slot would trip the §2023:8.9 funnel 0901 on
 // source this refusal names). The classic `ENTER LINKAGE.` idiom collides with the LINKAGE SECTION keyword, so
@@ -1634,7 +1634,7 @@ setStatement
 // SET LOCALE {LC_ALL | LC_COLLATE | LC_CTYPE | LC_MESSAGES | LC_MONETARY | LC_NUMERIC | LC_TIME | USER-DEFAULT} TO
 // {identifier-10 | locale-name-1 | USER-DEFAULT | SYSTEM-DEFAULT} (ISO §2023:14.9.39 Format 11, set-locale) and
 // SET identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT} (Format 12, save-locale).
-// IMPLEMENTED since kb/Work PB64 T1 (the binder's SetBinder.BindSetLocale / BindSaveLocale; it used to be parsed only to
+// IMPLEMENTED since kb/Work PB64 T1 (the binder's SetLocaleBinder.BindSetLocale / BindSaveLocale; it used to be parsed only to
 // draw COBOL1518 — kb/Work PB92: F11 used to bind as a generic SET of a data item named LOCALE, "'LOCALE' is not
 // defined" plus false 0901s about the format's own keywords; F12 was `unexpected '.'`). ⚠ THE CATEGORY OPERAND IS A
 // SET: the printed format's inner LC_ brace carries CHOICE INDICATORS (§2023:5.2.6.4 — one or more, each at most once, any
@@ -1698,7 +1698,7 @@ setLastExceptionStatement
 // `SET CONTENT X TO …` stays unambiguous against setToStatement with or without the word.
 // ⚠ The five value words are NOT reserved below 2014, so each is also a cobolWord alternative under the derived
 // reservation gate; that costs this rule nothing, because the words appear here in KEYWORD position where the
-// alternative is chosen by token type. The FORMAT ITSELF is introduction-gated at BIND (SetBinder.BindSetContent →
+// alternative is chosen by token type. The FORMAT ITSELF is introduction-gated at BIND (SetContentBinder.BindSetContent →
 // ConstructRegistry.Check(SetNumericContent2014)) — a parse-level gate would answer a 2002 program with a raw
 // ANTLR cascade instead of naming the edition.
 setContentStatement

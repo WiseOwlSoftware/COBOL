@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The DynamicResolve pass: row 19 of the per-unit resolve pipeline (OccursResolved to OccursResolved).
@@ -111,7 +111,7 @@ internal sealed class DynamicResolvePass : IBindPass
             //        clause itself, all data description clauses associated with an item whose description includes
             //        an OCCURS clause apply to each occurrence of the item described."
             //
-            //    Both are already what the emitter does with no code of its own: ValueInitializer.FieldInit opens a
+            //    Both are already what the emitter does with no code of its own: FieldInitializer.FieldInit opens a
             //    CobolDynTable at `OccursSpec.InitialCap ?? 0` and seeds EVERY occurrence from the one-occurrence
             //    initializer, which for a Format 1 VALUE is DataItem.ValueAt → RawValue. The refusal's two arms
             //    disagreed with each other, too, which is what gave the defect away: the GROUP arm fired only when

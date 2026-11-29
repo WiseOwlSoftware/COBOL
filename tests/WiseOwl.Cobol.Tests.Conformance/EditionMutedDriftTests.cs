@@ -17,6 +17,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// copy's own provenance show that the walk over the TYPE declaration screens the same fact (ISO §2023:13.18.57.4 GR1 and
 /// §2023:13.18.49.4 GR1 make a copy "as though … coded in place", so a defect inside it is the declaration's). A caller anywhere
 /// else is a new decision, made here, with its own proof that somebody else reports what it drops.
+/// <para>The one such decision: <c>DataBinder.ScreenNationalGroupSign</c> (kb/Work PB5711), the sign half of §2023:13.18.29.3 SR3,
+/// asked by the SIGN inheritance walk, which like the usage walk walks every TYPE declaration as well as the roots
+/// (<c>InheritSignClausesPass.Run</c>), so a copy whose national group lies in the same copy is answered where the declaration is
+/// written.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class EditionMutedDriftTests
@@ -37,7 +41,7 @@ public sealed class EditionMutedDriftTests
 
         string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs"));
         int inWalk = 0;
-        foreach (string method in new[] { "UsageInheritanceWalk", "UsageInheritanceGroup" })
+        foreach (string method in new[] { "UsageInheritanceWalk", "UsageInheritanceGroup", "ScreenNationalGroupSign" })
         {
             var start = Regex.Match(text, $@"^    (?:private|internal) void {method}\(", RegexOptions.Multiline);
             Assert.True(start.Success, $"{method} not found — the pin measured nothing");

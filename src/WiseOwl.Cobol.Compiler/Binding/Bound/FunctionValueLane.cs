@@ -1,10 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections.Frozen;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
 /// ⛔ <b>WHICH CARRIER A NUMERIC FUNCTION'S RETURNED VALUE ARRIVES ON, ASKED AT BIND TIME</b> (kb/Work PB3268) — the
@@ -16,7 +15,7 @@ namespace WiseOwl.Cobol.Binding.Bound;
 /// <c>IntrinsicRenderer.RenderNum</c>'s dispatch — three carriers (the exact scaled <c>Int128</c>, the SDIDI, binary64)
 /// chosen from the function and from the carriers of its ARGUMENTS.
 /// <para><b>The function-level rule is restated here once</b> (<see cref="ReturnsBinary64"/>), in the renderer's own
-/// order: a function with a native SDIDI body (<see cref="NativeSdidiBodies"/>) takes an SDIDI-carried argument — a
+/// order: a function with a native SDIDI body (<see cref="IntrinsicCarrierRules.NativeSdidiBodies"/>) takes an SDIDI-carried argument — a
 /// floating-point literal (owner decision D-B), a floating-point numeric-edited sender, an integer power — onto the
 /// SDIDI lane, ahead of the float lane; a mixed selection list (MAX / MIN / ORD-MAX / ORD-MIN / MEDIAN over a float
 /// beside a fixed-point item) rides the SDIDI too; the §2023:15.4.1 floating-math family (<see cref="IntrinsicSig.Float"/>)
@@ -36,63 +35,13 @@ namespace WiseOwl.Cobol.Binding.Bound;
 /// What it cannot see is a run-time fact (a wide exact intermediate that overflows to the SDIDI, a
 /// data-dependent width): those only move a value between the two NON-binary64 carriers, which this question does not
 /// distinguish.
-/// <c>FunctionValueLaneDriftTests</c> pins the one list restated here against the renderer's switch, and the
+/// This class keeps no function list of its own: the native SDIDI bodies and the selection set are <see cref="IntrinsicCarrierRules"/>'s, asked by name as the renderer asks them (kb/Work PB6311).
+/// <c>FunctionValueLaneDriftTests</c> pins those bodies against the renderer's switch, and the
 /// <c>pb3268_function_value_lane_matrix</c> golden holds the whole prediction against the renderer's actual answer
 /// (a multi-receiver MOVE stores what the single-receiver MOVE stores) over a function × argument-shape matrix.</para>
 /// </summary>
 internal static class FunctionValueLane
 {
-    /// <summary>The runtime-method names <c>IntrinsicRenderer.RenderDec</c> has a body for under NATIVE arithmetic — the
-    /// functions that, handed an SDIDI-carried argument, compute on the SDIDI instead of in binary64.
-    /// <c>FunctionValueLaneDriftTests</c> derives the set from the renderer's switch, so a body added there without a
-    /// line here fails the build of the gate. (<c>Sqrt</c> and <c>Factorial</c> have arms too, but only
-    /// <c>when num.StandardDecimal</c>: a native call to either keeps its lane.)</summary>
-    internal static readonly FrozenSet<string> NativeSdidiBodies = new[]
-    {
-        "Numval", "NumvalC", "NumvalF", "CombinedDatetime", "SignOf", "AbsScaled", "Floor", "Truncate", "FractionPart",
-        "ModScaled", "RemScaled", "MaxScaled", "MinScaled", "OrdMax", "OrdMin", "SumScaled", "RangeScaled", "MeanScaled",
-        "MedianScaled", "MidrangeScaled", "Variance", "StandardDeviation", "Annuity", "PresentValue",
-    }.ToFrozenSet(StringComparer.Ordinal);
-
-    /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as an EXACT scale-0 value
-    /// rather than on the SDIDI: SIGN reads an SDIDI argument and returns +1, 0 or -1 (§2023:15.81.1), and ORD-MAX / ORD-MIN
-    /// compare on the SDIDI and return "the ordinal number that corresponds to the position of the argument-1 having the
-    /// greatest [least] value" (§2023:15.71.4 RV1 / §2023:15.72.4 RV1). That value is an ordinary scaled integer, so a function above
-    /// one reads it as an exact operand (<see cref="CarrierKind.Fixed"/>). <c>FunctionValueLaneDriftTests</c> derives this set from
-    /// the renderer's switch (the native arms built as <c>new NumX(...)</c>).</summary>
-    internal static readonly FrozenSet<string> NativeSdidiBodiesWithExactResult = new[]
-    {
-        "SignOf", "OrdMax", "OrdMin",
-    }.ToFrozenSet(StringComparer.Ordinal);
-
-    /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as a run-time-scaled EXACT value
-    /// (<c>NumX.Exact</c>) that its consumer reads as the SDIDI image it lowers to (<c>NumericRenderer.LowerWide</c>): SUM, RANGE, MEAN and
-    /// MIDRANGE, which return an exact value so that a binary64 argument a nested selection handed them can make the value a binary64's
-    /// content (<c>CobolIntrinsics.TryBinary64Body</c>, kb/Work PB4923), VARIANCE, STANDARD-DEVIATION, ANNUITY and PRESENT-VALUE, which do the same
-    /// for the same reason (kb/Work PB4979), and MAX / MIN / MEDIAN, which return "the content of the argument"
-    /// selected (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.61.1) as the exact value it is, whole (kb/Work PB4730). They are predicted
-    /// as the SDIDI (<see cref="CarrierKind.Dec"/>) because that is how the function above one receives them: ANNUITY (MEDIAN (T (ALL)) 3)
-    /// computes on the SDIDI and returns its exact value, and a prediction of <see cref="CarrierKind.Fixed"/> sent the same call to a
-    /// COMP-2 intermediate in a multi-receiver MOVE (kb/Work PB4980; §2023:15.4.1: "the returned value is the same for all instances of
-    /// a given function"). <c>FunctionValueLaneDriftTests</c> derives this set from the renderer's switch (the native arms built by <c>Exact(...)</c>).</summary>
-    internal static readonly FrozenSet<string> NativeSdidiBodiesWithWholeResult = new[]
-    {
-        "SumScaled", "RangeScaled", "MeanScaled", "MidrangeScaled", "MaxScaled", "MinScaled", "MedianScaled",
-        "Variance", "StandardDeviation", "Annuity", "PresentValue",
-    }.ToFrozenSet(StringComparer.Ordinal);
-
-    /// <summary>The pure selections, which a MIXED list takes onto the SDIDI under native arithmetic so the compared and
-    /// selected argument keeps its own carrier: MAX / MIN return "the content of the argument-1 having the greatest
-    /// [least] value" (§2023:15.59.4 RV1 / §2023:15.63.4 RV1), ORD-MAX / ORD-MIN "the ordinal number that corresponds to the position
-    /// of the argument-1 having the greatest [least] value" (§2023:15.71.4 RV1 / §2023:15.72.4 RV1), and MEDIAN over an odd count the
-    /// middle argument (§2023:15.61.1 "returns the content of the argument whose value is the middle value"; §2023:15.61.4 RV2 makes
-    /// an even count the arithmetic mean of the two middle values, which is not a selection). Every comparison is made
-    /// "according to the rules for simple conditions" (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.71.4 RV2 / §2023:15.72.4 RV2 / §2023:15.61.4 RV3).</summary>
-    private static readonly FrozenSet<string> Selections = new[]
-    {
-        "MaxScaled", "MinScaled", "OrdMax", "OrdMin", "MedianScaled",
-    }.ToFrozenSet(StringComparer.Ordinal);
-
     /// <summary>True when <paramref name="call"/>'s returned value is a binary64 wherever no fixed-point scale governs the
     /// render — the lane <c>IntrinsicRenderer.RenderNum</c> reaches through <c>RenderFloat</c> under NATIVE arithmetic.
     /// Always false under a decimal-engine mode. An INTEGER function (§2023:15.2 GR5) is answered as any other is, because
@@ -143,7 +92,7 @@ internal static class FunctionValueLane
         // Else an argument on the SDIDI takes a function with an SDIDI body there (RenderNum's `AnyDecRaw` arm), as any SDIDI argument does,
         // and the value is an approximation when an argument that kept significance went into it.
         bool significance = read.Any(a => a.Significance);
-        if (significance && NativeSdidiBodies.Contains(sig.RuntimeMethod) && kind == CarrierKind.Fixed) kind = OnSdidiBody(sig.RuntimeMethod);
+        if (significance && HasNativeSdidiBody(call) && kind == CarrierKind.Fixed) kind = OnSdidiBody(sig.Name);
         bool approximation = read.Any(a => a.Approximation) && kind == CarrierKind.Dec;
         return kind == CarrierKind.Fixed ? Carrier.Exact(IsInteger(call))
             : new Carrier(kind, Significance: significance && kind == CarrierKind.Dec, Approximation: approximation);
@@ -170,24 +119,24 @@ internal static class FunctionValueLane
         bool anyDec = args.Any(a => a.Kind == CarrierKind.Dec);
         bool anyReal = args.Any(a => a.IsReal);
         bool allReal = args.Count > 0 && args.All(a => a.IsReal);
-        bool sdidiBody = NativeSdidiBodies.Contains(sig.RuntimeMethod);
+        bool sdidiBody = HasNativeSdidiBody(call);
         // The SDIDI lane precedes the float lane: an SDIDI-carried argument (a floating-point literal, ...) is computed
         // on the SDIDI by a function that has a body for it (RenderNum's `AnyDecRaw(ic) && RenderDec(ic)` arm).
-        if (anyDec && sdidiBody) return OnSdidiBody(sig.RuntimeMethod);
+        if (anyDec && sdidiBody) return OnSdidiBody(sig.Name);
         // A cross-aligning arm (SUM / RANGE / MEDIAN / MIDRANGE) whose aligned arguments may leave the Int128 carrier
         // takes the SDIDI (RenderNum's PB621 arm) — ahead of the float lane, whatever the arithmetic around it.
         if (IntrinsicCarrierRules.CrossAligningFunctions.Contains(sig.Name)
             && IntrinsicCarrierRules.AlignmentMayLeaveCarrier(sig.Name, args.Select(a => a.Aligned).ToList()))
-            return OnSdidiBody(sig.RuntimeMethod);
+            return OnSdidiBody(sig.Name);
         // MEAN is the SDIDI quotient of its equivalent expression for every list with no binary64 operand (RenderNum's
         // PB3860 arm); a list with one keeps the float lane below, as there.
-        if (IntrinsicCarrierRules.ReturnsSdidiQuotient(sig.Name) && !anyReal) return OnSdidiBody(sig.RuntimeMethod);
+        if (IntrinsicCarrierRules.ReturnsSdidiQuotient(sig.Name) && !anyReal) return OnSdidiBody(sig.Name);
         // A mixed selection list rides the SDIDI too (RenderNum's selection arm).
-        if (Selections.Contains(sig.RuntimeMethod) && sdidiBody
+        if (IntrinsicCarrierRules.SelectionFunctions.Contains(sig.Name) && sdidiBody
             && IntrinsicCarrierRules.SelectionNeedsExactLane(anyReal, allReal,
                 args.Any(a => a.Kind == CarrierKind.Real), args.Any(a => a.Kind == CarrierKind.ApproximateReal),
                 IntrinsicCarrierRules.ReturnsMeanOfMiddlePair(sig.Name, call.Args)))
-            return OnSdidiBody(sig.RuntimeMethod);
+            return OnSdidiBody(sig.Name);
         if (sig.Float) return CarrierKind.ApproximateReal;
         // RenderNum's last dispatch: a binary64 argument at a numeric position moves the whole call onto the float lane. The value
         // is an engine APPROXIMATION only when none of those arguments is a float ITEM's content (kb/Work PB4622, the one
@@ -202,7 +151,7 @@ internal static class FunctionValueLane
 
     /// <summary>The carrier an expression's value arrives on under native arithmetic, as this prediction reads it: what
     /// <see cref="NumericLanes.LaneOf"/> reads of a function value (kb/Work PB5891 reviews R3-1, R5-2). A function whose SDIDI body returns a
-    /// whole exact value is the SDIDI here (<see cref="NativeSdidiBodiesWithWholeResult"/>); <c>NumericLanes.LaneOf</c> allows the exact
+    /// whole exact value is the SDIDI here (<see cref="IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult"/>); <c>NumericLanes.LaneOf</c> allows the exact
     /// lanes beside it.</summary>
     internal static NumericLane LaneOf(BoundIntrinsicCall call, LaneContext ctx) => LaneOf(Of(call, ctx).Kind);
 
@@ -216,10 +165,15 @@ internal static class FunctionValueLane
     };
 
     /// <summary>The carrier of the value an SDIDI body returns (<c>RenderDec</c>'s arm for the function), as its consumer receives it: the
-    /// SDIDI (also for <see cref="NativeSdidiBodiesWithWholeResult"/>, which lower to it), or an exact scale-0 value for
-    /// <see cref="NativeSdidiBodiesWithExactResult"/>.</summary>
-    private static CarrierKind OnSdidiBody(string runtimeMethod) =>
-        NativeSdidiBodiesWithExactResult.Contains(runtimeMethod) ? CarrierKind.Fixed : CarrierKind.Dec;
+    /// SDIDI (also for <see cref="IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult"/>, which lower to it), or an exact scale-0 value for
+    /// <see cref="IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult"/>.</summary>
+    private static CarrierKind OnSdidiBody(string function) =>
+        IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult.Contains(function) ? CarrierKind.Fixed : CarrierKind.Dec;
+
+    /// <summary>Does <c>IntrinsicRenderer.RenderDec</c> have a native SDIDI body for this call? Its function's, unless the call compares
+    /// its arguments as strings (<see cref="BoundIntrinsicCall.ComparesStrings"/>), which has no numeric body at all.</summary>
+    private static bool HasNativeSdidiBody(BoundIntrinsicCall call) =>
+        !call.ComparesStrings && IntrinsicCarrierRules.NativeSdidiBodies.Contains(call.CarrierFacts.Name);
 
     /// <summary>The argument as the renderer's intake (<c>IntrinsicRenderer.RawArg</c>) hands it to the lane predicates: at a
     /// §2023:15.3 type-6 (integer) position a binary64 or fractional fixed-point operand is already its INTEGER on the exact

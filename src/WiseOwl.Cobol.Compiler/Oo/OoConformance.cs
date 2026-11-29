@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 
@@ -31,10 +32,10 @@ public static class OoConformance
     /// the overriding method.</summary>
     internal static void ValidateOverrideSignatures(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var cls in table.Classes)
+        foreach (var cls in table.ClassDefinitions)
             foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
             {
-                if (m.OverrideOf is not { } baseM) continue;
+                if (m.OverrideOf is not { } baseM || !edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption (kb/Work PB6127)
                 using var atMethod = edition.At(sources.Of(m));
                 string where = $"class '{cls.Name}', method '{m.Name}' overriding '{baseM.Owner.Name}'.'{baseM.Name}'";
                 foreach (var err in MethodConformanceMismatches(table, m, baseM,
@@ -56,7 +57,7 @@ public static class OoConformance
     /// FACTORY roster are separate interfaces (§2023:11.4), so each is its own pairing.</summary>
     internal static void ValidatePropertyAccessorPairs(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var cls in table.Classes)
+        foreach (var cls in table.ClassDefinitions)
         {
             Check(cls, cls.Methods, cls.FindMethod);
             Check(cls, cls.FactoryMethods, cls.FindFactoryMethod);
@@ -96,11 +97,13 @@ public static class OoConformance
     /// interface formals resolve. The check runs over the §2023:11.8.4 GR2 transitive CLOSURE (direct IMPLEMENTS
     /// + interface-INHERITed + class-INHERITed) per class; each violation is COBOL0841 citing the
     /// numbered rule. RETURNS the covariant-return <see cref="AdapterPair"/>s (P9 R3 — a validation pass
-    /// reports its findings; it does not mutate the symbol table).</summary>
+    /// reports its findings; it does not mutate the symbol table). Asked of every class definition bound as itself
+    /// (<see cref="OoClassTable.ClassDefinitions"/>, kb/Work PB6236): an unexpanded parameterized class is asked the rule
+    /// too and returns no adapter, since nothing emits it.</summary>
     internal static IReadOnlyList<AdapterPair> ValidateImplements(OoClassTable table, SourceMap sources, EditionContext edition)
     {
         var adapters = new List<AdapterPair>();
-        foreach (var cls in table.Classes)
+        foreach (var cls in table.ClassDefinitions)
         {
             Check(cls, table.ImplementsClosure(cls, factory: false), factory: false);
             Check(cls, table.ImplementsClosure(cls, factory: true), factory: true);
@@ -116,6 +119,10 @@ public static class OoConformance
                     var impl = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key (PB303)
                     if (impl is null)
                     {
+                        // A skeleton whose superclass is a parameter-name inherits the ACTUAL's methods, known only in an
+                        // expansion (§2023:9.3.8.2.4): a prototype it does not define may be the actual's, so the missing-method
+                        // question is each expansion's, as ResolveOverrides leaves the override question (kb/Work PB6236 R1-1).
+                        if (cls.FormalBaseName is not null) continue;
                         using var atClass = edition.At(sources.Of(cls).classIdParagraph().className(0));
                         edition.Error(DiagnosticCatalog.InterfaceNotImplemented,
                             $"class '{cls.Name}': the {side}interface '{iface.Name}' requires a method "
@@ -124,14 +131,13 @@ public static class OoConformance
                             + "inherited ones)");
                         continue;
                     }
-                    bool conforms = true;
+                    bool conforms = true;   // asked whatever --conformance-checking says (kb/Work PB6127): the emitted class realizes the prototype's signature, so a pair that differs cannot be built
                     // The implementation is found through INHERITS, so it may be no METHOD-ID of the group — the standard class BASE's,
                     // one imported from the external repository, or a PROPERTY clause's accessor (PB4459): the diagnostic about it stands
                     // at the class that must implement the prototype, as the not-implemented one above does.
                     ParserRuleContext at = impl.Origin is OoSymbolOrigin.Source ? sources.Of(impl) : sources.Of(cls).classIdParagraph().className(0);
                     using (edition.At(at))
-                        foreach (var err in MethodConformanceMismatches(table, impl, proto,
-                                     $"the '{iface.Name}' prototype", cls.Name, iface.Name))
+                        foreach (var err in MethodConformanceMismatches(table, impl, proto, $"the '{iface.Name}' prototype", cls.Name, iface.Name))
                         {
                             conforms = false;
                             edition.Error(DiagnosticCatalog.InterfaceNotImplemented, $"class '{cls.Name}', method '{impl.SourceName}': {err}");
@@ -142,6 +148,7 @@ public static class OoConformance
                     // MethodConformanceMismatches's) yet project to different types (the class's own, the prototype's
                     // owner-less CobolObject).
                     if (conforms
+                        && !table.IsSkeleton(cls)   // nothing emits a skeleton, so it has no adapter to emit
                         && impl.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } rp
                         && proto.Binding!.Returning?.Pic is { Category: PicCategory.ObjectReference } prp
                         && rp.ClrType != prp.ClrType)
@@ -218,7 +225,7 @@ public static class OoConformance
             if (r.Pic is { Category: PicCategory.ObjectReference } rp
                 && pr.Pic is { Category: PicCategory.ObjectReference } prp)
             {
-                if (ObjectRefAssignmentMismatch(table, rp, prp, activeClassSenderAdmitted: false) is { } werr)
+                if (ObjectRefAssignmentMismatch(table, rp, prp, ObjectReferenceSet.Rules2023, activeClassSenderAdmitted: false) is { } werr)
                     // Rule 5 d) governs interface-2's ACTIVE-CLASS returning item; 5 a)–c) every other description.
                     yield return $"RETURNING: {werr} (ISO §2023:9.3.8.2.3 "
                         + $"{(prp.ObjectRef is { Kind: ObjectRefKind.ActiveClass } ? "rule 5 d)" : "rules 5a/5c2")})";
@@ -377,7 +384,7 @@ public static class OoConformance
     /// at the class), and an unimplemented interface was accepted. Runs after every interface's prototype formals bound.</summary>
     internal static void ValidateInterfaceInheritance(OoClassTable table, SourceMap sources, EditionContext edition)
     {
-        foreach (var isym in table.Interfaces)
+        foreach (var isym in table.InterfaceDefinitions)
         {
             var byName = new Dictionary<ExternalizedMethodName, List<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>>();
             foreach (var inherited in isym.InheritedClosure())
@@ -474,7 +481,7 @@ public static class OoConformance
     /// <paramref name="table"/> null means no class table in the group, where no SET rule is checked (the
     /// <see cref="ObjectRefAssignmentMismatch(OoClassTable?, PicInfo, PicInfo, bool)"/> convention).</summary>
     public static string? ActiveClassFormalMismatch(OoClassTable? table, ObjectRefDescriptor formal,
-        ObjectRefDescriptor arg, ObjectRefDescriptor invokedWith, bool byReference)
+        ObjectRefDescriptor arg, ObjectRefDescriptor invokedWith, bool byReference, string setRules)
     {
         string factory = formal.Factory ? "with" : "without";
         if (byReference)
@@ -497,13 +504,13 @@ public static class OoConformance
         string? why1 = !InvokedThroughActiveClass(invokedWith)
             ? "the method is not invoked with SELF, SUPER or an ACTIVE-CLASS reference"
             : table is null ? null
-            : ObjectRefAssignmentMismatch(table, arg, ObjectRefDescriptor.ActiveClass(formal.Name, formal.Factory));
+            : ObjectRefAssignmentMismatch(table, arg, ObjectRefDescriptor.ActiveClass(formal.Name, formal.Factory), setRules);
         if (why1 is null) return null;
         string? why2 = !InvokedThroughOnlyClass(invokedWith)
             ? "the method is not invoked with an object-class-name or a reference described with one and ONLY"
             : table is null ? null
             : ObjectRefAssignmentMismatch(table, arg,
-                ObjectRefDescriptor.ObjectClass(invokedWith.Name!, formal.Factory, only: true));
+                ObjectRefDescriptor.ObjectClass(invokedWith.Name!, formal.Factory, only: true), setRules);
         if (why2 is null) return null;
         return $"the formal parameter is described ACTIVE-CLASS ({factory} FACTORY) and the argument is "
             + $"{arg.Spelled}, invoked with {invokedWith.Spelled} — neither alternative holds: 1) {why1}; "
@@ -534,11 +541,11 @@ public static class OoConformance
     /// (<see cref="ActiveClassFormalMismatch"/>; <paramref name="invokedWith"/> is null for a CALL, whose formals are never
     /// ACTIVE-CLASS). Null when conformant.</summary>
     public static string? ObjectReferenceContentMismatch(OoClassTable? classes, PicInfo formal, PicInfo argument,
-        ObjectRefDescriptor? invokedWith) =>
+        ObjectRefDescriptor? invokedWith, string setRules) =>
         formal.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass && invokedWith is { } invocation
             ? ActiveClassFormalMismatch(classes, activeClass, argument.ObjectRef ?? ObjectRefDescriptor.Universal, invocation,
-                byReference: false)
-            : ObjectRefAssignmentMismatch(classes, argument, formal);
+                byReference: false, setRules)
+            : ObjectRefAssignmentMismatch(classes, argument, formal, setRules);
 
 
     /// <summary>
@@ -556,20 +563,20 @@ public static class OoConformance
     /// <para>kb/Work PB389 renamed this from <c>ObjectRefWideningMismatch</c>: "widening" described only SR12 a)2.,
     /// which was the single rule the scalar descriptor could express.</para>
     /// </summary>
-    public static string? ObjectRefAssignmentMismatch(OoClassTable? table, PicInfo sender, PicInfo receiver,
+    public static string? ObjectRefAssignmentMismatch(OoClassTable? table, PicInfo sender, PicInfo receiver, string setRules,
         bool activeClassSenderAdmitted = true)
         => table is null ? null
             : ObjectRefAssignmentMismatch(table, sender.ObjectRef ?? ObjectRefDescriptor.Universal,
-                receiver.ObjectRef ?? ObjectRefDescriptor.Universal, activeClassSenderAdmitted);
+                receiver.ObjectRef ?? ObjectRefDescriptor.Universal, setRules, activeClassSenderAdmitted);
 
     /// <summary>The descriptor-level form of <see cref="ObjectRefAssignmentMismatch(OoClassTable?, PicInfo,
     /// PicInfo, bool)"/>.</summary>
     public static string? ObjectRefAssignmentMismatch(OoClassTable table, ObjectRefDescriptor send,
-        ObjectRefDescriptor recv, bool activeClassSenderAdmitted = true)
+        ObjectRefDescriptor recv, string setRules, bool activeClassSenderAdmitted = true)
     {
         // A formal side stands for the actual most favourable to the pair (OoClassTable.SetOperands; kb/Work PB2937).
         var (s, r) = table.SetOperands(send, recv);
-        return ObjectReferenceSet.Refusal(s, r, activeClassSenderAdmitted);
+        return ObjectReferenceSet.Refusal(s, r, setRules, activeClassSenderAdmitted);
     }
 
     /// <summary>
@@ -595,11 +602,17 @@ public static class OoConformance
     /// refused under SR11 or SR14 was told it had broken a rule whose own precondition was false for it — and
     /// the sender's identity, which is §2023:14.9.39.4 GR10, was attributed to SR13 as well.</para>
     /// </summary>
-    public static string ClassNameSenderRule(ObjectRefKind receiverKind) => receiverKind switch
+    public static string ClassNameSenderRule(ObjectRefKind receiverKind, EditionInfo edition) => receiverKind switch
     {
-        ObjectRefKind.Interface => "ISO §2023:14.9.39.3 SR11",
-        ObjectRefKind.ObjectClass => "ISO §2023:14.9.39.3 SR13",
-        ObjectRefKind.ActiveClass => "ISO §2023:14.9.39.3 SR14",
-        _ => "ISO §2023:14.9.39.3 SR8",
+        ObjectRefKind.Interface => EditionInfo.Designated($"{SetRules(edition)} SR11"),
+        ObjectRefKind.ObjectClass => EditionInfo.Designated($"{SetRules(edition)} SR13"),
+        ObjectRefKind.ActiveClass => EditionInfo.Designated($"{SetRules(edition)} SR14"),
+        _ => EditionInfo.Designated($"{SetRules(edition)} SR8"),
     };
+
+    /// <summary>The SET statement's syntax-rules clause as the edition in force numbers it (kb/Work PB5659): §2023:14.9.39.3,
+    /// §2014:14.9.35.2, §2002:14.8.35.2, whose rules SR8 to SR14 and their items are numbered alike. COBOL-85 has no object
+    /// reference; its 2002 number stands there.</summary>
+    public static string SetRules(EditionInfo edition) =>
+        edition.Cite("§2002:14.8.35.2", ObjectReferenceSet.Rules2023, "§2002:14.8.35.2", "§2014:14.9.35.2");
 }

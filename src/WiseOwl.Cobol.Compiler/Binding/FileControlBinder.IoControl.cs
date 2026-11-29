@@ -1,15 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Frontend.Parsing;   // IntegerLiteralParts.Digits
+using WiseOwl.Cobol.Frontend.Parsing; // IntegerLiteralParts.Digits
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 using Core = CobolParserCore;
 
 /// <summary>
@@ -40,7 +39,7 @@ public sealed partial class FileControlBinder
     /// other arm that is not a no-op here: <see cref="BindApplyCommitClause"/> (kb/Work PB3338).
     /// EVERY SAME format also records its MEMBERSHIP on its files
     /// (<see cref="FileModel.SameClauses"/>, kb/Work PB1139), which the SORT and MERGE statements read for
-    /// §2023:14.9.40.3 SR10 / §2023:14.9.24.3 SR11 (<c>SortBinder.ScreenSameClauses</c>). The clause's OWN syntax rules —
+    /// §2023:14.9.40.3 SR10 / §2023:14.9.24.3 SR11 (<c>SortMergePhraseBinder.ScreenSameClauses</c>). The clause's OWN syntax rules —
     /// the arity its format prints and §2023:12.4.6.4.3 SR2, SR3 and SR5-SR10 — are <see cref="ScreenSameOperands"/> and
     /// <see cref="ScreenSameClauses"/> (kb/Work PB1087).</summary>
     internal void BindIoControl(Core.ProgramUnitContext program)
@@ -136,7 +135,7 @@ public sealed partial class FileControlBinder
     private FileModel? ResolveIoControlFile(Core.FileNameContext name, string clause)
     {
         string word = name.GetText();
-        if (_host.Symbols.Identify(name, NameClass.File, report: true) is { Symbol: FileModel file }) return file;
+        if (_host.Symbols.IdentifyFile(name, report: true) is { } file) return file;
         using var _ = Edition.At(name);
         var hider = _host.Symbols.Declared.FileNameHiddenBy(word);   // §1985:X.1.3.8.2 GR3a (kb/Work PB5980)
         Edition.Error(DiagnosticCatalog.UndefinedReference,
@@ -198,7 +197,7 @@ public sealed partial class FileControlBinder
             using var _ = Edition.At(rerun);
             var on = rerun.cobolWord();
             FileModel? onFile = null;
-            if (on is not null && _host.Symbols.Identify(on, NameClass.File, report: true) is { Symbol: FileModel named })
+            if (on is not null && _host.Symbols.IdentifyFile(on, report: true) is { } named)
             {
                 onFile = named;
                 if (!IsSequentiallyOrganized(named))
@@ -317,7 +316,7 @@ public sealed partial class FileControlBinder
         {
             using var at = Edition.At(operand);
             if (operand.cobolWord() is { } word && operand.dataReferenceSuffix().Length == 0
-                && _host.Symbols.Identify(word, NameClass.File, report: true, NameReach.Own) is { Symbol: FileModel file })
+                && _host.Symbols.IdentifyFile(word, report: true, NameReach.Own) is { } file)
             {
                 if (file.IsSortMerge || file.IsReportFile)
                 {
@@ -612,7 +611,7 @@ public sealed partial class FileControlBinder
         {
             string name = fn.GetText();
             using var _ = Edition.At(fn);
-            if (_host.Symbols.Identify(fn, NameClass.File, report: true, NameReach.Own) is not { Symbol: FileModel file })
+            if (_host.Symbols.IdentifyFile(fn, report: true, NameReach.Own) is not { } file)
             {
                 complete = false;
                 Edition.Error(DiagnosticCatalog.SameClauseRule,

@@ -30,7 +30,7 @@ import coord  # noqa: E402  (the coordination directory: REPORT_NAME, the dispat
 
 REPO = coord.REPO
 
-STATUS_WORD = re.compile(r"^\**(?:Status:\**)?\s*\**\s*(?P<s>DONE|SPLIT|DISCHARGED|BLOCKED|NOT STARTED|GATE-PENDING)\b",
+STATUS_WORD = re.compile(r"^\**(?:Status:\**)?\s*\**\s*(?P<s>DONE|READY|SPLIT|DISCHARGED|BLOCKED|NOT STARTED|GATE-PENDING)\b",
                          re.I)
 
 
@@ -144,6 +144,14 @@ class Report:
     review: Review | None = None
     base: str | None = None
     gate_run: str | None = None   # GATE-PENDING: the run directory of the gate its agent handed over (kb/Work PB3536)
+
+    @property
+    def ready(self) -> bool:
+        """A READY report (kb/Work PB6357 item 1): the implementer's branch is complete, its goldens and targeted tests
+        pass and the cheap audits are green, and the WHOLE-population gate has NOT run: the branch waits for a train
+        (train.py), which gates it once with its siblings. Never `finished`: no review, landing or finisher reads it as
+        DONE, and the branch survey names it READY."""
+        return self.status == "READY"
 
     @property
     def finished(self) -> bool:
@@ -334,6 +342,11 @@ class IndexedReport:
     def name(self) -> str:
         """The file name, w<wave><letter>-PB<lead>-report.md: what the survey's evidence prints."""
         return self.path.name
+
+    @property
+    def ready(self) -> bool:
+        """Report.ready: the report says READY, a branch waiting for a train (kb/Work PB6357 item 1)."""
+        return self.status == "READY"
 
 
 def report_index(reports_dir: pathlib.Path | None, terminal: Callable[[str], bool]) -> list[IndexedReport]:

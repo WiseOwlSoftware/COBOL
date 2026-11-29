@@ -158,6 +158,54 @@ public sealed class EditionCitationTests
         Assert.Contains("§1985:II.6.2.1", error, StringComparison.Ordinal);
     }
 
+    /// <summary>kb/Work PB5916, the report twin of PB5906: PAGE-COUNTER OF a report of the containing program that is not GLOBAL
+    /// names a report this program cannot reference; the message says that and cites the rule of local names of the edition in
+    /// force, and not that the qualifier fails to name a report description entry it does name.</summary>
+    [Theory]
+    [InlineData(85, "§1985:II.6.2.1")]
+    [InlineData(2002, "§2002:8.4.5.1.1")]
+    [InlineData(2014, "§2014:8.4.5.1.1")]
+    [InlineData(2023, "§2023:8.4.6.2.2")]
+    public void PageCounterOfALocalReportOfTheContainer_SaysItIsNotVisible(int std, string rule)
+    {
+        string source = """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. OUTER.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT RPT-F ASSIGN TO "ECTR.TXT".
+                   DATA DIVISION.
+                   FILE SECTION.
+                   FD  RPT-F REPORT IS R1.
+                   REPORT SECTION.
+                   RD  R1 PAGE LIMIT IS 20 LINES.
+                   01  TYPE DETAIL LINE PLUS 1.
+                       05  COLUMN 1 PIC X(3) VALUE "ABC".
+                   PROCEDURE DIVISION.
+                   P0.
+                       CALL "INNER".
+                       STOP RUN.
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. INNER.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  N PIC 99.
+                   PROCEDURE DIVISION.
+                   P1.
+                       MOVE PAGE-COUNTER OF R1 TO N.
+                       EXIT PROGRAM.
+                   END PROGRAM INNER.
+                   END PROGRAM OUTER.
+            """;
+        var (ok, errors) = EditionHarness.Compile(source, std);
+        Assert.False(ok);
+        string error = Assert.Single(errors, e => e.Contains("COBOL2729", StringComparison.Ordinal));
+        Assert.Contains("names no report this program can reference", error, StringComparison.Ordinal);
+        Assert.Contains(rule, error, StringComparison.Ordinal);
+        Assert.DoesNotContain("the qualifier shall name a report", error, StringComparison.Ordinal);
+    }
+
     /// <summary>The programs of kb/Work PB6010, each refused at every edition by one code, each once citing the wrong edition's
     /// rule (or the wrong 1985 module) at 85. Keyed by a name; the source is in <see cref="Pb6010Source"/>.</summary>
     public static TheoryData<string, string, string, string> Pb6010Cases => new()
