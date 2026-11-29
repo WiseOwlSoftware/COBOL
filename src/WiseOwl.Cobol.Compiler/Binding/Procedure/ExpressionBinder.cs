@@ -1100,9 +1100,28 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 $"'{WrittenSource.Of(dref)}' is a formal parameter of this function and shall not be used as a "
                 + "receiving operand (ISO §2023:13.7.3 SR5); store into the RETURNING item or a WORKING-STORAGE copy");
         // A CONSTANT RECORD's content cannot be modified — neither the record nor any subordinate may be a
-        // receiving operand (ISO §2023:13.18.15.3 SR2 → COBOL1548; DataBinder.ConstantStoreProhibition).
-        return ctx.Data.ConstantStoreProhibition(place, $"receiving operand '{WrittenSource.Of(dref)}'")
+        // receiving operand (ISO §2023:13.18.15.3 SR2 → COBOL1548; ConstantStoreProhibition).
+        return ConstantStoreProhibition(place, $"receiving operand '{WrittenSource.Of(dref)}'")
             is { } constant ? new(DiagnosticCatalog.ConstantAsReceiver.Code, constant) : null;
+    }
+
+    /// <summary>The §2023:13.18.15.3 SR2 receiving-operand prohibition for CONSTANT RECORD content — "Neither the data
+    /// item described by the subject of the entry nor any data item subordinate to the subject of the entry shall be
+    /// specified as a receiving data item". The <c>COBOL1548</c> message when the place is (or is subordinate to)
+    /// a structured constant (<see cref="DataItem.IsWithinConstantRecord"/>), else null. It REPORTS NOTHING: the receiving
+    /// chokepoint reports it, and §2023:8.4.3.2.4 GR5's argument-manner test only asks it (kb/Work PB1418).
+    /// <para>⛔ IT HAS EXACTLY ONE CALL SITE, AND THAT IS THE DESIGN: <see cref="ReceivingPlaceBar"/>, the place half of the
+    /// ONE receiving chokepoint's prohibition table. A verb reaches this rule by RESOLVING ITS RECEIVER through
+    /// <c>ResolveReceiving</c>, never by calling here. INITIALIZE silently destroyed a structured constant at run time for
+    /// as long as it resolved identifier-1 with the plain resolver (kb/Work PB416, which routed it through the chokepoint):
+    /// a verb whose receiver bypasses <c>ResolveReceiving</c> bypasses this rule AND the others that live beside it, so
+    /// the repair is always the routing.</para></summary>
+    private static string? ConstantStoreProhibition(Place place, string what)
+    {
+        if (!place.Item.IsWithinConstantRecord) return null;
+        DataItem root = place.Item.Root;
+        return $"{what} names a data item of the CONSTANT RECORD '{root.CobolName ?? root.ClrName}' — the content "
+            + "of a structured constant cannot be modified (ISO §2023:13.18.15.3 SR2)";
     }
 
     /// <summary>The arithmetic RESULTANT category screen (kb/Work PB128): every arithmetic statement's syntax

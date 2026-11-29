@@ -195,7 +195,7 @@ public sealed class GroupValueAreaStorageFormDriftTests : WiseOwlCobolTestBase
         var c = Cases.Single(k => k.Id == id);
         var data = Bind(Program(c), c.Edition);
         var all = data.Forest.Roots.SelectMany(DataItem.SelfAndDescendantsOf).ToList();
-        var valueGroup = all.Single(DataBinder.HasGroupValue);
+        var valueGroup = all.Single(i => i.HasGroupValue);
         if (c.ClassMember is null)
         {
             Assert.DoesNotContain(DataItem.SelfAndDescendantsOf(valueGroup), i => i.Class is not null);

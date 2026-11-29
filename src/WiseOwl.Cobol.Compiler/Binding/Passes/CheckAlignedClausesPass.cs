@@ -98,7 +98,7 @@ internal sealed class CheckAlignedClausesPass : IBindPass
               + "(§2023:13.18.60.4 GR5)"
         : ItemCategory.GroupKindsOf(item) is not GroupKinds.Alphanumeric
             ? ItemCategory.Face(item)
-        : item.DeclaresStrongType || DataBinder.UnderStrongTypeDeclaration(item)
+        : item.DeclaresStrongType || item.IsUnderStrongTypeDeclaration
             ? "a group item of a type declaration with the STRONG phrase — every item described with the type is "
               + "a strongly-typed group item (ISO §2023:8.5.3.1), which cannot be a bit group item (§2023:13.18.29.3 SR1)"
         : ItemCategory.Face(item) + " — a bit group item is one described with, or inheriting "

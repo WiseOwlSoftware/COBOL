@@ -72,7 +72,7 @@ public sealed class ReceivingResolutionDriftTests
             "PermitsReceiving no longer asks the same prohibition table ResolveReceiving reports — the §2023:8.4.3.2.4 GR5 "
             + "argument manner and the receiving chokepoint would disagree about which identifiers are receivable.");
         Assert.True(MemberBody(code, "private ReceivingBar? ReceivingPlaceBar(").Contains("ConstantStoreProhibition(", System.StringComparison.Ordinal),
-            "ReceivingPlaceBar no longer asks DataBinder.ConstantStoreProhibition — ISO §2023:13.18.15.3 SR2 is a rule over "
+            "ReceivingPlaceBar no longer asks ConstantStoreProhibition — ISO §2023:13.18.15.3 SR2 is a rule over "
             + "every receiving data item and this is the one place every verb's receiver passes through.");
     }
 

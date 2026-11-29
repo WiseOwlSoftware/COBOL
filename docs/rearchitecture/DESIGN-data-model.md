@@ -865,7 +865,7 @@ SR1 admits a SIGN clause only on "a numeric data or screen description entry who
 contains the symbol 'S'", "a numeric report group description entry whose picture character-string contains the
 symbol 'S'", or "an alphanumeric group item, national group item, or strongly-typed group item"; SR2 requires "the
 usage of an elementary item for which the SIGN clause is specified" to be display or national. **ONE
-elementary-subject test** (`DataBinder.SignClauseElementaryDefect`) is read by both entry kinds; the group bullet
+elementary-subject test** (`ClauseSubjectRules.SignClauseElementaryDefect`) is read by both entry kinds; the group bullet
 reads the one group-kind classifier (`ItemCategory.GroupKindsOf`, so a `GROUP-USAGE BIT` group — declared or
 inherited by §2023:13.16.4 GR1 — and a variable-length group are refused). The data-description arm is a POST-FOREST
 pass after `UsageInheritancePass` (group-ness, the group kind and an inherited usage are all settled there) and

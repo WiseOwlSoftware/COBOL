@@ -1983,7 +1983,7 @@ not two. Diagnostics: COBOL1994 (admissibility), COBOL1995 (the strong-receiver 
   condition, so the specific one speaks and the general one is silent.
 - **The root cause was one rule written down twice, and the fix was to write it once.** §2023:13.18.29.4 GR3 — what an
   *alphanumeric group item* IS — lived in `ItemCategory.Admits` as `item.IsGroup` (the structural conjunct alone)
-  and, separately and completely, in a private `DataBinder.GroupValue.IsAlphanumericGroup`. The incomplete copy is
+  and, separately and completely, in a private `IsAlphanumericGroup` of the group-level VALUE screen. The incomplete copy is
   the one three existing rules read, so §2023:12.4.5.2 SR7 (`ASSIGN … USING`) and the record keys of §2023:12.4.5.12.3 SR2 /
   §2023:12.4.5.6.3 SR2 each admitted a strongly-typed or variable-length group. `ItemCategory.IsAlphanumericGroup` is
   now the one spelling, GR3's three conjuncts, and `ItemCategory.Face` names the two exclusions out loud — it used

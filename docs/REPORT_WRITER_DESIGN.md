@@ -669,8 +669,8 @@ off-by-one through every later counter check.
   elementary SOURCE or SUM entry, printable or not; and SR14's VALUE-only entry with no implied picture, in the
   binder's PICTURE arm (the two former COBOL0899 descriptors `report-column-without-line` and
   `report-item-missing-picture` are folded into this code). **§2023:13.15.4 GR2's BLANK WHEN ZERO and JUSTIFIED subject
-  rules** (§2023:13.18.8.3 SR1/SR2, §2023:13.18.32.3 SR3) are the data division's `BlankWhenZeroViolation` /
-  `JustifiedViolation` predicates (COBOL2405), asked of the printable item's analysed picture. The same screen carries
+  rules** (§2023:13.18.8.3 SR1/SR2, §2023:13.18.32.3 SR3) are the data division's `ClauseSubjectRules.BlankWhenZeroViolation` /
+  `ClauseSubjectRules.JustifiedViolation` predicates (COBOL2405), asked of the printable item's analysed picture. The same screen carries
   **§2023:13.18.28.3 SR1 = COBOL2519** (`report-group-indicate-placement`, kb/Work PB1245): GROUP INDICATE only in a
   DETAIL group (the TYPE read from the level-01 entry through `WrittenGroupKind`, the helper
   `ScreenReportLineClauses` shares), and on an elementary entry only with a COLUMN clause and a SOURCE or VALUE

@@ -126,7 +126,7 @@ public sealed partial class FileControlBinder
             : item.ByteWidth != 1 || DataItem.HasOdoOnOrBeneath(item)
                 ? $"is {item.ByteWidth} character positions long, not a one-character data item"
             : item.Section is { } s and not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage)
-                ? $"is defined in the {DataBinder.SectionWords(s)}"
+                ? $"is defined in the {s.Words()}"
             : null;
         if (fault is null) return;
         using var _ = Edition.At(pad.At);

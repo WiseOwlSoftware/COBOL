@@ -12,6 +12,68 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <para><b>Placement in the pipeline.</b>
 /// The §2023:13.18.60.3 USAGE declaration-PLACEMENT screen — SR14/SR15/SR4 (kb/Work PB183). Placed HERE, and not one pass earlier or later, for two reasons. It needs UsageInheritancePass to have settled §2023:13.18.60.4 GR1 group-usage inheritance, so an INHERITED pointer usage is screened exactly as a written one. And it must precede ClassifyRedefinesClasses, whose Tier-D backstop rejects a nested pointer/object leaf under REDEFINES with a message that names THIS rule as the missing screen: the declaration's own defect should be reported before the downstream machinery's defense against it. A plain syntax rule, so NOT the terminal VersionConformancePass — that pass is the edition gate.
 /// </para>
+/// <para><b>The rule this pass enforces.</b></para>
+/// THE §2023:13.18.60.3 USAGE DECLARATION-PLACEMENT screen (kb/Work PB183) — the syntax rules of the USAGE clause
+/// that restrict WHERE a usage phrase may be written, as opposed to what a PICTURE may accompany it (SR3 / SR5 /
+/// SR12 / SR13 / SR20, enforced per entry in <c>PictureAnalyzer</c>) or what may REFERENCE the resulting item
+/// (SR10, enforced in <c>ExpressionBinder</c>), run as this declared pass (see <c>BindPipeline</c>).
+///
+/// <para><b>Why this exists as its own pass.</b> Three rules of one clause, all with the same subject — a
+/// WRITTEN data description entry — and not one of them was written down anywhere in the compiler. Measured on
+/// 41bf3492, every one of these compiled and ran:</para>
+/// <list type="bullet">
+///   <item><c>01 G. 05 P USAGE POINTER.</c> — a pointer member of an ORDINARY group, SR14's headline case.</item>
+///   <item><c>01 G USAGE POINTER. 05 A PIC X. 05 B PIC X.</c> — the same violation acquired through
+///     §2023:13.18.60.4 GR1, which applies a group's usage "only to each elementary item in the group".</item>
+///   <item><c>01 W IS TYPEDEF. 05 WP USAGE POINTER.</c> — a WEAK typedef template; SR14 permits the subordinate
+///     form only under a type declaration that includes the STRONG phrase.</item>
+///   <item><c>01 P USAGE POINTER. 01 G. 05 Q SAME AS P.</c> — the same level-05 pointer manufactured by a
+///     fourth acquisition route.</item>
+///   <item><c>01 PT IS TYPEDEF USAGE POINTER. 01 G. 05 A TYPE PT.</c> — the fifth, the TYPE twin of SAME AS
+///     (§2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 state the same "as though … coded in place" effect). The template is
+///     a legal level-1 entry, so only the SITE breaks the rule; it compiled clean until kb/Work PB3129, and its
+///     group then failed at a CALL or a prototype pair with a carrier diagnostic (COBOL1688 / COBOL1513).</item>
+/// </list>
+///
+/// <para><b>⛔ The rule was verified against the PRINTED page before the screen was written.</b> SR14's reading
+/// is restrictive enough to be exactly the shape the falsely-restrictive-OCR hazard produces, so PDF page 535
+/// (printed folio 505) was rendered at 300dpi and read as an image: the printed SR14 is character-for-character
+/// the transcription at <c>specs/ISO_COBOL_2023.md</c>. There is no OCR loss here and the rule really is this
+/// restrictive.</para>
+///
+/// <para><b>⛔ SR14 OMITS INDEX; the neighbouring SR4 INCLUDES it.</b> Six usages there, five here — deliberate
+/// drafting, not an oversight. <c>05 IX USAGE INDEX.</c> inside an ordinary group is LEGAL COBOL and stays legal;
+/// <see cref="ItemCategory.Sr14PhraseOf(Usage?)"/> and <see cref="Sr4ConstantRecordUsage"/> are therefore two predicates and
+/// must never be "unified". A positive golden (<c>pb183_usage_index_in_group_ok</c>) and a unit drift test are
+/// what keep that true, because over-rejection — not under-rejection — is this screen's real hazard.</para>
+///
+/// <para><b>Level 77 satisfies SR14's first arm — a determination, derived, not assumed.</b> The rule says "at
+/// level 1" and the standard elsewhere writes "level 1 or level 77" (§2023:8.5.1.6.3 alignment) and "a level 01 entry
+/// or a level 77 entry" (§2023:14.9.4.3 SR1) when it means both, which is a real argument the other way. It loses to
+/// two texts. §2023:8.5.1.3.2: "Three types of entries exist for which there is no true concept of level", the second
+/// being "entries that specify noncontiguous working-storage, local storage, and linkage data items" — so a 77
+/// entry is not AT some level greater than 1; it is outside the level system, and SR14's arm cannot exclude it
+/// by level arithmetic. And §2023:13.11.1 declares the two spellings ALTERNATIVES for one thing: "Data elements that
+/// bear no hierarchical relationship to any other data item may be described as records that are single
+/// elementary items. Alternatively, such data elements ... may be described as separate data description entries
+/// having level-number 77." SR14's evident subject is SUBORDINATION to a non-strong group; a 77 entry is defined
+/// by having no such relationship. The surveyed implementations agree — GnuCOBOL's testsuite uses
+/// <c>77 ptr USAGE POINTER.</c> throughout. The test is <see cref="Sr14PermittedLevel"/>, ONE named predicate,
+/// so the determination is a one-line change if the owner reads the letter the other way.</para>
+///
+/// <para><b>A syntax rule is a "shall", so the conforming response is a compile-time diagnostic</b> — the same
+/// posture as SR14's drafting twin §2023:13.18.57.3 SR6 (COBOL1532, a plain <c>Edition.Error</c> with no
+/// permissive escape). It is NOT dialect-gated: <c>--permissive</c> is the migration mode for constructs an
+/// edition REMOVED, which this is not. GnuCOBOL accepts the shape, but the follow-GnuCOBOL rule covers
+/// implementor-defined LATITUDE, and a syntax rule is not latitude.</para>
+///
+/// <para><b>Edition axis.</b> The MESSAGE-TAG phrase is a 2023 addition (VCR row 32) with a <c>Usage</c> member
+/// (<c>Usage.MessageTag</c>, kb/Work PB487), so SR14's message-tag arm and SR21 (MESSAGE-TAG exclusivity) are
+/// live; below 2023 the entry draws the COBOL0900 introduction gate (usage-message-tag-2023, kb/Work PB916) and
+/// these rules are reported beside it, as COBOL1958 is beside FUNCTION-POINTER's. For POINTER / OBJECT REFERENCE / PROGRAM-POINTER / FUNCTION-POINTER
+/// Annex E carries no note on §2023:13.18.60.3 — but Annex E's scope is 2014→2023 only, so its silence is a MISSING
+/// observation, not evidence of no change, and these arms ship UNGATED (the un-narrowed reading) pending the ISO
+/// 2002/2014 texts. Ungated is the safe direction here: it enforces the rule the compiler can actually cite.</para>
 /// </remarks>
 internal sealed class CheckUsageDeclarationsPass : IBindPass
 {
@@ -64,7 +126,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
 
             // ── §2023:13.18.60.3 SR4 ──────────────────────────────────────────────────────────────────────────
             // SIX usage phrases, INDEX among them, barred from a CONSTANT RECORD entry "or in any item
-            // subordinate to" one — IsConstantRecordItem is precisely that subtree walk (the flag lives on
+            // subordinate to" one — DataItem.IsWithinConstantRecord is precisely that subtree walk (the flag lives on
             // the level-01 root). Checked before SR14 so the narrower rule names the entry's real defect: a
             // pointer member of a CONSTANT RECORD group violates both, and SR4 is the one that also governs
             // the level-1 spelling.
@@ -199,7 +261,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// TYPE clause is what the programmer must change.</para></summary>
     private static bool ScreenConstantRecordUsage(DataBinder binder, DataItem item, string name)
     {
-        if (!binder.IsConstantRecordItem(item)) return false;
+        if (!item.IsWithinConstantRecord) return false;
         var carrier = item.TypeName is null
             ? (Sr4ConstantRecordUsage(item) is null ? null : item)
             : DataItem.SelfAndDescendantsOf(item).FirstOrDefault(d => Sr4ConstantRecordUsage(d) is not null);
@@ -243,7 +305,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     private static void ScreenSr14ElementaryPlacement(DataBinder binder, DataItem item, string name)
     {
         if (Sr14CopiedMember(item) || !Sr14Elementary(item) || Sr14PhraseOf(item) is not { } phrase) return;
-        if (Sr14PermittedLevel(item.Level) || DataBinder.UnderStrongTypeDeclaration(item)) return;
+        if (Sr14PermittedLevel(item.Level) || item.IsUnderStrongTypeDeclaration) return;
 
         string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO §2023:13.18.57.4 GR1)" : "";
         binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is described with "
@@ -348,7 +410,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     private static bool Sr14PermittedLevel(int level) => level is 1 or 77;
 
     /// <summary>Which of ISO §2023:13.18.60.3 SR4's SIX usage phrases an entry names, or null. ⛔ INDEX IS IN THAT
-    /// LIST and NOT in <see cref="Sr14PlacementClass"/>'s — SR4 reads "The INDEX, MESSAGE-TAG, OBJECT
+    /// LIST and NOT in <see cref="ItemCategory.Sr14PhraseOf(Usage?)"/>'s — SR4 reads "The INDEX, MESSAGE-TAG, OBJECT
     /// REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER phrases", SR14 reads the same list without
     /// INDEX. Keeping them as two predicates is the whole guard against a future "unification" that would start
     /// rejecting legal <c>05 IX USAGE INDEX.</c>; the unit drift test asserts the difference is exactly INDEX.

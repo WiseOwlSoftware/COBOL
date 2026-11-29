@@ -2619,7 +2619,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Edition.Error(DiagnosticCatalog.PropertyClauseRule, $"{entryWhere}: the PROPERTY clause is written in "
                 + (!Oo.IsClassUnit ? "a source element that is not a class definition"
                     : Oo.BindingMethodScope is not null ? "a method definition"
-                    : $"the {SectionWords(section)} of a class definition")
+                    : $"the {section.Words()} of a class definition")
                 + "; the PROPERTY clause may be specified only in the working-storage section of a factory "
                 + "definition or an instance definition (ISO §2023:13.18.42.3 SR1)");
         bool hasGlobal = (written & ~placementRefused & DataClauseKind.Global) != 0;

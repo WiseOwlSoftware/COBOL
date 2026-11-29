@@ -418,7 +418,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         }
 
         // SR6 — no operand within a CONSTANT RECORD: the alias would be a modifiable name for constant content.
-        if (binder.IsConstantRecordItem(operand))
+        if (operand.IsWithinConstantRecord)
         {
             binder.Edition.Error(DiagnosticCatalog.RenamesEntryRule,
                 $"'{alias}' RENAMES: {role} '{op}' is an entry within a record whose data description entry includes "

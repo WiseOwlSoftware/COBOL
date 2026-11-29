@@ -16,6 +16,22 @@ public enum EntrySection
     Communication,
 }
 
+/// <summary>The words a diagnostic names an <see cref="EntrySection"/> by — the section-worded operand and placement
+/// rules (the clause-placement residence test, the file-control and RECORD clause operand rules) all phrase it one way.</summary>
+public static class EntrySectionWords
+{
+    /// <summary>The section's name as the standard writes it in running text ("working-storage section").</summary>
+    public static string Words(this EntrySection section) => section switch
+    {
+        EntrySection.WorkingStorage => "working-storage section",
+        EntrySection.LocalStorage => "local-storage section",
+        EntrySection.Linkage => "linkage section",
+        EntrySection.File => "file section",
+        EntrySection.Communication => "communication section",
+        _ => section.ToString(),
+    };
+}
+
 /// <summary>The deferred declaration verdict <see cref="DataItem.Pending"/> carries between entry bind and the
 /// <c>DataBinder.UsageInheritanceWalk</c> adjudication (P5.11c — the explicit discriminant replacing the former
 /// reference-identity sentinel PicInfos <c>NationalUsagePending</c>/<c>BitUsagePending</c>/<c>RecoveryItem</c>).</summary>
@@ -332,6 +348,24 @@ public sealed class DataItem
     /// specifying the STRONG phrase" strongly typed. False for an entry that is not a type declaration.</summary>
     public bool DeclaresStrongType => IsTypedef && (TypedefStrong || StrongType);
 
+    /// <summary>"Subordinate to a TYPE DECLARATION that includes the STRONG phrase" — §2023:13.18.60.3 SR14's second arm, and
+    /// §2023:13.16.3 SR24g)'s second arm, which are the same words and so are ONE predicate (kb/Work PB183, PB488).
+    /// ⛔ The test is the DECLARATION-side <see cref="DeclaresStrongType"/> of an enclosing TYPEDEF template root, NOT the
+    /// post-expansion <see cref="StrongType"/>: both rules say "subordinate to a type declaration that includes the STRONG
+    /// phrase", and screening the TEMPLATE — which <c>DataBinder.ConformanceForest</c> visits once and whose clones it
+    /// prunes — is what makes this a once-per-source verdict anchored at the entry the programmer wrote. Reading the
+    /// post-expansion flag instead would let a WEAK typedef's pointer member escape at the template and then fire once per
+    /// TYPE reference site: wrong site, wrong count, and a diagnostic naming a line that is not the defect.</summary>
+    public bool IsUnderStrongTypeDeclaration
+    {
+        get
+        {
+            for (var p = Parent; p is not null; p = p.Parent)
+                if (p.DeclaresStrongType) return true;
+            return false;
+        }
+    }
+
     /// <summary>True once any TYPE clause in the source unit — on a storage item or on a member of another type
     /// declaration — references this TYPE DECLARATION: the antecedent of ISO §2023:8.4.2.2.1 SR4's exemption ("Any
     /// other definition of the name is subordinate to a type declaration entry for which the type-name is not
@@ -384,6 +418,14 @@ public sealed class DataItem
     /// report it a second time at a legal entry (kb/Work PB1629). A fact that involves the site itself or anything outside
     /// the copy is a fact of the PLACEMENT, and the site reports it.</summary>
     public bool IsCopiedUnder(DataItem site) => !ReferenceEquals(this, site) && ReferenceEquals(ReferenceSite, site);
+
+    /// <summary>The clause that tells the user which entry to edit when a diagnostic's subject is a member the entry
+    /// copied in (kb/Work PB1629): empty for an entry the programmer wrote, else the TYPE or SAME AS subject the
+    /// diagnostic is positioned at (<see cref="ReferenceSite"/>).</summary>
+    public string ViaReference =>
+        ReferenceSite is var site && !ReferenceEquals(site, this)
+            ? $" — part of the description '{site.CobolName ?? "FILLER"}' copies in through its TYPE or SAME AS clause"
+            : "";
 
     /// <summary>True when this TYPEDEF entry also carries the EXTERNAL clause (ISO §2023:13.18.22.3 SR1 — a level-1
     /// type declaration may be external; §2023:13.18.58.3 SR3). The type declaration itself has no storage
@@ -526,11 +568,25 @@ public sealed class DataItem
     /// INITIALIZE background reaches it and a group-level VALUE sends nothing (§2023:14.9.20.4 GR5c, GR6) — so the
     /// emitters seed a constant record by <c>SeedRecipe.Initialize</c> (<c>ValueInitializer.RecipeFor</c>, kb/Work
     /// PB1233), and neither it nor any subordinate may be a receiving operand
-    /// (§2023:13.18.15.3 SR2 → COBOL1548 at the receiving chokepoints; <c>DataBinder.IsConstantRecordItem</c>
+    /// (§2023:13.18.15.3 SR2 → COBOL1548 at the receiving chokepoints; <see cref="IsWithinConstantRecord"/>
     /// walks ancestors). Set only on the root; subordinates are covered by the ancestor walk.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "ISO §2023:13.18.49.4 GR1 excludes CONSTANT RECORD by name (§2023:13.18.49.3 SR10 also forbids it on data-name-1), and §2023:13.18.15.3 SR1 confines it to level 1 so no subordinate carries it")]
     public bool IsConstantRecord { get; init; }
+
+    /// <summary>Whether this item is, or is subordinate to, a CONSTANT RECORD (ISO §2023:13.18.15.3 SR2 — "neither the data
+    /// item described by the subject of the entry nor any data item subordinate to [it] shall be specified as a receiving
+    /// data item"). The flag lives on the level-01 root (<see cref="IsConstantRecord"/>); this walk covers the subtree
+    /// (kb/Work PB1262, PB1418).</summary>
+    public bool IsWithinConstantRecord
+    {
+        get
+        {
+            for (DataItem? n = this; n is not null; n = n.Parent)
+                if (n.IsConstantRecord) return true;
+            return false;
+        }
+    }
 
     /// <summary>The type-name of a <c>TYPE IS type-name</c> reference (ISO §2023:13.18.57), or null. The referencing entry
     /// is CLONED from that type declaration's subtree by the post-build <c>ExpandTypesPass</c> pass (D17), which
@@ -1267,8 +1323,38 @@ public sealed class DataItem
     public bool IsGroup => Pic is null && Children.Count > 0;
 
     /// <summary>True when the entry has subordinate entries — a group ENTRY, whatever profile its header still holds
-    /// (<see cref="IsGroup"/>'s remarks): the question a pass that precedes the usage walk asks of a description it copies.</summary>
+    /// (<see cref="IsGroup"/>'s remarks): the question a pass that precedes the usage walk asks of a description it copies.
+    /// <para>⛔ Its negation is §2023:8.5.1.3.1'S OWN TEST of an elementary item, and the ONE place either direction of the
+    /// picture-placement rule asks it (<c>CheckPictureRequiredPass</c>, and <c>CheckClauseSubjectsPass</c> for the clauses
+    /// §2023:13.16.3 SR11 confines to an elementary item): "The most basic subdivisions of a record, that is, those not further
+    /// subdivided, are called elementary items." An entry is elementary IN THE SOURCE'S SENSE exactly when nothing is
+    /// subordinate to it — a property of the written hierarchy, never of <see cref="IsElementary"/>, which is DEFINED as
+    /// <c>Pic is not null</c> and would make both guards circular.</para></summary>
     public bool HasSubordinates => Children.Count > 0;
+
+    /// <summary>An entry that is NEITHER a group NOR elementary: no PICTURE and no subordinate entries — the population of
+    /// §2023:13.16.3 SR8's closing guard ("For any other entry describing an elementary item, a PICTURE clause shall be
+    /// specified except as indicated in Syntax rule 9"; <c>CheckPictureRequiredPass</c>) and of SR9's VALUE-implied PICTURE
+    /// (<c>SynthesizeImpliedPicturesPass</c>).
+    /// <para>⛔ The test cannot be <see cref="IsElementary"/>, which is DEFINED as <c>Pic is not null</c> — asking it about a
+    /// picture-less item is vacuously false and the guard would never fire. "Elementary" in SR8's sense is a property of the
+    /// SOURCE (<see cref="HasSubordinates"/>), so the predicate is the CHILD COUNT.</para>
+    /// <para>Levels 66 (RENAMES) and 88 (condition-name) are not data description entries in Format 1's sense
+    /// (§2023:13.16.2 Formats 2–4) and never carry a PICTURE, so they are excluded by level.</para>
+    /// <para>An UNEXPANDED <c>TYPE</c> or <c>SAME AS</c> reference is excluded too, and by the rule's own words: SR8 governs
+    /// "any other entry DESCRIBING an elementary item", and such an entry describes nothing — §2023:13.18.57.4 GR1 and
+    /// §2023:13.18.49.4 GR1/GR2 give it the REFERENCED entry's description. The exclusion bites for the SR9 synthesis, which
+    /// runs BEFORE <c>ExpandTypesPass</c>, so a TYPE subject's own VALUE never implies a PICTURE of its own
+    /// (<c>01 W TYPE U VALUE "QRSTUV".</c> takes U's size). By the time the SR8 guard runs, every reference — a TYPEDEF
+    /// template member's included, since each declaration is completed as a declaration (kb/Work PB1302) — is expanded, or
+    /// refused and given a recovery profile.</para></summary>
+    public bool IsPictureLessLeaf =>
+        Pic is null && !HasSubordinates && Level is not (66 or 88) && TypeRefName is null && SameAs is null;
+
+    /// <summary>A GROUP entry carrying a VALUE clause — format 1 (<see cref="RawValue"/>) or, per §2023:13.18.63.3 SR16,
+    /// format 2 (<see cref="TableValues"/>) — WRITTEN or ASSUMED: the subject of the group-level VALUE screen
+    /// (<c>CheckGroupValueDeclarationsPass</c>, ISO §2023:13.18.63.3 SR13/SR14).</summary>
+    public bool HasGroupValue => IsGroup && (RawValue is not null || TableValues is not null);
 
     /// <summary>⛔ THE GROUP-ITEM QUESTION IN THE ENTRY'S OWN FORM: the entry has subordinates and no PICTURE the program
     /// wrote (<see cref="Pic"/> absent, or the profile entry bind synthesized for a picture-less usage,
