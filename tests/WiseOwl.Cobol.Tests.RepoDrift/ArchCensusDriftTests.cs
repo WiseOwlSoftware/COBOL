@@ -44,6 +44,7 @@ public sealed class ArchCensusDriftTests
                  {
                      "a NEW src/WiseOwl.Cobol.* project joins the census by the rule",
                      "a project the rule does not classify REFUSES the run",
+                     "a project outside both roles REFUSES the run, never excluded",
                      "a compiled type the census did not see FAILS the run",
                      "a census type the assembly lacks FAILS the run",
                      "an EMPTY built assembly FAILS the run",

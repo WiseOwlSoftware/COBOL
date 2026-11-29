@@ -88,10 +88,10 @@ FROZEN_BANNER = (
 #   census   — a product project: under src/, named WiseOwl.Cobol.*;
 #   reader   — a test or benchmark project under tests/, named WiseOwl.Cobol.*: its uses count as test uses, its
 #              scaffolds and drift tests are measured, its own size is not;
-#   excluded — the legacy engine (Legacy.*), being deleted (kb/Work R69 §1; the Delete program PB2119):
-#              nothing in the census depends on it, so leaving it out changes no number about the product.
+# There is no third, excluded role (kb/Work PB2683): a project left out of the walk still USES product members, and
+# its uses kept them alive (census 79a4b6c58 counted 141 DiagnosticDescriptors members used whose only callers were the
+# legacy engine, PB2194). A project that is neither census nor reader is refused, so nothing is ever measured short.
 CENSUS_PREFIX = "WiseOwl.Cobol."
-LEGACY_PREFIX = "Legacy."
 # The assembly generated programs call: CodeGen/AssemblyPackager.cs copies WiseOwl.Cobol.Runtime.dll beside every compiled
 # program, and the emitter writes calls to it as TEXT, so its members are reached by names inside string literals.
 EMITTED_SURFACE = ["WiseOwl.Cobol.Runtime"]
@@ -149,12 +149,10 @@ def solution_projects(sln_text: str) -> list[tuple[str, str]]:
 
 def scope_of(projects: list[tuple[str, str]]) -> dict[str, list[str]]:
     """Partition the solution's projects by THE SCOPE RULE, or raise naming the ones it does not classify."""
-    scope: dict[str, list[str]] = {"census": [], "readers": [], "excluded": []}
+    scope: dict[str, list[str]] = {"census": [], "readers": []}
     unclassified = []
     for name, path in projects:
-        if name.startswith(LEGACY_PREFIX):
-            scope["excluded"].append(name)
-        elif name.startswith(CENSUS_PREFIX) and path.startswith("src/"):
+        if name.startswith(CENSUS_PREFIX) and path.startswith("src/"):
             scope["census"].append(name)
         elif name.startswith(CENSUS_PREFIX) and path.startswith("tests/"):
             scope["readers"].append(name)
@@ -844,7 +842,7 @@ def measure(commit: str, work: Path, out_dir: Path) -> Path:
     git("worktree", "add", "--detach", str(wt), sha)
     try:
         scope = walk_scope(wt)
-        print(f"census: scope census={scope['census']} readers={scope['readers']} excluded={scope['excluded']}",
+        print(f"census: scope census={scope['census']} readers={scope['readers']}",
               flush=True)
         t0 = time.time()
         build_solution(wt, logs)
@@ -925,12 +923,15 @@ def self_test() -> int:
     scope = scope_of(real)
     arm("the scope rule partitions the real WiseOwl.Cobol.sln (no unclassified project, a census and a reader each)",
         bool(scope["census"]) and bool(scope["readers"])
-        and sorted(scope["census"] + scope["readers"] + scope["excluded"]) == sorted(n for n, _ in real), str(scope))
+        and sorted(scope["census"] + scope["readers"]) == sorted(n for n, _ in real), str(scope))
     planted = real + [("WiseOwl.Cobol.Planted", "src/WiseOwl.Cobol.Planted/WiseOwl.Cobol.Planted.csproj")]
     arm("a NEW src/WiseOwl.Cobol.* project joins the census by the rule, with no edit here",
         "WiseOwl.Cobol.Planted" in scope_of(planted)["census"])
     why = failure_of(lambda: scope_of(real + [("Contoso.Tool", "tools/Contoso.Tool/Contoso.Tool.csproj")]))
     arm("a project the rule does not classify REFUSES the run, naming it", "Contoso.Tool" in why, why)
+    why = failure_of(lambda: scope_of(real + [("Legacy.Compiler", "src/Legacy.Compiler/Legacy.Compiler.csproj")]))
+    arm("a project outside both roles REFUSES the run, never excluded (its uses would keep product members alive)",
+        "Legacy.Compiler" in why and set(scope_of(real)) == {"census", "readers", "emittedSurface"}, why)
     folder = 'Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{X}"\n'
     arm("a solution folder is not a project", solution_projects(folder) == [])
 
