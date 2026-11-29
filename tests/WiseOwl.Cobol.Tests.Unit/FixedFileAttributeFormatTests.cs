@@ -3,6 +3,7 @@
 using System.Reflection;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
 
@@ -442,8 +443,8 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     {
         // ⛔ The documented runtime opt-out — WISEOWL_COBOL_KEYCHECK=OFF, GnuCOBOL's COB_KEYCHECK=OFF under this
         // repository's naming (docs/CONFORMANCE.md DOC-A.1-129). No COBOL program can set it, so no golden can
-        // reach it. It is read ONCE per run unit, in FileRegistry's constructor and its Reset — which is why
-        // CobolFile.Init() below is load-bearing rather than hygiene.
+        // reach it. It is read ONCE per run unit, at its first keyed registration, and forgotten by FileRegistry's
+        // Reset — which is why CobolFile.Init() below is load-bearing rather than hygiene.
         string host = Host("ffa-ix-keycheck.dat");
         MakeIndexedFile(host);
 
@@ -473,10 +474,27 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     [InlineData("0", false)]
     [InlineData("False", false)]
     [InlineData("no", false)]
+    [InlineData(" 1 ", true)]
+    [InlineData("True", true)]
+    [InlineData("YES", true)]
     public void TheKeyCheckVariablesVocabulary(string? value, bool expected)
     {
         Environment.SetEnvironmentVariable(FileRegistry.KeyCheckVariable, value);
         Assert.Equal(expected, new FileRegistry().KeyCheck);
+    }
+
+    /// <summary>A value outside the vocabulary stops the run, naming the variable (kb/Work PB5918): it used to leave the
+    /// check on with no message, so a mistyped opt-out (<c>OF</c>) ran the job with the check it meant to remove. Read
+    /// through the value, never the process environment, which every concurrent run unit reads.</summary>
+    [Theory]
+    [InlineData("OF")]
+    [InlineData("disable")]
+    [InlineData("2")]
+    public void AnUnreadableKeyCheckValue_StopsTheRun_NamingTheVariable(string value)
+    {
+        var e = Assert.Throws<CobolImplementorFatalException>(() => FileRegistry.ReadKeyCheck(value));
+        Assert.Equal($"WISEOWL_COBOL_KEYCHECK='{value}' is not ON, 1, TRUE or YES (on) or OFF, 0, FALSE or NO (off); unset it to leave it on",
+            e.Message);
     }
 
     [Fact]
