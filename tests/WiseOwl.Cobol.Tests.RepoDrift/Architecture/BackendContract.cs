@@ -231,6 +231,9 @@ internal static class BackendContract
             "Model.NumericDisplayFormOption.OptionSpellings",
             // the construct-registry id a PICTURE shape's edition gate reports (COBOL0900), never emitted (kb/Work PB2421)
             "Model.PicInfo.ConstructId()",
+            // how a diagnostic names a section and the TYPE / SAME AS subject that copied an item in (kb/Work PB6448 moved
+            // both off the data binder; PB1629)
+            "Model.EntrySectionWords.Words()", "Model.DataItem.ViaReference",
         ]),
         new(NeutralKind.IdentityKey,
         [
