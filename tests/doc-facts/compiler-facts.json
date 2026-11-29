@@ -1611,6 +1611,11 @@
     "PerformVaryingIdentifierFromIndex",
     "SearchVaryingIdentifier",
     "SetIndexAssignmentReceiver",
+    "StringPointer",
+    "UnstringCountIn",
+    "UnstringPointer",
+    "UnstringTallying",
+    "ValidateIdentifier",
     "WriteAdvancingIdentifier"
   ]
 }
