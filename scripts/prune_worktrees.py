@@ -192,6 +192,7 @@ from typing import TYPE_CHECKING, Callable, Iterable
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'scripts' / 'orchestrator'))
 import coord  # noqa: E402  (the coordination directory, the live-process probe)
+import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
 import git_batch  # noqa: E402  (scripts/: THE batched git reads, one process for many objects, kb/Work PB3582)
 import git_merge  # noqa: E402  (scripts/: THE definition of a clean merge of main, kb/Work PB3610, PB5110)
 from git_batch import Ancestry  # noqa: E402
@@ -204,9 +205,11 @@ from reports import FINISH_STATUSES, IndexedReport, Review, age_minutes, newest_
 if TYPE_CHECKING:
     from land_lane import Lane  # noqa: E402  (likewise: land_lane imports this module back)
 
-DECL = re.compile(r'^\+\s*(?:(?:public|internal|private|protected|static|sealed|abstract|closed|partial|override|readonly|async|virtual|unsafe|new)\s+)*'
+#: An added type declaration and an added member header (their modifiers from the one vocabulary, kb/Work PB6170). A
+#: member header opens with a modifier other than `new`, which also opens an object creation (`new Pass(),`).
+DECL = re.compile(r'^\+\s*(?:' + csharp_modifiers.alternation(csharp_modifiers.TYPE) + r'\s+)*'
                   r'(?:class|record|struct|enum|interface)\s+(?:struct\s+)?(\w+)')
-METH = re.compile(r'^\+\s*(?:(?:public|internal|private|protected|static|sealed|abstract|closed|override|readonly|async|virtual|unsafe)\s+)+'
+METH = re.compile(r'^\+\s*(?:' + csharp_modifiers.alternation(csharp_modifiers.MEMBER - {"new"}) + r'\s+)+'
                   r'[\w<>\[\],.?()\s]+?\s+(\w+)\s*\(')
 TEST = re.compile(r'^\+\s*public (?:async )?(?:void|Task)\s+(\w+)\s*\(')
 LANDED_CONTENT = ('MERGED', 'LANDED')
