@@ -315,6 +315,11 @@ def no_verdict(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, 
         say(f"train lane: {g['id']}: its gate gave no verdict ({detail}); gated again")
         return
     t = fx.now()
+    if c.get("bisect") is not None:
+        # The train itself already gated RED (on_red started this bisection): that outcome stands though the subset told
+        # nothing, so it is recorded with the bisection's gates; a train whose FIRST gate gave no verdict keeps an
+        # outcome-less record, which measured_params.train_n counts as no sample (kb/Work PB6398 review R1-1).
+        fx.record(c["train"], outcome="red", bisect_gates=c["bisect_gates"])
     fx.shelve(g["id"], f"no verdict after {g['tries']} gates: {detail}")
     hold(cdir, t, f"{g['id']}'s gate gave no verdict {g['tries']} times: {detail}")
     history(cdir, t, "no-verdict", train=g["id"], why=detail)
