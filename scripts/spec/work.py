@@ -1051,8 +1051,9 @@ def print_view(items: list[dict], view: str, as_json: bool, top: int | None = No
 # its verdict depend on OTHER notes' status, so a blocker landing ahead of its dependent in the merge queue turned a
 # branch's green check red with no change to the branch (PR 256, 268, 275, 444 and 493 failed CI so).
 # `waiting_on` is the ONE reading: a note waits on each `blocked_by` note that is not terminal (an id the register lacks
-# counts as open), and is held while its `status` is `owner` or `blocked`: a hold on something that is not a note (the
-# owner, a document) is spelled with that status and said in the body. `check` REFUSES a stored `blocked:` key
+# counts as open), waits while it is the umbrella of a campaign with open members (`open_led`, kb/Work PB6129: a lead
+# its own `cluster` does not name; its work is its members), and is held while its `status` is `owner` or `blocked`:
+# a hold on something that is not a note (the owner, a document) is spelled with that status and said in the body. `check` REFUSES a stored `blocked:` key
 # (`topology_problems`), so the old spelling cannot silently stop holding anything.
 #
 # ⭐ `tier:` IS THE OWNER'S ORDER INSIDE A CAMPAIGN (kb/Work PB3423). `blocked_by` says what CANNOT start before
@@ -1106,13 +1107,35 @@ def open_blockers(it: dict, by_id: dict[str, dict]) -> list[str]:
             if by_id.get(b, {}).get("status") not in TERMINAL_STATUSES]
 
 
+def open_led(it: dict, by_id: dict[str, dict]) -> list[str]:
+    """The open members of the campaign `it` leads that hold it, empty unless `it` is the campaign's UMBRELLA: a lead
+    whose own `cluster` list does not name itself, so its campaign never plans it and its work is its members (PB2119,
+    a member of PB1754, leading the Delete program). A lead that names itself is a working member of its own campaign
+    (PB2108, PB3353), ordered there by `blocked_by` like any member, and nothing holds it here. A member is every
+    non-terminal note but `it` whose `cluster` list names it (cluster_members' rule), less one that cannot hold it
+    without a deadlock: a member whose `blocked_by` names `it` (it waits on the lead), and a SIBLING, a member whose
+    campaign `it`'s own `cluster` names (PB1320 and PB1321 each name the other: siblings, neither one's umbrella)."""
+    nid = it.get("id")
+    own = it.get("cluster") if isinstance(it.get("cluster"), list) else []
+    if nid in own:
+        return []
+    return [m["id"] for m in by_id.values()
+            if m is not it and isinstance(m.get("cluster"), list) and nid in m["cluster"]
+            and m.get("status") not in TERMINAL_STATUSES and nid not in (m.get("blocked_by") or [])
+            and m.get("id") not in own]
+
+
 def waiting_on(it: dict, by_id: dict[str, dict]) -> list[str]:
     """What the note waits on, empty when it is READY: every open `blocked_by` note (open_blockers), then
-    `status: owner` or `status: blocked` when the status holds it (a hold on something that is not a note). THE ONE
-    answer to "is this note blocked" (kb/Work PB3389): `actionable`, `cluster_order`, the ledger and the fix lane's
-    population read it, and no note stores the answer."""
+    `cluster <id>: N open member(s)` when the note is the umbrella of a campaign with open members (open_led: its
+    work is its members and it lands when its last member lands, so a group made of it alone has nothing to do;
+    kb/Work PB6129, PB2119 dispatched empty three times), then `status: owner` or `status: blocked` when the status
+    holds it (a hold on something that is not a note). THE ONE answer to "is this note blocked" (kb/Work PB3389):
+    `actionable`, `cluster_order`, the ledger and the fix lane's population read it, and no note stores the answer."""
+    led = open_led(it, by_id)
+    campaign = [f"cluster {it['id']}: {len(led)} open member(s)"] if led else []
     held = [f"status: {it['status']}"] if it.get("status") in ("owner", "blocked") else []
-    return open_blockers(it, by_id) + held
+    return open_blockers(it, by_id) + campaign + held
 
 
 def cluster_members(items: list[dict], lead: str) -> list[dict]:
@@ -1130,7 +1153,8 @@ def cluster_order(items: list[dict], lead: str) -> dict:
     "blockers_in_cluster"}`: `tier` is the note's EFFECTIVE tier in `lead`, the lowest of its own (`tier_of`) and of
     every open cluster member it blocks, or `None` (ranked after every tiered note); `depth` is 0 for a note no open cluster member
     blocks and one past its deepest open in-cluster blocker otherwise (`None` inside a cycle); `waiting_on` lists every
-    open blocker, in the cluster or not, plus `status: owner` or `status: blocked` when the status holds the note
+    open blocker, in the cluster or not, plus `cluster <id>: N open member(s)` when the note is the umbrella of a
+    campaign with open members (`open_led`), plus `status: owner` or `status: blocked` when the status holds the note
     (`waiting_on` the function, the one reading of "blocked"); `ready` is `waiting_on == []`. Ties sort by note number.
     `named` counts every note that names the cluster, landed or not, so a caller can tell a LANDED cluster (named > 0,
     notes empty) from a misspelled one (named == 0)."""
@@ -1470,7 +1494,7 @@ def note_sites(text: str, roots: tuple[str, ...] | None = None, repo: pathlib.Pa
     bare = {p for p, each in mentions.items() if CODE_FILE.search(p) and any(not ms and not why for ms, why in each)}
     undeclared: dict[str, tuple[str, ...]] = {}
     if repo is not None:
-        undeclared = {p: gone for p, ms in members.items() if (gone := _undeclared_names(repo / p, ms))}
+        undeclared = {p: gone for p, ms in members.items() if (gone := undeclared_names(repo / p, ms))}
         members = {p: ms for p, ms in members.items() if p not in undeclared and _members_located(repo / p, ms)}
         swept = expand_globs(tuple(sorted(globs)), repo)
         paths |= set(swept)
@@ -1517,6 +1541,14 @@ CODE_FILE = re.compile(r"\.(?:cs|py|ps1|psm1|js|g4|sh)$", re.I)
 _SECTION_REF = re.compile(r"§(\d+(?:\.\d+)*)")
 
 
+def member_name(text: str) -> str | None:
+    """The member a site's code span names (`Type.Member`, a trailing `()` dropped), or None when the text is no member
+    name (a file name, a phrase with a space). THE ONE definition of a member name: `_mention_members` reads it, and the
+    writers of site blocks (file_census_notes.render_r2, kb/Work PB4080) render a site in the form it is read."""
+    t = text.strip()
+    return t.removesuffix("()") if _MEMBER_NAME.fullmatch(t) and not _FILE_NAME.search(t) else None
+
+
 def _mention_members(raw: str, block: str, end: int) -> tuple[tuple[str, ...], bool]:
     """`(the members ONE mention of a site path names, whether it says why the whole file changes)` (kb/Work PB3670,
     PB3797). The members are () for the whole file: the `#Member` suffix,
@@ -1546,7 +1578,7 @@ def _mention_members(raw: str, block: str, end: int) -> tuple[tuple[str, ...], b
     if not inner.lstrip().startswith(("`", "§")):
         return (), False
     names = [s.strip() for s in _CODE_SPAN.findall(inner)]
-    out = [n.removesuffix("()") for n in names if _MEMBER_NAME.fullmatch(n) and not _FILE_NAME.search(n)]
+    out = [n for n in map(member_name, names) if n]
     out += [f"§{s}" for s in _SECTION_REF.findall(_CODE_SPAN.sub("", inner))]
     return tuple(dict.fromkeys(out)), False
 
@@ -1574,7 +1606,7 @@ SITES_RULE = ("an open note that names a cluster declares its sites: a `**Sites:
               "`(§8.7)`; or `**Sites:** none (why)` when it changes no code file")  # citation-audit: example
 
 
-def _undeclared_names(path: pathlib.Path, names: tuple[str, ...]) -> tuple[str, ...]:
+def undeclared_names(path: pathlib.Path, names: tuple[str, ...]) -> tuple[str, ...]:
     """The `names` no unit of the file `path` matches (source_units.match), or () when there is nothing to check them
     against: a file not on the tree (one the change creates), a folder, or a file with no unit reader or that the reader
     cannot balance (kb/Work PB3797)."""
@@ -1605,7 +1637,7 @@ def _members_located(path: pathlib.Path, names: tuple[str, ...]) -> bool:
         declared = _unit_names(str(path), stat.st_mtime_ns, stat.st_size)
     except OSError:
         return False
-    return declared is not None and not _undeclared_names(path, names)
+    return declared is not None and not undeclared_names(path, names)
 
 
 @functools.lru_cache(maxsize=1)

@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The PROGRAM-PROTOTYPE-NAMES (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 6"; kb/Work PB5932): the
@@ -96,7 +96,7 @@ public sealed partial class SymbolTable
     internal void DeclareProgramSpecifier(ProgramSpecifier specifier)
     {
         Enter(NameClass.ProgramPrototype, specifier.Name,
-            PositionOf(((Frontend.Generated.CobolParserCore.RepositoryEntryContext)specifier.At).programPrototypeName().Start), specifier);
+            PositionOf(((Frontend.Parsing.CobolParserCore.RepositoryEntryContext)specifier.At).programPrototypeName().Start), specifier);
         _programSpecifiers.TryAdd(Key(specifier.Name), specifier);
     }
 
@@ -125,8 +125,8 @@ public sealed partial class SymbolTable
             if (prior != specification)
                 _data.Edition.Error(DiagnosticCatalog.RepositoryProgramSpecifier,
                     $"REPOSITORY '{name}' is specified more than once with different specifications ('{prior}' then "
-                    + $"'{specification}'); ISO §2023:12.3.8.3 syntax rule 1 requires all the specifications for one name to be "
-                    + "identical");
+                    + $"'{specification}'); {_data.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.2 SR1", "§2023:12.3.8.3 SR1", y2014: "§2014:12.3.7.2 SR1")} "
+                    + "requires all the specifications for one name to be identical");
             return priorExternalized;
         }
         _repositorySpecified[key] = (specification, externalized);
@@ -245,6 +245,22 @@ public sealed partial class SymbolTable
         function
             ? DeclaresFunction(Key(name))
             : (!_containingAreFunctions && _containingDefinitions.ContainsKey(Key(name))) || DeclaresProgramSpecifier(name);
+
+    /// <summary>Whether <paramref name="word"/> is the program-name of a CONTAINED program whose subtree holds <paramref name="node"/>:
+    /// the program written around it and every contained program between it and the outermost one, each a containing program
+    /// definition of the source element that writes <paramref name="node"/>, so a program-prototype-name there (§2023:8.4.6.8). The
+    /// parse-tree half of <see cref="DeclaresPrototypeName"/>'s containing-definition leg, for a CONTAINER asking about its contained
+    /// programs' statements before they bind (<c>StorageClaimScan</c>, kb/Work PB3227 review R1-1): the container's own table holds
+    /// only itself and the programs containing it.</summary>
+    internal static bool NamesContainedProgramHolding(Antlr4.Runtime.Tree.IParseTree node, string word)
+    {
+        for (var up = node.Parent; up is not null; up = up.Parent)
+            if (up is WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.NestedProgramContext nested
+                && nested.identificationDivision()?.identificationBody()?.programIdParagraph()?.programName()?.GetText() is { } name
+                && Key(name) == Key(word))
+                return true;
+        return false;
+    }
 
     /// <summary>Whether a reference to <paramref name="name"/> is the cascade of a PROGRAM specifier whose <c>AS literal-3</c> was
     /// refused (§2023:12.3.8.3 SR2) and reported where it is written (kb/Work PB4936): then the reference adds no diagnostic and

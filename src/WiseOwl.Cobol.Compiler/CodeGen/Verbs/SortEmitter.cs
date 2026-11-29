@@ -1,14 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>
 /// SORT / MERGE / RELEASE / RETURN emission (ISO/IEC 1989:2023 §2023:14.9.40 / §2023:14.9.24 / §2023:14.9.32 / §2023:14.9.34; P7
@@ -310,7 +311,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // ⛔ A SD RECORD THAT HOLDS POINTER OR MESSAGE-TAG LEAVES (kb/Work PB4838): the file record carried each leaf as its
             // 8-position token, so the transfer decodes the record into the SD record area (undefined during a USING transfer,
             // the SD record being the sort's own) and releases the managed slots beside the image, as RELEASE does (kb/Work
-            // PB4772). A fixed record only: SortBinder.SortRecordCarriesSlots refuses a variable-length SD.
+            // PB4772). A fixed record only: SortMergePhraseBinder.SortRecordCarriesSlots refuses a variable-length SD.
             string? slots = null;
             if (places.RecordArea(sdFile) is { } sdArea && HoldsSlots(sdArea.Item))
             {

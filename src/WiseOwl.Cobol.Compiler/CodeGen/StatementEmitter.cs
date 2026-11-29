@@ -1,13 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  The PROCEDURE-DIVISION statement dispatch (PHASE-07 Step 6b; a real collaborator since Step 9n). This class
@@ -431,7 +433,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
         // catch(MethodReturn) still delivers the RETURNING local + copy-outs, so the INVOKE-site pickup sees the
         // exception only AFTER the result — the result-before-exception ordering for free (D-EO6).
         if (n.Raising is { } mrr) _call.EmitRaisingStage(mrr, "GOBACK");
-        _ctx.Writer.Line("throw new MethodReturn();   // terminate the METHOD only — caught at the method entry (ISO §2023:14.9.18.4 GR4)");
+        _ctx.Writer.Line($"{_dispatchState.ReturnToActivator(inMethod: true)}   // terminate the METHOD only — at the method entry (ISO §2023:14.9.18.4 GR4)");
         return true;
     }
 

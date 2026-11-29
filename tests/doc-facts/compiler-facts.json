@@ -40,14 +40,29 @@
   ],
   "dialectBehaviors": [
     {
+      "id": "address-of-subordinate-strong-group-needs-no-own-type-clause",
+      "vcrRow": "7.125",
+      "changedIn": 2023
+    },
+    {
       "id": "any-length-admits-value",
-      "vcrRow": "7.118",
+      "vcrRow": "7.130",
       "changedIn": 2014
     },
     {
       "id": "block-contains-range-ordered",
       "vcrRow": "7.108",
       "changedIn": 2002
+    },
+    {
+      "id": "call-any-length-operand-rule-by-format",
+      "vcrRow": "7.122",
+      "changedIn": 2014
+    },
+    {
+      "id": "call-restricted-pointer-signature-same",
+      "vcrRow": "7.121",
+      "changedIn": 2014
     },
     {
       "id": "cancel-refuses-every-active-program",
@@ -70,6 +85,11 @@
       "changedIn": 2023
     },
     {
+      "id": "constant-length-subscripts-are-literals",
+      "vcrRow": "7.124",
+      "changedIn": 2014
+    },
+    {
       "id": "control-footing-page-groups-see-prior-values",
       "vcrRow": "7.54",
       "changedIn": 2002
@@ -77,6 +97,11 @@
     {
       "id": "currency-hexadecimal-literal-rules",
       "vcrRow": "7.116",
+      "changedIn": 2014
+    },
+    {
+      "id": "currency-picture-symbol-literal-alphanumeric-and-unique",
+      "vcrRow": "7.128",
       "changedIn": 2014
     },
     {
@@ -110,6 +135,16 @@
       "changedIn": 2002
     },
     {
+      "id": "float-edited-picture-wide-bounds",
+      "vcrRow": "7.119",
+      "changedIn": 2014
+    },
+    {
+      "id": "flow-global-exit-is-never-set",
+      "vcrRow": "7.118",
+      "changedIn": 2023
+    },
+    {
       "id": "generate-report-name-single-detail",
       "vcrRow": "7.106",
       "changedIn": 2002
@@ -128,6 +163,11 @@
       "id": "group-indicate-consumed-by-issued-generate",
       "vcrRow": "7.60",
       "changedIn": 2002
+    },
+    {
+      "id": "implied-dollar-currency-clause",
+      "vcrRow": "7.120",
+      "changedIn": 2014
     },
     {
       "id": "index-name-qualification",
@@ -215,9 +255,19 @@
       "changedIn": 2002
     },
     {
+      "id": "parameter-name-appears-once-in-using-clause",
+      "vcrRow": "7.129",
+      "changedIn": 2014
+    },
+    {
       "id": "perform-varying-after-init-inner-first",
       "vcrRow": "7.53",
       "changedIn": 2002
+    },
+    {
+      "id": "prototype-special-names-admit-alphabet-and-symbolic",
+      "vcrRow": "7.127",
+      "changedIn": 2023
     },
     {
       "id": "record-contains-range-binds-record-size",
@@ -228,6 +278,11 @@
       "id": "relation-operand-not-a-literal",
       "vcrRow": "7.109",
       "changedIn": 2002
+    },
+    {
+      "id": "relative-read-previous-after-open-compares-fpi",
+      "vcrRow": "7.123",
+      "changedIn": 2023
     },
     {
       "id": "relative-write-key-out-of-range-permanent-error",
@@ -343,6 +398,11 @@
       "id": "terminate-discards-saved-next-group",
       "vcrRow": "7.59",
       "changedIn": 2002
+    },
+    {
+      "id": "turn-directive-repeats-only-name-file-combination",
+      "vcrRow": "7.126",
+      "changedIn": 2023
     },
     {
       "id": "unphrased-size-error-is-fatal",
@@ -1200,9 +1260,11 @@
     "COBOL7736",
     "COBOL7737",
     "COBOL7933",
-    "COBOL7987"
+    "COBOL7987",
+    "COBOL8092"
   ],
   "cliOptions": [
+    "--conformance-checking",
     "--copy",
     "--flag-extensions",
     "--flat",
@@ -1556,6 +1618,11 @@
     "PerformVaryingIdentifierFromIndex",
     "SearchVaryingIdentifier",
     "SetIndexAssignmentReceiver",
+    "StringPointer",
+    "UnstringCountIn",
+    "UnstringPointer",
+    "UnstringTallying",
+    "ValidateIdentifier",
     "WriteAdvancingIdentifier"
   ]
 }

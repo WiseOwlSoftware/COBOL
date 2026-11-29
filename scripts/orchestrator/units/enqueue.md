@@ -76,9 +76,10 @@ leads, the records and the ledger.
      nothing is red, kb/Work PB3527, PB3662; or exit 13: another
      `land` of the branch holds the worktree's land lock, nothing ran and nothing is red, kb/Work PB3310; or exit 15,
      `PREDECESSOR QUEUED`: the branch merged a predecessor whose pull request is still open and carries its stamped DEVLOG
-     entry beside its own, nothing queued and nothing red, kb/Work PB3145) and
+     entry beside its own, nothing queued and nothing red, kb/Work PB3145; or exit 18, `TRAIN WAITING`: READY branches wait for a train and the branch is no train, nothing ran,
+     kb/Work PB6357) and
      `RETRY-ONCE` (a first exit 2 or 9, or a runner that DIED): the lane's own; it retries them (exit 12 once the gate lock is free, exit 13 once the land lock is free, exit 15 once no
-     open pull request owns a DEVLOG entry the branch carries).
+     open pull request owns a DEVLOG entry the branch carries, exit 18 once no READY branch waits).
      Nothing to do here.
    - `HALT` (exit 8, `QUEUE NOT ACTIVE`): the lane starts no landing until the operator runs `land_lane.py clear-halt`
      once `ruleset.py check` reports ACTIVE; it already named it in the running account's mailbox (kb/Work PB6094). Land nothing another way:
@@ -128,7 +129,8 @@ leads, the records and the ledger.
    stays clean). You cannot PUBLISH it (a headless
    session has no Artifact tool): the supervisor announces the owed publish after you end, and the attended session
    publishes `{COORD}\ledger.html` to the owner's artifact. Do not look for a way around that.
-8. Write the handoff (`landed`; the branches still pending, an ENQUEUED one with its PR number; `next_unit` null unless
+8. Write the handoff (`landed` is an object, `commits`, `gap_before`, `gap_after` and `devlog_entry`, and is omitted when
+   nothing landed; the branches still pending, an ENQUEUED one with its PR number; `next_unit` null unless
    you know better). ⛔ NEVER name `enqueue` as `next_unit` to wait for a pull request to merge, for the lane to land a
    branch, or for a review to finish (kb/Work PB4180): the landing lane and the review lane own all of that beside every
    unit, so an enqueue unit spent waiting is a whole Opus session that produces nothing while the waves and campaigns

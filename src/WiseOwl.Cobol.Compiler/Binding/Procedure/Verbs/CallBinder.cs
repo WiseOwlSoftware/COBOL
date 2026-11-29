@@ -1,17 +1,16 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -86,7 +85,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                         $"CALL USING {WrittenSource.Of(fnArg)}");
                     refusedUpFront.Add(a);
                 }
-                carried = CarriedModeAfter(a, carried);
+                carried = CallArgumentModes.CarriedAfter(a, carried);
             }
         }
         bool asNested = false;
@@ -128,7 +127,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     };
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallAsNestedContext,
                         $"CALL AS NESTED inside a {noun}: the NESTED phrase may be specified only in a program "
-                        + "definition (ISO §2023:14.9.4.3 SR13)");
+                        + $"definition ({CallSyntaxRules.Rule(ctx.Edition.Edition, 13)})");
                 }
                 // §2023:14.9.4.3 SR15: literal-1 shall be specified, and shall name a COMMON program or a program
                 // directly contained in the calling program.
@@ -136,7 +135,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 {
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallAsNestedScope,
                         "CALL AS NESTED: literal-1 shall be specified — the NESTED phrase names a contained or "
-                        + "COMMON program by its PROGRAM-ID literal, not through an identifier (ISO §2023:14.9.4.3 SR15)");
+                        + $"COMMON program by its PROGRAM-ID literal, not through an identifier ({CallSyntaxRules.Rule(ctx.Edition.Edition, 15)})");
                 }
             }
         }
@@ -166,7 +165,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallAsNestedScope,
                     $"CALL AS NESTED \"{nestedName}\": the name shall be a program contained directly within "
-                    + "the calling program, or a visible common program (ISO §2023:14.9.4.3 SR15)");
+                    + $"the calling program, or a visible common program ({CallSyntaxRules.Rule(ctx.Edition.Edition, 15)})");
             }
         }
 
@@ -263,7 +262,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             : $"CALL of program-prototype '{prototype?.Name}'";
         // §2023:14.9.4.3 SR25 is the rule that imports §2023:14.8.2 into a Format-2 CALL (the function-identifier's twin is
         // §2023:8.4.3.2.3 SR13 — UdfBinder).
-        var conformanceSite = new ActivationSite(calleeWhere, "§2023:14.9.4.3 SR25", DiagnosticCatalog.CallArgumentConformance);
+        var conformanceSite = new ActivationSite(calleeWhere, CallSyntaxRules.Clause(ctx.Edition.Edition, 25), DiagnosticCatalog.CallArgumentConformance);
 
         // ── USING arguments — the §2023:14.9.4.4 GR5 TRANSITIVE pass mode: BY REFERENCE is assumed before the
         //    first phrase; each explicit BY REFERENCE / BY CONTENT / BY VALUE phrase applies to every following
@@ -296,13 +295,13 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             {
                 if (refusedUpFront.Contains(a))
                 {
-                    mode = CarriedModeAfter(a, mode);
+                    mode = CallArgumentModes.CarriedAfter(a, mode);
                     continue;
                 }
             }
             else if (!formatTwo && Format2OnlySpellingOf(a, bareArg, mode) is { } format2Only && !Format1Narrowing(format2Only))
                 return BoundRejected.Reported(ctx.Edition);
-            mode = CarriedModeAfter(a, mode);
+            mode = CallArgumentModes.CarriedAfter(a, mode);
             if (a.callByReference() is { } byRef)
             {
                 // §2023:14.9.4.2 Format 2: `[BY REFERENCE] {identifier-2 | OMITTED}` (kb/Work PB130); Format 1 reaches
@@ -330,9 +329,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // PB1427); BY CONTENT / BY VALUE NULL are the §2023:8.4.3.10.3 SR1a argument the arms below admit.
                 if (byRef.predefinedNull() is not null)
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallOperandSection,
-                        "CALL USING BY REFERENCE NULL: ISO §2023:14.9.4.3 SR3 — identifier-2 \"shall reference an "
-                        + "address-identifier or a data item defined in the file, working-storage, local-storage, or "
-                        + "linkage section\", and the predefined address NULL (§2023:8.4.3.10) is neither; pass it BY CONTENT "
+                        $"CALL USING BY REFERENCE NULL: {CallSyntaxRules.Rule(ctx.Edition.Edition, 3)} — identifier-2 \"shall reference an "
+                        + $"address-identifier or {StorageSectionRule.CallUsing(ctx.Edition.Edition).Sections}\", and the predefined address "
+                        + "NULL is neither; pass it BY CONTENT "
                         + "or BY VALUE");
                 if (byRef.receivingIdentifier() is not { } byRefId)
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "CALL USING BY REFERENCE with neither an identifier nor OMITTED "
@@ -512,10 +511,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // A keyword-less address-identifier (kb/Work PB239). Format 1: the prevailing GR5 mode.
                 // Format 2: GR9 a)1 assumes BY REFERENCE for an argument that meets SR3 — which names the
                 // address-identifier explicitly — and GR9 b) BY VALUE when the corresponding formal is BY VALUE.
-                CobolPassMode addrMode = mode;
-                if (formatTwo && calleeFormals is not null)
-                    addrMode = args.Count < calleeFormals.Count && calleeFormals[args.Count].ByValue
-                        ? CobolPassMode.Value : CobolPassMode.Reference;
+                CobolPassMode addrMode = CallArgumentModes.KeywordLessIdentifier(formatTwo, mode,
+                    CallArgumentModes.FormalIsByValue(calleeFormals, args.Count));
                 if (AddressArg(bareAddr, addrMode) is not { } ba) return BoundRejected.Reported(ctx.Edition);
                 args.Add(ba);
             }
@@ -547,19 +544,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // resolution (kb/Work PB1544; it drew COBOL1639 "not defined").
                 if (formatTwo && host.Expr.LiteralAliasOf(bare) is { } bareAlias)
                 {
-                    var kMode = Gr9NonIdentifierMode(calleeFormals, args.Count);
+                    var kMode = NonIdentifierMode();
                     if (kMode is CobolPassMode.Value) Sr23AliasIsNumeric(bareAlias, "a BY VALUE formal parameter");
                     args.Add(new BoundCallArg(kMode, null, host.Expr.AliasOperand(bareAlias)));
                     continue;
                 }
-                CobolPassMode bareMode = mode;
+                CobolPassMode bareMode = CallArgumentModes.KeywordLessIdentifier(formatTwo, mode,
+                    CallArgumentModes.FormalIsByValue(calleeFormals, args.Count));
                 bool byContentAssumed = false;
-                if (formatTwo && calleeFormals is not null)
-                {
-                    int pos = args.Count;
-                    bareMode = pos < calleeFormals.Count && calleeFormals[pos].ByValue
-                        ? CobolPassMode.Value : CobolPassMode.Reference;
-                }
                 // ── §2023:14.9.4.4 GR9 a)2 + §2023:14.9.4.3 SR20 — the leg with no arm at all (kb/Work PB238) ────────
                 // GR9 a)'s test is SYNTAX RULE 3 ("an address-identifier or a data item defined in the file,
                 // working-storage, local-storage, or linkage section"), NOT "the receiving chokepoint accepted
@@ -609,7 +601,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // MODE is the mechanism, not a side effect of the copy-out (kb/Work PB238: this arm hard-coded
                 // Content and the VALUE outcome happened only because a Content literal has no storage to copy
                 // back to — right by accident, and it would not have survived a change to the copy-out).
-                var bLitMode = Gr9NonIdentifierMode(calleeFormals, args.Count);
+                var bLitMode = NonIdentifierMode();
                 // §2023:14.9.4.3 SR23's SECOND subject — "or its corresponding formal parameter is specified with
                 // the BY VALUE phrase" — which had no reachable arm at all before the mode was derived here.
                 if (bLitMode is CobolPassMode.Value) Sr23LiteralIsNumeric(bLit, "a BY VALUE formal parameter");
@@ -628,13 +620,13 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             {
                 if (host.Expr.NullAdmittingOperand(nbl) is not { } nblOp)
                     return new BoundUnsupported($"CALL USING argument '{WrittenSource.Of(nbl)}'");
-                var nblMode = Gr9NonIdentifierMode(calleeFormals, args.Count);
+                var nblMode = NonIdentifierMode();
                 if (nblMode is CobolPassMode.Value) Sr23LiteralIsNumeric(nbl, "a BY VALUE formal parameter");
                 args.Add(new BoundCallArg(nblMode, null, nblOp));
             }
             else if (bareArg.SoleNumericLiteral is { } nNum)
             {
-                args.Add(new BoundCallArg(Gr9NonIdentifierMode(calleeFormals, args.Count), null,
+                args.Add(new BoundCallArg(NonIdentifierMode(), null,
                     host.Expr.NumericLiteralOperand(nNum)));
             }
             else if (bareArg.Arith is { } bArith)
@@ -706,7 +698,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // §2023:14.9.4.3 SR19's mode mismatch (COBOL1687) on conforming source. SR22 then screens the value's class.
         void AddBareExpressionArg(BoundOperand operand, string written)
         {
-            var exprMode = Gr9NonIdentifierMode(calleeFormals, args.Count);
+            var exprMode = NonIdentifierMode();
             var exprArg = OperandArg(operand, exprMode);
             if (exprMode is CobolPassMode.Value && exprArg.Value is { } exprValue) ValueClassScreen(exprValue, written);
             args.Add(exprArg);
@@ -732,16 +724,16 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
 
         // A KEYWORD-LESS function-/method-identifier (Format 1's identifier-2, Format 2's GR9). It is never "a data item
         // defined in the file, working-storage, local-storage, or linkage section" (SR3), so GR9 a)2 assumes BY CONTENT
-        // and GR9 b) BY VALUE when the corresponding formal is BY VALUE (the literal's rule, Gr9NonIdentifierMode), whose
+        // and GR9 b) BY VALUE when the corresponding formal is BY VALUE (the literal's rule, NonIdentifierMode), whose
         // SR22 class screen then applies; Format 1's prevailing mode (GR5) must be BY CONTENT.
         BoundStatement? AddBareTemporaryArg(BoundOperand operand, string text)
         {
             if (!formatTwo && mode is not CobolPassMode.Content)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallOperandSection,
-                    $"CALL USING {text}: a function-identifier or inline method invocation references a temporary, not a "
-                    + "data item defined in the file, working-storage, local-storage, or linkage section (ISO §2023:14.9.4.3 SR3), "
+                    $"CALL USING {text}: a function-identifier or inline method invocation references a temporary, not "
+                    + $"{StorageSectionRule.CallUsing(ctx.Edition.Edition).Sections} ({CallSyntaxRules.Rule(ctx.Edition.Edition, 3)}), "
                     + "so it can cross only BY CONTENT");
-            var temporaryMode = formatTwo ? Gr9NonIdentifierMode(calleeFormals, args.Count) : CobolPassMode.Content;
+            var temporaryMode = formatTwo ? NonIdentifierMode() : CobolPassMode.Content;
             if (temporaryMode is CobolPassMode.Value) ValueClassScreen(operand, text);
             args.Add(OperandArg(operand, temporaryMode));
             return null;
@@ -754,15 +746,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 ? new BoundCallArg(argMode, temp, null)
                 : new BoundCallArg(argMode, null, operand);
 
-        // §2023:14.9.4.4 GR9 for a keyword-less argument that is not an identifier of storage: LITERAL-2 (or a constant-name,
-        // which substitutes one), a function's or invocation's temporary, and ARITHMETIC-EXPRESSION-1 (kb/Work PB3760).
-        // None is "a data item defined in the file, working-storage, local-storage, or linkage section", so none
-        // meets Syntax rule 3 — GR9 a)2 gives BY CONTENT, and GR9 b) gives BY VALUE whenever the
-        // CORRESPONDING FORMAL is BY VALUE. Without a known formal (no AS NESTED — the program-prototype
-        // registry is P13) GR9 has nothing to read, and BY CONTENT is the format's own omitted-phrase default.
-        static CobolPassMode Gr9NonIdentifierMode(IReadOnlyList<LinkageFormal>? formals, int pos) =>
-            formals is not null && pos < formals.Count && formals[pos].ByValue
-                ? CobolPassMode.Value : CobolPassMode.Content;
+        // §2023:14.9.4.4 GR9 for the keyword-less argument at the next position that is not an identifier of storage (kb/Work
+        // PB3760): the one rule's answer (CallArgumentModes.KeywordLessValue, kb/Work PB3227) over the corresponding formal.
+        CobolPassMode NonIdentifierMode() =>
+            CallArgumentModes.KeywordLessValue(CallArgumentModes.FormalIsByValue(calleeFormals, args.Count));
 
         // §2023:14.8.2.1 + §2023:14.9.4.3 SR24 (kb/Work PB133 wave C, generalized by PB237): with the Format-2 callee's
         // formals known at BIND time — from the AS NESTED containment table or from the program prototype's
@@ -771,10 +758,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // diagnostic" lane; the dynamic Format-1 count check (EC-PROGRAM-ARG-MISMATCH at activation) rides wave C2.
         if (calleeFormals is not null)
         {
-            if (!ParameterConformance.ArgumentCountConforms(calleeFormals, args.Count, f => f.Optional))
+            if (host.Params.CountViolated(calleeFormals, args.Count, f => f.Optional))
                 ctx.Edition.Error(DiagnosticCatalog.CallArgumentCount,
                     $"{calleeWhere} supplies {args.Count} argument(s) where the program declares "
-                    + $"{calleeFormals.Count} formal parameter(s); ISO §2023:14.8.2.1 requires the counts to be "
+                    + $"{calleeFormals.Count} formal parameter(s); {EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:14.7.1", "§2023:14.8.2.1", y2002: "§2002:14.7.1", y2014: "§2014:14.8.1"))} requires the counts to be "
                     + "equal, except for trailing formal parameters declared OPTIONAL and omitted");
             for (int i = 0; i < args.Count && i < calleeFormals.Count; i++)
             {
@@ -792,7 +779,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     if (!f.Optional)
                         ctx.Edition.Error(DiagnosticCatalog.CallOmittedNeedsOptional,
                             $"CALL USING OMITTED at argument {i + 1}: the corresponding formal parameter "
-                            + $"'{f.Item.CobolName}' is not declared OPTIONAL (ISO §2023:14.9.4.3 SR24)");
+                            + $"'{f.Item.CobolName}' is not declared OPTIONAL ({CallSyntaxRules.Rule(ctx.Edition.Edition, 24)})");
                     continue;
                 }
                 // §2023:14.9.4.3 SR19/SR21 (kb/Work PB133 wave C2): the EXPLICIT phrase's mode must match the
@@ -802,11 +789,11 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     ctx.Edition.Error(DiagnosticCatalog.CallArgumentMode,
                         $"CALL argument {i + 1} passes {(arg.Mode == CobolPassMode.Content ? "BY CONTENT" : "BY REFERENCE")} "
                         + $"where the corresponding formal parameter '{f.Item.CobolName}' is BY VALUE "
-                        + "(ISO §2023:14.9.4.3 SR19)");
+                        + $"({CallSyntaxRules.Rule(ctx.Edition.Edition, 19)})");
                 else if (arg.Mode is CobolPassMode.Value && !f.ByValue)
                     ctx.Edition.Error(DiagnosticCatalog.CallArgumentMode,
                         $"CALL argument {i + 1} passes BY VALUE where the corresponding formal parameter "
-                        + $"'{f.Item.CobolName}' is not BY VALUE (ISO §2023:14.9.4.3 SR21)");
+                        + $"'{f.Item.CobolName}' is not BY VALUE ({CallSyntaxRules.Rule(ctx.Edition.Edition, 21)})");
                 // §2023:14.8.2.3.2 / §2023:14.8.2.2 (BY REFERENCE) and §2023:14.8.2.3.3 (BY CONTENT / BY VALUE), the address-
                 // identifier's class-pointer paragraph and the restricted-pointer sentence — THE ONE ARGUMENT HALF
                 // OF §2023:14.8.2 (kb/Work PB1418), shared with the function-identifier's §2023:8.4.3.2.3 SR13 lane so the two
@@ -848,21 +835,21 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // latitude: §2023:14.8.3.2 asks for "the same length", not §2023:14.8.2.2 SR1's "same or smaller".
         if (callee is { } calleeSig)
         {
-            if ((returning is null) != (calleeSig.Returning is null))
+            if ((returning is null) != (calleeSig.Returning is null) && (host.Params.ChecksConformance || returning is not null))   // a RETURNING item the callee does not declare has nothing to deliver from: asked whatever the suboption says (INTERPROGRAM_DESIGN D9)
                 ctx.Edition.Error(DiagnosticCatalog.CallReturningConformance,
                     returning is null
                         ? $"{calleeWhere}: the activated program's procedure division header declares "
                           + $"RETURNING '{calleeSig.Returning!.CobolName}' but the CALL statement specifies no "
-                          + "RETURNING item (ISO §2023:14.8.3.1 — one shall be specified if and only if the "
+                          + $"RETURNING item ({ReturningGeneral} — one shall be specified if and only if the "
                           + "activated element specifies one)"
                         : $"{calleeWhere} specifies a RETURNING item but the activated program's procedure "
-                          + "division header declares none (ISO §2023:14.8.3.1)");
+                          + $"division header declares none ({ReturningGeneral})");
             else if (returning is { } rr && calleeSig.Returning is { } cr
                      && (host.Params.ReturningConformanceReason(cr, rr.Item)
                          ?? ParameterConformance.ReturningCarrierResidue(cr, rr)) is { } rwhy)   // kb/Work PB1116, PB1940
                 ctx.Edition.Error(DiagnosticCatalog.CallReturningConformance,
                     $"{calleeWhere} RETURNING '{rr.Item.CobolName}' does not conform to the activated "
-                    + $"program's returning item '{cr.CobolName}': {rwhy} (ISO §2023:14.8.3 via §2023:14.9.4.3 SR25)");
+                    + $"program's returning item '{cr.CobolName}': {rwhy} ({EditionInfo.Designated(CallSyntaxRules.Conformance(ctx.Edition.Edition, returning: true))} via {CallSyntaxRules.Clause(ctx.Edition.Edition, 25)})");
         }
 
         // ── Exception phrases — edition-gated spellings (deep-dive "Edition gating"; VERSION_CHANGE_REFERENCE
@@ -915,7 +902,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Bind ONE address-identifier argument (ISO §2023:8.4.3.1.2 identifier Format 9; §2023:14.9.4.3 SR3/SR4 —
     /// kb/Work PB239) through the ONE operand binder of each arm — <c>PtrBinder.BindDataAddress</c> for
-    /// §2023:8.4.3.11, <c>SetBinder.BindProgramAddressOperand</c> for §2023:8.4.3.13 — the same binders the SET senders use,
+    /// §2023:8.4.3.11, <c>SetAddressBinder.BindProgramAddressOperand</c> for §2023:8.4.3.13 — the same binders the SET senders use,
     /// so the operand rules (the cell-backing check, §2023:8.4.3.13.3 SR1–SR3) are stated once. Null having reported.
     /// <para>⚠ DETERMINATION — §2023:14.9.4.3 SR10 does not reach it. SR10 bars a Format-1 BY REFERENCE identifier-2
     /// "of class object or pointer", and §2023:8.4.3.11.4 GR1 makes an address-identifier "a unique data item of class
@@ -969,15 +956,6 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// literal the edition lacks, in whichever order the passes run (kb/Work PB4155, PB4508).</summary>
     private bool IsUndeclaredNullWord(Core.CallArgumentContext a, ConditionBinder.ArgumentOperand bare) =>
         NullSpellingOf(a, bare) is not null && UnreservedKeywordReference.IsFreeAt("NULL", ctx.Edition);
-
-    /// <summary>§2023:14.9.4.4 GR5's TRANSITIVE pass mode after argument <paramref name="a"/>: an explicit BY REFERENCE, BY CONTENT or
-    /// BY VALUE phrase sets it, and a bare argument keeps the one carried in (<paramref name="carried"/>). The ONE writer of the
-    /// carried mode, read by the up-front judgement below 2002 and by the argument loop.</summary>
-    private static CobolPassMode CarriedModeAfter(Core.CallArgumentContext a, CobolPassMode carried) =>
-        a.callByReference() is not null ? CobolPassMode.Reference
-        : a.callByContent() is not null ? CobolPassMode.Content
-        : a.callByValue() is not null ? CobolPassMode.Value
-        : carried;
 
     /// <summary>⛔ THE ONE QUESTION "IS THIS ARGUMENT SPELLING FORMAT 2's?" (kb/Work PB130, PB162, PB3996), asked once per
     /// argument before any arm binds it. §2023:14.9.4.2 prints Format 1's USING as <c>[ BY REFERENCE ] { identifier-2 } …</c>
@@ -1109,14 +1087,21 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // program-pointer pairs spend. An unrestricted pointer has no prototype to disagree with; a
             // prototype whose details are the external repository's (§2023:12.3.8.4 GR10c) has that entry's
             // signature (DESIGN-external-repository §8.2), and so is compared as any other.
+            // The rule is 2014's (§2014:14.9.4.2 SR14): COBOL-2002 says only that program-prototype-name-1 "or the program
+            // prototype specified in the definition of identifier-1 if it is defined as a restricted program-pointer, is used
+            // to determine the characteristics of the called program" (§2002:14.8.4.3 GR7), and asks no agreement of the two
+            // (kb/Work PB5714; DialectBehavior.CallRestrictedPointerSignatureSame).
             if (prototype is { } named && pointerPic.RestrictedPrototypeName is { } held
+                && DialectBehaviors.IsActive(DialectBehavior.CallRestrictedPointerSignatureSame, ctx.Edition.DialectLevel)
                 && StatementBinder.SignaturesDiffer(ctx.Symbols.ProgramSignatureOf(pointer), named.Signature))
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallRestrictedProgramPointerSignature,
                     $"CALL {written} AS {named.Name}: '{written}' is a "
                     + $"restricted program-pointer declared with program-prototype '{held}', and the signature of "
-                    + $"'{held}' is not the same as the signature of program-prototype-name-1 '{named.Name}' "
-                    + "(ISO §2023:14.9.4.3 SR14; §2023:13.18.60.4 GR25)");
+                    + $"'{held}' is not the same as the signature of program-prototype-name-1 '{named.Name}' ("
+                    // The rule is no COBOL-2002 or COBOL-85 rule (the predicate above), so its 2023 text stands at both.
+                    + ctx.Edition.Edition.CiteRule("§2023:14.9.4.3 SR14", "§2023:14.9.4.3 SR14", y2014: "§2014:14.9.4.2 SR14") + "; "
+                    + ctx.Edition.Edition.Cite("§2023:13.18.60.4 GR25", "§2023:13.18.60.4 GR25", y2014: "§2014:13.18.60.3 GR24") + ")");
             }
             return null;
         }
@@ -1127,8 +1112,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         return OperandTargetRefusal(name) is { } face
             ? BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallTargetCategory,
                 $"CALL target '{written}' is {face}; "
-                + ctx.Edition.Edition.CiteRule("§1985:X.5.2.3 SR2 admits an alphanumeric data item whose value can be a program-name",
-                    "§2023:14.9.4.3 SR1 admits an alphanumeric, national, or program-pointer data item"))
+                + ctx.Edition.Edition.Cite("§1985:X.5.2.3 SR2 admits an alphanumeric data item whose value can be a program-name",
+                    $"{CallSyntaxRules.Rule(ctx.Edition.Edition, 1)} admits an alphanumeric, national, or program-pointer data item"))
             : null;
     }
 
@@ -1263,8 +1248,9 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// plain word (§2023:8.4.6.8 — it names a source unit, so it takes no qualification and no subscript), so this is
     /// the SHAPE test that decides whether an operand written like identifier-1 can be read as
     /// program-prototype-name-1 at all (kb/Work PB237). Used by both reference sites, so CALL and CANCEL cannot
-    /// disagree about what a prototype operand looks like.</summary>
-    private static Core.CobolWordContext? BarePrototypeWord(Core.DataReferenceContext dref) =>
+    /// disagree about what a prototype operand looks like, and by the storage-claim scan, which asks the same shape of a CALL
+    /// without the AS phrase to find its Format-2 spelling (StorageClaimScan, kb/Work PB3227).</summary>
+    internal static Core.CobolWordContext? BarePrototypeWord(Core.DataReferenceContext dref) =>
         dref.cobolWord() is { } w && dref.dataReferenceSuffix().Length == 0 ? w : null;
 
     /// <summary>Bind <c>CANCEL {literal|identifier}…</c> (ISO §2023:14.9.5 — targets resolved like CALL's, §2023:8.4.6.3).</summary>
@@ -1502,7 +1488,13 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
 
     private void Sr23Refusal(string spelling, string subject) =>
         ctx.Edition.Error(DiagnosticCatalog.CallByValueLiteralKind,
-            $"CALL USING {spelling} with {subject}: literal-2 shall be a NUMERIC literal (ISO §2023:14.9.4.3 SR23)");
+            $"CALL USING {spelling} with {subject}: literal-2 shall be a NUMERIC literal ({CallSyntaxRules.Rule(ctx.Edition.Edition, 23)})");
+
+    /// <summary>The general rule of the returning-item conformance clause, "A returning item shall be specified in the activating
+    /// statement if and only if a returning item is specified in the procedure division header of the activated element", as the
+    /// edition in force numbers it: §2023:14.8.3.1, §2014:14.8.2, §2002:14.7.2.</summary>
+    private string ReturningGeneral =>
+        EditionInfo.Designated(ctx.Edition.Edition.Cite("§2002:14.7.2", "§2023:14.8.3.1", y2002: "§2002:14.7.2", y2014: "§2014:14.8.2"));
 
     /// <summary>The <see cref="Sr23LiteralIsNumeric"/> twin for a literal-alias argument (kb/Work PB1544). A
     /// constant-name is literal-2 by substitution (§2023:13.10.4 GR1) with the SUBSTITUTED literal's class and category
@@ -1514,7 +1506,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     {
         if (alias.IsNumeric) return;
         ctx.Edition.Error(DiagnosticCatalog.CallByValueLiteralKind,
-            $"CALL USING {alias.Word} with {subject}: the argument is the {alias.Described}, and §2023:14.9.4.3 SR23 "
+            $"CALL USING {alias.Word} with {subject}: the argument is the {alias.Described}, and {CallSyntaxRules.Rule(ctx.Edition.Edition, 23)} "
             + "requires literal-2 to be a numeric literal when it or its corresponding formal parameter is specified "
             + "with the BY VALUE phrase");
     }
@@ -1548,7 +1540,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (ParameterConformance.ValueArgumentClass(operand) is not { } actual
             || actual is CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer) return;
         string rule = $"CALL USING BY VALUE operand '{what}' is of class {IntrinsicArgumentRules.ClassNameOf(operand, actual)}; "
-            + "ISO §2023:14.9.4.3 SR22 admits only class numeric, object or pointer by value";
+            + $"{CallSyntaxRules.Rule(ctx.Edition.Edition, 22)} admits only class numeric, object or pointer by value";
         if (ctx.Edition.Permissive)
             ctx.Edition.Warning(DiagnosticCatalog.CallByValueOperandClass, $"{rule}; accepted under --permissive");
         else
@@ -1598,10 +1590,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // (kb/Work PB4901).
         if (ctx.Edition.Edition.Year < 2002)
             host.Params.ScreenSection(p, written, DiagnosticCatalog.CallOperandSection, $"CALL {role}",
-                StorageSectionRule.Cobol85, addressAdmitted: false);
+                StorageSectionRule.CallUsing(ctx.Edition.Edition), addressAdmitted: false);
         else if (isReturning || !formatTwo || mode is CobolPassMode.Reference)
             host.Params.ScreenSection(p, written, DiagnosticCatalog.CallOperandSection, $"CALL {role}",
-                StorageSectionRule.Of2023(isReturning ? "§2023:14.9.4.3 SR7" : "§2023:14.9.4.3 SR3"),
+                isReturning ? StorageSectionRule.CallReturning(ctx.Edition.Edition) : StorageSectionRule.CallUsing(ctx.Edition.Edition),
                 addressAdmitted: !isReturning);
 
         // ⛔ THE ANY LENGTH SCREEN IS EXACTLY AS WIDE AS THE TWO RULES THAT STATE IT (kb/Work PB240):
@@ -1618,16 +1610,23 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // used to fire for EVERY Format-2 operand, refusing a contained program that forwards its own ANY
         // LENGTH formal `CALL "C" AS NESTED USING BY REFERENCE L` to another ANY LENGTH formal — legal source
         // (§2023:13.18.2.3 SR2/SR3 make such a formal exist only in a contained program, function or method).
-        bool anyLengthBanned = !formatTwo || (!isReturning && mode is CobolPassMode.Content or CobolPassMode.Value);
+        // The split by format is 2014's (§2014:14.9.4.2 SR11 / SR18). COBOL-2002 states ONE rule under ALL FORMATS —
+        // "Identifier-2, identifier-3, and identifier-4 shall not be described with the ANY LENGTH clause"
+        // (§2002:14.8.4.2 SR10) — so there every USING operand and the RETURNING item of every format is screened
+        // (kb/Work PB5611; DialectBehavior.CallAnyLengthOperandRuleByFormat).
+        bool byFormat = DialectBehaviors.IsActive(DialectBehavior.CallAnyLengthOperandRuleByFormat, ctx.Edition.DialectLevel);
+        bool anyLengthBanned = !byFormat || !formatTwo || (!isReturning && mode is CobolPassMode.Content or CobolPassMode.Value);
         if (item.IsAnyLength && anyLengthBanned)
-            ctx.Edition.Error(DiagnosticCatalog.AnyLengthCallArgument, $"CALL {role} '{name}' is described with the ANY LENGTH clause "
-                + (formatTwo ? "(ISO §2023:14.9.4.3 SR18)" : "(ISO §2023:14.9.4.3 SR11)"));
+            ctx.Edition.Error(DiagnosticCatalog.AnyLengthCallArgument, $"CALL {role} '{name}' is described with the ANY LENGTH clause ("
+                // COBOL-85 has no ANY LENGTH clause; the first edition to state the rule is cited there.
+                + ctx.Edition.Edition.CiteRule("§2002:14.8.4.2 SR10", formatTwo ? "§2023:14.9.4.3 SR18" : "§2023:14.9.4.3 SR11",
+                    y2002: "§2002:14.8.4.2 SR10", y2014: formatTwo ? "§2014:14.9.4.2 SR18" : "§2014:14.9.4.2 SR11") + ")");
 
         // SR3 sentence 2: BY REFERENCE (specified or implied) shall not carry factory/instance object data.
         if (!isReturning && mode is CobolPassMode.Reference && ctx.Data.Oo.IsObjectData(item))
             ctx.Edition.Error(DiagnosticCatalog.CallByReferenceObjectData,
                 $"CALL USING BY REFERENCE '{name}': identifier-2 shall not be defined in the working-storage "
-                + "or file section of a factory or an instance object (ISO §2023:14.9.4.3 SR3)");
+                + $"or file section of a factory or an instance object ({CallSyntaxRules.Rule(ctx.Edition.Edition, 3)})");
 
         // SR10 (Format 1, BY REFERENCE specified or implied).
         if (!isReturning && !formatTwo && mode is CobolPassMode.Reference)
@@ -1640,8 +1639,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 : null;
             if (kind is not null)
                 ctx.Edition.Error(DiagnosticCatalog.CallByReferenceOperandKind,
-                    $"CALL USING BY REFERENCE '{name}' is {kind} (ISO §2023:14.9.4.3 SR10 — Format 1 shall pass "
-                    + "neither by reference; the program-prototype CALL admits them under §2023:14.8.2)");
+                    $"CALL USING BY REFERENCE '{name}' is {kind} ({CallSyntaxRules.Rule(ctx.Edition.Edition, 10)} — Format 1 shall pass "
+                    + $"neither by reference; the program-prototype CALL admits them under {CallSyntaxRules.Conformance(ctx.Edition.Edition)})");
         }
 
         // SR12 (Format 1, any mode): no variable-length group (§2023:8.5.1.12.1) — the ONE predicate.
@@ -1661,7 +1660,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (!isReturning && !formatTwo && item.IsGroup && DataItem.HasVariableLengthSubordinate(item))
             ctx.Edition.Error(DiagnosticCatalog.CallVariableLengthGroup,
                 $"CALL USING argument '{name}' references a variable-length group (a DYNAMIC LENGTH item or "
-                + "dynamic-capacity table is subordinate to it) — ISO §2023:14.9.4.3 SR12");
+                + $"dynamic-capacity table is subordinate to it) — {CallSyntaxRules.Rule(ctx.Edition.Edition, 12)}");
 
         // SR6 (BY REFERENCE argument) / SR8 (RETURNING): a bit item must sit statically on a byte boundary — the
         // proof the function-identifier's §2023:8.4.3.2.3 SR14 asks too, so it lives in ParameterConformance.

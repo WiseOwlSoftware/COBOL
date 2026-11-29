@@ -3,9 +3,9 @@
 
 using WiseOwl.Cobol.Runtime;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>How a statement touches a given item through its STORE positions (the polarity that selects the
 /// §2023:8.4.3.9.4 general rule): <see cref="None"/> → the occurrence is purely SENDING (GR1, get only);
@@ -137,8 +137,10 @@ public static class BoundStores
     /// (the record area, FILE STATUS, RELATIVE KEY, DEPENDING ON) are no written operand and are not asked. The symbol table's
     /// statement funnel reads it to classify each occurrence (<c>SymbolTable.EntryStore.Classify</c>). <paramref name="linked"/> are the
     /// places the statement's references were built as (the symbol table's links since the statement's mark), asked beside the places
-    /// <see cref="BoundReferences.Of"/> finds, since a node may hold an operand's place where that walk does not enter (a tuple of
-    /// <see cref="BoundSetConditions"/>: kb/Work PB5925's dated file <c>2026-11-20-step-7b-2-built</c>). This is the PAIRING TEST's walk (the symbol table asks it only when
+    /// <see cref="BoundReferences.Of"/> finds, since a store position need not be an explicit reference: the walk enters every operand
+    /// position (a <see cref="BoundSetConditions"/> tuple's place included, kb/Work PB5957), but the reference policy leaves out an
+    /// operand the program did not write (<see cref="IBoundImplicitOperands"/>: the conditional variable SET condition-name TO TRUE
+    /// stores into, kb/Work PB5296), and that store is still a store position the program's occurrence must pair with. This is the PAIRING TEST's walk (the symbol table asks it only when
     /// a test asks it to verify pairing, <c>SymbolTable.EntryStore.VerifyPairing</c>): the classification itself is
     /// <see cref="StorePositionsAmong"/>.</summary>
     internal static IEnumerable<(object Site, StoreKind Kind)> StorePositionsOf(BoundStatement s, IEnumerable<object>? linked = null)

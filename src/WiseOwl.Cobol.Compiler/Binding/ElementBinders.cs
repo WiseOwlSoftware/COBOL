@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The data binder and reference resolver of one bound source element: the binder-side working state the bound
 /// model does not carry (kb/Work PB2361).</summary>
@@ -37,7 +37,7 @@ internal sealed class ElementBinders
     /// <summary>Record <paramref name="unit"/>'s binders (once).</summary>
     public ElementBinding Add(BoundUnit unit, DataBinder data)
     {
-        var binding = new ElementBinding(data, new ReferenceResolver(data));
+        var binding = new ElementBinding(data, new ReferenceResolver(data, site: null));
         _units.Add(unit, binding);
         return binding;
     }
@@ -45,7 +45,7 @@ internal sealed class ElementBinders
     /// <summary>Record the OBJECT half's binders of <paramref name="cls"/> (once).</summary>
     public ElementBinding AddObject(OoClassUnit cls, DataBinder data)
     {
-        var binding = new ElementBinding(data, new ReferenceResolver(data));
+        var binding = new ElementBinding(data, new ReferenceResolver(data, site: null));
         _objects.Add(cls, binding);
         return binding;
     }
@@ -53,7 +53,7 @@ internal sealed class ElementBinders
     /// <summary>Record the FACTORY half's binders of <paramref name="cls"/> (once).</summary>
     public ElementBinding AddFactory(OoClassUnit cls, DataBinder data)
     {
-        var binding = new ElementBinding(data, new ReferenceResolver(data));
+        var binding = new ElementBinding(data, new ReferenceResolver(data, site: null));
         _factories.Add(cls, binding);
         return binding;
     }

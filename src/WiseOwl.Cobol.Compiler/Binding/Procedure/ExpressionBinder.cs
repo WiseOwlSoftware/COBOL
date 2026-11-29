@@ -1,19 +1,19 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
 /// WHY an expression is being bound, which decides whether an ALPHANUMERIC operand is admissible in it (DA6).
@@ -246,7 +246,6 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // the folded value rides the same operand shapes the plain literals produce (P10 Step 14).
         if (nn.concatenationExpression() is { } ce) return ConcatOperand(ce);
         if (nn.figurativeConstant() is { } fig) return FigurativeOperand(fig);
-        if (nn.STRINGLIT() is { } s) return new BoundStringLiteral(CobolLiteral.Decode(s.GetText()));
         // ⛔ DA3 — X"…" is an ALPHANUMERIC literal, not a separate species: §2023:8.3.3.2 Format 2 IS the
         // hexadecimal-alphanumeric FORMAT of the alphanumeric literal, and §2023:8.3.3.2.1 makes every format of it "of
         // the class and category alphanumeric" (both cite.py-verified). So it belongs wherever an alphanumeric
@@ -255,13 +254,11 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // exist — cite.py --check, kb/Work PB182, whose note owns the remaining sites; the both-literals half is
         // StatementValidation.CheckRelationHasNonLiteralOperand's, kb/Work PB1470), MOVE, STRING, an
         // intrinsic argument. CobolLiteral.DecodeHex is the ONE hex codec (landed by DA1 for the §2023:12.3.7 ALPHABET
-        // path); this reuses it rather than decoding again.
-        if (nn.HEXLIT() is { } hx) return new BoundStringLiteral(CobolLiteral.DecodeHex(hx.GetText()));
+        // path); the one QuotedLiteral reader decodes through it.
         // National N"…" (§2023:8.3.3.5) / boolean B"…" (§2023:8.3.3.4) literals — LIVE (Phase 4a): the introduction
         // gate rides every occurrence (0900 below 2002); the length rule (COBOL0814) is LiteralScreen's, for
         // every class and position. The lexer already restricts a BOOLLIT's content to [01]+ (CobolLexer.g4).
-        if (nn.NATLIT() is { } nat) return NationalLiteralOperand(nat.GetText());
-        if (nn.BOOLLIT() is { } b) return BooleanLiteralOperand(b.GetText());
+        if (QuotedLiteral.In(nn) is { } literal) return QuotedLiteralOperand(literal);
         if (nn.predefinedNull() is { } pn) return RefusePredefinedNull(pn);
         return null;
     }
@@ -279,10 +276,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             var folded = ConcatFolder.Peek(ce, ctx.Data.LiteralEnv);
             return new BoundStringLiteral(folded.Value) { Category = folded.Category };
         }
-        if (nn.STRINGLIT() is { } s) return new BoundStringLiteral(CobolLiteral.Decode(s.GetText()));
-        if (nn.HEXLIT() is { } hx) return new BoundStringLiteral(CobolLiteral.DecodeHex(hx.GetText()));
-        if (nn.NATLIT() is { } nat) return new BoundStringLiteral(CobolLiteral.Decode(nat.GetText())) { Category = PicCategory.National };
-        return null;
+        return QuotedLiteral.In(nn) is { Class: not LiteralClass.Boolean } literal ? QuotedLiteralOperand(literal) : null;
     }
 
     /// <summary>A <c>literal</c> node as an operand: the non-numeric forms through the ONE
@@ -360,23 +354,19 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         };
     }
 
-    /// <summary>Bind an <c>N"…"</c> national literal (ISO §2023:8.3.3.5). The content repertoire is the FULL national
+    /// <summary>Bind a quoted literal (<see cref="QuotedLiteral"/>, kb/Work PB2725): its decoded value in its class's category
+    /// (§2023:8.3.3.2.1, §2023:8.3.3.4.1, §2023:8.3.3.5.1). An <c>N"…"</c> national literal (ISO §2023:8.3.3.5): the content repertoire is the FULL national
     /// character set — one UTF-16 char per position (D-N1, §2023:8.1.2 NOTE 2) — including characters above U+00FF: the
     /// alphanumeric↔national correspondence (Annex A.1 item 33 — the TOTAL UTF-16 identity, both directions, PB59)
     /// is live through FUNCTION DISPLAY-OF / NATIONAL-OF (§2023:15.26/§2023:15.66), so the former staged-loud Latin-1-only
     /// guard is lifted (P10 national wave). The §2023:8.3.3.5.3 SR1 length and SR5 grouping rules are the literal's
-    /// own and LiteralScreen asks them of every literal token (kb/Work PB1393) — never a binder funnel.</summary>
-    public BoundStringLiteral NationalLiteralOperand(string raw) =>
-        // NationalLiteral2002 (the N"…" literal introduction) is the literal token's format gate, position-blind
-        // (LiteralScreen.GateFormat, kb/Work PB5416).
-        new(CobolLiteral.Decode(raw)) { Category = PicCategory.National };
-
-    /// <summary>Bind a <c>B"…"</c> boolean literal (ISO §2023:8.3.3.4): SR2 ('0'/'1' only) is lexer-enforced, and the
-    /// §2023:8.3.3.4.3 SR1 length rule is LiteralScreen's (kb/Work PB1393).</summary>
-    public BoundStringLiteral BooleanLiteralOperand(string raw) =>
-        // BooleanLiteral2002 (the B"…" literal introduction) is the literal token's format gate, position-blind
-        // (LiteralScreen.GateFormat, kb/Work PB5416).
-        new(CobolLiteral.Decode(raw)) { Category = PicCategory.Boolean };
+    /// own and LiteralScreen asks them of every literal token (kb/Work PB1393) — never a binder funnel. A <c>B"…"</c> boolean
+    /// literal (ISO §2023:8.3.3.4): SR2 ('0'/'1' only) is lexer-enforced, and the §2023:8.3.3.4.3 SR1 length rule is
+    /// LiteralScreen's (kb/Work PB1393).</summary>
+    public static BoundStringLiteral QuotedLiteralOperand(QuotedLiteral literal) =>
+        // NationalLiteral2002 / BooleanLiteral2002 (the N"…" / B"…" literal introductions) are the literal token's format
+        // gate, position-blind (LiteralScreen.GateFormat, kb/Work PB5416).
+        new(literal.Value) { Category = ConcatFolder.CategoryOf(literal.Class) };
 
     /// <summary>Bind a figurative constant to a bound operand. <c>ALL "literal"</c> / <c>ALL X"…"</c> (a
     /// multi-character figurative, ISO §2023:8.3.3.6 Format 6) → <see cref="BoundAllLiteral"/>; <c>ALL ZEROS</c> etc.
@@ -392,13 +382,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         // ⛔ ONE ARM FOR EVERY LITERAL-1 KIND (kb/Work PB71): §2023:8.3.3.6.3 SR2 admits an alphanumeric (plain or
         // hexadecimal), boolean or national literal-1, and the category rides on the literal's class through
-        // BoundAllLiteral.Of. Two arms of four were written here: `ALL B"1"` (the grammar HAD the token) parsed and
+        // ConcatFolder.AllLiteral. Two arms of four were written here: `ALL B"1"` (the grammar HAD the token) parsed and
         // died at RUN time exactly as `ALL X"41"` once did — the PB4 shape, one arm later, under the remark that
         // records it — and `ALL N"…"` had no grammar arm at all. Literal-1 in every written shape — a quoted literal,
         // a §2023:8.8.3 concatenation expression, a constant-name (kb/Work PB1627) — folds through the ONE reader, which
         // reports §2023:8.3.3.6.3 SR2 and the concatenation's §2023:8.8.3.2 rules.
         if (ConcatFolder.FoldAllLiteral(fig, ctx.Data.LiteralEnv, ctx.Edition) is { } literal1)
-            return BoundAllLiteral.Of(literal1);
+            return ConcatFolder.AllLiteral(literal1);
         // Format 7 — ALL symbolic-character-1 (§2023:8.3.3.6.2; §2023:12.3.7.4 GR11 — kb/Work PB110): the one-character
         // figurative the SYMBOLIC CHARACTERS clause defined, as the ALL literal of that character (§2023:8.3.3.6.4
         // GR10's "one or more of the character" IS the fill semantics BoundAllLiteral carries in every context).
@@ -601,7 +591,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         : LiteralAliasOf(dref) is { } alias
             ? alias.Constant is { Category: PicCategory.Numeric } k ? NumericLiteralExpr(k.Text)
                 : NonNumericAliasExpr(alias)
-        : ctx.Refs.Resolve(dref) is var r && r.Place is { } p ? OperandRef(dref, p, context)
+        : ctx.Refs.Resolve(dref) is var r && r.Place is { } p ? OperandRef(p, context)
         : r.ExprError(ctx.Edition);   // kb/Work PB1030 — the resolver's answer picks Refused or Unbuilt
     }
 
@@ -628,11 +618,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// method's two lanes, an IDENTIFIER slot takes R16's single one.</para></summary>
     private BoundExpr IndexNameExpr(Core.DataReferenceContext dref, string ix, OperandContext context)
     {
+        var written = WrittenSource.Of(dref);
         if (context.Rules().IndexNameScreen)
         {
             if (ctx.Edition.Permissive)
                 ctx.Edition.Warning(DiagnosticCatalog.IndexNameContext,
-                    $"the index-name '{WrittenSource.Of(dref)}' is used as an arithmetic operand; {ctx.Edition.Edition.AdmitsIndexNameOnly()} "
+                    $"the index-name '{written}' is used as an arithmetic operand; {ctx.Edition.Edition.AdmitsIndexNameOnly()} "
                     + "in a subscript, PERFORM/SEARCH VARYING, SET, or as an operand OF a "
                     + "relation condition, never inside an arithmetic expression"
                     + ctx.Edition.Edition.Cite("", " (§2023:8.8.4.2.13)") + " — accepted under "
@@ -640,13 +631,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             else
             {
                 ctx.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                    $"the index-name '{WrittenSource.Of(dref)}' is not an arithmetic operand ({EditionInfo.Designated(ctx.Edition.Edition.NotArithmetic())}; "
+                    $"the index-name '{written}' is not an arithmetic operand ({EditionInfo.Designated(ctx.Edition.Edition.NotArithmetic())}; "
                     + $"{ctx.Edition.Edition.AdmitsIndexNameOnly()} in a subscript, PERFORM/SEARCH "
                     + "VARYING, SET, or as an operand OF a relation condition, never inside an arithmetic "
                     + "expression" + ctx.Edition.Edition.Cite("", ", §2023:8.8.4.2.13") + "). SET a data item to the index first "
-                    + $"(SET data-item TO {WrittenSource.Of(dref)}) — or --permissive accepts it as the occurrence "
+                    + $"(SET data-item TO {written}) — or --permissive accepts it as the occurrence "
                     + "number");
-                return BoundExprError.Refused(ctx.Edition, $"index-name '{WrittenSource.Of(dref)}' in an arithmetic expression");
+                return BoundExprError.Refused(ctx.Edition, $"index-name '{written}' in an arithmetic expression");
             }
         }
         return new BoundIndexRef(ix);
@@ -665,7 +656,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// §2023:8.8.1.1)", raised by <see cref="NonNumericAliasExpr"/> for a non-numeric constant-name and for a
     /// national/boolean literal in this same position. A data item is the third shape of ONE rule, not a new rule.
     /// </para></summary>
-    private BoundExpr OperandRef(Core.DataReferenceContext dref, Place p, OperandContext context)
+    private BoundExpr OperandRef(Place p, OperandContext context)
     {
         // BOTH arithmetic contexts (kb/Work PB155): ArithmeticIndexWindow differs ONLY in the index-name
         // interception (handled before this point), exactly as the enum doc states — R29 flipped eleven call
@@ -714,6 +705,20 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         }
         return new BoundNumRef(p);
     }
+
+    /// <summary>The §2023:8.8.1.1 operand screen over a RESOLVED place that is read as an arithmetic-expression operand
+    /// without being re-bound from its reference — an EVALUATE selection subject spliced into a sign condition
+    /// (§2023:14.9.13.3 SR8, kb/Work PB6329). It is the very body <see cref="RefExpr"/> runs after resolution, so a
+    /// reference-modified subject (§2023:8.4.3.3.4 GR6, class alphanumeric), a group, an index data item or any other
+    /// non-numeric place is refused here exactly as the written <c>IF X(1:2) IS POSITIVE</c> refuses it, and the verdict
+    /// has no second copy. Returns the operand expression, or the refusal.</summary>
+    internal BoundExpr ScreenPlaceOperand(Place p) => OperandRef(p, OperandContext.Arithmetic);
+
+    /// <summary>The §2023:13.18.38.3 SR7 index-name screen for an INDEX-NAME selection subject spliced into a sign
+    /// condition (§2023:14.9.13.3 SR8, kb/Work PB6329): the very body the written <c>IF IX IS POSITIVE</c> runs
+    /// (<see cref="IndexNameExpr"/>, under <see cref="OperandContext.Arithmetic"/>), so the verdict has no second copy.</summary>
+    internal BoundExpr ScreenIndexNameSignOperand(BoundIndexRef ix, Core.DataReferenceContext dref) =>
+        IndexNameExpr(dref, ix.IndexField, OperandContext.Arithmetic);
 
     /// <summary>A human-readable description of WHY a place is not a numeric operand — the DESCRIPTION half only.
     /// <para>
@@ -1363,13 +1368,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     + "is permitted WITHOUT the ALL phrase)") + where);
             return BoundExprError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a numeric context");
         }
-        if ((nn.NATLIT() ?? nn.BOOLLIT()) is not null)
+        var quoted = QuotedLiteral.In(nn);
+        if (quoted is { Class: LiteralClass.National or LiteralClass.Boolean } other)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"a {(nn.NATLIT() is not null ? "national" : "boolean")} "
+            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"a {(other.Class is LiteralClass.National ? "national" : "boolean")} "
                 + $"literal is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
             return BoundExprError.Refused(ctx.Edition, $"literal '{text}' in a numeric context");
         }
-        if ((nn.STRINGLIT() ?? nn.HEXLIT()) is not null)
+        if (quoted is { Class: LiteralClass.Alphanumeric })
         {
             // kb/Work PB155: this arm fell through to BoundNumLiteral carrying the QUOTED text, and the
             // emitter rendered it into the generated arithmetic — a raw Roslyn error at the wrong stage

@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Repository;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
@@ -45,6 +46,7 @@ public sealed class CompileStateDriftTests
         [nameof(CompilerDriver.Options.ReferencePaths)] = "where the build reads the repository, not what the source means",
         [nameof(CompilerDriver.Options.RepositoryCheck)] = "whether the build flags differences, not what the source means",
         [nameof(CompilerDriver.Options.Suppress)] = "which warnings the build reports, not what the source means (kb/Work PB2652)",
+        [nameof(CompilerDriver.Options.ConformanceChecking)] = "which violations of the §2023:14.8.2 / 14.8.3 / 9.3.8.2.3 conformance rules the build reports, not what a conforming source means (kb/Work PB6127)",
         [nameof(CompilerDriver.Options.Listing)] = "an output selection: which listing the build writes, not what the source means (DESIGN-listing.md section 8)",
         ["ClientWritten"] = "which words of an expansion's text the group already screened, so the expansion's own compilation does not report them again; it decides what is reported, not what the source means (kb/Work PB4721)",
         ["PublishAs"] ="the identity an expansion's own compilation publishes under; the expansion's key already states what it means",

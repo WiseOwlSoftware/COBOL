@@ -595,6 +595,17 @@ public sealed class ExceptionEngine
         return 0;
     }
 
+    /// <summary>An argument breach that has NO result to return (an ALL subscript over no occurrence, an empty argument list for a
+    /// variadic function — §2023:15.3 AR14) — never completes: the condition is raised when checking is enabled
+    /// (<see cref="ArgumentError(string)"/>; at COBOL-85 that already terminates), else the run unit terminates with no condition
+    /// raised (<see cref="UncheckedAbort"/>), the implementor-defined outcome §2023:15.3 AR14 leaves for a function reference.
+    /// Returns the stop to throw.</summary>
+    public CobolImplementorFatalException ArgumentFunctionViolation(string detail)
+    {
+        ArgumentError(detail);
+        return UncheckedAbort("EC-ARGUMENT-FUNCTION", detail);
+    }
+
     /// <summary>The TEXT twin of <see cref="ArgumentError(string)"/>: raise EC-ARGUMENT-FUNCTION identically —
     /// same fatal path, same checking gate — and, checking off, hand back a <b>zero-length value</b> as the
     /// result of the function reference instead of the numeric zero.</summary>
@@ -755,7 +766,9 @@ public sealed class ExceptionEngine
     /// item 5b/5c, spec :7085-7089; Table 13 Fatal). ⛔ THIS NEVER RETURNS. When checking is enabled the condition is
     /// raised first (<see cref="FatalIfEnabled"/>: set, then <see cref="CobolFatalException"/> for the statement
     /// guard's USE dispatch, else the run unit's termination per §2023:14.6.13.1.3 #5/#7). When checking is OFF it throws
-    /// the same exception with NO condition set: §2023:8.4.3.3.4 GR5c makes the range a `shall`, and the standard names
+    /// the stop that raises NO condition (<see cref="UncheckedAbort"/>, kb/Work PB6298: a <see cref="CobolFatalException"/> would
+    /// let an enclosing statement's guard set the status and run a USE declarative for a condition that does not exist):
+    /// §2023:8.4.3.3.4 GR5c makes the range a `shall`, and the standard names
     /// no outcome for the violated `shall` with checking not enabled, so the owner's rule of 2026-07-28 — lenient
     /// wherever the standard names the outcome, LOUD ABORT wherever it names none — decides, and kb/Work R60
     /// (PB1707 part 2) confirmed it: the unchecked run unit terminates with a runtime error and never clamps or
@@ -770,8 +783,27 @@ public sealed class ExceptionEngine
     {
         if (IsCobol85) throw new CobolImplementorFatalException(detail);
         RefModError(detail);   // checking enabled: set the condition and throw (the statement guard's USE dispatch)
-        throw new CobolFatalException("EC-BOUND-REF-MOD", detail);   // checking off: the loud abort
+        throw UncheckedAbort("EC-BOUND-REF-MOD", detail);   // checking off: the loud abort, which raises no condition
     }
+
+    /// <summary>⛔ THE ONE LOUD ABORT OF A CHECKING-OFF CONDITION (kb/Work PB6298): the stop that ends the run unit for a violation whose
+    /// checking is not enabled, a <see cref="CobolImplementorFatalException"/> for the caller to throw — never <see cref="CobolFatalException"/>.
+    /// §2023:14.6.13.1.1: "if checking for an exception that occurs is not enabled, no exception condition is raised", so the
+    /// stop must not be selectable by an emitted statement guard (<c>catch (CobolFatalException e) when (e.EcName == …)</c>, which
+    /// would set the last exception status and run a USE declarative for a condition that does not exist), and §2023:14.9.18.4
+    /// GR1b raises a condition in the activating element only if checking is enabled THERE, so an enclosing or activating element
+    /// that enables the name must not see this stop as that condition either. The undefined result (NOTE 3 of §2023:14.6.13.1.1)
+    /// is defined here as termination. The message names the condition so the stop stays diagnosable, and says it was not raised.
+    /// <para>Every checking-gated violation helper that must not return when checking is off ends here (the helper RETURNS the stop and
+    /// the caller writes the <c>throw</c>, so the compiler's flow analysis sees the path end):
+    /// <see cref="RefModViolation"/>, <see cref="DataPtrNullViolation"/>, <see cref="BoundPtrViolation"/> and
+    /// <see cref="ArgumentFunctionViolation"/>, and the RAISE of a fatal exception-name whose checking is not enabled
+    /// (<see cref="ExceptionState.RaiseNotEnabled"/>); <c>UncheckedAbortNamesNoConditionTests</c> pins that no runtime or emitted site throws a
+    /// condition-naming exception except through <see cref="FatalIfEnabled"/> or a listed always-raised condition.</para></summary>
+    internal static CobolImplementorFatalException UncheckedAbort(string ec, string detail) =>
+        new(
+            $"{detail}; checking for {ec} is not enabled, so no exception condition is raised and the run unit is terminated "
+            + "(implementor-defined, ISO §2023:14.6.13.1.1)");
 
     /// <summary>The flag-gated raise of EC-BOUND-REF-MOD alone: it records the condition and throws when checking is
     /// enabled, and RETURNS when it is off. <see cref="RefModViolation"/> is its one caller — the raise-helper
@@ -804,6 +836,15 @@ public sealed class ExceptionEngine
     /// the SET UP/DOWN BY sites only; a dereference never routes through here (see the note above).</summary>
     public void DataPtrNullError(string detail) => FatalIfEnabled(DataPtrNullChecking, "EC-DATA-PTR-NULL", detail);
 
+    /// <summary>A dereference of a NULL data-address pointer (§2023:13.18.5.4 GR3) — never completes: EC-DATA-PTR-NULL is raised
+    /// when checking is enabled (<see cref="DataPtrNullError"/>), else the run unit terminates with no condition raised
+    /// (<see cref="UncheckedAbort"/>; the owner's rule recorded at the head of this pointer section). Returns the stop to throw.</summary>
+    public CobolImplementorFatalException DataPtrNullViolation(string detail)
+    {
+        DataPtrNullError(detail);
+        return UncheckedAbort("EC-DATA-PTR-NULL", detail);
+    }
+
     /// <summary>True while the currently-executing statement has EC-BOUND-PTR checking enabled (fatal).</summary>
     public bool BoundPtrChecking
     {
@@ -814,6 +855,15 @@ public sealed class ExceptionEngine
     /// <summary>Raise EC-BOUND-PTR (§2023:13.18.5.4 GR4; Table 13 Fatal) when checking is enabled; otherwise return
     /// and let the caller apply its unchanged-operand outcome.</summary>
     public void BoundPtrError(string detail) => FatalIfEnabled(BoundPtrChecking, "EC-BOUND-PTR", detail);
+
+    /// <summary>A dereference through a pointer that addresses no valid storage (§2023:13.18.5.4 GR4) — never completes:
+    /// EC-BOUND-PTR is raised when checking is enabled (<see cref="BoundPtrError"/>), else the run unit terminates with no
+    /// condition raised (<see cref="UncheckedAbort"/>). Returns the stop to throw.</summary>
+    public CobolImplementorFatalException BoundPtrViolation(string detail)
+    {
+        BoundPtrError(detail);
+        return UncheckedAbort("EC-BOUND-PTR", detail);
+    }
 
     /// <summary>True while the currently-executing statement has EC-SIZE-ADDRESS checking enabled (fatal).</summary>
     public bool SizeAddressChecking
@@ -1264,12 +1314,10 @@ public sealed class ExceptionEngine
     // CONTAINED program (§2023:14.9.49.4 GR4b) runs in the CONTAINER's instance, so a contained program's GOBACK
     // sees its own array and correctly raises nothing.
     //
-    // ⚠ Table 13's neighbour EC-FLOW-GLOBAL-EXIT has NO helper here, and that is a DETERMINATION, not an
-    // omission: §2023:14.9.14.4 gives the Format-2 EXIT statement no general rule that sets it (GR3 imports
-    // "14.9.18, GOBACK statement, General rules 3 and 4" — NOT GR6), and Table 13's third column is a
-    // description, not a setting rule. The only normative statement about EXIT PROGRAM in a global declarative
-    // is §2023:14.9.14.3 SR2, which this compiler enforces at compile time. Inventing a raise site for a condition
-    // the standard never sets would be behaviour with no rule behind it.
+    // ⚠ Table 13's neighbour EC-FLOW-GLOBAL-EXIT has its helper below, but ONLY the 2002 and 2014 texts set it
+    // (§2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2). §2023:14.9.14.4 gives the Format-2 EXIT statement no rule that sets it
+    // (GR3 imports "14.9.18, GOBACK statement, General rules 3 and 4" — NOT GR6), so from 2023 the compiler declares
+    // no raise and emits no call (DialectBehavior.FlowGlobalExitIsNeverSet; docs/conformance/3/D-GLOBAL-EXIT.md).
 
     /// <summary>True while the currently-executing statement has EC-FLOW-GLOBAL-GOBACK checking enabled
     /// (fatal).</summary>
@@ -1287,6 +1335,21 @@ public sealed class ExceptionEngine
     /// implementor answer.</summary>
     public void FlowGlobalGobackError(string detail) =>
         FatalIfEnabled(FlowGlobalGobackChecking, "EC-FLOW-GLOBAL-GOBACK", detail);
+
+    /// <summary>True while the currently-executing statement has EC-FLOW-GLOBAL-EXIT checking enabled
+    /// (fatal).</summary>
+    public bool FlowGlobalExitChecking
+    {
+        get => _checking.FlowGlobalExit;
+        set => _checking.FlowGlobalExit = value;
+    }
+
+    /// <summary>Raise EC-FLOW-GLOBAL-EXIT (§2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2; Table 13 Fatal) when checking is
+    /// enabled; otherwise return, and the EXIT statement proceeds. The lenient outcome is the same recorded
+    /// determination as <see cref="FlowGlobalGobackError"/>: GR2 states only that the condition "is set to exist", and
+    /// with checking off (§2002:14.5.12.1 — the condition is not raised at all) there is nothing to leave unexecuted.</summary>
+    public void FlowGlobalExitError(string detail) =>
+        FatalIfEnabled(FlowGlobalExitChecking, "EC-FLOW-GLOBAL-EXIT", detail);
 
     /// <summary>True while the currently-executing statement has EC-REPORT-ACTIVE checking enabled (fatal).</summary>
     public bool ReportActiveChecking
@@ -1735,15 +1798,15 @@ public sealed class ExceptionEngine
     /// innermost→outermost and STOPS at the first frame another activation pushed (the rule above: an activation's
     /// frames are always the top of the stack, since a deeper activation's frames are popped before it returns),
     /// skipping frames already <see cref="PerformFrame.Handling"/>; the first frame whose
-    /// matcher does not return <see cref="PerformFrame.NoMatch"/> handled it (<paramref name="handled"/> = true),
-    /// and its returned dispatch action (a <see cref="DispatchResult"/> or a pc) is passed back to the raise site. Every frame
+    /// matcher does not return <see cref="DispatchResult.NoHandler"/> handled it, and its returned dispatch action (a
+    /// <see cref="DispatchResult"/> or a pc) is passed back to the raise site. Every frame
     /// visited in THIS resolution stays marked <c>Handling</c> until it completes (deferred clear), so an
     /// exception raised inside a selected (outer) handler is not re-caught by a skipped inner frame whose imp-1 is
-    /// suspended. When no frame matches, returns <see cref="PerformFrame.NoMatch"/> and the caller falls to the
-    /// USE dispatch (<c>__EcDispatch</c>) — GR17's "otherwise" tail.</summary>
-    public int RunTopFrame(string ec, string? file, out bool handled)
+    /// suspended. When no frame matches, returns <see cref="DispatchResult.NoHandler"/> — the protocol's one "nothing
+    /// selected" value (kb/Work PB2723) — and the caller falls to the USE dispatch (<c>__EcDispatch</c>), GR17's
+    /// "otherwise" tail.</summary>
+    public int RunTopFrame(string ec, string? file)
     {
-        handled = false;
         var marked = new List<PerformFrame>(4);   // per-raise (the EC path is rare); re-entrancy-safe
         long running = _activations?.CurrentActivation ?? 0;
         try
@@ -1756,9 +1819,9 @@ public sealed class ExceptionEngine
                 f.Handling = true;
                 marked.Add(f);                              // deferred clear ⇒ stays Handling for the whole walk
                 int a = f.Matcher(ec, file);                // runs imp-2 (+COMMON) synchronously iff it matches
-                if (a != PerformFrame.NoMatch) { handled = true; return a; }
+                if (DispatchResult.RanAHandler(a)) return a;
             }
-            return PerformFrame.NoMatch;                    // → caller falls to __EcDispatch (USE) / NoHandler
+            return DispatchResult.NoHandler;                // → caller falls to __EcDispatch (USE)
         }
         finally { foreach (var f in marked) f.Handling = false; }
     }
@@ -1899,6 +1962,9 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.DataPtrNullError"/>
     public static void DataPtrNullError(string detail) => E.DataPtrNullError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.DataPtrNullViolation"/>
+    public static CobolImplementorFatalException DataPtrNullViolation(string detail) => E.DataPtrNullViolation(detail);
+
     /// <inheritdoc cref="ExceptionEngine.BoundPtrChecking"/>
     public static bool BoundPtrChecking
     {
@@ -1908,6 +1974,16 @@ public static class ExceptionState
 
     /// <inheritdoc cref="ExceptionEngine.BoundPtrError"/>
     public static void BoundPtrError(string detail) => E.BoundPtrError(detail);
+
+    /// <summary>The stop a RAISE of a FATAL exception-name ends with when checking for that name is not enabled at the RAISE
+    /// (kb/Work PB6298 review R1-1): §2023:14.6.13.1.1, "if checking for an exception that occurs is not enabled, no exception
+    /// condition is raised", so the stop names no condition an enclosing or activating statement guard could select; whether
+    /// execution continues is the implementor's (§2023:14.6.13.1.3 GR8), and this implementation terminates, through the one
+    /// unchecked abort (<see cref="ExceptionEngine.UncheckedAbort"/>). The emitter writes <c>throw ExceptionState.RaiseNotEnabled(…)</c>.</summary>
+    public static CobolImplementorFatalException RaiseNotEnabled(string ec) => ExceptionEngine.UncheckedAbort(ec, "RAISE " + ec);
+
+    /// <inheritdoc cref="ExceptionEngine.BoundPtrViolation"/>
+    public static CobolImplementorFatalException BoundPtrViolation(string detail) => E.BoundPtrViolation(detail);
 
     /// <inheritdoc cref="ExceptionEngine.SizeAddressChecking"/>
     public static bool SizeAddressChecking
@@ -2172,6 +2248,16 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.FlowGlobalGobackError"/>
     public static void FlowGlobalGobackError(string detail) => E.FlowGlobalGobackError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.FlowGlobalExitChecking"/>
+    public static bool FlowGlobalExitChecking
+    {
+        get => E.FlowGlobalExitChecking;
+        set => E.FlowGlobalExitChecking = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.FlowGlobalExitError"/>
+    public static void FlowGlobalExitError(string detail) => E.FlowGlobalExitError(detail);
+
     /// <inheritdoc cref="ExceptionEngine.ReportActiveChecking"/>
     public static bool ReportActiveChecking
     {
@@ -2357,6 +2443,9 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.ArgumentError"/>
     public static long ArgumentError(string detail) => E.ArgumentError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.ArgumentFunctionViolation"/>
+    public static CobolImplementorFatalException ArgumentFunctionViolation(string detail) => E.ArgumentFunctionViolation(detail);
+
     /// <inheritdoc cref="ExceptionEngine.ArgumentErrorZeroLength"/>
     public static string ArgumentErrorZeroLength(string detail) => E.ArgumentErrorZeroLength(detail);
 
@@ -2512,5 +2601,5 @@ public static class ExceptionState
     public static void PopPerformFrame() => E.PopPerformFrame();
 
     /// <inheritdoc cref="ExceptionEngine.RunTopFrame"/>
-    public static int RunTopFrame(string ec, string? file, out bool handled) => E.RunTopFrame(ec, file, out handled);
+    public static int RunTopFrame(string ec, string? file) => E.RunTopFrame(ec, file);
 }

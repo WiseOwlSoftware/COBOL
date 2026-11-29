@@ -1,14 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Validation;
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Validation;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -491,7 +490,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             if (_isDebugRegister) return chain.Count == 1 ? _refs.DebugRegisterPlaceOf(leaf) : null;
             if (_isMember)
             {
-                if (chain.All(CorrPlainMember))
+                if (chain.All(c => c.IsPlainMember))
                 {
                     // The child is a member path off the anchor local: LocalRootSegment(anchor) + one MemberSegment
                     // per chain step.
@@ -542,10 +541,5 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
             }
             return _local;
         }
-
-        /// <summary>True when a chain member is an ordinary struct member: no REDEFINES class, or the stored
-        /// canonical of a Tier-A alias class (the alias tier keeps the canonical's typed field).</summary>
-        private static bool CorrPlainMember(DataItem c) =>
-            c.Class is null || (c.Class.Tier is RedefinesTier.Alias && c.IsCanonical);
     }
 }

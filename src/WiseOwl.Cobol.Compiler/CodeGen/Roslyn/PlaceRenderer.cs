@@ -1,11 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Procedure;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
 /// <summary>
 /// The Roslyn backend's sole renderer of a <see cref="Place"/> lvalue to C# read/write text
@@ -54,7 +57,7 @@ internal static class PlaceRenderer
             ? NumericRenderer.ImageOfCarrier(Read(n.Inner), n.Inner.Item)
             : RuntimeApi.NumFormatImage(Read(n.Inner), n.Inner.Item.ProfileName),
         // A NATIONAL cell viewed as its STORAGE BYTES (a RENAMES THROUGH alias's leaf, §2023:13.18.45.4 GR2; kb/Work PB1665,
-        // PB2466): its characters serialized as UTF-16BE pairs (D-N1), the same CobolBits.NatBytes every other storage
+        // PB2466): its characters serialized as UTF-16BE pairs (D-N1), the same NationalImage.Bytes every other storage
         // image uses.
         NationalBytesPlace b => RuntimeApi.NatBytes(Read(b.Inner)),
         // A GROUP viewed as its character image for reference modification (ISO §2023:8.4.3.3.3 SR1 / §2023:8.4.3.3.4 GR6 —
@@ -68,7 +71,7 @@ internal static class PlaceRenderer
         GroupImagePlace g => GroupImageAs(g.Inner, AccessDir.Sending, "reference modification of group"),
         // A BIT GROUP reference-modified in BIT POSITIONS (ISO §2023:8.4.3.3.4 GR5a; §2023:8.4.3.3.3 SR1's last sentence;
         // §2023:13.18.29.4 GR1b's as-if PICTURE 1(m)) — kb/Work PB173. AsBits() is the generated unpacked boolean
-        // string (GroupImageCodec.EmitBitMethods, already emitted for every bit group); the RefModPlace above
+        // string (BitImageCodec.EmitBitMethods, already emitted for every bit group); the RefModPlace above
         // then slices IT, so GR5a's units are structural rather than a per-site adjustment. ⛔ THROUGH THE ONE
         // BIT READER, which carries §2023:13.18.38.4 GR8a's current-extent arm exactly as the GroupImagePlace arm
         // above does — the capability guard the image twin also carries is UNREACHABLE here and deliberately
@@ -215,7 +218,7 @@ internal static class PlaceRenderer
             ? Write(n.Inner, NumericRenderer.CarrierOfImage(rhs, n.Inner.Item))
             : Write(n.Inner, RuntimeApi.NumStoreImage(rhs, n.Inner.Item.ProfileName, Read(n.Inner))),
         // The receiving twin of the national-bytes read above: the cell's positions decoded out of its byte image
-        // (CobolBits.NatReadWindow, the one inverse of NatBytes). A byte slice that split a character was spliced
+        // (NationalImage.ReadWindow, the one inverse of NatBytes). A byte slice that split a character was spliced
         // into the cell's WHOLE image first (the RefModPlace arm), so the decode always sees whole pairs.
         NationalBytesPlace b => Write(b.Inner, RuntimeApi.NatReadWindow(rhs, "0", b.Inner.Item.ImageWidth.ToString())),
         // The spliced group image goes back through the ONE group-image store (kb/Work PB70).
@@ -376,7 +379,7 @@ internal static class PlaceRenderer
     // Unreachable: every concrete Place subtype has an explicit arm above (there is no Place.Read()/Write() to fall
     // back to since the structural-Place migration completed). A new subtype without an arm trips this at run time.
     private static System.InvalidOperationException Unhandled(Place p) =>
-        new($"CodeGen.PlaceRenderer has no arm for Place subtype '{p.GetType().Name}'");
+        new($"CodeGen.Roslyn.PlaceRenderer has no arm for Place subtype '{p.GetType().Name}'");
 
     /// <summary>The counter a sum counter place addresses, for the read and the write alike (kb/Work PB1271): its id,
     /// or — for an occurrence of a REPEATING entry's counter — the family's first id, the extent of each OCCURS level
@@ -949,7 +952,7 @@ internal static class PlaceRenderer
         // variable-length group formal's fresh area is a cell): no member LIMIT applies to that store.
         RedefViewPlace { Coding: VarGroupWindow g } v => $"{RuntimeApi.CellVarStoreCarrier(RenderPath(g.Cell, AccessDir.Receiving),
             $"(int)({PositionRenderer.Render(v.Offset)})", v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt,
-            formalStorage ? g.DynMax.Select(_ => int.MaxValue) : g.DynMax, g.DynStructure, g.DynTable, g.Odo,
+            g.DynMax, g.DynStructure, g.DynTable, g.Odo,
             odoCount ?? g.Odo.Max.ToString(), value, g.DynElem, formalStorage)};",   // kb/Work PB1026, PB1042, PB244, PB2496
         _ when !group.Item.CurrentExtentImageCapable => EmitText.LoudStmt(TierCIsland.Reason(group.Item, context)),
         _ => $"{GroupTarget(group)}.FromVarImage({value}{(odoCount is null ? (formalStorage ? ", true" : "") : $", {(formalStorage ? "true" : "false")}, {odoCount}")});",
@@ -1248,7 +1251,7 @@ internal static class PlaceRenderer
     /// this face speaks national positions, so a consumer reaching for the image reader on a national group would
     /// compare UTF-16BE bytes against national literals.
     /// <para>The ODO extent arrives in BYTES (<see cref="CharLengthExpr"/> slices the AsImage channel), so the
-    /// national-position count is that extent over <c>CobolBits.BytesPerNational</c> — the ONE pinned size
+    /// national-position count is that extent over <c>NationalImage.BytesPerNational</c> — the ONE pinned size
     /// (§2023:13.18.60.4 GR8 leaves it to the implementor; D-N1 pins two), never a literal 2 written here.</para></summary>
     public static string SendingNat(Place group) => NatAs(group, AccessDir.Sending);
 

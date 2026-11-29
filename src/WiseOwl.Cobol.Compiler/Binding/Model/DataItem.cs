@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The DATA DIVISION section a data-description entry is written in — the argument of
 /// <c>DataBinder.BindEntries</c> (the section-scoped placement rules, e.g. CONSTANT RECORD is WS/LS-only, ISO
@@ -281,8 +281,8 @@ public sealed class DataItem
     /// <summary>⛔ THE ONE READER FOR "what literal initializes this item at this occurrence" — the Format-1
     /// <see cref="RawValue"/>, which is the same for every occurrence (§2023:13.18.63.4 GR9), or the Format-2 literal
     /// keyed to <paramref name="subs"/> (GR12–GR15). It lives HERE because the two emit lanes ask it and may not
-    /// answer differently: <see cref="WiseOwl.Cobol.CodeGen.ValueInitializer.InitializerFor"/> (the record-struct
-    /// fields) and <see cref="WiseOwl.Cobol.CodeGen.GroupImageCodec.ImageInitOf"/> (the character-image backings).
+    /// answer differently: <see cref="WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ValueInitializer.InitializerFor"/> (the record-struct
+    /// fields) and <see cref="WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ImageInitializer.ImageInitOf"/> (the character-image backings).
     /// A GROUP subject's answer is its group-level VALUE either way — §2023:13.18.63.3 SR16 carries SR13 onto format 2,
     /// and §2023:13.18.63.4 GR5 initializes the AREA — so <c>GroupValueSlicer.AreaOf</c> reads this too.</summary>
     public string? ValueAt(Subscripts subs) => TableValuePlan is { } plan ? plan.LiteralAt(subs) : RawValue;
@@ -420,8 +420,8 @@ public sealed class DataItem
     /// connector or record that is externalized to the operating environment. If literal-1 is not specified,
     /// the externalized name of the file connector or record is the name specified in the file description
     /// entry or the data-name format of the entry-name clause, respectively."</i> So this field IS the rule's
-    /// first sentence and the null case IS its second — the default is applied at the ONE cell-keying site
-    /// (<c>CallBindExternalAndGlobal</c> → <c>CallMakeExternal</c>), never re-derived per caller. The literal
+    /// first sentence and the null case IS its second — the default is applied by the ONE reading of GR5,
+    /// <see cref="ExternalClauseName.Of"/>, which the file description entry asks too (kb/Work PB2724). The literal
     /// is NOT case-folded: a COBOL word is case-insensitive and is uppercased for the key, but a literal is
     /// its own character-string and §2023:8.3.2.2 2) leaves the operating-environment mapping to the implementor,
     /// which this compiler defines as the literal verbatim.</summary>
@@ -472,7 +472,7 @@ public sealed class DataItem
     /// the entry's EXTERNAL clause writes <c>AS literal-1</c>, else the record's own data-name (case-folded, a COBOL word). The
     /// one spelling of the rule, read by the cell keying (<c>LinkageBinder</c>, kb/Work PB511) and by
     /// <see cref="ExternalItemIdentity(IReadOnlyList{int})"/>, so the record two programs share is the record both ask about.</summary>
-    public string ExternalizedRecordName() => ExternalizedAs ?? CobolNames.UpperFold(CobolName!);
+    public string ExternalizedRecordName() => ExternalClauseName.Of(ExternalizedAs, CobolName!);
 
     /// <summary>The name of the run-unit storage this EXTERNAL record lies in: for a record of an <c>FD … IS EXTERNAL</c> file the
     /// file's record-area cell (<see cref="FileModel.ExternalAreaName"/>), which every describer of the file shares whatever it
@@ -863,6 +863,23 @@ public sealed class DataItem
         "the same classifier's stored-member verdict")]
     public bool IsCanonical { get; set; } = true;
 
+    /// <summary>⛔ THE TIER-A (ALIAS) VIEW RULE, written once (kb/Work PB6141): the canonical member this item forwards to
+    /// when it is a non-canonical member of a <see cref="RedefinesTier.Alias"/> class, else null. A Tier-A view owns no
+    /// field, local or physical slot; every reference to it renders its canonical's typed field, which is the one storage
+    /// area (§2023:13.18.44.4 GR1). Every non-canonical item of an Alias class is a member, because the classifier admits
+    /// the tier only when every member is elementary (<c>ClassifyRedefinesClassesPass.ComputeTier</c>), so no subordinate
+    /// carries the class. No other file spells the tier test (<c>AliasViewRuleDriftTests</c>).</summary>
+    public DataItem? AliasCanonical => Class is { Tier: RedefinesTier.Alias } cls && !IsCanonical ? cls.Canonical : null;
+
+    /// <summary>True for a Tier-A (Alias) REDEFINES view, which owns no storage of its own (<see cref="AliasCanonical"/>).</summary>
+    public bool IsAliasView => AliasCanonical is not null;
+
+    /// <summary>True when the item is reached as a plain typed member of its parent's storage, named by its own
+    /// <see cref="ClrName"/>: it belongs to no REDEFINES class, or it is the stored canonical of a Tier-A class (the alias
+    /// tier keeps the canonical's typed field). A Tier-A view (<see cref="IsAliasView"/>) and every member and subordinate
+    /// of a Tier-B or rejected class are not.</summary>
+    public bool IsPlainMember => Class is null || (Class.Tier == RedefinesTier.Alias && IsCanonical);
+
     /// <summary>The reference-time *-ARG-OMITTED fact when this item is a FORMAL PARAMETER of its source element
     /// and the compilation group can enable the kind's condition (kb/Work PB971 — ISO §2023:14.9.4.4 GR12, §2023:8.4.3.2.4
     /// GR8, §2023:14.9.23.4 GR10). Every access path rooted here carries it; null otherwise.</summary>
@@ -1015,7 +1032,7 @@ public sealed class DataItem
     /// dynamic-length item its maximum size in IMAGE CHARACTERS (<see cref="DynMaxSize"/> positions of
     /// <see cref="ImageUnit"/> each), because the slot of a national item holds its UTF-16BE image and a store into
     /// it truncates the image on the right at the item's maximum size (§2023:8.5.1.10.4). A layout of the same group divides it
-    /// back by the unit (<c>StorageCell.LayoutOf</c>).</summary>
+    /// back by the unit (<c>CobolContiguousLayout.Of</c>, the one layout builder of a declared and of a cell-backed group, kb/Work PB2746).</summary>
     public int SlotMaxSize => OccursSpec is { IsDynamic: true } ? VariableComponentMax : DynMaxSize * ImageUnit;
 
     /// <summary>The SPECIAL-NAMES dynamic-length structure this item's DYNAMIC LENGTH clause names (ISO §2023:13.18.19.3
@@ -1536,7 +1553,7 @@ public sealed class DataItem
     /// occupies no extra position. (This is the per-occurrence width of THIS item; a parent multiplies by THIS item's
     /// own OCCURS count.)
     /// <para>⛔ A group's unit is its class's: an ALPHANUMERIC group counts a national position as the
-    /// <c>CobolBits.BytesPerNational</c> storage characters it occupies, a <c>GROUP-USAGE NATIONAL</c> group counts
+    /// <c>NationalImage.BytesPerNational</c> storage characters it occupies, a <c>GROUP-USAGE NATIONAL</c> group counts
     /// national positions (§2023:13.18.29.4 GR2b). The rule — redefining children, the bit walk, the national unit — is
     /// written ONCE, in <see cref="RecordLayout.ImageWidth"/> (kb/Work PB1665); this member is that answer.</para></summary>
     public int ImageWidth => RecordLayout.ImageWidth(this);

@@ -21,7 +21,7 @@ public sealed class LogicalLineBuilderTests
     {
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(std, permissive, bag);
-        return (ReferenceFormatProcessor.NormalizeToFreeFormMapped(source, gates, file, format.InitialFixed(), out _, ccvs), bag);
+        return (LogicalLineConverter.NormalizeToFreeFormMapped(source, gates, file, format.InitialFixed(), out _, ccvs), bag);
     }
 
     /// <summary>The same program-text lines as a fixed-form source (sequence area, a space indicator, the text at
@@ -213,7 +213,7 @@ public sealed class LogicalLineBuilderTests
         }
         // A D line is CARRIED (DebuggingLineRewriter keeps it or hides it per source unit, kb/Work PB1705); the NIST S / Y
         // letters are excluded alternates: an empty line, whatever the SOURCE-COMPUTER paragraph says.
-        if (indicator is "D") Assert.StartsWith(ReferenceFormatProcessor.DebugLineCarrier, m.Text.Split('\n')[0]);
+        if (indicator is "D") Assert.StartsWith(DebugLineCarrier.Text, m.Text.Split('\n')[0]);
         else Assert.Equal("", m.Text.Split('\n')[0]);
     }
 
@@ -299,6 +299,28 @@ public sealed class LogicalLineBuilderTests
         Assert.DoesNotContain(bag.Diagnostics, x => x.Code == "COBOL5770");
     }
 
+    [Theory] // 2002 7.2.2 SR8 d): a compiler directive shall not be specified on a debugging line - COBOL8092, at the directive
+             // indicator (0-based column), for the fixed D line and the floating >>D spelling in either format; a 2002 rule only
+    [InlineData("000200D>>DEFINE VV AS 1\n", InitialReferenceFormat.Fixed, 2002, 7, true)]
+    [InlineData("000200D  >>DEFINE VV AS 1\n", InitialReferenceFormat.Fixed, 2002, 9, true)]
+    [InlineData("000200 >>D >>DEFINE VV AS 1\n", InitialReferenceFormat.Fixed, 2002, 11, true)]
+    [InlineData(">>D >>DEFINE VV AS 1\n", InitialReferenceFormat.Free, 2002, 4, true)]
+    [InlineData("000200D>>DEFINE VV AS 1\n", InitialReferenceFormat.Fixed, 2014, 7, false)]
+    [InlineData("000200D>>DEFINE VV AS 1\n", InitialReferenceFormat.Fixed, 85, 7, false)]
+    [InlineData("000200D    DISPLAY \"B\".\n", InitialReferenceFormat.Fixed, 2002, 7, false)]
+    public void DirectiveOnADebuggingLine_IsRefusedAt2002(string line, InitialReferenceFormat format, int std, int column, bool refused)
+    {
+        var (_, bag) = Normalize((format == InitialReferenceFormat.Fixed ? "000100     DISPLAY \"A\".\n" : "DISPLAY \"A\".\n") + line, format, std);
+        if (!refused)
+        {
+            Assert.DoesNotContain(bag.Diagnostics, x => x.Code == "COBOL8092");
+            return;
+        }
+        var d = Assert.Single(bag.Diagnostics, x => x.Code == "COBOL8092");
+        Assert.Equal((1, column), (d.Location!.Value.Line, d.Location!.Value.Column));
+        Assert.True(d.IsError);
+    }
+
     [Fact] // a fixed-form line with the space indicator is the legal home of >>D: no COBOL5770
     public void FloatingDebuggingIndicator_OnASpaceIndicatorLine_IsNotRefused()
     {
@@ -312,7 +334,7 @@ public sealed class LogicalLineBuilderTests
     {
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(2002, permissive: false, bag);
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped("MOVE \"AB\"-\n>>D DISPLAY \"X\".\n    \"CD\" TO V.\n", gates, "t.cob", false, out _, false);
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped("MOVE \"AB\"-\n>>D DISPLAY \"X\".\n    \"CD\" TO V.\n", gates, "t.cob", false, out _, false);
         Assert.Equal("MOVE \"ABCD\" TO V.", m.Text.Split('\n')[0]);                 // the debugging line was passed over: the literal is joined
         gates.OnSourceDebuggingLines([m.Lines[1].Origin]);
         var d = Assert.Single(bag.Diagnostics, x => x.Code == "COBOL3473");
@@ -396,7 +418,7 @@ public sealed class LogicalLineBuilderTests
     [InlineData(false, "REMARKS.", "DISPLAY \"X\".")]
     public void LibraryText_IsConvertedInTheDivisionItsCopyStatementStandsIn(bool inIdentification, string header, string body)
     {
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped("000100 REMARKS.\n000200     DISPLAY \"X\".\n", null, "b.cpy",
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped("000100 REMARKS.\n000200     DISPLAY \"X\".\n", null, "b.cpy",
             initialFixed: true, out _, startsInIdentificationDivision: inIdentification);
         string[] lines = m.Text.Split('\n');
         Assert.Equal(header, lines[0]);
@@ -446,7 +468,7 @@ public sealed class LogicalLineBuilderTests
     {
         string src = "000100 PROCEDURE DIVISION.\n       >>SOURCE FORMAT FREE\nDISPLAY \"A\".\n>>SOURCE FORMAT FIXED\n000200 REMARKS.\n"
                    + "000300     DISPLAY \"B\".\n";
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped(src, null, "t.cob", InitialReferenceFormat.Fixed);
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, null, "t.cob", InitialReferenceFormat.Fixed);
         string[] lines = m.Text.Split('\n');
         Assert.Equal("REMARKS.", lines[4]);              // a procedure paragraph: kept as written, with its body
         Assert.Equal("DISPLAY \"B\".", lines[5].Trim());
@@ -459,8 +481,8 @@ public sealed class LogicalLineBuilderTests
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(2023, false, bag);
         string hyphen = "000100     MOVE 1 TO X\n000200-    .\n";
-        ReferenceFormatProcessor.NormalizeToFreeFormMapped(hyphen, gates, "main.cob", InitialReferenceFormat.Fixed);
-        ReferenceFormatProcessor.NormalizeToFreeFormMapped(hyphen + "000300     MOVE A TO X*> c\n", gates, "book.cpy",
+        LogicalLineConverter.NormalizeToFreeFormMapped(hyphen, gates, "main.cob", InitialReferenceFormat.Fixed);
+        LogicalLineConverter.NormalizeToFreeFormMapped(hyphen + "000300     MOVE A TO X*> c\n", gates, "book.cpy",
             InitialReferenceFormat.Fixed);
         Assert.Single(bag.Diagnostics, d => d.Code == "COBOL0903");           // the first use, in the main source
         var unseparated = Assert.Single(bag.Diagnostics, d => d.Code == "COBOL2495");
@@ -472,7 +494,7 @@ public sealed class LogicalLineBuilderTests
     // The line is CARRIED (DebuggingLineRewriter keeps or hides it per source unit, after this walk), so the walk reads it
     // so that both readings agree on every other line: docs/CONFORMANCE.md D-DEBUG.
 
-    private static readonly string Carrier = ReferenceFormatProcessor.DebugLineCarrier;
+    private static readonly string Carrier = DebugLineCarrier.Text;
 
     /// <summary>A fixed-form line whose program text <paramref name="prefix"/> ends inside an open literal that runs to
     /// margin R (position 72), filled with <paramref name="fill"/> — the shape that REQUIRES a continuation line.</summary>
@@ -531,7 +553,7 @@ public sealed class LogicalLineBuilderTests
         string src = ToMarginR("000100", " ", prefix, 'A') + "\n000200D    DISPLAY \"X\".\n000300-    \"TAIL\" TO V.\n";
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(85, permissive: false, bag);
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped(src, gates, "t.cob", true, out _, false);
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(src, gates, "t.cob", true, out _, false);
         Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);            // the walk itself reports nothing
         var debuggingLine = m.Lines[1].Origin;                              // the logical line the debugging line kept (physical line 2)
         Assert.Equal(2, debuggingLine.Line);
@@ -546,7 +568,7 @@ public sealed class LogicalLineBuilderTests
     {
         var bag = new DiagnosticBag();
         var gates = new ReferenceFormatDiagnostics(85, permissive: false, bag);
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped("000100     STOP RUN.\n000200D    DISPLAY \"X\".\n", gates, "t.cob", true, out _, false);
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped("000100     STOP RUN.\n000200D    DISPLAY \"X\".\n", gates, "t.cob", true, out _, false);
         gates.OnSourceDebuggingLines([m.Lines[1].Origin]);
         Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL3473");
     }

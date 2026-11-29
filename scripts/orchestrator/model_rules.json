@@ -32,7 +32,15 @@
           "minute": 0,
           "tz": "UTC"
         },
-        "_source": "the default config dir; its week resets Sunday 03:00 America/Los_Angeles in daylight saving time (the owner's meter since 2026-09), a fixed instant, Sunday 10:00 UTC: after daylight saving time ended its /usage read 'Resets Nov 8, 2am (America/Los_Angeles)' (owner 2026-11-05, kb/Work PB4746)"
+        "_source": "the default config dir; its week resets Sunday 03:00 America/Los_Angeles in daylight saving time (the owner's meter since 2026-09), a fixed instant, Sunday 10:00 UTC: after daylight saving time ended its /usage read 'Resets Nov 8, 2am (America/Los_Angeles)' (owner 2026-11-05, kb/Work PB4746)",
+        "quota_overrides": [
+          {
+            "from": "2026-11-28T09:00:00-08:00",
+            "until": "2026-11-29T02:00:00-08:00",
+            "weekly_cap_pct": 14.3,
+            "_source": "owner 2026-11-28 ~00:50 PST: 'When we reach the limit, suspend and wait for the 09:00 AM reset, then resume'. Account 1 is offline and ~/.claude (this row) is signed into ACCOUNT 2, whose week resets Saturday 17:00 UTC (kb/Work PB6320). Without this, budget.py would read Saturday as day 7 of this row's week (allowance 97) and spend account 2's new week in a day, against the no-borrowed-days plan (kb/Work PB5357). 14.3 is account 2's day-1 line; from this row's own reset (Sunday 10:00 UTC) its day lines trail account 2's by 17 h, so the estimate can only under-spend. Lapses by itself."
+          }
+        ]
       },
       {
         "name": "account2",
@@ -215,6 +223,150 @@
           "agents": 71,
           "measured": "2026-10-16",
           "source": "r2_cost.py --measure batch-5b over its one Workflow run wf_eb2731ff-e57 (Mythos lane, 2026-10-16)"
+        },
+        {
+          "batch": "1a",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 65485,
+          "findings": 71,
+          "verdicts": 213,
+          "nulls": 3,
+          "finder_tokens": 5161076,
+          "skeptic_tokens": 4614449,
+          "null_tokens": 176951,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 2,
+          "agents": 114,
+          "measured": "2026-11-27",
+          "source": "r2_cost.py --measure batch-1a over its two Workflow runs (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1a/cost-record.json, 2026-11-27)"
+        },
+        {
+          "batch": "1b",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 91905,
+          "findings": 117,
+          "verdicts": 351,
+          "nulls": 0,
+          "finder_tokens": 7947512,
+          "skeptic_tokens": 6560021,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 146,
+          "measured": "2026-11-27",
+          "source": "r2_cost.py --measure batch-1b over its one Workflow run wf_cfc84209-bac (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1b/cost-record.json, 2026-11-27)"
+        },
+        {
+          "batch": "1c",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 89310,
+          "findings": 103,
+          "verdicts": 309,
+          "nulls": 0,
+          "finder_tokens": 7838999,
+          "skeptic_tokens": 6094112,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 134,
+          "measured": "2026-11-27",
+          "source": "r2_cost.py --measure batch-1c over its one Workflow run wf_0916cfa4-b26 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1c/cost-record.json, 2026-11-27)"
+        },
+        {
+          "batch": "1d",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 78930,
+          "findings": 81,
+          "verdicts": 243,
+          "nulls": 0,
+          "finder_tokens": 6444316,
+          "skeptic_tokens": 4792679,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 111,
+          "measured": "2026-11-27",
+          "source": "r2_cost.py --measure batch-1d over its one Workflow run wf_4078f608-840 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1d/cost-record.json, 2026-11-27)"
+        },
+        {
+          "batch": "1e",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 73215,
+          "findings": 75,
+          "verdicts": 225,
+          "nulls": 0,
+          "finder_tokens": 6625485,
+          "skeptic_tokens": 4465298,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 102,
+          "measured": "2026-11-27",
+          "source": "r2_cost.py --measure batch-1e over its one Workflow run wf_8db7f723-a23 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1e/cost-record.json, 2026-11-27)"
+        },
+        {
+          "batch": "1f",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 75280,
+          "findings": 84,
+          "verdicts": 252,
+          "nulls": 0,
+          "finder_tokens": 5532495,
+          "skeptic_tokens": 4460785,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 100,
+          "measured": "2026-11-27",
+          "source": "r2_cost.py --measure batch-1f over its one Workflow run wf_d2ae114a-03b (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1f/cost-record.json, 2026-11-27)"
+        },
+        {
+          "batch": "1g",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 79290,
+          "findings": 75,
+          "verdicts": 225,
+          "nulls": 0,
+          "finder_tokens": 6565195,
+          "skeptic_tokens": 4142383,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 102,
+          "measured": "2026-11-27",
+          "source": "r2_cost.py --measure batch-1g over its one Workflow run wf_1c714dc4-53e (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1g/cost-record.json, 2026-11-27)"
+        },
+        {
+          "batch": "1h",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 84505,
+          "findings": 79,
+          "verdicts": 237,
+          "nulls": 0,
+          "finder_tokens": 6887611,
+          "skeptic_tokens": 4337844,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 102,
+          "measured": "2026-11-28",
+          "source": "r2_cost.py --measure batch-1h over its one Workflow run wf_ef630014-531 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1h/cost-record.json, 2026-11-28)"
+        },
+        {
+          "batch": "1i",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 54805,
+          "findings": 43,
+          "verdicts": 129,
+          "nulls": 0,
+          "finder_tokens": 4818997,
+          "skeptic_tokens": 2435367,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 62,
+          "measured": "2026-11-28",
+          "source": "r2_cost.py --measure batch-1i over its one Workflow run wf_8ff9a0a2-b6e (E:/COBOL-coord/scratch/r2-9e65164eb/batch-1i/cost-record.json, 2026-11-28)"
         }
       ]
     },
@@ -262,6 +414,22 @@
     "max_groups": 8,
     "max_groups_source": "waves 1011-1015 ran 5 to 7 groups; the budget is the governor, this bounds one wave's groups",
     "codes_per_group": 3,
-    "orchestrator_model": "opus"
+    "orchestrator_model": "opus",
+    "pack_notes_cap": 8,
+    "pack_files_cap": 12,
+    "pack_min_samples": 3,
+    "pack_source": "owner correction 2026-11-28 (kb/Work PB6357/2026-11-28-grouping-by-cost.md): grouping is by cost, not one group per file. Notes that share a site file are one group (up to the cap, then the planner splits by member); beyond that plan_wave packs related file-unions (the same `area`) into one group while it holds at most pack_notes_cap notes and pack_files_cap files, and never more notes than one implementer holds (clusters.notes_cap, whose turn prediction is the diff estimate). Fewer, larger groups are preferred while they stay reviewable, because the fixed cost per group (orientation, spec, build, report) dominates. pack_notes_cap is a SEED: measured_params.pack_cap replaces it with the size whose median tokens per fix (group-fixes.jsonl, written by landing_measure.py group) is lowest, once pack_min_samples groups of a size exist."
+  },
+  "train": {
+    "_doc": "THE TRAIN (kb/Work PB6357 item 1; docs/rearchitecture/DESIGN-orchestrator-loop.md section 17): N file-disjoint READY branches merged into ONE train branch, gated ONCE, reviewed once, landed once. N is a MEASURED parameter (measured_params.train_n over the train-runs.jsonl landing_measure.py writes), starting at n_start.",
+    "n_start": 20,
+    "n_min": 4,
+    "n_max": 30,
+    "window": 5,
+    "min_samples": 3,
+    "shrink_red_rate": 0.5,
+    "max_wait_min": 60,
+    "max_wait_source": "kb/Work PB6398: the train lane builds a train when N READY branches wait, when a gate slot is free, or when the oldest READY report has waited this long, so a busy gate pool delays a train by at most an hour",
+    "n_source": "owner 2026-11-28 (PB6357): \"12, 20, 30 whatever makes sense ... at some point there will be too many causing regressions then additional testing\", measured as gates per fix = (1 + (1-(1-p)^N)*log2 N) / N: at p = 5 % 0.22 at N = 12, 0.19 at 20, 0.16 at 30, so the cap is set by review size and file-disjointness before bisect cost. Start at 20; shrink a quarter when more than half the trains at N red, grow a quarter when the last min_samples all passed and the latest was full."
   }
 }

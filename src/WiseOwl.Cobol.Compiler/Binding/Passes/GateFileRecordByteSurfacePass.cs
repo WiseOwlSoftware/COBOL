@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The GateFileRecordByteSurface pass: row 24 of the per-unit resolve pipeline (FilesResolved to FilesResolved).
@@ -40,7 +40,7 @@ internal sealed class GateFileRecordByteSurfacePass : IBindPass
     /// §2023:13.18.60.3 SR15 refuse it in the file section.</para>
     /// <para>NATIONAL now RIDES: a national character position occupies two bytes, high-order first
     /// (§2023:13.18.60.4 GR8 leaves the size to the implementor — D-N1 pins two), which the codec composes through
-    /// <c>CobolBits.NatBytes</c> and decodes through <c>CobolBits.NatReadWindow</c>. What the fold refuses is what
+    /// <c>NationalImage.Bytes</c> and decodes through <c>NationalImage.ReadWindow</c>. What the fold refuses is what
     /// the predicate refuses everywhere else: a pointer/object-class leaf, and a leaf with no bound
     /// representation.</para></summary>
     public void Run(DataBinder binder)

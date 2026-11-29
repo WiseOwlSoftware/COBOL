@@ -16,7 +16,7 @@ internal static class BackendContract
     [
         new(NeutralKind.CobolWord,
         [
-            "Bound.BoundAlterEntry.NewName", "Bound.BoundDebugSubject.SubjectName", "Bound.BoundDebugTarget.Name", "Bound.BoundDeclarative.SectionName", "Bound.BoundExceptionMatch.OpenMode",
+            "Bound.BoundAlterEntry.NewName", "Bound.BoundDebugSubject.SubjectName", "Bound.BoundDebugTarget.Name", "Bound.BoundDeclarative.SectionName",
             "Bound.BoundMethod.CobolName", "Bound.BoundNumLiteral.FoldedFunction", "Bound.BoundNumericLiteral.FoldedFunction",
             "Bound.BoundParagraph.CobolName", "Bound.BoundProgramAddress.Prototype", "Bound.BoundSendToServer.ServerName",
             "Bound.BoundSetSwitches.Switches", "Bound.BoundSwitchCondition.ImplementorName",
@@ -24,6 +24,10 @@ internal static class BackendContract
             // intrinsic-function-names as their catalog rows spell them (kb/Work PB4370)
             "Bound.IntrinsicCarrierRules.CrossAligningFunctions", "Bound.IntrinsicCarrierRules.ExactParseFunctions",
             "Bound.IntrinsicCarrierRules.SdidiQuotientFunctions", "Bound.IntrinsicCarrierRules.StandardArgumentKeepsAllDigits",
+            // ... and the native-body and selection sets the carrier prediction and the renderer key on (kb/Work PB5891 review R5-2;
+            // catalog names since kb/Work PB2627; moved from FunctionValueLane by kb/Work PB6311)
+            "Bound.IntrinsicCarrierRules.NativeSdidiBodies", "Bound.IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult",
+            "Bound.IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult", "Bound.IntrinsicCarrierRules.SelectionFunctions",
             // a call's catalog facts the bound layer's carrier prediction reads (kb/Work PB5891 review R5-2)
             "Model.IntrinsicCarrierFacts.Name",
             "Model.ApplyCommitModel.Identifiers",
@@ -90,6 +94,9 @@ internal static class BackendContract
         ]),
         new(NeutralKind.ClrName,
         [
+            // the generated operand walk's manifest: the field and property names of each walked node, read by its drift test only
+            // (BoundOperandWalkDriftTests, kb/Work PB6224)
+            "Bound.BoundOperandWalk.Manifest()",
             // where an expansion's types live and what this module calls them (kb/Work PB2104)
             "Model.ExpansionPlacement.ClrNamespace", "Model.ExpansionPlacement.FactoryTypeName", "Model.ExpansionPlacement.LocalFactoryName",
             "Model.ExpansionPlacement.LocalName", "Model.ExpansionPlacement.TypeName", "Model.ExpansionPlacements.ByName",
@@ -156,10 +163,10 @@ internal static class BackendContract
         ]),
         new(NeutralKind.RuntimeDatum,
         [
-            "Bound.BoundDeclarative.EcEntries", "Bound.BoundIntrinsicCall.OrderingTable",
+            "Bound.BoundDeclarative.EcEntries", "Bound.BoundExceptionSelector.Ec", "Bound.BoundIntrinsicCall.OrderingTable",
             "Bound.BoundRaise.EcName", "Bound.BoundRaise.Location",
             "Bound.BoundRaising.EcName", "Bound.BoundRaising.Location", "Bound.BoundRaising.PdRaising",
-            "Bound.BoundRaising.StatementName", "Bound.BoundWhenOperand.Ec",
+            "Bound.BoundRaising.StatementName",
             "Bound.EcStatementInfo.Enabled", "Bound.EcStatementInfo.Location", "Bound.EcStatementInfo.StatementName",
             // the key of the AS NESTED callee table: an externalized program-name, the run-time program table's (kb/Work PB5932)
             "Model.ExternalizedProgramName._name",
@@ -195,6 +202,8 @@ internal static class BackendContract
             "Bound.IntoPhraseRules.ArmB1985", "Bound.IntoPhraseRules.ArmB2023",
             "Bound.IntoPhraseRules.EntryFace", "Bound.IntoPhraseRules.Statement",
             "Bound.IntoPhraseRules.StrongReceiverCite", "Bound.IntoPhraseRules.StrongReceiverCount",
+            // how a diagnostic names a compiler temporary, whose own name no source spells (kb/Work PB5660)
+            "Model.SectionDataItem.TemporaryPhrase",
             // how a receiver names itself in the emitter's internal-error message (kb/Work PB5386)
             "Bound.PropertyReceiverKey.Face", "Bound.ReceiverBracketKey.Face", "Bound.WrittenReceiverKey.Face",
             // a rule's citation and wording as each edition numbers it, for a diagnostic (kb/Work PB5352)
@@ -214,18 +223,21 @@ internal static class BackendContract
             "Model.FdClauseValue.Written",
             // how a diagnostic names an arithmetic mode's intermediate data item and its bounds (kb/Work PB194, PB2402)
             "Model.ArithmeticModes.IntermediateName()", "Model.ArithmeticModes.IntermediateExtremes()",
+            // the --numeric-display option's spellings: the CLI's help and option error, and the listing's OPTIONS section
+            // value; never emitted as code (kb/Work PB6172 moved the option type to compiler.model)
+            "Model.NumericDisplayFormOption.OptionSpellings",
+            // the construct-registry id a PICTURE shape's edition gate reports (COBOL0900), never emitted (kb/Work PB2421)
+            "Model.PicInfo.ConstructId()",
         ]),
         new(NeutralKind.IdentityKey,
         [
             "Model.DataItem.PointerRestrictionIdentity", "Model.PictureClauseIdentity.Key",
-            // runtime-body names the bound layer's carrier prediction keys its sets on, never emitted (kb/Work PB5891 review R5-2)
-            "Bound.FunctionValueLane.NativeSdidiBodies", "Bound.FunctionValueLane.NativeSdidiBodiesWithExactResult",
-            "Bound.FunctionValueLane.NativeSdidiBodiesWithWholeResult", "Bound.FunctionValueLane.Selections",
-            "Model.IntrinsicCarrierFacts.RuntimeMethod",
             // the corresponding external data item an external file's clauses name, compared across describers (kb/Work PB2418)
             // a value whose parts stay apart (kb/Work PB5888 review R1-1): the external record's externalized name, the item's own
             // name, the selected occurrence, and the length-prefixed Key the run-time descriptor carries
             "Model.DataItem.ExternalizedRecordName()", "Model.ExternalDataItemIdentity.Record", "Model.ExternalDataItemIdentity.Item",
+            // ... and the one ISO §2023:13.18.22.4 GR5 reading both that name and an FD's ExternalName are formed by (kb/Work PB2724)
+            "Model.ExternalClauseName.Of()",
             "Model.ExternalDataItemIdentity.Occurrence", "Model.ExternalDataItemIdentity.Key",
             // the run-unit storage an external record lies in, the Record part of that identity: an FD IS EXTERNAL file's
             // record-area cell, keyed FD::<file> for every describer of the file (kb/Work PB3212)

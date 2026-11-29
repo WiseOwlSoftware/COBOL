@@ -3,11 +3,11 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -59,7 +59,7 @@ public sealed record LinkageFormal(DataItem Item, int Position, string CarrierFi
 /// renders <c>private ref string {BackingClrName} =&gt; ref ExternalStore.Cell({ExternalName}, «seed»).Ref;</c>
 /// and every reference windows it through the Tier-B view machinery. <see cref="Record"/> carries the record's own
 /// DataItem, which is ALL the emitter needs: the seed is composed by the ONE Tier-B seeder
-/// (<c>GroupImageCodec.ImageInitOf</c>), with VALUEs suppressed for a plain external item — whose VALUE takes
+/// (<c>ImageInitializer.ImageInitOf</c>), with VALUEs suppressed for a plain external item — whose VALUE takes
 /// effect only during INITIALIZE, not at initial state (§2023:13.18.63.4 GR4a) — and honoured for a CONSTANT RECORD,
 /// which §2023:11.9.10.4 GR7 DOES initialize at initial state (the one external exception: external WS items are not
 /// initialized at initial state "except for those with the CONSTANT RECORD clause"). ⛔ There is no precomputed
@@ -326,8 +326,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// <summary>The item whose emitted member a reference to <paramref name="item"/> renders: itself, except a Tier-A
     /// (Alias) REDEFINES view, which owns no member and reads its canonical's (ISO §2023:13.18.44.4 GR1 — one storage
     /// area; the one rule <c>PlaceBuilder.PlaceForItem</c> applies to every reference).</summary>
-    private static DataItem AnchorOf(DataItem item) =>
-        item.Class is { Tier: RedefinesTier.Alias } cls && !item.IsCanonical ? cls.Canonical : item;
+    private static DataItem AnchorOf(DataItem item) => item.AliasCanonical ?? item;
 
 
     /// <summary>⛔ EVERY C# MEMBER NAME THIS UNIT'S GLOBAL ROOT <paramref name="g"/> OCCUPIES IN A CONTAINED UNIT'S
@@ -635,10 +634,11 @@ internal sealed class LinkageBinder(DataBinder data)
                 + $"{item.Class?.RejectReason ?? "unsupported leaf"} — recognized but not yet implemented");
             return;
         }
-        // ISO §2023:13.18.22.4 GR5, THE ONE PLACE ITS TWO SENTENCES ARE APPLIED (kb/Work PB511): the cell key is
-        // literal-1 when the entry's EXTERNAL clause writes `AS literal-1`, and the record's own data-name
-        // otherwise. `externalName` overrides both — it is the FD-record case, whose key is the FILE
-        // connector's externalized name (GR4b/GR5's first alternative), already resolved at the FD entry.
+        // ISO §2023:13.18.22.4 GR5 (kb/Work PB511): the cell key is literal-1 when the entry's EXTERNAL clause writes
+        // `AS literal-1`, and the record's own data-name otherwise — DataItem.ExternalizedRecordName, which asks the ONE
+        // reading of GR5 (ExternalClauseName.Of; kb/Work PB2724). `externalName` overrides both — it is the
+        // FD-record case, whose key is the FILE connector's externalized name (GR4b/GR5's first alternative), already
+        // resolved at the FD entry by the same reading.
         _externalBackings.Add(new CallExternalBacking(
             cls.BackingClrName, cls.BackingCellClrName,
             externalName ?? item.ExternalizedRecordName(),

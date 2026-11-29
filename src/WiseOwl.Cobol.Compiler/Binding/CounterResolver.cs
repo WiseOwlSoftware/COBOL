@@ -4,18 +4,17 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
-
-using WiseOwl.Cobol.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
 
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// ⛔ <b>THE REPORT SECTION'S COUNTERS AS REFERENCE OPERANDS</b> (DESIGN-architecture-review §8.3 (4), kb/Work PB2299): the
@@ -61,7 +60,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         var written = ReferenceResolver.ReadWritten(dref);
         string name = dref.cobolWord().GetText();
         // §2023:8.4.3.3.3 SR3 — the count screen every identifier entry runs (ScreenRefModCount), asked of the counter too.
-        if (!refs.RefMods.ScreenRefModCount(dref, written, name)) return RefResolution.Refused(WrittenSource.Of(dref));
+        if (!refs.RefMods.ScreenRefModCount(written.RefModCount, dref, name)) return RefResolution.Refused(WrittenSource.Of(dref));
         if (refs.Subscripts.ReadSubscripts(dref, family.Register, written.SubscriptGroup, out var indexExprs) is { } refusal)
             return refusal;
         var counter = SumCounterPlace(rep, family, indexExprs);
@@ -123,7 +122,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // resolution carries on; otherwise the name IS a sum counter and the ordinary resolver would only say
             // "not defined", so name the real rule (§2023:8.4.2.2.2 / §2023:8.4.2.2.3 SR4).
             if (data.Symbols.IdentifyDataName(written, report: false).Single is not null) return null;
-            if (report && refs.Diagnosed.Add(dref))
+            if (report && refs.ReportOnce(dref))
                 data.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"'{WrittenSource.Of(dref)}': '{name}' is a sum counter "
                     + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5")}), "
                     + "but none is subordinate to the qualifiers written — a sum counter is "
@@ -160,7 +159,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             .Where(item => data.State.Forest.DeclaringDepth(item) == counterDepth).Count;
         if (sameSpelling > 1)
         {
-            if (report && refs.Diagnosed.Add(dref))
+            if (report && refs.ReportOnce(dref))
             {
                 int ordinary = sameSpelling - matches.Count;
                 data.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"'{WrittenSource.Of(dref)}': the reference is ambiguous — "
@@ -203,7 +202,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
             // Two causes, two messages (kb/Work PB5906): a qualifier this program cannot see is a question of the name's
             // scope, never of a LINAGE clause the file may well have.
             // The file-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
-            if (data.Symbols.Identify(q, NameClass.File, report: true, NameReach.Qualifier) is not { Symbol: FileModel named })
+            if (data.Symbols.IdentifyFile(q, report: true, NameReach.Qualifier) is not { } named)
                 data.Edition.Error(DiagnosticCatalog.FileKeyClauseRule, $"LINAGE-COUNTER OF '{q.GetText()}': '{q.GetText()}' "
                     + "names no file this program can reference — a file-name declared in another program is referenced here "
                     + "only when it is global, its file description entry specifying the GLOBAL clause ("
@@ -269,10 +268,16 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         if (dref.cobolWord() is { } q)   // qualified: COUNTER OF/IN report-name
         {
             // The report-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
-            if (data.Symbols.Identify(q, NameClass.Report, report: true, NameReach.Qualifier)?.Symbol is ReportModel named) return named;
-            data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': the qualifier shall name a report "
-                + $"description entry — a counter of a DIFFERENT report is referenced \"qualified explicitly by the report-name "
-                + $"associated with the different report\" ({EditionInfo.Designated(CounterQualificationRule(reg))}"
+            if (data.Symbols.IdentifyReport(q, report: true, NameReach.Qualifier) is { } named) return named;
+            // The qualifier names no report this program can see: a report-name declared in another program is referenced here
+            // only when it is global, its report description entry specifying the GLOBAL clause, so the fault is the name's
+            // scope and not a qualifier that fails to name a report description entry (kb/Work PB5916, the file twin of PB5906 in LinageFileOf).
+            data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': '{q.GetText()}' "
+                + "names no report this program can reference — a report-name declared in another program is referenced here "
+                + "only when it is global, its report description entry specifying the GLOBAL clause ("
+                + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.2", y2002: "§2002:8.4.5.1.1", y2014: "§2014:8.4.5.1.1")
+                + "); a counter of a DIFFERENT report is referenced \"qualified explicitly by the report-name associated with the "
+                + $"different report\" ({EditionInfo.Designated(CounterQualificationRule(reg))}"
                 + data.Edition.Edition.Cite("", "; the qualification requirements for the counters are those of §2023:8.4.2.2, §2023:8.4.3.15.3 SR2")
                 + ")");
             return null;

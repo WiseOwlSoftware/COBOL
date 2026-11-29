@@ -105,7 +105,7 @@ New file `Binding/Model/StorageForm.cs`. A sealed abstract record with one case 
 **value classification** (no C# strings, no emit logic) — the emitter interprets it.
 
 ```csharp
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// The canonical storage representation of an elementary item or table element (DESIGN §3/§4/§14.4).
 /// Computed ONCE by StorageFormPass; init-only on DataItem. Closed set — a new representation is a new case,
@@ -313,6 +313,10 @@ build; there was a predicate that stopped short.
 
 - Tier classification produces `StorageForm` for each member: Tier-A view → the canonical's form; Tier-B view →
   `TierBWindow`; Tier-D → a rejection diagnostic (no form emitted).
+- **The Tier-A view rule has one home** (kb/Work PB6141): `DataItem.AliasCanonical` (the canonical a Tier-A view
+  forwards to, else null), `DataItem.IsAliasView`, and for the canonical's side `DataItem.IsPlainMember` (no class,
+  or a Tier-A canonical: reached as a typed member by its own name). The binder, the model and the emitter ask these;
+  no other compiler file names `RedefinesTier.Alias` (`AliasViewRuleDriftTests`).
 - **Tier A means ONE FIELD SERVES EVERY MEMBER, so the members must agree on the UNIT** (kb/Work PB203). The arm
   compared CLR carrier type and `ImageWidth`, and neither says what the field HOLDS: a `USAGE BIT` leaf's carrier
   is its PICTURE 1(n) boolean positions while its `ImageWidth` is the `ceil(n/8)` bytes it occupies, so
@@ -329,15 +333,15 @@ build; there was a predicate that stopped short.
 - **A class under a group VALUE is seeded from the group's AREA, whatever tier it is and wherever it is rooted**
   (kb/Work PB5851; §2023:13.18.63.4 GR5, §1985:VI.5.15.6 GR3). The area of a group VALUE governs every physical field
   below it: a class rooted AT the VALUE group is seeded by the image lane from the group's own area
-  (`GroupImageCodec.ImageInitOf` → `GroupValueSlicer.AreaOf`), and a class rooted at a MEMBER takes the slice of the
-  area over that member from the ONE positional walk (`GroupValueSlicer.ComposedInit` → `SliceInit`/`SliceBitInit` →
+  (`ImageInitializer.ImageInitOf` → `GroupValueSlicer.AreaOf`), and a class rooted at a MEMBER takes the slice of the
+  area over that member from the ONE positional walk (`FieldInitializer.ComposedInit` → `SliceInit`/`SliceBitInit` →
   `MemberFromSlice`): a Tier-A canonical's typed field decodes its slice like any typed member, a Tier-B canonical's
-  backing is seeded from it by `GroupImageCodec.BackingSeedOver`, and every redefiner takes no slice (it overlays
+  backing is seeded from it by `ImageInitializer.BackingSeedOver`, and every redefiner takes no slice (it overlays
   its target's positions, §2023:13.18.44.4 GR1). The walk is TOTAL when an area exists — a member it cannot place
   is an internal error naming it, never the member's own default — because the earlier gate ("distribute only a
   subtree with no shared-storage member") sent every other subtree to the member-wise default and lost the whole
   VALUE to one REDEFINES pair anywhere under the group. A NATIONAL group's area is stored in a byte-addressed
-  backing as two bytes per position (`GroupImageCodec.AreaImageOf`, D-N1), as its leaves' are.
+  backing as two bytes per position (`ImageInitializer.AreaImageOf`, D-N1), as its leaves' are.
   `GroupValueAreaStorageFormDriftTests` plants a group VALUE over each storage form (typed members, each stored
   tier rooted at a member in each unit, rooted at the group, a level down, a table, LOCAL-STORAGE) and asks the
   binder that each case builds the class it names.

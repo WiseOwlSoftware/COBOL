@@ -1,26 +1,25 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Expressions;
 
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using ReportEntryLocation = WiseOwl.Cobol.Binding.DataBinder.ReportEntryLocation;
+using ReportEntryLocation = WiseOwl.Cobol.Compiler.Binding.DataBinder.ReportEntryLocation;
 using ReportNextGroup = WiseOwl.Cobol.Runtime.IO.ReportNextGroup;
 using ReportNextGroupKind = WiseOwl.Cobol.Runtime.IO.ReportNextGroupKind;
 using ReportLineKind = WiseOwl.Cobol.Runtime.IO.ReportLineKind;
 using ReportLinePlacement = WiseOwl.Cobol.Runtime.IO.ReportLinePlacement;
 using ReportPageRegions = WiseOwl.Cobol.Runtime.IO.ReportPageRegions;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Symbols;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// The REPORT SECTION's binder (ISO/IEC 1989:2023 §2023:13.8 report section / §2023:13.14 report description / §2023:13.15 report group
@@ -129,7 +128,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         // repeat (COBOL2423 — the grammar's `reportDescriptionClause*` admits both).
         var rdClauses = rd.reportDescriptionClause();
         string rdWhere = $"RD '{model.Name}'";
-        UnrepeatedElements.AtMostOnce(Edition, rdClauses.Count(c => c.reportGlobalClause() is not null), rdWhere,
+        UnrepeatedElements.AtMostOnce(Edition, rdClauses.Count(c => c.globalClause() is not null), rdWhere,
             "the GLOBAL clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2"));
         UnrepeatedElements.AtMostOnce(Edition, rdClauses.Count(c => c.reportCodeClause() is not null), rdWhere,
             "the CODE clause", Edition.Edition.CiteRule("§1985:XIII.3.5.2", "§2023:13.14.2"));
@@ -142,7 +141,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             // §2023:13.18.27.3 SR1e) — the report-name is a global name. The containment half (visibility in contained
             // programs, §2023:13.18.27.4 GR1/GR2, and the declarative a contained GENERATE selects, §2023:14.9.49.4 GR4) is
             // BinderDriver's inheritance walk and the emitter's GR4 selector (kb/Work PB369).
-            if (clause.reportGlobalClause() is not null)
+            if (clause.globalClause() is not null)
                 model.IsGlobal = true;
             else if (clause.reportCodeClause() is { } code)
             {
@@ -622,7 +621,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         // "refers to the category unless class is specifically indicated"), so it asks the ONE category reader every
         // rule so worded asks (ASSIGN USING, FILE STATUS, the record keys) — never the class lattice, whose
         // alphanumeric answer for a strongly-typed group is §2023:15.3 AR2's reading of a function ARGUMENT (kb/Work PB3355).
-        string? why = !codeRefMod && !ItemCategory.IsAlphanumeric(item)
+        string? why = !codeRefMod && !ItemCategory.IsAlphanumeric(item, Edition.Edition)
                 ? $"is not an alphanumeric data item (it is {ItemCategory.Face(item)})"
             : codeRefMod && (codeSfx.RefMods > 1 || codeSfx.NonLiteral || codeSfx.BeyondHostLimit || codeSfx.Start is null)
                 ? "is reference-modified with a leftmost-position or length that is not a single integer literal, so the "
@@ -1232,10 +1231,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     ? $"{ReportGroupTypeWords(g.Kind)} for control '{model.Controls[g.ControlLevel].Display}' ("
                         + $"'{first[(g.Kind, g.ControlLevel)].Name ?? "FILLER"}' is the first); at most one CONTROL HEADING and at "
                         + "most one CONTROL FOOTING may be defined for each control data item or FINAL of the CONTROL clause ("
-                        + Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR4", "§2023:13.18.57.3 SR14") + ")"
+                        + Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR4", "§2023:13.18.57.3 SR14", "§2002:13.16.55.2 SR14", "§2014:13.18.57.2 SR14") + ")"
                     : $"{ReportGroupTypeWords(g.Kind)} ('{first[(g.Kind, -1)].Name ?? "FILLER"}' is the first); REPORT HEADING, "
                         + "PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once in any given report "
-                        + $"description ({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR2", "§2023:13.18.57.3 SR13")})"));
+                        + $"description ({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR2", "§2023:13.18.57.3 SR13", "§2002:13.16.55.2 SR13", "§2014:13.18.57.2 SR13")})"));
         }
         if (model.Groups.Count > 0 && !model.Groups.Exists(g => g.Kind is ReportGroupKindModel.Detail
                 or ReportGroupKindModel.ControlHeading or ReportGroupKindModel.ControlFooting))
@@ -1243,7 +1242,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             using var at = Edition.At(model.Groups[0].Entry);
             Edition.Error(DiagnosticCatalog.ReportGroupSetRule, $"RD '{model.Name}' describes no body group: each report "
                 + "description shall include at least one body group, a DETAIL, CONTROL HEADING or CONTROL FOOTING group "
-                + $"({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR7", "§2023:13.18.57.3 SR15")})");
+                + $"({Edition.Edition.CiteRule("§1985:XIII.3.20.3 SR7", "§2023:13.18.57.3 SR15", "§2002:13.16.55.2 SR15", "§2014:13.18.57.2 SR15")})");
         }
     }
 
@@ -2607,6 +2606,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 // The line's PRESENT WHEN chain: every ancestor condition + this entry's own (§2023:13.18.41.4 GR2b).
                 foreach (var (_, c, _, _) in chain) if (c is not null) opened.PresentWhenCtxs.Add(c);
                 if (ownCond is not null) opened.PresentWhenCtxs.Add(ownCond);
+                opened.PresentCounters = PresentCountersOf(opened.PresentWhenCtxs, VaryingUsesOf(ge, 0, st));
                 // §2023:13.18.38.4 GR13 on the VERTICAL axis: a repetition the DEPENDING count excludes has no line.
                 opened.RepetitionGuards.AddRange(st.GuardsHere());
                 st.LineChainDepth = chain.Count + 1;   // this entry's frame is pushed below
@@ -2634,6 +2634,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                         columns.Count > 0);
                     foreach (var (_, cond, _, _) in chain) if (cond is not null) sum.PresentWhenCtxs.Add(cond);
                     if (ownCond is not null) sum.PresentWhenCtxs.Add(ownCond);
+                    // This counter's occurrence of a multiple COLUMN entry: its own entry's VARYING counter stands at
+                    // occurrence c (§2023:13.18.64.4 GR3), fixed here rather than per placement.
+                    sum.PresentCounters = PresentCountersOf(sum.PresentWhenCtxs,
+                        [.. VaryingUsesOf(ge, columns.Count, st).Select(u => u.PerPlacement ? u with { Ordinal = u.Ordinal + c, PerPlacement = false } : u)]);
                     sum.RepetitionGuards.AddRange(st.GuardsHere());
                     sums.Add(sum);
                     // §2023:13.18.54.4 GR6 — the counter occurrence is what a SUM clause's data-name-1 adds when it names
@@ -2835,6 +2839,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 // replay's ordinal; this entry's own, when it repeats through a multiple COLUMN clause as well, is
                 // counted per placement (the emitter adds the placement index), after the replay ordinal's columns.
                 field.Varyings.AddRange(VaryingUsesOf(ge, columns.Count, st));
+                field.PresentCounters = PresentCountersOf(field.PresentWhenCtxs, field.Varyings);
                 field.RepetitionGuards.AddRange(st.GuardsHere());
                 line.Fields.Add(field);
                 // The entry's occurrences as a rolled total's addends (§2023:13.18.54.4 GR6 — the operand of its SOURCE or
@@ -3052,7 +3057,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
 
     /// <summary>True when <paramref name="tree"/> contains a word terminal spelled <paramref name="word"/>
     /// (case-insensitive) — the VARYING-counter / report-section-name reference scans.</summary>
-    private static bool HasWord(Antlr4.Runtime.Tree.IParseTree tree, string word)
+    internal static bool HasWord(Antlr4.Runtime.Tree.IParseTree tree, string word)
     {
         if (tree is Antlr4.Runtime.Tree.ITerminalNode t)
             return CobolNames.Same(t.GetText(), word);
@@ -3399,7 +3404,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             },
             // Preserve a floating-point-edited / national-edited PICTURE gate for the post-bind GateData report-Sums
             // walk (this PicInfo is otherwise discarded — only Scale is used — so the 0900 would drop; DEVLOG 740).
-            SkeletonGate = pic is null ? null : WiseOwl.Cobol.Validation.VersionConformancePass.PictureConstructId(pic),
+            SkeletonGate = pic?.ConstructId(),
             SkeletonWhere = sumWhere,
         };
         st.SumFamilies[ge] = family;
@@ -3466,6 +3471,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             if (ownCond is not null) occurrence.PresentWhenCtxs.Add(ownCond);
             occurrence.RepetitionGuards.AddRange(st.GuardsHere());
             occurrence.Varyings.AddRange(varyings);
+            occurrence.PresentCounters = PresentCountersOf(occurrence.PresentWhenCtxs, varyings);
             occurrence.VaryingDependent = occurrence.Source switch
             {
                 FieldReferenceSource rs => varyings.Any(u => HasWord(rs.Ref, u.Counter.Name)),
@@ -3476,6 +3482,13 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             model.ItemOccurrences.Add(occurrence);
         }
     }
+
+    /// <summary>The uses a PRESENT WHEN chain needs declared when it is evaluated (<see cref="ReportLineModel.PresentCounters"/>):
+    /// all of <paramref name="inScope"/> when some condition of <paramref name="chain"/> names one of their counters, else none —
+    /// a chain that names no counter is the same at every repetition (§2023:13.18.38.4 GR11), so its probe declares nothing.</summary>
+    private static IReadOnlyList<ReportVaryingUse> PresentCountersOf(IEnumerable<Core.ConditionContext> chain,
+        IReadOnlyList<ReportVaryingUse> inScope) =>
+        inScope.Count > 0 && chain.Any(c => inScope.Any(u => HasWord(c, u.Counter.Name))) ? [.. inScope] : [];
 
     /// <summary>The VARYING counters in scope at entry <paramref name="ge"/> (§2023:13.18.64.3 SR2): its own and every
     /// enclosing entry's, outermost first, each with the occurrence of its declaring entry the placement lies in
@@ -3694,8 +3707,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 using var _ = Edition.At(at);   // each rule is about the report-name as written (kb/Work PB2034)
                 // The REPORT clause's report-name-1 is a reference to a report description entry of the same source element
                 // (§2023:13.18.46.3 SR1), so it identifies an RD of this element's own (NameReach.Own).
-                if (_d.Symbols.Identify(_d.FileControl.WrittenReportName(clauseName), NameClass.Report, report: true, NameReach.Own)?.Symbol
-                    is not ReportModel named)
+                if (_d.Symbols.IdentifyReport(_d.FileControl.WrittenReportName(clauseName), report: true, NameReach.Own)
+                    is not { } named)
                     Edition.Error(DiagnosticCatalog.ReportClauseNameRule, $"file '{file.CobolName}': the REPORT clause names "
                         + $"'{name}', which is not the subject of a report description entry in the report section: each "
                         + $"report-name-1 shall be ({Edition.Edition.CiteRule("§1985:XIII.3.3.3 SR1", "§2023:13.18.46.3 SR1")})");
@@ -3798,7 +3811,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     // error. A zero length is not judged (REF-MOD-ZERO-LENGTH is a per-line directive this data
                     // clause cannot be folded against); the run-time test still owns it.
                     else if (op.RefModStart is { } ctlStart && ctl.Item is { } ctlRmItem
-                             && RefModBinder.LiteralRefModRangeViolation(ctlRmItem, ctlStart, op.RefModLength,
+                             && RefModBinder.FixedPositionCount(ctlRmItem) is { } ctlSize
+                             && RefModBinder.LiteralRefModRangeViolation(ctlSize, ctlStart, op.RefModLength,
                                  omittedLength: op.RefModLength is null, allowZeroLength: true, Edition.Edition) is { } outOfRange)
                         Edition.Error(DiagnosticCatalog.RefModLiteralOutOfRange,
                             $"RD '{model.Name}': CONTROL operand '{op}': {outOfRange}");
@@ -3882,6 +3896,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 {
                     foreach (var addend in term.Addends) ResolveSumAddend(addend, term, sum, model);
                     foreach (var det in term.Upon) ResolveUponDetail(det, model);
+                    RecordUponTriggers(term, model);
                 }
                 // A SUM entry with no printable item still carries its occurrence's DEPENDING tests (§2023:13.18.54.4
                 // GR10 — the reset of an absent occurrence is suppressed), so its specs resolve here too; the
@@ -4539,7 +4554,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR2) — only a detail is the operand of a GENERATE statement (§1985:XIII.4.3.3 SR1), "
                     + "which is the event the UPON phrase selects subtotalling on (§1985:XIII.3.19.4 GR8).",
                     "§2023:13.18.54.3 SR7) — only a detail is the operand of a GENERATE statement (§2023:14.9.16.3 SR1), "
-                    + "which is the event §2023:13.18.54.4 GR7 c) 2) accumulates on."));
+                    + "which is the event §2023:13.18.54.4 GR7c.2 accumulates on."));
             return;
         }
         if (!DialectBehaviors.IsActive(DialectBehavior.SumUponSameReport, Edition.DialectLevel) && !ReferenceEquals(owner, model))
@@ -4555,6 +4570,16 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         // the owner travels with the operand (kb/Work PB1294).
         det.Detail = group;
         det.Owner = owner;
+    }
+
+    /// <summary>A SUM term whose UPON phrase names a detail of ANOTHER report is evaluated by a GENERATE of that detail
+    /// (§2023:13.18.54.4 GR7c.2), so the report that owns the detail records the term: its presentation evaluates the term's
+    /// operands (<see cref="ReportModel.UponTriggeredTerms"/>, kb/Work PB6349). Asked once every UPON operand of the term has resolved.</summary>
+    private static void RecordUponTriggers(ReportSumTerm term, ReportModel model)
+    {
+        foreach (var det in term.Upon)
+            if (det.Owner is { } owner && !ReferenceEquals(owner, model) && !owner.UponTriggeredTerms.Contains(term))
+                owner.UponTriggeredTerms.Add(term);
     }
 
     /// <summary>A report group's TYPE in the standard's own words, for a diagnostic (ISO §2023:13.18.57.2).</summary>
@@ -4931,7 +4956,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             // range, and the slice is laid out as the prior control's own description — the limit a written
             // integer-n that sizes or positions something meets (COBOL2427), never a saturated bound allocated.
             Edition.Error(DiagnosticCatalog.IntegerOperandBeyondLimit,
-                WiseOwl.Cobol.Validation.IntegerOperandRules.BeyondLimitMessage(where,
+                WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage(where,
                     $"the reference-modification of '{WrittenSource.Of(dref)}', a leftmost-position or length that", Edition.DialectLevel));
         return new ReportControlRef(operand, subscripts, sfx.Start, sfx.Length, subscriptRefused);
     }

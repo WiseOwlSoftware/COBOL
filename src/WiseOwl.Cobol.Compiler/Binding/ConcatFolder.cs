@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -72,7 +72,38 @@ internal static class ConcatFolder
             PicCategory.Boolean => "B\"" + Value + "\"",
             _ => "\"" + Value.Replace("\"", "\"\"") + "\"",
         };
+
+        /// <summary>The quoted literal <paramref name="literal"/> as itself folded: its class and its value.</summary>
+        public static Folded Of(QuotedLiteral literal) => new(CategoryOf(literal.Class), literal.Value);
     }
+
+    /// <summary>The category a literal of class <paramref name="cls"/> has: a literal's class and category are one
+    /// (§2023:8.3.3.2.1, §2023:8.3.3.4.1, §2023:8.3.3.5.1).</summary>
+    public static PicCategory CategoryOf(LiteralClass cls) => cls switch
+    {
+        LiteralClass.National => PicCategory.National,
+        LiteralClass.Boolean => PicCategory.Boolean,
+        _ => PicCategory.Alphanumeric,
+    };
+
+    /// <summary>The figurative <c>ALL literal-1</c> (§2023:8.3.3.6 Format 6) from the literal's RAW source text (kb/Work
+    /// PB71): the value through <see cref="CobolLiteral.Decode"/>, the category through the ONE literal-class classifier
+    /// (<see cref="CobolLiteral.ClassOf"/>) and <see cref="CategoryOf"/>. Every producer of an ALL literal from raw
+    /// text (INITIALIZE REPLACING) builds through this, so a national or boolean literal-1 keeps its category
+    /// everywhere; the raw text is already ONE literal (the VALUE reader folds a concatenated or constant-name literal-1
+    /// first, <c>DataBinder.RawValueOperandText</c>). The figurative-constant binder builds from the parse tree through
+    /// the <see cref="Folded"/> overload. Both live here, beside the fold, so the bound node names no binding type
+    /// (kb/Work PB2419).</summary>
+    public static BoundAllLiteral AllLiteral(string rawLiteral) =>
+        new(CobolLiteral.Decode(rawLiteral))
+        {
+            Category = CobolLiteral.ClassOf(rawLiteral) is { } cls ? CategoryOf(cls) : PicCategory.Alphanumeric,
+        };
+
+    /// <summary>The ALL figurative over a literal-1 already folded by <see cref="FoldAllLiteral"/>: the fold's class and
+    /// decoded value as they are (a concatenated literal-1's class is the pairwise §2023:8.8.3.3 GR1 fold, never its first
+    /// operand's prefix).</summary>
+    public static BoundAllLiteral AllLiteral(Folded literal1) => new(literal1.Value) { Category = literal1.Category };
 
     /// <summary>The class of the concatenation expression (§2023:8.8.3.3 GR1, folded pairwise) — DIAGNOSTIC-FREE, for
     /// routing predicates that must classify without double-reporting (e.g. the boolean-channel discriminator
@@ -121,14 +152,9 @@ internal static class ConcatFolder
                     ReportZeroLength(Spelling(fig), report);
                 return folded;
             }
-            string token = al.GetText();
-            if (CobolLiteral.IsZeroLength(token)) ReportZeroLength(Spelling(fig), report);
-            return new Folded(CobolLiteral.ClassOf(token) switch
-            {
-                LiteralClass.National => PicCategory.National,
-                LiteralClass.Boolean => PicCategory.Boolean,
-                _ => PicCategory.Alphanumeric,   // X"…" is the alphanumeric literal's Format 2 (hexadecimal-alphanumeric, §2023:8.3.3.2.2)
-            }, CobolLiteral.Decode(token));
+            var literal1 = QuotedLiteral.Of(al.quotedLiteral());
+            if (CobolLiteral.IsZeroLength(literal1.Written)) ReportZeroLength(Spelling(fig), report);
+            return Folded.Of(literal1);
         }
         if (fig.ALL() is null || fig.cobolWord() is not { } written || env.Constant(written) is not { } k) return null;
         string word = written.GetText();
@@ -287,11 +313,15 @@ internal static class ConcatFolder
     /// that is no literal, a numeric constant-name, a symbolic-character SR11 forbids here).</summary>
     private static Term Classify(Core.ConcatOperandContext op, LiteralEnvironment env, EditionContext? report)
     {
-        if (op.STRINGLIT() is { } s) return Term.Literal(PicCategory.Alphanumeric, CobolLiteral.Decode(s.GetText()), $"alphanumeric literal {s.GetText()}");
-        // X"…" is the hexadecimal FORMAT of the alphanumeric literal (§2023:8.3.3.2) — class alphanumeric.
-        if (op.HEXLIT() is { } x) return Term.Literal(PicCategory.Alphanumeric, CobolLiteral.DecodeHex(x.GetText()), $"alphanumeric (hexadecimal) literal {x.GetText()}");
-        if (op.NATLIT() is { } n) return Term.Literal(PicCategory.National, CobolLiteral.Decode(n.GetText()), $"national literal {n.GetText()}");
-        if (op.BOOLLIT() is { } b) return Term.Literal(PicCategory.Boolean, CobolLiteral.Decode(b.GetText()), $"boolean literal {b.GetText()}");
+        if (op.quotedLiteral() is { } q)
+        {
+            // X"…" is the hexadecimal FORMAT of the alphanumeric literal (§2023:8.3.3.2.1) — class alphanumeric; the message
+            // names that format apart.
+            var literal = QuotedLiteral.Of(q);
+            var cls = CategoryOf(literal.Class);
+            string format = cls is PicCategory.Alphanumeric && literal.Hexadecimal ? " (hexadecimal)" : "";
+            return Term.Literal(cls, literal.Value, $"{Name(cls)}{format} literal {literal.Written}");
+        }
         if (op.figurativeConstant() is { } fig)
         {
             // §2023:8.8.3.2 SR1 second sentence: neither operand shall be a figurative constant that begins with the
