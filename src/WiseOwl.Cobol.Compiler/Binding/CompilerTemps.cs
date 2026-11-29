@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The compiler-synthesized TEMPORARY items of one <see cref="DataBinder"/> (docs/rearchitecture/DESIGN-architecture-review.md §8.3
@@ -31,7 +31,7 @@ internal sealed class CompilerTemps(DataBinder data)
     internal DataItem ForInvocation(DataItem model, string method) =>
         Create(model, "__INV-TEMP-", "__inv", method);
 
-    /// <summary>The §2002:8.4.2.4.2 temporary of an inline invocation of the standard class BASE's New or FactoryObject
+    /// <summary>The §2002:8.4.2.4.3 GR1 temporary of an inline invocation of the standard class BASE's New or FactoryObject
     /// below the 2014 ACTIVE-CLASS ban (kb/Work PB5598): described <paramref name="result"/>, the class view the method's
     /// ACTIVE-CLASS returning item stands for, since that item has no description of its own to clone.</summary>
     internal DataItem ForInvocationObject(ObjectRefDescriptor result) =>
@@ -45,7 +45,7 @@ internal sealed class CompilerTemps(DataBinder data)
 
     /// <summary>Synthesize the temporary SELF references when it is written as an operand (kb/Work PB1425): §2023:8.4.3.8.3
     /// SR7 makes SELF class object and category object reference, not universal, and §2023:8.4.3.8.4 GR1 the object the
-    /// method was invoked on — the description ACTIVE-CLASS spells (§2023:13.18.60.4 GR22 e)), FACTORY OF in a factory
+    /// method was invoked on — the description ACTIVE-CLASS spells (§2023:13.18.60.4 GR22e), FACTORY OF in a factory
     /// method.</summary>
     internal DataItem ForSelf(string containingClass, bool factory) =>
         ForObjectReference(ObjectRefDescriptor.ActiveClass(containingClass, factory), "__SELF-TEMP-", "__self");

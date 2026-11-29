@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -134,7 +134,7 @@ public sealed class OdoDependingAdmissionDriftTests
     public void EveryRecordedDependingLink_IsAnElementaryIntegerOutsideItsTable(string shape, string ws, string[] codes)
     {
         var (data, diagnostics) = Bind(ws);
-        foreach (var table in data.Forest.Roots.SelectMany(Subtree).Where(i => i.OccursSpec is { DependingName: not null }))
+        foreach (var table in data.Forest.Roots.SelectMany(Subtree).Where(i => i.OccursSpec is { DependingOperand: not null }))
         {
             if (table.OccursSpec!.Depending is not { } dep) continue;
             Assert.True(dep.IsElementary, $"{shape}: '{table.CobolName}' records the group '{dep.CobolName}'");
@@ -146,7 +146,7 @@ public sealed class OdoDependingAdmissionDriftTests
             .Where(c => c.Length > 0).Distinct().Order().ToArray();
         Assert.Equal(codes.Order().ToArray(), reported);
         if (shape == "legal")
-            Assert.All(data.Forest.Roots.SelectMany(Subtree).Where(i => i.OccursSpec is { DependingName: not null }),
+            Assert.All(data.Forest.Roots.SelectMany(Subtree).Where(i => i.OccursSpec is { DependingOperand: not null }),
                 t => Assert.NotNull(t.OccursSpec!.Depending));
     }
 
@@ -171,7 +171,7 @@ public sealed class OdoDependingAdmissionDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var edition = new EditionContext(2023);

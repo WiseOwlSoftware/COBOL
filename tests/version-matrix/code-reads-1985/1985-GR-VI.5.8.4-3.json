@@ -1,0 +1,67 @@
+{
+ "rule-id": "1985-GR-VI.5.8.4-3",
+ "rule-digest": "5fc253e1a1e6",
+ "read": {
+  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
+  "slice": "1985-218",
+  "sources": {
+   "reader": "cfe4d5c943059164c740b95b8c7610ab3083cbb9e458314248fa3d7317c57a2d",
+   "refuter": "446d7608587e1a37923ce3eb4eed10b4b95d56ffc03c222c898da3bf2ae5103a"
+  },
+  "imported": {
+   "reader": "6e0627d7a34aaad49d3002faaeb0b6eca38993e00fe43a3b3aee6e5558bc4a0b",
+   "refuter": "89869e372919bdcb5da0348778c85988faa86c07980dceba1e2fa7b26ce327fc"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VI.5.8.4-3",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985, a reference to a group holding a format 2 (DEPENDING ON) OCCURS uses only the current-count part of the table when data-name-1 is outside the group (either direction) or when the group is a sending item, and uses the group's maximum length when data-name-1 is inside the group and the group is a receiving item, for every statement that references the group.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#UsesCurrentExtent; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#GroupImageAs; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#SendingImage; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#ReceiveInto; src/WiseOwl.Cobol.Compiler/CodeGen/Roslyn/PlaceRenderer.cs#ReceivingGroupValue; src/WiseOwl.Cobol.Compiler/Binding/Model/OdoModel.cs#WrapGroup; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#WrapIfOdoGroup",
+  "edition-consulted": [],
+  "edition-search": "grep -n 'DialectLevel|Edition' over PlaceRenderer.cs, OdoModel.cs and PlaceBuilder.cs: no hit on the extent path; UsesCurrentExtent is `dir == AccessDir.Sending || !o.DependingInside`, and DependingInside is set by OdoModel.WrapGroup from IsWithin(depending, group), with no edition input",
+  "behaviour-differs-by-edition": "no: the same direction law at every edition, which matches the 1985 text (2023 13.18.38.4 GR8 states the same law)",
+  "witnesses-cover": "part: pb5776 covers STRING into a depending-inside receiver and pb202 covers reference-modified sending/receiving; plain MOVE in each of the four direction/inside cases, comparison, UNSTRING INTO and WRITE FROM/READ INTO are not in the witnesses",
+  "probes": [
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-218/c2_odo_group2.cob",
+    "printed": "A1 [2AB       ] B1 GN=3 B2 [5VWXYZ] C1 [QQxycde] D1 [QQxyc     ] E1 EQ F1 [Z    de] G1 GN=3 G2 [5     ]",
+    "expected": "inside sending: current (A1, E1); inside receiving: maximum 6 (B, G: GN overwritten from the moved data); outside receiving: current 4/5, rest unchanged (C1, F1); outside sending: current (D1)"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-218/c2_odo_more3.cob",
+    "printed": "U1 GN=4 U2 [5WXYZ ] W1 [2AB       ] W2 [3ABC      ]",
+    "expected": "UNSTRING INTO an inside group receives at maximum length (GN becomes 4 from the data); WRITE FROM sends the current extent; READ INTO sends the record at its current extent"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.5.8.4 GR3a",
+    "check": "OK  §1985:VI.5.8.4 GR3a  (5.8.4 General Rules)  the text is in GR3a"
+   },
+   {
+    "cite": "§1985:VI.5.8.4 GR3b",
+    "check": "OK  §1985:VI.5.8.4 GR3b  (5.8.4 General Rules)  the text is in GR3b"
+   }
+  ],
+  "notes": "One direction law (PlaceRenderer.UsesCurrentExtent) is asked by every channel reader and writer of an OdoGroupPlace, which PlaceBuilder wraps around every group operand holding an ODO table. Every probed statement (MOVE both ways inside and outside, IF, UNSTRING INTO, WRITE FROM, READ INTO) matched the 1985 text; the same probe at --std 2023 printed identical lines.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VI.5.8.4-3",
+  "refutation": "UPHELD",
+  "classes": "a,d,f",
+  "evidence": "grep 'DialectLevel|Edition|DialectBehavior' over PlaceRenderer.cs, OdoModel.cs, PlaceBuilder.cs: no hit, so one arm at every edition. Probe r2_odo.cob at --std 85 (runs/r2_odo-001) aimed at what the reader did not try: M1 'MOVE 1 TO NO-OUT GX' (the ODO object outside GX set by an earlier receiver of the same MOVE; §1985:VI.6.19.4 GR2 evaluates identifier-2's length immediately before its move) printed [1  bcde] = GX moved at the new current length 3; N1 nested group RG whose ODO object RN is inside RR but outside RG, RG receiving: [5ZZZcde] = current extent only; N2/N3 RR receiving (object inside): RN=3 from the data, maximum length used; G1/G2 group-to-group, both inside: sender current (3), receiver maximum: JN=2, [5AB   ]; I0 inside sending at current extent [2AB   ]. All as GR3a/GR3b say. cite.py: 'OK  §1985:VI.5.8.4 GR3a  the text is in GR3a'; 'OK  §1985:VI.6.19.4 GR2  the text is in GR2'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

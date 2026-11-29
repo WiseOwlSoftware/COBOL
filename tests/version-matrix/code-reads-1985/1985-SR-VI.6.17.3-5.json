@@ -1,0 +1,61 @@
+{
+ "rule-id": "1985-SR-VI.6.17.3-5",
+ "rule-digest": "e29352c0695e",
+ "read": {
+  "pin": "8c46aa7c8f6382f8332db1227687bf386056688f",
+  "slice": "1985-fin-pb2338",
+  "sources": {
+   "reader": "b2c39fa705c170441fdc1cdc1b6c21a67fd75d5e38ad7a879446af685731dd5f",
+   "refuter": "28fa6114e1ee2cde79509228600dd4c1c2a9f2d8e8a21247d6f4d3e2d88bc52b"
+  },
+  "imported": {
+   "reader": "638820108816333f8d0fa61f627c0124f1f1bc4d3b5786247719ddaa94dc0b8b",
+   "refuter": "78791820688fde4c5bc4e0dd5611379fec3c409c9ca5fca58a7252765fa09edf"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VI.6.17.3-5",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 an index data item may be neither identifier-1 nor identifier-2 of INITIALIZE: either is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#BindInitializeTarget; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPlace; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#CheckReplacingMoveValidity; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#SenderClassRefusal; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ElementaryAction",
+  "edition-consulted": [],
+  "edition-search": "grep Edition|Year in InitializeBinder.cs#BindInitializeTarget and MoveTable16.cs#SenderClassRefusal: only the citation",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb416_initialize_operand_screens_85 covers identifier-1; an index data item inside a group (GR3) and an index-name sender are probes",
+  "probes": [
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_05bb8d55-c0a-8/runs/inineg-001/inineg.cob",
+    "printed": "COBOL2030 at 24 (INITIALIZE IX, identifier-1 an index data item, §1985:VI.6.17.3 SR5); COBOL2031 at 25 (REPLACING NUMERIC DATA BY IX, a MOVE operand of class index)",
+    "expected": "both refused"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.17.3 SR5",
+    "check": "OK  §1985:VI.6.17.3 SR5  (║6.17.3 Syntax Rules║)  the text is in SR5"
+   },
+   {
+    "cite": "§1985:VI.6.19.3 SR4",
+    "check": "OK  §1985:VI.6.19.3 SR4  (6.19.3 Syntax Rules)  the text is in SR4"
+   }
+  ],
+  "notes": "Re-read after kb/Work PB2344: identifier-1 is screened in InitializeBinder.BindInitializeTarget (class index of the place), identifier-2 in ReplacingPhraseBinder.CheckReplacingMoveValidity through MoveTable16.SenderClassRefusal, the class reader MOVE asks; ElementaryAction skips an index item subordinate to a group (GR3).",
+  "seeded": false,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VI.6.17.3-5",
+  "refutation": "UPHELD",
+  "classes": "c,d",
+  "evidence": "rfinineg-001: INITIALIZE GIX (1), a subscripted index data item, draws COBOL2030 (§1985:VI.6.17.3 SR5), and REPLACING NUMERIC DATA BY IDX, an index-name, draws COBOL2031 (class index). rfini-001 H6: INITIALIZE G over a group holding an index data item compiles and runs, the item unaffected: 'OK  §1985:VI.6.17.4 GR3  (║6.17.4 General Rules║)  the text is in GR3'; SR5 is about an operand, not a subordinate item.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

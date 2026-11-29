@@ -13,7 +13,7 @@ choice to the implementor, the conformance statement ([docs/conformance/](docs/c
 
 | Tool | Version | Why |
 |---|---|---|
-| .NET SDK | 10.0.100 or a later 10.0 release (`global.json`) | builds the solution; runs compiled programs |
+| .NET SDK | 11.0.100 or a later 11.0 release (`global.json`) | builds the solution; runs compiled programs |
 | PowerShell | 7 or later (`pwsh`) | the build regenerates the ANTLR parser through a PowerShell step; the gate scripts |
 | Java | 21 or later | runs the checked-in ANTLR 4.13.2 jar when a grammar changes |
 | Python | 3.14 or later | the gate driver, the specification tools, the work register |
@@ -36,7 +36,7 @@ keeps a merge from reporting conflicts that are only line endings. The first bui
 grammars under `src/WiseOwl.Cobol.Frontend`, so it takes a few minutes; later builds regenerate it only when a grammar
 changes.
 
-The build leaves the compiler at `src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol` (`cobol.exe` on Windows). Build the
+The build leaves the compiler at `src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol` (`cobol.exe` on Windows). Build the
 whole solution, not one project: the tests run against the compiler the solution build produced.
 
 ## Compile and run a program
@@ -82,7 +82,8 @@ The options you will use most:
 
 `cobol --help` lists them all. `cobol check-batch manifest.tsv` parses, edition-checks and binds many sources in one
 process without emitting code; the manifest is a tab-separated file of `source`, `std`, `nist-name` and `permissive`
-fields, one entry per line. The user manual, in [docs/manual](docs/manual/index.md), covers installing the compiler,
+fields, one entry per line. `cobol points-batch` prints the parse nodes of many sources, the conformance suite's
+coverage measure. The user manual, in [docs/manual](docs/manual/index.md), covers installing the compiler,
 every option, the editions, .NET interoperability and migration from other COBOL compilers.
 
 ## Run the tests
@@ -124,9 +125,9 @@ The test populations:
 
 Two more projects in the solution measure rather than test. `tests/WiseOwl.Cobol.ArchOracle` runs the architecture
 review's behavior-neutrality oracle outside xunit: `scripts/arch/capture_oracle.py` captures the C# and the diagnostics
-of every compile the file-driven suites perform, and `scripts/arch/compare_oracle.py` compares a tree's capture with
-one it makes on demand of the tree's own base commit, so a restructuring proves it changed no behavior and nothing is
-committed. `tests/WiseOwl.Cobol.Benchmarks` is the BenchmarkDotNet harness behind `scripts/arch/perf_baseline.py`, the
+of every compile the file-driven suites perform (with `--parse`, their token streams and parse-tree shapes, the oracle
+of a grammar change), and `scripts/arch/compare_oracle.py` compares a tree's capture with one it makes on demand of the
+tree's own base commit, so a restructuring proves it changed no behavior and nothing is committed. `tests/WiseOwl.Cobol.Benchmarks` is the BenchmarkDotNet harness behind `scripts/arch/perf_baseline.py`, the
 recorded performance baseline. No test asserts a time.
 
 ## Find your way around
@@ -137,6 +138,7 @@ src/
   WiseOwl.Cobol.Frontend/            reference format, COPY and REPLACE, directives, the ANTLR grammars and parser
   WiseOwl.Cobol.Compiler/            binder, bound tree, C# emitter, Roslyn backend
   WiseOwl.Cobol.Compiler.SourceGen/  the source generator for the bound-tree visitor
+  WiseOwl.Cobol.Analyzers/           the build's own Roslyn analyzers, run over every src project (one decider of a message's words by edition)
   WiseOwl.Cobol.Editions/            the construct registry and per-edition gating
   WiseOwl.Cobol.Runtime/             the library every compiled program runs on
 tests/                               the populations above
@@ -185,7 +187,7 @@ COBOL source
 Every normative rule of ISO/IEC 1989:2023 is a row of the traceability inventory,
 `tests/version-matrix/inventory/` (one JSON file per row), and a row closes only when a test derived from the standard proves
 the compiler conforms. The open rows are the project's one progress number, and the checkout computes it:
-`pwsh scripts/session-probe.ps1` prints the rows, the open rows and the corpus sizes for the commit you are on, and
+`python scripts/session_probe.py` prints the rows, the open rows and the corpus sizes for the commit you are on, and
 the gate's verdict line prints the tests it ran.
 
 What the compiler declines is documented as §2023:4.2.6 and §2023:4.2.7 require, in the conformance statement ([docs/conformance/](docs/conformance/)):

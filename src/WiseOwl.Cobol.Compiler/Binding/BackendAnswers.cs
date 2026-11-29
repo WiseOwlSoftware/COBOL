@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE ANSWERS THE BACKEND READS OF THE BINDER'S RULE FAMILIES, WRITTEN ONCE OVER THE FINISHED BIND (kb/Work PB2403;
@@ -63,9 +63,9 @@ internal static class BackendAnswers
         var resolved = new List<RaisingObject>();
         foreach (var target in raising)
         {
-            if (target.Kind is RaisingTargetKind.ObjectClass && table.Find(target.Name) is { } cls)
+            if (target.Kind is RaisingTargetKind.ObjectClass && table.Names.ClassOf(target) is { } cls)
                 resolved.Add(new RaisingObject(cls, target.Factory, null));
-            else if (target.Kind is RaisingTargetKind.Interface && table.FindInterface(target.Name) is { } iface)
+            else if (target.Kind is RaisingTargetKind.Interface && table.Names.InterfaceOf(target) is { } iface)
                 resolved.Add(new RaisingObject(null, false, iface));
         }
         return resolved;

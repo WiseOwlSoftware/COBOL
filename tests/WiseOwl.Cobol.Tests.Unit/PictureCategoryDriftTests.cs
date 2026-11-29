@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using Xunit;
 
@@ -43,7 +43,7 @@ public sealed class PictureCategoryDriftTests
     private const string Alphabet = "AXN91ZP SV0B/,.+-*$";
 
     /// <summary>Shapes an exhaustive 1..3 walk cannot reach: the two-character editing sign control symbols, the
-    /// floating strings (§2023:13.18.40.5 rule 6 needs two adjacent occurrences), the repeat form, the currency-string
+    /// floating strings (§2023:13.18.40.5 GR6 needs two adjacent occurrences), the repeat form, the currency-string
     /// widening of GR14 and the floating-point form of GR13 b.</summary>
     private static readonly string[] LongerShapes =
     [

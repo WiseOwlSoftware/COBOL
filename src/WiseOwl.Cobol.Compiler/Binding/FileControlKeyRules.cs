@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The role a key operand plays in a file control entry — the axis the ORGANIZATION formats of
 /// ISO/IEC 1989:2023 §2023:12.4.5.1 are cut on: a prime RECORD KEY and an ALTERNATE RECORD KEY belong to Format 1
@@ -81,11 +81,16 @@ internal enum FileKinds
 /// data-name-2 after the first.</para>
 /// <para><paramref name="Ordinal"/> is an ALTERNATE RECORD KEY clause's position among the entry's alternate
 /// clauses as written — what lets §2023:12.4.5.6.3 SR4's "another alternate record key" exclude the clause itself
-/// without excluding a SECOND clause that names the same item; 0 on every other role.</para></summary>
+/// without excluding a SECOND clause that names the same item; 0 on every other role.</para>
+/// <para><paramref name="Edition"/> is the edition the entry is compiled under: a rule worded "category alphanumeric" is asked
+/// through <see cref="ItemCategory.IsAlphanumeric(DataItem, EditionInfo)"/>, which admits an alphabetic item at COBOL-2002 alone
+/// (§2002:8.5.2.1; kb/Work PB5871).</para>
+/// <para><paramref name="Refused"/>: this operand was refused and reported while it was resolved, so no row speaks about it
+/// again (<see cref="FileControlKeyRules.Screen"/>).</para></summary>
 internal readonly record struct FileKeyOperand(
-    FileKeyRole Role, string ClauseFace, string? Name, DataItem? Item, DiagnosticCursor At,
+    FileKeyRole Role, string ClauseFace, string? Name, DataItem? Item, DiagnosticCursor At, EditionInfo Edition,
     SuppressWhenOperand? SuppressWhen = null, int Ordinal = 0, RecordKeySource? Source = null, int SourceIndex = -1,
-    IReadOnlyList<int>? Subscripts = null)
+    IReadOnlyList<int>? Subscripts = null, bool Refused = false)
 {
     /// <summary>The occurrence of <see cref="Item"/> the operand's integer-literal subscripts select (COBOL-2002, §2002:5.1.3;
     /// kb/Work PB5602): empty when none was written.</summary>
@@ -103,7 +108,7 @@ internal readonly record struct FileKeyOperand(
     /// <summary>The first data-name-2 as a message names it — the operand the same-category rows compare against:
     /// its name and what it is, or the bare phrase on an operand that carries no SOURCE phrase.</summary>
     public string FirstSourceFace => Source?.Operands[0] is { Item: { } first } op
-        ? $"'{op.Name}' is {ItemCategory.Face(first)}" : "the first data-name-2 is of another category";
+        ? $"'{op.Operand.Name}' is {ItemCategory.Face(first)}" : "the first data-name-2 is of another category";
 
     /// <summary>§2023:12.4.5.12.3 SR2 / §2023:12.4.5.6.3 SR2's last sentence — "All occurrences of data-name-2 shall be of the
     /// same category" — broken by this data-name-2 when its category differs from the FIRST data-name-2's (the one
@@ -111,8 +116,8 @@ internal readonly record struct FileKeyOperand(
     /// category SR2 admits is compared: SR2's own category row speaks about any other.</summary>
     public bool CategoryDiffersFromFirstSource =>
         Source is not null && SourceIndex > 0 && Item is { } mine && Source.Operands[0].Item is { } first
-        && ItemCategory.IsAlphanumericOrNational(mine) && ItemCategory.IsAlphanumericOrNational(first)
-        && ItemCategory.IsAlphanumeric(mine) != ItemCategory.IsAlphanumeric(first);
+        && ItemCategory.IsAlphanumericOrNational(mine, Edition) && ItemCategory.IsAlphanumericOrNational(first, Edition)
+        && ItemCategory.IsAlphanumeric(mine, Edition) != ItemCategory.IsAlphanumeric(first, Edition);
 }
 
 /// <summary>The four general formats of ISO/IEC 1989:2023 §2023:12.4.5.1, as the set a clause is printed in.</summary>
@@ -230,11 +235,17 @@ internal sealed record FileControlKeyRule(
 {
     /// <summary>The <see cref="RuleId"/> of the 2023 rows a COBOL-85 row REPLACES at COBOL-85 (kb/Work PB5361): the same obligation
     /// under the 1985 numbering and wording, so the program is told the rule its edition prints and is not told twice. Set only on
-    /// a row of <c>Rules1985</c>; <c>FileControlKeyRules.RulesFor</c> drops the superseded rows below COBOL-2002.</summary>
+    /// a row of <c>Rules1985</c>; <c>FileControlKeyRules.RulesFor</c> drops, below COBOL-2002, the rows of that id REPORTED UNDER THE
+    /// SAME <see cref="Diagnostic"/> (kb/Work PB4950): one 2023 rule id can hold two arms under two codes (§2023:12.4.5.2 SR11's
+    /// sort-merge sentence, COBOL1900, and its organization sentence, COBOL2912), and a 1985 row replaces only the arm it restates.</summary>
     public string? Supersedes { get; init; }
 
     /// <summary>The descriptor <see cref="FileControlKeyRules.Screen"/> reports this row under.</summary>
     public DiagnosticDescriptor Diagnostic => Code ?? DiagnosticCatalog.FileKeyClauseRule;
+
+    /// <summary>Whether this COBOL-85 row replaces the 2023 row <paramref name="row"/> below COBOL-2002: <see cref="Supersedes"/> names
+    /// its id and both report under one diagnostic.</summary>
+    public bool Replaces(FileControlKeyRule row) => Supersedes == row.RuleId && Diagnostic.Code == row.Diagnostic.Code;
 }
 
 /// <summary>
@@ -338,7 +349,7 @@ internal static class FileControlKeyRules
             "shall reference a data item of category alphanumeric or category national",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
-            (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumericOrNational(i),
+            (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumericOrNational(i, op.Edition),
             (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} shall reference "
                 + "a data item of category alphanumeric or category national (ISO §2023:12.4.5.12.3 SR2)"),
 
@@ -377,7 +388,7 @@ internal static class FileControlKeyRules
         // ⛔ THE MINIMUM-RECORD-SIZE RULE (kb/Work PB1025). Unenforced until 2026-09-22: a RECORD KEY that a
         // dynamic-length item preceded compiled clean, was sliced at its FIXED-run offset, and a READ … KEY
         // returned a different record. The reach is RecordLayout.KeyWindowOf's — the ONE answer SORT/MERGE's
-        // §2023:14.9.40.3 SR6 g) reads too — so a key after a variable-length member is measured at its furthest byte.
+        // §2023:14.9.40.3 SR6g reads too — so a key after a variable-length member is measured at its furthest byte.
         new("SR-12.4.5.12.3-4", "12.4.5.12.3", "ISO §2023:12.4.5.12.3 SR4",
             "data-name-1 and each data-name-2 shall be contained within the first n bytes of the record",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
@@ -397,7 +408,7 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.Name is not null && op.IsClauseHead,
             (f, op) => $"file '{f.CobolName}' has a {op.ClauseFace} clause, which appears only in the indexed file "
-                + $"control entry (ISO §2023:12.4.5.1 Format 1), but this file is {f.OrganizationFace}; Format 1 shall "
+                + $"control entry (ISO §2023:12.4.5.1 Format 1), but this file is {f.OrganizationFace(EditionInfo.Of(2023))}; Format 1 shall "
                 + "be specified only for an indexed file (ISO §2023:12.4.5.2 SR8)"),
 
         // ── Format 1 (indexed) — each ALTERNATE RECORD KEY clause ────────────────────────────────────────────
@@ -414,7 +425,7 @@ internal static class FileControlKeyRules
             "shall be defined as a data item of category alphanumeric or national",
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
-            (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumericOrNational(i),
+            (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumericOrNational(i, op.Edition),
             (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} shall be defined "
                 + "as a data item of category alphanumeric or national (ISO §2023:12.4.5.6.3 SR2)"),
 
@@ -493,8 +504,8 @@ internal static class FileControlKeyRules
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
             (_, op) => op is { SuppressWhen.Class: LiteralClass.Alphanumeric or LiteralClass.National, Item: { } i }
-                && ItemCategory.IsAlphanumericOrNational(i)   // SR2 speaks about any other key
-                && (op.SuppressWhen!.Class is LiteralClass.National) != !ItemCategory.IsAlphanumeric(i),
+                && ItemCategory.IsAlphanumericOrNational(i, op.Edition)   // SR2 speaks about any other key
+                && (op.SuppressWhen!.Class is LiteralClass.National) != !ItemCategory.IsAlphanumeric(i, op.Edition),
             (_, op) => $"{op.ClauseFace} '{op.Name}': SUPPRESS WHEN {op.SuppressWhen?.Written} is "
                 + $"{SuppressWhenFace(op.SuppressWhen)}, but '{op.Name}' is {ItemCategory.Face(op.Item!)}; literal-1 "
                 + $"shall be of the same category as {op.OperandFace} (ISO §2023:12.4.5.6.3 SR7)"),
@@ -516,7 +527,7 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.IsClauseHead,
             (f, op) => $"file '{f.CobolName}' has an {op.ClauseFace} clause, which appears only in the indexed file "
-                + $"control entry (ISO §2023:12.4.5.1 Format 1), but this file is {f.OrganizationFace}; Format 1 shall "
+                + $"control entry (ISO §2023:12.4.5.1 Format 1), but this file is {f.OrganizationFace(EditionInfo.Of(2023))}; Format 1 shall "
                 + "be specified only for an indexed file (ISO §2023:12.4.5.2 SR8)"),
 
         // ── Format 2 (relative) — the RELATIVE KEY clause ────────────────────────────────────────────────────
@@ -567,7 +578,7 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.Name is not null,
             (f, op) => $"file '{f.CobolName}' has a {op.ClauseFace} clause, which appears only in the relative file "
-                + $"control entry (ISO §2023:12.4.5.1 Format 2), but this file is {f.OrganizationFace}; Format 2 shall "
+                + $"control entry (ISO §2023:12.4.5.1 Format 2), but this file is {f.OrganizationFace(EditionInfo.Of(2023))}; Format 2 shall "
                 + "be specified only for a relative file (ISO §2023:12.4.5.2 SR9)"),
 
         // ── The ENTRY — §2023:12.4.5.2 SR8 / SR9's SECOND sentence ───────────────────────────────────────────────
@@ -621,7 +632,7 @@ internal static class FileControlKeyRules
             FileKinds.Indexed | FileKinds.Relative, FileKeyRole.Entry,
             f => !f.IsReportFile && SpecifiesSequentialFormat(f),
             (_, _) => true,
-            (f, _) => $"file '{f.CobolName}' is {f.OrganizationFace}, but its file control entry specifies the "
+            (f, _) => $"file '{f.CobolName}' is {f.OrganizationFace(EditionInfo.Of(2023))}, but its file control entry specifies the "
                 + $"sequential format ({SequentialFormatMarker(f)}), which appears only in ISO §2023:12.4.5.1 Format 3; "
                 + "Format 3 shall be specified only for a sequential file or a report file (ISO §2023:12.4.5.2 SR11)",
             DiagnosticCatalog.FileControlFormat3OnKeyedFile),
@@ -658,13 +669,13 @@ internal static class FileControlKeyRules
     private static readonly EntryClause[] EntryClauses =
     [
         new("ORGANIZATION IS INDEXED", FileFormats.Format1, f => f.Organization is FileOrganization.Indexed),
-        new("a RECORD KEY clause", FileFormats.Format1, f => f.RecordKeyName is not null),
+        new("a RECORD KEY clause", FileFormats.Format1, f => f.RecordKeyOperand is not null),
         new("an ALTERNATE RECORD KEY clause", FileFormats.Format1, f => f.AlternateKeyNames.Count > 0),
         new("a COLLATING SEQUENCE clause", FileFormats.Format1,
             f => f.FileLevelCollating is not null || f.KeyLevelCollating.Count > 0),
         new("ORGANIZATION IS RELATIVE", FileFormats.Format2, f => f.Organization is FileOrganization.Relative),
-        new("a RELATIVE KEY clause", FileFormats.Format2, f => f.RelativeKeyName is not null),
-        new("ORGANIZATION IS LINE SEQUENTIAL", FileFormats.Format3, f => f.Organization is FileOrganization.LineSequential),
+        new("a RELATIVE KEY clause", FileFormats.Format2, f => f.RelativeKeyOperand is not null),
+        new("ORGANIZATION IS LINE SEQUENTIAL", FileFormats.Format3, f => f.LineSequentialPhraseWritten),
         new("a RECORD DELIMITER clause", FileFormats.Format3, f => f.RecordDelimiter is not null),
         // ⛔ A CLAUSE NO 2023 DIAGRAM PRINTS (kb/Work PB5565): §1985:VII.2.3.2 and §2002:12.3.4.1 Format 3 print PADDING CHARACTER,
         // and §1985:IX.2.3.2, §1985:VIII.2.3.2 and §2002:12.3.4.1 Formats 1 and 2 do not (the clause "specifies the character
@@ -677,12 +688,24 @@ internal static class FileControlKeyRules
             f => f.OrganizationWritten && f.Organization is FileOrganization.Sequential),
         new("ACCESS MODE IS SEQUENTIAL", Formats123, f => f.AccessModeWritten && f.AccessMode is FileAccessMode.Sequential),
         new("ACCESS MODE IS RANDOM or DYNAMIC", Formats12, f => f.AccessModeWritten && f.AccessMode is not FileAccessMode.Sequential),
-        new("a FILE STATUS clause", Formats123, f => f.FileStatusName is not null),
+        new("a FILE STATUS clause", Formats123, f => f.FileStatusOperand is not null),
         new("a LOCK MODE clause", Formats123, f => f.LockMode is { Multiple: false }),
         new("a LOCK MODE clause with WITH LOCK ON MULTIPLE RECORDS", Formats12, f => f.LockMode is { Multiple: true }),
         new("a RESERVE clause", Formats123, f => f.ReserveAreas is not null),
         new("a SHARING clause", Formats123, f => f.Sharing is not SharingMode.None),
     ];
+
+    /// <summary>The general format of the file control entry of the 1985 module that holds a file of <paramref name="kind"/>: the
+    /// sequential module's (§1985:VII.2.3.2) for a record or line sequential file, the relative (§1985:VIII.2.3.2), the indexed
+    /// (§1985:IX.2.3.2) and the sort-merge (§1985:XI.2.3.2) module's for theirs (kb/Work PB4950). Each prints its required clauses
+    /// with no bracket.</summary>
+    private static string FileControlFormat1985(FileKinds kind) => kind switch
+    {
+        FileKinds.Indexed => "§1985:IX.2.3.2",
+        FileKinds.Relative => "§1985:VIII.2.3.2",
+        FileKinds.SortMerge => "§1985:XI.2.3.2",
+        _ => "§1985:VII.2.3.2",
+    };
 
     /// <summary>⛔ THE UNBRACKETED MEMBERS OF THE FOUR GENERAL FORMATS (ISO §2023:12.4.5.1, kb/Work PB4236) — the clauses an
     /// entry of the format shall specify. The old reading kept ONE of them, Format 1's RECORD KEY, as a row of the
@@ -698,7 +721,7 @@ internal static class FileControlKeyRules
             f => f.HasSelect, f => f.AssignWritten),
         // The prime key of the indexed entry; an indexed file without an FD is the FD's own diagnostic. Either key
         // form (data-name-5, or record-key-name-2 SOURCE …) names the clause (kb/Work PB358, PB1099).
-        new("RECORD KEY", FileFormats.Format1, f => f.HasFd, f => f.RecordKeyName is not null),
+        new("RECORD KEY", FileFormats.Format1, f => f.HasFd, f => f.RecordKeyOperand is not null),
     ];
 
     // ⛔ THE CLAUSE LIST IS WRITTEN ONCE (EntryClauses). Each `…Marker` NAMES the first written clause of its kind — a
@@ -746,10 +769,10 @@ internal static class FileControlKeyRules
 
     /// <summary>The key's window when it reaches past the file's minimum record size (§2023:12.4.5.12.3 SR4 /
     /// §2023:12.4.5.6.3 SR5 — "contained within the first n bytes of the record, where n equals the minimum record size
-    /// specified for the file"; §2023:13.18.43.4 GR9 supplies the minimum a RECORD clause leaves unstated), else null.
+    /// specified for the file"; §2023:13.18.43.4 GR9 supplies the minimum a RECORD clause leaves unstated; at --std 85 a format 3 record is sized at its maximum, FileModel.RecordSizeRange, §1985:VII.3.8.4 GR15), else null.
     /// A key outside this file's records is SR2's to report, and is not measured here.</summary>
     private static RecordLayout.KeyWindow? BeyondMinimum(FileModel f, DataItem? key, IReadOnlyList<int> occurrence) =>
-        RecordLayout.KeyWindowInFile(f, key, occurrence) is { } w && w.MaxEnd > f.VaryMin ? w : null;
+        RecordLayout.KeyWindowInFile(f, key, occurrence) is { } w && w.MaxEnd > f.RecordSizeRange.Min ? w : null;
 
     /// <summary>The key — the prime record key, or ANOTHER alternate record key clause — whose leftmost byte
     /// position is the position of <paramref name="op"/>'s item (§2023:12.4.5.6.3 SR4), rendered for the message, else
@@ -765,14 +788,14 @@ internal static class FileControlKeyRules
         if (op.Source is not null || RecordLayout.KeyWindowInFile(f, op.Item, op.Occurrence) is not { } mine) return null;
         bool Same(DataItem? other, IReadOnlyList<int> occurrence) =>
             RecordLayout.KeyWindowInFile(f, other, occurrence) is { } w && w.Offset == mine.Offset && w.FollowsVariable == mine.FollowsVariable;
-        if (Same(f.PrimeKey?.Item, f.PrimeKey?.Subscripts ?? [])) return $"the prime record key '{f.RecordKeyName}'";
+        if (Same(f.PrimeKey?.Item, f.PrimeKey?.Subscripts ?? [])) return $"the prime record key '{f.RecordKeyOperand?.Name}'";
         for (int i = 0; i < f.AlternateKeyNames.Count; i++)
             if (i != op.Ordinal && Same(f.AlternateKeyNames[i].Item, f.AlternateKeyNames[i].Subscripts))
-                return $"another alternate record key '{f.AlternateKeyNames[i].Name}'";
+                return $"another alternate record key '{f.AlternateKeyNames[i].Operand.Name}'";
         return null;
     }
 
-    private static string BeyondMinimumMessage(FileModel f, FileKeyOperand op, string n, string citation)
+    private static string BeyondMinimumMessage(FileModel f, FileKeyOperand op, string n, string citation, string unit = "bytes")
     {
         string where = BeyondMinimum(f, op.Item, op.Occurrence) switch
         {
@@ -781,7 +804,7 @@ internal static class FileControlKeyRules
             null => "is not contained within the minimum record size",
         };
         return $"{op.ClauseFace} {op.Written} {where}, but indexed file '{f.CobolName}' contains variable-length "
-            + $"records with minimum size {f.VaryMin}; the key shall be contained within the first {n} bytes of the "
+            + $"records with minimum size {f.RecordSizeRange.Min}; the key shall be contained within the first {n} {unit} of the "
             + $"record, where {n} equals the minimum record size ({citation})";
     }
 
@@ -818,7 +841,7 @@ internal static class FileControlKeyRules
             "must reference a data item of the category alphanumeric",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             _ => true,
-            (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumeric(i),
+            (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumeric(i, op.Edition),
             (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} must reference "
                 + "a data item of the category alphanumeric (ANSI §1985:IX.2.7.3 SR2)")
         { Supersedes = "SR-12.4.5.12.3-2" },
@@ -835,7 +858,7 @@ internal static class FileControlKeyRules
             "must be defined as a data item of the category alphanumeric",
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             _ => true,
-            (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumeric(i),
+            (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumeric(i, op.Edition),
             (_, op) => $"{op.ClauseFace} {op.Written} is {ItemCategory.Face(op.Item!)}; {op.OperandFace} must be defined "
                 + "as a data item of the category alphanumeric (ANSI §1985:IX.2.5.3 SR2)")
         { Supersedes = "SR-12.4.5.6.3-2" },
@@ -854,6 +877,145 @@ internal static class FileControlKeyRules
             (_, op) => op.Item is { IsGroup: true } g && DataItem.HasOdoBeneath(g),
             (_, op) => $"{op.ClauseFace} {op.Written} is a group item that contains a variable occurrence data item "
                 + "(a table with OCCURS DEPENDING ON); it must not be (ANSI §1985:IX.2.5.3 SR3)"),
+
+        // ⛔ THE OCCURS BAN OF THE THREE KEY CLAUSES, THE 1985 PRINTING (kb/Work PB5627). COBOL-85 has no rule that an operand "shall not
+        // be subject to any OCCURS clauses"; it has §1985:IV.4.3.8.2.3 SR4, "Each table element reference must be subscripted except
+        // when such reference appears" in four contexts that are none of these clauses, and the clauses' formats write no subscript. One
+        // rule, so one designation (ClauseOperandRules1985.TableElementSubscripted) and three rows, each REPLACING its 2023 row below
+        // COBOL-2002.
+        Of1985(ClauseOperandRules1985.TableElementSubscripted, "SR-12.4.5.12.3-1",
+            (_, op) => $"{op.ClauseFace} {op.Written} is subject to an OCCURS clause, so naming it is a table element reference, which must be "
+                + $"subscripted, and {op.OperandFace} is written without a subscript ({ClauseOperandRules1985.TableElementSubscripted.Citation})"),
+        Of1985(ClauseOperandRules1985.TableElementSubscripted, "SR-12.4.5.6.3-1",
+            (_, op) => $"{op.ClauseFace} {op.Written} is subject to an OCCURS clause, so naming it is a table element reference, which must be "
+                + $"subscripted, and {op.OperandFace} is written without a subscript ({ClauseOperandRules1985.TableElementSubscripted.Citation})"),
+        Of1985(ClauseOperandRules1985.TableElementSubscripted, "SR-12.4.5.13.3-1",
+            (_, op) => $"{op.ClauseFace} '{op.Name}' is subject to an OCCURS clause, so naming it is a table element reference, which must be "
+                + $"subscripted, and data-name-1 is written without a subscript ({ClauseOperandRules1985.TableElementSubscripted.Citation})"),
+
+        // The RELATIVE KEY item's own rules (§1985:VIII.2.4.3 SR2 and SR3), which §2023:12.4.5.13.3 SR2 and SR3 re-number.
+        Of1985(ClauseOperandRules1985.RelativeKeyUnsignedInteger, "SR-12.4.5.13.3-2",
+            (_, op) => $"{op.ClauseFace} '{op.Name}' must reference an unsigned integer data item whose description does not contain the "
+                + $"PICTURE symbol 'P' ({ClauseOperandRules1985.RelativeKeyUnsignedInteger.Citation})"),
+        Of1985(ClauseOperandRules1985.RelativeKeyNotInRecord, "SR-12.4.5.13.3-3",
+            (f, op) => $"{op.ClauseFace} '{op.Name}' must not be defined within a record description of file '{f.CobolName}' "
+                + $"({ClauseOperandRules1985.RelativeKeyNotInRecord.Citation})"),
+
+        // ⛔ THE KEY RULES COBOL-85 PRINTS WITH ITS OWN NUMBERS (kb/Work PB4950): the same obligations as §2023:12.4.5.6.3 SR4 and
+        // SR5 and §2023:12.4.5.12.3 SR4, in the indexed module's wording ("character position"), each REPLACING its 2023 row below
+        // COBOL-2002.
+        new("1985-SR-IX.2.5.3-4", "IX.2.5.3", "ANSI §1985:IX.2.5.3 SR4",
+            "must not reference an item whose leftmost character position corresponds to the leftmost character position of the prime record key or of any other alternate record key",
+            FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
+            _ => true,
+            (f, op) => CoincidingKey(f, op) is not null,
+            (f, op) => $"{op.ClauseFace} '{op.Name}' begins at the same character position as "
+                + $"{CoincidingKey(f, op) ?? "the prime record key or another alternate record key"}; data-name-1 "
+                + "must not reference an item whose leftmost character position corresponds to the leftmost character position "
+                + "of the prime record key or of any other alternate record key (ANSI §1985:IX.2.5.3 SR4)")
+        { Supersedes = "SR-12.4.5.6.3-4" },
+        new("1985-SR-IX.2.5.3-5", "IX.2.5.3", "ANSI §1985:IX.2.5.3 SR5",
+            "each alternate record key must be contained within the first x character positions of the record",
+            FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
+            f => f.RecordSizeVaries,
+            (f, op) => BeyondMinimum(f, op.Item, op.Occurrence) is not null,
+            (f, op) => BeyondMinimumMessage(f, op, "x", "ANSI §1985:IX.2.5.3 SR5", "character positions"))
+        { Supersedes = "SR-12.4.5.6.3-5" },
+        new("1985-SR-IX.2.7.3-4", "IX.2.7.3", "ANSI §1985:IX.2.7.3 SR4",
+            "the prime record key must be contained within the first x character positions of the record",
+            FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
+            f => f.RecordSizeVaries,
+            (f, op) => BeyondMinimum(f, op.Item, op.Occurrence) is not null,
+            (f, op) => BeyondMinimumMessage(f, op, "x", "ANSI §1985:IX.2.7.3 SR4", "character positions"))
+        { Supersedes = "SR-12.4.5.12.3-4" },
+
+        // ⛔ THE FORMAT-LEVEL RULES (§2023:12.4.5.2 SR8, SR9, SR10) HAVE NO NUMBERED COBOL-85 RULE: the 1985 file control entry of
+        // each organization PRINTS the clauses it takes (§1985:IX.2.3.2 the RECORD KEY and ALTERNATE RECORD KEY clauses of the indexed
+        // entry, §1985:VIII.2.3.2 and §1985:VIII.2.4.2 the RELATIVE KEY clause of the relative entry), so a clause written in the entry
+        // of an organization that does not print it breaks the general format, and an ACCESS RANDOM or DYNAMIC relative file prints
+        // its RELATIVE KEY phrase in the format. Rule ids carry FMT where the quoted words are the general format's (re-derived by
+        // FileControlKeyRuleDriftTests from the clause's "General Format" subsection).
+        new("1985-FMT-IX.2.3.2-RECORD-KEY", "IX.2.3.2", "ANSI §1985:IX.2.3.2",
+            "RECORD KEY IS data-name-1",
+            FileKinds.AnyOrganization & ~FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
+            _ => true,
+            (_, op) => op.Name is not null && op.IsClauseHead,
+            (f, op) => $"file '{f.CobolName}' has a {op.ClauseFace} clause, which the general format prints only in the indexed file "
+                + $"control entry (ANSI §1985:IX.2.3.2), but this file is {f.OrganizationFace(EditionInfo.Of(85))}")
+        { Supersedes = "SR-12.4.5.2-8" },
+        new("1985-FMT-IX.2.3.2-ALTERNATE-RECORD-KEY", "IX.2.3.2", "ANSI §1985:IX.2.3.2",
+            "ALTERNATE RECORD KEY IS data-name-2",
+            FileKinds.AnyOrganization & ~FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
+            _ => true,
+            (_, op) => op.IsClauseHead,
+            (f, op) => $"file '{f.CobolName}' has an {op.ClauseFace} clause, which the general format prints only in the indexed file "
+                + $"control entry (ANSI §1985:IX.2.3.2), but this file is {f.OrganizationFace(EditionInfo.Of(85))}")
+        { Supersedes = "SR-12.4.5.2-8" },
+        new("1985-FMT-VIII.2.3.2-RELATIVE-KEY", "VIII.2.3.2", "ANSI §1985:VIII.2.3.2",
+            "RELATIVE KEY IS data-name-1",
+            FileKinds.AnyOrganization & ~FileKinds.Relative, FileKeyRole.RelativeKey,
+            _ => true,
+            (_, op) => op.Name is not null,
+            (f, op) => $"file '{f.CobolName}' has a {op.ClauseFace} clause, which the general format prints only in the relative file "
+                + $"control entry (ANSI §1985:VIII.2.3.2), but this file is {f.OrganizationFace(EditionInfo.Of(85))}")
+        { Supersedes = "SR-12.4.5.2-9" },
+        new("1985-FMT-VIII.2.4.2-RELATIVE-KEY", "VIII.2.4.2", "ANSI §1985:VIII.2.4.2",
+            "RELATIVE KEY IS data-name-1",
+            FileKinds.Relative, FileKeyRole.RelativeKey,
+            f => f.AccessMode != FileAccessMode.Sequential,
+            (_, op) => op.Name is null,
+            (f, op) => $"relative file '{f.CobolName}' is ACCESS {f.AccessMode.ToString().ToUpperInvariant()} but has no "
+                + $"{op.ClauseFace} clause; the general format of the ACCESS MODE clause prints RELATIVE KEY IS data-name-1 with "
+                + "RANDOM and DYNAMIC (ANSI §1985:VIII.2.4.2)")
+        { Supersedes = "SR-12.4.5.2-10" },
+        // §2023:12.4.5.2 SR11's organization sentence ("Format 3 shall be specified only for a sequential file or a report file")
+        // has no numbered COBOL-85 rule either: the PADDING CHARACTER and RECORD DELIMITER clauses are printed by the sequential
+        // file control entry (§1985:VII.2.3.2) and by neither the relative (§1985:VIII.2.3.2) nor the indexed (§1985:IX.2.3.2) one.
+        // It replaces only that arm (COBOL2912); SR11's sort-merge sentence keeps its own row and code.
+        new("1985-FMT-VII.2.3.2-SEQUENTIAL-CLAUSE", "VII.2.3.2", "ANSI §1985:VII.2.3.2",
+            "PADDING CHARACTER IS",
+            FileKinds.Indexed | FileKinds.Relative, FileKeyRole.Entry,
+            f => !f.IsReportFile && SpecifiesSequentialFormat(f),
+            (_, _) => true,
+            (f, _) => $"file '{f.CobolName}' is {f.OrganizationFace(EditionInfo.Of(85))}, but its file control entry has {SequentialFormatMarker(f)}, "
+                + "which the general format prints only in the sequential file control entry (ANSI §1985:VII.2.3.2); the relative "
+                + "and indexed file control entries print no such clause (§1985:VIII.2.3.2, §1985:IX.2.3.2)",
+            DiagnosticCatalog.FileControlFormat3OnKeyedFile)
+        { Supersedes = "SR-12.4.5.2-11" },
+    ];
+
+    /// <summary>One <see cref="Rules1985"/> row from its <see cref="Rule1985"/> designation: the id, clause, citation and quoted text are
+    /// the designation's, so a row cannot cite a clause its text is not in, and it REPLACES the 2023 row
+    /// <paramref name="supersedes"/> below COBOL-2002.</summary>
+    private static FileControlKeyRule Of1985(Rule1985 rule, string supersedes, Func<FileModel, FileKeyOperand, string> message) =>
+        Restating(supersedes, $"1985-SR-{rule.Clause}-{rule.Ordinal}", rule.Clause, rule.Citation, rule.RuleText, message);
+
+    /// <summary>⛔ A ROW THAT RESTATES A 2023 ROW IN ANOTHER EDITION'S WORDS TAKES ITS SUBJECT FROM THAT ROW (kb/Work PB6072): the file
+    /// kinds it is screened on, the clause it is stated about, its precondition and its violated predicate are the
+    /// <paramref name="supersedes"/> row's, which is what "the same obligation under the other edition's numbering and wording"
+    /// means, so the two cannot drift; only the id, the citation, the quoted rule and the message are the edition's own.</summary>
+    private static FileControlKeyRule Restating(
+        string supersedes, string ruleId, string clause, string citation, string ruleText, Func<FileModel, FileKeyOperand, string> message)
+    {
+        var from2023 = Rules.Single(r => r.RuleId == supersedes);
+        return new(ruleId, clause, citation, ruleText, from2023.ScreenedOn, from2023.Role, from2023.Applies, from2023.Violated, message,
+            from2023.Code)
+        { Supersedes = supersedes };
+    }
+
+    /// <summary>⛔ THE OCCURS BANS AT COBOL-2014 (kb/Work PB6072). The 2014 text prints "Data-name-1 shall not be subscripted" for the
+    /// RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses (§2014:12.4.4.11.2 SR1, §2014:12.4.4.5.2 SR1, §2014:12.4.4.12.2 SR1), which
+    /// the capture refuses where it is written; the 2023 words "shall not be subject to any OCCURS clauses" are not in it. A key that
+    /// names a table element is then an unsubscripted table element reference, which §2014:8.4.1.2.2 SR5 refuses, so each 2023 OCCURS
+    /// row is replaced at 2014 by that rule, the one the other editions below 2023 cite for the same refusal.</summary>
+    private static readonly FileControlKeyRule[] Rules2014 =
+    [
+        .. new[] { "SR-12.4.5.12.3-1", "SR-12.4.5.6.3-1", "SR-12.4.5.13.3-1" }.Select(id => Restating(
+            id, "2014-SR-8.4.1.2.2-5", "8.4.1.2.2", "ISO §2014:8.4.1.2.2 SR5",
+            "Each table element reference shall be subscripted except when such reference appears",
+            (_, op) => $"{op.ClauseFace} {(op.Role is FileKeyRole.RelativeKey ? $"'{op.Name}'" : op.Written)} is subject to an OCCURS clause, so naming it "
+                + $"is a table element reference, which shall be subscripted, and {(op.Role is FileKeyRole.RelativeKey ? "data-name-1" : op.OperandFace)} "
+                + "is written without a subscript (ISO §2014:8.4.1.2.2 SR5)")),
     ];
 
     /// <summary>⛔ THE 2002 READING OF THE SAME RULE (kb/Work PB5445, review R1-1). COBOL-2002 words the rule as the 2023 text does
@@ -896,11 +1058,18 @@ internal static class FileControlKeyRules
     {
         < 2002 => Rules85,
         2002 => Rules02,
+        2014 => Rules14,
         _ => Rules,
     };
 
+    private static readonly FileControlKeyRule[] Rules14 =
+        [.. Rules.Where(r => Rules2014.All(n => !n.Replaces(r))), .. Rules2014];
+
+    /// <summary>The COBOL-2014 rows, for <c>FileControlKeyRuleDriftTests</c> — the only reason it is not private.</summary>
+    internal static IReadOnlyList<FileControlKeyRule> Catalog2014 => Rules2014;
+
     private static readonly FileControlKeyRule[] Rules85 =
-        [.. Rules.Where(r => Rules1985.All(n => n.Supersedes != r.RuleId)), .. Rules1985];
+        [.. Rules.Where(r => Rules1985.All(n => !n.Replaces(r))), .. Rules1985];
 
     /// <summary>⛔ THE 2023 ROWS COBOL-2002's TEXT DOES NOT PRINT (kb/Work PB5602): the OCCURS bans of the three key clauses. §2002:12.3.4.12.2 SR1,
     /// §2002:12.3.4.5.2 SR1 and §2002:12.3.4.13.2 SR1 each say only "may be qualified" — a data-name-n at COBOL-2002 includes
@@ -931,12 +1100,12 @@ internal static class FileControlKeyRules
     /// <c>FileControlBinder.ResolveFiles</c>, so a file is reported once however many statements name it — the
     /// one-report-per-file property the old per-verb memo (<c>_keyedCheckedFiles</c>) existed to provide, now a
     /// consequence of WHERE the screen runs rather than a set the screen has to carry.</summary>
-    /// <param name="refusedOperands">Key operand names already REFUSED and reported, for which no rule here may
-    /// speak again: a §2023:8.4.2.2.3 SR1 ambiguity (kb/Work PB978 — two items ARE described), and an operand the
-    /// capture refused for its written SHAPE (a subscript or reference-modifier, COBOL2024 — kb/Work PB481),
-    /// recorded as written and so naming no item. Either has no item, and SR2's "references nothing described"
-    /// would be a false second verdict about it.</param>
-    public static void Screen(FileModel file, EditionContext edition, IReadOnlySet<string>? refusedOperands = null)
+    /// <remarks>A key operand already REFUSED and reported while it was resolved (<see cref="FileKeyOperand.Refused"/>) is one no
+    /// rule here may speak about again: a §2023:8.4.2.2.3 SR1 ambiguity (kb/Work PB978 — two items ARE described), and an operand the
+    /// capture refused for its written SHAPE (a subscript or reference-modifier, COBOL2024 — kb/Work PB481), recorded as written and
+    /// so naming no item. Either has no item, and SR2's "references nothing described" would be a false second verdict about it. The
+    /// mark is the operand's own, so of two operands that share a spelling only the refused one is skipped.</remarks>
+    public static void Screen(FileModel file, EditionContext edition)
     {
         // ⛔ A SORT-MERGE FILE IS SCREENED, and the rules that speak about it say so in their own ScreenedOn set.
         // This method used to open with `if (file.IsSortMerge) return;` and a comment observing that an SD whose
@@ -963,15 +1132,16 @@ internal static class FileControlKeyRules
                 + "file-name-1 in the FILE-CONTROL paragraph.\" (§1985:XI.2.3.2 prints SELECT file-name-1 ASSIGN TO and "
                 + "nothing else)");
         }
-        // ⛔ THE ASSIGN CLAUSE'S FORMAT-LEVEL REFUSALS (kb/Work PB5587): a figurative constant as literal-1 and a list the
-        // SR5 determination does not allow are 2023 rules (§2023:12.4.5.2 SR4, SR5). The 1985 sort-merge entry has neither
+        // ⛔ THE ASSIGN CLAUSE'S FORMAT-LEVEL REFUSALS (kb/Work PB5587, PB5565): a figurative constant or a numeric literal as
+        // literal-1 (the two arms of §2023:12.4.5.2 SR4, COBOL2645) and a list the SR5 determination does not allow
+        // (COBOL2256) are 2023 rules. The 1985 sort-merge entry has none of them
         // (§1985:XI.2.3.2 prints `ASSIGN TO {implementor-name-1 | literal-1} …`, §1985:XI.2.3.3 restricts only what may
         // follow the ASSIGN clause), so the entry's kind decides, here, where it is known.
         if (!sortMerge1985)
-            foreach (var (code, cursor, message) in file.EntryShapeFindings)
+            foreach (var (code, cursor, before, rule2023, after) in file.EntryShapeFindings)
             {
                 using var at = edition.At(cursor);
-                edition.Error(code, message);
+                edition.Error(code, before + edition.Edition.CiteRule(AssignTargetRule.Rule1985Of(file.Organization), rule2023) + after);
             }
         // The entry's REQUIRED members first (§2023:12.4.5.1: a clause printed with no bracket): an entry that lacks its
         // ASSIGN clause is told so before any rule over the clauses it did write.
@@ -980,8 +1150,9 @@ internal static class FileControlKeyRules
             if ((required.ScreenedOn & kind) == 0 || !required.Applies(file) || required.Written(file)) continue;
             using var at = edition.At(file.EntryAt);   // the ABSENCE of a clause has nothing but the entry to point at
             edition.Error(DiagnosticCatalog.FileControlClauseRequired,
-                $"{required.KindFace}file '{file.CobolName}' has no {required.Face} clause (ISO §2023:12.4.5.1 "
-                + $"{required.FormatsFace}: the {required.Face} clause is printed with no bracket around it, so the "
+                $"{required.KindFace}file '{file.CobolName}' has no {required.Face} clause ("
+                + edition.Edition.CiteRule($"{FileControlFormat1985(kind)}", $"§2023:12.4.5.1 {required.FormatsFace}")
+                + $": the {required.Face} clause is printed with no bracket around it, so the "
                 + "entry shall specify it)");
         }
         // Role-outer: each role's operands are enumerated ONCE for all of its rules, so a file control entry
@@ -989,15 +1160,18 @@ internal static class FileControlKeyRules
         foreach (var role in Roles)
         {
             if (!HasApplicableRule(rules, file, kind, role)) continue;   // a relative entry never enumerates a RECORD KEY
-            foreach (var op in Operands(file, role))
+            foreach (var op in Operands(file, role, edition.Edition))
             {
-                if (op is { Item: null, Name: { } refused } && refusedOperands?.Contains(refused) == true) continue;
+                if (op is { Item: null, Refused: true }) continue;
                 foreach (var rule in rules)
                 {
                     if (rule.Role != role || (rule.ScreenedOn & kind) == 0 || sortMerge1985
                         || !rule.Applies(file) || !rule.Violated(file, op)) continue;
                     using var _ = edition.At(file.ClauseOrEntryAt(op.At));
                     edition.Error(rule.Diagnostic, rule.Message(file, op));
+                    // A refused RELATIVE KEY item is no key the file's statements may be judged against (kb/Work PB6041):
+                    // START's SR4/SR5 identity would otherwise tell the program to name the very item this rule refuses.
+                    if (role == FileKeyRole.RelativeKey && op.Name is not null) file.RelativeKeyRefused = true;
                 }
             }
         }
@@ -1027,13 +1201,14 @@ internal static class FileControlKeyRules
     /// <summary>One operand per data-name-2 of a SOURCE phrase (kb/Work PB1099 Q1), in the order specified; the
     /// SUPPRESS WHEN operand rides the first only, so SR7 is asked once per clause.</summary>
     private static IEnumerable<FileKeyOperand> SourceOperands(FileKeyRole role, string face, RecordKeySource source,
-                                                              SuppressWhenOperand? suppressWhen, int ordinal)
+                                                              SuppressWhenOperand? suppressWhen, int ordinal, EditionInfo edition)
     {
         for (int k = 0; k < source.Operands.Count; k++)
         {
             var op = source.Operands[k];
-            yield return new FileKeyOperand(role, face, op.Name, op.Item, op.At,
-                SuppressWhen: k == 0 ? suppressWhen : null, Ordinal: ordinal, Source: source, SourceIndex: k, Subscripts: op.Subscripts);
+            yield return new FileKeyOperand(role, face, op.Operand.Name, op.Item, op.At, edition,
+                SuppressWhen: k == 0 ? suppressWhen : null, Ordinal: ordinal, Source: source, SourceIndex: k, Subscripts: op.Subscripts,
+                Refused: op.Refused);
         }
     }
 
@@ -1042,7 +1217,7 @@ internal static class FileControlKeyRules
     /// the CLAUSE rather than the operand tests <see cref="FileKeyOperand.IsClauseHead"/> or it reports once per
     /// data-name-2. Otherwise the prime and relative roles contribute EXACTLY ONE operand, with a null name when the
     /// clause is absent, which is what lets an absence rule and an operand rule be the same kind of row.</summary>
-    private static IEnumerable<FileKeyOperand> Operands(FileModel file, FileKeyRole role)
+    private static IEnumerable<FileKeyOperand> Operands(FileModel file, FileKeyRole role, EditionInfo edition)
     {
         switch (role)
         {
@@ -1050,10 +1225,10 @@ internal static class FileControlKeyRules
                 // A SOURCE-phrase clause contributes its data-name-2 operands; an absent clause, one operand with a
                 // null name (which every row below tests; the clause's ABSENCE is RequiredClauses' subject).
                 if (file.RecordKeySource is { } pks)
-                    foreach (var op in SourceOperands(role, "RECORD KEY", pks, null, 0)) yield return op;
+                    foreach (var op in SourceOperands(role, "RECORD KEY", pks, null, 0, edition)) yield return op;
                 else
-                    yield return new FileKeyOperand(role, "RECORD KEY", file.RecordKeyName, file.PrimeKey?.Item,
-                        file.RecordKeyAt, Subscripts: file.RecordKeySubscripts);
+                    yield return new FileKeyOperand(role, "RECORD KEY", file.RecordKeyOperand?.Name, file.PrimeKey?.Item,
+                        file.RecordKeyAt, edition, Subscripts: file.RecordKeySubscripts, Refused: file.RecordKeyRefused);
                 break;
             case FileKeyRole.AlternateRecordKey:
                 // The clauses AS WRITTEN, not FileModel.AlternateKeys: a clause whose data-name-1 resolved to
@@ -1062,21 +1237,21 @@ internal static class FileControlKeyRules
                 {
                     var alt = file.AlternateKeyNames[i];
                     if (alt.Source is { } aks)
-                        foreach (var op in SourceOperands(role, "ALTERNATE RECORD KEY", aks, alt.SuppressWhen, i)) yield return op;
+                        foreach (var op in SourceOperands(role, "ALTERNATE RECORD KEY", aks, alt.SuppressWhen, i, edition)) yield return op;
                     else
-                        yield return new FileKeyOperand(role, "ALTERNATE RECORD KEY", alt.Name, alt.Item, alt.At,
-                            SuppressWhen: alt.SuppressWhen, Ordinal: i, Subscripts: alt.Subscripts);
+                        yield return new FileKeyOperand(role, "ALTERNATE RECORD KEY", alt.Operand.Name, alt.Item, alt.At, edition,
+                            SuppressWhen: alt.SuppressWhen, Ordinal: i, Subscripts: alt.Subscripts, Refused: alt.Refused);
                 }
                 break;
             case FileKeyRole.RelativeKey:
-                yield return new FileKeyOperand(role, "RELATIVE KEY", file.RelativeKeyName, file.RelativeKeyItem,
-                    file.RelativeKeyAt);
+                yield return new FileKeyOperand(role, "RELATIVE KEY", file.RelativeKeyOperand?.Name, file.RelativeKeyItem,
+                    file.RelativeKeyAt, edition, Refused: file.RelativeKeyRefused);
                 break;
             case FileKeyRole.Entry:
                 // Exactly one, with no name and no item: the ENTRY is the subject, and the rows on this role
                 // read the FileModel. The cursor is the entry's own, which is where a rule about the entry's
                 // FORMAT has to report — no single clause is the violation.
-                yield return new FileKeyOperand(role, "file control entry", null, null, file.EntryAt);
+                yield return new FileKeyOperand(role, "file control entry", null, null, file.EntryAt, edition);
                 break;
         }
     }

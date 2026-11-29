@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// kb/Work PB1357 / PB1358 / PB1353 / PB1356 — the COPY and REPLACE statements as the text-manipulation stage reads
 /// them: the §2023:7.2.4.4 GR4–GR7 REPLACE state machine (ALSO pushes, LAST pops, OFF cancels), a REPLACE statement
 /// recognized wherever REPLACE is a text-word (§2023:7.2.4.3 SR1), the operand content rules shared word for word by
-/// §2023:7.2.3.3 and §2023:7.2.4.3 (one screen), the §2023:8.3.5 6) pseudo-text delimiter separation, and the rules on the text a
+/// §2023:7.2.3.3 and §2023:7.2.4.3 (one screen), the §2023:8.3.5 SR6 pseudo-text delimiter separation, and the rules on the text a
 /// replacing action produces (§2023:7.2.3.4 GR12 / GR13, §2023:7.2.4.4 GR9). Every case runs the real merged driver.
 /// </summary>
 public sealed class TextManipulationStatementTests : IDisposable
@@ -150,7 +150,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         Rejects(bag, "COBOL2449", "REPLACE is glued");
     }
 
-    // ── PB1353: the operand content rules (§2023:7.2.3.3 / §2023:7.2.4.3 — one screen) and §2023:8.3.5 6) ──────────────────────
+    // ── PB1353: the operand content rules (§2023:7.2.3.3 / §2023:7.2.4.3 — one screen) and §2023:8.3.5 SR6 ──────────────────────
 
     [Theory]
     [InlineData(" REPLACE ==,== BY ==AAA==.\n", "§2023:7.2.4.3 SR3")]
@@ -179,7 +179,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         Rejects(bag, "COBOL2572", rule);
     }
 
-    /// <summary>kb/Work PB4176 — a literal its line ends inside (§2023:6.3.5 1), §2023:6.4.2: open at a line's end only where a
+    /// <summary>kb/Work PB4176 — a literal its line ends inside (§2023:6.3.5 SR1), §2023:6.4.2: open at a line's end only where a
     /// continuation line continues it), consumed by a COPY or REPLACE statement, is named as not closed (COBOL5563) and is
     /// the statement's ONE diagnostic: not "not an alphanumeric literal" (COBOL2450), and nothing for the next line's
     /// words, which the open literal swallowed.</summary>
@@ -209,6 +209,89 @@ public sealed class TextManipulationStatementTests : IDisposable
         Rejects(bag2, "COBOL2572", "§2023:7.2.3.3 SR9");
     }
 
+    /// <summary>kb/Work PB5700 — the longest text-word is the edition's: 322 character positions at 2002 (§2002:7.1.2.2 SR11,
+    /// §2002:7.1.3.2 SR9), 65,535 from 2014; COBOL-85 only "must allow" 322 (§1985:XII.2.3 SR8) and takes the larger limit.</summary>
+    [Theory]
+    [InlineData(2002, 322, false)]
+    [InlineData(2002, 323, true)]
+    [InlineData(85, 323, false)]
+    [InlineData(2014, 323, false)]
+    [InlineData(2023, 323, false)]
+    [InlineData(2014, 65_536, true)]
+    public void TextWordLength_FollowsTheEdition_InPseudoTextAndLibraryText(int edition, int length, bool refused)
+    {
+        string word = new('Q', length);
+        var (_, replace) = Run(" REPLACE ==" + word + "== BY ==A==.\n", edition);
+        Copybook("bklen.cpy", " 01 " + word + " PIC X.\n");
+        var (_, copy) = Run(" COPY bklen.\n", edition);
+        var (_, copyPseudo) = Run(" COPY bklen REPLACING ==" + word + "== BY ==A==.\n", edition);
+        if (!refused)
+        {
+            Clean(replace);
+            Clean(copy);
+            Clean(copyPseudo);
+            return;
+        }
+        string limit = edition == 2002 ? "322" : "65,535";
+        Rejects(replace, "COBOL2572", $"the limit is {limit}");
+        Rejects(copy, "COBOL2572", $"the limit is {limit}");
+        Rejects(copyPseudo, "COBOL2572", $"the limit is {limit}");
+        if (edition == 2002)
+        {
+            Rejects(replace, "COBOL2572", "§2002:7.1.3.2 SR9");
+            Rejects(copy, "COBOL2572", "§2002:7.1.2.2 SR11");
+        }
+    }
+
+    /// <summary>kb/Work PB5700 — a text-1 / text-2 identifier's subscript is a single literal or identifier or an identifier plus or
+    /// minus an integer (§2002:7.1.2.2 SR9; §2014:7.2.2.2 SR9): an arithmetic expression is refused, at 2002 and at 2014; a
+    /// function-identifier's argument list and a reference modifier hold expressions and are no subscripts.</summary>
+    [Theory]
+    [InlineData(2002, "T(I * 2)", "§2002:7.1.2.2 SR9")]
+    [InlineData(2014, "T(I * 2)", "§2014:7.2.2.2 SR9")]
+    [InlineData(2002, "T(I + J)", "§2002:7.1.2.2 SR9")]
+    [InlineData(2002, "T(1 + 2)", "§2002:7.1.2.2 SR9")]
+    [InlineData(2002, "T(I + 1 + 2)", "§2002:7.1.2.2 SR9")]
+    [InlineData(2002, "T(I + J) (1:1)", "§2002:7.1.2.2 SR9")]
+    [InlineData(2002, "FUNCTION MAX (T(I * 2))", "§2002:7.1.2.2 SR9")]
+    [InlineData(2002, "T(I) OF TT", null)]
+    [InlineData(2002, "T(I + 1)", null)]
+    [InlineData(2002, "T(I - 1)", null)]
+    [InlineData(2002, "T(I -1)", null)]
+    [InlineData(2002, "T( 2 )", null)]
+    [InlineData(2002, "T(I J)", null)]
+    [InlineData(2002, "T(ALL)", null)]
+    [InlineData(2002, "T(I OF G + 1)", null)]
+    [InlineData(2002, "T(1:I)", null)]
+    [InlineData(2002, "T(I)(1:2 * 2)", null)]
+    [InlineData(2002, "FUNCTION MAX (I * 2 J)", null)]
+    [InlineData(2014, "T(I + 1)", null)]
+    public void CopyReplacingIdentifier_Subscripts_AreSingleLiteralIdentifierOrOffset(int edition, string operand, string? citation)
+    {
+        Copybook("bksub.cpy", " DISPLAY T(I).\n");
+        var (_, bag) = Run(" COPY bksub REPLACING " + operand + " BY T(3).\n", edition);
+        if (citation is null) Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL2572");
+        else Rejects(bag, "COBOL2572", citation);
+    }
+
+    /// <summary>kb/Work PB5608 — below COBOL-2014 a text-word is a sequence of contiguous COBOL characters (§1985:III.2;
+    /// §2002:7.1.1.4), so a character outside the repertoire is in no text-word an operand may hold; an extended letter of the 2002
+    /// repertoire is one. From 2014 a text-word is a sequence from the compile-time coded character set (§2014:7.2.1.4).</summary>
+    [Theory]
+    [InlineData(85, "Y¤Z", true)]
+    [InlineData(2002, "Y¤Z", true)]
+    [InlineData(2002, "Y😀Z", true)]
+    [InlineData(2002, "Yé", false)]
+    [InlineData(85, "Yé", true)]
+    [InlineData(2014, "Y¤Z", false)]
+    [InlineData(2023, "Y¤Z", false)]
+    public void TextWordCharacters_BelowCobol2014_AreCobolCharacters(int edition, string word, bool refused)
+    {
+        var (_, bag) = Run(" REPLACE ==" + word + "== BY ==W==.\n", edition);
+        if (refused) Rejects(bag, "COBOL2572", "no character of the COBOL character repertoire");
+        else Clean(bag);
+    }
+
     [Fact] // The legal forms stay legal: a comma beside a word, an empty pseudo-text-2, '==' inside a literal.
     public void LegalOperands_AreNotScreened()
     {
@@ -218,7 +301,7 @@ public sealed class TextManipulationStatementTests : IDisposable
         Assert.Equal("A1 \"A==B\" Q", string.Join(' ', Shown(text).Single().Split(' ', StringSplitOptions.RemoveEmptyEntries)));
     }
 
-    [Theory] // §2023:8.3.5 6): an opening == is preceded by a space; a closing == is followed by a space, ',' ';' or '.'.
+    [Theory] // §2023:8.3.5 SR6: an opening == is preceded by a space; a closing == is followed by a space, ',' ';' or '.'.
     [InlineData(" REPLACE ==XX==BY ==DISPLAY==.\n", "closing ==")]
     [InlineData(" REPLACE ==XX== BY==DISPLAY==.\n", "opening ==")]
     public void PseudoTextDelimiters_AreSeparated(string source, string which)
@@ -288,11 +371,11 @@ public sealed class TextManipulationStatementTests : IDisposable
         var (text, bag) = Run(" COPY NOSUCH.\n MOVE 1 TO X.\n", edition);
         Assert.Contains(bag.Diagnostics, d => d.Code == "CBL3620");
         Assert.Contains(CopyProcessor.NotePrefix, text, StringComparison.Ordinal);
-        Assert.False(TextWordScanner.HoldsComment(text), text);
-        Assert.Equal(["MOVE", "1", "TO", "X", "."], TextWordScanner.MatchWords(text).Select(w => w.Value));
+        Assert.False(TextWordScanner.HoldsComment(text, directiveLines: true), text);
+        Assert.Equal(["MOVE", "1", "TO", "X", "."], TextWordScanner.MatchWords(text, directiveLines: true).Select(w => w.Value));
     }
 
-    [Fact] // §2023:6.5 2): a blank line written inside pseudo-text-2 was logically discarded before text manipulation, so the
+    [Fact] // §2023:6.5 GR2: a blank line written inside pseudo-text-2 was logically discarded before text manipulation, so the
            // replacement produces no blank line (the NIST SM208A shape); an operand that never matches produces nothing.
     public void ReplaceResult_ABlankLineInPseudoText2_IsDiscarded_AndAnUnmatchedOperandProducesNothing()
     {

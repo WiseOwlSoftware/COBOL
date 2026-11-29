@@ -75,6 +75,7 @@ import json
 import os
 import pathlib
 import re
+import statistics
 import subprocess
 import sys
 from typing import Callable
@@ -82,6 +83,7 @@ from typing import Callable
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import coord  # noqa: E402
+import measured_params  # noqa: E402  (the measured train size and group cap these records feed, kb/Work PB6357)
 import ruleset  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -131,9 +133,6 @@ UNMEASURED = "UNMEASURED"
 #: The line each cluster commit of a lander's train carries (`Report: <path>`), written by the retired train applier
 #: and by the last trains' landers; the commits stay in main's history, so the measurement still reads them.
 TRAILER_REPORT = re.compile(r"^Report:[ \t]*(\S[^\r\n]*?)[ \t]*$", re.M)
-#: What each headline's minutes measure, said where the figure is made so no reader re-labels it (finding R1-3).
-MEASURES_AFTER = "DONE → on main, per change"
-MEASURES_TRAINS = "lander start → push per landed change: a floor for DONE → on main, without the wait for a lander"
 
 #: The 2026-10-10 evidence's figures that the train records cannot give (the lander minutes in gates and in the former
 #: direct-push landing plus CI, the CI wall; "push-main + CI" is the frozen evidence's own label). Typed from the frozen evidence file; `self_test` re-reads that file and fails when a
@@ -292,6 +291,81 @@ def record_red(path: pathlib.Path, pr: int, branch: str, run: int, cls: str, why
         causes = [*(old.get("bounce_causes") or []), "infrastructure"]
         patch.update(bounce_causes=causes, bounces=max(old.get("bounces") or 0, len(causes)))
     return record(path, patch)
+
+
+# ── trains and groups (kb/Work PB6357) ────────────────────────────────────────────────────────────────────────────
+
+def _upsert(path: pathlib.Path, key: str, rec: dict) -> dict:
+    """The record of `path` keyed on `key` with `rec`'s non-None fields laid over it (a list field that only grows is the
+    caller's to merge), written whole."""
+    recs = measured_params.read(path)
+    old = next((r for r in recs if r.get(key) == rec[key]), None)
+    new = {**(old or {}), **{k: v for k, v in rec.items() if v is not None}}
+    _write_all(path, [*(r for r in recs if r is not old), new])
+    return new
+
+
+def record_train(cdir: pathlib.Path, train: str, *, n_cap: int | None = None, size: int | None = None,
+                 fixes: int | None = None, members: list[str] | None = None, outcome: str | None = None,
+                 bisect_gates: int | None = None, dropped: list[str] | None = None, tokens: int | None = None,
+                 at: str | None = None, own_gates: int | None = None) -> dict:
+    """One TRAIN of the fix lane (kb/Work PB6357 item 1) in `<coord>/train-runs.jsonl`, an upsert on its id: `build` writes
+    it with the N in force (`n_cap`), the members built (`size`), the fixes they carry and the branches dropped; the gate's
+    outcome (`green`|`red`), the `bisect_gates` a red cost and the implementers' `tokens` are patched in later. Its `gates`
+    are the whole-population gates the train took, `own_gates` (the gate runs its own worktree recorded,
+    `train.counted_gates`: a red fixed on the train branch and gated again is a gate too, kb/Work PB6398) + bisect_gates,
+    `own_gates` 1 when not counted, so `train_summary` states gates per fix."""
+    if outcome not in (None, "green", "red"):
+        raise ValueError(f"--outcome {outcome!r} is not green or red")
+    for k, v in (("size", size), ("fixes", fixes), ("bisect_gates", bisect_gates), ("tokens", tokens),
+                 ("own_gates", own_gates)):
+        if v is not None and v < 0:
+            raise ValueError(f"{k} {v} is negative")
+    path = cdir / measured_params.TRAIN_FILE
+    old = next((r for r in measured_params.read(path) if r.get("train") == train), {})
+    own = own_gates if own_gates is not None else old.get("own_gates", 1)
+    gates = own + (bisect_gates if bisect_gates is not None else old.get("bisect_gates", 0))
+    if not old and (n_cap is None or size is None or fixes is None):
+        raise ValueError(f"train {train}: the first record names n_cap, size and fixes")
+    return _upsert(path, "train", {"train": train, "at": at or now_iso(), "n_cap": n_cap, "size": size, "fixes": fixes,
+                                   "members": members, "outcome": outcome, "bisect_gates": bisect_gates,
+                                   "dropped": dropped, "tokens": tokens, "own_gates": own_gates,
+                                   "gates": gates if (old or outcome) else None})
+
+
+def record_group(cdir: pathlib.Path, group: str, notes: int, files: int, tokens: int, cap: int,
+                 at: str | None = None) -> dict:
+    """One DISPATCHED GROUP that returned (kb/Work PB6357 item 2) in `<coord>/group-fixes.jsonl`, an upsert on its slug: the
+    notes it fixed, the files it changed, the implementer's counted tokens and the pack cap in force when it was planned.
+    `measured_params.pack_cap` reads tokens per fix by size from these."""
+    for k, v in (("notes", notes), ("files", files), ("tokens", tokens), ("cap", cap)):
+        if v < 1:
+            raise ValueError(f"{k} {v} must be at least 1")
+    return _upsert(cdir / measured_params.GROUP_FILE, "group",
+                   {"group": group, "at": at or now_iso(), "notes": notes, "files": files, "tokens": tokens, "cap": cap})
+
+
+def train_summary(cdir: pathlib.Path, rules: dict, limit: int) -> list[str]:
+    """The lines `summary` prints for trains and groups: the trains by size (count, red rate, gates per fix), the train size
+    N in force and why, and tokens per fix by group size with the pack cap in force and why."""
+    trains = measured_params.read(cdir / measured_params.TRAIN_FILE)
+    groups = measured_params.read(cdir / measured_params.GROUP_FILE)
+    out = [f"trains: {len(trains)} recorded"]
+    for size in sorted({t.get("size", 0) for t in trains}):
+        at = [t for t in trains if t.get("size", 0) == size and t.get("outcome")]
+        if at:
+            out.append(f"  size {size}: {len(at)} train(s), {sum(1 for t in at if t['outcome'] == 'red')} red, "
+                       f"{measured_params.gates_per_fix(at):.2f} gates per fix, "
+                       f"{sum(t.get('bisect_gates', 0) for t in at)} bisect gate(s)")
+    n, why = measured_params.train_n(rules["train"], trains)
+    out.append(f"train size N in force: {n} ({why})")
+    by = measured_params.tokens_per_fix_by_size(groups)
+    out.append(f"groups: {len(groups)} recorded; tokens per fix by group size")
+    for size in sorted(by):
+        out.append(f"  {size} note(s): {len(by[size])} group(s), median {statistics.median(by[size]):.0f} tokens per fix")
+    cap, why = measured_params.pack_cap(rules["wave"], groups, limit)
+    out.append(f"group pack cap in force: {cap} ({why})")
+    return out
 
 
 # ── the figures ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -496,26 +570,6 @@ def before_figures(trains: list[dict]) -> dict | None:
             "ejected": sum(r["ejected"] for r in rs), "ci_reds": sum(r["ci"] == "red" for r in rs)}
 
 
-def headline(recs: list[dict], trains: list[dict]) -> dict | None:
-    """The one landing rate the completion ledger and its remaining-work estimate use: the merge queue's own when at
-    least two pull requests have landed over a window above zero, else the retired trains' batched rate. Its
-    `median_measures` says what `median_min` is: DONE → on main only for the merge queue; the trains' minutes are
-    lander start → push, a floor (before_figures), and a reader prints that label, never its own."""
-    a = after_figures(recs)
-    if a["landings"] >= 2 and a.get("per_h"):
-        d = a["done_to_main"]
-        return {"per_h": a["per_h"], "changes": a["changes"], "window_h": a["window_h"], "landings": a["landings"],
-                "source": "pull requests through the merge queue", "median_min": d["median"] if d else None,
-                "median_measures": MEASURES_AFTER}
-    b = before_figures(trains)
-    if b:
-        f = b["floor"]
-        return {"per_h": b["per_h"], "changes": b["changes"], "window_h": b["window_h"], "landings": b["trains"],
-                "source": "the retired trains, batched gating", "median_min": f["median"] if f else None,
-                "median_measures": MEASURES_TRAINS}
-    return None
-
-
 def _cell(v: float | None, fmt: str = "{:.1f}") -> str:
     return UNMEASURED if v is None else fmt.format(v)
 
@@ -604,12 +658,6 @@ def summarize(recs: list[dict], trains: list[dict], since: dt.datetime | None = 
     w = max(len(r[0]) for r in rows)
     return [f"{'':<{w}}  AFTER (merge queue, this file)  |  BEFORE (retired trains, 2026-10-10 evidence)"] + \
            [f"{k:<{w}}  {x}  |  {y}" for k, x, y in rows]
-
-
-def landing_rate_input(coord_dir: pathlib.Path) -> dict | None:
-    """`headline` over the files on this machine (None when neither exists): the ledger's landing-rate input."""
-    recs = read_all(coord_dir / FILE) if coord_dir.is_dir() else []
-    return headline(recs, read_all(before_path(coord_dir)))
 
 
 def before_path(coord_dir: pathlib.Path | None = None) -> pathlib.Path:
@@ -911,6 +959,21 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--since", help="only landings enqueued at or after this ISO time")
     s.add_argument("--before", help="the train records to compare against (default: the frozen copy, else the "
                                     "coordination directory's)")
+    t = sub.add_parser("train", help="record one train (kb/Work PB6357): build writes it, the gate's outcome patches it")
+    t.add_argument("train")
+    t.add_argument("--n-cap", type=int)
+    t.add_argument("--size", type=int)
+    t.add_argument("--fixes", type=int)
+    t.add_argument("--outcome", choices=("green", "red"))
+    t.add_argument("--bisect-gates", type=int)
+    t.add_argument("--tokens", type=int)
+    g = sub.add_parser("group", help="record one returned group's tokens by size (kb/Work PB6357 item 2)")
+    g.add_argument("group", help="the group's slug, w<wave><letter>")
+    g.add_argument("--notes", type=int, required=True)
+    g.add_argument("--files", type=int, required=True)
+    g.add_argument("--tokens", type=int, help="the implementer's counted tokens")
+    g.add_argument("--transcript", help="or its agent transcript, whose counted tokens are read (r2_cost.transcript_tokens)")
+    g.add_argument("--cap", type=int, required=True, help="the pack cap in force when the group was planned")
     sub.add_parser("freeze", help="freeze the retired train records and the first after-summary under the evidence directory")
     return ap
 
@@ -939,8 +1002,6 @@ ARMS = ("a record is a patch: later calls fill fields, the first enqueue time st
         "successful run",
         "summary sets the after column beside the before column, names unattributed bounces and says UNMEASURED for a "
         "figure it never saw",
-        "the headline is the merge queue's rate from two landings and the retired trains' rate before that, each "
-        "saying what its minutes measure",
         "freeze waits for a landing, refuses to rewrite the frozen copy, and the evidence figures are in the evidence file",
         "complete counts the pull request's own failed runs before the queue on its head branch (pre_queue_reds), and a "
         "branch with no pull-request run stays UNMEASURED, never 0",
@@ -963,7 +1024,7 @@ ARMS = ("a record is a patch: later calls fill fields, the first enqueue time st
 
 def _self_test(tmp: pathlib.Path) -> list[str]:
     fails: list[str] = []
-    (patch_arm, refuse_arm, done_arm, gate_arm, complete_arm, summary_arm, headline_arm, freeze_arm, prequeue_arm,
+    (patch_arm, refuse_arm, done_arm, gate_arm, complete_arm, summary_arm, freeze_arm, prequeue_arm,
      stall_arm, stage_arm, red_arm, fix_arm) = ARMS
     path = tmp / FILE
     z = "2026-10-12T"
@@ -1325,7 +1386,7 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
             or "1 held for their fix" not in held_text or "cause Unit.FlakyCase: re-queued 2, held 1" not in held_text \
             or "1 jumped to the queue's front; 1 other landing(s) hit their named runs first" not in held_text:
         fails.append(f"{fix_arm}: {hf['reds']} {hf['fix_first']} {r903['fix_first']} refused={refusals}\n{held_text}")
-    # summary / headline
+    # summary
     record(path, {"pr": 17, "bounce_causes": ["cluster-defect"], "bounces": 1})
     trains = [{"gating": "batched", "started": "2026-10-10T10:00:00-07:00", "pushed": "2026-10-10T12:00:00-07:00",
                "landed": 4, "ejected": 1, "ci": "green"},
@@ -1346,17 +1407,6 @@ def _self_test(tmp: pathlib.Path) -> list[str]:
     record(path, {"pr": 17, "bounces": 2})
     if "1 UNATTRIBUTED" not in "\n".join(summarize(read_all(path), [])) or "UNMEASURED" not in "\n".join(summarize([], [])):
         fails.append(f"{summary_arm}: unattributed / empty\n" + "\n".join(summarize(read_all(path), [])))
-    # headline
-    h0 = headline(read_all(path), trains)
-    record(path, {"pr": 18, "branch": "b18", "done": t("12:00"), "enqueued": t("12:10")})
-    patch = {"pr": 18, "merged": "2026-10-12T20:00:00Z"}
-    record(path, patch)
-    h2 = headline(read_all(path), trains)
-    if not (h0 and h0["source"].startswith("the retired trains") and abs(h0["per_h"] - 2.0) < 1e-9
-            and h0["median_measures"] == MEASURES_TRAINS and h2 and h2["median_measures"] == MEASURES_AFTER
-            and h2 and h2["source"].startswith("pull requests") and h2["landings"] == 2 and h2["per_h"] > 0
-            and headline([], []) is None):
-        fails.append(f"{headline_arm}: {h0} / {h2}")
     # freeze + the evidence figures
     quotes_missing = [q for q in EVIDENCE_QUOTES if q not in EVIDENCE_MD.read_text(encoding="utf-8")] \
         if EVIDENCE_MD.exists() else ["(the evidence file is missing)"]
@@ -1411,9 +1461,29 @@ def main(argv: list[str]) -> int:
             before = pathlib.Path(a.before) if a.before else before_path(d)
             for line in summarize(read_all(d / FILE), read_all(before), iso_time(a.since) if a.since else None):
                 print(line)
+            rules = coord.rules()
+            from clusters import notes_cap  # noqa: PLC0415  (the planner's group size, the pack cap's ceiling)
+            for line in train_summary(d, rules, notes_cap(rules)):
+                print(line)
             return 0
         if a.action == "freeze":
             return freeze(coord.coord_dir(a.coord))
+        if a.action == "train":
+            rec = record_train(coord.coord_dir(a.coord), a.train, n_cap=a.n_cap, size=a.size, fixes=a.fixes,
+                               outcome=a.outcome, bisect_gates=a.bisect_gates, tokens=a.tokens)
+            print(f"landing-measure: train {rec['train']}: {rec.get('outcome') or 'built'}, {rec.get('gates')} gate(s)")
+            return 0
+        if a.action == "group":
+            tokens = a.tokens
+            if a.transcript:
+                sys.path.insert(0, str(REPO / "scripts" / "arch"))
+                import r2_cost  # noqa: PLC0415  (the one transcript token counter)
+                tokens = r2_cost.transcript_tokens(pathlib.Path(a.transcript))
+            if not tokens:
+                raise ValueError("--tokens or --transcript is required")
+            rec = record_group(coord.coord_dir(a.coord), a.group, a.notes, a.files, tokens, a.cap)
+            print(f"landing-measure: group {rec['group']}: {rec['notes']} note(s), {rec['tokens'] // rec['notes']} tokens per fix")
+            return 0
     except (ValueError, ruleset.Unobserved) as e:
         print(f"landing_measure.py: {e}", file=sys.stderr)
         return 2

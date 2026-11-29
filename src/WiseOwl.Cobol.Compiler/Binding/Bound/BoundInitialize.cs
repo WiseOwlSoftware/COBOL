@@ -1,15 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // The INITIALIZE bound nodes (P7 Step 10e: the binder half moved to
 // Binding/Procedure/Verbs/InitializeBinder.cs; these records/enum STAY here — the source-generated
 // visitor, the emitter, BoundStores, and UsageCollectionPass key on this namespace).
 
 /// <summary><c>INITIALIZE</c> (ISO §2023:14.9.20), expanded at BIND time into the spec's series of implicit elementary
-/// MOVEs (§2023:14.9.20 GR4) — there is no runtime INITIALIZE: each action is one per-elementary store (the full MOVE
+/// MOVEs (§2023:14.9.20.4 GR4) — there is no runtime INITIALIZE: each action is one per-elementary store (the full MOVE
 /// conversion/editing/padding/truncation rules apply at emit, through the ONE MOVE path) or a per-occurrence loop
 /// over a table dimension (GR5b2 — every occurrence of a table element is a possible receiving operand). Multiple
 /// identifier-1 expand in source order as separate statements (GR3); elementary receivers within a group appear in
@@ -69,7 +69,7 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
 public sealed record InitializeReplacingItem(InitializeCategorySet Categories, BoundOperand Sender);
 
 /// <summary>One step of an expanded INITIALIZE.</summary>
-public abstract record InitializeAction;
+public closed record InitializeAction;
 
 /// <summary>One implicit elementary MOVE (ISO §2023:14.9.20.4 GR4 — "Otherwise, the implicit statement is: MOVE
 /// sending-operand TO receiving-operand"): the <see cref="BoundMove"/> itself, stored under the MOVE rules (§2023:14.9.25
@@ -90,7 +90,7 @@ public sealed record InitializeStore(BoundMove Move) : InitializeAction
     public BoundOperand Source => Move.Source;
 }
 
-/// <summary>⛔ THE VALUE-PHRASE STORE OF A RECEIVER A MOVE WOULD TRANSFORM (kb/Work PB4512): ISO §2023:14.9.20.4 GR6 a) 3.
+/// <summary>⛔ THE VALUE-PHRASE STORE OF A RECEIVER A MOVE WOULD TRANSFORM (kb/Work PB4512): ISO §2023:14.9.20.4 GR6a.3
 /// asks for a sending-operand that, "when moved to the receiving-operand with a MOVE statement, produces the same
 /// result as the initial value of the data item as produced by the application of the VALUE clause" — and for a
 /// receiver whose MOVE edits, justifies or blanks, the raw VALUE literal is not that operand, because the VALUE
@@ -105,7 +105,7 @@ public sealed record InitializeStore(BoundMove Move) : InitializeAction
 /// <para><see cref="Raw"/> is the VALUE literal of the occurrence being initialized (<c>DataItem.ValueAt</c>).</para></summary>
 public sealed record InitializeStoreValue(Place Target, string Raw) : InitializeAction;
 
-/// <summary>The per-occurrence expansion of ONE OCCURS dimension (ISO §2023:14.9.20.4 GR5b2 — "if the elementary data
+/// <summary>The per-occurrence expansion of ONE OCCURS dimension (ISO §2023:14.9.20.4 GR5b.2 — "if the elementary data
 /// item is a table element, each occurrence of the elementary data item is a possible receiving-operand"): the body
 /// repeats for <paramref name="Var"/> = 1‥<paramref name="Count"/>; nested dimensions nest loops, outermost first
 /// (the loop variable is spliced into each body place's subscript position).
@@ -122,7 +122,7 @@ public sealed record InitializeStoreValue(Place Target, string Raw) : Initialize
 public sealed record InitializeLoop(MethodLocal Var, AllCount Count, IReadOnlyList<InitializeAction> Body) : InitializeAction;
 
 /// <summary>⛔ THE PER-OCCURRENCE ARM SELECTOR — the ONE place a receiver's sending-operand is allowed to differ
-/// between occurrences of the same table element (ISO §2023:14.9.20.4 GR5c1c: an item is a receiving-operand when "a
+/// between occurrences of the same table element (ISO §2023:14.9.20.4 GR5c.1.c: an item is a receiving-operand when "a
 /// table format VALUE clause is specified in the data description entry of the elementary item and that VALUE
 /// clause specifies a value for the particular occurrence of the elementary data item"; GR6a3: "if the data item
 /// is a table element, the literal in the VALUE clause that corresponds to the occurrence being initialized
@@ -180,7 +180,7 @@ public sealed record InitializeSetNull(Place Target) : InitializeAction;
 /// among them — and it is reachable now.</para>
 /// <para>The emitter renders exactly what the EXPLICIT SET statement renders for the same operand pair —
 /// <c>SetEmitter.EmitSetPointer</c>'s straight handle copy for the pointer family, <c>OoEmitter</c>'s Format-5
-/// cast-and-copy (§2023:14.9.39 GR9, "reference copy") for an object-reference receiver — because §2023:14.9.20.4 GR4 does
+/// cast-and-copy (§2023:14.9.39.4 GR9, "reference copy") for an object-reference receiver — because §2023:14.9.20.4 GR4 does
 /// not describe a similar statement, it names THE SET statement.</para></summary>
 public sealed record InitializeSetFrom(Place Target, Place Source) : InitializeAction;
 
@@ -210,7 +210,7 @@ public enum InitializeCategory
 /// figure encloses the thirteen category names in a brace carrying CHOICE INDICATORS, and §2023:5.2.6.4 reads them
 /// "one or more of the alternatives contained within the choice indicators shall be specified, but any single
 /// alternative shall be specified only once" — so `REPLACING NUMERIC ALPHANUMERIC DATA BY SPACE` names ONE
-/// category-name of two categories, and every rule that consumes a category-name (§2023:14.9.20.4 GR5c1's "one of the
+/// category-name of two categories, and every rule that consumes a category-name (§2023:14.9.20.4 GR5c.1's "one of the
 /// categories specified or implied in the VALUE phrase", GR5c2's "one of the categories specified in the
 /// REPLACING phrase", GR6b's "associated with the category specified in the REPLACING phrase") is a MEMBERSHIP
 /// test. Modelling it as a scalar rejected every multi-category spelling at every edition (kb/Work PB415).
@@ -226,17 +226,11 @@ public readonly record struct InitializeCategorySet(int Mask)
     /// widened by hand whenever the standard adds a word.</summary>
     public bool IsEmpty => Mask == 0;
 
-    /// <summary>The set naming exactly <paramref name="c"/>.</summary>
-    public static InitializeCategorySet Of(InitializeCategory c) => new(1 << (int)c);
-
     /// <summary>§2023:5.2.6.4 membership — is <paramref name="c"/> one of the alternatives this category-name names?</summary>
     public bool Contains(InitializeCategory c) => (Mask & (1 << (int)c)) != 0;
 
     /// <summary>This set plus <paramref name="c"/> (idempotent — the caller diagnoses the repetition).</summary>
     public InitializeCategorySet With(InitializeCategory c) => new(Mask | (1 << (int)c));
-
-    /// <summary>The union — the running "already named in this REPLACING phrase" accumulator SR6 tests against.</summary>
-    public InitializeCategorySet Union(InitializeCategorySet other) => new(Mask | other.Mask);
 }
 
 /// <summary>Facts about <see cref="InitializeCategory"/> that the binder and the pure syntax checks BOTH read —
@@ -257,6 +251,46 @@ public static class InitializeCategories
         cat is InitializeCategory.DataPointer or InitializeCategory.FunctionPointer
             or InitializeCategory.MessageTag or InitializeCategory.ObjectReference
             or InitializeCategory.ProgramPointer;
+
+    /// <summary>The INITIALIZE category of the unique data item a reference-modified identifier-1 denotes (ISO
+    /// §2023:8.4.3.3.4 GR5-GR6), read from <see cref="Table16Operand.Of(Place)"/> so that a slice's category has one
+    /// reader. A reference-modified group is an elementary alphanumeric item (§2023:8.4.3.3.3 SR1).</summary>
+    public static InitializeCategory RefModInitializeCategory(Place slice) => Table16Operand.Of(slice) switch
+    {
+        { Category: PicCategory.Alphanumeric, IsAlphabetic: true } => InitializeCategory.Alphabetic,
+        { Category: PicCategory.National } => InitializeCategory.National,
+        { Category: PicCategory.Boolean } => InitializeCategory.Boolean,
+        _ => InitializeCategory.Alphanumeric,
+    };
+
+    /// <summary>The INITIALIZE category of an elementary item (ISO §2023:8.5.2 via §2023:14.9.20.2 category-name), or null
+    /// when the item is excluded (GR5a1 — an index data item is not a valid MOVE receiver; only SET stores it,
+    /// §2023:14.9.39.4 GR2b). Alphanumeric-edited = an X/A picture with insertion symbols; alphabetic = an all-A picture
+    /// (the COBOL-85 alphabetic-edited category folds into alphanumeric-edited per the 2023 categorization).</summary>
+    public static InitializeCategory? InitializeItemCategory(DataItem item) => item.Pic switch
+    {
+        { Usage: Usage.Index } => null,
+        { Category: PicCategory.Numeric } => InitializeCategory.Numeric,
+        { Category: PicCategory.NumericEdited } => InitializeCategory.NumericEdited,
+        { Category: PicCategory.Alphanumeric, EditMask: not null } => InitializeCategory.AlphanumericEdited,
+        { Category: PicCategory.Alphanumeric, IsAlphabetic: true } => InitializeCategory.Alphabetic,
+        { Category: PicCategory.Alphanumeric } => InitializeCategory.Alphanumeric,
+        { Category: PicCategory.Boolean } => InitializeCategory.Boolean,     // GR6c: boolean → ZEROES
+        // §2023:8.5.2.11 national-edited is its OWN category, and the `EditMask: not null` pair is what the model
+        // carries it as (the same shape alphanumeric-edited uses, one arm above). GR6c fills it with "Figurative
+        // constant national SPACES" — the same fill as national — but GR5c's category-name MATCH must tell the
+        // two apart, which a folded arm could not (kb/Work PB492).
+        { Category: PicCategory.National, EditMask: not null } => InitializeCategory.NationalEdited,
+        { Category: PicCategory.National } => InitializeCategory.National,   // GR6c: national → SPACES
+        // GR4/GR6c: pointer & object-reference receivers are initialized by an implicit SET … TO the predefined
+        // NULL (data-pointer/program-pointer → NULL address, object-reference → NULL reference), NOT a MOVE.
+        { Category: PicCategory.Pointer } => InitializeCategory.DataPointer,
+        { Category: PicCategory.ProgramPointer } => InitializeCategory.ProgramPointer,
+        { Category: PicCategory.FunctionPointer } => InitializeCategory.FunctionPointer,
+        { Category: PicCategory.ObjectReference } => InitializeCategory.ObjectReference,
+        { Category: PicCategory.MessageTag } => InitializeCategory.MessageTag,   // GR4/GR6c: message-tag → NULL (kb/Work PB4740)
+        _ => null,
+    };
 
     /// <summary>⛔ THE CATEGORY-NAME'S POSITION IN ISO §2023:14.9.25.3 TABLE 16, AS A RECEIVING OPERAND — what
     /// §2023:14.9.20.3 SR4's second paragraph asks about: "For each of the other categories specified in the REPLACING

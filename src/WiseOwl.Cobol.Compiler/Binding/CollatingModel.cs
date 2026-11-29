@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using CodeSetConversion = WiseOwl.Cobol.Runtime.IO.CodeSetConversion;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE ONE literal-phrase collating-sequence / coded-character-set model (ISO §2023:12.3.6 PROGRAM COLLATING
-/// SEQUENCE; §2023:12.3.7.2 ALPHABET; §2023:12.3.7.4 GR7 k) — for the ALPHANUMERIC arm and the <c>FOR NATIONAL</c> arm
+/// SEQUENCE; §2023:12.3.7.2 ALPHABET; §2023:12.3.7.4 GR7k — for the ALPHANUMERIC arm and the <c>FOR NATIONAL</c> arm
 /// ALIKE. GR7 k states ONE set of six sub-rules "where the native coded character set is the type of coded
 /// character set or collating sequence being defined, either alphanumeric or national", and both native sets are
 /// the 65,536 UTF-16 code units on this substrate (implementor item 188 / D-N1), so one table shape serves both.
@@ -31,14 +31,14 @@ namespace WiseOwl.Cobol.Binding;
 /// <param name="Positions">Parallel to <paramref name="Codes"/>: each specified character's 0-based collating
 /// position. ALSO members share one position (§2023:12.3.7.4 GR7 k6).</param>
 /// <param name="RepByPos">Indexed by position 0..<paramref name="NextFree"/>−1: the FIRST character DEFINED at
-/// that position, in SOURCE order — literal-1 of an ALSO group (§2023:15.15.4 r2 / §2023:15.16.4 r2's "first character
+/// that position, in SOURCE order — literal-1 of an ALSO group (§2023:15.15.4 RV2 / §2023:15.16.4 RV2's "first character
 /// defined" / GR7 k6, the CHAR representative; fix-queue PB59 — <c>AlphabetBind</c> computed this into
 /// <c>specOrder</c> and discarded it, so CHAR scanned for the LOWEST-coded member instead).</param>
 /// <param name="NextFree">The first position AFTER the specified block (= the number of DISTINCT positions it
 /// occupies; ALSO groups make it smaller than <c>Codes.Length</c>). Unspecified character <c>c</c> takes position
 /// <c>NextFree + (c − |specified codes &lt; c|)</c> (GR7 k3), giving the sequence
-/// <c>NextFree + (0x10000 − Codes.Length)</c> positions — the §2023:15.15.3 r2 domain bound.</param>
-/// <param name="HighValue">The runtime HIGH-VALUE character under this sequence (§2023:12.3.7.4 GR8 + §2023:8.3.3.6 GR6/7):
+/// <c>NextFree + (0x10000 − Codes.Length)</c> positions — the §2023:15.15.3 AR2 domain bound.</param>
+/// <param name="HighValue">The runtime HIGH-VALUE character under this sequence (§2023:12.3.7.4 GR8 + §2023:8.3.3.6.4 GR6/7):
 /// the character at the HIGHEST position; a tie (an ALSO group at the top) takes the LAST character specified.
 /// Both classes compute it over the whole 65,536-unit repertoire (owner decision kb/Work R52).</param>
 /// <param name="LowValue">The runtime LOW-VALUE character (§2023:12.3.7.4 GR9): lowest position; tie takes the FIRST
@@ -60,7 +60,7 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
     /// <param name="specOrder">The specified characters in the order the definition gives them — GR8's "<i>the
     /// last character specified</i>" and GR9's "<i>the first character specified</i>" tie rules read this.</param>
     /// <param name="repByPos">Per position 0…<paramref name="nextFree"/>−1, the FIRST character DEFINED there
-    /// (§2023:12.3.7.4 GR7 k6 / §2023:15.15.4 r2 — an ALSO group's literal-1).</param>
+    /// (§2023:12.3.7.4 GR7 k6 / §2023:15.15.4 RV2 — an ALSO group's literal-1).</param>
     /// <param name="nextFree">The first position after the specified block.</param>
     /// <remarks>⛔ POSITIONS AND COUNTS ARE <see cref="int"/> HERE, AND ONLY THE STORED ARRAYS ARE 16-BIT (kb/Work
     /// PB1557). A position is 0 … <see cref="Repertoire"/> − 1, which a <see cref="ushort"/> holds; the COUNT of
@@ -97,7 +97,7 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
     /// materializes it in the compiler's own process), so a COMPILE-TIME question about the ordering this
     /// sequence gives is answered by the ONE §2023:12.3.7.4 GR7 k weighting and the ONE §2023:8.8.4.2.7 comparison, never
     /// by a second copy of either.
-    /// <para>Asked by the §2023:13.18.63.3 SR27 b) screen (kb/Work PB555): "<i>when literal-2 is of class alphanumeric
+    /// <para>Asked by the §2023:13.18.63.3 SR27b screen (kb/Work PB555): "<i>when literal-2 is of class alphanumeric
     /// or national, and the runtime collating sequence is known, the value of literal-4 shall not be equal to the
     /// value of any literal-2 or any value in the range of any occurrence of literal-2 through literal-3,
     /// inclusive</i>" — a rule the compiler can only enforce by ordering the literals itself.</para>
@@ -159,6 +159,22 @@ public sealed record LocaleCollatingSpec(LocaleRef Locale)
     public static LocaleCollatingSpec CurrentLocale { get; } = new(LocaleRef.Current);
 }
 
+/// <summary>An alphabet-name a COLLATING SEQUENCE clause or phrase wrote (the file control entry's, the OBJECT-COMPUTER's PROGRAM
+/// COLLATING SEQUENCE, a SORT or MERGE statement's),
+/// with what it names in each of the two disjoint alphabet classes, read where it is written
+/// (<c>SpecialNamesBinder.WrittenAlphabet</c>): the one value the class test <c>SpecialNamesBinder.CollatingAlphabetFault</c> and
+/// the key resolutions read, so none looks the name up again.</summary>
+/// <param name="Name">The alphabet-name as written, for the diagnostics.</param>
+/// <param name="Alphanumeric">The alphanumeric alphabet the name declares, or null.</param>
+/// <param name="National">The national alphabet the name declares, or null.</param>
+/// <param name="DeclarationRefused">The word names no alphabet because the ALPHABET clause that declared it failed its own
+/// screens (that clause reported; a second "not declared" would be false about the source).</param>
+public sealed record CollatingAlphabet(string Name, AlphabetDef? Alphanumeric, NationalAlphabetDef? National, bool DeclarationRefused)
+{
+    /// <summary>The name declares an alphabet of either class.</summary>
+    public bool IsAlphabetName => Alphanumeric is not null || National is not null;
+}
+
 /// <summary>
 /// One SPECIAL-NAMES ALPHANUMERIC alphabet (an <c>ALPHABET</c> clause without FOR NATIONAL, ISO §2023:12.3.7): what the
 /// name references — the compile-time twin of the runtime's ONE <c>CobolCollation</c> carrier. Exactly one of the
@@ -175,7 +191,7 @@ public sealed record LocaleCollatingSpec(LocaleRef Locale)
 /// <param name="Phrase">The defining phrase, for diagnostics ("NATIVE", "STANDARD-1", "STANDARD-2",
 /// "literal-phrase", "LOCALE", or a supported code-name's own spelling).</param>
 /// <param name="CodeName">The <c>ImplementorCodeNames</c> row when the definition is a code-name-1 (ISO
-/// §2023:12.3.7.3 SR15 / §2023:12.3.7.4 GR7 i), else null. It is what carries GR7 i's OTHER two obligations — the set's
+/// §2023:12.3.7.3 SR15 / §2023:12.3.7.4 GR7i, else null. It is what carries GR7 i's OTHER two obligations — the set's
 /// ordinal count and its correspondence with the native set — which <see cref="CodedCharacterSet"/> reads;
 /// the collating half is already in <paramref name="Table"/>.</param>
 public sealed record AlphabetDef(CollatingTable? Table, LocaleCollatingSpec? Locale, string Phrase,
@@ -215,7 +231,7 @@ public sealed record AlphabetDef(CollatingTable? Table, LocaleCollatingSpec? Loc
 /// comparison model, and ISO 10646 order over the 65,536 single-position characters IS code-unit order (D-N3).</item>
 /// <item><c>UTF-16</c> / <c>UTF-8</c> — coded character sets ONLY (Table 6: their collating-sequence column is
 /// EMPTY): legal where an alphabet references a coded character set (CODE-SET, SYMBOLIC … IN, CLASS … IN), an
-/// SR violation where a collating sequence is required (§2023:12.3.6 SR2, §2023:12.4.5.7, SORT/MERGE). UTF-16 as a coded
+/// SR violation where a collating sequence is required (§2023:12.3.6.3 SR2, §2023:12.4.5.7, SORT/MERGE). UTF-16 as a coded
 /// set is the D-N1 native identity; UTF-8's external form matters only at a codec boundary (none exists yet —
 /// the CODE-SET clause has no compiler surface, so declaring it is well-formed but inert).</item>
 /// <item>literal-phrase — a user collating sequence AND coded character set (Table 6 last row): the sparse
@@ -234,7 +250,7 @@ public sealed record AlphabetDef(CollatingTable? Table, LocaleCollatingSpec? Loc
 /// <param name="Phrase">The defining phrase, for diagnostics ("NATIVE", "UCS-4", "UTF-8", "UTF-16",
 /// "literal-phrase", "LOCALE").</param>
 /// <param name="CodeName">The <c>ImplementorCodeNames</c> row when the definition is a code-name-2 (ISO
-/// §2023:12.3.7.3 SR15 / §2023:12.3.7.4 GR7 j), else null. ⚠ This implementation supports no code-name-2 spelling today,
+/// §2023:12.3.7.3 SR15 / §2023:12.3.7.4 GR7j, else null. ⚠ This implementation supports no code-name-2 spelling today,
 /// so the component is always null in practice — it exists because SR15 states ONE rule for both classes and the
 /// binder asks the SAME table for both, so a national row would work the moment one is added (CLAUDE.md rule 5).</param>
 public sealed record NationalAlphabetDef(CollatingTable? Table, LocaleCollatingSpec? Locale, bool HasCollatingSequence, string Phrase,
@@ -266,7 +282,7 @@ public sealed record NationalAlphabetDef(CollatingTable? Table, LocaleCollatingS
 /// (GR7 k4's implementor determination — the unspecified characters follow the highest specified position in
 /// native relative order, exactly as the collating sequence places them; documented in CONFORMANCE.md).
 /// <b>Determinations:</b> the native alphanumeric set is the UTF-16 repertoire in code-unit order (ordinal n =
-/// code unit n−1 — the same correspondence FUNCTION CHAR / ORD use, §2023:15.15.4 r1 / §2023:15.70.4 r1); STANDARD-1 /
+/// code unit n−1 — the same correspondence FUNCTION CHAR / ORD use, §2023:15.15.4 RV1 / §2023:15.70.4 RV1); STANDARD-1 /
 /// STANDARD-2 are ISO/IEC 646 IRV, 128 characters, the identity correspondence on U+0000–U+007F (GR7 c);
 /// NATIVE / UTF-16 national sets are the UTF-16 code units (GR7 d2/h); UCS-4 / UTF-8 are the ISO/IEC 10646
 /// scalar values (GR7 f/g — an unpaired surrogate is not a character of these sets).
@@ -451,7 +467,7 @@ public static class CollatingSelection
 {
     /// <summary>⛔ THE ONE data-CATEGORY reading of a bound relation operand — literals carry their own tag
     /// (<see cref="Bound.BoundStringLiteral.Category"/>); a reference-modified field is the unique item of its
-    /// inner's class view (alphanumeric for the classic categories, ISO §2023:8.4.3.3 GR6 — but national/boolean ref-mod
+    /// inner's class view (alphanumeric for the classic categories, ISO §2023:8.4.3.3.4 GR6 — but national/boolean ref-mod
     /// stays national/boolean, GR1/GR5a); a plain field asks <c>DataItem.OperandPic</c>, never raw <c>Pic</c>, so a
     /// bit / national GROUP answers as the elementary item §2023:13.18.29.4 GR1b/GR2b makes it; null only for the
     /// genuinely context-dependent shapes (a figurative, whose category §2023:8.3.3.6.4 GR1 takes from its context;
@@ -467,7 +483,7 @@ public static class CollatingSelection
     /// <see cref="ForComparison"/> reads as the ALPHANUMERIC arm. That is harmless for a RELATION (a numeric
     /// operand against an alphanumeric one IS an alphanumeric comparison, §2023:8.8.4.2.5, and two numeric operands
     /// never reach the string branch) and NOT harmless for the question a BINDER asks of a THROUGH range, where
-    /// §2023:14.7.8's rule 1 / rule 2 split IS the range's class: an arithmetic-expression-ended range (numeric by
+    /// §2023:14.7.8's GR1 / GR2 split IS the range's class: an arithmetic-expression-ended range (numeric by
     /// §2023:8.8.1.1) answered ALPHANUMERIC, so <c>EVALUATE N WHEN A + 1 THRU B + 2 IN AL</c> sailed past SR3 and was
     /// evaluated as a STRING range (measured on 861b6387). It is now the OTHER reader's body — the one that was
     /// already total and already declared itself the single definition — so a shape added there is seen
@@ -498,18 +514,18 @@ public static class CollatingSelection
         ForComparison(OperandCategory(low), OperandCategory(high));
 
     /// <summary>⛔ WHICH OF §2023:14.7.8'S TWO RULES GOVERNS A THROUGH RANGE, in ONE place for every site that asks —
-    /// true when the range is rule 2's ("When the range of values is defined by alphanumeric or national
+    /// true when the range is §2023:14.7.8 GR2's ("When the range of values is defined by alphanumeric or national
     /// literals, the range of values depends on the collating sequence used for evaluation of the range"), false
-    /// when it is rule 1's ("When the range of values is defined by numeric literals, the range of values
+    /// when it is GR1's ("When the range of values is defined by numeric literals, the range of values
     /// includes literal-1, literal-2, and all algebraic values between literal-1 and literal-2" — algebraic, no
     /// sequence, and NO exception condition).
-    /// <para>⛔ THE ANSWER IS THE RANGE'S CLASS, NOT ITS OPERANDS' WRITTEN FORM (kb/Work PB401). Rule 2 names
+    /// <para>⛔ THE ANSWER IS THE RANGE'S CLASS, NOT ITS OPERANDS' WRITTEN FORM (kb/Work PB401). GR2 names
     /// "literal-1"/"literal-2" because §2023:14.7.8 introduces the phrase with "A THROUGH phrase specifies a range of
     /// values, literal-1 through literal-2"; EVALUATE's range-expression has no literal-1 or literal-2 at all
     /// (§2023:14.9.13.2 prints literal-3/identifier-3/arithmetic-expression-3 THROUGH literal-4/identifier-4/
     /// arithmetic-expression-4), and §2023:14.9.13.3 SR3 — a rule about THIS phrase — says "the literals <b>or
     /// identifiers</b> specified in the THROUGH phrase are of class alphabetic, alphanumeric, or national".
-    /// Reading rule 2's "literals" as a restriction on the OPERAND FORM would therefore make the whole of rule 2
+    /// Reading GR2's "literals" as a restriction on the OPERAND FORM would therefore make the whole of GR2
     /// — its collating sequence, its IN alphabet-name sentence and its exception alike — inapplicable to every
     /// EVALUATE range, which is not a reading anything in the standard supports and is not the reading the
     /// alphabet arm of this compiler already takes.</para>
@@ -557,7 +573,7 @@ public static class CollatingSelection
     public static CollatingClass ForComparison(PicCategory? left, PicCategory? right)
     {
         // §2023:8.8.4.2.8 — a boolean comparison is "a comparison of their boolean value, regardless of their usage":
-        // NO sequence, and the shorter operand is boolean-zero extended. §2023:8.8.4.2.1 item 4 defines the comparison
+        // NO sequence, and the shorter operand is boolean-zero extended. §2023:8.8.4.2.1 GR4 defines the comparison
         // only for TWO class-boolean operands and a class mix is bind-rejected (COBOL0844), so either side
         // answering boolean settles it. First, because an alphanumeric weight table that reorders '0' and '1'
         // would otherwise invert a boolean test over the D-B1 character substrate.
@@ -576,7 +592,7 @@ public static class CollatingSelection
         if (left is PicCategory.Numeric && right is PicCategory.Numeric) return CollatingClass.Numeric;
         // §2023:8.8.4.2.7 — everything else is an alphanumeric comparison, "made with respect to the collating sequence
         // of characters specified for the current alphanumeric program collating sequence": two alphanumeric
-        // operands (§2023:8.8.4.2.1 item 3), the §2023:8.8.4.2.1 normalizations (an alphanumeric GROUP and a class
+        // operands (§2023:8.8.4.2.1 GR3), the §2023:8.8.4.2.1 normalizations (an alphanumeric GROUP and a class
         // alphabetic operand are "treated as" elementary alphanumeric — a null category is that group), the edited
         // categories (§2023:8.8.4.2.1 NOTE — "All comparisons involving numeric-edited data items are alphanumeric or
         // national comparisons"), and §2023:8.8.4.2.5's numeric integer against an alphanumeric operand, which is
@@ -605,21 +621,23 @@ public sealed record SortCollation(AlphabetDef? Alphanumeric, NationalAlphabetDe
 
 /// <summary>
 /// One per-runtime-module carrier for a collating sequence a THROUGH range's <c>IN alphabet-name-1</c> phrase names
-/// (ISO §2023:14.7.8 rule 2). The <see cref="Field"/> is allocated by <c>SpecialNamesBinder.RegisterRangeCollation</c> and
-/// declared by <c>ObjectComputerEmit</c>; the bound tree carries the COBOL alphabet-NAME and the renderer maps it
-/// through <c>SpecialNamesBinder.RangeCollations</c>, so no C# identifier ever travels in a bound node.
+/// (ISO §2023:14.7.8 GR2). It is made by <c>SpecialNamesBinder.TryResolveRangeAlphabet</c> when the phrase resolves, and
+/// the range's node carries its identity (<see cref="Id"/>: <c>BoundRangeMembership.Collation</c>,
+/// <c>Condition88.Collation</c>); its field is declared by <c>ObjectComputerEmit</c> in the type of the unit that
+/// made it, and a contained program that renders the node reaches it through that type (<c>CodeGen.Emit.RangeCollationFields</c>;
+/// docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 4": the renderer used to look the alphabet-NAME up in a
+/// table of its own, a lookup by name outside the symbol table).
 /// </summary>
-/// <param name="Field">The <c>CobolCollation</c> field to pass, or NULL when the alphabet is the native order —
-/// an identity sequence has no carrier and the native two-argument comparison IS it (§2023:14.7.8 rule 2's "the
-/// collating sequence defined by that alphabet", where that sequence is the native one).</param>
-/// <param name="Name">alphabet-name-1 as written, for the declaration's comment.</param>
+/// <param name="Id">The identity the range's node carries; its name is alphabet-name-1 as first written.</param>
 /// <param name="Table">The non-identity collating table, or null for the LOCALE arm / an identity alphabet.</param>
 /// <param name="Locale">The LOCALE arm, or null for a table / an identity alphabet.</param>
 /// <param name="National">True when the alphabet is an <c>ALPHABET … FOR NATIONAL</c> one — it becomes a
 /// <c>NationalCollation</c> rather than an <c>AlphanumericCollation</c>.</param>
-/// <param name="Declare">True when THIS entry owns the field's declaration. False for an identity alphabet (no
-/// field) and for one that IS the program collating sequence, whose <c>__COLLATE</c> / <c>__COLLATE_NAT</c> is
-/// already declared — the entry still exists so the renderer finds a field for the name, which is the whole point
-/// of keying the map on the NAME rather than on the definition.</param>
-public sealed record RangeCollationCarrier(string? Field, string Name, CollatingTable? Table,
-    LocaleCollatingSpec? Locale, bool National, bool Declare);
+public sealed record RangeCollationCarrier(RangeCollationId Id, CollatingTable? Table,
+    LocaleCollatingSpec? Locale, bool National)
+{
+    /// <summary>True when THIS carrier owns its field's declaration (<see cref="RangeCollationSequence.Own"/>). False for an identity
+    /// alphabet (no field) and for one that IS the program collating sequence, whose field is already declared: the carrier still
+    /// exists so the range's node names the sequence its phrase chose.</summary>
+    public bool Declare => Id.Sequence is RangeCollationSequence.Own;
+}

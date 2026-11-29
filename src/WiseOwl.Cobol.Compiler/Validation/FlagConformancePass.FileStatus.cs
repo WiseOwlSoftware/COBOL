@@ -2,14 +2,15 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Binding;              // DiagnosticCursorAt.At(sink, ctx)
-using WiseOwl.Cobol.Binding.Model;        // DataItem / Condition88
-using WiseOwl.Cobol.Binding.Procedure;    // ConditionBinder.SoleDataRef (the canonical bare-operand unwrap)
-using WiseOwl.Cobol.Common;               // CobolLiteral / LiteralClass
-using WiseOwl.Cobol.Frontend.Generated;   // CobolParserCore
+using WiseOwl.Cobol.Compiler.Binding;              // DiagnosticCursorAt.At(sink, ctx)
+using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / Condition88
+using WiseOwl.Cobol.Compiler.Binding.Procedure;    // ConditionBinder.SoleDataRef (the canonical bare-operand unwrap)
+using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral / LiteralClass
+using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore
 using WiseOwl.Cobol.Frontend.Preprocessor;// FlagOption
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
-namespace WiseOwl.Cobol.Validation;
+namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// FLAG-14 e I-O-STATUS-04 / f I-O-STATUS-07 (ISO §2023:7.3.15.4 GR4 e/f): "A reference to a data item specified in a FILE
@@ -31,7 +32,7 @@ namespace WiseOwl.Cobol.Validation;
 /// value depends on the collating sequence it is ordered in, and it names no status.
 /// <para>⛔ A REFERENCE IS RESOLVED, NEVER MATCHED BY SPELLING (kb/Work PB3288). "A data item specified in a FILE STATUS
 /// clause" is a data item, not a word: the operand is resolved in the current unit's name scope (qualifiers honoured,
-/// <c>ResolveItem</c> for a data-name, <c>DataBinder.QualifiedConditionCandidates</c> for a condition-name) and is the
+/// <c>ResolveItem</c> for a data-name, <c>SymbolTable.IdentifyConditionName</c> for a condition-name) and is the
 /// reference exactly when the item it resolves to IS (reference identity) some visible file's FILE STATUS item, or the
 /// condition-name's conditional variable is. A same-named item of another program, or of another group, is not.</para>
 /// <para>The value tested for is the operand literal's VALUE, decoded once by <see cref="CobolLiteral.Decode"/>
@@ -39,29 +40,18 @@ namespace WiseOwl.Cobol.Validation;
 /// </summary>
 internal sealed partial class FlagConformancePass
 {
-    /// <summary>Whether any file visible from the current unit — its own, or a container's — names a FILE STATUS item
-    /// (the cheap guard before a condition is scanned; a level-88 can only hang on such an item).</summary>
-    private bool FileStatusReferencesPossible
-    {
-        get
-        {
-            for (var unit = _currentUnit; unit is not null; unit = unit.Parent)
-                if (_binders.Of(unit).Data.State.Files.Declared.Any(f => f.FileStatusItem is not null)) return true;
-            return false;
-        }
-    }
+    /// <summary>Whether any file of the current element or its containers names a FILE STATUS item (the cheap guard before a
+    /// condition is scanned; a level-88 can only hang on such an item).</summary>
+    private bool FileStatusReferencesPossible =>
+        _currentData?.Symbols.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
 
-    /// <summary>Whether <paramref name="item"/> IS the data item some file in the current unit or a containing program
+    /// <summary>Whether <paramref name="item"/> IS the data item some file of the current element or a containing program
     /// specified in its FILE STATUS clause (the data item itself: reference identity, never its name). A container's
     /// FD need not be GLOBAL for its status item to be referenced from a contained program (the item's own GLOBAL
-    /// clause makes it visible), so every file of the chain counts here, unlike <see cref="VisibleFiles"/>.</summary>
-    private bool IsFileStatusItem(DataItem item)
-    {
-        for (var unit = _currentUnit; unit is not null; unit = unit.Parent)
-            foreach (var file in _binders.Of(unit).Data.State.Files.Declared)
-                if (ReferenceEquals(file.FileStatusItem, item)) return true;
-        return false;
-    }
+    /// clause makes it visible), so every file of the chain counts (<see cref="SymbolTable.FilesOfContainingChain"/>);
+    /// a method's are its FACTORY or OBJECT half's.</summary>
+    private bool IsFileStatusItem(DataItem item) =>
+        _currentData?.Symbols.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
 
     /// <summary>The subject of an abbreviated combined relation in flight (§2023:8.8.4.12.4 GR1): the leftmost operand of the
     /// last preceding stated relation of the SAME condition, which every succeeding elided relation takes as its own.</summary>
@@ -205,14 +195,13 @@ internal sealed partial class FlagConformancePass
         => SoleReference(operand) is { } dref ? ResolveItem(dref) : null;
 
     /// <summary>The level-88 condition-name a SOLE data reference operand names in the current unit's scope, else
-    /// null — one candidate of <see cref="DataBinder.QualifiedConditionCandidates"/> (the resolution the condition
+    /// null — one candidate of <see cref="SymbolTable.IdentifyConditionName"/> (the resolution the condition
     /// binder reads); several is an ambiguity the binder has already refused, so no condition is named.</summary>
     private Condition88? BareCondition(CobolParserCore.ValueOperandContext? operand)
     {
         if (_currentData is null || SoleReference(operand) is not { } dref
-            || dref.cobolWord()?.GetText() is not { } name) return null;
-        return _currentData.QualifiedConditionCandidates(name, ConditionBinder.QualifiersOf(dref), _currentData.ActiveScope)
-            is [var only] ? only : null;
+            || WrittenQualifiedName.Of(dref) is not { } written) return null;
+        return _currentData.Symbols.IdentifyConditionName(written, report: false) is [var only] ? only : null;
     }
 
     private static CobolParserCore.DataReferenceContext? SoleReference(CobolParserCore.ValueOperandContext? operand)

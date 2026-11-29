@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -24,7 +24,7 @@ internal static class CheckingFold
             ?? int.MaxValue;
         return new UnitChecking(
             ExternalCheckMask: ExternalMaskAt(turn, divLine),
-            // §2023:14.9.4.4 GR3 d) — folded at the unit's PROCEDURE DIVISION HEADER, never at divLine: the
+            // §2023:14.9.4.4 GR3d — folded at the unit's PROCEDURE DIVISION HEADER, never at divLine: the
             // before-Environment-division point is §2023:14.8.4.1's rule for the EC-EXTERNAL conditions ALONE, and §2023:7.3.25.4
             // GR6 / GR8 scope a TURN to the "procedure division headers that follow" (kb/Work PB1381).
             ArgMismatchChecking: turn.EnabledAtHeader("EC-PROGRAM-ARG-MISMATCH", unit.procedureDivision(), int.MaxValue),
@@ -69,13 +69,13 @@ internal static class CheckingFold
     /// group's TurnState has enabled at <paramref name="divLine"/>, the element's first division header after its
     /// identification. A program unit and a method both take it, so the two cannot answer the rule differently.</summary>
     private static int ExternalMaskAt(TurnState turn, int divLine) =>
-        (turn.Enabled("EC-EXTERNAL-FORMAT-CONFLICT", null, divLine) ? (int)Runtime.ExternalChecks.FormatConflict : 0)
-        | (turn.Enabled("EC-EXTERNAL-DATA-MISMATCH", null, divLine) ? (int)Runtime.ExternalChecks.DataMismatch : 0)
-        | (turn.Enabled("EC-EXTERNAL-FILE-MISMATCH", null, divLine) ? (int)Runtime.ExternalChecks.FileMismatch : 0);
+        (turn.Enabled("EC-EXTERNAL-FORMAT-CONFLICT", null, divLine) ? (int)Runtime.Exceptions.ExternalChecks.FormatConflict : 0)
+        | (turn.Enabled("EC-EXTERNAL-DATA-MISMATCH", null, divLine) ? (int)Runtime.Exceptions.ExternalChecks.DataMismatch : 0)
+        | (turn.Enabled("EC-EXTERNAL-FILE-MISMATCH", null, divLine) ? (int)Runtime.Exceptions.ExternalChecks.FileMismatch : 0);
 
     /// <summary>Any EC-EXTERNAL enabling event anywhere in the group (the zero-scaffolding gate of <see
     /// cref="UnitChecking.ExternalDescribe"/>).</summary>
-    private static bool ExternalDescribe(TurnState turn) => Procedure.EcBinder.ExternalNames.Any(turn.AnyEnabledFor);
+    private static bool ExternalDescribe(TurnState turn) => Procedure.Verbs.EcBinder.ExternalNames.Any(turn.AnyEnabledFor);
 
     /// <summary>Any EC-BOUND-ODO enabling event anywhere in the group (§2023:13.18.38.4 GR7; kb/Work PB1268).</summary>
     private static bool OdoReferenceChecking(TurnState turn) => turn.AnyEnabledFor("EC-BOUND-ODO");

@@ -1,11 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen.Emit;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Emit;
 
 /// <summary>Renders a bound operand to its C# DISPLAY-image string (used by DISPLAY, MOVE-to-alphanumeric, and
 /// string comparisons). A numeric field's image goes through <c>CobolNum.FormatDisplay</c> (sign-aware); an
@@ -101,7 +104,7 @@ internal static class OperandText
         : op is BoundComputedOperand { Expr: var reg } && AlgebraicRanges.CounterRegisterDigits(reg) is { } regDigits
             ? RuntimeApi.NumFormatUnsignedDisplay(num.Render(reg, ReceiverContext.None).Expr, regDigits)
         // A function-identifier the binder FOLDED into an arithmetic sum — FUNCTION LENGTH / BYTE-LENGTH of a
-        // variable-length group is §2023:15.50.4 r7's fixed-plus-dynamic-leaves sum (kb/Work PB61): still a numeric
+        // variable-length group is §2023:15.50.4 RV7's fixed-plus-dynamic-leaves sum (kb/Work PB61): still a numeric
         // function's returned value in a string position, rendered in the same item-92 literal form. No general
         // format admits a bare arithmetic expression here, so the only other way to reach this arm is the --permissive
         // coercion of one at a character position of a string function (`TRIM (I2 + 1)`, kb/Work PB4710), whose text is
@@ -121,7 +124,7 @@ internal static class OperandText
         // A boolean EXPRESSION operand's string is its '0'/'1' image through the ONE boolean renderer (kb/Work PB65
         // — a legal intrinsic argument, §2023:8.4.3.2.3 SR8, and any other string position a boolean expression reaches);
         // intercepted at the ENTRY because the renderer needs the per-unit NumericRenderer (shift counts).
-        // …at §2023:8.8.2 rule 10's item width when it is the sending operand of a CALL / INVOKE argument's MOVE (AtItemWidth).
+        // …at §2023:8.8.2 GR10's item width when it is the sending operand of a CALL / INVOKE argument's MOVE (AtItemWidth).
         : op is BoundBoolOperand bo
             ? bo.AtItemWidth ? BooleanRenderer.RenderAtItemWidth(bo.Expr, num, sending) : BooleanRenderer.Render(bo.Expr, num, sending)
             : op.Accept(Visitor(deSign, sending));
@@ -131,7 +134,7 @@ internal static class OperandText
     /// (§1985:VI.5.9.4 GR8, symbol P), so it is no character of the item. <see cref="AsString"/> is the MOVE's sending image, in
     /// which a P scaling position is a zero counted in the sending size (§1985:VI.6.19.4 GR4), so this cuts the zeros it laid:
     /// the trailing zeros of <c>PIC 99PP</c> holding 1200 and the leading zeros of <c>PIC PP9</c> holding .007, leaving "12" and
-    /// "7". Its consumers are the 1985 mixed comparison, "treated as though it were moved to an elementary alphanumeric data
+    /// "7". Its consumers are the 1985 mixed comparison (through <see cref="AsComparisonTemporary1985"/>), "treated as though it were moved to an elementary alphanumeric data
     /// item of the same size as the numeric data item (in terms of standard data format characters)" (§1985:VI.6.3.1.1.2 GR1;
     /// kb/Work PB5187), and INSPECT, which inspects an unsigned numeric item "as though it had been redefined as alphanumeric"
     /// (§1985:VI.6.18.4 GR3b; kb/Work PB5375). Only an elementary numeric item with P scaling differs from the sending image, so
@@ -148,12 +151,35 @@ internal static class OperandText
         return pic.TrailingPScaling > 0 ? $"({text})[..{pic.Digits}]" : $"({text})[{pic.LeadingPScaling}..]";
     }
 
+    /// <summary>⛔ THE 1985 COMPARISON TEMPORARY of a numeric operand opposite an elementary nonnumeric one: the operand "treated
+    /// as though it were moved to an elementary alphanumeric data item of the same size as the numeric data item (in terms of
+    /// standard data format characters)" (§1985:VI.6.3.1.1.2 GR1). The SIZE counts a SIGN SEPARATE item's sign position, which
+    /// "is counted in determining the size of the item" (§1985:VI.5.12.4 GR6), as <see cref="DataItem.DisplayTextWidthOf"/>
+    /// counts it; the de-signed sending image (<see cref="AsString"/>, the P zeros laid) is moved into that size left-justified,
+    /// cut on the right or space-filled, as a move to an alphanumeric item is. So <c>S99PP SIGN SEPARATE</c> holding -1200
+    /// (size 3) is "120", the image <c>MOVE</c> stores in a <c>PIC X(3)</c>, and <c>S9(3) SIGN SEPARATE</c> holding 121
+    /// (size 4) is "121 ", against which an ALL literal repeats to four positions (§1985:IV.4.2.2.2.3 GRL2.1; kb/Work PB5569).
+    /// An item whose size is its digits is <see cref="AsItemCharacters"/>' image (kb/Work PB5187), and INSPECT, which reads
+    /// the item's own characters, never this temporary.</summary>
+    public static string AsComparisonTemporary1985(BoundOperand op, NumericRenderer num, bool deSign)
+    {
+        if (!deSign || op is not BoundFieldOperand { Place: var p and not RefModPlace }
+            || p.Item.Pic is not { Category: PicCategory.Numeric, IsFloat: false } pic
+            || DataItem.DisplayTextWidthOf(pic) == pic.Digits)
+            return AsItemCharacters(op, num, deSign);
+        int size = DataItem.DisplayTextWidthOf(pic);
+        string text = AsString(op, num, deSign);
+        // The operand is an integer (a noninteger one is refused, COBOL2532), so its sending image is its digits followed by
+        // its trailing P zeros: with one P or more it already fills the size and is cut on the right, else it is space-filled.
+        return pic.TrailingPScaling > 0 ? $"({text})[..{size}]" : $"({text}).PadRight({size})";
+    }
+
     /// <summary>Whether a computed operand IS a counter register (LINAGE-COUNTER, LINE-COUNTER, PAGE-COUNTER), the shape
     /// <see cref="AsString"/> images as an unsigned integer item — the ONE test, so a string-argument visitor that renders a
     /// register asks it here and the Emit layer reads <c>AlgebraicRanges</c> from this class alone (kb/Work PB4766).</summary>
     public static bool IsCounterRegister(BoundComputedOperand op) => AlgebraicRanges.CounterRegisterDigits(op.Expr) is not null;
 
-    /// <summary>The STORAGE image of a counter register (CONVERT's ANY source, §2023:15.19.3 r7: the storage bits, never the display
+    /// <summary>The STORAGE image of a counter register (CONVERT's ANY source, §2023:15.19.3 AR7: the storage bits, never the display
     /// image): LINAGE-COUNTER's description is a DISPLAY integer item, whose storage IS its zoned digits (<see cref="AsString"/>), and
     /// LINE-/PAGE-COUNTER's is the 32-bit unsigned binary item <see cref="PicInfo.ReportCounterItem"/>, whose bytes are the ones the
     /// storage codec gives any declared item of that description, through the profile the report's counter item declares
@@ -208,19 +234,6 @@ internal static class OperandText
     /// needed). Same rendering as <see cref="AsString"/> over a field operand.</summary>
     public static string FieldImage(Place p, bool deSign = false, SendingRef sending = SendingRef.Normal) => FieldAsString(p, deSign, sending);
 
-    /// <summary>The RAW-STORAGE byte image of a field — CONVERT's ANY source channel (§2023:15.19.3 r7: "argument-1
-    /// shall be of any usage … It is not necessary for the contents to be valid according to the usage" — the
-    /// item's STORAGE BITS, never its display image; fix-queue PB59 family 5b / AR-15.19.3-7 leg b). The
-    /// convention is char==byte (the <c>CobolBits.Pack</c> image convention), one representation per leaf shape,
-    /// each THE mechanism that already defines that shape's storage (<c>GroupImageCodec.AsImageOf</c>'s recipes —
-    /// never a second codec): a group is its generated <c>AsImage()</c>; a national leaf its UTF-16BE bytes
-    /// (<c>CobolBits.NatBytes</c>, D-N1); a USAGE BIT leaf its packed bits (<c>CobolBits.Pack</c> — which also
-    /// materializes §2023:15.19.4 r2's trailing zero-bit pad); a zoned/character leaf its carrier (the sign-AWARE
-    /// image — storage, so no GR6a de-sign); a BINARY/PACKED/COMP-5 leaf its radix-2/BCD bytes
-    /// (<c>CobolNum.FormatImage</c>, V59/§2023:14.4); a float leaf its IEEE interchange bytes
-    /// (<c>CobolNum.FormatImageFloat</c> — kb/Work PB164 wave 2); an INDEX leaf its 8-byte occurrence-number
-    /// bytes (R40). Only a VARIABLE-LENGTH group stages LOUD rather than returning a plausible wrong image;
-    /// pointer/object shapes are unreachable — the §2023:15.19.3 r7 bind screen rejected them.</summary>
     /// <summary>⛔ THE RECORD-AREA IMAGE — what a WRITE / REWRITE / RELEASE sends to a connector and what a
     /// READ / RETURN distributes back (kb/Work PB327). It IS <see cref="AsStorageImage"/>, because a file record
     /// is the record area's STORAGE: ISO §2023:14.9.30.4 GR14/GR15 state the short/long-record rules over "the number
@@ -229,11 +242,11 @@ internal static class OperandText
     /// except the ones whose carrier is not their bytes: a NATIONAL record area wrote one byte per position
     /// (measured: `01 L-REC PIC N(5).` holding N"AB" wrote `41 42` where D-N1's representation is
     /// `00 41 00 42`), and a USAGE BIT one wrote its '0'/'1' carrier into a ceil(n/8)-byte record. A GROUP record
-    /// took the same string either way, which is exactly why the elementary half went unnoticed.</summary>
+    /// took the same string either way, which is exactly why the elementary half went unnoticed.
     /// <para>⛔ AN OUT-OF-LINE RECORD (<c>FileModel.IsOutOfLineRecord</c> — determination D-FRA, kb/Work PB981)
     /// has no character window, so its record image is stated by the determination rather than read from one: a
     /// VARIABLE-LENGTH GROUP sends its contiguous image at its current extent (ISO §2023:8.5.1.11.2 — the
-    /// <c>CurrentImage()</c> composer; §2023:13.18.43.4 GR13 c) sizes it), a DYNAMIC-LENGTH record its content at its
+    /// <c>CurrentImage()</c> composer; §2023:13.18.43.4 GR13c sizes it), a DYNAMIC-LENGTH record its content at its
     /// current length (§2023:8.5.1.10.4 — a sending operand "is treated as a fixed-length data item whose length is
     /// the dynamic-length elementary item's current length"; the storage arm below already renders exactly that),
     /// and a POINTER or MESSAGE-TAG record its 8-position TOKEN (kb/Work PB4838; A.1 items 212/216 - the file carries the token and READ decodes it back);
@@ -301,7 +314,7 @@ internal static class OperandText
         record.Item.IsGroup && FileModel.IsVariableLengthRecord(record.Item);
 
     /// <summary>THE CURRENT RECORD's character image — the sending operand of a <c>READ … INTO</c> /
-    /// <c>RETURN … INTO</c> implicit MOVE (ISO §2023:14.9.30.4 GR4 b) / §2023:14.9.34.4 GR5 b): the record area's image
+    /// <c>RETURN … INTO</c> implicit MOVE (ISO §2023:14.9.30.4 GR4b / §2023:14.9.34.4 GR5b: the record area's image
     /// (through THE ONE record-area channel above) sliced to the §2023:13.18.43.4 GR16 byte count. The slice starts at
     /// position 1 because the record occupies the leading positions of the area; the area's remaining positions
     /// are padding, and sending them is what kb/Work PB339 fixes. The area is read WHOLE (<see cref="AreaUse.Whole"/>): the positions that
@@ -311,9 +324,19 @@ internal static class OperandText
     /// number of bytes determined as above is zero, the record is a zero-length item", and §2023:14.9.25.4 GR1/GR2
     /// then space-fill the receiver — which is exactly what a zero-length window moves. It is an image WINDOW
     /// (<see cref="RuntimeApi.StrWindow"/>), not a reference modification the program wrote, so no range
-    /// violation exists to raise (kb/Work PB1707).</para></summary>
+    /// violation exists to raise (kb/Work PB1707).</para>
+    /// <para>⛔ WHERE THE RECORD CLAUSE SIZES THE RECORD LARGER THAN EVERY DESCRIPTION
+    /// (<see cref="FileModel.RecordClauseExceedsDescriptions"/>, kb/Work PB5785) the record area holds only the
+    /// description-wide leading part of the record, so the image is the CONNECTOR's current record, which the READ made
+    /// available at its own length (<c>CobolFile.CurrentRecord</c>; the sort store's returned image for a RETURN): the
+    /// record §2023:13.18.43.4 GR6/GR7 sizes and GR16 counts.</para></summary>
     public static string CurrentRecordImage(BoundCurrentRecord n) =>
-        RuntimeApi.StrWindow(RecordAreaImage(n.Area, use: AreaUse.Whole), "1", CurrentRecordLength(n));
+        RuntimeApi.StrWindow(
+            n.File.RecordClauseExceedsDescriptions
+                ? n.File.IsSortMerge ? RuntimeApi.SortLastReturnedImage(EmitText.FileKeyExpr(n.File))
+                                     : RuntimeApi.FileCurrentRecord(EmitText.FileKeyExpr(n.File))
+                : RecordAreaImage(n.Area, use: AreaUse.Whole),
+            "1", CurrentRecordLength(n));
 
     /// <summary>§2023:13.18.43.4 GR16's two arms, rendered — "the number of bytes in the current record that
     /// participate as the sending operands in the implicit MOVE statement": GR16 a) "If data-name-1 is specified,
@@ -367,7 +390,7 @@ internal static class OperandText
         // §2023:15.4.1 leaves a returned value's "characteristics and representation" to the implementor under native arithmetic:
         // like a literal it states no representation for GR4 to preserve, so MOVE FUNCTION MIN(N 3) TO G (N = -15) stores 15,
         // not the -15 the operand text carries. The digits rule is CobolNum.GroupDigits, the ONE reader both arms call.
-        BoundNumericLiteral lit => EmitText.CsLiteral(CobolNum.GroupDigits(lit.Text)),
+        BoundNumericLiteral lit => EmitText.CsLiteral(RuntimeApi.NumGroupDigitsOf(lit.Text)),
         BoundComputedOperand { IsNumericFunctionValue: true }
             => RuntimeApi.NumGroupDigits(AsString(op, num, deSign: false)),
         // ⛔ A LITERAL OR FUNCTION VALUE OF USAGE NATIONAL OR BIT IS THE OTHER SENDER WITH A REPRESENTATION OF ITS OWN (kb/Work
@@ -375,8 +398,8 @@ internal static class OperandText
         // a value of the same usage sends the same bytes. `MOVE FUNCTION BOOLEAN-OF-INTEGER(255 8) TO G` deposited the
         // '0'/'1' TEXT (00110001) where a usage-bit sender deposits 11111111, and `MOVE N"EF" TO G` the two ALPHANUMERIC
         // bytes 'E' 'F' where `MOVE NI TO G` deposits 00 45 00 46. The usage is the ONE reader of an operand's static usage,
-        // IntrinsicArgumentRules.StaticUsageOf (§2023:15.2 2) "Boolean functions have an implicit usage bit", §2023:15.2 3) national
-        // functions usage national, §2023:8.3.3.5.4 GR3 a) a national literal "usage NATIONAL"); a boolean LITERAL is DISPLAY
+        // IntrinsicArgumentRules.StaticUsageOf (§2023:15.2 GR2 "Boolean functions have an implicit usage bit", §2023:15.2 GR3 national
+        // functions usage national, §2023:8.3.3.5.4 GR3a a national literal "usage NATIONAL"); a boolean LITERAL is DISPLAY
         // there too - its characters are "boolean character[s], '0' or '1', from the computer's coded character set"
         // (§2023:8.3.3.4.3 SR2) - so it keeps its text (docs/CONFORMANCE.md D-B3). A MOVE's zero-length literal never gets here:
         // §2023:14.9.25.4 GR2/GR3 make it the figurative SPACE / ZERO (MoveClassifier.Sender); at a CALL it is an empty image
@@ -403,7 +426,7 @@ internal static class OperandText
 
     /// <summary>True when an operand place's operand carrier (<see cref="AsString"/>'s text, '0'/'1' per boolean position
     /// or one character per national position) is NOT its storage image (<see cref="AsStorageImage"/>'s packed bits or
-    /// UTF-16BE pairs): an item of USAGE BIT or USAGE NATIONAL (a bit or national group included, §2023:13.18.29.4 GR1 b) /
+    /// UTF-16BE pairs): an item of USAGE BIT or USAGE NATIONAL (a bit or national group included, §2023:13.18.29.4 GR1b /
     /// GR2 b)), or a reference-modified slice of one - the usage asked of the ONE static-usage reader. The CALL and INVOKE
     /// boundaries ask it to send such an argument to a plain-group formal as GR4's unconverted move (kb/Work PB3562).</summary>
     public static bool CarrierDiffersFromStorage(Place p) => RepresentationDiffersFromText(new BoundFieldOperand(p));
@@ -470,6 +493,19 @@ internal static class OperandText
             ? function
             : AsTransferString(op, num, context);
 
+    /// <summary>The RAW-STORAGE byte image of a field — CONVERT's ANY source channel (§2023:15.19.3 AR7: "argument-1
+    /// shall be of any usage … It is not necessary for the contents to be valid according to the usage" — the
+    /// item's STORAGE BITS, never its display image; fix-queue PB59 family 5b / AR-15.19.3-7 leg b). The
+    /// convention is char==byte (the <c>CobolBits.Pack</c> image convention), one representation per leaf shape,
+    /// each THE mechanism that already defines that shape's storage (<c>GroupImageCodec.AsImageOf</c>'s recipes —
+    /// never a second codec): a group is its generated <c>AsImage()</c>; a national leaf its UTF-16BE bytes
+    /// (<c>NationalImage.Bytes</c>, D-N1); a USAGE BIT leaf its packed bits (<c>CobolBits.Pack</c> — which also
+    /// materializes §2023:15.19.4 RV2's trailing zero-bit pad); a zoned/character leaf its carrier (the sign-AWARE
+    /// image — storage, so no GR6a de-sign); a BINARY/PACKED/COMP-5 leaf its radix-2/BCD bytes
+    /// (<c>CobolNum.FormatImage</c>, V59/§2023:14.4); a float leaf its IEEE interchange bytes
+    /// (<c>CobolNum.FormatImageFloat</c> — kb/Work PB164 wave 2); an INDEX leaf its 8-byte occurrence-number
+    /// bytes (R40). Only a VARIABLE-LENGTH group stages LOUD rather than returning a plausible wrong image;
+    /// pointer/object shapes are unreachable — the §2023:15.19.3 AR7 bind screen rejected them.</summary>
     /// <param name="context">Names the operation in the Tier-C loud message — the same parameter
     /// <c>PlaceRenderer.GroupImage</c> carries, so a caller can route through THE ONE storage channel and keep
     /// its own site-specific reason (kb/Work PB178's law, PB327's second caller).</param>
@@ -481,7 +517,7 @@ internal static class OperandText
         // ⛔ A BIT-USAGE SLICE IS THE THIRD CASE, AND IT WAS MISSING (kb/Work PB173). §2023:8.4.3.3.4 GR5a gives a
         // usage-bit operand BIT positions, and GR6 preserves its class, category and usage — so the slice's
         // '0'/'1' carrier is NOT its storage, exactly as it is not for the whole item three arms below. §2023:15.19.3
-        // r7 asks for the item's storage BITS and §2023:15.19.4 r2 then pads: "If the number of bits in argument-1 is
+        // r7 asks for the item's storage BITS and §2023:15.19.4 RV2 then pads: "If the number of bits in argument-1 is
         // not a multiple of those needed for a single alphanumeric character, the trailing portion needed to make
         // up a complete multiple is padded with zero bits". Measured before the fix: `CONVERT(XM(1:3) ANY ANUM
         // HEX)` returned 313130 — the three CHARACTERS '1','1','0' — where the unsliced `CONVERT(XM ANY ANUM
@@ -506,11 +542,11 @@ internal static class OperandText
         // (§2023:13.18.44.4 GR1 — one storage area, so the view's raw storage IS that window, never a second
         // encoding), so the capability guard this arm already had was the WRONG AXIS and
         // `CobolStr.RefMod(...).AsImage()` was a backend CS1061. `SendingGroupImage` owns all four arms —
-        // the RedefViewPlace window, the OdoGroupPlace §2023:13.18.38 GR8 current-extent slice (the arm this site
+        // the RedefViewPlace window, the OdoGroupPlace §2023:13.18.38.4 GR8 current-extent slice (the arm this site
         // used to spell itself, one line above), the capability guard, and the plain struct image.
         // ⛔ A VARIABLE-LENGTH group a ONE-WAY consumer reads is its CURRENT-extent image - the one DISPLAY shows (A.1 item
         // 57) - through the ONE reader PlaceRenderer.VarGroupOperandImage (kb/Work PB3424): CONVERT's ANY source
-        // (IntrinsicRenderer.StorageArg) under --permissive, where §2023:15.3 14) bars the group argument and COBOL1627
+        // (IntrinsicRenderer.StorageArg) under --permissive, where §2023:15.3 AR14 bars the group argument and COBOL1627
         // warns. §2023:8.5.1.11.2 makes a variable-length item behave as though contiguous with its neighbours whenever a
         // procedural operation is applied to a group containing it, so the contiguous current-extent image is the
         // group's storage as an operation sees it: a dynamic-length NATIONAL member rides as the UTF-16BE bytes it
@@ -550,12 +586,12 @@ internal static class OperandText
             { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.Boolean } =>
                 PlaceRenderer.Read(p),
             // A numeric leaf stored as its image: the carrier ALREADY HOLDS the storage bytes, whatever byte form
-            // they are — zoned digits, radix-2, BCD, or the IEEE interchange bytes of a windowed float. §2023:15.19.3 r7
+            // they are — zoned digits, radix-2, BCD, or the IEEE interchange bytes of a windowed float. §2023:15.19.3 AR7
             // asks for the item's STORAGE, and a windowed item's window IS its storage, so it passes through
             // untouched. ⛔ THIS ARM MUST PRECEDE the native byte-form arms below (the same ordering pin
             // NumericRenderer's windowed-float arm carries): with an `IsFloat: false` conjunct here a windowed
             // float fell through to FormatImageFloat(<string window>) — a backend CS1503, the ONE shape
-            // §2023:15.19.3 r7's ANY source format can reach.
+            // §2023:15.19.3 AR7's ANY source format can reach.
             { Category: PicCategory.Numeric } when p.Item.StoreAsImage => PlaceRenderer.Read(p),
             // A native numeric leaf: the bytes it occupies at a byte boundary (zoned digits, radix-2, BCD,
             // or the wave-2 IEEE forms — PicInfo.HasImageByteForm, THE ONE image predicate; kb/Work PB164) —
@@ -601,7 +637,7 @@ internal static class OperandText
             || pic.ByteForm is NumericByteForm.Zoned or NumericByteForm.None) return null;
         // A FLOAT window holds the item's IEEE interchange bytes (§2023:13.18.60.4 GR13–GR15, the wave-2 pin): decode
         // through the distinctly-named float lane and render through the SAME CobolFloat.Display the native float
-        // arm below uses, including the CobolFloat.Sending guard (EC-DATA-NOT-FINITE, §2023:14.6.13.2 item 3) unless
+        // arm below uses, including the CobolFloat.Sending guard (EC-DATA-NOT-FINITE, §2023:14.6.13.2 GR3) unless
         // the caller is an exempt context. deSign is a no-op: §2023:14.9.25.4 GR6a speaks of an item "described as
         // being signed numeric" — a float item has no PICTURE and no operational sign to drop.
         if (pic.IsFloat)
@@ -616,7 +652,7 @@ internal static class OperandText
         {
             string uv = RuntimeApi.NumParseImageU128(PlaceRenderer.Read(p), p.Item.ProfileName, sending.FixedPointChecked());
             return deSign
-                ? PExpand($"CobolNum.FormatUnsignedDisplayU({uv}, {pic.Digits})", pic)
+                ? PExpand(RuntimeApi.NumFormatUnsignedDisplayU(uv, pic.Digits), pic)
                 : NumericText(uv, p.Item.ProfileName, deviceComma, u: true);
         }
         string value = RuntimeApi.NumParseImage(PlaceRenderer.Read(p), p.Item.ProfileName, sending.FixedPointChecked());
@@ -745,7 +781,7 @@ internal static class OperandText
         // group operates as an elementary NATIONAL item of PICTURE N(m) (§2023:13.18.29.4 GR2b), so its operand value
         // is its m national CHARACTER positions — never AsImage()'s 2m UTF-16BE bytes, which is what AsImage()
         // became when a national leaf was admitted to the byte-addressed record codec.
-        // An occurs-depending GROUP operand SENDS only the current-count part (ISO §2023:13.18.38 GR8 — "that part of the
+        // An occurs-depending GROUP operand SENDS only the current-count part (ISO §2023:13.18.38.4 GR8 — "that part of the
         // table area specified by data-name-1 at the start of the operation"); a zero count with no fixed prefix is
         // the zero-length item of §2023:8.5.4. This is the read side of every quadrant (MOVE/compare/INSPECT/STRING/
         // UNSTRING source); the receiving direction split lives at the store sites.
@@ -776,21 +812,21 @@ internal static class OperandText
             // A UInt128-carrier item (kb/Work R10) renders through the U-named lane — picked by name, never by
             // overload (an int constant converts implicitly to both Int128 and UInt128; see CobolNum.FormatDisplayU).
             { IsUnsignedWideBinary: true } pic => deSign
-                ? PExpand($"CobolNum.FormatUnsignedDisplayU({PlaceRenderer.Read(p)}, {pic.Digits})", pic)
+                ? PExpand(RuntimeApi.NumFormatUnsignedDisplayU(PlaceRenderer.Read(p), pic.Digits), pic)
                 : NumericText(PlaceRenderer.Read(p), p.Item.ProfileName, deviceComma, u: true),
             { Category: PicCategory.Numeric, IsFloat: false } pic => deSign
-                ? PExpand($"CobolNum.FormatUnsignedDisplay({PlaceRenderer.Read(p)}, {pic.Digits})", pic)
+                ? PExpand(RuntimeApi.NumFormatUnsignedDisplay(PlaceRenderer.Read(p), pic.Digits), pic)
                 : NumericText(PlaceRenderer.Read(p), p.Item.ProfileName, deviceComma),
             // A float item (COMP-1/2/FLOAT-*, D16): DISPLAY renders the algebraic value via CobolFloat.Display
-            // (invariant-culture shortest round-trip, §2023:14.9.11 GR1 implementor-defined) — never a bare .ToString().
+            // (invariant-culture shortest round-trip, §2023:14.9.11.4 GR1 implementor-defined) — never a bare .ToString().
             // The sending read is wrapped in CobolFloat.Sending (raises EC-DATA-NOT-FINITE for NaN/±Inf under checking,
-            // §2023:14.6.13.2 item 3) UNLESS this is an exempt context — SendingRef.FloatChecked() false.
+            // §2023:14.6.13.2 GR3) UNLESS this is an exempt context — SendingRef.FloatChecked() false.
             { Category: PicCategory.Numeric } => sending.FloatChecked(p.Item.Pic!)
                 ? RuntimeApi.FloatDisplay(RuntimeApi.FloatSending(PlaceRenderer.Read(p)))
                 : RuntimeApi.FloatDisplay(PlaceRenderer.Read(p)),
             // ⛔ THE BOOLEAN ARM IS SPLIT OUT, and the reason is the defect this whole change is about: it used to
             // ride the alphanumeric/national arm, and a shared arm cannot carry a rule that applies to only one of
-            // its categories. §2023:14.6.13.2 rule 1 makes a boolean sending item whose content is not all '0'/'1'
+            // its categories. §2023:14.6.13.2 GR1 makes a boolean sending item whose content is not all '0'/'1'
             // EC-DATA-INCOMPATIBLE, and `DISPLAY B` references that content exactly as `COMPUTE R = B` does — this
             // is the STRING half of the boolean chokepoint pair, the twin of BooleanRenderer's numeric-channel half
             // (kb/Work PB230). Fixing one channel and not the other is the two-arm shape, again.
@@ -855,7 +891,7 @@ internal static class OperandText
         // The image is the literal AS WRITTEN: its decimal separator is the program's (BoundNumericLiteral.Image, PB1643).
         public string Visit(BoundNumericLiteral n) => EmitText.CsLiteral(deSign ? DeSign(n.Image) : n.Image);
         public string Visit(BoundFieldOperand n) => FieldAsString(n.Place, deSign, sending);
-        // THE CURRENT RECORD (ISO §2023:14.9.30.4 GR4 b) / §2023:14.9.34.4 GR5 b) — kb/Work PB339): the record area's
+        // THE CURRENT RECORD (ISO §2023:14.9.30.4 GR4b / §2023:14.9.34.4 GR5b — kb/Work PB339): the record area's
         // image sliced to the §2023:13.18.43.4 GR16 byte count. deSign is moot (the operand is alphanumeric by
         // designation, never a signed numeric item), and so is the SendingRef exempt context (a record area's
         // image is characters, never a float or windowed fixed-point READ).
@@ -872,7 +908,7 @@ internal static class OperandText
         // NumericIntrinsicText (DA2), and so is every COUNTER REGISTER (an integer data item by §2023:8.4.3.14.4 GR1 /
         // §2023:8.4.3.15.4 GR1 — kb/Work PB1153/PB1199/PB1318). What reaches this arm is a computed operand that is
         // neither — an arithmetic expression in a string position, which no general format admits, or an
-        // index-name, which the §2023:13.18.38.3 r7 screen refuses in every character slot (R16) — so it stays loud.
+        // index-name, which the §2023:13.18.38.3 SR7 screen refuses in every character slot (R16) — so it stays loud.
         public string Visit(BoundComputedOperand n) =>
             EmitText.LoudValue("string", "computed expression in a string context");
         public string Visit(BoundOperandError n) => EmitText.LoudValue("string", n.Feature);
@@ -891,10 +927,16 @@ internal static class OperandText
     {
         public bool Visit(BoundStringLiteral n) => true;
         public bool Visit(BoundAllLiteral n) => true;   // ALL "literal" is an alphanumeric figurative
-        public bool Visit(BoundFieldOperand n) => n.Place.Item.IsGroup || n.Place.Item.Pic?.Category
-            is PicCategory.Alphanumeric or PicCategory.NumericEdited
-            or PicCategory.National or PicCategory.Boolean;
-        // The current record is an ALPHANUMERIC value — §2023:14.9.30.4 GR4 b) calls the implied move "an
+        // ⛔ A REFERENCE-MODIFIED operand's category is its UNIQUE DATA ITEM'S (kb/Work PB5780; RefModPlace.Category, kb/Work
+        // PB70): "the categories numeric, numeric edited, and alphanumeric edited are considered class and category
+        // alphanumeric" (§1985:IV.4.3.8.4.4 GR5; §2023:8.4.3.3.4 GR6), so `N3 (1:3) = 5` compares characters, never the
+        // inner numeric item's value.
+        public bool Visit(BoundFieldOperand n) => n.Place is RefModPlace rm
+            ? IsTextCategory(rm.Category)
+            : n.Place.Item.IsGroup || n.Place.Item.Pic?.Category is { } c && IsTextCategory(c);
+        private static bool IsTextCategory(PicCategory c) =>
+            c is PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National or PicCategory.Boolean;
+        // The current record is an ALPHANUMERIC value — §2023:14.9.30.4 GR4b calls the implied move "an
         // alphanumeric group move" and §2023:13.18.43.4 GR16 counts its size in BYTES.
         public bool Visit(BoundCurrentRecord n) => true;
         // An intrinsic result compares by its §2023:15.2 function type: alphanumeric functions are class/category

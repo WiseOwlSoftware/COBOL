@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -100,7 +101,7 @@ public sealed class IntrinsicArgumentClassDriftTests
         // clause in the SAME position — the first string literal — so this guard reads either without caring
         // which. A regex that still required the old tuple would have silently matched nothing and passed.
         var entries = Regex.Matches(table,
-            """\["(?<f>[A-Z0-9-]+)"\]\s*=\s*(?:Uniform\('(?<k>.)',\s*"(?<c>[^"]*)"|Schema\("(?<c2>[^"]*)")""");
+            """\[new\("(?<f>[A-Z0-9-]+)"\)\]\s*=\s*(?:Uniform\('(?<k>.)',\s*"(?<c>[^"]*)"|Schema\("(?<c2>[^"]*)")""");
         Assert.True(entries.Count >= 11, $"only {entries.Count} verified rules parsed — the table shape changed "
             + "and this guard has gone blind; fix the regex, do not lower the floor.");
 
@@ -125,7 +126,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             .Select(m => m.Groups["c"].Value[0])) { 'p', ' ' };
 
         foreach (Match m in Regex.Matches(table,
-            """\["(?<f>[A-Z0-9-]+)"\]\s*=\s*(?:Uniform\('(?<k>.)'|Schema\("[^"]*",\s*\['(?<k2>.)')"""))
+            """\[new\("(?<f>[A-Z0-9-]+)"\)\]\s*=\s*(?:Uniform\('(?<k>.)'|Schema\("[^"]*",\s*\['(?<k2>.)')"""))
         {
             string fn = m.Groups["f"].Value;
             char code = (m.Groups["k"].Value + m.Groups["k2"].Value)[0];
@@ -220,7 +221,7 @@ public sealed class IntrinsicArgumentClassDriftTests
         Assert.True(withCross.Count >= 4,
             $"only {withCross.Count} cross-argument rules found — §2023:15.59.3 r2, §2023:15.63.3 r2, §2023:15.68.3 r2 and "
             + "§2023:15.37.3 r2 are all modelled, so this guard has gone blind; fix the regex, do not lower the floor.");
-        foreach (Match m in Regex.Matches(table, """\["(?<f>[A-Z0-9-]+)"\][^\r\n]*CrossArgRule\.(?<r>\w+)"""))
+        foreach (Match m in Regex.Matches(table, """\[new\("(?<f>[A-Z0-9-]+)"\)\][^\r\n]*CrossArgRule\.(?<r>\w+)"""))
         {
             if (m.Groups["r"].Value == "None") continue;
             string row = m.Value;
@@ -246,39 +247,39 @@ public sealed class IntrinsicArgumentClassDriftTests
     {
         // "category" = the item's PicCategory row answers through ClassOfCategory (the storage category IS the
         // Table-2 class for these usages); anything else names the usage-keyed CobolClass arm in ClassOfPlace.
-        var dispositioned = new Dictionary<WiseOwl.Cobol.Binding.Model.Usage, string>
+        var dispositioned = new Dictionary<WiseOwl.Cobol.Compiler.Binding.Model.Usage, string>
         {
-            [WiseOwl.Cobol.Binding.Model.Usage.Display] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.Binary] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.Packed] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.Comp5] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.Float] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.Double] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.Index] = "usage-keyed: CobolClass.Index",
-            [WiseOwl.Cobol.Binding.Model.Usage.ObjectReference] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.National] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.Bit] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.Pointer] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.ProgramPointer] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.FunctionPointer] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Display] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Binary] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Packed] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Comp5] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Float] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Double] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Index] = "usage-keyed: CobolClass.Index",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.ObjectReference] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.National] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Bit] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.Pointer] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.ProgramPointer] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FunctionPointer] = "category",
             // USAGE MESSAGE-TAG (kb/Work PB487, PB4740) — §2023:13.18.60.4 GR9 makes the class AND category of a message-tag
             // data item message-tag: PicCategory.MessageTag, whose ClassOfCategory row answers CobolClass.MessageTag, so
             // every screen over the lattice decides a message tag instead of failing open.
-            [WiseOwl.Cobol.Binding.Model.Usage.MessageTag] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.FloatShort] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.FloatLong] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.FloatExtended] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.FloatBinary32] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.FloatBinary64] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.FloatBinary128] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.FloatDecimal16] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.FloatDecimal34] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.BinaryChar] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.BinaryShort] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.BinaryLong] = "category",
-            [WiseOwl.Cobol.Binding.Model.Usage.BinaryDouble] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.MessageTag] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatShort] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatLong] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatExtended] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatBinary32] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatBinary64] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatBinary128] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatDecimal16] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.FloatDecimal34] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.BinaryChar] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.BinaryShort] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.BinaryLong] = "category",
+            [WiseOwl.Cobol.Compiler.Binding.Model.Usage.BinaryDouble] = "category",
         };
-        foreach (var u in Enum.GetValues<WiseOwl.Cobol.Binding.Model.Usage>())
+        foreach (var u in Enum.GetValues<WiseOwl.Cobol.Compiler.Binding.Model.Usage>())
             Assert.True(dispositioned.ContainsKey(u),
                 $"Usage.{u} has no §2023:8.5.2.1 Table-2 class disposition (kb/Work R27) — decide its Table-2 "
                 + "class, wire the usage-keyed arm in ClassOfPlace if the storage category must not answer, "
@@ -354,7 +355,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     {
         var catalog = CatalogRows().Select(r => r.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var missing = catalog
-            .Where(n => !IntrinsicArgumentRules.Verified.ContainsKey(n) && !IntrinsicArgumentRules.DeliberatelyUnscreened.ContainsKey(n))
+            .Where(n => !IntrinsicArgumentRules.Verified.ContainsKey(new(n)) && !IntrinsicArgumentRules.DeliberatelyUnscreened.ContainsKey(new(n)))
             .Order()
             .ToList();
         Assert.True(missing.Count == 0,
@@ -372,6 +373,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     {
         var both = IntrinsicArgumentRules.Verified.Keys
             .Where(IntrinsicArgumentRules.DeliberatelyUnscreened.ContainsKey)
+            .Select(k => k.Word)
             .Order()
             .ToList();
         Assert.True(both.Count == 0,
@@ -459,8 +461,8 @@ public sealed class IntrinsicArgumentClassDriftTests
 
         var positions = IntrinsicArgumentRules.Verified
             .SelectMany(kv => kv.Value.Positions
-                .Select((r, i) => (Fn: kv.Key, Ordinal: i + 1, Rule: r))
-                .Concat(kv.Value.Tail is { } t ? [(kv.Key, kv.Value.Positions.Length + 1, t)] : []))
+                .Select((r, i) => (Fn: kv.Key.Word, Ordinal: i + 1, Rule: r))
+                .Concat(kv.Value.Tail is { } t ? [(kv.Key.Word, kv.Value.Positions.Length + 1, t)] : []))
             .Where(x => x.Rule.Kind == 'i')
             .ToList();
         Assert.True(positions.Count >= 8,
@@ -468,7 +470,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             + "shape changed and this guard has gone blind; fix the walk, do not lower the floor.");
 
         var admitted = positions
-            .Where(x => IntrinsicArgumentRules.Violation(x.Rule, op) is null)
+            .Where(x => IntrinsicArgumentRules.Violation(x.Rule, op, EditionInfo.Latest, ArithmeticMode.Native, x.Fn) is null)
             .Select(x => $"FUNCTION {x.Fn} argument-{x.Ordinal}")
             .Order()
             .ToList();
@@ -495,10 +497,10 @@ public sealed class IntrinsicArgumentClassDriftTests
 
         var rejected = IntrinsicArgumentRules.Verified
             .SelectMany(kv => kv.Value.Positions
-                .Select((r, i) => (Fn: kv.Key, Ordinal: i + 1, Rule: r))
-                .Concat(kv.Value.Tail is { } t ? [(kv.Key, kv.Value.Positions.Length + 1, t)] : []))
-            .Where(x => x.Rule.Kind == 'i' && IntrinsicArgumentRules.Violation(x.Rule, op) is { } why)
-            .Select(x => $"FUNCTION {x.Fn} argument-{x.Ordinal}: {IntrinsicArgumentRules.Violation(x.Rule, op)}")
+                .Select((r, i) => (Fn: kv.Key.Word, Ordinal: i + 1, Rule: r))
+                .Concat(kv.Value.Tail is { } t ? [(kv.Key.Word, kv.Value.Positions.Length + 1, t)] : []))
+            .Where(x => x.Rule.Kind == 'i' && IntrinsicArgumentRules.Violation(x.Rule, op, EditionInfo.Latest, ArithmeticMode.Native, x.Fn) is { } why)
+            .Select(x => $"FUNCTION {x.Fn} argument-{x.Ordinal}: {IntrinsicArgumentRules.Violation(x.Rule, op, EditionInfo.Latest, ArithmeticMode.Native, x.Fn)}")
             .Order()
             .ToList();
         Assert.True(rejected.Count == 0,
@@ -562,11 +564,11 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// <remarks>
     /// <para>
     /// ⛔ EVERY cross clause in the catalogue is CLASS-worded, which is what makes this assertion total rather
-    /// than per-function: §2023:15.37.3 r2 makes argument-2 "a data item or literal of either class alphabetic or
-    /// alphanumeric", §2023:15.96.3 r2 makes it "a single character that is either class alphabetic or class
-    /// alphanumeric", §2023:15.87.3 r2 says it per argument-2/argument-3 pair, §2023:15.59.3 r2 / §2023:15.63.3 r2 / §2023:15.71.3 r3 /
-    /// §2023:15.72.3 r3 say "All arguments shall be of the same class", §2023:15.68.3 r2 says "of the same class as
-    /// argument-1" — even though its own r1 is category-worded — and §2023:15.48.3 r3 / §2023:15.79.3 r3 / §2023:15.92.3 r2's
+    /// than per-function: §2023:15.37.3 AR2 makes argument-2 "a data item or literal of either class alphabetic or
+    /// alphanumeric", §2023:15.96.3 AR2 makes it "a single character that is either class alphabetic or class
+    /// alphanumeric", §2023:15.87.3 AR2 says it per argument-2/argument-3 pair, §2023:15.59.3 AR2 / §2023:15.63.3 AR2 / §2023:15.71.3 AR3 /
+    /// §2023:15.72.3 AR3 say "All arguments shall be of the same class", §2023:15.68.3 AR2 says "of the same class as
+    /// argument-1" — even though its own r1 is category-worded — and §2023:15.48.3 AR3 / §2023:15.79.3 AR3 / §2023:15.92.3 AR2's
     /// "the same type as argument-1" is read as the class. So a screen may MERGE two Table-2 classes (§2023:15.59.3
     /// r2's own alphabetic/alphanumeric exception) but may never SPLIT one.
     /// </para>
@@ -592,7 +594,7 @@ public sealed class IntrinsicArgumentClassDriftTests
 
         var rejected = new List<string>();
         int exercised = 0;
-        foreach (var (fn, schema) in crossSchemas.Select(kv => (kv.Key, kv.Value)))
+        foreach (var (fn, schema) in crossSchemas.Select(kv => (kv.Key.Word, kv.Value)))
         {
             foreach (var (ca, opA) in witnesses)
             {
@@ -602,10 +604,10 @@ public sealed class IntrinsicArgumentClassDriftTests
                     if (IntrinsicArgumentRules.TableTwoClass(ca) != IntrinsicArgumentRules.TableTwoClass(cb)) continue;
                     // …and only pairs the PER-POSITION screen already admits, so this fact measures the cross
                     // screen alone and never re-litigates §15.x.3 r1.
-                    if (RuleAt(schema, 0) is not { } r0 || IntrinsicArgumentRules.Violation(r0, opA) is not null) continue;
-                    if (RuleAt(schema, 1) is not { } r1 || IntrinsicArgumentRules.Violation(r1, opB) is not null) continue;
+                    if (RuleAt(schema, 0) is not { } r0 || IntrinsicArgumentRules.Violation(r0, opA, EditionInfo.Latest, ArithmeticMode.Native, fn) is not null) continue;
+                    if (RuleAt(schema, 1) is not { } r1 || IntrinsicArgumentRules.Violation(r1, opB, EditionInfo.Latest, ArithmeticMode.Native, fn) is not null) continue;
                     exercised++;
-                    if (IntrinsicArgumentRules.CrossViolation(schema, [opA, opB]) is { } why)
+                    if (IntrinsicArgumentRules.CrossViolation(schema, [opA, opB], EditionInfo.Latest, fn) is { } why)
                         rejected.Add($"FUNCTION {fn}({ca} {cb}): {why}");
                 }
             }
@@ -627,7 +629,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// <remarks>
     /// ⚠ THERE IS NO CATEGORY-WORDED KIND, AND NO EXEMPTION FROM THIS RULE (kb/Work PB658). The one kind that used to
     /// be exempt ('t', the NUMVAL / FORMATTED-* family) was a hand-listed CATEGORY set that admitted the edited items
-    /// its own clauses ("of category alphanumeric or national", §2023:15.68.3 r1) exclude. A category-worded position is
+    /// its own clauses ("of category alphanumeric or national", §2023:15.68.3 AR1) exclude. A category-worded position is
     /// now the derived class set plus an <c>ArgPredicateKind.CharacterCategory</c> predicate, so every kind is a
     /// class set and this closure holds for all of them; a new kind with a literal member list turns this red.
     /// </remarks>
@@ -670,7 +672,7 @@ public sealed class IntrinsicArgumentClassDriftTests
     /// is checked against the specification on every build, so a re-worded or mis-attributed row fails.
     /// </summary>
     /// <remarks>
-    /// Two mechanisms used to answer §2023:15.68.3 r1: the generic string set admitted a numeric-edited item and a bespoke
+    /// Two mechanisms used to answer §2023:15.68.3 AR1: the generic string set admitted a numeric-edited item and a bespoke
     /// IntrinsicBinder arm rejected it for NUMVAL-C alone, so which one bit was an accident of call order, and NUMVAL
     /// and NUMVAL-F (the same category wording) screened nothing finer than the class. The bespoke arm is deleted; the
     /// predicate is the one owner, and this test is what keeps the wording table and the rows in agreement.
@@ -704,7 +706,7 @@ public sealed class IntrinsicArgumentClassDriftTests
             if (!body.Contains(text, StringComparison.Ordinal))
                 problems.Add($"{fn}: §{clause} no longer prints \"{text}\"");
 
-            var schema = IntrinsicArgumentRules.Verified[fn];
+            var schema = IntrinsicArgumentRules.Verified[new(fn)];
             var rule = schema.At(0) ?? throw new InvalidOperationException($"{fn} declares no argument-1 rule");
             bool hasPredicate = rule.Predicates.Any(p => p.Kind == ArgPredicateKind.CharacterCategory);
             if (hasPredicate != category)
@@ -743,14 +745,14 @@ public sealed class IntrinsicArgumentClassDriftTests
         var problems = new List<string>();
         foreach (var (fn, rule, since) in wording)
         {
-            var predicate = IntrinsicArgumentRules.Verified[fn].At(0)?.Predicates
+            var predicate = IntrinsicArgumentRules.Verified[new(fn)].At(0)?.Predicates
                 .SingleOrDefault(p => p.Kind == ArgPredicateKind.CharacterCategory);
             if (predicate is not { } p) problems.Add($"{fn}: its row carries no CharacterCategory predicate");
             else if (p.Since != since) problems.Add($"{fn}: its CharacterCategory predicate starts at {p.Since}, {rule} says {since}");
         }
         // Every CharacterCategory row of a 1985 function is in the table above, so the next one cannot be forgotten.
-        foreach (var (fn, schema) in IntrinsicArgumentRules.Verified)
-            if (IntrinsicCatalog.TryGet(fn, out var sig) && sig.IntroducedIn == 85
+        foreach (var (key, schema) in IntrinsicArgumentRules.Verified)
+            if (key.Word is var fn && IntrinsicCatalog.TryGet(fn, out var sig) && sig.IntroducedIn == 85
                 && schema.At(0)?.Predicates.Any(p => p.Kind == ArgPredicateKind.CharacterCategory) == true
                 && !wording.Any(w => w.Function == fn))
                 problems.Add($"{fn}: a 1985 function with a CharacterCategory predicate, missing from the 1989 wording table");
@@ -805,8 +807,8 @@ public sealed class IntrinsicArgumentClassDriftTests
             {
                 if (!positions[p].All(t => t.StartsWith("Int", StringComparison.Ordinal))) continue;
                 integerPositions++;
-                if (IntrinsicArgumentRules.DeliberatelyUnscreened.ContainsKey(function)) continue;
-                if (!IntrinsicArgumentRules.Verified.TryGetValue(function, out var schema))
+                if (IntrinsicArgumentRules.DeliberatelyUnscreened.ContainsKey(new(function))) continue;
+                if (!IntrinsicArgumentRules.Verified.TryGetValue(new(function), out var schema))
                 {
                     problems.Add($"{function}: Table 21 types argument position {p + 1} Int, and the function has no Verified row");
                     continue;

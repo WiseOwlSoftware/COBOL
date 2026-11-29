@@ -1,0 +1,97 @@
+{
+ "rule-id": "1985-SR-XIII.3.20.3-2",
+ "rule-digest": "2e70a738f678",
+ "read": {
+  "pin": "a05cc533dc71b8875b14f48db632f610014f78ec",
+  "slice": "1985-251",
+  "sources": {
+   "reader": "0153a19a0d59809b4d6da97ba41ad424947b03c4dcd9e8ad7e4fc89428bf98fe",
+   "refuter": "58f0cb94399d708290dc160eafffdfacc77db0f06e8a3a23a154823c5850dcc5"
+  },
+  "imported": {
+   "reader": "141c6501e1142e406205feb213e373f6a00da1b60a90b0c5dd90cc4ab339a79c",
+   "refuter": "c40c0cf8a1ae3066a3d58932e321eaa0bff8ce05dfa21ff54f9f02959eb03b93"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-XIII.3.20.3-2",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 the compiler must refuse a report description that writes more than one REPORT HEADING, PAGE HEADING, CONTROL HEADING FINAL, CONTROL FOOTING FINAL, PAGE FOOTING or REPORT FOOTING group, whichever spelling (full or abbreviation) each occurrence uses, in paged and unpaged reports alike; one of each is legal.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportGroupCensus; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#GroupKindOf; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindGroupType",
+  "edition-consulted": [],
+  "edition-search": "Read ScreenReportGroupCensus, GroupKindOf, BindGroupType and the CH/CF level loop of ResolveReports: the only Edition members used are Edition.At and Edition.Error (EditionContext#Error records the diagnostic with no edition test). Grepped VersionConformancePass for ReportGroupType/OrPage/census: only VisitReportGroupType (operand forms, SR4's path), nothing on group counts.",
+  "behaviour-differs-by-edition": "no: 1985 SR2 lists CH FINAL and CF FINAL with the singleton groups; 2023 moves them to SR14 (one per control level), which the one census enforces identically by counting FINAL as a control level.",
+  "witnesses-cover": "part: witnesses cover RH, CH FINAL and CF FINAL twice and a legal census; PH, PF and RF twice, mixed full/abbreviated spellings and an unpaged report were not exercised (probed here).",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/ph2.cob",
+    "printed": "error COBOL2749: report group 'PH2' is a second PAGE HEADING ('PH1' is the first)",
+    "expected": "refused: PAGE HEADING may appear no more than once"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/pf2.cob",
+    "printed": "error COBOL2749: 'PF2' is a second PAGE FOOTING",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/rf2.cob",
+    "printed": "error COBOL2749: 'RF2' is a second REPORT FOOTING",
+    "expected": "refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/rhmix.cob",
+    "printed": "error COBOL2749: 'RH2' (TYPE RH) is a second REPORT HEADING ('RH1', TYPE REPORT HEADING, is the first)",
+    "expected": "refused: RH is an abbreviation for REPORT HEADING (SR1)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/chfmix.cob",
+    "printed": "error COBOL2749: 'CH2' (CH FINAL) is a second CONTROL HEADING for control 'FINAL' after CONTROL HEADING FINAL",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/nopage_rh2.cob",
+    "printed": "error COBOL2749: 'RH2' is a second REPORT HEADING (report without PAGE clause)",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-251/sr2legal.cob",
+    "printed": "EXIT 0, DONE; report file RH1 PH1 CHF CHK 1 CFK CHK 2 CFK CFF ... PF1 RF1 (one of each group, each printed once)",
+    "expected": "legal: one of each type compiles and each group is presented"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.20.3 SR2",
+    "check": "OK  §1985:XIII.3.20.3 SR2  (3.20.3 Syntax Rules)  the text is in SR2"
+   },
+   {
+    "cite": "§1985:XIII.3.20.3 SR7",
+    "check": "OK  §1985:XIII.3.20.3 SR7  (3.20.3 Syntax Rules)  the text is in SR7"
+   }
+  ],
+  "notes": "One census keyed by (group kind, control level) refuses every second singleton group and every second CH/CF FINAL at all editions; the 1985 text has no edition-specific form for this rule. The message cites §2023:13.18.57.3 SR13/SR14 rather than the 1985 clause (cosmetic). The census's body-group check (SR15 in 2023) is also 1985's own SR7.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-XIII.3.20.3-2",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Read ReportSectionBinder#ScreenReportGroupCensus (keyed per ReportModel by (kind, control level); DETAIL skipped) and its call in ResolveReports after the CH/CF level resolution. Probes at --std 85 under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-251/runs: tworpt.cob (two RDs, each with RH, PH, CH FINAL, DE, CF FINAL, PF, RF, one spelled abbreviated and the other in full) EXIT 0, both report files carry RHn PHn HFn 1 FFn PFn RFn: the census is per report, not per program. unnamedrh2.cob (two unnamed 01 TYPE RH / TYPE REPORT HEADING groups) refused COBOL2749 'second REPORT HEADING'. twode.cob (two DETAIL groups, GENERATE data-name only) EXIT 0, D1 D2 D1: DETAIL is not counted, as SR2 does not list it. cite.py: 'OK  §1985:XIII.3.20.3 SR2  (3.20.3 Syntax Rules)  the text is in SR2'. Cosmetic only: an unnamed 1985 group is named 'FILLER' in the message (FILLER is a 2002 report-group form) and the message cites §2023 SR13.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

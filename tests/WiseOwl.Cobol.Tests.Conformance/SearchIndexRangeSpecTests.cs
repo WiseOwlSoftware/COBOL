@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class SearchIndexRangeSpecTests
 {
-    /// <summary>A program with a five-occurrence keyed table holding 1 3 5 7 9 (ASCENDING, so §2023:14.9.37.4 GR5 a) is
+    /// <summary>A program with a five-occurrence keyed table holding 1 3 5 7 9 (ASCENDING, so §2023:14.9.37.4 GR5a) is
     /// satisfied and GR9 — not GR6 — governs), plus an OCCURS DEPENDING twin whose current count the caller
     /// chooses. <paramref name="body"/> is the PROCEDURE DIVISION text under test.</summary>
     private static string Program(string programId, string body, string odoMin = "1") => $"""
@@ -115,7 +115,7 @@ public sealed class SearchIndexRangeSpecTests
         Assert.Contains(Tagged(lines, "READ"), new[] { 1, 3, 5, 7, 9 });
     }
 
-    [Theory]   // §2023:13.18.38 GR7 makes an occurs-depending table's CURRENT count the last element, so GR9's bound
+    [Theory]   // §2023:13.18.38.4 GR7 makes an occurs-depending table's CURRENT count the last element, so GR9's bound
     [MemberData(nameof(AllEditions))]   // is 3 here even though storage for 5 exists — the case where "inside the
     // table" and "inside the storage" differ, and the one an off-by-one is likeliest to survive.
     public void SearchAll_UnsuccessfulOnAnOccursDependingTable_IsBoundedByTheCurrentCount(int edition)

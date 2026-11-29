@@ -64,7 +64,7 @@ multi-line), resolve, normalize, apply REPLACING — and returns the copybook te
 merged driver recurses so nested COPY *and* nested CC both process). `alreadyIncluded` + `depth` thread through
 for the GR12 circular / depth-20 guards.
 
-### §3.2b A directive never stands inside a COPY or REPLACE statement (kb/Work PB1384, §2023:7.3.3 SR8 b)
+### §3.2b A directive never stands inside a COPY or REPLACE statement (kb/Work PB1384, §2023:7.3.3 SR8b
 
 The driver ends its text block at every directive line, which is also the only place it can SEE the violation: before it
 flushes, `Render` asks `CopyProcessor.OpenStatementAt` whether the text since a COPY or REPLACE keyword has reached its
@@ -73,7 +73,7 @@ statement's text is carried from its keyword across further directive lines, so 
 each (COBOL2697, `DirectiveDiag.WithinStatement`). The directive then takes effect like any other (superset-continue),
 and a truncated COPY still draws its own COBOL2449 after it.
 
-A `>>SOURCE FORMAT` line never reaches `Render` (kb/Work PB1353): logical conversion DISCARDS it (§2023:6.5 1)) and leaves a blank
+A `>>SOURCE FORMAT` line never reaches `Render` (kb/Work PB1353): logical conversion DISCARDS it (§2023:6.5 GR1) and leaves a blank
 line, with its physical line recorded in the text's `ReferenceFormatMap.DirectiveLines`. `Render` therefore asks, of each
 BLANK line, `CopyProcessor.IsDiscardedFormatDirective(origin)` — the map registered under the line's file, which is the
 main source's or the library text's own — and puts the same `OpenStatementAt` question over the pending block WITHOUT
@@ -87,9 +87,11 @@ Everything the text-manipulation stage does is decided over §2023:7.2.2.5 TEXT-
 colon and parentheses are separator text-words outside literals; a period, comma or semicolon separates only when
 a space (or a line end, or a closing `==`) follows (§2023:8.3.5 2)/3)), so `Z,ZZ9` and `ZZ.ZZ` are one word; a literal
 is ONE word from its prefix (`X" N" NX" B" BX"`) through its closing delimiter with doubled quotes inside; `&` is a
-word of its own; `==` is the pseudo-text delimiter. Its three consumers:
+word of its own; `==` is the pseudo-text delimiter; a line that begins `>>` is ONE `DirectiveLine` element only where
+the edition has compiler directives (`EditionInfo.HasCompilerDirectives`, from 2002, §2002:7.2.2 SR2): below it the line is ordinary text-words
+(§1985:III.2 GRL4.3), so pseudo-text may hold it (§1985:XII.3.3 SR3, SR4; kb/Work PB5803) and every scanner call takes that answer. Its three consumers:
 
-- **Locating COPY and REPLACE** — `FindStatementKeyword(text, pos, keyword, onGlued)` returns the next text-word
+- **Locating COPY and REPLACE** — `FindStatementKeyword(text, pos, keyword, edition, onGlued)` returns the next text-word
   `COPY` / `REPLACE`, so it cannot fire in a literal, a comment, a directive line or a longer word, and a REPLACE is
   found wherever it stands, not only first on a line (§2023:7.2.4.3 SR1, kb/Work PB1358); a keyword glued behind
   `.`/`,`/`;` forms no text-word and is reported (SR2: COBOL2451 for COPY, COBOL2449 for REPLACE).
@@ -101,9 +103,18 @@ word of its own; `==` is the pseudo-text delimiter. Its three consumers:
   line ends inside COBOL5563, named by the cursor as it consumes the text-word and standing as the statement's one
   error (`LiteralScreen.ReportUnterminated`, the lexer's own question; kb/Work PB4176). Each operand
   pair is screened by ONE `ScreenOperandPair` against its statement's `OperandRules` row — the §2023:7.2.3.3 / §2023:7.2.4.3
-  content rules are word-for-word twins (COBOL2572) — and `ReadOperand` checks the §2023:8.3.5 6) separation of each
-  `==` (COBOL2573) (kb/Work PB1353). A directive line CONSUMED before the operand is read leaves only a blank
-  line, so the operand screen cannot see it; §3.2b's driver check does (§2023:7.3.3 SR8 b), and names §2023:7.2.3.3 SR10 /
+  content rules are word-for-word twins (COBOL2572) — and `ReadOperand` checks the §2023:8.3.5 SR6 separation of each
+  `==` (COBOL2573) (kb/Work PB1353). The screen is the EDITION'S (`OperandScreen` holds the `EditionInfo`, kb/Work PB5700,
+  PB5608): the longest text-word is `EditionInfo.MaxTextWordLength` (322 at 2002, §2002:7.1.2.2 SR11 / §2002:7.1.3.2 SR9;
+  65,535 from 2014; 1985 only "must allow" 322, §1985:XII.2.3 SR8, and takes 65,535), the characters of EVERY operand are
+  judged by ONE question, `OperandScreen.Characters`, by what the operand's form is made of: a pseudo-text text-word below
+  2014 is a sequence of COBOL characters (`EditionInfo.TextWordsAreCobolCharacters`, `TextWordCharacters`), each word of a
+  word-1 / word-2 or identifier operand is a COBOL word at every edition (§1985:XII.2.3 SR6, §2002:7.1.2.2 SR10,
+  §2014:7.2.2.2 SR10) and asks the one COBOL-word character rule (`WordCharacterScreen.CheckWord`, the token walk's and
+  the text-name's), and a literal is judged by none (kb/Work PB5608), and a COPY REPLACING
+  identifier operand keeps §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9's subscript restriction (`OperandScreen.Identifier` over
+  `ReplacingIdentifierSubscripts`), all COBOL2572. A directive line CONSUMED before the operand is read leaves only a blank
+  line, so the operand screen cannot see it; §3.2b's driver check does (§2023:7.3.3 SR8b, and names §2023:7.2.3.3 SR10 /
   §2023:7.2.4.3 SR10 when the open statement stands inside pseudo-text. The LEADING / TRAILING phrases are gated at their
   introducing edition by constructs row `replacing-partial-word-2002` — ONE check, `OperandScreen.PartialWord`, asked
   by `ParseReplacingOperands` for both statements, once per statement (kb/Work PB1670). The statement's OWN phrases
@@ -116,13 +127,13 @@ word of its own; `==` is the pseudo-text delimiter. Its three consumers:
   inactive ones; ALSO pushes and activates current-then-pushed operands, LAST OFF pops, a plain format 1 or OFF
   cancels the queue (kb/Work PB1357). ALSO/LAST are gated by constructs row `replace-also-last-2002`.
 - **Matching** — `ApplyReplacements` compares text-words with `TextWord.MatchesForReplacing`, the ONE
-  implementation of §2023:7.2.3.4 9) c) / §2023:7.2.4.4 8) c): character-strings case-insensitively; literals by prefix
+  implementation of §2023:7.2.3.4 GR9c / §2023:7.2.4.4 GR8c: character-strings case-insensitively; literals by prefix
   (case-insensitive), content un-doubled, the quotation symbol not compared, content case-SENSITIVE in `"…"` and
   `N"…"` and insensitive in the hexadecimal and boolean formats. Separator commas/semicolons are dropped (c) 1.).
   What a match PRODUCES is screened in the same pass by the statement's `ResultRule` (`ForbiddenIn`: §2023:7.2.3.4 GR13 /
   §2023:7.2.4.4 GR9 — no COPY statement, REPLACE statement (REPLACE only), SOURCE FORMAT directive or comment, the
   comment asked of the produced TEXT by `TextWordScanner.HoldsComment` (a character-string holding the indicator); a blank
-  line cannot arise, §2023:6.5 2) discarded it; COBOL2574), and a COPY with REPLACING met inside library text is COBOL1640 (GR12) (kb/Work PB1356).
+  line cannot arise, §2023:6.5 GR2 discarded it; COBOL2574), and a COPY with REPLACING met inside library text is COBOL1640 (GR12) (kb/Work PB1356).
 - **Locating library text** — `FindCopybook` over `LibraryPlaces()` (the working directory, then each configured
   search path) and `LocateInLibrary` (as spelled, then — unless the FILE NAME holds a period —
   `.CPY .CBL .COB .cpy .cbl .cob`): the DOC-A.1-40
@@ -138,7 +149,7 @@ word of its own; `==` is the pseudo-text delimiter. Its three consumers:
   every parenthesized group (kb/Work PB5469) — and every line an operand that is not pseudo-text introduces takes the
   replaced line's indicator (kb/Work PB5471).
 
-A fixed-form debugging line reaches the stage as `ReferenceFormatProcessor.DebugLineCarrier` (`*>` plus the Unicode
+A fixed-form debugging line reaches the stage as `DebugLineCarrier.Text` (`*>` plus the Unicode
 noncharacter U+FDD0) + its text; the scanner skips only the carrier, so the line's text-words take part in matching (the
 COBOL-85 rule) while no comment a programmer writes can be mistaken for one. The lexer later reads the carrier as the
 hidden `DEBUG_LINE` marker and `DebuggingLineRewriter` keeps or hides the line's tokens (kb/Work PB1705).
@@ -154,7 +165,7 @@ unchanged on the final text.
 ### §3.4 Copybook reference format (§2023:7.3.24.3 GR3 / GR5 — kb/Work PB1067)
 
 `NormalizeCopybookMapped` runs library text through the ONE §2023:6.5 walker the main source uses
-(`ReferenceFormatProcessor.NormalizeToFreeFormMapped`), starting in the format in effect for the COPY statement (GR3).
+(`LogicalLineConverter.NormalizeToFreeFormMapped`), starting in the format in effect for the COPY statement (GR3).
 Every normalization reports a `ReferenceFormatMap` (the format of each physical line); `Frontend.Preprocess` registers
 the compilation group's map with `CopyProcessor.RegisterReferenceFormat`, each library text's map is registered as it
 is normalized, and `ResolveOneCopy` asks the map of the text holding the COPY at the COPY's origin line
@@ -176,7 +187,7 @@ origin of the first content written into it), and `LineOrigin.Locate(column)` is
 becomes a physical one. `OriginWriter` assembles the outputs: a slice of a mapped input keeps the input's spans,
 rebased to the column it lands on; text a stage writes itself takes one stretch at the position it stands for, a character position per character (a supplementary-plane character ends the span, kb/Work PB3031)
 (`MappedText.PointAt`). The stages and their splice rules —
-- the reference-format conversion (`ReferenceFormatProcessor.LogicalLineBuilder`, fed a `TextSite` per physical line:
+- the reference-format conversion (`LogicalLineBuilder`, fed a `TextSite` per physical line:
   the program text's start index in the expanded line and the line's `ColumnMap`) BEARS the spans: a fixed-form line's
   program text maps from position 8, a free-form line from position 1, a line that held a tab or a supplementary-plane
   character gets a span wherever the physical columns (character positions) stop running one for one, and a continuation join appends the continuation's own span (its line,
@@ -242,7 +253,7 @@ the 2014 set applies (`OperandScreen.CopyWord`).
 
 ### §3.7 The lines a replacement introduces (kb/Work PB5382)
 
-A debugging line reaches this stage as `ReferenceFormatProcessor.DebugLineCarrier` plus its text, and `DebuggingLineRewriter` later keeps or
+A debugging line reaches this stage as `DebugLineCarrier.Text` plus its text, and `DebuggingLineRewriter` later keeps or
 hides each carrier's line by the unit's WITH DEBUGGING MODE. A whole replacement whose pseudo-text-2 spans lines therefore has to write the
 carrier on every line it introduces that is a debugging line, or the rewriter sees source. `ApplyReplacements` asks `IntroducedText` for
 the text it writes, decided by the line the match begins on (`firstLineIsDebugging` covers a slice that begins inside a line):
@@ -250,10 +261,14 @@ the text it writes, decided by the line the match begins on (`firstLineIsDebuggi
 - **The replaced text begins on a debugging line:** every introduced line is a debugging line (§1985:XII.3.4 GR11, §1985:XII.2.4 GR9,
   §2002:7.1.3.3 GR11, §2002:7.1.2.3 GR13); a carrier pseudo-text-2 wrote at its own start is dropped, because its first line lands on the
   replaced line.
-- **It begins on a source line:** a COPY keeps the debugging lines pseudo-text-2 wrote (GR9 / GR13: "only those text words that are specified
-  on debugging lines where the debugging line is within pseudo-text-2 appear on debugging lines"), and so does REPLACE from 2002; COBOL-85's
-  REPLACE gives each introduced line the replaced line's indicator, so it drops them (`ResultRule.KeepsPseudoTextDebuggingLines`, asked
-  with `EditionInfo.ReplacedTextIsLaidOutInFixedForm`).
+- **It begins on a source line:** COPY and REPLACE keep the debugging lines pseudo-text-2 wrote, at every edition (GR9 / GR13: "only those
+  text words that are specified on debugging lines where the debugging line is within pseudo-text-2 appear on debugging lines"). For
+  COBOL-85's REPLACE the text is open (kb/Work PB5887): its GR11 (§1985:XII.3.4 GR11) can be read to give such a line the replaced line's
+  indicator (kb/Work PB5382's reading) or, as the same sentence must be read in COPY beside GR9 (§1985:XII.2.4 GR11), to speak only of the
+  additional lines a placement creates, and REPLACE's GR8 ("Debugging lines are permitted in pseudo-text") does not choose. CLAUDE.md rule
+  1's precedence decides: GnuCOBOL keeps the line a debugging line, so §1985:VI.7.3 makes it a comment line when WITH DEBUGGING MODE is
+  absent (determination `D-85-REPLACE-DEBUGGING-LINES`, docs/conformance/3/). Only an operand that is not pseudo-text takes the replaced
+  line's indicator on every line (kb/Work PB5471).
 - **A kept carrier after text on the replaced line starts a line (kb/Work PB5472):** when the introduced text begins with a debugging-line
   carrier and the line holds non-blank text ahead of the match, `ApplyReplacements` writes a line break before the replacement. The carrier
   makes every word after it on the resultant line debugging text, so without the break the library words ahead of the match would be hidden

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// be inspected or altered in the procedure division. 2) Report groups of type DETAIL are accessed by the GENERATE
 /// statement", and §2023:13.15.3 SR7: "The data-name shall not be referenced in any other way." The reference is refused
 /// (COBOL5092), under THAT rule — it used to be told COBOL1639 "no declaration gives the name", false about a
-/// name the report section declares. One lookup (<c>ReportScope.EntriesNamed</c>) and one refusal
+/// name the report section declares. One lookup (the symbol table's, <c>SymbolTable.Declarations.ReportEntriesNamed</c>) and one refusal
 /// (<c>ReportSectionBinder.ReportEntryReferenceRefused</c>) serve every arm that used to say "not defined"; the complement
 /// test names the arms so a fourth cannot be added without asking.
 /// </summary>
@@ -88,7 +88,7 @@ public sealed class ReportItemReferenceTests
         Assert.DoesNotContain(d, x => x.Contains("COBOL1639"));
     }
 
-    /// <summary>§2023:13.8.6.2.3 1) — "Sum counters may be inspected or altered in the procedure division": the SUM entry's
+    /// <summary>§2023:13.8.6.2.3 SR1 — "Sum counters may be inspected or altered in the procedure division": the SUM entry's
     /// data-name stays referenceable, and only the printable-item faces around it are refused.</summary>
     [Fact]
     public void ASumCounter_IsStillReferenceableInTheProcedureDivision()
@@ -97,7 +97,7 @@ public sealed class ReportItemReferenceTests
         Assert.DoesNotContain(d, x => x.Contains("error"));
     }
 
-    /// <summary>§2023:13.8.6.2.3 2) — GENERATE names the DETAIL group, by name and qualified by the report-name.</summary>
+    /// <summary>§2023:13.8.6.2.3 SR2 — GENERATE names the DETAIL group, by name and qualified by the report-name.</summary>
     [Theory]
     [InlineData("GENERATE DL")]
     [InlineData("GENERATE DL OF RR")]
@@ -108,13 +108,15 @@ public sealed class ReportItemReferenceTests
         Assert.DoesNotContain(d, x => x.Contains("error"));
     }
 
-    /// <summary>§2023:8.4.2.1 — a name an ordinary item declares resolves THERE: a procedure division reference to a
-    /// working-storage item that shares the spelling of a report entry is that item's, not the report item's.</summary>
+    /// <summary>§2023:8.4.2.2.3 SR1 (§1985:IV.4.3.8.1 SRL2.1) — a report entry's data-name is a user-defined name like any other, so a
+    /// working-storage item that shares its spelling makes the unqualified name nonunique: the reference is the ambiguity (COBOL1639,
+    /// counting the report entry), never the item's silently (kb/Work PB5775; it was read as the item's before).</summary>
     [Fact]
-    public void AnOrdinaryItemOfTheSameSpelling_TakesTheReference()
+    public void AnOrdinaryItemOfTheSameSpelling_MakesTheUnqualifiedNameNonunique()
     {
         var d = Bind(Source("       01  PV PIC X(3) VALUE \"XYZ\".", "", "           MOVE PV TO W."));
-        Assert.DoesNotContain(d, x => x.Contains("error"));
+        Assert.Single(d, x => x.Contains("COBOL1639") && x.Contains("REPORT SECTION entry"));
+        Assert.DoesNotContain(d, x => x.Contains(ReportItemCode));
     }
 
     /// <summary>The refusal is for a name the qualifiers REACH: a qualifier that is no level above the entry (and not
@@ -206,7 +208,7 @@ public sealed class ReportItemReferenceTests
 
     /// <summary>The text of a member in a source file: from its <paramref name="declaration"/> to the next closing brace
     /// at class-member indentation (four spaces). A member of the class is sliced exactly; a LOCAL function (the record-key
-    /// resolver <c>InRecords</c>) is sliced to the end of the method that holds it, which is wider than the function but
+    /// resolver <c>ResolveKeyOperand</c>) is sliced to the end of the method that holds it, which is wider than the function but
     /// still the one method that must ask the question.</summary>
     private static string MethodText(string file, string declaration)
     {
@@ -239,7 +241,7 @@ public sealed class ReportItemReferenceTests
         foreach (string arm in new[]
                  {
                      "private void ResolveAssignUsing(",          // ASSIGN … USING (kb/Work PB3768)
-                     "DataItem? InRecords(",                      // RECORD KEY / ALTERNATE RECORD KEY (kb/Work PB3768's sibling)
+                     "DataItem? ResolveKeyOperand(",              // RECORD KEY / ALTERNATE RECORD KEY (kb/Work PB3768's sibling)
                  })
             Assert.Contains("ReportItemOperandRefused(", MethodText(fileResolve, arm));   // the one ask that carries the COBOL-85 edge (kb/Work PB5361)
 
@@ -253,7 +255,7 @@ public sealed class ReportItemReferenceTests
 
     /// <summary>kb/Work PB4226: a SEARCH ALL Format 2 condition-name operand the written reference does not reach is the
     /// condition binder's verdict, given once: a report entry of a NEARER source element is the referenced item (ISO
-    /// §2023:8.4.6.2.1 3) a)) and draws the report-item refusal alone, and a misqualified condition-name the misqualified
+    /// §2023:8.4.6.2.1 GR3a) and draws the report-item refusal alone, and a misqualified condition-name the misqualified
     /// wording alone. The SEARCH ALL screen used to add its own COBOL1965 to both, calling the report entry a
     /// condition-name.</summary>
     [Theory]
@@ -341,16 +343,53 @@ public sealed class ReportItemReferenceTests
         Assert.DoesNotContain("§2023:13.8.6.2.3", verdict);
     }
 
-    private static IReadOnlyList<string> Bind(string source)
+    /// <summary>⛔ AT COBOL-85 THE RULE IS THE ENTRY'S FORMAT'S (kb/Work PB6026). ANSI X3.23-1985 has no section rule; each of the
+    /// three report group description formats (§1985:XIII.3.9.2) holds its data-name to its own syntax rule: the level 1 entry to
+    /// §1985:XIII.3.9.3 SR5, a group entry below it to SR7, an elementary entry to SR10d. The refusal names the rule of the entry
+    /// the reference reaches, never SR10d for all three.</summary>
+    [Theory]
+    [InlineData("DL", "§1985:XIII.3.9.3 SR5: \"In a format 1 entry, data-name-1 is required only when\"")]
+    [InlineData("LG", "§1985:XIII.3.9.3 SR7: \"In a format 2 entry, data-name-1 is optional. If present it may be used only to qualify a sum counter reference.\"")]
+    [InlineData("PV", "§1985:XIII.3.9.3 SR10d: \"Data-name-1 may be referenced only if the entry defines a sum counter\"")]
+    public void AtCobol85_AReportEntryReference_CitesTheRuleOfItsEntrysFormat(string name, string rule)
+    {
+        var d = Bind(string.Join("\n",
+            "       IDENTIFICATION DIVISION.",
+            "       PROGRAM-ID. PB6026U.",
+            "       ENVIRONMENT DIVISION.",
+            "       INPUT-OUTPUT SECTION.",
+            "       FILE-CONTROL.",
+            "           SELECT PRT ASSIGN TO \"pb6026u.rpt\".",
+            "       DATA DIVISION.",
+            "       FILE SECTION.",
+            "       FD  PRT REPORT IS RR.",
+            "       WORKING-STORAGE SECTION.",
+            "       01  W PIC X(3) VALUE \"ABC\".",
+            "       REPORT SECTION.",
+            "       RD  RR.",
+            "       01  DL TYPE DETAIL.",
+            "           05  LG LINE PLUS 1.",
+            "               10  PV COLUMN 5 PIC X(3) SOURCE W.",
+            "       PROCEDURE DIVISION.",
+            "       MAIN.",
+            $"           MOVE {name} TO W.",
+            "           STOP RUN.",
+            ""), dialect: 85);
+        string verdict = Assert.Single(d, x => x.Contains(ReportItemCode));
+        Assert.Contains(rule, verdict);
+        Assert.Single(d, x => x.Contains("§1985:XIII.3.9.3 SR"));
+    }
+
+    private static IReadOnlyList<string> Bind(string source, int dialect = 2023)
     {
         string path = Path.Combine(Path.GetTempPath(), $"pb1046_{Guid.NewGuid():N}.cob");
         File.WriteAllText(path, source);
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialect }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var edition = new EditionContext(2023);
+            var edition = new EditionContext(dialect);
             new BinderDriver().Bind(tree!, edition);
             return [.. edition.Diagnostics];
         }

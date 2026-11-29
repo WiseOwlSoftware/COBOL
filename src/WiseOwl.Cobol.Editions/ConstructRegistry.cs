@@ -24,7 +24,33 @@ public static partial class ConstructRegistry
     /// same row <see cref="Check"/> reports from, so the branch and the diagnostic cannot name different editions.</summary>
     public static bool IsAvailable(EditionInfo edition, string id) =>
         (Find(id) ?? throw new ArgumentException($"unregistered construct id '{id}'", nameof(id)))
-            .StatusAt(edition.Year) == ConstructAvailability.Available;
+            .Window.IsInForceAt(edition.Year);
+
+    /// <summary>The code <see cref="Check"/> reports construct <paramref name="id"/> under at <paramref name="edition"/> when that
+    /// report is an ERROR, else null (in force, obsolete, or removed under a permissive edition, all of which report a warning
+    /// or nothing). The quiet twin for a binder whose construct's edition gate reports (through <see cref="Check"/>) and which
+    /// also refuses the construct by its own rule: where the gate's report is an error, that error is the one report and the
+    /// binder adds none of its own (kb/Work PB5538, PB6231: the statement binder's one read of a statement gate, StatementBinder.GateRefuses,
+    /// whose gates the version-conformance pass reports). It reads the one verdict <see cref="Check"/>
+    /// reports (<see cref="VerdictAt"/>), so the two cannot disagree on whether the gate's report is an error.</summary>
+    public static string? GateErrorCodeAt(EditionInfo edition, string id) =>
+        VerdictAt(edition, id) is { Severity: EditionSeverity.Error } verdict ? verdict.Code : null;
+
+    /// <summary>⛔ THE ONE VERDICT of construct <paramref name="id"/> at <paramref name="edition"/>, or null when it is in force and unflagged (an obsolete construct is in force and drawn a warning):
+    /// the severity <see cref="EditionSeverityPolicy"/> dictates, the code (NotYetIntroduced: the 0900 band for a row whose
+    /// availability is a WINDOW, whose <see cref="ConstructDialectStatus.DiagnosticCode"/> names the removal edge, else the row's
+    /// pinned code; Removed: the row's code; Obsolete: COBOL0903), and the edition flag of an obsolete or removed construct
+    /// (DESIGN-listing.md section 6.11), all decided by the row's <see cref="EditionWindow.VerdictAt"/> (kb/Work PB2620). <see cref="Check"/>
+    /// reports it, and a stage that reports the construct with words of its own (the reference-format, COPY and directive-word
+    /// stages) takes its severity, code and flag from here, so no stage spells a flag code of its own.</summary>
+    public static EditionVerdict? VerdictAt(EditionInfo edition, string id)
+    {
+        var c = Find(id) ?? throw new ArgumentException($"unregistered construct id '{id}'", nameof(id));
+        var codes = new EditionGateCodes(
+            NotYetIntroduced: c.RemovedIn is null ? c.DiagnosticCode : EditionCodes.Introduction,
+            Removed: c.DiagnosticCode);
+        return c.Window.VerdictAt(edition, codes, c.Id, c.Display);
+    }
 
     /// <summary>
     /// THE gating entry point: evaluate <paramref name="id"/> at <paramref name="edition"/> and report the
@@ -37,30 +63,19 @@ public static partial class ConstructRegistry
     /// </summary>
     public static void Check(EditionInfo edition, IDiagnosticSink sink, string id, string where)
     {
-        var c = Find(id) ?? throw new ArgumentException($"unregistered construct id '{id}'", nameof(id));
-        var verdict = c.StatusAt(edition.Year);
-        if (verdict == ConstructAvailability.Available) return;
-        var severity = EditionSeverityPolicy.For(verdict, edition);
-        switch (verdict)
+        if (VerdictAt(edition, id) is not { } verdict) return;
+        var c = Find(id)!;
+        // A relaxation row cites, at COBOL-85, the 1985 rule the program breaks (ConstructDialectStatus.Rule1985; kb/Work PB6010).
+        string citation = verdict.Availability == ConstructAvailability.NotYetIntroduced
+            ? edition.Cite(c.Rule1985 ?? c.Citation, c.Citation) : c.Citation;
+        string message = verdict.Availability switch
         {
-            case ConstructAvailability.NotYetIntroduced:
-                // Dual-obligation rows (an availability WINDOW: DiagnosticCode names the removal edge) use the
-                // 0900 band for the introduction edge; single-edge rows keep their pinned code (pic-wide's 0802).
-                sink.Report(new EditionDiagnostic(
-                    c.RemovedIn is null ? c.DiagnosticCode : EditionCodes.Introduction, severity, c.Id,
-                    $"{c.Display} requires COBOL-{c.IntroducedIn} (targeting COBOL-{edition.Year}) — {where} ({c.Citation})",
-                    where, c.Citation));
-                break;
-            case ConstructAvailability.Removed:
-                sink.Report(new EditionDiagnostic(c.DiagnosticCode, severity, c.Id,
-                    $"{c.Display} was removed in COBOL-{c.RemovedIn} (targeting COBOL-{edition.Year}) — {where} ({c.Citation})",
-                    where, c.Citation));
-                break;
-            case ConstructAvailability.Obsolete:
-                sink.Report(new EditionDiagnostic(EditionCodes.ObsoleteFlag, severity, c.Id,
-                    $"{c.Display} is obsolete as of COBOL-{c.ObsoleteIn} — {where} ({c.Citation})",
-                    where, c.Citation));
-                break;
-        }
+            ConstructAvailability.NotYetIntroduced =>
+                $"{c.Display} requires COBOL-{c.IntroducedIn} (targeting COBOL-{edition.Year}) — {where} ({citation})",
+            ConstructAvailability.Removed =>
+                $"{c.Display} was removed in COBOL-{c.RemovedIn} (targeting COBOL-{edition.Year}) — {where} ({citation})",
+            _ => $"{c.Display} is obsolete as of COBOL-{c.ObsoleteIn} — {where} ({citation}{edition.Cite("; §1985:I.1.5.2.3", "")})",
+        };
+        sink.Report(new EditionDiagnostic(verdict.Code, verdict.Severity, c.Id, message, where, citation, verdict.Flag));
     }
 }

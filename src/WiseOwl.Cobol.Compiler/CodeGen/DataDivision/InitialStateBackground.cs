@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
 
 /// <summary>
 /// THE §2023:14.6.2.3.2 action-1 BACKGROUND — the one place that answers "what fills storage that has no VALUE
@@ -20,7 +22,7 @@ namespace WiseOwl.Cobol.CodeGen;
 ///
 /// <para><b>Why it exists as its own type.</b> "What fills a VALUE-less item" was composed in THREE places and
 /// only one of them had ever been fixed. PB151 wired the ALLOCATE arm (§2023:14.9.3.4 GR8/GR9) and left the other
-/// two: <c>PicInfo.DefaultInitializer</c> (the native-field arm) and <c>GroupImageCodec</c>'s fall-through (the
+/// two: <c>PicInfo.DefaultInitializer</c> (the native-field arm) and <c>ImageInitializer</c>'s fall-through (the
 /// Tier-B image arm) each hardcoded <c>' '</c> / <c>'0'</c> / <c>0L</c> and never consulted the OPTIONS model at
 /// all. Worse, the landed arm's fill decoder was PRIVATE to <c>PtrEmitter</c>, so the two dead arms could not
 /// have reused it even if someone had tried. Measured on 41bf3492: with
@@ -31,7 +33,7 @@ namespace WiseOwl.Cobol.CodeGen;
 /// <para><b>⛔ EVERY STORAGE POSITION TAKES THE FILL, NUMERIC ITEMS INCLUDED</b> (owner decision kb/Work R53,
 /// overturning the former "a native-numeric carrier takes its zero" determination; kb/Work PB1134). §2023:14.6.2.3.2
 /// action 1 sets "the storage allocated for the implied or associated sections" to the specified-fill-character
-/// with no exception for numeric items, and §2023:13.18.63.4 GR4 c)'s "undefined" latitude is the NO-clause baseline
+/// with no exception for numeric items, and §2023:13.18.63.4 GR4c's "undefined" latitude is the NO-clause baseline
 /// (§2023:11.9.10.4 GR6), not a license to ignore a clause the program wrote. So a VALUE-less fixed-point numeric item
 /// of a governed section is given IMAGE storage at bind time (<c>StorageFormPass</c>, the same promotion a group
 /// move's receiver gets) and its image is the fill: a USAGE DISPLAY item holds the fill CHARACTERS, a BINARY /
@@ -42,7 +44,7 @@ namespace WiseOwl.Cobol.CodeGen;
 /// effective OPTIONS clause (<c>StorageFormPass</c> step 5b). Two carve-outs, each from a RULE rather than from
 /// convenience:</para>
 /// <list type="bullet">
-///   <item><b>Class object / message-tag / pointer take NULL, never the fill.</b> §2023:13.18.63.4 GR4 c) states this
+///   <item><b>Class object / message-tag / pointer take NULL, never the fill.</b> §2023:13.18.63.4 GR4c states this
 ///     as a positive requirement — those items "are initialized to null" — in the same sentence that leaves
 ///     every other item undefined. A rule beats a background.</item>
 ///   <item><b>USAGE BIT keeps its packed zero seed</b> (D19 / kb/Work PB43). Its storage is ceil(n/8) PACKED
@@ -58,9 +60,6 @@ internal sealed class InitialStateBackground(EmitContext ctx)
     private HashSet<DataItem>? _lsRoots;
     private IReadOnlyList<DataItem>? _lsSource;   // the list _lsRoots was built from — rebuilt when the activation changes
 
-    /// <summary>The §2023:11.9.10.4 GR5 specified-fill-character that applies to THIS item's initial state, or null
-    /// when no background applies to it — the ONE predicate, so section selectivity, the GR7 exclusion and the
-    /// no-clause case are answered once instead of once per storage arm.</summary>
     /// <summary>THE §2023:11.9.10.4 GR5 specified-fill-character of the clause itself, section selection aside — or
     /// null when there is no clause, or when its literal-1 was rejected by §2023:11.9.10.3 SR1 (a rejected clause
     /// behaves as an absent one rather than laying down a byte the program did not conformingly ask for).
@@ -93,6 +92,9 @@ internal sealed class InitialStateBackground(EmitContext ctx)
             $"OPTIONS INITIALIZE fill kind {unknown} has no ISO §2023:11.9.10.4 GR5 fill character; add its arm"),
     };
 
+    /// <summary>The §2023:11.9.10.4 GR5 specified-fill-character that applies to THIS item's initial state, or null
+    /// when no background applies to it — the ONE predicate, so section selectivity, the GR7 exclusion and the
+    /// no-clause case are answered once instead of once per storage arm.</summary>
     private char? FillFor(DataItem item)
     {
         if (ctx.CurrentOptions?.Initialize is not { } init) return null;   // GR6: no clause ⇒ implementor's choice
@@ -125,7 +127,10 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         if (pic.Category is not PicCategory.Numeric) return null;
         // A USAGE INDEX data item holds EIGHT bytes — its value is the signed big-endian integer of those bytes (the INDEX
         // byte form, PicInfo.StorageWidth) — so every one of them takes the fill character's BYTE (kb/Work PB1134).
-        if (pic.Usage is Usage.Index)
+        // ⛔ BY STORAGE AXIS (kb/Work PB6259): the NATIVE field (an IndexCell) takes the long; a Tier-B class MEMBER's
+        // seed is spliced into the group's STRING image, so it takes the eight fill bytes as characters — the image arm
+        // below answers it (an INDEX has an image byte form), exactly as for every other byte-form numeric.
+        if (pic.Usage is Usage.Index && item.IsPlainMember)
         {
             ulong bytes = WiseOwl.Cobol.Runtime.StorageByte.ToByte(fill) * 0x0101010101010101UL;
             return $"unchecked((long)0x{bytes:X16}UL)";
@@ -134,13 +139,13 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         // CHARACTER, a byte form holds the fill character's BYTE (the storage-byte law — HIGH-VALUES is 0xFF).
         char unit = pic.Usage is Usage.Display ? fill : WiseOwl.Cobol.Runtime.StorageByte.ToChar(WiseOwl.Cobol.Runtime.StorageByte.ToByte(fill));
         // Image storage — promoted by StorageFormPass for exactly these items, or a Tier-B REDEFINES window.
-        if (item.StoreAsImage || (item.Class is not null && !pic.IsFloat && pic.HasImageByteForm))
+        if (item.StoreAsImage || (!item.IsPlainMember && !pic.IsFloat && pic.HasImageByteForm))
             return FillRun(unit, item.ImageWidth);
         // A floating-point item's native carrier holds every IEEE bit pattern: the value its fill bytes encode.
         if (pic.IsFloat)
         {
             string image = FillRun(unit, item.ImageWidth);
-            return item.Class is not null ? image : RuntimeApi.NumParseImageFloat(image, item.ProfileName, pic.IsSingle);
+            return !item.IsPlainMember ? image : RuntimeApi.NumParseImageFloat(image, item.ProfileName, pic.IsSingle);
         }
         return null;   // a Numeric shape with no image form and no native seed here
     }

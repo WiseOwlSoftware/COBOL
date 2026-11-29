@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// is assumed for data on the external media</i>", which is the identity and costs nothing.
 /// <para><b>The correspondence is the compiler's</b>, not the runtime's: the ALPHABET clause's coded character
 /// set decides it (§2023:12.3.7.4 GR7 c for STANDARD-1 / STANDARD-2, GR7 i for a code-name —
-/// <c>WiseOwl.Cobol.Binding.CodedCharacterSet.MediumCorrespondence</c>) and the emitter hands the finished table down as
+/// <c>WiseOwl.Cobol.Compiler.Binding.CodedCharacterSet.MediumCorrespondence</c>) and the emitter hands the finished table down as
 /// a literal, exactly as it hands down a collating sequence's weights. The table has one entry per character of
 /// the coded character set: 256 for a complete single-byte code (EBCDIC), 128 for ISO/IEC 646 (STANDARD-1,
 /// STANDARD-2, ASCII). This type holds no code page and knows no alphabet name.</para>
@@ -79,11 +79,11 @@ public sealed class CodeSetConversion
             char native = toNative[unit];
             if (native >= ChannelUnits)
                 throw new ArgumentException($"medium code unit {unit} corresponds to U+{(int)native:X4}, which "
-                    + "is outside the one-byte record channel (ISO §2023:13.18.13.4 GR6 b)", nameof(toNative));
+                    + "is outside the one-byte record channel (ISO §2023:13.18.13.4 GR6b)", nameof(toNative));
             if (assigned[native])
                 throw new ArgumentException($"medium code units {(int)_toMedium[native]} and {unit} both "
                     + $"correspond to U+{(int)native:X4}: the correspondence is not invertible "
-                    + "(ISO §2023:13.18.13.4 GR6 b)", nameof(toNative));
+                    + "(ISO §2023:13.18.13.4 GR6b)", nameof(toNative));
             _toMedium[native] = (char)unit;
             assigned[native] = true;
         }
@@ -167,7 +167,7 @@ public sealed class CodeSetConversion
                 if (c >= ChannelUnits)
                     throw new InvalidOperationException($"the record contains U+{(int)c:X4}, which the file's "
                         + "CODE-SET coded character set does not represent, and no WRITE or REWRITE screen refused it "
-                        + "(ISO §2023:13.18.13.4 GR6 b)");
+                        + "(ISO §2023:13.18.13.4 GR6b)");
                 dst[i] = map[c];
             }
         });

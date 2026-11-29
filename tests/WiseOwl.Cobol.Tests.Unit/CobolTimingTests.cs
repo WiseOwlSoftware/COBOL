@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.CodeGen;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
@@ -32,7 +34,7 @@ public sealed class CobolTimingTests
     }
 
     /// <summary>⛔ kb/Work PB2841 — a NON-FINITE interval takes the rule of its kind, and never the fatal
-    /// EC-DATA-NOT-FINITE: §2023:14.6.13.2 item 3 limits that condition to a sending operand described with a STANDARD
+    /// EC-DATA-NOT-FINITE: §2023:14.6.13.2 GR3 limits that condition to a sending operand described with a STANDARD
     /// floating-point usage and the emitter raises it where such an operand is READ (CobolFloat.Sending), so a
     /// non-finite double that reaches <see cref="CobolTiming.ContinueAfter(double, bool)"/> is a non-standard usage's
     /// content (or a standard one read with its checking off). The checking is ON here, which is what makes the
@@ -307,7 +309,7 @@ public sealed class CobolTimingTests
             string src = Path.Combine(dir, "p.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, assemblyName + ".dll"), DialectLevel: 2023, CheckOnly: false, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(2023), Path.Combine(dir, assemblyName + ".dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, "the program must compile: " + string.Join("; ", r.Errors));
             var assembly = ScratchDirectory.LoadAssembly(Path.Combine(dir, assemblyName + ".dll"));
             Type program = assembly.GetTypes().Single(t => typeof(ICobolProgram).IsAssignableFrom(t) && !t.IsAbstract);

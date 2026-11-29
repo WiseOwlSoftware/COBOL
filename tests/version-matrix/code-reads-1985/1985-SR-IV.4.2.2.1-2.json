@@ -1,0 +1,166 @@
+{
+ "rule-id": "1985-SR-IV.4.2.2.1-2",
+ "rule-digest": "77afa26dd589",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-235",
+  "sources": {
+   "reader": "4fb59c7dee2bfd90d7da9fd052e20da4e4adc03242010c0c08b12cf3e52acf98",
+   "refuter": "941565f694152392a807690337899f49132bf6018cec07c01a9d85c2e2208b33"
+  },
+  "imported": {
+   "reader": "2fe19ec4f5c816b705bb4597368f79b22ab6623ad860288ed7da82b1884da281",
+   "refuter": "6858b76725b8d5a742df169cda696fb8c0932dfa11b95a206d6fe2e7df220e85"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-IV.4.2.2.1-2",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985 (Amendment 1 applied) LENGTH, RANDOM and SUM are both reserved words and function-names, classified by context (FUNCTION LENGTH/RANDOM/SUM work beside ACCESS MODE RANDOM and the SUM clause), and none of the three may be used as any user-defined word (data-name, condition-name, paragraph/section-name, file-name, program-name, mnemonic-, alphabet-, class-, index-name, text-name, library-name) or as a system-name (computer-name). The witnesses cover only the COPY text-name position.",
+  "code-location": "src/WiseOwl.Cobol.Editions/ReservedWords.cs#RejectsAt; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#FlagReservedUserWord; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#FlagCopyNameReservedWords; src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#userWordHere; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#reservedGatedWord",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Editions/ReservedWords.cs#RejectsAt",
+    "switches": "whether the word is reserved at the compiled edition year (generated table ReservedWords.Table.cs: LENGTH, RANDOM, SUM reserved at 85, 2002, 2014, 2023, confidence high)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#FlagCopyNameReservedWords",
+    "switches": "the reservation via RejectsAt(word, edition) and, through EditionContext.CopyNamesAreUserDefinedWords, only the message: at 85 a text-/library-name is a user-defined word, from 2002 a system-name; the refusal is the same",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#FlagReservedUserWord",
+    "switches": "RejectsAt(word, edition year) for a reserved word written in a user-word slot (COBOL0901)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#userWordHere",
+    "switches": "parser gate: a token whose canonical word RejectsAt the edition is not a user word",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the three words are reserved and function-names at every edition; only the COPY-name message wording differs (user-defined word at 85, system-name from 2002)",
+  "witnesses-cover": "part: only the COPY text-name position; data-, condition-, paragraph-, section-, file-, program-, mnemonic-, alphabet-, class-, index-, library-name, computer-name and the function-name half are not exercised",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-pos.cob",
+    "printed": "LEN 007 / SUM 011 / RANDOM-OK / WRITE 00; report file 005 005 0010",
+    "expected": "SR2a: FUNCTION LENGTH/SUM/RANDOM evaluate while ACCESS MODE IS RANDOM and the SUM clause keep their reserved-word meaning"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r1.cob",
+    "printed": "error COBOL0901: 'LENGTH' is a reserved word in COBOL-85 and cannot be used as a user-defined word",
+    "expected": "data-name LENGTH refused (SR2b)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r2.cob",
+    "printed": "error COBOL0901: 'RANDOM' is a reserved word in COBOL-85",
+    "expected": "paragraph-name RANDOM refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r3.cob",
+    "printed": "error COBOL1971: unexpected 'SUM'. 'SUM' is not a paragraph of the CONFIGURATION SECTION",
+    "expected": "computer-name (system-name) SUM refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r4.cob",
+    "printed": "error COBOL5506: unexpected 'SUM' ... expected a user-defined word",
+    "expected": "file-name SUM refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r5.cob",
+    "printed": "error COBOL0901: 'LENGTH' is a reserved word in COBOL-85",
+    "expected": "program-name LENGTH refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r6.cob",
+    "printed": "error COBOL5506: unexpected 'RANDOM' ... expected a user-defined word",
+    "expected": "mnemonic-name RANDOM refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r7.cob",
+    "printed": "error COBOL0901: 'SUM' is a reserved word in COBOL-85",
+    "expected": "condition-name SUM refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r8-alphabet.cob",
+    "printed": "error COBOL0901: 'LENGTH' is a reserved word in COBOL-85",
+    "expected": "alphabet-name LENGTH refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r9-class.cob",
+    "printed": "error COBOL5506: unexpected 'RANDOM'",
+    "expected": "class-name RANDOM refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r10-index.cob",
+    "printed": "error COBOL5506: unexpected 'SUM'",
+    "expected": "index-name SUM refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r11-section.cob",
+    "printed": "error COBOL0901: 'LENGTH' is a reserved word in COBOL-85",
+    "expected": "section-name LENGTH refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-r12-library.cob",
+    "printed": "with --copy lib (lib/RANDOM/PB5848TX.cpy present): error COBOL0901: 'RANDOM' is a reserved word in COBOL-85 and cannot be the library-name of a COPY statement; control c2-r12-ctl.cob (OF OKLIB) compiles, exit 0",
+    "expected": "library-name RANDOM refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5848-copy-text-name-length.cob",
+    "printed": "error COBOL0901: 'LENGTH' is a reserved word in COBOL-85 and cannot be the text-name of a COPY statement",
+    "expected": "text-name LENGTH refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-235/c2-ctl.cob",
+    "printed": "RAN (exit 0)",
+    "expected": "control: the function-name MAX used as a data-name is legal at 85 under SR1b, so only the three SR2 words are refused"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.2.2.1 SR2a",
+    "check": "OK  §1985:IV.4.2.2.1 SR2a  (4.2.2.1 COBOL Words)  the text is in SR2a"
+   },
+   {
+    "cite": "§1985:IV.4.2.2.1 SR2b",
+    "check": "OK  §1985:IV.4.2.2.1 SR2b  (4.2.2.1 COBOL Words)  the text is in SR2b"
+   }
+  ],
+  "notes": "Every user-defined-word and system-name position probed refuses LENGTH, RANDOM and SUM at --std 85, and the three still work as function-names and in their reserved-word contexts. Several positions (file-, mnemonic-, class-, index-name, computer-name) are refused by the parser with COBOL5506/COBOL1971 'unexpected' rather than COBOL0901; the refusal is correct, only the diagnostic wording is less specific.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-IV.4.2.2.1-2",
+  "refutation": "UPHELD",
+  "classes": "b,c",
+  "evidence": "Probed at --std 85 the positions the reader left out; each compile-only refuses: symbolic-character LENGTH (r2-symchar: COBOL0901), report-name SUM in FD REPORT IS and RD (r2-report: COBOL5506 at both; control r2-report-ctl with OKREP exit 0), report group data-name LENGTH (r2-rptdata: COBOL0901), cd-name RANDOM (r2-cd: COBOL5506), CD field data-name SUM (r2-cdkey: COBOL5506 and COBOL0901), 66 RANDOM RENAMES (r2-renames: COBOL0901), implementor-name position SUM IS MN1 (r2-implementor: COBOL1970). Every user-defined word class of 1985 and the system-name positions are now refused; the function-name half was shown by the reader's c2-pos. The reader's cite.py lines for SR2a/SR2b stand.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

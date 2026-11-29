@@ -1,17 +1,20 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 /// <summary>
 /// ⛔ THE .NET HOST ENTRY — A GENERATED CALLER (DESIGN-external-repository §4.3, §4.4; kb/Work PB2099). For every
 /// outermost program and every function unit — a definition, or a prototype the group does not also define — the module
 /// declares one <c>public static class</c> whose <c>Call</c> is the .NET counterpart of a CALL statement naming the unit,
-/// and whose <c>Cancel</c> (a program's only) is the counterpart of a CANCEL statement. ISO §2023:14.2.3 13): "When either the
+/// and whose <c>Cancel</c> (a program's only) is the counterpart of a CANCEL statement. ISO §2023:14.2.3 GR13: "When either the
 /// activating or the activated runtime element is other than a COBOL runtime element, the implementor shall specify the
 /// restrictions and mechanisms for all supported language products"; this is that mechanism for .NET, and its one
 /// restriction — the landing loses nothing — is <see cref="HostLanding"/>'s.
@@ -28,19 +31,21 @@ namespace WiseOwl.Cobol.CodeGen;
 /// each published unit's record (<see cref="BoundUnit.Record"/>; DESIGN-external-repository §6.2, §9.1; kb/Work PB4319), and
 /// <see cref="RepositoryAttributeRenderer"/> transcribes it onto the class, the <c>Call</c> parameters and its return value; a unit
 /// without one carries its identity alone.</para>
-/// <para>⛔ <b>THE DETACHED STORAGE IS IMAGE-STORED FOR A FIXED-POINT FORMAL.</b> ISO §2023:14.2.3 9) allocates "a data item with
+/// <para>⛔ <b>THE DETACHED STORAGE IS IMAGE-STORED FOR A FIXED-POINT FORMAL.</b> ISO §2023:14.2.3 GR9 allocates "a data item with
 /// the same description and the same number of bytes as the formal parameter"; the entry holds a fixed-point one as its
 /// record image (the CALL lane's TEXT crossing of an image-stored numeric item, with the item's <c>NumProfile</c>), so the
 /// write-back sees the CONTENT the activated program left — the content a REDEFINES alias or a reference modification can
-/// leave — and decodes it only when the class test NUMERIC is true of it (ISO §2023:8.8.4.4.4 3) n);
+/// leave — and decodes it only when the class test NUMERIC is true of it (ISO §2023:8.8.4.4.4 GR3n);
 /// <see cref="HostLanding.TryDecode"/>). A native cell could not hold such content to be refused.</para>
 /// </summary>
 /// <param name="atoms">The module's one §2023:8.5.1.12 atom table (<c>ProgramEmitter._atoms</c>, emitted after the entries): the
 /// shape a variable-length record's area states, so the activated program's formal is laid over it.</param>
 /// <param name="dataEmitterFor">A unit's data-division emitter, which states the DESCRIPTION'S fresh cell of a formal
 /// (<see cref="DataEmitter.FreshArea"/>) for a record the host builds an area of.</param>
+/// <param name="editionYear">The ISO edition the compilation targets, which names the condition a function's locate miss raises
+/// (<see cref="Editions.ExceptionNameRule.NameInEdition"/>; kb/Work PB6107).</param>
 internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable atoms,
-    Func<DataBindResult, DataEmitter> dataEmitterFor)
+    Func<DataBindResult, DataEmitter> dataEmitterFor, int editionYear)
 {
     /// <summary>Emit the host-entry class of every unit the compilation publishes (<paramref name="entryUnits"/>,
     /// <see cref="BoundCompilation.EntryUnits"/>: DESIGN-external-repository §7.2), each named by the one allocator in the module
@@ -179,8 +184,8 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     }
 
     /// <summary>A formal's <c>Call</c> parameter: BY VALUE by value, BY REFERENCE by <c>ref</c> (the variable the
-    /// activated program's stores reach, ISO §2023:14.2.3 8)), and nullable when the formal is OPTIONAL (null is the omitted
-    /// argument, §2023:14.9.4.4 11)).</summary>
+    /// activated program's stores reach, ISO §2023:14.2.3 GR8), and nullable when the formal is OPTIONAL (null is the omitted
+    /// argument, §2023:14.9.4.4 GR11).</summary>
     private static string ParameterText(Item f) =>
         $"{(f.ByValue ? "" : "ref ")}{f.CsType}{(f.Optional && !f.CsType.EndsWith('?') ? "?" : "")} {f.Name}";
 
@@ -236,7 +241,9 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         string args = formals.Count == 0 ? "global::System.Array.Empty<CobolArg>()"
             : $"new CobolArg[] {{ {string.Join(", ", formals.Select(Arg))} }}";
         string ret = returning is null ? "null" : ArgOver(returning, CobolPassMode.Reference);
-        string notFound = unit.IsFunction ? ", notFoundEc: \"EC-FUNCTION-NOT-FOUND\"" : "";
+        string notFound = unit.IsFunction
+            ? $", notFoundEc: \"{Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", editionYear)}\", asFunction: true"
+            : "";
         bool decodes = formals.Any(f => !f.ByValue) || returning is not null;
         if (decodes) w.Line("global::System.FormatException? __hbad = null;");
         // 3. The one activation boundary — the outermost one (callerPath null), with the activating half of GR3 d) on.
@@ -325,7 +332,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         pic is { Truncation: NumericTruncation.BinaryCapacity, Signed: false, StorageWidth: 16 };
 
     /// <summary>The RETURNING item's storage, allocated by the entry as an activating COBOL element allocates it (ISO
-    /// §2023:14.2.3 6) NOTE 1): the initial content of its description's storage form — for a group, the image of a record
+    /// §2023:14.2.3 GR6 NOTE 1): the initial content of its description's storage form — for a group, the image of a record
     /// the host would construct (text members spaces, numbers zero).</summary>
     private static string ReceiverSeed(Item r)
     {
@@ -363,14 +370,14 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
     /// <summary>⛔ THE ARGUMENT OVER THE DETACHED STORAGE, stating what a CALL site that checks EC-PROGRAM-ARG-MISMATCH
     /// states for storage of this description (<c>CallEmitter</c>'s carried description, kb/Work PB873/PB165): a numeric
-    /// item's <c>NumProfile</c>, the fixed storage length (§2023:14.8.2.3.2 1)), and the §2023:14.8.2 description, so §2023:14.9.4.4 3) d)
+    /// item's <c>NumProfile</c>, the fixed storage length (§2023:14.8.2.3.2 1)), and the §2023:14.8.2 description, so §2023:14.9.4.4 GR3d
     /// compares it with the activated program's formal when that program enables the check. The length and the description
     /// are stated by the CALL lane's own renderer, <see cref="CallEmitter.Described(string, int, string?)"/>
     /// (DESIGN-external-repository §17.3 "One renderer").</summary>
     private string ArgOver(Item f, CobolPassMode mode)
     {
         // A record holding references crosses as a COBOL argument of cell-backed storage does (CallEmitter.AreaOf): its
-        // characters, and the cell area the activated program's formal is laid over (ISO §2023:14.2.3 8)).
+        // characters, and the cell area the activated program's formal is laid over (ISO §2023:14.2.3 GR8).
         string carrier = f.Cell, area = "";
         if (f.Type.Kind is HostTypeKind.Group && PublishedRecordEmitter.HoldsSlots(f.Description))
         {
@@ -389,18 +396,8 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
 
     /// <summary>The fixed storage length the argument states: the CALL lane's own rule
     /// (<see cref="CallEmitter.ArgumentLength(DataItem, CallCrossing)"/>) for the detached storage's crossing.</summary>
-    private static int StorageLength(Item f) => CallEmitter.ArgumentLength(f.Description, Crossing(f));
-
-    /// <summary>The crossing of the detached storage (see the class remarks): a fixed-point or character formal its
-    /// (record) image, a variable-length group its variable-length carrier, a floating-point or index formal its native
-    /// cell, a pointer or object reference its managed slot.</summary>
-    private static CallCrossing Crossing(Item f) => f.Type.Kind switch
-    {
-        HostTypeKind.Group when PublishedRecordEmitter.HoldsComponents(f.Description) => CallCrossing.VarGroup,
-        HostTypeKind.Float or HostTypeKind.Index => CallCrossing.Native,
-        HostTypeKind.Pointer or HostTypeKind.ObjectReference or HostTypeKind.MessageTag => CallCrossing.Managed,
-        _ => CallCrossing.Text,
-    };
+    private static int StorageLength(Item f) =>
+        CallEmitter.ArgumentLength(f.Description, ActivationCrossing.Of(f.Description, CrossingStorage.HostImage));
 
     /// <summary>⛔ THE ONE VALIDITY RULE (DESIGN-external-repository §4.3 "Write-back and RETURNING"): the storage's content
     /// decoded into <paramref name="target"/> by its description — a numeric content only when the class test NUMERIC is

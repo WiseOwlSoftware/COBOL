@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
 /// <summary>
 /// The RECEIVER a numeric render is computed FOR (P7 Step 3; DESIGN-codegen-backend §2.5): the receiving item's
@@ -51,10 +52,22 @@ namespace WiseOwl.Cobol.CodeGen;
 /// (<c>FloatResultant.FromExact</c>, kb/Work PB4730), never through a binary64 first. A SET of resultants carries no single answer and
 /// leaves it false; each receiver's own final transfer is rendered by <see cref="Of"/>.
 /// </param>
+/// <param name="KeepsSignificance">
+/// True for an intrinsic function's argument whose function value a floating-point receiver takes
+/// (<c>NumericLanes.ArgumentKeepsSignificance</c>, kb/Work PB5893): a quotient in it that may not terminate is the final quotient on the
+/// SDIDI (<c>NumericLanes.QuotientIsFinal</c>), so the argument keeps 34 significant digits at every magnitude. The argument context
+/// itself is never floating-point (<c>NumericRenderer.ArgumentReceiver</c>).
+/// </param>
 internal readonly record struct ReceiverContext(
     int Scale, bool Real, CobolRounding Rounding, SizeChecks Checks, int IntegerDigits = 0,
-    bool Receiverless = false, bool FloatEdited = false, bool Single = false, int FloatSignificandDigits = 0)
+    bool Receiverless = false, bool FloatEdited = false, bool Single = false, int FloatSignificandDigits = 0,
+    bool KeepsSignificance = false)
 {
+    /// <summary>⛔ THE ONE PREDICATE "THIS RESULTANT IS FLOATING-POINT": a binary64 or binary32 item (every FLOAT usage, COMP-1, COMP-2:
+    /// <see cref="Real"/>) or a floating-point numeric-edited item (<see cref="FloatEdited"/>). <see cref="RoundsAtItsScale"/> is its
+    /// complement among receivers, and an intrinsic function's argument asks it (<c>NumericRenderer.ArgumentReceiver</c>).</summary>
+    public bool IsFloatingPoint => Real || FloatEdited;
+
     /// <summary>The receiver-less context: scale 0, no capacity, not floating, TRUNCATION, no size-error checking.</summary>
     public static readonly ReceiverContext None =
         new(0, false, CobolRounding.Truncation, SizeChecks.None, 0, Receiverless: true);
@@ -114,9 +127,9 @@ internal readonly record struct ReceiverContext(
     /// no formal can see crosses at its SDIDI's own exponent, <c>CobolArgAdapt.SdidiValue</c>, kb/Work PB3677.) It is the ONLY consumer of the constant.
     /// <para>⛔ IT IS NOT A NUMVAL RULE, AND CALLING IT ONE HELD A WRONG ANSWER OPEN (kb/Work PB251). Named
     /// <c>NumvalScaleFloor</c>, it read as though §2023:15.67/§2023:15.68/§2023:15.69 prescribed a 6-digit working scale. They
-    /// prescribe no working scale at all: §2023:15.67.4 r1 / §2023:15.68.4 r1 fix the returned value as "the numeric value
+    /// prescribe no working scale at all: §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix the returned value as "the numeric value
     /// represented by argument-1" with no arithmetic-mode qualification, so NUMVAL and NUMVAL-C render on the
-    /// SDIDI carrier in every mode and never consult this constant, and neither does NUMVAL-F, whose §2023:15.69.4 r2
+    /// SDIDI carrier in every mode and never consult this constant, and neither does NUMVAL-F, whose §2023:15.69.4 RV2
     /// approximation licence is resolved to r3's exact value (kb/Work PB3839). What remains is an IMPLEMENTOR
     /// choice for the one landing with no receiver to derive a scale from — the <see cref="WorkingScale"/> CAP
     /// above it is a correctness requirement, this floor is not.</para>
@@ -239,15 +252,15 @@ internal readonly record struct ReceiverContext(
     /// ⛔ WHAT PB647 ORIGINALLY CLOSED, KEPT BECAUSE IT IS WHY THE FINAL-TRANSFER ARM READS AS IT DOES. The
     /// quantizer hard-coded <see cref="CobolRounding.NearestAwayFromZero"/> at the working scale in BOTH
     /// positions, so with <c>S PIC 9V9(9)</c>, <c>MOVE FUNCTION SQRT(3) TO S</c> gave 1.732050807
-    /// (§2023:14.6.8.2 rule 4 — "the data is aligned by decimal point and is transferred to the receiving digits with
+    /// (§2023:14.6.8.2 GR4 — "the data is aligned by decimal point and is transferred to the receiving digits with
     /// zero fill or truncation on either end") while <c>COMPUTE S = FUNCTION SQRT(3)</c> gave 1.732050808, and
     /// <c>SQRT(0.9999999999)</c> into <c>PIC 9V9</c> split across a whole tenth (0.9 against 1.0). The same
-    /// hard-coding made the ROUNDED phrase a NO-OP on this family, where §2023:14.7.4.3 rule 2 says "If the ROUNDED
+    /// hard-coding made the ROUNDED phrase a NO-OP on this family, where §2023:14.7.4.3 GR2 says "If the ROUNDED
     /// phrase is not specified, execution is as if ROUNDED MODE IS TRUNCATION had been specified".
     /// </para>
     /// <para>
     /// ⚠ <c>NUMVAL-F</c> DOES NOT CONSULT THIS DECISION, AND THAT IS NOT DRIFT (kb/Work PB3839). Its value is not a
-    /// binary64: §2023:15.69.4 r2 grants native arithmetic "an approximation" and the implementor's determination is r3's
+    /// binary64: §2023:15.69.4 RV2 grants native arithmetic "an approximation" and the implementor's determination is r3's
     /// exact value in every mode and channel (<c>IntrinsicCarrierRules.ReturnsExactParse</c>), so a fixed-point
     /// receiver rounds it ONCE at its own scale and a floating-point receiver converts it once, through the SDIDI landing.
     /// </para>
@@ -263,7 +276,7 @@ internal readonly record struct ReceiverContext(
     /// (<c>IntrinsicRenderer</c>) and <see cref="FloatLanding"/> ask it; a floating-point edited receiver otherwise saw
     /// <c>COMPUTE FE = A * A</c> (A = 10^20) carried at its hint scale and wrapped to 0, and <c>1 / 3000000</c> truncated
     /// to 3.3E-07 (train 1039b review of kb/Work PB1900; golden 2023/pb1900_float_edited_resultant_scale).</summary>
-    public bool RoundsAtItsScale => !Receiverless && !Real && !FloatEdited;
+    public bool RoundsAtItsScale => !Receiverless && !IsFloatingPoint;
 
     /// <summary>⛔ THE ONE PREDICATE "A FINAL TRANSFER INTO THIS RESULTANT LANDS IN A BINARY64 (OR BINARY32) ITEM" (kb/Work PB4730): the
     /// float receiver that is neither receiver-less nor floating-point EDITED (whose store rounds a significand to the mask,

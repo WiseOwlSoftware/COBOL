@@ -4,7 +4,6 @@ using System.Collections.Frozen;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Generated;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -81,7 +80,7 @@ public static class ConditionalPhrases
             if (head.GetChild(i) is ITerminalNode t && FamilyOfHeadToken(t.Symbol.Type) is { } family)
                 return new(family, phrase.NOT() is not null);
         throw new InvalidOperationException(
-            $"conditionalPhraseHead '{head.GetText()}' holds no phrase keyword — the rule changed shape and "
+            $"conditionalPhraseHead '{WrittenSource.Of(head)}' holds no phrase keyword — the rule changed shape and "
             + nameof(FamilyOfHeadToken) + " must follow it");
     }
 
@@ -438,12 +437,13 @@ public static class ConditionalPhraseAssociation
     /// The COBOL2269 (statement-format-shape) message for a syntax error AT a conditional phrase that no statement
     /// open there may take, or null when <paramref name="offending"/> opens no such phrase. Read from the parser state:
     /// the candidates are the statements still open at <paramref name="context"/> and the ones that ended just before
-    /// the phrase (the rightmost descendants — the parse ended them BECAUSE the phrase did not fit, §2023:14.5.3.3 2) c) /
+    /// the phrase (the rightmost descendants — the parse ended them BECAUSE the phrase did not fit, §2023:14.5.3.3 GR2c) /
     /// 4) b)). The message names the innermost candidate whose formats print the phrase's family and says why it may not
     /// take this one: already written ("If all permitted occurrences of a phrase have already been specified …"), or
     /// printed by no format beside the phrases already written, or printed by none of its formats at all.
     /// </summary>
-    public static string? UnownedPhraseMessage(ParserRuleContext? context, ITokenStream stream, IToken offending)
+    public static string? UnownedPhraseMessage(ParserRuleContext? context, ITokenStream stream, IToken offending,
+        Func<string, string, string> cite)
     {
         if (KindAt(stream, offending.TokenIndex) is not { } kind) return null;
         var candidates = new List<Core.ConditionalPhrasesContext>();
@@ -467,22 +467,26 @@ public static class ConditionalPhraseAssociation
             .SelectMany(f => f.Unprinted).Where(s => Writes(ownerContext, s))
             .Select(s => s.Words).Distinct().ToList();
         string why = written.Contains(kind)
-            ? $"this {name} statement already has its {kind.Words} phrase, and ISO §2023:14.5.3.3: \"If all permitted "
-              + "occurrences of a phrase have already been specified for a given statement, a subsequent occurrence of "
-              + "that phrase is not syntactically associated with that statement\""
+            ? $"this {name} statement already has its {kind.Words} phrase, and "
+              + cite("§1985:IV.2.1: its general format prints the phrase once",
+                  "ISO §2023:14.5.3.3: \"If all permitted "
+                  + "occurrences of a phrase have already been specified for a given statement, a subsequent occurrence of "
+                  + "that phrase is not syntactically associated with that statement\"")
             : selectors.Count > 0
                 ? $"this {name} statement specifies {string.Join(" and ", selectors)}, and no general format of the "
                   + $"{name} statement that prints it also prints the {kind.Words} phrase, so the phrase may not be "
-                  + "syntactically associated with this statement (ISO §2023:14.5.3.3)"
+                  + "syntactically associated with this statement (" + WiseOwl.Cobol.Editions.EditionInfo.Designated(cite("§1985:IV.2.1", "§2023:14.5.3.3")) + ")"
             : Prints(OwnerRule(owner), kind)
                 ? $"no general format of the {name} statement prints the {kind.Words} phrase beside the "
                   + string.Join(" and ", written.Select(w => w.Words)) + " phrase, so it may not be syntactically "
-                  + "associated with this statement (ISO §2023:14.5.3.3)"
+                  + "associated with this statement (" + WiseOwl.Cobol.Editions.EditionInfo.Designated(cite("§1985:IV.2.1", "§2023:14.5.3.3")) + ")"
                 : $"no general format of the {name} statement prints a {kind.Words} phrase, so it may not be "
-                  + "syntactically associated with this statement (ISO §2023:14.5.3.3)";
-        return $"{name} {kind.Words}: {why}; and no other statement open here may take it. A phrase is the next phrase "
-            + "of the most-recently preceding unterminated statement with which it may be syntactically associated "
-            + "(ISO §2023:14.5.3.3), and its imperative-statement ends at the next phrase of any containing statement.";
+                  + "syntactically associated with this statement (" + WiseOwl.Cobol.Editions.EditionInfo.Designated(cite("§1985:IV.2.1", "§2023:14.5.3.3")) + ")";
+        return $"{name} {kind.Words}: {why}; and no other statement open here may take it. "
+            + cite("A phrase belongs to the statement whose general format prints it (§1985:IV.2.1)",
+                "A phrase is the next phrase of the most-recently preceding unterminated statement with which it may be "
+                + "syntactically associated (ISO §2023:14.5.3.3)")
+            + ", and its imperative-statement ends at the next phrase of any containing statement.";
     }
 
     /// <summary>The conditional phrase the default-channel tokens from <paramref name="index"/> spell, or null.</summary>
@@ -490,8 +494,8 @@ public static class ConditionalPhraseAssociation
     {
         Span<int> types = [TokenConstants.EOF, TokenConstants.EOF, TokenConstants.EOF];
         int n = 0;
-        for (int i = index; i < stream.Size && n < types.Length; i++)
-            if (stream.Get(i) is { Channel: TokenConstants.DefaultChannel } t) types[n++] = t.Type;
+        for (var t = TokenSpan.NextDefault(stream, index - 1); t is not null && n < types.Length; t = TokenSpan.NextDefault(stream, t.TokenIndex))
+            types[n++] = t.Type;
         return ConditionalPhrases.KindOfLeadingTokens(types[0], types[1], types[2]);
     }
 

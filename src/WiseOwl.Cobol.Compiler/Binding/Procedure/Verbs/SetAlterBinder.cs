@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Symbols;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -116,7 +116,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     /// <summary>Bind <c>ALTER {proc-1 TO [PROCEED TO] proc-2}…</c> (ANSI X3.23-1985; 85-ONLY — rejected at 2002+
     /// as a deleted element). Each proc-1 shall be a paragraph consisting of a single sentence that is exactly one
     /// GO TO Format 1 (with or without a written target); execution replaces that GO TO's transfer target with
-    /// proc-2 (a section proc-2 transfers to its first paragraph, the §2023:14.9.17 GR1 GO TO rule).</summary>
+    /// proc-2 (a section proc-2 transfers to its first paragraph, the §2023:14.9.17.4 GR1 GO TO rule).</summary>
     public BoundStatement BindAlter(Core.AlterStatementContext al)
     {
         // ALTER was REMOVED by ISO 2002; the edition gate moved to the post-bind VersionConformancePass
@@ -128,7 +128,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
         foreach (var entry in al.alterEntry())
         {
             if (entry.procedureName() is not { Length: >= 2 } names)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"ALTER '{entry.GetText()}': each ALTER entry is procedure-name-1 TO "
+                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"ALTER '{WrittenSource.Of(entry)}': each ALTER entry is procedure-name-1 TO "
                     + "[PROCEED TO] procedure-name-2 (X3.23-1985 ALTER statement)");
             // ⛔ BOTH ALTER OPERANDS ARE procedure-names AND GO THROUGH THE ONE RESOLUTION (kb/Work PB390):
             // an unresolvable name is reported at COMPILE time, not staged to a run-time abort blaming a gap in
@@ -187,8 +187,9 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     {
         if (dref.dataReferenceSuffix().Length != 0) return null;   // a status condition-name takes no subscript/qualifier
         // A special register's cobolWord is its qualifier, never a switch-status name (ReferenceResolver.WrittenWordOf).
-        return ReferenceResolver.WrittenWordOf(dref) is { } name && ctx.Data.State.Configuration.SwitchConditions.Declares(name)
-            && !ctx.Refs.DescribesOwnItem(dref) && ctx.Data.State.Configuration.SwitchConditions.TryUse(dref, name, out var sc)
+        return ReferenceResolver.WrittenWordOf(dref) is { } name && ctx.Symbols.DeclaresConfigurationName(NameClass.SwitchCondition, name)
+            && !ctx.Refs.DescribesOwnItem(dref)
+            && ctx.Symbols.Identify(dref.cobolWord(), NameClass.SwitchCondition, report: true)?.Symbol is SwitchStatusName sc
             ? new BoundSwitchCondition(sc.ImplementorName, sc.IsOn)
             : null;
     }
@@ -228,18 +229,21 @@ internal sealed class SetAlterBinder(BinderContext ctx)
             foreach (var word in phrase.cobolWord())
             {
                 string name = word.GetText();
-                if (!ctx.Mnemonics.TryUse(word, name, out var row) || row.Kind != SystemNameKind.Switch)
+                if (!ctx.Mnemonics.TryUse(word, out var row) || row.Kind != SystemNameKind.Switch)
                 {
                     // SR5 is decided here, so it is REPORTED here (kb/Work PB390 — the Format-3 sibling of the
                     // Format-4 condition-name rule; both used to ship as a run-time "not implemented" abort).
                     ctx.Validation.RejectStatementOperand($"SET '{name}' TO {(on ? "ON" : "OFF")} — "
-                        + "\"mnemonic-name-1 shall be associated with an external switch, the status of which may "
-                        + "be altered\" (ISO §2023:14.9.39.3 SR5), and "
+                        + ctx.Edition.Edition.Cite(
+                            "\"Mnemonic-name-1 must be associated with an external switch, the status of which can be altered\" (§1985:VI.6.23.3 SR5), and ",
+                            "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2023:14.9.39.3 SR5), and ",
+                            "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2002:14.8.35.2 SR5), and ",
+                            "\"mnemonic-name-1 shall be associated with an external switch, the status of which may be altered\" (ISO §2014:14.9.35.2 SR5), and ")
                         + (row is not null
                             ? $"'{name}' is the mnemonic-name of the {ImplementorNames.KindWord(row.Kind)} '{row.Name}'"
                             : ImplementorNames.Lookup(name) is { } named
                                 ? $"'{name}' is itself a {ImplementorNames.KindWord(named.Kind)}, an implementor-name "
-                                  + "(ISO §2023:8.3.2.3.11), not a mnemonic-name — the SPECIAL-NAMES entry "
+                                  + $"({ctx.Edition.Edition.CiteRule("§1985:IV.4.2.2.1.2", "§2023:8.3.2.3.11")}), not a mnemonic-name — the SPECIAL-NAMES entry "
                                   + $"'{named.Name} IS mnemonic-name' declares the name SET takes"
                                 : $"no SPECIAL-NAMES paragraph in this source element associates '{name}' with a switch-name"));
                     bad = true;

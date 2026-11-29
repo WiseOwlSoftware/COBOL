@@ -2,7 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;                             // ProcessObserver — the ONE child-process observer
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -21,7 +22,7 @@ public sealed class AcceptDifferentialTests
     /// program's standard input and, when given, <paramref name="clock"/> pinned via <c>WISEOWL_COBOL_CLOCK</c>.</summary>
     private static (bool ok, string stdout, string detail) AcceptRun(
         string source, string stdin = "", string? clock = null, int dialect = 85,
-        WiseOwl.Cobol.Binding.NumericDisplayForm numericDisplay = WiseOwl.Cobol.Binding.NumericDisplayForm.Decimal)
+        WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm numericDisplay = WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Decimal)
     {
         string dir = ScratchDirectory.Create("acc");
         try
@@ -29,11 +30,11 @@ public sealed class AcceptDifferentialTests
             string src = Path.Combine(dir, "prog.cob");
             string dll = Path.Combine(dir, "prog.dll");
             src = CompiledProgramCache.StageSource(src, source);
-            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, dll, DialectLevel: dialect, SourceFormat: InitialReferenceFormat.Auto, NumericDisplay: numericDisplay));
+            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), dll, SourceFormat: TestSourceFormat.Inline, NumericDisplay: numericDisplay));
             if (!result.Success)
                 return (false, "", $"[compile] {result.Status}: {string.Join("\n", result.Errors)}");
 
-            // The ONE child-process observer (tests/_shared/ProcessObservation.cs). This method used to carry
+            // The ONE child-process observer (tests/_shared/ProcessObserver.cs). This method used to carry
             // its own copy of the 30s-timeout-returns-empty-output shape; a timeout here surfaced as an
             // ACCEPT test seeing no input echoed back, which reads exactly like a semantic defect. See §11 A12.
             var psi = new ProcessStartInfo("dotnet", $"\"{dll}\"") { WorkingDirectory = dir };
@@ -45,7 +46,7 @@ public sealed class AcceptDifferentialTests
     }
 
     private static void AssertOutputs(string source, string expected, string stdin = "", string? clock = null, int dialect = 85,
-        WiseOwl.Cobol.Binding.NumericDisplayForm numericDisplay = WiseOwl.Cobol.Binding.NumericDisplayForm.Decimal)
+        WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm numericDisplay = WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Decimal)
     {
         var (ok, stdout, detail) = AcceptRun(source, stdin, clock, dialect, numericDisplay);
         Assert.True(ok, detail);
@@ -215,12 +216,12 @@ public sealed class AcceptDifferentialTests
             """),
             expected: "0000125|000001B|00{|",
             stdin: "00012.50\n-00012.50\n+005\n",
-            numericDisplay: WiseOwl.Cobol.Binding.NumericDisplayForm.Digits);
+            numericDisplay: WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm.Digits);
 
-    // The decimal form, receiver by receiver (DOC-A.1-1): a DISPLAY item reads its own size in characters, a binary or packed item
-    // the whole record; the sign is a leading + or -; the fraction keeps its scale's digits (truncated); a surplus of HIGH-order
-    // integer digits is lost (§2023:14.6.8.2 4), "zero fill or truncation on either end"); a COMP-5 container keeps every digit and
-    // wraps (1234567890 mod 2**16 = 722). SIGN LEADING SEPARATE has six positions, so "+12.567" reads "+12.56".
+    // The decimal form, receiver by receiver (DOC-A.1-1): every item reads its own size in leftmost characters whatever its usage
+    // (GR4b, kb/Work PB5856); the sign is a leading + or -; the fraction keeps its scale's digits (truncated); a surplus of HIGH-order
+    // integer digits is lost (§2023:14.6.8.2 GR4, "zero fill or truncation on either end"): S9(5)V99 COMP-3 reads "1234567" and
+    // keeps 34567, S9(4) COMP-5 reads "1234". SIGN LEADING SEPARATE has six positions, so "+12.567" reads "+12.56".
     [Fact]
     public void Device_NumericReceivers_ReadTheDecimalFormByUsage()
         => AssertOutputs(
@@ -242,14 +243,14 @@ public sealed class AcceptDifferentialTests
                 ACCEPT WS-G.
                 DISPLAY WS-A "|" WS-B "|" WS-C "|" WS-D "|" WS-E "|" WS-F "|" WS-G "|".
             """),
-            expected: "00012.50|-00012.50|+012.56|-012.50|+67890.00|+00722|00100|",
-            stdin: "12.5\n-12.5\n+12.567\n-00012.50\n1234567890\n1234567890\n123\n",
+            expected: "00012.50|-00012.50|+012.56|-012.50|+34567.00|+01234|00100|",
+            stdin: "12.5\n-12.5\n+12.567\n-12.50\n1234567890\n1234567890\n123\n",
             dialect: 2023);
 
     // Text that is not a number converts to ZERO and sets no exception (DOC-A.1-1; §2023:14.6.13.2 leaves such content undefined):
     // a trailing sign, a letter before the last digit position is filled, a second decimal point. A DISPLAY item stops reading
     // when its last position is filled, so what follows never matters ("12.50CR" fills PIC 9(5)V99's fraction); a binary item
-    // reads the whole record, where the same "CR" is a letter.
+    // takes the same five-character window (GR4b), so "12.50CR" is 12.50 there too and "12.5CR" (window "12.5C") is a letter.
     [Fact]
     public void Device_NumericReceiver_InvalidTextConvertsToZero()
         => AssertOutputs(
@@ -272,13 +273,31 @@ public sealed class AcceptDifferentialTests
                 DISPLAY WS-D "|".
             """),
             expected: "00000.00|\n00012.50|\n+00000.00|\n+00000.00|\n000.00|\n012.50|",
-            stdin: "12.5CR\n12.50CR\n12.5-\n1.2.3\n12.50CR\n12.50\n");
+            stdin: "12.5CR\n12.50CR\n12.5-\n1.2.3\n12.5CR\n12.50CR\n");
 
-    // kb/Work PB3573: a text wider than the item's integer positions loses its HIGH-order digits (§2023:14.6.8.2 4), and the
+    // A BINARY-CAPACITY item keeps every digit its container holds and wraps to it (DOC-A.1-208): the nine-character window
+    // 999999999 into PIC S9(4)V9(5) COMP-5 is the unscaled 99999999900000, which wraps to the four-byte container (the
+    // two's-complement value 276347232, shown 2763.47232); the same text into the COMP item truncates to its PICTURE, 9999.
+    [Fact]
+    public void Device_BinaryCapacityReceiver_WrapsAScaledValueToItsContainer()
+        => AssertOutputs(
+            Program("ACCWRAP", """
+                01 WS-A PIC S9(4)V9(5) COMP-5.
+                01 WS-B PIC S9(4)V9(5) COMP.
+                """, """
+                ACCEPT WS-A.
+                DISPLAY WS-A "|".
+                ACCEPT WS-B.
+                DISPLAY WS-B "|".
+            """),
+            expected: "+02763.47232|\n+9999.00000|",
+            stdin: "999999999\n999999999\n");
+
+    // kb/Work PB3573: a text wider than the item's integer positions loses its HIGH-order digits (§2023:14.6.8.2 GR4), and the
     // characters ahead of the last digit dropped are skipped unexamined, a non-digit among them included, as GnuCOBOL 3.2.0
     // does (the results below are its own, measured 2026-10-25): "Y123" into PIC 9(2)V99 holds 23.00 where "1Y23" is not a
-    // number; a binary or packed item converts through a 38-digit intermediate, so a non-digit is skipped there only
-    // ahead of a 39th integer digit.
+    // number; a binary or packed item takes the same five-character window (GR4b), so a leading non-digit is invalid
+    // there ("X1234" is zero) and a surplus of digits keeps the low-order ones ("91234" is 234).
     [Fact]
     public void Device_NumericReceiver_SkipsANonDigitAheadOfADroppedHighOrderDigit()
         => AssertOutputs(
@@ -301,9 +320,8 @@ public sealed class AcceptDifferentialTests
                 ACCEPT WS-E.
                 DISPLAY WS-E "|".
             """),
-            expected: "23.00|\n00.00|\n-23.00|\n+000.00|\n+678.00|\n+678.50|",
-            stdin: "Y123\n1Y23\n-X123\nX12345678901234567890123456789012345678\nX912345678901234567890123456789012345678\n" +
-                   "Y912345678901234567890123456789012345678.5\n");
+            expected: "23.00|\n00.00|\n-23.00|\n+000.00|\n+234.00|\n+000.00|",
+            stdin: "Y123\n1Y23\n-X123\nX1234\n91234\nY9123\n");
 
     // §2023:12.3.7.4 GR14 (DECIMAL-POINT IS COMMA exchanges the decimal separator and the grouping separator): the comma is the point
     // the item reads, and a period is a grouping separator, skipped like a space.
@@ -512,7 +530,7 @@ public sealed class AcceptDifferentialTests
     // The ROUND TRIP the determination is chosen for: what DISPLAY writes for a float, ACCEPT reads back as the
     // same value (DOC-A.1-1 is defined as DOC-A.1-56's inverse). 1.0E-5 displays "1E-05"; fed back, it compares
     // equal to the original. The original is set by a MOVE — the ONE correctly rounded (nearest) conversion of
-    // §2023:14.6.8.3 (DOC-A.1-81) — because a COMPUTE without ROUNDED is §2023:14.7.4.3 rule 2's TRUNCATION, which stores the
+    // §2023:14.6.8.3 (DOC-A.1-81) — because a COMPUTE without ROUNDED is §2023:14.7.4.3 GR2's TRUNCATION, which stores the
     // binary64 just BELOW 1.0E-5 (kb/Work PB1196), a different value from the one ACCEPT's conversion reads.
     [Fact]
     public void Device_FloatReceiver_RoundTripsItsOwnDisplayImage()
@@ -529,7 +547,7 @@ public sealed class AcceptDifferentialTests
             stdin: "1E-05\n",
             dialect: 2023);
 
-    // A BINARY32 receiver takes the device record in ONE rounding (kb/Work PB1110; §2023:14.6.8.3 rule 2: "in a manner
+    // A BINARY32 receiver takes the device record in ONE rounding (kb/Work PB1110; §2023:14.6.8.3 GR2: "in a manner
     // consistent with the specifications of ISO/IEC 60559:2020" — cite.py-checked), never through binary64. The
     // binary32 neighbours of 1 are 1 and 1 + 2**-23 = 1.00000011920928955078125, midpoint 1 + 2**-24 =
     // 1.000000059604644775390625. "1.0000000596046448" lies ABOVE the midpoint by 2.5E-17 (under half a binary64
@@ -767,7 +785,7 @@ public sealed class AcceptDifferentialTests
     // kb/Work PB3128 — the omitted-length width over an identifier-1 whose length is a RUN-TIME value. A
     // reference-modified DYNAMIC LENGTH item "is treated as a fixed-length data item whose length is the
     // dynamic-length elementary item's current length" (§2023:8.5.1.10.4), and an ANY LENGTH formal is n repetitions of
-    // its symbol, "where n is the length of the corresponding argument" (§2023:13.18.2.4 GR1 b)). So D(3:) over the
+    // its symbol, "where n is the length of the corresponding argument" (§2023:13.18.2.4 GR1b). So D(3:) over the
     // ten-character D is eight positions (D keeps its length: the store is into a slice) and L(2:) over the
     // six-character argument X6 is five. The emitter read the PICTURE length (1) for both, so each slice took no
     // characters and was space-filled (measured: AB        ]10]A     ]).
@@ -864,7 +882,7 @@ public sealed class AcceptDifferentialTests
     }
 
     // kb/Work PB1013 — §2023:14.9.1.4 GR3/GR4 size the device transfer by "the size of the receiving data item", and an
-    // ANY LENGTH receiver's size is its ARGUMENT's: §2023:13.18.2.4 GR1 b) treats it "as though there were n repetitions
+    // ANY LENGTH receiver's size is its ARGUMENT's: §2023:13.18.2.4 GR1b treats it "as though there were n repetitions
     // of the picture symbol … where n is the length of the corresponding argument". So a PIC X ANY LENGTH bound to a
     // 6-character argument takes the record's leftmost SIX characters (GR4b ignores the rest), a PIC N one bound to
     // N(4) takes four, a PIC 1 one bound to 1(5) takes five (each '1' boolean one, every other character boolean
@@ -966,7 +984,7 @@ public sealed class AcceptDifferentialTests
             dialect: 2002);
 
     // ⛔ kb/Work PB1653 — a NATIONAL GROUP receiver is the ELEMENTARY national item of its as-if PICTURE N(m)
-    // (§2023:13.18.29.4 GR2 b)), so the device transfer of §2023:14.9.1.4 (GR3 and GR4) is m characters, one per national position. The
+    // (§2023:13.18.29.4 GR2b), so the device transfer of §2023:14.9.1.4 (GR3 and GR4) is m characters, one per national position. The
     // device window used to be poured through the group's 2m-byte STORAGE image (FromImage), so "HELLO" read back
     // as five unrelated CJK characters. The same statement runs over the plain group and over a REDEFINES view of
     // alphanumeric storage (a Tier-B window), because the transfer is the group's VALUE channel in both shapes.
@@ -990,7 +1008,7 @@ public sealed class AcceptDifferentialTests
             stdin: "HELLO\nWORLD\n",
             dialect: 2002);
 
-    // §2023:14.9.1.4 GR1 + §2023:13.18.29.4 GR1 b): a BIT GROUP receiver is the elementary boolean item of PICTURE 1(m);
+    // §2023:14.9.1.4 GR1 + §2023:13.18.29.4 GR1b: a BIT GROUP receiver is the elementary boolean item of PICTURE 1(m);
     // each transferred '1' converts to boolean one and every other character to zero (the boolean receiver's own
     // implementor-defined conversion), m positions — never ceil(m/8) packed characters.
     [Fact]

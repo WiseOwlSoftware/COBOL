@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -13,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// (64 KiB — the records are about a hundred times that) with its own work directory, and again under the default
 /// limit, where everything fits in memory.
 /// <para>What the program reports is derived from the standard, not from a run: the SORT returns every record
-/// (30,000) with no key below its predecessor and, on equal keys, release order (§2023:14.9.40.4 GR3 b) — "The order in
+/// (30,000) with no key below its predecessor and, on equal keys, release order (§2023:14.9.40.4 GR3b) — "The order in
 /// which these records are released by an input procedure"); each GIVING file receives the whole result (GR15); the
 /// MERGE returns both files (60,000) in key order and, on equal keys, all of OUTA's records before OUTB's (§2023:14.9.24.4
 /// GR4 a) "Follows the order of the associated input files as specified in the MERGE statement", b) "all records
@@ -121,8 +123,8 @@ public sealed class SortWorkSpillConformanceTests
     {
         string src = CompiledProgramCache.StageSource(Path.Combine(dir, "PB3339SP.cob"), Program);
         string dll = Path.Combine(dir, "PB3339SP.dll");
-        var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, dll, DialectLevel: 2023,
-            SourceFormat: InitialReferenceFormat.Auto));
+        var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), dll,
+            SourceFormat: TestSourceFormat.Inline));
         Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
         return dll;
     }

@@ -33,6 +33,8 @@ desktop.ini
 # Test results
 TestResults/
 coverage/
+# ...but the conformance suite's coverage-point tool is named coverage (kb/Work PB6050): its self-test directory is source.
+!conformance-suite/harness/selftests/coverage/
 
 # Compiled COBOL output (samples directory)
 samples/*.dll
@@ -125,13 +127,11 @@ docs/DIAGNOSTICS.md
 # The conformance statement (scripts/spec/conformance_doc.py), rendered from its sources under docs/conformance/ (kb/Work
 # PB5430): edit a source file, never the view; rendered_views.py stamps it and refuses a hand edit (rule (e)).
 docs/CONFORMANCE.md
-# Generated status page for the owner's "WiseOwl COBOL Conformance Ledger" artifact (scripts/spec/gen_ledger.py).
+# Generated status page for the owner's "WiseOwl COBOL Completion Ledger" artifact (scripts/spec/gen_ledger.py).
 # A build output for the same reason kb/Conformance/ is: every input it reads IS tracked, so the page can be
 # re-derived at will — and committing it would make `--check` red after every landing that moves a row, which
 # is a gate people learn to ignore. The page is rendered into the coordination directory (<coord>/ledger.html, kb/Work
-# PB2481), and so is its trend series (<coord>/ledger-trend.json, kb/Work PB2426: tracked in the tree, every render left
-# the checkout dirty and sent the loop to `resume`); this entry stays so a copy the earlier default left in a
-# checkout never makes it dirty (a dirty main checkout sends the orchestrator loop to `resume`).
+# PB2481); this entry stays so a copy the earlier default left in a checkout never makes it dirty (a dirty main checkout sends the orchestrator loop to `resume`).
 docs/rearchitecture/evidence/conformance-ledger.html
 
 # Machine-local scratch for optional tooling (e.g. an exported TLS cert). Never a build input.
@@ -162,3 +162,10 @@ conformance-suite/suites/
 # A harness run's results are OUTPUT too (DESIGN-conformance-suite.md §5; kb/Work PB3175): run.py writes
 # results/<compiler>/results.json and junit.xml; a compiler's recorded verdicts are baselines/, which is tracked.
 conformance-suite/results/
+
+# A probe run of a case beside its source leaves build output (PB5731 review R2-1: a 5 MB runtime dll reached a commit).
+conformance-suite/cases/**/*.dll
+conformance-suite/cases/**/*.g.cs
+conformance-suite/cases/**/*.runtimeconfig.json
+conformance-suite/cases/**/*.pdb
+conformance-suite/cases/**/*.deps.json

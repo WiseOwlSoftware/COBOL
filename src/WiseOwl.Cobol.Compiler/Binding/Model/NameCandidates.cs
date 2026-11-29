@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>⛔ THE ISO §2023:8.4.2.2 CANDIDATE SET OF A QUALIFIABLE NAME REFERENCE — AND IT HAS NO INDEXER (kb/Work PB978;
 /// generalized over the name class by kb/Work PB919). §2023:8.4.2.2.1 makes the number of survivors the whole answer
@@ -22,43 +23,97 @@ namespace WiseOwl.Cobol.Binding.Model;
 public readonly struct NameCandidates<T> where T : class
 {
     private readonly List<T>? _items;
+    private readonly int _reportEntries;
+    private readonly int _conditionNames;
 
     internal NameCandidates(List<T> items) => _items = items;
 
-    /// <summary>How many declarations survive the reference's qualification.</summary>
-    public int Count => _items?.Count ?? 0;
+    /// <summary>The survivors plus <paramref name="reportEntries"/> REPORT SECTION entries of the same spelling in the same source
+    /// element: names §2023:8.4.2.2.3 SR1 counts with the ordinary ones, which <see cref="Count"/> counts and no member stands for
+    /// (<see cref="ReportEntryCount"/>; kb/Work PB5775).</summary>
+    internal NameCandidates(List<T> items, int reportEntries)
+    {
+        _items = items;
+        _reportEntries = reportEntries;
+    }
+
+    /// <summary>The survivors, the REPORT SECTION entries beside them, and <paramref name="conditionNames"/> condition-names of the
+    /// same spelling the qualifiers reach in the same source element where the edition puts condition-names in the data-names' disjoint
+    /// set (§1985:IV.4.2.2.1.1's fourth set; kb/Work PB5972): names SRL2.1 counts with the data items, which no member stands for
+    /// (<see cref="ConditionNameCount"/>).</summary>
+    internal NameCandidates(List<T> items, int reportEntries, int conditionNames)
+    {
+        _items = items;
+        _reportEntries = reportEntries;
+        _conditionNames = conditionNames;
+    }
+
+    /// <summary>How many declarations survive the reference's qualification, the REPORT SECTION entries of the same spelling
+    /// included: a report entry's data-name is a user-defined name like any other (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1),
+    /// so a data item that shares its name with one is not unique and the reference is the ambiguity.</summary>
+    public int Count => (_items?.Count ?? 0) + _reportEntries + _conditionNames;
+
+    /// <summary>How many survivors are ITEMS (<see cref="Count"/> less the report entries, which resolve to no <typeparamref name="T"/>).</summary>
+    public int ItemCount => _items?.Count ?? 0;
+
+    /// <summary>How many of <see cref="Count"/> are REPORT SECTION entries (kb/Work PB5775).</summary>
+    public int ReportEntryCount => _reportEntries;
+
+    /// <summary>How many of <see cref="Count"/> are condition-names of COBOL-85's shared disjoint set (kb/Work PB5972).</summary>
+    public int ConditionNameCount => _conditionNames;
 
     /// <summary>The declaration the reference identifies — non-null only when exactly one survives.</summary>
     public T? Single => Count == 1 ? _items![0] : null;
 
-    /// <summary>The survivors a clause's OWN rule narrows the set to (e.g. §2023:12.4.5.12 SR2's "a record of this
+    /// <summary>The survivors a clause's OWN rule narrows the set to (e.g. §2023:12.4.5.12.3 SR2's "a record of this
     /// file"); the result is counted like any other set.</summary>
     public NameCandidates<T> Where(Func<T, bool> predicate) =>
         new(_items is null ? [] : _items.Where(predicate).ToList());
 
     /// <summary>The containment depth of the nearest survivor's declaring source element (<paramref name="depthOf"/>,
-    /// <see cref="ForestSlice.DeclaringDepth"/>'s measure), 0 when none survives: the tier ISO §2023:8.4.6.2.1 3) ranks the
+    /// <see cref="ForestSlice.DeclaringDepth"/>'s measure), 0 when none survives: the tier ISO §2023:8.4.6.2.1 GR3 ranks the
     /// set in against a declaration of another name class (kb/Work PB4219).</summary>
     internal int NearestDepth(Func<T, int> depthOf) => _items is { Count: > 0 } items ? items.Min(depthOf) : 0;
+
+    /// <summary>The first survivor, in declaration order, that satisfies <paramref name="predicate"/>, or null: for a position that
+    /// picks among the candidates BY KIND (a dynamic-capacity table, a FUNCTION-POINTER), always over this narrowed set
+    /// (<c>SymbolTable.TryResolveUnqualified</c>'s warning).</summary>
+    internal T? FirstWhere(Func<T, bool> predicate) => _items?.Find(i => predicate(i));
+
+    /// <summary>The one survivor that satisfies <paramref name="predicate"/>, or null when none or several do (the report
+    /// entries, which no member stands for, are not counted).</summary>
+    internal T? SingleWhere(Func<T, bool> predicate)
+    {
+        T? only = null;
+        if (_items is null) return null;
+        foreach (var i in _items)
+        {
+            if (!predicate(i)) continue;
+            if (only is not null) return null;
+            only = i;
+        }
+        return only;
+    }
 
     /// <summary>Whether any survivor satisfies <paramref name="predicate"/>.</summary>
     internal bool Any(Func<T, bool> predicate) => _items is not null && _items.Exists(i => predicate(i));
 
     /// <summary>The survivors followed by <paramref name="more"/> — further declarations that COUNT for the
-    /// uniqueness verdict (ISO §2023:8.4.2.2.1 rule 4's lapsed type-declaration members); the existing survivors keep
+    /// uniqueness verdict (ISO §2023:8.4.2.2.1 SR4's lapsed type-declaration members); the existing survivors keep
     /// their places, so <see cref="FirstDeclaredForPermissive"/> is unchanged.</summary>
     internal NameCandidates<T> Including(IReadOnlyCollection<T> more) =>
-        more.Count == 0 ? this : new([.. _items ?? [], .. more]);
+        more.Count == 0 ? this : new([.. _items ?? [], .. more], _reportEntries, _conditionNames);
 
     /// <summary>The survivors followed by another set's — one count over declarations of different origin that the
     /// same reference can name (the record-key-names of several files, kb/Work PB1099 review R1-2).</summary>
     internal NameCandidates<T> Plus(NameCandidates<T> other) =>
-        other.Count == 0 ? this : Count == 0 ? other : new([.. _items!, .. other._items!]);
+        other.Count == 0 ? this : Count == 0 ? other : new([.. _items ?? [], .. other._items ?? []], _reportEntries + other._reportEntries,
+            _conditionNames + other._conditionNames);
 
     /// <summary>The survivors as another member type, in the same order — so a position whose format admits TWO
     /// name classes (data-name-1 or record-key-name-1) counts both in one set and meets the one verdict.</summary>
     internal NameCandidates<TOut> Select<TOut>(Func<T, TOut> map) where TOut : class =>
-        new(_items is null ? [] : _items.ConvertAll(i => map(i)));
+        new(_items is null ? [] : _items.ConvertAll(i => map(i)), _reportEntries, _conditionNames);
 
     /// <summary>The first-declared survivor — read ONLY by <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>'s
     /// <c>--permissive</c> arm (<c>DataNameResolutionDriftTests</c> holds every other reader out).</summary>

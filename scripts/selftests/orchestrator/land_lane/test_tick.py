@@ -30,7 +30,6 @@ from fixtures import Fake, finish, fresh, row
 ll = selftest_cases.subject(__file__)   # scripts/orchestrator/land_lane.py
 ATTEMPTS = ll.ATTEMPTS
 FREE = ll.FREE
-HALT = ll.HALT
 MAIN = ll.MAIN
 REARM = ll.REARM
 SURVEY = ll.SURVEY
@@ -394,19 +393,21 @@ def case_021_exit_8_stops_all_attempts_none_starts_the_other(expect):
     pathlib.Path(attempts(c6)[0]["log"]).write_text("", encoding="utf-8", newline="\n")
     f6.rows.append(row("w5b", "WAITING TO LAND", "r1"))
     expect("exit 8 stops all attempts: none starts, the other ready branch included", f6.tick(c6) == [] and
-           (lane_dir(c6) / HALT).exists(), f"{f6.started} {f6.said}")
+           (lane_dir(c6) / coord.LAND_HALT).exists(), f"{f6.started} {f6.said}")
 
 
-def case_022_exit_8_is_named_to_the_operator_one_mailbox_mess(expect):
+def case_022_exit_8_is_named_to_the_running_account_one_mailbox_mess(expect):
     import mailbox  # noqa: PLC0415  (this directory's: the sessions' mailbox)
-    inbox_files = list(mailbox.inbox(c6, "operator").glob("*.json"))
-    expect("exit 8 is named to the operator (one mailbox message)", len(inbox_files) == 1,
-           f"{inbox_files} {f6.said}")
+    own = mailbox.account_lane(c6)
+    other = next(p for p in mailbox.PARTIES if p != own)
+    inbox_files = list(mailbox.inbox(c6, own).glob("*.json"))
+    expect("exit 8 is named to the lane of the account running the loop, one mailbox message (kb/Work PB6094)",
+           len(inbox_files) == 1 and not list(mailbox.inbox(c6, other).glob("*.json")), f"{inbox_files} {f6.said}")
     expect("a later tick while halted still starts nothing", f6.tick(c6) == [], str(f6.started))
 
 
 def case_023_after_clear_halt_both_branches_start_the_halted(expect):
-    (lane_dir(c6) / HALT).unlink()
+    (lane_dir(c6) / coord.LAND_HALT).unlink()
     expect("after clear-halt both branches start, the halted one again at its head",
            sorted(f6.tick(c6)) == ["w5a", "w5b"], str(f6.started))
 

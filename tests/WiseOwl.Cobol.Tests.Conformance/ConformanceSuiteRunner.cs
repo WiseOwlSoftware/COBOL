@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 
@@ -33,7 +35,7 @@ internal readonly record struct SuiteResult(string Verdict, string Reason);
 ///     harness budget is a non-observation, never a value), or the harness could not run the test.</item>
 /// </list>
 /// <para><b>Each test runs in a fresh working directory</b> holding a byte copy of each declared file, with stdin
-/// closed and the default locales pinned (<see cref="CutRunner.RunExit"/>; the WiseOwl adapter pins the same for
+/// closed (or fed the file its header's <c>stdin</c> declares, design §3.1) and the default locales pinned (<see cref="CutRunner.RunExit"/>; the WiseOwl adapter pins the same for
 /// <c>run.py</c>); the program is compiled from a directory of its own holding its source
 /// and declared files, named as its copy library (<c>run.py</c> compiles in the working directory, which the
 /// <c>cobol</c> command searches first, DOC-A.1-40), and a flagged test's control compiles in a directory inside the
@@ -43,6 +45,8 @@ internal readonly record struct SuiteResult(string Verdict, string Reason);
 /// declared unit to <c>&lt;output&gt;.dll</c> with its step's WiseOwl options, and the test's own source AT ITS PLACE in the
 /// list, so a step after it compiles beside, and may overwrite the output of, the program already built (the stale
 /// caller: the callee rebuilt after its caller). The run follows the last step.</para>
+/// <para><b>A test that declares an output file</b> (its header's <c>output-file</c>, design §3.1) is also judged on that file in its
+/// working directory once the run has ended (<see cref="OutputFileVerdict"/>), after its standard output matched.</para>
 /// <para><b>A test that names servers</b> (its header's <c>servers</c>, DESIGN-message-control.md §0 Q9) has each server's unit compiled like a build step and started as a
 /// concurrent run unit serving its name, in the same working directory (the test's MCS directory), before the test runs; <see cref="RunningServers"/> ends them with the test.</para>
 /// </remarks>
@@ -147,6 +151,7 @@ internal static class ConformanceSuiteRunner
             var (result, crash) = Compile(step.File is null ? options : UnitOptions(test, step.File, step.Output!, step.Options, edition, work));
             if (result is null) return new(NoVerdict, $"the compiler crashed on {what}: {crash}");
             if (!result.Success) return new(Fail, $"{what} did not translate ({result.Status}): {FirstLines(result.Errors)}");
+            if (step.File is null && WarnsVerdict(result, test.Warns, null, Path.GetFileName(options.SourcePath)) is { } unwarned) return unwarned;
         }
         foreach (SuiteServer server in test.Servers ?? [])
         {
@@ -157,7 +162,9 @@ internal static class ConformanceSuiteRunner
 
         // The servers run beside the test and end with it (DESIGN-message-control.md §0 Q9); the exit status is not judged (§2023:3.2).
         using var servers = RunningServers.Start(test.Servers ?? [], work);
-        var (_, stdout, _) = CutRunner.RunExit(dll, work);
+        // The test's declared standard input is fed to the run (its header's `stdin`, design §3.1); with none, input is closed.
+        var (_, stdout, _) = CutRunner.RunExit(dll, work,
+            test.Stdin is null ? null : Path.Combine(SuiteManifest.Root, test.Stdin));
         string key = string.Join(".", test.ImplementorDefined.Order().Select(item =>
             ConformanceSuite.Profile.ImplementorDefined.TryGetValue(item, out string? value)
                 ? $"{item}={value}"
@@ -165,7 +172,28 @@ internal static class ConformanceSuiteRunner
         if (!test.ExpectedOutput.TryGetValue(key, out string? expectedPath))
             throw new SuiteHarnessException($"the manifest has no expected output for {(key.Length == 0 ? "no A.1 value" : key)}");
         string expected = CutRunner.Normalize(File.ReadAllText(Path.Combine(SuiteManifest.Root, expectedPath)));
-        return stdout == expected ? new(Pass, "") : new(Fail, Difference(expected, stdout, expectedPath));
+        if (stdout != expected) return new(Fail, Difference(expected, stdout, expectedPath));
+        return test.OutputFile is null ? new(Pass, "") : OutputFileVerdict(test.OutputFile, work);
+    }
+
+    /// <summary>The verdict on a test's declared output file (its header's <c>output-file</c>, design §3.1), judged once the process has
+    /// ended, as <c>run.py</c>'s <c>output_file</c> judges it: the file the program left in <paramref name="work"/> equals the
+    /// expected content beside the test, on the normalization of the standard output. Three failures, each naming the file:
+    /// the expected content is absent, the program left no file, the file differs. Both files are read as bytes and decoded
+    /// as UTF-8 without a byte-order-mark rule, as <c>run.py</c> reads them.</summary>
+    internal static SuiteResult OutputFileVerdict(SuiteOutputFile declared, string work)
+    {
+        string expectedFile = Path.Combine(SuiteManifest.Root, declared.Expected);
+        string written = Path.Combine(work, declared.Name);
+        if (!File.Exists(expectedFile))
+            return new(Fail, $"the declared output file {declared.Name} cannot be judged: its expected content {declared.Expected} is absent");
+        if (!File.Exists(written))
+            return new(Fail, $"the program left no output file {declared.Name} in its run directory (expected: {declared.Expected})");
+        var utf8 = new System.Text.UTF8Encoding(false);
+        string expected = CutRunner.Normalize(utf8.GetString(File.ReadAllBytes(expectedFile)));
+        string actual = CutRunner.Normalize(utf8.GetString(File.ReadAllBytes(written)));
+        return actual == expected ? new(Pass, "")
+            : new(Fail, Difference(expected, actual, declared.Expected, $"the output file {declared.Name}"));
     }
 
     private static SuiteResult Flagged(string edition, SuiteTest test, string work)
@@ -182,9 +210,26 @@ internal static class ConformanceSuiteRunner
         var (flagged, flagCrash) = Compile(flagOptions);
         if (flagged is null) return new(NoVerdict, $"the compiler crashed: {flagCrash}");
         int[] lines = DiagnosticLines(flagged, Path.GetFileName(flagOptions.SourcePath));
-        if (lines.Contains(test.Line)) return new(Pass, "");
+        if (lines.Contains(test.Line))
+            return WarnsVerdict(flagged, test.Warns, test.Line, Path.GetFileName(flagOptions.SourcePath)) ?? new(Pass, "");
         string where = lines.Length > 0 ? $"diagnostics at line(s) {string.Join(", ", lines)}" : "no diagnostic reported";
         return new(Fail, $"no diagnostic at the marked line {test.Line} ({where})");
+    }
+
+    /// <summary>The verdict on a test's WiseOwl warning pin (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>, kb/Work PB5461): null when the
+    /// test pins none or the compile of the program REPORTED <paramref name="warns"/> as a warning (at <paramref name="line"/> of the
+    /// source when a flagged test's marked line is given), otherwise the failure. The program must have compiled: a warning pins what
+    /// WiseOwl accepts and reports, never a refusal (that is <c>refuse-at</c>).</summary>
+    private static SuiteResult? WarnsVerdict(CompilerDriver.Result result, string? warns, int? line, string sourceName)
+    {
+        if (warns is null) return null;
+        if (!result.Success)
+            return new(Fail, $"WiseOwl must compile it with the warning {warns}; it ended {result.Status}: {FirstLines(result.Errors)}");
+        string[] warnings = [.. result.Warnings.SelectMany(w => w.ReplaceLineEndings("\n").Split('\n'))];
+        bool reported = warnings.Any(w => w.Contains(warns, StringComparison.OrdinalIgnoreCase)
+            && (line is null || DiagnosticLine(w, sourceName) == line));
+        return reported ? null
+            : new(Fail, $"WiseOwl reports no warning {warns}{(line is null ? "" : $" at line {line}")}: {FirstLines(result.Warnings)}");
     }
 
     /// <summary>Put a test's declared files in <paramref name="work"/> (byte copies, for its run) and its source with
@@ -224,8 +269,7 @@ internal static class ConformanceSuiteRunner
     {
         if (!InitialReferenceFormatOption.TryParse(sourceFormat, out InitialReferenceFormat format))
             throw new SuiteHarnessException($"source-format '{sourceFormat}' is not one of fixed, free");
-        return WithWiseOwlOptions(new CompilerDriver.Options(source, dll,
-            DialectLevel: int.Parse(edition, CultureInfo.InvariantCulture), CopyPaths: [Path.GetDirectoryName(source)!],
+        return WithWiseOwlOptions(new CompilerDriver.Options(source, EditionInfo.Of(int.Parse(edition, CultureInfo.InvariantCulture)), dll, CopyPaths: [Path.GetDirectoryName(source)!],
             SourceFormat: format, FlagExtensions: flag), wiseOwlOptions);
     }
 
@@ -241,7 +285,7 @@ internal static class ConformanceSuiteRunner
     }
 
     /// <summary>A WiseOwl test's WiseOwl compile options (<c>wiseowl/options/</c>, which the generator validates),
-    /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>, <c>--repository-update</c> and (a build step's alone) <c>--std</c>
+    /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>, <c>--repository-update</c>, <c>--conformance-checking</c>, <c>--listing</c> and (a build step's alone) <c>--std</c>
     /// apply them.</summary>
     private static CompilerDriver.Options WithWiseOwlOptions(CompilerDriver.Options options,
         IReadOnlyDictionary<string, string> wiseOwlOptions)
@@ -254,13 +298,17 @@ internal static class ConformanceSuiteRunner
                     ? options with { SignEncoding = encoding }
                     : throw new SuiteHarnessException($"sign-encoding '{value}' is not one of "
                         + string.Join(", ", WiseOwl.Cobol.Runtime.ZonedSign.OptionSpellings)),
-                "numeric-display" => WiseOwl.Cobol.Binding.NumericDisplayFormOption.TryParse(value, out var form)
+                "numeric-display" => WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayFormOption.TryParse(value, out var form)
                     ? options with { NumericDisplay = form }
                     : throw new SuiteHarnessException($"numeric-display '{value}' is not one of "
-                        + string.Join(", ", WiseOwl.Cobol.Binding.NumericDisplayFormOption.OptionSpellings)),
+                        + string.Join(", ", WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayFormOption.OptionSpellings)),
                 "flag-extensions" => options with { FlagExtensions = options.FlagExtensions || value == "on" },
                 "repository-update" => options with { RepositoryUpdate = value == "on" },
-                "std" => options with { DialectLevel = int.Parse(value, CultureInfo.InvariantCulture) },   // a build step's own edition (generate.py STEP_EDITION_OPTION)
+                "conformance-checking" => options with { ConformanceChecking = value == "on" },   // kb/Work PB6127
+                // the text listing at its default destination, the assembly's path without its extension: <id>.lst in the run
+                // directory, where the program may read it (kb/Work PB5926)
+                "listing" => options with { Listing = value == "on" ? new WiseOwl.Cobol.Listing.ListingRequest() : null },
+                "std" => options with { Edition = EditionInfo.Of(int.Parse(value, CultureInfo.InvariantCulture), options.Edition.Permissive) },   // a build step's own edition (generate.py STEP_EDITION_OPTION)
                 _ => throw new SuiteHarnessException($"'{key}' is not a WiseOwl compile option"),
             };
         }
@@ -272,19 +320,21 @@ internal static class ConformanceSuiteRunner
     /// errors) with the adapter's pattern; a diagnostic of another file (a copybook's) is not the test's.</summary>
     private static int[] DiagnosticLines(CompilerDriver.Result result, string sourceName)
     {
-        var lines = new SortedSet<int>();
         IEnumerable<string> printed = result.CompileOutput.Select(c => c.Text).Concat(result.Warnings).Concat(result.Errors)
             .SelectMany(text => text.ReplaceLineEndings("\n").Split('\n'));
-        foreach (string line in printed)
-        {
-            var m = ConformanceSuite.Diagnostic.Match(line);
-            if (!m.Success) continue;
-            var file = m.Groups["file"];
-            if (file.Success && !string.Equals(Path.GetFileName(file.Value.Trim()), sourceName, StringComparison.OrdinalIgnoreCase))
-                continue;
-            lines.Add(int.Parse(m.Groups["line"].Value, CultureInfo.InvariantCulture));
-        }
-        return [.. lines];
+        return [.. printed.Select(l => DiagnosticLine(l, sourceName)).OfType<int>().Distinct().Order()];
+    }
+
+    /// <summary>The line of <paramref name="sourceName"/> that one printed diagnostic line reports at, read with the adapter's pattern;
+    /// null for a line that is no diagnostic or one of another file (a copybook's).</summary>
+    private static int? DiagnosticLine(string printed, string sourceName)
+    {
+        var m = ConformanceSuite.Diagnostic.Match(printed);
+        if (!m.Success) return null;
+        var file = m.Groups["file"];
+        if (file.Success && !string.Equals(Path.GetFileName(file.Value.Trim()), sourceName, StringComparison.OrdinalIgnoreCase))
+            return null;
+        return int.Parse(m.Groups["line"].Value, CultureInfo.InvariantCulture);
     }
 
     private static string FirstLines(IReadOnlyList<string> text)
@@ -293,7 +343,7 @@ internal static class ConformanceSuiteRunner
         return joined.Length == 0 ? "no output" : joined[..Math.Min(joined.Length, 400)];
     }
 
-    private static string Difference(string expected, string actual, string expectedPath)
+    private static string Difference(string expected, string actual, string expectedPath, string what = "the output")
     {
         string[] want = expected.Split('\n'), got = actual.Split('\n');
         for (int i = 0; i < Math.Max(want.Length, got.Length); i++)
@@ -301,9 +351,9 @@ internal static class ConformanceSuiteRunner
             string w = i < want.Length ? want[i] : "<end of output>";
             string g = i < got.Length ? got[i] : "<end of output>";
             if (w != g)
-                return $"the output differs from {expectedPath} at line {i + 1}: expected '{Clip(w)}', got '{Clip(g)}'";
+                return $"{what} differs from {expectedPath} at line {i + 1}: expected '{Clip(w)}', got '{Clip(g)}'";
         }
-        return $"the output differs from {expectedPath}";
+        return $"{what} differs from {expectedPath}";
 
         static string Clip(string s) => s.Length <= 160 ? s : s[..160];
     }

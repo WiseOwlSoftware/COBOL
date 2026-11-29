@@ -53,6 +53,10 @@ AUDITS = (
     # edition (kb/Work PB5675), every KEPT row's own witness (its test-ref) is a suite case that runs there, of the kind
     # its rule needs: a narrowed or moved witness is red, by row and case.
     ("LINEAGE READS", ["scripts/spec/lineage_reads.py", "--check"]),
+    # kb/Work PB5759: every code read of an older edition's rule (the tracked record of a reader's and a refuter's read on the
+    # code at the rule's own edition) parses to its shape, names a rule of the edition, cites its own text in citations that
+    # check, holds its parts as imported, and, contradicted, names its mechanism's note. Stale, undecided and owed are printed.
+    ("CODE READS", ["scripts/spec/code_reads.py", "--check"]),
     # kb/Work PB689, PB5256: the independent count critic, every held ISO edition: each rule block holds exactly the
     # ordinals its transcription prints, but where the catalog records a finding that explains the difference.
     ("CATALOG COVERAGE", ["scripts/spec/audit_catalog_coverage.py", "--held", "--check"]),
@@ -66,6 +70,13 @@ AUDITS = (
     ("SPEC CORRECTIONS", ["scripts/spec/verify_publishable.py"]),
     # kb/Work PB4850: the 1985 transcription is publishable and agrees with its reconciliation ledger (LEDGER-1985.json).
     ("SPEC CORRECTIONS 1985", ["scripts/spec/verify_publishable.py", "--edition", "1985"]),
+    # kb/Work PB6135: the committed PDF text-layer diff of that transcription (TEXT-LAYER-DIFF-1985.json) was measured from
+    # the Markdown, the ledger and the script as they are; a change of any of them without a re-run is RED, naming the command.
+    # It reads no PDF. What the result holds unexplained is printed (`--require-zero` is PB6051's close), never red here.
+    # LOCAL GATE ONLY: CI's `audits` job does not run it (no PDF there to re-measure after a 1985 Markdown edit; the re-run
+    # needs the private submodule and tesseract), so a merge cannot turn CI red on it; a branch editing that Markdown
+    # re-runs `text_layer_diff.py --arbitrate` before its gate.
+    ("TEXT LAYER DIFF 1985", ["scripts/spec/text_layer_diff.py", "--check"]),
     ("LINE ENDINGS", ["scripts/line_endings.py", "--check"]),
     # kb/Work PB735, PB2878: a byte-level fact about the committed tree, an audit so that no test reads every path.
     ("CONFLICT MARKERS", ["scripts/conflict_markers.py", "--check"]),
@@ -83,6 +94,8 @@ AUDITS = (
     ("ARCH SUBSYSTEMS", ["scripts/arch/r2_subsystems.py", "--check"]),
     ("ANNEX A.1 REGISTER", ["scripts/spec/audit_annex_a1.py", "--check"]),
     ("DERIVATION REGISTER", ["scripts/spec/audit_derivations.py", "--check"]),
+    # kb/Work PB6049: the committed NIST-85 crosswalk files agree with the NIST programs, the catalog and the mechanical map.
+    ("NIST-85 CROSSWALK", ["conformance-suite/harness/crosswalk.py", "--check"]),
     # kb/Work PB5052: every 1985 figure verdict names the block of the transcription its page and ordinal say; it reads no
     # PDF, so the gate runs it where `sweep_figures.py --edition 1985 --check` (which measures the scan) cannot.
     ("FIGURE VERDICTS 1985", ["scripts/spec/sweep_figures.py", "--edition", "1985", "--identity"]),

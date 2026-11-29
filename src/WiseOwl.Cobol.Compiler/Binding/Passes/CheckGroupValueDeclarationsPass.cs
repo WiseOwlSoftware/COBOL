@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The CheckGroupValueDeclarations pass: row 17 of the per-unit resolve pipeline (StrongTypeChecked to StrongTypeChecked).
@@ -42,7 +42,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
     /// the VALUE clause's own syntax rules for exactly this composition.</para>
     ///
     /// <para><b>Once per WRITTEN VALUE clause.</b> The subject test reads <see cref="DataItem.ValueCopiedFrom"/>:
-    /// a template's VALUE assumed by a reference site (§2023:13.18.57.4 GR1) or a SAME AS subject (§2023:13.18.49 GR1)
+    /// a template's VALUE assumed by a reference site (§2023:13.18.57.4 GR1) or a SAME AS subject (§2023:13.18.49.4 GR1)
     /// names the SAME source entry the template already answered for. Measured: `01 A VALUE "ABCD".
     /// 05 X PIC 9(4) COMP. 01 B SAME AS A.` reported COBOL1702 twice, both anchored at X's one declaration.
     /// (A SAME AS entry can never carry its OWN VALUE — §2023:13.16.3 SR12, enforced as COBOL1555 — so the SAME AS
@@ -67,7 +67,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
             if (!DataBinder.HasGroupValue(item)) continue;
             string subject = item.CobolName ?? item.ClrName;
 
-            // ⛔ A VALUE THE ENTRY ONLY ASSUMED (§2023:13.18.57.4 GR1 / §2023:13.18.49 GR1) is screened where it was
+            // ⛔ A VALUE THE ENTRY ONLY ASSUMED (§2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1) is screened where it was
             // WRITTEN for every predicate its source could already answer — but SR1 is not such a predicate when
             // the composition is what creates its shape (kb/Work PB2517). See ScreenAssumedGroupValueSubject.
             if (item.ValueCopiedFrom is { } assumedFrom)
@@ -131,7 +131,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                 var subjectPic = GroupSubjectPic(item);
                 var groupSubject = ValueSubject.ForGroup(subjectPic.Length);
                 string groupWhere = $"data item '{subject}' ({GroupCategoryWord(subjectPic.Category)} group item, "
-                    + "ISO §2023:13.18.63.3 SR13)";
+                    + binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3", "§2023:13.18.63.3 SR13") + ")";
                 if (item.RawValue is { } literal)
                     item.RawValue = binder.ValidateValueCategory(subjectPic, literal, groupWhere, groupSubject);
                 if (item.TableValues is { Count: > 0 } tableSpecs)
@@ -184,7 +184,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                         + $"'{subject}', which specifies a group-level VALUE clause, and is described with a "
                         + $"{(sub.Justified ? "JUSTIFIED" : "SYNCHRONIZED")} clause — subordinate items within that "
                         + "group shall not be described with a JUSTIFIED or SYNCHRONIZED clause "
-                        + "(ISO §2023:13.18.63.3 SR14)");
+                        + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR4", "§2023:13.18.63.3 SR14")})");
 
                 // SR13 sentence 2 — no VALUE clause at subordinate levels within this group. GR5 initializes
                 // the AREA "without consideration for the individual elementary or group items contained
@@ -194,7 +194,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                     binder.Edition.Error(DiagnosticCatalog.GroupValueSubordinate, $"data item '{name}' specifies a VALUE "
                         + $"clause and is subordinate to '{subject}', which specifies a group-level VALUE clause — "
                         + "the VALUE clause shall not be specified at subordinate levels within this group "
-                        + "(ISO §2023:13.18.63.3 SR13)");
+                        + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3", "§2023:13.18.63.3 SR13")})");
 
                 // SR14 conjunct 2 — every data item subordinate to an ALPHANUMERIC group item carrying a VALUE
                 // shall be explicitly or implicitly usage DISPLAY. "Implicitly" is why this pass runs after
@@ -209,7 +209,7 @@ internal sealed class CheckGroupValueDeclarationsPass : IBindPass
                     + $"'{subject}', an alphanumeric group item specifying a group-level VALUE clause, and is "
                     + $"described with usage {UsageFamilies.UsageWord(usage)} — all data items subordinate to an alphanumeric "
                     + "group item shall be explicitly or implicitly described with usage DISPLAY "
-                    + "(ISO §2023:13.18.63.3 SR14)");
+                    + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.15.6 GR4", "§2023:13.18.63.3 SR14")})");
             }
         }
     }

@@ -53,7 +53,7 @@ public static class LineSequentialEncoding
 
     /// <summary>⛔ THE NUMBER OF MEDIUM BYTES a record image occupies — <see cref="ToChannel"/>'s length, but TOTAL:
     /// it answers for a record holding a lone surrogate, which has no UTF-8 form and so no byte image (the
-    /// character §2023:14.9.35.4 GR17 d) refuses). That is what lets REWRITE test GR17 b)'s size rule BEFORE d)'s character
+    /// character §2023:14.9.35.4 GR17d refuses). That is what lets REWRITE test GR17 b)'s size rule BEFORE d)'s character
     /// set, in the rules' own order (kb/Work PB2834): a character with no image is counted at the fewest bytes ANY
     /// image could give it, the one byte its escape stands for (<see cref="FromChannel"/>), so b) is judged only on
     /// what holds whatever image the character might be given, and a record that exceeds the replaced line even
@@ -73,7 +73,7 @@ public static class LineSequentialEncoding
     /// <summary>The CHARACTERS of a native record image: a national area's UTF-16BE pairs decoded (D-N1), an
     /// alphanumeric area as it is.</summary>
     private static string Characters(string native, bool nationalArea) =>
-        nationalArea ? CobolBits.NatReadWindow(native, 0, native.Length / CobolBits.BytesPerNational) : native;
+        nationalArea ? NationalImage.ReadWindow(native, 0, native.Length / NationalImage.BytesPerNational) : native;
 
     /// <summary>The code point at <paramref name="i"/>: a surrogate pair as its one scalar value (the index moves past
     /// the pair), a lone surrogate as its own code unit.</summary>
@@ -96,7 +96,7 @@ public static class LineSequentialEncoding
             i += n;
         }
         string text = sb.ToString();
-        return nationalArea ? CobolBits.NatBytes(text) : text;
+        return nationalArea ? NationalImage.Bytes(text) : text;
     }
 
     /// <summary>The well-formed UTF-8 sequence starting at <paramref name="at"/> (Unicode 15 Table 3-7): its length

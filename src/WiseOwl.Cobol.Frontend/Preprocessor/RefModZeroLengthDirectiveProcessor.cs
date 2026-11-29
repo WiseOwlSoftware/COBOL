@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
@@ -9,7 +8,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <summary>One <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> directive toggle (ISO/IEC 1989:2023 §2023:7.3.23), anchored to its
 /// 1-based line in the FINAL preprocessed text — directly comparable to an ANTLR token's <c>Start.Line</c>. The
 /// compile-time <see cref="Binding.RefModZeroLengthState"/> folds these to decide whether a reference modification
-/// on a given line ALLOWS a zero-length result (§2023:8.4.3.3.4 item 5c).</summary>
+/// on a given line ALLOWS a zero-length result (§2023:8.4.3.3.4 GR5c).</summary>
 /// <param name="Line">The directive's 1-based line in the final preprocessed text. A directive applies to the
 /// text that FOLLOWS it (the <c>&gt;&gt;TURN</c> GR5 discipline); a directive occupies its own whole line after
 /// free-form normalization, so the fold is strict <c>Line &lt; siteLine</c>.</param>
@@ -39,26 +38,6 @@ public static class RefModZeroLengthDirectiveProcessor
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles
     /// (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941).</para>
     public static (string Text, DirectiveTimeline<RefModZeroLengthEvent> Events) Process(
-        string text, IReadOnlyList<DirectiveStackOp>? stackOps = null)
-    {
-        if (!text.Contains(">>", StringComparison.Ordinal)) return (text, DirectiveTimeline<RefModZeroLengthEvent>.Empty);
-        var lines = text.Split('\n');
-        var events = new DirectiveEventLog<RefModZeroLengthEvent>();
-        for (int i = 0; i < lines.Length; i++)
-        {
-            if (!CompilerDirectiveLine.TryParse(lines[i], Keyword, out string operand)) continue;
-
-            // The introduction gate (§2023:7.3.23 is a COBOL-2023 addition) already fired at the ONE
-            // directive-recognition point — CompilerDirectiveCatalog, from the ref-mod-zero-length-2023 row's
-            // directiveWords (kb/Work PB725) — and so did the OPERAND check, from the same row's
-            // directiveOperand column (kb/Work PB794: §2023:7.3.23.2's { ON | OFF }, with ON un-underlined so a bare
-            // >>REF-MOD-ZERO-LENGTH selects it). This stage collects the toggles; it re-decides neither, and it
-            // no longer re-implements the >> / keyword / operand slicing that missed a §2023:7.3.3 SR3 inline comment.
-            if (CompilerDirectiveCatalog.TryOperandWord(Keyword, operand, out string word)
-                && word is "" or "ON" or "OFF")
-                events.Add(Constructs.RefModZeroLength2023, i + 1, new RefModZeroLengthEvent(i + 1, word != "OFF"));
-            lines[i] = "";   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
-        }
-        return (string.Join('\n', lines), events.ToTimeline(stackOps ?? []));
-    }
+        string text, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
+        OnOffDirectiveStage.Collect(text, Keyword, Constructs.RefModZeroLength2023, (line, on) => new RefModZeroLengthEvent(line, on), stackOps);
 }

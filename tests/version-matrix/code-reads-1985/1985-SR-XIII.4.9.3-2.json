@@ -1,0 +1,111 @@
+{
+ "rule-id": "1985-SR-XIII.4.9.3-2",
+ "rule-digest": "6023e642a822",
+ "read": {
+  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
+  "slice": "1985-226",
+  "sources": {
+   "reader": "3ea24128ece6257870afbb626f5a12a2062043a2fe62843bdf80fee9defc9a2d",
+   "refuter": "72e4a837b9f57d04b8ca2ef0ee37583050ad98fdb6ed32b939ff82a827a9f3a7"
+  },
+  "imported": {
+   "reader": "9f8af015fcb7da8e20748341f513d7f02f889eaacb93a6a13933e6372f33d466",
+   "refuter": "3992835e200f8cfda4d1805f9188513f7ad596f5a7c36e88347e5b58ed17a8a2"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-XIII.4.9.3-2",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85 (as amended by X3.23b-1993) identifier-1 of USE BEFORE REPORTING must reference a report group (of any TYPE, optionally qualified by its report-name), and one report group must not be named by more than one USE BEFORE REPORTING statement within the same Procedure Division, however the reference is spelled; a separate (e.g. contained) program's Procedure Division may name it again.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclEndUseStatement; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve",
+    "switches": "edition.DialectLevel < 2002 picks the cited rule in the COBOL1920 ambiguity message only",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "Read DeclBindUse's REPORTING arm (ReportGroupResolution.Resolve, the not-a-group COBOL0897, the _useReportGroups ConstructOperandRegister duplicate test keyed on the resolved ReportGroupModel) and its per-statement EndConstruct; grep for DialectLevel / Edition.Edition in ProcedureTableBuilder's USE arm finds none; the grammar's useStatement / reportGroupReference carry no version predicate.",
+  "behaviour-differs-by-edition": "no: the report-group test and the per-Procedure-Division duplicate test are one path at every edition (the amended 1985 SR2 and §2023:14.9.49.3 SR9 say the same).",
+  "witnesses-cover": "part: the witnesses exercise a qualified report-group operand and the report-group/data-item homonym; not the duplicate refusal, the non-group refusals, nor the same group named again in a contained program.",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/use1legal.cob",
+    "printed": "U-DET-R1 / U-DET-R2 / U-DONLY / U-CFF +0010 (detail groups qualified OF and IN, unqualified, and a control footing)",
+    "expected": "legal: each identifier-1 references a report group; each declarative runs before its group"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/use2dup.cob",
+    "printed": "error COBOL0897: report group 'DONLY' already has a USE BEFORE REPORTING procedure in this procedure division (DONLY then DONLY OF R1)",
+    "expected": "refused: same identifier-1 twice in one Procedure Division"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/use3dupq.cob",
+    "printed": "error COBOL0897 on 'DET' (DET OF R2 then DET IN R2)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/use4ws.cob",
+    "printed": "error COBOL0897: USE BEFORE REPORTING 'WS-AMT' does not name a report group",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/use5line.cob",
+    "printed": "error COBOL0897 on 'DLN' (subordinate line entry)",
+    "expected": "refused: not a report group"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/use6sum.cob",
+    "printed": "error COBOL0897 on 'TOT1' (sum counter)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/use8rd.cob",
+    "printed": "error COBOL0897 on 'R1' (report-name)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/use7amb.cob",
+    "printed": "error COBOL1920: report group 'DET' is described in more than one report description entry (ISO §1985:IV.4.3.8.1 SRL2.1)",
+    "expected": "refused: nonunique"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/use9nested.cob",
+    "printed": "OUTER-USE / INNER-USE, report lines 005 / 006 (outer and contained program each USE BEFORE REPORTING DET of a GLOBAL report)",
+    "expected": "legal under the amended text (the restriction is within the same Procedure Division); each GENERATE runs its own program's declarative (§1985:X.5.6.4 GR1a)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.4.9.3 SR2",
+    "check": "OK  §1985:XIII.4.9.3 SR2  (4.9.3 Syntax Rules)  the text is in SR2"
+   }
+  ],
+  "notes": "Conforms. The duplicate test is keyed on the resolved group object, so differently spelled references to one group are caught. Diagnostics at --std 85 cite §2023:14.9.49.3 SR9 rather than the 1985 rule (message text only).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-XIII.4.9.3-2",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "u1glob.cob: USE GLOBAL BEFORE REPORTING DET (the §1985:X.5.6.2 Inter-Program Communication format) then USE BEFORE REPORTING DET in one Procedure Division refused COBOL0897 'already has a USE BEFORE REPORTING procedure in this procedure division' (the GLOBAL spelling does not escape the duplicate test). u2types.cob: USE BEFORE REPORTING for RH, PH (qualified OF R1), CH, CF, PF and RF groups, EXIT 0, declaratives run in order U-RH U-PH U-CH U-CF U-PF U-RF. u3wrongq.cob: DET OF R2 where DET is R1's refused COBOL0897 'does not name a report group'. The reading that 'the same identifier-1' means the same report group however spelled is the reasonable one and is what the code does. cite.py: 'OK  §1985:XIII.4.9.3 SR2  (4.9.3 Syntax Rules)  the text is in SR2'; 'OK  §1985:X.5.6.2  (5.6.2 General Format)  the text is in the clause'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

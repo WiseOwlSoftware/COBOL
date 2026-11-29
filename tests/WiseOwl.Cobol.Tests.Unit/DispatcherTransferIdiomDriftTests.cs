@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -106,7 +107,7 @@ public sealed class DispatcherTransferIdiomDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2002 }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var emitter = new CSharpEmitter();
             return emitter.EmitBound(new BinderDriver().Bind(tree!, new EditionContext(2002)), "DRIFTPROBE");
@@ -295,7 +296,7 @@ public sealed class DispatcherTransferIdiomDriftTests
 
     /// <summary>⛔ kb/Work PB3491 — AN EXPLICIT TRANSFER CLEARS <c>__atExit</c> BEFORE IT JUMPS, AND IT CANNOT BE
     /// FORGOTTEN BY ONE ARM. The dispatcher's return test (<c>__atExit &amp;&amp; __pc == __exitPc + 1</c>) is the
-    /// §2023:14.6.3 rule 1 implied return, for control that LEAVES the exit paragraph by completing it; a GO TO whose
+    /// §2023:14.6.3 GR1 implied return, for control that LEAVES the exit paragraph by completing it; a GO TO whose
     /// target is the paragraph physically after the exit paragraph is an explicit transfer out of the range
     /// (§2023:14.9.28.4 GR5) and must not be mistaken for completion. The format-1 and ALTERed GO TO did that through
     /// <c>ExplicitTransferOut</c>; GO TO … DEPENDING left through the bare jump and silently ended the PERFORM.

@@ -67,8 +67,9 @@ public sealed class UdfInvocationTests
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1501");
         Assert.Contains(errors, e => e.Contains("REPOSITORY", StringComparison.Ordinal));
-        // The hint cites the rule where it is (kb/Work PB1085): §2023:12.3.8.4 GR12, never the general format §2023:12.3.8.2.
-        Assert.Contains(errors, e => e.Contains("§2023:12.3.8.4 GR12", StringComparison.Ordinal));
+        // The hint cites the rule where it is (kb/Work PB1085), in the edition compiled (kb/Work PB6118): at 2002 §2002:12.2.7.3 GR12
+        // (§2023:12.3.8.4 GR12), never the general format.
+        Assert.Contains(errors, e => e.Contains("§2002:12.2.7.3 GR12", StringComparison.Ordinal));
     }
 
     /// <summary>A REPOSITORY-declared function with NO in-group FUNCTION-ID definition and no prototype satisfies
@@ -111,6 +112,21 @@ public sealed class UdfInvocationTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1506");
     }
 
+    /// <summary>A refused argument is reported by the rule it breaks ONCE (kb/Work PB3227): an undefined name draws COBOL1639 and a
+    /// phrase word COBOL1638, and the activation adds no COBOL1506 — the §2023:14.8.2.1 count code, which once also claimed the
+    /// illegal source "is not yet supported".</summary>
+    [Theory]
+    [InlineData("    COMPUTE WS-R = FUNCTION UDFDBL(NOSUCH).", "COBOL1639")]
+    [InlineData("    COMPUTE WS-R = FUNCTION UDFDBL(LEADING).", "COBOL1638")]
+    public void ARefusedArgument_IsReportedByItsOwnRuleAlone(string body, string own)
+    {
+        var (ok, errors, _) = EditionHarness.CompileFull(Group("UDFT4R", body), 2002);
+        Assert.False(ok);
+        EditionHarness.AssertHasDiagnostic(errors, own);
+        Assert.DoesNotContain(errors, e => e.Contains("COBOL1506", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Contains("not yet supported", StringComparison.Ordinal));
+    }
+
     /// <summary>§2023:14.2 procedure-division header (:23666): "The RETURNING phrase shall be specified in a
     /// function definition" — checked once per unit, even for an uncalled function (COBOL1507).</summary>
     [Fact]
@@ -138,12 +154,12 @@ public sealed class UdfInvocationTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1507");
     }
 
-    /// <summary>Per-evaluation activation (P10 Step 10 — §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 r2): a function
+    /// <summary>Per-evaluation activation (P10 Step 10 — §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2): a function
     /// reference in a conditionally- or repeatedly-evaluated CONDITION window now BINDS — the activations
     /// attach to the condition (<c>BoundUdfEvaluated</c>) and run once per evaluation of that window.
-    /// Legs: PERFORM UNTIL (per iteration, §2023:14.9.28 GR6), PERFORM VARYING UNTIL (GR13), an EVALUATE
+    /// Legs: PERFORM UNTIL (per iteration, §2023:14.9.28.4 GR6), PERFORM VARYING UNTIL (GR13), an EVALUATE
     /// selection OBJECT (per WHEN consideration, §2023:14.9.13.4 GR4), and a non-first AND/OR operand
-    /// (§2023:8.8.4.13 r1 short-circuit). Runtime cardinality is proven by the udf_per_eval golden.</summary>
+    /// (§2023:8.8.4.13 GR1 short-circuit). Runtime cardinality is proven by the udf_per_eval golden.</summary>
     [Theory]
     [InlineData("UDFT6A", "    PERFORM UNTIL FUNCTION UDFDBL(WS-A) > 9000\n        ADD 1 TO WS-A\n    END-PERFORM.")]
     [InlineData("UDFT6B", "    PERFORM VARYING WS-A FROM 1 BY 1 UNTIL WS-A > FUNCTION UDFDBL(2)\n        DISPLAY \"X\"\n    END-PERFORM.")]
@@ -318,7 +334,7 @@ public sealed class UdfInvocationTests
     }
 
     /// <summary>§2023:8.4.6.6: within a function definition its OWN user-function-name is referable with NO
-    /// repository declaration — self-recursion binds (a present self-entry would be ignored, §2023:12.3.8 GR11).
+    /// repository declaration — self-recursion binds (a present self-entry would be ignored, §2023:12.3.8.4 GR11).
     /// The runtime behavior (5! = 120 through five nested activations) is the udf_recursion golden.</summary>
     [Fact]
     public void SelfRecursion_WithoutRepositoryEntry_Binds()
@@ -654,7 +670,7 @@ public sealed class UdfInvocationTests
     // ── M2-UDF-3: function prototypes (ISO §2023:11.5 Format 2 / §2023:10.6 / §2023:12.3.8; DEVLOG 624) ─────────────────────
 
     /// <summary>UDF-3: a FUNCTION-ID … IS PROTOTYPE (§2023:11.5 Format 2) preceding the caller (§2023:10.6.2 SR1) supplies
-    /// the signature; the same-name in-group DEFINITION that follows is authoritative (§2023:12.3.8 GR11a) — the pair
+    /// the signature; the same-name in-group DEFINITION that follows is authoritative (§2023:12.3.8.4 GR11a) — the pair
     /// is NOT a COBOL1508 duplicate. Binds clean at 2002.</summary>
     [Fact]
     public void Prototype_WithDefinition_NotDuplicate_Binds()
@@ -701,7 +717,7 @@ public sealed class UdfInvocationTests
 
     /// <summary>UDF-3: a prototype-declared function with NO in-group definition BINDS — the prototype supplies
     /// the §2023:8.4.3.2.4 GR1 signature and the definition is a separately-compiled target resolved at run time
-    /// (§2023:12.3.8.4 GR11 b) / §2023:8.4.3.2.4 GR6b). The former COBOL1505 "not implemented" gap is closed for the
+    /// (§2023:12.3.8.4 GR11b / §2023:8.4.3.2.4 GR6b). The former COBOL1505 "not implemented" gap is closed for the
     /// prototyped case (the cross-assembly run is proven in InterProgramFileDifferentialTests).</summary>
     [Fact]
     public void PrototypeOnly_NoInGroupDefinition_Binds()
@@ -827,13 +843,10 @@ public sealed class UdfInvocationTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL0900");
     }
 
-    // ── M2-UDF-4: REPOSITORY specifiers + the §2023:8.4.3.2 SR2 keyword-omitted reference form (DEVLOG 626) ────────
+    // ── M2-UDF-4: REPOSITORY specifiers + the §2023:8.4.3.2.3 SR2 keyword-omitted reference form (DEVLOG 626) ────────
 
-    /// <summary>A minimal program that references <paramref name="expr"/> as its COMPUTE/MOVE body under the
-    /// given <paramref name="repository"/> and optional extra <paramref name="ws"/> — for the keyword-omission
-    /// facts (byte-exact behaviour rides the udf_keyword_omitted golden).</summary>
     /// <summary>A function prototype of the user-defined function UDFDBL, ahead of every unit (ISO §2023:10.6.2 SR1): what a
-    /// REPOSITORY <c>FUNCTION UDFDBL</c> entry names when the group has no definition of it (§2023:12.3.8.4 GR11 b); a specifier
+    /// REPOSITORY <c>FUNCTION UDFDBL</c> entry names when the group has no definition of it (§2023:12.3.8.4 GR11b); a specifier
     /// nothing answers is REPO-1, kb/Work PB2103).</summary>
     private const string UdfdblPrototype = """
         IDENTIFICATION DIVISION.
@@ -847,6 +860,9 @@ public sealed class UdfInvocationTests
 
         """;
 
+    /// <summary>A minimal program that references <paramref name="expr"/> as its COMPUTE/MOVE body under the
+    /// given <paramref name="repository"/> and optional extra <paramref name="ws"/> — for the keyword-omission
+    /// facts (byte-exact behaviour rides the udf_keyword_omitted golden).</summary>
     private static string KoGroup(string pid, string repository, string body, string ws = "") => $$"""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. {{pid}}.
@@ -867,7 +883,7 @@ public sealed class UdfInvocationTests
         END PROGRAM {{pid}}.
         """;
 
-    /// <summary>§2023:8.4.3.2 SR2 + §2023:12.3.8 GR13/GR14 — with FUNCTION ALL INTRINSIC in the REPOSITORY the word
+    /// <summary>§2023:8.4.3.2.3 SR2 + §2023:12.3.8.4 GR13/GR14 — with FUNCTION ALL INTRINSIC in the REPOSITORY the word
     /// FUNCTION may be omitted for an intrinsic reference (SR6: the '(' is the argument list). Binds at 2002.</summary>
     [Fact]
     public void KeywordOmitted_AllIntrinsic_Binds()
@@ -888,7 +904,7 @@ public sealed class UdfInvocationTests
         Assert.True(ok, string.Join("\n", errors));
     }
 
-    /// <summary>ISO §2023:8.3.2.1 rule 5 (kb/Work PB65): under FUNCTION ALL INTRINSIC every intrinsic-function-name is
+    /// <summary>ISO §2023:8.3.2.1 SR5 (kb/Work PB65): under FUNCTION ALL INTRINSIC every intrinsic-function-name is
     /// "identified in a function-specifier in the REPOSITORY paragraph", so a data item named MOD is an ILLEGAL
     /// user-defined word — COBOL1649 at the declaration. (The previous form of this test pinned "the data item
     /// wins" as green while its own remark conceded "enforcing it is staged" — the green-test-holds-a-gap-open
@@ -899,12 +915,12 @@ public sealed class UdfInvocationTests
         string src = KoGroup("UDFT24", "    FUNCTION ALL INTRINSIC.", "    MOVE MOD(2) TO WS-R.",
             ws: "01 GRP.\n           05 MOD PIC 9(4) OCCURS 3 VALUE 7.");
         var (ok, errors, _) = EditionHarness.CompileFull(src, 2002);
-        Assert.False(ok, "a data item spelling a REPOSITORY-identified intrinsic-function-name shall be rejected (ISO §2023:8.3.2.1 rule 5)");
+        Assert.False(ok, "a data item spelling a REPOSITORY-identified intrinsic-function-name shall be rejected (ISO §2023:8.3.2.1 SR5)");
         EditionHarness.AssertHasDiagnostic(errors, "COBOL1649");
     }
 
     /// <summary>The rule-5 CONTROL: without a REPOSITORY entry for MOD an intrinsic-function-name IS a legal
-    /// user-defined word (§2023:8.3.2.1 rule 5's permission), and the FUNCTION-less spelling `MOD(2)` is the subscripted
+    /// user-defined word (§2023:8.3.2.1 SR5's permission), and the FUNCTION-less spelling `MOD(2)` is the subscripted
     /// data item — never mis-routed to the intrinsic (§2023:8.4.3.2.3 SR2 requires the word FUNCTION there).</summary>
     [Fact]
     public void KeywordOmitted_UndeclaredIntrinsicName_StaysADataItem()

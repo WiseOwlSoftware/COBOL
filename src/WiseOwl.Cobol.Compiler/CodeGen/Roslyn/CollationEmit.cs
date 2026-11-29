@@ -1,16 +1,16 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Runtime;
 using Microsoft.CodeAnalysis.CSharp;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
 /// <summary>
 /// THE renderer of a runtime <see cref="CobolCollation"/> carrier from its bound description (kb/Work PB101;
 /// DESIGN-locale-facility §4.4): the ONE place that knows which runtime arm an <see cref="AlphabetDef"/> /
 /// <see cref="NationalAlphabetDef"/> becomes — an <see cref="AlphanumericCollation"/> / <see cref="NationalCollation"/>
-/// for a literal-phrase table (positions + the §2023:15.15.4 r2 representative array + NextFree + the §2023:12.3.7.4 GR8/GR9
+/// for a literal-phrase table (positions + the §2023:15.15.4 RV2 representative array + NextFree + the §2023:12.3.7.4 GR8/GR9
 /// extremes), a <see cref="LocaleCollation"/> for the LOCALE phrase. The program emitter renders the PROGRAM COLLATING
 /// SEQUENCE once as <c>__COLLATE</c> / <c>__COLLATE_NAT</c>; the SORT/MERGE and indexed-file emitters render a
 /// statement or file alphabet that is NOT the PCS inline. Nothing else spells a carrier's constructor.
@@ -26,7 +26,7 @@ internal static class CollationEmit
     /// <summary>⛔ THE carrier constructor, over the two components EVERY alphabet definition reduces to — the
     /// §2023:12.3.7.4 GR7 k table or the LOCALE arm — and the ONE bit that chooses the runtime class. The two overloads
     /// above differed by exactly that bit and were otherwise identical text; a third caller
-    /// (<c>RangeCollationCarrier</c>, which holds the components rather than either def record — §2023:14.7.8 rule 2's
+    /// (<c>RangeCollationCarrier</c>, which holds the components rather than either def record — §2023:14.7.8 GR2's
     /// <c>IN alphabet-name-1</c> phrase) is what made the duplication a drift hazard instead of a curiosity.
     /// <para>⚠ ITS IN-PROCESS TWIN IS <c>CollatingTable.Collation(national)</c>, which constructs the SAME carrier
     /// as an object rather than as text, for the compile-time orderings a syntax rule needs (§2023:13.18.63.3 SR27 —

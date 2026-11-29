@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -34,7 +35,7 @@ public sealed class InterProgramFileDifferentialTests
     // ── Fix C: BY REFERENCE ODO group — the FULL allocation crosses the boundary (§2023:14.2.3 GR8) ────────────
 
     /// <summary>§2023:14.2.3 GR8: BY REFERENCE — the formal "occupies the same storage area as the argument". The
-    /// STORAGE is the maximum allocation: an occurs-depending group's current-extent window (§2023:13.18.38 GR8) is a
+    /// STORAGE is the maximum allocation: an occurs-depending group's current-extent window (§2023:13.18.38.4 GR8) is a
     /// sending-OPERAND rule for MOVE/compare, never a storage-aliasing rule. The callee (fixed OCCURS 5 formal)
     /// must see positions past the caller's current extent (EEE), and its store into position 4 must reach the
     /// caller's storage (IC207A's CONTENTS-OF-TABLE check).</summary>
@@ -259,7 +260,7 @@ public sealed class InterProgramFileDifferentialTests
     {
         string src = Path.Combine(dir, name + ".cob");
         src = CompiledProgramCache.StageSource(src, source);
-        var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, Path.Combine(dir, name + ".dll"), DialectLevel: dialect, SourceFormat: InitialReferenceFormat.Auto));
+        var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), Path.Combine(dir, name + ".dll"), SourceFormat: TestSourceFormat.Inline));
         Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Errors)}");
     }
 
@@ -370,7 +371,7 @@ public sealed class InterProgramFileDifferentialTests
         END FUNCTION SQUARER.
         """;
 
-    /// <summary>ISO §2023:12.3.8 GR11(c) / §2023:8.4.3.2.4 GR6b — the caller declares only a FUNCTION-ID … IS PROTOTYPE for
+    /// <summary>ISO §2023:12.3.8.4 GR11(c) / §2023:8.4.3.2.4 GR6b — the caller declares only a FUNCTION-ID … IS PROTOTYPE for
     /// SQUARER (its signature) and invokes FUNCTION SQUARER(x); the separately-compiled DEFINITION lives in a
     /// sibling assembly SQUARER.dll. The prototype registers NO runtime module, so the UDF-lowered call falls
     /// through to the registry's sibling probe (the same §2023:14.9.4.4 GR3b path as cross-assembly CALL), loads
@@ -391,18 +392,23 @@ public sealed class InterProgramFileDifferentialTests
     }
 
     /// <summary>ISO §2023:8.4.3.2.4 GR6b + Table 13 — with the SQUARER definition absent, the UDF locate miss raises
-    /// EC-FUNCTION-NOT-FOUND (Fatal), NOT the CALL's EC-PROGRAM-NOT-FOUND: the run unit terminates loudly with the
-    /// function-specific condition name (the prototype supplied a signature but no activation target exists).</summary>
-    [Fact]
-    public void Udf_AbsentFunctionDefinition_RaisesFunctionNotFound()
+    /// EC-FUNCTION-NOT-FOUND (Fatal) from 2014, NOT the CALL's EC-PROGRAM-NOT-FOUND: the run unit terminates loudly with the
+    /// function-specific condition name (the prototype supplied a signature but no activation target exists).
+    /// §2002:8.4.2.2.3 GR5 states the same miss as EC-PROGRAM-NOT-FOUND, since the 2002 text has no EC-FUNCTION-NOT-FOUND
+    /// (kb/Work PB6107).</summary>
+    [Theory]
+    [InlineData(2002, "EC-PROGRAM-NOT-FOUND")]
+    [InlineData(2014, "EC-FUNCTION-NOT-FOUND")]
+    public void Udf_AbsentFunctionDefinition_RaisesTheEditionsLocateMissCondition(int edition, string condition)
     {
         string dir = ScratchDirectory.Create("udfproton");
         try
         {
-            CompileTo(UdfProtoCaller, dir, "UPROTOX", 2002);
+            CompileTo(UdfProtoCaller, dir, "UPROTOX", edition);
             var (ok, _, detail) = CutRunner.Run(Path.Combine(dir, "UPROTOX.dll"), dir);
             Assert.False(ok, "a FUNCTION reference to an absent separately-compiled definition must terminate loudly");
-            Assert.Contains("EC-FUNCTION-NOT-FOUND", detail);
+            Assert.Contains(condition, detail);
+            if (edition < 2014) Assert.DoesNotContain("EC-FUNCTION-NOT-FOUND", detail);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

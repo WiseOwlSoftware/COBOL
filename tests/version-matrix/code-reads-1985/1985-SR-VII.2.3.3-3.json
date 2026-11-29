@@ -1,0 +1,104 @@
+{
+ "rule-id": "1985-SR-VII.2.3.3-3",
+ "rule-digest": "f86530250e99",
+ "read": {
+  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
+  "slice": "1985-240",
+  "sources": {
+   "reader": "6a7488f44fc7bd4ed1607d5a45e43f1fdbed8f1c9130ce7bd21b8575c9336943",
+   "refuter": "a344a720b1c84122382302525a8eabb35c655f2fc78389c837ea9e6f5b31ba52"
+  },
+  "imported": {
+   "reader": "c57467c1647fe23c42f714909fffcd95a76653f8b06f436c601337162fb2f5b4",
+   "refuter": "83b4efb944e3649b0c95277b9aaea9dff73c7d3e8a7530b0836ecafc6ecc8afd"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VII.2.3.3-3",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 literal-1 of a sequential file's ASSIGN clause must be refused unless it is a 1985 nonnumeric literal (quoted, at least one character), so a numeric literal, any figurative constant (ZERO, SPACES, HIGH-VALUE, QUOTE, ALL literal) and the post-1985 literal forms are refused; implementor-name-1 and the literal's value follow the implementor's documented rules.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#assignTarget; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Text; src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#WordText; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Screen; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#ResolveHostPath",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Screen",
+    "switches": "sortMerge1985 (SD file and DialectLevel < 2002) suppresses the deferred numeric and figurative-constant findings; for an FD file at 85 the findings are reported as at 2023",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#Text",
+    "switches": "NULL is read as implementor-name-1 where the edition leaves it unreserved (85) and refused as the predefined NULL identifier where reserved",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs",
+    "switches": "COBOL0900 introduction gates refuse the hexadecimal X\"..\", national N\"..\", zero-length \"\", concatenation and ASSIGN USING forms at 85",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: at 85 the 2002+ literal forms (X\"..\", N\"..\", concatenation, zero-length) and ASSIGN USING are refused by introduction gates, and NULL is an implementor-name; the nonnumeric/figurative refusal for an FD file is the same arm as 2023",
+  "witnesses-cover": "part: witnesses cover the zero-length literal, SPACE and the device-class list; not numeric literals, the other figurative constants (ZERO, HIGH-VALUE, QUOTE, ALL literal), the post-1985 literal forms, or a run after a failed OPEN",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c5-acc-lit.cob; E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c5-acc-word.cob; E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c5-acc-disk.cob",
+    "printed": "EXIT 0, READ HELLO for a nonnumeric literal, an implementor-name word, and DISK + literal",
+    "expected": "accepted: literal-1 nonnumeric; implementor-name-1 per DOC-A.1-71"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c5-r-zero.cob (also c5-r-space, c5-r-all, c5-r-hv, c5-r-quote)",
+    "printed": "COBOL2645 literal-1 shall not be a figurative constant, for ZERO, SPACES, ALL \"AB\", HIGH-VALUE, QUOTE",
+    "expected": "refused: must not be a figurative constant"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c5-r-num.cob; E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c5-r-dec.cob",
+    "printed": "COBOL2645 literal-1 shall be an alphanumeric literal, for 123 and 1.5",
+    "expected": "refused: literal-1 must be a nonnumeric literal"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c5-r-empty.cob (also c5-r-hex, c5-r-nat, c5-r-cat, c5-r-using)",
+    "printed": "\"\": COBOL2645 + COBOL0900 zero-length literal requires COBOL-2014; X\"4142\", N\"AB\", \"A\" & \"B\", ASSIGN USING: COBOL0900 requires COBOL-2002",
+    "expected": "refused at 85: a 1985 nonnumeric literal has 1 through 160 characters and none of these forms exists in 1985"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-240/src/c5-e-missing.cob",
+    "printed": "DECL 35 / OPEN 35 / DECL 47 / READ 47",
+    "expected": "OPEN INPUT of a nonexistent literal-named file fails with status 35 and the READ after it with 47"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.2.3.3 SR3",
+    "check": "OK  §1985:VII.2.3.3 SR3  (2.3.3 Syntax Rules)  the text is in SR3"
+   }
+  ],
+  "notes": "The grammar admits any literal and AssignTargetRule screens it at bind, deferring the numeric and figurative arms to FileControlKeyRules.Screen so the 1985 sort-merge entry (no such rule) is spared; for an FD file at 85 every violation probed is refused. Diagnostics cite §2023:12.4.5.2 SR4 at --std 85 (wording only).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VII.2.3.3-3",
+  "refutation": "DOUBTFUL",
+  "classes": "c,d,f",
+  "evidence": "All built-in figurative constants refused at 85 in every position, including the second operand of a list: LOW-VALUES, ZEROES, ALL ZERO, DISK ZERO, PRINTER SPACES (COBOL2645 'shall not be a figurative constant'), DISK 123 (COBOL2645 'shall be an alphanumeric literal'). But probe src/r5-sym.cob (SPECIAL-NAMES. SYMBOLIC CHARACTERS SYMA IS 66. ... ASSIGN TO SYMA) compiles and runs at 85 and at 2023 and writes the file syma.txt (runs/r5-sym-001): the word is read as implementor-name-1, not as the user-defined figurative constant the program declared. In 1985 a symbolic-character is a figurative constant (VI.1.3.3, level 2 list), and a COBOL word that is both a user-defined word and a system-name takes its class 'by the context of the clause or phrase in which it occurs' (IV.4.2.2.1 SR1b); the ASSIGN format offers both implementor-name-1 and literal-1 there, so the text does not decide. The tree's own determination for the analogous 2002+ constant-name case (DOC-A.1-71, kb/Work PB2500: 'the program's own declaration of the word wins') would make SYMA a figurative constant and SR3 refuse it; AssignTargetRule has no symbolic-character arm and no documented determination for it. cite.py: 'OK  §1985:VII.2.3.3 SR3  (2.3.3 Syntax Rules)  the text is in SR3'; 'OK  §1985:VI.1.3.3  (1.3.3 Figurative Constants)  the text is in the clause'; 'OK  §1985:IV.4.2.2.1 SR1b  (4.2.2.1 COBOL Words)  the text is in SR1b'.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/AssignTargetRule.cs#WordText: reads a declared symbolic-character as implementor-name-1 at every edition; the constant-name reading (LiteralEnvironment.ReadConstant) has no symbolic-character twin"
+  ],
+  "corrected": "Reading: if the program's declaration wins (as DOC-A.1-71 rules for constant-names), ASSIGN TO <symbolic-character> is a figurative constant and must be refused (UNDER-REJECTS, cause b, same at 2023); if the implementor-name reading wins, the verdict stands but the choice is undocumented. Needs a recorded determination."
+ },
+ "adjudication": {
+  "verdict": "CONFORMS",
+  "reason": "The doubt is rejected: the 1985 text does not say whether a word in the ASSIGN clause that the program declares as a symbolic-character is the implementor-name or the figurative constant; GnuCOBOL 3.2.0 takes it as the file's name (measured), which is what the compiler does. A register sentence in DOC-A.1-71 records it.",
+  "ref": "kb/Work/PB5683/2026-11-16-rulings-code-reads-batch-17.md"
+ }
+}

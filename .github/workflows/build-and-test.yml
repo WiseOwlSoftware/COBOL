@@ -13,7 +13,7 @@ name: Build and Test
 on:
   push:
     # `main` — the branch the protection guards, and the branch every instrument already reads
-    # (`scripts/session-probe.ps1`, `.claude/skills/gate/SKILL.md`, plan §9 all key on `--branch main`).
+    # (`scripts/session_probe.py`, `.claude/skills/gate/SKILL.md`, plan §9 all key on `--branch main`).
     # ⚠ Deliberately NOT `branches: '**'`: up to six implementer worktrees push WIP branches all day
     # (`worktree-agent-*`, `impl/*`), and a two-platform matrix per WIP push is precisely the cost this
     # repository has already refused once (the 2026-08-08 owner flag). Nothing else is pushed to land: main takes
@@ -406,7 +406,7 @@ jobs:
     needs: changes
     if: github.event_name == 'merge_group' || needs.changes.outputs.run_matrix == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - id: checkout
         uses: actions/checkout@v7
@@ -490,6 +490,9 @@ jobs:
       - name: Lineage reads — every read record interprets, every stored record from a read is its decision, every own-edition KEPT record still witnessed there (lineage_reads.py --check)
         if: ${{ !cancelled() }}
         run: python3 scripts/spec/lineage_reads.py --check
+      - name: Code reads — every code read of an older edition's rule holds its shape, its own-edition citations and its parts as imported; a contradicted one names its note (code_reads.py --check)
+        if: ${{ !cancelled() }}
+        run: python3 scripts/spec/code_reads.py --check
       - name: Catalog coverage — each held ISO edition's rule blocks hold the ordinals the transcription prints (audit_catalog_coverage.py --held --check)
         if: ${{ !cancelled() }}
         run: python3 scripts/spec/audit_catalog_coverage.py --held --check
@@ -544,6 +547,9 @@ jobs:
       - name: Derivation register — every live derivation stands (audit_derivations.py --check)
         if: ${{ !cancelled() }}
         run: python3 scripts/spec/audit_derivations.py --check
+      - name: NIST-85 crosswalk — every committed file agrees with its program and the catalog (crosswalk.py --check)
+        if: ${{ !cancelled() }}
+        run: python3 conformance-suite/harness/crosswalk.py --check
       - name: Figure verdicts 1985 — every verdict names its block of the transcription (sweep_figures.py --edition 1985 --identity)
         if: ${{ !cancelled() }}
         run: python3 scripts/spec/sweep_figures.py --edition 1985 --identity
@@ -576,7 +582,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: python3 scripts/rename_retired_names.py --check
       # EVERY script self-test, DISCOVERED (kb/Work PB2563): each test_*.py / test_*.ps1 and each script handling
-      # --self-test under scripts/ — the hook self-tests, cite.py, ledger_plan.py, landing_check.py and the orchestrator's,
+      # --self-test under scripts/ — the hook self-tests, cite.py, landing_check.py and the orchestrator's,
       # which until PB2563 were named here one by one while eleven of them ran nowhere. The same runner is an audit of the
       # local gate (gate_audits.py AUDITS) and a leg of linux-gate.sh. A Windows-only self-test is reported NOT RUN here
       # with its reason and runs in windows-self-tests; one that reads the built assemblies runs in linux-built-self-tests.
@@ -604,7 +610,7 @@ jobs:
 
   # ── ⛔ THE TEST MATRIX IS WEIGHTED SHARDS (kb/Work PB4329, step 6 of PB4323; DESIGN-test-build-ci.md §1.4). Every shard job
   # builds the solution and runs EVERY test assembly (Unit, RepoDrift, Characterization, Conformance; and on Linux INV-1-strong) with
-  # WISEOWL_COBOL_SHARD=k/N, and the test framework of each host (tests/_shared/GateLegs.cs, GateShard) runs the cases of
+  # WISEOWL_COBOL_SHARD=k/N, and the test framework of each host (tests/_shared/Gate/GateShard.cs) runs the cases of
   # the test classes the weights file (tests/_shared/test-weights.json, scripts/shard_weights.py generate) deals to shard k:
   # every class the file names, longest first, to the lightest shard so far, then a class it does not name at the file's
   # default weight. No shard filters by NAME, so a new class can never fall between filters, and a stale weight costs the
@@ -672,7 +678,7 @@ jobs:
     # `!failure()`: linux-generate is skipped when the plan generates nothing for this leg, which must not skip the shards.
     if: ${{ !cancelled() && !failure() && needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.linux_targets != '[]' }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -862,7 +868,7 @@ jobs:
     # `!failure()`: windows-generate is skipped when the plan generates nothing for this leg, which must not skip the shards.
     if: ${{ !cancelled() && !failure() && needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.windows_targets != '[]' }}
     runs-on: windows-2025-vs2026
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -977,7 +983,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.run_matrix == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - id: checkout
         uses: actions/checkout@v7
@@ -1022,7 +1028,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.reads_tooling == 'true'
     runs-on: windows-2025-vs2026
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - id: checkout
         uses: actions/checkout@v7

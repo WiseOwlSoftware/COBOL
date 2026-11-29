@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.CodeGen;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -334,7 +335,7 @@ public sealed class CobolDynStringTests
         public int NonfatalDispatch(string ec) { Count++; return DispatchResult.NoHandler; }
     }
 
-    /// <summary>ISO §2023:14.6.13.2 rule 5 (kb/Work PB1118): content within THIS description's maximum agrees and is
+    /// <summary>ISO §2023:14.6.13.2 GR5 (kb/Work PB1118): content within THIS description's maximum agrees and is
     /// read unchanged; with EC-DATA-INCOMPATIBLE checking off (the default) over-long content is read whole — the
     /// condition does not exist (§2023:14.6.13.1.1) — and is never truncated by the read, which is not a store. The
     /// checked raise is pinned end to end by conformance:cases/14.6.13.2-Incompatible-data/pb1118_dyn_length_agreement.</summary>

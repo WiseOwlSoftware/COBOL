@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -23,13 +24,13 @@ public sealed class RunUnitTerminationTests
     {
         string src = Path.Combine(dir, name + ".cob");
         src = CompiledProgramCache.StageSource(src, source);
-        var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, Path.Combine(dir, name + ".dll"), DialectLevel: 2023, SourceFormat: InitialReferenceFormat.Auto));
+        var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, name + ".dll"), SourceFormat: TestSourceFormat.Inline));
         Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Errors)}");
     }
 
     // ── V52: a fatal EC in an EC-free MAIN reaches the §2023:14.6.12 abnormal-termination surface (not a raw CLR crash) ──
 
-    /// <summary>V52: a null BASED-item dereference raises EC-DATA-PTR-NULL (Fatal, §2023:13.18.5 GR3) UNCONDITIONALLY —
+    /// <summary>V52: a null BASED-item dereference raises EC-DATA-PTR-NULL (Fatal, §2023:13.18.5.4 GR3) UNCONDITIONALLY —
     /// it is not gated on the EC model, so this program declares no EC feature and its generated <c>Main</c> carries
     /// no fatal-EC catch. The runtime's RunMain boundary must still convert the fatal into the documented
     /// abnormal-termination surface (§2023:14.6.12: the OS "shall indicate an abnormal termination"): a stderr diagnostic

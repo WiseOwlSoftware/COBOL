@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -20,12 +22,14 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 internal static class NonCobolElement
 {
     /// <summary>Compile COBOL <paramref name="source"/> to <c>&lt;dir&gt;/&lt;name&gt;.dll</c> at
-    /// <paramref name="dialect"/>, asserting success — a module a host loads by its file name.</summary>
-    public static void CompileCobol(string dir, string name, string source, int dialect = 2023)
+    /// <paramref name="dialect"/>, asserting success — a module a host loads by its file name. <paramref name="format"/> is the
+    /// reference format the text is written in (<see cref="TestSourceFormat"/>; a witness of a 1985 row passes
+    /// <see cref="InitialReferenceFormat.Fixed"/>, kb/Work PB6037).</summary>
+    public static void CompileCobol(string dir, string name, string source, int dialect = 2023,
+        InitialReferenceFormat format = TestSourceFormat.Inline)
     {
         string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
-        var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, Path.Combine(dir, name + ".dll"),
-            DialectLevel: dialect, SourceFormat: InitialReferenceFormat.Auto));
+        var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(dialect), Path.Combine(dir, name + ".dll"), SourceFormat: format));
         Assert.True(r.Success, $"compile {name}: {string.Join("; ", r.Errors)}");
     }
 

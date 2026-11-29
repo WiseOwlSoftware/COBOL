@@ -1,7 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
+using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Common;
 
@@ -29,21 +32,49 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// </summary>
 public static class CobolWordRule
 {
+    /// <summary>The text the user wrote for a word token. The lexer writes a word in its edition's case-mapping spelling
+    /// (<see cref="CobolNames.EditionSpelling"/>), which stands a character the edition does not fold for one no word may
+    /// hold (<see cref="CobolNames.HasReservedSpelling"/>); the character rules judge the character the user wrote, so a word so
+    /// spelled is read back from the input it was cut from. Every other token's text is its written text.</summary>
+    public static string WrittenText(IToken token)
+    {
+        string text = token.Text;
+        return CobolNames.HasReservedSpelling(text) && token.InputStream is { } input && token.StopIndex >= token.StartIndex
+            ? input.GetText(Interval.Of(token.StartIndex, token.StopIndex))
+            : text;
+    }
+
+    /// <summary>The text the user wrote for a parse-tree node that holds word tokens: the input from its first token to its last
+    /// when a token of it is spelled with a <see cref="CobolNames.HasReservedSpelling"/> stand-in, else its token text. A name that
+    /// leaves the compiler as an EXTERNAL name (the ASSIGN operand's host file name, <c>AssignTargetRule</c>) is read this way,
+    /// because a stand-in character is a device of the one comparer and must not reach the host.</summary>
+    public static string WrittenText(Antlr4.Runtime.ParserRuleContext node)
+    {
+        string text = node.GetText();
+        return CobolNames.HasReservedSpelling(text) && node.Start is { } start && node.Stop is { } stop
+            && start.InputStream is { } input && stop.StopIndex >= start.StartIndex
+            ? input.GetText(Interval.Of(start.StartIndex, stop.StopIndex))
+            : text;
+    }
+
     /// <summary>The §2023:8.3.2.1 maximum COBOL-word length for a targeted edition.</summary>
+    [EditionDerived]
     public static int MaxLength(int dialectLevel) =>
         dialectLevel >= 2023 ? 63 : dialectLevel >= 2002 ? 31 : 30;
 
     /// <summary>The COBOL1567 message when <paramref name="word"/> exceeds the ceiling; null when legal.
     /// One text for every reporting channel — the tree funnel and the directive stages. The length is counted in
     /// CHARACTERS, not UTF-16 units (<see cref="CobolCharacterRepertoire.LengthInCharacters"/>): a supplementary-plane
-    /// letter is one character, a combining character is one of its own (§2023:8.1.3.2 GR4 c), kb/Work PB1402).</summary>
+    /// letter is one character, a combining character is one of its own (§2023:8.1.3.2 GR4c, kb/Work PB1402).</summary>
     public static string? LengthViolation(string word, int dialectLevel)
     {
         int length = CobolCharacterRepertoire.LengthInCharacters(word);
         return length > MaxLength(dialectLevel)
             ? $"the COBOL word '{word}' is {length} characters, exceeding the "
               + $"{MaxLength(dialectLevel)}-character maximum for COBOL-{dialectLevel} "
-              + "(ISO §2023:8.3.2.1 — COBOL-2023 raised the limit to 63)"
+              + EditionInfo.Of(dialectLevel).Cite(
+                  "(§1985:IV.4.2.2.1 — \"a character-string of not more than 30 characters\")",
+                  "(ISO §2023:8.3.2.1 — COBOL-2023 raised the limit to 63)")
             : null;
     }
 
@@ -57,10 +88,10 @@ public static class CobolWordRule
     /// sign), which is no extended letter, so it is COBOL2773 at every target
     /// (<see cref="CobolCharacterRepertoire.ViolationAtEveryEdition"/>, kb/Work PB4130).</summary>
     public static string? CharacterViolation(string word, int dialectLevel) =>
-        CobolCharacterRepertoire.SeparatorPositionViolation(word)
+        CobolCharacterRepertoire.SeparatorPositionViolation(word, dialectLevel)
         ?? (dialectLevel >= 2002
             ? CobolCharacterRepertoire.Violation(word, dialectLevel)
-            : CobolCharacterRepertoire.ViolationAtEveryEdition(word));
+            : CobolCharacterRepertoire.ViolationAtEveryEdition(word, dialectLevel));
 
     /// <summary>True when <paramref name="word"/>'s character violation at <paramref name="dialectLevel"/> is one the
     /// COBOL 2002/2014 Annex B did not have — Annex E.2 item 4 deleted U+037A and made U+30FB medial at 2023 — so the
@@ -73,14 +104,18 @@ public static class CobolWordRule
     /// <summary>Every §2023:8.3.2.1 violation of a DIRECTIVE-carried word (a <c>&gt;&gt;DEFINE</c> name, a <c>&gt;&gt;TURN</c>
     /// operand) — the length and the Annex B characters — as (code, message), for the directive stages to report on
     /// their own channels. Every directive is itself a COBOL-2002 introduction, so the below-2002 extended-letter gate
-    /// never applies to one. A 2023 removal (<see cref="RemovedAt2023"/>) carries the removed-construct code, as the
-    /// word screen's does (<see cref="Parsing.WordCharacterScreen"/>); the directive channels report errors only.</summary>
-    public static IEnumerable<(string Code, string Message)> DirectiveWordViolations(string word, int dialectLevel)
+    /// never applies to one. A 2023 removal (<see cref="RemovedAt2023"/>) carries the code and the edition flag of the verdict of
+    /// registry row <c>user-word-character-removed-2023</c> (<see cref="ConstructRegistry.VerdictAt"/>), as the word screen's
+    /// does (<see cref="Parsing.WordCharacterScreen"/>); the directive channels report errors only.</summary>
+    public static IEnumerable<(string Code, string Message, EditionFlag? Flag)> DirectiveWordViolations(string word, int dialectLevel)
     {
         if (LengthViolation(word, dialectLevel) is { } length)
-            yield return (DiagnosticCatalog.WordLengthExceeded.Code, length);
-        if (CharacterViolation(word, dialectLevel) is { } character)
-            yield return (RemovedAt2023(word, dialectLevel) ? EditionCodes.RemovedConstruct : DiagnosticCatalog.WordCharacterNotPermitted.Code,
-                character);
+            yield return (DiagnosticCatalog.WordLengthExceeded.Code, length, null);
+        if (CharacterViolation(word, dialectLevel) is not { } character) yield break;
+        if (RemovedAt2023(word, dialectLevel)
+            && ConstructRegistry.VerdictAt(EditionInfo.Of(dialectLevel), Constructs.UserWordCharacterRemoved2023) is { } removed)
+            yield return (removed.Code, character, removed.Flag);
+        else
+            yield return (DiagnosticCatalog.WordCharacterNotPermitted.Code, character, null);
     }
 }

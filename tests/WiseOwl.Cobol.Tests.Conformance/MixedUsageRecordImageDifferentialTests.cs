@@ -14,8 +14,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// (§2023:14.9.25.4 GR4) / group compare (§2023:8.8.4.2.1) are statements about that representation. The facts here are
 /// therefore <b>spec-pinned</b>, never legacy-pinned (the NIST ST goldens stay the regression net — they observe
 /// COMP values only through numeric moves, never raw bytes). What the spec DOES fix regardless of representation is pinned throughout: SORT/MERGE keys compare by
-/// ALGEBRAIC value (§2023:14.9.40 GR8 / §2023:8.8.4.2.4 — "regardless of the manner in which their usage is described"),
-/// DUPLICATES IN ORDER stability (GR3b), the RELEASE/RETURN record-area round trip (§2023:14.9.32 GR2 / §2023:14.9.34 GR3),
+/// ALGEBRAIC value (§2023:14.9.40.4 GR8 / §2023:8.8.4.2.4 — "regardless of the manner in which their usage is described"),
+/// DUPLICATES IN ORDER stability (GR3b), the RELEASE/RETURN record-area round trip (§2023:14.9.32.4 GR2 / §2023:14.9.34.4 GR3),
 /// group-move positional fill without conversion (§2023:14.9.25.4 GR4), and SAME RECORD AREA as an implicit leftmost-
 /// aligned redefinition (§2023:12.4.6.4.4 GR2). Exercised end-to-end by NIST ST108A/ST127A/ST133A/ST134A.
 /// </summary>
@@ -89,10 +89,10 @@ public sealed class MixedUsageRecordImageDifferentialTests
             STOP RUN.
         """;
 
-    // ── SORT keys over signed BINARY/PACKED leaves (ISO §2023:14.9.40 GR8 / §2023:8.8.4.2.4 — algebraic order) ─────────
+    // ── SORT keys over signed BINARY/PACKED leaves (ISO §2023:14.9.40.4 GR8 / §2023:8.8.4.2.4 — algebraic order) ─────────
 
     /// <summary>An ASCENDING signed-COMP key orders NEGATIVES algebraically (−8000 &lt; −14 &lt; 0 &lt; +1 &lt; +99)
-    /// — §2023:14.9.40 GR8 via §2023:8.8.4.2.4: numeric comparison is "with respect to the algebraic value of the operands
+    /// — §2023:14.9.40.4 GR8 via §2023:8.8.4.2.4: numeric comparison is "with respect to the algebraic value of the operands
     /// regardless of the manner in which their usage is described". The load-bearing piece is the decode of the key
     /// WINDOW through the key item's own profile (<c>CobolSort.Key.Profile</c>): reading two's-complement bytes as
     /// text would sort every negative LAST, since a negative's first byte is 0xFF (hazard 1 — silent if untested).</summary>
@@ -232,7 +232,7 @@ public sealed class MixedUsageRecordImageDifferentialTests
             IF WS-EOF = "N" GO TO DUMP-1.
         """;
 
-    /// <summary>MERGE orders two USING files holding signed-COMP keys by ALGEBRAIC value (§2023:14.9.24.4 GR3 a) via
+    /// <summary>MERGE orders two USING files holding signed-COMP keys by ALGEBRAIC value (§2023:14.9.24.4 GR3a) via
     /// §2023:8.8.4.2.4), negatives first: −8000 &lt; −20 &lt; −14 &lt; 0 &lt; +5 &lt; +99. The merge key window is decoded
     /// through the key item's own profile, exactly as the SORT key is — a byte-wise compare would put every negative
     /// (high bit set: 0x80.. and above) after every positive, SILENTLY.</summary>
@@ -360,7 +360,7 @@ public sealed class MixedUsageRecordImageDifferentialTests
                 MinusFourteenThenFive('A'), FiveThenMinusFourteen('B')),
             "K=-0014\nK=-0003\nK=+0005\nFIRST-DONE\nEC=EC-SORT-MERGE-SEQUENCE\nSECOND-DONE");
 
-    /// <summary>The DESCENDING direction (§2023:14.9.24.4 GR3 b)), WITH a declarative: FA holds +5 then −14 — descending
+    /// <summary>The DESCENDING direction (§2023:14.9.24.4 GR3b), WITH a declarative: FA holds +5 then −14 — descending
     /// by VALUE although its bytes (0x0005, 0xFFF2) ascend — so the checked MERGE raises nothing; FB holds −14 then
     /// +5 and raises. A check that judged a DESCENDING merge by the ascending order would reverse both verdicts.</summary>
     [Fact]
@@ -371,7 +371,7 @@ public sealed class MixedUsageRecordImageDifferentialTests
 
     /// <summary>The same two verdicts WITHOUT a USE declarative (ASCENDING): the in-order merge completes; the
     /// out-of-order one raises the fatal condition, no declarative applies, so the statement alone is terminated
-    /// (§2023:14.6.13.1.3 2), docs/CONFORMANCE.md §3 D-SMA (b)): its output procedure never runs, nothing is displayed for
+    /// (§2023:14.6.13.1.3 GR2, docs/CONFORMANCE.md §3 D-SMA (b)): its output procedure never runs, nothing is displayed for
     /// the condition, and the run unit continues to SECOND-DONE.</summary>
     [Fact]
     public void Merge_SignedBinaryKey_SequenceCheck_Ascending_WithoutDeclarative_TerminatesTheStatementOnly()
@@ -386,7 +386,7 @@ public sealed class MixedUsageRecordImageDifferentialTests
                 FiveThenMinusFourteen('A'), MinusFourteenThenFive('B')),
             "K=+0005\nK=-0003\nK=-0014\nFIRST-DONE\nSECOND-DONE");
 
-    // ── RELEASE/RETURN round trip (ISO §2023:14.9.32 GR2 / §2023:14.9.34 GR3 — the record area carries the image) ──────
+    // ── RELEASE/RETURN round trip (ISO §2023:14.9.32.4 GR2 / §2023:14.9.34.4 GR3 — the record area carries the image) ──────
 
     /// <summary>RELEASE then RETURN round-trips signed COMP values EXACTLY — ±0 and ±max at 2/6/8 digits (the
     /// overpunch encode/decode tables are mutual inverses; the brief's hazard 7-iv verification). The checks

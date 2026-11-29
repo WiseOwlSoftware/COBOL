@@ -22,7 +22,9 @@ THE FORMAT (owner 2026-11-06; the edition is MANDATORY):
 | `1989`  | ANSI X3.23a-1989 (the amendment) | Section A's paragraph `A.2.2`, or a printed page `p.A-20`              | its Amendment 1 in `specs/ANSI_COBOL_1985.md` |
 | `1993`  | ANSI X3.23b-1993 (the amendment) | a printed page `p.B-16` (a table of changes: no paragraph of its own)  | its Amendment 2 in `specs/ANSI_COBOL_1985.md` |
 
-- **Rule** (optional, after ONE space): `SR n` | `GR n` | `AR n` | `RV n` | `Format n` | `Table n` (`RULE_KINDS`). A syntax or general rule is written
+- **Rule** (optional, after ONE space): `SR n` | `GR n` | `AR n` | `RV n` | `Format n` | `Table n` (`RULE_KINDS`), a unit
+  of unnumbered text `p<n>` | `Table <t> row <r>`, or a numbered list item no rule designator names `item <n>` |
+  `item L<m>.<n>` (`ITEM_DESIGNATOR`, its sub-item path glued: `item 3c`). A syntax or general rule is written
   glued (`GR1`, `SR17`), and its sub-item path is glued after the number as the repository has always written it
   (`GR6d.2`, `SR3b`). `render` writes the glued form; `parse` also reads `GR 1`. A rule of a numbered list that restarts
   inside its block names its list: `GRL2.1` is rule 1 of the block's second list (`rule_designator`; the catalog's id
@@ -33,6 +35,11 @@ THE FORMAT (owner 2026-11-06; the edition is MANDATORY):
   in angle brackets after the colon (`§2023:<clause>`, the way a document shows the format), an interpolation hole
   (`$"ISO §2023:{clause}"`, the way the compiler composes a diagnostic) and a regex group (`@"§2023:([0-9.]+)"`, the
   way a test reads citations) are templates, not citations.
+- **A `§1985:` citation names the standard as amended, and an amendment's own text is cited by its own token**
+  (kb/Work PB5059). The transcription applies both amendments in place in the base text (kb/Work PB5045, each change
+  marked), so `§1985:VI.5.3.2` names the amended rule wherever an amendment changed it; the 1985 universe ends at the
+  first `# AMENDMENT` heading, and what only an amendment prints (Amendment 1's Section A and its pages, Amendment 2's
+  pages) is `§1989:` or `§1993:`, never a `§1985:` page (`§1985:p.B-16` named Amendment 2's page and validated). (citation-audit: example)
 - **Paragraph numbers restart in each section of the 1985 standard** (VI.5.3 and VII.5.3 are different paragraphs), so
   a 1985 locator always carries its section, and a paragraph the section does not have is refused even when another
   section has it.
@@ -122,7 +129,36 @@ NUMBERED_RULE = re.compile(rf"({'|'.join(RULE_KINDS)}) ?(\d+)")
 #: (kb/Work PB4969), where `GR1` is rule 1 of the first. The catalog's ids write it `-L2.1` (DESIGN-spec-conformance-review.md
 #: §2); `rule_designator` is the one writer of the citation form.
 SUBLIST_RULE = re.compile(rf"({'|'.join(RULE_KINDS)}) ?L(\d+)\.(\d+)")
-RULE = rf"(?:(?:{'|'.join(RULE_KINDS)}) ?(?:\d+(?:[a-z0-9.]*[a-z0-9])?|L\d+\.\d+)|Format \d+|Table \d+)"
+#: A UNIT OF UNNUMBERED TEXT (kb/Work PB5449, decision PB5448 point 5) is cited by its own designator: a margin paragraph
+#: `p<n>` (`§2023:8.4.2.1 p3`), a body row of a table `Table <t> row <r>` (`§2023:14.5.1 Table 12 row 2`, written before
+#: `Table <t>`, the whole table, so a scan takes the longer form).
+UNIT_RULE = r"p\d+|Table \d+ row \d+"
+#: A NUMBERED ITEM OF A LIST THE CLAUSE PRINTS that no rule designator names (kb/Work PB5449 item 4): `item <n>`, the
+#: item of a later list `item L<m>.<n>` (as `GRL2.1` names a restarted rule list; decision PB5448's `L<m>.<n>` labels),
+#: then the glued sub-item path of the numbered rule's grammar (`item 3c`, `item L2.3c`, `item 4d.2`). It names an
+#: item the catalog holds as no rule: an appendix's list's (`§1985:C.2 item 48`), an item unit with no row (the
+#: glossary's `§1985:III.2 item 3`, disposed `restates`), a list on a printed page's (`§1985:p.XVII-94 item 14`). An item the
+#: catalog holds as a numbered rule (a rule block's, or an item row minted as one, `§1985:VI.6.4.4 SR2`) is cited by
+#: that rule's designator, ONE spelling per printed thing: `cite.resolve` refuses `item <n>` there and names the rule.
+ITEM_DESIGNATOR = r"item (?:L(?P<ilist>\d+)\.)?(?P<item>\d+)(?P<ipath>(?:\.?(?:[a-z]|\d+))*)"
+#: ⛔ THE ONE GRAMMAR OF A NUMBERED RULE DESIGNATOR (kb/Work PB5446): its kind, then the restarted list it names
+#: (`GRL2.4`) or its ordinal (`GR6`), then its glued SUB-ITEM PATH, letters and numbers, each optionally after a `.`
+#: (`GR6c`, `GR6d.2`, `GR3a1`, `GRL2.4d.1`). A path that opens with a number takes its `.` (`GR6.1`, never `GR61`;
+#: `cite.render_path`). The parser here (`RULE`), the checker's reading of its parts (`cite.DESIGNATOR`) and the writer
+#: of a suggestion (`cite.RuleBook.where`: a designator and `render_path`) are this one pattern, so a designator the
+#: checker suggests is one the parser reads: they disagreed until PB5446 (`GRL2.4d.1` was suggested and refused, the
+#: parser taking a sub-item path only after a plain ordinal). Its groups are named for `cite.DESIGNATOR`; `RULE` embeds
+#: it unnamed (`_unnamed`), being itself embedded in larger patterns.
+NUMBERED_DESIGNATOR = (rf"(?P<kind>{'|'.join(RULE_KINDS)}) ?(?:L(?P<list>\d+)\.(?P<lord>\d+)|(?P<n>\d+))"
+                       r"(?P<path>(?:\.?(?:[a-z]|\d+))*)")
+
+
+def _unnamed(pattern: str) -> str:
+    """`pattern` with each named group made a non-capturing one, to embed it beside other named groups."""
+    return re.sub(r"\(\?P<\w+>", "(?:", pattern)
+
+
+RULE = rf"(?:{_unnamed(NUMBERED_DESIGNATOR)}|Format \d+|{UNIT_RULE}|{_unnamed(ITEM_DESIGNATOR)}|Table \d+)"
 _RULE = re.compile(RULE + r"\Z")
 
 #: THE ONE CITATION PATTERN. `edition`/`locator` are the edition form (the locator read loosely here, and per edition
@@ -132,6 +168,82 @@ _RULE = re.compile(RULE + r"\Z")
 PATTERN = (r"(?P<cite>§(?:(?P<edition>\d{4}):(?![<{(])(?P<locator>p\.[A-Z]+-\d+|[A-Z0-9]+(?:\.[A-Z0-9]+)*(?![a-z]))?"
            r"|\s?(?P<bare>(?:\d+|[A-Z])(?:\.\d+)+)(?![a-z]|\.[A-Z])))")
 _SCAN = re.compile(PATTERN + r"(?: (?P<rule>" + RULE + r"))?")
+#: ⛔ THE NON-CANONICAL DESIGNATOR SPELLINGS (kb/Work PB4976, PB6000). `scan` reads a citation's rule only in the one
+#: grammar, so a designator written another way stands after the citation UNREAD: `§2023:14.9.8.4 GR1 b)` is read as (citation-audit: example)
+#: GR1 and its sub-item is checked by nothing, `§2023:14.7.8 rule 2` and `§2023:9.1.13.6 item 1` as the bare clause. (citation-audit: example)
+#: `loose_designator` finds them; the citations audit refuses each (RESOLVE's `designator-not-canonical`).
+#: A sub-item path written spaced after a numbered rule, the way the standard PRINTS its labels. The levels ALTERNATE:
+#: a rule's items are lettered (`b)`), theirs numbered (`2.`, the tree also writes `2)`), theirs lettered (`b.`); so a
+#: path opens with a letter, and a label of the same kind as the one before it is a SIBLING (`a) b)`: items a and b),
+#: never a level, as a number right after a rule (`37) 39)`) is another rule. A level after the first is read with or
+#: without its space (`SR12 a)2.`, `GR22 d)2.a.`, kb/Work PB6035): read only with the space, the canonicalizer glued
+#: `SR12 a)` and left the `2.` attached, writing `SR12a2.`.
+SPACED_PATH = re.compile(r" [a-z]\)(?: ?\d{1,2}(?:\)|\.(?=[\s),;:a-z]|$))(?: ?[a-z](?:\)|\.(?=[\s),;:]|$)))?)?")
+#: A designator whose sub-item path glues a number straight after a letter (`SR12a2`, `GR22d2.a`): `cite.render_path`
+#: writes a `.` before every level after the first (`SR12a.2`), so this spelling is not canonical (kb/Work PB6035 (d)).
+GLUED_NUMBER = re.compile(rf"(?P<base>(?:{'|'.join(RULE_KINDS)})(?:L\d+\.)?\d+)(?P<path>[a-z]\d.*)\Z")
+#: What, right after a spaced path or a bare rule label, makes the spelling a LIST rather than one designator: another
+#: label of the same shape (`a) b)`, `37) 39)`) or a range or conjunction of them (`a)/c)`, `a)-c)`, `3) and 5)`).
+_LISTED = re.compile(r"(?: (?:and|or|to|through) |\s?[/,–-]\s?| )\(?(?:[a-z]|\d{1,2})\)"
+                     r"|,? (?:and|or|to|through) \d|\s?[/–-]\s?\d|, \d{1,2}(?:[,;)]| (?:and|or)\b)")
+#: A rule or list item named in words, or by a bare printed label, after a citation that names no rule: `rule 2`,
+#: `rules 3`, `<x> phrase rule 1`, `item 1`, `item (1)`, a bare `1)`; or the abbreviation `r<n>` with its glued
+#: sub-item path (`r3d`, `r4b.2`: kb/Work PB4976's `§2023:11.9.11.2 r3d`, some 3,300 sites the audit did not read). (citation-audit: example)
+LOOSE_RULE = re.compile(r" (?:items? \(?(?P<item>\d+)\)?|(?:[A-Za-z-]+ phrase )?rules? (?P<word>\d+)|(?P<label>\d{1,2})\)"
+                        r"|r(?P<abbr>\d+)(?P<abbrpath>(?:\.?(?:[a-z]|\d+))*))(?![\w.])")
+#: An item designator (ITEM_DESIGNATOR), its parts named.
+_ITEM = re.compile(ITEM_DESIGNATOR)
+
+
+@dataclasses.dataclass(frozen=True)
+class Loose:
+    """A designator in no form `scan` reads, written after the citation `cited`: the text it spans (`written`, the
+    citation included, ending at `end`), the rule ordinal it names when it names one by number (`rule 2`, a bare `2)`),
+    and the sub-item path it writes spaced (`b) 2)` -> ('b', '2'))."""
+    cited: Citation
+    written: str
+    end: int
+    ordinal: int | None
+    path: tuple[str, ...]
+    #: A list of designators follows (`a) b)`, `a)/c)`, `37) 39)`): one canonical form cannot say it (`_LISTED`).
+    listed: bool = False
+    #: The ordinal names a list ITEM (`item (3)`, `items 9`), never a rule (`rule 3`): `cite.item_designator` says
+    #: what designates it.
+    item: bool = False
+
+    def glued(self, designator: str) -> str:
+        """The canonical citation: `designator` (the citation's own rule, or the one the ordinal names) with the path glued."""
+        tail = ("." if self.path and self.path[0].isdigit() else "") + ".".join(self.path)
+        return render(dataclasses.replace(self.cited, rule=designator + tail))
+
+
+def loose_designator(text: str, c: Citation) -> Loose | None:
+    """The designator in no form `scan` reads that follows the citation `c` found in `text`, else None: a spaced sub-item
+    path after a numbered rule or an item (`GR3 c) 2)`, glued `GR3c.2`; `item 3 c)`, glued `item 3c`), or, after a
+    citation that names no rule, a rule named in words or by its bare printed label (`rule 2`, `2)`, then any spaced
+    path) or a list item in a spelling the grammar does not read (`item (3)`, `items 9 and 10`). Which kind of rule an
+    ordinal is, is the rule catalog's to say (`cite.designator_of`), and what designates an item `cite.item_designator`."""
+    if c.error or c.bare or c.edition is None:
+        return None
+    if c.rule:
+        if (g := GLUED_NUMBER.match(c.rule)) is not None:
+            return Loose(dataclasses.replace(c, rule=g["base"]), text[c.start:c.end], c.end, None,
+                         tuple(re.findall(r"[a-z]|\d+", g["path"])))
+        if (NUMBERED_RULE.match(c.rule) or _ITEM.match(c.rule)) and (m := SPACED_PATH.match(text, c.end)):
+            return Loose(c, text[c.start:m.end()], m.end(), None, tuple(re.findall(r"[a-z]|\d+", m.group(0))),
+                         _LISTED.match(text, m.end()) is not None)
+        return None
+    if (m := LOOSE_RULE.match(text, c.end)) is None:
+        return None
+    end, path = m.end(), tuple(re.findall(r"[a-z]|\d+", m["abbrpath"] or ""))
+    if not path and (p := SPACED_PATH.match(text, end)):
+        end, path = p.end(), tuple(re.findall(r"[a-z]|\d+", p.group(0)))
+    ordinal = int(m["item"] or m["word"] or m["label"] or m["abbr"])
+    plural = re.match(r" (?:items|(?:[A-Za-z-]+ phrase )?rules) ", text[c.end:]) is not None  # `rules 3 and 5`: several
+    return Loose(c, text[c.start:end], end, ordinal, path, plural or _LISTED.match(text, end) is not None,
+                 m["item"] is not None)
+
+
 #: A WHOLE citation, as `cite.py --check` takes it.
 _WHOLE = re.compile(r"§(?P<edition>\d{4}):(?P<locator>\S+?)(?: (?P<rule>.+))?")
 #: A clause number written without its edition (`§14.9.8`, `14.9.8 GR1`): `parse` refuses it, naming the edition form.
@@ -170,7 +282,8 @@ def _rule(raw: str | None) -> str | None:
     raw = raw.strip()
     if not _RULE.match(raw):
         raise CitationError(f"{raw!r} is not a rule designator: write SR n, GR n, AR n or RV n (its sub-item path "
-                            "glued: GR6d.2), Format n or Table n")
+                            "glued: GR6d.2), Format n, Table n, a unit of unnumbered text: p<n>, Table <t> row <r>, or a list "
+                            "item: item <n>, item L<m>.<n> (its sub-item path glued: item 3c)")
     return (SUBLIST_RULE.sub(r"\1L\2.\3", raw, count=1) if SUBLIST_RULE.match(raw)
             else NUMBERED_RULE.sub(r"\1\2", raw, count=1))
 
@@ -237,6 +350,28 @@ def scan(text: str, bare: bool = False) -> Iterator[Citation]:
             yield c
 
 
+#: What may stand between two designators of ONE chain (`GR4/GR6/GR9`, `GR3, GR5`, `SR1 and SR2`) and the next designator,
+#: which must name its kind: a bare number after a comma (`GR6, 2 of them`) is prose.
+_CHAIN = re.compile(r"\s*(?:[/,;&–—-]|\band\b|\bor\b)\s*(?P<rule>(?:SR|GR|AR|RV) ?\d{1,3}(?:[a-z](?![a-z]))?)(?!\d|\.\d)")
+
+
+def chain(text: str, c: Citation) -> Iterator[Citation]:
+    """The citations a rule chain after `c` writes in the one breath: `§2023:14.9.25.4 GR6/GR7` cites GR6 and (of the
+    same clause) GR7. `scan` reads the first designator; a later one of the SAME kind is a citation of the same clause,
+    and a citation audit that read only the first left every other number of a chain unchecked (kb/Work PB5318: the
+    ordinal family that read them was retired once `cite.resolve` became the one reader). A designator of ANOTHER kind
+    (`SR17 / GR3`) lives in another subclause of the statement, so it is not attributed to this clause."""
+    if c.error or c.bare or c.edition is None or not c.rule or (kind := NUMBERED_RULE.match(c.rule)) is None:
+        return
+    at = c.end
+    while (m := _CHAIN.match(text, at)) is not None:
+        rule = _rule(m["rule"])
+        if rule is None or not rule.startswith(kind[1]):
+            return
+        yield Citation(c.edition, c.locator, rule, m.start("rule"), m.end("rule"))
+        at = m.end()
+
+
 #: The mark of a citation of the 2023 standard, just left of its clause number. The 2023-only checks (the rule-ordinal
 #: family, a dossier's clause search) embed it.
 MARK_2023 = r"§2023:"
@@ -291,6 +426,13 @@ SECTIONS_85 = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"
 
 #: An amendment is printed inside the 1985 transcription, so its token is read from that file.
 SOURCE_EDITION = {1989: 1985, 1993: 1985}
+
+
+def printed_with(edition: int) -> tuple[int, ...]:
+    """The edition tokens whose text `edition`'s transcription prints: the edition, then each amendment printed after it
+    (1985 -> 1985, 1989, 1993). `cite.py --find` searches them all, each hit cited by its own token (kb/Work PB5059)."""
+    source = SOURCE_EDITION.get(edition, edition)
+    return (source, *sorted(e for e, s in SOURCE_EDITION.items() if s == source))
 
 
 def transcription(edition: int, repo: pathlib.Path = spec_pdf.REPO) -> pathlib.Path | None:
@@ -348,6 +490,11 @@ def regions_1985(lines: list[str], start: int = 0, end: int | None = None, secti
             if owner:
                 out.append((owner, "", owner_start, i))
             owner, para = None, None
+            if i > start:
+                # ⛔ THE STANDARD ENDS AT THE FIRST AMENDMENT (kb/Work PB5059). Each amendment's lines are its own
+                # edition's (`amendment_regions`, cited `§1989:` and `§1993:`), so the 1985 universe holds none of its
+                # folios: `§1985:p.B-16` named Amendment 2's page and validated. An amendment opens at `start` itself. (citation-audit: example)
+                return out
             continue
         head = SECTION_85.match(line) or APPENDIX_85.match(line)
         if head is not None:
@@ -412,6 +559,19 @@ def universe(edition: int, repo: pathlib.Path = spec_pdf.REPO) -> frozenset[str]
     """Every locator `validate` accepts for `edition`, or None while the edition is parsed only."""
     loaded = _loaded(edition, repo)
     return None if loaded is None else frozenset(r[0] for r in loaded[1])
+
+
+@functools.lru_cache(maxsize=None)
+def page_texts(edition: int, repo: pathlib.Path = spec_pdf.REPO) -> dict[str, tuple[str, ...]]:
+    """The text of every printed page `edition`'s transcription keeps as a region (`p.VI-13`: the 1985 folios), by
+    locator, one text per region; empty for an edition cited by clause. The dispositions audit reads it to resolve a
+    1985 pointer ("See page VI-13, The SPECIAL-NAMES Paragraph.") to what that page prints (kb/Work PB5998)."""
+    loaded = _loaded(edition, repo)
+    out: dict[str, list[str]] = {}
+    for locator, _title, start, end in (loaded[1] if loaded else ()):
+        if locator.startswith("p."):
+            out.setdefault(locator, []).append("\n".join(loaded[0][start:end]))
+    return {k: tuple(v) for k, v in out.items()}
 
 
 def validate(c: Citation, repo: pathlib.Path = spec_pdf.REPO) -> str | None:
@@ -586,6 +746,8 @@ the planted appendix sentence
 ## 8. INTRINSIC FUNCTION FACILITY
 
 the planted addendum sentence
+
+A-1
 """
 
 
@@ -622,6 +784,8 @@ def self_test() -> int:
             ("1985 printed page that does not exist is refused", bad("§1985:p.VI-21", planted) is not None),
             ("an amendment's part heading ends the 1985 sections: its addendum paragraph is no paragraph of Section XVIII",
              bad("§1985:XVIII.1", planted) is None and bad("§1985:XVIII.8", planted) is not None),
+            ("the 1985 universe ends at the first amendment: an amendment's folio is no 1985 page (kb/Work PB5059)",
+             bad("§1985:p.A-1", planted) is not None and bad("§1989:p.A-1", planted) is None),  # citation-audit: example
             ("2002 validates against its transcription once it exists",
              bad("§2002:14.8.4 SR2", planted) is None),  # citation-audit: example
             ("2002 phantom refused once its transcription exists", bad("§2002:14.8.5", planted) is not None),
@@ -635,6 +799,30 @@ def self_test() -> int:
         ("parses a glued rule path", parse("§2023:14.9.25.4 GR6d.2").rule == "GR6d.2"),
         ("parses Format n and Table n", parse("§2023:14.9.39 Format 4").rule == "Format 4"
          and parse("§2023:14.5.1 Table 12").rule == "Table 12"),
+        # kb/Work PB5449 item 4: a list item, of a later list, with its glued sub-item path; scanned in prose, its
+        # path stops at a word, and a spelling outside the grammar is a loose designator naming the item.
+        ("parses the item designator, its later list and its glued path",
+         parse("§1985:C.2 item 48").rule == "item 48" and parse("§1985:III.2 item L4.3").rule == "item L4.3"  # citation-audit: example
+         and parse("§1985:VIII.1.3.4 item L2.3c").rule == "item L2.3c" and parse("§2023:8.8 item 4d.2").rule == "item 4d.2"  # citation-audit: example
+         and raises("§1985:C.2 item", "not a rule designator") and raises("§1985:C.2 item (48)", "not a rule designator")),  # citation-audit: example
+        ("scans an item designator and stops at the next word",
+         [(c.locator, c.rule) for c in scan("see §1985:C.2 item 48 says, and §1985:B.2.2 item 45).")]
+         == [("C.2", "item 48"), ("B.2.2", "item 45")]),
+        ("an item in a spelling the grammar does not read is loose, naming the item (and a list of them is listed)",
+         (lz := loose_designator(t := "under §1985:VIII.1.3.4 item (3) c) here", next(scan(t)))) is not None  # citation-audit: example
+         and lz.item and lz.ordinal == 3 and lz.path == ("c",) and not lz.listed
+         and (lp := loose_designator(t2 := "§1985:C.2 items 60 and 61", next(scan(t2)))) is not None and lp.listed  # citation-audit: example
+         and (ls := loose_designator(t3 := "§1985:C.2 item 48 b) x", next(scan(t3)))) is not None and ls.path == ("b",)),  # citation-audit: example
+        # kb/Work PB6035 (a), (d): a spaced path's later level written without its space is still read, and a glued
+        # number straight after a letter is loose, its path the levels it names
+        ("a path level written without its space is read whole, and a number glued to a letter is loose",
+         (la := loose_designator(t4 := "(ISO §2023:14.9.39.3 SR12 a)2.)", next(scan(t4)))) is not None  # citation-audit: example
+         and la.path == ("a", "2") and la.glued("SR12") == "§2023:14.9.39.3 SR12a.2"
+         and (lb := loose_designator(t5 := "§2023:13.18.60.4 GR22 d)2.a. x", next(scan(t5)))) is not None  # citation-audit: example
+         and lb.path == ("d", "2", "a")
+         and (lg := loose_designator(t6 := "(§2023:14.9.39.3 SR12a2.)", next(scan(t6)))) is not None  # citation-audit: example
+         and lg.path == ("a", "2") and lg.glued(lg.cited.rule) == "§2023:14.9.39.3 SR12a.2"
+         and loose_designator(t7 := "(§2023:14.9.39.3 SR12a.2)", next(scan(t7))) is None),
         ("a restarted list's rule names its list, and GR L2.1 canonicalizes to GRL2.1 (kb/Work PB4969)",
          parse("§1985:IV.4.4.2 GRL2.1").rule == "GRL2.1" and render(parse("§1985:IV.4.4.2 GR L2.1")) == "§1985:IV.4.4.2 GRL2.1"
          and rule_designator("GR", 1) == "GR1" and rule_designator("SR", 3, 2) == "SRL2.3"
@@ -660,6 +848,9 @@ def self_test() -> int:
         ("a planted amendment is cut at the next one and owns only its own pages and section",
          _planted_amendments()),
         ("1985 against the real transcription", bad("§1985:VI.5.3.2") is None and bad("§1985:p.VI-20") is None),
+        ("the real 1985 universe holds no amendment folio, each amendment's own does (kb/Work PB5059)",
+         bad("§1985:p.B-16") is not None and bad("§1985:p.A-20") is not None  # citation-audit: example
+         and not any(loc.startswith(("p.A-", "p.B-")) for loc in universe(1985) or ())),
         *_real_1985_heads(),
         ("parses an argument rule and a returned-value rule, the catalogs' AR and RV (kb/Work PB4886)",
          parse("§2023:15.10.3 AR1").rule == "AR1" and parse("§1989:A.2.5.4 RV1").rule == "RV1"
@@ -691,6 +882,9 @@ def self_test() -> int:
          list(scan('$"(ISO §2023:{Clause} SR{rule})"')) == []),
         ("scan reads a regex group (§2023:(...)) as no citation", list(scan(r'@"ISO §2023:(\d+(?:\.\d+)+)"')) == []),
         ("scan keeps the full stop out of a rule", [c.rule for c in scan("as §2023:14.9.8.4 GR1.")] == ["GR1"]),
+        ("chain reads each later designator of the same kind a rule chain writes, and no bare number or other kind",
+         [c.rule for t in ("§2023:14.9.25.4 GR6/GR8b, GR9 and GR10.", "§2023:14.9.39.3 SR17 / GR3", "§2023:14.9.25.4 GR6, 2 of them")  # citation-audit: example
+          for c0 in scan(t) for c in chain(t, c0)] == ["GR8b", "GR9", "GR10"]),
         ("clause_pattern does not match a longer clause",
          re.search(clause_pattern("14.9.2"), "§2023:14.9.27") is None
          and re.search(clause_pattern("14.9.2"), "§2023:14.9.2.4 GR1") is not None),
@@ -727,6 +921,8 @@ def self_test() -> int:
         ("the example marker is read on its own line only",
          example(f"x = '§14.9.24'  # {EXAMPLE_MARKER}") and not example("x = '§14.9.24'")),  # citation-audit: example
         ("other_edition names the edition", other_edition("COBOL-85 ") == 1985 and other_edition("ISO 1989:2002 ") == 2002),
+        ("the vectors shared with the C# reader (ListingCitation.Scan; DESIGN-listing.md section 7.3) read as written",
+         _shared_vectors_hold()),
     ]
     for name, ok in cases:
         print(f"{'PASS' if ok else 'FAIL'}  {name}")
@@ -785,6 +981,25 @@ def _bare_in(line: str, prev: str = "") -> bool:
     without its edition."""
     c = next(c for c in scan(line, bare=True) if c.bare)
     return bare_standard(line, c, known=universe(2023), prev=prev)
+
+
+#: The vectors this module's `scan` and the listing's C# reader (`WiseOwl.Cobol.Listing.ListingCitation.Scan`) share: each text's
+#: well-formed citations, written by hand (DESIGN-listing.md section 7.3). `ListingCitationTests` holds the C# reader to them.
+SHARED_VECTORS = spec_pdf.REPO / "tests" / "WiseOwl.Cobol.Tests.Unit" / "Listing" / "citation-vectors.json"
+
+
+def _shared_vectors_hold() -> bool:
+    """Every shared vector's citations are what `scan` reads of its text, a bare or malformed one being none."""
+    import json
+    vectors = json.loads(SHARED_VECTORS.read_text(encoding="utf-8"))["vectors"]
+    ok = bool(vectors)
+    for v in vectors:
+        read = [{"edition": c.edition, "locator": c.locator, "rule": c.rule}
+                for c in scan(v["text"]) if c.error is None and not c.bare]
+        if read != v["citations"]:
+            print(f"  vector {v['text']!r}: scan read {read}, the vector says {v['citations']}")
+            ok = False
+    return ok
 
 
 def _planted_amendments() -> bool:

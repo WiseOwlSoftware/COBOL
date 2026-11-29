@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -28,10 +30,10 @@ public sealed class DiagnosticPositionTests : IDisposable
     /// <c>--copy</c> search path, as a user names theirs: the default COBOL library is the working directory plus the
     /// --copy directories, never the source file's own (docs/CONFORMANCE.md DOC-A.1-40, kb/Work PB1355).</summary>
     private (bool Ok, List<string> Lines) Compile(string mainName, int edition = 2023, bool checkOnly = true,
-        string? nist = null, InitialReferenceFormat format = InitialReferenceFormat.Auto)
+        string? nist = null, InitialReferenceFormat format = TestSourceFormat.Inline)
     {
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-            Path.Combine(_dir, mainName), Path.Combine(_dir, "out.dll"), NistTestName: nist, DialectLevel: edition,
+            Path.Combine(_dir, mainName), EditionInfo.Of(edition), Path.Combine(_dir, "out.dll"), NistTestName: nist,
             CheckOnly: checkOnly, CopyPaths: [_dir], SourceFormat: format));
         return (r.Success, [.. r.Errors, .. r.Warnings]);
     }
@@ -85,7 +87,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(lines, d => d.Contains("pb4383a.cob(10,16): error COBOL1639") && d.Contains("'Q-ONE'"));
         Assert.Contains(lines, d => d.Contains("pb4383a.cob(10,22): error COBOL1639") && d.Contains("'Q-TWO'"));
         Assert.DoesNotContain(lines, d => d.Contains("pb4383a.cob(9,"));
-        // DISPLAY of an index-name operand (the §2023:13.18.38.3 r7 screen, COBOL1637) on the continuation line: the operand's position.
+        // DISPLAY of an index-name operand (the §2023:13.18.38.3 SR7 screen, COBOL1637) on the continuation line: the operand's position.
         Write("pb4383b.cob", DataHead + "           DISPLAY W\n               IX.\n           STOP RUN.\n");
         (ok, lines) = Compile("pb4383b.cob");
         Assert.False(ok);
@@ -107,17 +109,17 @@ public sealed class DiagnosticPositionTests : IDisposable
     }
 
     /// <summary>kb/Work PB4406 (the post-resolution half of PB4383): the screens that run AFTER a reference resolved — the
-    /// expression mapping's (§2023:13.18.38.3 r7 index-name, §2023:8.8.1.1 class, LINAGE-COUNTER, a keyword-omitted function), the
+    /// expression mapping's (§2023:13.18.38.3 SR7 index-name, §2023:8.8.1.1 class, LINAGE-COUNTER, a keyword-omitted function), the
     /// receiving chokepoint's bars, the arithmetic resultant's category (§2023:14.9.2.3 …) and a literal's refusal — name the
     /// OPERAND'S own line and column. The statement is on line 12 of the program below, its continuation on line 13.</summary>
     [Theory]
-    [InlineData("           COMPUTE N = 1\n               + IX.", 13, 18, "COBOL1637")]    // §2023:13.18.38.3 r7: index-name inside an arithmetic expression
+    [InlineData("           COMPUTE N = 1\n               + IX.", 13, 18, "COBOL1637")]    // §2023:13.18.38.3 SR7: index-name inside an arithmetic expression
     [InlineData("           COMPUTE N = 1\n               + W.", 13, 18, "COBOL0844")]     // §2023:8.8.1.1: alphanumeric item
     [InlineData("           COMPUTE N = 1\n               + G.", 13, 18, "COBOL0844")]     // §2023:8.8.1.1: group item
     [InlineData("           COMPUTE N = 1\n               + IDX.", 13, 18, "COBOL0844")]   // §2023:13.18.60.3 SR10: index data item
     [InlineData("           COMPUTE N = 1\n               + UPPER-CASE(\"B\").", 13, 18, "COBOL1543")]   // §2023:8.4.3.2.3: undeclared keyword-omitted function
     [InlineData("           COMPUTE N = 1\n               + LINAGE-COUNTER.", 13, 18, "COBOL5997")]      // §2023:8.4.3.14: no LINAGE clause
-    [InlineData("           COMPUTE N = 1\n               + 1.0E+9000.", 13, 18, "COBOL1661")]          // §2023:8.3.3.3.3 r3: exponent range
+    [InlineData("           COMPUTE N = 1\n               + 1.0E+9000.", 13, 18, "COBOL1661")]          // §2023:8.3.3.3.3 SR3: exponent range
     [InlineData("           ADD 1 TO N\n               W.", 13, 16, "COBOL1675")]            // §2023:14.9.2.3: resultant category
     [InlineData("           ADD 1 TO N\n               NE.", 13, 16, "COBOL1675")]           // §2023:14.9.2.3: numeric-edited barred in place
     [InlineData("           ADD 1 TO N\n               G.", 13, 16, "COBOL1675")]            // group resultant
@@ -170,7 +172,7 @@ public sealed class DiagnosticPositionTests : IDisposable
     /// <summary>kb/Work PB4485 (review R1-1): EVERY report <c>NameResolution.ResolveIndexName</c> makes about a written
     /// index-name reference stands at that word, not only the edition gate — the ISO §2023:8.4.2.2.3 SR6 "not defined"
     /// (the qualifier names no table declaring the index-name), the SR1 ambiguity (two tables declare the same index-name,
-    /// the bare reference names neither), and the §2023:13.7.3 SR4 e) refusal of a linkage table's index-name. Default
+    /// the bare reference names neither), and the §2023:13.7.3 SR4e refusal of a linkage table's index-name. Default
     /// edition, so the 2002 gate is silent and the position under test is the resolution diagnostic's own. The statement
     /// under test starts on line 13 at column 12, so a report at (13,12) is the statement's position.</summary>
     [Theory]
@@ -191,7 +193,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.Contains("pb4485r.cob(13,12): error COBOL1639"));   // the statement first token
     }
 
-    [Fact] // kb/Work PB4485 (review R1-1): the §2023:13.7.3 SR4 e) refusal of a linkage table's index-name stands at the word
+    [Fact] // kb/Work PB4485 (review R1-1): the §2023:13.7.3 SR4e refusal of a linkage table's index-name stands at the word
     public void LinkageIndexNameRefusal_NamesTheWordNotTheStatement()
     {
         Write("pb4485l.cob",
@@ -215,7 +217,7 @@ public sealed class DiagnosticPositionTests : IDisposable
             Write(name, Head + $"       01 V PIC X{pictureTail} VALUE \"A\"B.\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
             var (ok, lines) = Compile(name);
             Assert.False(ok);
-            string d = Assert.Single(lines, l => l.Contains("COBOL2633"));   // §2023:8.3.5 5): anchored on the literal
+            string d = Assert.Single(lines, l => l.Contains("COBOL2633"));   // §2023:8.3.5 SR5: anchored on the literal
             return d[d.IndexOf($"{name}(", StringComparison.Ordinal)..d.IndexOf(')')];
         }
         Assert.Equal(At("s.cob", " ").Replace("s.cob", ""), At("c.cob", ",").Replace("c.cob", ""));
@@ -280,7 +282,7 @@ public sealed class DiagnosticPositionTests : IDisposable
             + "       PROCEDURE DIVISION.\n"                                              // line 8
             + "           MOVE UNDEF TO W.\n"                                             // line 9
             + "           STOP RUN.\n");
-        var (ok, lines) = Compile("f.cob");
+        var (ok, lines) = Compile("f.cob", format: InitialReferenceFormat.Fixed);   // a continuation line is a fixed-form rule
         Assert.False(ok);
         AssertPositioned(lines, "f.cob", 9, "error COBOL1639");
     }
@@ -298,7 +300,7 @@ public sealed class DiagnosticPositionTests : IDisposable
     public void ArchiveMarker_OutsideNist_IsDiagnosedAtItsOwnLine()
     {
         Write("m.cob", "*HEADER,COBOL,PB82N\n" + Head + "       PROCEDURE DIVISION.\n           STOP RUN.\n");
-        var (ok, lines) = Compile("m.cob", format: InitialReferenceFormat.Fixed);   // the standard default (§2023:7.3.24.3 2))
+        var (ok, lines) = Compile("m.cob", format: InitialReferenceFormat.Fixed);   // the standard default (§2023:7.3.24.3 GR2)
         Assert.False(ok);
         AssertPositioned(lines, "m.cob", 1, "error COBOL2616");
     }
@@ -311,13 +313,13 @@ public sealed class DiagnosticPositionTests : IDisposable
     /// report `(5,9)` for a word written at column 16.</summary>
     [Theory]
     // a plain fixed-form line: the parse error at the '.' written in column 21
-    [InlineData("plain", "       PROCEDURE DIVISION.\n           MOVE 1 TO.\n           STOP RUN.\n", "plain.cob(7,21)", "COBOL0001")]
+    [InlineData("plain", "       PROCEDURE DIVISION.\n           MOVE 1 TO.\n           STOP RUN.\n", "plain.cob(7,21)", "COBOL5506")]
     // the binder's operand cursor on a plain fixed-form line: the undefined UNDEF at column 20 (DISPLAY is at 12; kb/Work PB4383)
     [InlineData("cursor", "       PROCEDURE DIVISION.\n           DISPLAY UNDEF.\n           STOP RUN.\n", "cursor.cob(7,20)", "COBOL1639")]
     // a fixed continuation FRAGMENT: the '.' is on the continuation line, at its own line and column
-    [InlineData("contin", "       PROCEDURE DIVISION.\n           MOVE \"ABC\n      -    \"DEF\" TO.\n           STOP RUN.\n", "contin.cob(8,20)", "COBOL0001")]
+    [InlineData("contin", "       PROCEDURE DIVISION.\n           MOVE \"ABC\n      -    \"DEF\" TO.\n           STOP RUN.\n", "contin.cob(8,20)", "COBOL5506")]
     // a TAB in the program text counts ONE column, as in the editor (the tab expanded to positions 18-24)
-    [InlineData("tabbed", "       PROCEDURE DIVISION.\n           MOVE 1\tTO.\n           STOP RUN.\n", "tabbed.cob(7,21)", "COBOL0001")]
+    [InlineData("tabbed", "       PROCEDURE DIVISION.\n           MOVE 1\tTO.\n           STOP RUN.\n", "tabbed.cob(7,21)", "COBOL5506")]
     // after a >>SOURCE FORMAT FREE switch the line is read whole: UNDEF at column 12 (DISPLAY is at 4)
     [InlineData("switch", "       >>SOURCE FORMAT FREE\nPROCEDURE DIVISION.\n   DISPLAY UNDEF.\n   STOP RUN.\n", "switch.cob(8,12)", "COBOL1639")]
     public void FixedForm_DiagnosticNamesThePhysicalColumn(string name, string tail, string position, string code)
@@ -329,6 +331,23 @@ public sealed class DiagnosticPositionTests : IDisposable
             $"expected '{position}: error {code}'; got:\n" + string.Join("\n", lines));
     }
 
+    /// <summary>⛔ kb/Work PB6113 (review R1-1) — the period-where-an-operand-is-due sentence cites the rule it states: a
+    /// bracketed portion of a general format may be omitted (§2023:5.2.6.2), and only names the clause, with no gloss, true of every format whether or not its
+    /// operand is in braces (`MOVE CORRESPONDING G1 TO.` has identifier-4 unbraced); it quotes no brace rule.</summary>
+    [Theory]
+    [InlineData("MOVE 1 TO.")]
+    [InlineData("MOVE CORRESPONDING G1 TO.")]
+    public void PeriodWhereAnOperandIsDue_CitesTheBracketRule_NotABraceRule(string statement)
+    {
+        Write("cite.cob", Head + "       PROCEDURE DIVISION.\n           " + statement + "\n           STOP RUN.\n");
+        var (ok, lines) = Compile("cite.cob", format: InitialReferenceFormat.Fixed);
+        Assert.False(ok);
+        var line = Assert.Single(lines, d => d.Contains("error COBOL5506"));
+        Assert.Contains("§2023:5.2.6.2", line.Replace("ISO ", ""));
+        Assert.DoesNotContain("within braces", line);
+        Assert.DoesNotContain("only a portion", line);   // R3-1: no gloss the clause does not carry
+    }
+
     [Fact] // kb/Work PB1688 / PB1801 — the copybook arm and the REPLACE arm keep the physical column
     public void FixedForm_CopybookAndReplacedText_NameThePhysicalColumn()
     {
@@ -336,13 +355,13 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("k7.cob", Head + "       PROCEDURE DIVISION.\n           COPY \"cols.cpy\".\n           STOP RUN.\n");
         var (ok, lines) = Compile("k7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("cols.cpy(2,25): error COBOL0001"));
+        Assert.Contains(lines, d => d.Contains("cols.cpy(2,25): error COBOL5506"));
         // REPLACE substitutes a SHORTER text before the error on the same line: the '.' keeps the column it was written in
         Write("r7.cob", Head + "       REPLACE ==LONG-REPLACED-OPERAND== BY ==1==.\n       PROCEDURE DIVISION.\n"
             + "           MOVE LONG-REPLACED-OPERAND TO.\n           STOP RUN.\n");
         (ok, lines) = Compile("r7.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("r7.cob(8,41): error COBOL0001"));
+        Assert.Contains(lines, d => d.Contains("r7.cob(8,41): error COBOL5506"));
     }
 
     /// <summary>⛔ kb/Work PB2986 — the --nist CCVS placeholder substitution is a MAPPED stage: a placeholder and its
@@ -385,11 +404,11 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.DoesNotContain(lines, d => d.Contains("COBOL0900"));
     }
 
-    /// <summary>Two supplementary-plane letters (Annex B extended letters, ISO §2023:8.1.3.2 4)): four UTF-16 units, two
+    /// <summary>Two supplementary-plane letters (Annex B extended letters, ISO §2023:8.1.3.2 GR4): four UTF-16 units, two
     /// character positions.</summary>
     private const string Wide = "\U0001000D\U0001000E";
 
-    /// <summary>⛔ kb/Work PB2983 — ONE column unit for every diagnostic: the CHARACTER POSITION (ISO §2023:6.1 1) a), §2023:6.3.1).
+    /// <summary>⛔ kb/Work PB2983 — ONE column unit for every diagnostic: the CHARACTER POSITION (ISO §2023:6.1 GR1a, §2023:6.3.1).
     /// The parser counts UTF-16 units and the reference-format gates counted positions, so on a line holding a
     /// supplementary-plane character a parser diagnostic named a column two to the right of the gate's for the same place.
     /// Each producer arm of the source map is pinned: a plain fixed-form line, a line that also holds a TAB, a continuation
@@ -430,7 +449,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("scont.cob", Head + $"       PROCEDURE DIVISION.\n           MOVE \"A\n      -    \"{Wide}B\" TO.\n           STOP RUN.\n");
         var (ok, lines) = Compile("scont.cob", format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("scont.cob(8,20): error COBOL0001"));
+        Assert.Contains(lines, d => d.Contains("scont.cob(8,20): error COBOL5506"));
     }
 
     [Fact] // free form reads the whole line: the '.' is at position 18 after the two letters
@@ -439,7 +458,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("sfree.cob", $"IDENTIFICATION DIVISION.\nPROGRAM-ID. PB2983F.\nPROCEDURE DIVISION.\n    MOVE \"{Wide}B\" TO.\n    STOP RUN.\n");
         var (ok, lines) = Compile("sfree.cob", format: InitialReferenceFormat.Free);
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("sfree.cob(4,18): error COBOL0001"));
+        Assert.Contains(lines, d => d.Contains("sfree.cob(4,18): error COBOL5506"));
     }
 
     [Fact] // a copybook's text is read by the same walker: ZZZ stands in position 24 of the copybook's line
@@ -452,8 +471,8 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.Contains(lines, d => d.Contains("sup.cpy(1,24): error COBOL1941"));
     }
 
-    /// <summary>⛔ kb/Work PB3031 — text a stage WRITES is counted in character positions too (ISO §2023:6.1 1) a), §2023:6.3.1): a
-    /// REPLACE replacement (§2023:7.2.4.4 2)) and COPY ... REPLACING text (§2023:7.2.3.4 8)) holding supplementary-plane letters is
+    /// <summary>⛔ kb/Work PB3031 — text a stage WRITES is counted in character positions too (ISO §2023:6.1 GR1a, §2023:6.3.1): a
+    /// REPLACE replacement (§2023:7.2.4.4 GR2) and COPY ... REPLACING text (§2023:7.2.3.4 GR8) holding supplementary-plane letters is
     /// two units per letter, one position per letter, so the parser's error at a word after them names the position the
     /// programmer counts. The replacement ends in a second TO, which the parser rejects: the word "X" stands at position
     /// 17 of its line, the two letters, a blank, TO and a blank fill positions 17-22, and the second TO stands at 23.</summary>
@@ -480,7 +499,7 @@ public sealed class DiagnosticPositionTests : IDisposable
     [Fact]
     public void FixedForm_IndicatorGates_NameColumn7_WhateverTheSequenceAreaHolds()
     {
-        // six supplementary-plane characters in the sequence area; the hyphen indicator continues a NATIONAL literal (§2023:6.3.5 2))
+        // six supplementary-plane characters in the sequence area; the hyphen indicator continues a NATIONAL literal (§2023:6.3.5 SR2)
         string sequence = string.Concat(Enumerable.Repeat("\U0001D400", 6));
         Write("seq.cob", Head + $"       PROCEDURE DIVISION.\n           DISPLAY N\"A\n{sequence}-    \"B\".\n           STOP RUN.\n");
         var (ok, lines) = Compile("seq.cob", format: InitialReferenceFormat.Fixed);
@@ -511,7 +530,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.False(ok);
         Assert.Contains(lines, d => d.Contains("DBG.CPY(2,7): error COBOL3473"));
         Assert.DoesNotContain(lines, d => d.Contains("COBOL0900"));
-        // without the clause the same line is a comment (§2023:6.3.5 2)), the literal is joined and the program is accepted
+        // without the clause the same line is a comment (§2023:6.3.5 SR2), the literal is joined and the program is accepted
         Write("dbgoff.cob", unit(""));
         (ok, lines) = Compile("dbgoff.cob", edition: 85, format: InitialReferenceFormat.Fixed);
         Assert.True(ok, string.Join("\n", lines));
@@ -552,7 +571,7 @@ public sealed class DiagnosticPositionTests : IDisposable
     [Fact] // a diagnostic with no positioned construct stays bare — never a fabricated "line 0"
     public void UnpositionedDiagnostic_HasNoPrefix()
     {
-        var ed = new Binding.EditionContext(2023) { SourceFile = "x.cob" };
+        var ed = new EditionContext(2023) { SourceFile = "x.cob" };
         ed.Error("COBOL0000", "about the unit as a whole");
         Assert.Equal("error COBOL0000: about the unit as a whole", ed.Diagnostics.Single());
     }

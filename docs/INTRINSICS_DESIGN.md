@@ -11,19 +11,19 @@
 > `Unsupported` case (the A.4.9 non-support era) is DELETED with the module's claim at PB64 T6; the `Deferred` enum case remains
 > only as the renderer's never-hit backstop), `BoundIntrinsicCall`,
 > `Binding/Procedure/Verbs/IntrinsicBinder.cs` (P7 Step 12: FUNCTION arguments are REAL parse trees —
-> `functionCall : FUNCTION functionName (LPAREN functionArgList? RPAREN)?`, each argument a §2023:8.4.3.2 SR8 shape
+> `functionCall : FUNCTION functionName (LPAREN functionArgList? RPAREN)?`, each argument a §2023:8.4.3.2.3 SR8 shape
 > bound through the ONE `ExpressionBinder.BindExpr`; the keyword-omitted form binds the `functionArgument` items its
 > reference's parsed `subscriptPart` already holds (`IntrinsicBinder.ArgumentsOf`, kb/Work PB2113); table(ALL) expansion, MAX/MIN resolution, LENGTH
-> fold, the §2023:15.68.3 r3 currency injection), `IntrinsicRenderer` (ONE instance channel — numeric + string; the
+> fold, the §2023:15.68.3 AR3 currency injection), `IntrinsicRenderer` (ONE instance channel — numeric + string; the
 > static twin is deleted; arguments render through the ONE `NumericRenderer`, `ReceiverContext.None` in the
 > string channel), runtime `CobolIntrinsics`/`CobolDate`. The 1989 Intrinsic Function Module (42
 > functions) is fully implemented — all 42 NIST IF programs byte-match. **Two design points worth flagging:**
 > (1) `BoundIntrinsicCall.Args` is `IReadOnlyList<BoundOperand>`, NOT `BoundExpr` — the string-argument
 > functions (NUMVAL, ORD, LOWER-CASE …) take alphanumeric operands the numeric expression tree cannot represent;
 > numeric argument expressions wrap as `BoundComputedOperand`. (2) The node carries a binder-set `Collate` flag
-> for CHAR/ORD under a NON-identity PROGRAM COLLATING SEQUENCE (§2023:15.15.4 r2/§2023:15.70.4) so the backend passes its
+> for CHAR/ORD under a NON-identity PROGRAM COLLATING SEQUENCE (§2023:15.15.4 RV2/§2023:15.70.4) so the backend passes its
 > `__COLLATE` weights only when the field exists (hazard H5) — backend-neutral semantics, not a rendered
-> fragment. WHEN-COMPILED is realized as the spec-correct COMPILE-TIME constant (§2023:15.99.3 r2) baked into the
+> fragment. WHEN-COMPILED is realized as the spec-correct COMPILE-TIME constant (§2023:15.99.3 RV2) baked into the
 > generated source via the injectable `IntrinsicBinder.CompileClock` (D6).
 
 ## Summary
@@ -32,7 +32,7 @@ DESIGN FOR THE WiseOwl COBOL (greenfield COBOL→idiomatic-C#/Roslyn) target. Th
 
 SPINE 1 — INTRINSIC CATALOG (the graded deliverable). Reject porting the legacy `decimal`-typed signatures. Instead build ONE declarative table `IntrinsicCatalog`: name → {ISO §2023:15.2 function-type, result category, arity model (fixed N / optional trailing / variadic), per-arg category, binding = compile-time-fold | runtime-method}. §2023:15.2 gives exactly six types — alphanumeric / boolean / national / numeric / INTEGER / index — and THAT classification IS the return-type column, mapped to the native substrate: integer-function→`long` (`Int128` past 18 digits, e.g. FACTORIAL); floating-point math (SQRT, SIN/COS/TAN/ASIN/ACOS/ATAN, LOG/LOG10/EXP/EXP10, PI, STANDARD-DEVIATION, VARIANCE, ANNUITY, PRESENT-VALUE, RANDOM)→`double`; exact numeric (SUM, MEAN, MEDIAN, MIDRANGE, RANGE, MAX/MIN-numeric, MOD, REM, INTEGER, INTEGER-PART, FRACTION-PART, ABS, SIGN, NUMVAL, NUMVAL-C, NUMVAL-F)→`NumX` (unscaled `long`+scale) so it flows straight into `CobolNum.Store` with the receiver's ROUNDED; alphanumeric/national (UPPER-CASE, LOWER-CASE, REVERSE, TRIM, CONCAT [§2023:15.18, 2023 — CONCATENATE is NOT an ISO function at any edition and is intentionally absent, PHASE-11 Step 7], SUBSTITUTE, CHAR, CHAR-NATIONAL, NATIONAL-OF, DISPLAY-OF, the date-string functions)→`string`; boolean→`bool` (BOOLEAN-OF-INTEGER on the D-B1 '0'/'1' substrate, PHASE-11 Step 2). Runtime home = `WiseOwl.Cobol.Runtime.CobolIntrinsics` (numeric/string/financial/conversion families) + `WiseOwl.Cobol.Runtime.CobolDate` (date/time). Mine the legacy `IntrinsicFunctions.cs` for BEHAVIOR only (NaN/out-of-domain→EC-ARGUMENT-FUNCTION default result; ORD-MAX/ORD-MIN tie = first; date algorithms; NUMVAL parsing), not for types. The catalog is consulted in the BINDER at the function-call operand cell (`IntrinsicBinder`, the `BindPrimary` hook) and at the DISPLAY/MOVE-source/condition-operand binding paths — it is the single source of result-category truth, replacing the legacy ad-hoc `AlphanumericFunctions` HashSet + special-cases. MAX/MIN are category-polymorphic (resolve by arg category at the call site); `table(ALL)` expansion and variadic `params` port from legacy; FUNCTION LENGTH folds at compile time from PIC metadata.
 
-SPINE 2 — SPECIAL-REGISTER REGISTRY (the other graded deliverable). Model every special register as a SYNTHESIZED `DataItem` (with a NumProfile-or-string type, a storage class, read-only/compile-time-fold flags, and a D8 edition-availability window from `docs/VERSION_CHANGE_REFERENCE.md`) registered in `ForestSlice.ByName`, so a register read/store reuses the EXACT SAME `CobolNum`/`CobolString` paths as any data item — zero special-case in the verb emitters. RETURN-CODE/TALLY/SORT-RETURN→static `long`; WHEN-COMPILED→compile-time constant string (timestamp captured at compile, injectable for determinism); LENGTH OF/BYTE-LENGTH→folded `long` byte-size from PIC+USAGE; ADDRESS OF→`ManagedPointer`; LINAGE-COUNTER/LINE-COUNTER/PAGE-COUNTER and XML-*/JSON-* register NAMES are reserved by the registry but attach to their (scope-flagged) subsystems.
+SPINE 2 — SPECIAL-REGISTER REGISTRY (the other graded deliverable). Model every special register as a SYNTHESIZED `DataItem` (with a NumProfile-or-string type, a storage class, read-only/compile-time-fold flags, and a D8 edition-availability window from `docs/VERSION_CHANGE_REFERENCE.md`) registered in `the symbol table's data-name table`, so a register read/store reuses the EXACT SAME `CobolNum`/`CobolString` paths as any data item — zero special-case in the verb emitters. RETURN-CODE/TALLY/SORT-RETURN→static `long`; WHEN-COMPILED→compile-time constant string (timestamp captured at compile, injectable for determinism); LENGTH OF/BYTE-LENGTH→folded `long` byte-size from PIC+USAGE; ADDRESS OF→`ManagedPointer`; LINAGE-COUNTER/LINE-COUNTER/PAGE-COUNTER and XML-*/JSON-* register NAMES are reserved by the registry but attach to their (scope-flagged) subsystems.
 
 SMALLER SURFACES (one approach each, dependency named): figurative constants modeled as a context-materialized sentinel resolved at each use site against the receiver category+width per §2023:8.3.3.6 (ZERO→`0L` or `'0'`-fill; SPACE→space-fill; QUOTE→`'"'`; ALL lit + symbolic-char→repeat-to-width); HIGH/LOW-VALUE on a UTF-16 string = U+00FF/U+0000 (alphanumeric) and U+FFFF/U+0000 (national), which preserves ordinal ordering through `CobolString.Compare` for the corpus (full ALPHABET/CODE-SET fidelity sits on the G6 char↔byte boundary — G6-core is implemented; the custom-ALPHABET/CODE-SET collating tail is still open). INITIALIZE = compile-time tree-walk to per-elementary typed stores (default/VALUE/REPLACING; FILLER skipped). SET = dispatch by target kind (index→long, pointer→ManagedPointer/NULL, switch→bool, cond-name TO TRUE→store the 88's first VALUE) — the 88-level binding (`Condition88`/`BoundSetConditions`) and OCCURS INDEXED BY index fields are bound in DataBinder; only level-66 and the pointer/switch arms remain open. ACCEPT/DISPLAY system sources = a `CobolSystem` runtime with an INJECTABLE clock (DATE/DAY/TIME/DAY-OF-WEEK/YYYYMMDD/YYYYDDD) + console UPON SYSOUT/SYSERR/mnemonic. ALPHABET/CLASS/CURRENCY/DECIMAL-POINT IS COMMA = a SPECIAL-NAMES config object threaded into emit (mostly compile-time). SCREEN SECTION, REPORT WRITER, JSON/XML GENERATE/PARSE are scope-flagged big subsystems — designed only to the seam (reserve their register names, one-paragraph deferral each).
 
@@ -52,7 +52,7 @@ SMALLER SURFACES (one approach each, dependency named): figurative constants mod
 
 The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering all twenty functions (`FollowsArgument1` alone covers ten) — and `IntrinsicResultType.Resolve` is the ONE reader, called from the generic bind path **and from every bespoke one**, and its answer is stored on the node (`BoundIntrinsicCall.ResultType`, asked once when the call is built from its arguments as written) — every later reader reads the node, because `ArgumentOrder.Window.Settle` swaps a frozen argument for its compiler temporary (§2023:8.4.3.2.4 GR2) and a type re-resolved from the swapped arguments differed from the call as written (kb/Work PB4036; `ArgumentOrderDriftTests` refuses a re-resolving reader). That last clause is load-bearing: TRIM and SUBSTITUTE parse phrase keywords and build their own bound node, so a correct catalog row left them wrong until their construction sites read the rule too — the two-arm dispatch in its silent form, with the fix present and every test green.
 
-**The resolved type is also the function's §2023:14.9.25.3 Table-16 ROW as a MOVE sender (kb/Work PB73, adjudicated 2026-08-18).** §2023:15.2 item 5 gives an INTEGER function "no digits to the right of the decimal point" and item 4 gives a NUMERIC function only "an operational sign"; §2023:8.4.3.2.3 SR11 says a numeric function is never an integer operand "even though a particular reference … might yield an integer value". So `MoveBinder` builds the intrinsic sender's `Table16Operand` with `IsNonInteger = ResultCategory is Numeric && !IntrinsicResultType.IsIntegerOperand(call)` — the ONE integer classifier, resolved per call, so `MAX(3 -14 8)` is the Integer row and `MAX(1.5 2)` the Noninteger one — and Table 16 refuses a NUMERIC function into an alphanumeric / national / boolean / alphabetic receiver (COBOL0819) exactly as it refuses a noninteger literal or item. `--permissive` keeps the earlier admission with a warning (the CONFORMANCE.md item-92 text form). Before this the computed-sender arm carried `IsNonInteger: false` for every function, an under-rejection.
+**The resolved type is also the function's §2023:14.9.25.3 Table-16 ROW as a MOVE sender (kb/Work PB73, adjudicated 2026-08-18).** §2023:15.2 GR5 gives an INTEGER function "no digits to the right of the decimal point" and item 4 gives a NUMERIC function only "an operational sign"; §2023:8.4.3.2.3 SR11 says a numeric function is never an integer operand "even though a particular reference … might yield an integer value". So `MoveBinder` builds the intrinsic sender's `Table16Operand` with `IsNonInteger = ResultCategory is Numeric && !IntrinsicResultType.IsIntegerOperand(call)` — the ONE integer classifier, resolved per call, so `MAX(3 -14 8)` is the Integer row and `MAX(1.5 2)` the Noninteger one — and Table 16 refuses a NUMERIC function into an alphanumeric / national / boolean / alphabetic receiver (COBOL0819) exactly as it refuses a noninteger literal or item. `--permissive` keeps the earlier admission with a warning (the CONFORMANCE.md item-92 text form). Before this the computed-sender arm carried `IsNonInteger: false` for every function, an under-rejection.
 
 **Resolve returns the §2023:15.2 TYPE, not the category.** `ResultCategory` folds INTEGER, NUMERIC and INDEX into `PicCategory.Numeric` — correct for every consumer that exists today, and precisely why resolving to a category would have made the four integer-following rules unrepresentable, i.e. dead members reading as coverage. Resolving the type keeps D1's §2023:15.2 classification intact and leaves the answer already correct for the first consumer of integer-ness that arrives.
 
@@ -60,7 +60,7 @@ The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering
 
 **Rejected alternatives.** Per-call-site if/else chains (the legacy ad-hoc approach) — violates the refactor-first/canonical-dispatch doctrine and drifts out of sync; PB15 is the measured proof, since that is what the two name lists were. A class-per-function hierarchy — over-engineered for a static catalog. Keying the drift test on the clauses' PROSE rather than on the table — the wordings differ ("depends on the argument type" §2023:15.38.1, "depends on the type of argument-1" §2023:15.39.1, "depends upon the argument types" §2023:15.18.1) and a prose key found ten of twenty, a dead guard inside the guard against a dead lookup.
 
-### D3. Model every special register as a synthesized DataItem registered in ForestSlice.ByName (with type, storage class, read-only/fold flags).
+### D3. Model every special register as a synthesized DataItem registered in the symbol table's data-name table (SymbolTable.DataNames.cs) (with type, storage class, read-only/fold flags).
 
 **Rationale.** A register read/store then reuses the EXACT CobolNum/CobolString paths every data item uses — zero special-case in the verb emitters. RETURN-CODE/TALLY are static long fields; WHEN-COMPILED/LENGTH OF fold to constants; ADDRESS OF→ManagedPointer.
 
@@ -117,15 +117,18 @@ RETURN-TYPE DISCIPLINE (§2023:15.2) — the spine, with examples:
   C#:    F = CobolNum.Store((long)CobolIntrinsics.FactorialI128(20), 0, _P_F);
          // integer functions → long; FACTORIAL/large products compute in Int128, size-error past Int128 range.
 
-THE CATALOG (declarative, in WiseOwl.Cobol.Binding):
+THE CATALOG (declarative, in WiseOwl.Cobol.Compiler.Binding):
 
   enum IntrinsicType { Alphanumeric, Boolean, National, Numeric, Integer, Index }  // ISO §2023:15.2
   enum ArgArity     { Fixed, OptionalTrailing, Variadic }                          // §2023:15.3
   enum IntrinsicBind { Fold, Runtime }                                             // compile-time vs runtime call
   readonly record struct IntrinsicSig(string Name, IntrinsicType Type, PicCategory ResultCategory,
-      ArgArity Arity, int MinArgs, int? MaxArgs, string RuntimeMethod, IntrinsicBind Bind,
+      ArgArity Arity, int MinArgs, int? MaxArgs, IntrinsicBind Bind,
       int IntroducedIn, int? RemovedIn);  // edition window (85/2002/2014/2023) from docs/VERSION_CHANGE_REFERENCE.md;
-      // the binder rejects a FUNCTION outside its window for Options.DialectLevel with a per-edition diagnostic (D8)
+      // the binder rejects a FUNCTION outside its window for the year of Options.Edition with a per-edition diagnostic (D8)
+      // ⛔ The row names NO runtime member (kb/Work PB2627): Name is the function's identity and every consumer keys on it —
+      // the bound layer's carrier rules and the backend's arms, which name each body they emit through a nameof-anchored
+      // RuntimeApi constant (RuntimeApi.IntrinsicBody.Factorial).
   static class IntrinsicCatalog {
       static readonly Dictionary<string,IntrinsicSig> _t = new(StringComparer.OrdinalIgnoreCase){ ... ~95 rows ... };
       public static bool TryGet(string name, out IntrinsicSig sig) => _t.TryGetValue(name, out sig);
@@ -150,26 +153,25 @@ direct call to the same `WiseOwl.Cobol.Runtime` method):
      if (name.Equals("LENGTH",IC)) return new NumX($"{FoldLength(arg0)}L", 0);     // §2023:15.50 compile-time fold
      var sig = IntrinsicCatalog.Get(name);
      var args = BindIntrinsicArgs(fc, sig);                                         // table(ALL) expanded, typed per sig
-     return sig.Type switch {
-        IntrinsicType.Integer  => new NumX($"CobolIntrinsics.{sig.RuntimeMethod}({IntArgs(args)})", 0),
-        IntrinsicType.Numeric when IsFloatFn(sig) =>
-            new NumX($"(long)(CobolIntrinsics.{sig.RuntimeMethod}({DblArgs(args)}) * {Pow10(_targetScale)})", _targetScale),
-        IntrinsicType.Numeric  => /* exact: emit a CobolIntrinsics.*Scaled returning unscaled long at a known scale */,
-        _ => throw ... };
+     return sig.Name switch {                        // the arm is the FUNCTION's; the body it emits is a RuntimeApi constant
+        "FACTORIAL" => new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.Factorial, IntArgs(args)), 0),
+        _ when sig.Float => RenderFloat(ic, Binary64Body(sig)),   // the one function → binary64-body table
+        ...                                          /* exact: a CobolIntrinsics body at a known scale */
+        _ => Loud(...) };
   }
 
 SPECIAL REGISTERS — synthesized DataItems (in DataBinder bootstrap), reusing the normal read/store paths:
 
   // RETURN-CODE: a real static long field + a synthesized numeric DataItem in ByName, NumProfile S9(4).
   private static long RETURN_CODE = 0L;        // also written by GOBACK/STOP RUN and read as $? exit code (cross-dep: control-flow/CALL)
-  // WHEN-COMPILED: compile-time-folded constant string item (§2023:15.99.3 r1 — the 21-char YYYYMMDDHHMMSShh±hhmm
+  // WHEN-COMPILED: compile-time-folded constant string item (§2023:15.99.3 RV1 — the 21-char YYYYMMDDHHMMSShh±hhmm
   // form, same structure as CURRENT-DATE, rendered by the ONE CobolDate.Format21 formatter).
   private const string WHEN_COMPILED = "2026060812000000+0000";  // captured at compile (injectable for determinism)
   // LENGTH OF X / FUNCTION BYTE-LENGTH(X): folded long from PicByteSize(item):
   long _len_of_X = 18;   // PIC byte-size computed from PIC+USAGE metadata (NOT stored anywhere at runtime)
   // ADDRESS OF X → ManagedPointer; LINAGE-COUNTER/LINE-COUNTER/PAGE-COUNTER → owned by file/RW subsystem.
 
-FIGURATIVE CONSTANTS — context-materialized at the use site (WiseOwl.Cobol.Binding.Figurative):
+FIGURATIVE CONSTANTS — context-materialized at the use site (WiseOwl.Cobol.Compiler.Binding.Figurative):
 
   enum Fig { None, Zero, Space, HighValue, LowValue, Quote, Null, AllLiteral }
   // MOVE ZERO TO X → CobolString.Store(new string('0', width), width)  [alphanumeric receiver]
@@ -179,11 +181,11 @@ FIGURATIVE CONSTANTS — context-materialized at the use site (WiseOwl.Cobol.Bin
   // MOVE LOW-VALUES  TO X → CobolString.Store(new string('\0', width), width)
   // MOVE ALL "AB" TO X(5) → CobolString.Store("ABABA", 5)              [§2023:8.3.3.6 repeat-to-width-then-trim]
 
-INITIALIZE — compile-time walk → typed stores (WiseOwl.Cobol.CodeGen):
+INITIALIZE — compile-time walk → typed stores (WiseOwl.Cobol.Compiler.CodeGen):
   // INITIALIZE REC → for each elementary leaf: numeric→Store(0L,...); alphanumeric→Store(spaces,...)
   // INITIALIZE REC REPLACING NUMERIC BY 1 / TO VALUE → per-leaf override; OCCURS → emitted as a for-loop over the array.
 
-SET — dispatch by target kind (WiseOwl.Cobol.CodeGen.EmitSet):
+SET — dispatch by target kind (WiseOwl.Cobol.Compiler.CodeGen.EmitSet):
   // SET IDX TO 3            → IDX = 3;                       (index = long)
   // SET P TO ADDRESS OF X   → P = ManagedPointer.Of(ref X);
   // SET SW TO ON/OFF        → SW = true/false;              (mnemonic switch = bool)
@@ -236,13 +238,22 @@ The seven shapes, and the functions each covers:
 | `FollowsDestinationFormat` | CONVERT §2023:15.19 | keyed on the destination KEYWORDS, not an argument |
 | `Fixed` | everything else | §15.x.1 states one type, or §2023:15.2/§2023:15.6 does |
 
-**WHAT "INTEGER ARGUMENT" MEANS to those rows (kb/Work PB4635, PB4709).** `IntrinsicResultType.IsIntegerArgument` reads §2023:15.3 item 6: an argument is Integer when it is an integer item, an integer literal, an integer-type function, or "an arithmetic expression that will always result in an integer value" - and the last is decided by `IntrinsicArgumentRules.ProvablyIntegral`, the same sound-not-complete reading the §2023:15.3 type-6 refusal screen fails open on. So `ABS(I2 + 1)`, `ABS(- I2)`, `ABS((I2))`, `MAX(I2 + 1 1)`, `ABS(FUNCTION INTEGER(S) + 1)` and `ABS(LINAGE-COUNTER OF F + 1)` are INTEGER functions (and `FACTORIAL(ABS(I2 + 1))` compiles), while `ABS(S2 + 1)` over a scaled item and `ABS(I2 / 2)` stay Numeric. The VALUE is read, not the form, and it is the value the ARITHMETIC stores (kb/Work PB4758): a literal-only subtree holding a quotient whose exact value is a non-terminating decimal (`1 / 3 * 3`, exactly 1, stored as 0.99999999 by the arithmetic), or a terminating one longer than the 14 fraction digits a nested quotient is certain to keep (`1 / 1048576 * 1048576`, 20 digits: a one-digit receiver stores 0; kb/Work PB4794), is not proof, so `ABS(1 / 3 * 3)` stays Numeric and returns what `COMPUTE` stores (`IntrinsicArgumentRules.QuotientsAreExact`, reading `CobolNum.NestedQuotientScale`); the type-6 refusal screen reads a call as the expression it stands for on the valuations it holds on (`IntrinsicArgumentRules.ReadCall`, kb/Work PB4757, PB4795, PB4796): a one-argument MAX, MIN, SUM, MEAN, MEDIAN or MIDRANGE is its argument (§2023:15.59.4 1), §2023:15.63.4 1), §2023:15.88.4 1) a), §2023:15.60.4 1) a)); `FUNCTION ABS` of an unsigned numeric item, or of its negation, is the item; `FUNCTION ABS` of a SIGNED item is the item where it is not negative and its negation where it is (§2023:15.7.4 1) a) and b)), so the screen walks the sum twice, once in each region, and refuses when either has an uncancelled item; `FUNCTION ABS` of a sum of items and constants that cannot be negative where the items are not negative (`S2 + 1`) is the sum in the first region. So `FACTORIAL(S2 + FUNCTION ABS(S2))`, `FACTORIAL(S2 + FUNCTION MAX(S2))`, `FACTORIAL(S2 + FUNCTION ABS(S2 + 1))` and, over a signed `G2`, `FACTORIAL(G2 - FUNCTION ABS(G2))` (2 * G2 for a negative G2) are refused, while `S2 - FUNCTION ABS(S2)` and `G2 - FUNCTION MAX(G2)` net to 0 and stay legal; every other call or argument (`G2 - FUNCTION ABS(G2 + 0)` over a signed G2, a table(ALL) argument) keeps its items opaque (sound, incomplete). The value-not-form reading: `ABS(I2 + 1.0)`, `ABS(1.5 + 0.5)` and `ABS(4 / 2)` are Integer too (§2023:15.3 item 6: "will always result in an integer value"), while a LONE literal, bare or parenthesized, keeps the FORM reading of §2023:8.3.3.3.2 (`ABS(1.0)` and `ABS((1.0))` are Numeric, and a floating-point literal keeps its established device image). An integer function has "no digits to the right of the decimal point" (§2023:15.2 5)), and ABS, MAX, MIN, RANGE and SUM return their argument at the argument's own scale, so the binder hands a call that RESOLVED to the Integer row its arguments in scale-0 form (`IntrinsicResultType.IntegerRowArguments`, rewriting through `IntrinsicArgumentRules.IntegralForm`): `MOVE FUNCTION ABS(I2 + 1.0) TO A10` stores `4`, as `ABS(I2 + 1)` does. A row DECLARED Integer (FACTORIAL, MOD) takes type-6 arguments that the renderer's intake already reads as integers. The statement positions that read `IntrinsicResultType.IsIntegerOperand` (PERFORM ... TIMES, the §2023:8.8.4.2.5 relation screen) still want an integer ITEM, literal (by FORM, §2023:8.3.3.3.2) or integer function.
+**WHAT "INTEGER ARGUMENT" MEANS to those rows (kb/Work PB4635, PB4709, PB5886).** `IntrinsicResultType.IsIntegerArgument` reads §2023:15.3 AR6 (at COBOL-85 §1989:A.2.2 AR4): an argument is Integer when it is an integer item, an integer literal, an integer-type function, or "an arithmetic expression that will always result in an integer value" - and the last is decided by `IntrinsicArgumentRules.IsAlwaysIntegral`, the SAME classifier the §2023:15.3 type-6 refusal screen asks (kb/Work PB5886 review round 2, R2-1: there is one answer to "is this expression an integer"). It decides by the VALUE of the expression, normalised to a polynomial in its terms (kb/Work PB5891; the type-6 intake section below states the classifier). So `ABS(I2 + 1)`, `ABS(- I2)`, `ABS((I2))`, `MAX(I2 + 1 1)`, `ABS(FUNCTION INTEGER(S) + 1)`, `ABS(LINAGE-COUNTER OF F + 1)`, `MAX(WN / 2 * 2)` and `MAX(S * 10)` are INTEGER functions (and `FACTORIAL(ABS(I2 + 1))`, `FACTORIAL(MAX(S * 10) - 12)` compile), while `ABS(S2 + 1)` over a scaled item and `ABS(I2 / 2)` stay Numeric. The VALUE is read, not the form, and it is the value the ARITHMETIC stores (kb/Work PB4758): a literal-only subtree holding a quotient whose exact value is a non-terminating decimal (`1 / 3 * 3`, exactly 1, stored as 0.99999999 by the arithmetic), or a terminating one longer than the 14 fraction digits a nested quotient is certain to keep (`1 / 1048576 * 1048576`; kb/Work PB4794), is not proof, so `ABS(1 / 3 * 3)` stays Numeric and returns what `COMPUTE` stores (`IntrinsicArgumentRules.QuotientsAreExact`, reading `CobolNum.NestedQuotientScale`). A call is a term, never read as the expression it stands for: `SQRT(N) - SQRT(N) + 5` is 5 (the same pure term cancels), while `S2 - FUNCTION MAX(S2)` over a scaled S2 is not proven (MAX(S2) and S2 are different terms), so it is an undecided argument, accepted and checked at run time (kb/Work PB5889), and a Numeric one for the type tables. The value-not-form reading: `ABS(I2 + 1.0)`, `ABS(1.5 + 0.5)` and `ABS(4 / 2)` are Integer too, while a LONE literal, bare or parenthesized, keeps the FORM reading of §2023:8.3.3.3.2 (`ABS(1.0)` and `ABS((1.0))` are Numeric, and a floating-point literal keeps its established device image). An integer function has "no digits to the right of the decimal point" (§2023:15.2), and ABS, MAX, MIN, RANGE and SUM return their argument at the argument's own scale, so the binder hands a call that RESOLVED to the Integer row its arguments in scale-0 form (`IntrinsicResultType.IntegerRowArguments`, rewriting through `IntrinsicArgumentRules.IntegralForm`): a literal written with fraction digits becomes its integer literal (`MOVE FUNCTION ABS(I2 + 1.0) TO A10` stores `4`, as `ABS(I2 + 1)` does), and an argument still computed above scale 0 (`S * 10`, `WN / 2 * 2`) is wrapped in `FUNCTION INTEGER-PART` (§2023:15.49.1), which keeps its exact integral value. A row DECLARED Integer (FACTORIAL, MOD) takes type-6 arguments that the renderer's intake already reads as integers. The statement positions that read `IntrinsicResultType.IsIntegerOperand` (PERFORM ... TIMES, the §2023:8.8.4.2.5 relation screen) still want an integer ITEM, literal (by FORM, §2023:8.3.3.3.2) or integer function.
 
-**MAX/MIN in full** (§2023:15.59.1/§2023:15.63.1, over the uniform §2023:15.59.3/§2023:15.63.3 r2 argument list): alphabetic or alphanumeric → an ALPHANUMERIC result (the selected string); NATIONAL → a NATIONAL result (the selected national string — NOT alphanumeric); INDEX → an INDEX result; all-integer → an INTEGER result; otherwise → NUMERIC. The size of an alphanumeric or national result is the size of the selected argument-1 (§2023:15.59.4/§2023:15.63.4 r3). ⚠ The INDEX row is **not** a `PicCategory` — an index item is PICTURE-less and this model carries it as `PicInfo.IndexItem`, category Numeric with usage Index, so a category-keyed test would route it to the numeric arm and, since its scale is 0, answer INTEGER: a plausible wrong type rather than a visible failure.
+**MAX/MIN in full** (§2023:15.59.1/§2023:15.63.1, over the uniform §2023:15.59.3/§2023:15.63.3 AR2 argument list): alphabetic or alphanumeric → an ALPHANUMERIC result (the selected string); NATIONAL → a NATIONAL result (the selected national string — NOT alphanumeric); INDEX → an INDEX result; all-integer → an INTEGER result; otherwise → NUMERIC. The size of an alphanumeric or national result is the size of the selected argument-1 (§2023:15.59.4/§2023:15.63.4 RV3). ⚠ The INDEX row is **not** a `PicCategory` — an index item is PICTURE-less and this model carries it as `PicInfo.IndexItem`, category Numeric with usage Index, so a category-keyed test would route it to the numeric arm and, since its scale is 0, answer INTEGER: a plausible wrong type rather than a visible failure.
 
-**ORD-MAX §2023:15.71 / ORD-MIN §2023:15.72 are `Fixed` and share none of this.** They always return an integer ordinal — their §2023:15.71.1/§2023:15.72.1 clauses carry no result-type table at all — but they DO dispatch their comparison to the string body by the same argument category. That `RuntimeMethod` choice is deliberately kept separate from the result-type resolution in the binder: folding the two together is what made the old code read as if MAX's type and MAX's comparison body were one decision.
+**ORD-MAX §2023:15.71 / ORD-MIN §2023:15.72 are `Fixed` and share none of this.** They always return an integer ordinal — their §2023:15.71.1/§2023:15.72.1 clauses carry no result-type table at all — but they DO dispatch their comparison to the string body by the same argument category. That choice is a fact the binder records on the call, `BoundIntrinsicCall.ComparesStrings` (kb/Work PB2627), deliberately kept separate from the result-type resolution: folding the two together is what made the old code read as if MAX's type and MAX's comparison body were one decision.
 
-**The FORMATTED-\* family is the row most easily read backwards.** Their type follows argument-1 — the FORMAT literal (§2023:15.38.3 r1 and siblings admit "a national or alphanumeric literal") — so `FUNCTION FORMATTED-DATE(N"YYYYMMDD" D)` is a NATIONAL function even though what it renders is an integer date.
+**The FORMATTED-\* family is the row most easily read backwards.** Their type follows argument-1 — the FORMAT literal (§2023:15.38.3 AR1 and siblings admit "a national or alphanumeric literal") — so `FUNCTION FORMATTED-DATE(N"YYYYMMDD" D)` is a NATIONAL function even though what it renders is an integer date.
+
+**A FORMAT literal is parsed once per run unit (kb/Work PB2637).** §2023:15.38.3 AR1, §2023:15.39.3 AR1, §2023:15.40.3 AR1,
+§2023:15.41.3 AR1, §2023:15.48.3 AR1, §2023:15.79.3 AR1 and §2023:15.92.3 AR1 make argument-1 a literal, so its segments are a
+compile-time constant. `CobolDate.FormatOf` holds each format's `DateTimeFormat` (the segment array of the one tokenizer,
+`CobolDate.Tokenize`, and the facts read off it: UTC, date, time, week, ordinal and calendar fields, the fraction's digit count,
+the image's length), parsed on the first call that names the literal; `EmitFormatted` writes the image into one
+`string.Create` buffer, `Analyze` reads the same segments, and the compile-time `FormatFractionDigits` reads the same parse.
+The binder's `DateTimeFormatGrammar` is still a separate recognizer; one parse for both waits on the DateTimeFunctions
+extraction (DESIGN-architecture-review §8.3 (3), PB2370).
 
 ### FUNCTION argument shapes: table(ALL) expansion, optional trailing args (e.g. RANDOM seed), and variadic statistical functions — REAL argument parse trees (P7 Step 12).
 
@@ -277,18 +288,18 @@ class KIND (`'n'` numeric, `'i'` §2023:15.3 type-6 integer, `'s'` the string fa
 national, `'a'` class alphanumeric or national (alphabetic out), `'b'` boolean, `'c'` CONCAT's
 all-but-index/object/pointer, `'p'` the MAX/MIN-family negative list, `' '` no arguments) is one predicate among
 several: the position may also carry `ArgPredicate`s — `MinWidth`/`ExactWidth` in character positions (§2023:15.57.3 /
-§2023:15.97.3 / §2023:15.78.3 r1's "at least one character position", §2023:15.70.3 r1's and §2023:15.96.3 r2's "one character",
-decided only on a STATIC width), `DataItemOrLiteralOnly` (§2023:15.37.3 r3's "an integer data item or integer literal", which §2023:15.12.3 r1's integer literals or data items echoes,
-and the SHAPE of §2023:15.18.3 r1's "data items or literals" (the CONCAT tail) and §2023:15.12.3 r1's argument-1; narrower than type 6 — an
+§2023:15.97.3 / §2023:15.78.3 AR1's "at least one character position", §2023:15.70.3 AR1's and §2023:15.96.3 AR2's "one character",
+decided only on a STATIC width), `DataItemOrLiteralOnly` (§2023:15.37.3 AR3's "an integer data item or integer literal", which §2023:15.12.3 AR1's integer literals or data items echoes,
+and the SHAPE of §2023:15.18.3 AR1's "data items or literals" (the CONCAT tail) and §2023:15.12.3 AR1's argument-1; narrower than type 6 — an
 arithmetic expression, a parenthesized item or literal included, is barred outright; a nested function-identifier is a
 data item and stays legal when its function is an integer function; `IsCoercible` says `--permissive` coerces the violation at an integer
-position only, kb/Work PB4635), `DataItemOnly` (§2023:15.48.3 r3's "shall be a data item": a literal,
+position only, kb/Work PB4635), `DataItemOnly` (§2023:15.48.3 AR3's "shall be a data item": a literal,
 a figurative constant or an expression is refused, a data reference or a function-identifier admitted), both asking the
 ONE `IntrinsicArgumentRules.IsDataItem` — §2023:8.4.3.2.4 GR1 makes a function-identifier "a temporary data item"
 (kb/Work PB4507), `NotStrongGroup` (§2023:15.59.3 /
-§2023:15.63.3 / §2023:15.71.3 / §2023:15.72.3 r1's "nor shall it be a strongly-typed group item"), `CharacterCategory` (the
-CATEGORY-worded rows — NUMVAL §2023:15.67.3, NUMVAL-F §2023:15.69.3, NUMVAL-C §2023:15.68.3 and TEST-NUMVAL-C §2023:15.94.3 r1, ORD
-§2023:15.70.3 r1 — bar the three EDITED categories, which Table 2 folds into the class the kind admits; the CLASS-worded
+§2023:15.63.3 / §2023:15.71.3 / §2023:15.72.3 AR1's "nor shall it be a strongly-typed group item"), `CharacterCategory` (the
+CATEGORY-worded rows — NUMVAL §2023:15.67.3, NUMVAL-F §2023:15.69.3, NUMVAL-C §2023:15.68.3 and TEST-NUMVAL-C §2023:15.94.3 AR1, ORD
+§2023:15.70.3 AR1 — bar the three EDITED categories, which Table 2 folds into the class the kind admits; the CLASS-worded
 TEST-NUMVAL, TEST-NUMVAL-F, LOCALE-DATE and LOCALE-TIME carry none — `IntrinsicArgumentClassDriftTests` reads each
 clause's wording from the specification), and the zero-length-LITERAL
 clause — and the schema a `CrossArgRule` (`AllSameClass` for MAX/MIN/ORD-MAX/ORD-MIN r2/r3, `MatchArgument1` for
@@ -312,32 +323,29 @@ every operand position the table types `Int` and nothing else and demands kind `
 SR11 complete (it found RANDOM's seed and COMBINED-DATETIME's argument-1). **SR12** — an integer function other than
 the integer form of ABS shall not stand where an unsigned integer is required — is
 `IntrinsicArgumentRules.UnsignedIntegerViolation`, asked at the two intrinsic positions that say "unsigned integer":
-CONCAT §2023:15.18.3 r3 and BASECONVERT §2023:15.12.3 r1 below base 11; the legal ABS form renders through the numeric-
+CONCAT §2023:15.18.3 AR3 and BASECONVERT §2023:15.12.3 AR1 below base 11; the legal ABS form renders through the numeric-
 admitting string-argument visitor as its digits. **A strongly-typed group is an alphanumeric argument** (§2023:15.3 item
 2: "treated as though they were of class and category alphanumeric, unless they are prohibited") — `ClassOfItem`
 answers Alphanumeric for it on purpose — and its pointer leaves read as their DOC-A.1-216 storage image (kb/Work PB1071) and its object leaves as the D-SLOT placeholder image through
 `OperandText.AsTransferString` (the one-way reader DISPLAY and a MOVE sender also use; kb/Work PB1901). `CrossBlock` composes the projection with the cross rules'
 own alphabetic|alphanumeric merge — **projecting FIRST and merging SECOND**, because the projection is a class
-fact and the merge is a rule-level exception §2023:15.59.3 r2 states outright ("with the exception that mixing of
+fact and the merge is a rule-level exception §2023:15.59.3 AR2 states outright ("with the exception that mixing of
 arguments of alphabetic and alphanumeric classes is allowed"). ⚠ EVERY cross clause in the catalogue is
 class-worded, which is why `CrossViolation` needs no per-rule axis flag. The order was the defect: a one-case fold
 (Alphabetic → Alphanumeric) applied to the UNPROJECTED member left numeric-edited in a block of its own, and all
 twelve cross-rule functions rejected `FUNCTION MAX(<PIC ZZ9 item> "A")` and its siblings — legal source, on rules
 eleven of whose inventory rows read CONFORMS. `IntrinsicArgumentClassDriftTests` holds both halves: no cross screen
 may SPLIT a Table-2 class, and every class-worded kind's admissible set stays closed under its class.
-`ClassOfCategory` maps category numeric-edited to the refined member unconditionally; §2023:8.4.3.3.4 GR6 c)'s national
+`ClassOfCategory` maps category numeric-edited to the refined member unconditionally; §2023:8.4.3.3.4 GR6c's national
 half is unreachable while `PIC ZZ9 USAGE NATIONAL` is refused at COBOL0899 (kb/Work PB646), whose landing owns
 the usage-keyed arm in `ClassOfItem` beside `Usage.Index`'s.
 
 `IntegerViolation` decides §2023:15.3 type 6 — "an arithmetic expression that will always result in an
 integer value **or** an integer data item" — for four operand shapes: a DATA ITEM, a nested numeric function
-(§2023:8.4.3.2.3 SR11), a numeric LITERAL, and the three provably-not-always-integral EXPRESSION shapes (a bare-item/literal
-quotient at the root; a non-integral item appearing purely as additive leaves with an uncancelled net
-coefficient; and — kb/Work PB617 — an additive spine whose literal-only terms fold EXACTLY to a non-integer constant
-while every other term is provably integral, so `CHAR(1.5 + 1)` and `CHAR(W-I + 0.5)` are refused on VALUE and
-`CHAR(1.5 + 0.5)` is admitted; the fold is the algebraic value, never an arithmetic mode's rounded intermediate);
-every other expression fails open, because "always results in an integer value" is not generally
-decidable (§2023:4.2.2 discretion). The item test is `PicInfo.IsIntegerDescription` — **the ONE primitive**, and both of
+(§2023:8.4.3.2.3 SR11), a numeric LITERAL, and an arithmetic EXPRESSION, which the screen refuses only when it names a value of the
+operands at which it is not an integer (kb/Work PB5889; the section on the type-6 intake below states the three outcomes). "Always results
+in an integer value" is not generally decidable, and the requirement is on the program (§2023:15.3 AR6 "shall be specified", §1989:A.2.2
+AR4 "must be specified"), so an expression the compiler can neither prove nor refute is accepted and its value checked at run time. The item test is `PicInfo.IsIntegerDescription` — **the ONE primitive**, and both of
 type 6's disqualifying shapes live in it: a declared SCALE > 0, and a FLOATING-POINT usage (kb/Work PB248 — a float
 item is PICTURE-less, so it carries scale 0 and a scale-only test admitted it; §2023:14.6.8.3 sets its content to "the
 algebraic value of the sending operand", so its declared value set contains non-integers and no reference to it is
@@ -349,12 +357,12 @@ scale, so neither screen can grow an arm the other lacks. The literal test is on
 admitted, `1.5` and `2.02402299E7` are not. ⚠ A floating-point operand at an integer position is REJECTED under
 strict and accepted with a COBOL1627 WARNING under `--permissive` (the documented coercion extension,
 `FloatIntegerArgumentPermissiveTests`). Rules a class kind cannot
-carry at all live beside the schema on the same axis (`StaticUsageOf` — CONCAT's §2023:15.18.3 r2/r3 usage halves in
+carry at all live beside the schema on the same axis (`StaticUsageOf` — CONCAT's §2023:15.18.3 AR2/r3 usage halves in
 `CheckConcatArgs`, BASECONVERT's argument-1 and CONVERT's usage screens) or in the function's own binder (SUBSTITUTE's per-pair
-§2023:15.87.3 r3 widths — ONE method, `CheckSubstituteZeroLengthArgument2`, called from BOTH of `BindSubstitute`'s
+§2023:15.87.3 AR3 widths — ONE method, `CheckSubstituteZeroLengthArgument2`, called from BOTH of `BindSubstitute`'s
 exits and advancing a pair-SLOT counter by each operand's STATIC element count, so an enumeration in the list
 stops the walk only where the run-time count genuinely makes the pair role unknowable rather than switching the
-whole rule off (kb/Work PB247) —, INTEGER-OF-FORMATTED-DATE's "shall be a DATA ITEM" half of §2023:15.48.3 r3, the date/time FORMAT
+whole rule off (kb/Work PB247) —, INTEGER-OF-FORMATTED-DATE's "shall be a DATA ITEM" half of §2023:15.48.3 AR3, the date/time FORMAT
 literal arm — which admits `ALL "…"` per §2023:8.3.3.6.3 SR1). A schema may DECLARE a position whose rule is not a class
 (`IntrinsicArgumentRules.UnscreenedKind`, answered by no `Admissible` set) so the positions after it keep their
 ordinals: BASECONVERT is `[UnscreenedKind, 'i', 'i']` — argument-1's usage rule is `CheckBaseConvertArgs`', while
@@ -364,21 +372,22 @@ base are COBOL1627 (kb/Work PB2079). The `--permissive` coercion in that screen 
 characters to coerce (`IsDigitDecodable`): a pointer or object-reference operand stays an error under it, since the
 coercion has nothing to render or decode. Every catalogued function has a row in `Verified` or a
 cited reason in `DeliberatelyUnscreened` (`IntrinsicArgumentClassDriftTests.EveryCataloguedFunction_HasARow`), so a
-function can no longer be silently unscreened; the screen is fail-open by construction (an undecidable operand is
-never rejected) and its leniency is `--permissive`'s. Pinned by `pb58_argument_predicates_legal` (the shapes that
+function can no longer be silently unscreened; the CLASS screen is fail-open by construction (an operand whose class is
+undecidable is never rejected) and its leniency is `--permissive`'s. The type-6 EXPRESSION arm refuses only on a counterexample and checks the rest at run time
+(kb/Work PB5889). Pinned by `pb58_argument_predicates_legal` (the shapes that
 must NOT be rejected) and the `pb58-*` negatives (one per rule instance).
 
 ### FUNCTION LENGTH (§2023:15.50) and BYTE-LENGTH (§2023:15.14): one fold per function, its arms enumerated from the RULE BRANCHES, and ONE builder for a group whose length is a runtime value (PB24 → PB43 → PB61).
 
 `IntrinsicBinder.BindLengthFamily` serves BOTH functions (`argument-1 [PHYSICAL]` — §2023:15.50.2 / §2023:15.14.2 — the
-keyword consumed by name; a bare word that names a level-1 TYPEDEF is a type-name argument, §2023:15.50.3 r1 /
-§2023:15.14.3 r1, resolved from `ForestSlice.TypeDecls` because a typedef lives off the data-name namespace) and hands the
+keyword consumed by name; a bare word that names a level-1 TYPEDEF is a type-name argument, §2023:15.50.3 AR1 /
+§2023:15.14.3 AR1, resolved by `SymbolTable.Identify(word, NameClass.TypeName, report)` because a typedef lives off the data-name namespace) and hands the
 operand to `BindLengthFold` / `BindByteLengthFold`, whose arms are the returned-value rules in order, never a list of
 shapes that happened to be met: a LITERAL folds to its own length (a zero-length literal is ZERO — §2023:8.5.4 — no
-`Math.Max(1, …)`; national is 2 bytes/position under BYTE-LENGTH; the literal-class rules DIFFER — §2023:15.50.3 r1
-admits a boolean literal, §2023:15.14.3 r1 does not); a REF-MOD view rides the runtime string/storage channel (§2023:8.4.3.3.4
+`Math.Max(1, …)`; national is 2 bytes/position under BYTE-LENGTH; the literal-class rules DIFFER — §2023:15.50.3 AR1
+admits a boolean literal, §2023:15.14.3 AR1 does not); a REF-MOD view rides the runtime string/storage channel (§2023:8.4.3.3.4
 GR6 makes it a data item); a group whose length is a RUNTIME value — `HasRuntimeLength`: an OCCURS DEPENDING table
-(§2023:15.50.4 r4b / §2023:15.14.4 r2b), a dynamic-length elementary item or dynamic-capacity table (r7 / r6, the §2023:8.5.1.12.1
+(§2023:15.50.4 RV4b / §2023:15.14.4 RV2b), a dynamic-length elementary item or dynamic-capacity table (r7 / r6, the §2023:8.5.1.12.1
 variable-length group) anywhere beneath it, in ANY combination — goes to the ONE `VariableLengthGroupSum`; an ANY
 LENGTH or DYNAMIC LENGTH elementary item is its current length (r6 makes it a BYTE count, so a national
 dynamic-length item reads the storage channel — `BoundIntrinsicCall.LengthInBytes`); an elementary BOOLEAN item is
@@ -393,11 +402,11 @@ so every group is r3's alphanumeric group here. A FUNCTION-IDENTIFIER argument (
 
 **A FUNCTION-IDENTIFIER argument is ONE arm for both folds, keyed on the function's §2023:15.2 type (`FunctionResultLength`,
 kb/Work PB1398).** §2023:8.4.3.2.1 — "A function-identifier references the unique data item that results from the
-evaluation of a function" — makes every function result "a data item of any class or category" (§2023:15.50.3 r1 / §2023:15.14.3
+evaluation of a function" — makes every function result "a data item of any class or category" (§2023:15.50.3 AR1 / §2023:15.14.3
 r1), so the arm is the item the TYPE describes, never a list of the three string types the LENGTH twin once matched
 (and BYTE-LENGTH did not match at all, so every function argument was refused as "a numeric literal"): an alphanumeric,
 national or boolean result keeps a RUNTIME length over its string image (BYTE-LENGTH: 1 byte per alphanumeric position,
-2 per national position — D-N1 — and ceil(positions / 8) per boolean, §2023:15.14.4 r4, the renderer's `ByteLength` arm over
+2 per national position — D-N1 — and ceil(positions / 8) per boolean, §2023:15.14.4 RV4, the renderer's `ByteLength` arm over
 `ByteLengthNational` / `ByteLengthBoolean`); an integer or numeric result is the §2023:15.4 temporary DISPLAY shows (kb/Work PB3951):
 the renderer's first `Length` / `ByteLength` arm reads `FunctionValueField.Length` (LENGTH) or `.ByteLength` (BYTE-LENGTH) of the field `FunctionDeviceText.Field` builds
 (`FunctionDeviceText.IsNumericFunctionResult` is the one predicate the binder and the renderer share), so the size follows
@@ -424,7 +433,7 @@ each dynamic-length leaf's current byte length, and each dynamic-capacity table'
 through a `CapacityRegisterPlace` (the register is now minted for EVERY dynamic table and NAMED only under
 `CAPACITY IN` — `DynamicResolvePass`). Every subordinate's place is DERIVED from the group's own access path
 (a `MemberSegment` per level), so a subscripted or nested group sums correctly. The one shape it will not sum is
-NAMED, never miscounted: a runtime-length item INSIDE a table element (a per-occurrence loop; §2023:15.50.4 r7c's "based
+NAMED, never miscounted: a runtime-length item INSIDE a table element (a per-occurrence loop; §2023:15.50.4 RV7c's "based
 on their current capacity" defines only the fixed-element case; the group's current image states it when the
 current-extent composer takes the group), a loud stage with the shape in the message. **A group that holds USAGE BIT
 items takes the same walk (kb/Work PB2964, PB2498):** `ByteWidth` is the §2023:8.5.1.6.3 layout extent, and the dynamic
@@ -432,7 +441,7 @@ leaves and dynamic-capacity tables it holds are whole-byte items on byte boundar
 the subtraction leaves the fixed part exactly; a dynamic-capacity table of bit elements counts capacity × the
 ceil(n / 8) element length (CONFORMANCE.md DOC-A.1-61). An ODO table in such a group is counted in BIT positions —
 `BitLayout.StartBitOf` + `StrideBits`, the unit `OdoModel.WrapGroup` counts the group's image in — and
-`BoundOdoExtent.PositionsPerCharacter` rounds it up to whole characters (8; §2023:15.50.4 r9 / §2023:15.14.4 r4) or leaves it
+`BoundOdoExtent.PositionsPerCharacter` rounds it up to whole characters (8; §2023:15.50.4 RV9 / §2023:15.14.4 RV4) or leaves it
 as the answer (1; a bit GROUP's LENGTH is its boolean positions, r1). **An ALIGNED table's occurrences are a stride
 apart (§2023:13.18.1.4 GR2) and the LAST one's padding is no part of the extent** (§2023:8.5.1.6.3 generates filler "as needed to
 advance alignment to a required natural boundary for the next item"; a table that has no occurrence at all contributes
@@ -443,7 +452,7 @@ kb/Work PB3156). The bit group's `AsBits()` / `FromBits` and the image seed plac
 (`CobolBits.Strided`). A national GROUP's LENGTH is its national
 positions (r2), built the same way. An ODO group inside a BASED entry
 or a REDEFINES-class record is never wrapped as an `OdoGroupPlace` by the resolver, so its r4 extent (and its GR8
-sending slice) is not applied — kb/Work PB80. PHYSICAL (§2023:15.50.4 r8 / §2023:15.14.4 r7) is accepted on both functions
+sending slice) is not applied — kb/Work PB80. PHYSICAL (§2023:15.50.4 RV8 / §2023:15.14.4 RV7) is accepted on both functions
 and transparent under WiseOwl COBOL's determination that a group is physically located where it is defined
 (CONFORMANCE.md). Pinned by `pb61_length_byte_length_rule_branches` (one probe per rule branch, values derived in
 its header), `pb24_length_*`, `v59_length_agrees`, and the `pb61-*` negatives.
@@ -506,13 +515,21 @@ decorator, every static classifier (class, category, usage, width, the §2023:15
 sees the element as it would a single subscripted reference; only the intrinsic ARGUMENT-LIST renderers expand it
 — `IntrinsicRenderer.ArgArray` turns any list holding an ALL into ONE `T[]` expression (runs of written operands as
 array literals, each ALL a `CobolTable.AllArgs<T>(counts, __allN => element)` enumeration, joined by
-`CobolTable.ArgConcat`), which every `params T[]` body binds to; `AlignedArgs`/`RawArgPairs`/`DecArgList`/
+`CobolTable.ArgConcat`), which every `params ReadOnlySpan<T>` body takes by the array's implicit conversion; `AlignedArgs`/`RawArgPairs`/`DecArgList`/
 `StrArgList` and `RenderFloat`'s list ride it, PRESENT-VALUE's leading rate goes through `LeadThenTail` (a leading
 argument with its OWN intake — PRESENT-VALUE's screened discount base — is rendered, when that argument is itself an
 ALL, by `AllArgs`'s optional `lead` lambda for the FIRST element the walk enumerates, which is argument-1 by §2023:15.3
 rule 14's left-to-right order and which only the walk can name, since an inner ALL level may range over nothing
 for the first outer occurrence; kb/Work PB1000 — it used to screen the enumerated binary64 `[0]`), and MEAN's
 divisor becomes the enumerated list's `.Length` under a `CobolTable.With` binding when a range is a runtime value.
+
+**No argument list is a heap array (kb/Work PB2636).** Every variadic runtime body takes `params ReadOnlySpan<T>` (the selection
+bodies `MaxAt`/`MinAt`/`OrdMaxAt`/`OrdMinAt` their parallel values and scales as two `ReadOnlySpan`s), and the selection
+orders (`ValueOrder`, `ScaledOrder`, `DecOrder`, `StringOrder`, `ExactOrder`, `WideOrder`) are `ref struct`s over the span. A written
+list renders as the expanded argument list or a collection expression (`MaxAt(0, true, [WS_A, WS_B], [0, 0])`), which Roslyn
+lowers to a stack inline array, and a constant scale list to static data; only a list holding a table(ALL) is a run-time
+array (the enumeration), and `LeadThenTail` passes its tail as `xs.AsSpan(1)`, never a copied `xs[1..]`. MEDIAN sorts one copy
+of the span.
 A single-value read of a `TableAllPlace` (`PlaceRenderer.Read`) is an internal error by construction. **The
 capacity register is minted for every dynamic table** (named only under `CAPACITY IN`) so an unnamed table's
 range is readable (PB61 first needed this for LENGTH r7c). **Admissibility is decided FIRST, from the
@@ -534,17 +551,17 @@ unreachable does NOT hold it (`TableAllPlace.StaticCount` is null for an ODO or 
 UNIFORM with no exemption list — a forwarding exemption is a list, and the assertion is one integer compare —
 and `EmptyArgumentListDriftTests` holds all three halves: the banned SHAPE (a body testing its argument array
 for emptiness and answering anyway), the watchdog biting on the verbatim pre-PB257 lines, and the positive
-sweep over every `params double[]` / `CobolDec[]` / `Int128[]` declaration in the folder, asserting its own
+sweep over every `params ReadOnlySpan<double>` / `<CobolDec>` / `<Int128>` declaration in the folder, asserting its own
 population. A variadic STRING list is deliberately out of scope: §2023:15.18 CONCAT and §2023:15.96 TRIM have
 returned-value rules defining their own empty cases, and the string extremes reach the invariant through their
 one selection helper `ExtremeIndex`. TRIM's repeated argument-2 binds through
 its own per-function binder (not `BindIntrinsicArgs`), so an ALL there is today the ordinary subscript path's
 verdict — recorded, not hidden. **TRIM's argument-2 also carries a SCHEMA TAIL as of kb/Work PB249:** §2023:15.96.2
-repeats argument-2 and §2023:15.96.3 r2 is one sentence about "argument-2", so the `Verified` row declares
+repeats argument-2 and §2023:15.96.3 AR2 is one sentence about "argument-2", so the `Verified` row declares
 `tail: 's'` with the same `ExactWidth(1)` the declared position has, and the cross-argument agreement reaches
 the repeats through `ArgSchema.MatchedPositions`' tail arm. Where the width is a run-time fact (an ANY LENGTH
 or DYNAMIC LENGTH item, a computed-length ref-mod) the predicate fails open by design and r2 becomes a VALUE
-constraint answered at the body under §2023:15.3 rule 14 — which is also where r3's *syntactic* antecedent ("when no
+constraint answered at the body under §2023:15.3 AR14 — which is also where r3's *syntactic* antecedent ("when no
 argument-2 is specified") is decided, on the emptiness of the emitted `chars` array and on nothing else.
 **SUBSTITUTE's repeated PAIRS take the ALL as of kb/Work PB81 (2026-08-18):** an
 enumeration among the pairs makes the pairing a RUN-TIME fact, so `BindSubstitute` switches to the FLAT form —
@@ -558,24 +575,24 @@ argument-3 element, FIRST with LAST) as EC-ARGUMENT-FUNCTION with the zero-lengt
 `Substitute` kernel. Written-only calls keep the bind-time pairing byte-for-byte (`SubstituteModes` per pair).
 The staged `substitute-all-subscript-argument` descriptor is retired. Golden `pb81_substitute_table_all`. ### Under a STANDARD arithmetic mode, EVERY CROSS-ALIGNING ARM evaluates on the SDIDI — and that set is DERIVED (PB62, PB252).
 
-§2023:15.4.1 r1 leaves no latitude under STANDARD-DECIMAL / STANDARD-BINARY ("the returned value shall equal the value of the equivalent arithmetic expression") and §2023:8.8.1.5.2 r1 converts **each operand** to the SDIDI individually, so a standard mode never forms a common scale at all. The NATIVE arms align first, on the Int128 carrier, and **alignment multiplies**: a 31-digit integer beside a scale-18 operand needs 49 digits, so `NumericRenderer.Align`'s per-argument escape raises EC-SIZE-OVERFLOW where the SDIDI holds the answer exactly (`MEAN(10³⁰, 2.0)` = 500000000000000000000000000001; `REM(10³¹−2, 1.5)` = 0.5). **"Does this arm cross-align?" is therefore the exact test for "must it be on the Dec lane under a standard mode"** — the routing is a property of the switch, not a taste.
+§2023:15.4.1 r1 leaves no latitude under STANDARD-DECIMAL / STANDARD-BINARY ("the returned value shall equal the value of the equivalent arithmetic expression") and §2023:8.8.1.5.2 GR1 converts **each operand** to the SDIDI individually, so a standard mode never forms a common scale at all. The NATIVE arms align first, on the Int128 carrier, and **alignment multiplies**: a 31-digit integer beside a scale-18 operand needs 49 digits, so `NumericRenderer.Align`'s per-argument escape raises EC-SIZE-OVERFLOW where the SDIDI holds the answer exactly (`MEAN(10³⁰, 2.0)` = 500000000000000000000000000001; `REM(10³¹−2, 1.5)` = 0.5). **"Does this arm cross-align?" is therefore the exact test for "must it be on the Dec lane under a standard mode"** — the routing is a property of the switch, not a taste.
 
-⛔ It was nevertheless built one arm at a time, and each pass believed itself complete: PB62 moved the summing family (SUM/RANGE/MEAN/MEDIAN/MIDRANGE) for MEAN's witness; PB252 found **MOD and REM still on the Int128 lane** — the same clause, the same mechanism, the arm nobody swept. The set is now two NAMED collections instead of an inline `is … or …` chain: `IntrinsicCarrierRules.CrossAligningFunctions` (MOD · REM · SUM · RANGE · MEDIAN · MIDRANGE — the structural half; in `compiler.bound`, because the bind-time lane prediction `FunctionValueLane` reads it too, and keyed on the function-name as its catalog row spells it, never on a runtime body, kb/Work PB4370) and `StandardValueFixedByRule` (SQRT · FACTORIAL · the four inexact-EAE financial/statistical functions · the NUMVAL family — each for its own cited reason). `ExactCarrierBoundaryDriftTests.EveryCrossAligningNativeArm_IsRoutedToTheSdidiUnderAStandardMode` reads the native switch, collects the case labels of every arm calling `AlignedArgs` or `NumericRenderer.Align(x, s)`, and fails unless they are exactly the runtime bodies the catalog rows of the set's functions name — so a new aligning arm is routed automatically or the build goes red. MAX/MIN/ORD-MAX/ORD-MIN stay OUT by the complementary test: `RawArgPairs` rescales each argument to its OWN scale, so they form no common scale (PB65). **MEAN left the set with PB3860**: its equivalent expression ends in an inexact division, and the native arm chose that quotient's digits from the RECEIVER (cut at max(receiver scale, sum scale + 1, 6) places, then rounded by the receiver's phrase), so one reference held two values. Its value is now the SDIDI quotient (`MeanDec`, §2023:15.60.4 r1) in EVERY mode and for every receiver, rounded once by the receiving statement; `IntrinsicCarrierRules.SdidiQuotientFunctions` is the set (one member, the shape `ReturnsExactParse` has), asked by `RenderNum` (for a list with no binary64 operand), `RenderDec` and `FunctionValueLane`, and MEAN has no arm in the native switch, so no receiver read can return there (`ReceiverShapeReaderDriftTests`). A binary64 operand keeps the float lane, whose one value IS the double. Pinned by `pb3860_mean_one_value`.
+⛔ It was nevertheless built one arm at a time, and each pass believed itself complete: PB62 moved the summing family (SUM/RANGE/MEAN/MEDIAN/MIDRANGE) for MEAN's witness; PB252 found **MOD and REM still on the Int128 lane** — the same clause, the same mechanism, the arm nobody swept. The set is now two NAMED collections instead of an inline `is … or …` chain: `IntrinsicCarrierRules.CrossAligningFunctions` (MOD · REM · SUM · RANGE · MEDIAN · MIDRANGE — the structural half; in `compiler.bound`, because the bind-time lane prediction `FunctionValueLane` reads it too, and keyed on the function-name as its catalog row spells it, never on a runtime body, kb/Work PB4370) and `StandardValueFixedByRule` (SQRT · FACTORIAL · the four inexact-EAE financial/statistical functions · the NUMVAL family — each for its own cited reason). `ExactCarrierBoundaryDriftTests.EveryCrossAligningNativeArm_IsRoutedToTheSdidiUnderAStandardMode` reads the native switch, collects the case labels of every arm calling `AlignedArgs` or `NumericRenderer.Align(x, s)`, and fails unless they are exactly the runtime bodies the catalog rows of the set's functions name — so a new aligning arm is routed automatically or the build goes red. MAX/MIN/ORD-MAX/ORD-MIN stay OUT by the complementary test: `RawArgPairs` rescales each argument to its OWN scale, so they form no common scale (PB65). **MEAN left the set with PB3860**: its equivalent expression ends in an inexact division, and the native arm chose that quotient's digits from the RECEIVER (cut at max(receiver scale, sum scale + 1, 6) places, then rounded by the receiver's phrase), so one reference held two values. Its value is now the SDIDI quotient (`MeanDec`, §2023:15.60.4 RV1) in EVERY mode and for every receiver, rounded once by the receiving statement; `IntrinsicCarrierRules.SdidiQuotientFunctions` is the set (one member, the shape `ReturnsExactParse` has), asked by `RenderNum` (for a list with no binary64 operand), `RenderDec` and `FunctionValueLane`, and MEAN has no arm in the native switch, so no receiver read can return there (`ReceiverShapeReaderDriftTests`). A binary64 operand keeps the float lane, whose one value IS the double. Pinned by `pb3860_mean_one_value`.
 
 Pinned by `pb62_all_subscript_runtime_ranges` (every range and shape, values derived in its header),
 `pb62_standard_decimal_summing_family`, `pb252_mod_rem_standard_decimal` (REM's exact 0.5 across the 49-digit alignment, plus the §2023:15.64.4 NOTE sign table on the SDIDI carrier), and the `pb62-all-subscript-*` negatives.
 
 ### A SELECTION function delivers the selected argument's CONTENT from its own carrier (PB65, RV-15.59.4-1 D2).
 
-MAX / MIN / ORD-MAX / ORD-MIN — and MEDIAN over an odd count (§2023:15.61.4 r1's equivalent expression is
-`(argument-a)`, the middle argument itself) — select an argument: §2023:15.59.4 r1 / §2023:15.63.4 r1 make MAX / MIN return "the content of the argument-1";
-§2023:15.71.4 r1 / §2023:15.72.4 r1 make ORD-MAX / ORD-MIN return the "ordinal number that corresponds to the position of the argument-1";
+MAX / MIN / ORD-MAX / ORD-MIN — and MEDIAN over an odd count (§2023:15.61.4 RV1's equivalent expression is
+`(argument-a)`, the middle argument itself) — select an argument: §2023:15.59.4 RV1 / §2023:15.63.4 RV1 make MAX / MIN return "the content of the argument-1";
+§2023:15.71.4 RV1 / §2023:15.72.4 RV1 make ORD-MAX / ORD-MIN return the "ordinal number that corresponds to the position of the argument-1";
 §2023:15.61.1 makes MEDIAN return "the content of the argument whose value is the middle value"; each compares "according to
-the rules for simple conditions" (§2023:15.59.4 r1, §2023:15.63.4 r1, §2023:15.71.4 r2, §2023:15.72.4 r2, §2023:15.61.4 r3); no equivalent
+the rules for simple conditions" (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.71.4 RV2, §2023:15.72.4 RV2, §2023:15.61.4 RV3); no equivalent
 ARITHMETIC expression is involved,
 so §2023:15.4.1's native latitude over the representation of the returned value never reaches the VALUE. A MIXED
 argument list — a float beside a fixed-point item, conforming under §2023:8.5.2.1 Table 2 (both class numeric) — used to
-route the WHOLE call through binary64 (`AnyRealArgument` → `RenderFloat` → `MaxReal(params double[])` →
+route the WHOLE call through binary64 (`AnyRealArgument` → `RenderFloat` → `MaxReal(params ReadOnlySpan<double>)` →
 `FromDouble`): `MAX(F1 N1)` with N1 = 999999999999999999 returned **13** (1e18 → FromDouble at scale 9 → the
 modular store), `MAX(D9 F1)` corrupted the last digit of a 9(9)V9(9), `MEDIAN(F1 N1 N2)` returned 0. **The rule
 now:** a mixed selection list evaluates on the SDIDI carrier under NATIVE arithmetic too (`RenderNum` routes it to
@@ -608,7 +625,7 @@ asks `FunctionDeviceText.Of`. MOVE, STRING, INSPECT and the comparisons ask `Ope
 form (a numeric item has two channels the same way: §2023:14.9.25.4 GR6 fixes what a MOVE sends). `FunctionDeviceText` builds, for a
 selecting function, ONE `FunctionValueField` per argument — the value and its description, each argument read once, a nested
 function handing its caller the temporary it made (`ABS(INTEGER(X))` copies INTEGER's SIGNED item) — and the runtime picks
-(`FunctionValueField.Max` / `Min` / `Median`, the leftmost of equal values winning as in §2023:15.59.4 2) / §2023:15.63.4 2)). Every other
+(`FunctionValueField.Max` / `Min` / `Median`, the leftmost of equal values winning as in §2023:15.59.4 RV2 / §2023:15.63.4 RV2). Every other
 function's text is `CobolNum.DeviceFunctionText` of its value: a scaled integer and an SDIDI reach the same rule. A binary64
 result keeps the shortest round-trip image (`CobolFloat.Display`), as a floating-point item does (PB3505). The value path
 reads the call at `ReceiverContext.None`, so the text never depends on a receiver (PB3839).
@@ -630,7 +647,7 @@ is read for its value alone and is still held as a value. A nested call that nam
 (next paragraph): `HeldFunctionArgumentDescriptionTests` pins the agreement over 28 argument shapes (six of them table(ALL)) and the
 conformance golden `pb4124_held_function_argument_keeps_description` over six measurements and GR2's own order.
 
-**A table(ALL) argument is an argument of the list, and has a held form (PB4162).** §2023:15.3 14) makes `T (ALL)` "as if each table element
+**A table(ALL) argument is an argument of the list, and has a held form (PB4162).** §2023:15.3 AR14 makes `T (ALL)` "as if each table element
 associated with that subscript position were specified", each evaluated at its place in the list (§2023:8.4.3.2.4 GR2). The operand used to be
 enumerated where the call renders and was no recorded operand of the `ArgumentOrder` window, so `MAX (T (ALL), UDF (X))` read T AFTER the
 activation and a nested call naming the ALL could not be held (`LENGTH (MAX (MAX (T (ALL), 1), UDF (X)))` answered 4 where the unheld form
@@ -652,7 +669,7 @@ conformance goldens `pb4162_table_all_argument_held_for_order` and `pb4162_table
 fixed, two-level, partly subscripted, OCCURS DEPENDING, text, nested and nested-dynamic-capacity tables.
 
 **The same temporary is what LENGTH and BYTE-LENGTH measure (PB3951).** `FunctionValueField.Length` (positions, §2023:15.50.4) and
-`FunctionValueField.ByteLength` (bytes, §2023:15.14.4 r1) are the size of the item the field describes: `OfItem` and `OfFloatItem` take the argument
+`FunctionValueField.ByteLength` (bytes, §2023:15.14.4 RV1) are the size of the item the field describes: `OfItem` and `OfFloatItem` take the argument
 item's own length from the compiler (`ItemLength.Positions` and `DataItem.ByteWidth`, the one reading `LENGTH(field)` and `BYTE-LENGTH(field)`
 use; a packed argument's bytes, a binary one's, a SIGN SEPARATE one's extra position, and for a USAGE NATIONAL argument positions that are half
 the bytes), never re-derived from the `NumProfile`, which does not say a national position is two bytes. `OfLiteral` the literal's digits plus a sign position when one was written, `OfDigits` the fixed 8 or 7, `OfValue` the 4-byte or 8-byte
@@ -675,7 +692,7 @@ will always result in an integer value or an integer data item shall be specifie
 arithmetic expression or a numeric data item shall be specified"). Types 1/2/9, 3, 5, 11 and 13 name character,
 bit and reference operands and have none. The dispatch nevertheless asked only `AnyRealArgument` — "is ANY
 argument floating" — and for the one catalogued function that mixes the two, that moved the whole call:
-`FIND-STRING` takes two string operands (§2023:15.37.3 r1/r2) and an integer argument-3 (r3), so
+`FIND-STRING` takes two string operands (§2023:15.37.3 AR1/r2) and an integer argument-3 (r3), so
 `FIND-STRING(H ND START AFTER <COMP-2>)` converted `H` and `ND` to `double`, dropped LAST/ANYCASE, and named a
 `FindStringReal` body that does not exist — **Roslyn CS0117 on the generated C#**, an internal failure escaping at
 the wrong stage. It should not exist: §2023:15.37.4's returned value is a character POSITION with no equivalent
@@ -756,7 +773,7 @@ ACOS / ASIN form 1 − |x| on the exact wide value, where a wide argument 10^−
 
 Not members, each because its condition number is bounded by a constant on the whole domain, so the substitute's
 result IS the approximation: ATAN (≤ 1), and SQRT for a scaled operand. ⛔ The domain members (LOG, LOG10, SQRT,
-ACOS, ASIN) are still screened by the ONE §2023:15.3 rule 14 screen (PB952): their operand is
+ACOS, ASIN) are still screened by the ONE §2023:15.3 AR14 screen (PB952): their operand is
 `CobolIntrinsics.DomainDecAdmitted`, `DomainDec`'s own predicate (`AdmitsDec`) returning the admitted carrier —
 `null` for a rejected argument, which the body turns into the NaN every rejected argument becomes — so no body
 carries a domain test. A float operand IS its binary64 and keeps the double body, as a scaled operand of a `Sdidi`
@@ -765,23 +782,46 @@ independent 140-digit oracle. Pinned by `conformance-suite/cases/15.20.4-Returne
 `conformance-suite/cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument` and `conformance-suite/cases/15.20.4-Returned-value-rule/pb1041_exp_and_wide_exact_argument`,
 and the rate-side twin (PRESENT-VALUE's exact discount base, above) by
 `conformance-suite/cases/15.74.3-Argument-rules/pb1000_present_value_rate_near_minus_one`. ANNUITY's twin is a BODY fix, not an intake one
-(PB1310): its §2023:15.9.4 1) b) denominator 1 − (1 + rate)^−n is evaluated as −expm1(−n·log1p(rate))
+(PB1310): its §2023:15.9.4 RV1b denominator 1 − (1 + rate)^−n is evaluated as −expm1(−n·log1p(rate))
 (`CobolIntrinsics.ExpMinusOne` / `LogOnePlus`, Kahan's formulations), because forming 1 + rate in binary64 is exactly
 1.0 for any rate below 2^−53 — a COMP-2 rate included — and ANNUITY(1E-17 12) stored 0 for 1/12.
 
 **The VARIADIC arm: an all-exact argument LIST is not narrowed before it cancels (PB1565).** The same licence reads
-the same way for a list: VARIANCE (§2023:15.98.4 r1 — deviations from FUNCTION MEAN), STANDARD-DEVIATION (§2023:15.86.4 r1 —
-SQRT of that) and PRESENT-VALUE (§2023:15.74.4 r1 — a Σ of signed amounts) SUBTRACT their arguments from one another, so
+the same way for a list: VARIANCE (§2023:15.98.4 RV1 — deviations from FUNCTION MEAN), STANDARD-DEVIATION (§2023:15.86.4 RV1 —
+SQRT of that) and PRESENT-VALUE (§2023:15.74.4 RV1 — a Σ of signed amounts) SUBTRACT their arguments from one another, so
 narrowing each exact argument first cancels its low digits away: VARIANCE(100000000000000001 100000000000000002)
 answered 0 for 0.25, STANDARD-DEVIATION 0 for 0.5, PRESENT-VALUE(0 100000000000000001 −100000000000000000) 0 for 1.
 The declared set `IntrinsicRenderer.ExactListBodies` names them; for a list with NO floating argument `FloatBody`
 passes every argument as its EXACT value (`ExactValueArgList` / `ExactValueOf` over `RawWideArg`, table(ALL) enumerations
 included; `CobolExact`) to the runtime's `(CobolRounding mode, …CobolExact…)` overload, which forms the EAE exactly with the
 function's ONE native body (`VarianceExact` / `StdDevExact` / `PresentValueExact`, below) and narrows only the result.
-PRESENT-VALUE's §2023:15.74.3 r2 is then decided where every native evaluation of it decides it — `PresentValueExact`'s exact
+PRESENT-VALUE's §2023:15.74.3 AR2 is then decided where every native evaluation of it decides it — `PresentValueExact`'s exact
 test of the discount base through the one `PresentValueDomain` raise site — which is also what lets a leading table(ALL)
 rate stay one `CobolExact[]` enumeration. A list with a floating argument keeps the binary64 body (its EAE is evaluated in
-binary64, CONFORMANCE.md DOC-A.1-92b); an SDIDI or wide argument is routed to the same native bodies by `RenderNum`'s native
+binary64, CONFORMANCE.md DOC-A.1-92b. An all-fixed-point argument is never taken onto binary64 by the receiver, kb/Work PB5893:
+EXACTNESS WHERE EXACT, SIGNIFICANCE WHERE NOT. Under a floating-point receiver (`ReceiverContext.IsFloatingPoint`: COMP-1, COMP-2,
+every FLOAT usage and a floating-point numeric-edited item), which has no fraction scale to cut a quotient at, an argument at a
+§2023:15.3 type 10 (numeric) position keeps significance (`NumericLanes.ArgumentKeepsSignificance`): its +, - and * stay on the exact
+lanes, and a quotient is the SDIDI's final quotient, 34 significant digits by round-to-odd at every magnitude, unless its divisor is
+a literal that divides exactly within the nested quotient's guard digits (`NumericLanes.QuotientIsFinal`,
+`TerminatesWithinGuardDigits`), which stays the exact nested quotient. The one rule is read by `LaneOf` (through `LaneContext`) and
+by the renderer's `NestedQuotient`, so the lane assertion holds; every arm of `LaneOf`, the call arm included, reads an argument in
+`LaneContext.ArgumentContext`, the bound twin of the renderer's argument context. A call's family has one decider,
+`FunctionValueLane.IsBinary64`, which `RenderNum` and `LaneOf` both read: DOC-A.1-92b is stated there, so a binary64 argument makes
+the call binary64 also beside a value that is on the SDIDI only because it keeps significance (`ABS (SUM (FG, A / 3) * 3)` is the
+binary64 8.5, kb/Work PB5893 review R3-1). `ArgumentLaneSweepTests` compiles a generated
+grammar of argument shapes under every receiver kind to hold it. A fixed working scale (the first form of this fix) cut `1 / T` at
+T = 3E24 to 3.333333E-25 and `1 / C / C` over an 18-digit C to 0. An argument at a type 6 (integer) position keeps the nested
+quotient the type 6 classifier proved exact. The function's value then lands by the ordinary rules: an exact value in a binary64
+receiver by its mode, truncation without ROUNDED (`COMPUTE F2 = R`), and an SDIDI approximation (one into which a quotient that kept
+significance or an SDIDI quotient that may not terminate went) by round-to-nearest-even, as a binary64 operation's result, so `ABS (A / 3)`
+stores 2.3333333333333335 and `SUM (A / 3, A / 3, A / 3)` 7 (`FunctionValueLane.DeliversByNearest`, kb/Work PB5893 review R4-1). ⛔ A
+function discontinuous at the exact value now takes, under a floating-point receiver, the value a fixed-point receiver's arithmetic gives
+the same argument (the coordinator's ruling on review R5-2): COBOL truncates a non-terminating quotient in decimal, so `A / 3 * 3` is
+6.99999 under main's own fixed receivers, `REM (A / 3 * 3, 7)` 6.99999, `INTEGER (A / 3 * 3)` 6 and `FRACTION-PART (A / 3 * 3)` .99999
+there; under COMP-2 the branch's REM is 7 (6.99...9 on the SDIDI, landing by nearest) and INTEGER 6, where main's 0 and 7 came from
+binary64 rounding 7/3 * 3 back to 7, the very evaluation PB5893 removes (probe `E:/COBOL-coord/scratch/my-20261115/b5893-check/rx.cob`);
+an SDIDI or wide argument is routed to the same native bodies by `RenderNum`'s native
 Dec arm (PB69, PB4111), which returns the value on the SDIDI. `WholeRangeBodiesDriftTests` requires every variadic Float
 catalog row to be a member and pins each overload. Pinned by `conformance-suite/cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list`.
 
@@ -791,7 +831,7 @@ RANGE and MIDRANGE do (PB4923): `MAX (F M2)` returns F's binary64 content when F
 `VARIANCE (FUNCTION MAX (F M2) M)` is then the binary64 body `VARIANCE (F M)` takes (DOC-A.1-92b). Their binary64 value is always an
 approximation (these four are the §2023:15.4.1 floating-math family, `IntrinsicCarrierRules.Binary64ResultIsApproximation`) and lands
 by its shortest round-trip decimal; with only fixed-point arguments the body is the exact one below. The four are members of
-`FunctionValueLane.NativeSdidiBodiesWithWholeResult`. Pinned by `conformance-suite/cases/15.98.4-Returned-value-rules/pb4979_functions_over_a_nested_selection_of_a_float_are_binary64`.
+`IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult`. Pinned by `conformance-suite/cases/15.98.4-Returned-value-rules/pb4979_functions_over_a_nested_selection_of_a_float_are_binary64`.
 
 **Under native arithmetic the value is the exact expression's, divided once (PB4111).** A 34-digit evaluation was the
 second way to lose the value: `VarianceDec`'s mean is a 34-digit quotient, and a mean off by δ adds exactly δ² to the
@@ -803,10 +843,10 @@ GnuCOBOL 3.2.0, which evaluates the three from the exact arguments. So `CobolInt
 256-bit wide form and rounds it ONCE: VARIANCE as `(n·Σdᵢ² − (Σdᵢ)²) / n²` over the arguments aligned to their common
 scale and shifted by the first (dᵢ = Xᵢ − X₁, so the deviations stay small exactly where the expression cancels),
 divided by `CobolWide.TryQuotientDec` (the one quotient rule MEAN's `MeanWide` divides by); STANDARD-DEVIATION as SQRT of
-that (`SqrtDec`, §2023:15.86.4 1)); PRESENT-VALUE as one numerator over `p^n`, with `1 + rate = p / q` reduced. Work past the
+that (`SqrtDec`, §2023:15.86.4 RV1); PRESENT-VALUE as one numerator over `p^n`, with `1 + rate = p / q` reduced. Work past the
 wide form's 77 digits (an argument at an extreme SDIDI exponent, many periods at a rate of many places) is the SDIDI body
 over the arguments' images, DOC-A.1-123's determination past 77 digits. Under a standard arithmetic mode the SDIDI bodies
-(`VarianceDec`, `StdDevDec`, `PresentValueDec`) stay the value (§2023:15.4.1 1), §2023:8.8.1.5.2 r1). Pinned by
+(`VarianceDec`, `StdDevDec`, `PresentValueDec`) stay the value (§2023:15.4.1 1), §2023:8.8.1.5.2 GR1). Pinned by
 `conformance-suite/cases/15.98.4-Returned-value-rules/pb4111_variance_family_exact_native`, its standard-decimal twin
 `pb4111_variance_family_standard_decimal`, `unit:CobolExactIntrinsicsTests` and `unit:WholeRangeBodiesDriftTests`.
 
@@ -819,12 +859,12 @@ check, raising `CobolSizeError` exactly as FACTORIAL does past the Int128 interm
 (e^x is never zero, so a finite argument's zero result is an underflow; a subnormal is in range; a non-finite
 ARGUMENT keeps its DOC-A.1-70 disposition), and every `ExactListBodies` result through `NarrowResult`, which knows
 the exact value. EXP(1000) used to print `Infinity` and `COMPUTE F = FUNCTION EXP(-1000) ON SIZE ERROR` took NOT ON
-SIZE ERROR. Under a standard mode the SDIDI's own range answers the same way (§2023:8.8.1.5.2 r2). Pinned by
+SIZE ERROR. Under a standard mode the SDIDI's own range answers the same way (§2023:8.8.1.5.2 GR2). Pinned by
 `conformance-suite/cases/15.34.4-Returned-value-rules/pb1566_exp_result_range`.
 
-### An intrinsic-function-name the REPOSITORY identifies is not a user-defined word (PB65, §2023:8.3.2.1 rule 5).
+### An intrinsic-function-name the REPOSITORY identifies is not a user-defined word (PB65, §2023:8.3.2.1 SR5).
 
-§2023:8.3.2.1 rule 5: intrinsic-function-names may be user-defined words "except for … intrinsic function names
+§2023:8.3.2.1 SR5: intrinsic-function-names may be user-defined words "except for … intrinsic function names
 identified in a function-specifier in the REPOSITORY paragraph" — the prohibition that makes §2023:8.4.3.2.3 SR2's
 FUNCTION-less reference unambiguous. The REPOSITORY sets (`RepositoryIntrinsics` / `RepositoryAllIntrinsic`) were
 filled and consulted by NOTHING at declaration time; `KeywordOmittedFunction` substituted a hand-written "a declared
@@ -863,9 +903,10 @@ missing edition in its COBOL1543 text; both read the row through `ConstructRegis
 
 **The same funnel is the one-type-per-word census (kb/Work PB990, §2023:8.3.2.2).** "*Within a source element, a given
 user-defined word may be used as only one type of user-defined word*" is asked at `DeclareUserWord` too
-(`CheckOneTypePerWord`): ONE `UserWordCensus` per source element keeps `word → the type it was first declared as`
+(`CheckOneTypePerWord`): ONE `SymbolTable.UserWordCensus` (a table of the element's names, so the symbol table's, keyed by
+`CobolName`) per source element keeps `word → the type it was first declared as`
 (a name a containing element passes down is inherited, not declared, and a contained element may re-declare it,
-§2023:8.4.6.1). A program's `DataBinder` is one element and owns one census (`_ownWords`); a class binder also hosts its
+§2023:8.4.6.1). A program's `DataBinder` is one element and owns one census (`OwnWords`); a class binder also hosts its
 METHODS, each a source element of its own (§2023:10.5), so each method has its own census, which the class table keeps for its
 symbol (`OoClassTable.CensusOf(OoMethodSymbol)`, binder state, kb/Work PB2402), and `DataBinder.WordCensus` selects it while `OoDataBinder.EnterMethodDeclarations` is open — around the method's data
 entries and METHOD-ID (`OoDataBinder.BindMethodData`) and its procedure-names (`StatementBinder.BindClassBody`). ⛔ A new
@@ -874,19 +915,20 @@ declaration site inside a method runs under `OoDataBinder.EnterMethodDeclaration
 a program's, a class's, a factory's and an interface's are kept by parse node and passed to their binder as
 `DataBinder.OwnWords`), and it also records each object-class-name, interface-name and parameter-name the element
 REFERENCES, since another element often declares them (a method's class, a contained program's container, §2023:12.3.4 GR1):
-the one class-name resolver, `OoNameResolution.Lookup`, calls `OoClassTable.RecordReferenceUse` for every name it
+the one class-name resolver, `SymbolTable.ClassNames.Lookup`, calls `OoClassTable.RecordReferenceUse` for every name it
 resolves (kb/Work PB3132), so a METHOD-ID, a method paragraph or a contained program's paragraph spelled like a
 class-name the same element also references is refused. A parameter-name is recorded as the type its own REPOSITORY
 specifier declares it, as the skeleton's binder declares it. The names a CONFIGURATION SECTION declares reach a
 contained element the same way (§2023:8.4.6.1's list: alphabet-name, class-name, a SPECIAL-NAMES condition-name,
 dynamic-length-structure-name, locale-name, mnemonic-name, ordering-name, symbolic-character; kb/Work PB3153): each
-type's registry is a `ConfigurationNames<T>` table, which exposes no `TryGetValue` — a reference the binder commits to
-resolves through `TryUse(site, name)`, which records the use through the ONE recorder
-`DataBinder.RecordConfigurationNameUse` (into `OoClassTable.RecordReferenceUse`), and a predicate, a declaration's
-duplicate check or a second read of an already-resolved name asks `Declares` / `TryPeek`, which record nothing; the
-mnemonic-names keep their parse-tree registry (`Procedure.MnemonicRegistry`), whose `TryUse` records the same way.
-`ConfigurationStep` hands every table down (`InheritFrom`; the symbolic characters were not handed down at all
-before PB3153, so a contained program's use of one was COBOL1639). Where a format admits both an inherited name and
+type's names are a table of the symbol table (`SymbolTable.Configuration.cs`, since listing step 6b slice 4,
+docs/rearchitecture/DESIGN-listing.md section 6.7.1), and a reference the binder commits to is identified from the word as written,
+`SymbolTable.Identify(written, class, report: true)`, which records the use through the ONE recorder
+`DataBinder.RecordConfigurationNameUse` (into `OoClassTable.RecordReferenceUse`); a predicate, a declaration's duplicate
+check or a second read of an already-resolved name asks `DeclaresConfigurationName` or `Identify` with `report: false`, which
+record nothing. The mnemonic-names are the symbol table's too: `Procedure.MnemonicRegistry`'s `TryUse` and `TryPeek` identify them
+the same way. `ConfigurationStep` hands every table down (`SymbolTable.InheritConfigurationNames`; the symbolic characters were
+not handed down at all before PB3153, so a contained program's use of one was COBOL1639). Where a format admits both an inherited name and
 another reading of the same word, the referring element's own item of the same spelling is asked first — §2023:8.4.6.1: "a
 source element's reference to such a name, even when it is a different type of user-defined word, is to the item which
 that source element describes" — and only the inherited reading records a use. The own item may be a data item or a
@@ -898,7 +940,7 @@ operand (`ExpressionBinder.LiteralAliasOf`, constant-name then data item before 
 operand (`DataBinder.RawValueOperandText`, constant-name before the symbolic-character), `SET LOCALE … TO`,
 `WRITE … ADVANCING`, a bare class-word operand (`ConditionBinder.BareClassWord`), FUNCTION STANDARD-COMPARE's
 argument-4 positions (`IntrinsicBinder.BindStandardCompare`), and the trailing `IN alphabet-name-1` of a THROUGH range
-(`EvaluateBinder.BindRangeHigh` probes the qualified reference; `DataBinder.RangeAlphabetPhraseOf`'s IN-omitted peel
+(`WhenPhraseBinder.BindRangeHigh` probes the qualified reference; `DataBinder.RangeAlphabetPhraseOf`'s IN-omitted peel
 yields to a constant-name). A position that admits the configuration-section type ONLY (a class condition, `DISPLAY …
 UPON`, an ORDER TABLE position 3 of four) resolves the inherited name and lets the census refuse a same-spelled own
 item, which refuses exactly the programs §2023:8.4.6.1's reading does. Two configuration-section names of different types
@@ -947,7 +989,7 @@ NEGATIVE infinity (a COMP-2 `-1.0E-10` lands negative, NaN lands out of the form
 instead of raising a size error) — it was truncated to 0 first and formatted as midnight while the fixed-point and
 COMBINED-DATETIME arms refused it. `CobolDate.TimeOfDay` is the ONE reading of whole seconds as hh:mm:ss shared by
 FORMATTED-TIME, FORMATTED-DATETIME and LOCALE-TIME-FROM-SECONDS (86,400 under ON is 23:59:60 in all three — LOCALE-TIME-FROM-SECONDS
-said 24:00:00, §2023:15.54.4 r2). Goldens `pb1379_time_form_floor_float_carriers_off` / `_on`.
+said 24:00:00, §2023:15.54.4 RV2). Goldens `pb1379_time_form_floor_float_carriers_off` / `_on`.
 
 ### The §2023:15.3 type-6 integer-argument intake asks the VALUE'S integrality on every carrier (PB1526, PB638).
 
@@ -955,27 +997,193 @@ said 24:00:00, §2023:15.54.4 r2). Goldens `pb1379_time_form_floor_float_carrier
 (total, `Int128`), keyed on `NumX.Carrier` (scaled, SDIDI, binary64; the unsigned-wide lane funnels through
 `NumericRenderer.DeU` first — the bounded intake had no arm for it and a COMP-5 PIC 9(19+) operand reached Roslyn as a
 CS1503). Each landing asks `CobolNum.HasFraction` / `CobolDec.HasFraction` / the binary64 truncation test of the EXACT value
-and raises EC-ARGUMENT-FUNCTION (§2023:15.3's closing paragraph) before the truncating narrowing; `IntrinsicArgumentRules`'s
-compile-time screen stays fail-open (it can only refuse the provably non-integral), so `FACTORIAL(X / 2 + 1)` with X = 5 is a
-run-time condition. `IntrinsicCarrierAgreementDriftTests.EveryIntegerIntake_IsTotalOverTheNumXCarriers` walks `NumXCarrier`.
-Goldens `pb1526_integer_argument_has_integral_value`, `pb638_unsigned_wide_item_as_integer_argument`.
+and raises EC-ARGUMENT-FUNCTION (§2023:15.3's closing paragraph) before the truncating narrowing.
 
-The compile-time screen's witness shapes are three, each with a valuation that is not an integer
-(`IntrinsicArgumentRules.NotAlwaysIntegral`): a quotient of a bare item by a literal, an additive spine with an uncancelled
-scaled item (or a non-integral constant), and a POWER with a witness (`PowerWitness`, kb/Work PB5208, PB5345). A power is read
-wherever `CollectAdditive` meets it: at the root, under a negation, or as the ONE power term of a sum whose other terms are
-integral for every valuation. Its base is a bare numeric item (it can hold 3 × 10^(−s), whose negative integer power is
-10^(sk) / 3^k and whose non-integral power is irrational) or an integer literal c with |c| >= 2 (c ** −m is 1 / c^m, and
-c ** t for a positive t below 1 lies between 1 and c, an integer only when c is a perfect power of the matching degree,
-`IsPerfectPower`); its exponent is a negative or non-integral literal, or an item that is signed, negated or has fraction
-digits. One item as base and exponent is the tied case (v = 2 or −2 gives ±1/4; v = 10^(−s) gives a value between 0 and 1).
-The power half `ProvablyIntegral` admits (a non-negative integer literal exponent) is the complement. The FAIL-OPEN shapes are
-recorded and pinned: an expression base, a power under a product, a literal base below 2 in magnitude, a perfect-power literal
-base over a fraction exponent item, a sum of two powers or of a power and a non-integral constant, and a power sharing its item
-with another term of the sum. `IntrinsicTypeSixPowerShapesDriftTests` holds the table (each shape refused or admitted, with its
-reason) and forces a verdict for every `BoundExpr` node type, so a new node cannot fail open unchosen.
-Refusals `pb5208-power-negative-exponent`, `-fractional-exponent`, `-signed-exponent`, `pb5345-power-literal-base`;
-complements `pb5208_power_integral_exponents`, `pb5345_power_failopen_shapes`.
+**The run-time check of an UNDECIDED argument (kb/Work PB5889).** An argument the compile-time screen neither proves nor refutes
+(below) is accepted, and `IntrinsicRenderer.RawWideArg` (with `IntArgWideSaturating` and `IntegerIntake`, the intakes of every integer
+position) wraps its value in `CobolIntrinsics.CheckedIntegerArgument{Scaled,Dec,Real,Wide,Exact}` before the landing, ONE check per
+carrier, rendered through `RuntimeApi.CheckedIntegerArgument*` with the site `RuntimeApi.IntegerArgumentSite` (the function and the
+argument's position). The check returns the value unchanged when it is an integer; otherwise its one raise site `NotAnIntegerArgument`
+names the function, the argument and the value and takes the one path of every broken argument rule (next paragraph): from COBOL-2002
+EC-ARGUMENT-FUNCTION (§2023:15.3 AR14; fatal when checking is enabled, otherwise the landing's truncated integer is the implementor's
+result, DOC-A.1-124); at COBOL-85 the run unit is terminated (docs/conformance D-INTEGER-ARGUMENT-SCREEN). A
+proven argument, a literal and a scale-0 integer carrier take no check. Goldens `pb5889_run_time_check_85`, `pb5889_run_time_check`,
+`pb5889_run_time_check_unchecked`, and the 23 converted refusals below. The landing's own test stays the run-time net under
+`--permissive`, which admits a refused operand at an integer position as a coercion extension.
+`IntrinsicCarrierAgreementDriftTests.EveryIntegerIntake_IsTotalOverTheNumXCarriers` walks `NumXCarrier`.
+Golden `pb638_unsigned_wide_item_as_integer_argument`.
+
+**ONE ANSWER TO EVERY BROKEN ARGUMENT RULE, KEYED BY THE ACTIVATION'S EDITION (kb/Work PB6019).** Every run-time value check of every
+intrinsic (a negative FACTORIAL argument, a zero MOD or REM divisor, a date or day out of range, an ACOS argument past 1, a CHAR
+ordinal outside the collating sequence, a NUMVAL text that is not a number, an integer argument that is not an integer, an ALL subscript
+over no occurrences) calls `ExceptionEngine.ArgumentError` or one of its two text twins, and that one place decides what the breach does.
+It reads `ExceptionEngine.IsCobol85`, which the activation boundary (`ProgramTable.ActivateMain` / `CallProgram`)
+installs from `ICobolProgram.IsCobol85` and restores on return, exactly as it installs the nonfatal selector. A program
+class compiled for COBOL-85 overrides it to `true` (`ProgramEmitter`): there the result "of such a reference is undefined" (§1989:A.2.2
+p3) and the Correction Amendment's clarification "allows an implementation of amended third Standard COBOL to terminate processing"
+(§1993:p.B-46), so the run unit is terminated with the message (`CobolImplementorFatalException`, no exception condition, COBOL-85 having
+none). A later edition takes the interface default and the breach is EC-ARGUMENT-FUNCTION (§2002:15.2 AR13, §2014:15.3 AR13, §2023:15.3
+AR14): fatal under checking, DOC-A.1-90's substituted result without it. The edition is the ELEMENT's, not the compilation's or the run
+unit's, so a COBOL-85 program CALLed from a 2023 one terminates and a 2023 program CALLed from a COBOL-85 one raises the condition. Before
+PB6019 the integer check carried a compile-time `terminates` flag of its own while every other check returned 0 at 85 and the run went on;
+`ArgumentBreachEditionTests.EveryBreach_TakesTheOnePath` now refuses a runtime site that reads the checking flag, raises
+EC-ARGUMENT-FUNCTION by name other than straight after `ArgumentError`, or terminates from an intrinsic body itself. The DETECTION of each
+constraint stays in the function's body, on the carrier the value is computed in, beside its rule (kb/Work PB6023's ruling: a
+descriptor form of the constraints is not built, because most are not ranges). Determination D-85-ARGUMENT-BREACH; goldens
+`pb6019_argument_breach_85` (FACTORIAL), `pb6019_argument_breach_text_85` (CHAR, the text twin).
+
+**THE MESSAGE CITES THE ELEMENT'S EDITION (kb/Work PB6023).** A breach message names the rule broken through
+`ExceptionEngine.EditionRule(rule1985, later)`, the run-time twin of `EditionInfo.CiteRule` and a reader of the same `IsCobol85`: at
+COBOL-85 the 1989 amendment's rule (`FACTORIAL argument -1 violates §1989:A.2.14.3 AR1`, the general intakes §1989:A.2.2 p3 / AR4 / p5),
+after it the COBOL-2023 rule exactly as written before. A rule the COMPILER hands the run time, a binary64 domain screen's, is chosen
+where it is emitted: the catalog row carries `DomainRule` and `DomainRule1985`, and `IntrinsicRenderer.DomainRuleCited` passes the
+edition's through `EditionInfo.CiteRule`. The same flag makes a reference modification out of range at COBOL-85 terminate without
+naming EC-BOUND-REF-MOD (`ExceptionEngine.RefModViolation`; §1985:IV.4.3.8.4.4 GR4). `RuntimeMessageEditionDriftTests` refuses a raise
+of a 1989 function's rule that cites a later clause with no 1985 rule beside it; a rule a `DialectBehaviors` row adds from 2002 (NUMVAL-C's
+argument-2 content, 15.68.3 AR2) is not asked at 85 and needs none.
+
+**The compile-time screen has THREE outcomes, and refuses only on a counterexample (kb/Work PB5889, the ruling of 2026-11-21).**
+`IntrinsicArgumentRules.ClassifyTypeSix` answers PROVEN (the polynomial proof below: accepted), REFUTED (COBOL1627, naming a value of the
+operands at which the expression is not an integer) or UNDECIDED (accepted, and checked at run time, above). A form that always results
+in an integer is conforming source and must be accepted at every edition (§2023:4.2.2 "shall accept the syntax and provide the
+functionality"; §1985:I.1.5.2 "must fully support all the language elements of that subset"); detecting a breach is the implementor's
+(§2023:4.2.2 "it is left to the implementor's discretion to determine what is syntactically distinguishable"; undefined at 1985,
+§1985:I.1.6). So the absence of a proof is never a refusal: `S2 - FUNCTION MAX (S2)`, `FUNCTION MEAN (N, N) + 1` and
+`S2 - FUNCTION ABS (S2)` are accepted (`pb5889_function_meaning_identities`). The REFUTATION (`Refutation`, with the walks
+`CollectOperands` and `ValueAt`) evaluates the EXACT value of the expression at points of its OPERANDS, its fixed-point data items
+(k + 1 consecutive values of each item's least unit, 0, 1, -1, ... when signed; at most 4096 points, 0..12 for up to three items, which
+for a polynomial of degree at most k holds a non-integer point whenever one exists) and its floating-point items (steps of 0.5, exact in
+binary64). Its other leaves may be INTEGER terms (an integer function, a counter register, an index-name, a VARYING counter, an ODO
+extent), whose ranges the screen does not know: there the value is a polynomial in those terms, refuted only when it is a non-integer
+constant plus a part that is an integer for every integer value of them (`I2 + 0.5 + FUNCTION INTEGER (S2)`, `LINAGE-COUNTER + 0.5`). A
+value of a FUNCTION is never taken as a counterexample (`FUNCTION FACTORIAL (N + 2) / 2` is never odd), so `FUNCTION ORD (A) / 2` and
+`FUNCTION MOD (N 3) * 0.5` are undecided; a numeric function's leaf leaves no counterexample at all. Two or more operands are refuted
+together only when each holds storage of its own (WORKING-STORAGE or LOCAL-STORAGE, no REDEFINES, RENAMES or BASED on its path) and two
+references to one item are distinct constant elements (`T (1) - T (2) + 1` refuted; `T (I) - T (J) + 5` undecided). Refused: `N / 2`
+(N = 1), `N * (N + 1) / 3`, `N ** M` over a signed M (N = 2, M = -1), `A / B` (A = 1, B = 2), `WS-F + 1` (WS-F = 0.5). The value is the
+algebraic one, so `WN / 3 * 3` (exactly WN, but the arithmetic truncates WN / 3) and the STANDARD-DECIMAL rounding of
+`pb5886-standard-decimal-intermediate` are undecided and their computed values meet the run-time check.
+
+**The PROOF decides EXACTLY by a polynomial normal form (kb/Work PB5886, PB5891).**
+`IntrinsicArgumentRules.IsAlwaysIntegral` is the ONE answer to "is this arithmetic expression always an integer" (PROVEN), and
+`IntrinsicResultType.IsIntegerArgument` reads it for the type tables (an undecided argument is a numeric one there). §2023:15.3 AR6
+and §1989:A.2.2 AR4 put the requirement on the program and set no method of proof, and COBOL-85 has no EC-ARGUMENT-FUNCTION, so the
+screen that refused only on a witness valuation (PB124, PB617, PB5208, PB5345, PB5832) let `FUNCTION FACTORIAL (FUNCTION ORD (A) / 2)`
+compile there and return 33! for 33.5 (PB5886), and the screen of shapes that replaced it refused `FUNCTION FACTORIAL (N * (N + 1) / 2)`,
+an integer for every N because a product of two consecutive integers is even (PB5891). The classifier lists no shapes: it computes the
+expression's VALUE as a polynomial and decides the integer-ness of that polynomial exactly. The classifier is
+`Binding/IntrinsicArgumentRules.TypeSix.cs` (`Build`, `Intermediate`, `SameTerm`); the polynomial, its integer-valued test and its digit
+bound are `Binding/ArgumentPolynomial.cs` (`Polynomial`, `PolynomialAtom`, `ExactRational`).
+
+1. **The atoms and purity.** Every leaf of the expression is a constant or an ATOM. A literal fold (`ExactValue`) is a rational constant,
+   trusted only when the arithmetic stores every quotient in it exactly (`QuotientsAreExact`, PB4758, PB4794). A fixed-point numeric item
+   of scale s is `10^(-s) · x`, x an INTEGER atom below `10^digits` in magnitude (so `S * 10` over `S PIC 9V9` is the integer atom x, and
+   a P-scaled item carries the factor `10^|s|`). An integer-type function (by the type `IntrinsicResultType.Resolve` gives for the
+   argument types written), an index-name, a counter register (`AlgebraicRanges.IsCounterRegister`), a report VARYING counter and an
+   OCCURS DEPENDING extent are integer atoms of unknown magnitude. A floating-point item (§2023:14.6.8.3, PB248) and a numeric-type
+   function are REAL atoms. Two occurrences are ONE atom when they are the same PURE term, compared as bound trees
+   (`IntrinsicArgumentRules.SameTerm`): the same item reference, its access path compared STRUCTURALLY through its subscripts and any
+   reference modification (`SamePlace`, `SamePosition`: `T (I)` twice is one atom, `T (I)` and `T (J)` two; review R1-1), or the same
+   function with the same arguments. A function whose value is not fixed by its arguments is never one atom with another: the catalog column
+   `IntrinsicSig.ValueSource` says which (`IntrinsicValueSource.RunUnitState`: RANDOM, SECONDS-PAST-MIDNIGHT, CURRENT-DATE,
+   FORMATTED-CURRENT-DATE, WHEN-COMPILED and the EXCEPTION- family; `ArgumentsOrCurrentYear`: DATE-TO-YYYYMMDD, DAY-TO-YYYYDDD and
+   YEAR-TO-YYYY written without argument-3, whose default is FUNCTION NUMVAL (FUNCTION CURRENT-DATE (1:4)), §2023:15.100.3 AR5), `IntrinsicValueSourceDriftTests`
+   holds every catalogued function to a reviewed source, and a call whose arguments hold an impure call is impure too. Within one
+   evaluation two reads of one place read one value: a user-defined function's activation runs before the statement (or before each
+   evaluation of its window), and an earlier argument it could change is held in a temporary of its own (`ArgumentOrder`), a different
+   place; a user function's result is a temporary of its own at every reference.
+2. **The polynomial.** `+`, `-` and unary `-` add, subtract and negate; `*` multiplies; a quotient by a nonzero literal c is the product by
+   `1/c`; a power to a non-negative integer literal n (n <= 64) is the n-th power. A quotient by an item, a function or an expression is
+   no polynomial and is not proven (`A / A` is a size error at A = 0). Any other power is an integer atom when its base is shown integral
+   and its exponent cannot be negative (an unsigned integer item through an even number of negations), or its base is the literal 1 and
+   its exponent is shown integral (`IsIntegerPower`; `N ** U`, `1 ** M`), AND the code generator computes it exactly: its exponent's
+   carrier is an integer by value (`NumericLanes.IsIntegerByValue`: the Int128 lane at scale 0 or below, so `3 ** U` over `U PIC 99P`
+   is the exact power, review R2-2, `pb5891_p_scaled_exponent`; and a wide exponent is not, `1 ** (X * X)` refused,
+   `pb5891-wide-exponent-power`, while `1 ** (K * PZ)` at scale 0 is, `pb5891_scaled_product_exponent`, review R3-1), which
+   `NumericRenderer.Power` and the classifier ask through the one
+   `NumericLanes.Power` (review R2-1); an exponent integer by value but not by its carrier (`2 ** (U / 2 * 2)`) is a binary64
+   approximation and refused. Otherwise it is not proven (`N ** -1`, `1024 ** K`, `4 ** 0.5`). An expansion is held to 1024 monomials; a larger one is not expanded, and is an integer atom when its structure alone
+   makes it an integer term (`ProvablyIntegral`), otherwise not proven.
+3. **Integer-valued, exactly.** Like terms are collected. A monomial that holds a real atom must have coefficient zero, so `SQRT (N) -
+   SQRT (N) + 5` and `0 * FUNCTION SQRT (N) + 5` are the constant 5. What is left is a polynomial P in integer atoms, and
+   `Polynomial.FractionDigits(P)` is the least f for which `10^f · P` is integer-valued on the integers. A polynomial of degree at most d_i in atom i
+   is integer-valued on Z^n exactly when it is an integer on the grid {0..d1} x ... x {0..dn} (its coefficients in the binomial basis
+   `C(x1, k1) ... C(xn, kn)` are integer combinations of its grid values), so f is the most fraction digits P takes on that grid,
+   evaluated exactly in rationals; when every coefficient is a multiple of `10^-f` the grid is not needed. ⛔ **The cap:** the grid is
+   evaluated only up to degree 12 in each atom and 4096 points; past it f is the coefficients' bound, which is sound and larger, so a
+   polynomial that needs the grid past the cap is not proven. The expression always results in an integer exactly when f = 0.
+   `N * (N + 1) / 2`, `N * (N + 1) * (N + 2) / 6` and `N * (N - 1) / 2 + 65` are admitted; `N * (N + 1) / 3` (2/3 at N = 1), `N / 2`
+   and `N * N * N / 2` are refused, and the refusal names a grid point where the value is not an integer.
+4. **Exactness first, and how it composes with the polynomial.** The polynomial is the value of the EXACT expression; the arithmetic
+   computes that value only when every intermediate (every `+`, `-`, `*`, `/` and `**` node, bottom-up) is exact (PB5886 rounds 3 to 5).
+   An intermediate is shown exact when (a) its own polynomial has no real monomial: a real atom alone is a value, not an intermediate,
+   `SQRT (N) - SQRT (N)` is exactly 0, and `SQRT (N) + 1 - SQRT (N)` is refused because `SQRT (N) + 1` is rounded wherever SQRT's digits
+   do not fit (a negation is exact whatever it negates); (b) a quotient's own polynomial has `FractionDigits` within the 14 guard digits
+   every nested quotient keeps beyond its operands' (`ExactFractionDigits`, `CobolNum.NestedQuotientScale`): `WN / 3 * 3` is refused
+   because `WN / 3` is not exact, and `N * (N + 1) * (N + 2) / 6` is exact because its quotient is an integer; and the LANE the code
+   generator evaluates the operation on keeps its digits. ⛔ **The lane is ONE function of the bound node** (reviews R1-3, R3-1):
+   `NumericLanes.LaneOf(BoundExpr, LaneContext)` (`Binding/Bound/NumericLaneOf.cs`, in the bound layer the binder and the code generator both read; memoized per node; a function value's carrier is the bound layer's carrier prediction `FunctionValueLane` over the call's catalog facts,
+   `BoundIntrinsicCall.CarrierFacts` (`IntrinsicCarrierFacts`, compiler.model), decided once with its type) states, for every numeric node, the
+   carriers the code generator may hold it on (the Int128 lane, its wide form, the run-time exact form, the SDIDI, binary64, an
+   engine's approximation) and, where the node's facts decide one Int128 or wide carrier, its scale and digit bound, by the
+   generator's own rules (`CombineCore` through `NumericLanes.Combine`, `CombineAdditive`, `Multiply`, `Divide`, `Power`, `FieldNum`,
+   `LiteralNum`). The classifier bounds each intermediate by EVERY lane in it (an argument's context, `LaneContext.Argument`: no
+   receiver); the renderer asserts every operation it renders (`NumericRenderer.AssertLane`, at each binary, negation and power node
+   that is not a statement's final transfer) lies in it, with the scale and digit bound it decides, and a disagreement is an internal
+   compiler error in every build, so the whole conformance corpus is the drift test of the two; `NumericLaneDriftTests` is the
+   targeted one (every operand kind, P-scaled and wide exponents included, beside every partner). Every argument, at
+   every position, is evaluated without the resultant's floating-point facts (`NumericRenderer.ArgumentReceiver`, the one context
+   every argument render in `IntrinsicRenderer` passes, held by `IntrinsicArgumentIntakeContractDriftTests`; kb/Work PB5891 review
+   R3-1 for an integer position, kb/Work PB5893 for every other): an argument's evaluation technique is decided by its own operands
+   (an argument that renders as floating-point takes binary64, DOC-A.1-92b), never by the statement's receiver, and the receiver takes
+   the function's value by the ordinary rules. Before it a COMP-2 resultant took `MOD ((Y * 100 - X * 10.25) * 4, 1000)` onto
+   binary64 and stored 672 for 41 (`pb5891_argument_float_receiver`), and `REM`'s numeric argument-1 the same
+   (`pb5893_argument_float_receiver_every_position`). Under a floating-point receiver an argument at a numeric position keeps
+   SIGNIFICANCE instead of a scale (`NumericLanes.ArgumentKeepsSignificance`, `QuotientIsFinal`; the DOC-A.1-92b paragraph above), and
+   `LaneContext.KeepsSignificance` carries it to `LaneOf`. Every argument keeps the receiver's SCALE (review R5-1: at scale 0, `ABS (A / 3)` into PIC 9V9(17) printed
+   2.33333333333333000 for 2.33333333333333333, `pb5891_argument_receiver_scale`), and the renderer asserts an argument's nodes at
+   that scale. ⛔ **Why the classifier may read scale 0 (`LaneContext.Argument`) while the renderer runs at the receiver's scale:**
+   a receiver scale only widens a nested quotient's working scale (`CobolNum.NestedQuotientScale`), so a quotient on the Int128
+   lane at scale 0 may be on its wide form at a larger scale, and an SDIDI operation beside a wide value is exact (the
+   wide-beside-SDIDI rule): the lane FAMILY can change (`N / 3 + 1.5E0` is on the SDIDI at scale 0 and exact at scale 31), but only
+   toward MORE exact, and no binary64 lane appears or disappears. So the classifier's answer, made on the least exact of the two,
+   stays sound; `NumericLaneDriftTests.AnArgumentsLane_AtAReceiverScale_IsNeverLessExactThanAtScaleZero` pins it. The Int128 and exact lanes keep every digit; (c) on binary64 (an operation with a floating-point item beneath
+   it, NumericRenderer D16) the polynomial must be integer-valued (`F - F + 1` admitted, `(F - F + N * 0.1) * 10` refused); and (d) on
+   the SDIDI an intermediate whose polynomial carries fraction digits fits its significant digits (`NumericLanes.SignificantDigits`:
+   under a decimal engine `ArithmeticModes.IntermediateSignificantDigits`, 32 for the 2002 STANDARD and 34 for STANDARD-DECIMAL,
+   §2023:8.8.1.5.2; natively the SDIDI's 34, the lane an operation takes beside a floating-point literal, a numeric function's value or
+   another SDIDI value, CONFORMANCE.md A.1 item 82): its digits lie in `[-FractionDigits(P), hi)`, hi the largest monomial's magnitude
+   bound plus the carry of the monomial count (`Polynomial.DigitHigh`). So `SQRT (N) - SQRT (N) + X * 10.25` over a 31-digit X is
+   refused under native arithmetic too: the cancelled function's value puts the sum on the SDIDI, where `X * 10.25` needs 35 digits
+   (`pb5891-sdidi-lane-identity`; without the SQRT pair it is exact, `pb5891_native_exact_lane`). An INTEGER the arithmetic rounds (on
+   binary64 at 10^15 or more, on the SDIDI past its digits) stays an integer, but no longer the polynomial's value, so from that node
+   up it is a fresh integer atom (`X * Y + 1` stays admitted, and `X * Y / 2 * 2` over items whose product passes the digits is
+   refused). The integer-valued test runs only where (b), (c) or (d) reads it and at the answer, once per polynomial (memoized; review
+   R1-2, `ArgumentPolynomialTests.ADeepSum_EvaluatesTheGridOnlyWhereItIsRead` bounds the count). So the one quantity `FractionDigits` decides both questions: f = 0 for the answer, f <= 14
+   for a quotient, and -f is the low digit of every intermediate. `B27 / 0.0001 / 16384 * 16384 * 0.0001` over a 27-digit item is
+   admitted natively (`pb5886_native_quotient_chain`) and refused under STANDARD-DECIMAL (`pb5886-standard-decimal-intermediate`), where
+   its quotient (B27 x 0.6103515625) needs up to 37 significant digits, 10 of them fraction digits; `(...) ** 1` does not hide its base
+   (`pb5886-standard-decimal-power`). The INTEGER-PART wrap of an Integer-row argument (`IntegralForm`) is therefore a no-op on every
+   argument it is given.
+5. **One classifier, every node kind named.** The node walks (the polynomial builder `Build`, the term comparer `SameTerm`,
+   `ProvablyIntegral`, the fold `ExactValue`, and the refutation's `CollectOperands` and `ValueAt`) name every concrete `BoundExpr` kind
+   in an explicit arm and decide nothing in their default; `TypeSixWalkCoverageDriftTests` enumerates the kinds by reflection and holds
+   each walk to naming them.
+
+Everything the proof does not show is REFUTED or UNDECIDED (above), at every edition. `IntrinsicTypeSixPowerShapesDriftTests` holds the
+node verdict table (a new `BoundExpr` node needs a verdict) and the shape table (each shape proven, refuted or checked, read from the
+diagnostics and from the emitted C# of the admitted shapes); `IntegerArgumentConstantWitnessTests` holds the literal-constant rows in the
+same three outcomes; `ArgumentPolynomialTests` holds the grid test, the cap and the term comparer.
+Refusals `pb5208-power-negative-exponent`, `-signed-exponent`, `pb5345-power-literal-base`, `pb5832-product-by-literal`,
+`-quotient-in-sum`, `-item-quotient`, `pb5891-not-integer-valued`, `-table-subscripts`, `pb4709-counter-register-non-integral-sum`,
+`pb4709-integer-function-term-non-integral-sum`, `pb248-integer-expr-float-term`, `pb617-integer-expr-literal-sum`; accepted (kb/Work
+PB5889) `pb5886-numeric-function-terms`, `-item-quotients`, `-power-shapes`, `pb5891-degree-over-cap`; checked at run time from 2002
+(RAISED) `pb4757-*`, `pb4795-*`, `pb4796-abs-signed-difference-non-integral`, `pb5208-power-fractional-exponent`, `pb5832-mean-term`,
+`-numeric-function-term`, `-date-of-integer-function-term`, `-day-of-integer-function-term`, `pb5886-argument-2-quotient`,
+`-char-quotient`, `-integer-function-fraction-factor`, `-integer-function-quotient`, `-quotient-of-integer-functions`,
+`-random-seed-quotient`, `-standard-decimal-intermediate`, `-standard-decimal-power`, `pb5891-sdidi-lane-identity`,
+`-wide-exponent-power`, `-table-two-subscripts`, and `pb5891-impure-identity` (DONE); complements `pb5208_power_integral_exponents`,
+`pb5345_power_failopen_shapes`, `pb5832_scaled_integral_shapes`, `pb124_always_integral_zoo`, `pb5886_integer_term_shapes`, `pb5891_polynomial_integer_arguments`, `pb5891_standard_decimal_identity`, `pb5891_native_exact_lane`, `pb5891_p_scaled_exponent`, `pb5891_p_scaled_exponent_85`, `pb5891_scaled_product_exponent`, `pb5891_argument_float_receiver`, `pb5889_function_meaning_identities`.
 
 ### An argument rule that differs by edition is one edition arm, never a second copy (PB5130, PB5161, PB5162).
 
@@ -1017,7 +1225,7 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   relation, kept by an enclosing function's intake. DISPLAY shows every digit (`FunctionDeviceText` renders the call with
   `keepWide`; `CobolNum.DeviceFunctionText(CobolWide, …)` and `FunctionValueField.OfWide`, whose MAX, MIN and MEDIAN refine the
   34-digit images' order by the exact values), and a MOVE transfers it at the receiver's scale
-  (`NumericRenderer.TransferWide`), so its high-order truncation keeps the value's own low-order digits (§2023:14.6.8.2 4); the
+  (`NumericRenderer.TransferWide`), so its high-order truncation keeps the value's own low-order digits (§2023:14.6.8.2 GR4; the
   string-image channel (a MOVE to an alphanumeric item, STRING) sends every digit (`OperandText`, `CobolNum.FormatWideFunctionText`).
 - **MEAN divides the exact wide sum once** (kb/Work PB4075): `MeanWide` sums the aligned arguments on `CobolWide` and
   `CobolWide.QuotientDec` rounds the exact quotient to the SDIDI's 34 digits ONCE (the true remainder is the sticky bit, the
@@ -1032,10 +1240,10 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
   (`CobolExact.Compare`, the one mixed-carrier order `FunctionValueField` also takes) and returns the selected content; SUM, RANGE,
   MEAN, MEDIAN, MIDRANGE, MOD and REM form the value on the wide form and round it once to the SDIDI's 34 digits. The arguments
   used to enter as their round-to-odd images there, so with P = BIG * BIG * K3 `ORD-MAX (P - 1, P, 2.0E0)` was 1 while
-  `IF P - 1 < P` is true (§2023:15.71.4 2) ties the order to the simple-condition rules), `ORD-MIN (P, P - 1, 1.0E50)` was 1, and
+  `IF P - 1 < P` is true (§2023:15.71.4 RV2 ties the order to the simple-condition rules), `ORD-MIN (P, P - 1, 1.0E50)` was 1, and
   `MOD (P, 2 ** 10)` was 0 for 999. Values the wide form cannot align (an SDIDI exponent thousands of places from its neighbours) are
   evaluated on the SDIDI images, DOC-A.1-123's determination past 77 digits; the ordering never needs that. Under a standard mode
-  the Dec bodies stay (§2023:8.8.1.5.2 r1). The SDIDI is the returned-value carrier of such a call, so a value of more than 34 digits
+  the Dec bodies stay (§2023:8.8.1.5.2 GR1). The SDIDI is the returned-value carrier of such a call, so a value of more than 34 digits
   (`SUM (P, 1, 2.0E0)`) is rounded there once, where GnuCOBOL keeps every digit (kb/Work PB4570's carrier question).
 - **What still takes the image.** `Exp`, `Exp10`, `Sqrt` (a condition number of at most 709 cannot carry a 10^−34 relative error to
   binary64's last bit), the bounded integer positions, and every STANDARD-DECIMAL body. SUM, RANGE, MEAN, MEDIAN, MIDRANGE, MOD, REM, VARIANCE,
@@ -1060,16 +1268,16 @@ past the wide form), `unit:CobolWideIntrinsicsTests` (each body against a `BigIn
 ## Edge cases
 
 - FUNCTION LENGTH / BYTE-LENGTH of a reference-modified operand x(s:l) is a RUNTIME value over the view (§2023:8.4.3.3.4 GR6 — the substring's own length; x(s:) ends where the item does); only fixed operands fold.
-- FUNCTION LENGTH / BYTE-LENGTH of a group with an OCCURS DEPENDING table, dynamic-length items or dynamic-capacity tables beneath it is `VariableLengthGroupSum` (above) — the CURRENT extent/lengths/capacities, never the maximum; a type-name with an ODO subordinate IS the maximum (§2023:15.50.4 r4a).
+- FUNCTION LENGTH / BYTE-LENGTH of a group with an OCCURS DEPENDING table, dynamic-length items or dynamic-capacity tables beneath it is `VariableLengthGroupSum` (above) — the CURRENT extent/lengths/capacities, never the maximum; a type-name with an ODO subordinate IS the maximum (§2023:15.50.4 RV4a).
 - MOVE ZERO to a numeric receiver = 0L; MOVE ZERO to an alphanumeric receiver = a '0'-filled string of the receiver width — same token, different materialization (must branch on receiver category).
 - ALL literal repeat-to-width-then-truncate (§2023:8.3.3.6): ALL "AB" into a PIC X(5) = "ABABA" (repeat until ≥ width, truncate from the right), applied before any JUSTIFIED.
-- NUMVAL (§2023:15.67), NUMVAL-C (§2023:15.68), NUMVAL-F (§2023:15.69) parse the spec-defined argument-1 content grammars. NUMVAL admits an optional leading sign (`+`/`-`) OR a trailing sign / `CR` / `DB`, a run of digits with an optional decimal separator; leading and trailing spaces are ignored, and embedded spaces are ignored only where they precede the first digit; a `CR`, `DB`, or minus sign makes the result negative (§2023:15.67.3/§2023:15.67.4). NUMVAL-C additionally admits a currency string and grouping separators (r4a's `digit [ , digit ] ...`: a separator is admitted only as `, digit`, so one that no digit follows — `1,`, `1,,2`, `1,.5` — is the first character in error, or LENGTH + 1 at the end of the text, kb/Work PB2631; ANYCASE matches the currency through the ONE LOWER-CASE-without-LOCALE fold, `CobolLocale.LowerCase` under the module's CHARACTER CLASSIFICATION per §2023:15.57.4 r3, exactly as FIND-STRING and SUBSTITUTE do) — the currency string is argument-2 when supplied, else the SPECIAL-NAMES CURRENCY SIGN or the default currency sign (§2023:15.68.3 r3) — and the returned value ignores the currency string and any grouping separators preceding the decimal separator (§2023:15.68.4 r2). NUMVAL-F additionally admits an `E±n` exponent (one-to-four-digit exponent, §2023:15.69.3). **A space never SPLITS a digit run in the NUMVAL-F form — neither the significand's nor the exponent's `n`** (kb/Work PB256): §2023:15.69.3 r5's "ignored" means a space contributes nothing where r1's figure admits one, not that the runs on either side join, so an interior space ends the run and §2023:15.95.4 r1 b) 1 reports the first non-space character following it (`TEST-NUMVAL-F("1E+1 2345")` = 6, not 9). The grounds — r1's figure, rendered from the printed page, drawing `n` as one contiguous metavariable, and §2023:15.95.4 r1 b) 1's unqualified "a string of numeric characters" against sub-notes 2/3/4's explicit "of the significand" — are recorded as a determination in CONFORMANCE.md §3, because the two readings give different answers. The period is the decimal separator; under DECIMAL-POINT IS COMMA the comma is the decimal separator (and, for NUMVAL-C, the period becomes the grouping separator). Under native arithmetic the total number of digits shall not exceed 31 (§2023:15.67.3 r3 / §2023:15.68.3 r6 / §2023:15.69.3 r2). Each family's TEST- validator and value function are projections of ONE positional scan (`NvScan` / `NvfScan`, PB60) — the value path never pre-normalizes. **Every decision the scan takes as a PARAMETER carries a matching coverage obligation** (kb/Work PB256): `commaMode`, `digitCap` and `anycase` are computed in the compiler (`IntrinsicRenderer.CommaFlag` / `DigitCapFlag` / `AnycaseFlag`, over `ctx.Data.DecimalPointIsComma` and `ArithmeticModes.NumvalDigitCap`), and a unit test that passes one as a literal exercises the runtime scan and nothing left of it — so each (function, flag) pair needs a conformance golden compiling that function under the source construct that turns the flag ON, and preferably as a MIRROR PAIR, since a dead arm passes either half alone. `IntrinsicModeFlagCoverageDriftTests` derives the pairs from the renderer's own arms crossed with the catalog and fails until such a golden exists, so a new flag-taking arm cannot land unmeasured. In EVERY arithmetic mode and channel the value is the scan lifted EXACTLY to the SDIDI at the parsed scale (`NumvalDec/NumvalCDec/NumvalFDec`, §2023:15.4.1 + §2023:15.67.4 r1 / §2023:15.68.4 r1 / §2023:15.69.4 r3), one predicate (`IntrinsicCarrierRules.ReturnsExactParse`) routing all three: NUMVAL and NUMVAL-C because their definitions fix the value with no mode qualification (kb/Work PB251), NUMVAL-F because the implementor resolves §2023:15.69.4 r2's native "approximation" to r3's exact value, so that no receiver shape, channel or mode changes what one reference returns (kb/Work PB3839; `NumvalFDouble` / `NumvalFSingle` survive only for the ACCEPT device transfer into a floating-point receiver). CONFORMANCE.md item 92 records the determination.
-- BASECONVERT (§2023:15.12) and CONVERT's HEX source (§2023:15.19.3 r4) trim ONLY the trailing fixed-width image pad, and only the SPACE character: a LEADING space is content and reaches the digit screen (EC-ARGUMENT-FUNCTION), and a DIGITLESS argument (all spaces) raises rather than fabricating "0"/empty — the guard counts digits consumed, never the accumulator value (PB59). BASECONVERT's digits are `0-9` + the UPPERCASE `A-F` only (§2023:15.12.3 r2 names "the basic-letters A to F"; §2023:8.1.3.1 Table 1 makes basic letters the capitals — §2023:8.1.3.2 GR3a's case-insensitivity governs source text, not runtime data); CONVERT's HEX source deliberately admits both cases (§2023:15.19.3 r4 says "hexadecimal digits", the term the hex-literal format defines over both). CONVERT's §2023:15.19.3 r1 zero-length screen has a RUNTIME arm at the top of `Convert` (ISO 8.5.4's runtime zero-length shapes — a bind screen only sees the literal). CONVERT's source-format keys what argument-1's STORAGE must hold, and the static half of each rule is its REPRESENTATION, screened at bind through the ONE shared `IntrinsicArgumentRules.StaticUsageOf` (the usage axis class cannot express — Table 2 collapses the pointer usages, and class NUMERIC spans display digits and binary words): r4 = display or national usage, r5 = display (its NOTE — "distinct from simply requiring the string to be of class alphanumeric" — admits numeric and edited DISPLAY items), r6 = national, r7 = any usage EXCEPT index/message-tag/object-reference/pointer/function-pointer/program-pointer; the VALUE halves (digit validity, coded-set membership) are the runtime screens' territory, and §2023:15.12.3 r1's display-or-national rule is the same axis BASECONVERT's argument-1 screen reads (`CheckBaseConvertArgs`, PB59 family 5a). CONVERT's ANY source reads the item's RAW STORAGE bytes (§2023:15.19.3 r7 — "it is not necessary for the contents to be valid according to the usage") through the ONE storage channel `OperandText.AsStorageImage` (char==byte; each leaf shape delivers its documented representation — CONFORMANCE.md items 205/208/209/215, D-N1 UTF-16BE via `CobolBits.NatBytes`, packed bits via `CobolBits.Pack`; float/COMP-5 leaves have no defined image and stage loud), and the §2023:15.19.4 r2/r4 HEX legs hex THE SOURCE'S OWN BITS padded trailing with zero bits to a whole destination character — r2's 8-bit pad is materialized by the packed BIT image itself, r4's 16-bit pad is the odd-byte zero append (`"A" ANUM NAT HEX` = 4100; the destination keyword picks only the digit repertoire, never a re-encoding). Returned values are capped at the documented §2023:15.4 maximum, `CobolIntrinsics.ReturnedValueMaximum` (the carrier ceiling, 1,073,741,791 character positions; CONFORMANCE.md row DOC-A.1-93), asked through ONE guard (`CobolIntrinsics.ReturnedValueOverMaximum`) by every function whose returned value can outgrow its arguments (CONCAT, SUBSTITUTE, CONVERT, BASECONVERT, BOOLEAN-OF-INTEGER), raising EC-ARGUMENT-FUNCTION past it.
-- **THE SUBSTITUTED RESULT OF A REJECTED FUNCTION REFERENCE HAS EXACTLY THREE MECHANISMS, AND A GUARD PICKS ONE — it never writes its own** (kb/Work PB383, PB470). §2023:15.3 rule 14 (an argument rule violated) and §2023:15.4 (the returned value longer than the implementor's maximum) both hand the result to the implementor when checking is off, and CONFORMANCE.md rows `DOC-A.1-90` / `DOC-A.1-93` state the determination once. The NUMERIC half is `ExceptionState.ArgumentError`'s own `return 0`; the TEXT half is the pair `ExceptionState.ArgumentErrorZeroLength` and `ExceptionState.ArgumentErrorSpaces(detail, positions)`, each raising through `ArgumentError` (one fatal path, one checking gate) and each returning ITS class value from the one holder `WiseOwl.Cobol.Runtime.Exceptions.ArgumentSubstitute` — which a `bool` screening predicate's caller reads directly, having already raised (`CobolDate.SecondsOutOfStandardForm`, `CobolDate.OffsetOutOfRange`), so no site anywhere spells a literal. `ArgumentSubstituteDriftTests` enforces that structurally over `src/WiseOwl.Cobol.Runtime/Intrinsics`: a returned string literal of nothing but spaces is, in that folder, always one of the two classes and never a computed result. All three make the raise and its substitute ONE expression, which is the whole point: while they were two statements, `BooleanOfInteger` answered the one-position boolean `"0"` where its row-93 sibling `BaseConvert` answered the zero-length value, for the same determination, silently and for a user's program. **A guard is not free to choose** — the choice belongs to the STANDARD (§2023:15.87.4 r1 states "the returned value is of zero length" outright) or to the ROW, and the call site cites which: row 90 gives `CHAR`/`CHAR-NATIONAL` **one space** because their length is fixed by the function rather than by the rejected argument, gives a boolean result the **zero value of the returned item** (`BOOLEAN-OF-INTEGER` with a bad argument-1 but a valid argument-2 — argument-2 zero positions), and gives the **zero-length value** wherever the returned LENGTH derives from the rejected argument (`FORMATTED-DATE`/`-DATETIME`/`-TIME`, `BASECONVERT`, and `BOOLEAN-OF-INTEGER` when argument-2 itself is rejected — §2023:15.13.4 r1 makes argument-2 the length, so nothing survives). The `LOCALE-DATE` / `LOCALE-TIME` / `LOCALE-TIME-FROM-SECONDS` family is the third case the row now names (PB470): §2023:15.52.4 / §2023:15.53.4 / §2023:15.54.4 r3 make the returned length depend on the LOCALE, which the rejection of argument-1 leaves intact, so the zero-length class does not reach it and the general "spaces" clause does — **one** space, on §2023:15.30.3 r1's own answer for an alphanumeric function whose length is content-derived and whose content is absent, since L10's culture patterns fix no width once the value is gone. The four guards cite `CobolLocale.LocaleSubstitutePositions`, the one place that number is decided. ⛔ The difference is invisible through a MOVE (§2023:14.6.8.5 space-fills the receiver from a zero-length sender), which is how the wrong answer survived a year behind a green golden; every witness for this determination therefore reads the reference DIRECTLY — a bracketed DISPLAY (§2023:14.9.11.4 GR1) beside a `FUNCTION LENGTH` read-out (§2023:15.50.4 r3), in `2014/pb470_locale_argument_substitute` and its 2002 twin.
-- Out-of-domain math (ACOS/ASIN of |x|>1, SQRT of negative, LOG of ≤0) → EC-ARGUMENT-FUNCTION with a defined default result (legacy returns 0) rather than a .NET exception. ⛔ **AN ARGUMENT-DOMAIN RULE IS DECIDED ON THE EXACT OPERAND, BEFORE THE binary64 CONVERSION — never inferred from a NaN, and never tested on the double (kb/Work PB246, then PB952).** §2023:15.3 rule 14 is about the ARGUMENT's value, and the double a body computes on is not that value: a correctly-rounded conversion moves a value ACROSS a bound (`1.000000000000000001` in a `PIC 9V9(18)` item becomes 1.0, so `ASIN` answered π/2 under armed checking and raised nothing; a legal PRESENT-VALUE rate `-0.99999999999999999999` becomes the illegal −1.0; an SDIDI's `CobolDec.ToDouble` underflows a tiny negative to `−0.0`, which a `x < 0` test admits). So the seven §15.x.3 "The value of argument-1 shall be …" rules of the binary64 family — ACOS/ASIN §2023:15.8.3/§2023:15.10.3 r2 [−1, +1], SQRT §2023:15.84.3 r2 and ANNUITY §2023:15.9.3 r2 [0, ∞), LOG/LOG10 §2023:15.55.3/§2023:15.56.3 r2 (0, ∞), PRESENT-VALUE §2023:15.74.3 r2 (−1, ∞) — are ONE catalog column (`IntrinsicSig.Domain` + `DomainRule`), applied by ONE renderer seam (`IntrinsicRenderer.DomainArg` → `RuntimeApi.DomainArg`) through ONE runtime screen per carrier (`CobolIntrinsics.DomainScaled` on the exact scaled integer, `DomainDec` on the SDIDI, `DomainReal` on a value that is already a binary64; a whole-range body's exact operand takes `DomainDecAdmitted`, the same predicate returning the admitted carrier instead of its binary64 — PB999). ⛔ **The table(ALL) lead is argument-1 too:** PRESENT-VALUE's rate as the first element of an ALL is screened on the element's exact carrier inside the enumeration (`CobolTable.AllArgs`'s `lead` lambda), never on the enumerated binary64 (kb/Work PB1000). ⛔ **And the screen is not the only reader that must see the exact value:** PRESENT-VALUE's EAE (§2023:15.74.4 r1) divides by `1 + argument-1`, which CANCELS at the r2 bound, so the body takes the DISCOUNT BASE rather than the rate — `CobolIntrinsics.PresentValueBase` forms `1 + rate` on the exact carrier (`CobolDec.Add` after `DomainDecAdmitted`; a float rate's own binary64 is exact there by Sterbenz) and only then narrows. From the narrowed rate the legal −0.99999999999999999999 made a base of 0 and a value of ±∞ where §2023:15.4.1 asks for an approximation of 100·10^20. A rejected argument raises and becomes NaN, so the body's NaN reaches the one §2023:15.3 default in `RealResult`/`FromDouble`. The bodies carry NO domain test of their own, and `IntrinsicArgumentDomainDriftTests` derives the column from the standard's rule text, so a row with such a rule cannot omit it. (The Dec twins — `SqrtDec`, `AnnuityDec`, `PresentValueDec` — test their CobolDec argument exactly and are unaffected.) `Sqrt` carries `Math.Abs` on the result, because §2023:15.84.4 r4 makes the native returned value **the absolute value** of the approximation and IEC 60559 mandates `sqrt(−0) = −0` exactly so that sqrt is *not* the absolute value there — `−0.0` is a legal argument-1 that a COMP-1/COMP-2 item reaches by ordinary underflow, and the unquantized float channel renders it WITH its sign. §2023:15.86.4 r1's expression, `(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))`, is composed from those two FUNCTION bodies in both carriers rather than re-decided through a bare `Math.Sqrt` / `CobolDec.Sqrt`, so STANDARD-DEVIATION inherits both rules.
+- NUMVAL (§2023:15.67), NUMVAL-C (§2023:15.68), NUMVAL-F (§2023:15.69) parse the spec-defined argument-1 content grammars. NUMVAL admits an optional leading sign (`+`/`-`) OR a trailing sign / `CR` / `DB`, a run of digits with an optional decimal separator; leading and trailing spaces are ignored, and embedded spaces are ignored only where they precede the first digit; a `CR`, `DB`, or minus sign makes the result negative (§2023:15.67.3/§2023:15.67.4). NUMVAL-C additionally admits a currency string and grouping separators (r4a's `digit [ , digit ] ...`: a separator is admitted only as `, digit`, so one that no digit follows — `1,`, `1,,2`, `1,.5` — is the first character in error, or LENGTH + 1 at the end of the text, kb/Work PB2631; ANYCASE matches the currency through the ONE LOWER-CASE-without-LOCALE fold, `CobolLocale.LowerCase` under the module's CHARACTER CLASSIFICATION per §2023:15.57.4 RV3, exactly as FIND-STRING and SUBSTITUTE do) — the currency string is argument-2 when supplied, else the SPECIAL-NAMES CURRENCY SIGN or the default currency sign (§2023:15.68.3 AR3) — and the returned value ignores the currency string and any grouping separators preceding the decimal separator (§2023:15.68.4 RV2). NUMVAL-F additionally admits an `E±n` exponent (one-to-four-digit exponent, §2023:15.69.3). **A space never SPLITS a digit run in the NUMVAL-F form — neither the significand's nor the exponent's `n`** (kb/Work PB256): §2023:15.69.3 AR5's "ignored" means a space contributes nothing where r1's figure admits one, not that the runs on either side join, so an interior space ends the run and §2023:15.95.4 RV1b 1 reports the first non-space character following it (`TEST-NUMVAL-F("1E+1 2345")` = 6, not 9). The grounds — r1's figure, rendered from the printed page, drawing `n` as one contiguous metavariable, and §2023:15.95.4 RV1b 1's unqualified "a string of numeric characters" against sub-notes 2/3/4's explicit "of the significand" — are recorded as a determination in CONFORMANCE.md §3, because the two readings give different answers. The period is the decimal separator; under DECIMAL-POINT IS COMMA the comma is the decimal separator (and, for NUMVAL-C, the period becomes the grouping separator). Under native arithmetic the total number of digits shall not exceed 31 (§2023:15.67.3 AR3 / §2023:15.68.3 AR6 / §2023:15.69.3 AR2). Each family's TEST- validator and value function are projections of ONE positional scan (`NvScan` / `NvfScan`, PB60) — the value path never pre-normalizes. **Every decision the scan takes as a PARAMETER carries a matching coverage obligation** (kb/Work PB256): `commaMode`, `digitCap` and `anycase` are computed in the compiler (`IntrinsicRenderer.CommaFlag` / `DigitCapFlag` / `AnycaseFlag`, over `ctx.Data.DecimalPointIsComma` and `ArithmeticModes.NumvalDigitCap`), and a unit test that passes one as a literal exercises the runtime scan and nothing left of it — so each (function, flag) pair needs a conformance golden compiling that function under the source construct that turns the flag ON, and preferably as a MIRROR PAIR, since a dead arm passes either half alone. `IntrinsicModeFlagCoverageDriftTests` derives the pairs from the renderer's own arms crossed with the catalog and fails until such a golden exists, so a new flag-taking arm cannot land unmeasured. In EVERY arithmetic mode and channel the value is the scan lifted EXACTLY to the SDIDI at the parsed scale (`NumvalDec/NumvalCDec/NumvalFDec`, §2023:15.4.1 + §2023:15.67.4 RV1 / §2023:15.68.4 RV1 / §2023:15.69.4 RV3), one predicate (`IntrinsicCarrierRules.ReturnsExactParse`) routing all three: NUMVAL and NUMVAL-C because their definitions fix the value with no mode qualification (kb/Work PB251), NUMVAL-F because the implementor resolves §2023:15.69.4 RV2's native "approximation" to r3's exact value, so that no receiver shape, channel or mode changes what one reference returns (kb/Work PB3839; `NumvalFDouble` / `NumvalFSingle` survive only for the ACCEPT device transfer into a floating-point receiver). CONFORMANCE.md item 92 records the determination.
+- BASECONVERT (§2023:15.12) and CONVERT's HEX source (§2023:15.19.3 AR4) trim ONLY the trailing fixed-width image pad, and only the SPACE character: a LEADING space is content and reaches the digit screen (EC-ARGUMENT-FUNCTION), and a DIGITLESS argument (all spaces) raises rather than fabricating "0"/empty — the guard counts digits consumed, never the accumulator value (PB59). BASECONVERT's digits are `0-9` + the UPPERCASE `A-F` only (§2023:15.12.3 AR2 names "the basic-letters A to F"; §2023:8.1.3.1 Table 1 makes basic letters the capitals — §2023:8.1.3.2 GR3a's case-insensitivity governs source text, not runtime data); CONVERT's HEX source deliberately admits both cases (§2023:15.19.3 AR4 says "hexadecimal digits", the term the hex-literal format defines over both). CONVERT's §2023:15.19.3 AR1 zero-length screen has a RUNTIME arm at the top of `Convert` (ISO 8.5.4's runtime zero-length shapes — a bind screen only sees the literal). CONVERT's source-format keys what argument-1's STORAGE must hold, and the static half of each rule is its REPRESENTATION, screened at bind through the ONE shared `IntrinsicArgumentRules.StaticUsageOf` (the usage axis class cannot express — Table 2 collapses the pointer usages, and class NUMERIC spans display digits and binary words): r4 = display or national usage, r5 = display (its NOTE — "distinct from simply requiring the string to be of class alphanumeric" — admits numeric and edited DISPLAY items), r6 = national, r7 = any usage EXCEPT index/message-tag/object-reference/pointer/function-pointer/program-pointer; the VALUE halves (digit validity, coded-set membership) are the runtime screens' territory, and §2023:15.12.3 AR1's display-or-national rule is the same axis BASECONVERT's argument-1 screen reads (`CheckBaseConvertArgs`, PB59 family 5a). CONVERT's ANY source reads the item's RAW STORAGE bytes (§2023:15.19.3 AR7 — "it is not necessary for the contents to be valid according to the usage") through the ONE storage channel `OperandText.AsStorageImage` (char==byte; each leaf shape delivers its documented representation — CONFORMANCE.md items 205/208/209/215, D-N1 UTF-16BE via `NationalImage.Bytes`, packed bits via `CobolBits.Pack`; float/COMP-5 leaves have no defined image and stage loud), and the §2023:15.19.4 RV2/r4 HEX legs hex THE SOURCE'S OWN BITS padded trailing with zero bits to a whole destination character — r2's 8-bit pad is materialized by the packed BIT image itself, r4's 16-bit pad is the odd-byte zero append (`"A" ANUM NAT HEX` = 4100; the destination keyword picks only the digit repertoire, never a re-encoding). Returned values are capped at the documented §2023:15.4 maximum, `CobolIntrinsics.ReturnedValueMaximum` (the carrier ceiling, 1,073,741,791 character positions; CONFORMANCE.md row DOC-A.1-93), asked through ONE guard (`CobolIntrinsics.ReturnedValueOverMaximum`) by every function whose returned value can outgrow its arguments (CONCAT, SUBSTITUTE, CONVERT, BASECONVERT, BOOLEAN-OF-INTEGER), raising EC-ARGUMENT-FUNCTION past it.
+- **THE SUBSTITUTED RESULT OF A REJECTED FUNCTION REFERENCE HAS EXACTLY THREE MECHANISMS, AND A GUARD PICKS ONE — it never writes its own** (kb/Work PB383, PB470). §2023:15.3 AR14 (an argument rule violated) and §2023:15.4 (the returned value longer than the implementor's maximum) both hand the result to the implementor when checking is off, and CONFORMANCE.md rows `DOC-A.1-90` / `DOC-A.1-93` state the determination once. The NUMERIC half is `ExceptionState.ArgumentError`'s own `return 0`; the TEXT half is the pair `ExceptionState.ArgumentErrorZeroLength` and `ExceptionState.ArgumentErrorSpaces(detail, positions)`, each raising through `ArgumentError` (one fatal path, one checking gate) and each returning ITS class value from the one holder `WiseOwl.Cobol.Runtime.Exceptions.ArgumentSubstitute` — which a `bool` screening predicate's caller reads directly, having already raised (`CobolDate.SecondsOutOfStandardForm`, `CobolDate.OffsetOutOfRange`), so no site anywhere spells a literal. `ArgumentSubstituteDriftTests` enforces that structurally over `src/WiseOwl.Cobol.Runtime/Intrinsics`: a returned string literal of nothing but spaces is, in that folder, always one of the two classes and never a computed result. All three make the raise and its substitute ONE expression, which is the whole point: while they were two statements, `BooleanOfInteger` answered the one-position boolean `"0"` where its row-93 sibling `BaseConvert` answered the zero-length value, for the same determination, silently and for a user's program. **A guard is not free to choose** — the choice belongs to the STANDARD (§2023:15.87.4 RV1 states "the returned value is of zero length" outright) or to the ROW, and the call site cites which: row 90 gives `CHAR`/`CHAR-NATIONAL` **one space** because their length is fixed by the function rather than by the rejected argument, gives a boolean result the **zero value of the returned item** (`BOOLEAN-OF-INTEGER` with a bad argument-1 but a valid argument-2 — argument-2 zero positions), and gives the **zero-length value** wherever the returned LENGTH derives from the rejected argument (`FORMATTED-DATE`/`-DATETIME`/`-TIME`, `BASECONVERT`, and `BOOLEAN-OF-INTEGER` when argument-2 itself is rejected — §2023:15.13.4 RV1 makes argument-2 the length, so nothing survives). The `LOCALE-DATE` / `LOCALE-TIME` / `LOCALE-TIME-FROM-SECONDS` family is the third case the row now names (PB470): §2023:15.52.4 / §2023:15.53.4 / §2023:15.54.4 RV3 make the returned length depend on the LOCALE, which the rejection of argument-1 leaves intact, so the zero-length class does not reach it and the general "spaces" clause does — **one** space, on §2023:15.30.3 RV1's own answer for an alphanumeric function whose length is content-derived and whose content is absent, since L10's culture patterns fix no width once the value is gone. The four guards cite `CobolLocale.LocaleSubstitutePositions`, the one place that number is decided. ⛔ The difference is invisible through a MOVE (§2023:14.6.8.5 space-fills the receiver from a zero-length sender), which is how the wrong answer survived a year behind a green golden; every witness for this determination therefore reads the reference DIRECTLY — a bracketed DISPLAY (§2023:14.9.11.4 GR1) beside a `FUNCTION LENGTH` read-out (§2023:15.50.4 RV3), in `2014/pb470_locale_argument_substitute` and its 2002 twin.
+- Out-of-domain math (ACOS/ASIN of |x|>1, SQRT of negative, LOG of ≤0) → EC-ARGUMENT-FUNCTION with a defined default result (legacy returns 0) rather than a .NET exception. ⛔ **AN ARGUMENT-DOMAIN RULE IS DECIDED ON THE EXACT OPERAND, BEFORE THE binary64 CONVERSION — never inferred from a NaN, and never tested on the double (kb/Work PB246, then PB952).** §2023:15.3 AR14 is about the ARGUMENT's value, and the double a body computes on is not that value: a correctly-rounded conversion moves a value ACROSS a bound (`1.000000000000000001` in a `PIC 9V9(18)` item becomes 1.0, so `ASIN` answered π/2 under armed checking and raised nothing; a legal PRESENT-VALUE rate `-0.99999999999999999999` becomes the illegal −1.0; an SDIDI's `CobolDec.ToDouble` underflows a tiny negative to `−0.0`, which a `x < 0` test admits). So the seven §15.x.3 "The value of argument-1 shall be …" rules of the binary64 family — ACOS/ASIN §2023:15.8.3/§2023:15.10.3 AR2 [−1, +1], SQRT §2023:15.84.3 AR2 and ANNUITY §2023:15.9.3 AR2 [0, ∞), LOG/LOG10 §2023:15.55.3/§2023:15.56.3 AR2 (0, ∞), PRESENT-VALUE §2023:15.74.3 AR2 (−1, ∞) — are ONE catalog column (`IntrinsicSig.Domain` + `DomainRule`), applied by ONE renderer seam (`IntrinsicRenderer.DomainArg` → `RuntimeApi.DomainArg`) through ONE runtime screen per carrier (`CobolIntrinsics.DomainScaled` on the exact scaled integer, `DomainDec` on the SDIDI, `DomainReal` on a value that is already a binary64; a whole-range body's exact operand takes `DomainDecAdmitted`, the same predicate returning the admitted carrier instead of its binary64 — PB999). ⛔ **The table(ALL) lead is argument-1 too:** PRESENT-VALUE's rate as the first element of an ALL is screened on the element's exact carrier inside the enumeration (`CobolTable.AllArgs`'s `lead` lambda), never on the enumerated binary64 (kb/Work PB1000). ⛔ **And the screen is not the only reader that must see the exact value:** PRESENT-VALUE's EAE (§2023:15.74.4 RV1) divides by `1 + argument-1`, which CANCELS at the r2 bound, so the body takes the DISCOUNT BASE rather than the rate — `CobolIntrinsics.PresentValueBase` forms `1 + rate` on the exact carrier (`CobolDec.Add` after `DomainDecAdmitted`; a float rate's own binary64 is exact there by Sterbenz) and only then narrows. From the narrowed rate the legal −0.99999999999999999999 made a base of 0 and a value of ±∞ where §2023:15.4.1 asks for an approximation of 100·10^20. A rejected argument raises and becomes NaN, so the body's NaN reaches the one §2023:15.3 default in `RealResult`/`FromDouble`. The bodies carry NO domain test of their own, and `IntrinsicArgumentDomainDriftTests` derives the column from the standard's rule text, so a row with such a rule cannot omit it. (The Dec twins — `SqrtDec`, `AnnuityDec`, `PresentValueDec` — test their CobolDec argument exactly and are unaffected.) `Sqrt` carries `Math.Abs` on the result, because §2023:15.84.4 RV4 makes the native returned value **the absolute value** of the approximation and IEC 60559 mandates `sqrt(−0) = −0` exactly so that sqrt is *not* the absolute value there — `−0.0` is a legal argument-1 that a COMP-1/COMP-2 item reaches by ordinary underflow, and the unquantized float channel renders it WITH its sign. §2023:15.86.4 RV1's expression, `(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))`, is composed from those two FUNCTION bodies in both carriers rather than re-decided through a bare `Math.Sqrt` / `CobolDec.Sqrt`, so STANDARD-DEVIATION inherits both rules.
 - FACTORIAL(n) for n≥21 overflows long and n large overflows Int128 → size-error / EC-ARGUMENT-FUNCTION (legacy clamped at 28! for decimal). The Int128 boundary: 33! ≈ 8.68e36 FITS (Int128.Max ≈ 1.70e38); **34! is the first overflow**; the runtime returns the EC default 0 for n > 33 or n < 0.
 - RANDOM with vs without a seed argument — seeded form is deterministic per-call, unseeded shares one generator; the optional-trailing-arg arity must be modeled so the no-arg and one-arg forms both bind.
-- FUNCTION WHEN-COMPILED (§2023:15.99.3 r1) and CURRENT-DATE (§2023:15.21.3) share the SAME 21-character structure: `YYYYMMDDHHMMSShh` in positions 1-16 followed by the UTC-offset subfield in positions 17-21 (position 17 = `+`/`−`/`0`, positions 18-19 = offset hours, positions 20-21 = offset minutes). WHEN-COMPILED carries the compilation timestamp, CURRENT-DATE the run-time clock; both are nondeterministic and both route through the injectable clock (the ONE `CobolDate.Format21` formatter), so conformance tests must inject a fixed clock.
+- FUNCTION WHEN-COMPILED (§2023:15.99.3 RV1) and CURRENT-DATE (§2023:15.21.3) share the SAME 21-character structure: `YYYYMMDDHHMMSShh` in positions 1-16 followed by the UTC-offset subfield in positions 17-21 (position 17 = `+`/`−`/`0`, positions 18-19 = offset hours, positions 20-21 = offset minutes). WHEN-COMPILED carries the compilation timestamp, CURRENT-DATE the run-time clock; both are nondeterministic and both route through the injectable clock (the ONE `CobolDate.Format21` formatter), so conformance tests must inject a fixed clock.
 - ADDRESS OF and SET … TO ADDRESS OF produce a ManagedPointer (managed ref), never a numeric address — and SET … TO NULL (the predefined address, an identifier — not a figurative constant; kb/Work PB1427) sets it to the null ManagedPointer, semantically distinct from LOW-VALUE. NULL is no intrinsic-function argument (§2023:8.4.3.10.3 SR1 lists only the function-PROTOTYPE activation), so `FUNCTION LENGTH(NULL)` is COBOL2576.
 - DAY-OF-WEEK ordinal: COBOL is 1=Monday..7=Sunday, .NET DayOfWeek is 0=Sunday — the (+6)%7+1 remap is easy to get wrong.
 - HIGH-VALUE used in a comparison vs in a MOVE: as a MOVE source it fills the receiver width with U+FFFF; in a comparison it compares as the highest ordinal — both fall out of the U+FFFF mapping + ordinal Compare, in both classes (D5).

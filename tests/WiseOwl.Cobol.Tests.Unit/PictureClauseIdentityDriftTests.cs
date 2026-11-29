@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 using System.Collections.Generic;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class PictureClauseIdentityDriftTests
 {
-    private static CurrencyDefinition Alnum(string text) => new(text, WiseOwl.Cobol.Common.LiteralClass.Alphanumeric);
+    private static CurrencyDefinition Alnum(string text) => new(text, WiseOwl.Cobol.Frontend.Common.LiteralClass.Alphanumeric);
 
     private static readonly IReadOnlyDictionary<char, CurrencyDefinition> Dollar = new Dictionary<char, CurrencyDefinition> { ['$'] = Alnum("$") };
 
@@ -58,7 +58,7 @@ public sealed class PictureClauseIdentityDriftTests
         var usdDollar = Item("$$$9.99", new Dictionary<char, CurrencyDefinition> { ['$'] = Alnum("USD") });
         var usdU = Item("UUU9.99", new Dictionary<char, CurrencyDefinition> { ['U'] = Alnum("USD") });
         var eurDollar = Item("$$$9.99", new Dictionary<char, CurrencyDefinition> { ['$'] = Alnum("EUR") });
-        Assert.Null(Difference(usdDollar, usdU));        // §2023:9.3.8.2.3 rule 3 a): the same currency string
+        Assert.Null(Difference(usdDollar, usdU));        // §2023:9.3.8.2.3 GR3a: the same currency string
         Assert.NotNull(Difference(usdDollar, eurDollar));
     }
 
@@ -127,7 +127,7 @@ public sealed class PictureClauseIdentityDriftTests
         Assert.True(pairs > 300, $"only {pairs} pairs — the population no longer exercises the invariant");
     }
 
-    /// <summary>The pair-mode identity is SYMMETRIC and relaxes nothing (ISO §2023:9.3.8.2.3 rule 3 names ANY LENGTH among the
+    /// <summary>The pair-mode identity is SYMMETRIC and relaxes nothing (ISO §2023:9.3.8.2.3 GR3 names ANY LENGTH among the
     /// clauses that shall be the same, and §2023:14.8.2.3.2 "Additionally" d)'s relaxation is an activation's, never a
     /// signature's): over the population above plus ANY LENGTH items, an ANY LENGTH item is the same description only
     /// as an ANY LENGTH item of the same one-symbol picture, and the verdict does not depend on the order of the pair.</summary>

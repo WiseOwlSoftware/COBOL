@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Generated;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -13,7 +12,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// reference-modifier segment were the others until kb/Work PB2113 and PB2151 made them parse nodes of the main tree,
 /// bound where they were parsed.) Each needs the SAME five steps — lex the text, prime the lexer
 /// for its region, normalize the token stream, parse at an edition, and return null on any syntax error — and
-/// each had its own copy.
+/// each had its own copy. The first four are now the whole parse's own, <see cref="CobolTokenStream"/> (kb/Work PB2735).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -29,7 +28,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// everything unrenderable here, so the arm was not the cause — this omission was.</item>
 /// <item><b>Keyword-omitted arguments</b> — <c>MIN(ZERO + 5, 2)</c> returned <b>0</b> while
 /// <c>FUNCTION MIN(ZERO + 5, 2)</c> returned 2, because the un-rewritten <c>ZERO</c> ended one argument and
-/// <c>+ 5</c> began another. A SILENT WRONG ANSWER, and §2023:8.4.3.2 SR2 makes the two spellings the same reference
+/// <c>+ 5</c> began another. A SILENT WRONG ANSWER, and §2023:8.4.3.2.3 SR2 makes the two spellings the same reference
 /// (PB54).</item>
 /// </list>
 /// <para>
@@ -54,26 +53,30 @@ public static class FragmentParse
     /// (<c>CompilationUnitContext.TokenRetypes</c>) — so the fragment reads every word exactly as the tree does: a
     /// §2023:8.9 word the program declared where the edition frees it (kb/Work PB655) and a <c>&gt;&gt;COBOL-WORDS</c>
     /// synonym or de-reserved word (ISO §2023:7.3.10.4) are the same tokens here as there.</param>
+    /// <param name="trailingSeparatorIsError">The fragment is a compiler-directive operand that ends its line (kb/Work
+    /// PB5736): the lexer hides a ';' with no space after it (<c>SEMICOLON</c>, so SeparatorRule can see it), and nothing
+    /// in the grammar then notices one that ends the text, so <c>&gt;&gt;IF 1 = 1;</c> parsed while the comma twin
+    /// <c>&gt;&gt;IF 1 = 1,</c> was a syntax error. §2023:7.3.3 SR3 lets a compiler directive be followed only by space
+    /// characters and an optional inline comment, and a semicolon is none: with this set a trailing one is a syntax error,
+    /// as the comma is.</param>
     public static T? Parse<T>(string text, EditionInfo edition, TokenRetypes retypes, System.Action<CobolLexer>? prime,
-        bool rewriteZero, System.Func<CobolParserCore, T> rule) where T : class
+        bool rewriteZero, System.Func<CobolParserCore, T> rule, bool trailingSeparatorIsError = false) where T : class
     {
         var flag = new SyntaxErrorFlag();
-        var lexer = new CobolLexer(new AntlrInputStream(text));
-        retypes.PrimeLexer(lexer, edition);
-        prime?.Invoke(lexer);
-        lexer.RemoveErrorListeners();
-        lexer.AddErrorListener(flag);
-        var tokens = new CommonTokenStream(lexer);
-        // A debugging line that is SOURCE had its carrier blanked before the main lex (kb/Work PB1913), so a carrier left in
-        // this slice of that text is a COMMENT line: hide it, exactly as the main lexer's region skip did (kb/Work PB1705).
-        DebuggingLineRewriter.HideAll(tokens);
-        if (rewriteZero) ZeroTokenRewriter.Rewrite(tokens);
-        retypes.RewriteSlice(tokens);
-        var parser = new CobolParserCore(tokens) { Edition = edition, CobolWords = retypes.CobolWords };
-        parser.RemoveErrorListeners();
-        parser.AddErrorListener(flag);
-        var tree = rule(parser);
+        var (tokens, _) = CobolTokenStream.Prepare(text, edition, retypes, () => flag, CobolTokenStream.HideDebuggingLines,
+            rewriteZero, CobolTokenStream.Retype.Slice, prime);
+        var tree = rule(CobolTokenStream.Parser(tokens, edition, retypes.CobolWords, flag));
+        if (trailingSeparatorIsError && EndsWithHiddenSemicolon(tokens)) return null;
         return flag.HasError ? null : tree;
+    }
+
+    /// <summary>The last token before the end of the text is the lexer's hidden <c>SEMICOLON</c> (see
+    /// <c>trailingSeparatorIsError</c> of <see cref="Parse{T}"/>).</summary>
+    private static bool EndsWithHiddenSemicolon(CommonTokenStream tokens)
+    {
+        tokens.Fill();
+        var all = tokens.GetTokens();
+        return all.Count >= 2 && all[^2].Type == CobolLexer.SEMICOLON;
     }
 
     /// <summary>Re-parse an already-LEXED token run through <paramref name="rule"/>, or null on any syntax error —
@@ -91,14 +94,7 @@ public static class FragmentParse
         System.Func<CobolParserCore, T> rule) where T : class
     {
         var flag = new SyntaxErrorFlag();
-        var parser = new CobolParserCore(new CommonTokenStream(new ListTokenSource(tokens)))
-        {
-            Edition = edition,
-            CobolWords = words,
-        };
-        parser.RemoveErrorListeners();
-        parser.AddErrorListener(flag);
-        var tree = rule(parser);
+        var tree = rule(CobolTokenStream.Parser(new CommonTokenStream(new ListTokenSource(tokens)), edition, words, flag));
         return flag.HasError ? null : tree;
     }
 
@@ -106,59 +102,22 @@ public static class FragmentParse
     /// the edition it was written under — the entry for a parameterized definition a skeleton published to the external repository
     /// (DESIGN-external-repository §10.5; kb/Work PB2104). It is the whole-group parse of the frontend in miniature: the lexer is
     /// primed with the <c>&gt;&gt;COBOL-WORDS</c> decisions, the figurative ZERO next to a sign is settled, and the §2023:8.9 reservation
-    /// gate and the ZERO-sign round run to their fixpoint (<see cref="ReservationGateRewriter.ParseToFixpoint"/>), after which the
+    /// gate and the ZERO-sign round run to their fixpoint (<see cref="ReservationGateRewriter.ParseToFixpoint"/>, whose every round is the
+    /// group's own pass, <see cref="CobolTokenStream.ParsePass"/>: the same recovery, so the same offenders free the same words), after which the
     /// text is lexed again if the declarations the parse found change which '(' open a subscript (<see cref="TokenRetypes.LexesDifferentlyFrom"/>)
     /// — so the tokens are the ones the defining group's parse produced. Null on any lexical or syntax error: a recorded skeleton
     /// parsed once, so a failure here is a damaged record, which the caller reports.</summary>
     /// <param name="text">The source text, in free form.</param>
     /// <param name="edition">The edition (both axes) the text was written under.</param>
     /// <param name="words">The <c>&gt;&gt;COBOL-WORDS</c> map it was written under.</param>
-    public static CobolParserCore.CompilationUnitContext? ParseUnit(string text, EditionInfo edition, CobolWordsMap words)
-    {
-        var retypes = TokenRetypes.None with { CobolWords = words };
-        while (true)
+    public static CobolParserCore.CompilationUnitContext? ParseUnit(string text, EditionInfo edition, CobolWordsMap words) =>
+        CobolTokenStream.UntilLexStable(TokenRetypes.None with { CobolWords = words }, edition, retypes =>
         {
             var flag = new SyntaxErrorFlag();
-            var lexer = new CobolLexer(new AntlrInputStream(text));
-            retypes.PrimeLexer(lexer, edition);
-            lexer.RemoveErrorListeners();
-            lexer.AddErrorListener(flag);
-            var tokens = new CommonTokenStream(lexer);
-            ZeroTokenRewriter.Rewrite(tokens);
-            retypes.Rewrite(tokens);
-            var parser = new CobolParserCore(tokens) { Edition = edition, CobolWords = words };
-            bool parseFailed = false;
-            var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, new Diagnostics.DiagnosticBag(), (_, witness) =>
-            {
-                var passFlag = new SyntaxErrorFlag();
-                tokens.Seek(0);
-                parser.Reset();
-                parser.RemoveErrorListeners();
-                parser.AddErrorListener(passFlag);
-                parser.AddErrorListener(witness);
-                var unit = parser.compilationUnit();
-                parseFailed = passFlag.HasError;
-                return unit;
-            });
-            if (tree.TokenRetypes.LexesDifferentlyFrom(retypes, edition))
-            {
-                retypes = tree.TokenRetypes;
-                continue;
-            }
-            return flag.HasError || parseFailed ? null : tree;
-        }
-    }
-
-    /// <summary>Error-presence flag for BOTH recognizers — the parser's token errors and the lexer's character
-    /// errors. It was copied verbatim into all three fragment parsers; this is the one copy.</summary>
-    private sealed class SyntaxErrorFlag : BaseErrorListener, IAntlrErrorListener<int>
-    {
-        public bool HasError { get; private set; }
-
-        public override void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol,
-            int line, int charPositionInLine, string msg, RecognitionException e) => HasError = true;
-
-        public void SyntaxError(TextWriter output, IRecognizer recognizer, int offendingSymbol,
-            int line, int charPositionInLine, string msg, RecognitionException e) => HasError = true;
-    }
+            var (tokens, _) = CobolTokenStream.Prepare(text, edition, retypes, () => flag, CobolTokenStream.NoDebuggingLines,
+                rewriteZero: true, CobolTokenStream.Retype.WholeText);
+            var parser = CobolTokenStream.Parser(tokens, edition, words);
+            var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, new Diagnostics.DiagnosticBag(), _ => null).Tree;
+            return (flag.HasError || parser.NumberOfSyntaxErrors != 0 ? null : tree, tree.TokenRetypes);
+        });
 }

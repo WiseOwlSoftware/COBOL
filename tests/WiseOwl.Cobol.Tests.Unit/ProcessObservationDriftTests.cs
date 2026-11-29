@@ -205,7 +205,91 @@ public sealed class ProcessObservationDriftTests
         Assert.True(SurvivingProcess.WaitForExitById(id, ObservationBudget.UnitMs));
     }
 
-    // ── The retry of a program that WRITES (kb/Work PB3388) ────────────────────────────────────────────────
+    /// <summary>⛔ A child the host started dies with the host (kb/Work PB5057). The host's death closes every handle it held;
+    /// closing the job's last handle here is that event, so a sleeper in the job must exit, its own child (cmd's ping) with it.
+    /// It ran for ever before the job existed: NIST DB205A busy-looped five hours after its host and worktree were gone. On
+    /// a host that is not Windows the job does not exist (the decision in <see cref="HostBoundChildren"/>), and says so.</summary>
+    [Fact]
+    public void AChildInTheHostsJob_DiesWhenTheJobsLastHandleCloses()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Throws<PlatformNotSupportedException>(KillOnCloseJob.Create);
+            return;
+        }
+        using var sleeper = Process.Start(RunsForever())!;
+        try
+        {
+            using (var job = KillOnCloseJob.Create())
+            {
+                job.Assign(sleeper);
+                Assert.False(sleeper.WaitForExit(0), "the sleeper ended before its job closed: nothing was proven");
+            }
+            Assert.True(sleeper.WaitForExit(ObservationBudget.UnitMs),
+                "the job's last handle closed and its process is still running: a dead host would orphan its children");
+        }
+        finally { if (!sleeper.HasExited) sleeper.Kill(entireProcessTree: true); }
+    }
+
+    /// <summary>⛔ The host is in its kill-on-close job before its first child starts (kb/Work PB6117), so a child is born
+    /// in it and nothing the child does first can keep it out. The binding used to assign each child after
+    /// <c>Process.Start</c>, a race a node child won five times in gates; under that shape the host was never in the job
+    /// and this fact was false on every run.</summary>
+    [Fact]
+    public void TheHost_IsInItsJobBeforeItStartsAChild()
+    {
+        HostBoundChildren.BindHost();
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Null(HostBoundChildren.Job);
+            return;
+        }
+        Assert.True(HostBoundChildren.Job!.ContainsCurrentProcess(),
+            "the test host is not in its own kill-on-close job: a child bound after its start can join a job of its own first");
+    }
+
+    /// <summary>⛔ A child that joins a job of its own as its first act is still in the host's job (kb/Work PB6117), and
+    /// the race the old shape lost is reproduced without a clock. The child (python, through the same Win32 call libuv makes
+    /// for node's first spawn) creates a job and joins it, then says so on stdout; only then does the test act, so the
+    /// order is a message, never a delay. The host's job holds the child, because the child was born in it. And a job
+    /// that already holds a process, as the host's job did when it bound each child after its start, now refuses the
+    /// child with ERROR_ACCESS_DENIED, which is the five gate reds' error, named in the exception as the fix requires.</summary>
+    [Fact]
+    public void AChildThatJoinsAJobOfItsOwnFirst_IsStillInTheHostsJob()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Assert.Throws<PlatformNotSupportedException>(KillOnCloseJob.Create);
+            return;
+        }
+        var psi = new ProcessStartInfo("python");
+        psi.ArgumentList.Add("-c");
+        psi.ArgumentList.Add(
+            "import ctypes, sys; from ctypes import wintypes; k = ctypes.WinDLL('kernel32', use_last_error=True); "
+            + "k.CreateJobObjectW.restype = wintypes.HANDLE; k.CreateJobObjectW.argtypes = [wintypes.LPVOID, wintypes.LPCWSTR]; "
+            + "k.GetCurrentProcess.restype = wintypes.HANDLE; k.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]; "
+            + "job = k.CreateJobObjectW(None, None); "
+            + "print('JOINED' if k.AssignProcessToJobObject(job, k.GetCurrentProcess()) else 'REFUSED %d' % ctypes.get_last_error(), flush=True); "
+            + "sys.stdin.readline()");
+        using var child = LiveProcess.Start(psi);
+        Assert.Equal("JOINED", child.ExpectLine());
+        using var handle = Process.GetProcessById(child.Id);
+        Assert.True(HostBoundChildren.Job!.Contains(handle),
+            "a child that joined a job of its own is not in the host's job: the host's death would orphan it");
+
+        using var sleeper = Process.Start(RunsForever())!;
+        try
+        {
+            using var late = KillOnCloseJob.Create();
+            late.Assign(sleeper);
+            var refused = Assert.Throws<System.ComponentModel.Win32Exception>(() => late.Assign(handle));
+            Assert.Equal(5, refused.NativeErrorCode);                          // ERROR_ACCESS_DENIED
+            Assert.Contains("Win32 error 5 (", refused.Message, StringComparison.Ordinal);
+        }
+        finally { if (!sleeper.HasExited) sleeper.Kill(entireProcessTree: true); }
+    }
+
+    // ── The retry of a program that WRITES (kb/Work PB3388)────────────────────────────────────────────────
     //
     // The retry policy is exercised through ProcessObserver.ObserveWithRetry with an IN-PROCESS attempt, not a child
     // process under a short budget: a real child killed at a literal 1 s budget makes WHICH attempt a test observes a

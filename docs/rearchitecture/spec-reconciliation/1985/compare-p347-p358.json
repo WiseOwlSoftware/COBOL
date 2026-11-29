@@ -1,0 +1,17 @@
+{"batch": [347,348,349,350,351,352,353,354,355,356,357,358],
+ "pages_checked": [347,348,349,350,351,352,353,354,355,356,357,358],
+ "pages_unread": [],
+ "findings": [
+  {"id": "p351-1", "page": 351, "kind": "incorrect-text", "severity": "structural",
+   "pdf_says": "Figure 4:  The VARYING option of a PERFORM statement with the TEST AFTER phrase having two conditions (printed inside the level-2 box that encloses the whole page's figure)",
+   "markdown_says": "Figure 4: The VARYING option of a PERFORM statement with the TEST AFTER phrase having two conditions",
+   "why_it_matters": "The caption sits inside the printed box (the level-2 mark, Section I 1.3) but the markdown drops its ║ box markers, unlike Figures 2 and 3 on pages 347 and 349, whose captions keep ║...║. The level-2 marking of this figure is lost."},
+  {"id": "p354-1", "page": 354, "kind": "incorrect-text", "severity": "structural",
+   "pdf_says": "Format 2: (printed inside the box that encloses all of 6.22 through the end of Format 2)",
+   "markdown_says": "<u>Format 2</u>:",
+   "why_it_matters": "The Format 1 label is transcribed as ║<u>Format 1</u>:║ but the Format 2 label, inside the same printed box, lost its ║ markers, so the label reads as unboxed (not level 2) text."},
+  {"id": "p358-1", "page": 358, "kind": "incorrect-text", "severity": "structural",
+   "pdf_says": "Figure 1:  Format 1 SEARCH statement having two WHEN phrases / * These operations are options included only when specified in the SEARCH statement. / ** Each of these control transfers is to the end of the SEARCH statement unless the imperative-statement ends with a GO TO statement. (all printed inside the level-2 box enclosing the figure)",
+   "markdown_says": "Figure 1: Format 1 SEARCH statement having two WHEN phrases\n\n\\* These operations are options included only when specified in the SEARCH statement.\n\n\\*\\* Each of these control transfers is to the end of the SEARCH statement unless the imperative-statement ends with a GO TO statement.",
+   "why_it_matters": "The caption and the two figure notes are printed inside the box (level 2) but the markdown carries no ║ markers on any of them, so the notes read as unboxed text; the boxed prose convention requires ║ at each end of each boxed paragraph."}
+ ]}

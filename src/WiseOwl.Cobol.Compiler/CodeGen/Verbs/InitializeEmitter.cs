@@ -1,12 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>The INITIALIZE verb emitter (P7 Step 9c — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>, extracted from the CSharpEmitter partial of the same name).</summary>
@@ -53,14 +55,14 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
                 move.Emit(s.Move);
                 break;
             case InitializeStoreValue s:
-                // §2023:14.9.20.4 GR6 a) 3. for a receiver a MOVE would edit / justify / blank (kb/Work PB4512): the
+                // §2023:14.9.20.4 GR6a.3 for a receiver a MOVE would edit / justify / blank (kb/Work PB4512): the
                 // result the rule asks for is the initial value, so it is the ONE §2023:13.18.63 VALUE recipe's image —
                 // the same call the item's declaration, a report field and SET condition-name TO TRUE make.
                 w.Line(PlaceRenderer.Write(s.Target, Data.ValueImageOf(s.Target.Item, s.Raw))
                     + "   // INITIALIZE TO VALUE — the VALUE clause's initial value (ISO §2023:14.9.20.4 GR6 a) 3.)");
                 break;
             case InitializeSetNull s:
-                // §2023:14.9.20 GR4/GR6c: an implicit SET Target TO the predefined NULL (data-pointer → ManagedPointer.Null,
+                // §2023:14.9.20.4 GR4/GR6c: an implicit SET Target TO the predefined NULL (data-pointer → ManagedPointer.Null,
                 // program-pointer → ProgramPointer.Null, object-reference → null). A SET, NOT a MOVE — reuses the
                 // item's DefaultInitializer, matching SetEmitter.EmitSetPointer / OoEmitter.EmitSetObjectRef.
                 w.Line(PlaceRenderer.Write(s.Target, s.Target.Item.Pic!.DefaultInitializer));
@@ -69,7 +71,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
                 // §2023:14.9.20.4 GR4 + GR6b: an implicit `SET Target TO identifier-2`, rendered as THE SET STATEMENT
                 // renders it for the same operand pair — SetEmitter.EmitSetPointer's straight handle copy for the
                 // pointer family (§2023:14.9.39 Format 7), OoEmitter's Format-5 cast-and-copy for an object-reference
-                // receiver (§2023:14.9.39 GR9, "reference copy"). §2023:14.9.20.3 SR3 has already refused literal-1 and SR4
+                // receiver (§2023:14.9.39.4 GR9, "reference copy"). §2023:14.9.20.3 SR3 has already refused literal-1 and SR4
                 // the category mismatch, so the pair is a valid SET by the time it reaches here.
                 w.Line(PlaceRenderer.Write(s.Target,
                         s.Target.Item.Pic is { Category: PicCategory.ObjectReference } orp
@@ -89,7 +91,7 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, Debug
                         EmitAction(b);
                 break;
             case InitializeOccurrenceSelect sel:
-                // ISO §2023:14.9.20.4 GR5c1c/GR6a3 — the only per-occurrence arm of the expansion: a Format-2 (table)
+                // ISO §2023:14.9.20.4 GR5c.1.c/GR6a3 — the only per-occurrence arm of the expansion: a Format-2 (table)
                 // VALUE keys a different literal to each occurrence, and the occurrences it does not key are not
                 // receiving-operands under the VALUE phrase at all. The arms come LAST PHRASE FIRST (§2023:13.18.63.4
                 // GR15), so the if/else-if chain's first holding arm is the literal the occurrence takes.

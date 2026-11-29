@@ -1,9 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -15,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// artifacts by <c>scripts/gen-cobol-words.ps1</c> —
 /// <list type="bullet">
 ///   <item>the parser <c>cobolWord</c> rule (<c>Grammar/Core/CobolWords.g4</c>, the <c>nameSlot=true</c> rows), and</item>
-///   <item>the lexer <c>_dataNameTokens</c> subscript-trigger set (<c>Parsing/CobolLexerWordSet.g.cs</c>, the
+///   <item>the lexer's <c>CobolLexerWordSet.DataNameTokens</c> subscript-trigger set (<c>Parsing/CobolLexerWordSet.g.cs</c>, the
 ///   <c>subscriptTrigger=true</c> rows).</item>
 /// </list>
 /// These tests prove the two generated artifacts cannot silently desync from the JSON (a hand edit to either, or
@@ -46,14 +45,14 @@ public sealed class CobolWordsDriftTests
 
     /// <summary>⛔ THE DERIVED RESERVATION GATE (kb/Work PB693). The set of <c>cobolWord</c> alternatives that
     /// MUST carry <c>{userWordHere("W")}?</c>, computed here the way <c>gen-cobol-words.ps1</c> step 4b computes
-    /// it: a name-slot word that ISO §2023:8.9 reserves at ANY edition. §2023:8.3.2.1 rule 1 — "Reserved words shall not be
+    /// it: a name-slot word that ISO §2023:8.9 reserves at ANY edition. §2023:8.3.2.1 SR1 — "Reserved words shall not be
     /// used as user-defined words or system-names" — and <c>cobolWord</c> IS the user-defined-word slot, so an
     /// ungated admission lets an operand list absorb the word at the editions that reserve it.
     /// <para>Recomputed from <c>reserved-words.json</c> rather than read off a flag ON PURPOSE: the gate used to
     /// be a hand-set <c>reservationGated</c> row property and fifty-one §2023:8.9-straddling words never got one, so
     /// this test would have been asserting the mistake against itself.</para>
     /// <para>⛔ WITH NO EXCLUSION (kb/Work PB845). LENGTH, NATIONAL and BIT were exempt as "function names" and so
-    /// were names in every slot at every edition; ISO §2023:8.3.2.1 5) names LENGTH among the intrinsic function names that
+    /// were names in every slot at every edition; ISO §2023:8.3.2.1 SR5 names LENGTH among the intrinsic function names that
     /// may not be user-defined words, and NATIONAL and BIT are no §2023:8.11 names. The keyword-omitted <c>LENGTH (A)</c>
     /// parses through <c>reservedIntrinsicArgFn</c>, never through <c>cobolWord</c>.</para></summary>
     internal static HashSet<string> DerivedGateSet()
@@ -87,7 +86,7 @@ public sealed class CobolWordsDriftTests
 
     /// <summary>⛔ THE §2023:8.3.2.1 INVARIANT (kb/Work PB693) — every name-slot word that ISO §2023:8.9 reserves at ANY
     /// edition carries the reservation gate. "Reserved words shall not be used as user-defined words or
-    /// system-names" (§2023:8.3.2.1 rule 1) and <c>cobolWord</c> IS the user-defined-word slot, so an UNGATED
+    /// system-names" (§2023:8.3.2.1 SR1) and <c>cobolWord</c> IS the user-defined-word slot, so an UNGATED
     /// admission of a reserved word lets an operand list absorb it: <c>MOVE "ZZ" TO FS</c> followed by a
     /// period-less <c>UNLOCK F1</c> parsed as a three-receiver MOVE and legal COBOL-2002 source was rejected.
     /// Fifty-one further words had the same §2023:8.9 straddle and the same ungated admission.
@@ -244,10 +243,10 @@ public sealed class CobolWordsDriftTests
         var rows = KeywordWhereFreeTokens();
         Assert.NotEmpty(rows);
         var wrong = LoadJsonWords().Select(w => w.Token)
-            .Where(t => CobolLexer.IsKeywordWhereFree(ToWord(t)) != rows.Contains(t))
+            .Where(t => CobolLexerWordSet.IsKeywordWhereFree(ToWord(t)) != rows.Contains(t))
             .Order(StringComparer.Ordinal).ToList();
         Assert.True(wrong.Count == 0,
-            $"CobolLexer.IsKeywordWhereFree disagrees with the keywordWhereFree rows for [{string.Join(",", wrong)}]: "
+            $"CobolLexerWordSet.IsKeywordWhereFree disagrees with the keywordWhereFree rows for [{string.Join(",", wrong)}]: "
             + "re-run scripts/gen-cobol-words.ps1");
     }
 
@@ -278,23 +277,21 @@ public sealed class CobolWordsDriftTests
             + "program that declares the word cannot write that format (kb/Work PB3794)");
     }
 
-    /// <summary>The lexer's runtime <c>_dataNameTokens</c> set equals the JSON <c>subscriptTrigger=true</c> tokens.
-    /// This reads the ONE real compiled set (the hand-written HashSet was deleted from CobolLexer.g4 @members).</summary>
+    /// <summary>The lexer's runtime trigger set, as the lexer reads it (<see cref="CobolLexer.SubscriptTriggerTokens"/>,
+    /// the generated <see cref="CobolLexerWordSet.DataNameTokens"/>), equals the JSON <c>subscriptTrigger=true</c> tokens.</summary>
     [Fact]
     public void LexerRuntimeSet_Matches_Json_SubscriptTrigger()
     {
         var json = LoadJsonWords().Where(w => w.SubscriptTrigger).Select(w => w.Token).ToHashSet(StringComparer.Ordinal);
 
-        var field = typeof(CobolLexer).GetField("_dataNameTokens", BindingFlags.NonPublic | BindingFlags.Static);
-        Assert.NotNull(field);
-        var ints = (HashSet<int>)field!.GetValue(null)!;
-        var runtime = ints.Select(t => CobolLexer.DefaultVocabulary.GetSymbolicName(t) ?? $"<{t}>")
+        Assert.Same(CobolLexerWordSet.DataNameTokens, CobolLexer.SubscriptTriggerTokens);
+        var runtime = CobolLexer.SubscriptTriggerTokens.Select(t => CobolLexer.DefaultVocabulary.GetSymbolicName(t) ?? $"<{t}>")
                           .ToHashSet(StringComparer.Ordinal);
 
         var onlyJson = json.Where(w => !runtime.Contains(w)).Take(5).ToList();
         var onlyRuntime = runtime.Where(w => !json.Contains(w)).Take(5).ToList();
         Assert.True(onlyJson.Count == 0 && onlyRuntime.Count == 0,
-            $"_dataNameTokens drift: json={json.Count} runtime={runtime.Count} json-only=[{string.Join(",", onlyJson)}] runtime-only=[{string.Join(",", onlyRuntime)}]");
+            $"DataNameTokens drift: json={json.Count} runtime={runtime.Count} json-only=[{string.Join(",", onlyJson)}] runtime-only=[{string.Join(",", onlyRuntime)}]");
     }
 
     /// <summary>Reconciliation + reserved-words cross-check. The two documented asymmetries are pinned, and the
@@ -332,7 +329,7 @@ public sealed class CobolWordsDriftTests
 
     /// <summary>⛔ NO LEXER TOKEN MAY COST THE USER A WORD ISO LEAVES FREE (kb/Work PB655). A word the lexer
     /// tokenizes never reaches <c>IDENTIFIER</c>, so unless <c>cobolWord</c> admits its token it is refused as a
-    /// user-defined word at EVERY edition — a raw COBOL0001, never a §2023:8.9 diagnostic. §2023:8.3.2.1 3) makes a §2023:8.10
+    /// user-defined word at EVERY edition — a raw COBOL0001, never a §2023:8.9 diagnostic. §2023:8.3.2.1 SR3 makes a §2023:8.10
     /// context-sensitive word a legal user-defined word outside its context, and a word §2023:8.9 does not reserve at
     /// edition E is one at E; 99 tokens once broke that (<c>01 GOBACK PIC X.</c> at COBOL-85, <c>01 PAGE PIC X.</c>
     /// at COBOL-2023, <c>01 SIGNED PIC X.</c> anywhere).

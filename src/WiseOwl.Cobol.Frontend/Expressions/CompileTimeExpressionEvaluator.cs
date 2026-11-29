@@ -1,9 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -38,7 +37,7 @@ using Core = CobolParserCore;
 /// </summary>
 public sealed class CompileTimeExpressionEvaluator
 {
-    private readonly Func<string, CtValue?> _resolveName;
+    private readonly Func<Core.CobolWordContext, CtValue?> _resolveName;
     private readonly Func<string, bool>? _isRefusedName;
     private readonly ICtDiagnostics _diag;
     private readonly CtOperandVocabulary _vocab;
@@ -56,7 +55,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// the BOOLEAN case (§2023:7.3.7 substitution); a defined-condition uses mere presence (§2023:7.3.8.4.4).</param>
     /// <param name="diag">The code-preserving diagnostic sink (§2023:5.2 of the design).</param>
     /// <param name="vocab">Per-consumer operand wording + citation.</param>
-    /// <param name="decimalPointIsComma">The active §2023:12.3.7 GR14a mode (binder: the real SPECIAL-NAMES setting;
+    /// <param name="decimalPointIsComma">The active §2023:12.3.7.4 GR14a mode (binder: the real SPECIAL-NAMES setting;
     /// frontend: false — a directive operand is processed before SPECIAL-NAMES is bound, so it is dot-decimal).</param>
     /// <param name="isRefusedName">Optional. A name that resolves to nothing BECAUSE its own definition was refused
     /// (a malformed or unevaluable <c>&gt;&gt;DEFINE</c>, already reported at that directive): an operand that names
@@ -64,7 +63,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// compilation variable" at every later use (kb/Work PB3119). Absent for a consumer whose names are never
     /// defined by a directive that can be refused (the CONSTANT-entry binder keeps its own recovery value).</param>
     public CompileTimeExpressionEvaluator(
-        EditionInfo edition, Func<string, CtValue?> resolveName, ICtDiagnostics diag, CtOperandVocabulary vocab,
+        EditionInfo edition, Func<Core.CobolWordContext, CtValue?> resolveName, ICtDiagnostics diag, CtOperandVocabulary vocab,
         bool decimalPointIsComma, Func<string, bool>? isRefusedName = null)
     {
         _edition = edition;
@@ -108,16 +107,16 @@ public sealed class CompileTimeExpressionEvaluator
         // arithmetic-EXPRESSION operand, which must be fixed-point (see ParseLiteral). No arithmetic mode applies to
         // it (kb/Work PB1592): the carrier holds every valid literal exactly, so the only limits are the literal's
         // own — its fixed-point digit capacity (§2023:8.3.3.3.2) and the decimal128 exponent range this compiler gives a
-        // floating-point literal in every arithmetic mode (§2023:8.3.3.3.3 r3) — each rejected LOUDLY (never a silent
+        // floating-point literal in every arithmetic mode (§2023:8.3.3.3.3 SR3) — each rejected LOUDLY (never a silent
         // null — the boundary's "null means already reported" contract).
         if (SoleNumericLiteral(expr) is { } lit)
         {
-            string text = WiseOwl.Cobol.Common.NumericLiteral.Normalize(lit, _decimalPointIsComma, out var issue);
+            string text = WiseOwl.Cobol.Frontend.Common.NumericLiteral.Normalize(lit, _decimalPointIsComma, out var issue);
             ReportSeparator(issue, lit);
-            bool floating = WiseOwl.Cobol.Common.NumericLiteral.IsFloatingPointForm(text);
+            bool floating = WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(text);
             if (!floating && !WithinLiteralCapacity(text, lit, where)) return null;
             if (CtNumeric.TryParseLiteral(text, out var v))
-                return new CtNumber(true, v, lit, IsInteger: WiseOwl.Cobol.Common.NumericLiteral.IsIntegerLiteralForm(text));
+                return new CtNumber(true, v, lit, IsInteger: WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(text));
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the numeric literal '{lit}' lies outside the "
                 + "decimal128 range this compiler gives a numeric literal, about 1E-6176 to 9.99E+6144 (ISO "
                 + "§2023:8.3.3.3.3 r3; §2023:8.8.1.5.2 r2; CONFORMANCE.md §7)");
@@ -235,9 +234,9 @@ public sealed class CompileTimeExpressionEvaluator
                     // enters the expression through the edition's mode like any literal operand.
                     if (dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
                     {
-                        if (_resolveName(w.GetText()) is { Category: CtCategory.Numeric } cv)
+                        if (_resolveName(w) is { Category: CtCategory.Numeric } cv)
                             return EnterOperand(cv.Number, w.GetText(), where);
-                        if (IsRefusedName(w.GetText())) return null;   // its DEFINE was reported (PB3119)
+                        if (IsRefusedName(w)) return null;   // its DEFINE was reported (PB3119)
                     }
                     _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: '{WrittenSource.Of(dref)}' — all operands of the "
                         + $"compile-time arithmetic expression shall be fixed-point numeric literals or {_vocab.OperandSource} "
@@ -255,15 +254,15 @@ public sealed class CompileTimeExpressionEvaluator
         }
     }
 
-    /// <summary>Parse one fixed-point numeric literal operand (§2023:7.3.6.2 SR1b): dot-decimal after the §2023:12.3.7 GR14a
+    /// <summary>Parse one fixed-point numeric literal operand (§2023:7.3.6.2 SR1b): dot-decimal after the §2023:12.3.7.4 GR14a
     /// normalization; a floating-point (E-form) literal is NOT fixed-point and rejects; a literal past the
     /// §2023:8.3.3.3.2 digit capacity rejects; the value then enters the edition's mode (<see cref="EnterOperand"/>),
     /// whose range is the §2023:7.3.6.2 SR2 limit — a separate rule from SR1b, reported as such.</summary>
     private CobolDec? ParseLiteral(string text, string where)
     {
-        string norm = WiseOwl.Cobol.Common.NumericLiteral.Normalize(text, _decimalPointIsComma, out var issue);
+        string norm = WiseOwl.Cobol.Frontend.Common.NumericLiteral.Normalize(text, _decimalPointIsComma, out var issue);
         ReportSeparator(issue, text);
-        bool fixedPoint = !WiseOwl.Cobol.Common.NumericLiteral.IsFloatingPointForm(norm);
+        bool fixedPoint = !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(norm);
         if (fixedPoint && !WithinLiteralCapacity(norm, text, where)) return null;
         if (!fixedPoint || !CtNumeric.TryParseLiteral(norm, out var v))
         {
@@ -284,7 +283,7 @@ public sealed class CompileTimeExpressionEvaluator
         return null;
     }
 
-    /// <summary>Report a §2023:12.3.7 GR14a decimal-separator violation through the code-preserving sink (the consumer
+    /// <summary>Report a §2023:12.3.7.4 GR14a decimal-separator violation through the code-preserving sink (the consumer
     /// routes <see cref="CtDiagCode.NumericSeparator"/> to COBOL0895 / its own code). The message matches the
     /// binder's historical wording so its diagnostic is unchanged.</summary>
     private void ReportSeparator(NumericSeparatorIssue issue, string text)
@@ -312,7 +311,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// <para>⛔ THE DESCENT IS <see cref="SoleOperand.NumericLiteral"/>, NOT A LOCAL COPY (kb/Work PB400). This
     /// used to walk its own spine and TOGGLE the sign through a stacked unary chain, which reclassified
     /// <c>- -5</c> — an operand that does not CONSIST OF a single literal — as the literal 5. The shared descent
-    /// applies §2023:8.3.3.3.2 rule 2's contiguity test instead, so exactly one ADJACENT sign is part of the literal
+    /// applies §2023:8.3.3.3.2 SR2's contiguity test instead, so exactly one ADJACENT sign is part of the literal
     /// and everything else is an arithmetic-expression operand (and is therefore §2023:7.3.6.3 GR3-truncated, which
     /// the toggling version silently skipped).</para></summary>
     private static string? SoleNumericLiteral(Core.ArithmeticExpressionContext expr) => SoleOperand.NumericLiteral(expr);
@@ -336,8 +335,8 @@ public sealed class CompileTimeExpressionEvaluator
             // numeric literal) runs through the §2023:7.3.6 numeric core.
             if (SoleDataRef(ae) is { } dref && dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
             {
-                if (_resolveName(w.GetText()) is { } cv) return cv;
-                if (IsRefusedName(w.GetText())) return null;   // its DEFINE was reported (PB3119)
+                if (_resolveName(w) is { } cv) return cv;
+                if (IsRefusedName(w)) return null;   // its DEFINE was reported (PB3119)
                 ReportDirective(where, $"'{w.GetText()}' is not a previously-defined compilation variable (ISO §2023:7.3.11 / §2023:13.10.3)");
                 return null;
             }
@@ -367,12 +366,13 @@ public sealed class CompileTimeExpressionEvaluator
         if (nn.figurativeConstant() is not null)
         { ReportDirective(where, "a figurative constant shall not appear in a compiler directive (ISO §2023:7.3.3 SR10)"); return null; }
         // Each keeps the literal as written (CtValue.WrittenLiteral): a constant entry FROM the variable asks its form.
-        if (nn.STRINGLIT() is { } s) return CtValue.Alphanumeric(CobolLiteral.Decode(s.GetText())) with { WrittenLiteral = s.GetText() };
-        if (nn.HEXLIT() is { } h)   // X"…" — category alphanumeric
-            return CtValue.Alphanumeric(CobolLiteral.Decode(h.GetText())) with { WrittenLiteral = h.GetText() };
-        if (nn.NATLIT() is { } nat) return CtValue.National(CobolLiteral.Decode(nat.GetText())) with { WrittenLiteral = nat.GetText() };
-        if (nn.BOOLLIT() is { } bl)
-            return CtValue.Boolean(BitString.Of(CobolLiteral.Decode(bl.GetText()))) with { WrittenLiteral = bl.GetText() };
+        if (QuotedLiteral.In(nn) is { } literal)
+            return (literal.Class switch
+            {
+                LiteralClass.National => CtValue.National(literal.Value),
+                LiteralClass.Boolean => CtValue.Boolean(BitString.Of(literal.Value)),
+                _ => CtValue.Alphanumeric(literal.Value),   // X"…" too — the alphanumeric literal's hexadecimal format
+            }) with { WrittenLiteral = literal.Written };
         ReportDirective(where, $"'{WrittenSource.Of(nn)}' is not a supported compile-time literal operand");
         return null;
     }
@@ -404,7 +404,7 @@ public sealed class CompileTimeExpressionEvaluator
     {
         if (vo.nonNumericLiteral() is { } nn)
         {
-            if (nn.BOOLLIT() is { } bl) return BitString.Of(CobolLiteral.Decode(bl.GetText()));
+            if (QuotedLiteral.In(nn) is { Class: LiteralClass.Boolean } bl) return BitString.Of(bl.Value);
             if (nn.concatenationExpression() is not null)
             { ReportDirective(where, "a concatenation expression shall not appear in a compiler directive (ISO §2023:7.3.3 SR10)"); return null; }
             if (nn.figurativeConstant() is not null)
@@ -417,8 +417,8 @@ public sealed class CompileTimeExpressionEvaluator
         if (vo.arithmeticExpression() is { } expr && SoleDataRef(expr) is { } dref
             && dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
         {
-            if (_resolveName(w.GetText()) is { Category: CtCategory.Boolean, Bits: { } b }) return b;
-            if (IsRefusedName(w.GetText())) return null;   // its DEFINE was reported (PB3119)
+            if (_resolveName(w) is { Category: CtCategory.Boolean, Bits: { } b }) return b;
+            if (IsRefusedName(w)) return null;   // its DEFINE was reported (PB3119)
             ReportDirective(where, $"'{w.GetText()}' is not a previously-defined boolean compilation variable (ISO §2023:7.3.7.2 SR1)");
             return null;
         }
@@ -426,13 +426,13 @@ public sealed class CompileTimeExpressionEvaluator
         return null;
     }
 
-    /// <summary>Apply one boolean shift suffix (<c>(B-SHIFT-L|R|LC|RC) integer</c>, §2023:8.8.2 rule 8). The second
+    /// <summary>Apply one boolean shift suffix (<c>(B-SHIFT-L|R|LC|RC) integer</c>, §2023:8.8.2 GR8). The second
     /// operand is an INTEGER operand (rule 5). Its SHAPE — a single identifier or literal (Table 4) — was already
     /// screened by <see cref="FormationViolation"/> through the shared <see cref="ArithmeticFormationRules"/>, so it
     /// is one literal or one compilation-variable name here (kb/Work PB1370). Either way the operand the rule sees
     /// is a LITERAL (a name is used "where a literal of the category associated with the name is permitted",
-    /// §2023:7.3.11.4 GR1, and stands for its value), and §2023:5.5 2) a) requires an INTEGER literal —
-    /// a FORM test (<see cref="WiseOwl.Cobol.Common.NumericLiteral.IsIntegerLiteralForm"/>), so <c>1.0</c> is refused
+    /// §2023:7.3.11.4 GR1, and stands for its value), and §2023:5.5 SR2a requires an INTEGER literal —
+    /// a FORM test (<see cref="WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm"/>), so <c>1.0</c> is refused
     /// though its value is integral, and a name holding 1.5 is refused rather than truncated. A negative count is
     /// rejected (the spec defines only counts ≥ 1). Result length = the first operand's length.</summary>
     private BitString? BooleanShift(BitString? operand, Core.BooleanShiftSuffixContext suf, string where)
@@ -445,7 +445,7 @@ public sealed class CompileTimeExpressionEvaluator
         {
             ReportDirective(where, $"the second operand of a boolean shift shall be an integer operand (ISO §2023:8.8.2 "
                 + $"rule 5) — '{count.Literal}' is not an integer literal: \"An integer literal is a fixed-point numeric "
-                + "literal that contains no decimal point\" (ISO §2023:8.3.3.3.2; §2023:5.5 2) a))");
+                + "literal that contains no decimal point\" (ISO §2023:8.3.3.3.2; §2023:5.5 SR2a)");
             return null;
         }
         if (count.Value.Sig < 0)
@@ -474,13 +474,13 @@ public sealed class CompileTimeExpressionEvaluator
         if (SoleDataRef(count) is not { } dref) return EvaluateDirectiveArithmetic(count, where);
         if (dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w)
         {
-            if (_resolveName(w.GetText()) is { Category: CtCategory.Numeric } cv)
+            if (_resolveName(w) is { Category: CtCategory.Numeric } cv)
                 return new CtNumber(true, cv.Number, cv.Text,
-                    IsInteger: WiseOwl.Cobol.Common.NumericLiteral.IsIntegerLiteralForm(cv.Text));
-            if (IsRefusedName(w.GetText())) return null;   // its DEFINE was reported (PB3119)
+                    IsInteger: WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsIntegerLiteralForm(cv.Text));
+            if (IsRefusedName(w)) return null;   // its DEFINE was reported (PB3119)
         }
         ReportDirective(where, $"'{WrittenSource.Of(dref)}' — the second operand of a boolean shift shall be an integer "
-            + "operand (ISO §2023:8.8.2 rule 5): an integer literal or a previously-defined numeric compilation variable "
+            + "operand (ISO §2023:8.8.2 SR5): an integer literal or a previously-defined numeric compilation variable "
             + "holding one (§2023:7.3.11.4 GR1)");
         return null;
     }
@@ -551,13 +551,13 @@ public sealed class CompileTimeExpressionEvaluator
         // word" — the same screen as the DEFINE's own name slot, asked of the ONE §2023:8.12 representation.
         if (WiseOwl.Cobol.Frontend.Common.CompilerDirectiveWords.IsReserved(name, _edition.Year))
         {
-            _diag.Report(CtDiagCode.DirectiveWordAsName, $"{where}: '{name}' is a compiler-directive word (ISO "
-                + $"{WiseOwl.Cobol.Frontend.Common.CompilerDirectiveWords.TableCitation(_edition.Year)}) and shall not be used as a "
-                + "compilation-variable-name in a defined condition (ISO "
-                + $"{WiseOwl.Cobol.Frontend.Common.CompilerDirectiveWords.Citation(_edition.Year, WiseOwl.Cobol.Frontend.Common.CompilerDirectiveWords.Site.DefinedCondition)})");
+            _diag.Report(CtDiagCode.DirectiveWordAsName, $"{where}: '{name}' is a compiler-directive word ("
+                + $"{EditionInfo.Designated(WiseOwl.Cobol.Frontend.Common.CompilerDirectiveWords.TableCitation(_edition.Year))}) and shall not be used as a "
+                + "compilation-variable-name in a defined condition ("
+                + $"{EditionInfo.Designated(WiseOwl.Cobol.Frontend.Common.CompilerDirectiveWords.Citation(_edition.Year, WiseOwl.Cobol.Frontend.Common.CompilerDirectiveWords.Site.DefinedCondition))})");
             return false;
         }
-        bool defined = _resolveName(name) is not null;
+        bool defined = _resolveName(d.cobolWord()) is not null;
         return d.NOT() is not null ? !defined : defined;
     }
 
@@ -594,23 +594,33 @@ public sealed class CompileTimeExpressionEvaluator
     /// <summary>A constant-conditional relation (§2023:7.3.8.2 SR1a / §2023:7.3.8.3 GR2): SR1a.1 both operands same category;
     /// SR1a.2 non-numeric operands admit only equal/unequal; numeric compared by value; non-numeric compared by
     /// binary character/bit value, LENGTH-SENSITIVE (unequal length ⇒ unequal, no collating). The relation-level
-    /// <c>NOT</c> is part of the relational operator (§2023:8.8.4.2.2), so <see cref="MapOperator"/> folds it.</summary>
+    /// <c>NOT</c> is part of the relational operator (§2023:8.8.4.2.2), so <see cref="RelationalOperators.Of"/>, the one fold of
+    /// a written relational operator, folds it.</summary>
     private bool? CceRelation(CtValue left, CtValue right, Core.ComparisonOperatorContext opCtx, string where)
     {
         if (left.Category != right.Category)
         { ReportDirective(where, $"the operands of a constant-conditional relation shall be of the same category ('{left.Category}' vs '{right.Category}', ISO §2023:7.3.8.2 SR1a.1)"); return null; }
-        string op = MapOperator(opCtx.GetText());
+        RelationalOperator op = RelationalOperators.Of(opCtx);
         if (left.Category == CtCategory.Numeric)
         {
             int cmp = CobolDec.Compare(left.Number, right.Number);
-            return op switch { "==" => cmp == 0, "!=" => cmp != 0, "<" => cmp < 0, ">" => cmp > 0, "<=" => cmp <= 0, ">=" => cmp >= 0, _ => false };
+            return op switch
+            {
+                RelationalOperator.Equal => cmp == 0,
+                RelationalOperator.NotEqual => cmp != 0,
+                RelationalOperator.Less => cmp < 0,
+                RelationalOperator.Greater => cmp > 0,
+                RelationalOperator.LessOrEqual => cmp <= 0,
+                RelationalOperator.GreaterOrEqual => cmp >= 0,
+                _ => throw new ArgumentOutOfRangeException(nameof(opCtx), op, "not a relational operator"),
+            };
         }
-        if (op is not ("==" or "!="))
+        if (op is not (RelationalOperator.Equal or RelationalOperator.NotEqual))
         { ReportDirective(where, "a non-numeric constant-conditional relation admits only IS EQUAL / IS NOT EQUAL (ISO §2023:7.3.8.2 SR1a.2)"); return null; }
         // §2023:7.3.8.3 GR2 — Alphanumeric/National binary + LENGTH-sensitive; §2023:8.8.4.2.8 — Boolean right-zero-extends
         // the shorter operand (GR2's length-sensitivity is for operands "not numeric or boolean").
         bool eq = left.RelationalEquals(right);
-        return op == "==" ? eq : !eq;
+        return op == RelationalOperator.Equal ? eq : !eq;
     }
 
     // ── shared small helpers ─────────────────────────────────────────────────────────────────────────────────────
@@ -632,20 +642,20 @@ public sealed class CompileTimeExpressionEvaluator
         {
             any = true;
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: {message}");
-        });
+        }, _edition);
         return any;
     }
+
+    /// <summary>True for a name that resolves to nothing because its own definition was refused and reported
+    /// (<c>isRefusedName</c> of the constructor). Asked at every site that would otherwise report an undefined or
+    /// wrong-category name, so the cascade is cut at the one place a name is read (kb/Work PB3119).</summary>
+    private bool IsRefusedName(Core.CobolWordContext name) => _isRefusedName?.Invoke(name.GetText()) == true && _resolveName(name) is null;
 
     /// <summary>The sole (unqualified, unsubscripted) data reference an arithmetic expression consists of, or null
     /// — through <see cref="SoleOperand"/>, THE ONE single-child descent (kb/Work PB224). It was the last
     /// surviving copy of that walk and it survived the PB172 collapse only because the other five lived in
     /// <c>WiseOwl.Cobol.Compiler</c>, which this assembly cannot reference; the shared body therefore moved HERE,
     /// where the parse trees are defined.</summary>
-    /// <summary>True for a name that resolves to nothing because its own definition was refused and reported
-    /// (<c>isRefusedName</c> of the constructor). Asked at every site that would otherwise report an undefined or
-    /// wrong-category name, so the cascade is cut at the one place a name is read (kb/Work PB3119).</summary>
-    private bool IsRefusedName(string name) => _isRefusedName?.Invoke(name) == true && _resolveName(name) is null;
-
     private static Core.DataReferenceContext? SoleDataRef(Core.ArithmeticExpressionContext expr) =>
         SoleOperand.DataRef(expr);
 
@@ -657,23 +667,4 @@ public sealed class CompileTimeExpressionEvaluator
         for (int i = 0; i < t.ChildCount; i++) if (ContainsToken(t.GetChild(i), type)) return true;
         return false;
     }
-
-    /// <summary>Normalize a <c>comparisonOperator</c>'s concatenated text to <c>==</c>/<c>!=</c>/<c>&lt;</c>/<c>&gt;</c>/
-    /// <c>&lt;=</c>/<c>&gt;=</c> (the §2023:8.8.4.2 relational-operator set). Mirrors the runtime binder's mapping — a small
-    /// CFG-independent pure function duplicated across the Frontend↔Compiler layer boundary.</summary>
-    private static string MapOperator(string raw)
-    {
-        string t = raw.ToUpperInvariant().Replace("IS", "").Replace("THAN", "").Replace("TO", "");
-        if (t.Contains("<>")) return "!=";
-        bool not = t.Contains("NOT");
-        bool orEqual = t.Contains(">=") || t.Contains("<=") || t.Contains("OREQUAL");
-        string baseOp =
-            t.Contains('>') || t.Contains("GREATER") ? (orEqual ? ">=" : ">")
-            : t.Contains('<') || t.Contains("LESS") ? (orEqual ? "<=" : "<")
-            : "==";
-        return not ? NegateOp(baseOp) : baseOp;
-    }
-
-    private static string NegateOp(string op) => op switch
-    { ">" => "<=", ">=" => "<", "<" => ">=", "<=" => ">", "==" => "!=", _ => "==" };
 }

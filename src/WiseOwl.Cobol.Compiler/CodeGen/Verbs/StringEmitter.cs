@@ -1,14 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>The STRING / UNSTRING verb emitter (P7 Step 9d — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>, extracted from the CSharpEmitter.StringUnstring partial). Every runtime-member
@@ -26,7 +27,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// final image stores back through the receiver's own store path. An operand that can occupy identifier-3's storage
     /// (GR10, Annex A.2 item 60 — undefined) is read AT ITS TRANSFER from the storage the earlier transfers stored into,
     /// as libcob <c>cob_string_append</c> does (D-STR1, D-STR2, docs/CONFORMANCE.md), after being identified up front
-    /// like every operand (§2023:14.6.4 7); every other operand, a function-identifier included (D-STR4), is read once, up front. The pointer initializes from the POINTER item
+    /// like every operand (§2023:14.6.4 GR7); every other operand, a function-identifier included (D-STR4), is read once, up front. The pointer initializes from the POINTER item
     /// (GR4) or 1 (GR5), advances only with the per-character moves (GR6 — the runtime kernel), and writes back —
     /// before the overflow phrases run, which may inspect it — only when the phrase was written. The overflow flag
     /// is latched across sendings by the kernel (GR8a) and dispatches ON / NOT ON OVERFLOW per GR8c/GR8e/GR9 (the
@@ -35,7 +36,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     public void EmitString(BoundStringStmt statement)
     {
         var w = ctx.Writer;
-        var s = IdentifyOperands(statement);   // §2023:14.6.4 7) — identified once, before the first character moves (kb/Work PB1123)
+        var s = IdentifyOperands(statement);   // §2023:14.6.4 GR7 — identified once, before the first character moves (kb/Work PB1123)
         // ⛔ kb/Work PB2078: the same identification for an object-property identifier-3 / identifier-4 — its object and,
         // for the read pointer, its GET — before the first operation; each SET follows that receiver's own store.
         brackets.Identify(s.Into, s.Pointer);
@@ -43,7 +44,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         string ptr = $"__strPtr{id}", ptr0 = $"__strPtr0{id}", ovf = $"__strOvf{id}", acc = $"__strInto{id}";
         // ⛔ THE OPERANDS ARE READ IN THE ORDER THEY ARE WRITTEN (kb/Work PB3261). The freeze above hoists each operand's
         // subscript and reference-modifier VALUES, but the range tests that raise EC-BOUND-SUBSCRIPT / EC-BOUND-REF-MOD run
-        // where the operand is READ — so the order of the reads is the order of identification §2023:14.6.4 7) fixes: "the
+        // where the operand is READ — so the order of the reads is the order of identification §2023:14.6.4 GR7 fixes: "the
         // identifiers within a statement are evaluated in left to right order as the first operation of the execution of
         // that statement", and §2023:14.9.49.4 GR11 selects the declarative by the first condition in that order. Each sending
         // operand and delimiter that identifies at run time is therefore read here, in statement order, BEFORE
@@ -87,11 +88,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         {
             if (dynInto)
             {
-                w.Line($"string {old} = {ReadImage(s.Into)};");
+                w.Line($"string {old} = {ReadReceiverImage(s.Into)};");
                 w.Line($"string {acc} = {old}.PadRight({ReceivingStore.DynamicReceivingSize(s.Into.Item)});");
             }
             else
-                w.Line($"string {acc} = {ReadImage(s.Into)};");
+                w.Line($"string {acc} = {ReadReceiverImage(s.Into)};");
             // The POINTER item is identifier-4, written after identifier-3, so its value is taken after identifier-3 is
             // read (the order above). ReceiverBracketEmitter.Receive emits this body inline, so the locals stay in scope
             // for the store-back below.
@@ -154,7 +155,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// which the emitter assigns again when the operand's own transfer begins (D-STR1, D-STR2). A FUNCTION never does
     /// (D-STR4, kb/Work PB4973): a function-identifier "references a temporary data item whose value is determined when the
     /// function is referenced at runtime" (§2023:8.4.3.2.4 GR1), so no transfer can store into it and §2023:14.9.43.4 GR10's overlap
-    /// never reaches it; it is evaluated once, with the statement's other identifiers (§2023:14.6.4 7), whatever its
+    /// never reaches it; it is evaluated once, with the statement's other identifiers (§2023:14.6.4 GR7), whatever its
     /// arguments are, FUNCTION RANDOM and a user-defined function included.</summary>
     private string ReadOperand(BoundOperand operand, string local, BoundStringStmt s, bool first, List<(string Local, string Read)> rereads)
     {
@@ -183,7 +184,8 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// <summary>UNSTRING (ISO §2023:14.9.48): the sender's image and the delimiter values are read at initiation and
     /// AGAIN before each later receiving area wherever a store of the statement can reach them (operand overlap is
     /// undefined, GR18 — the in-place model of docs/CONFORMANCE.md D-UNS1/D-UNS2, <see cref="LiveReads"/>), the
-    /// pointer initializes from the POINTER item or 1 (GR11a) and the TALLYING item receives its content AT THE
+    /// pointer initializes from the POINTER item or 1 (GR11a; at <c>--std 85</c> a statement with no POINTER phrase has no
+    /// pointer to test, §1985:VI.6.27.4 GR17a is the phrase's alone) and the TALLYING item receives its content AT THE
     /// END plus the count of receiving areas acted upon (GR14 — the statement ADDS to it; D-UNS3). An initiation pointer
     /// outside [1, size(sender)] is the GR15a overflow and TERMINATES the operation before any transfer (GR16a); otherwise each receiving area gets
     /// one <c>UnstringExtract</c> (GR11b–f), its result stored per the MOVE rules (GR11c — so two
@@ -197,7 +199,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     public void EmitUnstring(BoundUnstringStmt statement)
     {
         var w = ctx.Writer;
-        // ⛔ §2023:14.6.4 7) — every identifier of the statement is identified ONCE, left to right, as its first operation
+        // ⛔ §2023:14.6.4 GR7 — every identifier of the statement is identified ONCE, left to right, as its first operation
         // (kb/Work PB1123): §2023:14.9.48.4 states no other timing, so `UNSTRING S INTO I UE(I)` stores into UE(1), the
         // occurrence I named before the first store changed it.
         var s = IdentifyOperands(statement);
@@ -216,7 +218,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // neither the ON nor the NOT ON OVERFLOW imperative runs (GR17 acts "after completion of the transfer of
         // data", and none takes place); the pointer and the tally are untouched. The rest of the statement is this
         // guard's scope.
-        using var zeroLengthSender = w.Block($"if ({src}.Length != 0)");
+        // §1985:VI.6.27.4 has no such rule (GR17a makes a WRITTEN pointer of 1 past a size of 0 an overflow), so the guard is the
+        // 2002+ rule's alone (kb/Work PB5816, DialectBehavior.UnstringZeroLengthSenderTerminates); at 85 a statement with no
+        // POINTER phrase from a sender of size 0 is no overflow and its first transfer happens (kb/Work PB5858, below).
+        using var zeroLengthSender = DialectBehaviors.IsActive(DialectBehavior.UnstringZeroLengthSenderTerminates, ctx.Data.DialectLevel)
+            ? (CodeWriter.BlockScope?)w.Block($"if ({src}.Length != 0)") : null;
         if (s.Delimiters.Count > 0)
         {
             // GR10: applied in statement order (the kernel's earliest-match-then-first-listed scan); a figurative
@@ -240,9 +246,16 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         w.Line($"Int128 {tly} = 0;");
         w.Line($"bool {ovf} = false;");
         var live = LiveReads.Of(s);
-        using (w.Block($"if ({ptr} < 1 || {ptr} > {src}.Length)"))
-            w.Line($"{ovf} = true;");                                                 // GR15a; GR16a terminates — no transfer
-        using (w.Block("else"))
+        // §1985:VI.6.27.4 GR17a is the POINTER phrase's: "the value in the data item referenced by identifier-7 is less than 1 or
+        // greater than the size of the data item referenced by identifier-1" has no identifier-7 to test when the phrase is
+        // absent, and GR13a only starts the examination "with the leftmost character position" (kb/Work PB5858). Without a
+        // POINTER phrase the sender of size 0 at --std 85 therefore starts the first transfer of GR13 (UnstringExtract's
+        // `initiating`) and GR17b finds no unexamined character; from 2002 the GR2 guard above already ended the statement,
+        // and a non-empty sender holds the implicit position 1, so the test could never fire.
+        if (s.Pointer is not null)
+            using (w.Block($"if ({ptr} < 1 || {ptr} > {src}.Length)"))
+                w.Line($"{ovf} = true;");                                             // GR15a; GR16a terminates — no transfer
+        using (s.Pointer is not null ? (CodeWriter.BlockScope?)w.Block("else") : null)
         {
             // GR11 b)'s examination size is read only when it can govern: with no DELIMITED phrase, or when every
             // delimiter is an IDENTIFIER — GR9: "When neither literal-1 nor literal-2 is specified and all data items
@@ -264,7 +277,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
                 // before every receiving area after the first, so it is seen as the previous area's INTO, DELIMITER IN
                 // and COUNT IN stores left it. The first area needs none: nothing has been stored yet.
                 if (k > 0) EmitReread(live, s, src, dels);
-                w.Line($"long {cnt} = {RuntimeApi.UnstringExtract(src, dels, size, ptr, fld, dlm, di)};");
+                w.Line($"long {cnt} = {RuntimeApi.UnstringExtract(src, dels, size, ptr, fld, dlm, di, initiating: k == 0)};");
                 using (w.Block($"if ({cnt} >= 0)"))                                   // −1: not acted upon (GR11g)
                 {
                     // GR11 c): the examined characters ARE the conceptual elementary item, moved "according to
@@ -436,14 +449,8 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     {
         var w = ctx.Writer;
         ec.EmitOverflow(flag, ecName, hasPhrase: onOverflow is not null);
-        if (onOverflow is { } on)
-        {
-            using (w.Block($"if ({flag})")) Statements.EmitStatementList(on);
-            if (notOnOverflow is { } notAlso)
-                using (w.Block("else")) Statements.EmitStatementList(notAlso);
-        }
-        else if (notOnOverflow is { } notOnly)
-            using (w.Block($"if (!{flag})")) Statements.EmitStatementList(notOnly);
+        ConditionalPhrase.EmitPair(w, Statements, flag, onOverflow, notOnOverflow,
+            new NotPhraseCondition($"!{flag}", ComplementsPhrase: true, Gate: null));
     }
 
     /// <summary>The character image of a STRING/UNSTRING character-position operand — its raw content (a group's
@@ -451,13 +458,19 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
     /// positions, never converted values (STRING GR3a / UNSTRING GR11).</summary>
     private string ReadImage(Place p) => OperandText.AsString(new BoundFieldOperand(p), num);
 
+    /// <summary>The character image of the STRING receiver, in the direction its store takes (§1985:VI.5.8.4 GR3b; §2023:13.18.38.4 GR8b):
+    /// a group holding an OCCURS DEPENDING ON table whose object lies inside the group is a receiving item of its MAXIMUM
+    /// length, so the image read here is as long as the one <see cref="WriteImage"/> stores (kb/Work PB5776).</summary>
+    private string ReadReceiverImage(Place p) =>
+        p is OdoGroupPlace ? PlaceRenderer.ReceivingGroupValue(p) : ReadImage(p);
+
     /// <summary>Store a full-width character image back into the STRING receiver, preserving its storage shape
     /// (§2023:14.9.43.4 GR7 — the image already carries the untouched positions): a character-image group distributes
     /// via <c>FromImage</c>; a Tier-B view / reference window splices through its own <c>Write</c>; an
     /// alphanumeric, NATIONAL, USAGE DISPLAY boolean or image-stored receiver (a numeric item of usage display or
     /// national, which SR1 admits and which holds the characters GR6 moves into it — kb/Work PB4089) assigns the image directly
     /// (same width by construction — a national elementary item is a string of national character positions, and
-    /// §2023:14.9.43.4 GR3 a) moves "national-to-national" with no space fill, GR7 keeping every position not written; a
+    /// §2023:14.9.43.4 GR3a moves "national-to-national" with no space fill, GR7 keeping every position not written; a
     /// display boolean item is a string of '0' / '1' characters; kb/Work PB1179).</summary>
     private void WriteImage(Place p, string imageExpr)
     {
@@ -484,7 +497,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Arithm
         // every other character to zero — D-B5, kb/Work PB3666), exactly as a MOVE's are. The authority is D-B5, not
         // GR3 a): that rule transfers the characters "in accordance with the MOVE statement rules for
         // alphanumeric-to-alphanumeric moves" (which do not convert), so the conversion of content the standard leaves
-        // undefined (§2023:14.6.13.2 1)) is the implementor's choice, made once for every store into a boolean item. The
+        // undefined (§2023:14.6.13.2 GR1) is the implementor's choice, made once for every store into a boolean item. The
         // image carries every untouched position (GR7), already boolean, so converting the whole image changes only
         // what this statement wrote.
         w.Line(PlaceRenderer.Write(p, p.Item.OperandPic is { Category: PicCategory.Boolean }

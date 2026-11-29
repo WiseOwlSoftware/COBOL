@@ -1,15 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -33,6 +32,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         // §2023:8.8.3.3 GR3: a concatenation expression stands anywhere a literal of its class may — fold a
         // STOP literal-1 concat to the equivalent single literal before decoding (GetText on the whole
         // literal context would glue the operands and mis-decode).
+        if (stop.cobolWord() is { } word) return BindStopWord(word);
         if (stop.literal() is not { } slit) return new BoundStop(BindTerminationStatus(stop.statusPhrase()));
         ScreenStopLiteral(slit);
         var nn = slit.nonNumericLiteral();
@@ -45,6 +45,28 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
               && ConcatFolder.FigurativeChar(fig, PicCategory.Alphanumeric, ctx.Data.LiteralEnv) is { } c
                 ? c.ToString()
                 : CobolLiteral.Decode(slit.GetText()));
+    }
+
+    /// <summary>STOP literal-1 written as a WORD (kb/Work PB5809): a symbolic-character is a figurative constant
+    /// (§1985:IV.4.2.2.2.3 GR7), which by §1985:IV.4.2.2.2.3 p4 "may be used whenever 'literal' appears in a format", and "if a figurative
+    /// constant ... appears in a DISPLAY, STOP, STRING, or UNSTRING statement, the length of the string is one character"
+    /// (GRL2.2), so STOP STAR communicates the one character STAR names (§1985:VI.6.24.4 GR4). A word that names no
+    /// symbolic-character is no literal at all and is refused by name (COBOL7558) where STOP literal exists; from 2002 the
+    /// statement is removed and the edition gate's COBOL0902 is the whole answer.</summary>
+    private BoundStatement BindStopWord(Core.CobolWordContext word)
+    {
+        string written = word.GetText();
+        // The ONE resolution of a literal-alias word (ExpressionBinder.LiteralAliasOf, kb/Work PB1544); a constant-name is a
+        // COBOL-2002 entry, so at COBOL-85 only the symbolic-character half can answer.
+        if (host.Expr.LiteralAliasOf(word) is { Symbolic: { } sym }) return new BoundStopLiteral(sym.Value);
+        // From 2002 the statement itself is removed: the edition gate's COBOL0902 refuses it, whatever the word names.
+        if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.StopLiteralRemoved2002))
+            return new BoundStopLiteral(written);
+        using var _ = ctx.Edition.At(word);
+        return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StopLiteralWordNotLiteral,
+            $"STOP {written}: '{written}' names no symbolic-character, so it is no literal-1 — STOP is followed by RUN or by a "
+            + "literal, and the only word that stands for a literal at COBOL-85 is a symbolic-character, a figurative "
+            + "constant (§1985:IV.4.2.2.2.3 GR7, GRL2.3)");
     }
 
     /// <summary>The two X3.23-1985 rules on the STOP statement's literal-1 (kb/Work PB5074): §1985:VI.6.24.3 SR1 "Literal-1
@@ -63,7 +85,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         if (broken is null) return;
         using var _ = ctx.Edition.At(slit);
         ctx.Edition.Error(DiagnosticCatalog.StopLiteralOperand,
-            $"STOP {DataBinder.WrittenText(slit)}: the literal breaks §1985:VI.6.24.3 {broken}");
+            $"STOP {WrittenSource.Of(slit)}: the literal breaks §1985:VI.6.24.3 {broken}");
     }
 
     /// <summary>Decode a shared <c>statusPhrase</c> (<c>WITH? (ERROR|NORMAL) (STATUS (dataReference|literal)?)?</c>,
@@ -90,7 +112,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     ///         identifier-1 is the RAISING object; cite.py --check fails on the identifier-1 spelling there, so do
     ///         not propagate it). Excluded: a BIT group and a usage-BIT item, an index data item, a pointer, an
     ///         object reference and a non-integer COMP/BINARY item. ADMITTED: a <c>PIC X(3)</c> DISPLAY item, a
-    ///         GROUP-USAGE NATIONAL group (§2023:13.18.29.4 GR2 b), an ALPHANUMERIC group (§2023:8.5.2.1 — "An alphanumeric
+    ///         GROUP-USAGE NATIONAL group (§2023:13.18.29.4 GR2b), an ALPHANUMERIC group (§2023:8.5.2.1 — "An alphanumeric
     ///         group item is treated as though it had a usage of display"; kb/Work PB411), and a
     ///         REFERENCE-MODIFIED display/national operand (§2023:8.4.3.3.4 GR6 preserves usage) — the last three were
     ///         the residual over-rejections PB217 and PB411 closed.</item>
@@ -159,12 +181,12 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         {
             using var statusAt = ctx.Edition.At(d);   // the operand's own position, not the statement's (kb/Work PB4383)
             var op = host.Expr.FieldOperand(d);
-            // §2023:13.18.38.3 r7 — the STATUS phrase is NOT one of the five contexts that may reference an
+            // §2023:13.18.38.3 SR7 — the STATUS phrase is NOT one of the five contexts that may reference an
             // index-name (a subscript, PERFORM/SEARCH VARYING, SET, a relation condition). The R16 screen for
             // exactly this already existed and simply was not applied at this site.
-            if (host.Expr.ScreenIndexNameOperand(op, d.GetText(), "the STOP RUN / GOBACK status operand"))
-                return BoundOperandError.Refused(ctx.Edition, $"index-name '{d.GetText()}' in a termination-status phrase");
-            return ScreenStatusOperand(op, d.GetText());
+            if (host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(d), "the STOP RUN / GOBACK status operand"))
+                return BoundOperandError.Refused(ctx.Edition, $"index-name '{WrittenSource.Of(d)}' in a termination-status phrase");
+            return ScreenStatusOperand(op, WrittenSource.Of(d));
         }
         return null;   // WITH ERROR / NORMAL, no STATUS value — GR2/GR3's implementor indication
     }
@@ -256,7 +278,10 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         if (p is RefModPlace) return usage is Usage.Display or Usage.National;
         // An INTEGER data item (any usage — BINARY, PACKED, COMP-5 …) is the first alternative. A group has no
         // operand PICTURE, so it can only ever reach the usage alternative below — which is where §2023:8.5.2.1 put it.
-        if (p.Item.OperandPic is { Category: PicCategory.Numeric, Scale: 0, IsFloat: false }) return true;
+        // An integer BY VALUE, not by spelling (kb/Work PB5892's sibling; PB272): a P-scaled item (PIC 99P COMP, scale below 0) holds
+        // an integer, the one question NumericLanes.IsIntegerByValue asks of a fixed-point description's scale.
+        if (p.Item.OperandPic is { Category: PicCategory.Numeric, IsFloat: false } integer
+            && NumericLanes.IsIntegerByValue(NumericLane.Scaled, integer.Scale)) return true;
         // …or a data item WITH USAGE DISPLAY OR NATIONAL, whatever its category (this is the alternative that
         // makes `WS-CODE PIC X(3)` legal, and the one the arithmetic funnel could not express).
         return usage is Usage.Display or Usage.National;
@@ -266,7 +291,8 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// (§2023:8.3.3.3.2 / §2023:8.3.3.3 — the literal's written form decides; DECIMAL-POINT IS COMMA is normalized by
     /// <c>ExpressionBinder.CheckLiteral</c> before this, so only the dot form reaches here).</summary>
     private static bool IsIntegerLiteralText(string text) =>
-        !text.Contains('.') && !text.Contains('E') && !text.Contains('e');
+        !text.Contains('.', StringComparison.Ordinal) && !text.Contains('E', StringComparison.Ordinal)
+        && !text.Contains('e', StringComparison.Ordinal);
 
     private void StatusError(string what, string stopRule, string gobackRule) =>
         ctx.Edition.Error(DiagnosticCatalog.TerminationStatusOperand,
@@ -307,7 +333,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
                 bool resolved = true;
                 foreach (var n in names)
                 {
-                    // A section target transfers to its first paragraph (ISO §2023:14.9.17 GR1). An unresolvable
+                    // A section target transfers to its first paragraph (ISO §2023:14.9.17.4 GR1). An unresolvable
                     // procedure-name is REPORTED by the ONE operand resolution (kb/Work PB390) — GO TO states no
                     // syntax rule of its own about procedure-name-1, so §2023:8.4.2.1 alone decides. EVERY name in the
                     // series is screened: `GO TO A B C DEPENDING` with two bad names draws two diagnostics, not the
@@ -325,7 +351,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
                     : g.inlineMethodInvocation() is { } imi ? (host.Oo.OoInlineInvocationOperand(imi), imi)
                     : (host.Expr.FieldOperand(g.dataReference()), g.dataReference());
                 bool admitted = OperandClassScreen.Screen(ctx.Edition, OperandPositions.GoToDependingSelector,
-                    selector, DataBinder.WrittenText(written));
+                    selector, WrittenSource.Of(written));
                 return resolved && admitted
                     ? new BoundGoToDepending(selector, targets, ctx.SourceLine(g))
                     : BoundRejected.Reported(ctx.Edition);
@@ -394,7 +420,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         if (e.PERFORM() is not null)
         {
             var where = ctx.Enclosing;
-            // §2023:14.9.14.3 SR8 sentence 1. The rule is what makes §2023:14.9.14.4 GR5 a) meaningful at all: control
+            // §2023:14.9.14.3 SR8 sentence 1. The rule is what makes §2023:14.9.14.4 GR5a meaningful at all: control
             // passes "to an implicit CONTINUE statement immediately following the END-PERFORM phrase that matches
             // the most closely preceding, and as yet unterminated, inline PERFORM statement" — outside every
             // PERFORM there is no such END-PERFORM, so the statement has no meaning to carry.
@@ -420,7 +446,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
             }
             return new BoundExitPerform(e.CYCLE() is not null);
         }
-        if (e.PROGRAM() is not null)   // §2023:14.9.14 GR2/GR3 — CONTINUE in a non-called program, return-to-caller in a called one (runtime-contextual)
+        if (e.PROGRAM() is not null)   // §2023:14.9.14.4 GR2/GR3 — CONTINUE in a non-called program, return-to-caller in a called one (runtime-contextual)
         {
             var element = ctx.Enclosing.SourceElement;
             if (!ctx.Enclosing.InProgramProcedureDivision)   // §2023:14.9.14.3 SR7
@@ -452,8 +478,37 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
             return new BoundExitSection(sec.EndPc, ctx.SourceLine(e));
         }
         if (e.methodKeyword() is not null) return host.Oo.OoBindExitMethod(e);   // method-return synonym ≤2014; 0902 at 2023 (validator)
-        if (e.FUNCTION() is not null) return host.Udf.UdfBindExitFunction(e);   // function-return synonym ≤2014; 0900/0902 window (validator)
+        if (e.FUNCTION() is not null) return BindExitFunction(e);   // function-return synonym ≤2014; 0900/0902 window (validator)
         return new BoundNop();   // bare EXIT (§2023:14.9.14.4 GR1); its SR1 placement is asked by the funnel, see above
+    }
+
+    /// <summary>EXIT FUNCTION (pre-2023 editions — introduced 2002 with user functions, REMOVED by 2023,
+    /// Annex E.2 :49036; the <c>exit-function-window</c> registry row flags 0900/0902 at the window edges
+    /// via the version-conformance pass, mirroring EXIT METHOD): inside a function definition it is the
+    /// function-return synonym — equivalent to GOBACK (the §2023:14.9.18.4 GR5 semantics: the activation
+    /// terminates and the RETURNING item's value becomes the function result); outside one it violates its
+    /// placement rule (the 0827 EXIT-family placement band). The optional RAISING tail stages exactly like
+    /// GOBACK RAISING (§2023:14.9.18 GR — re-raised in the activator).</summary>
+    private BoundStatement BindExitFunction(Core.ExitStatementContext e)
+    {
+        // The EXIT statement's placement rule for the pre-2023 FUNCTION format, asked of the ONE bind-position
+        // probe every other EXIT format now asks (kb/Work PB403) — §2023:14.2.2 SR10's source-element kind, not a
+        // per-verb predicate. A function PROTOTYPE definition is a function procedure division too: EXIT FUNCTION
+        // means "return from this function", and the prototype's procedure division is one.
+        if (ctx.Enclosing.SourceElement is not (SourceElementKind.FunctionDefinition or SourceElementKind.FunctionPrototype))
+        {
+            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ExitStatementPlacement,
+                "EXIT FUNCTION may be specified only in a function definition (the pre-2023 §2023:14.9.14 "
+                + "function form of the EXIT statement; this is not a function procedure division)");
+        }
+        // §2002:14.8.13.2 SR2 — a flat prohibition over every EXIT format (as EXIT PROGRAM and GOBACK, kb/Work PB5618).
+        if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Exit("EXIT FUNCTION")))
+            return BoundRejected.Reported(ctx.Edition);
+        if (e.raisingPhrase() is { } raising)
+            return host.Ec.EcBindRaising(raising, e.Start.Line, EcRaiseSite.Exit("EXIT FUNCTION")) is { } r
+                ? new BoundGoback(null, r)
+                : new BoundUnsupported("EXIT FUNCTION RAISING identifier (the exception-object form of the RAISING phrase — the OO wave)");
+        return new BoundGoback(null);
     }
 
 
@@ -474,9 +529,14 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// <summary>PERFORM's own procedure-name rule, quoted, for the operand diagnostic — ONE sentence with the
     /// operand and rule number substituted, because §2023:14.9.28.3 SR12 and SR13 ARE one sentence written twice
     /// (kb/Work PB390).</summary>
-    private static string PerformNameRule(string operand, string rule) =>
-        $"\"{operand} shall be the name of either a paragraph or a section in the same source element as that "
-        + $"in which the PERFORM statement is specified\" (ISO §2023:14.9.28.3 {rule})";
+    private string PerformNameRule(string operand, string rule)
+    {
+        string later = $"\"{operand} shall be the name of either a paragraph or a section in the same source element as that "
+            + $"in which the PERFORM statement is specified\" (ISO §2023:14.9.28.3 {rule})";
+        return ctx.Edition.Edition.Cite(
+            "\"Procedure-name-1 and procedure-name-2 must not name sections or paragraphs in any other program in the run unit\" "
+            + "(§1985:VI.6.21.4 GR13)", later);
+    }
 
     public BoundStatement BindPerform(Core.PerformStatementContext p)
     {
@@ -549,7 +609,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
         // condition was ever evaluated and no induction variable was ever set, while the byte-identical INLINE
         // form of the same phrase gave exactly the GR13 e) answer. Emptiness now rides the RANGE
         // (PcRange.IsEmpty) into the emitter, which emits the loop scaffold around an EMPTY body.
-        // §2023:14.9.33.4 GR2 b)'s PERFORM: written in the nondeclarative portion, referencing a declarative procedure
+        // §2023:14.9.33.4 GR2b's PERFORM: written in the nondeclarative portion, referencing a declarative procedure
         // (SR11 has already put both THRU ends in the one declarative section). A PERFORM written INSIDE a
         // declarative is not it — a RESUME under that one belongs to whatever ran the enclosing declarative.
         bool entersDeclarative = first.IsDeclarative && ctx.Enclosing.Declarative is null;
@@ -604,7 +664,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     /// but the grammar exposes it in two shapes: a direct child (<c>PERFORM proc TIMES</c>, alternatives without
     /// THRU) or wrapped in <c>performOptions</c> (the <c>PERFORM proc THRU proc [performOptions]</c> alternative and
     /// the inline <c>performOptions+</c> form). Resolving only the direct child dropped the count/condition on a THRU
-    /// range, silently running the range once instead of N times (§2023:14.9.28 GR9) — the NC106A/NC176A defect
+    /// range, silently running the range once instead of N times (§2023:14.9.28.4 GR9) — the NC106A/NC176A defect
     /// (DEVLOG 514). This one resolver handles every shape for both inline and out-of-line PERFORM.</summary>
     private BoundPerformControl BindPerformControl(Core.PerformStatementContext p)
     {
@@ -625,12 +685,12 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
             // is the programmer's job (inline: EXIT PERFORM; out-of-line: GOBACK/STOP). Introduction-gated in the
             // pass; §2023:14.9.28.3 SR8's placement was screened by CheckUntilExitPlacement before this runs.
             if (u.performUntilTarget().condition() is not { } condition) return new PerformForever();
-            // The UNTIL condition is evaluated per iteration (§2023:14.9.28 GR6/GR13), so a user-function
+            // The UNTIL condition is evaluated per iteration (§2023:14.9.28.4 GR6/GR13), so a user-function
             // reference inside it activates per evaluation — the drained-suffix wrapper, never the
-            // once-per-statement hoist (§2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 r2).
-            var udfMark = host.Udf.Mark;
+            // once-per-statement hoist (§2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2).
+            var udfMark = host.Window.Mark;
             var cond = host.Cond.BindCondition(condition);
-            return new PerformUntil(host.Udf.UdfAttachPerEvaluation(cond, udfMark), u.AFTER() is not null);
+            return new PerformUntil(host.Window.AttachPerEvaluation(cond, udfMark), u.AFTER() is not null);
         }
         if ((p.performVarying() ?? opt?.performVarying()) is { } v) return BindVarying(v);
         return new PerformOnce();
@@ -648,7 +708,7 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
     private BoundOperand CountOperand(Core.PerformTimesContext t)
     {
         BoundOperand op =
-            t.integerLiteral() is { } lit ? new BoundNumericLiteral(lit.GetText())
+            t.integerLiteral() is { } lit ? new BoundNumericLiteral(lit.Digits())
             : t.functionCall() is { } fc ? host.Intrinsic.IntrinsicOperand(fc)
             // §2023:14.9.28.2 Format 2's `{identifier-1 | integer-1} TIMES`; kb/Work PB428.
             : t.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
@@ -656,8 +716,8 @@ internal sealed partial class ControlFlowBinder(BinderContext ctx, StatementBind
             : BoundOperandError.Refused(ctx.Edition, "PERFORM TIMES count shape (ISO §2023:14.9.28.2 Format 2)");
         if (op is not BoundOperandError && !IntrinsicResultType.IsIntegerOperand(op))
             ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,
-                $"PERFORM TIMES count '{(t.functionCall() ?? (Antlr4.Runtime.ParserRuleContext?)t.dataReference())?.GetText()}' "
-                + "shall be an integer (ISO §2023:14.9.28.3 SR2) — an integer data item, an integer literal, or an "
+                $"PERFORM TIMES count '{WrittenSource.Of(t.functionCall() ?? (Antlr4.Runtime.ParserRuleContext?)t.dataReference(), "")}' "
+                + $"shall be an integer ({ctx.Edition.Edition.CiteRule("§1985:VI.6.21.3 SR4", "§2023:14.9.28.3 SR2")}) — an integer data item, an integer literal, or an "
                 + "integer-type function-identifier (§2023:15.2 type 5)");
         return op;
     }

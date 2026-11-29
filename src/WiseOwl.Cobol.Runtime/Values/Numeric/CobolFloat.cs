@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
 using WiseOwl.Cobol.Runtime.Exceptions;
@@ -12,11 +13,11 @@ namespace WiseOwl.Cobol.Runtime;
 /// any float-bearing expression in binary64. This class is the boundary between that native-double world and the
 /// scaled-integer substrate (<see cref="CobolNum"/>): <see cref="ToScaled"/> lands a double into an unscaled
 /// <see cref="Int128"/> at a receiver's scale (so the existing store funnel applies ROUNDED + SIZE ERROR), and
-/// <see cref="Display(double)"/> renders the algebraic value for DISPLAY (ISO §2023:14.9.11 GR1 — implementor-defined).
+/// <see cref="Display(double)"/> renders the algebraic value for DISPLAY (ISO §2023:14.9.11.4 GR1 — implementor-defined).
 /// </summary>
 public static class CobolFloat
 {
-    /// <summary>DISPLAY of a float item (§2023:14.9.11 GR1, implementor-defined): the .NET shortest round-trippable
+    /// <summary>DISPLAY of a float item (§2023:14.9.11.4 GR1, implementor-defined): the .NET shortest round-trippable
     /// decimal in the invariant culture (a leading '-' only when negative; E-notation for extreme magnitudes, as
     /// .NET produces). The ONE float→string path — never a bare <c>.ToString()</c>.</summary>
     public static string Display(float v) => v.ToString(CultureInfo.InvariantCulture);
@@ -27,11 +28,11 @@ public static class CobolFloat
     /// <summary>⛔ THE ONE scaled-value→double conversion (kb/Work PB115): the CORRECTLY-ROUNDED double of the
     /// algebraic value <c>unscaled × 10^(−scale)</c>. Two paths, both single-rounded: when the unscaled magnitude
     /// fits 2^53 and |scale| ≤ 22, both operands are EXACT doubles and one IEEE divide/multiply rounds once; past
-    /// either bound, the decimal-string round-trip (<see cref="double.Parse(string)"/> is IEEE correctly rounded
+    /// either bound, one decimal parse of the value's scientific text (<c>double.Parse</c> is IEEE correctly rounded
     /// in this runtime). It replaced <c>(double)(x) / 10^scale</c> with an emit-time repeated-multiplication
     /// divisor — exact only through 1e22, so at scale ≥ 23 the divisor sat one ulp low and a LEGAL
-    /// <c>ASIN(|x| ≤ 1)</c> argument (§2023:15.10.3 r2) arrived above 1.0, evaluated NaN and drew the §2023:15.3
-    /// EC-ARGUMENT-FUNCTION where §2023:15.10.4 r1 requires an approximation of the arcsine; <c>CobolDec.ToDouble</c>'s
+    /// <c>ASIN(|x| ≤ 1)</c> argument (§2023:15.10.3 AR2) arrived above 1.0, evaluated NaN and drew the §2023:15.3
+    /// EC-ARGUMENT-FUNCTION where §2023:15.10.4 RV1 requires an approximation of the arcsine; <c>CobolDec.ToDouble</c>'s
     /// <c>(double)Sig * Math.Pow(10, Exp)</c> failed independently at other scales. A NEGATIVE scale (a PICTURE-P
     /// trailing-scaled operand, or an SDIDI with a positive exponent) multiplies: 10^(−scale).</summary>
     public static double ScaledToDouble(Int128 unscaled, int scale)
@@ -45,20 +46,19 @@ public static class CobolFloat
             double v = (double)(long)unscaled;                 // exact: |value| ≤ 2^53
             return scale > 0 ? v / ExactPow10[scale] : v * ExactPow10[-scale];
         }
-        // The slow path: one correctly-rounded decimal parse of "<unscaled>E<-scale>".
-        return double.Parse(
-            unscaled.ToString(CultureInfo.InvariantCulture) + "E" + (-scale).ToString(CultureInfo.InvariantCulture),
-            NumberStyles.Float, CultureInfo.InvariantCulture);
+        // The slow path: one correctly-rounded decimal parse of "<unscaled>E<-scale>", formatted on the stack.
+        Span<char> text = stackalloc char[ScientificTextCapacity];
+        return double.Parse(ScientificText(unscaled, scale, text), NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 
     /// <summary>⛔ THE ONE scaled-value→binary32 conversion (kb/Work PB1110): the CORRECTLY-ROUNDED binary32 of the
-    /// algebraic value <c>unscaled × 10^(−scale)</c> in ONE rounding (ISO §2023:14.6.8.3 rule 2: "in a manner consistent
+    /// algebraic value <c>unscaled × 10^(−scale)</c> in ONE rounding (ISO §2023:14.6.8.3 GR2: "in a manner consistent
     /// with the specifications of ISO/IEC 60559:2020", one conversion under roundTiesToEven). Narrowing
     /// <see cref="ScaledToDouble"/> is a SECOND rounding: a value a hair above a binary32 midpoint rounds onto the
     /// midpoint in binary64 and the cast then ties to even, storing the lower neighbour. When the unscaled magnitude
     /// fits 2^24 and |scale| ≤ 10 both operands are exact binary32 values (10^10 = 2^10·5^10, 5^10 &lt; 2^24), so one
-    /// IEEE single divide/multiply rounds once; past either bound, the decimal-string parse
-    /// (<see cref="float.Parse(string)"/> is IEEE correctly rounded in this runtime). ±Infinity is the overflow
+    /// IEEE single divide/multiply rounds once; past either bound, one decimal parse of the value's scientific text
+    /// (<c>float.Parse</c> is IEEE correctly rounded in this runtime). ±Infinity is the overflow
     /// result — the caller's checked store decides whether that raises.</summary>
     public static float ScaledToSingle(Int128 unscaled, int scale)
     {
@@ -68,9 +68,39 @@ public static class CobolFloat
             float v = (float)(int)unscaled;                    // exact: |value| ≤ 2^24
             return scale > 0 ? v / ExactPow10Single[scale] : v * ExactPow10Single[-scale];
         }
-        return float.Parse(
-            unscaled.ToString(CultureInfo.InvariantCulture) + "E" + (-scale).ToString(CultureInfo.InvariantCulture),
-            NumberStyles.Float, CultureInfo.InvariantCulture);
+        Span<char> text = stackalloc char[ScientificTextCapacity];
+        return float.Parse(ScientificText(unscaled, scale, text), NumberStyles.Float, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The correctly-rounded binary64 of an UNSIGNED magnitude <c>magnitude × 10^(−scale)</c> past the signed
+    /// carrier (<c>FloatResultant</c>'s exact magnitude reaches 2^128 − 1): the same decimal parse as
+    /// <see cref="ScaledToDouble"/>'s slow path, for the one value range <see cref="Int128"/> cannot hold.</summary>
+    internal static double ScaledMagnitudeToDouble(UInt128 magnitude, int scale)
+    {
+        Span<char> text = stackalloc char[ScientificTextCapacity];
+        return double.Parse(ScientificText(magnitude, scale, text), NumberStyles.Float, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The longest <see cref="ScientificText{T}"/>: a signed <see cref="Int128"/> (39 digits and a sign,
+    /// <c>-170141183460469231731687303715884105728</c>; a <see cref="UInt128"/> is 39 digits), the <c>E</c>, and a
+    /// signed <see cref="int"/> exponent (10 digits and a sign) is 52 characters; 64 leaves headroom.</summary>
+    private const int ScientificTextCapacity = 64;
+
+    /// <summary>The slow-path text of the scaled→binary conversions: the algebraic value <c>mantissa × 10^(−scale)</c>
+    /// as <c>&lt;mantissa&gt;E&lt;−scale&gt;</c> in the invariant culture, written into <paramref name="buffer"/> (the
+    /// caller's <see cref="ScientificTextCapacity"/> stack buffer) so the parse allocates nothing (kb/Work PB2658: it
+    /// replaced three intermediate strings per conversion; the witness is
+    /// <c>tests/WiseOwl.Cobol.Benchmarks/Numeric/ScaledFloatBenchmarks.cs</c>). Only the 128-bit carriers reach it,
+    /// which is what bounds the buffer.</summary>
+    private static ReadOnlySpan<char> ScientificText<T>(T mantissa, int scale, Span<char> buffer)
+        where T : IBinaryInteger<T>
+    {
+        if (!mantissa.TryFormat(buffer, out int length, default, CultureInfo.InvariantCulture))
+            throw new UnreachableException($"{ScientificTextCapacity} characters hold every 128-bit integer");
+        buffer[length++] = 'E';
+        if (!(-scale).TryFormat(buffer[length..], out int exponentLength, default, CultureInfo.InvariantCulture))
+            throw new UnreachableException($"{ScientificTextCapacity} characters hold every 128-bit integer and int exponent");
+        return buffer[..(length + exponentLength)];
     }
 
     private static readonly float[] ExactPow10Single =
@@ -100,7 +130,7 @@ public static class CobolFloat
         1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22,
     ];
 
-    /// <summary>The checked read of a standard-float SENDING operand (ISO §2023:14.6.13.2 item 3): return the value, but
+    /// <summary>The checked read of a standard-float SENDING operand (ISO §2023:14.6.13.2 GR3): return the value, but
     /// when EC-DATA-NOT-FINITE checking is enabled and the content is NaN or ±Infinity, raise the fatal
     /// EC-DATA-NOT-FINITE (via <see cref="ExceptionState.FloatNotFiniteError"/>). Always-emitted at the two float
     /// sending-read chokepoints (the numeric-value read and the string-image read), mirroring the always-emitted
@@ -125,16 +155,16 @@ public static class CobolFloat
 
     /// <summary>The checked store of a MOVE algebraic value that is a FIXED-POINT scaled sender into a SINGLE-precision
     /// receiver, converted ONCE by <see cref="ScaledToSingle"/> (kb/Work PB1110). A scaled value is never
-    /// ±Infinity, so an infinite result IS the overflow past the single-precision range (§2023:14.9.25.4 GR6 d)4.a).</summary>
+    /// ±Infinity, so an infinite result IS the overflow past the single-precision range (§2023:14.9.25.4 GR6d.4.a).</summary>
     public static float StoreScaledSingleChecked(float converted)
     {
         if (float.IsInfinity(converted))
-            ExceptionState.FloatOverflowError("a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6 d)4.a)");
+            ExceptionState.FloatOverflowError("a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6d.4.a)");
         return converted;
     }
 
     /// <summary>The checked store of a MOVE algebraic value into a SINGLE-precision float receiver (ISO
-    /// §2023:14.9.25.4 GR6 d)4.a): cast to <see cref="float"/> and, when a FINITE source overflows the single-precision
+    /// §2023:14.9.25.4 GR6d.4.a: cast to <see cref="float"/> and, when a FINITE source overflows the single-precision
     /// exponent range to ±Infinity and EC-DATA-OVERFLOW checking is enabled, raise the fatal EC-DATA-OVERFLOW (via
     /// <see cref="ExceptionState.FloatOverflowError"/>). The <c>double.IsFinite(src)</c> guard keeps a NaN/±Infinity
     /// source out of overflow (that is EC-DATA-NOT-FINITE at the sending read, or the valid §2023:14.6.8.3 GR1 result under
@@ -147,12 +177,12 @@ public static class CobolFloat
     {
         float r = (float)src;
         if (double.IsFinite(src) && float.IsInfinity(r))
-            ExceptionState.FloatOverflowError("a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6 d)4.a)");
+            ExceptionState.FloatOverflowError("a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6d.4.a)");
         return r;
     }
 
     /// <summary>The checked store of a MOVE algebraic value that is a STANDARD-DECIMAL intermediate into a float
-    /// receiver (ISO §2023:14.9.25.4 GR6 d)4.a; kb/Work PB271).
+    /// receiver (ISO §2023:14.9.25.4 GR6d.4a; kb/Work PB271).
     /// <para>⛔ THE TEST IS ON THE ALGEBRAIC VALUE, WHICH MEANS IT MUST HOLD THE <see cref="CobolDec"/> — after
     /// <see cref="CobolDec.ToDouble"/> the magnitude is gone. An SDIDI reaches ±9.999…E+6144, twenty decades past
     /// binary64 and 6100 past binary32, so <c>MOVE 1.0E+400 TO F</c> collapsed to ±Infinity at the conversion and
@@ -168,7 +198,7 @@ public static class CobolFloat
     /// <c>&gt; MaxValue</c> comparison would get wrong.</para>
     /// <para>SCOPE. GR6 d)4.a binds a receiver "described with a standard floating-point usage" — FLOAT-BINARY-32
     /// and FLOAT-BINARY-64 here (§2023:13.18.60.4 GR14/GR15). For COMP-1/COMP-2/FLOAT-SHORT/FLOAT-LONG/FLOAT-EXTENDED
-    /// §2023:14.6.8.3 rule 1 instead says "the implementor specifies any exception conditions that might be set to
+    /// §2023:14.6.8.3 GR1 instead says "the implementor specifies any exception conditions that might be set to
     /// exist during data conversion" (cite.py-verified), and WiseOwl COBOL's determination is the SAME condition —
     /// one rule for every float receiver, published in CONFORMANCE.md. The single-precision arm has raised it for
     /// COMP-1 since D21, so this makes the family consistent rather than adding a second regime.</para></summary>
@@ -187,7 +217,7 @@ public static class CobolFloat
 
     /// <summary>The EXACT value of a finite binary64 at <paramref name="scale"/> fraction digits, rounded per
     /// <paramref name="mode"/>, WHEN that value fits the <see cref="Int128"/> carrier — the ONE landing every
-    /// float→fixed transfer is defined by (kb/Work PB623). ISO §2023:14.6.8.2 rule 1 makes it a rule and not a
+    /// float→fixed transfer is defined by (kb/Work PB623). ISO §2023:14.6.8.2 GR1 makes it a rule and not a
     /// latitude: "If the sending operand is an intermediate data item or a data item described with a standard
     /// floating-point usage, the value is treated as if it had been converted to a fixed-point value"
     /// (cite.py-verified) — THE VALUE, which for a binary64 is the exact ±man·2^exp it holds and always a
@@ -209,13 +239,13 @@ public static class CobolFloat
     /// exactly with man &lt; 2^53 (<see cref="Decompose"/>), so v·10^scale = ±man·5^scale·2^(exp+scale): ONE
     /// integer multiply and ONE shift, both exact in the carrier whenever man·5^scale fits it. man &lt; 2^53 and
     /// 5^31 &lt; 2^72 give man·5^scale &lt; 2^125 &lt; 2^127 for every scale ≤ 31 — which covers every PICTURE
-    /// fraction, since §2023:13.18.40.3 rule 14 caps a PICTURE at 31 digit positions ("For data items of category
+    /// fraction, since §2023:13.18.40.3 SR14 caps a PICTURE at 31 digit positions ("For data items of category
     /// numeric, and for fixed-point data items of category numeric-edited, the number of digit positions described
     /// by character-string-1 shall range from 1 through 31", cite.py-verified). A wider scale, a shift
     /// past the carrier, or a negative scale (a trailing-P receiver, whose 5^|scale| is a DIVISOR) falls to the
     /// same expansion over <see cref="BigInteger"/>. No binary64 multiply is left anywhere in the landing.</para>
     /// <para>ROUNDING MODE PROHIBITED is never landed cut: an inexact value raises
-    /// <see cref="CobolSizeError.ProhibitedInexact"/> from <c>RoundDiv</c>'s one rounding decision (§2023:14.7.4.3 rule 7 —
+    /// <see cref="CobolSizeError.ProhibitedInexact"/> from <c>RoundDiv</c>'s one rounding decision (§2023:14.7.4.3 GR7 —
     /// the resultant identifier is unchanged; kb/Work PB3990), for the checked, unchecked and intermediate forms alike.
     /// It is asked of the EXACT ratio (<see cref="ExactRatio"/>, kb/Work PB623), never of a binary64 product, which
     /// cannot answer it: the double nearest 0.1 does NOT fit one fraction digit, yet <c>0.1 * 10.0</c> is exactly 1.0
@@ -328,7 +358,7 @@ public static class CobolFloat
     /// <c>CobolDec.ToUnscaledChecked</c> (kb/Work PB74), which has always raised here. The statement's size-error
     /// catch already maps it to the flag with the condition's name, and the receiver is left unchanged.</para>
     /// <para>The three float→fixed landings are the SDIDI lane's three, one for one: <see cref="ToScaledUnchecked"/>
-    /// (a MOVE (§2023:14.6.8.2 r4: "truncation on either end"), the no-phrase store (§2023:14.6.13.1.3 item 8, DOC-A.1-70),
+    /// (a MOVE (§2023:14.6.8.2 GR4: "truncation on either end"), the no-phrase store (§2023:14.6.13.1.3 GR8, DOC-A.1-70),
     /// INVOKE BY CONTENT — the low-order digits), this one (a final transfer that RAISES), and
     /// <see cref="ToScaledIntermediate"/> (an INTERMEDIATE consumer — <c>CobolDec.ToUnscaledIntermediate</c>'s twin).
     /// The forms differ ONLY in what they do with a value the carrier cannot hold: the VALUE itself is
@@ -379,8 +409,8 @@ public static class CobolFloat
     /// exactly (ONE <see cref="TryExactScaled"/> call, so there is no second rounding rule to diverge); beyond it the
     /// value's exact decimal expansion keeps supplying the LOW-ORDER digits (<see cref="LowOrderDigits"/>) — never a
     /// saturation sentinel, which has no capacity check downstream to expose it. A non-finite value (NaN, ±Infinity —
-    /// EC-DATA-NOT-FINITE at the sending read under checking, §2023:14.6.13.2 item 3; with checking off the receiving
-    /// operand's disposition is the implementor's, §2023:14.6.13.1.3 item 8) lands as ZERO: not a number, no digits — the
+    /// EC-DATA-NOT-FINITE at the sending read under checking, §2023:14.6.13.2 GR3; with checking off the receiving
+    /// operand's disposition is the implementor's, §2023:14.6.13.1.3 GR8) lands as ZERO: not a number, no digits — the
     /// disposition <see cref="ToScaled"/> already gave NaN.</summary>
     public static Int128 ToScaledUnchecked(double v, int scale, CobolRounding mode)
     {

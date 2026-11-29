@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -18,7 +19,7 @@ public sealed class WordCharacterScreenTests
 
     /// <summary>The tail that makes a statement fail to parse with a syntax error: a MOVE with no sending operand, whose TO
     /// stands where the operand is due (<see cref="ParseError"/>, kb/Work PB4301). Not <c>MOVE MOVE</c>: a reserved verb
-    /// written as an operand is the named §2023:8.3.2.1 1) refusal (COBOL0901, kb/Work PB4208), after which the word is read as a
+    /// written as an operand is the named §2023:8.3.2.1 SR1 refusal (COBOL0901, kb/Work PB4208), after which the word is read as a
     /// user-defined word and the parse goes on (PB4218). Every fixture here spells its unparseable statement with this one
     /// constant, so the tail cannot drift between them.</summary>
     private const string NoSender = "MOVE TO";
@@ -73,12 +74,12 @@ public sealed class WordCharacterScreenTests
     [Fact]
     public void ASurvivingFloatingComment_DoesNotHideTheScreen()
     {
-        // sequence numbers in columns 1-6, so the layout reads as fixed form (the harness detects the format)
+        // fixed form, stated: sequence numbers in columns 1-6
         string source = string.Join(Environment.NewLine,
             "000100 IDENTIFICATION DIVISION.", "000200 PROGRAM-ID. PB5588S.", "000300 DATA DIVISION.",
             "000400 WORKING-STORAGE SECTION.", "000500 01  W_A PIC 9 VALUE 1.", "000600 PROCEDURE DIVISION.",
             "000700 MAIN-P.", "000800     DISPLAY W_A *> floating", "000900     STOP RUN.") + Environment.NewLine;
-        var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 85, format: InitialReferenceFormat.Fixed);
         Assert.False(ok);
         Assert.Equal(2, errors.Count(e => e.Contains("COBOL0900")));
         Assert.Contains(errors, e => e.Contains("underscore"));
@@ -180,7 +181,7 @@ public sealed class WordCharacterScreenTests
             "           DISPLAY \"A\" " + NoSender + ".",
             "           STOP RUN.",
             "");
-        var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition);
+        var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, format: InitialReferenceFormat.Fixed);
         string all = string.Join('\n', errors.Concat(warnings));
         Assert.False(ok);
         Assert.Contains(ParseError, all);
@@ -296,7 +297,7 @@ public sealed class WordCharacterScreenTests
     {
         string word = "CAFÉ" + Euro;
         string source = Program(word, word, parses);
-        var (ok, errors, warns) = EditionHarness.CompileFull(source, 85);
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
         var codes = errors
             .Select(e => e.Contains("COBOL0900") ? "COBOL0900" : e.Contains("COBOL2773") ? "COBOL2773" : e.Contains(ParseError) ? ParseError : "other")
@@ -376,7 +377,7 @@ public sealed class WordCharacterScreenTests
                 MOVE "A" TO MY_NAME;DISPLAY MY_NAME.
                 STOP RUN.
             """;
-        var (ok, errors, warns) = EditionHarness.CompileFull(source, 85);
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
         Assert.Contains(errors, e => e.Contains("COBOL2631"));
         Assert.Contains(errors, e => e.Contains("COBOL0900") && e.Contains("MY_NAME"));
@@ -405,7 +406,7 @@ public sealed class WordCharacterScreenTests
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition);
         Assert.False(ok);
         Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains($"'{word}'") && e.Contains($"as its {position} character")
-                                     && e.Contains("§2023:8.3.2.1"));
+                                     && e.Contains(edition < 2002 ? "§1985:IV.4.2.2.1" : "§2023:8.3.2.1"));
         Assert.DoesNotContain(errors, e => e.Contains("COBOL0902"));
         string all = string.Join('\n', errors.Concat(warnings));
         Assert.Equal(edition == 85, all.Contains("COBOL0900"));
@@ -460,7 +461,7 @@ public sealed class WordCharacterScreenTests
                 MOVE 1 TO _CNT.
                 STOP RUN.
             """;
-        var (ok, errors, warns) = EditionHarness.CompileFull(source, 85);
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
         Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains("'_PARA'"));
         Assert.Contains(errors, e => e.Contains("COBOL2773") && e.Contains("'_CNT'"));
@@ -489,7 +490,7 @@ public sealed class WordCharacterScreenTests
         var named = errors.Where(e => e.Contains("COBOL2773") && e.Contains($"'{word}'")).ToList();
         var only = Assert.Single(named);
         Assert.Contains("has the hyphen as its " + position + " character", only);
-        Assert.Contains("§2023:8.3.2.1", only);
+        Assert.Contains(edition < 2002 ? "§1985:IV.4.2.2.1" : "§2023:8.3.2.1", only);   // the edition's own rule (kb/Work PB4950)
         // A word token inside the joined word is judged only as part of it, so MY_NAME is never reported alone.
         Assert.DoesNotContain(errors.Concat(warnings), e => e.Contains("COBOL2773") && !e.Contains($"'{word}'"));
     }
@@ -518,7 +519,7 @@ public sealed class WordCharacterScreenTests
 
     /// <summary>A hyphen the TREE made an arithmetic operator is §2023:8.7.1's boundary ("shall be preceded by a space and followed by
     /// a space"), reported by the separator rule as COBOL2993 and never also as a word; a sign touching its digits is a
-    /// numeric literal's leftmost character (§2023:8.3.3.3.2 2)), and a list region's <c>A -1</c> is two arguments: none of them
+    /// numeric literal's leftmost character (§2023:8.3.3.3.2 SR2), and a list region's <c>A -1</c> is two arguments: none of them
     /// is a word's edge. COBOL2993 is a FRONTEND error, so the binder never runs and this is the LEXER-STREAM word source
     /// (<see cref="WordCharacterScreen.RunOnTokens"/>, its operators named by the partial tree's facts): the undefined
     /// <c>QQQ</c> draws no binder diagnostic, which proves it. A parse that also fails elsewhere reads the same stream.</summary>
@@ -612,7 +613,7 @@ public sealed class WordCharacterScreenTests
     }
 
     /// <summary>Only a run of WORD-CHARACTER tokens joins: a hyphen touching a literal's opening delimiter (<c>-X"41"</c>) is
-    /// §2023:8.3.5 5)'s business (COBOL2633), never a word <c>-X</c>; a comment-entry's hyphens are comment text; and a debugging
+    /// §2023:8.3.5 SR5's business (COBOL2633), never a word <c>-X</c>; a comment-entry's hyphens are comment text; and a debugging
     /// line that is a comment holds no words of the program.</summary>
     [Fact]
     public void ALiteralACommentEntryAndACommentDebuggingLine_HoldNoHyphenEdgeWord()
@@ -628,7 +629,7 @@ public sealed class WordCharacterScreenTests
             "      D    DISPLAY T- .",
             "           STOP RUN.",
             "");
-        var (ok, errors, warnings) = EditionHarness.CompileFull(source, 85);
+        var (ok, errors, warnings) = EditionHarness.CompileFull(source, 85, format: InitialReferenceFormat.Fixed);
         string all = string.Join('\n', errors.Concat(warnings));
         Assert.False(ok);
         Assert.Contains("COBOL2633", all);

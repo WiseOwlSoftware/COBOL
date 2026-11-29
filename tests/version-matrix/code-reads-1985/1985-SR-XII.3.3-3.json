@@ -1,0 +1,79 @@
+{
+ "rule-id": "1985-SR-XII.3.3-3",
+ "rule-digest": "642763c20adc",
+ "read": {
+  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
+  "slice": "1985-241",
+  "sources": {
+   "reader": "9db4f7c5d7dbf72cbfa3267006cfee1667d681ae12b6baa6dc9435216c71154b",
+   "refuter": "598865e6a2fcfa17a6c309c2a98c4298fe124dce14875e03b821d751dcc6daad"
+  },
+  "imported": {
+   "reader": "f56027180acf7444fd90d00bdb4098bea8037980536d067359159fa6efb3d592",
+   "refuter": "c179ed482651abfa7701d507ca3d01605a333ae50383c305ffeed813c67e01f2"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-XII.3.3-3",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 a format 1 REPLACE statement whose pseudo-text-1 holds no text word (empty, spaces only, or only comment lines) must be refused; a pseudo-text-1 holding one or more text words is accepted (the comma/semicolon-only case is the sibling SR7, refused by the same test).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#IsSpaceForMatching",
+  "edition-consulted": [],
+  "edition-search": "Read ScreenOperandPair (the PseudoText1 test from.MatchWords.Count == 0 is unconditional), the REPLACE arm that builds OperandScreen(ReplaceOperandRules, ..., edition), and TextWord.IsSpaceForMatching (kind-only). The edition the screen carries is read only by the character, partial-word (ConstructRegistry ReplacingPartialWord2002), word-operand and length checks, none of which decides SR3; the ALSO/LAST and REPLACE-placement gates on the statement are other rules.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb1353-replace-operand-content is a 2023-numbered witness; empty, comment-only and comma-only pseudo-text-1 at --std 85 were probed here",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rep_empty.cob",
+    "printed": "error COBOL2572: REPLACE statement: pseudo-text-1 holds no text-word to match (exit 65)",
+    "expected": "refused: pseudo-text-1 must contain one or more text words"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rep_comment.cob",
+    "printed": "error COBOL2572: pseudo-text-1 holds no text-word to match (exit 65)",
+    "expected": "refused: a comment line is no text word (§1985 text-word definition excludes comment lines)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rep_comma.cob",
+    "printed": "error COBOL2572 (exit 65)",
+    "expected": "refused under sibling SR7: must not consist entirely of a separator comma"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-241/rep_legal.cob",
+    "printed": "BBBB / AAAA, EXPECT MATCH",
+    "expected": "one-word and multi-word pseudo-text-1 accepted; the multi-word one matches nothing so DISPLAY WS-A stands"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XII.3.3 SR3",
+    "check": "OK  §1985:XII.3.3 SR3  (║3.3 Syntax Rules║)  the text is in SR3"
+   },
+   {
+    "cite": "§1985:XII.3.3 SR7",
+    "check": "OK  §1985:XII.3.3 SR7  (║3.3 Syntax Rules║)  the text is in SR7"
+   }
+  ],
+  "notes": "One edition-blind test implements the rule for both COPY and REPLACE. At --std 85 the message cites §2023:7.2.4.3 SR3 (whose wording folds 1985 SR3 and SR7 together) rather than §1985:XII.3.3 SR3; a message-text matter only.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "same refusal (COBOL2572)",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-XII.3.3-3",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Attacked the 1985 text-word definition (III, Text Word, item 3 excludes comment lines and the word COPY) and REPLACE GR8 (debugging lines in pseudo-text take part in matching as if the D were absent). rep_copy.cob REPLACE ==COPY== BY ==WS-A==: refused at 85 (COBOL2451/COBOL2449, exit 65), so the COPY-only pseudo-text-1 is not admitted, though the refusal comes through the COPY scanner, not COBOL2572. rep_debug.cob, whose pseudo-text-1 is only a D line holding WS-A, without WITH DEBUGGING MODE: accepted, matched, and printed BBBB, as GR8 requires. rep_paren.cob REPLACE ==(== BY ==(==: a parenthesis is always a text word, accepted, printed Q. cite.py: OK  §1985:XII.3.3 SR3  (║3.3 Syntax Rules║)  the text is in SR3; OK  §1985:XII.3.4 GR8  (║3.4 General Rules║)  the text is in GR8.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

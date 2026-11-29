@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// GR11 PACKED-DECIMAL "a radix of 10 … each digit position shall occupy the minimum possible configuration",
 /// GR7 DISPLAY) and §2023:4.2.16 obliges us to document ours — <see cref="NumericByteForm"/> carries that
 /// documentation and this file is its implementation. Widths come from <see cref="NumProfile.StorageLength"/>,
-/// which is what <c>FUNCTION BYTE-LENGTH</c> reports (§2023:15.14.4 r1): ONE width, never two answers.
+/// which is what <c>FUNCTION BYTE-LENGTH</c> reports (§2023:15.14.4 RV1): ONE width, never two answers.
 /// </para>
 /// <para>
 /// Scale is not represented — the image carries the UNSCALED digits and the decimal point stays implied, exactly
@@ -38,6 +38,46 @@ public static partial class CobolNum
         NumericByteForm.Packed or NumericByteForm.PackedNoSign => FormatPackedImage(unscaled, item),
         _ => throw NoByteImage(item),
     };
+
+    /// <summary>⛔ THE 1985 AND 2002 NUMERIC STORE INTO AN IMAGE-CARRIED SIGN HOLDER (kb/Work PB5852;
+    /// DESIGN-data-model §2.1.1). §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1: "When a signed numeric item is the
+    /// receiving item, the sign of the sending operand is placed in the receiving item." The sign is the OPERAND's,
+    /// not the stored value's, so a sender whose digits all truncate away leaves a NEGATIVE zero, which only a zoned
+    /// image can hold: this is <see cref="FormatImage(Int128, in NumProfile)"/>, except that a zero value of a signed
+    /// zoned item takes <paramref name="senderNegative"/>. A non-zero value's sign is its own (the sender's, since
+    /// the store never changes a sign). BINARY and PACKED-DECIMAL images write the value's sign, the representation
+    /// this implementation documents for them. From 2014 the compiler never calls this (the sign is "the sign of the
+    /// numeric value", §2014:14.9.24.3 GR6d.2.a).</summary>
+    public static string FormatImageSendersSign(Int128 unscaled, bool senderNegative, in NumProfile item) =>
+        unscaled == 0 && senderNegative && item.Signed && item.ByteForm is NumericByteForm.Zoned
+            ? FormatDisplaySigned(Int128.Zero, true, item)
+            : FormatImage(unscaled, item);
+
+    /// <summary>Is a sending VALUE negative? The one sign test of <see cref="FormatImageSendersSign"/>'s
+    /// <c>senderNegative</c> over every carrier a sending value is rendered on, so the compiler reads the sender ONCE
+    /// and asks its sign before the store truncates it.</summary>
+    public static bool IsNegative(long value) => value < 0;
+
+    /// <inheritdoc cref="IsNegative(long)"/>
+    public static bool IsNegative(Int128 value) => value < 0;
+
+    /// <inheritdoc cref="IsNegative(long)"/>
+    public static bool IsNegative(UInt128 value) => false;
+
+    /// <inheritdoc cref="IsNegative(long)"/>
+    public static bool IsNegative(ulong value) => false;
+
+    /// <inheritdoc cref="IsNegative(long)"/>
+    public static bool IsNegative(double value) => value < 0;
+
+    /// <inheritdoc cref="IsNegative(long)"/>
+    public static bool IsNegative(CobolDec value) => value.Sig < 0;
+
+    /// <inheritdoc cref="IsNegative(long)"/>
+    public static bool IsNegative(CobolWide value) => value.Sign < 0;
+
+    /// <inheritdoc cref="IsNegative(long)"/>
+    public static bool IsNegative(CobolExact value) => value.Sign < 0;
 
     /// <summary>Storage-shape bridge (the <see cref="FormatDisplay(string, in NumProfile)"/> pattern): a field whose
     /// backing the whole-group analysis already turned into its character IMAGE is in image form — pass it
@@ -65,7 +105,7 @@ public static partial class CobolNum
     /// <para>⛔ THE UNSIGNED VALUE MUST NOT ENTER THE SIGNED LANE (kb/Work PB164 — the Step D review's
     /// sweep-note #409). It was written as <c>FormatImage(unchecked((Int128)unscaled), item)</c> on the theory
     /// that the reinterpretation is bit-identical. It is not, because
-    /// <see cref="FormatBinaryImage"/> applies §2023:14.9.25.4 GR6b — "when an unsigned numeric item is the
+    /// <see cref="FormatBinaryImage"/> applies §2023:14.9.25.4 GR6d.2.b — "when an unsigned numeric item is the
     /// receiving item, the ABSOLUTE VALUE of the sending value is used" — and that rule is about a NEGATIVE
     /// VALUE, while a 16-byte container value ≥ 2^127 reinterprets to a negative <c>Int128</c> that is not a
     /// negative value at all. The rule then NEGATED the bit pattern: an item holding 2^128−1 encoded as
@@ -85,16 +125,13 @@ public static partial class CobolNum
     public static ulong StoreImage(string image, in NumProfile item, ulong current) =>
         unchecked((ulong)ParseImage(image, item));
 
-    /// <summary>The unsigned READ twins of <see cref="ParseImage"/> (the Step D arm-1 dissolution, kb/Work
-    /// PB164): a ulong/UInt128-carried BinaryCapacity item read through a byte-form WINDOW must decode to
-    /// its unsigned container value — the signed lane's Int128 result reinterprets bit-identically, exactly
-    /// as the unsigned StoreImage lanes above do (the two's-complement bytes of the reinterpreted value ARE
-    /// the unsigned magnitude bytes). Without these, a wide unsigned COMP-5 window decoded SIGNED — a silent
-    /// wrong answer above Int128.MaxValue's bit pattern.</summary>
-    public static ulong ParseImageU(string image, in NumProfile item) =>
-        unchecked((ulong)ParseImage(image, item));
-
-    /// <inheritdoc cref="ParseImageU(string, in NumProfile)"/>
+    /// <summary>The unsigned READ of <see cref="ParseImage"/> (the Step D arm-1 dissolution, kb/Work PB164): a
+    /// UInt128-carried BinaryCapacity item read through a byte-form WINDOW must decode to its unsigned container
+    /// value — the signed lane's Int128 result reinterprets bit-identically, exactly as the unsigned StoreImage
+    /// lanes above do (the two's-complement bytes of the reinterpreted value ARE the unsigned magnitude bytes).
+    /// Without it, a wide unsigned COMP-5 window decoded SIGNED — a silent wrong answer above Int128.MaxValue's
+    /// bit pattern. A ulong-carried item needs no twin: the signed lane already returns its full width as a
+    /// non-negative Int128 (the ulong twin had no emitter and was deleted, kb/Work PB2181).</summary>
     public static UInt128 ParseImageU128(string image, in NumProfile item) =>
         unchecked((UInt128)ParseImage(image, item));
 
@@ -121,8 +158,8 @@ public static partial class CobolNum
     /// lane for a <c>float</c> value: the argument widens to <c>double</c> at the call, and an ISO/IEC 60559 format
     /// conversion QUIETS a signaling NaN (x64 <c>cvtss2sd</c> sets the quiet bit), so SET CONTENT …
     /// FLOAT-NOT-A-NUMBER-SIGNALING into a windowed FLOAT-BINARY-32 stored <c>0x7FC00001</c> — a QUIET NaN — where
-    /// ISO §2023:14.9.39.4 rule 35 requires "a canonical representation of a signaling NaN", and a same-usage MOVE or a
-    /// group image round trip quieted one that §2023:14.9.25.4 rule 6 c) says "is transferred to the receiving data
+    /// ISO §2023:14.9.39.4 GR35 requires "a canonical representation of a signaling NaN", and a same-usage MOVE or a
+    /// group image round trip quieted one that §2023:14.9.25.4 GR6c says "is transferred to the receiving data
     /// item without change". The emitter picks this lane from the ITEM (<c>RuntimeApi.NumFormatImageFloat</c>'s
     /// <c>single</c> argument), never from the value's C# type. Distinctly named for its twin's CS0121 reason.</summary>
     public static string FormatImageSingle(float value, in NumProfile item) =>
@@ -191,7 +228,7 @@ public static partial class CobolNum
         _ => throw NoByteImage(item),
     };
 
-    // ── §2023:14.6.13.2 rule 2 — the CHECKED sending read of a FIXED-POINT numeric item ─────────────────────────────
+    // ── §2023:14.6.13.2 GR2 — the CHECKED sending read of a FIXED-POINT numeric item ─────────────────────────────
     //
     // ⛔ THIS IS RULE 3's TWIN, AND IT WAS THE MISSING HALF OF A TWO-ARM DISPATCH (kb/Work PB230). §2023:14.6.13.2
     // states five sibling conditions over the SAME subject — the content of a sending operand that is not valid:
@@ -208,12 +245,12 @@ public static partial class CobolNum
     // WHERE IT CAN FIRE. Only a numeric leaf whose storage is a CHARACTER WINDOW (a Tier-B REDEFINES view, or a
     // whole-group-aliased StoreAsImage leaf) can hold content that fails its own class condition — the typed-native
     // model stores every other numeric leaf in a native carrier that can only hold digits, which is exactly why
-    // ConditionRenderer folds `IS NUMERIC` on such a leaf to the compile-time constant `true` (§2023:8.8.4.4.4 GR3 n)1).
+    // ConditionRenderer folds `IS NUMERIC` on such a leaf to the compile-time constant `true` (§2023:8.8.4.4.4 GR3n.1).
     // So the check rides the windowed decode, which is already the slow path, and a native-carrier read pays
     // nothing — not even a branch.
 
     /// <summary>The checked read of a FIXED-POINT numeric SENDING operand stored as its character image
-    /// (ISO §2023:14.6.13.2 rule 2): return the decoded value, but when EC-DATA-INCOMPATIBLE checking is enabled and
+    /// (ISO §2023:14.6.13.2 GR2): return the decoded value, but when EC-DATA-INCOMPATIBLE checking is enabled and
     /// the content "would evaluate to false in a numeric class condition" — <see cref="IsNumericImage"/>, the ONE
     /// §2023:8.8.4.4.4 GR3 n)1 predicate — raise the fatal EC-DATA-INCOMPATIBLE (via
     /// <see cref="ExceptionState.DataIncompatibleError"/>). The twin of <see cref="CobolFloat.Sending(double)"/>,
@@ -245,7 +282,7 @@ public static partial class CobolNum
     /// <summary>The rule-2 checked sending read on the STRING channel — a ZONED window whose stored image IS its
     /// text, so it is handed on verbatim rather than decoded (<c>OperandText.FieldAsString</c>: a decode-and-
     /// reformat round trip would silently turn the incompatible content into zeros, which is the very content
-    /// this condition exists to report). §2023:14.6.13.2 rule 2 speaks of the content being "referenced during the
+    /// this condition exists to report). §2023:14.6.13.2 GR2 speaks of the content being "referenced during the
     /// execution of a statement" with no numeric-context qualification, so <c>DISPLAY N</c> and
     /// <c>MOVE N TO alphanumeric-item</c> reference it exactly as <c>ADD 1 TO N</c> does — the same two
     /// exemptions, the same raise, the same verbatim value once it has been reported.</summary>
@@ -272,7 +309,7 @@ public static partial class CobolNum
         };
     }
 
-    /// <summary><see cref="DeSignImage"/> as the checked sending read of §2023:14.6.13.2 rule 2 (the twin of <see cref="SendingImage"/>): invalid content
+    /// <summary><see cref="DeSignImage"/> as the checked sending read of §2023:14.6.13.2 GR2 (the twin of <see cref="SendingImage"/>): invalid content
     /// raises EC-DATA-INCOMPATIBLE under checking, and the verbatim digits stand once it has been reported.</summary>
     public static string DeSignImageSending(string image, in NumProfile item, int digits)
     {
@@ -282,10 +319,10 @@ public static partial class CobolNum
     }
 
     /// <summary>
-    /// ⛔ THE ONE NUMERIC CLASS CONDITION over a numeric item's STORED IMAGE (ISO §2023:8.8.4.4.4 GR3 n)1) — "the content
+    /// ⛔ THE ONE NUMERIC CLASS CONDITION over a numeric item's STORED IMAGE (ISO §2023:8.8.4.4.4 GR3n.1) — "the content
     /// of a data item … consists entirely of a valid representation for the usage". Two callers need this exact
     /// question and writing it twice would guarantee drift: the class condition itself (<c>IF W IS NUMERIC</c> over
-    /// a REDEFINES window) and §2023:14.6.13.2 rule 2's checked sending read above, whose test the standard defines BY
+    /// a REDEFINES window) and §2023:14.6.13.2 GR2's checked sending read above, whose test the standard defines BY
     /// REFERENCE to the class condition ("would evaluate to false in a numeric class condition"). One rule, one
     /// place.
     /// <para><b>Keyed on the BYTE FORM, because that is what "a valid representation for the usage" means</b>
@@ -302,8 +339,8 @@ public static partial class CobolNum
     /// <item>BINARY — GR3 n)1.c's second half. Every two's-complement byte pattern IS a valid representation, so
     /// the only test left is the range one: "if a PICTURE clause is specified, the numeric value is within the
     /// range of values implied by the PICTURE clause". That range is the item's own capacity discipline
-    /// (<see cref="NumProfile.Truncation"/> — the SAME discipline <c>TryStore</c> bounds a store by, never a
-    /// second opinion): 10^Digits for <see cref="NumericTruncation.DigitCount"/>/<see cref="NumericTruncation.PackedDecimal"/>,
+    /// (<see cref="NumProfile.Truncation"/> — the SAME discipline, the one <see cref="Fits"/> every store's checked
+    /// commit asks, never a second opinion; kb/Work PB2644): 10^Digits for <see cref="NumericTruncation.DigitCount"/>/<see cref="NumericTruncation.PackedDecimal"/>,
     /// and for <see cref="NumericTruncation.BinaryCapacity"/> the CONTAINER range — a COMP-5 / BINARY-* item's
     /// value range is its storage, so testing it against a picture would condemn values the item legitimately
     /// holds.</item>
@@ -317,13 +354,13 @@ public static partial class CobolNum
         NumericByteForm.Zoned => IsNumericZonedImage(image, item),
         NumericByteForm.Packed or NumericByteForm.PackedNoSign => IsNumericPackedImage(image, item),
         NumericByteForm.Binary => image is not null && image.Length >= Width(item)
-                                  && InPictureRange(ParseBinaryImage(image, item), item),
+                                  && Fits(ParseBinaryImage(image, item), item),
         // Ieee32/Ieee64 (rule 3's subject) and None (a construction bug the codec's own guard catches) are not
         // this rule's question — never claim incompatibility we have not tested for.
         _ => true,
     };
 
-    /// <summary>§2023:8.8.4.4.4 GR3 n)1.a over a ZONED image — the class condition's own predicates, picked by the
+    /// <summary>§2023:8.8.4.4.4 GR3n.1a over a ZONED image — the class condition's own predicates, picked by the
     /// item's <see cref="NumProfile.SignKind"/> so the "in agreement with the data description" half is the
     /// item's declared sign presentation and not a guess. <see cref="NumericSign.BinaryMinus"/> on a zoned item
     /// is the leading-<c>-</c>-only form <see cref="ParseDisplay"/> decodes, so it is tested as written: an
@@ -338,13 +375,13 @@ public static partial class CobolNum
             NumericSign.LeadingOverpunch => CobolClass.IsNumericZoned(image, 1, leading: true, item.SignEncoding),
             NumericSign.BinaryMinus => !string.IsNullOrEmpty(image)
                 && CobolClass.IsNumeric(image[0] == '-' ? image[1..] : image),
-            // TrailingOverpunch — the DISPLAY default; the valid-sign set is the item's own §2023:13.18.52.4 GR5 b)
+            // TrailingOverpunch — the DISPLAY default; the valid-sign set is the item's own §2023:13.18.52.4 GR5b
             // convention (kb/Work PB803), never a fixed one.
             _ => CobolClass.IsNumericZoned(image, 1, leading: false, item.SignEncoding),
         };
     }
 
-    /// <summary>§2023:8.8.4.4.4 GR3 n)1.c over a PACKED image: every digit nibble is 0–9, the signed form's trailing
+    /// <summary>§2023:8.8.4.4.4 GR3n.1c over a PACKED image: every digit nibble is 0–9, the signed form's trailing
     /// nibble is a sign nibble (0xA–0xF — a digit there is not a representation of any sign), and the decoded
     /// value is within the picture's range. The nibble layout is <see cref="ParsePackedImage"/>'s, read the same
     /// way in both directions.</summary>
@@ -359,17 +396,8 @@ public static partial class CobolNum
         // The storage-byte law's byte of each position — the one ParsePackedImage decodes — so the class test and the
         // value agree on a position holding a character with no byte image (kb/Work PB547).
         if (hasSignNibble && (StorageByte.ToByte(image[n - 1]) & 0x0F) < 0x0A) return false;
-        return InPictureRange(ParsePackedImage(image, item), item);
+        return Fits(ParsePackedImage(image, item), item);
     }
-
-    /// <summary>§2023:8.8.4.4.4 GR3 n)1.c's range half — "the numeric value is within the range of values implied by the
-    /// PICTURE clause" — expressed as the item's OWN capacity discipline, the same one
-    /// <see cref="CobolNum.TryStore"/> bounds a store by. A <see cref="NumericTruncation.BinaryCapacity"/> item
-    /// (COMP-5 / BINARY-CHAR..DOUBLE) takes its value range from its storage, not from a picture
-    /// (§2023:13.18.60.4 GR12 "the implementor may allow a wider range" / DOC-A.1-208), so every container value is in range.</summary>
-    private static bool InPictureRange(Int128 unscaled, in NumProfile item) =>
-        item.Truncation == NumericTruncation.BinaryCapacity
-        || CobolDec.UAbs(unscaled) < (UInt128)Pow10Wide(item.Digits);
 
     /// <summary>An item with no byte representation (<see cref="NumericByteForm.None"/> — no shipping
     /// numeric usage since the R40 INDEX pin; the guard for an unstated future usage) reached a byte boundary. That is a
@@ -383,12 +411,12 @@ public static partial class CobolNum
     // ── BINARY (radix 2, §2023:13.18.60.4 GR4/GR6/GR12) ────────────────────────────────────────────────────────────
     // Two's complement, MOST SIGNIFICANT BYTE FIRST, in exactly StorageLength bytes. Big-endian is the choice
     // GR4 asks the implementor to make and is what IBM, Micro Focus and GnuCOBOL all write for USAGE BINARY, so
-    // a data file interchanges. An UNSIGNED item holds the magnitude (§2023:14.9.25.4 GR6 d) 2. b. — "the absolute value").
+    // a data file interchanges. An UNSIGNED item holds the magnitude (§2023:14.9.25.4 GR6d.2.b — "the absolute value").
 
     private static string FormatBinaryImage(Int128 unscaled, in NumProfile item)
     {
         int n = Width(item);
-        // §2023:14.9.25.4 GR6b — an unsigned receiving item takes the ABSOLUTE VALUE of the sending value. This is a
+        // §2023:14.9.25.4 GR6d.2.b — an unsigned receiving item takes the ABSOLUTE VALUE of the sending value. This is a
         // VALUE-domain rule; the unsigned CARRIER lanes above therefore never come through here, because their
         // "negative" Int128 is a reinterpreted bit pattern, not a negative value.
         if (!item.Signed && unscaled < 0) unscaled = -unscaled;
@@ -396,14 +424,14 @@ public static partial class CobolNum
     }
 
     /// <summary>The radix-2 rendering itself: <paramref name="raw"/>'s low <paramref name="n"/> bytes, most
-    /// significant first, one byte per char. The ONE place binary bytes are laid out — the signed lane reaches
-    /// it after §2023:14.9.25.4 GR6b normalization, the unsigned carrier lanes directly.</summary>
-    private static string BinaryBytes(UInt128 raw, int n)
-    {
-        var chars = new char[n];
-        for (int i = 0; i < n; i++) chars[i] = StorageByte.ToChar((byte)(raw >> (8 * (n - 1 - i))));
-        return new string(chars);
-    }
+    /// significant first, one byte per char, written straight into the image string (kb/Work PB2656). The ONE place
+    /// binary bytes are laid out — the signed lane reaches it after §2023:14.9.25.4 GR6d.2.b normalization, the unsigned
+    /// carrier lanes directly.</summary>
+    private static string BinaryBytes(UInt128 raw, int n) =>
+        string.Create(n, raw, static (image, r) =>
+        {
+            for (int i = image.Length - 1; i >= 0; i--, r >>= 8) image[i] = StorageByte.ToChar((byte)r);
+        });
 
     private static Int128 ParseBinaryImage(string image, in NumProfile item)
     {
@@ -446,19 +474,29 @@ public static partial class CobolNum
         bool negative = item.Signed && unscaled < 0;
         Int128 mag = unscaled < 0 ? -unscaled : unscaled;
         if (item.Digits > 0) mag %= Pow10Wide(item.Digits);   // the picture's digit capacity, as the zoned form does
+        int sign = !hasSignNibble ? -1 : item.Signed ? (negative ? SignNegative : SignPositive) : SignUnsigned;
 
-        var nibbles = new byte[2 * n];
-        for (int i = digitNibbles - 1; i >= 0; i--)
+        // Written straight into the image string, least significant nibble first (kb/Work PB2656): the last byte's
+        // low nibble is the sign when the form reserves one, and every other nibble takes the magnitude's next digit,
+        // so the digits fill the 2n - (sign ? 1 : 0) digit nibbles from the right and a leading pad nibble is zero.
+        return string.Create(n, (Magnitude: mag, Sign: sign), static (image, p) =>
         {
-            nibbles[i] = (byte)(mag % 10);
-            mag /= 10;
-        }
-        if (hasSignNibble)
-            nibbles[^1] = item.Signed ? (negative ? SignNegative : SignPositive) : SignUnsigned;
+            Int128 m = p.Magnitude;
+            for (int i = image.Length - 1; i >= 0; i--)
+            {
+                int low = i == image.Length - 1 && p.Sign >= 0 ? p.Sign : NextDigit(ref m);
+                int high = NextDigit(ref m);
+                image[i] = StorageByte.ToChar((byte)((high << 4) | low));
+            }
+        });
+    }
 
-        var chars = new char[n];
-        for (int i = 0; i < n; i++) chars[i] = StorageByte.ToChar((byte)((nibbles[2 * i] << 4) | nibbles[2 * i + 1]));
-        return new string(chars);
+    /// <summary>The magnitude's least significant decimal digit, removed from it.</summary>
+    private static int NextDigit(ref Int128 magnitude)
+    {
+        int d = (int)(magnitude % 10);
+        magnitude /= 10;
+        return d;
     }
 
     private static Int128 ParsePackedImage(string image, in NumProfile item)

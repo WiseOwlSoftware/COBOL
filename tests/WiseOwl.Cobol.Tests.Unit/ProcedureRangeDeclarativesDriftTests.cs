@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -79,7 +79,7 @@ public sealed class ProcedureRangeDeclarativesDriftTests
     public void ARangeStraddlingTheDeclarativesBoundary_IsRefused(int level)
     {
         var diagnostics = BindDiagnostics(Straddle, level);
-        Assert.Contains(diagnostics, d => d.Contains("COBOL2186") && d.Contains("§2023:14.9.28.3 SR11"));
+        Assert.Contains(diagnostics, d => d.Contains("COBOL2186") && (d.Contains("§2023:14.9.28.3 SR11") || d.Contains("§1985:VI.6.21.3 SR11")));
     }
 
     /// <summary>HALF 2 — the quiet one. Both names ARE in the declaratives portion, so a screen written as "one
@@ -92,7 +92,7 @@ public sealed class ProcedureRangeDeclarativesDriftTests
     public void ARangeSpanningTwoDeclarativeSections_IsRefused(int level)
     {
         var diagnostics = BindDiagnostics(TwoDeclarativeSections, level);
-        Assert.Contains(diagnostics, d => d.Contains("COBOL2186") && d.Contains("§2023:14.9.28.3 SR11"));
+        Assert.Contains(diagnostics, d => d.Contains("COBOL2186") && (d.Contains("§2023:14.9.28.3 SR11") || d.Contains("§1985:VI.6.21.3 SR11")));
     }
 
     /// <summary>The control, and it is the load-bearing half: a range whose two ends are procedures of the SAME
@@ -218,7 +218,7 @@ public sealed class ProcedureRangeDeclarativesDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = level }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(level);
             new BinderDriver().Bind(tree!, edition);

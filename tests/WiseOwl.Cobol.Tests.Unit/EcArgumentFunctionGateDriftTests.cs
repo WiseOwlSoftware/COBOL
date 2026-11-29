@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.CompilerServices;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE EC-ARGUMENT-FUNCTION AMBIENT GATE MUST NOT DEPEND ON WHICH STATEMENT ENCLOSES THE FUNCTION REFERENCE
-/// (fix-queue PB26). <b>ISO §2023:15.3 item 14</b> attaches the condition to the reference — "If the evaluation of an
+/// (fix-queue PB26). <b>ISO §2023:15.3 AR14</b> attaches the condition to the reference — "If the evaluation of an
 /// argument results in an incorrect value for that argument or for the returned value according to the rules
 /// specified in the function definition … the EC-ARGUMENT-FUNCTION exception condition is set to exist" — with no
 /// statement-kind qualification anywhere in it.
@@ -36,7 +36,7 @@ public sealed class EcArgumentFunctionGateDriftTests
     public void OwnValueParts_ReachesAnOperandThroughAListOfHelperRecords()
     {
         var operand = (BoundOperand)RuntimeHelpers.GetUninitializedObject(
-            typeof(BoundStatement).Assembly.GetType("WiseOwl.Cobol.Binding.Bound.BoundComputedOperand")!);
+            typeof(BoundStatement).Assembly.GetType("WiseOwl.Cobol.Compiler.Binding.Bound.BoundComputedOperand")!);
 
         var sending = (object)RuntimeHelpers.GetUninitializedObject(typeof(BoundStringSending));
         Set(sending, "Value", operand);
@@ -59,7 +59,7 @@ public sealed class EcArgumentFunctionGateDriftTests
     {
         var inner = (BoundStatement)RuntimeHelpers.GetUninitializedObject(typeof(BoundStringStmt));
         var innerOperand = (BoundOperand)RuntimeHelpers.GetUninitializedObject(
-            typeof(BoundStatement).Assembly.GetType("WiseOwl.Cobol.Binding.Bound.BoundComputedOperand")!);
+            typeof(BoundStatement).Assembly.GetType("WiseOwl.Cobol.Compiler.Binding.Bound.BoundComputedOperand")!);
         var innerSending = (object)RuntimeHelpers.GetUninitializedObject(typeof(BoundStringSending));
         Set(innerSending, "Value", innerOperand);
         var innerList = Array.CreateInstance(typeof(BoundStringSending), 1);
@@ -89,7 +89,7 @@ public sealed class EcArgumentFunctionGateDriftTests
     /// <c>BoundPerformControl</c> as a VALUE, yielded the container and stopped, and left
     /// <c>PERFORM UNTIL FUNCTION LOG10(0)</c> silent — the very defect PB26 set out to remove, one level in.
     /// <para>This pins the PARTITION so a NEW root forces a decision instead of silently defaulting. If it fails,
-    /// do not edit the expected set until you have answered: does <c>EcBinder.PartHasIntrinsic</c> interpret the
+    /// do not edit the expected set until you have answered: does <c>EcBinder.PartHasIntrinsic</c> (through <c>BoundValueWalk</c>) interpret the
     /// new root (then it is TERMINAL and needs an arm there), or does it merely hold values (then it is a
     /// CONTAINER and the generator's <c>terminalNames</c> must keep excluding it)?</para></summary>
     [Fact]
@@ -97,7 +97,7 @@ public sealed class EcArgumentFunctionGateDriftTests
     {
         var asm = typeof(BoundStatement).Assembly;
         var roots = asm.GetTypes()
-            .Where(t => t.IsAbstract && t.Namespace == "WiseOwl.Cobol.Binding.Bound"
+            .Where(t => t.IsAbstract && t.Namespace == "WiseOwl.Cobol.Compiler.Binding.Bound"
                         && t.GetCustomAttributes(false).Any(a => a.GetType().Name == "BoundNodeAttribute"))
             .Select(t => t.Name)
             .OrderBy(n => n, StringComparer.Ordinal)
@@ -105,7 +105,7 @@ public sealed class EcArgumentFunctionGateDriftTests
 
         string[] expected =
         [
-            "BoundBoolExpr",        // TERMINAL — EcBinder.PartHasIntrinsic walks it
+            "BoundBoolExpr",        // TERMINAL — BoundValueWalk descends it
             "BoundCondition",       // TERMINAL
             "BoundExpr",            // TERMINAL
             "BoundOperand",         // TERMINAL

@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -129,7 +129,7 @@ public sealed class RedefinesClassificationTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = dialect }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialect }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();
@@ -140,8 +140,8 @@ public sealed class RedefinesClassificationTests
         finally { FileHarness.TryDelete(path); }
     }
 
-    private static DataItem Item(DataBinder d, string name) => d.State.Forest.ByName[name][0];
-    private static DataItem Item(DataBindResult d, string name) => d.Forest.ByName[name][0];
+    private static DataItem Item(DataBinder d, string name) => d.State.Forest.ItemNamed(name);
+    private static DataItem Item(DataBindResult d, string name) => d.Forest.ItemNamed(name);
 
     /// <summary>Bind a WORKING-STORAGE fragment through the WHOLE pipeline — <c>BinderDriver.Bind</c>, whose
     /// <c>BindPipeline.GroupTail</c> runs <c>StorageFormPass</c>, the only writer of
@@ -167,7 +167,7 @@ public sealed class RedefinesClassificationTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = dialect }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = dialect }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var ed = new EditionContext(dialect);

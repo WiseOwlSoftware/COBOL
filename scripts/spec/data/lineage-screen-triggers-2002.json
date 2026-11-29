@@ -354,6 +354,21 @@
   }
  },
  "behaviours": {
+  "sum-size-error-raised-at-addition": {
+   "sections": [
+    "13.16.52",
+    "14.8.15",
+    "14.8.42"
+   ],
+   "why": "the SUM clause, §2002:13.16.52, whose additions into a sum counter run during the GENERATE (§2002:14.8.15) and TERMINATE (§2002:14.8.42) statements and set only the size error indicator at 2002"
+  },
+  "integer-argument-rounded-under-standard-arithmetic": {
+   "sections": [
+    "8.8.1.3.1.3",
+    "15.34"
+   ],
+   "why": "the 31-digit rounding of a standard intermediate function argument, §2002:8.8.1.3.1.3 situation 2, from which §2002:15.34.3 RV1 exempts the INTEGER function's argument at 2002 alone (kb/Work PB5575, VCR row 7.81)"
+  },
   "select-when-only-for-file-phrase-statements": {
    "sections": [
     "13.16.49",
@@ -376,11 +391,103 @@
    ],
    "why": "compile-time arithmetic: the directives of §2002:7.2 and the constant entry §2002:13.9"
   },
+  "currency-picture-symbol-literal-alphanumeric-and-unique": {
+   "sections": [
+    "12.2.6"
+   ],
+   "why": "the CURRENCY SIGN clause of the SPECIAL-NAMES paragraph, §2002:12.2.6, whose literal-8 is an alphanumeric literal that no two occurrences may repeat at 2002 (§2002:12.2.6.2 SR22; kb/Work PB5707, VCR row 7.127)"
+  },
+  "currency-hexadecimal-literal-rules": {
+   "sections": [
+    "12.2.6"
+   ],
+   "why": "the CURRENCY SIGN clause of the SPECIAL-NAMES paragraph, §2002:12.2.6, whose literal-7 and literal-8 rules (§2002:12.2.6.2 SR18, SR22) name no hexadecimal form at 2002 (kb/Work PB5595, PB6031, VCR row 7.116)"
+  },
+  "any-length-admits-value": {
+   "sections": [
+    "13.14"
+   ],
+   "why": "the data description entry's syntax rules, §2002:13.14.2, whose SR16 permits no VALUE clause with ANY LENGTH at 2002 (kb/Work PB5708, VCR row 7.118)"
+  },
+  "exception-statement-is-63-characters": {
+   "sections": [
+    "15.27"
+   ],
+   "why": "the EXCEPTION-STATEMENT function, §2002:15.27, whose returned values RV1 and RV2 are 31 characters at 2002 (kb/Work PB5698, PB5717, VCR row 7.117)"
+  },
+  "flow-global-exit-is-never-set": {
+   "sections": [
+    "14.8.13",
+    "14.8.17"
+   ],
+   "why": "the EXIT statement, §2002:14.8.13 (GR2 sets EC-FLOW-GLOBAL-EXIT for an EXIT within the range of a GLOBAL declarative), and the GOBACK statement, §2002:14.8.17 (GR3 and GR4 make a GOBACK in a function or method that EXIT), where §2023 states no rule that sets it (kb/Work PB5715, VCR row 7.118)"
+  },
+  "float-edited-picture-wide-bounds": {
+   "sections": [
+    "13.16.38"
+   ],
+   "why": "the PICTURE clause, §2002:13.16.38, whose floating-point exponent (GR12) is three digits and whose digit positions (SR6) are 1 through 31 at 2002 (kb/Work PB5712, VCR row 7.119)"
+  },
+  "address-of-subordinate-strong-group-needs-no-own-type-clause": {
+   "sections": [
+    "8.4.2.11.2"
+   ],
+   "why": "the data-address-identifier's syntax rules, §2002:8.4.2.11.2, whose SR4 requires a strongly-typed group item to be defined with its own TYPE clause referencing a STRONG declaration, a rule §2023:8.4.3.11.3 drops (kb/Work PB5705, VCR row 7.125)"
+  },
+  "prototype-special-names-admit-alphabet-and-symbolic": {
+   "sections": [
+    "10.5"
+   ],
+   "why": "the compilation group, §2002:10.5, whose SR5c limits a prototype's SPECIAL-NAMES paragraph to the LOCALE, CURRENCY and DECIMAL-POINT clauses at 2002 (kb/Work PB5706, VCR row 7.127)"
+  },
+  "parameter-name-appears-once-in-using-clause": {
+   "sections": [
+    "11.2",
+    "11.5"
+   ],
+   "why": "the CLASS-ID paragraph, §2002:11.2, and the INTERFACE-ID paragraph, §2002:11.5, whose syntax rules carry no rule against a repeated parameter-name in the USING clause at 2002 (GR5 / GR3: the name given to the formal parameter), where §2014:11.3.2 SR9 and §2014:11.6.2 SR7 refuse one (kb/Work PB5753, VCR row 7.129)"
+  },
+  "turn-directive-repeats-only-name-file-combination": {
+   "sections": [
+    "7.2.19.2"
+   ],
+   "why": "the TURN directive's syntax rules, §2002:7.2.19.2, whose SR3 refuses an exception-name specified more than once in one TURN directive, where §2023:7.3.25.3 SR3 refuses only a repeated exception-name and file-name combination (kb/Work PB5725, VCR row 7.126)"
+  },
+  "constant-length-subscripts-are-literals": {
+   "sections": [
+    "13.9"
+   ],
+   "why": "the constant entry, §2002:13.9, whose SR3 says only that data-name-1 and data-name-2 may be qualified, so a subscript of the LENGTH OF / BYTE-LENGTH OF operand is an ordinary one at 2002 (kb/Work PB5709, VCR row 7.121)"
+  },
+  "implied-dollar-currency-clause": {
+   "sections": [
+    "12.2.6"
+   ],
+   "why": "the CURRENCY SIGN clause of the SPECIAL-NAMES paragraph, §2002:12.2.6, whose SR24 asks the class of a written literal-7 only and implies no '$' clause at 2002 (kb/Work PB5614, VCR row 7.120)"
+  },
+  "call-restricted-pointer-signature-same": {
+   "sections": [
+    "14.8.4"
+   ],
+   "why": "the CALL statement, §2002:14.8.4, whose GR7 lets program-prototype-name-1 decide the called program's characteristics and asks no agreement with a restricted program-pointer's prototype at 2002 (kb/Work PB5714, VCR row 7.121)"
+  },
+  "call-any-length-operand-rule-by-format": {
+   "sections": [
+    "14.8.4"
+   ],
+   "why": "the CALL statement, §2002:14.8.4, whose SR10 (ALL FORMATS) forbids an ANY LENGTH identifier-2, identifier-3 and identifier-4 in every format at 2002 (kb/Work PB5611, VCR row 7.122)"
+  },
   "indexed-read-previous-after-open-at-end": {
    "sections": [
     "14.8.29"
    ],
    "why": "the READ statement, §2002:14.8.29"
+  },
+  "relative-read-previous-after-open-compares-fpi": {
+   "sections": [
+    "14.8.29"
+   ],
+   "why": "the READ statement, §2002:14.8.29, whose GR18c2 compares 'less than or equal to' the file position indicator for PREVIOUS after an OPEN, where §2023 relative rule b) ignores the direction (kb/Work PB5742, VCR row 7.123)"
   },
   "relative-write-key-out-of-range-permanent-error": {
    "sections": [
@@ -393,6 +500,20 @@
     "14.8.21"
    ],
    "why": "the INSPECT statement, §2002:14.8.21"
+  },
+  "move-sign-is-the-values-sign": {
+   "sections": [
+    "14.8.24"
+   ],
+   "why": "the MOVE statement, §2002:14.8.24, whose GR4b1 places the sign of the sending operand at 2002 (kb/Work PB5852, VCR row 7.85); every statement that stores by the MOVE rules sends its store through it"
+  },
+  "line-sequential-file-rules": {
+   "sections": [
+    "12.3.4.11",
+    "14.8.29",
+    "14.8.47"
+   ],
+   "why": "the RECORD DELIMITER clause, §2002:12.3.4.11, whose method frames a variable-length record; the READ statement, §2002:14.8.29, whose GR13 makes a record outside the minimum and maximum size a record length conflict; and the WRITE statement, §2002:14.8.47, which writes the record at its size: a file the line delimiter frames keeps those rules until 2023 (kb/Work PB5903, VCR row 7.88)"
   }
  },
  "holds": {

@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -45,8 +45,8 @@ internal sealed partial class EcBinder
 
         // Resolve each WHEN's operands (mode / exception-name / file) → the descriptor header, the GR14 overlay
         // enables, and the SR14/SR15 operand census.
-        var headers = new List<(string? Mode, List<BoundWhenOperand> Ops)>();
-        var overlay = new List<(string Ec, string? File)>();
+        var headers = new List<(int? Mode, List<BoundExceptionSelector> Ops)>();
+        var overlay = new List<(string Ec, FileModel? File)>();
         var census = new List<WhenOperandSite>();
         foreach (var w in whenPhrases)
             headers.Add(ResolveWhenOperands(w, overlay, census));
@@ -153,16 +153,15 @@ internal sealed partial class EcBinder
     /// §2023:14.6.13.1 catalog at ANY level (the USE §2023:14.9.49.4 GR3a-3g tiers select by level — NOT the RAISE level-3-only rule),
     /// enforce SR16 (a FILE-paired name shall begin EC-I-O), and the per-name edition window. Contributes GR14
     /// overlay enables and the SR14/SR15 census.</summary>
-    private (string? Mode, List<BoundWhenOperand> Ops) ResolveWhenOperands(
-        Core.PerformWhenPhraseContext w, List<(string, string?)> overlay, List<WhenOperandSite> census)
+    private (int? Mode, List<BoundExceptionSelector> Ops) ResolveWhenOperands(
+        Core.PerformWhenPhraseContext w, List<(string, FileModel?)> overlay, List<WhenOperandSite> census)
     {
-        var ops = new List<BoundWhenOperand>();
+        var ops = new List<BoundExceptionSelector>();
 
         // Alt 1: WHEN EXCEPTION { INPUT | OUTPUT | I-O | EXTEND | file-name-1… }
         if (w.performWhenModeList() is { } ml)
         {
-            string? mode = ml.INPUT() is not null ? "INPUT" : ml.OUTPUT() is not null ? "OUTPUT"
-                : ml.I_O() is not null ? "I-O" : ml.EXTEND() is not null ? "EXTEND" : null;
+            int? mode = OpenModeOperand.ExceptionModeIndex(ml.openMode());
             if (mode is not null)
             {
                 // The open-mode operand form is IMPLEMENTED, and this comment used to say otherwise (kb/Work
@@ -172,65 +171,56 @@ internal sealed partial class EcBinder
                 // reject that used to raise it was lifted (see above). The match itself lives where §2023:14.9.28.4
                 // GR17 puts it, at the raise site, through the USE tiers ("The rules for determining a match are
                 // specified in General rules 3a to 3g of the USE statement"): ControlFlowEmitter emits this form
-                // as the GR3b tier-1 arm, `IsIoName(__ec) && __f is not null && OpenModeOf(__f) == <mode>`.
+                // as the GR3b arm whose test is ExceptionSelectionEmitter.OpenModeTest (kb/Work PB2723).
                 // Measured: a READ past end-of-file inside `PERFORM … WHEN EXCEPTION INPUT` runs the handler.
                 // What this arm contributes at BIND time is the GR14 overlay enable for EC-I-O over imp-1.
                 overlay.Add(("EC-I-O", null));   // enable EC-I-O checking over imp-1 for the eventual runtime
                 return (mode, ops);
             }
             foreach (var fn in ml.fileName())
-                if (ResolveWhenFile(fn.GetText()) is { } f)
+                if (ResolveWhenFile(fn) is { } f)
                 {
-                    ops.Add(new BoundWhenOperand(null, f));
-                    overlay.Add(("EC-I-O", f.CobolName));
-                    census.Add(new(null, f.CobolName, fn.Start));
+                    ops.Add(BoundExceptionSelector.ForFile(f));
+                    overlay.Add(("EC-I-O", f));
+                    census.Add(new(null, f, fn.Start));
                 }
             return (null, ops);
         }
 
-        // Alt 2: WHEN { exception-name-1 | exception-name-2 FILE file-name-2… }…
-        foreach (var item in w.performWhenEcList()!.performWhenEcItem())
-        {
-            string raw = item.cobolWord().GetText();
-            // Resolution + the 0711/0878/1636 diagnostics live in the ONE funnel (kb/Work R05).
-            if (!EcNameResolution.TryResolve(ctx.Edition, raw, $"WHEN '{raw}'", out var info)) continue;
-            var files = item.fileName();
-            if (files.Length > 0 && !ExceptionCatalog.IsIoName(info.Name))
-            {
-                // PF3-SR16 (COBOL1601): if file-name-2 is specified, exception-name-2 shall begin 'EC-I-O'.
-                using var at = ctx.Edition.At(item);
-                ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFilePairingNotIo, $"WHEN exception-name '{info.Name}' is paired with FILE but does "
-                    + "not begin with the COBOL characters 'EC-I-O' (ISO §2023:14.9.28.3 SR16)");
-                continue;
-            }
-            if (files.Length == 0)
-            {
-                ops.Add(new BoundWhenOperand(info.Name, null));
-                overlay.Add((info.Name, null));
-                census.Add(new(info.Name, null, item.Start));
-                continue;
-            }
-            foreach (var fn in files)
-                if (ResolveWhenFile(fn.GetText()) is { } f)
+        // Alt 2: WHEN { exception-name-1 | exception-name-2 FILE file-name-2… }…, each operand resolved by the one resolver the
+        // USE statement's Format 3 shares (§2023:14.9.28.4 GR17; kb/Work PB6139).
+        foreach (var item in w.performWhenEcList()!.exceptionSelectionOperand())
+            ExceptionSelectionOperands.Resolve(ctx, item, $"WHEN '{item.cobolWord().GetText()}'",
+                refuseFilePairing: (operand, info) =>
                 {
-                    ops.Add(new BoundWhenOperand(info.Name, f));
-                    overlay.Add((info.Name, f.CobolName));
-                    census.Add(new(info.Name, f.CobolName, fn.Start));
-                }
-        }
+                    // PF3-SR16 (COBOL1601): if file-name-2 is specified, exception-name-2 shall begin 'EC-I-O'.
+                    using var at = ctx.Edition.At(operand);
+                    ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFilePairingNotIo, $"WHEN exception-name '{info.Name}' is paired with FILE but does "
+                        + "not begin with the COBOL characters 'EC-I-O' (ISO §2023:14.9.28.3 SR16)");
+                },
+                resolveFile: ResolveWhenFile,
+                select: (selector, at) =>
+                {
+                    ops.Add(selector);
+                    overlay.Add((selector.Ec!, selector.File));
+                    census.Add(new(selector.Ec, selector.File, at));
+                });
         return (null, ops);
     }
 
-    private FileModel? ResolveWhenFile(string name)
+    private FileModel? ResolveWhenFile(Antlr4.Runtime.ParserRuleContext written)
     {
-        if (ctx.Data.State.VisibleFiles.TryGetValue(name, out var file)) return file;
+        if (ctx.Symbols.IdentifyFile(written, report: true) is { } file) return file;
+        string name = WrittenSource.Of(written);
         ctx.Edition.Error(DiagnosticCatalog.PerformWhenFileUnknown, $"WHEN names unknown file '{name}' (ISO §2023:14.9.28.2 Format 3)");
         return null;
     }
 
-    /// <summary>One WHEN operand as the SR14/SR15 census counts it: the exception-name and/or file-name it names, and
-    /// the token a repeat is reported at (the operand itself, not the PERFORM that contains it).</summary>
-    private readonly record struct WhenOperandSite(string? Ec, string? File, Antlr4.Runtime.IToken At);
+    /// <summary>One WHEN operand as the SR14/SR15 census counts it: the exception-name (the catalog's own spelling) and/or the
+    /// file its file-name identified, and the token a repeat is reported at (the operand itself, not the PERFORM that contains
+    /// it). Two file-names are the same file-name when they identify the same file, so the census keeps the file, not its
+    /// spelling: the comparison of written names is the symbol table's (docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
+    private readonly record struct WhenOperandSite(string? Ec, FileModel? File, Antlr4.Runtime.IToken At);
 
     /// <summary>PF3-SR14 (COBOL1599) — a file-name shall not appear more than once across the WHEN phrases
     /// unless every instance is paired with an exception-name (§2023:14.9.28.3 SR14). PF3-SR15 (COBOL1600) — an
@@ -240,11 +230,11 @@ internal sealed partial class EcBinder
     private void CheckSr14Sr15(List<WhenOperandSite> census)
     {
         // SR14: group by file-name; a file that appears >1 time with ANY bare (unpaired) instance is illegal.
-        foreach (var g in census.Where(c => c.File is not null).GroupBy(c => c.File!, CobolNames.Comparer))
+        foreach (var g in census.Where(c => c.File is not null).GroupBy(c => c.File!))   // the file, by identity
             if (FirstOffender(g, inst => inst.Count <= 1 || inst.All(c => c.Ec is not null)) is { } offender)
             {
                 using var at = ctx.Edition.At(offender);
-                ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFileNameRepeated, $"file-name '{g.Key.ToUpperInvariant()}' is specified in more than one WHEN phrase "
+                ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFileNameRepeated, $"file-name '{CobolNames.UpperFold(g.Key.CobolName)}' is specified in more than one WHEN phrase "
                     + "without an exception-name pairing (ISO §2023:14.9.28.3 SR14)");
             }
 
@@ -252,9 +242,9 @@ internal sealed partial class EcBinder
         // if ANY occurrence is bare (no file — not "in conjunction with a file-name"), or two occurrences share a
         // file. A bare occurrence's null is NOT a licensing "distinct file-name" (so bare+FILE-paired same name is
         // rejected, not just bare+bare).
-        foreach (var g in census.Where(c => c.Ec is not null).GroupBy(c => c.Ec!, CobolNames.Comparer))
+        foreach (var g in census.Where(c => c.Ec is not null).GroupBy(c => c.Ec!, StringComparer.Ordinal))   // the catalog's spelling
             if (FirstOffender(g, inst => inst.Count <= 1 || (inst.All(c => c.File is not null)
-                    && inst.Select(c => c.File!).Distinct(CobolNames.Comparer).Count() == inst.Count)) is { } offender)
+                    && inst.Select(c => c.File!).Distinct().Count() == inst.Count)) is { } offender)
             {
                 using var at = ctx.Edition.At(offender);
                 ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformExceptionNameRepeated, $"exception-name '{g.Key.ToUpperInvariant()}' is specified more than once without a "
@@ -386,7 +376,7 @@ internal sealed partial class EcBinder
         {
             using var at = ctx.Edition.At(transfer);   // the statement, not the PERFORM
             ctx.Edition.Error(DiagnosticCatalog.ExceptionPerformFinallyTransferOut,
-                $"'{DataBinder.WrittenText(transfer)}' transfers control out of the PERFORM statement, and it is written "
+                $"'{WrittenSource.Of(transfer)}' transfers control out of the PERFORM statement, and it is written "
                 + "in the FINALLY phrase (imperative-statement-5) of an exception-checking PERFORM (ISO §2023:14.9.28.4 GR16)");
         }
 
@@ -430,7 +420,7 @@ internal sealed partial class EcBinder
             if (!ctx.EcState.ReportedDirectiveBans.Add(site.Line)) continue;
             ctx.Edition.Warning(DiagnosticCatalog.DirectiveInExceptionCheckingPerform,
                 $"the >>{site.Word} directive on line {site.Line} is written within an exception-checking "
-                + $"(Format-3) PERFORM statement — \"{ban.Text}\" (ISO {ban.Clause} {ban.Rule}). The program "
+                + $"(Format-3) PERFORM statement — \"{ban.Text}\" ({EditionInfo.Designated(ban.Clause)} {ban.Rule}). The program "
                 + "still compiles (ISO §2023:4.2.2 requires a compile-time warning mechanism for a violation of the "
                 + "syntax rules, not rejection). The checking state inside this statement is not the state the "
                 + "surrounding text reads as: §2023:14.9.28.4 GR14 assumes \"an implicit PUSH ALL followed by TURN "

@@ -3,6 +3,7 @@
 // </auto-generated>
 #nullable enable
 #pragma warning disable CS0164   // unreferenced label — SEARCH/NEXT-SENTENCE emit per-boundary labels; not every one is jumped to
+#line hidden
 [assembly: global::WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute(2, "{RUNTIME-VERSION}", {CALL-ABI}, Registrar = "Cobol.p.__CobolModule", CompilerVersion = "{COMPILER-VERSION}", Edition = 85, HasSignatures = true, Units = new string[] { "0:CHAR-GROUP-MOVE:CHAR-GROUP-MOVE" })]
 namespace Cobol.p;
 
@@ -50,16 +51,17 @@ internal sealed class _PRG_CHAR_GROUP_MOVE : ICobolProgram
     public void CloseFiles()
     {
     }
+    bool ICobolProgram.IsCobol85 => true;   // §1989:A.2.2 p3 / §1993:p.B-46 (kb/Work PB6019)
 
 
     private const int __N = 1;   // paragraph count
 
     public void __Activate()
     {
-        try { __Dispatch(0, 0); } catch (ProgramReturn) { }   // GOBACK (an implicit one too, §2023:14.6.3) / called-program EXIT PROGRAM returns to the activator here (ISO §2023:14.9.18.4 GR2/GR3; §2023:14.9.14.4 GR3)
+        try { __Dispatch(0, 0, __direct: true); } catch (ProgramReturn) { }   // GOBACK (an implicit one too, §2023:14.6.3) / called-program EXIT PROGRAM returns to the activator here (ISO §2023:14.9.18.4 GR2/GR3; §2023:14.9.14.4 GR3)
     }
 
-    private int __Dispatch(int __startPc, int __exitPc)
+    private int __Dispatch(int __startPc, int __exitPc, bool __direct = false)
     {
         int __pc = __startPc;
         while ((uint)__pc < (uint)__N)
@@ -69,11 +71,17 @@ internal sealed class _PRG_CHAR_GROUP_MOVE : ICobolProgram
             {
                 case 0:   // MAIN-PARA
                 {
+#line (13, 12) - (13, 32) 21 "char_group_move.cob"
                     WS_SRC.S_NAME = CobolString.Store("BOLT", 4);
+#line (14, 12) - (14, 26) 21 "char_group_move.cob"
                     WS_SRC.S_QTY = CobolNum.FormatImage((long)(CobolNum.Store(7L, 0, _P_2, CobolRounding.Truncation)), _P_2);
+#line (15, 12) - (15, 32) 21 "char_group_move.cob"
                     WS_DST.FromImage(CobolString.Store(WS_SRC.AsImage(), 7));
+#line (16, 12) - (16, 25) 21 "char_group_move.cob"
                     global::System.Console.WriteLine(WS_DST.AsImage());
+#line (17, 12) - (17, 19) 21 "char_group_move.cob"
                     throw new StopRun();
+#line hidden
                 }
                 default:
                 {
@@ -82,7 +90,7 @@ internal sealed class _PRG_CHAR_GROUP_MOVE : ICobolProgram
                 }
             }
             if (__atExit && __pc == __exitPc + 1) return __pc;   // a named THRU exit paragraph COMPLETED (an explicit GO TO cleared __atExit — §2023:14.6.3 rule 1)
-            if (__pc == 1) throw new ProgramReturn();   // the implicit GOBACK past the source element's last paragraph (ISO §2023:14.6.3)
+            if (__pc == 1) { if (__direct) return ElementReturn.Returned; throw new ProgramReturn(); }   // the implicit GOBACK past the source element's last paragraph (ISO §2023:14.6.3)
         }
         return __pc;
     }

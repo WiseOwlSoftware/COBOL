@@ -1,9 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ THE ONE ISO §2023:8.5.1.12 VARIABLE-LENGTH-GROUP COMPATIBILITY RELATION (kb/Work PB204).
@@ -22,12 +21,12 @@ namespace WiseOwl.Cobol.Binding.Model;
 /// run-time relation a universal dispatch asks of two descriptions compiled apart are one copy of the rule. This class
 /// owns the atoms (<see cref="GroupAtoms"/>) and words the walk's reasons with item names:</para>
 /// <list type="number">
-/// <item>§2023:8.5.1.12.1 rule 1 + §2023:8.5.1.12.2 sentence 2 — for each dynamic-capacity table in either group there is
+/// <item>§2023:8.5.1.12.1 GR1 + §2023:8.5.1.12.2 sentence 2 — for each dynamic-capacity table in either group there is
 /// a corresponding table in the other: "at least one of them is a dynamic-capacity table and they occupy the
 /// same relative byte positions within their groups".</item>
-/// <item>§2023:8.5.1.12.1 rule 2 + §2023:8.5.1.12.3 sentence 2 — corresponding tables MATCH "when the byte length of
+/// <item>§2023:8.5.1.12.1 GR2 + §2023:8.5.1.12.3 sentence 2 — corresponding tables MATCH "when the byte length of
 /// their elements is equal and their elements are compatible" (the element compatibility recurses HERE).</item>
-/// <item>§2023:8.5.1.12.1 rule 3 + §2023:8.5.1.12.2 sentence 1 — for each dynamic-length elementary item in either group
+/// <item>§2023:8.5.1.12.1 GR3 + §2023:8.5.1.12.2 sentence 1 — for each dynamic-length elementary item in either group
 /// there is a corresponding one in the other, correspondence being "start at the same relative byte positions
 /// within their groups"; §2023:8.5.1.12.3 sentence 1 then makes any two of them match "regardless of their
 /// definitions".</item>
@@ -96,7 +95,8 @@ internal static class VariableLengthCompatibility
     /// element is a group — the element's own atoms, which §2023:8.5.1.12.3's "their elements are compatible" recurses
     /// into.</summary>
     private static GroupAtom TableAtom(DataItem c, GroupAtomKind kind, int occurrences, Sink sink) =>
-        new(kind, c.ByteWidth * occurrences, c.ImageWidth * occurrences, c.ByteWidth, c.ImageWidth,
+        new(kind, RecordLayout.ItemSize(RecordLayout.Product(c.ByteWidth, occurrences)), RecordLayout.ItemSize(RecordLayout.Product(c.ImageWidth, occurrences)),
+            c.ByteWidth, c.ImageWidth,
             c.IsGroup ? sink.Element(c) : null);
 
     /// <summary>The accumulator of one <see cref="AtomsOf"/> walk: the atoms and their items.</summary>
@@ -170,7 +170,7 @@ internal static class VariableLengthCompatibility
                 // for an occurs-depending group passed by reference, and §2023:8.5.1.12.3 sentence 3's "its fixed
                 // number of occurrences or the value of the DEPENDING operand, as applicable" resolved
                 // statically (the DEPENDING operand's run-time value is not a compile-time quantity).
-                sink.Add(TableAtom(c, c.OccursSpec?.DependingName is null ? GroupAtomKind.Table : GroupAtomKind.OdoTable, n, sink), c);
+                sink.Add(TableAtom(c, c.OccursSpec?.DependingOperand is null ? GroupAtomKind.Table : GroupAtomKind.OdoTable, n, sink), c);
             }
             else if (c.IsDynamicLength)
                 sink.Add(new GroupAtom(GroupAtomKind.DynamicLength, 0, 0), c);
@@ -260,7 +260,7 @@ internal static class VariableLengthCompatibility
     {
         if (!IsVariableLength(one) && !IsVariableLength(other)) return null;
         // §2023:8.5.1.12.1: compatibility is a relation between GROUPS ("unless the other operand is a compatible
-        // group"). An elementary counterpart — which §2023:14.8.2.2 rule 1 would otherwise admit for a fixed-length
+        // group"). An elementary counterpart — which §2023:14.8.2.2 SR1 would otherwise admit for a fixed-length
         // group — has no atom sequence to correspond with.
         // ⛔ The CATEGORY question, never the structural IsGroup: a level-66 THROUGH alias is a group item with
         // no subordinates (§2023:13.18.45.4 GR2 — kb/Work PB907), and its atoms are its span (AliasAtoms).

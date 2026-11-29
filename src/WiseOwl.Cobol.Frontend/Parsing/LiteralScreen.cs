@@ -2,12 +2,10 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;              // CobolLiteral — the ONE literal codec and its shape rules
+using WiseOwl.Cobol.Frontend.Common;              // CobolLiteral — the ONE literal codec and its shape rules; ExpansionToken — the one token-to-cursor rule, the expansion region included
 using WiseOwl.Cobol.Editions;             // Constructs, ConstructRegistry — the literal-format edition gates
 using WiseOwl.Cobol.Editions.Diagnostics; // DiagnosticCatalog
-using WiseOwl.Cobol.Frontend.Common;      // ExpansionToken — the one token-to-cursor rule, the expansion region included
 using WiseOwl.Cobol.Frontend.Expressions; // ArithmeticFormationRules — the ONE §2023:8.3.3.3.2 rule-2 contiguity test
-using WiseOwl.Cobol.Frontend.Generated;   // CobolParserCore contexts of the signed literal slots
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -25,7 +23,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (<c>NX"…"</c>) hexadecimal digits, §2023:8.3.3.4.3 SR3 (<c>BX"…"</c>) a hexadecimal digit, §2023:8.3.3.4.3 SR2
 /// (<c>B"…"</c>) '0' or '1' (<see cref="CobolLiteral.RepertoireViolation"/> → <c>COBOL2630</c>). The lexer delimits
 /// a prefixed literal whatever its content (kb/Work PB1441), so this screen is the only place the rule is asked.</item>
-/// <item>the SIGN rule — §2023:8.3.3.3.2 2), a numeric literal's sign is its leftmost character — over the two grammar
+/// <item>the SIGN rule — §2023:8.3.3.3.2 SR2, a numeric literal's sign is its leftmost character — over the two grammar
 /// rules that parse a sign as a separate token (<c>signedNumericLiteral</c>, <c>signedIntegerLiteral</c>): a sign
 /// separated from its digits is refused (<c>COBOL2155</c>; kb/Work PB1445). Not a token rule, but a rule of the
 /// literal as written, so it rides the same walk and every future signed slot is screened with no arm.</item>
@@ -33,7 +31,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// fixed-point numeric literals of 1 through 31 digits in length", the edition's <see cref="EditionInfo.MaxDigits"/>
 /// (<see cref="EditionInfo.DigitCapacityExcess"/> → <c>COBOL0801</c> / <c>COBOL0802</c>; kb/Work PB5529), asked of the
 /// literal NODE (<see cref="NumericLiteralOf"/>) because a comma-decimal literal is several tokens.</item>
-/// <item>the CLOSING DELIMITER — a literal its line ends inside, not continued (§2023:6.3.5 1), §2023:6.4.2;
+/// <item>the CLOSING DELIMITER — a literal its line ends inside, not continued (§2023:6.3.5 SR1), §2023:6.4.2;
 /// <see cref="ReportUnterminated(IEnumerable{IToken}, Action{IToken, DiagnosticDescriptor, string})"/> →
 /// <c>COBOL5563</c>, kb/Work PB3245). Asked of the TOKENS before the parse rather than by this walk, for the reason given
 /// there.</item>
@@ -100,7 +98,7 @@ public static class LiteralScreen
                     GateFloatingPoint(t, edition, sink);
                 continue;
             }
-            if (SignedSlot(node) is ({ } sign, { } first)) clean &= ScreenSign(node, sign, first, sink);
+            if (SignedSlot(node) is ({ } sign, { } first)) clean &= ScreenSign(node, sign, first, edition, sink);
             if (gateFormats && node is ParserRuleContext rule && NumericLiteralOf(rule) is { } numeric && !clientWritten.Contains(rule.Start))
                 clean &= ScreenDigitCapacity(rule, numeric, edition, sink);
             for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(node.GetChild(i));
@@ -147,31 +145,34 @@ public static class LiteralScreen
     /// rule counts digit positions.</summary>
     private static bool ScreenDigitCapacity(ParserRuleContext node, string text, EditionInfo edition, IDiagnosticSink sink)
     {
-        int digits = text.Count(char.IsAsciiDigit);
+        int digits = NumericLiteral.WrittenDigits(text);
         if (edition.DigitCapacityExcess(digits) is not { } excess) return true;
         using var _ = sink.At(ExpansionToken.CursorOf(node.Start));
         string written = WrittenSource.Of(node);
         Error(sink, excess, excess == DiagnosticCatalog.DigitCapacityOver31
-            ? $"the numeric literal '{written}' has {digits} digits; this compiler limits a fixed-point numeric literal to the 31 "
-              + "digits §2023:8.3.3.3.2 requires an implementor to allow"
+            ? $"the numeric literal '{written}' has {digits} digits; " + edition.Cite(
+                "COBOL-85 requires an implementor to allow numeric literals of 1 through 18 digits, and this compiler allows no more "
+                + "(§1985:IV.4.2.2.2.2)",
+                "this compiler limits a fixed-point numeric literal to the 31 digits §2023:8.3.3.3.2 requires an implementor to allow")
             : $"the numeric literal '{written}' has {digits} digits; COBOL-85 limits fixed-point items and literals to 18 "
-              + $"digits — 19–31 digits require --std 2002 or later (targeting COBOL-{edition.Year})");
+              + $"digits — 19–31 digits require --std 2002 or later (targeting COBOL-{edition.Year})"
+              + edition.Cite("; the implementor must allow for numeric literals of 1 through 18 digits, and this compiler allows no more (§1985:IV.4.2.2.2.2)", ""));
         return false;
     }
 
-    /// <summary>§2023:8.3.3.3.2 rule 2 over a signed literal slot (kb/Work PB1445, generalizing PB553's one screened slot):
+    /// <summary>§2023:8.3.3.3.2 SR2 over a signed literal slot (kb/Work PB1445, generalizing PB553's one screened slot):
     /// the sign is the literal's leftmost character only when it ABUTS the digits — the ONE contiguity test,
     /// <see cref="ArithmeticFormationRules.SignAbuts"/>. A separated sign makes two things of one: <c>MOVE - 5 TO A</c>
     /// is refused, where <c>-5</c> is the literal. (<c>IF A = - 5</c> never reaches here: a relation operand is an
     /// arithmetic expression, whose unary-operator alternative the parser takes first.)</summary>
-    private static bool ScreenSign(IParseTree node, IToken sign, IToken first, IDiagnosticSink sink)
+    private static bool ScreenSign(IParseTree node, IToken sign, IToken first, EditionInfo edition, IDiagnosticSink sink)
     {
         if (ArithmeticFormationRules.SignAbuts(sign, first)) return true;
         using var _ = sink.At(ExpansionToken.CursorOf(sign));
         string written = WrittenSource.Of((ParserRuleContext)node);
         Error(sink, DiagnosticCatalog.SignedLiteralSignNotAdjacent, $"the numeric literal `{written}` has its sign "
-            + $"separated from its digits — {ArithmeticFormationRules.SignRuleQuote}, and a space or line break is a "
-            + $"separator (ISO §2023:8.3.5). Write `{sign.Text}{first.Text}` if the sign belongs to the literal.");
+            + $"separated from its digits — {ArithmeticFormationRules.SignRuleQuote(edition)}, and a space or line break is a "
+            + $"separator ({edition.CiteRule("§1985:IV.4.2.1 SR1", "§2023:8.3.5")}). Write `{sign.Text}{first.Text}` if the sign belongs to the literal.");
         return false;
     }
 
@@ -181,7 +182,11 @@ public static class LiteralScreen
     {
         string raw = t.GetText();
         using var _ = sink.At(ExpansionToken.CursorOf(t.Symbol));
-        if (gateFormats) GateFormat(raw, edition, sink);
+        // A literal whose FORMAT the edition lacks is refused by its gate, and that is the one report: the content rules below
+        // are the format's own (a national literal's repertoire, a hexadecimal literal's digits), which an edition without the
+        // format does not state, so a second report would cite a later edition's rule (kb/Work PB6028).
+        // The literal still has a value only when its content keeps the rules (the caller asks; nothing more is reported).
+        if (gateFormats && !GateFormat(raw, edition, sink)) return CobolLiteral.SyntaxViolation(raw, edition.Year) is null;
         if (CobolLiteral.SyntaxViolation(raw, edition.Year) is not { } v) return true;
         Error(sink, v.Rule switch
         {
@@ -192,12 +197,13 @@ public static class LiteralScreen
         return false;
     }
 
-    /// <summary>⛔ THE FLOATING-POINT NUMERIC LITERAL — ISO §2023:8.3.3.3.3 1), "formed from two fixed-point numeric literals
+    /// <summary>⛔ THE FLOATING-POINT NUMERIC LITERAL — ISO §2023:8.3.3.3.3 SR1, "formed from two fixed-point numeric literals
     /// separated by the letter 'E'", a COBOL-2002 introduction (<see cref="Constructs.FloatingPointLiteral2002"/>; VCR
     /// row 7.37, kb/Work PB674): asked of the TOKEN (<see cref="LiteralTokens.FloatingPointTypes"/>), position-blind, so a
     /// COMPUTE operand, a MOVE source, a VALUE, a relation operand, a FUNCTION argument, a subscript and a CALL argument
     /// are one question with one answer and the next grammar position that admits a numeric literal needs no arm. The
-    /// edge is DERIVED, the repository holding no 1985, 2002 or 2014 text; the derivation is the VCR row's. A numeric
+    /// edge is QUOTED (kb/Work PB3965): §1985:IV.4.2.2.2.2 forms a numeric literal from digits, a sign and a decimal point
+    /// alone, and §2002:8.3.1.2.2.2 adds the floating-point form. A numeric
     /// literal has none of the delimited literals' own syntax rules (<see cref="CobolLiteral.SyntaxViolation"/>), so
     /// this is the format gate alone and the literal's value is left intact.</summary>
     private static void GateFloatingPoint(ITerminalNode t, EditionInfo edition, IDiagnosticSink sink)
@@ -209,27 +215,27 @@ public static class LiteralScreen
 
     /// <summary>⛔ THE LITERAL ITS LINE ENDS INSIDE (kb/Work PB3245) — every token of <paramref name="tokens"/> that is a
     /// delimited literal with no closing delimiter (<see cref="CobolLiteral.IsUnterminated"/>), reported once each to
-    /// <paramref name="report"/> under COBOL5563. True when there is none. ISO §2023:6.3.5 1) and §2023:6.4.2 let a literal stay open
+    /// <paramref name="report"/> under COBOL5563. True when there is none. ISO §2023:6.3.5 SR1 and §2023:6.4.2 let a literal stay open
     /// at the end of a line only when a continuation line continues it, and the reference-format stage has joined every
     /// one that was; the lexer makes the rest the literal's own token (CobolLexer.g4 STR_BODY).
     /// <para>⚠ ASKED OF THE TOKENS, BEFORE THE PARSE, AND NOT BY <see cref="Run"/>: an unterminated literal is often why
     /// the parse fails, and a unit whose parse fails is never bound, so the bind-time walk would not see the one literal
     /// that explains the failure. <c>Frontend</c> asks it of the unit's token stream beside the other post-lex rules
     /// (<c>SeparatorRule</c>, <c>PictureSeparatorPeriodRule</c>), and the conditional-compilation stage of each directive
-    /// fragment's tree (<see cref="ReportUnterminated(IParseTree, Action{IToken, DiagnosticDescriptor, string})"/>), whose
+    /// fragment's tree (<see cref="ReportUnterminated(IParseTree, EditionInfo, Action{ScreenViolation})"/>), whose
     /// lexing is apart from the unit's. <see cref="CobolLiteral.SyntaxViolation"/> never sees one: an open literal is no
     /// well-formed literal, so it has no content for the §2023:8.3.3 rules to judge and no format to gate.</para>
     /// <para>A token on the <c>ABSENT_DEBUG_LINE</c> channel belongs to a debugging line that is a comment (kb/Work
     /// PB1705), and one of an embedded precompiler block's text is another language (kb/Work PB4341), so neither is a
     /// literal (<see cref="ProgramText"/>).</para></summary>
-    public static bool ReportUnterminated(IEnumerable<IToken> tokens, Action<IToken, DiagnosticDescriptor, string> report)
+    public static bool ReportUnterminated(IEnumerable<IToken> tokens, EditionInfo edition, Action<ScreenViolation> report)
     {
         bool clean = true;
         foreach (var t in tokens)
         {
             if (!ProgramText.Holds(t) || !LiteralTokens.Types.Contains(t.Type)
                 || !CobolLiteral.IsUnterminated(t.Text)) continue;
-            report(t, DiagnosticCatalog.LiteralUnterminated, UnterminatedMessage(t.Text));
+            report(new(t, DiagnosticCatalog.LiteralUnterminated, UnterminatedMessage(t.Text, edition)));
             clean = false;
         }
         return clean;
@@ -239,30 +245,37 @@ public static class LiteralScreen
     /// text-manipulation stage reads those statements before the lexer runs, and its scanner makes an open literal run
     /// to the end of its line exactly as the lexer does. <paramref name="report"/> is called once, under COBOL5563, when
     /// <paramref name="literal"/> is open; true when it is closed.</summary>
-    public static bool ReportUnterminated(string literal, Action<DiagnosticDescriptor, string> report)
+    public static bool ReportUnterminated(string literal, EditionInfo edition, Action<DiagnosticDescriptor, string> report)
     {
         if (!CobolLiteral.IsUnterminated(literal)) return true;
-        report(DiagnosticCatalog.LiteralUnterminated, UnterminatedMessage(literal));
+        report(DiagnosticCatalog.LiteralUnterminated, UnterminatedMessage(literal, edition));
         return false;
     }
 
     /// <summary>The COBOL5563 message for <paramref name="literal"/>, a literal its line ends inside — the one wording,
     /// for a literal token and for a literal text-word of a COPY or REPLACE statement.</summary>
-    private static string UnterminatedMessage(string literal)
+    private static string UnterminatedMessage(string literal, EditionInfo edition)
     {
         // The opening delimiter is the first quotation symbol: a prefix letter is never one.
         string closing = literal[literal.IndexOfAny(Quotes)] == '"' ? "quotation mark (\")" : "apostrophe (')";
         // Shown without the spaces it runs on to its line's end (a fixed-form line's program-text area is space-filled).
         return $"the literal {CobolLiteral.Abbreviated(literal.TrimEnd(' '))} is not closed — its line ends before the closing "
-               + $"{closing}, and no continuation line continues it. ISO §2023:6.4.2: \"When such a literal is incomplete at "
-               + "the end of a line, the incomplete portion of the literal shall be terminated by a floating continuation "
-               + "indicator\" (in fixed form, §2023:6.3.5 1) also admits a hyphen in the indicator area of the next line)";
+               + $"{closing}, and no continuation line continues it. "
+               + edition.Cite(
+                   "§1985:IV.7.2.2: \"if the continued line contains a nonnumeric literal without closing quotation mark, the "
+                   + "first nonblank character in area B of the continuation line must be a quotation mark\"",
+                   UnterminatedRule2002);
     }
 
-    /// <summary><see cref="ReportUnterminated(IEnumerable{IToken}, Action{IToken, DiagnosticDescriptor, string})"/> over
+    private const string UnterminatedRule2002 =
+        "ISO §2023:6.4.2: \"When such a literal is incomplete at the end of a line, the incomplete portion of the literal shall be "
+        + "terminated by a floating continuation indicator\" (in fixed form, §2023:6.3.5 1) also admits a hyphen in the indicator "
+        + "area of the next line)";
+
+    /// <summary><see cref="ReportUnterminated(IEnumerable{IToken}, EditionInfo, Action{ScreenViolation})"/> over
     /// every token of a parsed compiler-directive fragment — the tokens the fragment's own lexing produced.</summary>
-    public static bool ReportUnterminated(IParseTree tree, Action<IToken, DiagnosticDescriptor, string> report) =>
-        ReportUnterminated(Tokens(tree), report);
+    public static bool ReportUnterminated(IParseTree tree, EditionInfo edition, Action<ScreenViolation> report) =>
+        ReportUnterminated(Tokens(tree), edition, report);
 
     private static readonly char[] Quotes = ['"', '\''];
 
@@ -312,26 +325,42 @@ public static class LiteralScreen
     /// </list>
     /// The hexadecimal and zero-length edges are DERIVED, the derivation being the VCR row's; the national, boolean and
     /// apostrophe edges are QUOTED from the texts they cite.</summary>
-    private static void GateFormat(string raw, EditionInfo edition, IDiagnosticSink sink)
+    /// <returns>False when the edition lacks the literal's FORMAT (national, boolean, hexadecimal): the gate has refused it, and
+    /// the format's content rules are not asked. The zero-length and apostrophe gates refuse a spelling of a format the edition
+    /// has, whose content rules still apply.</returns>
+    private static bool GateFormat(string raw, EditionInfo edition, IDiagnosticSink sink)
     {
-        switch (CobolLiteral.ClassOf(raw))
-        {
-            case LiteralClass.National:
-                ConstructRegistry.Check(edition, sink, Constructs.NationalLiteral2002, $"the national literal {CobolLiteral.Abbreviated(raw)}");
-                break;
-            case LiteralClass.Boolean:
-                ConstructRegistry.Check(edition, sink, Constructs.BooleanLiteral2002, $"the boolean literal {CobolLiteral.Abbreviated(raw)}");
-                break;
-            case LiteralClass.Alphanumeric when CobolLiteral.IsHexadecimalFormat(raw):
-                ConstructRegistry.Check(edition, sink, Constructs.HexAlphanumericLiteral2002,
-                    $"the hexadecimal alphanumeric literal {CobolLiteral.Abbreviated(raw)}");
-                break;
-        }
+        string? format = FormatConstructOf(raw);
+        if (format is not null)
+            ConstructRegistry.Check(edition, sink, format, CobolLiteral.ClassOf(raw) switch
+            {
+                LiteralClass.National => $"the national literal {CobolLiteral.Abbreviated(raw)}",
+                LiteralClass.Boolean => $"the boolean literal {CobolLiteral.Abbreviated(raw)}",
+                _ => $"the hexadecimal alphanumeric literal {CobolLiteral.Abbreviated(raw)}",
+            });
         if (CobolLiteral.IsZeroLength(raw))
             ConstructRegistry.Check(edition, sink, Constructs.ZeroLengthLiteral2014,
                 $"the zero-length literal {raw}");
         if (CobolLiteral.IsApostropheDelimited(raw))
             ConstructRegistry.Check(edition, sink, Constructs.ApostropheQuotationSymbol2002,
                 $"the apostrophe-delimited literal {CobolLiteral.Abbreviated(raw)}");
+        return EditionHasFormat(raw, edition);
     }
+
+    /// <summary>The construct of the literal's FORMAT when it is one an edition may lack (national, boolean, hexadecimal
+    /// alphanumeric), else null.</summary>
+    private static string? FormatConstructOf(string raw) => CobolLiteral.ClassOf(raw) switch
+    {
+        LiteralClass.National => Constructs.NationalLiteral2002,
+        LiteralClass.Boolean => Constructs.BooleanLiteral2002,
+        LiteralClass.Alphanumeric when CobolLiteral.IsHexadecimalFormat(raw) => Constructs.HexAlphanumericLiteral2002,
+        _ => null,
+    };
+
+    /// <summary>⛔ Does <paramref name="edition"/> have the FORMAT of the literal <paramref name="raw"/> (kb/Work PB6028)? A literal
+    /// whose format it lacks is refused once, by <see cref="GateFormat"/>, and a rule written about literals of that format (a
+    /// VALUE clause's "a national literal may seed only ...") is a later edition's rule there, which a consumer does not ask.</summary>
+    public static bool EditionHasFormat(string raw, EditionInfo edition) =>
+        FormatConstructOf(raw) is not { } format
+        || ConstructRegistry.VerdictAt(edition, format) is not { Availability: ConstructAvailability.NotYetIntroduced };
 }

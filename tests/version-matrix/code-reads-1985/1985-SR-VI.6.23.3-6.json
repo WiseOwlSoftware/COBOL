@@ -1,0 +1,75 @@
+{
+ "rule-id": "1985-SR-VI.6.23.3-6",
+ "rule-digest": "9b3b064936fd",
+ "read": {
+  "pin": "d9eef2c548de8e6509f2a1901e87ab5558ddb48e",
+  "slice": "c0a1-pb6212",
+  "sources": {
+   "reader": "af883c0b1b82931d8390c8e6e6f1845fa02c2b2c56dee9c777857e5761e14365",
+   "refuter": "a69d8cc750ada867bc84dea7b0db485512c70574552a68cb97f4d5b949599ea4"
+  },
+  "imported": {
+   "reader": "94f76a140e8de394670943c4720ba12c1747ab324067606c2495d5144d6d4fe3",
+   "refuter": "e714a856b51846d24cb907b2062cb3cb632f442cc64bad2b0115916923890294"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VI.6.23.3-6",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85, each condition-name-1 of SET Format 4 (TO TRUE) must be a level-88 condition-name of a conditional variable (subscripted when the variable is in a table); a switch-status condition-name, a data-name, a group, a mnemonic-name, a procedure-name or an undeclared word must be refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#BindSetCondition; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectSetConditionName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchNameOf",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSetBooleanStatement",
+    "switches": "set-condition-false-2002 and set-condition-repeated-2002: TO FALSE and a second TO TRUE phrase are refused at 1985; not the conditional-variable screen",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition|CobolVersion in SetConditionBinder.BindSetCondition and StatementValidation.RejectSetConditionName: none; the SR6 screen is the same code at every edition.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witness covers procedure and condition operands; subscripted level-88s, the switch-status condition-name refusal and mnemonic/group operands are exercised only by the probes here",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/w20262179/w20262179c/src/t5ok.cob",
+    "printed": "EXIT 0; T= YN CV=01 (SET E-YES (2), E-NO (3) and CV-LOW TO TRUE store the first VALUE literal); run t5ok-001 --std 85",
+    "expected": "legal level-88 operands, table and scalar"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262179/w20262179c/src/t6bad.cob",
+    "printed": "EXIT 65: COBOL1757 for SW1-ON (switch-status condition-name); COBOL1639 for X, G (group), NOSUCH, SW1 (mnemonic-name), MAIN-PARA; run t6bad-001 --std 85",
+    "expected": "refused per SR6"
+   },
+   {
+    "class": "c",
+    "file": "src/t6bad.cob at --std 2023 (run t6bad-002)",
+    "printed": "the same six operands refused with COBOL1757 and COBOL1639, citing 14.9.39.3 SR6",
+    "expected": "refused alike at --std 2023"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.23.3 SR6",
+    "check": "OK  §1985:VI.6.23.3 SR6  (6.23.3 Syntax Rules)  the text is in SR6"
+   }
+  ],
+  "notes": "Re-read at the member's new file (kb/Work PB6212: PB2314 moved BindSetCondition from SetBinder.cs to SetConditionBinder.cs, SetBinder.BindSet only calls it now). The body is the one the earlier read judged. host.Cond.ConditionOf resolves only level-88 condition-names; anything else goes to RejectSetConditionName, which tells the switch-status kind apart. The 1985-only restrictions on Format 4 (no FALSE, no repeated phrase) are separate construct gates.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "t6bad refused the same way at --std 2023 (6 errors)",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VI.6.23.3-6",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Citation checked: cite.py --check '§1985:VI.6.23.3 SR6' 'Condition-name-1 must be associated with a conditional variable' -> OK. Probe E:/COBOL-coord/scratch/w20262179/w20262179c/refute/src/r1rej.cob (--std 85 --compile-only, run dir runs/r1rej-*, EXIT 65), one SET per paragraph: switch-status names SW1-ON and SW1-OFF (the latter as the 2nd operand after a valid D1-A) -> COBOL1757 citing §1985:VI.6.23.3 SR6; data-name D1, group GR, mnemonic-name SW1, procedure-name P1, undeclared NOSUCH, alphabet-name ALF, class-name CLS, index-name TX -> COBOL1639 each; unsubscripted table condition-name T-A -> COBOL2270; subscript on non-table D1-A (1) -> COBOL2096; too many subscripts T-A (1 2) -> COBOL2097; reference-modified RM-A (1:2) -> COBOL3317; misqualified D1-A OF GR -> COBOL1639 misqualified. Acceptance side: probe r1run.cob (--std 85 --run, runs/r1run-003, EXIT 0) accepts and executes level-88 on a group (GRP-X -> 'Q   '), FILLER conditional variable (A12 FILK), qualified OF/IN (A11 [Z][Y]), REDEFINES (A10 007), COMP-3 signed (A5 -005), index-name subscript T-B (TX) (A3 BAA); r2grp.cob P3 compiles SET LK-A (LINKAGE) without an SR6 diagnostic. Only blemish (wording, not verdict): COBOL1639 for a declared data-name/mnemonic/procedure/alphabet/class/index name says 'the reference identifies no resource (§1985:IV.4.3.8)', which is false for those declared words; the refusal itself is right.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

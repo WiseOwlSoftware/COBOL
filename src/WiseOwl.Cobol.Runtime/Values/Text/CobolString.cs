@@ -19,7 +19,7 @@ public static class CobolString
     /// Store <paramref name="value"/> into a character receiver of <paramref name="width"/> positions,
     /// applying COBOL MOVE rules (ISO/IEC 1989:2023 §2023:14.9.25 / §2023:14.6.8): left-justified by default — pad on the
     /// right with <paramref name="pad"/>, truncate on the right when too long; right-justified
-    /// (<c>JUSTIFIED RIGHT</c>, §2023:13.18.32 GR1/GR2) — pad/truncate on the left.
+    /// (<c>JUSTIFIED RIGHT</c>, §2023:13.18.32.4 GR1/GR2) — pad/truncate on the left.
     /// </summary>
     public static string Store(string? value, int width, bool justifiedRight = false, char pad = ' ')
     {
@@ -64,7 +64,7 @@ public static class CobolString
     /// <summary>The OMITTED reference-modification length sentinel — the <c>identifier(leftmost:)</c> "to the end"
     /// form (ISO §2023:8.4.3.3.4: "If length is not specified … to the end"). A distinct sentinel (NOT −1) so that a
     /// SPECIFIED length that evaluates negative at runtime is DISTINGUISHABLE from the omitted form and can raise
-    /// EC-BOUND-REF-MOD (review C14 — a −1 sentinel collided with a specified −1, making the §2023:8.4.3.3.4 item 5c
+    /// EC-BOUND-REF-MOD (review C14 — a −1 sentinel collided with a specified −1, making the §2023:8.4.3.3.4 GR5c
     /// positive-nonzero violation structurally undetectable). Emitted by <c>PlaceRenderer.RmLen</c> for the
     /// length-omitted ref-mod and by the INVOKE §2023:14.8.2.2 rule-1 prefix splice.</summary>
     public const int OmittedRefModLength = int.MinValue;
@@ -75,7 +75,7 @@ public static class CobolString
     /// (<see cref="Occurrence.AtLeast"/>), so the violation still names the length the program holds (kb/Work PB2938).</summary>
     public static Occurrence SpecifiedRefModLength(Occurrence length) => length.AtLeast(OmittedRefModLength + 1L);
 
-    /// <summary>⛔ THE ONE §2023:8.4.3.3.4 item 5c range test, shared by the read (<see cref="RefMod"/>) and the write
+    /// <summary>⛔ THE ONE §2023:8.4.3.3.4 GR5c range test, shared by the read (<see cref="RefMod"/>) and the write
     /// (<see cref="SpliceInto"/>) — they were two copies. "leftmost … shall be 1..size; a SPECIFIED length shall
     /// be a positive nonzero integer, with leftmost+length-1 &lt;= size." The last conjunct is written as
     /// <c>length &gt; size - leftmost + 1</c>: the natural <c>leftmost + length - 1 &gt; size</c> OVERFLOWS for a
@@ -98,94 +98,7 @@ public static class CobolString
     private static void RefModViolation(Occurrence leftmost, Occurrence length, bool omitted, int size, string what) =>
         ExceptionState.RefModViolation(
             $"reference modification ({leftmost}:{(omitted ? "" : length.ToString())}) out of range for a "
-            + $"{size}-position {what} (ISO §2023:8.4.3.3.4 item 5c)");
-
-    /// <summary>A NUMERIC data item as a reference-modifier leftmost-position or length, decoded through the
-    /// item's own profile (ISO §2023:8.4.3.3.4 rule 5)c); fix-queue PB41): "If the evaluation of leftmost-position or
-    /// length results in a non-integer value, a zero value, or a value that references a position outside the
-    /// area of identifier-1, the EC-BOUND-REF-MOD exception condition is set to exist." §2023:8.4.3.3.3 SR4 makes both
-    /// positions arithmetic expressions, so a scaled numeric item is legal there and its VALUE — not its unscaled
-    /// storage — is the ordinal position; the scale is the profile's <see cref="NumProfile.FractionDigits"/>.
-    /// <para>The exact twin of <c>CobolTable.Occ(…, in NumProfile)</c> for the subscript position, differing ONLY
-    /// in which Table 13 condition it names; the shared de-scale/integrality arithmetic is
-    /// <c>CobolNum.HasFraction</c>/<c>PositionOf</c>, and the character-image arm is the SAME §2023:14.6.13.2 rule 2
-    /// checked read (<see cref="CobolNum.ParseImageSending"/>): a position is item identification, which rule 1
-    /// names as checked even inside a class condition (kb/Work PB1117 — the tolerant digit scan it replaced made
-    /// EC-DATA-INCOMPATIBLE unreachable here and dropped a signed image's sign). Returns <c>long</c> because the
-    /// rendered ref-mod positions are long-valued COBOL expressions, passed to <see cref="RefMod"/> as they are.
-    /// A fractional position is the same violation as an out-of-range
-    /// one and takes the same outcome (<see cref="ExceptionState.RefModViolation"/>: raised when checking is on, the
-    /// run unit's termination when it is off — kb/Work R60).</para>
-    /// <para>The result is an <see cref="Occurrence"/> — the saturated <c>long</c> the range test positions by, with the
-    /// item's exact value riding along (kb/Work PB2938) — exactly as <c>CobolTable.Occ</c> returns one for a subscript.</para>
-    /// <para>The carrier overloads mirror the subscript side's, and for the same reason: the item's storage form
-    /// is decided after the bind-time expression text is produced.</para></summary>
-    public static Occurrence RefModPosition(long unscaled, in NumProfile item) => RefModScaled(unscaled, item.FractionDigits);
-
-    /// <inheritdoc cref="RefModPosition(long, in NumProfile)"/>
-    public static Occurrence RefModPosition(Int128 unscaled, in NumProfile item) => RefModScaled(unscaled, item.FractionDigits);
-
-    /// <inheritdoc cref="RefModPosition(long, in NumProfile)"/>
-    public static Occurrence RefModPosition(string image, in NumProfile item) => item.ImageExceedsInt128
-        ? RefModPosition(CobolNum.ParseImageU128Sending(image, item), item)
-        : RefModScaled(CobolNum.ParseImageSending(image, item), item.FractionDigits);
-
-    /// <inheritdoc cref="RefModPosition(long, in NumProfile)"/>
-    public static Occurrence RefModPosition(ulong unscaled, in NumProfile item) => RefModScaled(unscaled, item.FractionDigits);
-
-    /// <inheritdoc cref="RefModPosition(long, in NumProfile)"/>
-    /// <remarks>Read as the UNSIGNED-WIDE value it is — never narrowed through <see cref="Int128"/> first, which a value
-    /// at or above 2^127 does not fit — so §2023:8.4.3.3.4 rule 5)c)'s integrality and the position both see the value itself
-    /// (the twin of <c>CobolTable.Occ(UInt128, in NumProfile)</c>: a scale that divides it back inside <c>long</c>'s range
-    /// makes it a valid position, and a fraction is a violation whatever the magnitude).</remarks>
-    public static Occurrence RefModPosition(UInt128 unscaled, in NumProfile item)
-    {
-        if (CobolNum.HasFraction(unscaled, item.FractionDigits))
-            NotAnInteger(CobolNum.PlainValue(unscaled, item.FractionDigits));
-        return Occurrence.Of(unscaled, item.FractionDigits);
-    }
-
-    private static Occurrence RefModScaled(Int128 unscaled, int scale)
-    {
-        if (CobolNum.HasFraction(unscaled, scale))
-            NotAnInteger(CobolNum.PlainValue(unscaled, scale));
-        return Occurrence.Of(unscaled, scale);
-    }
-
-    private static void NotAnInteger(string shown) =>
-        ExceptionState.RefModViolation(
-            $"reference-modification position {shown} is not an integer (ISO §2023:8.4.3.3.4 item 5c)");
-
-    /// <summary>A reference-modifier leftmost-position or length that is an arithmetic EXPRESSION (or a
-    /// floating-point item), as the position it denotes — the statement pre-operation's intake, the exact twin of
-    /// <c>CobolTable.OccValue</c> differing only in the Table 13 condition it names (kb/Work PB1890). §2023:8.4.3.3.4
-    /// rule 5)c): a leftmost-position or length whose evaluation "results in a non-integer value" sets
-    /// EC-BOUND-REF-MOD, so the test reads the EXACT intermediate on its own carrier.
-    /// <para>The result is the EXACT integer the 38-digit position temporary then holds
-    /// (<see cref="CobolNum.PositionOfWide(Int128, int)"/>), not a <c>long</c>: the position read
-    /// (<see cref="RefModPosition(Int128, in NumProfile)"/>) narrows it, and only that narrowing saturates, so
-    /// EC-BOUND-REF-MOD's detail names the value the expression computed (kb/Work PB2938; the twin of
-    /// <c>CobolTable.OccValue</c>, kb/Work PB2695).</para></summary>
-    public static Int128 RefModValue(Int128 unscaled, int scale)
-    {
-        if (CobolNum.HasFraction(unscaled, scale))
-            NotAnInteger(CobolNum.PlainValue(unscaled, scale));
-        return CobolNum.PositionOfWide(unscaled, scale);
-    }
-
-    /// <inheritdoc cref="RefModValue(Int128, int)"/>
-    public static Int128 RefModValueDec(CobolDec value)
-    {
-        if (value.HasFraction) NotAnInteger(value.ToDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture));
-        return CobolNum.PositionOfWide(value);
-    }
-
-    /// <inheritdoc cref="RefModValue(Int128, int)"/>
-    public static Int128 RefModValueReal(double value)
-    {
-        if (CobolNum.HasFraction(value)) NotAnInteger(value.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
-        return CobolNum.PositionOfWide(value);
-    }
+            + $"{size}-position {what} ({ExceptionState.EditionRule("§1985:IV.4.3.8.4.4 GR4", "ISO §2023:8.4.3.3.4 GR5")})");
 
     /// <summary>
     /// Reference modification read (ISO §2023:8.4.3.3): the substring of <paramref name="s"/> beginning at 1-based
@@ -233,7 +146,7 @@ public static class CobolString
     /// <paramref name="length"/> characters at 1-based <paramref name="leftmost"/> replaced by
     /// <paramref name="slice"/> (left-justified, <paramref name="pad"/>-filled, truncated to the slice length).
     /// <paramref name="dst"/>'s overall length is preserved; only the targeted positions change (editing is not
-    /// re-applied). A boolean receiver splices with boolean-zero fill (§2023:14.6.8.6; §2023:8.4.3.3 GR5a — a bit position
+    /// re-applied). A boolean receiver splices with boolean-zero fill (§2023:14.6.8.6; §2023:8.4.3.3.4 GR5a — a bit position
     /// IS a char index under D-B1). An out-of-range/zero-length ref-mod raises the fatal EC-BOUND-REF-MOD
     /// (§2023:8.4.3.3.4) when checking is enabled and TERMINATES the run unit when it is not — the same
     /// <see cref="RefModOutOfRange"/> and the same outcome as the read (<see cref="RefMod"/>; kb/Work R60).
@@ -249,7 +162,7 @@ public static class CobolString
         dst ??= ""; slice ??= "";
         int size = dst.Length;
         bool omitted = length.Value == OmittedRefModLength;
-        // §2023:8.4.3.3.4 item 5c — a SPECIFIED length shall be positive nonzero; a zero-length receiving ref-mod is
+        // §2023:8.4.3.3.4 GR5c — a SPECIFIED length shall be positive nonzero; a zero-length receiving ref-mod is
         // allowed only under REF-MOD-ZERO-LENGTH (§2023:7.3.23), a negative specified length never is (C14); an
         // out-of-range leftmost/length still raises regardless of the directive. The OMITTED form range-checks only
         // the leftmost.
@@ -310,18 +223,8 @@ public static class CobolString
     /// (§2023:8.8.4.2.9/.10, ordinal = the D-N3 default national collating sequence), boolean zero '0' for boolean
     /// operands (§2023:8.8.4.2.8 — value comparison, usage-independent under D-B1). Returns &lt;0, 0, or &gt;0 (ordinal).
     /// </summary>
-    public static int Compare(string? left, string? right, char pad = ' ')
-    {
-        left ??= ""; right ??= "";
-        int n = Math.Max(left.Length, right.Length);
-        for (int i = 0; i < n; i++)
-        {
-            char a = i < left.Length ? left[i] : pad;
-            char b = i < right.Length ? right[i] : pad;
-            if (a != b) return a < b ? -1 : 1;
-        }
-        return 0;
-    }
+    public static int Compare(string? left, string? right, char pad = ' ') =>
+        Compare(SizedOperand.Value(left), SizedOperand.Value(right), pad);
 
     /// <summary>
     /// Compare two character values under a NON-native collating sequence — the ONE <see cref="CobolCollation"/>
@@ -343,15 +246,19 @@ public static class CobolString
     /// positions are the ref-mod's, not the base item's — and with a computed leftmost-position/length that
     /// count does not exist at compile time at all. The compiler previously tabulated the width per operand
     /// KIND, which silently answered every <c>X(1:1) = LOW-VALUE</c> over a wider X with FALSE (the pad in
-    /// §2023:8.8.4.2.7 rule 2 is a SPACE, so only SPACE-valued tests came out right).</para>
+    /// §2023:8.8.4.2.7 GR2 is a SPACE, so only SPACE-valued tests came out right).</para>
     /// <para><paramref name="figIsLeft"/> says which side carries the figurative SEED (one fill character, or
     /// literal-1); the other side is the associated operand, rendered once by the caller. Both figurative and
     /// both non-figurative relations use plain <see cref="Compare(string?,string?,char)"/> instead — with two
     /// figuratives there is no associated data item and §2023:8.3.3.6.4 GR3 b/c gives each its OWN length.</para>
+    /// <para>⛔ THE NATIVE ARM MATERIALIZES NOTHING (kb/Work PB2649): it walks the sized figurative through
+    /// <see cref="SizedOperand"/>, whose character at i is <see cref="FigToWidth"/>'s, so <c>IF X = SPACES</c> allocates
+    /// no string per evaluation and cannot answer differently from the materialized form
+    /// (<c>FigurativeReaderDriftTests</c> compares the two).</para>
     /// </summary>
     public static int CompareFig(string? left, string? right, bool figIsLeft, char pad = ' ') =>
-        figIsLeft ? Compare(FigToWidth(left ?? "", (right ?? "").Length), right, pad)
-                  : Compare(left, FigToWidth(right ?? "", (left ?? "").Length), pad);
+        figIsLeft ? Compare(SizedOperand.Of(left, true, right), SizedOperand.Value(right), pad)
+                  : Compare(SizedOperand.Value(left), SizedOperand.Of(right, true, left), pad);
 
     /// <inheritdoc cref="CompareFig(string?,string?,bool,char)"/>
     /// <remarks>The NON-native collating-sequence overload (an <c>ALPHABET</c> literal phrase or a LOCALE-based
@@ -361,22 +268,19 @@ public static class CobolString
         figIsLeft ? collation.Compare(FigToWidth(left ?? "", (right ?? "").Length), right)
                   : collation.Compare(left, FigToWidth(right ?? "", (left ?? "").Length));
 
-    /// <summary>The ONE detail text for the §2023:14.7.8 rule 2 raise — both THROUGH carriers (native here,
+    /// <summary>The ONE detail text for the §2023:14.7.8 GR2 raise — both THROUGH carriers (native here,
     /// non-native on <see cref="CobolCollation"/>) describe the same condition, so they do not describe it
     /// twice.</summary>
     internal const string InvertedRange =
-        "the THROUGH range's starting value collates after its ending value — the range is empty (ISO §2023:14.7.8 rule 2)";
+        "the THROUGH range's starting value collates after its ending value — the range is empty (ISO §2023:14.7.8 GR2)";
 
     /// <summary>Membership of <paramref name="read"/> in the alphanumeric/national THROUGH range
     /// [<paramref name="lo"/>, <paramref name="hi"/>] under the effective collating sequence (ISO §2023:14.7.8; a level-88
     /// VALUE THRU or an EVALUATE WHEN range). When <paramref name="lo"/> collates AFTER <paramref name="hi"/> (rule 2)
     /// the nonfatal EC-RANGE-INVALID is set and the range is treated as EMPTY (returns false); otherwise the inclusive
     /// bound test. The "empty range" behaviour was already emergent from the inclusive test — this adds only the EC.</summary>
-    public static bool ThruMember(string? read, string? lo, string? hi, char pad = ' ')
-    {
-        if (Compare(lo, hi, pad) > 0) { ExceptionState.RangeInvalidError(InvertedRange); return false; }
-        return Compare(read, lo, pad) >= 0 && Compare(read, hi, pad) <= 0;
-    }
+    public static bool ThruMember(string? read, string? lo, string? hi, char pad = ' ') =>
+        ThruMember(SizedOperand.Value(read), SizedOperand.Value(lo), SizedOperand.Value(hi), pad);
 
     /// <inheritdoc cref="ThruMember(string?,string?,string?,char)"/>
     public static bool ThruMember(string? read, string? lo, string? hi, CobolCollation collation) =>
@@ -387,8 +291,8 @@ public static class CobolString
     /// <see cref="CompareFig(string?,string?,bool,char)"/> stands to <see cref="Compare(string?,string?,char)"/>.
     /// <para>ISO §2023:8.3.3.6.4 GR2 sizes a figurative to "the associated data item", and in a range test that item is
     /// the one being tested for membership — <paramref name="read"/> — for BOTH ends, because both ends are
-    /// compared against it (§2023:14.9.13.4 GR4 a) 5.: "selection-subject &gt;= left-part AND selection-subject &lt;=
-    /// right-part"). The sizing runs BEFORE the §2023:14.7.8 rule 2 inversion test, so <c>LOW-VALUE THRU HIGH-VALUE</c>
+    /// compared against it (§2023:14.9.13.4 GR4a.5): "selection-subject &gt;= left-part AND selection-subject &lt;=
+    /// right-part"). The sizing runs BEFORE the §2023:14.7.8 GR2 inversion test, so <c>LOW-VALUE THRU HIGH-VALUE</c>
     /// is weighed at the tested item's own width rather than one character against one character.</para>
     /// <para>⛔ IT LIVES HERE, NOT IN THE EMITTER (kb/Work PB401). The generated form would otherwise have to
     /// spell <c>FigToWidth(seed, (read).Length)</c> and evaluate <paramref name="read"/> a second time, and GR2's
@@ -406,18 +310,67 @@ public static class CobolString
     /// an <c>ALL literal-1</c>) rather than a value of its own.</param>
     /// <param name="hiFig">The same question for <paramref name="hi"/>.</param>
     public static bool ThruMemberFig(string? read, string? lo, string? hi, bool loFig, bool hiFig, char pad = ' ') =>
-        ThruMember(read, SizedFig(lo, loFig, read), SizedFig(hi, hiFig, read), pad);
+        ThruMember(SizedOperand.Value(read), SizedOperand.Of(lo, loFig, read), SizedOperand.Of(hi, hiFig, read), pad);
 
     /// <inheritdoc cref="ThruMemberFig(string?,string?,string?,bool,bool,char)"/>
     /// <remarks>The NON-native collating-sequence overload (an <c>ALPHABET</c> literal phrase or a LOCALE-based
     /// sequence): GR2 materializes the figurative FIRST, exactly as <see cref="CompareFig(string?,string?,bool,CobolCollation)"/>
-    /// does, and §2023:14.7.8 rule 2's sequence then orders the sized operands.</remarks>
+    /// does, and §2023:14.7.8 GR2's sequence then orders the sized operands.</remarks>
     public static bool ThruMemberFig(string? read, string? lo, string? hi, bool loFig, bool hiFig,
         CobolCollation collation) =>
         collation.ThruMember(read, SizedFig(lo, loFig, read), SizedFig(hi, hiFig, read));
 
     /// <summary>ISO §2023:8.3.3.6.4 GR2's materialization, applied only where the operand IS a figurative seed — the
-    /// ONE place the range carrier's two overloads ask it.</summary>
+    /// non-native range carrier asks it (a collating sequence weighs the sized string).</summary>
     private static string? SizedFig(string? seed, bool isFig, string? associated) =>
         isFig ? FigToWidth(seed ?? "", (associated ?? "").Length) : seed;
+
+    /// <summary>The ONE native THROUGH test (§2023:14.7.8 GR2, then the inclusive bound test) over three
+    /// <see cref="SizedOperand"/> views — the plain and the figurative-aware carriers both walk it.</summary>
+    private static bool ThruMember(in SizedOperand read, in SizedOperand lo, in SizedOperand hi, char pad)
+    {
+        if (Compare(lo, hi, pad) > 0) { ExceptionState.RangeInvalidError(InvertedRange); return false; }
+        return Compare(read, lo, pad) >= 0 && Compare(read, hi, pad) <= 0;
+    }
+
+    /// <summary>The ONE native comparison (§2023:8.8.4.2.7) over two <see cref="SizedOperand"/> views — the shorter extended on the
+    /// right with <paramref name="pad"/>, exactly as <see cref="Compare(string?,string?,char)"/> compares two strings.</summary>
+    private static int Compare(in SizedOperand left, in SizedOperand right, char pad)
+    {
+        int n = Math.Max(left.Length, right.Length);
+        for (int i = 0; i < n; i++)
+        {
+            char a = i < left.Length ? left[i] : pad;
+            char b = i < right.Length ? right[i] : pad;
+            if (a != b) return a < b ? -1 : 1;
+        }
+        return 0;
+    }
+
+    /// <summary>⛔ THE NON-MATERIALIZING READER OF §2023:8.3.3.6.4 GR2 (kb/Work PB2649): an operand of a native comparison,
+    /// either a value as it is or a figurative SEED sized against its associated operand without building the sized
+    /// string. The sized figurative has <c>max(width, 1)</c> positions and its character at i is <c>seed[i % seed.Length]</c>
+    /// (a space for an empty seed) — exactly the characters <see cref="FigToWidth"/> returns, which stays the one
+    /// materializing form (the compile-time fold and the collating-sequence arms read it).</summary>
+    private readonly ref struct SizedOperand
+    {
+        private readonly string _text;
+        private readonly bool _fig;
+
+        private SizedOperand(string text, bool fig, int length) { _text = text; _fig = fig; Length = length; }
+
+        /// <summary><paramref name="text"/> as it is (a null reads as empty).</summary>
+        public static SizedOperand Value(string? text) => new(text ?? "", false, (text ?? "").Length);
+
+        /// <summary><paramref name="text"/> as it is, or (when <paramref name="isFig"/>) the figurative seed it holds sized
+        /// to <paramref name="associated"/>'s character positions — GR2's "equal either to 1 or to … whichever is greater".</summary>
+        public static SizedOperand Of(string? text, bool isFig, string? associated) =>
+            isFig ? new(text ?? "", true, Math.Max((associated ?? "").Length, 1)) : Value(text);
+
+        /// <summary>The operand's character positions.</summary>
+        public int Length { get; }
+
+        /// <summary>The character at <paramref name="i"/> (0 ≤ i &lt; <see cref="Length"/>).</summary>
+        public char this[int i] => !_fig ? _text[i] : _text.Length == 0 ? ' ' : _text[i % _text.Length];
+    }
 }

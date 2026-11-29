@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
 using Xunit;
 
@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The §2023:8.3.5 separator-context rules (kb/Work PB1394) and the §2023:8.3.3 content-repertoire rule of the prefixed literal
 /// formats (kb/Work PB1441), asked of source text lexed exactly as the front end lexes it. Every expectation is read off
-/// the rule it cites, never off the compiler: §2023:8.3.5 2) a comma or semicolon is a separator only when "immediately
+/// the rule it cites, never off the compiler: §2023:8.3.5 SR2 a comma or semicolon is a separator only when "immediately
 /// followed by a space"; 3) a period only "when followed by a space"; 5) "The opening delimiter shall be immediately
 /// preceded by a space, left parenthesis, or opening pseudo-text delimiter. The closing delimiter shall be immediately
 /// followed by one of the separators space, comma, semicolon, period, right parenthesis, or closing pseudo-text
@@ -28,14 +28,14 @@ public sealed class SeparatorRuleTests
     {
         var tokens = new CommonTokenStream(new CobolLexer(new AntlrInputStream(text)));
         tokens.Fill();
-        return [.. SeparatorRule.Violations(text, tokens.GetTokens()).Select(v => v.Descriptor.Code)];
+        return [.. SeparatorRule.Violations(text, tokens.GetTokens(), EditionInfo.Of(2023, false)).Select(v => v.Descriptor.Code)];
     }
 
     [Theory]
     // Rule 2 — the separator forms, and the numeric-literal comma the rule leaves to the numeric-literal rules.
     [InlineData("MOVE 1 TO N, M.\n")]
     [InlineData("MOVE 1 TO N; M.\n")]
-    [InlineData("MOVE 1,5 TO N.\n")]                  // DECIMAL-POINT IS COMMA's decimal point (§2023:12.3.7.4 GR14 a))
+    [InlineData("MOVE 1,5 TO N.\n")]                  // DECIMAL-POINT IS COMMA's decimal point (§2023:12.3.7.4 GR14a)
     [InlineData("MOVE ,5 TO N.\n")]
     [InlineData("MOVE A(1, 2) TO N.\n")]              // inside a subscript list (FNARG_SEPARATOR)
     [InlineData("MOVE 1 TO N,\n")]                    // an end of line is a space to the lexer
@@ -91,7 +91,7 @@ public sealed class SeparatorRuleTests
     {
         var tokens = new CommonTokenStream(new CobolLexer(new AntlrInputStream(text)));
         tokens.Fill();
-        var v = Assert.Single(SeparatorRule.Violations(text, tokens.GetTokens()));
+        var v = Assert.Single(SeparatorRule.Violations(text, tokens.GetTokens(), EditionInfo.Of(2023, false)));
         Assert.Contains(clause, v.Message);
         Assert.EndsWith(fix, v.Message);
     }
@@ -103,26 +103,26 @@ public sealed class SeparatorRuleTests
     {
         var tree = DirectiveExpressionFragment.ParseOperand(expression);
         Assert.NotNull(tree);
-        return [.. SeparatorRule.ArithmeticOperatorViolations(expression, tree).Select(v => v.Token.Text)];
+        return [.. SeparatorRule.ArithmeticOperatorViolations(expression, tree, EditionInfo.Of(2023, false)).Select(v => v.Token.Text)];
     }
 
     [Theory] // §2023:8.7.1: a space on each side of a binary operator; a unary one may touch a left parenthesis instead
     [InlineData("A + B")]
     [InlineData("A - B * C / D ** E")]
     [InlineData("(A + B) * (C - D)")]
-    [InlineData("A +\nB")]                    // a line end is a separator space (§2023:8.3.5 1))
+    [InlineData("A +\nB")]                    // a line end is a separator space (§2023:8.3.5 SR1)
     [InlineData("A\n+ B")]
     [InlineData("- A")]                       // unary: a space after it
     [InlineData("-(A)")]                      // unary beside a left parenthesis: no space required
     [InlineData("- (A)")]
     [InlineData("(- A)")]                     // a left parenthesis beside a unary operator: no space required
     [InlineData("(-(A))")]
-    [InlineData("A * -2")]                    // a sign abutting its digits is part of the literal (§2023:8.3.3.3.2 2)): no operator
+    [InlineData("A * -2")]                    // a sign abutting its digits is part of the literal (§2023:8.3.3.3.2 SR2): no operator
     [InlineData("A - -2")]
     [InlineData("-2")]
     [InlineData("+2.5 * 3")]
     [InlineData("A * -(B)")]
-    [InlineData("A +, B")]                    // a comma followed by a space is a separator, usable wherever the space is (§2023:8.3.5 2))
+    [InlineData("A +, B")]                    // a comma followed by a space is a separator, usable wherever the space is (§2023:8.3.5 SR2)
     public void SpacedArithmeticOperators_AreNotReported(string expression) => Assert.Empty(Spacing(expression));
 
     [Theory]
@@ -143,6 +143,30 @@ public sealed class SeparatorRuleTests
     public void UnspacedArithmeticOperator_IsReportedOnce(string expression, string op) =>
         Assert.Equal([op], Spacing(expression));
 
+    [Theory] // kb/Work PB5989: §1985:VI.6.2.2 has no parenthesis exception — every operator, a unary one included, needs a space on each
+             // side at COBOL-85; the exception is a 2002 addition (§2002:8.7.1), so 2002 and later accept the same text
+    [InlineData("-(A)", 1, "-")]
+    [InlineData("- (A)", 0, "")]
+    [InlineData("(- A)", 0, "")]                // D-85-OPERATOR-SPACING (docs/conformance/3/): the 1985 text writes (- argument-2)
+    [InlineData("( - A )", 0, "")]
+    [InlineData("A * -(B)", 1, "-")]
+    [InlineData("(-(A))", 1, "-")]
+    public void UnaryOperatorTouchingAParenthesis_IsRefusedAt85Only(string expression, int reportedAt85, string op)
+    {
+        var tree = DirectiveExpressionFragment.ParseOperand(expression);
+        Assert.NotNull(tree);
+        var at85 = SeparatorRule.ArithmeticOperatorViolations(expression, tree, EditionInfo.Of(85, false));
+        Assert.Equal(reportedAt85, at85.Count);
+        if (reportedAt85 == 1)
+        {
+            Assert.Equal(op, at85[0].Token.Text);
+            Assert.Contains("§1985:VI.6.2.2", at85[0].Message);
+            Assert.DoesNotContain("left parenthesis", at85[0].Message);
+        }
+        foreach (int year in new[] { 2002, 2014, 2023 })
+            Assert.Empty(SeparatorRule.ArithmeticOperatorViolations(expression, tree, EditionInfo.Of(year, false)));
+    }
+
     [Fact] // every offending operator is reported, in source order
     public void EveryUnspacedOperator_IsReported_InSourceOrder() => Assert.Equal(["*", "+", "-"], Spacing("A*B + C +D - E -F"));
 
@@ -154,14 +178,14 @@ public sealed class SeparatorRuleTests
     public void ArithmeticOperatorSpacing_NamesTheClauseTheKindAndTheSide(string expression, string what, string fix)
     {
         var tree = DirectiveExpressionFragment.ParseOperand(expression);
-        var v = Assert.Single(SeparatorRule.ArithmeticOperatorViolations(expression, tree!));
+        var v = Assert.Single(SeparatorRule.ArithmeticOperatorViolations(expression, tree!, EditionInfo.Of(2023, false)));
         Assert.Equal("COBOL2993", v.Descriptor.Code);
         Assert.Contains("§2023:8.7.1", v.Message);
         Assert.Contains(what, v.Message);
         Assert.EndsWith(fix, v.Message);
     }
 
-    [Theory] // §2023:8.3.3.3.2 3): a comma that begins a literal after an operator character is the decimal point, never a missing
+    [Theory] // §2023:8.3.3.3.2 SR3: a comma that begins a literal after an operator character is the decimal point, never a missing
              // separator — the operator's own §2023:8.7.1 violation is the one reported (kb/Work PB2017)
     [InlineData("COMPUTE X = 1 *,1.\n")]
     [InlineData("COMPUTE X = 1 /,1.\n")]

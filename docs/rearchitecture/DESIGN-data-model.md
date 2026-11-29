@@ -14,7 +14,7 @@
 > are cross-referenced but owned elsewhere.
 > **Upholds the hard invariants:** typed-native data only (byte[] confined to a genuine Tier-C / file boundary);
 > spec-first (ISO/IEC 1989:2023, cited by §); battery stays green every phase; singular pattern; no-god-class;
-> C# 14 / .NET 10; four-editions-in-one.
+> C# 15 / .NET 11; four-editions-in-one.
 
 ---
 
@@ -54,10 +54,10 @@ Consequences, all called out by the survey/critique:
    order-dependent on a bind-time side effect*. The data model has no single owning phase.
 2. **Reconciled by C# overload resolution.** Because the field type is undecided when the binder emits reference text,
    the runtime exposes *polymorphic overloads* so the SAME emitted string compiles either way:
-   `CobolTable.Occ(long, in NumProfile)` / `Occ(string, in NumProfile)` (`CobolTable.cs#Occ`); `CobolNum.StoreDisplay(…, long)` /
+   `CobolPosition<TUse>.Read(long, in NumProfile)` / `Read(string, in NumProfile)` (`CobolPosition.cs#Read`); `CobolNum.StoreDisplay(…, long)` /
    `(…, Int128)` / `(…, string)` (`CobolNum.cs:227,231,235`); `FormatDisplay(Int128,…)` / `(string,…)`
    (`CobolNum.cs:212,220`). Elegant, but it means a representation bug is **invisible until the generated C# hits
-   Roslyn** and picks the wrong overload. ⛔ **Or picks NONE**, which is how kb/Work PB201 landed: `PositionRead` emitted `CobolTable.Occ(<field>)` for every carrier, and a `double`, an unscaled `Int128`/`ulong`, a `ManagedPointer` or a group's `record struct` has no overload at all — CS1503 in the default lane, on legal source. The guard is now the carrier list `ReferenceResolver.{Numeric,NonNumeric}PositionCarriers`, held to the runtime methods' real overloads by `PositionCarrierOverloadDriftTests`.
+   Roslyn** and picks the wrong overload. ⛔ **Or picks NONE**, which is how kb/Work PB201 landed: `PositionRead` emitted the profile-less position read (then `CobolTable.Occ(<field>)`) for every carrier, and a `double`, an unscaled `Int128`/`ulong`, a `ManagedPointer` or a group's `record struct` has no overload at all — CS1503 in the default lane, on legal source. The guard is now the carrier list `ReferenceResolver.{Numeric,NonNumeric}PositionCarriers`, held to the runtime methods' real overloads by `PositionCarrierOverloadDriftTests`.
 3. **Recompute-on-read.** `IsCharacterImage` / `IsImageCapable` / `ImageWidth` / `StrongRoot` are recursive
    computed properties (`DataItem.cs:74-83,245-300`) re-walked at ~119 sites — each an O(subtree) walk, and each
    silently sensitive to whenever `StoreAsImage` last flipped.
@@ -105,7 +105,7 @@ New file `Binding/Model/StorageForm.cs`. A sealed abstract record with one case 
 **value classification** (no C# strings, no emit logic) — the emitter interprets it.
 
 ```csharp
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// The canonical storage representation of an elementary item or table element (DESIGN §3/§4/§14.4).
 /// Computed ONCE by StorageFormPass; init-only on DataItem. Closed set — a new representation is a new case,
@@ -150,7 +150,7 @@ public abstract record StorageForm
 **A dynamic-capacity table's ELEMENT is promoted by the same rule as any leaf (kb/Work PB1939, PB2004).**
 `DynamicTable(Element)` wraps the element's PROMOTED form: an elementary numeric table whose item a character channel
 writes, or that sits under a whole-group operand, is `DynamicTable(CharImage(Numeric))` — a `CobolDynTable<string>`
-— so an occurrence holds the spaces §2023:14.6.9.2 2) / §2023:14.6.9.4 leave in it and the negative zero §2023:14.9.22.4 GR4 d)
+— so an occurrence holds the spaces §2023:14.6.9.2 GR2 / §2023:14.6.9.4 leave in it and the negative zero §2023:14.9.22.4 GR4d
 retains. `DataItem.StoreAsImage` asks the element form (a per-occurrence question, like `ElementType`), a
 `DynTablePlace` is a channel and a whole-group operand like any other place (`UsageCollectionPass`), and a group
 element's members are promoted through the ordinary whole-group recursion.
@@ -161,7 +161,8 @@ the largest integer the PREFIXED length field of its dynamic-length-structure-na
 maximum (`docs/CONFORMANCE.md` §7 DOC-A.1-62) — computed by the ONE producer `CobolDynString.MaxSizeOf` and carried
 as `DataItem.DynMaxSize` to every store, SET SIZE and argument adapter. The structure the DYNAMIC LENGTH clause names
 is a SPECIAL-NAMES declaration (§2023:12.3.7.2 dynamic-length-structure-clause; kb/Work PB829), bound into
-`ConfigurationSlice.DynamicLengthStructures` (inherited by contained source elements, §2023:8.4.6.1) as a
+the symbol table's dynamic-length-structure-names (`SymbolTable.Configuration.cs`; inherited by contained source elements,
+§2023:8.4.6.1) as a
 `Model/DynamicLengthStructure` and linked from the item as `DataItem.DynStructure`: it decides the PREFIXED candidate
 (§2023:12.3.7.4 GR18 — SHORT PREFIXED 65535, SIGNED SHORT PREFIXED 32767, the 32-bit fields past the implementor
 maximum), §2023:13.18.19.3 SR4's bound on the LIMIT phrase, and — as part of the DYNAMIC LENGTH clause — §2023:8.5.3.1's
@@ -181,6 +182,71 @@ The old boolean triad is replaced by pure functions on the item's form (or cache
 - `DataItem.ImageWidth` → owned by `RecordLayout` (§2.6), reads `Storage.ImageWidth`
 - `DataItem.StoreAsImage` → **deleted**; the equivalent query is `Storage is CharImage { Category: not Alphanumeric }`
   where a call site truly needs "numeric leaf stored as image" (there are ~5 such sites; the rest just needed the type).
+
+#### 2.1.1 The sign of a zero result before 2014: the sending operand's sign, held by the image (kb/Work PB5852)
+
+**The rule, by each edition's own text.** §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 say the same sentence: "When a
+signed numeric item is the receiving item, the sign of the sending operand is placed in the receiving item." It names the
+OPERAND, so `MOVE -100 TO S99` stores a NEGATIVE zero (`-00` under SIGN LEADING SEPARATE, `00-` trailing, the negative
+over-punch of a plain `S99`): the digits truncate, the sign does not. §2014:14.9.24.3 GR6d.2.a and §2023:14.9.25.4 GR6d.2.a
+say instead that "the sign of the numeric value shall be represented in the receiving operand", and the value after
+alignment and truncation is zero, which has no negative form (D-EDIT-SIGN-ZERO). The boundary is therefore 2014, and it is
+one `DialectBehavior` row (`MoveSignIsTheValuesSign`, VCR Table 7 row 7.85): from 2014 nothing here applies and nothing
+here is emitted.
+
+**What can hold it.** A native carrier holds a VALUE and a value has no negative zero; an image carrier
+(`CharImage(Numeric)`, §2.1) holds the item's characters, a negative zero among them, exactly as it already holds the sign
+INSPECT retains over a zero magnitude (§2023:14.9.22.4 GR4d. So the arm needs no new carrier, no sign flag beside a native
+field and no byte substrate: it is (A) a store that writes the sender's sign into an image, and (B) the existing promotion
+for the receivers that can be handed a negative zero.
+
+**The sign holders.** Only a signed item of the ZONED byte form (USAGE DISPLAY, and NATIONAL from 2002) gets the arm: its
+sign is a character apart from its digits. A BINARY item's two's complement has no negative zero, and a PACKED-DECIMAL
+item's sign nibble is the implementor's representation of the value's sign (§1985:VI.5.14.4 GR9 leaves the item's
+representation "including the representation of any algebraic sign" to the implementor), documented as the value's sign, so neither is a sign holder and neither changes
+form. A numeric-edited receiver is not "a signed numeric item"; its editing sign follows the stored value at every edition
+(D-EDIT-SIGN-ZERO).
+
+**(A) The store.** Every statement whose 1985 text stores "according to the rules for the MOVE statement" reaches the ONE
+numeric arm of `MoveEmitter.ConvertSource` (the explicit MOVE and MOVE CORRESPONDING; INITIALIZE's REPLACING moves,
+§1985:VI.6.17.4 GR2b; READ and RETURN INTO, §1985:VII.4.4.4 GR8b; WRITE, REWRITE and RELEASE FROM, §1985:VII.4.7.4 GR3a; the
+report writer's SOURCE and SUM moves into a printable item, §1985:XIII.3.18.3 SR2 and §1985:XIII.3.19.4 GR4). At 1985 and 2002, when the receiver is a sign holder that is
+image-carried and the sender may be negative, the image is written by `CobolNum.FormatImageSendersSign(stored, negative,
+profile)`: the truncated value's own image, except that a zero value takes the SENDER's sign. The sender's sign is read
+ONCE: a literal's at compile time; an image-carried zoned sender's from its characters (`CobolNum.ImageIsNegative`, so a
+negative zero moved on stays negative); every other sender's from its value, captured as the store reads it. A
+statement whose text does not send its store through the MOVE rules is unchanged: the arithmetic statements store a value
+("this value is stored as the new value", §1985:VI.6.8.4 GR2; truncation "relative to the size provided for the resultant
+identifier", §1985:VI.6.4.1), so a zero result is positive; ACCEPT's and UNSTRING's alphanumeric senders are unsigned
+("If the sending operand is unsigned, a positive sign is generated"); SET stores an occurrence number.
+
+**(B) The computed set.** `StorageFormPass` arm (7) promotes, at 1985 and 2002 only, the native sign holders that can be
+handed a negative zero: the receivers of a numeric store (`DataBindState.NumericStores`, collected by
+`UsageCollectionPass` from every `BoundMove` and INITIALIZE store) whose sender may be negative and EITHER can lose all its
+non-zero digits in the store (a digit position of the sender's picture, or of a literal's non-zero digits, lies outside the
+receiver's digit window: high-order or low-order truncation) OR can itself hold a negative zero (a sign holder that is
+image-carried, which a promoted receiver is, and which a READ, a group move or INSPECT can also leave negative over a zero
+magnitude). The second clause is the closure: a promotion can make another store's sender a holder, so the arm runs to a
+fixed point, re-classifying after each round. A function-identifier sender, and a numeric-edited sender whose mask holds a
+sign (its de-edited value "which may be signed", §1985:VI.6.19.4 GR4b), may truncate to zero (their digit positions are not a
+numeric picture's). A compiler temporary (the implementor's `temp` of GR2, a function value held for several receivers) is no receiving item the program declares and its consumers read its value, so it is never in the set. Everything outside the set keeps its native carrier, because no store can give it a negative zero: its sender is
+non-negative, or every digit the sender can have lands in the receiver and the sender cannot hold a negative zero, so the
+stored value is zero only when the sender's value is zero, whose sign is positive at every edition. At 2014 and 2023 the set
+is empty by construction (`SendersSignStore.Applies`).
+
+**What follows without code of its own.** DISPLAY shows an image item's characters, so it shows `-00`. A negative zero's
+VALUE is zero: it compares equal to zero (§1985:VI.6.3.1.1.1, "Zero is considered a unique value regardless of the sign"),
+the sign condition calls it ZERO and not NEGATIVE (§1985:VI.6.3.1.5), and arithmetic reads it as zero. A group that
+contains it moves and is written as characters, so the record keeps the negative zero and READ restores it. A
+literal is its value, "the algebraic quantity represented by the characters in the numeric literal" (§1985:IV.4.2.2.2.2
+GR4), and the value zero has no sign to place, while a data item holds a stored sign: so `MOVE -0` and `VALUE -0` store a
+positive zero at 1985 too, as the normalized literal already does (kb/Work PB2508).
+
+**The sender is read once.** §1985:VI.6.19.4 GR2 evaluates a subscript, reference modifier or function-identifier of the
+sender "only once", so the store captures its one read of the sender and asks both the sign and the value of the capture:
+an image sender's image (its value decoded by the one windowed reader), any other sender's rendered value. At 1985 no read
+can have a side effect, since a subscript is "an integer, a data-name optionally followed by an integer with the operator
++ or -" or an index-name likewise (§1985:III.2), but the 2002 arm admits arithmetic expressions there.
 
 ### 2.2 The canonical `Place` lvalue model
 
@@ -247,6 +313,10 @@ build; there was a predicate that stopped short.
 
 - Tier classification produces `StorageForm` for each member: Tier-A view → the canonical's form; Tier-B view →
   `TierBWindow`; Tier-D → a rejection diagnostic (no form emitted).
+- **The Tier-A view rule has one home** (kb/Work PB6141): `DataItem.AliasCanonical` (the canonical a Tier-A view
+  forwards to, else null), `DataItem.IsAliasView`, and for the canonical's side `DataItem.IsPlainMember` (no class,
+  or a Tier-A canonical: reached as a typed member by its own name). The binder, the model and the emitter ask these;
+  no other compiler file names `RedefinesTier.Alias` (`AliasViewRuleDriftTests`).
 - **Tier A means ONE FIELD SERVES EVERY MEMBER, so the members must agree on the UNIT** (kb/Work PB203). The arm
   compared CLR carrier type and `ImageWidth`, and neither says what the field HOLDS: a `USAGE BIT` leaf's carrier
   is its PICTURE 1(n) boolean positions while its `ImageWidth` is the `ceil(n/8)` bytes it occupies, so
@@ -260,15 +330,37 @@ build; there was a predicate that stopped short.
   resolver, the INITIALIZE cursor and the MOVE CORRESPONDING cursor — is built by the ONE factory
   `RedefViewPlace.For`; those three each had their own copy of the offset law, which is how the bit unit came to
   be missing from all three at once. Full derivation in `docs/DATA_MODEL_DESIGN.md` D19.
+- **A class under a group VALUE is seeded from the group's AREA, whatever tier it is and wherever it is rooted**
+  (kb/Work PB5851; §2023:13.18.63.4 GR5, §1985:VI.5.15.6 GR3). The area of a group VALUE governs every physical field
+  below it: a class rooted AT the VALUE group is seeded by the image lane from the group's own area
+  (`ImageInitializer.ImageInitOf` → `GroupValueSlicer.AreaOf`), and a class rooted at a MEMBER takes the slice of the
+  area over that member from the ONE positional walk (`FieldInitializer.ComposedInit` → `SliceInit`/`SliceBitInit` →
+  `MemberFromSlice`): a Tier-A canonical's typed field decodes its slice like any typed member, a Tier-B canonical's
+  backing is seeded from it by `ImageInitializer.BackingSeedOver`, and every redefiner takes no slice (it overlays
+  its target's positions, §2023:13.18.44.4 GR1). The walk is TOTAL when an area exists — a member it cannot place
+  is an internal error naming it, never the member's own default — because the earlier gate ("distribute only a
+  subtree with no shared-storage member") sent every other subtree to the member-wise default and lost the whole
+  VALUE to one REDEFINES pair anywhere under the group. A NATIONAL group's area is stored in a byte-addressed
+  backing as two bytes per position (`ImageInitializer.AreaImageOf`, D-N1), as its leaves' are.
+  `GroupValueAreaStorageFormDriftTests` plants a group VALUE over each storage form (typed members, each stored
+  tier rooted at a member in each unit, rooted at the group, a level down, a table, LOCAL-STORAGE) and asks the
+  binder that each case builds the class it names.
 - `RedefinesClass.Tier`/`.Width` become **init-only**, set once by `RedefinesClassifier` (§2.5) — no set-then-overwrite.
 - **Tier-C decision — AS BUILT (Step D, LANDED):** there is no Tier C. A genuine mixed-USAGE REDEFINES pun is
   ADMITTED as Tier B, and `ComputeTier`'s remaining reason arms carry only the boundaries that survive — the
-  2-byte national overlay (D-N1/D-N2) and the dynamic-table reject (§2023:13.18.44 SR5). `RedefinesTier.ByteCanonical`
+  2-byte national overlay (D-N1/D-N2) and the dynamic-table reject (§2023:13.18.44.3 SR5). `RedefinesTier.ByteCanonical`
   and `StorageForm.TierCWindow` are deleted outright rather than left quarantined, since a name nothing can
   return is a name the next reader has to re-derive. There is **no** `RedefinesClassifier` type; classification
   lives in `ClassifyRedefinesClassesPass` + `ComputeTier`, applied through the ONE
   `RedefinesClass.Classify` mutator, with the reason threaded to references by `ExpressionBinder.RefFailure`.
   The de-facto loud backstop is `PlaceBuilder.PlaceForItem` returning null → the caller fails loud.
+  - **One area per overlay nest (kb/Work PB5729).** `ClassifyRedefinesClassesPass.Run` dissolves a class whose ANCHOR lies
+    inside another class's subtree into the outer class. The ancestor test is `DataItem.RedefinesTarget` (any redefiner: a
+    written clause OR the file section's implicit redefinition of a second or later level-01 record), never the clause-text
+    field `RedefinesTargetName`: a `05 H REDEFINES A` under the SECOND record of a multi-record FD is nested in the
+    record-area class, and tested by the clause text it kept its own class while `AssignClassBitOffsets` also made `A` a
+    non-canonical view of the record-area class, so `StorageFormPass.Classify` forwarded `A` to itself (stack overflow, or
+    CS0103 for a numeric `A`).
   - **What P11 Step C consolidated** is the SEPARATE *classless* mixed-usage-GROUP image island — a plain group
     (not a REDEFINES pun) whose leaves are not uniformly character-imageable (a float/COMP-5/INDEX/BINARY-* leaf
     under `DataItem.IsImageCapable`, or a COMP/binary leaf under the stricter `DataItem.IsCharacterImage`) has no
@@ -293,7 +385,7 @@ build; there was a predicate that stopped short.
   `v59_byte_image` golden). The spec derivation is one-directional: §2023:13.18.44.4 GR1 associates storage AT THE
   BIT ("the number of bits required by the data item"), GR2 grants EVERY entry's name unconditioned reference
   to that storage, §2023:13.18.60.4 GR2 makes representation a function of THE USAGE CLAUSE alone, §2023:13.18.44 and
-  Annex A.2 contain NO undefined-result escape, and §2023:14.6.13.2 r2 (EC-DATA-INCOMPATIBLE) presupposes the
+  Annex A.2 contain NO undefined-result escape, and §2023:14.6.13.2 GR2 (EC-DATA-INCOMPATIBLE) presupposes the
   alias wrote the item's REAL storage — so one representation per item, REDEFINES views included, exactly
   what CONFORMANCE items 205/207/208/211 already promise. **Step D is therefore a WIDENING + LANE
   COMPLETION, in this order:**
@@ -441,7 +533,7 @@ equivalence is therefore no longer deferred — it is what the walk decides.
 implicit move — `… FROM`, `… INTO`), §2023:8.8.4.2.3 SR1 (`CheckRelationalOperands`, the ONE relation chokepoint) and
 §2023:8.8.4.2.12 (`RelationPair.Classify` → `StrongGroupComparison`, which pairs the two operands' elementary items by
 POSITION — the same correspondence this predicate proves — and compares them element by element), and the activation boundary's one sentence written three times — §2023:14.8.2.2 (arguments), §2023:14.8.3.2
-(returning items), §2023:9.3.8.2.3 rule 7 (interface conformance) — for an activation in
+(returning items), §2023:9.3.8.2.3 GR7 (interface conformance) — for an activation in
 `ActivationRelations.StrongTypeViolation` over the descriptions' `StrongType` identity (the §2023:8.5.3.1 key,
 `StrongTypeModel.TypeIdentityKey`), asked in BOTH modes because §2023:14.8.2.2's sentence qualifies neither (kb/Work
 PB3101), and in pair mode in `ActivationRelations.SignatureDifference`'s strong arm, reached from `OoConformance.SignatureDifference` (override and
@@ -525,7 +617,7 @@ literal — leftmost position and length, as ADDRESS OF and every 2002 / 2014 ru
 2023 CALL / INVOKE / function do — is the one `BitAlignmentRule.For` table, kb/Work PB5640). A reference-modified identifier-1 is legal (SR4 a) names it): the
 resolver admits it through the same `ReadScreenedRefMod` as an ordinary reference, and the address is that of its
 leftmost position (`BoundAddressOf.RefMod`, emitted through `CobolString.RefModStartOffset`, the same range test as
-a read). The size that range test measures is identifier-1's CURRENT one (§2023:8.4.3.3.4 5)): for a group holding an OCCURS
+a read). The size that range test measures is identifier-1's CURRENT one (§2023:8.4.3.3.4 GR5): for a group holding an OCCURS
 DEPENDING ON table that is the run-time extent §2023:13.18.38.4 GR8 gives it, carried as `AddressRefMod.CurrentExtent` (the
 `OdoGroupPlace` the resolver built) and rendered by `PlaceRenderer.CurrentPositionsExpr`, whose three arms are the channels
 `SendingGroupValue` reads (kb/Work PB1969), so the address and a read of the same reference cannot disagree. A reference
@@ -585,7 +677,7 @@ initializer. That inverts the standard's default: a clause absent from a list is
 omission, with no diagnostic and no site at which it can be read. `DataItem.GroupUsage` — the one field that
 makes an item a bit or national group — was in NEITHER, so `01 R TYPE T` over a `GROUP-USAGE NATIONAL` template
 bound as an ordinary alphanumeric group: wrong class, wrong category, `FUNCTION LENGTH` in alphanumeric instead
-of national positions (§2023:15.50.4 r2 vs r3), and — because §2023:13.16.4 GR1/GR2 imply the clause for every
+of national positions (§2023:15.50.4 RV2 vs r3), and — because §2023:13.16.4 GR1/GR2 imply the clause for every
 SUBORDINATE group — a false antecedent that silently re-categorized the whole subtree. SYNCHRONIZED (§2023:13.18.55),
 ALIGNED (§2023:13.18.1), ANY LENGTH (§2023:13.18.2) and DYNAMIC LENGTH (§2023:13.18.19) were lost the same way.
 
@@ -633,8 +725,8 @@ two-receiver MOVE of a national-group table element gives each receiver what the
 New `Binding/Model/RecordLayout.cs`: the single owner of character offset/width geometry over the record tree, reading
 `StorageForm.ImageWidth`. Exposes `ImageWidth(item)`, `PhysicalWidth(group)` (tier-aware), `OffsetOf(leaf)`,
 and the two key-operand rules — `KeyIndexOfKeyItem(...)` (ISO §2023:12.4.5.12.4 GR4's identical-byte-position
-correspondence, which answers §2023:14.9.30.3 SR11 and §2023:14.9.41.3 SR6 a)) and `GenericKeyIndex(...)`
-(§2023:14.9.41.3 SR6 b)'s three conditions), plus `IsSubjectToOccurs(item)`, the one predicate for the
+correspondence, which answers §2023:14.9.30.3 SR11 and §2023:14.9.41.3 SR6a) and `GenericKeyIndex(...)`
+(§2023:14.9.41.3 SR6b's three conditions), plus `IsSubjectToOccurs(item)`, the one predicate for the
 "shall not be subject to any OCCURS clauses" rules. Those two rules were ONE method until kb/Work PB354:
 the conflation is what kept SR6 b) 2.'s class/category/usage condition unwritable (it has no meaning for
 READ) and let SR11 accept a short item where the rule names the key itself.
@@ -682,13 +774,15 @@ usage — its own clause, else the nearest enclosing one (a `GROUP-USAGE` clause
    profile DOWN to each picture-less leaf and clears it from the header. **Derived from the fact, never from a
    list of shapes** — the previous shed tested four reference-identity/category patterns and the leaf application
    a disjoint three-member usage set, and every usage in neither fell through in SILENCE.
-2. **the leaf's representation** — `ApplyEffectiveUsage`, which is also the ONE site the §2023:13.18.49.3 GR3 SAME-AS
+2. **the leaf's representation** — `ApplyEffectiveUsage`, which is also the ONE site the §2023:13.18.49.4 GR3 SAME-AS
    ancestor transform calls (it carried its own copy of the same three-member list).
 3. **the screens** — `PictureAnalyzer.ScreenUsageAgainstPicture` (§2023:13.18.60.3 SR3 / SR5 / SR12 / SR20), extracted
    from `Analyze` so the written-clause path and the inherited path run the SAME code, plus §2023:13.16.3 SR8's
    prohibition over the ONE set `UsageFamilies.IsPictureless` and §2023:13.18.60.3 SR2's equality check
    (`COBOL1927`, against the nearest enclosing WRITTEN clause, comparing resolved `Usage` members so SR6's
-   COMP/COMPUTATIONAL abbreviation and this implementation's BINARY identification are already folded).
+   COMP/COMPUTATIONAL abbreviation and this implementation's BINARY identification are already folded). The fold of
+   COMPUTATIONAL into BINARY for SR2's "same usage" is the register's determination, at every edition
+   (`docs/conformance/7/DOC-A.1-208.md`: one manner of representation is one usage; `§1985:VI.5.14.3 SR2`; kb/Work PB5849).
 4. **the clause's PHRASES** — `ApplyEffectiveNoSign`, the §2023:13.18.60.2 `PACKED-DECIMAL [ WITH NO SIGN ]` phrase.
    ⛔ **A phrase is part of the USAGE clause, not a clause of its own**, so GR1 hands it down with the word and
    the SAME site adjudicates both spellings: §2023:13.18.40.3 SR31's `'S'` prohibition (`COBOL1566`) and
@@ -789,7 +883,7 @@ clause goes through.** `PictureAnalyzer.Analyze` is called with the entry's OWN 
 that moment the item is indistinguishable from one whose source wrote `PICTURE X(n)`. §2023:13.18.60.4 GR1
 inheritance, the §2023:13.18.60.3 SR3/SR5/SR12/SR20 screens, SIGN inheritance, the VALUE initializer and the emitter
 all reach it through their existing single sites, each firing ONCE. The standard licenses this reading directly:
-§2023:13.18.60.3 SR13 a) and SR20 are both written over the "explicit or **implicit** picture character-string".
+§2023:13.18.60.3 SR13a and SR20 are both written over the "explicit or **implicit** picture character-string".
 
 **The two derivations it owns, and where they come from.**
 

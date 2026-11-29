@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// undone before END-PERFORM exactly as a <c>&gt;&gt;DEFINE</c> there is (<see cref="ExceptionPerformDefineScopeTests"/>).
 /// <para><b>The decision these tests pin</b> (a reference format is a PER-LINE property, §2023:6.5, so the op is a boundary
 /// between physical lines): the POP restores the format BEFORE the physical line that holds END-PERFORM, so that line is
-/// itself read in the restored format — the phrase is text FOLLOWING the POP, and §2023:7.3.24.3 1) makes a format govern "the
+/// itself read in the restored format — the phrase is text FOLLOWING the POP, and §2023:7.3.24.3 GR1 makes a format govern "the
 /// source text … following" the directive. The PUSH takes effect after the line that ends imperative-statement-1.</para>
 /// </summary>
 public sealed class ExceptionPerformSourceFormatScopeTests
@@ -173,7 +173,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.Contains("\"FIXED-AFTER\"", tree.GetText(), StringComparison.Ordinal);
     }
 
-    /// <summary>The same program under <c>--source-format auto</c>, the mode the corpus runner compiles in: the detector sees
+    /// <summary>The same program under <c>--source-format auto</c>, the detector's own case (no harness compiles in it, kb/Work PB1757): the detector sees
     /// the leading comment indicator, classifies the file FIXED, and the implicit POP restores that detected format (a file
     /// the detector reads as free form restores FREE, which is the format it is in).</summary>
     [Fact]
@@ -262,7 +262,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             "       >>SOURCE FORMAT IS FREE",
             "DISPLAY \"B\"",
             "000100     DISPLAY \"D\".", "");
-        var withOps = ReferenceFormatProcessor.NormalizeToFreeFormMapped(source, null, "t.cob",
+        var withOps = LogicalLineConverter.NormalizeToFreeFormMapped(source, null, "t.cob",
             initialFixed: true, out var formats,
             implicitOps: [new(1, DirectiveStackKind.Push, null), new(4, DirectiveStackKind.Pop, null)]);
         string[] lines = withOps.Text.Split('\n');
@@ -272,7 +272,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.True(formats.LibraryTextDefaultAt(4) == true);
 
         // …without the ops the same line is read in free form, sequence area and all — the unfixed behavior.
-        var without = ReferenceFormatProcessor.NormalizeToFreeFormMapped(source, null, "t.cob",
+        var without = LogicalLineConverter.NormalizeToFreeFormMapped(source, null, "t.cob",
             initialFixed: true, out _);
         Assert.Contains("000100", without.Text.Split('\n')[3], StringComparison.Ordinal);
     }
@@ -286,7 +286,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             "           DISPLAY \"A\".",
             "       >>SOURCE FORMAT IS FREE",
             "DISPLAY \"B\"", "");
-        var m = ReferenceFormatProcessor.NormalizeToFreeFormMapped(source, null, "t.cob",
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(source, null, "t.cob",
             initialFixed: true, out var formats,
             implicitOps: [new(3, DirectiveStackKind.Push, null), new(3, DirectiveStackKind.Pop, null)]);
         Assert.Equal("DISPLAY \"B\"", m.Text.Split('\n')[2].Trim());
@@ -304,8 +304,8 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         origins[14] = new LineOrigin(new SourceOrigin("lib.cpy", 3));   // resultant line 15 is library text
         var formats = new Dictionary<string, ReferenceFormatMap>
         {
-            ["main.cob"] = ReferenceFormatMap.Create(true, false, [], [7], []),
-            ["lib.cpy"] = ReferenceFormatMap.Create(true, false, [], [], []),
+            ["main.cob"] = ReferenceFormatMap.Create(true, false, [], [7], [], []),
+            ["lib.cpy"] = ReferenceFormatMap.Create(true, false, [], [], [], []),
         };
         DirectiveStackOp Push(int l) => new(l, DirectiveStackKind.Push, null);
         DirectiveStackOp Pop(int l) => new(l, DirectiveStackKind.Pop, null);
@@ -321,14 +321,14 @@ public sealed class ExceptionPerformSourceFormatScopeTests
 
     // ── fixture ───────────────────────────────────────────────────────────────────────────────────────────────
 
-    private static WiseOwl.Cobol.Frontend.Generated.CobolParserCore.CompilationUnitContext Parse(InitialReferenceFormat initial, string source, string? copyDir = null)
+    private static WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.CompilationUnitContext Parse(InitialReferenceFormat initial, string source, string? copyDir = null)
     {
         var (tree, errors) = TryParse(initial, source, copyDir);
         Assert.True(tree is not null, string.Join("\n", errors));
         return tree;
     }
 
-    private static (WiseOwl.Cobol.Frontend.Generated.CobolParserCore.CompilationUnitContext? Tree, IReadOnlyList<string> Errors) TryParse(
+    private static (WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.CompilationUnitContext? Tree, IReadOnlyList<string> Errors) TryParse(
         InitialReferenceFormat initial, string source, string? copyDir = null)
     {
         string dir = ScratchDirectory.Create("pb1066s_");

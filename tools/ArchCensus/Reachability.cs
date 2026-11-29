@@ -14,7 +14,8 @@ namespace WiseOwl.Cobol.Tools.ArchCensus;
 /// <list type="bullet">
 /// <item>a STATED exclusion rule (<see cref="Rules"/>) when something the reference query cannot see reaches it — a
 /// runtime dispatch, an implicit call, reflection, emitted program text, a synthesized record or enum member;</item>
-/// <item><c>test-only</c> when only a test project uses it;</item>
+/// <item><c>test-only</c> when only a test project uses it, unless it is a table's rows or size
+/// (<see cref="TableEnumeration"/>), which is <c>table-enumeration</c>;</item>
 /// <item><c>unreferenced</c> otherwise.</item>
 /// </list>
 /// Every <c>test-only</c> and <c>unreferenced</c> answer is CONFIRMED by an independent query
@@ -39,13 +40,17 @@ internal sealed class Reachability(LoadedSolution solution, TypeInventory invent
                                    + "System.Text.Json.Serialization, DynamicDependency, UnmanagedCallersOnly, xunit, "
                                    + "BenchmarkDotNet)",
         ["serialized"] = "a property of a type that reaches System.Text.Json serialization",
-        ["emitted-text"] = "a member of the emitted surface (the runtime generated programs call) whose name is written "
+        ["emitted-text"] = "a member of the emitted surface (the runtime generated programs call) whose name (a constructor: its type's) is written "
                            + "inside a string literal or interpolated text of a code-generating project",
         ["named-in-string"] = "a type whose full name is a string literal somewhere in the solution (found by name)",
         ["record-positional"] = "a positional record property: the synthesized Equals, GetHashCode, ToString and "
                                 + "Deconstruct read it",
         ["enum-member"] = "an enum member: its NAME is reachable through ToString, Parse and interpolation, which no "
                           + "reference query sees",
+        ["table-enumeration"] = "a member only tests use that exposes a data table's rows (a static read-only collection "
+                                + "field or property) or its size (a *Count getter that is the Count, Length or *Count of "
+                                + "its own type's member): the drift tests' observation surface over the table, which "
+                                + "keeps (DESIGN-architecture-review section 8.7, the test-only judgment, item (a))",
     };
 
     private static readonly string[] ReflectionAttributes =
@@ -107,7 +112,10 @@ internal sealed class Reachability(LoadedSolution solution, TypeInventory invent
                     return;
                 }
 
-                reach = found is Origin.Test ? "test-only" : "unreferenced";
+                // ⛔ A table's enumeration is judged only once a test is CONFIRMED its one user (kb/Work PB2744): a table
+                // nothing reads at all is dead, and stays unreferenced.
+                reach = found is not Origin.Test ? "unreferenced"
+                    : TableEnumeration.Is(p.Member) ? "table-enumeration" : "test-only";
             }
 
             (string file, int line, int lines) = Where(p.Member.DeclaringSyntaxReferences);
@@ -189,7 +197,7 @@ internal sealed class Reachability(LoadedSolution solution, TypeInventory invent
             return ("serialized", null);
         }
 
-        if (emittedSurface.Contains(type.Project.Compilation.AssemblyName ?? "") && index.EmittedIdentifiers.Contains(member.Name))
+        if (emittedSurface.Contains(type.Project.Compilation.AssemblyName ?? "") && index.EmittedIdentifiers.Contains(EmittedName(member)))
         {
             return ("emitted-text", null);
         }
@@ -207,6 +215,15 @@ internal sealed class Reachability(LoadedSolution solution, TypeInventory invent
 
         return (null, null);
     }
+
+    /// <summary>⛔ THE NAME EMITTED TEXT WRITES FOR <paramref name="member"/> (kb/Work PB2756): its own name, except a
+    /// constructor, whose metadata name is <c>.ctor</c> but which generated code reaches as <c>new TypeName(…)</c>, so the
+    /// identifier the text holds is the containing type's simple name. Before it every runtime type that only generated
+    /// code constructs (the whole Report Writer engine, <c>CobolArg</c>, <c>ExternalDescriptor</c>, <c>LinagePage</c>,
+    /// <c>CobolSort.Key</c>) had its constructors reported unreachable. <see cref="MemberIndex"/> keys its emitted map by
+    /// the same name.</summary>
+    internal static string EmittedName(ISymbol member) =>
+        member is IMethodSymbol { MethodKind: MethodKind.Constructor } ctor ? ctor.ContainingType.Name : member.Name;
 
     private string? TypeExclusion(CensusType type)
     {
@@ -330,9 +347,7 @@ internal sealed class Reachability(LoadedSolution solution, TypeInventory invent
 
     private Origin OriginOf(string projectName, SyntaxTree tree)
     {
-        // A use from a reader project is a test use; a use from an EXCLUDED project (the legacy engine, which no census
-        // project references and which references no census project) is never product use either, so it ranks
-        // with the tests rather than keeping a member alive.
+        // A use from a reader project is a test use: it ranks with the tests rather than keeping a member alive.
         LoadedProject? project = solution.Projects.FirstOrDefault(p => p.Name == projectName);
         if (project is null || !project.IsCensus)
         {

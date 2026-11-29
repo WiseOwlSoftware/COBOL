@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>⛔ A CHARACTER BECOMES A BYTE AT AN IN-MEMORY BYTE CHANNEL IN EXACTLY ONE PLACE, AND A CHARACTER WITH NO BYTE
 /// IMAGE IS NEVER SILENTLY TRUNCATED (kb/Work PB547). An alphanumeric item holds a UTF-16 code unit (docs/CONFORMANCE.md
-/// DOC-A.1-31, -33), one byte per position at every byte channel (DOC-A.1-209, ISO/IEC 1989:2023 §2023:8.1.2 1): the storage
+/// DOC-A.1-31, -33), one byte per position at every byte channel (DOC-A.1-209, ISO/IEC 1989:2023 §2023:8.1.2 GR1: the storage
 /// image a REDEFINES view reads (§2023:13.18.44.4 GR1: one storage area) must give every character the same number of bytes,
 /// so a character above U+00FF other than HIGH-VALUE reads as <c>?</c> (0x3F) and sets EC-DATA-CONVERSION (DOC-A.1-46:
 /// "visible under checking, never silent"), the disposition decided for CONVERT's byte legs. Before PB547 the national,
@@ -46,7 +46,7 @@ public sealed class StorageImageByteTests
         {
             ExceptionState.Clear();
             ExceptionState.DataConversionChecking = true;
-            Assert.Equal(Units(0x3F41, 0x4243), CobolBits.NatReadWindow(EuroAbc, 0, 2));
+            Assert.Equal(Units(0x3F41, 0x4243), NationalImage.ReadWindow(EuroAbc, 0, 2));
             Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
             Assert.False(ExceptionState.LastFatal);   // Table 13: EC-DATA-CONVERSION is nonfatal
         });
@@ -61,7 +61,7 @@ public sealed class StorageImageByteTests
         {
             ExceptionState.Clear();
             ExceptionState.DataConversionChecking = false;
-            Assert.Equal(Units(0x3F41, 0x4243), CobolBits.NatReadWindow(EuroAbc, 0, 2));
+            Assert.Equal(Units(0x3F41, 0x4243), NationalImage.ReadWindow(EuroAbc, 0, 2));
             Assert.Null(ExceptionState.LastName);
         });
     }
@@ -74,8 +74,8 @@ public sealed class StorageImageByteTests
         RunUnit.Run(_ =>
         {
             ExceptionState.Clear();
-            string national = CobolBits.NatReadWindow(EuroAbc, 0, 2);
-            Assert.Equal("?ABC", CobolBits.NatWriteWindow("????", 0, 2, national));
+            string national = NationalImage.ReadWindow(EuroAbc, 0, 2);
+            Assert.Equal("?ABC", NationalImage.WriteWindow("????", 0, 2, national));
         });
     }
 
@@ -106,7 +106,7 @@ public sealed class StorageImageByteTests
             Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
 
             ExceptionState.Clear();
-            Assert.Equal(Units(0x3F41), CobolBits.NatFromStorage(Units(0x20AC, 'A')));
+            Assert.Equal(Units(0x3F41), NationalImage.FromStorage(Units(0x20AC, 'A')));
             Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
         });
     }
@@ -121,9 +121,9 @@ public sealed class StorageImageByteTests
         {
             ExceptionState.Clear();
             ExceptionState.DataConversionChecking = true;
-            Assert.Equal(Units(0xFFFF, 0xFFFF), CobolBits.NatReadWindow(Units(0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF), 0, 2));
-            Assert.Equal(Units(0x00FF), CobolBits.NatReadWindow(Units(0x00, 0xFF), 0, 1));
-            Assert.Equal(Units(0xE9 << 8 | 'A'), CobolBits.NatReadWindow(Units(0xE9, 'A'), 0, 1));
+            Assert.Equal(Units(0xFFFF, 0xFFFF), NationalImage.ReadWindow(Units(0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF), 0, 2));
+            Assert.Equal(Units(0x00FF), NationalImage.ReadWindow(Units(0x00, 0xFF), 0, 1));
+            Assert.Equal(Units(0xE9 << 8 | 'A'), NationalImage.ReadWindow(Units(0xE9, 'A'), 0, 1));
             Assert.Equal("11111111", CobolBits.ReadWindow(Units(0xFF), 0, 8));
             Assert.Null(ExceptionState.LastName);
         });

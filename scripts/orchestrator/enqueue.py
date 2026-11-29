@@ -5,7 +5,8 @@ DESIGN-test-build-ci.md sections 3.17.2 step 3, 3.17.5 and 3.17.6). No agent lan
 (land_lane.py, kb/Work PB3103) runs this per WAITING TO LAND branch, and an agent is dispatched only for what a script
 cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
 
-    python scripts/orchestrator/enqueue.py land <branch> [--worktree <path>] [--lane L] [--fix-first "<cause>"] [--dry-run]
+    python scripts/orchestrator/enqueue.py land <branch> [--worktree <path>] [--lane L] [--fix-first "<cause>"]
+                                                [--solo "<the owner's words>"] [--dry-run]
     python scripts/orchestrator/enqueue.py queue --title "<one-line subject>" --body-file <forensic message>
                                                  [--fix-first "<cause>"] [--dry-run]
     python scripts/orchestrator/enqueue.py checks [--rev HEAD] [--base origin/main]
@@ -19,6 +20,11 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      <branch> runs (<holder>) ===` with exit 13 and nothing touched: it raced the first on the merge, the DEVLOG stamp,
      the push and the gates' files, and on 2026-10-16 the loser's gate deleted the winner's clone mid-test. It is
      no red and no stop (no report line, no finisher): the lane retries it once the lock is free. A dry run takes none.
+  0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3, owner 2026-11-28): a branch that is no TRAIN (train.py: a
+     `train-<id>` branch, or one whose report carries a `Train:` header) is refused, exit 18 (a wait the lane retries once none waits), nothing touched, while READY
+     branches that it does not contain wait for a train (`train.solo_refusal`): a fix landing alone pays a whole gate,
+     review and queue run that a train shares between N fixes. A `--lane` (the registrar, the golden lane, the clerk), a
+     `--fix-first` landing, and a landing the owner exempts with `--solo "<the owner's words>"` pass.
   1. The worktree must be clean (the paths coord.NEVER_WORK names aside: dirty_paths): a landing carries only commits.
      THE QUEUE GUARD, before anything is merged or gated: `ruleset.py check` must report the merge queue ACTIVE, or the
      exit is 8 with the branch unchanged. Main accepts only queued pull requests (the ruleset binds administrators too),
@@ -147,6 +153,13 @@ refusing on the landing's own range before a CI run is spent:
   rename_retired_names.py --check   (the RETIRED NAMES audit of the MERGED head, by that head's own copy, for the
                     same reason: a branch cut before the code took the product's name, WiseOwl.Cobol, that merges main
                     cleanly — a new note tagged or worded with a retired name — meets it here; kb/Work PB3837) → exit 6
+  code_read_landing.py   (the CODE READS of an older edition, by the MERGED head's own copy: a change that moves or deletes
+                    a member a stored code read names, or that changes the rule text a stored code read covers (its
+                    rule-digest), leaves that read owed a re-read or a read, a term edition_status.py counts, with
+                    every other check green, because the gate's CODE READS audit calls them information; the check
+                    refuses it naming the rows, whatever the edition's status on main, unless the branch carries
+                    their re-read (code_reads.py import --replace); kb/Work PB6056, PB6090)
+                    → exit 6
 A check that cannot read its range is exit 2 (NOT RUN, never a pass). No landing check reads a record of one tree
 (kb/Work PB3107): a merge group is built on every group queued ahead of it, so a committed record of the branch's own
 tree (the arch-oracle baseline the retired landing oracle held it to, exit 7 until PB3107) cannot describe the tree that
@@ -198,6 +211,7 @@ import devlog  # noqa: E402  (scripts/: the one definition of a landing's new en
 import gate_slot  # noqa: E402  (the OS lock: the land lock)
 import landing_measure  # noqa: E402
 import git_merge  # noqa: E402  (scripts/: the one merge of main into a branch, plain git, kb/Work PB3610, PB5110)
+import train  # noqa: E402  (the READY branches waiting for a train: the solo landing's refusal, kb/Work PB6357)
 import queue_facts  # noqa: E402  (THE reader of GitHub's facts about the open pull requests and the merge queue)
 import ruleset  # noqa: E402
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line, kb/Work PB3714)
@@ -213,6 +227,7 @@ EXIT_LAND_BUSY = 13   # another `land` of this branch holds the worktree's land 
 EXIT_UNTESTED = 14    # no recorded GREEN local gate covers the branch's tip: nobody tested it (kb/Work PB3612)
 EXIT_PREDECESSOR_QUEUED = 15   # the branch carries a stamped DEVLOG entry of a still-open pull request: nothing is wrong, main will have it (kb/Work PB3145)
 EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes could not be published to the store ref: no pull request is opened (kb/Work PB5235)
+EXIT_TRAIN_WAITING = 18   # step 0b: READY branches wait for a train and the branch is no train: nothing ran, nothing is red; landed once none waits (kb/Work PB6357 review R1-1)
 EXIT_NOT_JUMPED = 17   # --fix-first: GitHub refused the jump to the queue's front; the pull request is queued at the BACK with auto-merge, as any landing (kb/Work PB5483)
 #: THE LAND LOCK (kb/Work PB3310): `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (gate_slot.ExclusiveLock,
 #: freed when its holder dies, so a dead run never blocks a branch) that one `land` of a branch holds from before its first
@@ -256,13 +271,17 @@ class Check(NamedTuple):
 # the rename merges main cleanly, its own gate never ran the audit, and CI's `audits` job would be the first to see the
 # old spelling. It reads the merged head's tree with that head's own script; its refusal is exit 6 (the finisher runs
 # the rename), and its exit 2 (the tree could not be listed) is NOT RUN.
+# The code-read check is the same shape for a different reason (kb/Work PB6056): the gate's CODE READS audit calls a read
+# whose code moved information, never red, while `edition_status.py` counts it, so it needs main to be refused; it reads
+# the merged head against `--base` with that head's own script. Its refusal is exit 6 (the finisher re-reads the rows).
 CHECKS = (Check("devlog.py check", ("devlog.py", "check"), 6),
           Check("landing_check.py", ("orchestrator/landing_check.py",), 3, every_nonzero_refuses=True),
           Check("work.py check", ("spec/work.py", "check"), 6, takes_base=False, takes_range=False, in_tree=True),
           Check("rename_diagnostic_prefix.py --check", ("rename_diagnostic_prefix.py", "--check"), 6, takes_base=False,
                 takes_range=False, in_tree=True),
           Check("rename_retired_names.py --check", ("rename_retired_names.py", "--check"), 6, takes_base=False,
-                takes_range=False, in_tree=True))
+                takes_range=False, in_tree=True),
+          Check("code_read_landing.py", ("spec/code_read_landing.py",), 6, in_tree=True))
 
 Say = Callable[[str], None]
 Gh = Callable[[list[str]], tuple[int, str, str]]
@@ -912,8 +931,12 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
          tested: Callable[[pathlib.Path, str, str], Tested] = tested_locally,
          merge: Callable[[pathlib.Path, str, str], git_merge.Merged] = merge_main,
          measure: Callable[[pathlib.Path, str, int, dict | None], None] | None = None,
-         lane: str | None = None, dry_run: bool = False, fix_first: str | None = None, say: Say = print) -> int:
+         lane: str | None = None, dry_run: bool = False, fix_first: str | None = None, say: Say = print,
+         solo: str | None = None,
+         waiting: Callable[[str, pathlib.Path], tuple[list[str], bool]] | None = None) -> int:
     """THE landing step (module doc); the collaborators are parameters so the self-test drives every exit arm.
+    `waiting(branch, worktree)` is the READY branches waiting for a train that `branch` does not contain, and whether
+    `branch` is itself a train (`train.waiting_for`); `solo` is the owner's stated exemption of a solo landing (step 0b).
     `measure(worktree, branch, pr, fix_first)` writes the queued pull request's landing record (kb/Work PB3028; `queue`
     step 5). `fix_first`: the stated cause of a FIX FIRST landing (kb/Work PB5483), checked before anything is touched;
     every other guard and step is the same, and only the queueing jumps.
@@ -1007,6 +1030,10 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
     # either follows it or is a re-run after the merge.
     if _git(wt, "merge-base", "--is-ancestor", here.head, base).returncode == 0:
         return end(0, "NOTHING TO LAND — the branch's tip is already on origin/main (its pull request merged)")
+    # 0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3): refused before anything is merged or queued
+    ready, is_train = (waiting or train.waiting_for)(branch, wt)
+    if why := train.solo_refusal(branch, ready, is_train, solo, bool(lane or first)):
+        return end(EXIT_TRAIN_WAITING, f"REFUSED — {why}")   # a wait, no report line: it clears once no READY branch waits
     # 1. THE QUEUE GUARD, before anything is merged: the queue is the only way onto main (module doc).
     st, detail = state()
     if st != ruleset.ACTIVE:
@@ -1466,7 +1493,7 @@ def self_test() -> int:
                rc_nothing == 0 and any("nothing to land" in ln for ln in lines) and rc_title == 2,
                f"{rc_nothing} {rc_title}")
 
-        devlog_check, partition, register, prefix, retired = (c.command for c in CHECKS)
+        devlog_check, partition, register, prefix, retired, code_reads = (c.command for c in CHECKS)
 
         def runner(results: dict[tuple[str, ...], int], seen: list[tuple[tuple[str, ...], list[str]]]):
             def run(check: Check, args: list[str]) -> int:
@@ -1475,21 +1502,21 @@ def self_test() -> int:
             return run
         mapped = []
         for results in ({devlog_check: 1}, {partition: 1}, {devlog_check: 2}, {partition: 2}, {register: 1},
-                        {register: 2}, {prefix: 1}, {prefix: 2}, {retired: 1}, {retired: 2}, {}):
+                        {register: 2}, {prefix: 1}, {prefix: 2}, {retired: 1}, {retired: 2}, {code_reads: 1}, {code_reads: 2}, {}):
             seen: list[tuple[tuple[str, ...], list[str]]] = []
             mapped.append(run_checks("S", "B", runner(results, seen), say=lines.append))
         seen = []
         run_checks("S", "B", runner({}, seen), say=lines.append)
         missing = [c.command[0] for c in CHECKS if not (HERE.parent / c.command[0]).is_file()]
-        expect("checks runs the five landing scripts in order, the range only to the two that read one, and maps each "
+        expect("checks runs the six landing scripts in order, the range only to the three that read one, and maps each "
                "refusal to its own code: DEVLOG 6, landing check 3, register 6, diagnostic prefix 6, retired names 6, "
-               "unreadable 2",
-               mapped == [6, 3, 2, 3, 6, 2, 6, 2, 6, 2, 0] and not missing
+               "code reads 6, unreadable 2",
+               mapped == [6, 3, 2, 3, 6, 2, 6, 2, 6, 2, 6, 2, 0] and not missing
                and seen == [(devlog_check, ["--rev", "S", "--base", "B"]), (partition, ["--rev", "S", "--base", "B"]),
-                            (register, []), (prefix, []), (retired, [])],
+                            (register, []), (prefix, []), (retired, []), (code_reads, ["--rev", "S", "--base", "B"])],
                f"{mapped} {seen} missing={missing}")
 
-        # The register check and the two rename audits run the merged head's OWN scripts from the worktree's tree
+        # The register check, the two rename audits and the code-read check run the merged head's OWN scripts from the worktree's tree
         # (kb/Work PB3389 review R1-1, PB3575 review R1-1, PB3837), the other two this lane's: a worktree whose copies
         # refuse is exit 1, one whose copies pass is exit 0.
         for code in (1, 0):
@@ -1498,7 +1525,7 @@ def self_test() -> int:
             for in_tree in CHECKS[2:]:
                 (tree / "scripts" / in_tree.command[0]).write_text(f"import sys; sys.exit({code})", encoding="utf-8",
                                                                    newline=chr(10))
-            expect(f"the register check and the two rename audits run the worktree's own scripts (exit {code})",
+            expect(f"the register check, the two rename audits and the code-read check run the worktree's own scripts (exit {code})",
                    all(_script_runner(tree)(c, []) == code and c.in_tree for c in CHECKS[2:])
                    and not CHECKS[0].in_tree and not CHECKS[1].in_tree,
                    f"code {code}")
@@ -1564,6 +1591,7 @@ def self_test() -> int:
                      stamped: list[str] | None = None, branch: str = "fix", wtree: pathlib.Path = lw, **kw) -> int:
             """`land` with planted collaborators; the gate lock is the REAL one (`gate_busy` on the scratch worktree)."""
             return land(root, branch, wtree, review=kw.pop("review", reviewed), tested=kw.pop("tested", proved),
+                        waiting=kw.pop("waiting", lambda b, w: ([], False)),
                         gh=gh or fake_gh([], []), state=state, checks=checks,
                         stamp=stamper([] if stamped is None else stamped), blocked=record, say=lines.append, **kw)
 
@@ -2426,6 +2454,8 @@ def main(argv: list[str] | None = None) -> int:
                           "lands only under a CLEAN review stamp at its tip")
     lnd.add_argument("--dry-run", action="store_true", help="say what it would do; change nothing")
     lnd.add_argument("--fix-first", metavar="CAUSE", help=fix_help)
+    lnd.add_argument("--solo", metavar="WORDS", help="the OWNER's exemption of a solo landing while READY branches wait for "
+                     "a train (kb/Work PB6357): his words, recorded in the landing's output")
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
@@ -2451,7 +2481,7 @@ def main(argv: list[str] | None = None) -> int:
         return land(cwd, a.branch, a.worktree, gh=ruleset.real_gh, state=queue_state,
                     checks=lambda wt, sha, base: run_checks(sha, base, _script_runner(wt)), lane=a.lane,
                     measure=lambda wt, branch, pr, f: measure_landing(wt, branch, pr, None, 0, f), dry_run=a.dry_run,
-                    fix_first=a.fix_first)
+                    fix_first=a.fix_first, solo=a.solo)
     ap.print_help()
     return 2
 

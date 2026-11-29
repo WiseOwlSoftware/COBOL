@@ -16,7 +16,7 @@ description: Use when running (or preparing) the comprehensive, whole-codebase a
 assembly names may change; the `tests/` layout is in scope; the preview-SDK question trails the review. The start
 is SPLIT (R69): R0 has landed and R1 is approved (§8 Draft 10, owner 2026-10-07 17:42 PDT, PB2118); R2 and every R3 wave run between fix-lane trains under the
 file-set partition, the ONLY gate (the owner dropped the GAP-near-zero hold on binding and code generation and R64's
-zero-GAP hold on `tests/`, 2026-10-07, PB2118 question 5). The planner's computed file set is the ADMISSION estimate; the GUARANTEE is the landing check `enqueue.py land` runs (`scripts/orchestrator/landing_check.py`): a landing whose actual edits meet an earlier in-flight branch's by member stops and re-plans (PB2118 Drafts 9–10, PB4452: a moved file counts at both paths, an in-flight branch is R3 work by its dispatch and not its commit wording, and a landing's own members are known by its train manifest and by content). PB1754 is the decision card.
+zero-GAP hold on `tests/`, 2026-10-07, PB2118 question 5). The planner's computed file set is the ADMISSION estimate, and git's merge is the authority on a conflict (owner 2026-11-02, kb/Work PB4452): the landing check `enqueue.py land` runs (`scripts/orchestrator/landing_check.py`, exit 3) stops a landing only for a path no landing carries (`coord.NEVER_WORK`) or a public-API baseline that lists a symbol twice, and an in-flight branch whose actual edits meet the landing's by member is only NAMED in a warning: the first ready branch lands, and the other merges main after it (a real conflict is its finisher's, MANDATORY-PRACTICES L12). A moved file counts at both paths, and an in-flight branch is R3 work by its dispatch, not its commit wording (PB2118 Drafts 9–10). PB1754 is the decision card.
 
 **The plan is `docs/rearchitecture/DESIGN-architecture-review.md`.** Follow it (CLAUDE.md rule 2); correct it in the
 same change when implementation proves it wrong (rule 5). Phases: R0 baseline and oracle · R1 target architecture ·
@@ -141,14 +141,16 @@ four (R69 §2), which is why R1 runs before zero GAP.
 
 ## .NET and C#
 
-Today: `net10.0`, C# 14 (`LangVersion` 14), and `global.json` pins SDK 10.0.100 (`latestMinor`); the .NET 11 SDK
-is installed as a preview. R4 targets the latest STABLE .NET at the time it runs, per
+Today: `net11.0`, C# 15 (`LangVersion` 15), and `global.json` pins SDK 11.0.100 (`latestMinor`; the owner moved the
+repository from .NET 10 to .NET 11 on 2026-11-20, kb/Work PB5971). R4 targets the latest STABLE .NET at the time it runs, per
 `brent-tools:dotnet-engineering` → `references/modernization.md`. `WiseOwl.Cobol.Compiler.SourceGen` keeps
 `netstandard2.0`, because Roslyn hosts generators there.
 
 **The .NET 11 alternative** (the design's §5.5, owner 2026-09-29):
-- **C# 15 unions** for the closed hierarchies (the bound tree and the dispatchers), so the compiler proves
-  exhaustiveness where a `default: throw` does today. R1 (PB2118) decides which hierarchies and in what order.
+- **C# 15 `closed`** for the closed hierarchies (owner 2026-11-24, kb/Work PB6168; the design's §8.5): the bound
+  tree and `Place` are `closed` now, so a switch over them is proven exhaustive and needs no `default: throw`;
+  PB6169 removes those arms and closes the remaining abstract hierarchies. Unions are only for a sum of types
+  with no common base.
 - **The JIT gains**, adopted only if measured against the R0 baseline.
 - **Set aside:** runtime async (2 files use async), NativeAOT for the CLI (in-process Roslyn plus dynamic loading),
   and SIMD for packed/zoned decimal (file-boundary only, unless profiling says otherwise).

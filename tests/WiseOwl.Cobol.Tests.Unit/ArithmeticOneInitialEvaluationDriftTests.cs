@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -9,15 +10,15 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN ARITHMETIC STATEMENT EVALUATES ITS RIGHT-HAND SIDE ONCE, AND §2023:14.7.4.3 r7 IS ASKED BY THE LANDING OF THAT ONE
+/// ⛔ AN ARITHMETIC STATEMENT EVALUATES ITS RIGHT-HAND SIDE ONCE, AND §2023:14.7.4.3 GR7 IS ASKED BY THE LANDING OF THAT ONE
 /// INTERMEDIATE (kb/Work PB654, PB3990). <c>ArithmeticEmitter.StoreArith</c> wrote <c>value.Expr</c> into the
-/// PROHIBITED representability test and AGAIN into the store that follows. ISO §2023:14.7.7 rule 4 a) — "The
+/// PROHIBITED representability test and AGAIN into the store that follows. ISO §2023:14.7.7 GR4a — "The
 /// initial evaluation of the statement is done and the result of this operation is placed in an intermediate
 /// data item" — and rule 4 b) — "the intermediate data item is stored in or combined with and then stored in
 /// each single resulting data item" — admit exactly one evaluation, and rule 7's test is a test on THAT
 /// intermediate.
 /// <para>The cost was a wrong answer, not merely a wasted multiply: for a function whose successive references
-/// are not the same value (§2023:15.75.3 rule 5 — "In each case, subsequent references without specifying
+/// are not the same value (§2023:15.75.3 AR5 — "In each case, subsequent references without specifying
 /// argument-1 return the next number in the current sequence") the test examined one returned value and the
 /// store landed the NEXT one, and the statement consumed two elements of the pseudo-random sequence.</para>
 /// <para>This class reads the EMITTED C# because that is where the defect lives: the corpus golden
@@ -69,7 +70,7 @@ public sealed class ArithmeticOneInitialEvaluationDriftTests
             string src = Path.Combine(dir, "p.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "p.dll"), DialectLevel: edition, CheckOnly: false, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "p.dll"), CheckOnly: false, SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, "the drift program must compile: " + string.Join("; ", r.Errors));
             Assert.NotNull(r.GeneratedCsPath);
             return File.ReadAllText(r.GeneratedCsPath!);
@@ -79,7 +80,7 @@ public sealed class ArithmeticOneInitialEvaluationDriftTests
 
     /// <summary>
     /// INVARIANT 1 — THE EMITTED C# SPELLS EACH RIGHT-HAND SIDE EXACTLY AS OFTEN AS THE SOURCE WROTE IT.
-    /// A second spelling IS a second evaluation (§2023:14.7.7 rule 4 a)), and for <c>FUNCTION RANDOM</c> a second
+    /// A second spelling IS a second evaluation (§2023:14.7.7 GR4a), and for <c>FUNCTION RANDOM</c> a second
     /// evaluation is a different value. Counting the CALL TEXT rather than reasoning about the branch shape is
     /// deliberate: it catches the defect wherever a future arm reintroduces it.
     /// </summary>
@@ -93,7 +94,7 @@ public sealed class ArithmeticOneInitialEvaluationDriftTests
 
     /// <summary>
     /// INVARIANT 2 — NO SEPARATE EXACTNESS TEST IS WRITTEN BESIDE THE LANDING (kb/Work PB3990, replacing PB654's gate).
-    /// §2023:14.7.4.3 rule 7 is answered by the landing's own rounding decision on every receiver category, checked or not
+    /// §2023:14.7.4.3 GR7 is answered by the landing's own rounding decision on every receiver category, checked or not
     /// (<c>CobolSizeError.ProhibitedInexact</c>), so the value is read once by construction. A test written beside the
     /// store is a second read of the intermediate (invariant 1's defect) and a second rule that can disagree with the
     /// landing: PB654's gate covered the checked statement only, and the unchecked one stored the value cut.

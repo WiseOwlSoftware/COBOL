@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Common;
+namespace WiseOwl.Cobol.Frontend.Common;
 
-/// <summary>Which decimal-separator rule a numeric literal violated, if any (ISO/IEC 1989:2023 §2023:12.3.7 GR14a /
+/// <summary>Which decimal-separator rule a numeric literal violated, if any (ISO/IEC 1989:2023 §2023:12.3.7.4 GR14a /
 /// §2023:8.3.3.3.2). Returned by <see cref="NumericLiteral.Normalize"/> so each caller can route the diagnostic to its
 /// own channel with its own code — the algorithm stays a single pure function.</summary>
 public enum NumericSeparatorIssue
@@ -18,7 +18,7 @@ public enum NumericSeparatorIssue
 }
 
 /// <summary>
-/// The ONE numeric-literal normalizer (ISO/IEC 1989:2023 §2023:12.3.7 GR14a: under DECIMAL-POINT IS COMMA "the
+/// The ONE numeric-literal normalizer (ISO/IEC 1989:2023 §2023:12.3.7.4 GR14a: under DECIMAL-POINT IS COMMA "the
 /// character written in numeric literals to represent the decimal separator shall be the comma"; §2023:8.3.3.3.2
 /// admits ONLY the decimal point as the separator in a fixed-point literal). It converts a numeric literal's
 /// source text to the canonical dot-decimal form the whole decode pipeline consumes and reports — via the returned
@@ -32,7 +32,7 @@ public enum NumericSeparatorIssue
 /// </summary>
 public static class NumericLiteral
 {
-    /// <summary>Normalize <paramref name="text"/> to canonical dot-decimal, reporting any §2023:12.3.7 GR14a separator
+    /// <summary>Normalize <paramref name="text"/> to canonical dot-decimal, reporting any §2023:12.3.7.4 GR14a separator
     /// violation for the active <paramref name="decimalPointIsComma"/> mode through <paramref name="issue"/>. The
     /// returned text is always well-formed dot-decimal (a violation is normalized too, so downstream decode stays
     /// well-formed while the caller emits the diagnostic).</summary>
@@ -52,14 +52,27 @@ public static class NumericLiteral
     /// though its value is integral, and no §2023:8.3.3.3.3 floating-point literal is one (its significand includes a
     /// decimal point). Either separator counts — the text may be as written (a ',' under DECIMAL-POINT IS COMMA) or
     /// canonical. Read by the compiler's integer classifier (<c>IntrinsicResultType.IsIntegerOperand</c>) and the
-    /// compile-time boolean-shift count (kb/Work PB1413), so the two lanes answer §2023:5.5 2) a) the same way.</summary>
+    /// compile-time boolean-shift count (kb/Work PB1413), so the two lanes answer §2023:5.5 SR2a the same way.</summary>
     public static bool IsIntegerLiteralForm(string text) => !text.Contains('.') && !text.Contains(',');
+
+    /// <summary>The digits a fixed-point numeric literal is WRITTEN in, leading zeros included, the way the PICTURE rule counts digit
+    /// positions: the one count of the digit capacity (EditionInfo.DigitCapacityExcess), asked by the literal screen, which reports an
+    /// excess, and by the VALUE binder, which then asks no range of a literal already refused (kb/Work PB5529, PB5636).</summary>
+    public static int WrittenDigits(string text) => text.Count(char.IsAsciiDigit);
+
+    /// <summary>⛔ THE ONE "written without a sign" test — ISO §2023:8.3.3.3.2 SR2: "If a sign is used, it shall appear as the
+    /// leftmost character of the literal." A literal is UNSIGNED when no sign is written, whatever its value, so <c>+3</c>
+    /// and <c>+0</c> are signed literals and fail a rule that requires an unsigned integer (§2023:5.5 SR1's integer-n;
+    /// §1985:III.2's "neither signed nor zero unless explicitly allowed"; kb/Work PB5805). Read by every screen of an
+    /// operand position that requires an unsigned literal (WRITE ADVANCING integer-1, the CONCAT and BASECONVERT
+    /// argument rules), so a '+' is never admitted by one of them and refused by another.</summary>
+    public static bool IsUnsignedForm(string text) => text.TrimStart() is not ['+' or '-', ..];
 
     /// <summary>True when <paramref name="text"/> (canonical dot-decimal) has the FLOATING-POINT numeric literal form
     /// of ISO §2023:8.3.3.3.3: a fixed-point significand (optional sign, digits, at most one decimal point), the letter E,
     /// and an optionally signed integer exponent — <c>1.5E+3</c>, <c>-2.5E-2</c>. Fixed-point text and any
     /// non-numeric operand return false. (Whether the significand carries the decimal point the standard requires, and
-    /// whether that point is not its rightmost character (§2023:8.3.3.3.2 3)), is the lexer's question: FLOAT_BODY's
+    /// whether that point is not its rightmost character (§2023:8.3.3.3.2 SR3), is the lexer's question: FLOAT_BODY's
     /// significand IS the fixed-point DEC_BODY, kb/Work PB2729; a text of this shape only ever arrives from a
     /// numeric-literal token.)</summary>
     public static bool IsFloatingPointForm(string text)
@@ -110,7 +123,7 @@ public static class NumericLiteral
     /// <summary>The ISO §2023:8.3.3.3.3 SR2/SR3/SR4 form check of a canonical floating-point literal text (which shall
     /// satisfy <see cref="IsFloatingPointForm"/>). SR2's "shall include a decimal point" is the lexer's shape
     /// (a point-less <c>1E10</c> is a user-defined word, §2023:8.3.2.1), and so is the point's position: the significand
-    /// is the fixed-point DEC_BODY, whose point is never the rightmost character (§2023:8.3.3.3.2 3), kb/Work PB2729 —
+    /// is the fixed-point DEC_BODY, whose point is never the rightmost character (§2023:8.3.3.3.2 SR3), kb/Work PB2729 —
     /// <c>3.E2</c> is no token of this shape); the digit counts and the zero form are checked
     /// here — the ONE place, since both the expression funnel and the VALUE funnel normalize through it.</summary>
     public static FloatingLiteralIssue CheckFloatingPointForm(string text)
@@ -130,7 +143,7 @@ public static class NumericLiteral
 
     /// <summary>True when the numeric literal's value (fixed-point or floating-point form) is representable in the
     /// IEEE binary64 (<paramref name="single"/>: binary32) range — finite, and not a nonzero value that rounds to
-    /// zero (below the smallest subnormal). The implementor-defined exponent range of ISO §2023:8.3.3.3.3 r3 for a
+    /// zero (below the smallest subnormal). The implementor-defined exponent range of ISO §2023:8.3.3.3.3 SR3 for a
     /// literal that evaluates in a binary floating-point form: a procedure-division floating-point literal (D16 —
     /// binary64) and a VALUE on a FLOAT-SHORT / FLOAT-LONG / FLOAT-BINARY-32/64 item (kb/Work PB99).</summary>
     public static bool FitsBinaryFloat(string text, bool single = false)
@@ -176,9 +189,9 @@ public static class NumericLiteral
     /// <summary>⛔ THE ONE exact unscaled decomposition of a numeric literal, in EITHER notation: the signed
     /// unscaled digit string and the fraction-digit SCALE, so that the literal's value is exactly
     /// <c>digits × 10^−scale</c>. A FIXED-POINT literal is its digits at its decimal-point position (ISO
-    /// §2023:8.3.3.3.2 rule 4 — "The value of a fixed-point numeric literal is the algebraic quantity represented by
+    /// §2023:8.3.3.3.2 GR4 — "The value of a fixed-point numeric literal is the algebraic quantity represented by
     /// the characters in the fixed-point numeric literal"); a FLOATING-POINT literal decomposes to the SAME
-    /// KIND OF PAIR, because ISO §2023:8.3.3.3.3 rule 5 makes its value "the algebraic product of the value of its
+    /// KIND OF PAIR, because ISO §2023:8.3.3.3.3 GR5 makes its value "the algebraic product of the value of its
     /// significand and the quantity derived by raising ten to the power of the exponent" — an EXACT scaled
     /// integer, never an approximation.
     /// <para>⛔ NEVER A TEXT EXPANSION. The pair comes from <see cref="TryParseExact"/>'s (significand,
@@ -212,7 +225,7 @@ public static class NumericLiteral
         digits = ""; scale = 0;
         if (!TryParseExact(t, out Int128 sig, out int exp10)) return false;
         // Normalize toward scale ≥ 0 while the magnitude still fits the Int128 carrier (the guard keeps the
-        // multiply from overflowing; a literal's significand is at most 36 digits per §2023:8.3.3.3.3 rule 2).
+        // multiply from overflowing; a literal's significand is at most 36 digits per §2023:8.3.3.3.3 SR2).
         Int128 limit = Int128.MaxValue / 10;
         while (exp10 > 0 && sig >= -limit && sig <= limit) { sig *= 10; exp10--; }
         digits = sig.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -230,7 +243,7 @@ public static class NumericLiteral
 
     /// <summary>The integer VALUE of a numeric literal of either form, whatever notation it was written in — <c>30</c>,
     /// <c>30.0</c> and <c>3.0E+1</c> are one operand (trailing zeros past the point are notation, not scale; ISO
-    /// §2023:8.3.3.3.3 rule 5 makes a floating-point literal's value "the algebraic product of the value of its significand
+    /// §2023:8.3.3.3.3 GR5 makes a floating-point literal's value "the algebraic product of the value of its significand
     /// and the quantity derived by raising ten to the power of the exponent" and nothing more). False for a literal
     /// whose value is not an integer, and for one past <see cref="Int128"/>. The ONE reader of "is this literal an
     /// integer VALUE" (kb/Work PB272): the native exact-integer exponentiation arm keys on it
@@ -264,7 +277,7 @@ public static class NumericLiteral
         int e = t.IndexOfAny(['E', 'e']);
         string sig = t[..e], exps = t[(e + 1)..];
         // The significand's written sign survives the expansion: "If the significand is signed, the floating-point
-        // numeric literal is considered to be signed" (§2023:8.3.3.3.3 2)), and the SR3 test downstream
+        // numeric literal is considered to be signed" (§2023:8.3.3.3.3 SR2), and the SR3 test downstream
         // (DataBinder.ValidateNumericValue) reads the sign off the text, so dropping a '+' made +1.5E+0 an unsigned
         // literal (kb/Work PB3567 sibling arm).
         char? sign = sig.Length > 0 && (sig[0] == '-' || sig[0] == '+') ? sig[0] : null;

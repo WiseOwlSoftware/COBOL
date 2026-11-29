@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -39,7 +39,7 @@ public sealed class ConstantNameLiteralPositionDriftTests
     /// format specifies a literal. <c>integerLiteral</c> is the <c>integer-n</c> spelling, owned by
     /// <see cref="IntegerOperandSlotDriftTests"/>.</summary>
     private static readonly HashSet<string> LiteralRules =
-        ["literal", "nonNumericLiteral", "numericLiteral", "signedNumericLiteral", "signedIntegerLiteral"];
+        ["literal", "nonNumericLiteral", "quotedLiteral", "numericLiteral", "signedNumericLiteral", "signedIntegerLiteral"];
 
     /// <summary>The literal tokens, which a rule may also reference directly.</summary>
     private static readonly HashSet<string> LiteralTokens =
@@ -70,7 +70,6 @@ public sealed class ConstantNameLiteralPositionDriftTests
         ["residueOpening"] = ErrorProduction,
         ["residueInteger"] = ErrorProduction,
         ["residueLiteral"] = ErrorProduction,
-        ["residueNonNumericLiteral"] = ErrorProduction,
     };
 
     /// <summary>The error production's word run and its literal tokens (kb/Work PB3373, PB3390) are no format:
@@ -173,7 +172,7 @@ public sealed class ConstantNameLiteralPositionDriftTests
         int count = 0;
         Parallel.ForEach(programs, program =>
         {
-            var frontend = new WiseOwl.Cobol.Frontend.Frontend { DialectLevel = program.Year, InitialFormat = InitialReferenceFormat.Auto };
+            var frontend = new WiseOwl.Cobol.Frontend.Frontend { DialectLevel = program.Year, InitialFormat = TestSourceFormat.Inline };
             frontend.AddCopySearchPath(Path.GetDirectoryName(program.Path)!);
             if (frontend.Parse(program.Path, new DiagnosticBag()) is not { } tree) return;
             Interlocked.Increment(ref count);

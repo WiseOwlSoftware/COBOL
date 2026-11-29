@@ -3,6 +3,7 @@
 // </auto-generated>
 #nullable enable
 #pragma warning disable CS0164   // unreferenced label — SEARCH/NEXT-SENTENCE emit per-boundary labels; not every one is jumped to
+#line hidden
 [assembly: global::WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute(2, "{RUNTIME-VERSION}", {CALL-ABI}, Registrar = "Cobol.p.__CobolModule", CompilerVersion = "{COMPILER-VERSION}", Edition = 85, HasSignatures = true, Units = new string[] { "0:CHAR-STRING-OPS:CHAR-STRING-OPS" })]
 namespace Cobol.p;
 
@@ -29,16 +30,17 @@ internal sealed class _PRG_CHAR_STRING_OPS : ICobolProgram
     public void CloseFiles()
     {
     }
+    bool ICobolProgram.IsCobol85 => true;   // §1989:A.2.2 p3 / §1993:p.B-46 (kb/Work PB6019)
 
 
     private const int __N = 1;   // paragraph count
 
     public void __Activate()
     {
-        try { __Dispatch(0, 0); } catch (ProgramReturn) { }   // GOBACK (an implicit one too, §2023:14.6.3) / called-program EXIT PROGRAM returns to the activator here (ISO §2023:14.9.18.4 GR2/GR3; §2023:14.9.14.4 GR3)
+        try { __Dispatch(0, 0, __direct: true); } catch (ProgramReturn) { }   // GOBACK (an implicit one too, §2023:14.6.3) / called-program EXIT PROGRAM returns to the activator here (ISO §2023:14.9.18.4 GR2/GR3; §2023:14.9.14.4 GR3)
     }
 
-    private int __Dispatch(int __startPc, int __exitPc)
+    private int __Dispatch(int __startPc, int __exitPc, bool __direct = false)
     {
         int __pc = __startPc;
         while ((uint)__pc < (uint)__N)
@@ -48,66 +50,67 @@ internal sealed class _PRG_CHAR_STRING_OPS : ICobolProgram
             {
                 case 0:   // MAIN-PARA
                 {
+#line (12, 12) - (12, 53) 21 "char_string_ops.cob"
                     string __ins0 = WS_TXT;
+#line hidden
                     if (__ins0.Length != 0)
                     {
                         long[] __cnt0 = CobolInspect.Tally(__ins0, new int[] { CobolInspect.TallyAll }, new string?[] { "O" }, new string?[] { null }, new string?[] { null }, false, beforeFromLeftmost: true);
                         WS_CNT = (long)(CobolNum.Store(((Int128)(WS_CNT) + (__cnt0[0])), 0, _P_1, CobolRounding.Truncation));
                     }
+#line (13, 12) - (13, 50) 21 "char_string_ops.cob"
                     string __ins1 = WS_TXT;
+#line hidden
                     if (__ins1.Length != 0)
                     {
                         __ins1 = CobolInspect.Replace(__ins1, new int[] { CobolInspect.ReplaceAll }, new string?[] { "L" }, new string?[] { "*" }, new string?[] { null }, new string?[] { null }, false, beforeFromLeftmost: true);
                         WS_TXT = __ins1;
                     }
+#line (14, 12) - (16, 29) 21 "char_string_ops.cob"
                     string __strInto0 = WS_OUT;
+#line hidden
                     long __strPtr0 = 1;
                     long __strPtr00 = __strPtr0;
                     bool __strOvf0 = false;
                     __strInto0 = CobolStringOps.StringTransfer(__strInto0, "A", null, ref __strPtr0, ref __strOvf0);
                     __strInto0 = CobolStringOps.StringTransfer(__strInto0, "-", null, ref __strPtr0, ref __strOvf0);
                     WS_OUT = __strInto0;
+#line (17, 12) - (18, 31) 21 "char_string_ops.cob"
                     string __unsSrc1 = WS_TXT;
-                    if (__unsSrc1.Length != 0)
+#line hidden
+                    string[] __unsDel1 = { " " };
+                    long __unsPtr1 = 1;
+                    long __unsPtr1__0 = __unsPtr1;
+                    Int128 __unsTly1 = 0;
+                    bool __unsOvf1 = false;
+                    long __unsCnt1_0 = CobolStringOps.UnstringExtract(__unsSrc1, __unsDel1, 0, ref __unsPtr1, out var __unsFld1_0, out var __unsDlm1_0, out var __unsDi1_0, true);
+                    if (__unsCnt1_0 >= 0)
                     {
-                        string[] __unsDel1 = { " " };
-                        long __unsPtr1 = 1;
-                        long __unsPtr1__0 = __unsPtr1;
-                        Int128 __unsTly1 = 0;
-                        bool __unsOvf1 = false;
-                        if (__unsPtr1 < 1 || __unsPtr1 > __unsSrc1.Length)
-                        {
-                            __unsOvf1 = true;
+                        __concept5_UNSTRING = CobolDynString.Store(__unsFld1_0, 1073741791);
+                        if (__concept5_UNSTRING.Length == 0) {
+                        WS_P1 = new string(' ', 5);
+                        } else {
+                        WS_P1 = CobolString.Store(__concept5_UNSTRING, 5);
                         }
-                        else
-                        {
-                            long __unsCnt1_0 = CobolStringOps.UnstringExtract(__unsSrc1, __unsDel1, 0, ref __unsPtr1, out var __unsFld1_0, out var __unsDlm1_0, out var __unsDi1_0);
-                            if (__unsCnt1_0 >= 0)
-                            {
-                                __concept5_UNSTRING = CobolDynString.Store(__unsFld1_0, 1073741791);
-                                if (__concept5_UNSTRING.Length == 0) {
-                                WS_P1 = new string(' ', 5);
-                                } else {
-                                WS_P1 = CobolString.Store(__concept5_UNSTRING, 5);
-                                }
-                                __unsTly1 += 1;
-                            }
-                            long __unsCnt1_1 = CobolStringOps.UnstringExtract(__unsSrc1, __unsDel1, 0, ref __unsPtr1, out var __unsFld1_1, out var __unsDlm1_1, out var __unsDi1_1);
-                            if (__unsCnt1_1 >= 0)
-                            {
-                                __concept5_UNSTRING = CobolDynString.Store(__unsFld1_1, 1073741791);
-                                if (__concept5_UNSTRING.Length == 0) {
-                                WS_P2 = new string(' ', 5);
-                                } else {
-                                WS_P2 = CobolString.Store(__concept5_UNSTRING, 5);
-                                }
-                                __unsTly1 += 1;
-                            }
-                            if (__unsPtr1 <= __unsSrc1.Length) __unsOvf1 = true;   // unexamined characters remain (ISO §2023:14.9.48.4 GR15b)
-                        }
+                        __unsTly1 += 1;
                     }
+                    long __unsCnt1_1 = CobolStringOps.UnstringExtract(__unsSrc1, __unsDel1, 0, ref __unsPtr1, out var __unsFld1_1, out var __unsDlm1_1, out var __unsDi1_1, false);
+                    if (__unsCnt1_1 >= 0)
+                    {
+                        __concept5_UNSTRING = CobolDynString.Store(__unsFld1_1, 1073741791);
+                        if (__concept5_UNSTRING.Length == 0) {
+                        WS_P2 = new string(' ', 5);
+                        } else {
+                        WS_P2 = CobolString.Store(__concept5_UNSTRING, 5);
+                        }
+                        __unsTly1 += 1;
+                    }
+                    if (__unsPtr1 <= __unsSrc1.Length) __unsOvf1 = true;   // unexamined characters remain (ISO §2023:14.9.48.4 GR15b)
+#line (19, 12) - (19, 44) 21 "char_string_ops.cob"
                     global::System.Console.WriteLine(CobolNum.DisplayDecimal(WS_CNT, _P_1, false) + WS_OUT + WS_P1 + WS_P2);
+#line (20, 12) - (20, 19) 21 "char_string_ops.cob"
                     throw new StopRun();
+#line hidden
                 }
                 default:
                 {
@@ -116,7 +119,7 @@ internal sealed class _PRG_CHAR_STRING_OPS : ICobolProgram
                 }
             }
             if (__atExit && __pc == __exitPc + 1) return __pc;   // a named THRU exit paragraph COMPLETED (an explicit GO TO cleared __atExit — §2023:14.6.3 rule 1)
-            if (__pc == 1) throw new ProgramReturn();   // the implicit GOBACK past the source element's last paragraph (ISO §2023:14.6.3)
+            if (__pc == 1) { if (__direct) return ElementReturn.Returned; throw new ProgramReturn(); }   // the implicit GOBACK past the source element's last paragraph (ISO §2023:14.6.3)
         }
         return __pc;
     }

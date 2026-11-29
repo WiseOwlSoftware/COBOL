@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -41,7 +41,7 @@ public sealed class HostSurfaceTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var bound = new BinderDriver().Bind(tree!, new EditionContext(2023));
@@ -86,7 +86,7 @@ public sealed class HostSurfaceTests
             01 REC.
                05 REC-ID     PIC 9(4).
             """);
-        HostType Of(string name) => HostSurface.TypeOf(d.Forest.ByName[name][0]);
+        HostType Of(string name) => HostSurface.TypeOf(d.Forest.ItemNamed(name));
         void Row(string name, HostTypeKind kind, string? cs) => Assert.Equal(new HostType(kind, cs), Of(name));
 
         Row("AMOUNT", HostTypeKind.Decimal, "decimal");

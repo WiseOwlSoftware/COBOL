@@ -56,8 +56,9 @@
   `cobol-finisher` with `templates/finisher-brief.md` fixes it at the root, gates and returns DONE; its commits are reviewed on the branch (I10) before `enqueue.py land` takes the new tip (an unreviewed tip is exit 11).
   A conflict's finisher (exit 4, or a DIRTY bounce) gets `land_lane.py conflict-brief <branch>` verbatim in its prompt
   (kb/Work PB3640): the conflicted files, main's commits on them since the merge base, both sides' notes and reports.
-  Exit 3 (the landing check's STOP) is never retried as is: the landing lane retries it at the same head only once
-  `landing_check.py` passes on the branch; exit 12 (GATE BUSY: another gate held the worktree's gate lock, the
+  Exit 3 (the landing check's STOP: a path no landing carries, such as the harness's tracked
+  `.claude/settings.local.json`, or a public-API baseline that lists a symbol twice; an edit meeting another branch's
+  only warns, kb/Work PB4452) is never retried as is: only a new commit clears it, so the branch goes to the finisher; exit 12 (GATE BUSY: another gate held the worktree's gate lock, the
   branch's own gate is still running and has not written its verdict; nothing ran, nothing is red) is no stop either:
   the lane retries it once the lock is free (kb/Work PB3527, PB3662); exit 15 (PREDECESSOR
   QUEUED: the branch merged a predecessor whose pull request is still open, so it carries that pull request's stamped
@@ -71,7 +72,7 @@
   GATE BUSY, whatever record exists (kb/Work PB4204): the lane lands the head again once the gate lock is free.
   After `ENQUEUED` the
   lane's QUEUE WATCH follows the pull request into the merge queue: a NOT QUEUED pull request past the grace gets a
-  re-run of its stuck check, then a close, reopen and re-queue, then a mailbox question to the operator. A stop resolved with no new commit is landed again only when the enqueue
+  re-run of its stuck check, then a close, reopen and re-queue, then a mailbox question to the lane of the account running the loop (kb/Work PB6094). A stop resolved with no new commit is landed again only when the enqueue
   unit re-arms it (`land_lane.py rearm <branch> --why ...`, kb/Work PB3103). A permission refusal of `enqueue.py land` is handed off,
   never retried or routed around: `READY-TO-LAND <worktree> <branch>` (L13).
 - **No landing takes a lease: the merge queue orders main (kb/Work PB2537, PB3023 review R1-1, PB3024).** Main
@@ -139,16 +140,11 @@
   for ⓜ ~45 min ≈ 1.5 landings ≈ 7 clusters; run it in a detached worktree at the batch's head commit and that cost
   is zero. The cadence does not change — ⓜ a bisect over N landings costs ⌈log₂N⌉ battery runs, and neither of the
   last two non-green batteries needed one (both reds were attributed by inspection).
-- **The owner's ledger artifact is refreshed after EVERY landing that moves GAP / DOCUMENTED-NON-SUPPORT / the
-  actionable count, and at every battery close** (owner reminder 2026-09-02): `python scripts/spec/gen_ledger.py
-  --out <html>` then an `Artifact` publish to the existing URL (recorded in the orchestrator's memory
-  `conformance-ledger-artifact`). Every number is computed by the generator, never typed, and nothing on the page is
-  hand-written (the in-flight narrative was removed, kb/Work PB2912): its top block is WHAT REMAINS to v1.0, and its
-  trend series (`<coord>/ledger-trend.json`, never in a checkout: kb/Work PB2426) gains a point whenever GAP or the
-  register's defect series moves. **Do it in the same turn as the landing report, once per landed train, not once a day** (owner
-  2026-10-04: trains 1011 and 1012 had landed with no refresh). The generator back-fills one trend point per
-  inventory-moving commit since the series' last point (`missed_points`), so a missed refresh costs nothing but
-  a stale page. The first publish after an unseen live version is refused with that version's source; publish the
+- **The owner's ledger artifact is refreshed after EVERY landing that moves an edition's state** (owner reminder
+  2026-09-02): `python scripts/spec/gen_ledger.py --out <html>` then an `Artifact` publish to the existing URL (`python
+  scripts/orchestrator/ledger_state.py url` names it). Every number is computed by the generator, never typed: each
+  edition's verdict is `edition_status.py`'s, in the owner's order (kb/Work PB5994). **Do it in the same turn as the
+  landing report** (owner 2026-10-04). The first publish after an unseen live version is refused with that version's source; publish the
   same file again unchanged and it goes through. **After every publish run `python scripts/orchestrator/ledger_state.py
   mark-published`**; the orchestrator's supervisor prints `LEDGER PUBLISH OWED` after any unit while the page's stamp is
   newer than the marked one, because a headless unit has no Artifact tool and only renders `{COORD}\ledger.html` (owner
@@ -158,7 +154,7 @@
 ## The attended session's duties while the loop runs (moved here from SKILL.md, kb/Work PB3780)
 
 **The attended session's duties while the loop runs**: publish the ledger whenever the supervisor logs `LEDGER PUBLISH
-OWED`, which it also posts as a `publish` message to the operator's mailbox (`mailbox.py`, PB2482; a headless unit has no Artifact tool): render `{COORD}\ledger.html`, publish it to THIS account's artifact
+OWED`, which it also posts as a `publish` message to the mailbox of the account running the loop (`mailbox.py send --to account`, PB2482, PB6094; a headless unit has no Artifact tool): render `{COORD}\ledger.html`, publish it to THIS account's artifact
 (`python scripts/orchestrator/ledger_state.py url`; an artifact belongs to the account that published it, PB2481), then
 `python scripts/orchestrator/ledger_state.py mark-published` (`--url` the first time an account publishes) (PB2016, owner 2026-10-04: "Publish ledger each time");
 read each unit's handoff; decide every DECISION row `python scripts/prune_worktrees.py --brief` prints (land it via a

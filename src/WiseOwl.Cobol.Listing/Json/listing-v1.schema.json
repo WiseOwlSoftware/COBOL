@@ -1,0 +1,1852 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wiseowl:cobol:listing:v1",
+  "title": "WiseOwl COBOL source listing, schema version 1.0",
+  "description": "The source listing of one compilation: the source as read, with its COPY inclusions and programs. Lines are referred to by their listing line number and files by their id. Every format (text, JSON) renders this one document.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "The identifier of the schema the document follows: urn:wiseowl:cobol:listing:v1 for every version of major 1.",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "description": "The schema version the document was written at, <major>.<minor>. A reader of major 1 reads every 1.x document and ignores the properties it does not know.",
+      "type": "string"
+    },
+    "header": {
+      "description": "The compiler, the edition, the compilation timestamp, the main source and the outcome.",
+      "type": "object",
+      "properties": {
+        "compilerVersion": {
+          "description": "The compiler's informational version.",
+          "type": "string"
+        },
+        "edition": {
+          "description": "The edition's year as --std spells it (85, 2002, 2014, 2023).",
+          "type": "integer"
+        },
+        "editionName": {
+          "description": "The edition's name.",
+          "type": "string"
+        },
+        "compiledAt": {
+          "description": "The compilation's one instant (DESIGN-listing.md section 5): the same instant WHEN-COMPILED and DATE-COMPILED's replacement denote.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "mainSource": {
+          "description": "The path of the source file compiled.",
+          "type": "string"
+        },
+        "outcome": {
+          "description": "How far the compilation got. Success: The assembly was written. FrontendError: The text stages or the parser refused the source. BindError: The binder refused the program. BackendError: The backend could not produce the assembly. OutputNotWritable: The source compiled, but the host refused to write the assembly.",
+          "enum": [
+            "Success",
+            "FrontendError",
+            "BindError",
+            "BackendError",
+            "OutputNotWritable"
+          ]
+        },
+        "parse": {
+          "description": "Whether the source was parsed, and whether the parse had to recover from a syntax error: the program map and the statistics' programs, statements and verbs are read off the parse, so after a recovery they hold only what the recovery kept. NotParsed: The source was not parsed: the text stages refused it. Parsed: The parse read the whole source with no syntax error. Recovered: The parse recovered from a syntax error and may have skipped source: a program, statement or verb the recovery skipped is missing from the program map and the statistics.",
+          "enum": [
+            "NotParsed",
+            "Parsed",
+            "Recovered"
+          ]
+        }
+      },
+      "required": [
+        "compilerVersion",
+        "edition",
+        "editionName",
+        "compiledAt",
+        "mainSource",
+        "outcome",
+        "parse"
+      ]
+    },
+    "files": {
+      "description": "Every file read: the source and each library text.",
+      "type": "array",
+      "items": {
+        "description": "One file the compilation read.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "1-based; the source is 1.",
+            "type": "integer"
+          },
+          "path": {
+            "description": "The path as the compilation read it.",
+            "type": "string"
+          },
+          "role": {
+            "description": "Source or library text. Source: The source file the compilation was asked to compile. Library: A library text a COPY statement read.",
+            "enum": [
+              "Source",
+              "Library"
+            ]
+          },
+          "sha256": {
+            "description": "The lowercase hexadecimal SHA-256 digest of the file's bytes as read.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "role",
+          "sha256"
+        ]
+      }
+    },
+    "inclusions": {
+      "description": "Every COPY statement processed, in text order.",
+      "type": "array",
+      "items": {
+        "description": "One COPY statement and the library text it brought in.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "1-based, in text order.",
+            "type": "integer"
+          },
+          "parent": {
+            "description": "The inclusion whose library text holds the COPY statement, or null for the source.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "depth": {
+            "description": "1 for a COPY statement of the source, one more per library text it is nested in.",
+            "type": "integer"
+          },
+          "copyLine": {
+            "description": "The listing line the COPY word stands on.",
+            "type": "integer"
+          },
+          "copyLastLine": {
+            "description": "The listing line the statement ends on; the inclusion's lines follow it.",
+            "type": "integer"
+          },
+          "textName": {
+            "description": "The text-name or literal the statement names.",
+            "type": "string"
+          },
+          "libraryName": {
+            "description": "The library-name or literal of its OF / IN phrase, or null.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file": {
+            "description": "The Id of the library text read, or null when none was.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "outcome": {
+            "description": "Found, not found or circular. Found: The library text was found and copied. NotFound: No library text of that name was found; nothing was copied. Circular: The library text copies itself, directly or through others; it was not copied again.",
+            "enum": [
+              "Found",
+              "NotFound",
+              "Circular"
+            ]
+          },
+          "suppress": {
+            "description": "The statement writes the SUPPRESS phrase: the library text it incorporates is not listed, and the statement itself is (§2023:7.2.3.4 GR4).",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "depth",
+          "copyLine",
+          "copyLastLine",
+          "textName",
+          "outcome",
+          "suppress"
+        ]
+      }
+    },
+    "lines": {
+      "description": "The source section, in listing order: every physical line of every file read, each inclusion's lines after the last line of its COPY statement.",
+      "type": "array",
+      "items": {
+        "description": "One physical line of the source section (DESIGN-listing.md section 4.2).",
+        "type": "object",
+        "properties": {
+          "number": {
+            "description": "The listing line number, 1-based, unique in the document.",
+            "type": "integer"
+          },
+          "file": {
+            "description": "The Id the line is read from.",
+            "type": "integer"
+          },
+          "fileLine": {
+            "description": "The 1-based physical line of that file.",
+            "type": "integer"
+          },
+          "inclusion": {
+            "description": "The Id the line belongs to; null for the source.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "depth": {
+            "description": "The inclusion depth, 0 for the source.",
+            "type": "integer"
+          },
+          "form": {
+            "description": "Fixed or free form. Fixed: Fixed-form reference format: sequence area, indicator area, areas A and B, identification area. Free: Free-form reference format.",
+            "enum": [
+              "Fixed",
+              "Free"
+            ]
+          },
+          "kind": {
+            "description": "What the line is. Source: A line of program text. Comment: A comment line: the fixed-form * indicator, or the floating comment indicator. PageEjectComment: A comment line with the fixed-form slant (/) indicator, which ejects a page before it is listed. DebuggingLine: A debugging line: the fixed-form D indicator, or the floating >>D indicator. Continuation: A fixed-form continuation line (the hyphen indicator). Directive: A compiler directive line, where the edition has compiler directives. CommentEntry: A line of the comment-entry of an IDENTIFICATION DIVISION paragraph such as AUTHOR or DATE-COMPILED. CcvsExcluded: A line the NIST CCVS column-7 conventions exclude (the --nist dialect only). NotAnIndicator: A line whose indicator area holds a character that is no indicator, read as program text. Blank: A blank line: nothing but spaces in its program text.",
+            "enum": [
+              "Source",
+              "Comment",
+              "PageEjectComment",
+              "DebuggingLine",
+              "Continuation",
+              "Directive",
+              "CommentEntry",
+              "CcvsExcluded",
+              "NotAnIndicator",
+              "Blank"
+            ]
+          },
+          "text": {
+            "description": "The physical text as the file holds it, tabs expanded.",
+            "type": "string"
+          },
+          "omitted": {
+            "description": "A false conditional-compilation branch omitted the line.",
+            "type": "boolean"
+          },
+          "listed": {
+            "description": "The visibility pass's answer: the text renderer prints it.",
+            "type": "boolean"
+          },
+          "pageBreakBefore": {
+            "description": "The visibility pass's answer: a page starts before it.",
+            "type": "boolean"
+          },
+          "program": {
+            "description": "The Id of the innermost program containing the line.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "replacement": {
+            "description": "Which replacement the compiler made of the line, if any. None: The line was compiled as written. DateCompiled: The first line of a DATE-COMPILED paragraph, whose paragraph \"is replaced during compilation with a paragraph of the form\" DATE-COMPILED. current date. (§1985:VI.3.4.4 GR1): the listing prints the replacement in its place. DateCompiledEntry: A further line of the comment-entry of a replaced DATE-COMPILED paragraph: replaced with the paragraph, so the text listing does not print it (the model keeps the written text). Replacing: A replacing action of a REPLACE statement or of a COPY statement's REPLACING phrase matched text that begins on the line, so what was compiled is not what was written: the text listing prints the line as written, marked 'R', and under it the compiled text.",
+            "enum": [
+              "None",
+              "DateCompiled",
+              "DateCompiledEntry",
+              "Replacing"
+            ]
+          },
+          "replaced": {
+            "description": "What the compiler compiled in place of Text: DATE-COMPILED's replacement, printed in its place; or, for a line a replacing action changed, the resultant text compiled from it (one line of text per resultant line, joined by line feeds; empty when the replacement removed everything the line held), printed under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "diagnostics": {
+            "description": "The Id of each diagnostic placed on the line, in listing order.",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "margin": {
+            "description": "What the text listing prints in the line's margin: on a line that declares a data item, what the data map says of it (its offset, length and usage); on a line that writes references, the listing lines that define the names it uses (the cross-reference); null when the line has neither or the section that says it was not asked for.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "item": {
+                "description": "The Id of the data item the line declares (the first, when it declares several), or null on a line that declares none.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "offset": {
+                "description": "Its offset (Offset).",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "length": {
+                "description": "Its length in character positions (Length).",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "usage": {
+                "description": "Its usage (Usage).",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "definitions": {
+                "description": "On a line that declares no data item, the listing line of the definition of each name the line's references use (the cross-reference), each once, in the order the names are written; empty on a definition line.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "required": [
+              "definitions"
+            ]
+          },
+          "names": {
+            "description": "Each reference written on the line, in column order (the cross-reference's references placed on it, its definitions aside): the HTML listing links each to its definition; empty when the cross-reference was not asked for.",
+            "type": "array",
+            "items": {
+              "description": "One name written on a source line (DESIGN-listing.md section 4.2): the join of the cross-reference onto the line, made once, which the HTML listing links to the name's definition.",
+              "type": "object",
+              "properties": {
+                "column": {
+                  "description": "The 1-based character position of its first character in the line's text.",
+                  "type": "integer"
+                },
+                "length": {
+                  "description": "The characters it is written in on this line.",
+                  "type": "integer"
+                },
+                "symbol": {
+                  "description": "The Id it uses.",
+                  "type": "integer"
+                },
+                "use": {
+                  "description": "How it uses the name. Defined: The declaration. Read: A reference at no position its statement stores into. Written: A reference at a position its statement stores into, wholly or in part. Modified: A reference at a position its statement reads and stores into (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING POINTER, ...).",
+                  "enum": [
+                    "Defined",
+                    "Read",
+                    "Written",
+                    "Modified"
+                  ]
+                }
+              },
+              "required": [
+                "column",
+                "length",
+                "symbol",
+                "use"
+              ]
+            }
+          },
+          "spans": {
+            "description": "What the compiler read each stretch of Text as, in column order and never overlapping: its reference-format areas, comments, words, literals, picture character-strings and separators, at the edition in force. The HTML listing colours the text by them; text no span covers (spaces, a line no stage read) has no class.",
+            "type": "array",
+            "items": {
+              "description": "One classified stretch of a listing line's text (DESIGN-listing.md section 7.2; kb/Work PB5949).",
+              "type": "object",
+              "properties": {
+                "column": {
+                  "description": "The 1-based character position in the line's text (Text, tabs expanded) of its first character.",
+                  "type": "integer"
+                },
+                "length": {
+                  "description": "How many characters it covers.",
+                  "type": "integer"
+                },
+                "class": {
+                  "description": "What the compiler read the stretch as. SequenceArea: The sequence number area of a fixed-form line, positions 1 to 6. Indicator: The indicator area of a fixed-form line, position 7, when it holds an indicator. IdentificationArea: The text of a fixed-form line past margin R, which the compiler ignores (the identification area). Comment: A comment: the text of a comment line, an inline comment, or a debugging line read as a comment. CommentEntry: A comment-entry of an identification division paragraph. Directive: A compiler directive line. ReservedWord: A reserved word of the edition in force. ContextWord: A word read as a keyword that the edition in force does not reserve: a context-sensitive word in its context, a word a general format recognizes by its spelling, or a later edition's keyword. FunctionName: An intrinsic-function-name or the function-name a FUNCTION reference names. UserWord: A user-defined word or a system-name: a word read as a name. LevelNumber: A level-number. AlphanumericLiteral: An alphanumeric literal, hexadecimal ones included. NationalLiteral: A national literal. BooleanLiteral: A boolean literal. NumericLiteral: A numeric literal. FigurativeConstant: A figurative constant, and the ALL that prefixes one. Picture: A picture character-string. Separator: A separator other than the space: the period, comma, semicolon, parentheses and colon. Operator: An arithmetic, relational, concatenation or invocation operator. EmbeddedText: The text of an embedded precompiler block (EXEC ... END-EXEC). Unrecognized: A character no lexical rule reads, which the compiler reports.",
+                  "enum": [
+                    "SequenceArea",
+                    "Indicator",
+                    "IdentificationArea",
+                    "Comment",
+                    "CommentEntry",
+                    "Directive",
+                    "ReservedWord",
+                    "ContextWord",
+                    "FunctionName",
+                    "UserWord",
+                    "LevelNumber",
+                    "AlphanumericLiteral",
+                    "NationalLiteral",
+                    "BooleanLiteral",
+                    "NumericLiteral",
+                    "FigurativeConstant",
+                    "Picture",
+                    "Separator",
+                    "Operator",
+                    "EmbeddedText",
+                    "Unrecognized"
+                  ]
+                }
+              },
+              "required": [
+                "column",
+                "length",
+                "class"
+              ]
+            }
+          }
+        },
+        "required": [
+          "number",
+          "file",
+          "fileLine",
+          "depth",
+          "form",
+          "kind",
+          "text",
+          "omitted",
+          "listed",
+          "pageBreakBefore",
+          "replacement",
+          "diagnostics",
+          "names",
+          "spans"
+        ]
+      }
+    },
+    "programs": {
+      "description": "Every source unit, in text order, with its nesting and listing line range.",
+      "type": "array",
+      "items": {
+        "description": "One source unit of the compilation group (DESIGN-listing.md section 6.5).",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "0-based, in text order.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "The name its identification paragraph declares, as written.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Program, function, class, ... Program: A program. Function: A user-defined function. Class: A class definition. Interface: An interface definition. Factory: The factory definition of a class. Object: The object (instance) definition of a class. Method: A method definition.",
+            "enum": [
+              "Program",
+              "Function",
+              "Class",
+              "Interface",
+              "Factory",
+              "Object",
+              "Method"
+            ]
+          },
+          "parent": {
+            "description": "The Id of the unit that directly contains it, or null.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "depth": {
+            "description": "0 for an outermost unit.",
+            "type": "integer"
+          },
+          "firstLine": {
+            "description": "The first listing line of the unit.",
+            "type": "integer"
+          },
+          "lastLine": {
+            "description": "The last listing line of the unit.",
+            "type": "integer"
+          },
+          "attributes": {
+            "description": "What the compiler decided for a program or function it bound (its COMMON, INITIAL, RECURSIVE and PROTOTYPE attributes, its externalized name and its .NET type), from the symbol table: null when the bind did not finish, when neither the program map nor the data map was asked for, and for a class, interface, factory, object or method.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "common": {
+                "description": "The COMMON clause.",
+                "type": "boolean"
+              },
+              "initial": {
+                "description": "The INITIAL clause.",
+                "type": "boolean"
+              },
+              "recursive": {
+                "description": "The RECURSIVE clause.",
+                "type": "boolean"
+              },
+              "prototype": {
+                "description": "IS PROTOTYPE.",
+                "type": "boolean"
+              },
+              "externalizedName": {
+                "description": "The name externalized to the operating environment: the AS phrase's literal, else the name.",
+                "type": "string"
+              },
+              "nativeType": {
+                "description": "The .NET type the program became.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "common",
+              "initial",
+              "recursive",
+              "prototype",
+              "externalizedName",
+              "nativeType"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "depth",
+          "firstLine",
+          "lastLine"
+        ]
+      }
+    },
+    "diagnostics": {
+      "description": "Every diagnostic the compilation reported of its source, in listing order: those placed on a line by line and column, then those placed on none in the order they were reported.",
+      "type": "array",
+      "items": {
+        "description": "One diagnostic of the compilation (DESIGN-listing.md section 6.3), placed on the listing line it names.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "1-based, in listing order.",
+            "type": "integer"
+          },
+          "code": {
+            "description": "The diagnostic's code (COBOL0001).",
+            "type": "string"
+          },
+          "severity": {
+            "description": "Error, warning or information. Error: An error: the compilation fails. Warning: A warning: the compilation does not fail. Info: Information.",
+            "enum": [
+              "Error",
+              "Warning",
+              "Info"
+            ]
+          },
+          "message": {
+            "description": "The diagnostic's text, which names the rule of the edition in force where it cites one.",
+            "type": "string"
+          },
+          "line": {
+            "description": "The listing line the diagnostic is placed on, or null when it names no place in a file the listing lists (a diagnostic about the compilation as a whole, or about text the compiler generated).",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "file": {
+            "description": "The Id of the file it names, or null when Line is.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "fileLine": {
+            "description": "The 1-based physical line of that file, or null when Line is.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "column": {
+            "description": "The 1-based character position in that line's text (Text, tabs expanded), or null when Line is.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "citations": {
+            "description": "Each citation of the standard the message makes, in the order written.",
+            "type": "array",
+            "items": {
+              "description": "One citation of a COBOL standard a diagnostic's message makes, in the repository's citation format §<edition>:<locator>[ <rule>] (§2023:13.18.40.3 SR14, §1985:VI.5.3.4 GR3).",
+              "type": "object",
+              "properties": {
+                "edition": {
+                  "description": "The edition's year as the format writes it: 2023, 2014, 2002 or 1985 for the standards, 1989 and 1993 for the two amendments of the 1985 standard.",
+                  "type": "integer"
+                },
+                "locator": {
+                  "description": "The clause, or for 1985 the Roman section and paragraph (VI.5.3.4) or printed page (p.VI-20).",
+                  "type": "string"
+                },
+                "rule": {
+                  "description": "The rule within the clause (GR1, SR14, RV3, Format 10), or null when none is named.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "edition",
+                "locator"
+              ]
+            }
+          },
+          "flag": {
+            "description": "The edition flag the diagnostic is (an obsolete or removed construct, a nonstandard extension in use), as the compiler raised it; null for any other diagnostic.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "kind": {
+                "description": "Obsolete, removed or extension. Obsolete: The construct is obsolete or archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903). Removed: The edition compiled to removed the construct: an error, or under --permissive a warning that keeps the meaning the construct had before (COBOL0902, or the code its construct pins). Extension: The construct is a nonstandard extension the compiler accepts, flagged under --flag-extensions (COBOL2894).",
+                "enum": [
+                  "Obsolete",
+                  "Removed",
+                  "Extension"
+                ]
+              },
+              "construct": {
+                "description": "The identifier of the construct in the compiler's register of constructs or of nonstandard extensions (exit-program-archaic-2023, usage-comp-3).",
+                "type": "string"
+              },
+              "description": {
+                "description": "The construct as a user would name it.",
+                "type": "string"
+              },
+              "edition": {
+                "description": "The edition, as --std spells its year (85, 2002, 2014, 2023), that made the construct obsolete or removed it; for an extension, the edition compiled to, whose standard does not define it.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "construct",
+              "description",
+              "edition"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "severity",
+          "message",
+          "citations"
+        ]
+      }
+    },
+    "flaggedConstructs": {
+      "description": "The diagnostics section's table of flagged constructs by edition (DESIGN-listing.md section 6.11): one entry per construct an edition flag of Diagnostics names (Flag), by edition, kind and construct; empty when no diagnostic is an edition flag or the diagnostics section was not asked for.",
+      "type": "array",
+      "items": {
+        "description": "One row of the table of flagged constructs by edition (DESIGN-listing.md section 6.11): a construct, the edition and kind of its flag, and every diagnostic that flags it.",
+        "type": "object",
+        "properties": {
+          "edition": {
+            "description": "The edition of the flag (Edition).",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "Obsolete, removed or extension. Obsolete: The construct is obsolete or archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903). Removed: The edition compiled to removed the construct: an error, or under --permissive a warning that keeps the meaning the construct had before (COBOL0902, or the code its construct pins). Extension: The construct is a nonstandard extension the compiler accepts, flagged under --flag-extensions (COBOL2894).",
+            "enum": [
+              "Obsolete",
+              "Removed",
+              "Extension"
+            ]
+          },
+          "construct": {
+            "description": "The construct's identifier (Construct).",
+            "type": "string"
+          },
+          "description": {
+            "description": "The construct as a user would name it.",
+            "type": "string"
+          },
+          "diagnostics": {
+            "description": "The Id of each diagnostic that flags the construct, in listing order; their number is the construct's count.",
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "edition",
+          "kind",
+          "construct",
+          "description",
+          "diagnostics"
+        ]
+      }
+    },
+    "displays": {
+      "description": "Every transfer of a DISPLAY directive to the listing, in the order the directives were processed.",
+      "type": "array",
+      "items": {
+        "description": "One transfer of a DISPLAY directive to the listing (§2023:7.3.12.4 GR1, GR5 a), GR6; DESIGN-listing.md section 6.10): printed at its directive's place whether or not a LISTING directive suppresses that line (GR2).",
+        "type": "object",
+        "properties": {
+          "line": {
+            "description": "The listing line of the DISPLAY directive.",
+            "type": "integer"
+          },
+          "text": {
+            "description": "The data transferred: each operand's image, in the order written, separated by one space.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line",
+          "text"
+        ]
+      }
+    },
+    "options": {
+      "description": "The options section: every option of the compilation with its value and whether it is the default, then the compiler and the host it ran on; empty when the section was not asked for.",
+      "type": "array",
+      "items": {
+        "description": "One row of the options section (DESIGN-listing.md section 6.4).",
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The option as the command line spells it (--std), or the name of the fact (source, compiler).",
+            "type": "string"
+          },
+          "value": {
+            "description": "Its value, as the command line spells it where it has a spelling; for a default that is derived from another value (the output path), the value derived.",
+            "type": "string"
+          },
+          "origin": {
+            "description": "Default, specified, or a fact of the compiler or the host. Default: An option the compilation was not given a value for: its default. Specified: An option given a value other than its default. Host: No option: a fact of the compiler or of the host the compilation ran on (a version, the operating system).",
+            "enum": [
+              "Default",
+              "Specified",
+              "Host"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "origin"
+        ]
+      }
+    },
+    "statistics": {
+      "description": "The statistics section: lines by kind and by file, programs, statements, diagnostics by severity and the verbs; null when the section was not asked for.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "lines": {
+          "description": "Every line of the listing, counted.",
+          "type": "object",
+          "properties": {
+            "lines": {
+              "description": "The lines.",
+              "type": "integer"
+            },
+            "kinds": {
+              "description": "The lines of each kind, every kind once, in the order of ListingLineKind.",
+              "type": "array",
+              "items": {
+                "description": "The lines of one kind.",
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "description": "The kind. Source: A line of program text. Comment: A comment line: the fixed-form * indicator, or the floating comment indicator. PageEjectComment: A comment line with the fixed-form slant (/) indicator, which ejects a page before it is listed. DebuggingLine: A debugging line: the fixed-form D indicator, or the floating >>D indicator. Continuation: A fixed-form continuation line (the hyphen indicator). Directive: A compiler directive line, where the edition has compiler directives. CommentEntry: A line of the comment-entry of an IDENTIFICATION DIVISION paragraph such as AUTHOR or DATE-COMPILED. CcvsExcluded: A line the NIST CCVS column-7 conventions exclude (the --nist dialect only). NotAnIndicator: A line whose indicator area holds a character that is no indicator, read as program text. Blank: A blank line: nothing but spaces in its program text.",
+                    "enum": [
+                      "Source",
+                      "Comment",
+                      "PageEjectComment",
+                      "DebuggingLine",
+                      "Continuation",
+                      "Directive",
+                      "CommentEntry",
+                      "CcvsExcluded",
+                      "NotAnIndicator",
+                      "Blank"
+                    ]
+                  },
+                  "count": {
+                    "description": "The lines of that kind.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "count"
+                ]
+              }
+            },
+            "omitted": {
+              "description": "The lines a false conditional-compilation branch omitted (Omitted).",
+              "type": "integer"
+            },
+            "copied": {
+              "description": "The lines of library text a COPY statement copied (Inclusion set).",
+              "type": "integer"
+            },
+            "unlisted": {
+              "description": "The lines the source section does not print (Listed false): a LISTING directive or COPY SUPPRESS suppressed them.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "lines",
+            "kinds",
+            "omitted",
+            "copied",
+            "unlisted"
+          ]
+        },
+        "files": {
+          "description": "The lines of each file read, counted, in the order of the files: a library text copied twice counts each copy.",
+          "type": "array",
+          "items": {
+            "description": "The lines of one file.",
+            "type": "object",
+            "properties": {
+              "file": {
+                "description": "The Id.",
+                "type": "integer"
+              },
+              "lines": {
+                "description": "Its lines, counted: each listing line read from the file, so each inclusion of a library text counts.",
+                "type": "object",
+                "properties": {
+                  "lines": {
+                    "description": "The lines.",
+                    "type": "integer"
+                  },
+                  "kinds": {
+                    "description": "The lines of each kind, every kind once, in the order of ListingLineKind.",
+                    "$ref": "#/properties/statistics/properties/lines/properties/kinds"
+                  },
+                  "omitted": {
+                    "description": "The lines a false conditional-compilation branch omitted (Omitted).",
+                    "type": "integer"
+                  },
+                  "copied": {
+                    "description": "The lines of library text a COPY statement copied (Inclusion set).",
+                    "type": "integer"
+                  },
+                  "unlisted": {
+                    "description": "The lines the source section does not print (Listed false): a LISTING directive or COPY SUPPRESS suppressed them.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "lines",
+                  "kinds",
+                  "omitted",
+                  "copied",
+                  "unlisted"
+                ]
+              }
+            },
+            "required": [
+              "file",
+              "lines"
+            ]
+          }
+        },
+        "diagnostics": {
+          "description": "The diagnostics the compilation reported, counted by severity, every severity once.",
+          "type": "array",
+          "items": {
+            "description": "The diagnostics of one severity.",
+            "type": "object",
+            "properties": {
+              "severity": {
+                "description": "The severity. Error: An error: the compilation fails. Warning: A warning: the compilation does not fail. Info: Information.",
+                "enum": [
+                  "Error",
+                  "Warning",
+                  "Info"
+                ]
+              },
+              "count": {
+                "description": "The diagnostics of that severity.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "severity",
+              "count"
+            ]
+          }
+        },
+        "parse": {
+          "description": "The programs, statements and verbs the parse read, or null when the source was not parsed. After a parse that recovered from a syntax error (the header's parse is Recovered) they are only those the recovery kept.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "programs": {
+              "description": "The source units of the program map (Programs).",
+              "type": "integer"
+            },
+            "statements": {
+              "description": "The statements, a statement nested in another counted as well.",
+              "type": "integer"
+            },
+            "verbs": {
+              "description": "Each verb, by the word that begins its statements, in the ordinal order of that word.",
+              "type": "array",
+              "items": {
+                "description": "One verb of the verb counts (IBM's VBREF).",
+                "type": "object",
+                "properties": {
+                  "verb": {
+                    "description": "The word that begins the statements, in upper case (MOVE, GO, NEXT).",
+                    "type": "string"
+                  },
+                  "count": {
+                    "description": "The statements it begins.",
+                    "type": "integer"
+                  },
+                  "lines": {
+                    "description": "The listing line each of those statements begins on, in listing order, one entry per statement (a line that begins two of them appears twice); a statement on no line the listing holds has none.",
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "required": [
+                  "verb",
+                  "count",
+                  "lines"
+                ]
+              }
+            }
+          },
+          "required": [
+            "programs",
+            "statements",
+            "verbs"
+          ]
+        }
+      },
+      "required": [
+        "lines",
+        "files",
+        "diagnostics"
+      ]
+    },
+    "dataMap": {
+      "description": "The data map and the file map: every name of the data division with what the compiler decided for it; null when the section was not asked for or could not be produced.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "items": {
+          "description": "Every data description entry, condition-name, index-name, constant-name, report-name and cd-name of every program, class, method and interface, in the order written: FILLER entries, INDEXED BY index-names, named CAPACITY registers, constants, type declarations, level-66 and level-88 entries, the report group description entries of each report and the implicit description of each CD's record area included.",
+          "type": "array",
+          "items": {
+            "description": "One name of the data map (DESIGN-listing.md section 6.6).",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "1-based, in the order written.",
+                "type": "integer"
+              },
+              "kind": {
+                "description": "Data, condition, index, constant, report or cd. Data: A data description entry (a data-name or FILLER), a level-66 RENAMES entry included. Condition: A condition-name (a level-88 entry). Index: An index-name an INDEXED BY phrase declares. Constant: A constant-name a constant entry declares. Report: A report-name a report description entry (an RD entry) declares; its report group description entries follow it as Data entries of the REPORT section. CommunicationDescription: A cd-name a communication description entry (a CD entry) declares; the implicit description of its record area and the records written after it follow it as Data entries of the COMMUNICATION section that it owns.",
+                "enum": [
+                  "Data",
+                  "Condition",
+                  "Index",
+                  "Constant",
+                  "Report",
+                  "CommunicationDescription"
+                ]
+              },
+              "name": {
+                "description": "The name as written, or FILLER.",
+                "type": "string"
+              },
+              "program": {
+                "description": "The Id of the program that declares it, or null when its line is not listed in any program.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "line": {
+                "description": "The listing line it is declared on, or null when the listing holds no line for it.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "column": {
+                "description": "The 1-based character position of the declaration in that line's text, or null with Line.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "level": {
+                "description": "The level-number of a data description entry (66 for a RENAMES entry) or of a report group description entry, 88 for a condition-name; null for an index-name, a constant-name, a report-name or a cd-name.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "owner": {
+                "description": "The Id of the group a data item is subordinate to, of a condition-name's conditional variable, of the table whose INDEXED BY phrase declares an index-name, of the report a level-1 report group description entry describes, or of the CD whose record area or record a level-1 entry describes; null for any other level 1, 66 or 77 item, a constant, a report-name and a cd-name.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "section": {
+                "description": "The data division section that describes a data item, a report-name or a cd-name: FILE, WORKING-STORAGE, LOCAL-STORAGE, LINKAGE, COMMUNICATION, REPORT or another section; null for the other kinds.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "usage": {
+                "description": "A data item's usage, as the USAGE clause spells it, or null for a group that states none and for the other kinds.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "picture": {
+                "description": "A data item's PICTURE character-string as written, or null.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "category": {
+                "description": "A data item's category (ISO §2023:8.5.2): GROUP, ALPHANUMERIC, NUMERIC, NUMERIC-EDITED, NATIONAL, BOOLEAN, ...; null for the other kinds.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "occursMin": {
+                "description": "The OCCURS clause's minimum number of occurrences, or null when the item is no table.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "occursMax": {
+                "description": "The OCCURS clause's maximum, or null when the item is no table or a table of dynamic capacity (which has no maximum: DynamicCapacity).",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "dependingOn": {
+                "description": "The Id of the OCCURS DEPENDING ON object, or null.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "indexes": {
+                "description": "The Id of each index-name the item's INDEXED BY phrase declares.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "redefines": {
+                "description": "The Id of the item a REDEFINES clause redefines, or null.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "renamesFrom": {
+                "description": "For a level-66 entry, the Id of data-name-2, else null.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "renamesThru": {
+                "description": "For a level-66 entry with THROUGH, the Id of data-name-3, else null.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "global": {
+                "description": "The GLOBAL clause or phrase.",
+                "type": "boolean"
+              },
+              "external": {
+                "description": "The EXTERNAL clause.",
+                "type": "boolean"
+              },
+              "based": {
+                "description": "The BASED clause.",
+                "type": "boolean"
+              },
+              "offset": {
+                "description": "The offset of a data item's first occurrence from the start of its level-1 record, in bytes; null when it has no fixed offset (an item of a table of dynamic capacity), has no storage (an entry of a type declaration, a report group description entry, an implicit register) and for the other kinds.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "length": {
+                "description": "A data item's length in character positions (the value of FUNCTION LENGTH, ISO §2023:15.50), or null.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "bytes": {
+                "description": "The bytes a data item occupies, every occurrence of a table counted; null for an entry that has no storage and for the other kinds.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "nativeField": {
+                "description": "The field of the compiled program that holds a data item or an index-name (for a method's LOCAL-STORAGE item, the method's local variable), or null for an item that owns no field (a level-66 alias, an entry with no storage, a LINKAGE SECTION item, whose storage is the activating element's, ISO §2023:13.7.1) and for the other kinds.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "nativeType": {
+                "description": "The .NET type of that field, as C# spells it, or null with NativeField.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "values": {
+                "description": "A condition-name's values as its VALUE clause writes them (a range as low THRU high), or a constant-name's specification as written, or a cd-name's FOR phrase (INPUT, OUTPUT or I-O, after INITIAL when the entry writes it); empty for the other kinds and for a refused constant entry.",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "typeDeclaration": {
+                "description": "The entry is a type declaration (a TYPEDEF entry) or part of one, or a condition-name or index-name of such an entry: it describes a type and has no storage (ISO §2023:13.18.58.4 GR2); the entries a TYPE clause copies from it are listed where that clause is written.",
+                "type": "boolean"
+              },
+              "implicit": {
+                "description": "The standard defines the item implicitly where the entry that names it is written (a CAPACITY IN register, ISO §2023:13.18.38.3 SR30; an entry of a CD's record area, ISO §1985:XIV.2.2), so no data description entry of its own describes it. A compiler temporary is no declared name and is not in the data map.",
+                "type": "boolean"
+              },
+              "dynamicCapacity": {
+                "description": "For a table of dynamic capacity (an OCCURS DYNAMIC CAPACITY clause, ISO §2023:13.18.38 Format 4) the phrases the clause writes, else null; OccursMin and OccursMax are null with it.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "from": {
+                    "description": "integer-4, the minimum capacity of the table (ISO §2023:13.18.38.4 GR16: \"If integer-4 is absent, a value of zero is assumed for it\"), or null when the FROM phrase is not written.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "to": {
+                    "description": "integer-5, the expected capacity of the table (ISO §2023:13.18.38.4 GR17), or null when the TO phrase is not written.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "initialized": {
+                    "description": "The INITIALIZED phrase is written.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "initialized"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "name",
+              "indexes",
+              "global",
+              "external",
+              "based",
+              "values",
+              "typeDeclaration",
+              "implicit"
+            ]
+          }
+        },
+        "files": {
+          "description": "Every file-name of every program, in the order written.",
+          "type": "array",
+          "items": {
+            "description": "One file-name of the file map (DESIGN-listing.md section 6.6).",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "1-based, in the order written.",
+                "type": "integer"
+              },
+              "name": {
+                "description": "The file-name as written.",
+                "type": "string"
+              },
+              "program": {
+                "description": "The Id of the program that declares it, or null.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "line": {
+                "description": "The listing line of its file control entry, or null when the listing holds none.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "column": {
+                "description": "The 1-based character position of that entry in the line's text, or null with Line.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "sortMerge": {
+                "description": "A sort-merge file (an SD entry).",
+                "type": "boolean"
+              },
+              "organization": {
+                "description": "Its organization: SEQUENTIAL, LINE SEQUENTIAL, RELATIVE or INDEXED.",
+                "type": "string"
+              },
+              "access": {
+                "description": "Its access mode: SEQUENTIAL, RANDOM or DYNAMIC.",
+                "type": "string"
+              },
+              "records": {
+                "description": "The Id of each of its record descriptions.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "external": {
+                "description": "The EXTERNAL clause.",
+                "type": "boolean"
+              },
+              "global": {
+                "description": "The GLOBAL clause.",
+                "type": "boolean"
+              },
+              "recordKey": {
+                "description": "The RECORD KEY clause's key (ISO §2023:12.4.5.12), or null when the entry writes none.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "description": "The key as written: the data-name (with its subscripts), or the record-key-name a SOURCE phrase defines.",
+                    "type": "string"
+                  },
+                  "items": {
+                    "description": "The Id of each data item the key is made of, in the order they compose it.",
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "duplicates": {
+                    "description": "The WITH DUPLICATES phrase.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "items",
+                  "duplicates"
+                ]
+              },
+              "alternateKeys": {
+                "description": "Each ALTERNATE RECORD KEY clause's key (ISO §2023:12.4.5.6), in the order written.",
+                "type": "array",
+                "items": {
+                  "description": "A key of an indexed file (the file map, DESIGN-listing.md section 6.6).",
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "description": "The key as written: the data-name (with its subscripts), or the record-key-name a SOURCE phrase defines.",
+                      "type": "string"
+                    },
+                    "items": {
+                      "description": "The Id of each data item the key is made of, in the order they compose it.",
+                      "$ref": "#/properties/dataMap/properties/files/items/properties/recordKey/properties/items"
+                    },
+                    "duplicates": {
+                      "description": "The WITH DUPLICATES phrase.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "items",
+                    "duplicates"
+                  ]
+                }
+              },
+              "relativeKey": {
+                "description": "The Id of the RELATIVE KEY data item (ISO §2023:12.4.5.13), or null.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "reports": {
+                "description": "The Id of each report its REPORT clause names.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "connector": {
+                "description": "The name the run unit registers the file connector under: the program's path and the file-name, the external name of an EXTERNAL file, or the class's band for a file of an object or a factory.",
+                "type": "string"
+              },
+              "connectorField": {
+                "description": "For a file of an object or a factory, the field that holds each object's own connector key; null for every other file.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "sortMerge",
+              "organization",
+              "access",
+              "records",
+              "external",
+              "global",
+              "alternateKeys",
+              "reports",
+              "connector"
+            ]
+          }
+        }
+      },
+      "required": [
+        "items",
+        "files"
+      ]
+    },
+    "crossReference": {
+      "description": "The cross-reference: every declared name with its definition and its references, and the PERFORM and CALL graphs; null when the section was not asked for or could not be produced.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "symbols": {
+          "description": "Every symbol, sorted by name (the standard's case-insensitive fold of the name) and then by the line it is defined on.",
+          "type": "array",
+          "items": {
+            "description": "One declared name and its uses.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "1-based, in the order of Symbols.",
+                "type": "integer"
+              },
+              "name": {
+                "description": "The name as declared (FILLER is not listed; a copy member is its text-name).",
+                "type": "string"
+              },
+              "kind": {
+                "description": "What the name names. Program: A program-name or a user-function-name. Data: A data-name of a data description entry, a level-66 entry included. Condition: A condition-name. Index: An index-name. Constant: A constant-name. File: A file-name. Report: A report-name. CommunicationDescription: A cd-name. Procedure: A paragraph-name or a section-name. SwitchCondition: A SPECIAL-NAMES switch-status condition-name. ClassName: A class-name of a CLASS clause. Alphabet: An alphabet-name of an alphanumeric ALPHABET clause. NationalAlphabet: An alphabet-name of an ALPHABET … FOR NATIONAL clause. SymbolicCharacter: A symbolic-character. OrderingName: An ordering-name. DynamicLengthStructure: A dynamic-length-structure-name. Locale: A locale-name. Mnemonic: A mnemonic-name. ReportGroup: The data-name of a report group, as a reference that names a report group uses it. SumCounter: A sum counter. ReportVarying: A report VARYING counter. ReportEntry: A report entry named before the report section binds. ReportSumOperand: A SUM clause's data-name-1. ProgramPrototype: A program-prototype-name. ExternalProgram: A program no source element of the compilation group defines, named by the literal of a CALL or CANCEL. FunctionPrototype: A function-prototype-name. DebugRegister: The DEBUG-ITEM special register or one of its members. TypeName: A type-name. CapacityRegister: A named OCCURS DYNAMIC CAPACITY register. ObjectClass: An object-class-name. Interface: An interface-name. ParameterName: A parameter-name of a parameterized class or interface definition. CopyMember: A library text a COPY statement names: its definition is none, each COPY statement that names it a reference.",
+                "enum": [
+                  "Program",
+                  "Data",
+                  "Condition",
+                  "Index",
+                  "Constant",
+                  "File",
+                  "Report",
+                  "CommunicationDescription",
+                  "Procedure",
+                  "SwitchCondition",
+                  "ClassName",
+                  "Alphabet",
+                  "NationalAlphabet",
+                  "SymbolicCharacter",
+                  "OrderingName",
+                  "DynamicLengthStructure",
+                  "Locale",
+                  "Mnemonic",
+                  "ReportGroup",
+                  "SumCounter",
+                  "ReportVarying",
+                  "ReportEntry",
+                  "ReportSumOperand",
+                  "ProgramPrototype",
+                  "ExternalProgram",
+                  "FunctionPrototype",
+                  "DebugRegister",
+                  "TypeName",
+                  "CapacityRegister",
+                  "ObjectClass",
+                  "Interface",
+                  "ParameterName",
+                  "CopyMember"
+                ]
+              },
+              "program": {
+                "description": "The Id of the innermost program its definition stands in, or null.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "dataItem": {
+                "description": "The Id of its data map entry, when the data map holds it.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "references": {
+                "description": "Its definition (Defined, absent for a name the standard declares implicitly) and every reference, by listing line and column.",
+                "type": "array",
+                "items": {
+                  "description": "One use of a name.",
+                  "type": "object",
+                  "properties": {
+                    "symbol": {
+                      "description": "The Id it uses.",
+                      "type": "integer"
+                    },
+                    "line": {
+                      "description": "The listing line it is written on, or null when no listed line holds it.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "column": {
+                      "description": "The 1-based character position of its first character in that line's text, or null.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "length": {
+                      "description": "The characters it is written in: qualifiers, subscripts and reference modification included.",
+                      "type": "integer"
+                    },
+                    "use": {
+                      "description": "How it uses the name. Defined: The declaration. Read: A reference at no position its statement stores into. Written: A reference at a position its statement stores into, wholly or in part. Modified: A reference at a position its statement reads and stores into (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING POINTER, ...).",
+                      "enum": [
+                        "Defined",
+                        "Read",
+                        "Written",
+                        "Modified"
+                      ]
+                    },
+                    "verb": {
+                      "description": "The verb of the statement it is written in, upper case (the transfer of a procedure reference: PERFORM, GO, ALTER, SORT, MERGE; the verb of a file or program reference), or null outside every statement.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "symbol",
+                    "length",
+                    "use"
+                  ]
+                }
+              },
+              "unreferenced": {
+                "description": "The name is defined and the program never references it.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "references",
+              "unreferenced"
+            ]
+          }
+        },
+        "performs": {
+          "description": "The PERFORM graph: one edge per procedure a PERFORM statement names, from the procedure the statement is written in, in listing order.",
+          "type": "array",
+          "items": {
+            "description": "One edge of the PERFORM or CALL graph.",
+            "type": "object",
+            "properties": {
+              "from": {
+                "description": "The Id of the procedure (PERFORM) or source unit (CALL) the statement is written in, or null when none is defined before it.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "to": {
+                "description": "The Id the statement names.",
+                "type": "integer"
+              },
+              "line": {
+                "description": "The listing line of the reference.",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "verb": {
+                "description": "The verb of the statement, upper case.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "to",
+              "verb"
+            ]
+          }
+        },
+        "calls": {
+          "description": "The CALL graph: one edge per program, function or method prototype a statement activates by name, from the source unit the statement is written in, in listing order.",
+          "type": "array",
+          "items": {
+            "description": "One edge of the PERFORM or CALL graph.",
+            "$ref": "#/properties/crossReference/properties/performs/items",
+            "required": [
+              "to",
+              "verb"
+            ]
+          }
+        }
+      },
+      "required": [
+        "symbols",
+        "performs",
+        "calls"
+      ]
+    },
+    "objectCode": {
+      "description": "The COBOL to object-code map read from the assembly and its PDB, its instructions when the object-code section was asked for; null when neither the object-code map nor the object code was asked for, or the compilation wrote no assembly.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "assembly": {
+          "description": "The path of the assembly the map was read from, as the compilation wrote it.",
+          "type": "string"
+        },
+        "methods": {
+          "description": "Every method of the assembly that holds the code of a statement of the listing, in metadata order.",
+          "type": "array",
+          "items": {
+            "description": "A method of the assembly that holds the code of statements of the listing.",
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "1-based, in metadata order.",
+                "type": "integer"
+              },
+              "token": {
+                "description": "The method's metadata token (ECMA-335 II.22.26, table 0x06).",
+                "type": "integer"
+              },
+              "type": {
+                "description": "The full name of the type that declares the method, a nested type after its enclosing type and a '/'.",
+                "type": "string"
+              },
+              "name": {
+                "description": "The method's name in the metadata.",
+                "type": "string"
+              },
+              "codeSize": {
+                "description": "The size of the method's IL body in bytes.",
+                "type": "integer"
+              },
+              "regions": {
+                "description": "The body's exception-handling clauses (ECMA-335 II.25.4.6), in the order the body lists them, which puts a clause nested in another before it (ECMA-335 I.12.4.2.7); empty for a body with none.",
+                "type": "array",
+                "items": {
+                  "description": "One exception-handling clause of a method body (ECMA-335 II.25.4.6): a protected block (its try block) and the handler that runs for it, as the body's data section holds them. Offsets are IL offsets in the method; an end is the offset after the block's last instruction.",
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "description": "What kind of handler the clause has. Catch: A typed handler: it runs when the exception is an instance of the clause's type (catch). Filter: A filtered handler: the filter block decides whether the handler runs (filter). Finally: A handler that runs whenever the protected block is left (finally). Fault: A handler that runs only when the protected block is left by an exception (fault).",
+                      "enum": [
+                        "Catch",
+                        "Filter",
+                        "Finally",
+                        "Fault"
+                      ]
+                    },
+                    "tryStart": {
+                      "description": "The IL offset of the protected block's first instruction.",
+                      "type": "integer"
+                    },
+                    "tryEnd": {
+                      "description": "The IL offset after the protected block.",
+                      "type": "integer"
+                    },
+                    "handlerStart": {
+                      "description": "The IL offset of the handler's first instruction.",
+                      "type": "integer"
+                    },
+                    "handlerEnd": {
+                      "description": "The IL offset after the handler.",
+                      "type": "integer"
+                    },
+                    "filterStart": {
+                      "description": "For a Filter clause, the IL offset of its filter block's first instruction (the filter block runs to the handler's start); null for every other kind.",
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "catchType": {
+                      "description": "For a Catch clause, the type it catches, named as an instruction's operand names a type (Operand); null for every other kind.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "tryStart",
+                    "tryEnd",
+                    "handlerStart",
+                    "handlerEnd"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "token",
+              "type",
+              "name",
+              "codeSize",
+              "regions"
+            ]
+          }
+        },
+        "ranges": {
+          "description": "Every stretch of a statement's object code, in listing order (by line, then column, then method and IL offset). A statement compiled more than once (a statement the compiler emits in two places) has a range for each.",
+          "type": "array",
+          "items": {
+            "description": "One stretch of a COBOL statement's object code.",
+            "type": "object",
+            "properties": {
+              "line": {
+                "description": "The listing line the statement begins on.",
+                "type": "integer"
+              },
+              "column": {
+                "description": "The 1-based character position of the statement's first character in that line's text.",
+                "type": "integer"
+              },
+              "method": {
+                "description": "The Id of the method holding the code.",
+                "type": "integer"
+              },
+              "start": {
+                "description": "The IL offset of the statement's sequence point.",
+                "type": "integer"
+              },
+              "end": {
+                "description": "The IL offset after the stretch: the next statement's sequence point in the method, or the end of its body.",
+                "type": "integer"
+              },
+              "instructions": {
+                "description": "The IL instructions of the stretch, in order, when the object-code section was asked for; null otherwise.",
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "description": "One IL instruction (ECMA-335 partition III), decoded from the method body.",
+                  "type": "object",
+                  "properties": {
+                    "offset": {
+                      "description": "The instruction's IL offset in its method.",
+                      "type": "integer"
+                    },
+                    "opCode": {
+                      "description": "The instruction's name (ldarg.0, call, br.s).",
+                      "type": "string"
+                    },
+                    "operand": {
+                      "description": "The operand as text, or null for an instruction that takes none: a number, a quoted string, a branch target as IL_xxxx, a switch's targets, or the type, field or method a token names (Type::Member).",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "offset",
+                    "opCode"
+                  ]
+                }
+              },
+              "regions": {
+                "description": "The lines of the method's exception-handling structure the stretch prints among its instructions, in the order they print, when the object-code section was asked for; null otherwise. A line prints in the stretch whose code it bounds: a line that opens a block in the stretch holding its offset, a line that closes one in the stretch holding the block's last instruction (so a block inside one stretch opens and closes in it); one whose code no stretch of the map holds, in the method's next stretch, before its first instruction, or, when there is none, after the last instruction of the method's last stretch.",
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "description": "One line of a method's exception-handling structure, placed among a stretch's instructions (DESIGN-listing.md section 6.9): it prints before the instruction at Offset, or after the stretch's last instruction when no instruction of the stretch is at or after it.",
+                  "type": "object",
+                  "properties": {
+                    "offset": {
+                      "description": "The IL offset of the boundary.",
+                      "type": "integer"
+                    },
+                    "boundary": {
+                      "description": "Which boundary the line is. TryStart: A protected block begins: .try {. Several clauses protecting the same block share one. TryEnd: A protected block ends: } // end .try. FilterStart: A filter clause's filter block begins: filter {. FilterEnd: A filter clause's filter block ends: } // end filter. HandlerStart: A handler begins: catch Type {, finally {, fault {, or a filter clause's { // handler. HandlerEnd: A handler ends: } // end handler.",
+                      "enum": [
+                        "TryStart",
+                        "TryEnd",
+                        "FilterStart",
+                        "FilterEnd",
+                        "HandlerStart",
+                        "HandlerEnd"
+                      ]
+                    },
+                    "region": {
+                      "description": "The clause the boundary belongs to, as its 1-based position in Regions; for a protected block several clauses share, the first of them.",
+                      "type": "integer"
+                    },
+                    "depth": {
+                      "description": "The nesting depth of the line: 0 outside every block of the method, one more inside each block that contains the boundary.",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "offset",
+                    "boundary",
+                    "region",
+                    "depth"
+                  ]
+                }
+              },
+              "depth": {
+                "description": "The nesting depth (Depth) in effect at the stretch's first line, its first instruction or its first region line: the depth the method's earlier stretches leave, which is the number of the method's blocks that contain the stretch's start when the stretch before it ends there.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "line",
+              "column",
+              "method",
+              "start",
+              "end",
+              "depth"
+            ]
+          }
+        }
+      },
+      "required": [
+        "assembly",
+        "methods",
+        "ranges"
+      ]
+    },
+    "sections": {
+      "description": "Each section the listing was asked for, in the order of ListingSection: produced, or why not (DESIGN-listing.md section 4.3). A section not asked for has no entry and its part of the document is empty: the lines and the DISPLAY transfers are the source section's, the diagnostics the diagnostics section's. The header, the files, the inclusions and the programs are always present, since the lines and every page heading refer to them.",
+      "type": "array",
+      "items": {
+        "description": "Whether a section was produced and, when not, why (DESIGN-listing.md section 4.3): a section is never left out silently.",
+        "type": "object",
+        "properties": {
+          "section": {
+            "description": "The section. Source: The source section: every physical line of every file read, with the DISPLAY directive's transfers. Programs: The program map: every source unit, its nesting and its listing lines. Diagnostics: The diagnostics: each at its line in the source section, and all of them in the summary at the end. Options: The options in effect: every option with its value and whether it is the default, the compiler and the host. Statistics: The statistics: lines by kind and by file, programs, statements, diagnostics by severity, and each verb with its count and its lines. DataMap: The data map and the file map: every data item, condition-name, index-name, constant-name, report-name, cd-name and file-name with its level, offset, lengths, usage, picture and the .NET field it became, and each file's keys, reports and connector; and, in the source section, each data description line's offset, length and usage in the margin. CrossReference: The cross-reference: every declared name with its definition and each reference the program wrote to it, classified read, written or modified, the PERFORM and CALL graphs; and, in the source section, each line's names and a statement line's definitions in the margin. ObjectMap: The object-code map: each COBOL statement's method and IL offset range, read from the assembly the compilation wrote and its portable PDB. ObjectCode: The object code: under each COBOL statement, its IL instructions, decoded from the assembly the compilation wrote.",
+            "enum": [
+              "Source",
+              "Programs",
+              "Diagnostics",
+              "Options",
+              "Statistics",
+              "DataMap",
+              "CrossReference",
+              "ObjectMap",
+              "ObjectCode"
+            ]
+          },
+          "produced": {
+            "description": "Whether the listing holds the section.",
+            "type": "boolean"
+          },
+          "reason": {
+            "description": "Why the section was not produced (the phase that stopped it), or null when it was.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "section",
+          "produced"
+        ]
+      }
+    }
+  },
+  "required": [
+    "$schema",
+    "schemaVersion",
+    "header",
+    "files",
+    "inclusions",
+    "lines",
+    "programs",
+    "diagnostics",
+    "flaggedConstructs",
+    "displays",
+    "options",
+    "sections"
+  ]
+}

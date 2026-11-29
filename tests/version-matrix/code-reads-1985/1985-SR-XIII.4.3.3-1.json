@@ -1,0 +1,105 @@
+{
+ "rule-id": "1985-SR-XIII.4.3.3-1",
+ "rule-digest": "0f06bc54059f",
+ "read": {
+  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
+  "slice": "1985-226",
+  "sources": {
+   "reader": "3ea24128ece6257870afbb626f5a12a2062043a2fe62843bdf80fee9defc9a2d",
+   "refuter": "72e4a837b9f57d04b8ca2ef0ee37583050ad98fdb6ed32b939ff82a827a9f3a7"
+  },
+  "imported": {
+   "reader": "4e99fc5ac4ac3b92c140bb559c2a41773e698d2bf1ad262845d4e6c928415fb6",
+   "refuter": "438ca0a7299719917ab0c588c290c1cfb34dd3d8e49ddbb8bbde304cb805afc2"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-XIII.4.3.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85 the data-name-1 of GENERATE must name a report group of TYPE DETAIL, optionally qualified (OF/IN) by the report-name whose description holds it; a non-detail report group (page heading, control footing), a subordinate entry, a sum counter, a non-report data item, or a detail qualified by a report that does not hold it is refused, and an unqualified name shared by two reports is a nonunique reference.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Parts; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#generateStatement",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportGroupResolution.cs#Resolve",
+    "switches": "edition.DialectLevel < 2002 picks the cited rule (§1985:IV.4.3.8.1 SRL2.1 vs §2023:8.4.2.2.1) in the COBOL1920 ambiguity message; the verdict is the same",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "Read BindGenerate's data-name arm and ReportGroupResolution.Resolve; the only other edition test in BindGenerate (ctx.Edition.DialectLevel < 2002, the §1985:XIII.3.20.3 SR6 detail count) is on the report-name arm, SR2, not this rule. The grammar rules generateStatement / reportGroupReference carry no version predicate (grep of the .g4 files).",
+  "behaviour-differs-by-edition": "no: the detail-group test, the report-name qualifier and the ambiguity verdict are one path at every edition.",
+  "witnesses-cover": "part: the witnesses exercise a legal detail GENERATE and the report-group/data-item homonym; not the refusal of a page heading, control footing, subordinate line entry, sum counter or data item, nor a wrong report-name qualifier or a group name shared by two reports.",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/gen1legal.cob",
+    "printed": "R1 file: 'PH1', '', 'R1 005', 'ONLY1', '0010'; R2 file: 'R2 005' (GENERATE DET OF R1, DET IN R2, DONLY)",
+    "expected": "legal: a detail group, qualified by its report-name with OF or IN, presents in its own report"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/gen2amb.cob",
+    "printed": "error COBOL1920: report group 'DET' is described in more than one report description entry ('R1', 'R2') (ISO §1985:IV.4.3.8.1 SRL2.1)",
+    "expected": "refused: nonunique without the report-name qualifier"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/gen3cf.cob",
+    "printed": "error COBOL0899: GENERATE CFF: the named report group is not a DETAIL group",
+    "expected": "refused: control footing is not type detail"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/gen4ph.cob",
+    "printed": "error COBOL0899: GENERATE PH1 OF R1: the named report group is not a DETAIL group",
+    "expected": "refused: page heading"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/gen5line.cob",
+    "printed": "error COBOL1757: 'DLN' names neither a detail report group nor a report description entry",
+    "expected": "refused: a subordinate entry is not a report group"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/gen6ws.cob",
+    "printed": "error COBOL1757 on 'WS-AMT'",
+    "expected": "refused: a working-storage item"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/gen7wrongq.cob",
+    "printed": "error COBOL1757 on 'DONLY OF R2' (DONLY is R1's)",
+    "expected": "refused: no such detail in R2"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/gen8sum.cob",
+    "printed": "error COBOL1757 on 'TOT1' (sum counter)",
+    "expected": "refused"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.4.3.3 SR1",
+    "check": "OK  §1985:XIII.4.3.3 SR1  (4.3.3 Syntax Rules)  the text is in SR1"
+   }
+  ],
+  "notes": "Conforms. The not-detail and not-a-group diagnostics at --std 85 cite §2023:14.9.16.3 SR1 rather than §1985:XIII.4.3.3 SR1 (message text only). A first probe draft without FIRST DETAIL was refused for its page heading (COBOL2199), which is correct at 1985: HEADING and FIRST DETAIL both default to 1, leaving the page heading no lines (§1985:XIII.3.8.4 GR2).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-XIII.4.3.3-1",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "g1fileq.cob: GENERATE DET OF PRT (qualified by the file-name, not a report-name) refused COBOL1757. g2de2.cob: TYPE DE (the 1985 abbreviation) detail group, GENERATE DET IN R1 and GENERATE DET, EXIT 0, report 'RH','','005','005'. g3rh.cob: GENERATE RFD (report footing) refused COBOL0899 'not a DETAIL group' (the probe's other two COBOL2199 errors are its own layout, HEADING/FIRST DETAIL defaults). No edition arm on the data-name path beyond the ambiguity-message citation the reader names (grep of VersionConformancePass for Generate finds only the USE BEFORE REPORTING PERFORM-range check). cite.py: 'OK  §1985:XIII.4.3.3 SR1  (4.3.3 Syntax Rules)  the text is in SR1'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

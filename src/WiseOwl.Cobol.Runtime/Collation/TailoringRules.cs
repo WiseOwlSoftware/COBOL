@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using System.Globalization;
+using WiseOwl.Cobol.Runtime.Collation.Cldr;
+using WiseOwl.Cobol.Runtime.Globalization;
 
 namespace WiseOwl.Cobol.Runtime.Collation;
 
@@ -33,14 +36,14 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// <para><b>Locale lookup</b> (<see cref="ForLocale"/>): <c>&lt;tag&gt;.tailor</c> is searched in the directory named by
 /// the <c>COBOL_COLLATION_DIR</c> environment variable, then in <c>Collation/</c> and <c>Collation/Locales/</c> beside
 /// the running application (<see cref="SearchDirectories"/>), then among the tailorings embedded in this assembly
-/// (<c>Collation/Tailoring/*.tailor</c>: en-US, fr-FR, es-ES, es); an exact tag first, then the language alone. A
+/// (<c>Collation/Tailoring/*.tailor</c>: en-US, fr-FR, es-ES, es); then each parent in the CLDR inheritance chain (<see cref="Candidates"/>). A
 /// locale with no file collates by the root order — which is the CLDR order for English, French, German and most
 /// European languages.</para>
 /// </summary>
 public sealed class TailoringRules
 {
     /// <summary>One override: the code point sequence (length 1, or a contraction) and its element sequence.</summary>
-    public sealed record Entry(int[] CodePoints, CollationElement[] Elements, int Line);
+    public sealed record Entry(ImmutableArray<int> CodePoints, ImmutableArray<CollationElement> Elements, int Line);
 
     /// <summary>The environment variable naming a directory of site <c>.tailor</c> files (searched first;
     /// <see cref="SearchDirectories"/>). Registered in <see cref="RuntimeConfig"/>.</summary>
@@ -55,9 +58,9 @@ public sealed class TailoringRules
         Source = source;
         Locale = locale;
         UcaVersion = ucaVersion;
-        Entries = entries;
+        Entries = [.. entries];
         _byKey = new Dictionary<CodePointKey, Entry>(entries.Count);
-        foreach (var e in entries) _byKey[new CodePointKey(e.CodePoints)] = e;
+        foreach (var e in entries) _byKey[new CodePointKey(e.CodePoints.AsSpan())] = e;
     }
 
     /// <summary>Where the rules came from (a path or an embedded resource name) — for diagnostics.</summary>
@@ -70,7 +73,7 @@ public sealed class TailoringRules
     public string? UcaVersion { get; }
 
     /// <summary>The overrides, in file order.</summary>
-    public IReadOnlyList<Entry> Entries { get; }
+    public ImmutableArray<Entry> Entries { get; }
 
     /// <summary>The tailoring's name: its locale, else its source's file name without extension.</summary>
     public string Name => Locale ?? Path.GetFileNameWithoutExtension(Source);
@@ -149,14 +152,17 @@ public sealed class TailoringRules
             .Select(n => n[ResourcePrefix.Length..^FileExtension.Length])
             .OrderBy(n => n, StringComparer.Ordinal);
 
-    /// <summary>The lookup chain for a tag: the normalized tag, then its language subtag ("es-MX" → "es").</summary>
-    internal static IEnumerable<string> Candidates(string localeTag)
-    {
-        string tag = localeTag.Trim().Replace('_', '-');
-        yield return tag;
-        int dash = tag.IndexOf('-');
-        if (dash > 0) yield return tag[..dash];
-    }
+    /// <summary>The lookup chain for a tag: the CLDR inheritance chain of <see cref="CldrLocaleLoader.Chain"/> (the tag
+    /// without its <c>-u-</c> extension, then its explicit parents and script / region truncations: "nb" → "nb", "no";
+    /// "es-MX" → "es-MX", "es-419", "es"), spelled as BCP 47 tags, root excluded because no tailoring changes the root
+    /// order. A site <c>no.tailor</c> therefore applies to <c>nb</c> and an <c>es-419.tailor</c> to <c>es-MX</c>, exactly as
+    /// the CLDR data does (kb/Work PB6137; one chain, so the two lookups cannot disagree).</summary>
+    internal static IEnumerable<string> Candidates(string localeTag) =>
+        LocaleTag.Parse(localeTag).IsRoot
+            ? []
+            : CldrLocaleLoader.Chain(localeTag)
+                .Where(c => !c.Equals("root", StringComparison.OrdinalIgnoreCase))
+                .Select(c => c.Replace('_', '-'));
 
     private static TailoringRules? FromDirectory(string? directory, string tag)
     {
@@ -217,9 +223,9 @@ public sealed class TailoringRules
                 continue;
             }
             var entry = ParseMapping(line, sourceName, lineNo);
-            var key = new CodePointKey(entry.CodePoints);
+            var key = new CodePointKey(entry.CodePoints.AsSpan());
             if (seen.TryGetValue(key, out int first))
-                throw Error(sourceName, lineNo, $"duplicate mapping for {Describe(entry.CodePoints)} (first at line {first})");
+                throw Error(sourceName, lineNo, $"duplicate mapping for {Describe(entry.CodePoints.AsSpan())} (first at line {first})");
             seen[key] = lineNo;
             entries.Add(entry);
         }
@@ -282,7 +288,7 @@ public sealed class TailoringRules
         {
             elements.Add(ParseElement(tokens, t, tokens.Count, source, lineNo));
         }
-        return new Entry(cps.ToArray(), elements.ToArray(), lineNo);
+        return new Entry([.. cps], [.. elements], lineNo);
     }
 
     private static CollationElement ParseElement(List<string> tokens, int start, int end, string source, int lineNo)
@@ -326,7 +332,7 @@ public sealed class TailoringRules
         return w;
     }
 
-    private static string Describe(int[] cps) => string.Join(" ", cps.Select(c => $"U+{c:X4}"));
+    private static string Describe(ReadOnlySpan<int> cps) => string.Join(" ", cps.ToArray().Select(c => $"U+{c:X4}"));
 
     private static LocaleCollationException Error(string source, int lineNo, string message) =>
         new(source, lineNo, message);

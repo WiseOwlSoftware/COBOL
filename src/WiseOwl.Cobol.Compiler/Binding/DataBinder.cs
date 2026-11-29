@@ -1,20 +1,21 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Passes;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
 using WiseOwl.Cobol.Compiler.Oo;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// Builds the bound DATA DIVISION model (a forest of <see cref="DataItem"/> trees, one per 01/77 item) from the
@@ -46,17 +47,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <c>BinderDriver.BindUnitData</c> from <c>BoundUnit.IsFunction</c>.</summary>
     public bool UnitIsFunction { get; init; }
 
-    /// <summary>The names of the definitions CONTAINING this source element — its own and, for a contained program,
-    /// every program containing it; all of the unit's own kind (<see cref="UnitIsFunction"/>) — the no-specifier leg
-    /// of the two prototype-name scope rules: ISO §2023:8.4.6.6 admits "the user-function-name of the containing function
-    /// definition" as a function-prototype-name and §2023:8.4.6.8 "the program-name of a containing program definition"
-    /// as a program-prototype-name, so a <c>USAGE {FUNCTION|PROGRAM}-POINTER TO</c> naming one is conforming without
-    /// a REPOSITORY entry. This is the DATA-phase copy of the ONE set the registries read
-    /// (<c>BinderDriver.ContainingDefinitions</c>, which seeds it from <c>BindUnitData</c>), so the TO-phrase screen
-    /// and the signature the restriction resolves to cannot disagree (kb/Work PB3121). Empty for a class, factory or
-    /// interface forest: a class is neither definition kind. kb/Work PB452/PB817.</summary>
-    public IReadOnlySet<string> ContainingDefinitionNames { get; init; } = EmptyNames;
-    private static readonly IReadOnlySet<string> EmptyNames = new HashSet<string>(CobolNames.Comparer);
 
     /// <summary>The targeted-edition context (digit caps, bind-time rejection diagnostics). Defaults to the
     /// latest edition for direct test construction; <c>CompilerDriver</c> always supplies the CLI's
@@ -65,7 +55,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The group's compile-time <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> resolution (ISO §2023:7.3.23) — queried by
     /// <see cref="ReferenceResolver"/> when it builds a reference-modification Place, to set
-    /// <c>RefModPlace.AllowZeroLength</c> from the directive fold at the ref-mod's source line (§2023:8.4.3.3.4 item 5c).
+    /// <c>RefModPlace.AllowZeroLength</c> from the directive fold at the ref-mod's source line (§2023:8.4.3.3.4 GR5c).
     /// Defaults to <see cref="RefModZeroLengthState.Empty"/> (the OFF default) for direct test construction.</summary>
     public RefModZeroLengthState RefModZeroLength { get; init; } = RefModZeroLengthState.Empty;
 
@@ -133,12 +123,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// unit-kind conjunct (a METHOD owns no WORKING-STORAGE at any edition, §2023:13.5.3 SR1; kb/Work PB1308).</para>
     /// <para>The declared CAPACITY registers: the element's own (an inherited register's profile is its container's, whose
     /// class the contained class is nested in) and its methods' (the method's own scope holds the NAME,
-    /// <see cref="OoMethodDataScope.CapacityRegisters"/>, kb/Work PB3165; the class still emits the profile, as it does for the
+    /// the method's own register table, <c>SymbolTable.MethodNames</c>, kb/Work PB3165; the class still emits the profile, as it does for the
     /// method's other numeric items).</para></summary>
     internal DataBindResult Result() =>
         new()
         {
-            Configuration = State.Configuration.Facts(),
+            Configuration = State.Configuration.Facts(Symbols.ProgramSpecifierExternalizedNames()),
             Forest = State.Forest,
             Files = State.Files,
             Communication = State.Communication,
@@ -147,7 +137,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             UnitChecking = State.UnitChecking,
             Linkage = new LinkageFacts(Linkage.Roots, Linkage.Formals, Linkage.Returning, Linkage.SuppressedRootFields,
                 Linkage.ExternalBackings),
-            RangeCollations = SpecialNames.RangeCollations,
+            RangeCollations = [.. State.RangeCollations.OrderBy(c => c.Id.Ordinal)],
             ApplyCommit = FileControl.ApplyCommit,
             DialectLevel = Edition.DialectLevel,
             SignEncoding = Edition.SignEncoding,
@@ -155,11 +145,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             LeapSecond = LeapSecond,
             UnitStaticWs = UnitStaticWs,
             EmitsStaticReset = State.StorageTier.HasStaticMembers || (UnitStaticWs && State.Files.Declared.Count > 0),
-            DeclaredCapacityRegisterTables =
-            [
-                .. State.Forest.CapacityRegisters.Values.SelectMany(static t => t).Where(t => State.Forest.DeclaringDepth(t) == 0),
-                .. Oo.BoundMethods.SelectMany(static m => m.DataScope.CapacityRegisters.Values).SelectMany(static t => t),
-            ],
+            DeclaredCapacityRegisterTables = [.. Symbols.DeclaredCapacityRegisterTables],
             CellLifetimes = CellLifetimes(),
         };
 
@@ -176,13 +162,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             var decl = new IndexDeclaration(item.IndexNames[k], item, $"_IX_{item.Uid}" + (k == 0 ? "" : $"_{k}"));
             item.Indexes.Add(decl);
-            State.Forest.DeclareIndex(decl, NameScopeOf(item));
+            Symbols.DeclareIndex(decl, NameScopeOf(item));
         }
     }
 
     /// <summary>⛔ THE ONE POINT A CONTAINER'S GLOBAL DATA NAMES BECOME VISIBLE to this unit (ISO §2023:13.18.27.4 GR1/GR2),
     /// beside <see cref="ReportSectionBinder.InheritContainerReports"/>: the end of <see cref="BindDeclarations"/> — after this unit's own
-    /// names are declared, so a name it declares hides the container's (§2023:8.4.6.2.1 3), and BEFORE
+    /// names are declared, so a name it declares hides the container's (§2023:8.4.6.2.1 GR3), and BEFORE
     /// <see cref="BindResolve"/>, so every clause of this unit's own data division that names a data item (FILE
     /// STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON, ASSIGN … USING) finds the container's GLOBAL item.
     /// Inheriting after the whole <c>Bind</c> told a programmer that a name the container declares GLOBAL "is not
@@ -203,14 +189,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// containing the OCCURS clause" — subordinate to the global record, so a global name (kb/Work PB1674). ⛔ THESE
     /// ARE EVERY NAME CLASS A DATA DESCRIPTION ENTRY DECLARES, and <c>GlobalNameClassDriftTests</c> keeps the list
     /// total: a name index this binder gains is inherited here or excluded there with its reason. Each item carries its depth, so
-    /// a nearer declaration of the same spelling wins by §2023:8.4.6.2.1 3) at REFERENCE time
-    /// (<see cref="Model.SymbolTable.NearestDeclaring{T}"/>), not by being left out here. Called nearest container
+    /// a nearer declaration of the same spelling wins by §2023:8.4.6.2.1 GR3 at REFERENCE time
+    /// (<see cref="SymbolTable.NearestDeclaring{T}"/>), not by being left out here. Called nearest container
     /// first, after this unit's own names are declared (the end of <see cref="BindDeclarations"/>), so each
     /// ByName list stays in nearest-first order. The cells stay the container's: this unit reaches them through the GLOBAL bridge
     /// (<see cref="LinkageBinder.GlobalBridgesOf"/>) and never emits them.</summary>
     private void InheritGlobalSubtree(DataItem item, int depth)
     {
-        State.Forest.Inherit(item, depth);
+        Symbols.InheritGlobalItem(item, depth);
         foreach (var child in item.Children) InheritGlobalSubtree(child, depth);
         foreach (var ren in item.Renames66) InheritGlobalSubtree(ren, depth);
     }
@@ -223,35 +209,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>The communication section (ISO/IEC 1989:2002 Annex A.1; kb/Work PB4677).</summary>
     internal CommunicationSectionBinder Communication => field ??= new(this);
 
-    /// <summary>⛔ THE ONE TYPE-NAME LOOKUP, in the source element <paramref name="scope"/> names: a METHOD's own
-    /// declaration first (kb/Work PB3192) — and none of its object's when the method declares the word as anything
-    /// else, since "the declaration in the containing object definition is inaccessible to this method" (§2023:11.7.4 GR5) —
-    /// then this binder's element's own, else the nearest containing program's GLOBAL one
-    /// (<see cref="InheritedGlobals.TypeDecls"/>). Every reader of a type-name (the TYPE clause, a restricted pointer's
-    /// <c>USAGE POINTER TO type-name</c>, an intrinsic function's type-name argument) asks here, with the scope of the
-    /// entry that writes it (<see cref="ScopeOf"/> of its root) or of the statement (<see cref="ActiveScope"/>).</summary>
-    internal bool TryFindTypeDecl(string typeName, Model.Scope scope, out DataItem decl)
-    {
-        if (scope.Method is { } m)
-        {
-            if (m.TypeDecls.TryGetValue(typeName, out decl!)) return true;
-            if (MethodDeclares(m, typeName)) return false;
-        }
-        return State.Forest.TypeDecls.TryGetValue(typeName, out decl!) || State.Inherited.TypeDecls.TryGetValue(typeName, out decl!);
-    }
-
-    /// <summary>Every TYPE DECLARATION this binder's forest holds: its own element's (<see cref="ForestSlice.TypeDecls"/>) and each
-    /// of its methods' (<see cref="OoMethodDataScope.TypeDecls"/>, kb/Work PB3192), in that order — what a pass over
+    /// <summary>Every TYPE DECLARATION this binder's forest holds: its own element's (<see cref="ForestSlice.TypeDeclarations"/>) and
+    /// each of its methods' (<see cref="OoMethodDataScope.TypeDeclarations"/>, kb/Work PB3192), in that order — what a pass over
     /// the WHOLE forest walks (the completion of every declaration, the clause-resolution and declared forests). A
-    /// lookup BY NAME never reads it: it reads the declaring element's own table (<see cref="TryFindTypeDecl"/>).</summary>
+    /// lookup BY NAME never reads it: the symbol table resolves a type-name (<see cref="SymbolTable.TypeDeclarationOf"/>).</summary>
     internal IEnumerable<DataItem> AllTypeDecls() =>
-        State.Forest.TypeDecls.Values.Concat(Oo.BoundMethods.SelectMany(static m => m.DataScope.TypeDecls.Values));
+        State.Forest.TypeDeclarations.Concat(Oo.BoundMethods.SelectMany(static m => m.DataScope.TypeDeclarations));
 
 
     /// <summary>The unit's data-binding state (<see cref="DataBindState"/>;
     /// docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1), kb/Work PB2296): its value slices and its four
     /// append-only fact sets. Every reader of those facts reads through it.</summary>
-    public DataBindState State => field ??= new DataBindState(RecordConfigurationNameUse);
+    public DataBindState State => field ??= new DataBindState();
 
     /// <summary>The state procedure binding keeps on this unit's binder (<see cref="ProcedureBindState"/>;
     /// DESIGN-architecture-review §8.3 (1)): the
@@ -263,17 +232,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// constant tables and the readers of a constant-name — the substitution lookup, the integer positions, the PICTURE
     /// repetition and the VALUE operand.</summary>
     internal ConstantEntryBinder Constants => field ??= new ConstantEntryBinder(this);
-
-    /// <summary>⛔ THE ONE ANSWER TO "DOES THE METHOD WHOSE NAME SCOPE IS <paramref name="method"/> DECLARE <paramref name="word"/>?"
-    /// (§2023:11.7.4 GR5: "If a given user-defined word is defined in the data division of this method definition and in the
-    /// data division of the containing object definition, the use of that word in this method refers to the declaration
-    /// in this method"; §2023:8.4.6.1 "even when it is a different type of user-defined word"): a data-name, condition-name,
-    /// index-name, CAPACITY register or type-name in the method's model scope (<see cref="OoMethodDataScope.IndexesDeclare"/>),
-    /// or a constant-name or a word its data division defines before any entry binds, which this binder keeps
-    /// (<see cref="ConstantEntryBinder.MethodDeclares"/>; kb/Work PB3164, PB3192, PB2402). Every method tier of a lookup
-    /// asks it before it falls through to the object's names (<c>GlobalNameClassDriftTests</c>).</summary>
-    internal bool MethodDeclares(OoMethodDataScope method, string word) =>
-        method.IndexesDeclare(word) || Constants.MethodDeclares(method, word);
 
     /// <summary><see cref="IPlaceFacts"/>: the BIND-TIME image-storage query (kb/Work PB2375): true when
     /// <paramref name="item"/> is already known - at THIS point of binding - to store its character image. It reads the
@@ -353,12 +311,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal CsNameScope RootNames => _rootNames;
 
 
-    /// <summary>THE scope-aware name resolver of this binder's forest (P6 Step 7 — <see cref="Model.SymbolTable"/>
+    /// <summary>THE scope-aware name resolver of this binder's forest (P6 Step 7 — <see cref="SymbolTable"/>
     /// collapses the former LookupData/LookupDataInScopeOf/TryGetVisibleIndexField/IndexFieldFor quadruple). One
     /// table per binder: COBOL name scopes are per-unit. A 7a wrapper over the live maps; builder-owned storage
     /// is P7.</summary>
-    public Model.SymbolTable Symbols => _symbols ??= new Model.SymbolTable(this);
-    private Model.SymbolTable? _symbols;
+    public SymbolTable Symbols => _symbols ??= new SymbolTable(this);
+    private SymbolTable? _symbols;
 
     /// <summary>The ACTIVE lookup scope — the method a reference is made in (<see cref="OoDataBinder.CurrentMethodScope"/>: its
     /// statements or its data division), else program scope.</summary>
@@ -408,17 +366,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
         // Every constant entry and every data description entry's place is DECLARED before anything binds, so a
         // reference may name a constant entry that follows it — in SPECIAL-NAMES, in an earlier section, or earlier in
-        // the same one (kb/Work PB1231; §2023:13.10.3 SR4/SR5 forbid only a circular dependence). FindConstant binds an
+        // the same one (kb/Work PB1231; §2023:13.10.3 SR4/SR5 forbid only a circular dependence). SymbolTable.Identify binds an
         // entry on demand; BindRemainingConstants, after the last section, binds the rest.
         Constants.DeclareDataEntries(program.dataDivision());
 
         // §2023:11.9.4 GR1: a contained program's OPTIONS start from its container's model and override clause by
         // clause (ConfigurationStep set the baseline); an outermost unit starts from the all-defaults model.
         // Bound AFTER DeclareDataEntries: the INITIALIZE clause's literal-1 may be a constant-name of this element
-        // (§2023:13.10.3 SR2), and FindConstant binds one on demand (kb/Work PB780).
+        // (§2023:13.10.3 SR2), and SymbolTable.Identify binds one on demand (kb/Work PB780).
         var configuration = State.Configuration;
         configuration.Options = OptionsBinder.BindParagraph(configuration.OptionsParagraph ?? OptionsBinder.ParagraphOf(program), Edition,
-            configuration.InheritedOptions, Constants.FindConstant);   // captured even when there is no WORKING-STORAGE
+            configuration.InheritedOptions, Symbols);   // captured even when there is no WORKING-STORAGE
 
         // §2023:12.3.3 SR1: "The configuration section shall not be specified in a program that is contained within
         // another program" — the container's applies (§2023:12.3.4 GR1, ConfigurationStep). Diagnosed, then the
@@ -428,7 +386,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             using var configurationAt = Edition.At(containedConfiguration);   // the section as written (kb/Work PB2034)
             Edition.Error(DiagnosticCatalog.ConfigurationSectionInContainedProgram,
                 "a CONFIGURATION SECTION is specified in a program contained within another program; the "
-                + "containing program's configuration section applies to it (ISO §2023:12.3.3 SR1 / §2023:12.3.4 GR1)");
+                + "containing program's configuration section applies to it " + Edition.Edition.Cite(
+                    "(§1985:VI.4.2: \"The entries explicitly or implicitly stated in the Configuration Section of a program which "
+                    + "contains other programs apply to each contained program\")",
+                    "(ISO §2023:12.3.3 SR1 / §2023:12.3.4 GR1)"));
         }
 
         // ARITHMETIC mode validity (§2023:11.9.5 / §2023:8.8.1): NATIVE, STANDARD-DECIMAL, and plain STANDARD are
@@ -437,7 +398,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // standard DECIMAL form, so STANDARD routes to the same CobolDec engine as STANDARD-DECIMAL
         // (NumericRenderer.StandardDecimal). Floating-point operands participate under BOTH modes through the
         // §2023:8.8.1.5.1 implementor-defined float→SDIDI conversion (CobolDec.FromBinary64 — the binary64's exact value
-        // rounded once to 34 digits under INTERMEDIATE ROUNDING, §2023:8.8.1.5.2 r1); the operations themselves are SDIDI
+        // rounded once to 34 digits under INTERMEDIATE ROUNDING, §2023:8.8.1.5.2 GR1); the operations themselves are SDIDI
         // (P10 Step 12).
         // STANDARD was DROPPED by ISO/IEC 1989:2023 (§2023:8.8.1 names only NATIVE/STANDARD-BINARY/STANDARD-DECIMAL)
         // → the pass's arithmetic-standard-2002 dual-window row rejects it at --std 2023 (0807).
@@ -450,8 +411,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
         // The '85 debug facility's compile-time switch (X3.23-1985 SOURCE-COMPUTER … WITH DEBUGGING MODE; the
         // clause itself is 0902-gated ≥2002 by the version-conformance pass): its presence decides whether a USE FOR
-        // DEBUGGING declarative section is COMPILED (switch present — the object-time switch is permanently off
-        // here, so it never triggers) or treated as comment lines (switch absent — the '85 rule). It
+        // DEBUGGING declarative section is COMPILED (switch present — it then runs when the object-time switch,
+        // RunUnit.DebugMode, is on: on by default, turned by WISEOWL_COBOL_DEBUG; kb/Work PB4997) or treated as comment
+        // lines (switch absent — the '85 rule). It
         // reads the MODELLED clause (kb/Work PB830 — it used to be a token-text scan of the computerAttributes sink; VCR
         // Table 7 rows 7.9/7.17).
         // ⛔ OR-ed into the value ConfigurationStep copied, never assigned over it: §2023:12.3.5.4 GR1 "All clauses of
@@ -488,7 +450,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 specifierWords.Add((re, pn.GetText(), UserWordKind.PropertyName));
                 string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText(), "literal-4");
-                State.Configuration.OoRepositoryProperties[pn.GetText()] = propertyExternalized ?? pn.GetText();   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
+                Symbols.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
                 // §2023:12.3.8.3 SR16: checked once every class's roster is complete (OoClassTable.CheckPropertySpecifiers, run by BinderDriver).
                 // A refused literal-4 (reported by SR2) leaves nothing to search for: the word is not the name the source gave,
                 // so a REPO-1 sentence over it would say what the source never said (kb/Work PB4773).
@@ -534,26 +496,25 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             else if (re.FUNCTION() is not null && re.INTRINSIC() is null && re.functionName() is [var fn])
             {
                 specifierWords.Add((re, fn.GetText(), UserWordKind.FunctionPrototypeName));
-                State.Configuration.UserFunctionNames.Add(fn.GetText());
                 // A refused literal-5 registers NO specifier (the program specifier's posture, kb/Work PB237/PB4708): the word is
                 // declared, but resolving it by the word would answer REPO-1 about a name the source never gave (kb/Work PB4773).
                 if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText(), "literal-5") is { } functionExternalized)
-                    State.Configuration.FunctionSpecifiers[fn.GetText()] = new FunctionSpecifier(fn.GetText(), functionExternalized, re);
+                    Symbols.DeclareFunctionSpecifier(fn, new FunctionSpecifier(fn.GetText(), functionExternalized, re));
                 else
                 {
-                    State.Configuration.RefusedFunctionSpecifiers.Add(fn.GetText());
+                    Symbols.DeclareFunctionSpecifier(fn, specifier: null);
                     Edition.NoteSpecifierRefusalReported(RefusedSpecifierKind.Function, fn.GetText());   // reported by BindSpecifierExternalizedName
                 }
             }
             // FUNCTION … INTRINSIC (§2023:12.3.8): `ALL` (GR14) or a LIST of intrinsic-function-names (§2023:12.3.8.2's
-            // `{ intrinsic-function-name-1 } …`, kb/Work PB974) — the §2023:8.4.3.2 SR2 keyword-omission enabler
+            // `{ intrinsic-function-name-1 } …`, kb/Work PB974) — the §2023:8.4.3.2.3 SR2 keyword-omission enabler
             // (M2-UDF-4). `FUNCTION ALL INTRINSIC` carries no functionName.
             else if (re.FUNCTION() is not null && re.INTRINSIC() is not null)
             {
                 // An intrinsic-function-name-1 is one of the names §2023:12.3.8.3 SR1 compares (kb/Work PB1017).
                 foreach (var inf in re.functionName())
                     using (Edition.At(re))
-                        CheckRepositorySpecification(inf.GetText(), new RepositorySpecification(IntrinsicKind, null, null),
+                        Symbols.RepeatedRepositorySpecification(inf.GetText(), new RepositorySpecification(IntrinsicKind, null, null),
                             inf.GetText());
                 AddRepositoryIntrinsics(re);
             }
@@ -562,11 +523,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // program-specifier — "references … are to the named … definition and this … specifier is ignored"), so it
         // declares nothing: the unit's own PROGRAM-ID / FUNCTION-ID word is the one declaration of that name
         // (kb/Work PB990 — declaring both made one word a program-prototype-name AND a program-name).
-        string? ownName = UnitOwnName(program)?.Word;
         foreach (var (at, word, kind) in specifierWords)
         {
-            if (kind is UserWordKind.ProgramPrototypeName or UserWordKind.FunctionPrototypeName
-                && ownName is not null && CobolNames.Same(ownName, word)) continue;
+            if (kind is UserWordKind.ProgramPrototypeName or UserWordKind.FunctionPrototypeName && Symbols.NamesOwnUnit(word)) continue;
             using (Edition.At(at)) DeclareUserWord(word, kind);
         }
         DeclareUnitName(program);
@@ -576,7 +535,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         FileControl.BindFileSection(program, _rootNames);      // FD records → Roots + FileModel.Records + the shared-area REDEFINES
         FileControl.ScreenSelectsHaveDescriptions();           // §2023:12.4.5.2 SR3 — after every FD and SD has attached
         ReportSection.BindReportSection(program);               // RD entries → ReportModels (ISO §2023:13.14; ReportSectionBinder.cs)
-        FileControl.BindIoControl(program);                  // I-O-CONTROL: SAME RECORD AREA → cross-file shared record area (§2023:12.4.6.4 GR2)
+        FileControl.BindIoControl(program);                  // I-O-CONTROL: SAME RECORD AREA → cross-file shared record area (§2023:12.4.6.4.4 GR2)
 
         // SCREEN SECTION (ISO §2023:13.9) is an OPTIONAL element of Annex A.4.2, the module docs/CONFORMANCE.md §5
         // records as Not claimed. A.4.1 admits an optional element's syntax ONLY when support is claimed, so the
@@ -588,11 +547,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // and a DISPLAY of the screen record printed its characters — a declined facility that produced output.
         if (program.dataDivision()?.screenSection() is { } scr)
         {
-            var screenNames = new HashSet<string>(CobolNames.Comparer);
+            List<string> screenNames = [];
             ScreenFacility.ReportSection(Edition, scr, screenNames);
-            State.Forest.AddScreenNames(screenNames);
             // The section is refused, but its screen-names are declared all the same (§2023:8.3.2.2; kb/Work PB1083).
-            foreach (var sn in screenNames) DeclareUserWord(sn, UserWordKind.ScreenName);
+            foreach (var sn in Symbols.DeclareScreenNames(screenNames)) DeclareUserWord(sn, UserWordKind.ScreenName);
             // A constant entry among the screen entries (§2023:13.9.2, kb/Work PB4306) is a constant of this source element
             // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).
             foreach (var constant in scr.constantEntry())
@@ -644,7 +602,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// (<see cref="InheritedMemberNamesOf"/>), BEFORE this unit's data division binds, so a local root spelled like
     /// a container's global root takes a distinct field name (<c>G_2</c>) — and every member derived from it a
     /// distinct name — instead of colliding with a bridge (kb/Work PB1047 — every global root is bridged now,
-    /// including one a local declaration hides by §2023:8.4.6.2.1 3) a), because its subordinate names remain
+    /// including one a local declaration hides by §2023:8.4.6.2.1 GR3a, because its subordinate names remain
     /// visible).</summary>
     internal void ReserveInheritedMemberNames(IEnumerable<string> names) => _rootNames.Reserve(names);
 
@@ -822,7 +780,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // ExpandType clones it onto every item the type is applied to (CloneRenamesOnto) — the level-88 arm's
                 // twin (kb/Work PB1304).
                 // The alias IS "the entry describing the item" for a level-88 entry written after it — and
-                // ISO §2023:13.16.3 SR24 b) then excludes it. Recording it here is what replaces the silent steal.
+                // ISO §2023:13.16.3 SR24b then excludes it. Recording it here is what replaces the silent steal.
                 // The record it belongs to is the one this walk last opened (never `_lastRoot`, which outlives the walk and
                 // would hand a section's first 66 the previous section's record) — §2023:13.18.45.3 SR2 (kb/Work PB1283).
                 var renamesOwner = rootIsTemplate ? templateRoot : openRecord;
@@ -852,6 +810,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // real chain — and joins that parent's members only when the walk reaches it (TakePreboundEntry).
                     if (aheadOfWalkParent is not null && stack.Count == 0) placed.Parent = aheadOfWalkParent;
                     else AttachToHierarchy(placed);
+                    Symbols.EnterDataItem(placed);   // the entry's symbol table entry, where it is declared (DESIGN-listing.md section 6.7.1)
                     // The entry's table bounds, now that its item exists and is linked, its description still open
                     // (kb/Work PB1941): a bound's constant may measure an entry subordinate to this one.
                     BindTableBounds(placed, description);
@@ -907,7 +866,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // entry of a record description, and ISO §2023:13.11.1 says what that is: "the first of which shall have
                 // level-number 1" (§2023:13.18.33.4 GR1: "The level-number 1 identifies the first entry in each record
                 // description, type declaration, or report group"). A 77 is the one other entry that stands alone
-                // (§2023:8.5.1.3.2 item 3, a noncontiguous item, "not subdivisions of other items, and … not themselves
+                // (§2023:8.5.1.3.2 GR3, a noncontiguous item, "not subdivisions of other items, and … not themselves
                 // subdivided", assigned the special level-number 77) — and because it is
                 // pushed on this stack with its own number, a 02-49 entry written after it pops it and arrives HERE
                 // too, which is the "77 is not subdivided" half of the same rule. Before this the arm rooted the item
@@ -915,14 +874,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 if (item.Level is not (1 or 77))
                     Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"'{item.CobolName ?? "FILLER"}': level-number "
                         + $"{item.Level} opens no record — the first entry of a record description shall have level-number 1 "
-                        + "(ISO §2023:13.11.1, §2023:13.18.33.4 GR1), and a level-77 item is not itself subdivided "
-                        + "(ISO §2023:8.5.1.3.2); a level-number 2 through 49 entry shall follow an entry it can be subordinate to");
+                        + $"({Edition.Edition.CiteRule("§1985:VI.5.7.4 GR1", "§2023:13.11.1, §2023:13.18.33.4 GR1")}), and a level-77 item is not itself subdivided "
+                        + $"({Edition.Edition.CiteRule("§1985:IV.4.3.2.1", "§2023:8.5.1.3.2")}); a level-number 2 through 49 entry shall follow an entry it can be subordinate to");
                 renamesBegun = false;   // a new record (or 77): the previous record's RENAMES entries are over
                 // A METHOD's record or type declaration is the method's from here on (kb/Work PB3192): every name
                 // declared under it joins the method's own scope (NameScopeOf), never the class's.
                 if (Oo.BindingMethod is { } owner) Oo.RootOwner[item] = owner;
                 // A TYPEDEF entry is a type DECLARATION (ISO §2023:13.18.58; D17): a named level-01 template that
-                // allocates NO storage — registered in TypeDecls, kept OFF Roots (and, below, off ByName).
+                // allocates NO storage — declared by SymbolTable.DeclareType (ForestSlice.TypeDeclarations), kept OFF Roots (and, below, off ByName).
                 if (item.IsTypedef)
                 {
                     rootIsTemplate = true;
@@ -984,7 +943,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (memberLevel is not { } first || first == level) return;
         Edition.Error(DiagnosticCatalog.LevelNumberHierarchy, $"{subject}: level-number {level} is not the level-number "
             + $"{first} of the other items immediately subordinate to {group} — all items immediately subordinate to a "
-            + "given group item shall be described using numerically equal level-numbers (ISO §2023:8.5.1.3.2)");
+            + $"given group item shall be described using numerically equal level-numbers ({Edition.Edition.CiteRule("§1985:IV.4.3.2.1", "§2023:8.5.1.3.2")})");
     }
 
     /// <summary>Register a TYPEDEF type declaration (ISO §2023:13.18.58; data-model D17): a named level-01 template.
@@ -1009,12 +968,33 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         DeclareUserWord(item.CobolName, UserWordKind.TypeName);   // the template is off ByName, so RegisterName never sees it
         // The declaring element's own table: a method's type-name is local to the method (§2023:8.4.6.2.2; kb/Work PB3192),
         // so it neither collides with nor replaces its object's of the spelling.
-        if (!State.Forest.TryDeclareType(item, item.CobolName, ScopeOf(item)))
+        if (!Symbols.DeclareType(item, item.CobolName, ScopeOf(item)))
             Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"duplicate type-name '{item.CobolName}' — a type-name shall be unique "
                 + "(ISO §2023:13.18.58)");
     }
 
     // ── FILE-CONTROL clause operands + FILE SECTION (the SELECT entry is FileControlBinder; ISO §2023:12.4.5 / §2023:13.18; DESIGN §8) ─────────────────────────────────
+
+    /// <summary>The statement funnel's MARK in the symbol table's occurrences and place links (docs/rearchitecture/DESIGN-listing.md
+    /// section 6.7.1, "Store kind"): <c>StatementBinder.BindStatement</c> holds it on entry and classifies what was recorded since.</summary>
+    internal (int Occurrences, int Links) OccurrenceMark => (Symbols.GroupEntries.OccurrenceMark, Symbols.GroupEntries.LinkMark);
+
+    /// <summary>Classify the occurrences recorded since <paramref name="mark"/> as the statement <paramref name="bound"/>'s, written at
+    /// <paramref name="at"/> with the verb its first token <paramref name="verb"/> writes: each at the store position its linked place
+    /// stands at (<see cref="Bound.BoundStores.StorePositionsAmong"/>), the rest read. Nothing when no listing records references.</summary>
+    internal void ClassifyOccurrences((int Occurrences, int Links) mark, DiagnosticCursor at, Antlr4.Runtime.IToken verb,
+        Bound.BoundStatement bound)
+    {
+        var store = Symbols.GroupEntries;
+        if (!store.RecordsReferences) return;
+        string verbText = verb.Text.ToUpperInvariant();
+        if (store.VerifiesPairing)
+            store.VerifyPairing(mark.Occurrences, at, verbText, Bound.BoundStores.StorePositionsOf(bound, store.LinkedSince(mark.Links)));
+        // Nothing to classify when every occurrence since the mark is a nested statement's: its own funnel classified them.
+        if (!store.AnyToClassify(mark.Occurrences)) return;
+        store.Classify(mark.Occurrences, at, verbText,
+            Bound.BoundStores.StorePositionsAmong(bound, site => store.Awaits(site, mark.Occurrences)));
+    }
 
     /// <summary>A FILE-CONTROL key reference: the base word plus its IN/OF qualifier words in written order
     /// (innermost first, ISO §2023:8.4.2.2). A raw <c>GetText()</c> would glue qualifiers into the lookup key
@@ -1029,28 +1009,38 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// SR10 / §2023:13.18.54.3 SR8 twins — must NOT use this helper alone either: it binds as if the operand were
     /// unmodified, which is a silent wrong answer. Those three go through
     /// <c>ReportSectionBinder.ControlOperandRef</c>, which keeps the whole written reference.</para></summary>
-    internal static (string Base, IReadOnlyList<string> Quals) KeyReference(Core.DataReferenceContext dref)
+    internal static WrittenDataName KeyReference(Core.DataReferenceContext dref)
     {
         string baseWord = dref.cobolWord()?.GetText() ?? dref.GetText();
         var quals = new List<string>();
         foreach (var s in dref.dataReferenceSuffix())
             if (s.qualification()?.cobolWord() is { } q)
                 quals.Add(q.GetText());
-        return (baseWord, quals);
+        var last = dref.Stop ?? dref.Start;
+        return new WrittenDataName(baseWord, quals)
+        {
+            Line = dref.Start.Line,
+            Column = dref.Start.Column,
+            Length = last.Line == dref.Start.Line ? last.Column - dref.Start.Column + last.Text.Length : dref.Start.Text.Length,
+        };
     }
 
     /// <summary>The capture for an operand written where a general format prints <i>data-name-n</i>: the base
     /// word plus its IN/OF qualifiers (<see cref="KeyReference"/>), SCREENED first by
-    /// <see cref="ScreenClauseOperandShape"/> against the shapes §2023:8.4.2.2.2 Format 1 does not admit.
+    /// <see cref="ScreenDataNameShape"/> against the shapes §2023:8.4.2.2.2 Format 1 does not admit.
     /// <para>⚠ NOT every clause operand goes through here, and the exceptions are principled rather than
     /// historical: §2023:13.18.16.3 SR4's CONTROL operand and its §2023:13.18.57.3 SR10 / §2023:13.18.54.3 SR8 twins EXPRESSLY
     /// permit a reference-modifier, so the data-name-n screen would reject source their own rules allow. Those
     /// three capture with <see cref="KeyReference"/> and apply their own operand rules (kb/Work PB205).</para>
     /// </summary>
-    internal (string Base, IReadOnlyList<string> Quals) ClauseDataName(Core.DataReferenceContext dref, string clauseFace)
+    /// <param name="subscriptRule">The clause's OWN rule about a subscript on this operand, in the edition in force
+    /// (<see cref="OperandSubscriptRule(string, string)"/>; empty where the edition's text has none beyond the data-name-n rule
+    /// the screen states itself): the operands differ in whether they may lie under an OCCURS at all, so no one sentence is
+    /// true of all of them (kb/Work PB1281, PB2041).</param>
+    internal WrittenDataName ClauseDataName(Core.DataReferenceContext dref, string clauseFace, string subscriptRule)
     {
-        if (ScreenClauseOperandShape(dref, clauseFace)) return KeyReference(dref);
-        return RefuseClauseOperand(dref);
+        if (!ScreenDataNameShape(dref, clauseFace, Edition, subscriptRule)) return RefuseClauseOperand(dref);
+        return KeyReference(dref);
     }
 
     /// <summary>⛔ THE CAPTURE OF A data-name-n OPERAND WHOSE COBOL-2002 RULE SAYS ONLY "MAY BE QUALIFIED" (kb/Work PB5602):
@@ -1060,19 +1050,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// refused. The caller screens them against the item they select from once the operand resolves
     /// (<see cref="ScreenOperandOccurrence"/>). The other editions refuse a subscript exactly as <see cref="ClauseDataName"/>
     /// does, and the subscripts come back empty.</summary>
-    internal (string Base, IReadOnlyList<string> Quals, IReadOnlyList<int> Subscripts) ClauseDataNameSubscripted(
-        Core.DataReferenceContext dref, string clauseFace)
+    internal (WrittenDataName Name, IReadOnlyList<int> Subscripts) ClauseDataNameSubscripted(
+        Core.DataReferenceContext dref, string clauseFace, string subscriptRule)
     {
-        if (!ScreenClauseOperandShape(dref, clauseFace, admitsSubscript2002: true))
-        {
-            var (written, none) = RefuseClauseOperand(dref);
-            return (written, none, []);
-        }
-        var (word, quals) = KeyReference(dref);
-        return (word, quals, Edition.SubscriptedClauseOperands ? RefModBinder.ReadOperandSuffixes(dref).Subscript.Values : []);
+        if (!ScreenDataNameShape(dref, clauseFace, Edition, subscriptRule, admitsSubscript2002: true))
+            return (RefuseClauseOperand(dref), []);
+        return (KeyReference(dref),
+            Edition.SubscriptedClauseOperands ? RefModBinder.ReadOperandSuffixes(dref).Subscript.Values : []);
     }
 
-    private (string Base, IReadOnlyList<string> Quals) RefuseClauseOperand(Core.DataReferenceContext dref)
+    private WrittenDataName RefuseClauseOperand(Core.DataReferenceContext dref)
     {
         // REFUSED. The operand is recorded AS WRITTEN — never reduced to a word the programmer did not use as a
         // data-name, which is the mis-report PB489 measured (`LINAGE IS LINAGE-COUNTER OF LPF LINES` named the
@@ -1080,20 +1067,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // "references no data item" verdict would be its consequence, not a second fault (cascade control, the
         // ReportUnidentified precedent). A written reference always contains a space or a parenthesis where a
         // data-name cannot, so the key can never collide with a real one.
-        string written = WrittenText(dref);
+        string written = WrittenSource.Of(dref);
         State.Clauses.RecordRefusedClauseOperand(written);
-        return (written, []);
+        return new WrittenDataName(written);
     }
-
-    /// <summary>A reference AS THE PROGRAMMER WROTE IT. <c>GetText()</c> concatenates tokens with no separators
-    /// (<c>LINAGE-COUNTEROFLPF</c>), which is unreadable in a diagnostic about the spelling itself.
-    /// <para>⛔ ONE DEFINITION for every binder that quotes source back at the programmer — the EVALUATE
-    /// selection-object screens quote a WHEN phrase and a range-expression, and <c>WHEN1ALSO2</c> /
-    /// <c>"A"THRU5</c> are not what anybody wrote (kb/Work PB399), and neither is the qualified reference
-    /// <c>WS-CINNOGRP</c> that COBOL1639 used to echo for <c>WS-C IN NOGRP</c> (kb/Work PB983).</para>
-    /// <para>The body is the frontend's <see cref="WiseOwl.Cobol.Frontend.Parsing.WrittenSource.Of"/>, which a frontend
-    /// formation rule quotes source through as well (kb/Work PB1413) — one definition, two layers.</para></summary>
-    internal static string WrittenText(Antlr4.Runtime.ParserRuleContext ctx) => WiseOwl.Cobol.Frontend.Parsing.WrittenSource.Of(ctx);
 
     /// <summary>⛔ THE SHAPES A <i>data-name-n</i> OPERAND MAY NOT BE WRITTEN IN (kb/Work PB489). Where a general
     /// format prints <c>data-name-n</c>, the reference is a QUALIFIED-DATA-NAME — ISO §2023:8.4.2.2.2 Format 1,
@@ -1121,20 +1098,30 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// data-name and died at OPEN naming a word the programmer never wrote as a data item, while
     /// <c>LINAGE IS T-LINES (2) LINES</c> dropped the subscript and crashed the same way (kb/Work PB489). The
     /// key clauses' own silent drop of a subscript or ref-mod (kb/Work PB205) is the same sentence and ends
-    /// here too.</para></summary>
-    private bool ScreenClauseOperandShape(Core.DataReferenceContext dref, string clauseFace, bool admitsSubscript2002 = false) =>
-        ScreenDataNameShape(dref, clauseFace, Edition, NotSubjectToOccurs, admitsSubscript2002);
+    /// here too. The screen is <see cref="ScreenDataNameShape"/>, and each caller states its own clause's rule about a subscript
+    /// (<see cref="OperandSubscriptRule(string, string)"/>, kb/Work PB2041).</para></summary>
+    internal string OperandSubscriptRule(string y1985, string y2023) => OperandSubscriptRule(Edition.Edition, y1985, y2023);
 
-    /// <summary>The subscript sentence of every caller whose own rule forbids an operand <i>"subject to any OCCURS
-    /// clauses"</i> — the file clauses (§2023:13.18.34.3 SR1, §2023:12.4.5.12.3 SR1, §2023:12.4.5.6.3 SR1, §2023:12.4.5.13.3 SR1) and the
-    /// SORT / MERGE file keys (§2023:14.9.40.3 SR6 b), §2023:14.9.24.3 SR4 b)). A caller whose operand MAY lie under an OCCURS
-    /// (a table SORT key, a REDEFINES data-name-2) states its own rule instead.</summary>
+    /// <summary>⛔ A CLAUSE OPERAND'S OWN SUBSCRIPT RULE, IN THE EDITION IN FORCE (kb/Work PB2041): <paramref name="y1985"/> at
+    /// COBOL-85 (empty where the 1985 text has no sentence of the clause's own, the data-name rule of §1985:III.2 p69 that the
+    /// screen states being the whole of it) and <paramref name="y2023"/>, quoted with its rule, at COBOL-2023 (empty where the
+    /// 2023 clause has none, the qualified-data-name rule the screen states being the whole of it). The operands differ in
+    /// whether they may lie under an OCCURS at all: a file clause's may not (§2023:12.4.5.8.3 SR1), an OCCURS KEY data-name-2
+    /// does by definition and is only not WRITTEN subscripted (§2023:13.18.38.3 SR2), so the one fixed sentence the screen once
+    /// closed with was false for some (kb/Work PB1281). ⚠ At COBOL-2002 and COBOL-2014 the message keeps the sentence it
+    /// printed before, <see cref="NotSubjectToOccurs"/>: those editions' own rules for each clause are owed to their reads
+    /// (kb/Work PB6038), and no 2023 rule is printed at them.</summary>
+    internal static string OperandSubscriptRule(EditionInfo edition, string y1985, string y2023) =>
+        edition.Cite(y1985, y2023, y2002: NotSubjectToOccurs, y2014: NotSubjectToOccurs);
+
+    /// <summary>The subscript sentence the 2002 and 2014 arms of <see cref="OperandSubscriptRule(EditionInfo, string, string)"/>
+    /// print; the 2023 rule of the SORT / MERGE file keys is its own words (§2023:14.9.40.3 SR6b, §2023:14.9.24.3 SR4b)).</summary>
     internal const string NotSubjectToOccurs = "the operand shall not be subject to any OCCURS clauses";
 
-    /// <summary>The body of <see cref="ScreenClauseOperandShape"/>, static over the <see cref="EditionContext"/>
+    /// <summary>The ONE data-name-n screen, static over the <see cref="EditionContext"/>
     /// so a PROCEDURE-DIVISION operand written where a general format prints <i>data-name-n</i> is refused by
     /// the SAME screen: the SORT (§2023:14.9.40.2, both formats) and MERGE (§2023:14.9.24.2) KEY phrases print
-    /// <c>KEY { data-name-1 } …</c>, and §2023:8.4.3.3.3's NOTE and §2023:14.9.40.3 SR14 b) (<i>"Key data names shall not
+    /// <c>KEY { data-name-1 } …</c>, and §2023:8.4.3.3.3's NOTE and §2023:14.9.40.3 SR14b) (<i>"Key data names shall not
     /// be subscripted"</i>) are the same obligation this screen discharges for the file clauses. Those keys used
     /// to reach the one reference resolver (Format 1) or <see cref="KeyReference"/> (Format 2), and BOTH kept
     /// the base item and dropped a reference-modifier — <c>SORT E ON ASCENDING KEY K(4:3)</c> sorted on all six
@@ -1153,15 +1140,31 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             : dref.PAGE_COUNTER() is not null ? "PAGE-COUNTER" : null;
         if (register is not null)
         {
+            // ⛔ EVERY ARM OF THIS SCREEN NAMES THE RULE OF THE EDITION IT REFUSES AT (kb/Work PB5883 review R1-2).
             edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
-                $"{clauseFace} '{WrittenText(dref)}': the clause's general format prints data-name-n, which is a "
-                + "qualified-data-name (ISO §2023:8.4.2.2.2 Format 1); "
-                + $"{register} is a special register — an identifier of §2023:8.4.3.1 "
-                + $"Format {(register == "LINAGE-COUNTER" ? "10" : "11")} — and "
+                $"{clauseFace} '{WrittenSource.Of(dref)}': the clause's general format prints data-name-n"
+                + edition.Edition.Cite("", ", which is a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1)", y2002: "")
+                + $"; {register} is a special register"
+                + edition.Edition.Cite("", $" — an identifier of §2023:8.4.3.1 Format {(register == "LINAGE-COUNTER" ? "10" : "11")}", y2002: "")
+                + " — and "
                 + (register == "LINAGE-COUNTER"
-                    ? "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1)"
-                    : "may be referenced only in a report-section SOURCE clause or in the procedure division "
-                      + "(ISO §2023:8.4.3.15.3 SR1)"));
+                    ? edition.Edition.Cite(
+                        "\"LINAGE-COUNTER may be referenced only in Procedure Division statements\" (§1985:VII.1.3.7)",
+                        "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1)",
+                        y2002: "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2002:8.4.2.13.2 SR1)",
+                        y2014: "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2014:8.4.2.14.2 SR1)")
+                    : edition.Edition.Cite(
+                        register == "PAGE-COUNTER"
+                            ? "\"PAGE-COUNTER may be referenced only in the SOURCE clause of the Report Section and in Procedure "
+                              + "Division statements\" (§1985:XIII.1.2.2)"
+                            : "\"In the Report Section a reference to LINE-COUNTER can only appear in a SOURCE clause\" "
+                              + "(§1985:XIII.3.5.6 SR2)",
+                        "may be referenced only in a report-section SOURCE clause or in the procedure division "
+                            + "(ISO §2023:8.4.3.15.3 SR1)",
+                        y2002: "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" "
+                            + "(ISO §2002:8.4.2.14.2 SR1)",
+                        y2014: "\"In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause\" "
+                            + "(ISO §2014:8.4.2.15.2 SR1)")));
             return false;   // one true sentence: the operand is not a data-name, so its suffixes say nothing more
         }
         // A subscript or a reference-modifier may be written on the base word OR on a qualifier (`qualification`
@@ -1185,7 +1188,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             if (sfx.Subscript.NonLiteral)
                 edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
-                    $"{clauseFace} '{WrittenText(dref)}': the subscript is not an integer literal; the clause identifies one data "
+                    $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal; the clause identifies one data "
                     + "item, fixed when the program is compiled (ISO §2002:5.1.3: at COBOL-2002 the clause's data-name-n may be "
                     + "subscripted, and each subscript shall be an integer literal)");
             if (refModified) ReportReferenceModified(dref, clauseFace, edition);
@@ -1193,10 +1196,19 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         if (subscripted)
             edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
-                $"{clauseFace} '{WrittenText(dref)}' is written with a subscript; the clause's general format prints "
-                + "data-name-n, which is a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1) and carries no subscript "
-                + "— subscripting is §2023:8.4.2.3's qualified-data-name-with-subscripts, an identifier form, and "
-                + subscriptRule);
+                $"{clauseFace} '{WrittenSource.Of(dref)}' is written with a subscript; the clause's general format prints data-name-n"
+                + edition.Edition.Cite(
+                    // The 1985 rule is the data-name definition itself (kb/Work PB2041); the Identifier definition this arm once
+                    // quoted was the pre-Amendment wording of §1985:III.2 p124, and it defines the other term.
+                    "; a data-name in a general format \"represents a word which must not be reference-modified, subscripted, "
+                        + "or qualified unless specifically permitted by the rules of the format\" (§1985:III.2 p69)",
+                    // At COBOL-2002 a data-name-n includes subscription (§2002:5.1.3); what refuses it here is the caller's own rule.
+                    ", which is a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1) and carries no subscript "
+                        + "— subscripting is §2023:8.4.2.3's qualified-data-name-with-subscripts, an identifier form",
+                    y2002: "",
+                    y2014: ", whose subscripting each clause's own rule restricts (ISO §2014:E.2 item 25, \"Restrictions for "
+                        + "Qualification and Subscripting of data-name-n\")")
+                + (subscriptRule.Length > 0 ? ", and " + subscriptRule : ""));
         else if (refModified)
             ReportReferenceModified(dref, clauseFace, edition);
         return !subscripted && !refModified;
@@ -1217,7 +1229,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             edition.Error(DiagnosticCatalog.SubscriptOnNonTableItem,
                 $"{face} '{written}': '{item.CobolName}' is not a table element, so it takes no subscript "
-                + "(ISO §2002:8.4.1.2.2 SR2)");
+                + $"({edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2002:8.4.1.2.2 SR2")})");
             return false;
         }
         if (subscripts.Count != arity)
@@ -1232,7 +1244,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         var levels = item.SubscriptLevels();
         for (int i = 0; i < levels.Count; i++)
         {
-            int max = levels[i].Occurs ?? 0;
+            int max = RecordLayout.DeclaredOccurrences(levels[i]);
             if (subscripts[i] >= 1 && subscripts[i] <= max) continue;
             edition.Error(DiagnosticCatalog.ClauseOperandSubscriptOutOfRange,
                 $"{face} '{written}': subscript {subscripts[i]} selects no occurrence of '{levels[i].CobolName ?? levels[i].ClrName}', "
@@ -1265,9 +1277,19 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// for a data-name-n operand (<see cref="ScreenDataNameShape"/> and <see cref="ScreenReferenceModifier"/>).
     /// The caller has already established that the reference is reference-modified and set the edition's position.</summary>
     private static void ReportReferenceModified(Core.DataReferenceContext dref, string clauseFace, EditionContext edition) =>
+        // The rule of the edition refused at (kb/Work PB5883 review R1-2): the older texts say where reference modification IS
+        // allowed, an identifier, and the general format prints data-name-n, which is none.
         edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
-            $"{clauseFace} '{WrittenText(dref)}' is reference-modified; \"where data-name-n is used in a general "
-            + "format or syntax rule, then reference-modification is not permitted\" (ISO §2023:8.4.3.3.3 NOTE)");
+            $"{clauseFace} '{WrittenSource.Of(dref)}' is reference-modified; "
+            + edition.Edition.Cite(
+                "the general format prints data-name-n, and \"reference modification is allowed anywhere an identifier referencing a "
+                    + "data item of the class alphanumeric is permitted\" (§1985:IV.4.3.8.4.3 SR3)",
+                "\"where data-name-n is used in a general format or syntax rule, then reference-modification is not permitted\" "
+                    + "(ISO §2023:8.4.3.3.3 NOTE)",
+                y2002: "the general format prints data-name-n, and \"reference modification is allowed anywhere an identifier referencing a "
+                    + "data item of class alphanumeric, boolean, or national is permitted\" (ISO §2002:8.4.2.3.2 SR5)",
+                y2014: "the general format prints data-name-n, and \"reference modification is allowed anywhere an identifier referencing a "
+                    + "data item of class alphanumeric, boolean, or national is permitted\" (ISO §2014:8.4.2.3.2 SR5)"));
 
     /// <summary>⛔ ISO §2023:8.4.3.14.3 SR1 — "LINAGE-COUNTER may be referenced only in procedure division statements", for
     /// every DATA DIVISION operand that is not a data-name-n clause position (those are
@@ -1281,9 +1303,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         using var cursor = edition.At(at);
         edition.Error(DiagnosticCatalog.LinageCounterOutsideProcedureDivision,
-            $"{where} '{written}': LINAGE-COUNTER is a special register generated by a LINAGE clause (ISO §2023:8.4.3.14.1), "
-            + "and \"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1) — "
-            + "a report section clause is not one");
+            $"{where} '{written}': LINAGE-COUNTER is a special register generated by a LINAGE clause ("
+            + $"{EditionInfo.Designated(edition.Edition.Cite("§1985:VII.1.3.7", "§2023:8.4.3.14.1"))}), and "
+            + edition.Edition.Cite("\"LINAGE-COUNTER may be referenced only in Procedure Division statements\" (§1985:VII.1.3.7)",
+                "\"LINAGE-COUNTER may be referenced only in procedure division statements\" (ISO §2023:8.4.3.14.3 SR1)")
+            + " — a report section clause is not one");
     }
 
     /// <summary>⭐ ONE OPERAND OF A FILE'S data-name CLAUSE, RESOLVED (kb/Work PB489) — FILE STATUS, RELATIVE KEY,
@@ -1300,39 +1324,38 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <para>It reports under the SAME descriptor as the procedure division's own unidentified reference
     /// (COBOL1639): the rule broken is §2023:8.4.2.1/§2023:8.4.2.2, not a rule of the clause, and a user who mis-qualifies
     /// a name in a WRITE and in a LINAGE clause has broken one rule and should read one verdict.</para></summary>
-    internal DataItem? ResolveClauseOperand(string name, IReadOnlyList<string> quals, string clauseFace,
+    internal DataItem? ResolveClauseOperand(WrittenDataName operand, string clauseFace,
                                            Editions.DiagnosticCursor at, bool inReportSection = false)
     {
-        var survivors = QualifiedCandidates(name, quals, Model.Scope.Program);
+        var survivors = Symbols.IdentifyDataName(operand, Model.Scope.Program);
         if (survivors.Single is { } one) return one;
+        var (name, quals) = operand;
         if (State.Clauses.RefusedClauseOperands.Contains(name)) return null;   // already refused at capture — one fault, one verdict
         using var __ = Edition.At(at);
-        string written = WrittenQualified(name, quals);
+        string written = operand.Written;
         // A name the REPORT SECTION declares is not undefined (kb/Work PB1046): §2023:13.8.6.2.3 bars every clause of a data
         // division section other than the report section from referring to a report item, and §2023:13.15.3 SR7 bars the report
         // section's own clauses from naming an entry's data-name in any way it does not list (kb/Work PB4226: an RD's
         // OCCURS … DEPENDING ON is not one of them). A report entry of a NEARER source element is the referenced item
-        // (ISO §2023:8.4.6.2.1 3) a)): the lookup leaves it no survivor to hide (kb/Work PB4196), so the survivors here are the
+        // (ISO §2023:8.4.6.2.1 GR3a): the lookup leaves it no survivor to hide (kb/Work PB4196), so the survivors here are the
         // ambiguity (kb/Work PB3767) or nothing.
         // At COBOL-85 that section rule is not the edition's: §1985:XIII.3.9.3 SR10d lets a sum counter be referenced wherever the
         // reference is written, so it is the clause's data-name, and the clause's own rules judge it (kb/Work PB5310).
-        if (ReportSection.ReportItemOperandRefused(survivors, $"{clauseFace} '{written}'", name, quals, out var counter, inReportSection)) return null;
+        if (ReportSection.ReportItemOperandRefused(survivors, $"{clauseFace} '{written}'", operand, out var counter, inReportSection)) return null;
         if (counter is not null) return counter;
         if (survivors.Count > 1) return UniqueOrReportAmbiguous(survivors, clauseFace, written, out _);
         // A name declared as something other than a data item is not undefined (kb/Work PB1906): the one query of what
         // it is, the same the procedure division's unidentified reference asks. A refused declaration was reported.
-        var nonData = NonDataDeclarationOf(name, quals, Model.Scope.Program);
+        var nonData = Symbols.Declared.OtherThanData(name, quals, Model.Scope.Program);
         if (nonData is { DeclarationRefused: true }) return null;
         Edition.Error(DiagnosticCatalog.UndefinedReference,
             $"{clauseFace} '{written}': the clause's data-name references no data item — "
               + (nonData is { } declared
-                  ? $"'{written}' {declared.DeclaredAs(written, name)} (ISO §2023:8.4.2.1: \"a statement shall "
-                    + "contain a reference that uniquely identifies that resource\")"
-                  : Symbols.TryResolve(name, Model.Scope.Program, out _)
+                  ? $"'{written}' {declared.DeclaredAs(written, name, Edition.Edition)} ({Edition.Edition.Quoted()})"
+                  : Symbols.DeclaresDataNameSpelled(operand, Model.Scope.Program)
                   ? $"'{name}' is declared, but not under the given qualifier{(quals.Count == 1 ? "" : "s")} "
-                    + "(ISO §2023:8.4.2.2 — qualification shall establish uniqueness)"
-                  : $"no declaration in this source element gives the name '{name}' (ISO §2023:8.4.2.1: \"a statement "
-                    + "shall contain a reference that uniquely identifies that resource\")"));
+                    + $"({Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2", y2002: "§2002:8.4.1.1", y2014: "§2014:8.4.1.1")} — qualification shall establish uniqueness)"
+                  : $"no declaration in this source element gives the name '{name}' ({Edition.Edition.Quoted()})"));
         return null;
     }
 
@@ -1342,13 +1365,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     // kb/Work PB743) are worded the same way one category wider ("alphanumeric or national"), and a second copy
     // of the walk over Pic / AsIfPic / GroupUsage is exactly how the two arms of one rule drift apart.
 
-    /// <summary>VALUE-clause literal/category conformance for national and boolean receivers (ISO §2023:13.18.63,
-    /// the COBOL0898 band). SR5: a category-national item takes a national literal or a figurative constant
-    /// (SPACE / QUOTE / HIGH-VALUE / LOW-VALUE / ZERO, §2023:8.3.3.6.4 GR1/GR6/GR7). §2023:13.18.63.3 SR10: a category-boolean item
-    /// takes a boolean literal or figurative ZERO (no boolean SPACE/QUOTE/HIGH/LOW exists — the §2023:14.9.25.3 SR7
-    /// posture). Both directions: an <c>N"…"</c>/<c>B"…"</c> literal seeds no OTHER category. Size: the decoded
-    /// content shall not exceed the item's positions (SR5/SR10; alphanumeric receivers keep their historical
-    /// truncating store — only the new categories get the strict check).</summary>
     /// <summary>How a VALUE operand's text reads as a numeric literal (optional sign, digits, one decimal point —
     /// ISO §2023:8.3.3.3.2 fixed-point; the floating-point form's significand likewise, §2023:8.3.3.3.3: the exponent cannot
     /// make a zero significand nonzero): <see cref="NumericLiteralMagnitude.NotNumeric"/> for a quoted, national,
@@ -1441,6 +1457,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         // VALUE-clause literal/category conformance for the string-stored 2002 categories (ISO §2023:13.18.63
         // SR5 national / SR10 boolean — the 0898 band, both directions) and SR2's CLASS half.
+        // ONE FAULT, ONE VERDICT (kb/Work PB5636): a fixed-point literal written in more digits than this compiler allows at the
+        // edition (§1985:IV.4.2.2.2.2 "The implementor must allow for numeric literals of 1 through 18 digits in length", the
+        // limit at 85; §2023:8.3.3.3.2's 31 from 2002) is refused by the literal screen as a literal (COBOL0801 / COBOL0802), the
+        // fault of the literal itself, so no PICTURE range is asked of it here as well. The test is the screen's own: the one
+        // count and the one capacity decider.
+        string written = raw.Trim();
+        bool overCapacity = NumericLiteral.IsFixedPointLiteralForm(written)
+            && Edition.Edition.DigitCapacityExcess(NumericLiteral.WrittenDigits(written)) is not null;
         raw = ValidateValueCategory(pic, raw, where, subject);
         // VALUE-clause range/sign conformance for a fixed-point NUMERIC subject (ISO §2023:13.18.63.3 SR2/SR3): a numeric
         // VALUE literal must be a permissible value in the PICTURE range, representable WITHOUT truncation of a
@@ -1449,7 +1473,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // unsigned-magnitude, so absent this bind-time gate an out-of-range / wrong-sign VALUE silently seeds an
         // out-of-range native field (COBOL1625). A NUMERIC-EDITED subject's numeric literal rides the same check
         // (SR6 — converted per the MOVE rules "such that no truncation of digits or sign is required"; kb/Work PB97).
-        if (pic is { Category: PicCategory.Numeric, IsFloat: false } or { Category: PicCategory.NumericEdited })
+        if (!overCapacity && pic is { Category: PicCategory.Numeric, IsFloat: false } or { Category: PicCategory.NumericEdited })
             ValidateNumericValue(pic, raw, where);
         // (⛔ ALL of §2023:13.18.63.3 SR6 — the literal-FORM rule AND the edition on which a numeric literal became
         // writable at all — is <see cref="ScreenNumericEditedNumericLiteral"/>'s, reached from
@@ -1564,14 +1588,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // validator, the VALUE initializer, the SET store and the condition test all part the same text the same
         // way. NULL/NULLS stays out (includeNull: false) — it is not a character figurative and this rule's
         // national/alphanumeric allowance never covered it.
-        var figOp = WiseOwl.Cobol.CodeGen.FigurativeConstants.Classify(raw, includeNull: false);
+        var figOp = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw, includeNull: false);
         string? allRaw = figOp.AllLiteral;
         LiteralClass? allLit = allRaw is null ? null : CobolLiteral.ClassOf(allRaw);
         bool isNatLit = lit is LiteralClass.National || allLit is LiteralClass.National;
         bool isBoolLit = lit is LiteralClass.Boolean || allLit is LiteralClass.Boolean;
         bool isPlainString = lit is LiteralClass.Alphanumeric;
         bool isNumeric = raw.Length >= 1 && (char.IsAsciiDigit(raw[0]) || raw[0] is '+' or '-' or '.');
-        bool isFloatLit = isNumeric && WiseOwl.Cobol.Common.NumericLiteral.IsFloatingPointForm(raw);
+        bool isFloatLit = isNumeric && WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(raw);
         bool isAllQuoted = allLit is LiteralClass.Alphanumeric;
         // Formats 1-5 — the KEYWORD figuratives, each of which admits the optional word ALL, both in the spelling
         // the parse tree glues ("ALLSPACES") and in the one it preserves. The word table is FigurativeConstants'
@@ -1582,7 +1606,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // funnel serves — the item VALUE (formats 1 and 2), the level-88 set (format 3) and the group-level
         // VALUE (kb/Work PB921). See ScreenNumericEditedNumericLiteral for the rule and the determination.
         ScreenNumericEditedNumericLiteral(pic, raw, where);
-        // §2023:8.3.3.6.3 SR1 a)'s ALL half (kb/Work PB1415): a numeric subject restricts its VALUE literals to numeric
+        // §2023:8.3.3.6.3 SR1a's ALL half (kb/Work PB1415): a numeric subject restricts its VALUE literals to numeric
         // ones (§2023:13.18.63.3 SR2), so ZERO is admitted only WITHOUT the ALL phrase. Classify carries the written
         // ALL (it used to strip it, so ALL ZEROS read as ZERO here). The edition edge is the gate's (VCR 7.28).
         if (pic.Category is PicCategory.Numeric && isZeroWord && figOp.BeginsWithAll)
@@ -1598,11 +1622,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             //    scale (before this the emitter wrote `15EL` and Roslyn failed with CS0595). A FLOAT-usage subject
             //    keeps the floating form (its initializer is a binary64 literal).
             case PicCategory.Numeric when isFloatLit && !pic.IsFloat:
-                return WiseOwl.Cobol.Common.NumericLiteral.ExpandFloatingPoint(raw);
+                return WiseOwl.Cobol.Frontend.Common.NumericLiteral.ExpandFloatingPoint(raw);
             //    A numeric literal (either form) seeding a FLOAT-SHORT / FLOAT-LONG / FLOAT-BINARY-32/64 subject shall be
             //    "a permissible value within the range indicated by ... the USAGE clause" (§2023:13.18.63.3 SR2) — the
             //    receiver's binary form (kb/Work PB99: a value beyond it became an overflowing C# double literal, CS0594).
-            case PicCategory.Numeric when isNumeric && pic.IsFloat && !WiseOwl.Cobol.Common.NumericLiteral.FitsBinaryFloat(raw, pic.IsSingle):
+            case PicCategory.Numeric when isNumeric && pic.IsFloat && !WiseOwl.Cobol.Frontend.Common.NumericLiteral.FitsBinaryFloat(raw, pic.IsSingle):
                 Edition.Error(DiagnosticCatalog.FloatingLiteral, $"{where}: the VALUE literal {raw} lies outside the range of the "
                     + $"item's {(pic.IsSingle ? "binary32 (FLOAT-SHORT / FLOAT-BINARY-32)" : "binary64 (FLOAT-LONG / FLOAT-BINARY-64)")} "
                     + "usage — a numeric VALUE shall be a permissible value within the range the USAGE indicates (ISO §2023:13.18.63.3 SR2; "
@@ -1617,13 +1641,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a floating-point "
                     + "numeric literal but the item is a fixed-point numeric-edited item — literals for fixed-point formats "
                     + "shall be specified as fixed-point (ISO §2023:13.18.63.3 SR6)");
-                return WiseOwl.Cobol.Common.NumericLiteral.ExpandFloatingPoint(raw);
+                return WiseOwl.Cobol.Frontend.Common.NumericLiteral.ExpandFloatingPoint(raw);
             case PicCategory.NumericEdited when pic.IsFloatEdited && isNumeric && !isFloatLit && MagnitudeOfNumericLiteral(raw) is NumericLiteralMagnitude.NonZero:
                 Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a fixed-point "
                     + "numeric literal but the item is a floating-point numeric-edited item — its VALUE shall be a "
                     + "floating-point literal, ZERO, or the literal zero (ISO §2023:13.18.63.3 SR6)");
                 return raw;
-            // National: an N"…" literal or a figurative constant (§2023:8.3.3.6 GR1/GR6/GR7 — SPACE/QUOTE/HIGH/
+            // National: an N"…" literal or a figurative constant (§2023:8.3.3.6.4 GR1/GR6/GR7 — SPACE/QUOTE/HIGH/
             // LOW/ZERO, incl. their ALL-prefixed forms). Plain strings, B"…", numeric, and ALL "literal" are
             // illegal.
             case PicCategory.National when isPlainString || isBoolLit || isNumeric || isAllQuoted
@@ -1666,7 +1690,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             //    category from the cross-category arm below is what keeps a CONFORMING `PIC ZZ9 USAGE NATIONAL
             //    VALUE N"  1"` from being refused here as "a national literal may seed only its own category".
             case not (PicCategory.National or PicCategory.Boolean)
-                    when isBoolLit || isNatLit && pic.Category is not PicCategory.NumericEdited:
+                    when (isBoolLit || isNatLit && pic.Category is not PicCategory.NumericEdited)
+                         && LiteralScreen.EditionHasFormat(raw, Edition.Edition):   // else the literal's gate is the one report (kb/Work PB6028)
                 Edition.Error(isNatLit ? DiagnosticCatalog.ValueNationalLiteralRule : DiagnosticCatalog.ValueBooleanLiteralRule,
                     $"{where}: a {(isNatLit ? "national (N\"…\")" : "boolean (B\"…\")")} "
                     + "literal may seed only a data item of its own category (ISO §2023:13.18.63.3 SR5/SR10)");
@@ -1685,23 +1710,23 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // fold (EmitText.RepeatToWidth → the runtime's CobolString.FigToWidth), which is where
                     // MoveEmitter.AllDigitFill takes the same rule from. It was open-coded here (kb/Work PB461):
                     // a second copy of GR2 that could drift from the runtime the emitted code measures against.
-                    content = WiseOwl.Cobol.CodeGen.Emit.EmitText.RepeatToWidth(content, Math.Max(pic.Digits, 1));
+                    content = WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText.RepeatToWidth(content, Math.Max(pic.Digits, 1));
                 if (IsNumericLiteralForm(content))
                 {
                     Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal "
                         + $"{raw} is alphanumeric but the item is numeric — all literals in the VALUE clause of a "
-                        + "numeric item shall be numeric (ISO §2023:13.18.63.3 SR2); under --permissive it is stored as "
+                        + $"numeric item shall be numeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2")}); under --permissive it is stored as "
                         + $"the number {content.Trim()}");
                     return Edition.Permissive ? content.Trim() : raw;
                 }
                 Edition.Error(DiagnosticCatalog.ValueLiteralClass, $"{where}: the VALUE literal {raw} is not a "
-                    + "numeric literal and the item is numeric (ISO §2023:13.18.63.3 SR2)");
+                    + $"numeric literal and the item is numeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2")})");
                 return raw;
             }
             case PicCategory.Numeric when isNationalFigurative && !isZeroWord:
                 Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the figurative constant "
-                    + $"{raw} is not a numeric literal — the VALUE of a numeric item shall be numeric or ZERO (ISO "
-                    + "§2023:13.18.63.3 SR2); under --permissive the item is initialized to ZERO (a native numeric item "
+                    + $"{raw} is not a numeric literal — the VALUE of a numeric item shall be numeric or ZERO ("
+                    + $"{EditionInfo.Designated(Edition.Edition.Cite("§1985:VI.5.15.4 GR1a", "§2023:13.18.63.3 SR2"))}); under --permissive the item is initialized to ZERO (a native numeric item "
                     + "holds no character fill)");
                 return Edition.Permissive ? "0" : raw;
             // ── SR4 sentence 1: an alphabetic / alphanumeric / alphanumeric-edited subject takes alphanumeric
@@ -1715,13 +1740,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 Edition.Error(DiagnosticCatalog.ValueLiteralClass, $"{where}: the VALUE literal {raw} is numeric "
                     + "but the subject is an alphanumeric group item — a group-level VALUE literal shall be of the "
                     + "same category as the group item, or a figurative constant permitted in a MOVE statement to "
-                    + "a receiving item of that category (ISO §2023:13.18.63.3 SR13; §2023:8.5.2.1 — an alphanumeric group "
-                    + "item has class and category alphanumeric)");
+                    + "a receiving item of that category ("
+                    + Edition.Edition.CiteRule("§1985:VI.5.15.6 GR3",
+                        "§2023:13.18.63.3 SR13; §2023:8.5.2.1 — an alphanumeric group item has class and category alphanumeric")
+                    + ")");
                 break;
             case PicCategory.Alphanumeric when isNumeric && IsNumericLiteralForm(raw):
                 Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal {raw} is "
                     + "numeric but the item is alphabetic / alphanumeric / alphanumeric-edited — its VALUE literals "
-                    + "shall be alphanumeric (ISO §2023:13.18.63.3 SR4); under --permissive the literal's characters are "
+                    + $"shall be alphanumeric ({Edition.Edition.CiteRule("§1985:VI.5.15.4 GR1b", "§2023:13.18.63.3 SR4")}); under --permissive the literal's characters are "
                     + "stored as MOVE would store them");
                 break;
             // ── SR4 sentences 2 and 3 — THE THIRD ARM of the size rule, which had no implementation at all while
@@ -1739,7 +1766,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     + $"({CobolLiteral.Decode(raw).Length} characters) exceeds the "
                     + $"{(subject.IsGroup ? $"group item's {alnumLimit} character positions"
                                           : $"item's {alnumLimit} character positions indicated by its PICTURE clause")}"
-                    + $" ({subject.CharacterSizeRule})");
+                    + $" ({subject.CharacterSizeRule(Edition.Edition)})");
                 break;
             // ── The SAME sentence on a NUMERIC-EDITED elementary subject (kb/Work PB4610). SR4's size sentences name
             //    "Alphanumeric literals in the VALUE clause of an elementary item", not the categories of the sentence
@@ -1759,7 +1786,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     && subject.SizePositions is { } editedLimit && CobolLiteral.Decode(raw).Length > editedLimit:
                 Edition.Error(DiagnosticCatalog.ValueNumericEditedOversize, $"{where}: the VALUE literal "
                     + $"({CobolLiteral.Decode(raw).Length} characters) exceeds the numeric-edited item's "
-                    + $"{editedLimit}-character edited size ({subject.CharacterSizeRule})");
+                    + $"{editedLimit}-character edited size ({subject.CharacterSizeRule(Edition.Edition)})");
                 break;
         }
         return raw;
@@ -1804,7 +1831,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (edited ? pic.DigitPositions <= 0 && !pic.IsFloatEdited : pic.Digits <= 0) return;   // picture-less numeric (INDEX) — no digit positions
         string t = raw.Trim();
         if (t.Length == 0) return;
-        bool signedLiteral = t[0] is '-' or '+';   // §2023:8.3.3.3.2 2): a literal written with a sign is a signed literal
+        bool signedLiteral = t[0] is '-' or '+';   // §2023:8.3.3.3.2 SR2: a literal written with a sign is a signed literal
         bool negativeLiteral = signedLiteral && t[0] == '-';
         if (signedLiteral) t = t[1..];
         // A plain numeric literal is a digit run with at most one decimal point (the floating-point form of
@@ -1828,7 +1855,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // SR3 (ISO §2023:13.18.63.3, ISO_COBOL_2023.md:22914): a signed numeric literal requires a signed numeric subject or "a
         // numeric-edited data item with a representation of a sign" (an editing sign symbol +, -, CR or DB — the
         // floating-point form's significand sign included). EVERY signed literal is refused by an unsigned subject, '+'
-        // as '-' (kb/Work PB3567): §2023:8.3.3.3.2 2) makes a literal written with a sign a signed literal whatever its value, and
+        // as '-' (kb/Work PB3567): §2023:8.3.3.3.2 SR2 makes a literal written with a sign a signed literal whatever its value, and
         // SR3 has no sign-value carve-out ("+5 == 5, no data loss" was the CA34 implementer's latitude call, not the rule).
         // (a floating-point edited mask's exponent '+' is NOT a representation of the value's sign — only the
         // significand's own sign symbol is, CobolEdit.FloatMask.SigSign.)
@@ -1841,7 +1868,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (signedLiteral && !signBearing)
         {
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: a signed numeric literal in the VALUE clause "
-                + $"requires a signed numeric or sign-bearing numeric-edited subject ('{raw.Trim()}'; ISO §2023:13.18.63.3 SR3)");
+                + $"requires a signed numeric or sign-bearing numeric-edited subject ('{raw.Trim()}'; {Edition.Edition.CiteRule("§1985:VI.5.15.3 SR2", "§2023:13.18.63.3 SR3")})");
             return;
         }
 
@@ -1888,10 +1915,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (lowLitExp < lowStoredExp || (band is null && highLitExp > highStoredExp))
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, edited
                 ? $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not representable in the numeric-edited "
-                    + $"PICTURE {mask} without truncation of leading or trailing nonzero digits (ISO §2023:13.18.63.3 SR6)"
+                    + $"PICTURE {mask} without truncation of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR6")})"
                 : $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not a "
                     + "permissible value in the range the PICTURE indicates — it is not representable without truncation "
-                    + "of leading or trailing nonzero digits (ISO §2023:13.18.63.3 SR2)");
+                    + $"of leading or trailing nonzero digits ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR2")})");
         else if (band is { } usageBand && !AlgebraicRanges.Admits(usageBand, magnitudeText, negative: negativeLiteral))
             // SR2's other half: "permissible values within the range indicated by the PICTURE clause or the USAGE
             // clause" (ISO §2023:13.18.63.3 SR2). A fixed-width binary usage (BINARY-CHAR … -DOUBLE, COMP-5) owns the
@@ -1901,7 +1928,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // HIGHEST/LOWEST-ALGEBRAIC fold agree on (kb/Work PB3997).
             Edition.Error(DiagnosticCatalog.ValueNumericOutOfRange, $"{where}: the numeric literal {raw.Trim()} in the VALUE clause is not a "
                 + $"permissible value in the range the USAGE clause indicates — {(usageBand.FarthestNegative ?? "0")} through "
-                + $"{usageBand.Farthest} (ISO §2023:13.18.63.3 SR2)");
+                + $"{usageBand.Farthest} ({Edition.Edition.CiteRule("§1985:VI.5.15.3 SR3", "§2023:13.18.63.3 SR2")})");
     }
 
     /// <summary>The stored digit-position span and P-signed scale of a FIXED-POINT item — plain numeric
@@ -1911,7 +1938,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// (DigitPositions at the analyzer's Scale — there is no mask for MaskScale to read, and 'P' does not
     /// exist in format 2). The scale is <see cref="PicInfo.ReceiverScale"/>, the ONE receiver-scale rule, never a
     /// second spelling of it here (kb/Work PB2163's sibling sweep). The ONE (digits, scale) shape the §2023:13.18.63.3
-    /// SR2/SR6 VALUE-fit check and the §2023:14.7.7 r2 composite of operands both align on (kb/Work PB155). Callers exclude floating-point forms
+    /// SR2/SR6 VALUE-fit check and the §2023:14.7.7 SR2 composite of operands both align on (kb/Work PB155). Callers exclude floating-point forms
     /// first (<see cref="PicInfo.IsFloat"/> / <see cref="PicInfo.IsFloatEdited"/> — no fixed decimal
     /// alignment exists for them).</summary>
     internal (int Digits, int Scale) StoredShapeOf(PicInfo pic)
@@ -1921,22 +1948,26 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return (edited ? pic.DigitPositions - mask.Count(c => c == 'P') : pic.Digits, pic.ReceiverScale());
     }
 
-    // (The former private DecodeString twin is retired — all callers use WiseOwl.Cobol.Common.CobolLiteral.Decode,
+    // (The former private DecodeString twin is retired — all callers use WiseOwl.Cobol.Frontend.Common.CobolLiteral.Decode,
     // the one ISO §2023:8.3.3.1/§2023:8.3.3.2 literal codec, PHASE-05 Step 1.)
 
     /// <summary>The most-recently-opened 01/77 record, so a following level-66 RENAMES attaches to its owner.</summary>
     private DataItem? _lastRoot;
 
     /// <summary>Index a named item in the by-name multimap of the source element that owns its record
-    /// (<see cref="NameScopeOf"/>: a METHOD's own, else <see cref="ForestSlice.ByName"/>; kb/Work PB3192) — COBOL allows duplicate
+    /// (<see cref="NameScopeOf"/>: a METHOD's own, else the element's; the symbol table keys it, kb/Work PB3192, PB5932) — COBOL allows duplicate
     /// names disambiguated only by qualification.</summary>
-    internal void RegisterImpliedName(DataItem item) => RegisterName(item);
+    internal void RegisterImpliedName(DataItem item)
+    {
+        Symbols.EnterDataItem(item);
+        RegisterName(item);
+    }
 
     private void RegisterName(DataItem item)
     {
         RegisterIndexes(item);   // before the name test: a FILLER table's index-names are referenceable (PB919)
         if (item.CobolName is not { } name) return;
-        State.Forest.DeclareName(item, name, NameScopeOf(item));
+        Symbols.DeclareDataName(item, name, NameScopeOf(item));
     }
 
     /// <summary>Index a level-88 condition-name in the condition multimap of the source element that owns its
@@ -1944,14 +1975,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// a TYPE copy alike.</summary>
     private void RegisterCondition(Condition88 cond)
     {
-        State.Forest.DeclareCondition(cond, NameScopeOf(cond.Parent));
+        Symbols.DeclareConditionName(cond, NameScopeOf(cond.Parent));
     }
-
-    private readonly HashSet<string> _repositoryNameReported = new(CobolNames.Comparer);
 
     /// <summary>⛔ THE ONE DECLARATION FUNNEL OF A USER-DEFINED WORD (ISO §2023:8.3.2.2; kb/Work PB1083): every
     /// declaration of every §2023:8.3.2.2 type announces its word here, and the rules about a user-defined word AS
-    /// DECLARED are asked here once. Today that is §2023:8.3.2.1 rule 5 — intrinsic-function-names may be user-defined
+    /// DECLARED are asked here once. Today that is §2023:8.3.2.1 SR5 — intrinsic-function-names may be user-defined
     /// words "except for … intrinsic function names identified in a function-specifier in the REPOSITORY paragraph"
     /// — which §2023:12.3.8.3 restates for the specifier's scope (SR12 for <c>FUNCTION name INTRINSIC</c>, SR13 for
     /// <c>FUNCTION ALL INTRINSIC</c>); the membership is <see cref="IsRepositoryIntrinsic"/>. Reported once per
@@ -1970,11 +1999,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (UserWordKinds.DeclaredUnqualifiable.Contains(kind)) CheckUnqualifiableDeclaration(word, kind);
         if (RepositoryIntrinsicSpecifier(FunctionWord.OfWrittenWord(word, CobolWords)) is not { } specifier) return false;
         bool named = specifier != AllIntrinsics;   // SR12 (a named specifier) or SR13 (ALL)
-        if (_repositoryNameReported.Add(word))
+        if (Symbols.FirstRefusal(SymbolTable.DeclarationRefusal.RepositoryIntrinsic, word))
             Edition.Error(DiagnosticCatalog.RepositoryIntrinsicNameAsUserWord,
                 $"{kind.Spelling()} '{word}': the intrinsic-function-name is identified in a function-specifier of the "
                 + $"REPOSITORY paragraph (FUNCTION {specifier} INTRINSIC), so it shall not be used as a user-defined "
-                + $"word within the scope of that paragraph (ISO §2023:8.3.2.1 rule 5; §2023:12.3.8.3 SR{(named ? "12" : "13")})");
+                + $"word within the scope of that paragraph (ISO §2023:8.3.2.1 SR5; §2023:12.3.8.3 SR{(named ? "12" : "13")})");
         return true;
     }
 
@@ -1987,7 +2016,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         if (re.ALL() is not null) State.Configuration.RepositoryAllIntrinsic = true;
         else foreach (var inf in re.functionName())
-            State.Configuration.RepositoryIntrinsics.Add(FunctionWord.OfToken(inf.Start, CobolWords).Name);
+            State.Configuration.RepositoryIntrinsics.Add(new StandardWord(FunctionWord.OfToken(inf.Start, CobolWords).Name));
     }
 
     /// <summary>Declare a PARAMETERIZED class or interface definition's parameter-names (§2023:11.3.2 / §2023:11.6.2
@@ -2019,12 +2048,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// element's census from
     /// <see cref="Compiler.Oo.OoClassTable.CensusOf"/>, the object the element's class-name references record into too
     /// (kb/Work PB3132); the default serves a binder no driver made (a TYPE expansion's, a unit test's).</summary>
-    internal UserWordCensus OwnWords { get; init; } = new();
+    internal SymbolTable.UserWordCensus OwnWords { get; init; } = new();
 
     /// <summary>The census a declaration lands in: the METHOD whose words are being declared
     /// (<see cref="OoDataBinder.EnterMethodDeclarations"/> — its data entries, its METHOD-ID and its procedure-names), which is a
     /// source element of its own, else this binder's own (kb/Work PB2921).</summary>
-    internal UserWordCensus WordCensus => Oo.BindingMethodWords ?? OwnWords;
+    internal SymbolTable.UserWordCensus WordCensus => Oo.BindingMethodWords ?? OwnWords;
 
     /// <summary>The text-names and library-names of the COPY statements this program unit stands around, which are its
     /// user-defined words below COBOL-2002 (<see cref="CopyNameCensus"/>; kb/Work PB5482). Empty from 2002, and for a binder no driver
@@ -2054,8 +2083,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// kb/Work PB3132), so a declaration after such a use is reported here too.</summary>
     private void CheckOneTypePerWord(string word, UserWordKind kind)
     {
-        if (WordCensus.Record(word, kind) is not { } first) return;
-        Edition.Error(DiagnosticCatalog.UserWordTypeConflict, UserWordCensus.ConflictMessage(word, first, kind));
+        if (WordCensus.Record(word, kind, Edition.Edition) is not { } first) return;
+        Edition.Error(DiagnosticCatalog.UserWordTypeConflict, SymbolTable.UserWordCensus.ConflictMessage(word, first, kind, Edition.Edition));
     }
 
     /// <summary>⛔ THE ONE REFUSAL OF A SECOND UNQUALIFIABLE DECLARATION (ISO §2023:8.4.2.1; kb/Work PB3216): "In order to use a
@@ -2074,12 +2103,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (WordCensus.DeclareUnqualified(word, kind) < 2) return;
         Edition.Error(DiagnosticCatalog.SpecialNameDeclaredTwice,
             $"the {kind.Spelling()} '{word}' is declared a second time in this source element — no qualifier can tell the "
-            + "two declarations apart, so no reference to it could uniquely identify one (ISO §2023:8.4.2.1)");
+            + $"two declarations apart, so no reference to it could uniquely identify one ({EditionInfo.Designated(Edition.Edition.Citation())})");
     }
 
     /// <summary>⛔ THE ONE RECORDER of a reference to a name a configuration section declares (kb/Work PB3153): every
-    /// <see cref="ConfigurationNames{T}.TryUse"/> of this binder's tables, and every mnemonic-name resolution
-    /// (<c>Procedure.MnemonicRegistry</c>), lands here. §2023:8.3.2.2 counts a USE ("<i>a given user-defined word may be
+    /// <see cref="SymbolTable.Identify"/> of a configuration-section name with <c>report: true</c> (the mnemonic-names
+    /// <c>Procedure.MnemonicRegistry</c> resolves included: they are the symbol table's too), lands here. §2023:8.3.2.2 counts a USE ("<i>a given user-defined word may be
     /// used as only one type of user-defined word</i>"), and a contained program or a method resolves names its
     /// container declares (§2023:8.4.6.1), so the use is recorded in the census of the element <paramref name="site"/> lies
     /// in (<see cref="Compiler.Oo.OoClassTable.RecordReferenceUse"/>, the census PB3132's object-class-name references
@@ -2092,10 +2121,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         using (Edition.At(site as Antlr4.Runtime.ParserRuleContext)) CheckOneTypePerWord(word, kind);
     }
 
-    /// <summary>The letterless words already reported, so a repeated declaration of one (a TYPE expansion re-registers
-    /// a clone of its template's words) draws one refusal.</summary>
-    private readonly HashSet<string> _letterlessReported = new(CobolNames.Comparer);
-
     /// <summary>⛔ §2023:8.3.2.2: "<i>With the exception of section-names, paragraph-names, and level-numbers, each
     /// user-defined word shall contain at least one basic letter or extended letter</i>" (kb/Work PB1403). The lexer
     /// cannot ask it — a paragraph-name <c>1-2</c> is legal and a letterless word is the same IDENTIFIER token — so it
@@ -2106,11 +2131,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// such a character is not).</summary>
     private void CheckLetter(string word, UserWordKind kind)
     {
-        if (UserWordKinds.MayBeLetterless.Contains(kind) || word.Any(CobolCharacterRepertoire.IsLetter) || !_letterlessReported.Add(word)) return;
+        if (UserWordKinds.MayBeLetterless.Contains(kind) || word.Any(CobolCharacterRepertoire.IsLetter) || !Symbols.FirstRefusal(SymbolTable.DeclarationRefusal.Letterless, word)) return;
         Edition.Error(DiagnosticCatalog.UserWordWithoutLetter,
             $"the {kind.Spelling()} '{word}' contains no letter — with the exception of section-names, paragraph-names "
             + "and level-numbers, each user-defined word shall contain at least one basic letter or extended letter "
-            + "(ISO §2023:8.3.2.2)");
+            + $"({Edition.Edition.CiteRule("§1985:IV.4.2.2.1.1", "§2023:8.3.2.2")})");
     }
 
     /// <summary>Declare the unit's OWN name — the program-name of a PROGRAM-ID paragraph or the user-function-name of
@@ -2173,7 +2198,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         if (!State.Configuration.RepositoryAllIntrinsic && State.Configuration.RepositoryIntrinsics.Count == 0) return null;   // no intrinsic specifier in scope
         if (!TryIntrinsicOfThisCompilation(word, out var sig)) return null;
-        if (State.Configuration.RepositoryIntrinsics.Contains(sig.Name)) return sig.Name;
+        if (State.Configuration.RepositoryIntrinsics.Contains(new StandardWord(sig.Name))) return sig.Name;
         return State.Configuration.RepositoryAllIntrinsic ? AllIntrinsics : null;
     }
 
@@ -2193,8 +2218,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <c>TO prototype-name-1</c> names (<see cref="DataItem.RestrictedPrototype"/>; kb/Work PB2495): its USAGE clause's TO
     /// phrase is that prototype's externalized name, and ISO §2023:13.18.60.4 GR25 / GR26 bound what it may contain by that
     /// prototype's SIGNATURE. The prototype tables exist only once the
-    /// group's REPOSITORY has resolved (<c>BinderDriver.ProgramPrototypesOf</c> / <c>UserFunctionsOf</c>, after every
-    /// unit's DATA has bound), so this is the prototype twin of <see cref="ExpandTypesPass.ResolveRestrictedTypes"/> run at the point
+    /// group's REPOSITORY has resolved (<see cref="SymbolTable.ResolveProgramPrototypes"/> / <see cref="SymbolTable.ResolveFunctionPrototypes"/>, after
+    /// every unit's DATA has bound), so this is the prototype twin of <see cref="ExpandTypesPass.ResolveRestrictedTypes"/> run at the point
     /// those tables are built — <c>BinderDriver.ResolvePointerRestrictions</c>, over every forest that declares pointers
     /// (a method's LINKAGE roots are on its class's). A name the table does not hold resolves to nothing, and the pointer
     /// keeps its own name as its identity (<see cref="PrototypeSignatures.SignatureRestriction"/>). The first of two
@@ -2203,15 +2228,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// forests. Both passes walk <see cref="ClauseResolutionForest"/>, the TYPEDEF templates too: a data-pointer restricted
     /// to a type is compared through that type's TEMPLATE, whose own program-pointer members must name their prototype
     /// exactly as the TYPE subjects cloned from it do (kb/Work PB3120).</summary>
-    internal void ResolveRestrictedPrototypes(
-        IReadOnlyDictionary<string, ProgramPrototype> programs, IReadOnlyDictionary<string, UserFunctionSignature> functions)
+    internal void ResolveRestrictedPrototypes()
     {
         foreach (var item in ClauseResolutionForest())
-            if (item.Pic is { RestrictedPrototypeName: { } name } pic)
+            if (item.Pic is { RestrictedPrototypeName: not null } pic)
                 item.RestrictedPrototype = pic.Category switch
                 {
-                    PicCategory.ProgramPointer when programs.TryGetValue(name, out var program) => RestrictedPrototype.Of(program),
-                    PicCategory.FunctionPointer when functions.TryGetValue(name, out var function) => RestrictedPrototype.Of(function),
+                    PicCategory.ProgramPointer => Symbols.RestrictedProgramPrototypeOf(item),
+                    PicCategory.FunctionPointer => Symbols.RestrictedFunctionPrototypeOf(item),
                     _ => null,
                 };
     }
@@ -2238,15 +2262,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// Returns false when the declaration is still IN PROGRESS — the caller's TYPE clause is then part of this
     /// declaration's own description, directly or through another declaration, which is the recursion
     /// §2023:13.18.58.3 SR2 forbids. A GLOBAL declaration inherited from a containing program
-    /// (<see cref="InheritedGlobals.TypeDecls"/>) was completed by that program's own bind, which runs first.
+    /// (the symbol table's inherited type-names, <c>SymbolTable.InheritTypeDeclarations</c>) was completed by that program's own bind, which runs first.
     /// <para>§2023:13.18.58.3 SR1 — "If the subject of the entry is an elementary item, the STRONG phrase shall not be
     /// specified" — is asked HERE, after the chained TYPE clause has composed the subject (kb/Work PB1301): by
     /// §2023:13.18.57.4 GR1 <c>01 T TYPEDEF STRONG TYPE E.</c> over an elementary E is an elementary subject exactly as
     /// <c>01 T TYPEDEF STRONG PIC X(3).</c> is, and the check that ran at registration saw no PICTURE yet.</para></summary>
     internal bool ExpandTemplate(DataItem template)
     {
-        if (!State.Forest.TypeDeclsOf(ScopeOf(template)).TryGetValue(template.CobolName!, out var own) || !ReferenceEquals(own, template))
-            return true;
+        if (!Symbols.IsDeclaredTypeDeclaration(template)) return true;
         if (_templateComplete.TryGetValue(template, out bool complete)) return complete;
         _templateComplete[template] = false;
         // The declaration's own references, then its members' — the order ExpandTypesPass.Run gives every storage item
@@ -2257,7 +2280,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         foreach (var member in DataItem.SelfAndDescendantsOf(template).ToList())
         {
             if (member.TypeRefName is not null) ExpandType(member);
-            if (member.SameAsName is not null) ExpandSameAs(member, []);
+            if (member.SameAs is not null) ExpandSameAs(member, []);
         }
         if (template.TypedefStrong && template.IsElementary && !template.HasSubordinates)
         {
@@ -2293,7 +2316,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>Clone the referenced TYPEDEF template into <paramref name="item"/> (ISO §2023:13.18.57.4 GR1/GR2): an
     /// ELEMENTARY type copies its PICTURE onto the item (a leaf); a GROUP type clones each subordinate under the item
-    /// (a group). The subject's OWN OCCURS (an array-of-type, §2023:13.16 SR14) and VALUE (GR3) are already on the item and
+    /// (a group). The subject's OWN OCCURS (an array-of-type, §2023:13.16.3 SR14) and VALUE (GR3) are already on the item and
     /// preserved. The template is COMPLETED first (<see cref="ExpandTemplate"/>), and one still in progress is the
     /// recursive type declaration §2023:13.18.58.3 SR2 forbids (COBOL1530).</summary>
     internal void ExpandType(DataItem item)
@@ -2302,9 +2325,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         string typeName = item.TypeRefName!;
         item.TypeRefName = null;   // mark expanded (idempotent)
         string subject = item.CobolName ?? item.ClrName;
-        var scope = ScopeOf(item.Root);   // the element whose entry writes the clause (§2023:11.7.4 GR5; kb/Work PB3192)
-        if (!TryFindTypeDecl(typeName, scope, out var template)
-            && !(BindLaterTypeDeclaration(typeName, scope) && TryFindTypeDecl(typeName, scope, out template)))
+        // The clause as written names the declaration, in the element whose entry writes it (§2023:11.7.4 GR5; kb/Work PB3192): a
+        // pending TypeRefName is the written one (a copy is made only of an expanded entry, CloneItem).
+        if (Symbols.TypeDeclarationOf(item, TypeNameCarried.TypeClause) is not { } template
+            && !(BindLaterTypeDeclaration(item, typeName) && (template = Symbols.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
         {
             Edition.Error(DiagnosticCatalog.TypeNameUndefined, $"TYPE '{typeName}' on '{subject}': the type-name is not defined by any "
                 + "TYPEDEF entry (ISO §2023:13.18.57 / §2023:13.18.58)");
@@ -2337,7 +2361,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         item.TypeName = typeName;
         item.TypeDeclaration = template;   // the declaration the one lookup resolved (DataItem.TypeDeclaration)
         item.StrongType = strong;
-        // §2023:13.18.57.4 GR2 d): a GROUP type's subject "is aligned as though it were a level 1 item" — so a bit
+        // §2023:13.18.57.4 GR2d: a GROUP type's subject "is aligned as though it were a level 1 item" — so a bit
         // group typed after a same-level bit item starts at the first bit of a byte (§2023:8.5.1.6.3), not inside the
         // predecessor's byte (kb/Work PB1569). An ELEMENTARY type has no GR2, and its subject is placed by
         // §2023:8.5.1.6.3 exactly as written in place. Read by BitLayout.SharesByteWith, the one placement predicate.
@@ -2354,18 +2378,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     + $"'{typeName}': a data description containing an external type declaration shall be at "
                     + "level-number 1 (ISO §2023:13.18.22.4 GR2)");
             else
-                item.ExternalFromType = true;   // §2023:13.18.22 GR3
+                item.ExternalFromType = true;   // §2023:13.18.22.4 GR3
         }
         // §2023:13.18.22.3 SR5: "When a record description is an external item, any associated type declaration that is
         // strongly typed shall also be external." ⛔ The predicate is "the record IS an external item" — its own EXTERNAL
-        // clause, OR the record of an EXTERNAL file (§2023:13.18.22.4 GR4 b)), which carries no clause and is exactly the
+        // clause, OR the record of an EXTERNAL file (§2023:13.18.22.4 GR4b), which carries no clause and is exactly the
         // case the rule's NOTE names ("a file is declared as external and the associated record descriptions have TYPE
         // clauses") — and "any associated type declaration" reaches a TYPE clause on a subordinate entry too, so it
         // is asked of the item's RECORD, not of the item alone (kb/Work PB1212). It is asked AFTER the copy below,
         // over every typed entry the composed subject holds: a member's own TYPE clause was expanded in its
         // declaration (ExpandTemplate) and is never re-expanded in a copy, so this site is the only one that sees
         // the record the copy lands in.
-        bool screenExternalRecord = !InTypeDeclaration(item) && IsInExternalRecord(item, State.Files);
+        bool screenExternalRecord = !InTypeDeclaration(item) && item.HasExternalAttribute;
         // VCR 16, the STRENGTH half (§2023:13.16.3 SR13 ¶2; Annex E.2 item 10; the P13 review finding C9): "If the
         // CONSTANT RECORD clause is specified with the EXTERNAL clause, there shall also be a TYPE clause that
         // specifies a STRONGLY typed definition." The declaration-site check (BindEntry) can verify only TYPE
@@ -2408,7 +2432,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // working-storage entry, so §2023:13.18.60.3 SR15's direct-USAGE screen (COBOL1725) never meets it — the
         // route is screened HERE, where it is expanded, exactly as ExpandSameAs screens its SR6 twin. The template
         // is complete (ExpandTemplate above), so an object reference one TYPE level deeper is seen too.
-        if (IsFileSectionItem(item) && HasObjectReferenceLeaf(template))
+        if (item.IsInFileSectionRecord && HasObjectReferenceLeaf(template))
             Edition.Error(DiagnosticCatalog.TypeObjectReferenceFileSection, $"'{subject}': a TYPE clause in the file "
                 + $"section shall not reference '{typeName}', whose description contains a USAGE OBJECT REFERENCE "
                 + "data item (ISO §2023:13.18.57.3 SR8)");
@@ -2469,13 +2493,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         foreach (var typed in DataItem.DescendantsOf(subject).Prepend(subject))
         {
             if (typed.TypeName is not { } tn || !ReferenceEquals(StrongTypeModel.TypeAnchor(typed), typed)
-                || !TryFindTypeDecl(tn, ScopeOf(typed.Root), out var decl) || !decl.DeclaresStrongType || decl.IsExternalTypedef)
+                || Symbols.TypeDeclarationOf(typed, TypeNameCarried.Typed) is not { } decl || !decl.DeclaresStrongType || decl.IsExternalTypedef)
                 continue;
             using var _ = Edition.At(typed);
             Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{typed.CobolName ?? typed.ClrName}': a record that is "
                 + "an external item (its own EXTERNAL clause, or the record of an EXTERNAL file) is described with "
                 + $"STRONG type '{tn}', which requires that type declaration to be external too "
-                + "(ISO §2023:13.18.22.3 SR5, §2023:13.18.22.4 GR4 b))");
+                + "(ISO §2023:13.18.22.3 SR5, §2023:13.18.22.4 GR4b)");
         }
     }
 
@@ -2521,10 +2545,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         string? rule =
             BasedResidence.ResidenceFault(subject.Level, subject.Section, isTypeDeclaration: false) is { } why
-                ? $"{why}: \"{BasedResidence.Sentence}\" (ISO {BasedResidence.Rule})"
+                ? $"{why}: \"{BasedResidence.Sentence}\" ({EditionInfo.Designated(BasedResidence.Rule)})"
             : subject.Property is not null
                 ? "the PROPERTY clause shall not be specified in the same data description entry as a BASED clause "
-                  + "(ISO §2023:13.16.3 SR21 a))"
+                  + "(ISO §2023:13.16.3 SR21a)"
             : subject.HasExternalClause
                 ? "the EXTERNAL clause shall not be specified in the same data description entry as the BASED "
                   + "clause (ISO §2023:13.16.3 SR5)"
@@ -2591,7 +2615,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // SAME AS or TYPE — so the ??= is the subject-wins discipline, not a second condition.
         to.PictureText ??= from.PictureText;
         // ⛔ GROUP-USAGE (§2023:13.18.29) — the clause that makes the item a BIT or NATIONAL group, i.e. its class,
-        // its category and the unit its LENGTH counts in (§2023:8.5.2.5 item 3 / §2023:8.5.2.10 item 3; §2023:15.50.4 r1/r2).
+        // its category and the unit its LENGTH counts in (§2023:8.5.2.5 GR3 / §2023:8.5.2.10 GR3; §2023:15.50.4 RV1/r2).
         // It is in NEITHER GR-1 exclusion list, and §2023:13.18.49.4 GR4 propagating a GROUP-USAGE from data-name-1's
         // SUPERORDINATE shows the clause is plainly meant to travel. Losing it did not merely mis-measure the
         // subject: §2023:13.16.4 GR1/GR2 imply the clause for every SUBORDINATE group, so a false antecedent here
@@ -2604,7 +2628,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // TableValues are the two spellings of ONE clause (§2023:13.18.63.2 formats 1 and 2, mutually exclusive on the
         // entry), and copying only the first silently DROPPED a table VALUE across every TYPE / SAME AS reference:
         // `01 TT TYPEDEF. 05 X PIC X(2) OCCURS 3 VALUE "AB" FROM (1). 01 R TYPE TT.` composed a clone whose
-        // occurrences were all VALUE-less. §2023:13.18.57.4 GR1 / §2023:13.18.49 GR1 copy the DESCRIPTION, and the VALUE
+        // occurrences were all VALUE-less. §2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1 copy the DESCRIPTION, and the VALUE
         // clause is in neither GR's exclusion list, in either of its formats.
         if (entryCopy)
         {
@@ -2682,7 +2706,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// clauses whole.</para></summary>
     private DataItem CloneItem(DataItem src, DataItem newParent, int levelDelta = 0)
     {
-        System.Diagnostics.Debug.Assert(src.TypeRefName is null && src.SameAsName is null,
+        System.Diagnostics.Debug.Assert(src.TypeRefName is null && src.SameAs is null,
             $"CloneItem: '{src.CobolName}' still carries a pending TYPE / SAME AS reference — its description was copied before it was complete");
         var clone = new DataItem
         {
@@ -2700,9 +2724,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // are part of the type") / §2023:13.18.49.4 GR2a ("the same names, DESCRIPTIONS, and hierarchy").
         CopyClauseDescription(src, clone, DescriptionCopyScope.Entry);
         clone.RedefinesTargetName = src.RedefinesTargetName;   // a member's REDEFINES is part of the type
-        clone.ClonedFrom = src;                                // §2023:8.4.2.2.1 rule 4: the definition this copy reproduces
+        clone.ClonedFrom = src;                                // §2023:8.4.2.2.1 SR4: the definition this copy reproduces
         clone.Uid = _uidCounter++;
         clone.Parent = newParent;
+        Symbols.EnterDataItem(clone);   // a copy is an entry of its own, on the line of the entry that wrote the clause
         // The member's INDEXED BY names are part of the type (§2023:13.18.58.4 GR1). RegisterName re-declares them on
         // THIS clone with its own cells, so a type referenced twice yields two tables whose indexes are both named
         // IX — referenced as IX OF A / IX OF B (§2023:8.4.2.2.3 SR6). The former COBOL1531 stage refused the second
@@ -2725,7 +2750,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// Format-3 state is copied by <see cref="Condition88.CopyOnto"/>, and — unlike the template's copy — it IS
     /// registered in the global by-name index (a clone's condition-names ARE referenceable). D17 inc 3.
     /// <para>⛔ THE FIELD LIST LIVES ON THE MODEL, NOT HERE (kb/Work PB555). This method used to copy the VALUE set
-    /// and nothing else, so a clone silently lost the <c>IN alphabet-name-1</c> phrase — §2023:14.7.8 rule 2's sequence
+    /// and nothing else, so a clone silently lost the <c>IN alphabet-name-1</c> phrase — §2023:14.7.8 GR2's sequence
     /// fell back to the program default and every THRU range the clone tested could answer differently from the
     /// template's. One copier next to the state, with a drift test, is what stops the next added field from
     /// repeating it.</para></summary>
@@ -2733,6 +2758,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         var c = src.CopyOnto(target);
         target.Own88s.Add(c);
+        Symbols.EnterConditionName(c);
         if (InTypeDeclaration(target)) return;   // a declaration's condition-names stay off the index (§2023:13.18.58.4 GR1)
         RegisterCondition(c);
     }
@@ -2744,7 +2770,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         var c = new OccursSpec
         {
-            Min = s.Min, Max = s.Max, DependingName = s.DependingName, DependingQualifiers = s.DependingQualifiers,
+            Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand,
             IsDynamic = s.IsDynamic,
             CapacityName = s.CapacityName, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
             Initialized = s.Initialized,
@@ -2767,7 +2793,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// subjects whose expansion is in progress on the way to this one (see <see cref="ExpandSameAsEntry"/>).</summary>
     internal void ExpandSameAs(DataItem item, HashSet<DataItem> expanding)
     {
-        if (item.SameAsName is null) return;   // already expanded through a chain hop (idempotent — the TypeRefName pattern)
+        if (item.SameAs is null) return;   // already expanded through a chain hop (idempotent — the TypeRefName pattern)
         expanding.Add(item);
         try
         {
@@ -2783,8 +2809,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private bool ExpandSameAsEntry(DataItem item, HashSet<DataItem> expanding)
     {
         using var _ = Edition.At(item);
-        string targetName = item.SameAsName!;
-        item.SameAsName = null;
+        var operand = item.SameAs!.Value;
+        item.SameAs = null;
+        string targetName = operand.Name;
         string subject = item.CobolName ?? item.ClrName;
 
         // §2023:13.18.49.3 SR2: the entry shall not be immediately followed by a subordinate data description entry
@@ -2812,7 +2839,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // ⛔ Through the ONE §2023:8.4.2.2 resolver and the ONE ambiguity verdict (kb/Work PB978): the private
         // qualifier matcher this used knew nothing of the file-name qualifier (§2023:8.4.2.2.2 Format 1's
         // file-report-qualifier), and its ambiguity sentence cited §2023:8.4.3.2, a clause about something else.
-        // §2023:8.4.2.2.1 rule 5's implicit qualifiers apply: SAME AS is a data description entry clause.
+        // §2023:8.4.2.2.1 SR5's implicit qualifiers apply: SAME AS is a data description entry clause.
         // A subject expanded AHEAD of the pipeline (CompleteDescriptionAhead, kb/Work PB2465) may name an entry the
         // section walk has not reached: it is bound now, out of source order, as a length phrase's operand is. After
         // the walk nothing is described later and this is a no-op.
@@ -2823,8 +2850,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         // In the element whose entry writes the clause (kb/Work PB3192): a METHOD's SAME AS names the method's own item
         // first (§2023:11.7.4 GR5) — it read program scope, so a method's `01 B SAME AS A.` copied its OBJECT's A.
-        var candidates = EntryClauseCandidates(item, targetName, item.SameAsQualifiers, ScopeOf(item.Root));
-        string writtenTarget = WrittenQualified(targetName, item.SameAsQualifiers);
+        var candidates = Symbols.IdentifyEntryClauseOperand(item, operand, ScopeOf(item.Root));
+        string writtenTarget = operand.Written;
         if (candidates.Count == 0)
         {
             Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS '{writtenTarget}' "
@@ -2861,9 +2888,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // clause that references the subject of this entry or any group item to which this entry is subordinate."
         foreach (var pending in DataItem.DescendantsOf(target).Prepend(target).ToList())
         {
-            if (pending.SameAsName is not null) ExpandSameAs(pending, expanding);
+            if (pending.SameAs is not null) ExpandSameAs(pending, expanding);
             if (pending.TypeRefName is not { } pendingType) continue;
-            if (TryFindTypeDecl(pendingType, ScopeOf(pending.Root), out var decl) && _templateComplete.TryGetValue(decl, out bool done)
+            if (Symbols.TypeDeclarationOf(pending, TypeNameCarried.TypeClause) is { } decl && _templateComplete.TryGetValue(decl, out bool done)
                 && !done)
             {
                 Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references an "
@@ -2900,14 +2927,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             return false;
         }
         // §2023:13.18.49.3 SR1: data-name-1 shall not be SUBJECT TO any OCCURS clause (no table ancestor — the
-        // reference is a bare data-name, never subscripted).
-        for (var p = target.Parent; p is not null; p = p.Parent)
-            if (p.IsTable)
-            {
-                Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS target "
-                    + $"'{targetName}' shall not be subject to any OCCURS clause (ISO §2023:13.18.49.3 SR1)");
-                return false;
-            }
+        // reference is a bare data-name, never subscripted). RecordLayout.OccursSubjectOf asks it (kb/Work PB3217).
+        if (target.Parent is { } parent && RecordLayout.OccursSubjectOf(parent) is not null)
+        {
+            Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': SAME AS target "
+                + $"'{targetName}' shall not be subject to any OCCURS clause (ISO §2023:13.18.49.3 SR1)");
+            return false;
+        }
         // §2023:13.18.49.3 SR10: data-name-1's description shall not contain a CONSTANT RECORD clause.
         if (target.IsConstantRecord)
         {
@@ -2925,7 +2951,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         // §2023:13.18.49.3 SR6: in the FILE SECTION, data-name-1's description (subordinates included) shall not
         // contain a USAGE OBJECT REFERENCE item.
-        if (IsFileSectionItem(item) && HasObjectReferenceLeaf(target))
+        if (item.IsInFileSectionRecord && HasObjectReferenceLeaf(target))
         {
             Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': a SAME AS clause in the file "
                 + $"section shall not reference '{targetName}', whose description contains a USAGE OBJECT "
@@ -2945,7 +2971,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         CopyClauseDescription(target, item, DescriptionCopyScope.Entry);
         if (!wroteBased && item.IsBased) ScreenComposedBased(item, $"SAME AS '{targetName}'");
         // GR3/GR5: a USAGE / SIGN clause of a group containing data-name-1 takes effect as though specified
-        // for the SUBJECT (nearest enclosing clause, the §2023:13.18.60 GR1 discipline; only an ELEMENTARY target
+        // for the SUBJECT (nearest enclosing clause, the §2023:13.18.60.4 GR1 discipline; only an ELEMENTARY target
         // can have ancestors — SR7). The subject's chain cannot see data-name-1's ancestors, so the transform
         // the InheritUsage/InheritSign passes would have applied is applied here, on the copied Pic.
         // ⛔ EACH RULE NAMES THE GROUP KINDS IT TRANSFERS FROM, and the two sets differ (kb/Work PB1300): GR3 —
@@ -3005,7 +3031,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         foreach (var c88 in target.Own88s) CloneConditionOnto(item, c88);   // GR2a — data-name-1's own condition-names ride the copy
 
-        // §2023:13.18.22 GR3 carried through SAME AS: when data-name-1's external-ness came FROM ITS TYPE (not from
+        // §2023:13.18.22.4 GR3 carried through SAME AS: when data-name-1's external-ness came FROM ITS TYPE (not from
         // an explicit EXTERNAL clause — that one GR1 excludes), the copied description still names the external
         // type, so the subject is external under the same GR2 level-1 constraint.
         if (target.ExternalFromType)
@@ -3033,27 +3059,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return false;
     }
 
-    /// <summary>Whether an item belongs to a FILE SECTION record (its root is some FD/SD's record) — the
-    /// placement test of §2023:13.18.49.3 SR6, §2023:13.18.57.3 SR8 and §2023:13.18.60.3 SR15.</summary>
-    internal bool IsFileSectionItem(DataItem item)
-    {
-        var root = item;
-        while (root.Parent is { } p) root = p;
-        return State.Files.Declared.Any(f => f.Records.Contains(root));
-    }
-
-    /// <summary>⛔ THE ONE TEST OF THE EXTERNAL ATTRIBUTE (kb/Work PB5427 made the three copies one): whether the RECORD an item
-    /// belongs to is an external item. ISO §2023:8.6.3: a working-storage record "is given the external attribute by the presence
-    /// of the EXTERNAL clause in its data description entry" (or by an EXTERNAL type, §2023:13.18.22.4 GR3), and the records of an
-    /// <c>FD … IS EXTERNAL</c> file are external though they write no clause (§2023:13.18.22.4 GR4 b)). Every item subordinate to
-    /// an external record attains the attribute too. Read by the declaration walk, <c>OdoResolvePass</c> and
-    /// <c>ExternalRecordNameRules</c>, which asks it of a frozen unit's <paramref name="files"/>.</summary>
-    internal static bool IsInExternalRecord(DataItem item, FileSlice files)
-    {
-        var root = item;
-        while (root.Parent is { } p) root = p;
-        return root.HasExternalClause || root.ExternalFromType || files.Declared.Any(f => f.IsExternal && f.Records.Contains(root));
-    }
 
     /// <summary>True when the item's description (subordinates included) contains a USAGE OBJECT REFERENCE
     /// data item (ISO §2023:13.18.49.3 SR6 / §2023:13.18.57.3 SR8).</summary>
@@ -3075,10 +3080,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // data-name-2 / data-name-3 through the ONE screened data-name-n capture: §2023:13.18.45.3 SR7 — "Data-name-2 and
         // data-name-3 shall not be subscripted" — which the bare-word capture used to satisfy by dropping the
         // subscript in silence (kb/Work PB978's sweep).
-        var (fromBase, fromQuals) = ClauseDataName(rc.dataReference(0), $"'{name}' RENAMES");
-        var (thruBase, thruQuals) = thru && rc.dataReference().Length > 1
-            ? ClauseDataName(rc.dataReference(1), $"'{name}' RENAMES … THRU")
-            : (null, []);
+        var fromOperand = ClauseDataName(rc.dataReference(0), $"'{name}' RENAMES", OperandSubscriptRule("", "\"Data-name-2 and data-name-3 shall not be subscripted\" (ISO §2023:13.18.45.3 SR7)"));
+        WrittenDataName? thruOperand = thru && rc.dataReference().Length > 1
+            ? ClauseDataName(rc.dataReference(1), $"'{name}' RENAMES … THRU", OperandSubscriptRule("", "\"Data-name-2 and data-name-3 shall not be subscripted\" (ISO §2023:13.18.45.3 SR7)"))
+            : null;
         var item = new DataItem
         {
             Level = 66,
@@ -3091,15 +3096,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // qualifiers used to be dropped as "redundant inside the owning record", which they are only
                 // when the base word is unique there; with two same-named items in the record they are what
                 // §2023:8.4.2.2.3 SR1 requires, and dropping them bound the first-declared (kb/Work PB978).
-                FromName = fromBase,
-                FromQualifiers = fromQuals,
-                ThruName = thruBase,
-                ThruQualifiers = thruQuals,
+                FromOperand = fromOperand,
+                ThruOperand = thruOperand,
             },
         };
         item.Uid = _uidCounter++;
         item.Parent = owner;        // owning record — an alias sibling, NOT a storage child
         owner.Renames66.Add(item);
+        Symbols.EnterDataItem(item);
         DeclareUserWord(name, UserWordKind.DataName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
         // A TYPEDEF template's alias is NOT globally referenceable (§2023:13.18.58.4 GR1 — its name "may be referenced only
         // as [a] subordinate item of groups defined using the type-name"); the clone on each such group is.
@@ -3128,15 +3132,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             ClrName = src.ClrName,
             Renames = new RenamesInfo
             {
-                FromName = info.FromName,
-                FromQualifiers = info.FromQualifiers,
-                ThruName = info.ThruName,
-                ThruQualifiers = info.ThruQualifiers,
+                FromOperand = info.FromOperand,
+                ThruOperand = info.ThruOperand,
             },
         };
+        clone.ClonedFrom = src;   // a copy like every other member of the type (§2023:8.4.2.2.1 SR4; DataItem.ReferenceSite)
         clone.Uid = _uidCounter++;
         clone.Parent = target;
         target.Renames66.Add(clone);
+        Symbols.EnterDataItem(clone);
         if (!InTypeDeclaration(target)) RegisterName(clone);
     }
 
@@ -3145,7 +3149,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void BindCondition(Core.DataDescriptionEntryContext entry, DataItem parent, bool registerGlobal = true)
     {
         if (entry.dataName()?.GetText() is not { } name) return;
-        var cond = new Condition88 { Name = name, Parent = parent };
+        var cond = new Condition88 { Name = name, Parent = parent, DeclaredAt = new(entry.Start.Line, entry.Start.Column) };
         // §2023:13.18.63.3 SR25 — a format 3 VALUE clause under a CONSTANT RECORD entry (DataBinder.ValuePlacement,
         // the ONE placement screen; kb/Work PB551).
         ScreenConditionValuePlacement(name, parent);
@@ -3154,6 +3158,26 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             foreach (var clause in clauses.dataDescriptionClause())
                 if (clause.valueClause() is { } value)
                 {
+                    // ⛔ THE TABLE FORMAT IS NOT A CONDITION-NAME FORMAT (kb/Work PB5713). The grammar admits every VALUE format
+                    // through one rule, so `88 C VALUE 1 FROM (1)` parsed, bound a condition with NO value (the literals sit in
+                    // the table phrase, never in a valueItem), and SET C TO TRUE then indexed the empty list and crashed the
+                    // emitter. The entry is refused and binds no value: the refusal ends the compilation before any statement
+                    // that names the condition is emitted. Before COBOL-2002 the table format does not exist and its edition gate
+                    // (COBOL0900, value-table-format-2002) is the one refusal.
+                    if (value.valueClauseTablePhrase() is { Length: > 0 })
+                    {
+                        if (ConstructRegistry.IsAvailable(Edition.Edition, Constructs.ValueTableFormat2002))
+                            Edition.Error(DiagnosticCatalog.ValueTableFormatOnConditionName,
+                                $"condition-name '{name}': the VALUE clause is written in the table format (literal FROM (subscripts) "
+                                + "[TO (subscripts)]), which describes the initial value of table elements; "
+                                + Edition.Edition.Cite(
+                                    "",   // unreachable: the table format's edition gate refuses it below COBOL-2002
+                                    "a condition-name entry is \"88 condition-name-1 value-clause\", \"where value-clause is described in "
+                                        + "13.18.63, VALUE clause (condition-name format)\" (ISO §2023:13.16.2)",
+                                    y2002: "\"Formats 1 and 2 shall not be specified in a condition-name entry\" (ISO §2002:13.16.61.2 SR9)",
+                                    y2014: "\"Formats 1 and 2 shall not be specified in a condition-name entry\" (ISO §2014:13.18.63.2 SR10)"));
+                        continue;
+                    }
                     // Format 3 prints `{ VALUE IS | VALUES ARE }`; Format 5 detaches the connective entirely
                     // (its [IS/ARE] bracket sits before INVALID/VALID), and it is refused BY NAME at bind
                     // (COBOL1708), so screening its head here would be a second diagnostic on one entry.
@@ -3161,10 +3185,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         CheckValueConnective(value, pairedConnective: true, $"condition-name '{name}'");
                     // `[ IN alphabet-name-1 ]`, IN optional (kb/Work PB983) — decided BEFORE the operand loop,
                     // because with IN omitted the parser has handed the word in AS the last operand.
-                    var (alphaName, alphaOperand) = RangeAlphabetPhraseOf(value);
+                    var (alphaWord, alphaOperand) = RangeAlphabetPhraseOf(value);
+                    string? alphaName = alphaWord?.GetText();
+                    string alphaNameWritten = WrittenSource.Of(alphaWord, "");
                     foreach (var vi in value.valueItem())
                     {
-                        // Numeric operands normalize to dot-decimal form (DECIMAL-POINT IS COMMA, ISO §2023:12.3.7 GR14a).
+                        // Numeric operands normalize to dot-decimal form (DECIMAL-POINT IS COMMA, ISO §2023:12.3.7.4 GR14a).
                         if (vi.valueClauseRange() is { } range)
                         {
                             // §2023:13.18.63.3 SR29: THROUGH shall not be specified for a boolean conditional
@@ -3173,11 +3199,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                             // banned for.
                             // ⛔ THERE IS NO LONGER A NATIONAL STAGE HERE (kb/Work PB761, discharged in landing
                             // train 18). A COBOL0899 "recognized but not yet implemented (Phase 4a residue)"
-                            // stood over a national THROUGH range on the citation §2023:13.18.63 SR31 — but SR31 says
+                            // stood over a national THROUGH range on the citation §2023:13.18.63.3 SR31 — but SR31 says
                             // "Alphabet-name-1 may be specified only when the literals specified in the THROUGH
                             // phrase are of class alphanumeric or national", which governs WHEN the
                             // IN alphabet-name-1 phrase may be written and never makes the range
-                            // unimplementable. §2023:14.7.8 rule 2 is the rule that actually governs the range —
+                            // unimplementable. §2023:14.7.8 GR2 is the rule that actually governs the range —
                             // "When the range of values is defined by alphanumeric or national literals, the
                             // range of values depends on the collating sequence used for evaluation of the
                             // range" — and ConditionRenderer has rendered exactly that since PB678 put
@@ -3219,14 +3245,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                             // and a second diagnostic on the same entry would be noise.
                             if (parent.OperandPic is { Category: not PicCategory.Boolean } rp)
                             {
-                                // §2023:13.18.63 SR4/SR5/SR24→SR10: the VALUE literals' CATEGORY must match the
+                                // §2023:13.18.63.3 SR4/SR5/SR24→SR10: the VALUE literals' CATEGORY must match the
                                 // conditional variable's — the SAME funnel the item-entry VALUE uses. Their SIZE
                                 // sentences do not reach a condition-name subject, which is why the subject is
                                 // ValueSubject.ForConditionName, which carries the conditional variable's size only at 85
                                 // (kb/Work PB598, PB5190 — the derivation is on that factory).
-                                var condSubject = ValueSubject.ForConditionName(rp, Edition.DialectLevel);
-                                rawLo = ScreenValueLiteral(rp, rawLo, $"condition-name '{name}'", condSubject);
-                                rawHi = ScreenValueLiteral(rp, rawHi, $"condition-name '{name}'", condSubject);
+                                (rawLo, rawHi) = ScreenRangeLiterals(rp, rawLo, rawHi, $"condition-name '{name}'",
+                                    ValueSubject.ForConditionName(rp, Edition.DialectLevel));
                             }
                             cond.Values.Add((rawLo, rawHi));
                         }
@@ -3234,7 +3259,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                             foreach (var op in vi.valueClauseOperand())
                             {
                                 if (op == alphaOperand) continue;   // alphabet-name-1, not a literal-2
-                                // §2023:13.18.63 SR4/SR5/SR24→SR10 (both directions): an N"…"/B"…" literal seeds
+                                // §2023:13.18.63.3 SR4/SR5/SR24→SR10 (both directions): an N"…"/B"…" literal seeds
                                 // only its own category, and a national/boolean conditional variable takes only
                                 // its own literal form — the ONE canonical checker (0898 band). A bit /
                                 // national GROUP parent funnels here too, through its §2023:13.18.29.4 GR1b/GR2b as-if
@@ -3255,7 +3280,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // `[ IN alphabet-name-1 ]` — printed AFTER the repeated literal group and BEFORE the
                     // `[ WHEN SET TO FALSE … ]` line, so it is resolved here, between the two. ONE alphabet
                     // governs the whole VALUE set (the bracket stands outside the group's ellipsis), and it is
-                    // §2023:14.7.8 rule 2's collating sequence for every THRU range in it.
+                    // §2023:14.7.8 GR2's collating sequence for every THRU range in it.
                     // ⛔ IT USED TO BE PARSED AND DROPPED — a SILENT WRONG ANSWER, measured: under
                     // `ALPHABET AL IS "ZYXW…A"`, `88 X VALUE "M" THRU "A" IN AL` answered NO for the value "C"
                     // that AL's ordering puts inside the range, because the range was weighed natively
@@ -3277,32 +3302,63 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         {
                             if (SpecialNames.IsAlphabetName(alphaName)) SpecialNames.GateRangeAlphabetPhrase($"condition-name '{name}'");
                             Edition.Error(DiagnosticCatalog.ValueAlphabetWithoutThrough, $"condition-name "
-                                + $"'{name}': alphabet-name '{alphaName}' is written with no THROUGH phrase in "
+                                + $"'{name}': alphabet-name '{alphaNameWritten}' is written with no THROUGH phrase in "
                                 + "the clause, so there are no \"literals specified in the THROUGH phrase\" for "
                                 + "it to order (ISO §2023:13.18.63.3 SR31)");
                         }
-                        else if (SpecialNames.TryResolveRangeAlphabet(value, alphaName,
+                        else
+                            cond.Collation = SpecialNames.TryResolveRangeAlphabet(alphaWord!,
                                 CollatingSelection.ForComparison(parent.OperandPic?.Category, parent.OperandPic?.Category),
-                                $"condition-name '{name}'"))
-                            cond.Alphabet = alphaName;
+                                $"condition-name '{name}'");
                     }
-                    // §2023:13.18.63.3 SR26 — every THROUGH pair ascends, in the sequence cond.Alphabet (just resolved)
+                    // §2023:13.18.63.3 SR26 — every THROUGH pair ascends, in the sequence cond.Collation (just resolved)
                     // names. Before literal-4, whose SR27 screen reads the same ordering.
                     CheckRangesAscending(cond, parent);
                     // literal-4 LAST, because the phrase is written last (§2023:13.18.63.2 format 3 prints
                     // `[ WHEN SET TO FALSE IS literal-4 ]` on the line after the operand list), so the
                     // diagnostics a malformed entry produces come out in source order. It is bound AFTER the
-                    // alphabet because §2023:13.18.63.3 SR27 b) weighs literal-4 against the ranges in the sequence
-                    // §2023:14.7.8 rule 2 gives them, which `cond.Alphabet` is what names.
+                    // alphabet because §2023:13.18.63.3 SR27b weighs literal-4 against the ranges in the sequence
+                    // §2023:14.7.8 GR2 gives them, which `cond.Collation` is what names.
                     BindFalsePhraseOperand(value, parent, cond);
                 }
 
         parent.Own88s.Add(cond);   // the item owns its 88s (source of truth; lets CloneItem carry a TYPEDEF's 88s)
+        Symbols.EnterConditionName(cond);
         if (registerGlobal)
         {
             DeclareUserWord(name, UserWordKind.ConditionName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
             RegisterCondition(cond);
         }
+    }
+
+    /// <summary>⛔ ONE THROUGH PHRASE, ONE FINDING PER RULE (kb/Work PB942). Screen both endpoints of a level-88
+    /// <c>literal-2 THROUGH literal-3</c> through <see cref="ScreenValueLiteral"/> — each endpoint must be screened, since
+    /// either can break a rule the other keeps — and report what the CLAUSE breaks: a rule both endpoints break is ONE
+    /// diagnostic that names both, because the range is one value specification of the format (§2023:13.18.63.2 Format 3;
+    /// §1985:VI.5.15.2 Format 2), and a rule only one endpoint breaks keeps its own message, which names that literal. Before
+    /// this the screen reported per call, so <c>01 X PIC X(3). 88 XR VALUE 1 THRU 9.</c> drew two COBOL1657 at one position
+    /// at every edition. The merge is by code and severity over the held records (<see cref="EditionContext.Gather"/>), so a
+    /// rule added to the screen is merged the day it is added.</summary>
+    /// <returns>The two endpoints as the screen rewrote them (the text later readers store).</returns>
+    private (string Lo, string Hi) ScreenRangeLiterals(PicInfo pic, string rawLo, string rawHi, string where, ValueSubject subject)
+    {
+        string lo = rawLo, hi = rawHi;
+        var loFound = Edition.Gather(() => lo = ScreenValueLiteral(pic, rawLo, where, subject));
+        var hiFound = Edition.Gather(() => hi = ScreenValueLiteral(pic, rawHi, where, subject));
+        var hiLeft = hiFound.ToList();
+        foreach (var finding in loFound)
+        {
+            int twin = hiLeft.FindIndex(h => h.Code == finding.Code && h.Severity == finding.Severity);
+            if (twin < 0) { Edition.Report(finding); continue; }
+            hiLeft.RemoveAt(twin);
+            Edition.Report(finding with
+            {
+                Message = $"{finding.Message}. Both endpoints of the THROUGH phrase break this rule: literal-2 {rawLo.Trim()} "
+                    + $"and literal-3 {rawHi.Trim()}",
+            });
+        }
+        foreach (var finding in hiLeft) Edition.Report(finding);
+        return (lo, hi);
     }
 
     /// <summary>THE <c>[ IN alphabet-name-1 ]</c> phrase of a condition-name VALUE clause (ISO §2023:13.18.63.2 formats
@@ -3324,9 +3380,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// a qualifier of K, and the clause's own <c>IN</c> is never parsed. A trailing <c>IN word</c> suffix naming a
     /// declared alphabet is the phrase by the same §2023:8.3.2.2 argument; the operand is registered in
     /// <see cref="_alphabetPeeledOperands"/> so every literal-position reader sees K alone.</para></summary>
-    private (string? Name, Core.ValueClauseOperandContext? Operand) RangeAlphabetPhraseOf(Core.ValueClauseContext value)
+    private (Antlr4.Runtime.ParserRuleContext? Word, Core.ValueClauseOperandContext? Operand) RangeAlphabetPhraseOf(Core.ValueClauseContext value)
     {
-        if (value.IN() is not null) return (value.cobolWord()?.GetText(), null);
+        if (value.IN() is not null) return (value.cobolWord(), null);
         var items = value.valueItem();
         if (items.Length == 0) return (null, null);
         var ops = items[^1].valueClauseOperand();
@@ -3339,7 +3395,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 && q.cobolWord().GetText() is var qualWord && SpecialNames.IsAlphabetName(qualWord))
             {
                 _alphabetPeeledOperands[last] = ReferenceResolver.WithoutTrailingSuffix(dref);
-                return (qualWord, null);
+                return (q.cobolWord(), null);
             }
             return (null, null);
         }
@@ -3349,8 +3405,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // container's alphabet-names, and "a source element's reference to such a name, even when it is a
         // different type of user-defined word, is to the item which that source element describes" (§2023:8.4.6.1;
         // kb/Work PB3153), so the element's own constant-name of the spelling keeps its literal-2 reading.
-        return dref.GetText() is var word && SpecialNames.IsAlphabetName(word) && Constants.ConstantOf(dref) is null
-            ? (word, last) : (null, null);
+        return WrittenSource.Of(dref) is var word && SpecialNames.IsAlphabetName(word) && Constants.ConstantOf(dref) is null
+            ? (dref, last) : (null, null);
     }
 
     /// <summary>Screen <c>[ WHEN SET TO FALSE IS literal-4 ]</c> — Format 3's SECOND literal position (ISO
@@ -3391,9 +3447,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// national, and the runtime collating sequence is known, the value of literal-2 shall be less than the value
     /// of literal-3.</i>" (kb/Work PB552). LESS THAN, so an equal pair is refused as well as a reversed one, and
     /// every pair of a list is asked (<c>VALUE 1 THRU 3, 9 THRU 7</c>).
-    /// <para>a) is §2023:14.7.8 rule 1's algebraic order and always applies: a numeric conditional variable's pair, or
+    /// <para>a) is §2023:14.7.8 GR1's algebraic order and always applies: a numeric conditional variable's pair, or
     /// a pair of numeric literals on a numeric-edited one (their class is numeric whatever the subject's). b) is
-    /// rule 2's collating sequence — the <c>IN alphabet-name-1</c> alphabet, else the PROGRAM COLLATING SEQUENCE,
+    /// §2023:14.7.8 GR2's collating sequence — the <c>IN alphabet-name-1</c> alphabet, else the PROGRAM COLLATING SEQUENCE,
     /// else the native order — read through the SAME <see cref="ConditionValueOrder"/> SR27 b) reads, and
     /// "known" is the one determination both rules share (docs/CONFORMANCE.md §3, D-RANGE-KNOWN): every sequence
     /// this processor fixes at compile time is known, and only a LOCALE sequence (SR26 NOTE, "<i>The runtime
@@ -3423,8 +3479,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (order >= 0)
                 Edition.Error(DiagnosticCatalog.ValueThroughNotAscending, $"condition-name '{cond.Name}': the VALUE "
                     + $"range {lo} THRU {hi} does not ascend — {lo} is {(order == 0 ? "equal to" : "greater than")} "
-                    + $"{hi}{(cond.Alphabet is { } al ? $" in alphabet '{al}'" : "")}, and the value of literal-2 shall be "
-                    + "less than the value of literal-3 (ISO §2023:13.18.63.3 SR26)");
+                    + $"{hi}{(cond.Collation is { } al ? $" in alphabet '{al.Name}'" : "")}, and the value of literal-2 shall be "
+                    + $"less than the value of literal-3 ({Edition.Edition.CiteRule("§1985:VI.5.15.5 GR2", "§2023:13.18.63.3 SR26")})");
         }
     }
 
@@ -3438,13 +3494,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <para>The FIRST sentence is unconditional — it carries no class qualifier and no THROUGH precondition — so
     /// it is tested against every occurrence of literal-2, singleton or range bound, before the sub-rules are
     /// reached. a) and b) then add RANGE MEMBERSHIP, and differ only in which ordering decides it: a) is
-    /// §2023:14.7.8 rule 1's algebraic order, b) is rule 2's collating sequence. b)'s "<i>any literal-2</i>" clause is
+    /// §2023:14.7.8 GR1's algebraic order, b) is GR2's collating sequence. b)'s "<i>any literal-2</i>" clause is
     /// the first sentence restated and needs no second test.</para>
     /// <para>⛔ WHY b) CAN BE ENFORCED AT ALL. The rule is conditioned on the runtime collating sequence being
     /// KNOWN, and SR26's NOTE says when it is not: "<i>The runtime collating sequence is unknown when the
     /// collating sequence is defined by a locale or the collating sequence is otherwise determined at runtime</i>".
     /// This processor fixes every other sequence at compile time — the <c>IN alphabet-name-1</c> phrase's alphabet
-    /// (§2023:14.7.8 rule 2) or, absent it, the PROGRAM COLLATING SEQUENCE — so a LOCALE alphabet is the only arm that
+    /// (§2023:14.7.8 GR2) or, absent it, the PROGRAM COLLATING SEQUENCE — so a LOCALE alphabet is the only arm that
     /// drops the screen, and it drops it rather than guessing. The ordering itself is the runtime's own
     /// <c>CobolCollation.Compare</c>, reached through <c>CollatingTable.Collation</c>: one §2023:8.8.4.2.7 comparison,
     /// not a compile-time paraphrase of it.</para>
@@ -3477,8 +3533,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             }
             if (hi is null) continue;
             // a) / b) — RANGE membership. b) fires only where the runtime collating sequence is KNOWN (SR26's
-            // NOTE: a LOCALE sequence is not); a) is §2023:14.7.8 rule 1's algebraic order and is always known. An
-            // INVERTED range is EMPTY (§2023:14.7.8 rule 2's last paragraph — it raises EC-RANGE-INVALID and
+            // NOTE: a LOCALE sequence is not); a) is §2023:14.7.8 GR1's algebraic order and is always known. An
+            // INVERTED range is EMPTY (§2023:14.7.8 GR2's last paragraph — it raises EC-RANGE-INVALID and
             // "execution proceeds as if the range of values were empty"), so nothing can be inside it and the
             // test is skipped rather than inverted. SR26 refuses the inversion ITSELF (CheckRangesAscending,
             // COBOL2961, under the same Known), so an inverted pair reaches here only behind its error.
@@ -3517,7 +3573,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private (decimal? Num, string? Str) ConditionValueOf(DataItem parent, string raw, int width)
     {
         if (parent.OperandPic is { Category: PicCategory.NumericEdited } npic
-            && WiseOwl.Cobol.CodeGen.ValueInitializer.EditedImageOfNumericValue(
+            && WiseOwl.Cobol.Compiler.CodeGen.DataDivision.ValueInitializer.EditedImageOfNumericValue(
                    Edition.DialectLevel, parent, npic, raw) is { } edited)
             return (null, edited);
         // A FIGURATIVE CONSTANT OR ALL LITERAL ON A NON-NUMERIC SUBJECT IS A CHARACTER VALUE (kb/Work PB5181): the fill
@@ -3527,11 +3583,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // figurative names no value (SR2 refuses it there).
         if (parent.OperandPic is not { Category: PicCategory.Numeric })
         {
-            var fig = WiseOwl.Cobol.CodeGen.FigurativeConstants.Classify(raw);
+            var fig = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw);
             if (fig.Kind is { } kind)
             {
                 var cat = parent.OperandPic?.Category;
-                char fill = WiseOwl.Cobol.CodeGen.FigurativeConstants.FillChar(kind, State.Configuration.Collating,
+                char fill = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.FillChar(kind, State.Configuration.Collating,
                     cat is PicCategory.National or PicCategory.Boolean ? cat : null, State.Configuration.NationalCollating);
                 return (null, WiseOwl.Cobol.Runtime.CobolString.FigToWidth(fill.ToString(), width));
             }
@@ -3557,14 +3613,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private static bool IsNumericLiteralOperand(string raw)
     {
         if (StringValue(raw) is not null) return false;
-        var fig = WiseOwl.Cobol.CodeGen.FigurativeConstants.Classify(raw.Trim());
+        var fig = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(raw.Trim());
         return fig.Kind is null && fig.AllLiteral is null;
     }
 
     /// <summary>Order two operand VALUES: negative / zero / positive as the first is less than, equal to or
     /// greater than the second, and NULL when either names no value the compiler can weigh or the two are not
-    /// comparable at all. A character pair is ordered by §2023:14.7.8 rule 2's sequence
-    /// (<see cref="ConditionValueOrder"/>), an algebraic pair by rule 1's algebraic order.
+    /// comparable at all. A character pair is ordered by §2023:14.7.8 GR2's sequence
+    /// (<see cref="ConditionValueOrder"/>), an algebraic pair by §2023:14.7.8 GR1's algebraic order.
     /// <para>A MIXED pair reaching here means the entry already violates the category funnel (§2023:13.18.63.3
     /// SR2/SR4/SR5/SR10, reported by <c>ValidateValueCategory</c>) on a subject whose two spellings have no common
     /// domain — so it answers "unknown" rather than inventing a conversion. The numeric-edited subject, where
@@ -3578,7 +3634,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return null;
     }
 
-    /// <summary>§2023:14.7.8 rule 2's collating sequence for one condition-name's VALUE set — the <c>IN
+    /// <summary>§2023:14.7.8 GR2's collating sequence for one condition-name's VALUE set — the <c>IN
     /// alphabet-name-1</c> phrase's alphabet, or the PROGRAM COLLATING SEQUENCE — resolved AT MOST ONCE and
     /// only when a character comparison actually asks for it, because building the carrier materializes a weight
     /// block and most VALUE sets never reach one. <see cref="Known"/> is SR26's NOTE ("<i>The runtime collating
@@ -3615,7 +3671,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             if (_resolved) return;
             _resolved = true;
-            (_order, _known) = owner.RangeOrdering(cond.Alphabet,
+            (_order, _known) = owner.RangeOrdering(cond.Collation,
                 parent.OperandPic?.Category is PicCategory.National);
         }
     }
@@ -3650,9 +3706,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + $"'{written}', which no general format of the clause prints — "
             + (pairedConnective
                 ? "the leading braces are a required choice between 'VALUE IS' and 'VALUES ARE', so VALUE pairs "
-                  + "with IS and VALUES with ARE (ISO §2023:13.18.63.2 formats 2/3/4, §2023:5.2.6.3)"
-                : "format 1 (data-item) prints 'VALUE IS literal-1', and §2023:13.18.63.3 SR17's VALUE/VALUES "
-                  + "equivalence is a format 2 rule that format 1 does not apply (ISO §2023:13.18.63.2 format 1)"));
+                  + "with IS and VALUES with ARE ("
+                  + Edition.Edition.CiteRule("§1985:VI.5.15.2 format 2", "§2023:13.18.63.2 formats 2/3/4, §2023:5.2.6.3") + ")"
+                : "format 1 (data-item) prints 'VALUE IS literal-1', and "
+                  + Edition.Edition.Cite("the VALUE/VALUES choice is a format 2 matter (§1985:VI.5.15.2)",
+                      "§2023:13.18.63.3 SR17's VALUE/VALUES equivalence is a format 2 rule that format 1 does not apply (ISO §2023:13.18.63.2 format 1)")));
     }
 
     /// <summary>The compile-time CHARACTER value of a VALUE-clause operand, or null when the operand is not a
@@ -3664,7 +3722,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The compile-time VALUE of a numeric VALUE-clause operand (ISO §2023:13.18.63.3 SR27's "<i>the value of
     /// literal-4</i>" / "<i>the value of … literal-2</i>"), or null when the operand names no value the compiler
-    /// can weigh. The binder has already normalized a numeric operand to dot-decimal form (§2023:12.3.7 GR14a), so the
+    /// can weigh. The binder has already normalized a numeric operand to dot-decimal form (§2023:12.3.7.4 GR14a), so the
     /// parse is invariant-culture; the figurative ZERO family is admitted because §2023:8.3.3.6.4 GR3 gives it the
     /// value zero exactly, and every other figurative (SPACE, HIGH-VALUE, …) is a CHARACTER value that a numeric
     /// subject could not have taken in the first place (§2023:13.18.63.3 SR2).</summary>
@@ -3674,30 +3732,25 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // THE one §2023:8.3.3.6.2 operand classifier (kb/Work PB461) — the private strip here fired only before a
         // SPACE, and the parse tree glues the words, so `VALUE ALL ZEROS` arrived as "ALLZEROS" and this reader
         // answered "no value the compiler can weigh" for a constant whose value §2023:8.3.3.6.4 GR4 states exactly.
-        if (WiseOwl.Cobol.CodeGen.FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? 0m : null;
+        if (WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(w).Kind is { } k) return k == 'Z' ? 0m : null;
         return decimal.TryParse(w, System.Globalization.NumberStyles.AllowDecimalPoint
                 | System.Globalization.NumberStyles.AllowLeadingSign,
             System.Globalization.CultureInfo.InvariantCulture, out decimal v) ? v : null;
     }
 
-    /// <summary>The ordering a level-88 THROUGH range is evaluated in (ISO §2023:14.7.8 rule 2) AS THE COMPILER KNOWS
+    /// <summary>The ordering a level-88 THROUGH range is evaluated in (ISO §2023:14.7.8 GR2) AS THE COMPILER KNOWS
     /// IT: the <c>IN alphabet-name-1</c> alphabet when the clause writes one, else the PROGRAM COLLATING SEQUENCE
     /// (§2023:12.3.6), else the native order. <c>Known</c> is false exactly for §2023:13.18.63.3 SR26 NOTE's unknowable arm
     /// — a LOCALE sequence, whose ordering is the locale current at each use (§2023:12.3.7.4 GR7e) — and its consumers
     /// then decline to enforce a rule the standard conditions on knowing it.
     /// <para>A null <c>Order</c> with <c>Known</c> true is the NATIVE (identity) sequence: no carrier exists for
     /// it, and the caller's two-argument <c>CobolString.Compare</c> is exactly its ordering.</para></summary>
-    private (WiseOwl.Cobol.Runtime.CobolCollation? Order, bool Known) RangeOrdering(string? alphabetName, bool national)
+    private (WiseOwl.Cobol.Runtime.CobolCollation? Order, bool Known) RangeOrdering(RangeCollationId? id, bool national)
     {
-        if (alphabetName is not null)
-        {
-            // TryResolveRangeAlphabet resolved (and recorded) the reference; this reads its definition again.
-            if (national && State.Configuration.NationalAlphabets.TryPeek(alphabetName, out var nd))
-                return nd.Locale is not null ? (null, false) : (nd.Table?.Collation(true), true);
-            if (!national && State.Configuration.Alphabets.TryPeek(alphabetName, out var ad))
-                return ad.Locale is not null ? (null, false) : (ad.Table?.Collation(false), true);
-            return (null, true);       // unresolved: TryResolveRangeAlphabet already reported it; native order
-        }
+        // TryResolveRangeAlphabet resolved (and recorded) the reference and made the carrier, which holds the definition's
+        // ordering; its class is the range's, which TryResolveRangeAlphabet took from the conditional variable's category.
+        if (id is { } named && SpecialNames.RangeCollation(named) is var collation)
+            return collation.Locale is not null ? (null, false) : (collation.Table?.Collation(collation.National), true);
         if (national)
             return State.Configuration.NationalCollating is { } pn
                 ? pn.Locale is not null ? (null, false) : (pn.Table?.Collation(true), true)
@@ -3717,15 +3770,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>Bind one data-description entry (skips level-66 RENAMES and level-88 condition names for now).</summary>
     private DataItem? BindEntry(Core.DataDescriptionEntryContext entry, EntrySection section)
     {
-        DataDescriptionCst e = entry;
-        if (e.Level is not { } level) return null;
+        if (entry.Level() is not { } level) return null;
         if (level is 66 or 88) return null; // RENAMES / condition-names: later slice.
 
-        string? cobolName = e.Name;
+        string? cobolName = entry.Name();
         bool isFiller = cobolName is null || CobolNames.Same(cobolName, "FILLER");
         string csName = isFiller ? $"_filler{TakeFillerOrdinal()}" : DataItem.Sanitize(cobolName!);
 
         string? pictureText = null, usageText = null, rawValue = null, redefinesTargetName = null;
+        Core.DataReferenceContext? redefinesWritten = null;   // REDEFINES data-name-2 as written: its occurrence (listing step 7b)
+        Antlr4.Runtime.IToken? pictureToken = null;   // the PICTURE string's token, where a repetition constant-name is written
         var groupUsage = GroupUsage.None;   // GROUP-USAGE (§2023:13.18.29; D20/PB79)
         List<EditingPhraseSpec>? editingSpecs = null;   // PICTURE EDITING phrases (§2023:13.18.40.2), threaded to PictureAnalyzer
         LocaleEditSpec? pictureLocale = null;           // PICTURE format 2 — the LOCALE phrase (§2023:13.18.40.2; PB64 T6)
@@ -3757,15 +3811,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         Int128? dynLengthLimit = null; // integer-1 of the LIMIT phrase (§2023:13.18.19.4 GR2); null = the phrase is absent
         string dynLengthLimitText = "";// integer-1 AS WRITTEN, for the COBOL2027 report
         string? dynLengthStructureName = null;   // the optional dynamic-length-structure-name-1 (§2023:13.18.19.2)
-        Antlr4.Runtime.RuleContext? dynLengthStructureAt = null;   // where it is written: its §2023:8.3.2.2 use (PB3153)
+        Antlr4.Runtime.ParserRuleContext? dynLengthStructureAt = null;   // where it is written: its §2023:8.3.2.2 use (PB3153)
         DynamicLengthStructure? dynStructure = null;   // … and the SPECIAL-NAMES declaration it resolves to (SR2)
         bool hasExternal = false;      // observed for the BASED×EXTERNAL SR (the clause itself binds later)
-        Core.ExternalizedNamePhraseContext? externalAs = null;   // the EXTERNAL clause's `AS literal-1` (§2023:13.18.22.2; kb/Work PB511)
+        Core.ExternalClauseContext? externalClause = null;   // the EXTERNAL clause, whose `AS literal-1` is screened below (§2023:13.18.22.2; kb/Work PB511)
         bool isTypedef = false, typedefStrong = false;   // TYPEDEF [STRONG] — a type declaration (ISO §2023:13.18.58; D17)
         bool isConstantRecord = false; // CONSTANT RECORD (ISO §2023:13.18.15 — a structured constant; P10 Step 15)
         string? typeRefName = null;    // TYPE IS type-name — the type this entry clones, expanded post-build (D17)
-        string? sameAsName = null;     // SAME AS data-name-1 — the entry this one copies, expanded post-build (§2023:13.18.49)
-        IReadOnlyList<string> sameAsQuals = [];   // the SAME AS target's OF/IN qualifiers
+        WrittenDataName? sameAs = null;   // SAME AS data-name-1 and its OF/IN qualifiers: the entry this one copies, expanded post-build (§2023:13.18.49)
         bool isAligned = false;        // ALIGNED (ISO §2023:13.18.1 — bit alignment at the first bit of the first available byte)
         SelectWhenSpec? selectWhen = null;   // SELECT WHEN (ISO §2023:13.18.51 — the record description entry's selection condition)
 
@@ -3774,42 +3827,44 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // over the WHOLE clause list, and each used to be an `||` chain over whichever local decode flags the
         // author remembered. Read from the CST rather than reconstructed from those flags, because a syntax rule
         // asks what was SPECIFIED and several of the flags below are CLEARED by their own recovery paths.
-        DataClauseKind written = e.WrittenClauses;
+        DataClauseKind written = entry.WrittenClauses();
         if ((written & (DataClauseKind.Redefines | DataClauseKind.Typedef)) != 0)
-            ScreenLeadingClausePosition(e, cobolName);   // §2023:13.18.44.3 SR1 / §2023:13.16.3 SR4
+            ScreenLeadingClausePosition(entry, cobolName);   // §2023:13.18.44.3 SR1 / §2023:13.16.3 SR4
         string entryWhere = $"data item '{cobolName ?? "FILLER"}'";
         // ⛔ THE REFERENCE-COMPOSITION SCREEN (§2023:13.16.3 SR12 / SR14; ScreenReferenceComposition in DataBinder.ClausePlacement.cs)
         // runs BEFORE the decode loop, because its recovery is to DROP the refused clauses and keep the reference (kb/Work PB4602).
         DataClauseKind compositionRefused = ScreenReferenceComposition(written, entryWhere);
 
-        // The dataDescriptionClauses presence guard folds into e.Clauses (empty when the body has no clause list).
-            foreach (var clause in e.Clauses)
+        // The dataDescriptionClauses presence guard folds into entry.Clauses() (empty when the body has no clause list).
+            foreach (var clause in entry.Clauses())
             {
-                if (compositionRefused != DataClauseKind.None && (clause.Kind & compositionRefused) != 0)
+                if (compositionRefused != DataClauseKind.None && (clause.Kind() & compositionRefused) != 0)
                     continue;   // a clause SR12 / SR14 refused is dropped, never decoded (the placementRefused discipline)
-                if (clause.PictureText is { } picText)
+                if (clause.PictureText() is { } picText)
                 {
                     pictureText = picText;
-                    editingSpecs = BuildEditingSpecs(clause.Context.pictureClause(),   // PICTURE EDITING (§2023:13.18.40.2)
+                    pictureToken = clause.pictureClause().PIC_STRING().Symbol;
+                    editingSpecs = BuildEditingSpecs(clause.pictureClause(),   // PICTURE EDITING (§2023:13.18.40.2)
                         $"data item '{cobolName ?? "FILLER"}'");
                     // PICTURE Format 2 (locale) — `LOCALE [IS locale-name-1] SIZE IS integer-1` (§2023:13.18.40.2; LIVE
                     // since kb/Work PB64 T6): capture the locale (SR37 through the ONE undeclared-locale-name path,
-                    // COBOL1664; absent ⇒ the current locale at each edit, §2023:13.18.40.5 r11) and SIZE integer-1
+                    // COBOL1664; absent ⇒ the current locale at each edit, §2023:13.18.40.5 GR11) and SIZE integer-1
                     // (§2023:13.18.40.4 GR17 — the item's length); the analysis is AnalyzeLocaleEdited's (SR33–SR36 +
                     // Table 11 → COBOL1673).
-                    if (clause.Context.pictureClause()?.pictureLocalePhrase() is { } lp)
+                    if (clause.pictureClause()?.pictureLocalePhrase() is { } lp)
                     {
                         var localeName = lp.cobolWord();   // locale-name-1 when written; LOCALE itself is the formatWord (kb/Work PB764)
                         var locale = LocaleRef.Current;
                         if (localeName is not null)
                         {
                             var sym = SpecialNames.ResolveLocaleName(localeName, localeName.GetText(),
-                                $"data item '{cobolName ?? "FILLER"}' PICTURE … LOCALE {localeName.GetText()}",
-                                "ISO §2023:13.18.40.3 SR37 — locale-name-1 shall be specified in the LOCALE clause in the SPECIAL-NAMES paragraph");
+                                $"data item '{cobolName ?? "FILLER"}' PICTURE … LOCALE {WrittenSource.Of(localeName)}",
+                                Edition.Edition.CiteRuleFrom2002("§2002:13.16.38.2 SR31", "§2023:13.18.40.3 SR37", y2014: "§2014:13.18.40.2 SR34")
+                                + " — locale-name-1 shall be specified in the LOCALE clause in the SPECIAL-NAMES paragraph");
                             if (sym is not null) locale = new LocaleRef(sym);
                         }
                         // integer-1 is an integer-n, so a constant-name may stand for it (§2023:13.10.3 SR2) and the ONE reader
-                        // asks the value the §2023:5.5 1) questions: a ZERO or over-limit literal was reported pre-bind by
+                        // asks the value the §2023:5.5 SR1 questions: a ZERO or over-limit literal was reported pre-bind by
                         // the one integer-n screen (Validation/IntegerOperandPass, COBOL2386 — kb/Work PB859), a
                         // constant is judged here (kb/Work PB1948).
                         int size = Constants.IntegerOperandValue(lp.integerOperand(),
@@ -3817,18 +3872,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         pictureLocale = new LocaleEditSpec(locale, Math.Max(1, size), "");
                     }
                 }
-                else if (clause.Context.basedClause() is not null)
+                else if (clause.basedClause() is not null)
                     // BASED (§2023:13.18.5) validated below (§2023:13.16.3 SR16 placement; the 0881 declaration band). The
                     // COBOL-2002 introduction gate is VersionConformancePass ParseArm.VisitBasedClause (14g.2,
                     // recognition-based — IsBased is cleared for a LINKAGE item, so a bound-arm gate would drop it).
                     isBased = true;
-                else if (clause.Context.anyLengthClause() is not null)
+                else if (clause.anyLengthClause() is not null)
                     // ANY LENGTH (§2023:13.18.2) — SR1 + the §2023:13.16.3 SR17 clause-exclusion validated below; the
                     // COBOL-2002 introduction gate is VersionConformancePass ParseArm.VisitAnyLengthClause
                     // (recognition-based — IsAnyLength is cleared on every SR violation, so a bound-arm gate
                     // would drop the 0900 on exactly those paths; the BASED pattern).
                     isAnyLength = true;
-                else if (clause.Context.dynamicLengthClause() is { } dl)
+                else if (clause.dynamicLengthClause() is { } dl)
                 {
                     // DYNAMIC LENGTH (§2023:8.5.1.10 / §2023:13.18.19) — SR1, SR2, SR4 and the §2023:13.16.3 SR18 clause-exclusion
                     // are validated below (the ANY LENGTH pattern). The COBOL-2014
@@ -3857,17 +3912,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         }
                     }
                 }
-                else if (clause.Context.externalClause() is { } extc)
+                else if (clause.externalClause() is { } extc)
                 {
                     hasExternal = true;   // consumed by CallBindExternalAndGlobal; flagged here for the 0881 check
                     // §2023:13.18.22.2's `[ AS literal-1 ]` (kb/Work PB511). CAPTURED here, SCREENED below with
                     // the entry's other placement screens, once the whole clause list has been decoded.
-                    externalAs = extc.externalizedNamePhrase();
+                    externalClause = extc;
                 }
-                else if (clause.Context.globalClause() is not null)
+                else if (clause.globalClause() is not null)
                     { /* §2023:13.18.27 — binds post-build in CallBindExternalAndGlobal; the §2023:13.16.3 co-clause rules
                          read it off `written`, so no decode flag is needed here (kb/Work PB487). */ }
-                else if (clause.Context.propertyClause() is { } pcx)
+                else if (clause.propertyClause() is { } pcx)
                     // §2023:13.18.42 (OO; kb/Work PB1273) — recorded ON THE ITEM, so every later rule asks the entry that
                     // carries the clause (the OO pass used to find its subject by FIRST NAME MATCH). §2023:13.18.42.3 SR1
                     // is screened below, where the entry's name is in hand for the message.
@@ -3875,34 +3930,34 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         NoGet: pcx.NO() is not null && pcx.GET() is not null,
                         NoSet: pcx.NO() is not null && pcx.SET() is not null,
                         IsFinal: pcx.FINAL() is not null);
-                else if (clause.Context.typedefClause() is { } td)
+                else if (clause.typedefClause() is { } td)
                     // §2023:13.18.58; D17. The COBOL-2002 introduction gate is VersionConformancePass ParseArm.VisitTypedefClause
                     // (14g.2, recognition-based — the typedef item is discarded from ConformanceForest when it fails to
                     // register (unnamed/duplicate) or binds into method scope, so a bound-arm gate would drop it; DEVLOG 734).
                     { isTypedef = true; typedefStrong = td.STRONG() is not null; }
-                else if (clause.TypeRefName is { } trn)
+                else if (clause.TypeRefName() is { } trn)
                     // TYPE IS type-name — cloned in ExpandTypes (D17). The COBOL-2002 introduction gate is
                     // VersionConformancePass ParseArm.VisitTypeClause (14g.2, recognition-based — TypeRefName is
                     // nulled by ExpandTypes during bind, so a bound-arm gate would drop it).
                     typeRefName = trn;
-                else if (clause.SameAsTargetName is { } san)
+                else if (clause.SameAsTargetName() is { } san)
                     // SAME AS data-name-1 (ISO §2023:13.18.49; P10 Step 16) — the subject copies data-name-1's
                     // description via the ONE ExpandTypes/CloneItem machinery (ExpandSameAs, GR1/GR2). The
                     // COBOL-2002 introduction gate is VersionConformancePass ParseArm.VisitSameAsClause
-                    // (recognition-based — SameAsName is nulled by ExpandSameAs during bind, the TypeRefName
+                    // (recognition-based — SameAs is nulled by ExpandSameAs during bind, the TypeRefName
                     // pattern).
-                    { sameAsName = san; sameAsQuals = clause.SameAsQualifiers; }
-                else if (clause.Context.justifiedClause() is not null)
+                    sameAs = new WrittenDataName(san, [.. clause.SameAsQualifiers()]);
+                else if (clause.justifiedClause() is not null)
                     justified = true;   // JUSTIFIED [RIGHT] (ISO §2023:13.18.32 — right-justify alphanumeric receives)
-                else if (clause.Context.blankWhenZeroClause() is not null)
+                else if (clause.blankWhenZeroClause() is not null)
                     blankWhenZero = true;   // BLANK [WHEN] ZERO (ISO §2023:13.18.8 — a zero value stores all spaces)
-                else if (clause.Context.syncClause() is { } sync)
+                else if (clause.syncClause() is { } sync)
                     // SYNCHRONIZED/SYNC [LEFT | RIGHT] (ISO §2023:13.18.55.2) — the phrase is kept, never collapsed: §2023:8.5.3.1
                     // compares the clause (SynchronizedPhrase, kb/Work PB538).
                     synchronized = sync.LEFT() is not null ? SynchronizedPhrase.Left
                         : sync.RIGHT() is not null ? SynchronizedPhrase.Right
                         : SynchronizedPhrase.Unqualified;
-                else if (clause.Context.constantRecordClause() is not null)
+                else if (clause.constantRecordClause() is not null)
                     // CONSTANT RECORD (§2023:13.18.15) — a structured constant; the §2023:13.16.3 SR3/SR6/SR13 same-entry
                     // shape checks run below (the IsBased discipline). The COBOL-2002 introduction gate is
                     // VersionConformancePass ParseArm.VisitConstantRecordClause (recognition-based).
@@ -3911,14 +3966,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // independently in OoDataBinder.BindPropertyClauses (which reads the propertyClause node directly),
                 // and its COBOL-2002 introduction gate is VersionConformancePass ParseArm.VisitPropertyClause (14g.2) —
                 // so the storage-clause loop needs no branch for it.
-                else if (clause.Context.selectWhenClause() is { } sw)
+                else if (clause.selectWhenClause() is { } sw)
                     // SELECT WHEN clause (ISO §2023:13.18.51; ISO/IEC 1989:2002 §13.16.49). Recorded ON THE ENTRY and screened, with the
                     // file's other records, by ResolveRecordFormatPass — SR2 - SR6 ask about the file's whole record list and its
                     // level-88 entries, which do not all exist while this entry binds. BindEntry is the ONE path every data description
                     // entry of every section reaches, so SR1's level screen is made here, once: "only at the 01 level of a record
                     // description entry in the file, linkage, local-storage, or working-storage section" (a 77 is not a record).
                     selectWhen = new SelectWhenSpec { ConditionName = sw.OTHER() is not null ? null : sw.conditionName().GetText(), At = Edition.Cursor };
-                else if (clause.Context.alignedClause() is not null)
+                else if (clause.alignedClause() is not null)
                     // ALIGNED (ISO §2023:13.18.1; kb/Work PB487). The COBOL-2002 introduction gate is
                     // VersionConformancePass ParseArm.VisitAlignedClause; §2023:13.18.1.3 SR1 (a bit group item or an
                     // elementary bit data item only) is checked below, where the usage and GROUP-USAGE of THIS
@@ -3936,13 +3991,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // The `DataClauseKind.Unrecognized` BIT is still read below: an entry whose only defect is an
                 // unrecognized word draws COBOL1941 alone, and one that ALSO violates a §2023:13.16.3 permitted-set
                 // rule draws both.
-                else if (clause.Context.groupUsageClause() is { } gu)
+                else if (clause.groupUsageClause() is { } gu)
                     // GROUP-USAGE (ISO §2023:13.18.29; D20/PB79). The COBOL-2002 introduction gate is VersionConformancePass
                     // ParseArm.VisitGroupUsageClause; SR1 (a group, not strongly typed, not variable-length) and the
                     // subordinate conformance (SR2/SR3) are adjudicated once the forest is complete (ResolveIndexItems);
                     // the no-explicit-USAGE half of SR2/SR3 is checked below, where both clauses are known.
                     groupUsage = gu.BIT() is not null ? GroupUsage.Bit : GroupUsage.National;
-                else if (clause.Context.usageClause() is { } usage)
+                else if (clause.usageClause() is { } usage)
                 {
                     // ⛔ EVERY usage clause of the entry is KEPT, not just the last one (kb/Work PB544). The
                     // §2023:13.16.2 Format 1 general format prints `[ usage-clause ]` ONCE, so a repeated USAGE
@@ -3963,11 +4018,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // every later statement mentioning it; it is implemented now (kb/Work PB389).
                     objectRefUsage = usage.usageKeyword()?.objectReferenceUsage();
                 }
-                else if (clause.RedefinesTarget is { } redefTarget)
+                else if (clause.RedefinesTarget() is { } redefTarget)
                     // Capture the target name only; resolution waits until the forest is built (the target is a
                     // prior sibling, but a chain A REDEFINES B REDEFINES C resolves in the post-build pass).
+                {
                     redefinesTargetName = RedefinesDataName2(redefTarget, cobolName);
-                else if (clause.Context.valueClause() is { } value)
+                    redefinesWritten = redefTarget;
+                }
+                else if (clause.valueClause() is { } value)
                 {
                     valueClauseWritten = true;
                     string valueWhere = $"data item '{cobolName ?? "FILLER"}'";
@@ -3983,7 +4041,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         Edition.Error(DiagnosticCatalog.ValueFormatRequiresLevel88, $"{valueWhere}: {only} "
                             + "belongs to the VALUE clause's condition-name / content-validation formats, which "
                             + $"may be specified only on a level-88 entry; this entry is level {level} "
-                            + "(ISO §2023:13.18.63.3 SR33)");
+                            + $"({Edition.Edition.CiteRule("§1985:VI.5.15.5 GR2", "§2023:13.18.63.3 SR33")})");
                     else if (value.valueClauseTablePhrase() is { Length: > 0 } tphrases)
                     {
                         CheckValueConnective(value, pairedConnective: true, valueWhere);
@@ -4004,15 +4062,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                             gluedMultiLiteral = true;
                     }
                 }
-                else if (clause.Context.signClause() is { } sign)
+                else if (clause.signClause() is { } sign)
                     ownSign = new SignSpec(sign.LEADING() is not null, sign.SEPARATE() is not null);
-                else if (clause.Context.occursClause() is { } occ)
+                else if (clause.occursClause() is { } occ)
                 {
                     // The bounds are evaluated once the entry's item exists and is linked (BindTableBounds, kb/Work
                     // PB1941): a bound may be a constant-name measuring an entry subordinate to this one.
                     occursClause = occ;
                     if (occ.INDEXED() is not null)
-                        foreach (var idxName in clause.IndexNames)
+                        foreach (var idxName in clause.IndexNames())
                             indexNames.Add(idxName);
                 }
             }
@@ -4020,12 +4078,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         CheckMessageTagExclusivity(firstUsage, extraUsages, entryWhere);
 
         // ⛔ THE CLAUSE-PLACEMENT SCREEN'S ENTRY-LOCAL ROWS (DataBinder.ClausePlacement.cs; kb/Work PB518/PB519):
-        // EXTERNAL / GLOBAL residence (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1 b)), the data-name format
+        // EXTERNAL / GLOBAL residence (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1b), the data-name format
         // (§2023:13.16.3 SR7) and EXTERNAL×REDEFINES/BASED (§2023:13.16.3 SR5). A refused clause is DROPPED here, so it never
         // reaches HasExternalClause / HasGlobalClause — the only inputs of CallBindExternalAndGlobal's re-basing
         // and global-name registration.
         DataClauseKind placementRefused = ScreenClausePlacement(written, level, isFiller, section, entryWhere);
-        if ((placementRefused & DataClauseKind.External) != 0) { hasExternal = false; externalAs = null; }
+        if ((placementRefused & DataClauseKind.External) != 0) { hasExternal = false; externalClause = null; }
         if ((placementRefused & DataClauseKind.Property) != 0) property = null;   // §2023:13.16.3 SR21 — no accessor from a refused clause
         if ((placementRefused & DataClauseKind.Based) != 0) isBased = false;      // §2023:13.16.3 SR16 — ordinary storage, never a half-based state
         // §2023:13.18.42.3 SR1 — "The PROPERTY clause may be specified only in the working-storage section of a factory
@@ -4054,16 +4112,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (gluedMultiLiteral)
         {
             Edition.Error(DiagnosticCatalog.ValueFormat1SingleLiteral, $"{entryWhere}: a data-item VALUE clause (Format 1) takes exactly one "
-                + "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase "
-                + "(ISO §2023:13.18.63.2)");
+                + Edition.Edition.Cite(
+                    "literal; a list of literals is Format 2, which \"can be used only in connection with condition-names\"",
+                    "literal; a list of literals requires the Format 2 table form's FROM (subscript) phrase")
+                + $" ({Edition.Edition.CiteRule("§1985:VI.5.15.5 GR2", "§2023:13.18.63.2")})");
             rawValue = null;
         }
 
         // An integer constant-name may specify repetition in a PICTURE character-string (ISO §2023:13.10.3 SR2 second
         // sentence → §2023:13.18.40): expand `PIC X(K)` to `PIC X(5)` BEFORE Analyze reads the string. Guarded on the
         // unit actually defining constants, so a constant-free program's PICTURE pipeline is untouched.
-        if (pictureText is not null && Constants.UnitHasConstants)
-            pictureText = Constants.ExpandPicConstants(pictureText, entryWhere);
+        if (pictureText is not null && Symbols.UnitHasConstants)
+            pictureText = Constants.ExpandPicConstants(pictureToken!, entryWhere);
         // The WRITTEN character-string, kept for the screens that cannot run until the forest is complete
         // (§2023:13.18.60.4 GR1's inherited usage — DataItem.PictureText). Captured HERE, before the §2023:13.16.3 SR8
         // recovery below clears `pictureText`.
@@ -4093,13 +4153,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // carried, and the message names the family the programmer actually wrote.
         if (pictureText is not null && UsageFamilies.IsPictureless(entryUsage))
         {
-            (DiagnosticDescriptor sr8Rule, string sr8Text) = Sr8PicturelessVerdict(entryUsage);
+            (DiagnosticDescriptor sr8Rule, string sr8Text) = Sr8PicturelessVerdict(Edition.Edition, entryUsage);
             Edition.Error(sr8Rule, $"{entryWhere}: {sr8Text}");
             pictureText = null;
         }
         // The §2023:13.18.60.2 description, adjudicated ONCE: which alternative was written, whether the name
         // resolves to a class or an interface — in the REFERRING SOURCE ELEMENT's scope (§2023:8.4.6.4), through
-        // the one OoNameResolution funnel, kb/Work PB365 — whether FACTORY/ONLY are admissible on that
+        // the one funnel SymbolTable.ClassNames.Resolve, kb/Work PB365 — whether FACTORY/ONLY are admissible on that
         // alternative, and §2023:13.18.60.3 SR16's placement of ACTIVE-CLASS. Every consumer downstream ASKS this
         // descriptor.
         var objectRefDesc = entryUsage is Usage.ObjectReference
@@ -4139,7 +4199,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (UsageFamilies.AdmitsNoValueLiteral(entryUsage) && valueClauseWritten)
         {
             Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"{entryWhere}: the VALUE clause shall not be "
-                + $"specified with USAGE {UsageFamilies.UsageWord(entryUsage)} ({UsageFamilies.NoValueClauseRule(entryUsage)})");
+                + $"specified with USAGE {UsageFamilies.UsageWord(entryUsage)} ({UsageFamilies.NoValueClauseRule(entryUsage, Edition.Edition)})");
             rawValue = null;
             tableValues = null;
         }
@@ -4208,17 +4268,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // paragraph") and §2023:8.4.6.8 for a program-prototype-name, which is the same sentence over the other
         // namespace. A name in neither leg names no signature, so the GR25/GR26 restriction would be
         // unverifiable — and a restriction nothing can check is the a_dead_lookup_is_also_unverified shape. The
-        // containing-definition leg is the set the registries read (ContainingDefinitionNames, kb/Work PB3121).
-        if (restrictedPrototypeName is not null
-            && !(UnitIsFunction == isFunctionPointer && ContainingDefinitionNames.Contains(restrictedPrototypeName))
-            && !(isFunctionPointer
-                 ? State.Configuration.UserFunctionNames.Contains(restrictedPrototypeName)
-                 : State.Configuration.DeclaresProgramSpecifier(restrictedPrototypeName)))
+        // containing-definition leg is the set the prototype tables read (SymbolTable.DeclaresPrototypeName, kb/Work PB3121).
+        if (restrictedPrototypeName is not null && !Symbols.DeclaresPrototypeName(restrictedPrototypeName, function: isFunctionPointer))
         {
             Edition.Error(DiagnosticCatalog.PrototypePointerRestriction, $"{entryWhere}: USAGE "
                 + $"{(isFunctionPointer ? "FUNCTION" : "PROGRAM")}-POINTER TO {restrictedPrototypeName} — "
                 + $"'{restrictedPrototypeName}' is not a {(isFunctionPointer ? "function" : "program")}-prototype-name "
-                + $"in this source element's scope (ISO {(isFunctionPointer ? "§2023:8.4.6.6" : "§2023:8.4.6.8")}: it shall be "
+                + $"in this source element's scope ({EditionInfo.Designated((isFunctionPointer ? "§2023:8.4.6.6" : "§2023:8.4.6.8"))}: it shall be "
                 + $"either the {(isFunctionPointer ? "user-function-name of the containing function definition" : "program-name of a containing program definition")} "
                 + "or a name declared in the REPOSITORY paragraph)");
             restrictedPrototypeName = null;
@@ -4318,7 +4374,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // (§2023:13.18.52.3 SR1/SR2 — the SIGN clause's subject — is CheckSignClauses, post-forest: the float-edited
         // special case that used to stand here is its numeric-edited arm, kb/Work PB537.)
         // §2023:13.16.3 SR19 — the SIGN clause shall not be specified with a format-2 (LOCALE) PICTURE: the sign
-        // representation is the LOCALE's (§2023:13.18.40.5 r13). The SCREEN description twin (§2023:13.17.3 SR9) rides the
+        // representation is the LOCALE's (§2023:13.18.40.5 GR13). The SCREEN description twin (§2023:13.17.3 SR9) rides the
         // screen arm; a REPORT GROUP entry carries NO such rule (§2023:13.15.3) and the pair is legal there (PB113).
         if (pic is { LocaleEdit: not null } && ownSign is not null)
             Edition.Error(DiagnosticCatalog.SignClauseWithLocalePicture, $"{entryWhere}: the SIGN clause shall not be "
@@ -4332,9 +4388,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (rawValue is { } rv && pic is not null)
             rawValue = ScreenValueLiteral(pic, rv, entryWhere,
                 ValueSubject.ForElementary(pic, isDynamicLength, isAnyLength, implicitPicture: false));
-        // An EXTERNAL type declaration (ISO §2023:13.18.22 SR1 — EXTERNAL is legal on a level-1 type declaration;
+        // An EXTERNAL type declaration (ISO §2023:13.18.22.3 SR1 — EXTERNAL is legal on a level-1 type declaration;
         // the level-1 shape is §2023:13.18.58.3 SR3, already enforced by RegisterTypeDecl's 1529). The declaration
-        // itself has no storage (§2023:13.18.58.4 GR2); the effect lands on its REFERENCES — §2023:13.18.22 GR2 (a data
+        // itself has no storage (§2023:13.18.58.4 GR2); the effect lands on its REFERENCES — §2023:13.18.22.4 GR2 (a data
         // description containing the type shall be level-1) and GR3 (those records are themselves EXTERNAL) are
         // enforced in ExpandType, and the record rides the ordinary run-unit ExternalStore re-basing
         // (CallBindExternalAndGlobal). The former COBOL1534 stage is LIFTED (P10 Step 16).
@@ -4385,15 +4441,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     + "clause shall not be specified in a data item described with the CONSTANT RECORD clause "
                     + "(ISO §2023:13.18.40.3 SR32)");
         }
-        // The EXTERNAL clause's `AS literal-1` (ISO §2023:13.18.22.2; kb/Work PB511) — the SEVENTH restatement of the
-        // one externalized-name syntax rule, screened through the ONE shared screen (§2023:13.18.22.3 SR3 reads
-        // word-for-word like §2023:11.10.3 SR1 and its four siblings). A violation clears the name rather than
-        // failing the entry: §2023:13.18.22.4 GR5's second sentence then externalizes the record under its own
-        // data-name, so the program binds under an already-failed compile instead of cascading.
-        string? externalizedAs = externalAs is null ? null
-            : ExternalizedName.Screen(externalAs, ReadConstant, Edition, DiagnosticCatalog.ExternalClauseAsLiteral,
-                $"{entryWhere} IS EXTERNAL AS {ExternalizedName.Written(externalAs)}", "literal-1",
-                "ISO §2023:13.18.22.3 SR3", LiteralEnv, rejectZeroLength: true);
+        // The EXTERNAL clause's `AS literal-1` (ISO §2023:13.18.22.2; kb/Work PB511) — read by the ONE reading the file
+        // description entry shares (ExternalizedName.AsLiteralOf; kb/Work PB2724), screened by §2023:13.18.22.3 SR3. A
+        // violation clears the name rather than failing the entry: §2023:13.18.22.4 GR5's second sentence then
+        // externalizes the record under its own data-name, so the program binds under an already-failed compile
+        // instead of cascading.
+        string? externalizedAs = externalClause is null ? null
+            : ExternalizedName.AsLiteralOf(externalClause, entryWhere, ReadConstant, Edition, LiteralEnv);
         var item = new DataItem
         {
             Level = level,
@@ -4422,16 +4476,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Synchronized = synchronized,
             IsTypedef = isTypedef,
             TypedefStrong = typedefStrong,
-            IsExternalTypedef = isTypedef && hasExternal,   // §2023:13.18.22 SR1 / §2023:13.18.58.3 SR3 (P10 Step 16)
-            HasExternalClause = hasExternal,                // the ADMITTED clause — re-basing input + §2023:13.18.22 SR5 pairing check
+            IsExternalTypedef = isTypedef && hasExternal,   // §2023:13.18.22.3 SR1 / §2023:13.18.58.3 SR3 (P10 Step 16)
+            HasExternalClause = hasExternal,                // the ADMITTED clause — re-basing input + §2023:13.18.22.3 SR5 pairing check
             HasGlobalClause = hasGlobal,                    // the ADMITTED clause — global-name registration input (PB518)
             ExternalizedAs = externalizedAs,                // §2023:13.18.22.4 GR5's literal-1 (kb/Work PB511)
             IsConstantRecord = isConstantRecord,
             TypeRefName = typeRefName,
             WrittenTypeName = typeRefName,
-            SameAsName = sameAsName,
+            SameAs = sameAs,
         };
-        if (sameAsName is not null) item.SameAsQualifiers.AddRange(sameAsQuals);
         if (occursClause is not null)
         {
             item.DeferTableBounds();
@@ -4447,6 +4500,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // clause's GEOMETRY (SR18–SR23) and its §2023:13.18.63.4 GR12–GR16 resolution are the post-forest
         // ResolveTableValues pass — they read the entry's OCCURS ANCESTORS, which do not exist yet here.
         ScreenTableValueLiterals(item, entryWhere);
+        if (redefinesTargetName is not null && redefinesWritten is not null) Symbols.NoteRedefinesWritten(item, redefinesWritten);
 
         // BASED declaration validation (Phase-4b increment 2). §2023:13.16.3 SR16 — level 1 or 77, in the linkage,
         // working-storage or local-storage section — is the clause-placement table's BASED Residence row, screened
@@ -4482,7 +4536,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // band is exhausted, the 1521 precedent). Violations clear the flag so the item binds as ordinary storage
         // under an already-failed compile (the IsBased discipline). The SR2/SR3/SR4 PLACEMENT rules (linkage-only,
         // elementary, unit kind, formal/RETURNING reference) need unit-level facts and live in the post-bind
-        // sweeps: AnyLengthValidateUnit (program/function/object paths) and Oo.BindMethodData (methods).
+        // sweep: ProcedureHeaderBinder.SweepAnyLength, called by Linkage.CallBindLinkage (program/function/object paths) and Oo.BindMethodData (methods).
         if (isAnyLength)
         {
             // §2023:13.18.2.3 SR1: a PICTURE clause shall be specified, and its character-string shall be ONE
@@ -4502,12 +4556,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // ⛔ Over the written clause set (kb/Work PB487). The former `||` chain listed ten decode flags and
             // still could not see ALIGNED, CONSTANT RECORD, DYNAMIC LENGTH, GLOBAL, GROUP-USAGE, PROPERTY,
             // SAME AS, SELECT WHEN or the validation clauses — nine of the fourteen clauses SR17 excludes.
-            else if ((written & ~(DataClauseKind.AnyLength | DataClauseKinds.LengthClauseCoPermitted))
-                     is var alBad && alBad != DataClauseKind.None)
+            // ⛔ COBOL-2002 PERMITS NO VALUE (kb/Work PB5708): §2002:13.14.2 SR16 lists only level-number, entry-name, PICTURE and
+            // USAGE; the VALUE clause joins the list from 2014 (§2014:13.16.2 SR17), DialectBehavior.AnyLengthAdmitsValue.
+            else if ((written & ~(DataClauseKind.AnyLength | AnyLengthCoPermitted)) is var alBad && alBad != DataClauseKind.None)
             {
                 Edition.Error(DiagnosticCatalog.AnyLengthOtherClauses, $"{entryWhere}: with the ANY LENGTH clause the only other clauses "
-                    + "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR17); "
-                    + $"this entry also specifies {DataClauseKinds.Name(alBad)}");
+                    + Edition.Edition.Cite(
+                        "",   // unreachable: ANY LENGTH's own edition gate refuses it at COBOL-85
+                        "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2023:13.16.3 SR17)",
+                        y2002: "permitted are level-number, entry-name, PICTURE, and USAGE (ISO §2002:13.14.2 SR16)",
+                        y2014: "permitted are level-number, entry-name, PICTURE, USAGE, and VALUE (ISO §2014:13.16.2 SR17)")
+                    + $"; this entry also specifies {DataClauseKinds.Name(alBad)}");
                 isAnyLength = false;
             }
             // §2023:13.18.2.3 SR2 (the level half — checkable right here): an elementary LEVEL 1 entry only
@@ -4545,7 +4604,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // used to be refused outright as "not yet supported" (COBOL1562, retired): the clause it names had no
             // grammar at all (kb/Work PB829).
             else if (dynLengthStructureName is not null
-                     && !State.Configuration.DynamicLengthStructures.TryUse(dynLengthStructureAt, dynLengthStructureName, out dynStructure))
+                     && (dynStructure = Symbols.Identify(dynLengthStructureAt!, NameClass.DynamicLengthStructure, report: true)?.Symbol
+                         as DynamicLengthStructure) is null)
             {
                 Edition.Error(DiagnosticCatalog.DynamicLengthStructureReference, $"{entryWhere}: the DYNAMIC LENGTH "
                     + $"clause names '{dynLengthStructureName}', which is not a dynamic-length-structure-name "
@@ -4673,6 +4733,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return usage.GetChild(0).GetText();
     }
 
+    /// <summary>The clauses an ANY LENGTH entry may write besides the level-number, the entry-name and the ANY LENGTH clause, in the
+    /// edition in force: <see cref="DataClauseKinds.LengthClauseCoPermitted"/> (PICTURE, USAGE and VALUE) from COBOL-2014
+    /// (§2014:13.16.2 SR17, §2023:13.16.3 SR17), without VALUE at COBOL-2002 (§2002:13.14.2 SR16; kb/Work PB5708).</summary>
+    private DataClauseKind AnyLengthCoPermitted =>
+        DialectBehaviors.IsActive(DialectBehavior.AnyLengthAdmitsValue, Edition.DialectLevel)
+            ? DataClauseKinds.LengthClauseCoPermitted
+            : DataClauseKinds.LengthClauseCoPermitted & ~DataClauseKind.Value;
+
     /// <summary>⛔ THE ONE §2023:13.18.63.3 SR33 PHRASE SET — the VALUE-clause phrases that exist ONLY in format 3
     /// (condition-name) or format 5 (content-validation), named for the diagnostic, or null when the clause
     /// carries none of them. A SET, not three hand-written conditions, because SR33 names FORMATS and the
@@ -4697,7 +4765,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>Extract the first VALUE operand's raw source text (literal or figurative constant). THRU ranges /
     /// 88-levels are later. The emitter (<c>FieldEmitter</c>) interprets the text — including figurative constants
     /// such as ZERO/SPACE — against the item's category and width. A numeric literal is normalized to the
-    /// canonical dot-decimal form (DECIMAL-POINT IS COMMA, ISO §2023:12.3.7 GR14a).</summary>
+    /// canonical dot-decimal form (DECIMAL-POINT IS COMMA, ISO §2023:12.3.7.4 GR14a).</summary>
     private string? ExtractValue(Core.ValueClauseContext value, string where)
     {
         var item = value.valueItem().FirstOrDefault();
@@ -4763,21 +4831,25 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// (<see cref="RawValueOperandText"/>): the VALUE clause's literal-n, since kb/Work PB778 the PICTURE
     /// EDITING phrase's literal-1/-2/-3, and since kb/Work PB1072 the ALTERNATE RECORD KEY clause's SUPPRESS WHEN
     /// literal-1. The screen, the substitutions and the diagnostic codes are one.</summary>
-    internal sealed record LiteralPosition(string Operand, string Format)
+    internal sealed record LiteralPosition(string Operand, string Words, string Cite1985, string Cite2023)
     {
         public static readonly LiteralPosition Value = new("the VALUE operand",
-            "every format of the VALUE clause writes literal-n (ISO §2023:13.18.63.2)");
+            "every format of the VALUE clause writes literal-n", "§1985:VI.5.15.2", "§2023:13.18.63.2");
+        // The EDITING phrase and SUPPRESS WHEN begin after 1985: their one citation is the edition where each begins.
         public static readonly LiteralPosition Editing = new("the PICTURE EDITING operand",
-            "the EDITING phrase writes literal-1, literal-2 and literal-3 (ISO §2023:13.18.40.2 Format 1)");
+            "the EDITING phrase writes literal-1, literal-2 and literal-3", "§2023:13.18.40.2 Format 1", "§2023:13.18.40.2 Format 1");
         public static readonly LiteralPosition SuppressWhen = new("the SUPPRESS WHEN operand",
-            "the ALTERNATE RECORD KEY clause writes SUPPRESS WHEN literal-1 (ISO §2023:12.4.5.6.2)");
+            "the ALTERNATE RECORD KEY clause writes SUPPRESS WHEN literal-1", "§2023:12.4.5.6.2", "§2023:12.4.5.6.2");
+
+        /// <summary>The format's words and its citation in the edition in force (kb/Work PB4950).</summary>
+        public string Format(EditionInfo edition) => $"{Words} ({edition.CiteRule(Cite1985, Cite2023)})";
     }
 
     /// <summary>The RAW single-literal text of a VALUE operand — the data path's currency (decoded at emit
     /// time): a §2023:8.8.3 concatenation expression folds to its equivalent literal's raw text (§2023:8.8.3.3 GR3); a
     /// constant-name substitutes its literal's raw text (§2023:13.10.3 SR2 / §2023:13.10.4 GR1 — a VALUE operand is a
     /// literal position); any other operand keeps its source text, numeric literals normalized to dot-decimal
-    /// (ISO §2023:12.3.7 GR14a).
+    /// (ISO §2023:12.3.7.4 GR14a).
     /// <para>NULL when the operand is NOT a literal position at all (<see cref="IsLiteralValueOperand"/> said
     /// so and <see cref="ReportNonLiteralValueOperand"/> has reported it) — the caller stores no value, so the
     /// unreadable operand never reaches the emitter. kb/Work PB732: this method's last arm used to be an
@@ -4800,7 +4872,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             ? "ALL" + literal1.RawText
             // [ALL] symbolic-character-1 (§2023:8.3.3.6.2 Format 7; §2023:12.3.7.4 GR11 — kb/Work PB110): the figurative's ONE
             // character as an ALL literal of its class — GR2's fill in a VALUE association, exactly like ALL "c".
-            : op.nonNumericLiteral()?.figurativeConstant()?.cobolWord() is { } symAll && SymbolicRaw(symAll, symAll.GetText()) is { } rawAll
+            : op.nonNumericLiteral()?.figurativeConstant()?.cobolWord() is { } symAll && SymbolicRaw(symAll) is { } rawAll
             ? rawAll
             // A constant-name substitutes its literal AS WRITTEN and that literal then takes the path the written
             // literal takes (§2023:13.10.4 GR1 "as if literal-1 … were written"; kb/Work PB1230): `VALUE K` where
@@ -4834,15 +4906,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (op.nonNumericLiteral() is { } nn)
             // ALL cobolWord is the ONE word-bearing figurative alternative: Format 7 (§2023:8.3.3.6.2), whose word SR4
             // requires to be declared in SYMBOLIC CHARACTERS, or Format 6 over a constant-name literal-1 (§2023:13.10.3
-            // SR2 — kb/Work PB1627). Every other alternative — STRINGLIT / NATLIT / BOOLLIT / HEXLIT, a concatenation
+            // SR2 — kb/Work PB1627). Every other alternative — a quotedLiteral, a concatenation
             // expression, ALL literal-1, and the keyword figuratives ZERO / SPACE / HIGH-VALUE / LOW-VALUE / QUOTE —
             // is a literal by shape. The predefined NULL is NOT: it is an identifier (§2023:8.4.3.1.2 Format 8), and
             // §2023:8.4.3.10.3 SR1 names no VALUE clause among the places it may be written (kb/Work PB1427 / PB939 —
             // counted a literal here, `PIC X VALUE NULL` stored LOW-VALUE).
             return nn.predefinedNull() is null
                 && (nn.figurativeConstant()?.cobolWord()?.GetText() is not { } symWord
-                || SpecialNames.NamesSymbolic(symWord) || Constants.FindConstant(symWord) is not null);
-        // §2023:8.3.3.3.2 rule 2 makes a written sign part of the numeric literal — ONE sign, as its leftmost
+                || SpecialNames.NamesSymbolic(symWord) || Symbols.Identify(nn.figurativeConstant().cobolWord(), NameClass.Constant, report: false) is not null);
+        // §2023:8.3.3.3.2 SR2 makes a written sign part of the numeric literal — ONE sign, as its leftmost
         // character — so `VALUE -9999` is literal-1, while `--5`, `+-5` and `- 5` are no literal at all (kb/Work
         // PB1445: this arm used to strip ANY number of signs, and `VALUE --5` reached the C# backend as a
         // decrement operator, CS1059). THE ONE §2023:8.3.3.3.2 reading, SoleOperand.NumericLiteral, decides it. The
@@ -4890,7 +4962,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The VALUE operands this binder has already diagnosed — one report per source operand even when
     /// two callers read the same node (<see cref="ExtractValue"/> screens a THRU range or a glued literal list
-    /// that <see cref="RawValueOperandText"/> may also visit). The <c>ReferenceResolver.Diagnosed</c>
+    /// that <see cref="RawValueOperandText"/> may also visit). The <see cref="ReferenceReports"/>
     /// shape.</summary>
     private readonly HashSet<Core.ValueClauseOperandContext> _valueOperandDiagnosed = [];
 
@@ -4917,7 +4989,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         using var _ = Edition.At(op);
         if (op.nonNumericLiteral()?.predefinedNull() is not null)
         {
-            PredefinedNullRule.Report(Edition, $"{position.Operand} of {where}, where {position.Format},");
+            PredefinedNullRule.Report(Edition, $"{position.Operand} of {where}, where {position.Format(Edition.Edition)},");
             return;
         }
         if (op.nonNumericLiteral()?.figurativeConstant()?.cobolWord() is { } symWord)
@@ -4926,23 +4998,23 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 + $"'ALL {symWord.GetText()}' names no symbolic character and no constant-name — symbolic-character-1 "
                 + "shall be specified in the SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph (ISO §2023:8.3.3.6.3 "
                 + "SR4), and the only other word ALL may precede is a constant-name standing for literal-1 (§2023:13.10.3 "
-                + "SR2), so the operand identifies no resource (ISO §2023:8.4.2.1).");
+                + $"SR2), so the operand identifies no resource ({EditionInfo.Designated(Edition.Edition.Citation())}).");
             return;
         }
         // Signs in front of a numeric literal that do not make ONE literal (`--5`, `+-5`, `- 5`, a sign at the end
-        // of a line and its digits on the next): §2023:8.3.3.3.2 rule 2 is the rule broken, so it is the rule named
+        // of a line and its digits on the next): §2023:8.3.3.3.2 SR2 is the rule broken, so it is the rule named
         // (kb/Work PB1445) — the same code LiteralScreen reports for a separated sign in every other literal slot.
         if (op.unaryExpression() is { } signedShape
             && WiseOwl.Cobol.Frontend.Expressions.ArithmeticFormationRules.SignedLiteralViolation(signedShape) is { } why)
         {
             Edition.Error(DiagnosticCatalog.SignedLiteralSignNotAdjacent, $"{where}: {position.Operand} "
-                + $"'{WrittenText(op)}' is not a literal — {why}: "
-                + WiseOwl.Cobol.Frontend.Expressions.ArithmeticFormationRules.SignRuleQuote
-                + $"; and {position.Format}, which admits no arithmetic expression.");
+                + $"'{WrittenSource.Of(op)}' is not a literal — {why}: "
+                + WiseOwl.Cobol.Frontend.Expressions.ArithmeticFormationRules.SignRuleQuote(Edition.Edition)
+                + $"; and {position.Format(Edition.Edition)}, which admits no arithmetic expression.");
             return;
         }
         // The BARE-word arm only (the SAME accessor the predicate used): a SIGNED or suffixed operand is not a
-        // word in a literal position at all — §2023:8.3.3.3.2 rule 2's sign belongs to a numeric literal — so it
+        // word in a literal position at all — §2023:8.3.3.3.2 SR2's sign belongs to a numeric literal — so it
         // falls to the general-format verdict below, which quotes the operand as written.
         if (BareValueOperandWord(op) is { } dref && dref.dataReferenceSuffix().Length == 0
             && dref.cobolWord()?.GetText() is { } word)
@@ -4950,19 +5022,21 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // A POSITIVE hint only: ByName carries the data items bound SO FAR, so its silence is not evidence
             // that the name is undeclared (a later sibling is not registered yet) — the verdict above never
             // depends on it (feedback_verdict_evidence_invariant).
-            string hint = State.Forest.ByName.ContainsKey(word)
+            string hint = Symbols.HasBoundDataName(word)
                 ? $" ('{word}' is declared as a data item; a data item is not a literal.)" : "";
             Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} '{word}' is not a "
-                + $"literal — {position.Format}, and the only "
+                + $"literal — {position.Format(Edition.Edition)}, and the only "
                 + "words a literal position admits are a constant-name (ISO §2023:13.10.3 SR2) and a "
                 + "symbolic-character (ISO §2023:8.3.3.6.2 Format 7). '" + word + "' is neither, so the operand "
-                + "identifies no resource (ISO §2023:8.4.2.1: \"a statement shall contain a reference that uniquely "
-                + $"identifies that resource\"). Check the spelling, or define the constant.{hint}");
+                + $"identifies no resource ({Edition.Edition.Quoted()}). Check the spelling, or define the constant.{hint}");
             return;
         }
         Edition.Error(DiagnosticCatalog.ValueOperandNotALiteral, $"{where}: {position.Operand} "
-            + $"'{WrittenText(op)}' is not a literal — {position.Format}. A figurative constant (ISO §2023:8.3.3.6.3 SR1), a constant-name (ISO §2023:13.10.3 SR2) "
-            + "and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7) stand where a literal stands, each written "
+            + $"'{WrittenSource.Of(op)}' is not a literal — {position.Format(Edition.Edition)}. " + Edition.Edition.Cite(
+                "A figurative constant, the symbolic-characters among them (§1985:IV.4.2.2.2.3: \"A figurative constant may be used "
+                    + "whenever 'literal' appears in a format\"), stands where a literal stands, written ",
+                "A figurative constant (ISO §2023:8.3.3.6.3 SR1), a constant-name (ISO §2023:13.10.3 SR2) "
+                    + "and a symbolic-character (ISO §2023:8.3.3.6.2 Format 7) stand where a literal stands, each written ")
             + "as a BARE word; an arithmetic expression, a function-identifier and a qualified, subscripted or "
             + "reference-modified reference do not.");
     }
@@ -4970,13 +5044,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>The raw <c>ALL"c"</c> text a symbolic-character VALUE operand substitutes (bare-word form), or
     /// null when the operand names no symbolic character (kb/Work PB110; the ConstantValueRawText shape).</summary>
     private string? SymbolicValueRawText(Core.ValueClauseOperandContext op) =>
-        BareValueOperandWord(op) is { } dref ? SymbolicRaw(dref, dref.GetText()) : null;
+        BareValueOperandWord(op) is { } dref ? SymbolicRaw(dref) : null;
 
     /// <summary>The raw ALL-literal text of the symbolic character named <paramref name="word"/>, or null: the
-    /// class-prefixed re-quoted one-character literal (embedded delimiters doubled per §2023:8.3.3.2.3 r3). A
-    /// resolution, recorded as a use at <paramref name="site"/> (§2023:8.3.2.2; kb/Work PB3153).</summary>
-    private string? SymbolicRaw(Antlr4.Runtime.RuleContext site, string word) =>
-        SpecialNames.SymbolicOf(site, word) is not { } sym ? null
+    /// class-prefixed re-quoted one-character literal (embedded delimiters doubled per §2023:8.3.3.2.3 SR3). A
+    /// resolution of the written word, recorded as a use (§2023:8.3.2.2; kb/Work PB3153).</summary>
+    private string? SymbolicRaw(Antlr4.Runtime.ParserRuleContext word) =>
+        SpecialNames.SymbolicOf(word) is not { } sym ? null
         : "ALL" + (sym.National ? "N" : "") + "\"" + sym.Value.Replace("\"", "\"\"") + "\"";
 
     /// <summary>Build the <see cref="EditingPhraseSpec"/> list for a PICTURE clause's EDITING phrases
@@ -5001,7 +5075,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 var quoted = ph.literal();
                 char1 = quoted is null ? "" : CobolLiteral.Decode(quoted.GetText());
                 Edition.Error(DiagnosticCatalog.PictureEditingChar1NotALiteral, $"{where}: the PICTURE EDITING "
-                    + $"phrase's character-1 is written as a quoted literal ({quoted?.GetText() ?? "\"\""}) "
+                    + $"phrase's character-1 is written as a quoted literal ({WrittenSource.Of(quoted, "\"\"")}) "
                     + "— the general format writes it BARE, as a picture symbol: `EDITING character-1 { IS "
                     + "literal-1 | FOR … }` (ISO §2023:13.18.40.2 Format 1; §2023:13.18.40.3 SR8 types character-1 as a basic "
                     + $"letter, and SR9 types only literal-1/-2/-3 as literals). Write EDITING {char1.ToUpperInvariant()} instead");
@@ -5103,11 +5177,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // SR20/SR21 screen still finds it, and the screen quotes the subscript AS WRITTEN (FromWritten /
                 // ToWritten) — never the saturated number, which the program does not contain.
                 // ⛔ THE SATURATION FLOOR IS int.MinValue, NOT 0 (kb/Work PB553). §2023:13.18.63.3 SR19 admits a
-                // SIGNED integer numeric literal here (§2023:5.5 2) a) → §2023:8.3.3.3.2 2)), so a negative subscript is
+                // SIGNED integer numeric literal here (§2023:5.5 SR2a → §2023:8.3.3.3.2 SR2), so a negative subscript is
                 // now a bindable value that §2023:8.4.2.3.4 GR2 ("The value of a subscript shall be a positive
                 // integer") rejects downstream. A long.TryParse here saturated a 20-to-31-digit NEGATIVE subscript
                 // to int.MaxValue, and the screen then quoted a positive number back.
-                int v = WiseOwl.Cobol.Validation.IntegerOperandRules.TryHostValue(read.Value, out int n) ? n : int.MaxValue;
+                int v = WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(read.Value, out int n) ? n : int.MaxValue;
                 if (sub.Start.TokenIndex < toIdx) { from.Add(v); fromWritten.Add(read.Written); }
                 else { to!.Add(v); toWritten!.Add(read.Written); }
             }
@@ -5132,8 +5206,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             return (literal, literal);
         }
         string word = sub.cobolWord().GetText();
-        if (Constants.FindConstant(word) is { Category: PicCategory.Numeric, IntegerText: { } integer }) return (integer, word);
-        if (Constants.IsFailedConstant(word)) return null;   // its own entry was reported
+        if (Symbols.Identify(sub.cobolWord(), NameClass.Constant, report: true)?.Symbol
+                is ConstantDef { Category: PicCategory.Numeric, IntegerText: { } integer })
+            return (integer, word);
+        if (Symbols.IsFailedConstant(sub.cobolWord())) return null;   // its own entry was reported
         using var at = Edition.At(sub);
         Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the subscript '{word}' is not an integer "
             + "constant-name — subscript-1 and subscript-2 shall be integer numeric literals (ISO §2023:13.18.63.3 SR19), and "
@@ -5193,7 +5269,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// call sites differ only in WHOSE clause they name, never in the verdict, which is what GR1 requires: the
     /// two spellings describe one item. Guard every call with <see cref="UsageFamilies.IsPictureless"/> — the
     /// float family is a named arm and the fall-through throws, so a usage outside the set is a crash, never a wrong message.</para></summary>
-    private static (DiagnosticDescriptor Rule, string Text) Sr8PicturelessVerdict(Usage usage) => usage switch
+    private static (DiagnosticDescriptor Rule, string Text) Sr8PicturelessVerdict(EditionInfo edition, Usage usage) => usage switch
     {
         Usage.ObjectReference => (DiagnosticCatalog.PictureWithObjectReferenceUsage,
             "PICTURE may not be specified with USAGE OBJECT REFERENCE (ISO §2023:13.16.3 SR8 — an "
@@ -5209,8 +5285,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + "(ISO §2023:13.16.3 SR8)"),
         Usage.Index => (DiagnosticCatalog.UsageClauseCompatibility,
             "PICTURE may not be specified with USAGE INDEX — an index data item is picture-less, and "
-            + "its content is an occurrence number rather than a pictured value (ISO §2023:13.16.3 SR8; "
-            + "§2023:13.18.60.4 GR10)"),
+            + "its content is an occurrence number rather than a pictured value ("
+            + edition.CiteRule("§1985:VI.5.14.3 SR6; §1985:VI.5.9.3 SR5", "§2023:13.16.3 SR8; §2023:13.18.60.4 GR10") + ")"),
         // §2023:13.16.3 SR8 names message-tag in the same sentence as the float usages, so it reaches this screen on
         // BOTH paths (its own clause, and the usage a group hands down — §2023:13.18.60.4 GR1), and before this arm the
         // fall-through below told the programmer their message-tag item was floating-point (kb/Work PB916).
@@ -5292,7 +5368,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Edition.Error(DiagnosticCatalog.UsageGroupContradiction, $"data item '{item.CobolName ?? "FILLER"}': "
                 + $"USAGE {UsageFamilies.UsageWord(ownWritten)} contradicts the USAGE {UsageFamilies.UsageWord(fromGroup)} written for the group item "
                 + $"'{inherited.FromName ?? "FILLER"}' to which it is subordinate — a USAGE clause may be written "
-                + "in both entries, but the same usage shall be specified in both (ISO §2023:13.18.60.3 SR2)");
+                + $"in both entries, but the same usage shall be specified in both ({Edition.Edition.CiteRule("§1985:VI.5.14.3 SR2", "§2023:13.18.60.3 SR2")})");
         }
 
         // What THIS entry hands down: its own (or implied) clause together with the representation entry bind
@@ -5471,7 +5547,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"data item '{name}': the VALUE clause shall not "
                 + $"be specified with USAGE {UsageFamilies.UsageWord(effective)}, inherited from its group "
-                + $"'{fromGroup.FromName ?? "FILLER"}' ({UsageFamilies.NoValueClauseRule(effective)}; §2023:13.18.60.4 GR1)");
+                + $"'{fromGroup.FromName ?? "FILLER"}' ({UsageFamilies.NoValueClauseRule(effective, Edition.Edition)}; {Edition.Edition.Cite("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1")})");
             item.RawValue = null;
             item.TableValues = null;
         }
@@ -5532,10 +5608,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // is that the two spellings differ.
             if (UsageFamilies.IsPictureless(effective))
             {
-                (DiagnosticDescriptor sr8Rule, string sr8Text) = Sr8PicturelessVerdict(effective);
+                (DiagnosticDescriptor sr8Rule, string sr8Text) = Sr8PicturelessVerdict(Edition.Edition, effective);
                 Edition.Error(sr8Rule, $"data item '{name}': {sr8Text} — the usage is the one written for the group "
                     + $"item '{fromGroup.FromName ?? "FILLER"}' and applies to each elementary item in it "
-                    + "(ISO §2023:13.18.60.4 GR1)");
+                    + "(" + Edition.Edition.CiteRule("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1") + ")");
                 item.Pic = fromGroup.Pictureless ?? PicInfo.Recovery();
                 item.PicIsUsageSynthesized = fromGroup.Pictureless is not null;
                 return;
@@ -5589,7 +5665,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// USAGE × PICTURE screen (SR3/SR5/SR12/SR20, shared verbatim with the written-clause path) followed by the
     /// representation rewrite the screened usage calls for.
     /// <para>⛔ ONE site for every route by which an elementary item acquires a usage its own entry did not
-    /// write: §2023:13.18.60.4 GR1 group inheritance (<see cref="UsageInheritancePass.Run"/>) and the §2023:13.18.49.3 GR3
+    /// write: §2023:13.18.60.4 GR1 group inheritance (<see cref="UsageInheritancePass.Run"/>) and the §2023:13.18.49.4 GR3
     /// SAME-AS ancestor transform. Both used to carry their own copy of a three-member
     /// <c>Binary or Packed or Comp5</c> hand-list over a <c>{ Numeric, !IsFloat, Display }</c> leaf shape, and
     /// each silently dropped every usage outside it (kb/Work PB495).</para>
@@ -5630,13 +5706,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// pair §2023:13.18.52.3 SR2 names, kb/Work PB646 — a binary or packed item has no sign position for the clause to
     /// place, so it keeps its own representation); any other profile is returned unchanged. Read by
     /// <see cref="ApplyEffectiveSign"/> (the data division's group inheritance and the SAME AS ancestor transform)
-    /// and by <see cref="ReportPrintablePicture"/> (a report group entry's inherited clause, kb/Work PB493).</summary>
+    /// and by <see cref="ReportPrintablePicture"/> (a report group entry's inherited clause, kb/Work PB493).
+    /// <para>A COBOL-85 BLANK WHEN ZERO promotion of a signed numeric PICTURE (<see cref="PicInfo.BlankWhenZeroSigned"/>) is
+    /// such an item too: its PICTURE contains the 'S' (§1985:VI.5.12.3 SR1), so a SEPARATE clause it inherits gives its
+    /// edited image the sign's own position, exactly as its own clause would (kb/Work PB5790).</para></summary>
     private static PicInfo? WithInheritedSign(PicInfo? pic, SignSpec sign) =>
         pic is { Category: PicCategory.Numeric, Signed: true, Usage: Usage.Display or Usage.National }
             ? pic with { SignKind = PicInfo.SignKindFor(pic.Usage, signed: true, sign) }
-            : pic;
+            : pic?.WithBlankWhenZeroSeparateSign(sign);
 
-    /// <summary>One entry of the §2023:13.18.52 GR1 walk: the nearest enclosing clause, unless the entry wrote its own.
+    /// <summary>One entry of the §2023:13.18.52.4 GR1 walk: the nearest enclosing clause, unless the entry wrote its own.
     /// A subtree completed ahead of the pipeline (<see cref="CompleteDescriptionAhead"/>, kb/Work PB2465) took its
     /// clause then and is passed over.</summary>
     internal void InheritSignWalk(DataItem item, SignSpec? inherited)
@@ -5646,7 +5725,33 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // GR1 applies a group's clause to "each numeric item subordinate to the group", with no usage
         // condition of its own; ApplyEffectiveSign holds the §2023:13.18.52.3 SR2 usage pair, once.
         if (item.OwnSign is null && effective is not null) ApplyEffectiveSign(item, effective);
+        if (item.Children.Count == 0) ScreenNationalGroupSign(item, effective);
         foreach (var c in item.Children) InheritSignWalk(c, effective);
+    }
+
+    /// <summary>⛔ THE SIGN HALF OF THE GROUP-USAGE NATIONAL RULE (kb/Work PB5711): §2023:13.18.29.3 SR3, "Any signed numeric data
+    /// items shall be described with the SIGN IS SEPARATE clause" (§2002:13.16.27.2 SR3 and §2014:13.18.29.2 SR3 say the same), of
+    /// an elementary item subordinate to a national group. Asked here, where <paramref name="effective"/> is the clause the item
+    /// is described with, its own or the nearest enclosing one (§2023:13.18.52.4 GR1), so a SIGN IS SEPARATE written on the group
+    /// satisfies it; the usage walk has already implied GROUP-USAGE NATIONAL on every subordinate group (SR3's last sentence), so
+    /// the parent's clause is the enclosing national group's. A leaf of a TYPE or SAME AS copy whose national group lies in the
+    /// same copy is answered where its declaration is written (<see cref="AnsweredByTypeDeclaration"/>, kb/Work PB3682).</summary>
+    private void ScreenNationalGroupSign(DataItem item, SignSpec? effective)
+    {
+        if (item.Parent is not { GroupUsage: GroupUsage.National } group
+            || item.Pic is not { Category: PicCategory.Numeric, Signed: true, IsRecovery: false }
+            || effective is { Separate: true }
+            // Before COBOL-2002 the clause's own edition gate (COBOL0900, group-usage-clause-2002) is the one refusal.
+            || !ConstructRegistry.IsAvailable(Edition.Edition, Constructs.GroupUsageClause2002))
+            return;
+        using var _ = Edition.At(item);
+        using var __ = Edition.Muted(AnsweredByTypeDeclaration(item, group));
+        Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{item.CobolName ?? "FILLER"}': a signed numeric item "
+            + $"subordinate to the GROUP-USAGE NATIONAL group '{group.CobolName ?? "FILLER"}' is described "
+            + (effective is null ? "with no SIGN clause" : "with a SIGN clause that is not SEPARATE")
+            + "; \"Any signed numeric data items shall be described with the SIGN IS SEPARATE clause\" ("
+            + Edition.Edition.CiteRuleFrom2002("§2002:13.16.27.2 SR3", "§2023:13.18.29.3 SR3", y2014: "§2014:13.18.29.2 SR3")
+            + ")");
     }
 
     /// <summary>The SIGN clause <paramref name="item"/>'s ancestors hand down to it — the nearest enclosing one,
@@ -5674,15 +5779,20 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private string? RedefinesDataName2(Core.DataReferenceContext dref, string? subject)
     {
         string face = $"'{subject ?? "FILLER"}' REDEFINES";
-        ScreenDataNameShape(dref, face, Edition,
-            "\"the reference to data-name-2 in the REDEFINES clause shall not be subscripted\" (ISO §2023:13.18.44.3 SR5)");
+        ScreenDataNameShape(dref, face, Edition, Edition.Edition.Cite(
+            // COBOL-85's own sentence (kb/Work PB2041's sweep: this arm used to say the 1985 text had none).
+            "\"the reference to data-name-2 in the REDEFINES clause may not be subscripted\" (§1985:VI.5.10.3 SR5)",
+            "\"the reference to data-name-2 in the REDEFINES clause shall not be subscripted\" (ISO §2023:13.18.44.3 SR5)"));
         if (dref.dataReferenceSuffix().Any(s => s.qualification() is not null))
         {
             using var _ = Edition.At(dref);
             Edition.Error(DiagnosticCatalog.RedefinesDataName2Qualified,
-                $"{face} '{WrittenText(dref)}': \"Data-name-2 shall not be qualified\" (ISO §2023:13.18.44.3 SR6); "
-                + "\"no ambiguity of reference exists because of the required placement of the REDEFINES clause\" "
-                + "(NOTE 1)");
+                $"{face} '{WrittenSource.Of(dref)}': "
+                + Edition.Edition.Cite(
+                    "\"Data-name-2 must not be qualified even if it is not unique since no ambiguity of reference exists in this "
+                    + "case because of the required placement of the REDEFINES clause\" (§1985:VI.5.10.3 SR7)",
+                    "\"Data-name-2 shall not be qualified\" (ISO §2023:13.18.44.3 SR6); \"no ambiguity of reference exists because "
+                    + "of the required placement of the REDEFINES clause\" (NOTE 1)"));
         }
         return dref.cobolWord()?.Name();
     }
@@ -5691,7 +5801,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// top-level member starts at <paramref name="off"/> (0), a subordinate accumulates by preceding-sibling FULL
     /// extents (per-occurrence image width × OCCURS count — every occurrence is part of the layout). A subordinate
     /// that itself REDEFINES a prior sibling takes the TARGET's offset (redefinition begins at the redefined item's
-    /// first position, ISO §2023:13.18.44 GR1) and contributes NO width of its own. Every subordinate of a class member
+    /// first position, ISO §2023:13.18.44.4 GR1) and contributes NO width of its own. Every subordinate of a class member
     /// is itself a view (its stored field is suppressed — SR9).</summary>
     internal static void AssignClassOffsets(DataItem item, int off, RedefinesClass cls) =>
         AssignClassBitOffsets(item, off * BitLayout.BitsPerCharacter, cls);
@@ -5785,7 +5895,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // and D-N1 pins two), and that is now the window's own geometry: the class walk advances by the
         // member's STORAGE extent (BitLayout.RunBits → WidthBits → ElementaryByteWidth, already 2n for
         // national), the class width is the members' maximum ByteWidth, and Place.NationalWindow transcodes the
-        // pair through CobolBits.NatReadWindow/NatWriteWindow — the same UTF-16BE serialization CONVERT's
+        // pair through NationalImage.ReadWindow/NatWriteWindow — the same UTF-16BE serialization CONVERT's
         // raw-storage channel and FUNCTION BYTE-LENGTH already answer with.
         // ⛔ ONE PREDICATE, because the gate and the geometry must not be able to disagree about WHICH leaves
         // are national. The two spellings are the CATEGORY (PIC N / USAGE NATIONAL) and the national-form
@@ -5818,7 +5928,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // Every NUMERIC usage carries a pinned byte form since the Step D dissolution (kb/Work PB164) —
             // THE ONE image predicate, never a hand-rolled usage union.
             PicCategory.Numeric when p.HasImageByteForm => null,
-            _ => $"a leaf of category {p.Category} and usage {p.Usage} with no pinned byte image "
+            _ => $"a leaf of category {ItemCategory.CategoryName(p)} and usage {UsageFamilies.UsageWord(p.Usage)} with no pinned byte image "
                 + "(ISO §2023:13.18.60.4 — no representation this model can lay out in a byte window)",
         };
     }
@@ -5847,9 +5957,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>Every data item a consumer may ask a <see cref="Place"/> of by item (<c>PlaceTablePass</c>, kb/Work PB2375): the
     /// forest, and the LINKAGE formals and the RETURNING item with their subordinates - a formal a method declares can sit
-    /// outside <see cref="ForestSlice.Roots"/>. Each item once.</summary>
-    internal IEnumerable<DataItem> PlaceableItems() => AllItems()
-        .Concat(Linkage.Formals.Select(f => f.Item).Concat(Linkage.Returning is { } ret ? [ret] : []).SelectMany(DataItem.SelfAndDescendantsOf))
+    /// outside <see cref="ForestSlice.Roots"/>. Each item once, and each with its level-66 entries
+    /// (<see cref="DataItem.SelfDescendantsAndAliasesOf"/>): a FILE STATUS, RELATIVE KEY, LINAGE, RECORD DEPENDING ON or
+    /// CONTROL operand may name one, and its place is asked by item (kb/Work PB5801).</summary>
+    internal IEnumerable<DataItem> PlaceableItems() => State.Forest.Roots
+        .Concat(Linkage.Formals.Select(f => f.Item).Concat(Linkage.Returning is { } ret ? [ret] : []))
+        .SelectMany(DataItem.SelfDescendantsAndAliasesOf)
         .Distinct(ReferenceEqualityComparer.Instance).Cast<DataItem>();
 
     /// <summary>The roots (a level-01 entry with no data-name too: ISO §2023:13.18.20.3 SR2 assumes FILLER, and its named
@@ -5865,20 +5978,20 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         foreach (var file in State.Files.Declared)
             if (file.IsGlobal)
                 foreach (var item in file.ClauseOperandItems)
-                    if (item.Root is { } root && !IsGlobalRecord(root) && !roots.Contains(root))
+                    if (item.Root is { } root && !root.IsGlobalName && !roots.Contains(root))
                         roots.Add(root);
         return roots;
     }
 
     /// <summary>The items of <see cref="PlaceableItems"/> a CONTAINED program's statements can ask a place of: the ones of
-    /// a global record (<see cref="IsGlobalRecord"/>, ISO §2023:8.4.6.2.2 - a GLOBAL clause on the entry or on the file whose
+    /// a global record (<see cref="DataItem.IsGlobalName"/>, ISO §2023:8.4.6.2.2 - a GLOBAL clause on the entry or on the file whose
     /// record it is) and the ones of a root a GLOBAL file's own clauses name (<see cref="GlobalFileOperandRoots"/>, kb/Work
     /// PB4454). A contained program's <c>PlaceTable</c> takes these from each container and no others (kb/Work PB2375,
     /// review round 1 R1-3: a table over every container item built places no contained program could ask for).</summary>
     internal IEnumerable<DataItem> GlobalPlaceableItems()
     {
         var operandRoots = GlobalFileOperandRoots();
-        return PlaceableItems().Where(i => IsGlobalRecord(i.Root) || operandRoots.Contains(i.Root));
+        return PlaceableItems().Where(i => i.IsGlobalName || operandRoots.Contains(i.Root));
     }
 
     /// <summary>The SUBORDINATE items of this forest's own TYPEDEF templates (<see cref="AllTypeDecls"/>, kept
@@ -5894,9 +6007,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// Every SOURCE-DECLARED data item this unit binds, for the post-bind <c>VersionConformancePass</c> data-attribute
     /// gates (Step 14g): the WS + LS + FILE-record + LINKAGE + OO-method forest (<see cref="ForestSlice.Roots"/> — the LINKAGE 01/77
     /// items bind into it too, so <see cref="LinkageBinder.Roots"/> is a SUBSET of it and is not walked again) and the TYPEDEF
-    /// templates (<see cref="ForestSlice.TypeDecls"/>, kept OFF <c>Roots</c>) — pre-order DFS, declaration order. It EXCLUDES the products of post-bind expansion, which the binder
+    /// templates (<see cref="ForestSlice.TypeDeclarations"/>, kept OFF <c>Roots</c>) — pre-order DFS, declaration order. It EXCLUDES the products of post-bind expansion, which the binder
     /// never re-analyzed and so never gated: a <c>TYPE IS type-name</c> clone subtree (its items carry a non-null
-    /// <see cref="DataItem.TypeAnchor"/>; the once-per-source gate fired on the TEMPLATE in <c>TypeDecls</c>) and the
+    /// <see cref="DataItem.TypeAnchor"/>; the once-per-source gate fired on the TEMPLATE in <see cref="ForestSlice.TypeDeclarations"/>) and the
     /// OO/UDF compiler temps (recorded in <see cref="CompilerTemps.Clones"/>; both share the source item's <c>PicInfo</c> by
     /// reference — so they must NOT be dedup'd by <c>PicInfo</c> identity: a clone and its source share ONE <c>PicInfo</c>
     /// instance. (<c>PicInfo.PointerItem</c> stopped being a singleton at kb/Work PB153 — it is a factory now, since a
@@ -5934,7 +6047,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// </summary>
     public IEnumerable<DataItem> CompositionForest() => DeclaredForest();
 
-    /// <summary>The shared spine of the two forests: <see cref="ForestSlice.Roots"/> + <see cref="ForestSlice.TypeDecls"/> templates, pre-order
+    /// <summary>The shared spine of the two forests: <see cref="ForestSlice.Roots"/> + <see cref="ForestSlice.TypeDeclarations"/> templates, pre-order
     /// DFS in declaration order, pruning the OO/UDF compiler temps recorded in <see cref="CompilerTemps.Clones"/>.
     /// ⛔ <see cref="LinkageBinder.Roots"/> is NOT concatenated: <c>BindEntries</c> puts every LINKAGE 01/77 on
     /// <see cref="ForestSlice.Roots"/> as well (LinkageBinder.cs: "LINKAGE 01/77 items bind into the ordinary storage
@@ -5965,208 +6078,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             foreach (var l in LeavesOf(c)) yield return l;
     }
 
-    /// <summary>⭐ THE ONE ISO §2023:8.4.2.2 QUALIFICATION RESOLVER (kb/Work PB489). Every in-scope declaration of
-    /// <paramref name="name"/> whose ancestor chain carries each written qualifier in order (inner → outer,
-    /// §2023:8.4.2.2.2 Format 1 — qualifiers need not name consecutive levels), with the OUTERMOST qualifier
-    /// optionally naming the owning FILE instead: Format 1 is
-    /// <c>data-name-1 [ data-qualifier ] … [ file-report-qualifier ]</c>, so the FD/SD is the highest permissible
-    /// qualifier (SQ207M's <c>WRITE PRINT-REC IN PRINT-FILE</c>).
-    /// <para>⛔ IT RETURNS THE CANDIDATE SET, NOT A WINNER, because §2023:8.4.2.2.1 makes the number of survivors the
-    /// whole answer: "uniqueness shall be established through qualification for each user-defined name explicitly
-    /// referenced". One survivor resolves; zero or several is a resolution FAILURE the caller reports. A caller
-    /// that took the first survivor would be substituting declaration order for the standard's uniqueness
-    /// requirement — which is exactly what the file-clause lookups did (a bare <c>ByName[n][0]</c>) until PB489,
-    /// so <c>LINAGE IS SZ LINES</c> with two SZs silently built the whole page model on the first-declared one.
-    /// </para>
-    /// <para>⛔ AND IT IS THE ONLY COPY. The binder used to carry a weaker private twin
-    /// (<c>FindQualified</c>/<c>QualifiersMatch</c>) that matched the IN/OF chain but knew nothing about the
-    /// file-name qualifier and never counted survivors, beside <c>NameResolution.ResolveQualified</c>, which
-    /// did both — one rule written down twice, with the procedure division reading the complete one and the data
-    /// division the partial one (feedback_one_rule_one_place). <see cref="ReferenceResolver"/> now calls this.
-    /// </para></summary>
-    internal NameCandidates<DataItem> QualifiedCandidates(string name, IReadOnlyList<string> quals, Model.Scope scope)
-    {
-        List<DataItem> survivors = [];
-        if (Symbols.TryResolve(name, scope, out var candidates))
-            foreach (var cand in candidates)
-                if (QualifierChainMatches(cand, quals) && !survivors.Contains(cand))
-                    survivors.Add(cand);
-        // A lapsed type-declaration member (WithLapsedTypeMembers) only ever COUNTS against a storage item the
-        // qualifiers also reach; alone it identifies nothing — a type declaration has no storage (§2023:13.18.58.4
-        // GR2), and its members are referenced "only as subordinate items of groups defined using the type-name"
-        // (GR1), so `X OF T` naming the type itself stays an invalid reference.
-        if (survivors.TrueForAll(InTypeDeclaration)) survivors.Clear();
-        // §2023:8.4.6.2.1 3) AFTER qualification (rule 1 applies "the normal rules for qualification" over the whole
-        // set first): the survivors of the nearest declaring source element (kb/Work PB1047 / PB1243), and none when a
-        // report entry of a nearer source element is the referenced item (kb/Work PB4196).
-        return new NameCandidates<DataItem>(Symbols.NearestDeclaringData(survivors, name, quals));
-    }
-
-    /// <summary>⛔ ISO §2023:8.4.2.2.1 RULE 4, IN THE ONE PLACE EVERY DATA-NAME LOOKUP READS (kb/Work PB1476). "Qualification
-    /// of a user-defined name is required unless … 4) Any other definition of the name is subordinate to a type
-    /// declaration entry for which the type-name is not referenced in any TYPE clause in the source unit." A type
-    /// declaration's members are off the name index (§2023:13.18.58.4 GR1), which IS the exemption while the type is
-    /// unreferenced; once any TYPE clause names it (<see cref="DataItem.ReferencedByTypeClause"/>) its members are
-    /// "other definitions" again, so they join <paramref name="storage"/> — the name's storage definitions, never
-    /// empty — as candidates that COUNT for the uniqueness verdict and never resolve alone
-    /// (<see cref="QualifiedCandidates"/>). A member a candidate is a copy of (<see cref="DataItem.ClonedFrom"/>,
-    /// to its written end) is that candidate's own definition, not another one: <c>01 Z TYPE T.</c> makes a
-    /// reference to T's member through Z's one copy unique, as §2023:13.18.58.4 GR1 says ("If there is more than one
-    /// such group, qualification with the name of the group is necessary"). Before this the lapse was keyed on a
-    /// copy reaching the index, so a type referenced only from a TYPE clause inside another, unreferenced, type
-    /// declaration kept its exemption. Returns <paramref name="storage"/> itself when nothing lapses, so the
-    /// common lookup allocates nothing. <paramref name="method"/> is the METHOD whose tier found
-    /// <paramref name="storage"/>, whose own type declarations are the other definitions there, or null for this
-    /// binder's element's (kb/Work PB3192: a method's type declarations are its own source element's).</summary>
-    internal List<DataItem> WithLapsedTypeMembers(string name, List<DataItem> storage, OoMethodDataScope? method)
-    {
-        List<DataItem>? merged = null;
-        foreach (var member in LapsedTypeMembers(name, method))
-            if (!storage.Exists(s => IsCopyOf(s, member)))
-                (merged ??= [.. storage]).Add(member);
-        return merged ?? storage;
-    }
-
-    /// <summary>The INDEX-NAME arm of <see cref="WithLapsedTypeMembers"/>: an INDEXED BY name written on a member of
-    /// a referenced type declaration is "another definition of the name" (§2023:8.4.2.2.1 rule 4) exactly as the
-    /// member's data-name is, so it COUNTS against <paramref name="declared"/> — the reference's qualified index
-    /// survivors — when <paramref name="qualifies"/> reaches it, and only while at least one declared survivor
-    /// exists (such a member declares no index cell to resolve to). A member a survivor's table is a copy of is
-    /// that survivor's own definition (kb/Work PB1476). <paramref name="method"/> as for <see cref="WithLapsedTypeMembers"/>.</summary>
-    internal NameCandidates<IndexDeclaration> WithLapsedTypeIndexes(string name, NameCandidates<IndexDeclaration> declared,
-                                                                   Func<IndexDeclaration, bool> qualifies, OoMethodDataScope? method)
-    {
-        var declarations = method?.TypeDecls ?? State.Forest.TypeDecls;
-        if (declared.Count == 0 || declarations.Count == 0) return declared;
-        List<IndexDeclaration> lapsed = [];
-        foreach (var decl in declarations.Values)
-        {
-            if (!decl.ReferencedByTypeClause) continue;
-            foreach (var table in DataItem.DescendantsOf(decl))
-                if (table.IndexNames.Exists(n => CobolNames.Same(n, name))
-                    && !declared.Any(d => IsCopyOf(d.Table, table))
-                    && new IndexDeclaration(name, table, "") is var member && qualifies(member))
-                    lapsed.Add(member);
-        }
-        return declared.Including(lapsed);
-    }
-
-    private static bool IsCopyOf(DataItem copy, DataItem definition)
-    {
-        for (var from = copy.ClonedFrom; from is not null; from = from.ClonedFrom)
-            if (ReferenceEquals(from, definition)) return true;
-        return false;
-    }
-
-    /// <summary>The members of every type declaration a TYPE clause references, by name — §2023:8.4.2.2.1 rule 4's
-    /// "other definitions" (<see cref="WithLapsedTypeMembers"/>). Built ONCE, when <see cref="ExpandTypesPass.Run"/> has
-    /// completed every declaration; until then (a SAME AS operand resolved while the declarations are being
-    /// completed) it is walked live, since the copies inside a declaration are still arriving. A METHOD's declarations
-    /// (<paramref name="method"/>, kb/Work PB3192) are few and always walked live.</summary>
-    private IEnumerable<DataItem> LapsedTypeMembers(string name, OoMethodDataScope? method)
-    {
-        var declarations = method?.TypeDecls ?? State.Forest.TypeDecls;
-        if (declarations.Count == 0) return [];
-        if (method is null && State.Clauses.LapsedTypeMembers is { } index)
-            return index.TryGetValue(name, out var hits) ? hits : [];
-        return declarations.Values.Where(d => d.ReferencedByTypeClause)
-            .SelectMany(DataItem.DescendantsOf).Where(m => CobolNames.Same(m.CobolName, name));
-    }
-
-    /// <summary>The CONDITION-NAME arm of <see cref="WithLapsedTypeMembers"/> — §2023:8.4.2.2.1 rule 4 is about "the
-    /// name" of any user-defined word, and a type declaration's level-88 entries are "part of the type declaration
-    /// of that type" (§2023:13.18.58.4 GR1), off the condition-name index exactly as its data members are off the
-    /// data-name index. Once the type is referenced by a TYPE clause they COUNT against <paramref name="registered"/>
-    /// (never empty), except one a registered condition-name is a copy of (<see cref="Condition88.ClonedFrom"/>);
-    /// the condition binder lets such a member count but never resolve alone (kb/Work PB1476). <paramref name="method"/>
-    /// as for <see cref="WithLapsedTypeMembers"/>.</summary>
-    internal List<Condition88> WithLapsedTypeConditions(string name, List<Condition88> registered, OoMethodDataScope? method)
-    {
-        List<Condition88>? merged = null;
-        foreach (var decl in (method?.TypeDecls ?? State.Forest.TypeDecls).Values)
-        {
-            if (!decl.ReferencedByTypeClause) continue;
-            foreach (var holder in DataItem.DescendantsOf(decl).Prepend(decl))
-                foreach (var member in holder.Own88s)
-                {
-                    if (!CobolNames.Same(member.Name, name) || registered.Exists(c => IsCopyOf(c, member))) continue;
-                    (merged ??= [.. registered]).Add(member);
-                }
-        }
-        return merged ?? registered;
-
-        static bool IsCopyOf(Condition88 copy, Condition88 definition)
-        {
-            for (var from = copy.ClonedFrom; from is not null; from = from.ClonedFrom)
-                if (ReferenceEquals(from, definition)) return true;
-            return false;
-        }
-    }
-
-    /// <summary>Whether a candidate condition-name is a TYPE DECLARATION's own member — one that §2023:8.4.2.2.1 rule 4
+    /// <summary>Whether a candidate condition-name is a TYPE DECLARATION's own member — one that §2023:8.4.2.2.1 SR4
     /// lets count against a reference but that names no storage to test (§2023:13.18.58.4 GR2).</summary>
     internal static bool IsTypeDeclarationCondition(Condition88 condition) => InTypeDeclaration(condition.Parent);
-
-    /// <summary>The §2023:8.4.2.2 candidate set of <paramref name="name"/> WITHIN one record — every entry of
-    /// <paramref name="root"/>'s subtree (itself included) so named whose ancestor chain carries the written
-    /// qualifiers (<see cref="QualifierChainMatches"/>). For the operands confined to one record: RENAMES
-    /// data-name-2 / data-name-3 (§2023:13.18.45.3 SR4 — "in the same record") and a TYPEDEF clone's own OCCURS
-    /// DEPENDING ON counter. The tree walk, not the name index, because a TYPEDEF template's members are off the
-    /// name index (§2023:13.18.58.4 GR1). Counted like every other candidate set (kb/Work PB978).</summary>
-    internal NameCandidates<DataItem> SubtreeCandidates(DataItem root, string name, IReadOnlyList<string> quals)
-    {
-        List<DataItem> hits = [];
-        void Walk(DataItem n)
-        {
-            if (CobolNames.Same(n.CobolName, name) && QualifierChainMatches(n, quals))
-                hits.Add(n);
-            foreach (var c in n.Children) Walk(c);
-        }
-        Walk(root);
-        return new NameCandidates<DataItem>(hits);
-    }
-
-    /// <summary>⛔ WHETHER A NAME REFERENCED IN A DATA DESCRIPTION ENTRY CLAUSE TAKES THE GROUPS ABOVE ITS SUBJECT AS
-    /// IMPLICIT QUALIFIERS (kb/Work PB5165) — the ONE edition test of that rule, asked by
-    /// <see cref="EntryClauseCandidates"/> (OCCURS … DEPENDING ON) and <see cref="RegionClauseCandidates"/> (OCCURS KEY,
-    /// RENAMES). It is ISO/IEC 1989:2002's change (§2002:F.2, item 67: "Data-names referenced in a data description entry
-    /// need not be qualified when they are defined in the same group as the subject of the entry"), carried on by
-    /// §2023:8.4.2.2.1 rule 5. §1985:IV.4.3.8.1 SR3 has only the exception "in the case of redefinition": every other
-    /// explicitly referenced name must be made unique by qualification, so below 2002 the whole scope's candidates
-    /// are counted (§1985:VI.5.8.3 SR2 and §1985:VI.5.11.3 SR5 give these clauses the qualifier to say it with).</summary>
-    private bool ClauseOperandsTakeImplicitQualifiers => Edition.DialectLevel >= 2002;
-
-    /// <summary>The candidate set of a data-name referenced in a DATA DESCRIPTION ENTRY CLAUSE of
-    /// <paramref name="subject"/> (OCCURS … DEPENDING ON, SAME AS), with ISO §2023:8.4.2.2.1 rule 5's implicit
-    /// qualification applied (from 2002, <see cref="ClauseOperandsTakeImplicitQualifiers"/>): "The name is a data-name referenced in a data description entry clause whose subject
-    /// is subordinate to the same group item as that data-name. In this case, the names of any group items
-    /// superordinate to both the data-name and the subject of the data description entry clause are used as
-    /// implicit qualifiers for the reference, in addition to any explicit qualifiers needed to establish uniqueness
-    /// within that group." So the set is the one under the INNERMOST group superordinate to the subject that holds
-    /// any candidate — every candidate there shares exactly the same implicit qualifiers, so two of them are still
-    /// ambiguous — and the scope-wide set only when no group of the subject's holds one. This is also the rule
-    /// behind a TYPEDEF clone's own DEPENDING ON counter (a tree walk, so a clone's members off the name index are
-    /// found). Counted like every candidate set (kb/Work PB978).</summary>
-    internal NameCandidates<DataItem> EntryClauseCandidates(DataItem subject, string name, IReadOnlyList<string> quals,
-                                                      Model.Scope scope)
-    {
-        if (ClauseOperandsTakeImplicitQualifiers)
-            for (DataItem? group = subject.Parent; group is not null; group = group.Parent)
-                if (SubtreeCandidates(group, name, quals) is { Count: > 0 } within) return within;
-        return QualifiedCandidates(name, quals, scope);
-    }
-
-    /// <summary>The candidate set of a data-name an entry clause confines to ONE region — OCCURS KEY's data-name-2 to the
-    /// table (§2023:13.18.38.3 SR3) and RENAMES' data-name-2 and data-name-3 to the record (§2023:13.18.45.3 SR4) — with
-    /// the same edition step as <see cref="EntryClauseCandidates"/> (kb/Work PB5165). From 2002 the region's own subtree is the
-    /// set, the superordinate groups acting as implicit qualifiers; below 2002 nothing narrows, the whole scope's
-    /// candidates are counted, and the caller asks <see cref="IsWithinRegion"/> of the one that survives. One name
-    /// declared in the region and in another record is then §2023:8.4.2.2.3 SR1's ambiguity (COBOL1639), as in the
-    /// procedure division.</summary>
-    internal NameCandidates<DataItem> RegionClauseCandidates(DataItem region, string name, IReadOnlyList<string> quals)
-        => ClauseOperandsTakeImplicitQualifiers
-            ? SubtreeCandidates(region, name, quals)
-            : QualifiedCandidates(name, quals, ScopeOf(region.Root));
 
     /// <summary>Whether <paramref name="item"/> is <paramref name="region"/> or one of its subordinates.</summary>
     internal static bool IsWithinRegion(DataItem item, DataItem region)
@@ -6181,7 +6095,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// referenced, uniqueness shall be established through a sequence of qualifiers that precludes any ambiguity
     /// of reference" — reported HERE, at the caller's cursor, under the procedure division's own descriptor
     /// (COBOL1639) and with its disposition: an error, or under <c>--permissive</c> a warning and the
-    /// first-declared survivor (NameResolution.ResolveUnqualified, kb/Work R33). None returns null WITHOUT a
+    /// first-declared survivor (as <c>NameResolution.DataItemNamed</c> does, kb/Work R33). None returns null WITHOUT a
     /// report: an operand that names nothing breaks the CLAUSE's own rule, which the caller states
     /// (<paramref name="ambiguityReported"/> says which of the two a null is).
     /// <para>⛔ THE VERDICT DOES NOT DEPEND ON WHETHER IT IS REPORTED. <paramref name="report"/> false asks the same
@@ -6201,10 +6115,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // One verdict for every name class §2023:8.4.2.2.3 SR1 covers (kb/Work PB919): only the noun differs.
         string what = typeof(T) == typeof(IndexDeclaration) ? "an index-name"
             : typeof(T) == typeof(KeyNameReading) ? "a record key or data item" : "a data item";
+        // The rule is the edition's own (kb/Work PB5627): COBOL-85 prints "uniqueness must then be established through qualification
+        // for each user-defined name explicitly referenced" (§1985:IV.4.3.8.1 SR3), and §2023:8.4.2.2.3 SR1 is the later text.
+        string rule = Edition.Edition.Cite(
+            "§1985:IV.4.3.8.1 SR3: \"uniqueness must then be established through qualification for each user-defined "
+                + "name explicitly referenced\"",
+            "ISO §2023:8.4.2.2.3 SR1: \"For each non unique user-defined name that is explicitly referenced, uniqueness "
+                + "shall be established through a sequence of qualifiers that precludes any ambiguity of reference\"");
         string msg = $"{clauseFace} '{written}' does not uniquely identify {what} — {candidates.Count} "
-            + "declarations match the written reference (ISO §2023:8.4.2.2.3 SR1: \"For each non unique user-defined "
-            + "name that is explicitly referenced, uniqueness shall be established through a sequence of qualifiers "
-            + "that precludes any ambiguity of reference\")";
+            + $"declarations match the written reference ({rule})";
         if (verdict is null)
             Edition.Error(DiagnosticCatalog.UndefinedReference, msg);
         else
@@ -6216,74 +6135,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal static string WrittenQualified(string name, IReadOnlyList<string> quals) =>
         quals.Count == 0 ? name : name + " OF " + string.Join(" OF ", quals);
 
-    /// <summary>True when every qualifier names strictly-superordinate context of <paramref name="cand"/>,
-    /// consumed inner → outer with gaps allowed (ISO §2023:8.4.2.2.3 SR4 — "Qualifiers shall be specified in the order
-    /// of successively more inclusive levels in the hierarchy"); when the data ancestors are exhausted, the
-    /// OUTERMOST remaining qualifier may instead name the file whose FD/SD owns the candidate's record
-    /// (§2023:8.4.2.2.2 Format 1's <i>file-report-qualifier</i>).</summary>
-    internal bool QualifierChainMatches(DataItem cand, IReadOnlyList<string> qualifiers) =>
-        QualifierChainMatchesFrom(cand.Parent, cand, qualifiers);
-
-    /// <summary>The §2023:8.4.2.2.2 Format 3 (qualified-index-name) twin of <see cref="QualifierChainMatches"/>:
-    /// <c>index-name-1 [ data-qualifier ] … [ file-report-qualifier ]</c>, whose hierarchy §2023:8.4.2.2.3 SR6 gives —
-    /// "The qualification of an index-name may include the name of the table with which the index-name is
-    /// associated, as well as any name by which that table may be qualified." So the chain starts AT the table,
-    /// not above it; the matching itself is the same one walk (kb/Work PB919).</summary>
-    internal bool IndexQualifierChainMatches(IndexDeclaration decl, IReadOnlyList<string> qualifiers) =>
-        QualifierChainMatchesFrom(decl.Table, decl.Table, qualifiers);
-
-    /// <summary>The §2023:8.4.2.2.2 Format 2 (qualified-condition-name) twin of <see cref="QualifierChainMatches"/>:
-    /// §2023:8.4.2.2.3 SR4 — "For purposes of item qualification, the hierarchy of an item declared at level 88
-    /// includes the conditional variable with which it is associated" — and SR5, "The qualification of a
-    /// condition-name may include the conditional variable ... as well as by any name by which that conditional
-    /// variable may be qualified". So the chain starts AT the conditional variable. ⛔ It used to be a PRIVATE
-    /// fourth copy of this walk in <c>ConditionBinder</c> (kb/Work PB567), without the file-name arm, so a
-    /// condition-name qualified through its record's FILE could never resolve.</summary>
-    internal bool ConditionQualifierChainMatches(Condition88 cond, IReadOnlyList<string> qualifiers) =>
-        QualifierChainMatchesFrom(cond.Parent, cond.Parent, qualifiers);
-
-    /// <summary>⭐ THE ONE §2023:8.4.2.2 FORMAT 2 CANDIDATE SET of a written condition-name — every level-88 of
-    /// <paramref name="name"/> visible in <paramref name="scope"/> (the method overlay first, else the unit's:
-    /// <see cref="SymbolTable.TryResolveCondition"/>) whose conditional-variable chain carries each written
-    /// qualifier, narrowed to the nearest declaring source element (§2023:8.4.6.2.1 3, kb/Work PB1047). The condition-name
-    /// twin of <see cref="QualifiedCandidates"/>: it RETURNS THE CANDIDATE SET, NOT A WINNER, because the number of
-    /// survivors is the §2023:8.4.2.2.1 uniqueness verdict, which the caller reports (<c>ConditionBinder.ConditionOf</c>)
-    /// or ignores (a pass that only reads which condition a bare operand names: <c>FlagConformancePass</c>, kb/Work
-    /// PB3288). EMPTY when the spelling names no condition-name, when the qualifiers reach none, or when every
-    /// survivor is a lapsed type-declaration condition (§2023:8.4.2.2.1 rule 4 — alone it names nothing to test). Pure:
-    /// it reports nothing.</summary>
-    internal List<Condition88> QualifiedConditionCandidates(string name, IReadOnlyList<string> qualifiers, Model.Scope scope)
-    {
-        var matches = Symbols.NearestDeclaringConditions(ConditionsUnderQualifiers(name, qualifiers, scope), name,
-            qualifiers, scope);   // kb/Work PB4196, PB4219, PB4432
-        return matches.TrueForAll(IsTypeDeclarationCondition) ? [] : matches;
-    }
-
-    /// <summary>The nearest declaring source element's level-88s of <paramref name="name"/> that the written
-    /// <paramref name="qualifiers"/> reach, BEFORE a nearer declaration of another name class hides them: the tier the
-    /// §2023:8.4.6.2.1 3) a) question "is a nearer element's declaration the referenced item?" is asked of
-    /// (<see cref="ConditionNameHiddenByNearerNonDataName"/>, and <c>ConditionBinder</c>'s CAPACITY register arm).</summary>
-    internal List<Condition88> ConditionTier(string name, IReadOnlyList<string> qualifiers, Model.Scope scope) =>
-        Symbols.NearestDeclaring(ConditionsUnderQualifiers(name, qualifiers, scope), static c => c.Parent);
-
-    /// <summary>Every level-88 of <paramref name="name"/> visible in <paramref name="scope"/> whose conditional-variable
-    /// chain carries each written qualifier, BEFORE the §2023:8.4.6.2.1 3) narrowing: the qualifier walk of
-    /// <see cref="QualifiedConditionCandidates"/> and of <see cref="ConditionNameHiddenByNearerDataItem"/>.</summary>
-    private List<Condition88> ConditionsUnderQualifiers(string name, IReadOnlyList<string> qualifiers, Model.Scope scope)
-    {
-        if (!Symbols.TryResolveCondition(name, scope, out var list)) return [];
-        return qualifiers.Count == 0 ? list : list.Where(c => ConditionQualifierChainMatches(c, qualifiers)).ToList();
-    }
-
-    /// <summary>⛔ ISO §2023:8.4.6.2.1 3) a) SEEN FROM A CONDITION-ONLY POSITION (kb/Work PB4219 review R1-1): the written
-    /// qualifiers reach a level-88 of the spelling, but an ordinary data item of the spelling declared in a NEARER source
-    /// element hides it, and that data item is what the reference names (it survives <see cref="QualifiedCandidates"/>, so
-    /// no report entry or condition-name nearer still takes the reference from it). "If the name is declared in source
-    /// element B, the item in source element B is the referenced item." Pure: it reports nothing.</summary>
-    internal bool ConditionNameHiddenByNearerDataItem(string name, IReadOnlyList<string> qualifiers, Model.Scope scope) =>
-        Symbols.NearerDataItemHidesConditions(ConditionsUnderQualifiers(name, qualifiers, scope), name, qualifiers)
-        && QualifiedCandidates(name, qualifiers, scope).Count != 0;
-
     /// <summary>⛔ THE OTHER HALF OF THE §2023:8.4.2.2.1 UNIQUENESS COUNT OF A CONDITION-NAME REFERENCE (kb/Work PB3347): does
     /// the written reference ALSO name a switch-status condition-name (§2023:12.3.7.4 GR2) declared in the SAME source element
     /// as the level-88 <paramref name="matches"/> it reaches? A switch's condition-name and a level-88 are the same type
@@ -6292,9 +6143,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// spelling" (§2023:8.4.2.2.1 1). The switch condition-name has no hierarchy and takes no qualifier (§2023:8.8.4.6.2), so only
     /// a reference with NO suffix at all — no qualifier, subscript or reference modifier — can mean it, and such a
     /// reference counts it as one more candidate beside the level-88s (§2023:8.4.2.2.3 SR1).
-    /// <para>"Same source element" is a TIER comparison (§2023:8.4.6.2.1 3): <see cref="ForestSlice.DeclaringDepth"/> places the 88
+    /// <para>"Same source element" is a TIER comparison (§2023:8.4.6.2.1 GR3): <see cref="ForestSlice.DeclaringDepth"/> places the 88
     /// (this element's own, or a container's GLOBAL one n levels out) and
-    /// <see cref="ConfigurationNames{T}.ContainmentDepth"/> places the switch, so a container's switch beside a
+    /// <see cref="SymbolTable.SwitchConditionDepth"/> places the switch, so a container's switch beside a
     /// container's GLOBAL 88 is the same pair, and an 88 NEARER than the switch is the item the reference names
     /// (§2023:8.4.6.1 "to the item which that source element describes", kb/Work PB3153). The switch is never the nearer
     /// one: only the outermost program of a unit declares a configuration section (COBOL1643, §2023:12.3.3 SR1) and every
@@ -6302,50 +6153,5 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal bool SwitchConditionCompetes(Core.DataReferenceContext dref, IReadOnlyList<Condition88> matches) =>
         matches.Count != 0 && dref.dataReferenceSuffix().Length == 0
         && dref.cobolWord()?.GetText() is { } name
-        && State.Configuration.SwitchConditions.ContainmentDepth(name) == State.Forest.DeclaringDepth(matches[0].Parent);   // matches is one tier (NearestDeclaring)
-
-    /// <summary>The one qualifier walk: <paramref name="firstQualifiable"/> is the innermost entry a qualifier may
-    /// name; <paramref name="member"/> locates the record for the file-name qualifier.</summary>
-    private bool QualifierChainMatchesFrom(DataItem? firstQualifiable, DataItem member, IReadOnlyList<string> qualifiers)
-    {
-        if (qualifiers.Count == 0) return true;
-        return QualifierWalk(NamesFrom(firstQualifiable), qualifiers, q =>
-        {
-            // Data ancestors exhausted: the OUTERMOST remaining qualifier may be the file name — any file-name visible
-            // here, a container's GLOBAL one included (VisibleFiles; kb/Work PB3557 review R2-1).
-            DataItem root = member;
-            while (root.Parent is { } p) root = p;
-            // A record of a communication description entry is qualified by its cd-name (ISO/IEC 1989:2002 8.4.1.1.1's file-cd-report-qualifier).
-            if (State.Communication.ByName.TryGetValue(q, out var cd)) return cd.Describes(root);
-            return State.VisibleFiles.TryGetValue(q, out var file) && file.Records.Contains(root);
-        });
-
-        static IEnumerable<string?> NamesFrom(DataItem? anc)
-        {
-            for (; anc is not null; anc = anc.Parent) yield return anc.CobolName;
-        }
-    }
-
-    /// <summary>⛔ THE ONE §2023:8.4.2.2.3 SR4 QUALIFIER WALK — the written qualifiers are consumed INNER → OUTER against
-    /// <paramref name="ancestorNames"/> (the names of the successively more inclusive levels above the item,
-    /// innermost first; a level with no name is a null), with gaps allowed, and when the ancestors are exhausted the
-    /// OUTERMOST remaining qualifier may instead be the container <paramref name="isOutermostContainer"/> accepts —
-    /// §2023:8.4.2.2.2 Format 1's <i>file-report-qualifier</i>: the owning FILE of a data record, the owning REPORT of a
-    /// report-section sum counter (kb/Work PB1454). The hierarchy differs by item kind; the rule does not, so it is
-    /// written once and each kind supplies its own ancestors and its own outermost container.</summary>
-    internal static bool QualifierWalk(
-        IEnumerable<string?> ancestorNames, IReadOnlyList<string> qualifiers, Func<string, bool> isOutermostContainer)
-    {
-        using var ancestors = ancestorNames.GetEnumerator();
-        for (int qi = 0; qi < qualifiers.Count; qi++)
-        {
-            string q = qualifiers[qi];
-            bool found = false;
-            while (!found && ancestors.MoveNext())
-                found = CobolNames.Same(ancestors.Current, q);
-            if (found) continue;
-            return qi == qualifiers.Count - 1 && isOutermostContainer(q);
-        }
-        return true;
-    }
+        && Symbols.SwitchConditionDepth(name) == State.Forest.DeclaringDepth(matches[0].Parent);   // matches is one tier (NearestDeclaring)
 }

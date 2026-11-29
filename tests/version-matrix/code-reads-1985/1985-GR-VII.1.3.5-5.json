@@ -1,0 +1,93 @@
+{
+ "rule-id": "1985-GR-VII.1.3.5-5",
+ "rule-digest": "35211f4782c2",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-231",
+  "sources": {
+   "reader": "43c580eb16d629a336024563d073f2700bfc4ffb6812f3ef39b97d8486aac256",
+   "refuter": "74ffba6c4e5da9fb0ab8d159b0adbcca4ae86cfa089f48501e4fd7e33d78f9db"
+  },
+  "imported": {
+   "reader": "fc4dd7730f3072495896ec79386a6edcde70841b71d59a613452114caabb1132",
+   "refuter": "d3f33e6a660d56ec2dd9cc132bedd2bfaeba43ba873a546250c4a161e7f007ff"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VII.1.3.5-5",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 a sequential-file input-output statement that fails for a condition the implementor specifies (one the 1985 list 00-49 does not define, such as a LINAGE value that breaks VII.3.7.4 GR2/GR3) is unsuccessful and sets an implementor-defined 9x I-O status that duplicates no 00-49 condition, and the 1985 path sets no status value the 1985 list lacks (no 2002+ value such as 61 or 71); where more than one value applies the implementor chooses. Witnesses cover the LINAGE violation at OPEN OUTPUT (90, file not opened, then 48/42/41) and the exception condition.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#LinageValueViolation; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolationStatus; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#EvaluateLinage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RefuseOpenForLinage; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#TakeRunUnitFileLock; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen (2002 on): at 85 a LINAGE value violation refuses the OPEN with 90 and leaves the file not open; from 2002 the OPEN succeeds into a broken page",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#TakeRunUnitFileLock",
+    "switches": "SharingFacilityInEffect (DialectBehavior.FileSharingFacility, 2002 on): no run-unit file lock and no 61 at 85",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered",
+    "switches": "a host sharing refusal is 61 from 2002 and 30 (a 1985 permanent-error value) at 85",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep IsActive|DialectBehavior|Edition in SequentialConnector.cs, FileConnector.cs, FileRegistry.cs around the status assignments; LINE SEQUENTIAL (statuses 06/09/71) is refused COBOL0900 at 85 (probe lseq.cob)",
+  "behaviour-differs-by-edition": "yes: LINAGE violation at OPEN refuses the OPEN at 85 (OPEN succeeds from 2002); two connectors on one physical file in one run unit both open at 85 where 2023 answers 61",
+  "witnesses-cover": "part: the OPEN OUTPUT leg only; not a LINAGE violation found at a page change during WRITE ADVANCING PAGE, the 61-versus-1985 status choice for sharing, the absence of 2002+ values at 85",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-231/src/lin1.cob",
+    "printed": "OPEN 00 LC=01; W1 00 LC=02; after MOVE 0 TO W-N, WRITE BEFORE ADVANCING PAGE: USE-1 FS=90 LC=00, W-PAGE FS=90; following WRITEs 90 (USE runs each time); CLOSE 00; REOPEN 00 LC=01; OPEN of the open file 41",
+    "expected": "VII.1.3.5 GR5: an implementor-defined failure is unsuccessful with a 9x status that duplicates no 00-49 condition; USE runs for a non-successful status"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-231/src/shr.cob",
+    "printed": "--std 85: OPEN F1 00, WRITE 00, OPEN OUTPUT F2 (same physical file) 00, OPEN INPUT F2 00, READ 10, CLOSE 00 00; --std 2023: OPEN OUTPUT F2 61, OPEN INPUT F2 61, READ 47, CLOSE 00 42",
+    "expected": "no status outside the 1985 list at 85 (61 is a 2002 file-sharing value); 1985 defines no sharing condition"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-231/src/lseq.cob",
+    "printed": "COBOL0900 ORGANIZATION LINE SEQUENTIAL requires COBOL-2023",
+    "expected": "the organization whose 06/09/71 statuses are outside the 1985 list is not 1985 source"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.1.3.5 GR5",
+    "check": "OK  §1985:VII.1.3.5 GR5  (1.3.5 I-O Status)  the text is in GR5"
+   },
+   {
+    "cite": "§1985:VII.1.3.5",
+    "check": "OK  §1985:VII.1.3.5  (1.3.5 I-O Status)  the text is in the clause; it lies in GRL2.5a"
+   },
+   {
+    "cite": "§1985:VII.3.7.4 GR2",
+    "check": "OK  §1985:VII.3.7.4 GR2  (║3.7.4 General Rules║)  the text is in GR2"
+   }
+  ],
+  "notes": "The implementor-defined conditions take 90 (LINAGE values) and 91 (a character with no byte image), both 9x and distinct from 00-49, and the 85 path refuses the 2002+ facilities whose values (61, 71, 31 via ASSIGN USING, 45 via FORMAT) the 1985 list lacks. Observation outside this rule: at 85 OPEN OUTPUT of a second connector on a physical file another connector is writing succeeds and truncates it, then READ gives 10; 1985 states no sharing rule, so this is implementor latitude.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VII.1.3.5-5",
+  "refutation": "UPHELD",
+  "classes": "c,e",
+  "evidence": "Attack: look for a status outside the 1985 sequential list, or a 9x that duplicates a 00-49 condition, on paths the reader did not try. rst1-003 (--std 85, USE AFTER STANDARD ERROR on all files): OPEN OUTPUT into a nonexistent directory -> 30 (not 35, which 1985 reserves for INPUT/I-O/EXTEND); WRITE after that failed OPEN -> 48; two connectors OPEN I-O on one file, READ both, REWRITE both -> 00 throughout (no 51 record lock, no 61); OPEN EXTEND and OPEN INPUT on a missing non-optional file -> 35; READ after the failed OPEN -> 47; CLOSE of a closed file -> 42; OPEN after CLOSE WITH LOCK -> 38. rst2 (ASSIGN TO WS-NAME, a data-name holding spaces) at --std 85 -> OPEN 00: the name is taken as an implementor-name, so the dynamic-ASSIGN 31 (FileConnector.cs#AssociationFailure) is not reachable at 85. Every value is in the 1985 list. cite.py: OK §1985:VII.1.3.5 (9x \"must not duplicate any condition specified by the I-O status values 00 through 49\"); OK §1985:VII.1.3.5 (35 \"an OPEN statement with the INPUT, I-O, or EXTEND phrase is attempted\").",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "rule-id": "1985-GR-VI.6.23.4-8",
+ "rule-digest": "0426e34234d6",
+ "read": {
+  "pin": "d9eef2c548de8e6509f2a1901e87ab5558ddb48e",
+  "slice": "c0a1-pb6212",
+  "sources": {
+   "reader": "af883c0b1b82931d8390c8e6e6f1845fa02c2b2c56dee9c777857e5761e14365",
+   "refuter": "a69d8cc750ada867bc84dea7b0db485512c70574552a68cb97f4d5b949599ea4"
+  },
+  "imported": {
+   "reader": "ecd8e9f08615ff6a55b6976c48cea34c8540d36dc2f1c169ee9db9d783b74624",
+   "refuter": "bbcb7c1acfa27812721f370609249b960db9bb884edfbf7e6f58714d7eb2f405"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VI.6.23.4-8",
+  "verdict": "CONFORMS",
+  "requirement": "A format 4 SET with several condition-names TO TRUE must give the result of one SET per condition-name in the written order: a later condition-name of the same conditional variable wins, and a subscript of a later condition-name is evaluated after earlier ones were stored; the 1985 format admits only the one TO TRUE group, so a second group and TO FALSE are refused at --std 85.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#BindSetCondition; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SetEmitter.cs#EmitSet; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSetBooleanStatement",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSetBooleanStatement",
+    "switches": "Constructs.SetConditionFalse2002 (TO FALSE) and Constructs.SetConditionRepeated2002 (second TO phrase): refused below 2002",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: COBOL-85 Format 4 has no outer ellipsis and no FALSE arm; from 2002 several TO TRUE/FALSE groups are admitted. The in-order store of several condition-names is the same at every edition.",
+  "witnesses-cover": "part: g85_bf17_04 covers several condition-names TO TRUE; not exercised: two condition-names of one conditional variable, a later condition-name subscripted by a variable an earlier one sets, an index subscript, and the 85 refusals",
+  "probes": [
+   {
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/w20262179/w20262179c/src/setcond.cob",
+    "printed": "EXIT 0: P1 A=AB; P1B A=EF; P2 S=2 TB=070; P2B S=3 TB=007; P3 TB=707 G1=OK | S=2 (run setcond-001 --std 85)",
+    "expected": "later wins (the first VALUE literal AB of A-X, EF of A-Y); T-ON (S) uses S as just set (2, then 3 from VALUE 3 THRU 5); several elements and a group member set"
+   },
+   {
+    "class": "b,c",
+    "file": "E:/COBOL-coord/scratch/w20262179/w20262179c/src/setcref.cob",
+    "printed": "EXIT 65 at --std 85: COBOL0900 a SET statement with more than one condition-name TO TRUE phrase requires COBOL-2002; COBOL0900 SET condition-name TO FALSE requires COBOL-2002 (with COBOL2049); COBOL1757 switch-status condition-name; COBOL1639 A is not a condition-name (run setcref-001)",
+    "expected": "refusals at --std 85 (§1985:VI.6.23.2 Format 4, SR6)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262179/w20262179c/src/setcond.cob at --std 2023 (run setcond-002)",
+    "printed": "EXPECT: MATCH against the --std 85 output",
+    "expected": "same in-order result"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.23.4 GR8",
+    "check": "OK  §1985:VI.6.23.4 GR8  (6.23.4 General Rules)  the text is in GR8"
+   }
+  ],
+  "notes": "Re-read at the member's new file (kb/Work PB6212: PB2314 moved BindSetCondition from SetBinder.cs to SetConditionBinder.cs). BindSetCondition flattens the condition-names into an ordered list (one loop over setConditionPhrase, then the phrase's dataReference list) and EmitSet emits one store per entry, each rendering its own subscript at its turn, which is exactly \"a separate SET statement for each\". The edition consultation is the 2002 gate on the format's shape, not on GR8's semantics.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VI.6.23.4-8",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Citations checked: cite.py --check '§1985:VI.6.23.4 GR8' 'the results are the same as if a separate SET statement had been written' -> OK; '§1985:VI.6.23.4 GR7' 'the conditional variable is set to the value of the first literal' -> OK. Probe E:/COBOL-coord/scratch/w20262179/w20262179c/refute/src/r1run.cob (--std 85 --run, runs/r1run-003, EXIT 0): 'SET I-IS-2 T-A (I) TO TRUE' -> 'A1 I=2 TBL=[ A ]' (subscript read after the earlier store); 'SET T-A (I) I-IS-3 T-B (I) TO TRUE' -> 'A2 I=3 TBL=[ AB]' (first subscript at I=2, later at I=3); same variable 'SET S-1 S-2' -> 'A8 SAMV=2', 'SET S-2 S-1' -> 'A9 SAMV=1' (later wins); GR7 first literal: VALUE 'C' THRU 'E' 'A' -> 'A6 RNG=C', VALUE 7 3 5 -> 'A7 MULT=07', VALUE -5 -6 on S9(3) COMP-3 -> 'A5 P3=-005'. Probe r2grp.cob (--std 85 --compile-only, EXIT 65): 'SET D1-A TO TRUE D2-A TO TRUE' and 'SET D1-A D2-A TO TRUE D1-B TO TRUE' -> COBOL0900 (second TO TRUE phrase requires COBOL-2002); 'SET D1-A TO FALSE' -> COBOL0900; at --std 2023 the same file gives only the SR7 error for P2 (groups accepted). Probe r2fls.cob (--std 85): VALUE ... FALSE 'Z' -> COBOL0900 and SET TO FALSE -> COBOL0900. Diagnostic blemish, not a conformance miss: at --std 85 r2grp.cob P2 also prints COBOL2049 'no WHEN SET TO FALSE phrase ... (ISO §2023:14.9.39.3 SR7)', a 2023-only rule cited to a COBOL-85 program alongside the COBOL0900 refusal (SetConditionBinder.BindSetCondition SR7 screen is not edition-gated or edition-rendered). The refusal and the GR8 semantics stand.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

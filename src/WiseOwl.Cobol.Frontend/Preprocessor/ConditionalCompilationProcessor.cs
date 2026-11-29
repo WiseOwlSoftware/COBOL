@@ -4,7 +4,6 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -36,8 +35,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// and the conditional-compilation directives alike. kb/Work PB725: the roster used to be a flat name set with no
 /// edition column, so eleven directives compiled clean at <c>--std 85</c>, an edition with no compiler directives
 /// at all, while the five with their own per-stage gate were correctly rejected. <c>&gt;&gt;SOURCE FORMAT</c> is
-/// the sole exception and gates in <see cref="ReferenceFormatProcessor"/>, which consumes its line before this
-/// driver runs — same row, same COBOL0900 producer, one stage earlier.
+/// gated here too: at an edition without compiler directives <see cref="LogicalLineConverter"/> recognizes no
+/// directive line (kb/Work PB5803), so the line reaches this driver; from 2002 that stage consumes it and checks the operand.
 ///
 /// A FOURTH job, the one thing a directive does here that is not a change to the text or to a table: (4) THE DISPLAY
 /// DIRECTIVE (§2023:7.3.12, kb/Work PB807 / PB1538 — <c>ConditionalCompilationProcessor.Display.cs</c>). Its operands are read
@@ -86,26 +85,33 @@ public static partial class ConditionalCompilationProcessor
         => Manipulate(text, copyProcessor, leaveDirectives, diagnostics, sourcePath, dialectLevel,
             permissive, inputs, implicitOps: []).Text;
 
-    /// <summary>The mapped driver with its DIRECTIVE ENCOUNTERS (kb/Work PB1066): the resultant text, plus — for
-    /// every <c>&gt;&gt;</c> line the driver met, in encounter order — the resultant line it ended on and whether it
-    /// changed the state this driver holds. <paramref name="implicitOps"/> is the §2023:14.9.28.4 GR14 implicit PUSH ALL /
+    /// <summary>The mapped driver with its STATE ENCOUNTERS (kb/Work PB1066): the resultant text, plus — for every
+    /// <c>&gt;&gt;</c> line the driver met and, with a listing, every library text's start and end, in encounter order — the
+    /// resultant line it stands on and whether it changed the state this driver holds. <paramref name="implicitOps"/> is the §2023:14.9.28.4 GR14 implicit PUSH ALL /
     /// POP ALL program a PREVIOUS run's parse placed (<see cref="ConditionalCompilationResult.KeyImplicitOps"/>),
-    /// each applied immediately before the directive encounter it is keyed to; empty on the first run.</summary>
+    /// each applied immediately before the state encounter it is keyed to (a directive, or a library text's start or end);
+    /// empty on the first run.</summary>
     public static ConditionalCompilationResult Manipulate(MappedText text, CopyProcessor copyProcessor,
         IReadOnlySet<string>? leaveDirectives, DiagnosticBag? diagnostics, string? sourcePath, int dialectLevel,
         bool permissive, CompilationInputs? inputs, IReadOnlyList<KeyedDirectiveOp> implicitOps)
     {
         var run = new Run(leaveDirectives, diagnostics, sourcePath, copyProcessor,
             dialectLevel, permissive, inputs, implicitOps);
-        var expanded = run.Render(text, new DivisionCursor(startsInIdentificationDivision: true));   // a source text begins in an IDENTIFICATION DIVISION
+        var expanded = run.Render(text, new DivisionCursor(startsInIdentificationDivision: true, EditionInfo.Of(dialectLevel, permissive).HasCompilerDirectives));   // a source text begins in an IDENTIFICATION DIVISION
         var edition = EditionInfo.Of(dialectLevel, permissive);
-        var resultant = CopyProcessor.ApplyReplaceStatements(expanded, edition, diagnostics, copyProcessor.ReferenceFormats);   // Step 3 — REPLACE over the expanded compilation group
-        if (run.Encounters.Count == 0) return new ConditionalCompilationResult(resultant, [], []);
+        // Step 3 — REPLACE over the expanded compilation group; a listing records the output-frame line and the physical line
+        // of each match, which ToResultantFrame below carries to the resultant frame (DESIGN-listing.md section 4.4).
+        var trace = copyProcessor.Trace;
+        var resultant = CopyProcessor.ApplyReplaceStatements(expanded, edition, diagnostics, copyProcessor.ReferenceFormats,
+            trace.Records ? at => trace.ReplacedByReplace(expanded.LineIndexAt(at), expanded.PointAt(at).Origin) : null);
+        if (run.Encounters.Count == 0 && !copyProcessor.Trace.Records) return new ConditionalCompilationResult(resultant, [], []);
         // Each encounter's line in the driver's OUTPUT frame, carried through REPLACE (which may drop and join lines)
-        // to the RESULTANT frame the parser's tokens use — and each compilation-variable event's, which is an encounter's.
+        // to the RESULTANT frame the parser's tokens use — and each compilation-variable event's, which is an encounter's,
+        // and each inclusion range the source listing reads (DESIGN-listing.md section 4.4).
         int[] resultantLine = CopyProcessor.ReplaceLineMap(expanded.Text, edition);
+        if (copyProcessor.Trace.Records) copyProcessor.Trace.ToResultantFrame(resultantLine);
         var encounters = run.Encounters
-            .Select(e => new DirectiveEncounter(resultantLine[e.Line] + 1, e.ChangesState)).ToArray();
+            .Select(e => new StateEncounter(resultantLine[e.Line] + 1, e.ChangesState)).ToArray();
         var compilationVariables = run.CompilationVariables
             .Select(e => e with { Line = resultantLine[e.Line] + 1 }).ToArray();
         return new ConditionalCompilationResult(resultant, encounters, compilationVariables);
@@ -146,22 +152,33 @@ public static partial class ConditionalCompilationProcessor
         private readonly CopyProcessor? _copy;
         private readonly HashSet<string> _alreadyIncluded = new(CobolNames.Comparer);
         private int _depth;
-        // kb/Work PB1066 — the §2023:14.9.28.4 GR14 implicit-op program, keyed to directive encounters, and the
+        // kb/Work PB1066 — the §2023:14.9.28.4 GR14 implicit-op program, keyed to state encounters, and the
         // encounters themselves (Line = 0-based line in THIS run's output frame). _renderBase is the output-frame line
         // at which the Render now running begins (0 for the source; a copybook's is its splice point), and
         // _flushBase the output-frame line at which the block now being COPY-expanded begins.
         private readonly IReadOnlyList<KeyedDirectiveOp> _implicitOps;
         private int _nextImplicitOp;
-        private readonly List<DirectiveEncounter> _encounters = [];
+        private readonly List<StateEncounter> _encounters = [];
         // kb/Work PB1368 — every change a DEFINE made to `_defines`, in encounter order (Line = 0-based line in THIS
         // run's output frame, like an encounter's): the compilation-variable TIMELINE the later stages read.
         private readonly List<CompilationVariableEvent> _compilationVariables = [];
         private int _renderBase;
         private int _flushBase;
+        // The LISTING directive's state (§2023:7.3.18.3 GR2: "The default LISTING directive is '>>LISTING ON'"), held by THIS
+        // stage, the one that meets the directive, the PUSH / POP that save and restore it (§2023:7.3.22.4 GR2) and the end of
+        // each library text (§2023:7.2.3.4 GR5). Every change is recorded into the trace, which the listing replays
+        // (DESIGN-listing.md sections 4.4 and 4.5); with no listing (TextStageTrace.None) nothing reads it, as §2023:7.3.18.3 GR1
+        // asks: "If the compiler does not produce a source listing, the LISTING directive shall be ignored".
+        private bool _listingOn = true;
+        private readonly TextStageTrace _trace;
+        // Where a POP that restores the LISTING state stands: the written directive's physical origin, or, for an implicit
+        // POP ALL (§2023:14.9.28.4 GR14), the op's resultant line (0 while a written op is applied).
+        private SourceOrigin _popAt;
+        private int _implicitPopLine;
 
-        /// <summary>Every <c>&gt;&gt;</c> line met, in encounter order; <see cref="DirectiveEncounter.Line"/> is the
-        /// 0-based line of this run's OUTPUT frame.</summary>
-        public IReadOnlyList<DirectiveEncounter> Encounters => _encounters;
+        /// <summary>Every <c>&gt;&gt;</c> line met and, with a listing, every library text's start and end, in encounter order;
+        /// <see cref="StateEncounter.Line"/> is the 0-based line of this run's OUTPUT frame.</summary>
+        public IReadOnlyList<StateEncounter> Encounters => _encounters;
 
         /// <summary>Every change a DEFINE made to the compilation-variable table, in encounter order;
         /// <see cref="CompilationVariableEvent.Line"/> is the 0-based line of this run's OUTPUT frame.</summary>
@@ -195,13 +212,15 @@ public static partial class ConditionalCompilationProcessor
             // frontend routes every formation diagnostic to COBOL1619; a directive operand is dot-decimal (§2023:5.3).
             _evaluator = new CompileTimeExpressionEvaluator(
                 edition: _edition,
-                resolveName: w => _defines.TryGetValue(w, out var v) ? v : null,
+                resolveName: w => _defines.TryGetValue(w.GetText(), out var v) ? v : null,
                 isRefusedName: _refusedDefines.Contains,
                 diag: _diag,
                 vocab: new CtOperandVocabulary("previously defined numeric compilation variables", "ISO §2023:7.3.6.2 SR1b"),
                 decimalPointIsComma: false);
             _copy = copy;
+            _trace = copy?.Trace ?? TextStageTrace.None;
             _directiveState
+                .Carry(Constructs.ListingDirective2002, new DirectiveValueCarrier<bool>(() => _listingOn, SetListingFromPop))
                 .Carry(Constructs.DefineDirective2002, new DirectiveValueCarrier<(Dictionary<string, CtValue> Defines, HashSet<string> Refused)>(
                     () => (new Dictionary<string, CtValue>(_defines, CobolNames.Comparer), new HashSet<string>(_refusedDefines, CobolNames.Comparer)),
                     saved =>
@@ -213,13 +232,46 @@ public static partial class ConditionalCompilationProcessor
                 .Carry(Constructs.Flag14Directive2023, _flagScan.CarrierFor(FlagDirective.Flag14));
         }
 
+        /// <summary>A POP restored the LISTING state <paramref name="on"/> (§2023:7.3.20.4 GR1): the trace records the change
+        /// where the POP stands, so the listing governs the lines after it by the restored state.</summary>
+        private void SetListingFromPop(bool on)
+        {
+            if (on == _listingOn) return;
+            _listingOn = on;
+            if (!_trace.Records) return;
+            if (_implicitPopLine > 0) _trace.ListingImplicitlyPopped(_implicitPopLine, on);
+            else _trace.ListingPopped(_popAt, on);
+        }
+
+        /// <summary>Apply every implicit op (§2023:14.9.28.4 GR14) keyed before encounter <paramref name="encounter"/>, each at
+        /// the resultant line it names; <see cref="int.MaxValue"/> applies every op left.</summary>
+        private void ApplyImplicitOpsBefore(int encounter)
+        {
+            while (_nextImplicitOp < _implicitOps.Count && _implicitOps[_nextImplicitOp].BeforeEncounter <= encounter)
+            {
+                var keyed = _implicitOps[_nextImplicitOp++];
+                _implicitPopLine = keyed.Op.Line;
+                _directiveState.Apply(keyed.Op);
+                _implicitPopLine = 0;
+            }
+        }
+
+        /// <summary>Meet a library text's start or end at output-frame line <paramref name="line"/> (kb/Work PB5925 review
+        /// R1-1): §2023:7.2.3.4 GR5 reads the LISTING state there, so the implicit ops that stand before it act first, as at a
+        /// directive. Only while a listing records: without one nothing reads the LISTING state (§2023:7.3.18.3 GR1).</summary>
+        private void MeetLibraryTextBoundary(int line)
+        {
+            ApplyImplicitOpsBefore(_encounters.Count);
+            _encounters.Add(new StateEncounter(line, ChangesState: false));
+        }
+
         /// <summary>Process <paramref name="text"/> (source or copybook) into the manipulated text, sharing this
         /// run's directive state. Consecutive emitting non-directive lines are accumulated into a block and flushed
         /// (COPY-expanded when interleaving) at each directive/omitted-line boundary — a COPY statement always lies
         /// wholly within one emitting block, so multi-line COPY REPLACING and mid-line COPY are handled by the
         /// copybook engine's char scan.</summary>
         public string Render(string text)
-            => Render(MappedText.Identity(text, _diag.SourcePath ?? "<source>"), new DivisionCursor(startsInIdentificationDivision: true)).Text;
+            => Render(MappedText.Identity(text, _diag.SourcePath ?? "<source>"), new DivisionCursor(startsInIdentificationDivision: true, _edition.HasCompilerDirectives)).Text;
 
         /// <summary>The MAPPED render (kb/Work PB82): every output line carries the origin of the input line it came
         /// from — an omitted or directive line its own, a block its lines', a copybook expansion the copybook's.
@@ -239,7 +291,7 @@ public static partial class ConditionalCompilationProcessor
             var outputOrigins = new List<LineOrigin>(lines.Length);
             var block = new List<string>();
             var blockOrigins = new List<LineOrigin>();
-            string openStatementText = "";   // the text of a COPY / REPLACE statement still open at a directive line (§2023:7.3.3 SR8 b)
+            string openStatementText = "";   // the text of a COPY / REPLACE statement still open at a directive line (§2023:7.3.3 SR8b)
 
             // The text of the COPY / REPLACE statement a directive line would interrupt: what was carried from the last
             // directive line plus the block accumulated since.
@@ -269,19 +321,32 @@ public static partial class ConditionalCompilationProcessor
                 var at = origin.Locate(CompilerDirectiveLine.IndicatorIndex(line));
                 _diag.At = at;
 
-                // §2023:7.3.3 SR8 b) for the one directive this stage never sees: logical conversion DISCARDED a
-                // >>SOURCE FORMAT line (§2023:6.5 1)) and left this blank one, so the line is asked of the map of the text it
+                // §2023:7.3.3 SR8b for the one directive this stage never sees: logical conversion DISCARDED a
+                // >>SOURCE FORMAT line (§2023:6.5 GR1) and left this blank one, so the line is asked of the map of the text it
                 // was read from (kb/Work PB1353). The block is not flushed — the discarded line takes nothing from the text —
                 // so the question is asked of the statement text WITHOUT consuming it; the next directive line asks it again.
                 if (trimmed.Length == 0 && _copy is not null && _copy.IsDiscardedFormatDirective(origin.Origin)
-                    && CopyProcessor.OpenStatementAt(PendingStatementText()) is { } within)
+                    && CopyProcessor.OpenStatementAt(PendingStatementText(), _edition) is { } within)
                     _diag.WithinStatement(within.Keyword, within.InPseudoText);
+
+                // ⛔ COBOL-85 HAS NO COMPILER DIRECTIVE LINES (kb/Work PB5803; §1985:III.2 GRL4.3): a line there that begins `>>`
+                // and lies inside the pseudo-text of a COPY or REPLACE statement is text — "Any other sequence of contiguous
+                // COBOL characters ... bounded by separators" — which pseudo-text-1 and pseudo-text-2 may hold
+                // (§1985:XII.3.3 SR3, SR4), not a directive for §2023:7.3.3 SR8b / §2023:7.2.4.3 SR10 to refuse. Outside
+                // pseudo-text the line stays the one this loop gates (kb/Work PB725): COBOL0900 names the directive.
+                if (!_edition.HasCompilerDirectives && trimmed.StartsWith(">>", StringComparison.Ordinal)
+                    && CopyProcessor.OpenStatementAt(PendingStatementText(), _edition) is { InPseudoText: true })
+                {
+                    if (_stack.Count == 0 || _stack.Peek().Emitting) { block.Add(line); blockOrigins.Add(origin); }
+                    else { Flush(); output.Add(""); outputOrigins.Add(origin.AsOmitted()); }
+                    continue;
+                }
 
                 if (!trimmed.StartsWith(">>", StringComparison.Ordinal))
                 {
                     // §2023:7.3.13.2: `>> EVALUATE` is followed directly by its first `>> WHEN` — text-1 belongs to a WHEN phrase,
                     // so program text between the two belongs to no phrase of the format (a blank line is no text, a blank debugging line included: kb/Work PB4412).
-                    if (!ReferenceFormatProcessor.HoldsNoProgramText(trimmed) && _stack.Count > 0 && _stack.Peek() is { Phase: FramePhase.EvaluateBeforeWhen } before
+                    if (!LogicalLineConverter.HoldsNoProgramText(trimmed) && _stack.Count > 0 && _stack.Peek() is { Phase: FramePhase.EvaluateBeforeWhen } before
                         && !before.TextBeforeWhenReported)
                     {
                         before.TextBeforeWhenReported = true;
@@ -294,13 +359,13 @@ public static partial class ConditionalCompilationProcessor
                     continue;
                 }
 
-                // §2023:7.3.3 SR8 b) (kb/Work PB1384): a compiler directive is not specified "within a source text manipulation
+                // §2023:7.3.3 SR8b (kb/Work PB1384): a compiler directive is not specified "within a source text manipulation
                 // statement". The block flushed below ends at this line, so a COPY or REPLACE statement still open at the
                 // end of it (no separator period yet) has this directive inside it. The question is asked of the text
                 // since the statement began — carried across directive lines, so a statement split by several is
                 // reported at each — and the directive then takes effect like any other (superset-continue).
                 openStatementText = PendingStatementText();
-                if (CopyProcessor.OpenStatementAt(openStatementText) is { } open)
+                if (CopyProcessor.OpenStatementAt(openStatementText, _edition) is { } open)
                 {
                     _diag.WithinStatement(open.Keyword, open.InPseudoText);
                     openStatementText = openStatementText[open.Start..];
@@ -314,9 +379,7 @@ public static partial class ConditionalCompilationProcessor
                 _diag.At = at;   // Flush may have re-anchored _diag.At inside a copybook; restore for this line
                 // §2023:14.9.28.4 GR14 (kb/Work PB1066): an implicit PUSH ALL / POP ALL a previous parse placed before THIS
                 // directive acts on the state here first, exactly as a written >>PUSH ALL / >>POP ALL would.
-                int encounter = _encounters.Count;
-                while (_nextImplicitOp < _implicitOps.Count && _implicitOps[_nextImplicitOp].BeforeDirective <= encounter)
-                    _directiveState.Apply(_implicitOps[_nextImplicitOp++].Op);
+                ApplyImplicitOpsBefore(_encounters.Count);
                 bool changesState = false;
                 bool emitting = _stack.Count == 0 || _stack.Peek().Emitting;
                 var (keyword, rest) = SplitDirective(trimmed);
@@ -386,7 +449,7 @@ public static partial class ConditionalCompilationProcessor
                         bool parentActive = _stack.Count == 0 || _stack.Peek().Emitting;
                         var f = new Frame { Kind = FrameKind.Evaluate, Phase = FramePhase.EvaluateBeforeWhen, TextId = _currentText,
                             ParentActive = parentActive, Emitting = false, BranchTaken = false,
-                            Start = at, EvaluateFlagOn = _flagScan.IsOn(FlagOption.Flag14Evaluate) };   // c anchor (§2023:7.3.15.4 GR4 c)
+                            Start = at, EvaluateFlagOn = _flagScan.IsOn(FlagOption.Flag14Evaluate) };   // c anchor (§2023:7.3.15.4 GR4c)
                         string subj = rest.TrimSpaces();
                         if (CobolKeywords.Same(subj, "TRUE")) f.TruthForm = true;
                         else if (parentActive) f.Subject = EvaluateOperandText(subj, _evaluator, _diag, ">>EVALUATE");
@@ -471,9 +534,31 @@ public static partial class ConditionalCompilationProcessor
                     case "DISPLAY":
                         // §2023:7.3.12.4 GR1: the operands are transferred when the directive is processed — in an emitting branch
                         // only, like every directive (an omitted branch is not compiled). The line itself is consumed.
-                        if (emitting) ApplyDisplay(rest, _evaluator, _diag, _inputs, _bag);
+                        if (emitting) ApplyDisplay(rest, _evaluator, _diag, _inputs, _bag, _trace, origin.Origin);
                         else if (rest.Length > 0)
                             ParseDisplayFragment(rest, _diag, ">>DISPLAY", compiled: false);   // omitted branch: nothing is transferred, but the operands are still parsed (§2023:7.2.1)
+                        break;
+                    case "LISTING":
+                        // §2023:7.3.18.3 GR4, GR5: OFF stops the listing of the source lines after it, ON (written, or implied by a
+                        // bare >>LISTING: ON is un-underlined in §2023:7.3.18.2) resumes it; the line itself is always listed
+                        // (GR3). Processed in an emitting branch only, like every directive; a malformed operand changes no
+                        // state (COBOL1911 has said so above). The line is consumed.
+                        if (emitting && CompilerDirectiveLine.TryParse(line, "LISTING", out string listingOperand)
+                            && CompilerDirectiveCatalog.TryOperandWord("LISTING", listingOperand, out string listingWord)
+                            && listingWord is "" or "ON" or "OFF")
+                        {
+                            _listingOn = listingWord != "OFF";
+                            if (_trace.Records)
+                            {
+                                _trace.ListingDirective(origin.Origin, _listingOn);
+                                changesState = true;   // a state a PUSH saves, which exists only while a listing is produced (GR1)
+                            }
+                        }
+                        break;
+                    case "PAGE":
+                        // §2023:7.3.19.4 GR2: "If a source listing is being produced, a PAGE directive shall cause page ejection
+                        // followed by listing of the PAGE directive"; GR3: with no listing it has no effect. The line is consumed.
+                        if (emitting && _trace.Records) _trace.PageDirective(origin.Origin);
                         break;
                     default:
                         // A >> directive other than the conditional-compilation set handled above. Its edition
@@ -483,6 +568,7 @@ public static partial class ConditionalCompilationProcessor
                         // takes the ordinary disposition below (left for DirectiveSiteProcessor).
                         if (emitting && DirectiveStackOp.TryParse(line, 0, out var stackOp))
                         {
+                            _popAt = origin.Origin;
                             _directiveState.Apply(stackOp);
                             changesState = true;
                         }
@@ -513,12 +599,16 @@ public static partial class ConditionalCompilationProcessor
                         else emit = CompilerDirectiveCatalog.IsDirective(keyword) ? "" : line;
                         break;
                 }
-                _encounters.Add(new DirectiveEncounter(_renderBase + output.Count, changesState));
+                _encounters.Add(new StateEncounter(_renderBase + output.Count, changesState));
                 output.Add(emit);
                 outputOrigins.Add(origin);
             }
 
             Flush();
+            // An implicit op keyed after the last encounter (§2023:14.9.28.4 GR14: the POP ALL before an END PERFORM no directive
+            // and no library text follows) still acts on the LISTING state of the lines after it, which this stage records for
+            // the listing.
+            if (textId == 1 && _trace.Records) ApplyImplicitOpsBefore(int.MaxValue);
             // A directive OPENED in this text and still open at its end is unclosed: the source text is a compilation
             // group's end, a copybook's end is the end of its library text (§2023:7.3.16.3 SR7, §2023:7.3.13.3 SR9). Pop it, so
             // the text that follows the COPY is judged against the frames it opened itself.
@@ -572,7 +662,26 @@ public static partial class ConditionalCompilationProcessor
             (int savedDepth, int savedRenderBase, int savedFlushBase) = (_depth, _renderBase, _flushBase);
             _depth = depth;
             _renderBase = _flushBase + lineOffset;   // the copybook's first line in the output frame (kb/Work PB1066)
+            // The LISTING state in effect for the COPY statement is the state AFTER the implicit ops that stand before it (an
+            // END-PERFORM between the last directive and the COPY): GR5 below puts back this state, so it is read only once
+            // they acted (kb/Work PB5925 review R1-1).
+            if (_trace.Records) MeetLibraryTextBoundary(_renderBase);
+            bool listingAtCopy = _listingOn;
             var result = Render(copybookText, division);
+            if (_trace.Records)
+            {
+                _trace.PlaceInclusion(_renderBase, result.Lines.Length);   // the source listing's inclusion range (DESIGN-listing.md section 4.4)
+                // An implicit op inside the library text after its last directive acts before the text ends, where it stands.
+                MeetLibraryTextBoundary(_renderBase + result.Lines.Length);
+            }
+            // §2023:7.2.3.4 GR5: "At the completion of copying the library text into the compilation group, the LISTING directive
+            // that is in effect for the COPY statement itself is considered to be in effect, regardless of any LISTING
+            // directives in the library text."
+            if (_listingOn != listingAtCopy)
+            {
+                _listingOn = listingAtCopy;
+                if (_trace.Records) _trace.ListingRestoredAtInclusionEnd(listingAtCopy);
+            }
             (_depth, _renderBase, _flushBase) = (savedDepth, savedRenderBase, savedFlushBase);
             return result;
         }
@@ -598,7 +707,7 @@ public static partial class ConditionalCompilationProcessor
         public bool BranchTaken;    // IF: the IF arm was taken (drives ELSE); EVALUATE: some WHEN already matched (drives later WHEN/OTHER)
         public bool TruthForm;      // EVALUATE: true for Format 2 (>>EVALUATE TRUE), where each WHEN carries a constant-conditional-expression
         public CtValue? Subject;    // EVALUATE Format 1: the selection-subject value
-        // FLAG-14 c EVALUATE (§2023:7.3.15.4 GR4 c): flag a >>EVALUATE directive that carries BOTH a >>WHEN and a
+        // FLAG-14 c EVALUATE (§2023:7.3.15.4 GR4c): flag a >>EVALUATE directive that carries BOTH a >>WHEN and a
         // >>WHEN OTHER — syntactic presence (independent of which branch emits). Captured at the >>EVALUATE line.
         public bool SawWhen;
         public bool SawWhenOther;
@@ -664,7 +773,7 @@ public static partial class ConditionalCompilationProcessor
         if (!IsCompilationVariableNameShape(name))
         {
             // A word that breaks the position rule is named by it (kb/Work PB4234), not by "no word at all".
-            complaint = (CobolCharacterRepertoire.SeparatorPositionViolation(name) ?? $"'{name}' is not a COBOL word")
+            complaint = (CobolCharacterRepertoire.SeparatorPositionViolation(name, 2023) ?? $"'{name}' is not a COBOL word")
                 + ", so it cannot be compilation-variable-name-1";
             return false;
         }
@@ -734,7 +843,7 @@ public static partial class ConditionalCompilationProcessor
         // §2023:8.3.2.1 applies to the compilation-variable-name — a word the tree-walk funnel never sees. Checked at
         // the DEFINITION site (the root: an over-long word can never become defined, so a reference-site spelling
         // is already diagnosed as an unknown variable). Report and continue, matching the funnel's posture.
-        foreach (var (code, violation) in CobolWordRule.DirectiveWordViolations(name, dialectLevel)) diag.WordRule(code, violation);
+        foreach (var (code, violation, flag) in CobolWordRule.DirectiveWordViolations(name, dialectLevel)) diag.WordRule(code, violation, flag);
         if (!apply)
         {
             // A DEFINE in an omitted branch changes nothing, but it is still a directive in the initial source text, so its
@@ -807,7 +916,7 @@ public static partial class ConditionalCompilationProcessor
     {
         if (ParseOperandFragment(text, diag, where, compiled: true) is not { } frag) return null;
         var operand = frag.compileTimeOperand();
-        diag.FlagArithmetic(operand);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4 b) — evaluated context
+        diag.FlagArithmetic(operand);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) — evaluated context
         diag.GateBooleanOperators(operand);
         // A refusal of the DEFINE format still evaluates the operand, so every violation of it is reported, not the first
         // (as the operator gates above report and continue); the directive then defines nothing.
@@ -866,7 +975,7 @@ public static partial class ConditionalCompilationProcessor
     {
         if (ParseCceFragment(text, diag, where, compiled: true) is not { } frag) return false;
         var cce = frag.constantConditionalExpression();
-        diag.FlagArithmetic(cce);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4 b) — evaluated context
+        diag.FlagArithmetic(cce);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) — evaluated context
         diag.GateBooleanOperators(cce);
         diag.GateLogicalOperators(cce);
         diag.GateRelationalOperators(cce);
@@ -875,7 +984,13 @@ public static partial class ConditionalCompilationProcessor
 
     /// <summary>Format-1 WHEN match (§2023:7.3.13.4 GR4): subject == object, or (with THROUGH/THRU) the subject in the
     /// inclusive NUMERIC range [object, object3] (SR12 — a range requires numeric operands). Non-numeric equality
-    /// is category-aware and length-sensitive (GR7).</summary>
+    /// is category-aware and length-sensitive (GR7).
+    /// <para>⛔ CA1508 IS A FALSE POSITIVE HERE (kb/Work PB2738): it reads the third SR12 term, <c>hi.Category !=
+    /// CtCategory.Numeric</c>, as always false, but <c>&gt;&gt;WHEN 2 THRU "Z"</c> reaches it with a numeric subject and
+    /// object and an alphanumeric object-3, and only that term refuses the range (the pb1364 negative golden,
+    /// conformance-suite/cases/7.3.13-EVALUATE/pb1364-when-after-match-through-non-numeric.cob). The analyzer's code fix
+    /// would delete a spec rule; the solution turns the rule off for this guard idiom (WiseOwl.Cobol.globalconfig, kb/Work
+    /// PB6318).</para></summary>
     private static bool MatchWhen(CtValue? subject, string whenText, CompileTimeExpressionEvaluator evaluator,
         DirectiveDiag diag)
     {
@@ -1017,7 +1132,7 @@ public static partial class ConditionalCompilationProcessor
         }
 
         /// <summary>The relational-operator introduction gate over an evaluated constant-conditional-expression fragment
-        /// (kb/Work PB3604): a >>IF operand is "formed according to the rules in 8.8.4.2" (ISO §2023:7.3.8.2 SR1 a)) of the
+        /// (kb/Work PB3604): a >>IF operand is "formed according to the rules in 8.8.4.2" (ISO §2023:7.3.8.2 SR1a) of the
         /// targeted edition, so the symbol <c>&lt;&gt;</c> below COBOL-2014 is the same COBOL0900 its runtime twin draws
         /// — asked through the ONE body the compilation-unit walk uses (<see cref="RelationalOperatorGate"/>), once per
         /// fragment.</summary>
@@ -1038,8 +1153,8 @@ public static partial class ConditionalCompilationProcessor
         public bool ScreenFragment(Antlr4.Runtime.Tree.IParseTree fragment, string text, bool compiled)
         {
             // A literal the directive line ends inside (§2023:6.4.2; kb/Work PB3245) has no value either.
-            bool closed = LiteralScreen.ReportUnterminated(fragment, (_, descriptor, message) => Emit(descriptor.Code, message));
-            foreach (var v in SeparatorRule.ArithmeticOperatorViolations(text, fragment)) Emit(v.Descriptor.Code, v.Message);
+            bool closed = LiteralScreen.ReportUnterminated(fragment, edition, v => Emit(v.Descriptor.Code, v.Message));
+            foreach (var v in SeparatorRule.ArithmeticOperatorViolations(text, fragment, edition)) Emit(v.Descriptor.Code, v.Message);
             return LiteralScreen.Run(fragment, edition, new BagSink(bag ?? new DiagnosticBag(), At), compiled) && closed;
         }
 
@@ -1051,8 +1166,8 @@ public static partial class ConditionalCompilationProcessor
         /// <summary>COBOL2650 — a compilation-variable-name that is a §2023:8.12 compiler-directive word (kb/Work PB1366).</summary>
         public void DirectiveWordAsName(string name, string where, int edition, CompilerDirectiveWords.Site site) =>
             Emit(Editions.Diagnostics.DiagnosticCatalog.DirectiveWordAsName.Code,
-                $"'{name}' is a compiler-directive word (ISO {CompilerDirectiveWords.TableCitation(edition)}) and shall not be used as a "
-                + $"compilation-variable-name in {where} (ISO {CompilerDirectiveWords.Citation(edition, site)})");
+                $"'{name}' is a compiler-directive word ({EditionInfo.Designated(CompilerDirectiveWords.TableCitation(edition))}) and shall not be used as a "
+                + $"compilation-variable-name in {where} ({EditionInfo.Designated(CompilerDirectiveWords.Citation(edition, site))})");
 
         /// <summary>COBOL2651 — a DEFINE directive that does not match its general format (kb/Work PB1367).</summary>
         public void DefineMalformed(string complaint) =>
@@ -1103,7 +1218,8 @@ public static partial class ConditionalCompilationProcessor
 
         /// <summary>COBOL1567 / COBOL2773 — the §2023:8.3.2.1 word length and word characters of a directive-carried
         /// word, the SAME codes and text the tree-walk funnel emits (CobolWordRule owns both).</summary>
-        public void WordRule(string code, string violation) => Emit(code, violation);
+        public void WordRule(string code, string violation, EditionFlag? flag) =>
+            bag?.Report(code, DiagnosticSeverity.Error, violation, At, default, flag);
 
         private void Emit(string code, string message) =>
             bag?.ReportError(code, message, At, default);
