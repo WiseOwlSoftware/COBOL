@@ -15,6 +15,7 @@ public enum AccessDir { Sending, Receiving }
 /// C# text. A table segment's subscript INDEX is a typed <see cref="Position"/> (kb/Work PB2151;
 /// DESIGN-binder-bound-tree.md §3.9). The rendering lives in <c>CodeGen.Roslyn.PlaceRenderer.RenderPath</c>.
 /// </summary>
+[OperandModel]
 public sealed record AccessPath(IReadOnlyList<AccessSegment> Segments)
 {
     /// <summary>Extend the path with one trailing segment (used by the cursor walks in the binder).</summary>
@@ -26,6 +27,7 @@ public sealed record AccessPath(IReadOnlyList<AccessSegment> Segments)
 }
 
 /// <summary>One step of an <see cref="AccessPath"/>.</summary>
+[OperandModel]
 public closed record AccessSegment;
 
 /// <summary>⛔ THE ROOT OF AN ACCESS PATH, its first segment: storage named by an allocated CLR name
