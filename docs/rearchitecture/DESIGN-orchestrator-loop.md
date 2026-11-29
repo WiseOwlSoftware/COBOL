@@ -1258,8 +1258,12 @@ itself), ordered by the owner's `tier:` and by `blocked_by:`.
 - **Selection** is `work.py`'s `cluster_order(items, lead)`, the one reader of `cluster`, `tier` and `blocked_by` (also
   behind `python scripts/spec/work.py next --cluster <lead> [--json]`): every non-terminal note naming the cluster, of
   any kind, whatever its harm flags, with its tier, its depth in the `blocked_by` topology and what it waits on (open
-  blockers, in the cluster or not; `status: owner` or `blocked`: `work.waiting_on`). A note is READY when it waits on
-  nothing. Whether a note is blocked is DERIVED and never stored (kb/Work PB3389): a stored `blocked:` flag was a second
+  blockers, in the cluster or not; the open members of a campaign the note is the UMBRELLA of; `status: owner` or
+  `blocked`: `work.waiting_on`). A note is READY when it waits on nothing. An umbrella is a lead whose own `cluster:`
+  does not name itself (`work.open_led`, kb/Work PB6129): its own campaign never plans it, its work is its members, and
+  until its last member lands it is no work of the campaign that holds it (PB2119, the Delete program inside PB1754,
+  was dispatched as an empty group three times). A lead that lists itself is a working member of its own campaign and
+  is ordered there; a member that the lead blocks, or that the lead's own `cluster:` names (a sibling), never holds it. Whether a note is blocked is DERIVED and never stored (kb/Work PB3389): a stored `blocked:` flag was a second
   spelling of `blocked_by`, and it went stale both ways (a stale `true` hid PB1940 and PB1956 from every work list; a
   blocker landing ahead of its dependent in the merge queue turned the check that held the flag to the list red with no
   change to the branch, and failed the CI of five pull requests), so `work.py check` refuses the key and `waiting_on` is read by

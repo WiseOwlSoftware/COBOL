@@ -629,11 +629,11 @@ renderer returns as a binary64 (`FunctionValueLane.ReturnsBinary64`: the §2023:
 function given a binary64 argument, under native arithmetic, unless a floating-point LITERAL argument takes a function
 with an SDIDI body onto the SDIDI; the argument carriers are read by a visitor over the same generated visitor
 interfaces `NumericRenderer` implements; the rules it shares with the renderer — the cross-aligned arms, the
-value-fixed-by-definition pair, the carrier-escape bound — are `IntrinsicCarrierRules` in `compiler.bound`, and a
+value-fixed-by-definition pair, the carrier-escape bound, the native SDIDI bodies and the selection set (kb/Work PB6311) — are `IntrinsicCarrierRules` in `compiler.bound`, and a
 literal's digit bound is `NumericLiteral.TryUnscaledParts` / `UnscaledDigitBound` in `frontend.common`, so neither layer
 reaches the other, DESIGN-architecture-review.md §8.1; and a NESTED call is classified by the carrier the renderer's arm returns it on,
 an INTEGER function included: INTEGER(1.5E0) is FloorDec's SDIDI value, and only SIGN / ORD-MAX / ORD-MIN, whose SDIDI
-bodies return an exact integer, are exact, `FunctionValueLane.NativeSdidiBodiesWithExactResult`; MAX / MIN / MEDIAN and
+bodies return an exact integer, are exact, `IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult`; MAX / MIN / MEDIAN and
 SUM / RANGE / MEAN / MIDRANGE return a run-time-scaled exact value that the function above reads as the SDIDI,
 `NativeSdidiBodiesWithWholeResult`, kb/Work PB4980) — each receiver's own
 float landing then quantizes once, at its own scale —
