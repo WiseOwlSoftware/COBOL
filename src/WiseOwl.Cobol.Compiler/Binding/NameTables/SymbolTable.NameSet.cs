@@ -76,7 +76,7 @@ public sealed partial class SymbolTable
         if (referencedIn is not null && (classes & ~ReferenceableOtherThanData) != 0)
             throw new ArgumentException($"the name set's referenceable view has no arm for {classes & ~ReferenceableOtherThanData}", nameof(classes));
         DeclarationFact? nearest = null;
-        var key = Key(name);
+        var key = NameKeys.Key(name);
         bool unqualified = qualifiers.Count == 0;
         if ((classes & NameSetClass.DataItem) != 0 && _dataNames.TryGetValue(key, out var items))
             foreach (var item in items)

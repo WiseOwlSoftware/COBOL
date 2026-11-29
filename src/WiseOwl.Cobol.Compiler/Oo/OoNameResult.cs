@@ -6,13 +6,13 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>Which alternatives a construct that writes an object-class-name or interface-name admits
-/// (<c>SymbolTable.ClassNames.Resolve</c> and <c>Lookup</c>). <see cref="Either"/> is the USE Format-4 / USAGE OBJECT REFERENCE
+/// (<c>ObjectClassNames.Resolve</c> and <c>Lookup</c>). <see cref="Either"/> is the USE Format-4 / USAGE OBJECT REFERENCE
 /// shape (a brace group of object-class-name-1 | interface-name-1).</summary>
 public enum OoNameWant { Class, Interface, Either }
 
-/// <summary>What a written object-class-name or interface-name resolved to (<c>SymbolTable.ClassNames.Resolve</c>). Only
+/// <summary>What a written object-class-name or interface-name resolved to (<c>ObjectClassNames.Resolve</c>). Only
 /// <c>SymbolTable</c> makes one (<c>NameTableOwnershipDriftTests</c>, rule (2)'s companion), so a class or interface reached from
-/// a written word came through the group tier's recording point, <c>SymbolTable.ClassNames.Lookup</c>.
+/// a written word came through the group tier's recording point, <c>ObjectClassNames.Lookup</c>.
 /// <see cref="Class"/> and <see cref="Interface"/> are mutually exclusive: classes and interfaces share ONE name namespace (a
 /// collision is COBOL0820, ISO §2023:8.3.2.2), so at most one is set.
 /// <para><see cref="IsFormal"/> is the third outcome, and sets neither: the name is a PARAMETER-NAME of the parameterized
@@ -26,7 +26,7 @@ public readonly record struct OoNameResult(OoClassSymbol? Class, OoInterfaceSymb
     public bool Ok => Class is not null || Interface is not null;
 
     /// <summary>The symbol-table entry the resolved name's declaration made (the class's, the interface's, or the parameter-name's;
-    /// docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids"), set by <c>SymbolTable.ClassNames.Lookup</c> for
+    /// docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids"), set by <c>ObjectClassNames.Lookup</c> for
     /// every answer that is <see cref="Ok"/> or <see cref="IsFormal"/>; none for no answer.</summary>
     internal SymbolId Entry { get; init; }
 }

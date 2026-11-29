@@ -37,7 +37,7 @@ public sealed partial class SymbolTable
     internal void DeclareDataName(DataItem item, string name, OoMethodDataScope? method)
     {
         var table = DataNamesOf(method);
-        var key = Key(name);
+        var key = NameKeys.Key(name);
         if (!table.TryGetValue(key, out var list)) table[key] = list = [];
         list.Add(item);
     }
@@ -54,14 +54,14 @@ public sealed partial class SymbolTable
     internal void EnterDataItem(DataItem item)
     {
         if (item.IsTypedef && _entries.IdOf(item).IsSet) return;
-        Enter(NameClass.Data, item.CobolName ?? "FILLER", PositionOf(item.ReferenceSite.DeclaredAt), item);
+        Enter(NameClass.Data, item.CobolName ?? "FILLER", NameKeys.PositionOf(item.ReferenceSite.DeclaredAt), item);
     }
 
     /// <summary>The entry of a level-88 condition-name, made where the binder declares it (<see cref="EnterDataItem"/>): at its own
     /// level-number, or, for a copy a TYPE or SAME AS clause made, on the line of the entry that wrote the clause.</summary>
     internal void EnterConditionName(Condition88 cond) =>
         Enter(NameClass.Condition, cond.Name,
-            PositionOf(cond.ClonedFrom is null ? cond.DeclaredAt : cond.Parent.ReferenceSite.DeclaredAt), cond);
+            NameKeys.PositionOf(cond.ClonedFrom is null ? cond.DeclaredAt : cond.Parent.ReferenceSite.DeclaredAt), cond);
 
     /// <summary>The entry of the data-name or the condition-name a reference identified, the ONE candidate of its set
     /// (<see cref="IdentifyDataName(WrittenQualifiedName, bool)"/>, <see cref="IdentifyConditionName"/>): its declaration's
@@ -79,7 +79,7 @@ public sealed partial class SymbolTable
     internal void DeclareConditionName(Condition88 cond, OoMethodDataScope? method)
     {
         var table = method is null ? _conditionNames : MethodNamesOf(method).ConditionNames;
-        var key = Key(cond.Name);
+        var key = NameKeys.Key(cond.Name);
         if (!table.TryGetValue(key, out var list)) table[key] = list = [];
         list.Add(cond);
     }
@@ -90,12 +90,12 @@ public sealed partial class SymbolTable
     {
         List<string> declared = [];
         foreach (var n in names)
-            if (_screenNames.Add(Key(n))) declared.Add(n);
+            if (_screenNames.Add(NameKeys.Key(n))) declared.Add(n);
         return declared;
     }
 
     /// <summary>Whether the refused SCREEN SECTION declares <paramref name="word"/> (a declaration question: no symbol answers).</summary>
-    internal bool DeclaresScreenName(string word) => _screenNames.Count != 0 && _screenNames.Contains(Key(word));
+    internal bool DeclaresScreenName(string word) => _screenNames.Count != 0 && _screenNames.Contains(NameKeys.Key(word));
 
     /// <summary>Whether the SCREEN SECTION declared any name (so a caller asks nothing of an element that has none).</summary>
     internal bool HasScreenNames => _screenNames.Count != 0;
@@ -108,11 +108,11 @@ public sealed partial class SymbolTable
     /// spelling hides it (§2023:8.4.6.2.1 GR3), so it can neither duplicate nor be duplicated by it. Asking whether the table holds
     /// the spelling at all refuses a legal program (kb/Work PB3766, review finding R2-1).</summary>
     internal bool DeclaresOwnDataName(string name) =>
-        _dataNames.TryGetValue(Key(name), out var items) && items.Any(i => _data.State.Forest.DeclaringDepth(i) == 0);
+        _dataNames.TryGetValue(NameKeys.Key(name), out var items) && items.Any(i => _data.State.Forest.DeclaringDepth(i) == 0);
 
     /// <summary>Whether a data item of <paramref name="word"/> has been bound SO FAR in this element (own or inherited): a
     /// diagnostic's positive hint only, never a verdict (a later sibling is not registered yet).</summary>
-    internal bool HasBoundDataName(string word) => _dataNames.ContainsKey(Key(word));
+    internal bool HasBoundDataName(string word) => _dataNames.ContainsKey(NameKeys.Key(word));
 
     /// <summary>Every data-name of this element (own and inherited, the TYPE copies included) with the items it names, in the
     /// order each name was first declared: an enumeration of declarations, no lookup by name, for the screens that judge every
@@ -172,15 +172,15 @@ public sealed partial class SymbolTable
     /// names is the table's (section 6.7.1, rule (5)); kb/Work PB133, PB757.</summary>
     internal OmittedProbe? FormalSpelled(Antlr4.Runtime.ParserRuleContext written, IReadOnlyList<OoFormal>? methodFormals)
     {
-        var key = Key(written.GetText().Trim());
+        var key = NameKeys.Key(written.GetText().Trim());
         if (methodFormals is not null)
         {
             foreach (var f in methodFormals)
-                if (f.Item.CobolName is { } name && Key(name) == key) return f.Probe;
+                if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) return f.Probe;
             return null;
         }
         foreach (var f in _data.Linkage.Formals)
-            if (f.Item.CobolName is { } name && Key(name) == key) return f.Probe;
+            if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) return f.Probe;
         return null;
     }
 }

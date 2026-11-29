@@ -61,7 +61,7 @@ public sealed partial class SymbolTable
     {
         HashSet<CobolName> seen = [];
         foreach (var declaration in declarations)
-            if (!seen.Add(Key(declaration.Name))) yield return declaration;
+            if (!seen.Add(NameKeys.Key(declaration.Name))) yield return declaration;
     }
 
     /// <summary>Is the written word <paramref name="written"/> (one token of a subscript's token list, where no parse rule holds
@@ -69,20 +69,20 @@ public sealed partial class SymbolTable
     /// pre-filter before such a word is resolved, with its qualifiers, by the declaration it identifies (kb/Work PB919): only the table
     /// compares a written word with a declared name, and it reads the declared name off the declaration itself, so no caller hands it
     /// a name of its own choosing (docs/rearchitecture/DESIGN-listing.md section 6.7.1; step 6b-r5 review round 1).</summary>
-    internal static bool SpellsIndexName(Antlr4.Runtime.IToken written, IndexDeclaration declared) => Key(written.Text) == Key(declared.Name);
+    internal static bool SpellsIndexName(Antlr4.Runtime.IToken written, IndexDeclaration declared) => NameKeys.Key(written.Text) == NameKeys.Key(declared.Name);
 
     /// <summary>Declares one INDEXED BY index-name in the scope that owns its table: <paramref name="method"/>'s when the table is a
     /// method's, else this element's, whose own declarations are also the cells it emits (<see cref="ForestSlice.OwnIndexes"/>).</summary>
     internal void DeclareIndex(IndexDeclaration decl, OoMethodDataScope? method)
     {
         // The index-name's entry stands on its table's line ("an index-name stands on its table's entry", section 6.6).
-        Enter(NameClass.Index, decl.Name, PositionOf(decl.Table.ReferenceSite.DeclaredAt), decl);
+        Enter(NameClass.Index, decl.Name, NameKeys.PositionOf(decl.Table.ReferenceSite.DeclaredAt), decl);
         if (method is null)
         {
             _data.State.Forest.AddOwnIndex(decl);
-            _indexNames.Add(Key(decl.Name), decl, 0);
+            _indexNames.Add(NameKeys.Key(decl.Name), decl, 0);
         }
-        else MethodNamesOf(method).IndexNames.Add(Key(decl.Name), decl, 0);
+        else MethodNamesOf(method).IndexNames.Add(NameKeys.Key(decl.Name), decl, 0);
     }
 
     /// <summary>⛔ THE ONE INDEX-NAME RESOLUTION (kb/Work PB919): the §2023:8.4.2.2 candidate set of a WRITTEN index-name reference
@@ -97,7 +97,7 @@ public sealed partial class SymbolTable
     /// <see cref="DataItem.Indexes"/> directly: it is a declaration, not a reference.</summary>
     private NameCandidates<IndexDeclaration>? IndexCandidates(string name, IReadOnlyList<string> qualifiers, Scope scope)
     {
-        var key = Key(name);
+        var key = NameKeys.Key(name);
         if (scope.Method is { } m)
         {
             _methodNames.TryGetValue(m, out var own);

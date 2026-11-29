@@ -674,7 +674,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // for object-class-name-1".
             var lookup = host.OoClasses?.Names.Lookup(qualifier, qualifier, OoNameWant.Class) ?? default;
             // The formal superclass named as object-class-name-1: SR4 holds (it IS the class the INHERITS clause names).
-            if (lookup.IsFormal && SymbolTable.ClassNames.NamesFormalBase(qualifier, cur)) return (cur, null);
+            if (lookup.IsFormal && ObjectClassNames.NamesFormalBase(qualifier, cur)) return (cur, null);
             var named = lookup.Class;
             if (named is null || !ReferenceEquals(named, cur.Base))
             {

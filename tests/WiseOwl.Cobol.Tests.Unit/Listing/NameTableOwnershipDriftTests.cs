@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// section 6.7.1; kb/Work PB5932, listing step 6b; the unit is the namespace, not the type <c>SymbolTable</c>, since
 /// DESIGN-architecture-review section 8.3 (10), kb/Work PB6476, PB6258). The listing's cross-reference is complete only if every written name reaches its
 /// symbol through a recording point: <c>SymbolTable.Identify</c> for an element's names, and the compilation group tier's
-/// twin, <c>SymbolTable.ClassNames.Lookup</c>, for an object-class-name or interface-name (only the table makes either's answer,
+/// twin, <c>ObjectClassNames.Lookup</c>, for an object-class-name or interface-name (only the table makes either's answer,
 /// <c>IdentifiedName</c> or <c>OoNameResult</c>). A list of resolve paths was incomplete twice
 /// (design review rounds 1 and 2), so no list is the guarantee: the five rules of <see cref="NameTableOwnership"/> are
 /// properties of types and calls the semantic model sees, so a new table, lookup or comparison anywhere in the compiler is
@@ -46,8 +46,8 @@ public sealed class NameTableOwnershipDriftTests
     /// report-group reference as its context and keeps the diagnostic's site; <c>DataBinder.ReportPrintablePicture</c>, which the
     /// first measurement counted as a report lookup, resolves no name: its strings word the item in a diagnostic. The OO names' lane:
     /// 125 -> 123 -> 125. <c>MethodRoster.Find</c> and <c>OoInterfaceSymbol.FindOwnPrototype</c> take the roster key's own type (-2);
-    /// the four external-repository members moved into <c>SymbolTable.ClassNames</c> with their reason (-4 +4); and
-    /// <c>SymbolTable.ClassNames.Resolve</c> and <c>OoDataBinder.DescribeNamedReference</c> take the written word as its context and
+    /// the four external-repository members moved into <c>ObjectClassNames</c> with their reason (-4 +4); and
+    /// <c>ObjectClassNames.Resolve</c> and <c>OoDataBinder.DescribeNamedReference</c> take the written word as its context and
     /// keep the diagnostic's strings (+2). The comparisons: 86 -> 81, the five the tier now makes. The closing slice: 81 -> 91, ten sites the first measurement left in
     /// the baseline that resolve no written name: five words of the standard or the implementor (KEYWORD) and five externalized or
     /// compilation-variable names (EXTERNAL). Remainder slice 2: 125 -> 128. <c>DataBinder.ResolveClauseOperand</c>,
@@ -207,11 +207,9 @@ public sealed class NameTableOwnershipDriftTests
                 {
                     private readonly Dictionary<string, Item> _byName = new(CobolNames.Comparer);
                     private Item? Find(CobolName name) => _byName.GetValueOrDefault(name.Folded);
-                    private static CobolName Key(string word) => new(CobolNames.Fold(word));
                     private bool Equal(Item a, string b) => CobolNames.Same(a.Name, b) || a.Name == b;
-                    public Item? Identify(object written) => Find(Key(written.ToString()!)) ?? new SiblingNames().Find(Key("x")) ?? new SiblingNames()[Key("y")];
+                    public Item? Identify(object written) => Find(NameKeys.Key(written.ToString()!)) ?? new SiblingNames().Find(NameKeys.Key("x")) ?? new SiblingNames()[NameKeys.WordOf("y")];
                     public static bool Spells(Item item, string word) => CobolNames.Same(item.Name, word);
-                    public static CobolName WordOf(string word) => new(CobolNames.Fold(word));
 
                     public sealed class Declarations
                     {
@@ -228,6 +226,13 @@ public sealed class NameTableOwnershipDriftTests
                     private readonly Dictionary<string, Item> _items = new(CobolNames.Comparer);
                     internal Item? Find(CobolName name) => _items.GetValueOrDefault(name.Folded);
                     internal Item? this[CobolName name] => _items.GetValueOrDefault(name.Folded);
+                }
+
+                // The one maker of a key from text (rule (2)'s key half), and a key from what the parser wrote (admitted anywhere).
+                internal static class NameKeys
+                {
+                    internal static CobolName Key(string word) => new(CobolNames.Fold(word));
+                    internal static CobolName WordOf(object written) => Key(written.ToString()!);
                 }
             }
             namespace P.Binding
@@ -263,9 +268,12 @@ public sealed class NameTableOwnershipDriftTests
                     internal bool One(Item a, string w) => SymbolTable.Spells(a, w);
                     // Rule (2)'s call-site half: the sibling's internal lookup reached from outside the namespace with a key
                     // from WordOf, as an invocation, an indexer access and a method-group conversion.
-                    internal bool Reach(string w) => new SiblingNames().Find(SymbolTable.WordOf(w)) is not null;
-                    internal bool Index(string w) => new SiblingNames()[SymbolTable.WordOf(w)] is not null;
+                    internal bool Reach(object w) => new SiblingNames().Find(NameKeys.WordOf(w)) is not null;
+                    internal bool Index(object w) => new SiblingNames()[NameKeys.WordOf(w)] is not null;
                     internal System.Func<CobolName, Item?> Group() => new SiblingNames().Find;
+                    // Rule (2)'s key half: a key made from text outside the namespace, called and as a method group.
+                    internal bool Keyed(string w) => NameKeys.Key(w).Folded.Length > 0;
+                    internal System.Func<string, CobolName> KeyGroup() => NameKeys.Key;
                 }
             }
             """;
@@ -291,8 +299,10 @@ public sealed class NameTableOwnershipDriftTests
             "(3) P.Binding.Outside.ByWord(string)",
             "(3) P.Binding.Outside.ForTemp(string)",
             "(2) CALL Planted.cs P.Binding.Outside.Reach new SiblingNames().Find",
-            "(2) CALL Planted.cs P.Binding.Outside.Index new SiblingNames()[SymbolTable.WordOf(w)]",
+            "(2) CALL Planted.cs P.Binding.Outside.Index new SiblingNames()[NameKeys.WordOf(w)]",
             "(2) CALL Planted.cs P.Binding.Outside.Group new SiblingNames().Find",
+            "(2) KEY Planted.cs P.Binding.Outside.Keyed NameKeys.Key",
+            "(2) KEY Planted.cs P.Binding.Outside.KeyGroup NameKeys.Key",
             "(2) new(word)",
             "(2) n with { Folded = \"x\" }",
             "(2) default",

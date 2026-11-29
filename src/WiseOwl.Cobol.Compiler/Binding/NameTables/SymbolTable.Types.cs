@@ -46,10 +46,10 @@ public sealed partial class SymbolTable
     {
         var method = scope.Method;
         var table = method is null ? _ownTypeNames : MethodNamesOf(method).TypeNames;
-        if (!table.TryAdd(Key(name), template)) return false;
+        if (!table.TryAdd(NameKeys.Key(name), template)) return false;
         // The type declaration's entry is its type-name's (§2023:8.3.2.2 lists type-name as a word of its own): the data map lists it
         // where it is written, as the data description entry it is.
-        Enter(NameClass.TypeName, name, PositionOf(template.ReferenceSite.DeclaredAt), template);
+        Enter(NameClass.TypeName, name, NameKeys.PositionOf(template.ReferenceSite.DeclaredAt), template);
         if (method is null) _data.State.Forest.AddTypeDeclaration(template);
         else method.AddTypeDeclaration(template);
         return true;
@@ -76,7 +76,7 @@ public sealed partial class SymbolTable
             TypeNameCarried.RestrictedPointer => carrier.Pic?.RestrictedTypeName,
             _ => throw new ArgumentOutOfRangeException(nameof(which), which, "a type-name an entry carries"),
         }) is { } name
-            ? TypeDeclarationNamed(Key(name), _data.ScopeOf(carrier.Root))
+            ? TypeDeclarationNamed(NameKeys.Key(name), _data.ScopeOf(carrier.Root))
             : null;
 
     /// <summary>Whether <paramref name="template"/> is the type declaration its own element's table holds under its name (a
@@ -85,7 +85,7 @@ public sealed partial class SymbolTable
     {
         var method = _data.ScopeOf(template).Method;
         var table = method is null ? _ownTypeNames : _methodNames.GetValueOrDefault(method)?.TypeNames;
-        return table is not null && table.TryGetValue(Key(template.CobolName!), out var own) && ReferenceEquals(own, template);
+        return table is not null && table.TryGetValue(NameKeys.Key(template.CobolName!), out var own) && ReferenceEquals(own, template);
     }
 
     /// <summary>⛔ THE ONE TYPE-NAME LOOKUP, in the source element <paramref name="scope"/> names: a METHOD's own declaration first
@@ -125,7 +125,7 @@ public sealed partial class SymbolTable
             foreach (var member in DataItem.DescendantsOf(declaration))
                 if (member.CobolName is { } n)
                 {
-                    if (!index.TryGetValue(Key(n), out var list)) index[Key(n)] = list = [];
+                    if (!index.TryGetValue(NameKeys.Key(n), out var list)) index[NameKeys.Key(n)] = list = [];
                     list.Add(member);
                 }
         _lapsedTypeMembers = index;
@@ -167,7 +167,7 @@ public sealed partial class SymbolTable
         {
             if (!declaration.ReferencedByTypeClause) continue;
             foreach (var table in DataItem.DescendantsOf(declaration))
-                if (table.IndexNames.Exists(n => Key(n) == name)
+                if (table.IndexNames.Exists(n => NameKeys.Key(n) == name)
                     && !declared.Any(d => IsCopyOf(d.Table, table))
                     && new IndexDeclaration(name.Word, table, "") is var member && qualifies(member))
                     lapsed.Add(member);
@@ -190,7 +190,7 @@ public sealed partial class SymbolTable
         if (method is null && _lapsedTypeMembers is { } index)
             return index.TryGetValue(name, out var hits) ? hits : [];
         return TypeDeclarationsOf(method).Where(d => d.ReferencedByTypeClause)
-            .SelectMany(DataItem.DescendantsOf).Where(m => m.CobolName is { } n && Key(n) == name);
+            .SelectMany(DataItem.DescendantsOf).Where(m => m.CobolName is { } n && NameKeys.Key(n) == name);
     }
 
     /// <summary>The CONDITION-NAME arm of <see cref="WithLapsedTypeMembers"/>: §2023:8.4.2.2.1 SR4 is about "the name" of any
@@ -208,7 +208,7 @@ public sealed partial class SymbolTable
             foreach (var holder in DataItem.DescendantsOf(declaration).Prepend(declaration))
                 foreach (var member in holder.Own88s)
                 {
-                    if (Key(member.Name) != name || registered.Exists(c => IsCopyOf(c, member))) continue;
+                    if (NameKeys.Key(member.Name) != name || registered.Exists(c => IsCopyOf(c, member))) continue;
                     (merged ??= [.. registered]).Add(member);
                 }
         }

@@ -31,7 +31,7 @@ internal sealed record NameTableShape(
     IReadOnlyList<string> Opaque)
 {
     /// <summary>The types only the store makes: the name key and the answer of each recording point (an element's
-    /// <c>Identify</c> and the compilation group tier's <c>ClassNames.Lookup</c>), so a symbol reached from a written name has
+    /// <c>Identify</c> and the compilation group tier's <c>ObjectClassNames.Lookup</c>), so a symbol reached from a written name has
     /// come through one of them.</summary>
     public IReadOnlyList<string> MadeOnlyByTable { get; init; } = [CobolName];
 
@@ -68,8 +68,9 @@ internal sealed record NameFinding(int Rule, string Key, string Where, string Wh
 /// <c>out</c> parameter, a binder type (an invocation, an indexer access or a method-group conversion, wherever the member is
 /// declared), and no such member that is not private is declared outside it: the store's recording points are the only door
 /// from a written name to its symbol, whatever accessibility C# lets a table's lookup have (DESIGN-architecture-review section
-/// 8.3 (10), "the lookup half becomes a CALL-SITE rule"). Inside the namespace such a member is admitted. Nor is a
-/// <c>CobolName</c> made outside it (<see cref="CobolNameCreations"/>).</item>
+/// 8.3 (10), "the lookup half becomes a CALL-SITE rule"). Inside the namespace such a member is admitted. And the key half: no
+/// <c>CobolName</c> is made outside it (<see cref="CobolNameCreations"/>) and no member that takes a <c>string</c> and gives a
+/// <c>CobolName</c> (<c>NameKeys.Key</c>) is used there.</item>
 /// <item>No non-private member takes a <c>string</c> and returns a binder type, unless the committed classification names
 /// it with the reason its string is no COBOL name.</item>
 /// <item>Every non-private member of <c>SymbolTable.Declarations</c> answers a <c>DeclarationFact</c>, a <c>bool</c> or a
@@ -239,6 +240,18 @@ internal static class NameTableOwnership
                 && GivesSymbol(parameters, returns);
         }
 
+        /// <summary>The member takes a <c>string</c> (not as an <c>out</c>) and returns a <c>CobolName</c> (or a nullable one):
+        /// a maker of a name key from text, which only the store calls (rule (2)'s key half; <c>NameKeys.Key</c> is the one
+        /// such member).</summary>
+        public bool IsKeyMaker(ISymbol member)
+        {
+            (IReadOnlyList<IParameterSymbol> parameters, ITypeSymbol? returns) = Signature(member);
+            ITypeSymbol? key = returns is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
+                ? nullable.TypeArguments[0] : returns;
+            return CobolName is not null && SymbolEqualityComparer.Default.Equals(key, CobolName)
+                && parameters.Any(p => p.RefKind != RefKind.Out && p.Type.SpecialType == SpecialType.System_String);
+        }
+
         /// <summary>The answer, or an <c>out</c> parameter, holds a binder type.</summary>
         public bool GivesSymbol(IReadOnlyList<IParameterSymbol> parameters, ITypeSymbol? returns) =>
             (returns is not null && HoldsBinderType(returns)) || parameters.Any(p => p.RefKind == RefKind.Out && HoldsBinderType(p.Type));
@@ -382,9 +395,11 @@ internal static class NameTableOwnership
 
     /// <summary>Rule (2)'s call-site half: outside the store's namespace, every use of a lookup by name
     /// (<see cref="Context.IsNameLookup"/>) as an invocation, an indexer access or a method-group conversion, wherever the
-    /// member is declared. Outside code can hold a <c>CobolName</c> (<c>SymbolTable.WordOf</c> answers one), so a declaration
+    /// member is declared. Outside code can hold a <c>CobolName</c> (<c>NameKeys.WordOf</c> answers one), so a declaration
     /// rule alone would let it call a table's <c>internal</c> lookup past the recording funnel, and the cross-reference listing
-    /// would lose that reference with nothing red (kb/Work PB6476 decision 3).</summary>
+    /// would lose that reference with nothing red (kb/Work PB6476 decision 3). And the key half's call arm: every use there of a
+    /// member that takes a <c>string</c> and gives a <c>CobolName</c> (<see cref="Context.IsKeyMaker"/>, KEY), so a name key is
+    /// made from text only inside the store (kb/Work PB6291; a construction of one is <see cref="CobolNameCreations"/>'s).</summary>
     private static IEnumerable<NameFinding> LookupCalls(Context c)
     {
         if (c.CobolName is null)
@@ -404,18 +419,21 @@ internal static class NameTableOwnership
                     ElementAccessExpressionSyntax or ElementBindingExpressionSyntax => node,
                     _ => null,
                 };
-                if (use is null || model.GetSymbolInfo(node).Symbol is not { } member || member is not (IMethodSymbol or IPropertySymbol)
-                    || !c.IsNameLookup(member))
+                if (use is null || model.GetSymbolInfo(node).Symbol is not { } member || member is not (IMethodSymbol or IPropertySymbol))
+                    continue;
+                string? kind = c.IsNameLookup(member) ? "CALL" : c.IsKeyMaker(member) ? "KEY" : null;
+                if (kind is null)
                     continue;
                 ISymbol? enclosing = Outermost(model.GetEnclosingSymbol(node.SpanStart));
                 if (c.InsideStore(enclosing))
                     continue;
                 string owner = enclosing is null ? "" : $"{enclosing.ContainingType?.ToDisplayString() ?? ""}.{enclosing.Name}";
-                string baseKey = $"CALL {tree.FilePath} {owner} {Normalize(use.ToString())}";
+                string baseKey = $"{kind} {tree.FilePath} {owner} {Normalize(use.ToString())}";
                 int ordinal = seen[baseKey] = seen.GetValueOrDefault(baseKey) + 1;
                 string key = ordinal == 1 ? baseKey : $"{baseKey} #{ordinal}";
-                yield return new NameFinding(2, key, Where(node.GetLocation()),
-                    $"a use of the lookup by name {member.ToDisplayString()} outside the store: a written name reaches its symbol only through a recording point");
+                yield return new NameFinding(2, key, Where(node.GetLocation()), kind == "CALL"
+                    ? $"a use of the lookup by name {member.ToDisplayString()} outside the store: a written name reaches its symbol only through a recording point"
+                    : $"a use of {member.ToDisplayString()}, which makes a name key from a string, outside the store: only the store keys text (NameKeys.Key)");
             }
         }
     }

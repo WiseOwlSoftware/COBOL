@@ -17,8 +17,8 @@ public sealed partial class SymbolTable
     /// null when none does, which the header reports. The header is the reference itself, so its occurrence is recorded.</summary>
     internal DataItem? IdentifyHeaderOperand(IEnumerable<DataItem> linkageRoots, Core.DataReferenceContext written)
     {
-        var key = Key(written.GetText());
-        var item = linkageRoots.FirstOrDefault(r => r.CobolName is { } n && Key(n) == key);
+        var key = NameKeys.Key(written.GetText());
+        var item = linkageRoots.FirstOrDefault(r => r.CobolName is { } n && NameKeys.Key(n) == key);
         if (item is not null) RecordData(item, written, report: true);
         return item;
     }
@@ -26,7 +26,7 @@ public sealed partial class SymbolTable
     /// <summary>The names the ADDRESS OF operands <paramref name="targets"/> write (their data-names, qualifiers aside): the formals
     /// so named are AREA formals, never carrier-resident (<c>LinkageBinder.FormalIsCarrierResident</c>, kb/Work PB1019).</summary>
     internal static AddressedNames AddressedBy(IEnumerable<AddressTarget> targets) =>
-        new([.. targets.Select(t => Key(t.Written.Name))]);
+        new([.. targets.Select(t => NameKeys.Key(t.Written.Name))]);
 
     /// <summary>The data-names an element's ADDRESS OF operands write (<see cref="AddressedBy"/>).</summary>
     internal sealed class AddressedNames(HashSet<CobolName> names)
@@ -35,7 +35,7 @@ public sealed partial class SymbolTable
         public static readonly AddressedNames None = new([]);
 
         /// <summary>Does an ADDRESS OF operand write the data-name of <paramref name="item"/>?</summary>
-        public bool Names(DataItem item) => item.CobolName is { } n && names.Contains(Key(n));
+        public bool Names(DataItem item) => item.CobolName is { } n && names.Contains(NameKeys.Key(n));
     }
 
     /// <summary>The record among <paramref name="roots"/>, other than <paramref name="redefiner"/>, that its REDEFINES clause's
@@ -46,18 +46,18 @@ public sealed partial class SymbolTable
     internal static DataItem? RedefinedAmong(DataItem redefiner, IEnumerable<DataItem> roots)
     {
         if (redefiner.RedefinesTargetName is not { } target) return null;
-        var key = Key(target);
-        return roots.FirstOrDefault(o => !ReferenceEquals(o, redefiner) && o.CobolName is { } n && Key(n) == key);
+        var key = NameKeys.Key(target);
+        return roots.FirstOrDefault(o => !ReferenceEquals(o, redefiner) && o.CobolName is { } n && NameKeys.Key(n) == key);
     }
 
     /// <summary>Does a record among <paramref name="roots"/>, other than <paramref name="item"/>, redefine it (its REDEFINES clause's
     /// data-name-2 names <paramref name="item"/>)? Read while the header binds, as <see cref="RedefinedAmong"/> is.</summary>
     internal static bool IsRedefinedAmong(DataItem item, IEnumerable<DataItem> roots) =>
-        item.CobolName is { } name && roots.Any(r => !ReferenceEquals(r, item) && r.RedefinesTargetName is { } t && Key(t) == Key(name));
+        item.CobolName is { } name && roots.Any(r => !ReferenceEquals(r, item) && r.RedefinesTargetName is { } t && NameKeys.Key(t) == NameKeys.Key(name));
 
     /// <summary>Does the data-name of <paramref name="subject"/> require qualification for uniqueness among the object (or factory)
     /// data <paramref name="objectItems"/>? A PROPERTY clause may be specified only for an item whose name does not (§2023:13.18.42.3
     /// SR3): a declaration question of the class's own data.</summary>
     internal static bool NeedsQualificationAmong(DataItem subject, IEnumerable<DataItem> objectItems) =>
-        subject.CobolName is { } name && objectItems.Count(i => i.CobolName is { } n && Key(n) == Key(name)) > 1;
+        subject.CobolName is { } name && objectItems.Count(i => i.CobolName is { } n && NameKeys.Key(n) == NameKeys.Key(name)) > 1;
 }

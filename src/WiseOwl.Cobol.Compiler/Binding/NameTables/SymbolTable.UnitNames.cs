@@ -8,7 +8,7 @@ public sealed partial class SymbolTable
 {
     /// <summary>
     /// The FUNCTION-ID units of the compilation group by their user-function-name, THE COMPILATION GROUP'S TIER of the table beside
-    /// its OO half, <see cref="ClassNames"/> (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 5"; kb/Work
+    /// its OO half, <see cref="ObjectClassNames"/> (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 5"; kb/Work
     /// PB5932). A function definition or prototype is a source unit of the group, and a REPOSITORY <c>FUNCTION word</c> entry of any
     /// source element that follows it names it by its WORD (§2023:8.4.6.7), so the words are the group's, not one element's. A
     /// program unit's own entry is <see cref="DeclareProgram"/>'s; the group's program units are searched by their EXTERNALIZED
@@ -29,7 +29,7 @@ public sealed partial class SymbolTable
             foreach (var u in units)
                 if (u.IsFunction)
                 {
-                    var key = Key(u.Name);
+                    var key = NameKeys.Key(u.Name);
                     if (!_functions.TryGetValue(key, out var list)) _functions[key] = list = [];
                     list.Add(u);
                 }
@@ -41,7 +41,7 @@ public sealed partial class SymbolTable
         /// it; the provider reads it in §2023:12.3.8.4 GR11's own order (a) then b)) and never compares a unit's word itself
         /// (kb/Work PB5932, listing step 6b-r5 review round 1).</summary>
         internal IReadOnlyList<BoundUnit> FunctionsNamed(string word) =>
-            _functions.TryGetValue(Key(word), out var list) ? list : [];
+            _functions.TryGetValue(NameKeys.Key(word), out var list) ? list : [];
 
         /// <summary>The first function unit, in source order, of <paramref name="unit"/>'s own kind (a definition for a definition, a
         /// prototype for a prototype) whose user-function-name is <paramref name="unit"/>'s, when that is an EARLIER unit than
@@ -49,7 +49,7 @@ public sealed partial class SymbolTable
         /// legislates for, so the kinds are never compared with each other.</summary>
         internal BoundUnit? EarlierOfSameWord(BoundUnit unit)
         {
-            foreach (var u in _functions[Key(unit.Name)])
+            foreach (var u in _functions[NameKeys.Key(unit.Name)])
                 if (u.IsPrototype == unit.IsPrototype)
                     return ReferenceEquals(u, unit) ? null : u;
             return null;

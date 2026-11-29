@@ -29,7 +29,7 @@ public sealed partial class SymbolTable
     /// division binds (<c>DataBinder.DeclareDataEntryRuns</c>). An entry declared twice (a scope declared twice) adds nothing.</summary>
     internal void DeclareDataEntry(string name, DataEntryPlace place)
     {
-        var key = Key(name);
+        var key = NameKeys.Key(name);
         if (!_dataEntries.TryGetValue(key, out var places)) _dataEntries[key] = places = [];
         foreach (var declared in places)
             if (ReferenceEquals(declared.Entry, place.Entry)) return;
@@ -39,5 +39,5 @@ public sealed partial class SymbolTable
     /// <summary>Where each data description entry that declares <paramref name="word"/> as a data-name stands, in declaration order
     /// (the binder knows which have bound). Empty when no entry declares it.</summary>
     internal IReadOnlyList<DataEntryPlace> DataEntriesDeclaring(string word) =>
-        _dataEntries.TryGetValue(Key(word), out var places) ? places : [];
+        _dataEntries.TryGetValue(NameKeys.Key(word), out var places) ? places : [];
 }

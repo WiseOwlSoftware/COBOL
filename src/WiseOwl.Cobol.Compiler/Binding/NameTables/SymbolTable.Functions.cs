@@ -42,9 +42,9 @@ public sealed partial class SymbolTable
     /// registers no specifier, so a reference resolves to no prototype and is that refusal's cascade (kb/Work PB4773, PB4822).</summary>
     internal void DeclareFunctionSpecifier(ParserRuleContext word, FunctionSpecifier? specifier)
     {
-        var key = Key(word.GetText());
+        var key = NameKeys.Key(word.GetText());
         // The specifier's word is the declaration, refused literal or not (its entry, at the word, is what each reference answers).
-        var id = Enter(NameClass.FunctionPrototype, word.GetText(), PositionOf(word.Start), word);
+        var id = Enter(NameClass.FunctionPrototype, word.GetText(), NameKeys.PositionOf(word.Start), word);
         _functionWords.TryAdd(key, id);
         if (specifier is not null) _functionSpecifiers[key] = specifier;
         else _refusedFunctionSpecifiers.Add(key);
@@ -83,10 +83,10 @@ public sealed partial class SymbolTable
     {
         var map = new Dictionary<CobolName, UserFunctionSignature>();
         foreach (var answer in repository.Group.FunctionsVisibleAt(position))
-            map.TryAdd(Key(answer.Signature.Name), answer.Signature);
+            map.TryAdd(NameKeys.Key(answer.Signature.Name), answer.Signature);
         // §2023:8.4.6.6's no-specifier leg: the containing function definition, i.e. the element's own when it is one.
         var selves = BinderDriver.ContainingDefinitions(unit).Where(u => u.IsFunction).ToList();
-        var selfKeys = selves.Select(u => Key(u.Name)).ToHashSet();
+        var selfKeys = selves.Select(u => NameKeys.Key(u.Name)).ToHashSet();
         foreach (var (key, specifier) in _functionSpecifiers)
         {
             // §2023:12.3.8.3 SR11: "If the specified function-prototype-name-1 is the name of the function definition in which this
@@ -115,7 +115,7 @@ public sealed partial class SymbolTable
         foreach (var u in selves)
         {
             var signature = binders.SignatureOf(u);
-            map[Key(u.Name)] = new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
+            map[NameKeys.Key(u.Name)] = new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
                 DefinitionCompiledHere: true);   // §2023:8.4.6.6: the element's own definition
         }
         _userFunctions = map;
@@ -145,7 +145,7 @@ public sealed partial class SymbolTable
     /// made of the token (<see cref="FunctionWord.Name"/>; kb/Work PB1372: resolved once, from the token, never from its text a second
     /// time), or of the text for a word inside a token.</summary>
     private CobolName FunctionKey(WrittenWord written) =>
-        Key((written.Start == 0 && written.Length == written.Token.Text.Length
+        NameKeys.Key((written.Start == 0 && written.Length == written.Token.Text.Length
             ? FunctionWord.OfToken(written.Token, _data.CobolWords)
             : FunctionWord.OfWrittenWord(written.Text, _data.CobolWords)).Name);
 
@@ -154,7 +154,7 @@ public sealed partial class SymbolTable
     /// element's table does not hold.</summary>
     internal RestrictedPrototype? RestrictedFunctionPrototypeOf(DataItem pointer) =>
         pointer.Pic is { Category: PicCategory.FunctionPointer, RestrictedPrototypeName: { } name }
-        && _userFunctions.GetValueOrDefault(Key(name)) is { } function
+        && _userFunctions.GetValueOrDefault(NameKeys.Key(name)) is { } function
             ? RestrictedPrototype.Of(function)
             : null;
 
@@ -165,7 +165,7 @@ public sealed partial class SymbolTable
     /// answers whether or not the word is still declared here, as the activation always asked.</summary>
     internal FunctionPrototypeReference? FunctionPrototypeOf(DataItem pointer) =>
         pointer.Pic?.RestrictedPrototypeName is { } name
-            ? new FunctionPrototypeReference(name, _userFunctions.GetValueOrDefault(Key(name)), _refusedFunctionSpecifiers.Contains(Key(name)))
+            ? new FunctionPrototypeReference(name, _userFunctions.GetValueOrDefault(NameKeys.Key(name)), _refusedFunctionSpecifiers.Contains(NameKeys.Key(name)))
             : null;
 
     /// <summary>The signature of the function-prototype a restricted function-pointer <paramref name="pointer"/> names in its USAGE TO
@@ -180,11 +180,11 @@ public sealed partial class SymbolTable
     /// <summary>Whether <paramref name="word"/> is a function-prototype-name in this element's scope (§2023:8.4.6.6), for the readers
     /// that classify a word no token carries (a SUBSCRIPT-mode capture, <c>SubscriptBinder</c>) or that screen a declaration
     /// (<c>PtrBindBasedAndAddressablesPass</c>'s ADDRESS OF FUNCTION screen). A written function-prototype-name is <c>Identify</c>d.</summary>
-    internal bool DeclaresFunctionPrototype(string word) => DeclaresFunction(Key(word));
+    internal bool DeclaresFunctionPrototype(string word) => DeclaresFunction(NameKeys.Key(word));
 
     /// <summary>Whether the table holds a function of the group under <paramref name="word"/> that the element did not declare: the
     /// hint a refused <c>FUNCTION word</c> adds ("the compilation group defines FUNCTION-ID ..., declare it", §2023:12.3.8.4 GR12).</summary>
-    internal bool GroupDefinesFunction(string word) => _userFunctions.ContainsKey(Key(word));
+    internal bool GroupDefinesFunction(string word) => _userFunctions.ContainsKey(NameKeys.Key(word));
 
     /// <summary>Whether a reference to <paramref name="reference"/> is the cascade of a FUNCTION specifier whose <c>AS literal-5</c> was
     /// refused (§2023:12.3.8.3 SR2) and reported where it is written (kb/Work PB4822, PB4936): then the reference adds no diagnostic and

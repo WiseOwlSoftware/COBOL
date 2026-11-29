@@ -17,14 +17,14 @@ public sealed partial class SymbolTable
     /// <summary>Declare the PROPERTY specifier of <paramref name="word"/>, known to the declared classes as
     /// <paramref name="knownAs"/>. The word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused, and a later
     /// specifier of the same word replaces an earlier one.</summary>
-    internal void DeclarePropertySpecifier(string word, string knownAs) => _propertySpecifiers[Key(word)] = knownAs;
+    internal void DeclarePropertySpecifier(string word, string knownAs) => _propertySpecifiers[NameKeys.Key(word)] = knownAs;
 
     /// <summary>Whether a PROPERTY specifier in scope declares <paramref name="name"/> (§2023:8.4.3.9.3 SR1).</summary>
-    internal bool DeclaresPropertySpecifier(string name) => _propertySpecifiers.ContainsKey(Key(name));
+    internal bool DeclaresPropertySpecifier(string name) => _propertySpecifiers.ContainsKey(NameKeys.Key(name));
 
     /// <summary>The name the declared classes know the property <paramref name="name"/> by: its specifier's literal-4, else the
     /// name as written (also when no specifier declares it, whose reference SR1 refuses).</summary>
-    internal string PropertyKnownAs(string name) => _propertySpecifiers.GetValueOrDefault(Key(name)) ?? name;
+    internal string PropertyKnownAs(string name) => _propertySpecifiers.GetValueOrDefault(NameKeys.Key(name)) ?? name;
 
     /// <summary>The container's PROPERTY specifiers, each one this unit does not specify itself (§2023:12.3.4 GR1).</summary>
     private void InheritPropertySpecifiers(SymbolTable container)

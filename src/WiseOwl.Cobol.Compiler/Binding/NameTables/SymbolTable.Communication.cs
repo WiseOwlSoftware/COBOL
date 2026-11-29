@@ -16,9 +16,9 @@ public sealed partial class SymbolTable
     internal void Declare(CommunicationDescription description)
     {
         // The entry stands where the data map places the CD: the start of its entry, which its record area's description carries.
-        Enter(NameClass.CommunicationDescription, description.Name, PositionOf(description.Area.DeclaredAt), description);
+        Enter(NameClass.CommunicationDescription, description.Name, NameKeys.PositionOf(description.Area.DeclaredAt), description);
         _data.State.Communication.Declare(description);
-        _cds.TryAdd(Key(description.Name), description);
+        _cds.TryAdd(NameKeys.Key(description.Name), description);
     }
 
     /// <summary>Does another field of one CD entry already carry the data-name <paramref name="name"/> that a clause or a series
@@ -27,13 +27,13 @@ public sealed partial class SymbolTable
     /// names <paramref name="fieldNames"/> its entry gave so far.</summary>
     internal static bool CdEntryNamesElsewhere(IReadOnlyDictionary<CommunicationField, string> fieldNames, CommunicationField field, string name)
     {
-        var key = Key(name);
-        return fieldNames.Any(n => n.Key != field && Key(n.Value) == key);
+        var key = NameKeys.Key(name);
+        return fieldNames.Any(n => n.Key != field && NameKeys.Key(n.Value) == key);
     }
 
     /// <summary>Whether <paramref name="qualifier"/>, written as the outermost qualifier of a data reference, is a cd-name
     /// (ISO/IEC 1989:2002 8.4.1.1.1's file-cd-report-qualifier), and if so whether its communication description describes
     /// the record <paramref name="root"/>; null when the word is no cd-name.</summary>
     internal bool? CdQualifies(string qualifier, DataItem root) =>
-        _cds.TryGetValue(Key(qualifier), out var cd) ? cd.Describes(root) : null;
+        _cds.TryGetValue(NameKeys.Key(qualifier), out var cd) ? cd.Describes(root) : null;
 }

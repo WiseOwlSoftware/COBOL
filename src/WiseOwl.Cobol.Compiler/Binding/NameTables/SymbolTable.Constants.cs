@@ -87,7 +87,7 @@ public sealed partial class SymbolTable
     /// (kb/Work PB3164, PB3192, PB2402, PB5932). Every method tier of a lookup asks it before it falls through to the object's
     /// names (<c>GlobalNameClassDriftTests</c>).</summary>
     internal bool MethodDeclaresWord(OoMethodDataScope method, string word) =>
-        Key(word) is var key
+        NameKeys.Key(word) is var key
         && ((_methodNames.TryGetValue(method, out var tables) && tables.Declares(key))
             || (_methodConstants.TryGetValue(method, out var names) && (names.Declared.ContainsKey(key) || names.OtherWords.Contains(key))));
 
@@ -140,7 +140,7 @@ public sealed partial class SymbolTable
 
     /// <summary>Does <paramref name="name"/> name a constant entry of the element it is read in: bound, still to bind, or
     /// refused?</summary>
-    internal bool IsDeclaredConstant(string name) => IsDeclaredConstant(Key(name));
+    internal bool IsDeclaredConstant(string name) => IsDeclaredConstant(NameKeys.Key(name));
 
     private bool IsDeclaredConstant(CobolName key) => ConstantNamesFor(key)?.Declared.ContainsKey(key) == true;
 
@@ -149,14 +149,14 @@ public sealed partial class SymbolTable
     /// inheritance)? A PURE question: unlike the constant arm of <see cref="Identify"/> it binds nothing. The reporter of an
     /// unidentified reference asks it so a constant-name is never told it "is not defined".</summary>
     internal bool IsConstantName(string name) =>
-        Key(name) is var key && ConstantNamesFor(key) is { } names
+        NameKeys.Key(name) is var key && ConstantNamesFor(key) is { } names
         && (names.Declared.ContainsKey(key) || BoundConstantOf(names, key) is not null);
 
     /// <summary>Is <paramref name="name"/> a constant-name whose every entry FINISHED with no value (refused, and reported at the
     /// entry: a cycle, a bad operand)? A PURE question, like <see cref="IsConstantName"/>: a reference to it is the consequence of
     /// that one fault, so its reader reports nothing more (kb/Work PB1906).</summary>
     internal bool IsRefusedConstantName(string name) =>
-        Key(name) is var key && ConstantNamesFor(key) is { } names && !names.Bound.ContainsKey(key)
+        NameKeys.Key(name) is var key && ConstantNamesFor(key) is { } names && !names.Bound.ContainsKey(key)
         && names.Declared.TryGetValue(key, out var declared)
         && declared.TrueForAll(static d => d.State == ConstantBindState.Finished);
 
@@ -164,11 +164,11 @@ public sealed partial class SymbolTable
     /// (a cycle, a bad operand), so a reader recovers without a second "not a constant-name" error. It binds the entry on demand, as
     /// a reference would, so it takes the written word like <see cref="Identify(Antlr4.Runtime.ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>
     /// (kb/Work PB5932's dated file <c>2026-11-19-review-leads-slices-2-and-3</c>): only a single word is a name.</summary>
-    internal bool IsFailedConstant(Antlr4.Runtime.ParserRuleContext written) => WordOf(written) is { } key && IsFailedConstant(key);
+    internal bool IsFailedConstant(Antlr4.Runtime.ParserRuleContext written) => NameKeys.WordOf(written) is { } key && IsFailedConstant(key);
 
     /// <summary><see cref="IsFailedConstant(Antlr4.Runtime.ParserRuleContext)"/> for a word inside a token (a PICTURE repetition's
     /// constant-name, §2023:13.10.3 SR2).</summary>
-    internal bool IsFailedConstant(WrittenWord written) => IsFailedConstant(Key(written.Text));
+    internal bool IsFailedConstant(WrittenWord written) => IsFailedConstant(NameKeys.Key(written.Text));
 
     private bool IsFailedConstant(CobolName key) => IsDeclaredConstant(key) && ConstantNamed(key) is null;
 
@@ -177,13 +177,13 @@ public sealed partial class SymbolTable
     /// code-name, an external-locale-name, a literal phrase's word) asks before taking that meaning. It binds the entry on demand,
     /// so it takes the written word as a reference does.</summary>
     internal bool NamesConstant(Antlr4.Runtime.ParserRuleContext written) =>
-        WordOf(written) is { } key && (IsDeclaredConstant(key) || ConstantNamed(key) is not null);
+        NameKeys.WordOf(written) is { } key && (IsDeclaredConstant(key) || ConstantNamed(key) is not null);
 
     /// <summary>The containment distance of the container whose GLOBAL constant <paramref name="name"/> names here (1 = the
     /// direct container), 0 when the name is not an inherited constant: this element's own declaration hides it (ISO
     /// §2023:8.4.6.2.1 GR3; kb/Work PB4432: the depth <see cref="NearestInNameSet"/> ranks it at).</summary>
     internal int InheritedConstantDepthOf(string name) =>
-        Key(name) is var key && !_ownConstants.Declared.ContainsKey(key) && _inheritedConstants.TryGetValue(key, out var inherited)
+        NameKeys.Key(name) is var key && !_ownConstants.Declared.ContainsKey(key) && _inheritedConstants.TryGetValue(key, out var inherited)
             ? inherited.Depth : 0;
 
     /// <summary>Whether a constant, bound or still to bind, is visible here (this unit's own, an inherited one, or the method's
@@ -196,7 +196,7 @@ public sealed partial class SymbolTable
     /// and the caller recovers silently. Only one word is a name (<see cref="WordOf"/>).</summary>
     internal bool ClosesConstantCycle(Antlr4.Runtime.ParserRuleContext written)
     {
-        if (WordOf(written) is not { } key) return false;
+        if (NameKeys.WordOf(written) is not { } key) return false;
         if (ConstantNamesFor(key)?.Declared.TryGetValue(key, out var declared) != true
             || declared!.FirstOrDefault(static d => d.State == ConstantBindState.Evaluating) is not { } reentered)
             return false;
@@ -210,17 +210,17 @@ public sealed partial class SymbolTable
     /// (§2023:8.4.6; kb/Work PB1009), whether or not its own bind succeeds.</summary>
     internal void Declare(DeclaredConstant constant, bool named)
     {
-        Enter(NameClass.Constant, constant.Name, PositionOf(constant.Level.Start), constant);
+        Enter(NameClass.Constant, constant.Name, NameKeys.PositionOf(constant.Level.Start), constant);
         if (!named) return;
         var names = ConstantNamesOf(constant.Method);
-        var key = Key(constant.Name);
+        var key = NameKeys.Key(constant.Name);
         if (!names.Declared.TryGetValue(key, out var list)) names.Declared[key] = list = [];
         list.Add(constant);
     }
 
     /// <summary>Declares a word the data division of <paramref name="method"/> defines as something other than a constant-name
     /// (§2023:11.7.4 GR5; kb/Work PB3164): it hides the containing definition's word of the spelling inside the method.</summary>
-    internal void DeclareMethodWord(OoMethodDataScope method, string word) => MethodConstantsOf(method).OtherWords.Add(Key(word));
+    internal void DeclareMethodWord(OoMethodDataScope method, string word) => MethodConstantsOf(method).OtherWords.Add(NameKeys.Key(word));
 
     /// <summary>A bound constant entry's value joins its element's table under its constant-name, unless the element has
     /// already bound an entry of that name: §2023:13.10.3 SR9's duplicate, which this answers (the earlier definition) so the
@@ -230,7 +230,7 @@ public sealed partial class SymbolTable
     {
         _entries.Answer(def, _entries.IdOf(constant));
         var names = ConstantNamesOf(constant.Method);
-        var key = Key(constant.Name);
+        var key = NameKeys.Key(constant.Name);
         if (names.Bound.TryGetValue(key, out var prior)) return prior;
         names.Bound[key] = def;
         return null;

@@ -157,45 +157,45 @@ public sealed partial class SymbolTable
     private NameDeclaration<T> EnterConfiguration<T>(NameClass @class, Antlr4.Runtime.IToken word, T value) where T : notnull
     {
         var declared = new NameDeclaration<T>(value);
-        Enter(@class, word.Text, PositionOf(word), declared);
+        Enter(@class, word.Text, NameKeys.PositionOf(word), declared);
         return declared;
     }
 
     /// <summary>Declares a switch-status condition-name; the first declaration of a spelling stands.</summary>
     internal void DeclareSwitchCondition(Antlr4.Runtime.IToken word, string implementorName, bool isOn) =>
-        _switchConditions.TryAdd(Key(word.Text), EnterConfiguration(NameClass.SwitchCondition, word, new SwitchStatusName(implementorName, isOn)));
+        _switchConditions.TryAdd(NameKeys.Key(word.Text), EnterConfiguration(NameClass.SwitchCondition, word, new SwitchStatusName(implementorName, isOn)));
 
     /// <summary>Declares a class-name; the first declaration of a spelling stands.</summary>
     internal void Declare(Antlr4.Runtime.IToken classWord, UserClassDef members) =>
-        _userClasses.TryAdd(Key(classWord.Text), EnterConfiguration(NameClass.ClassName, classWord, members));
+        _userClasses.TryAdd(NameKeys.Key(classWord.Text), EnterConfiguration(NameClass.ClassName, classWord, members));
 
     /// <summary>Declares an alphanumeric alphabet-name; the first declaration of a spelling stands.</summary>
     internal void Declare(Antlr4.Runtime.IToken alphabetWord, AlphabetDef alphabet) =>
-        _alphabets.TryAdd(Key(alphabetWord.Text), EnterConfiguration(NameClass.Alphabet, alphabetWord, alphabet));
+        _alphabets.TryAdd(NameKeys.Key(alphabetWord.Text), EnterConfiguration(NameClass.Alphabet, alphabetWord, alphabet));
 
     /// <summary>Declares a national alphabet-name; the first declaration of a spelling stands.</summary>
     internal void Declare(Antlr4.Runtime.IToken alphabetWord, NationalAlphabetDef alphabet) =>
-        _nationalAlphabets.TryAdd(Key(alphabetWord.Text), EnterConfiguration(NameClass.NationalAlphabet, alphabetWord, alphabet));
+        _nationalAlphabets.TryAdd(NameKeys.Key(alphabetWord.Text), EnterConfiguration(NameClass.NationalAlphabet, alphabetWord, alphabet));
 
     /// <summary>Declares a symbolic-character; false (the first declaration kept) when the spelling is already declared.</summary>
     internal bool DeclareSymbolicCharacter(Antlr4.Runtime.IToken word, string value, bool national) =>
-        _symbolicCharacters.TryAdd(Key(word.Text), EnterConfiguration(NameClass.SymbolicCharacter, word, new SymbolicCharacterName(value, national)));
+        _symbolicCharacters.TryAdd(NameKeys.Key(word.Text), EnterConfiguration(NameClass.SymbolicCharacter, word, new SymbolicCharacterName(value, national)));
 
     /// <summary>Declares an ordering-name, replacing an inherited one of the spelling.</summary>
     internal void DeclareOrderingName(Antlr4.Runtime.IToken word, string literal9) =>
-        _orderTables.Set(Key(word.Text), EnterConfiguration(NameClass.OrderingName, word, literal9));
+        _orderTables.Set(NameKeys.Key(word.Text), EnterConfiguration(NameClass.OrderingName, word, literal9));
 
     /// <summary>Declares a dynamic-length-structure-name, replacing an INHERITED structure of the spelling (§2023:8.4.6.1).</summary>
     internal void Declare(Antlr4.Runtime.IToken word, DynamicLengthStructure structure) =>
-        _dynamicLengthStructures.Set(Key(structure.Name), EnterConfiguration(NameClass.DynamicLengthStructure, word, structure));
+        _dynamicLengthStructures.Set(NameKeys.Key(structure.Name), EnterConfiguration(NameClass.DynamicLengthStructure, word, structure));
 
     /// <summary>Declares a locale-name; the first declaration of a spelling stands.</summary>
     internal void Declare(Antlr4.Runtime.IToken word, LocaleSymbol locale) =>
-        _locales.TryAdd(Key(locale.Name), EnterConfiguration(NameClass.Locale, word, locale));
+        _locales.TryAdd(NameKeys.Key(locale.Name), EnterConfiguration(NameClass.Locale, word, locale));
 
     /// <summary>Declares a mnemonic-name and the implementor-name row it stands for; the first declaration of a spelling stands.</summary>
     internal void DeclareMnemonic(Antlr4.Runtime.IToken word, ImplementorName row) =>
-        _mnemonics.TryAdd(Key(word.Text), EnterConfiguration(NameClass.Mnemonic, word, row));
+        _mnemonics.TryAdd(NameKeys.Key(word.Text), EnterConfiguration(NameClass.Mnemonic, word, row));
 
     /// <summary>Takes the containing element's configuration-section names (§2023:12.3.4 GR1: "The entries explicitly or
     /// implicitly specified in the configuration section of a source unit that contains other source units apply to each directly
@@ -224,22 +224,22 @@ public sealed partial class SymbolTable
     /// Records nothing: the question a disambiguation or a declaration asks, never a reference's resolution.</summary>
     internal bool DeclaresConfigurationName(NameClass @class, string name) => @class switch
     {
-        NameClass.Mnemonic => MnemonicNamed(Key(name)) is not null,
-        _ => ConfigurationNamed(Key(name), @class).Answer.Symbol is not null,
+        NameClass.Mnemonic => MnemonicNamed(NameKeys.Key(name)) is not null,
+        _ => ConfigurationNamed(NameKeys.Key(name), @class).Answer.Symbol is not null,
     };
 
     /// <summary>Is <paramref name="name"/> an alphabet-name of either class?</summary>
     internal bool IsAlphabetName(string name) =>
-        _alphabets.Declares(Key(name)) || _nationalAlphabets.Declares(Key(name));
+        _alphabets.Declares(NameKeys.Key(name)) || _nationalAlphabets.Declares(NameKeys.Key(name));
 
     /// <summary>Is <paramref name="name"/> an alphabet "associated with a locale" (§2023:8.8.4.4.3 SR2), of either class? Such an
     /// alphabet defines a collating sequence only (§2023:12.3.7.4 GR7, Table 6).</summary>
     internal bool IsLocaleAlphabet(string name) =>
-        _alphabets.Of(Key(name)) is { Locale: not null } || _nationalAlphabets.Of(Key(name)) is { Locale: not null };
+        _alphabets.Of(NameKeys.Key(name)) is { Locale: not null } || _nationalAlphabets.Of(NameKeys.Key(name)) is { Locale: not null };
 
     /// <summary>The containment tier of the switch-status condition-name <paramref name="name"/> (§2023:8.4.6.2.1 GR3): -1 when it
     /// is not declared, 0 when this element declares it, n when only the n-th containing element did.</summary>
-    internal int SwitchConditionDepth(string name) => _switchConditions.ContainmentDepth(Key(name));
+    internal int SwitchConditionDepth(string name) => _switchConditions.ContainmentDepth(NameKeys.Key(name));
 
     /// <summary>How many ordering-names are declared here, inherited ones included, and their spellings in declaration order.</summary>
     internal (int Count, IEnumerable<string> Names) OrderingNames => (_orderTables.Count, _orderTables.Names);
@@ -260,17 +260,17 @@ public sealed partial class SymbolTable
     private readonly HashSet<CobolName> _hiddenSymbolics = [];
 
     /// <summary>Announces the symbolic-character names the SPECIAL-NAMES paragraph being bound declares (<see cref="_symbolicCharactersAhead"/>).</summary>
-    internal void DeclareSymbolicCharactersAhead(IEnumerable<string> names) => _symbolicCharactersAhead = [.. names.Select(Key)];
+    internal void DeclareSymbolicCharactersAhead(IEnumerable<string> names) => _symbolicCharactersAhead = [.. names.Select(NameKeys.Key)];
 
     /// <summary>Is <paramref name="word"/> a symbolic-character of this SPECIAL-NAMES paragraph (declared ahead) or of the table?</summary>
     internal bool IsSymbolicCharacterName(string word) =>
-        _symbolicCharactersAhead.Contains(Key(word)) || _symbolicCharacters.Declares(Key(word));
+        _symbolicCharactersAhead.Contains(NameKeys.Key(word)) || _symbolicCharacters.Declares(NameKeys.Key(word));
 
     /// <summary>The inherited symbolic-characters with their containment distances, the tier a nearer declaration hides them at.</summary>
     internal IEnumerable<KeyValuePair<string, int>> InheritedSymbolicDepths => _symbolicCharacters.InheritedDepths;
 
     /// <summary>Does a nearer declaration hide the inherited symbolic-character <paramref name="word"/>?</summary>
-    internal bool HidesSymbolic(string word) => _hiddenSymbolics.Contains(Key(word));
+    internal bool HidesSymbolic(string word) => _hiddenSymbolics.Contains(NameKeys.Key(word));
 
     /// <summary>Hides each inherited symbolic-character that a declaration in a source element NEARER than its container hides
     /// (<paramref name="declaredNearerThan"/>: the name and the container's distance; §2023:8.4.6.2.1 GR3a). <see cref="InheritStep"/>
@@ -279,6 +279,6 @@ public sealed partial class SymbolTable
     {
         foreach (var (name, depth) in _symbolicCharacters.InheritedDepths)
             if (declaredNearerThan(name, depth))
-                _hiddenSymbolics.Add(Key(name));
+                _hiddenSymbolics.Add(NameKeys.Key(name));
     }
 }

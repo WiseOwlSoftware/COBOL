@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// admitted. Only the table makes one (<c>NameTableOwnershipDriftTests</c> refuses one made anywhere else), so a symbol
 /// reached from a written name has come through a recording point: <see cref="SymbolTable.Identify(ParserRuleContext, NameClass,
 /// bool, NameReach, ProcedureSite?, ReportSite)"/>, or, for an object-class-name or interface-name, the compilation group tier's
-/// <see cref="SymbolTable.ClassNames.Lookup"/>, whose answer is a <see cref="Compiler.Oo.OoNameResult"/>
+/// <see cref="ObjectClassNames.Lookup"/>, whose answer is a <see cref="Compiler.Oo.OoNameResult"/>
 /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1).
 /// It carries the ENTRY the name's declaration made (<see cref="Id"/>, section 6.7.1 "Step 6b, the entry ids"), so listing step 7b
 /// joins the occurrence it records to its entry by id, never by the answer. An answer with no entry cannot be made: the
@@ -147,7 +147,7 @@ public sealed partial class SymbolTable
 {
     /// <summary>
     /// THE lookup from a written name to a symbol of an element's tables (docs/rearchitecture/DESIGN-listing.md section 6.7.1; an
-    /// object-class-name or interface-name is the compilation group's, identified by its twin <see cref="ClassNames.Lookup"/>):
+    /// object-class-name or interface-name is the compilation group's, identified by its twin <see cref="ObjectClassNames.Lookup"/>):
     /// <paramref name="written"/>
     /// is the name as the parser read it, <paramref name="wanted"/> the class its position admits. Null when the name denotes
     /// no symbol of that class here. <paramref name="report"/> says whether this is the reference itself (true) or a probe
@@ -182,7 +182,7 @@ public sealed partial class SymbolTable
             answer = written.Start is { } only && written.Stop is { } last && only.TokenIndex == last.TokenIndex
                 ? FunctionPrototypeNamed(FunctionKey(WrittenWord.Of(only)))
                 : default;
-        else if (WordOf(written) is not { } key)
+        else if (NameKeys.WordOf(written) is not { } key)
             answer = default;
         else if (IsConfigurationClass(wanted))
         {
@@ -222,7 +222,7 @@ public sealed partial class SymbolTable
             throw new ArgumentOutOfRangeException(nameof(wanted), wanted, "a report-section name is written in a context: identify it");
         var (symbol, id) = wanted == NameClass.FunctionPrototype
             ? FunctionPrototypeNamed(FunctionKey(written))
-            : SymbolNamed(Key(written.Text), wanted, reach);
+            : SymbolNamed(NameKeys.Key(written.Text), wanted, reach);
         if (symbol is null) return null;
         Record(OneEntry(symbol, id), written, report);
         return new IdentifiedName(wanted, symbol, id);
@@ -260,14 +260,4 @@ public sealed partial class SymbolTable
 
     /// <summary>A symbol that is its declaration's own object, with the entry the declaration made.</summary>
     private (object? Symbol, SymbolId Id) Entered(object? symbol) => symbol is null ? default : (symbol, _entries.IdOf(symbol));
-
-    /// <summary>The name key of a written word: the table's one maker of a <see cref="CobolName"/>.</summary>
-    private static CobolName Key(string word) => new(word);
-
-    /// <summary>The key of a context that is exactly one token, or null for a context of several (or none): only a single
-    /// word is a name. Internal for a pass that reads the parse tree before any element's table exists and keys its own
-    /// facts by the written word (<c>VersionConformancePass</c>'s level-01 records): the key is the table's type, so the
-    /// comparison is the table's one equality, never a comparer beside it.</summary>
-    internal static CobolName? WordOf(ParserRuleContext written) =>
-        written.Start is { } first && written.Stop is { } last && first.TokenIndex == last.TokenIndex ? Key(first.Text) : null;
 }

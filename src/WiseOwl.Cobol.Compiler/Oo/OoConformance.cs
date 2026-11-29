@@ -336,7 +336,7 @@ public static class OoConformance
         OoMethodSymbol m2, string interface2)
     {
         if (CobolNames.Same(interface1, interface2)) return null;
-        if (SymbolTable.ClassNames.ReturningReference(m1) is not { } r1 || SymbolTable.ClassNames.ReturningReference(m2) is not { } r2) return null;
+        if (ObjectClassNames.ReturningReference(m1) is not { } r1 || ObjectClassNames.ReturningReference(m2) is not { } r2) return null;
         return table.Names.ReturningReaches(r1, interface2) && table.Names.ReturningReaches(r2, interface1)
             ? $"the returning item of this method references '{interface2}' (through '{r1}') and the returning item of "
               + $"the corresponding method references '{interface1}' (through '{r2}'), directly or indirectly (ISO "
@@ -353,7 +353,7 @@ public static class OoConformance
     /// conditions" — the conditions being <see cref="MethodConformanceMismatches"/>. "Every method in" an
     /// interface includes the inherited ones (§2023:9.3.10: "The inheriting interface has all the method
     /// specifications defined for the inherited interface definition or definitions"), hence
-    /// <see cref="SymbolTable.ClassNames.AllPrototypes"/> on both sides. One implementation, one entry convention
+    /// <see cref="ObjectClassNames.AllPrototypes"/> on both sides. One implementation, one entry convention
     /// (every method of the group is emitted to the same .NET calling convention), so that clause holds. Asked by
     /// GOBACK §2023:14.9.18.3 SR4b / EXIT §2023:14.9.14.3 SR5b (kb/Work PB814); runs after every interface's prototype
     /// formals have bound (<c>BinderDriver</c> binds interface data before any procedure body).
@@ -379,7 +379,7 @@ public static class OoConformance
     /// when ONE inherited prototype conforms (<see cref="MethodConformanceMismatches"/>, the §2023:9.3.8.2.3 rule set every
     /// asker shares) to every other — identical prototypes inherited twice trivially, and a covariant RETURNING pair
     /// (rule 5) through the more specific one. That prototype is recorded as the interface's own presentation
-    /// (<see cref="SymbolTable.ClassNames.ChooseInheritedPrototype"/>), so <see cref="SymbolTable.ClassNames.AllPrototypes"/>, the
+    /// (<see cref="ObjectClassNames.ChooseInheritedPrototype"/>), so <see cref="ObjectClassNames.AllPrototypes"/>, the
     /// IMPLEMENTS pass and <see cref="InterfaceConformsTo"/> all read the conforming one. A violation is COBOL2762 on
     /// the INHERITING interface — before this pass it surfaced only when some class implemented the interface (COBOL0841
     /// at the class), and an unimplemented interface was accepted. Runs after every interface's prototype formals bound.</summary>

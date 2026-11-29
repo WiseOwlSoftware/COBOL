@@ -32,7 +32,7 @@ public sealed partial class SymbolTable
     /// ⛔ THE ENTRIES OF ONE COMPILATION GROUP (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids"): every
     /// name the group's source elements declare, entered once where the binder declares it, in the order declared, with its class,
     /// its name as written, where it stands and the symbol the binder made for it. One per group: the elements' tables and the
-    /// compilation group's tier (<see cref="ClassNames"/>) enter into the same one (<see cref="Compiler.Oo.OoClassTable.Entries"/>), so
+    /// compilation group's tier (<see cref="ObjectClassNames"/>) enter into the same one (<see cref="Compiler.Oo.OoClassTable.Entries"/>), so
     /// an entry's id is unique in the group and a contained element that identifies its container's GLOBAL name answers the
     /// container's entry.
     /// <para>The id stands BESIDE THE SYMBOL in one place for every class: an identity index from the symbol the declaration made (a
@@ -124,10 +124,4 @@ public sealed partial class SymbolTable
 
     /// <summary>The entry the declaration of <paramref name="symbol"/> made, in this element or any other of the group.</summary>
     internal SymbolId EntryOf(object symbol) => _entries.IdOf(symbol);
-
-    /// <summary>A position of the source: the ANTLR line (1-based) and column (0-based).</summary>
-    private static SymbolPosition PositionOf(WiseOwl.Cobol.Editions.DiagnosticCursor at) => new(at.Line, at.Column);
-
-    /// <summary>The position of a token.</summary>
-    private static SymbolPosition PositionOf(Antlr4.Runtime.IToken token) => new(token.Line, token.Column);
 }

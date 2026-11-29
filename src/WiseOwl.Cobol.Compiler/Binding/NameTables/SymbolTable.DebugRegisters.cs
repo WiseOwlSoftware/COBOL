@@ -26,7 +26,7 @@ public sealed partial class SymbolTable
         _debugRegisters.Clear();
         foreach (var register in _data.State.Implicit.DebugRegisters)
         {
-            _debugRegisters[Key(register.Item.CobolName!)] = register;
+            _debugRegisters[NameKeys.Key(register.Item.CobolName!)] = register;
             if (!_debugEntries.ContainsKey(register.Member))
                 _debugEntries[register.Member] = Enter(NameClass.DebugRegister, register.Item.CobolName!, default,
                     new NameDeclaration<DebugRegisterMember>(register.Member));

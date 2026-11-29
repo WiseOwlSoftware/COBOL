@@ -160,7 +160,7 @@ public sealed partial class SymbolTable
             for (int i = mark; i < _occurrences.Count; i++)
                 if (_occurrences[i] is { Classified: false } o)
                 {
-                    o.Statement = PositionOf(statement);
+                    o.Statement = NameKeys.PositionOf(statement);
                     o.Verb = verb;
                     o.Classified = true;
                 }
@@ -175,7 +175,7 @@ public sealed partial class SymbolTable
         {
             foreach (var (site, _) in storePositions)
                 if (!Awaits(site, mark))
-                    _unpaired.Add((PositionOf(statement), verb, site switch
+                    _unpaired.Add((NameKeys.PositionOf(statement), verb, site switch
                     {
                         Place place => place.NamedItem?.CobolName ?? place.GetType().Name,
                         SetIndexTarget index => index.IndexField,
@@ -224,11 +224,11 @@ public sealed partial class SymbolTable
     /// <summary>Record the reference <paramref name="written"/> (a context: its first token's position, its characters as written)
     /// to <paramref name="entry"/>, when <paramref name="report"/> says it is the reference itself and not a probe.</summary>
     internal OccurrenceId Record(SymbolId entry, ParserRuleContext written, bool report) =>
-        report && _entries.RecordsReferences ? _entries.Record(entry, PositionOf(written.Start), LengthOf(written)) : default;
+        report && _entries.RecordsReferences ? _entries.Record(entry, NameKeys.PositionOf(written.Start), LengthOf(written)) : default;
 
     /// <summary>Record the reference written as <paramref name="token"/>.</summary>
     internal OccurrenceId Record(SymbolId entry, IToken token, bool report) =>
-        report && _entries.RecordsReferences ? _entries.Record(entry, PositionOf(token), token.Text.Length) : default;
+        report && _entries.RecordsReferences ? _entries.Record(entry, NameKeys.PositionOf(token), token.Text.Length) : default;
 
     /// <summary>Record the reference written as a word inside a token (<see cref="WrittenWord"/>).</summary>
     internal OccurrenceId Record(SymbolId entry, WrittenWord written, bool report) =>
@@ -241,7 +241,7 @@ public sealed partial class SymbolTable
     {
         if (!report || !_entries.RecordsReferences) return default;
         var last = written.Qualifiers.Count > 0 ? written.Qualifiers[^1] : written.Head;
-        return _entries.Record(entry, PositionOf(written.Head), SpanLength(written.Head, last));
+        return _entries.Record(entry, NameKeys.PositionOf(written.Head), SpanLength(written.Head, last));
     }
 
     // Each written REDEFINES clause's data-name-2, by its redefiner, while the forest is built: the clause is resolved by its placement
@@ -263,10 +263,10 @@ public sealed partial class SymbolTable
 
     /// <summary>The occurrence recorded at <paramref name="written"/>'s first token, or none: what a place builder links the place it
     /// makes for that reference to.</summary>
-    internal OccurrenceId OccurrenceOf(ParserRuleContext written) => _entries.OccurrenceAt(PositionOf(written.Start));
+    internal OccurrenceId OccurrenceOf(ParserRuleContext written) => _entries.OccurrenceAt(NameKeys.PositionOf(written.Start));
 
     /// <summary>The occurrence recorded at <paramref name="head"/>, or none.</summary>
-    internal OccurrenceId OccurrenceOf(IToken head) => _entries.OccurrenceAt(PositionOf(head));
+    internal OccurrenceId OccurrenceOf(IToken head) => _entries.OccurrenceAt(NameKeys.PositionOf(head));
 
     /// <summary>The characters a context is written in: from its first token to the end of its last, when both are on one line;
     /// its first token's length otherwise (a reference continued onto another line).</summary>
