@@ -269,9 +269,15 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         {
             // The report-name is a QUALIFIER here: a nearer declaration of its spelling does not hide it (§1985:X.1.3.8.2 GR1, NameReach.Qualifier).
             if (data.Symbols.IdentifyReport(q, report: true, NameReach.Qualifier) is { } named) return named;
-            data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': the qualifier shall name a report "
-                + $"description entry — a counter of a DIFFERENT report is referenced \"qualified explicitly by the report-name "
-                + $"associated with the different report\" ({EditionInfo.Designated(CounterQualificationRule(reg))}"
+            // The qualifier names no report this program can see: a report-name declared in another program is referenced here
+            // only when it is global, its report description entry specifying the GLOBAL clause, so the fault is the name's
+            // scope and not a qualifier that fails to name a report description entry (kb/Work PB5916, the file twin of PB5906 in LinageFileOf).
+            data.Edition.Error(DiagnosticCatalog.ReportCounterQualification, $"{reg} OF '{q.GetText()}': '{q.GetText()}' "
+                + "names no report this program can reference — a report-name declared in another program is referenced here "
+                + "only when it is global, its report description entry specifying the GLOBAL clause ("
+                + data.Edition.Edition.CiteRule("§1985:II.6.2.1", "§2023:8.4.6.2.2", y2002: "§2002:8.4.5.1.1", y2014: "§2014:8.4.5.1.1")
+                + "); a counter of a DIFFERENT report is referenced \"qualified explicitly by the report-name associated with the "
+                + $"different report\" ({EditionInfo.Designated(CounterQualificationRule(reg))}"
                 + data.Edition.Edition.Cite("", "; the qualification requirements for the counters are those of §2023:8.4.2.2, §2023:8.4.3.15.3 SR2")
                 + ")");
             return null;

@@ -226,11 +226,11 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
                 w.Line($"__r = new {name}();");
                 // The image is kept by every record that publishes AsImage or FromImage, nested ones included (each struct
                 // emits both, and __Land reads it): the positions no member covers (FILLER) keep the content read, whatever the
-                // usage (a USAGE BIT root keeps its FILLER bits, kb/Work PB6270). A nested BIT group may start mid-byte, where
-                // the byte-granular Substring has no meaning, so it keeps the image only at a byte-aligned position (always
-                // for FromImage, which reads at 0).
+                // usage (a USAGE BIT group keeps its FILLER bits, kb/Work PB6270, PB6371). A BIT group is placed in bits
+                // (ISO §2023:8.5.1.6.3), so it may start mid-byte: its image is its own bit window read from the parent's
+                // image and packed from bit zero, ceil(bits / 8) characters whose trailing bits are zero.
                 w.Line(BitLayout.IsBitItem(group)
-                    ? $"if (__at % 8 == 0) __r.__image = __s.Substring(__at / 8, {width});"
+                    ? $"__r.__image = {RuntimeApi.BitsPack(RuntimeApi.BitsReadWindow("__s", "__at", $"{BitLayout.WidthBits(group)}"), $"{BitLayout.WidthBits(group)}")};"
                     : $"__r.__image = __s.Substring(__at / 8, {width});");
                 w.Line("bool __ok = true;");
                 foreach (var m in members) EmitGet(root, group, m, w);
