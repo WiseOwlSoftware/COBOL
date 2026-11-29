@@ -125,7 +125,7 @@ public sealed partial class SymbolTable
     /// REPOSITORY paragraph declares or the containing function definition's own name (§2023:8.4.6.6), with the function it
     /// resolved to (none when no definition, prototype or repository entry answers it, or before the table is resolved) and whether
     /// its specifier's <c>AS literal-5</c> was refused.</summary>
-    private (object? Symbol, SymbolId Id) FunctionPrototypeNamed(CobolName key) =>
+    internal (FunctionPrototypeReference? Symbol, SymbolId Id) FunctionPrototypeNamed(CobolName key) =>
         DeclaresFunction(key)
             ? (new FunctionPrototypeReference(key.Word, _userFunctions.GetValueOrDefault(key), _refusedFunctionSpecifiers.Contains(key)),
                 FunctionEntryOf(key))

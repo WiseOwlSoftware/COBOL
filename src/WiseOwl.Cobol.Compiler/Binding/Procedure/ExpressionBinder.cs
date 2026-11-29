@@ -540,7 +540,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// of the data-reference overload does not arise. The same two tables in the same order: a constant-name, then a
     /// symbolic-character.</summary>
     internal LiteralAlias? LiteralAliasOf(Core.CobolWordContext word) =>
-        word.GetText() is var w && ctx.Symbols.Identify(word, NameClass.Constant, report: true)?.Symbol is ConstantDef k ? new(w, k, null)
+        word.GetText() is var w && ctx.Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } k ? new(w, k, null)
         : ctx.Data.SpecialNames.NamesSymbolic(w) && ctx.Data.SpecialNames.SymbolicOf(word) is { } s ? new(w, null, s)
         : null;
 

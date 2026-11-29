@@ -6,25 +6,22 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>What <see cref="SymbolTable.Identify"/> found: the symbol a written name denotes, of the class the position
-/// admitted. Only the table makes one (<c>NameTableOwnershipDriftTests</c> refuses one made anywhere else), so a symbol
-/// reached from a written name has come through a recording point: <see cref="SymbolTable.Identify(ParserRuleContext, NameClass,
-/// bool, NameReach, ProcedureSite?, ReportSite)"/>, or, for an object-class-name or interface-name, the compilation group tier's
+/// <summary>What <see cref="SymbolTable.Identify{T}(ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> found: the
+/// symbol a written name denotes, of the class the position asked for, typed by it (<see cref="NameClassOf{T}"/>; kb/Work PB6274).
+/// Only the table makes one (<c>NameTableOwnershipDriftTests</c> refuses one made anywhere else), so a symbol reached from a written
+/// name has come through a recording point: <see cref="SymbolTable.Identify{T}(ParserRuleContext, NameClassOf{T}, bool, NameReach,
+/// ReportSite)"/>, a typed funnel beside it (<see cref="SymbolTable.IdentifyProcedure"/>, whose answer is the sum
+/// <see cref="ProcedureIdentification"/>), or, for an object-class-name or interface-name, the compilation group tier's
 /// <see cref="ObjectClassNames.Lookup"/>, whose answer is a <see cref="Compiler.Oo.OoNameResult"/>
 /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1).
 /// It carries the ENTRY the name's declaration made (<see cref="Id"/>, section 6.7.1 "Step 6b, the entry ids"), so listing step 7b
 /// joins the occurrence it records to its entry by id, never by the answer. An answer with no entry cannot be made: the
 /// constructor refuses one (a declaring path that entered nothing fails loudly at its first reference).</summary>
-internal sealed record IdentifiedName
+internal sealed record IdentifiedName<T> where T : class
 {
-    internal IdentifiedName(NameClass @class, object symbol, SymbolId id)
+    internal IdentifiedName(NameClass @class, T symbol, SymbolId id)
     {
-        if (symbol is ICandidateEntries candidates
-                ? id.IsSet || !candidates.Ids.All(static c => c.IsSet)
-                : !id.IsSet)
-            throw new InvalidOperationException(
-                $"SymbolTable identified a {@class} ({symbol.GetType().Name}) whose declaration entered no entry: every declaring "
-                + "path enters its name (DESIGN-listing.md section 6.7.1, \"Step 6b, the entry ids\")");
+        IdentifiedEntry.Require(@class, symbol, id);
         Class = @class;
         Symbol = symbol;
         Id = id;
@@ -37,21 +34,30 @@ internal sealed record IdentifiedName
     /// (<see cref="ICandidateEntries"/>), which carries each candidate's.</summary>
     public SymbolId Id { get; }
 
-    /// <summary>The symbol: a <see cref="Model.CommunicationDescription"/> for a cd-name, a <see cref="Model.FileModel"/> for a
-    /// file-name, a <see cref="ConstantDef"/> for a constant-name, a <see cref="ParagraphDefinition"/> or a <see cref="Procedure.SectionInfo"/> for a procedure-name, the definition a
-    /// configuration section declares for a configuration-section name (an <see cref="AlphabetDef"/>, a <see cref="SwitchStatusName"/>,
-    /// an <see cref="Editions.ImplementorName"/> row for a mnemonic-name, ...), a <see cref="ReportModel"/> for a report-name, a <see cref="ProgramPrototype"/> for a program-prototype-name, a
-    /// <see cref="FunctionPrototypeReference"/> for a function-prototype-name, a
-    /// <see cref="ReportVaryingModel"/> for a VARYING counter, the <see cref="ReportCandidates{T}"/> of a report group, a sum counter or a
-    /// report entry, ... (by
-    /// <see cref="Class"/>). A procedure-name that several procedures carry identifies no one symbol: <see cref="Symbol"/> is then
-    /// the <see cref="ProcedureCandidates"/>, which the reference reports (kb/Work PB466) and which records no occurrence.</summary>
-    public object Symbol { get; }
+    /// <summary>The symbol, of the type the class's token names (<see cref="NameClasses"/>).</summary>
+    public T Symbol { get; }
+}
+
+/// <summary>The one refusal of an identification whose declaration entered no entry, which every answer's constructor asks
+/// (<see cref="IdentifiedName{T}"/>, <see cref="ProcedureIdentification"/>): a symbol carries its declaration's entry, and a
+/// candidate set carries none of its own and one per candidate (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
+/// the entry ids").</summary>
+internal static class IdentifiedEntry
+{
+    internal static void Require(NameClass @class, object symbol, SymbolId id)
+    {
+        if (symbol is ICandidateEntries candidates
+                ? id.IsSet || !candidates.Ids.All(static c => c.IsSet)
+                : !id.IsSet)
+            throw new InvalidOperationException(
+                $"SymbolTable identified a {@class} ({symbol.GetType().Name}) whose declaration entered no entry: every declaring "
+                + "path enters its name (DESIGN-listing.md section 6.7.1, \"Step 6b, the entry ids\")");
+    }
 }
 
 /// <summary>Where a name is written when no parse rule holds it alone: <see cref="Token"/>, or the word of
 /// <see cref="Length"/> characters at <see cref="Start"/> inside it (a constant-name in a PICTURE character-string's repetition,
-/// §2023:13.10.3 SR2). <see cref="SymbolTable.Identify(WrittenWord, NameClass, bool, NameReach)"/> keys its <see cref="Text"/>,
+/// §2023:13.10.3 SR2). <see cref="SymbolTable.Identify{T}(WrittenWord, NameClassOf{T}, bool, NameReach)"/> keys its <see cref="Text"/>,
 /// and listing step 7b records the occurrence at the token's position plus <see cref="Start"/>.</summary>
 internal readonly record struct WrittenWord(IToken Token, int Start, int Length)
 {
@@ -149,53 +155,59 @@ public sealed partial class SymbolTable
     /// THE lookup from a written name to a symbol of an element's tables (docs/rearchitecture/DESIGN-listing.md section 6.7.1; an
     /// object-class-name or interface-name is the compilation group's, identified by its twin <see cref="ObjectClassNames.Lookup"/>):
     /// <paramref name="written"/>
-    /// is the name as the parser read it, <paramref name="wanted"/> the class its position admits. Null when the name denotes
-    /// no symbol of that class here. <paramref name="report"/> says whether this is the reference itself (true) or a probe
-    /// that classifies a word before the reference is resolved (false); listing step 7b records an occurrence for a reference
-    /// and none for a probe, so a probe followed by its resolution is one occurrence. <paramref name="reach"/> narrows a
-    /// file-name position that names only this element's own entries (<see cref="NameReach.Own"/>). <paramref name="site"/> is where a
-    /// procedure-name is written (its method and its containing section), which scopes its resolution; every procedure-name
-    /// reference states it, and no other class reads it. <paramref name="reportSite"/> is where a REPORT SECTION clause's name is
-    /// written (its report and the VARYING counters in scope, <see cref="ReportSite"/>), read only by the sum-counter and VARYING
-    /// classes. A report-section reference that may reach several entries (a report group, a sum counter, a report entry) answers
-    /// every candidate (<see cref="ReportCandidates{T}"/>), and the class's own funnel words two or more.
-    /// <para>A function-prototype-name (<see cref="NameClass.FunctionPrototype"/>) is keyed by the word the &gt;&gt;COBOL-WORDS
+    /// is the name as the parser read it, <paramref name="wanted"/> the class its position admits, whose token fixes the type of
+    /// the answer (<see cref="NameClasses"/>). Null when the name denotes no symbol of that class here. <paramref name="report"/>
+    /// says whether this is the reference itself (true) or a probe that classifies a word before the reference is resolved
+    /// (false); listing step 7b records an occurrence for a reference and none for a probe, so a probe followed by its resolution
+    /// is one occurrence. <paramref name="reach"/> narrows a file-name position that names only this element's own entries
+    /// (<see cref="NameReach.Own"/>). <paramref name="reportSite"/> is where a REPORT SECTION clause's name is written (its report
+    /// and the VARYING counters in scope, <see cref="ReportSite"/>), read only by the sum-counter and VARYING classes. A
+    /// report-section reference that may reach several entries (a report group, a sum counter, a report entry) answers every
+    /// candidate (<see cref="ReportCandidates{T}"/>), and the class's own funnel words two or more. A procedure-name is
+    /// <see cref="IdentifyProcedure"/>'s.
+    /// <para>A function-prototype-name (<see cref="NameClasses.FunctionPrototype"/>) is keyed by the word the &gt;&gt;COBOL-WORDS
     /// directive made of its token (<see cref="FunctionWord"/>, §2023:7.3.10.4 GR2 to GR4), the name every function-name lookup
     /// reads, never the token's text a second time (kb/Work PB1372).</para>
     /// <para>A name is ONE word, and a COBOL word is one token (<c>cobolWord</c> in CobolWords.g4), so the key is that token's
     /// text. A context of several tokens is no name and denotes nothing: its <c>GetText()</c> glues the tokens, so
     /// <c>A - B</c> would read as the file-name <c>A-B</c> and <c>F OF G</c> as <c>FOFG</c> (kb/Work PB2040, PB5932 review
-    /// round 1). The rule lives here, once, so no caller can hand the table a glued text. A REFERENCE RULE's context is the one
-    /// exception, and the table reads its words from its children: a procedure-name (<c>procedureName</c>, or a USE FOR DEBUGGING
-    /// operand) is a head word and its qualifier (<see cref="ProcedureWords"/>).</para>
+    /// round 1). The rule lives here, once, so no caller can hand the table a glued text. A REFERENCE RULE's context is the
+    /// exception, and its class reads the words from its children: a REPORT SECTION name (<see cref="NameReading.Context"/>), and
+    /// a procedure-name (<see cref="ProcedureWords"/>).</para>
     /// </summary>
-    internal IdentifiedName? Identify(ParserRuleContext written, NameClass wanted, bool report, NameReach reach = NameReach.Visible,
-        ProcedureSite? site = null, ReportSite reportSite = default)
+    internal IdentifiedName<T>? Identify<T>(ParserRuleContext written, NameClassOf<T> wanted, bool report,
+        NameReach reach = NameReach.Visible, ReportSite reportSite = default) where T : class
     {
-        (object? Symbol, SymbolId Id) answer;
-        if (wanted == NameClass.Procedure)
-            answer = ProcedureNamed(written,
-                site ?? throw new ArgumentNullException(nameof(site), "a procedure-name resolves from where it is written"));
-        else if (IsReportClass(wanted))
-            answer = ReportSymbolNamed(written, wanted, reach, reportSite);
-        else if (wanted == NameClass.FunctionPrototype)
-            answer = written.Start is { } only && written.Stop is { } last && only.TokenIndex == last.TokenIndex
-                ? FunctionPrototypeNamed(FunctionKey(WrittenWord.Of(only)))
-                : default;
-        else if (NameKeys.WordOf(written) is not { } key)
-            answer = default;
-        else if (IsConfigurationClass(wanted))
+        CobolName key = default;
+        (T? Symbol, SymbolId Id) answer = wanted.Reading switch
         {
-            // A configuration-section name's reference is a §2023:8.3.2.2 USE of the word in the element it is written in
-            // (kb/Work PB3153); a probe uses nothing, and records no occurrence (below).
-            (answer, var kind) = ConfigurationNamed(key, wanted);
-            if (answer.Symbol is not null && report) _data.RecordConfigurationNameUse(written, key.Word, kind);
-        }
-        else
-            answer = SymbolNamed(key, wanted, reach);
+            NameReading.Context => wanted.Resolve(this, written, key, reach, reportSite),
+            NameReading.FunctionWord => written.Start is { } only && written.Stop is { } last && only.TokenIndex == last.TokenIndex
+                ? wanted.Resolve(this, written, key = FunctionKey(WrittenWord.Of(only)), reach, reportSite)
+                : default,
+            _ => NameKeys.WordOf(written) is { } word ? wanted.Resolve(this, written, key = word, reach, reportSite) : default,
+        };
         if (answer.Symbol is null) return null;
+        // A configuration-section name's reference is a §2023:8.3.2.2 USE of the word in the element it is written in
+        // (kb/Work PB3153); a probe uses nothing, and records no occurrence (below).
+        if (wanted.Use is { } use && report) _data.RecordConfigurationNameUse(written, key.Word, use);
         Record(OneEntry(answer.Symbol, answer.Id), written, report);
-        return new IdentifiedName(wanted, answer.Symbol, answer.Id);
+        return new IdentifiedName<T>(wanted.Class, answer.Symbol, answer.Id);
+    }
+
+    /// <summary>
+    /// THE lookup of a written PROCEDURE-NAME from <paramref name="site"/>, where it is written (its method and its containing
+    /// section), which scopes its resolution (<see cref="ProcedureNamed"/>): a paragraph, a section, or, when the name denotes
+    /// several, their candidates (the reference reports them, kb/Work PB466, and records no occurrence), as the closed answer
+    /// <see cref="ProcedureIdentification"/> (DESIGN-architecture-review.md section 8.5). <paramref name="report"/> is
+    /// <see cref="Identify{T}(ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s.
+    /// </summary>
+    internal ProcedureIdentification? IdentifyProcedure(ParserRuleContext written, bool report, ProcedureSite site)
+    {
+        var answer = ProcedureNamed(written, site);
+        if (answer is null) return null;
+        Record(answer.Entry, written, report);
+        return answer;
     }
 
     /// <summary>The entry an identification's occurrence joins: its own, or a candidate set's when the set has exactly one member
@@ -210,22 +222,21 @@ public sealed partial class SymbolTable
     /// which the scanner reads as part of the PICTURE string). <see cref="WrittenWord"/> carries the token and the word's span
     /// in it, so the position listing step 7b records is exact. A function-name the binder reads off a token (the reserved
     /// intrinsic-function words, a keyword-omitted reference's head) is identified so too. A procedure-name is a reference rule and
-    /// is never written so.
+    /// is never written so, and neither is a configuration-section name or a REPORT SECTION name (each is written in a context).
     /// </summary>
-    internal IdentifiedName? Identify(WrittenWord written, NameClass wanted, bool report, NameReach reach = NameReach.Visible)
+    internal IdentifiedName<T>? Identify<T>(WrittenWord written, NameClassOf<T> wanted, bool report, NameReach reach = NameReach.Visible)
+        where T : class
     {
-        if (wanted == NameClass.Procedure)
-            throw new ArgumentOutOfRangeException(nameof(wanted), wanted, "a procedure-name is a reference rule: identify its context");
-        if (IsConfigurationClass(wanted))
-            throw new ArgumentOutOfRangeException(nameof(wanted), wanted, "a configuration-section name is one word: identify its context");
-        if (IsReportClass(wanted))
-            throw new ArgumentOutOfRangeException(nameof(wanted), wanted, "a report-section name is written in a context: identify it");
-        var (symbol, id) = wanted == NameClass.FunctionPrototype
-            ? FunctionPrototypeNamed(FunctionKey(written))
-            : SymbolNamed(NameKeys.Key(written.Text), wanted, reach);
+        CobolName key = wanted.Reading switch
+        {
+            NameReading.Word => NameKeys.Key(written.Text),
+            NameReading.FunctionWord => FunctionKey(written),
+            _ => throw new ArgumentOutOfRangeException(nameof(wanted), wanted, "a configuration-section or report-section name is written in a context: identify it"),
+        };
+        var (symbol, id) = wanted.Resolve(this, null, key, reach, default);
         if (symbol is null) return null;
         Record(OneEntry(symbol, id), written, report);
-        return new IdentifiedName(wanted, symbol, id);
+        return new IdentifiedName<T>(wanted.Class, symbol, id);
     }
 
     /// <summary>
@@ -235,7 +246,7 @@ public sealed partial class SymbolTable
     /// reference is then a data-name one). A qualifiable name's identification IS its candidate set, typed and unboxed: an
     /// index-name is read at every subscript name, several times per reference, so it answers no <see cref="IdentifiedName"/>
     /// around a boxed set (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, data-name lane, first slice"; the
-    /// section 9 budget). <paramref name="report"/> is <see cref="Identify(ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>'s:
+    /// section 9 budget). <paramref name="report"/> is <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
     /// listing step 7b records the occurrence here when it is true and the set has one member.
     /// </summary>
     internal NameCandidates<IndexDeclaration>? IdentifyIndexName(WrittenQualifiedName written, bool report)
@@ -245,19 +256,7 @@ public sealed partial class SymbolTable
         return candidates;
     }
 
-    /// <summary>The symbol of class <paramref name="wanted"/> one word names here and the entry its declaration made, or null.</summary>
-    private (object? Symbol, SymbolId Id) SymbolNamed(CobolName key, NameClass wanted, NameReach reach) => wanted switch
-    {
-        NameClass.CommunicationDescription => Entered(_cds.GetValueOrDefault(key)),
-        NameClass.File => Entered(FileNamed(key, reach)),
-        NameClass.Constant => Entered(ConstantNamed(key)),
-        NameClass.ProgramPrototype => Entered(ProgramPrototypeNamed(key)),
-        NameClass.DebugRegister => DebugRegisterNamed(key),
-        NameClass.TypeName => Entered(TypeDeclarationNamed(key, _data.ActiveScope)),
-        NameClass.CapacityRegister => (CapacityRegisterNamed(key, _data.ActiveScope), default),
-        _ => throw new ArgumentOutOfRangeException(nameof(wanted), wanted, "not yet a class SymbolTable.Identify resolves"),
-    };
-
-    /// <summary>A symbol that is its declaration's own object, with the entry the declaration made.</summary>
-    private (object? Symbol, SymbolId Id) Entered(object? symbol) => symbol is null ? default : (symbol, _entries.IdOf(symbol));
+    /// <summary>A symbol that is its declaration's own object, with the entry the declaration made (a token's resolver,
+    /// <see cref="NameClasses"/>).</summary>
+    internal (T? Symbol, SymbolId Id) Entered<T>(T? symbol) where T : class => symbol is null ? default : (symbol, _entries.IdOf(symbol));
 }

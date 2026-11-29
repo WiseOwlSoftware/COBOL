@@ -191,7 +191,7 @@ public sealed partial class SymbolTable
     }
 
     /// <summary>The program prototype one word names here, or null (<see cref="NameClass.ProgramPrototype"/>).</summary>
-    private ProgramPrototype? ProgramPrototypeNamed(CobolName key) => _programPrototypes.GetValueOrDefault(key);
+    internal ProgramPrototype? ProgramPrototypeNamed(CobolName key) => _programPrototypes.GetValueOrDefault(key);
 
     /// <summary>The prototype a restricted PROGRAM-pointer's USAGE TO phrase names (ISO §2023:13.18.60.4 GR25), resolved in THIS
     /// element (<c>DataBinder.ResolveRestrictedPrototypes</c>, kb/Work PB2495); null for any other item and for a name this element's

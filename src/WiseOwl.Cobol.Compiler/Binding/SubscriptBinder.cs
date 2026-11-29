@@ -1017,14 +1017,14 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // §2023:13.10.4 GR1/GR3 — a subscript is a literal position, §2023:8.4.2.3.2) — its VALUE is the position, read by THE ONE
         // integer-literal reader (kb/Work PB1579).
         if (qualifiers.Count == 0
-            && data.Symbols.Identify(dref.cobolWord(), NameClass.Constant, report: true)?.Symbol
-                is ConstantDef { Category: PicCategory.Numeric, IntegerText: { } integer })
+            && data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: true)?.Symbol
+                is { Category: PicCategory.Numeric, IntegerText: { } integer })
             return HostPosition(integer);
         // A report VARYING counter in scope (§2023:13.18.64.4 GR4's NOTE: "data-name-1 [may] be used … as a subscript to a source
         // data item") is the compose-local integer the placement declares; it is no data item and has no scale.
         if (qualifiers.Count == 0 && refs.VaryingScope is not null
-            && data.Symbols.Identify(dref.cobolWord(), NameClass.ReportVarying, report: true, reportSite: refs.ReportSite)?.Symbol
-                is ReportVaryingModel counter)
+            && data.Symbols.Identify(dref.cobolWord(), NameClasses.ReportVarying, report: true, reportSite: refs.ReportSite)?.Symbol
+                is { } counter)
             return new PositionLocal(counter.Local, AsLong: true);
         DataItem? item = refs.Names.DataItemNamed(written);
         if (item is null) return null;

@@ -111,8 +111,8 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // element declares hides a same-named counter of a container's GLOBAL report; only candidates of the NEAREST
         // declaring element can be ambiguous. Both are the ONE lookup's (SymbolTable.Identify, NameClass.SumCounter), which reads
         // the written name and its qualifiers from the reference and the enclosing report from its site.
-        if (data.Symbols.Identify(dref, NameClass.SumCounter, report, reportSite: refs.ReportSite)?.Symbol
-            is not ReportCandidates<(ReportModel Report, ReportSumFamily Family)> { Hits: var matches }) return null;
+        if (data.Symbols.Identify(dref, NameClasses.SumCounter, report, reportSite: refs.ReportSite)?.Symbol
+            is not { Hits: var matches }) return null;
         List<string> qualifiers = ReferenceResolver.ReadWritten(dref).Qualifiers;
         var written = WrittenQualifiedName.OfRead(dref, qualifiers);
         string name = written.Name;

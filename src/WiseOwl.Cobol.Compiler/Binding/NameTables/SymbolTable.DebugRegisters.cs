@@ -35,7 +35,7 @@ public sealed partial class SymbolTable
 
     /// <summary>The DEBUG-ITEM register or member one word names, as the <see cref="DebugRegisterPlace"/> a reference reads, or
     /// null.</summary>
-    private (object? Symbol, SymbolId Id) DebugRegisterNamed(CobolName key) =>
+    internal (DebugRegisterPlace? Symbol, SymbolId Id) DebugRegisterNamed(CobolName key) =>
         _debugRegisters.TryGetValue(key, out var register)
             ? (new DebugRegisterPlace(register.Item, register.Member), _debugEntries[register.Member])
             : default;

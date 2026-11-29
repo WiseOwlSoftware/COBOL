@@ -184,9 +184,9 @@ public sealed class UserWordDeclarationDriftTests
     /// (kb/Work PB3153). §2023:8.4.6.1 lists the types that, "<i>when they are declared within a configuration section, may be
     /// referenced only by statements and entries either in that source element that contains a configuration section or
     /// in any source element contained within that source element</i>": a contained program and a method resolve names
-    /// no declaration of their own announced, so each type's table in the symbol table is a <c>ConfigurationNames</c> built with
-    /// the type a reference uses the word as (the mnemonic-names are the table's <c>_mnemonics</c>, answered as
-    /// <c>UserWordKind.MnemonicName</c>), <c>SymbolTable.Identify</c> records every reference it resolves in one of them, and the
+    /// no declaration of their own announced, so each type's token in <c>NameClasses</c> is read as a configuration-section word and
+    /// names the type a reference uses the word as (the mnemonic-names' token answers <c>UserWordKind.MnemonicName</c>; kb/Work
+    /// PB6274), <c>SymbolTable.Identify</c> records every reference it resolves with such a token, and the
     /// referring element's §2023:8.3.2.2 census sees the use. The list is parsed from <c>specs/ISO_COBOL_2023.md</c>; a type it
     /// gains, or a table that stops recording, is red here.</summary>
     [Fact]
@@ -203,14 +203,13 @@ public sealed class UserWordDeclarationDriftTests
         Assert.Equal(8, listed.Length);
 
         var sources = CompilerSources();
-        var tabled = sources.SelectMany(s => Regex.Matches(s.Text,
-                @"ConfigurationNames<[^>]+>\s+\w+\s*=\s*new\(UserWordKind\.(\w+)\);")
-            .Select(m => Enum.Parse<UserWordKind>(m.Groups[1].Value)));
-        string table = sources.Single(s => s.Name == "SymbolTable.Configuration.cs").Text;
-        Assert.Contains("NameClass.Mnemonic => (Answer(MnemonicNamed(key)), UserWordKind.MnemonicName)", table);
+        string tokens = sources.Single(s => s.Name == "NameClasses.cs").Text;
+        var tabled = Regex.Matches(tokens, @"NameReading\.ConfigurationWord,[^;]*?, UserWordKind\.(\w+)\);")
+            .Select(m => Enum.Parse<UserWordKind>(m.Groups[1].Value)).ToArray();
+        Assert.Contains(UserWordKind.MnemonicName, tabled);
         string identify = sources.Single(s => s.Name == "SymbolTable.Identify.cs").Text;
-        Assert.Contains("if (answer.Symbol is not null && report) _data.RecordConfigurationNameUse(written, key.Word, kind);", identify);
-        Assert.Equal(listed, tabled.Append(UserWordKind.MnemonicName).Distinct().Order().ToArray());
+        Assert.Contains("if (wanted.Use is { } use && report) _data.RecordConfigurationNameUse(written, key.Word, use);", identify);
+        Assert.Equal(listed, tabled.Distinct().Order().ToArray());
     }
 
     /// <summary>⛔ AN INHERITED CONFIGURATION-SECTION NAME YIELDS TO THE ELEMENT'S OWN ITEM THROUGH ONE TEST (kb/Work
@@ -231,7 +230,7 @@ public sealed class UserWordDeclarationDriftTests
         string classes = string.Join("|", ConfigurationNameClasses(sources));
         var raw = sources.SelectMany(s => Regex.Matches(s.Text,
                 @"(?:IsClassConditionWord|IsAlphabetName|NamesSymbolic|Mnemonics\.TryPeek|Mnemonics\.TryUse|DeclaresConfigurationName"
-                + $@"|Identify\([^;{{}}]*?NameClass\.(?:{classes})\b)\([^;{{}}]*?Refs\.Probe\(")
+                + $@"|Identify\([^;{{}}]*?NameClasses\.(?:{classes})\b)\([^;{{}}]*?Refs\.Probe\(")
             .Select(m => $"{s.Name}:{LineOf(s.Text, m.Index)}")).ToList();
         Assert.True(raw.Count == 0, "a configuration-section-name lookup is paired with a raw Refs.Probe, which misses an "
             + "own constant-name (" + string.Join(", ", raw) + "): ask ReferenceResolver.DescribesOwnItem (§2023:8.4.6.1, kb/Work PB3153)");
@@ -257,7 +256,7 @@ public sealed class UserWordDeclarationDriftTests
     {
         var sources = CompilerSources(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure"));
         string classes = string.Join("|", ConfigurationNameClasses(CompilerSources()));
-        var lookup = new Regex($@"\bMnemonics\.TryUse\(|Identify\([^;]*?NameClass\.(?:{classes}), report: true");
+        var lookup = new Regex($@"\bMnemonics\.TryUse\(|Identify\([^;]*?NameClasses\.(?:{classes}), report: true");
         var member = new Regex(@"^    (?:public|private|internal|protected)\b", RegexOptions.Multiline);
         var dataReference = new Regex(@"DataReferenceContext\b|\.dataReference\(\)|\bSoleDataRef\w*\(");
         int lookups = 0;
@@ -280,16 +279,13 @@ public sealed class UserWordDeclarationDriftTests
             + "item of that spelling is the referent (§2023:8.4.6.1, kb/Work PB3153)");
     }
 
-    /// <summary>The configuration-section name classes the symbol table resolves, read off its one list of them
-    /// (<c>SymbolTable.IsConfigurationClass</c>).</summary>
+    /// <summary>The configuration-section name classes the symbol table resolves, read off their tokens (the <c>NameClasses</c>
+    /// fields read as <c>NameReading.ConfigurationWord</c>, kb/Work PB6274): each token's field name, which the callers write.</summary>
     private static string[] ConfigurationNameClasses(List<(string Name, string Text)> sources)
     {
-        string table = sources.Single(s => s.Name == "SymbolTable.Configuration.cs").Text;
-        int start = table.IndexOf("IsConfigurationClass(NameClass @class) =>", StringComparison.Ordinal);
-        Assert.True(start >= 0, "SymbolTable.IsConfigurationClass moved — re-derive this guard");
-        int end = table.IndexOf(';', start);
-        var names = Regex.Matches(table[start..end], @"NameClass\.(\w+)").Select(m => m.Groups[1].Value)
-            .Distinct().Order(StringComparer.Ordinal).ToArray();
+        string tokens = sources.Single(s => s.Name == "NameClasses.cs").Text;
+        var names = Regex.Matches(tokens, @"NameClassOf<[^;]+?> (\w+) = new\(NameClass\.\w+,\s*NameReading\.ConfigurationWord")
+            .Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal).ToArray();
         Assert.Contains("SwitchCondition", names);   // the scan found the list at all
         return names;
     }

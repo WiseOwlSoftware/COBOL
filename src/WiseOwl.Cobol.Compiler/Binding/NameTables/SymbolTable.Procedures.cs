@@ -139,36 +139,39 @@ public sealed partial class SymbolTable
     /// "If explicitly referenced, a paragraph-name shall not be duplicated within a section", tested here at the reference because
     /// an unreferenced duplicate is legal), then the whole source element, where rule 1 decides over paragraphs and sections
     /// together, because §2023:14.4.1 makes a procedure-name "a word used to refer to a paragraph or section".</summary>
-    private (object? Symbol, SymbolId Id) ProcedureNamed(ParserRuleContext written, ProcedureSite site)
+    private ProcedureIdentification? ProcedureNamed(ParserRuleContext written, ProcedureSite site)
     {
-        if (ProcedureWords(written) is not var (head, qualifier)) return default;
+        if (ProcedureWords(written) is not var (head, qualifier)) return null;
         var scope = ProceduresOf(site.Method);
         CobolName name = NameKeys.Key(head);
         if (qualifier is not null)
         {
             CobolName q = NameKeys.Key(qualifier);
-            if (!scope.Sections.TryResolve(q, out var section)) return default;
+            if (!scope.Sections.TryResolve(q, out var section)) return null;
             if (scope.Sections.IsDuplicated(q))
-                return (Candidates(ProcedureAmbiguityRule.Qualification, qualifier, [], scope.Sections.Definitions(q), null), default);
-            if (ParagraphsIn(section) is not { } inSection || !inSection.TryResolve(name, out var qualified)) return default;
+                return new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.Qualification, qualifier, [], scope.Sections.Definitions(q), null));
+            if (ParagraphsIn(section) is not { } inSection || !inSection.TryResolve(name, out var qualified)) return null;
             return inSection.IsDuplicated(name)
-                ? (Candidates(ProcedureAmbiguityRule.InSectionDuplicate, head, inSection.Definitions(name), [], section), default)
-                : Entered(qualified);
+                ? new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.InSectionDuplicate, head, inSection.Definitions(name), [], section))
+                : Paragraph(qualified);
         }
 
         if (site.Section is { } containing && ParagraphsIn(containing) is { } local && local.TryResolve(name, out var inContaining))
             return local.IsDuplicated(name)
-                ? (Candidates(ProcedureAmbiguityRule.InSectionDuplicate, head, local.Definitions(name), [], containing), default)
-                : Entered(inContaining);
+                ? new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.InSectionDuplicate, head, local.Definitions(name), [], containing))
+                : Paragraph(inContaining);
 
         int candidates = scope.Paragraphs.CountOf(name) + scope.Sections.CountOf(name);
-        if (candidates == 0) return default;
+        if (candidates == 0) return null;
         if (candidates > 1)
-            return (Candidates(ProcedureAmbiguityRule.Qualification, head,
-                scope.Paragraphs.Definitions(name), scope.Sections.Definitions(name), null), default);
-        if (scope.Paragraphs.TryResolve(name, out var paragraph)) return Entered(paragraph);
-        return scope.Sections.TryResolve(name, out var named) ? Entered(named) : default;
+            return new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.Qualification, head,
+                scope.Paragraphs.Definitions(name), scope.Sections.Definitions(name), null));
+        if (scope.Paragraphs.TryResolve(name, out var paragraph)) return Paragraph(paragraph);
+        return scope.Sections.TryResolve(name, out var named) ? new IdentifiedSection(named, _entries.IdOf(named)) : null;
     }
+
+    /// <summary>The one paragraph a procedure-name identifies, with the entry its definition made.</summary>
+    private IdentifiedParagraph Paragraph(ParagraphDefinition paragraph) => new(paragraph, _entries.IdOf(paragraph));
 
     /// <summary>The head and the qualifier of a written procedure-name, read from the context's CHILDREN, never its glued text
     /// (<c>PAR-1A OF SEC-1</c> would read as one unmatchable word). A <c>procedureName</c> is <c>word</c> or <c>word OF section</c>; a

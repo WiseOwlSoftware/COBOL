@@ -44,7 +44,8 @@ internal sealed record NameTableShape(
         "WiseOwl.Cobol.Runtime.CobolNames",
         ["WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolId", "WiseOwl.Cobol.Compiler.Binding.Model.WrittenDataName", "WiseOwl.Cobol.Compiler.Binding.NameTables.DataEntryPlace"])
     {
-        MadeOnlyByTable = ["WiseOwl.Cobol.Compiler.Binding.NameTables.CobolName", "WiseOwl.Cobol.Compiler.Binding.NameTables.IdentifiedName", "WiseOwl.Cobol.Compiler.Oo.OoNameResult"],
+        MadeOnlyByTable = ["WiseOwl.Cobol.Compiler.Binding.NameTables.CobolName", "WiseOwl.Cobol.Compiler.Binding.NameTables.IdentifiedName`1",
+            "WiseOwl.Cobol.Compiler.Binding.NameTables.ProcedureIdentification", "WiseOwl.Cobol.Compiler.Oo.OoNameResult"],
     };
 }
 
@@ -459,8 +460,8 @@ internal static class NameTableOwnership
             {
                 TypeInfo info = model.GetTypeInfo(node);
                 bool isDefault = node is DefaultExpressionSyntax || node.IsKind(SyntaxKind.DefaultLiteralExpression);
-                if ((info.ConvertedType ?? info.Type) is INamedTypeSymbol made && (!isDefault || SymbolEqualityComparer.Default.Equals(made, c.CobolName))
-                    && tableMade.FirstOrDefault(t => SymbolEqualityComparer.Default.Equals(made, t)) is { } kind
+                if ((info.Type ?? info.ConvertedType) is INamedTypeSymbol made && (!isDefault || SymbolEqualityComparer.Default.Equals(made, c.CobolName))
+                    && tableMade.FirstOrDefault(t => IsOrDerives(made, t)) is { } kind
                     && !c.InsideStore(model.GetEnclosingSymbol(node.SpanStart)) && !InsideType(model, node, kind))
                 {
                     yield return new NameFinding(2, Normalize(node.ToString()), Where(node.GetLocation()),
@@ -468,6 +469,18 @@ internal static class NameTableOwnership
                 }
             }
         }
+    }
+
+    /// <summary><paramref name="made"/> is <paramref name="kind"/> (any construction of a generic answer, such as an
+    /// <c>IdentifiedName&lt;T&gt;</c>), or derives from it (a case of a closed answer, such as <c>ProcedureIdentification</c>'s).</summary>
+    private static bool IsOrDerives(INamedTypeSymbol made, INamedTypeSymbol kind)
+    {
+        for (INamedTypeSymbol? t = made; t is not null; t = t.BaseType)
+        {
+            if (SymbolEqualityComparer.Default.Equals(t.OriginalDefinition, kind))
+                return true;
+        }
+        return false;
     }
 
     private static bool InsideType(SemanticModel model, SyntaxNode node, INamedTypeSymbol type)

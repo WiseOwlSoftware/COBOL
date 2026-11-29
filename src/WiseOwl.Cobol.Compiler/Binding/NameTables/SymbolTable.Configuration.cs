@@ -25,11 +25,11 @@ public sealed partial class SymbolTable
     /// contained within that source element</i>", so a contained program, and a class's OBJECT or FACTORY half, resolves names
     /// no declaration of its own announced (§2023:12.3.4 GR1 hands them down; <see cref="InheritConfigurationNames"/>).
     /// §2023:8.3.2.2 says "<i>Within a source element, a given user-defined word may be used as only one type of user-defined
-    /// word</i>", so a reference <see cref="Identify(Antlr4.Runtime.ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?)"/>
+    /// word</i>", so a reference <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>
     /// resolves with <c>report: true</c> is recorded in the census of the element it is written in
     /// (<see cref="DataBinder.RecordConfigurationNameUse"/>), and a probe (<c>report: false</c>) records nothing.
     /// </summary>
-    private sealed class ConfigurationNames<T>(UserWordKind kind) where T : notnull
+    private sealed class ConfigurationNames<T> where T : notnull
     {
         private readonly Dictionary<CobolName, NameDeclaration<T>> _entries = [];
 
@@ -37,9 +37,6 @@ public sealed partial class SymbolTable
         /// unredeclared here: 1 for the direct container's own declaration, one more per level it came down. A name absent here
         /// but in <see cref="_entries"/> is this source element's OWN declaration (§2023:8.4.6.1).</summary>
         private readonly Dictionary<CobolName, int> _inherited = [];
-
-        /// <summary>The type of user-defined word a reference to an entry uses the word as (§2023:8.3.2.2).</summary>
-        public UserWordKind Kind => kind;
 
         public int Count => _entries.Count;
 
@@ -83,29 +80,29 @@ public sealed partial class SymbolTable
     }
 
     /// <summary>Switch-status condition-names (§2023:12.3.7.2; §2023:8.4.4.2 Format 1 SR1).</summary>
-    private readonly ConfigurationNames<SwitchStatusName> _switchConditions = new(UserWordKind.ConditionName);
+    private readonly ConfigurationNames<SwitchStatusName> _switchConditions = new();
 
     /// <summary>User-defined CLASS names and their expanded member sets (§2023:12.3.7 class-name clause).</summary>
-    private readonly ConfigurationNames<UserClassDef> _userClasses = new(UserWordKind.ClassName);
+    private readonly ConfigurationNames<UserClassDef> _userClasses = new();
 
     /// <summary>ALPHANUMERIC alphabet-names (§2023:12.3.7.4 GR7). An <c>ALPHABET … FOR NATIONAL</c> clause declares in
     /// <see cref="_nationalAlphabets"/> instead: the two classes are disjoint reference domains (§2023:12.3.6.3 SR1, SR2).</summary>
-    private readonly ConfigurationNames<AlphabetDef> _alphabets = new(UserWordKind.AlphabetName);
+    private readonly ConfigurationNames<AlphabetDef> _alphabets = new();
 
     /// <summary>NATIONAL alphabet-names (§2023:12.3.7.4 GR7, Table 6).</summary>
-    private readonly ConfigurationNames<NationalAlphabetDef> _nationalAlphabets = new(UserWordKind.AlphabetName);
+    private readonly ConfigurationNames<NationalAlphabetDef> _nationalAlphabets = new();
 
     /// <summary>SYMBOLIC CHARACTERS figurative constants (§2023:12.3.7.4 GR11).</summary>
-    private readonly ConfigurationNames<SymbolicCharacterName> _symbolicCharacters = new(UserWordKind.SymbolicCharacter);
+    private readonly ConfigurationNames<SymbolicCharacterName> _symbolicCharacters = new();
 
     /// <summary>ORDER TABLE ordering-names and the decoded literal-9 each identifies (§2023:12.3.7.4 GR17).</summary>
-    private readonly ConfigurationNames<string> _orderTables = new(UserWordKind.OrderingName);
+    private readonly ConfigurationNames<string> _orderTables = new();
 
     /// <summary>DYNAMIC LENGTH STRUCTURE declarations (§2023:12.3.7.2; kb/Work PB829).</summary>
-    private readonly ConfigurationNames<DynamicLengthStructure> _dynamicLengthStructures = new(UserWordKind.DynamicLengthStructureName);
+    private readonly ConfigurationNames<DynamicLengthStructure> _dynamicLengthStructures = new();
 
     /// <summary>LOCALE locale-names (§2023:12.3.7.2; DESIGN-locale-facility seam S1).</summary>
-    private readonly ConfigurationNames<LocaleSymbol> _locales = new(UserWordKind.LocaleName);
+    private readonly ConfigurationNames<LocaleSymbol> _locales = new();
 
     /// <summary>The element's own SPECIAL-NAMES mnemonic-names (§2023:12.3.7.2: <c>switch-name-1 IS mnemonic-name-1</c> |
     /// <c>feature-name-1 IS mnemonic-name-2</c> | <c>device-name-1 IS mnemonic-name-3</c>) and the implementor-name ROW each
@@ -117,36 +114,35 @@ public sealed partial class SymbolTable
     /// nearest declaration winning); null for an outermost element.</summary>
     private SymbolTable? _configurationContainer;
 
-    /// <summary>Is <paramref name="class"/> one of the nine classes of name a configuration section declares (the switch-status
-    /// condition-names, class-names, both alphabet classes, symbolic-characters, ordering-names, dynamic-length structures, locales
-    /// and mnemonic-names), each held in a table of this file rather than in the data-name tables?</summary>
-    private static bool IsConfigurationClass(NameClass @class) => @class is NameClass.SwitchCondition or NameClass.ClassName
-        or NameClass.Alphabet or NameClass.NationalAlphabet or NameClass.SymbolicCharacter or NameClass.OrderingName
-        or NameClass.DynamicLengthStructure or NameClass.Locale or NameClass.Mnemonic;
+    // ---- the typed answers the nine tokens of NameClasses resolve through (kb/Work PB6274) ---------------------------------
 
-    /// <summary>The symbol of a configuration-section class one word names here and the entry its declaration made, or null; and the
-    /// type of user-defined word a reference uses it as.</summary>
-    private ((object? Symbol, SymbolId Id) Answer, UserWordKind Kind) ConfigurationNamed(CobolName key, NameClass wanted) => wanted switch
-    {
-        NameClass.SwitchCondition => (Answer(_switchConditions.DeclarationOf(key)), _switchConditions.Kind),
-        NameClass.ClassName => (Answer(_userClasses.DeclarationOf(key)), _userClasses.Kind),
-        NameClass.Alphabet => (Answer(_alphabets.DeclarationOf(key)), _alphabets.Kind),
-        NameClass.NationalAlphabet => (Answer(_nationalAlphabets.DeclarationOf(key)), _nationalAlphabets.Kind),
-        NameClass.SymbolicCharacter => (Answer(_symbolicCharacters.DeclarationOf(key)), _symbolicCharacters.Kind),
-        NameClass.OrderingName => (Answer(_orderTables.DeclarationOf(key)), _orderTables.Kind),
-        NameClass.DynamicLengthStructure => (Answer(_dynamicLengthStructures.DeclarationOf(key)), _dynamicLengthStructures.Kind),
-        NameClass.Locale => (Answer(_locales.DeclarationOf(key)), _locales.Kind),
-        NameClass.Mnemonic => (Answer(MnemonicNamed(key)), UserWordKind.MnemonicName),
-        _ => throw new ArgumentOutOfRangeException(nameof(wanted), wanted, "not a configuration-section name class"),
-    };
+    internal (SwitchStatusName? Symbol, SymbolId Id) SwitchConditionNamed(CobolName key) => Answer(_switchConditions.DeclarationOf(key));
+
+    internal (UserClassDef? Symbol, SymbolId Id) UserClassNamed(CobolName key) => Answer(_userClasses.DeclarationOf(key));
+
+    internal (AlphabetDef? Symbol, SymbolId Id) AlphabetNamed(CobolName key) => Answer(_alphabets.DeclarationOf(key));
+
+    internal (NationalAlphabetDef? Symbol, SymbolId Id) NationalAlphabetNamed(CobolName key) => Answer(_nationalAlphabets.DeclarationOf(key));
+
+    internal (SymbolicCharacterName? Symbol, SymbolId Id) SymbolicCharacterNamed(CobolName key) => Answer(_symbolicCharacters.DeclarationOf(key));
+
+    internal (string? Symbol, SymbolId Id) OrderingNamed(CobolName key) => Answer(_orderTables.DeclarationOf(key));
+
+    internal (DynamicLengthStructure? Symbol, SymbolId Id) DynamicLengthStructureNamed(CobolName key) =>
+        Answer(_dynamicLengthStructures.DeclarationOf(key));
+
+    internal (LocaleSymbol? Symbol, SymbolId Id) LocaleNamed(CobolName key) => Answer(_locales.DeclarationOf(key));
+
+    /// <summary>The implementor-name row a mnemonic-name names: this element's own entry, else the nearest container's.</summary>
+    internal (ImplementorName? Symbol, SymbolId Id) MnemonicNamed(CobolName key) => Answer(MnemonicDeclaration(key));
 
     /// <summary>A configuration-section declaration's value, with its entry.</summary>
-    private (object? Symbol, SymbolId Id) Answer<T>(NameDeclaration<T>? declared) where T : notnull =>
+    private (T? Symbol, SymbolId Id) Answer<T>(NameDeclaration<T>? declared) where T : class =>
         declared is null ? default : (declared.Value, _entries.IdOf(declared));
 
     /// <summary>The declaration of the row a mnemonic-name names: this element's own entry, else the nearest container's.</summary>
-    private NameDeclaration<ImplementorName>? MnemonicNamed(CobolName key) =>
-        _mnemonics.GetValueOrDefault(key) ?? _configurationContainer?.MnemonicNamed(key);
+    private NameDeclaration<ImplementorName>? MnemonicDeclaration(CobolName key) =>
+        _mnemonics.GetValueOrDefault(key) ?? _configurationContainer?.MnemonicDeclaration(key);
 
     // ---- declarations (the SPECIAL-NAMES binder) --------------------------------------------------------------------------
     // Each takes the DECLARING WORD's token (the written word travels, never its text, slice 4): the entry stands at it.
@@ -222,11 +218,7 @@ public sealed partial class SymbolTable
 
     /// <summary>Is <paramref name="name"/> declared as a name of class <paramref name="class"/> (this element's own or inherited)?
     /// Records nothing: the question a disambiguation or a declaration asks, never a reference's resolution.</summary>
-    internal bool DeclaresConfigurationName(NameClass @class, string name) => @class switch
-    {
-        NameClass.Mnemonic => MnemonicNamed(NameKeys.Key(name)) is not null,
-        _ => ConfigurationNamed(NameKeys.Key(name), @class).Answer.Symbol is not null,
-    };
+    internal bool DeclaresConfigurationName(NameClassOf @class, string name) => @class.Declares(this, NameKeys.Key(name));
 
     /// <summary>Is <paramref name="name"/> an alphabet-name of either class?</summary>
     internal bool IsAlphabetName(string name) =>

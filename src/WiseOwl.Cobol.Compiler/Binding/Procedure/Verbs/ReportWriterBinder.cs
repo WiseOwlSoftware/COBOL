@@ -423,8 +423,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     public BoundExpr? VaryingExpr(Core.DataReferenceContext dref) =>
         ctx.Refs.VaryingScope is not null && dref.dataReferenceSuffix().Length == 0
             && dref.cobolWord() is { } w
-            && ctx.Data.Symbols.Identify(w, NameClass.ReportVarying, report: true, reportSite: ctx.Refs.ReportSite)?.Symbol
-                is ReportVaryingModel counter
+            && ctx.Data.Symbols.Identify(w, NameClasses.ReportVarying, report: true, reportSite: ctx.Refs.ReportSite)?.Symbol
+                is { } counter
             ? new BoundReportVaryingRef(counter.Local) : null;
 
     /// <summary><c>INITIATE report-name…</c> (ISO §2023:14.9.21): each name shall be an RD entry (SR1); a multi-name

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -173,7 +174,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// element's alone (ISO/IEC 1989:2002 8.4.5), so the element's own slice is the whole scope.</summary>
     private bool NamesCommunicationDescription(Core.DataReferenceContext operand) =>
         operand.dataReferenceSuffix().Length == 0 && operand.cobolWord() is { } word
-        && ctx.Symbols.Identify(word, NameClass.CommunicationDescription, report: false) is not null;
+        && ctx.Symbols.Identify(word, NameClasses.CommunicationDescription, report: false) is not null;
 
     /// <summary>An operand that is no procedure, data item, file or cd-name is told why. A qualified word whose HEAD is a
     /// paragraph or section the program declares (<c>P1 OF NOSEC</c>) is a procedure-name that identifies nothing,
@@ -332,7 +333,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     private void AddDebugCdTarget(Core.DataReferenceContext operand, SectionInfo section)
     {
         string written = DebugOperandAsWritten(operand);
-        var cd = (CommunicationDescription)ctx.Symbols.Identify(operand.cobolWord()!, NameClass.CommunicationDescription, report: true)!.Symbol;
+        var cd = ctx.Symbols.Identify(operand.cobolWord()!, NameClasses.CommunicationDescription, report: true)!.Symbol;
         if (targets.Any(t => t.CdKey == cd.Key))
         {
             ctx.Edition.Error(DiagnosticCatalog.DebugTargetRepeated, $"declarative section '{section.Name}': USE FOR DEBUGGING ON '{written}' names a "

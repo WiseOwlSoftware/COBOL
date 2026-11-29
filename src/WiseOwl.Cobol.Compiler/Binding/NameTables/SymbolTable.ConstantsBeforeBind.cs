@@ -21,7 +21,7 @@ using Core = CobolParserCore;
 /// <para>It is the SYMBOL TABLE's (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 3"): a constant-name
 /// written in an AS phrase is a reference, and the table holds the binder's only comparison of names. It is static because
 /// no table exists yet: the unit's binder is made after these readers run. It takes the word as the parser read it, and,
-/// like <see cref="Identify(ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?)"/>, keys that one token.</para>
+/// like <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, keys that one token.</para>
 /// <para>The SCOPE is the source element whose paragraph carries the word (§2023:13.10.3 SR2 names the constant-name the
 /// element declares): its own DATA DIVISION, and for a method definition the containing factory or object definition's
 /// too — §2023:11.7.4 GR5, "If a given user-defined word is defined in the data division of this method definition and in

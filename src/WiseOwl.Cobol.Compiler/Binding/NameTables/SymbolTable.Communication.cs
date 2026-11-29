@@ -12,6 +12,9 @@ public sealed partial class SymbolTable
     /// PB5307). The slice keeps the order written (<see cref="CommunicationSlice.Declared"/>).</summary>
     private readonly Dictionary<CobolName, CommunicationDescription> _cds = [];
 
+    /// <summary>The cd-name one word names here, or null (<see cref="NameClasses.CommunicationDescription"/>).</summary>
+    internal CommunicationDescription? CommunicationDescriptionNamed(CobolName key) => _cds.GetValueOrDefault(key);
+
     /// <summary>Declares a communication description entry: its cd-name joins the table and the entry the slice.</summary>
     internal void Declare(CommunicationDescription description)
     {

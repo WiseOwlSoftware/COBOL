@@ -88,10 +88,14 @@ public sealed partial class SymbolTable
         return table is not null && table.TryGetValue(NameKeys.Key(template.CobolName!), out var own) && ReferenceEquals(own, template);
     }
 
-    /// <summary>⛔ THE ONE TYPE-NAME LOOKUP, in the source element <paramref name="scope"/> names: a METHOD's own declaration first
+    /// <summary>⛔ THE ONE TYPE-NAME LOOKUP, in the binder's active scope: a METHOD's own declaration first
     /// (kb/Work PB3192), and none of its object's when the method declares the word as anything else, since "the declaration in
     /// the containing object definition is inaccessible to this method" (§2023:11.7.4 GR5); then this element's own, else the
     /// nearest containing program's GLOBAL one.</summary>
+    internal DataItem? TypeDeclarationNamed(CobolName key) => TypeDeclarationNamed(key, _data.ActiveScope);
+
+    /// <summary>The type-name lookup in <paramref name="scope"/> (<see cref="TypeDeclarationNamed(CobolName)"/> asks it in the
+    /// binder's active scope, for <see cref="NameClasses.TypeName"/>).</summary>
     private DataItem? TypeDeclarationNamed(CobolName key, Scope scope)
     {
         if (scope.Method is { } m)
@@ -102,7 +106,7 @@ public sealed partial class SymbolTable
         return _ownTypeNames.GetValueOrDefault(key) ?? _inheritedTypeNames.GetValueOrDefault(key);
     }
 
-    /// <summary>The type declarations visible in <paramref name="scope"/>, in <see cref="TypeDeclarationNamed"/>'s order: a method's
+    /// <summary>The type declarations visible in <paramref name="scope"/>, in <see cref="TypeDeclarationNamed(CobolName, Scope)"/>'s order: a method's
     /// own, this element's, a container's GLOBAL one.</summary>
     private IEnumerable<DataItem> VisibleTypeDeclarations(Scope scope)
     {

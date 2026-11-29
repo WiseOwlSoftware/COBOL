@@ -328,12 +328,12 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// no longer stands where the reference was written.</param>
     /// <param name="report">The reference itself (true), or a prescan or probe that classifies it first (false).</param>
     internal ProcedureResolution Identified(ParserRuleContext written, SectionInfo? referencingSection, bool report) =>
-        ctx.Symbols.Identify(written, NameClass.Procedure, report, site: new ProcedureSite(ctx.CurrentMethodScope, referencingSection))?.Symbol switch
+        ctx.Symbols.IdentifyProcedure(written, report, new ProcedureSite(ctx.CurrentMethodScope, referencingSection)) switch
         {
-            ParagraphDefinition paragraph => Found(PcRange.At(paragraph.Pc), SectionOfPc(paragraph.Pc)),
-            SectionInfo section => Found(section.Range, section, isSection: true),
-            ProcedureCandidates candidates => Ambiguous(candidates.Rule, candidates.Name, Describe(candidates), candidates.Section?.Name),
-            _ => default,
+            null => default,
+            IdentifiedParagraph { Paragraph: var paragraph } => Found(PcRange.At(paragraph.Pc), SectionOfPc(paragraph.Pc)),
+            IdentifiedSection { Section: var section } => Found(section.Range, section, isSection: true),
+            AmbiguousProcedure { Candidates: var candidates } => Ambiguous(candidates.Rule, candidates.Name, Describe(candidates), candidates.Section?.Name),
         };
 
     /// <summary>A resolution that SUCCEEDED, carrying the range together with the section that owns the
