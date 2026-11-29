@@ -16,12 +16,19 @@ A committed baseline could describe only the tree it was recorded on, and GitHub
 request on a tree no branch ever recorded (its group is built on every group queued ahead of it): two input-changing
 landings queued together left two baselines, or one behind the other's inputs, and bounced (PB3107).
 
+THE PARSE KIND (--parse; kb/Work PB2350; DESIGN-architecture-review.md §4.2, §4 item 3) compares the token streams
+and parse-tree shapes of the same population instead: the oracle of every grammar and lexer wave, which shows its
+IDENTICAL line (`=== PARSE-ORACLE: ...`) or explains every listed case. A base older than the parse kind has no
+`capture_oracle.py --parse`, and its capture fails (exit 2, never a verdict).
+
 USAGE
-  python scripts/arch/compare_oracle.py [--base REV] [--diff] [--no-build] [--jobs N]
+  python scripts/arch/compare_oracle.py [--parse] [--base REV] [--diff] [--no-build] [--jobs N]
   python scripts/arch/compare_oracle.py <baseline-manifest> [<new-manifest>] [--diff] [--no-build] [--jobs N]
 
   --base REV           the commit to compare against (default: `git merge-base HEAD origin/main`), captured as above
-  <baseline-manifest>  instead, an existing capture's TestResults/arch-oracle/<label>/manifest.json
+  --parse              compare the token streams and parse trees (TestResults/arch-oracle-parse/), not the C#
+  <baseline-manifest>  instead, an existing capture's TestResults/arch-oracle[-parse]/<label>/manifest.json (its kind
+                       is the manifest's own; a new capture is made of the same kind)
   <new-manifest>       default: capture the current tree now (scripts/arch/capture_oracle.py, into TestResults/)
   --diff               print a unified diff of each differing case from the two captures' blob directories (the
                        directory each manifest sits in)
@@ -29,15 +36,19 @@ USAGE
 OUTPUT
   CSHARP <id>       the emitted C# differs
   DIAGNOSTICS <id>  the diagnostic stream differs
+  TOKENS <id>       (--parse) a token stream differs
+  TREES <id>        (--parse) a parse tree's shape differs
   ADDED <id>        only the new capture has the case (a golden the change adds)
   REMOVED <id>      only the baseline has it
   === ARCH-ORACLE: IDENTICAL — N cases ...   or   === ARCH-ORACLE: DIFFERENT — k of N cases ...
+  (=== PARSE-ORACLE: ... for --parse)
 Exit status: 0 identical, 1 different, 2 usage error or a capture that could not be made (never "different").
 """
 from __future__ import annotations
 
 import argparse
 import difflib
+import gzip
 import json
 import shutil
 import subprocess
@@ -52,6 +63,17 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 DIFF_LINES_PER_CASE = 80
 MAIN = "refs/remotes/origin/main"
+
+#: Per kind: the verdict line's name, and the two observations of a manifest's pair, each its label and blob suffix.
+OBSERVED = {
+    "emit": ("ARCH-ORACLE", (("CSHARP", ".g.cs"), ("DIAGNOSTICS", ".diag.txt"))),
+    "parse": ("PARSE-ORACLE", (("TOKENS", ".tokens.txt.gz"), ("TREES", ".trees.txt.gz"))),
+}
+
+
+def kind_of(data: dict) -> str:
+    """A manifest's kind; one written before the parse kind existed names none and is an emit capture."""
+    return data.get("kind", "emit")
 
 
 def load(path: Path) -> dict:
@@ -74,15 +96,17 @@ def resolve_base(rev: str | None) -> str:
     return r.stdout.strip()
 
 
-def capture_commit(commit: str) -> Path:
-    """The manifest of `commit`'s capture: the kept one under TestResults/arch-oracle/<commit12>/ when it is that
-    commit's clean capture, else a new one, made by the commit's OWN capture_oracle.py in a detached worktree of it
-    (its host, its population, its row sources) and kept there with its blobs. Exits 2 when no capture can be made."""
-    target = capture_oracle.RESULTS / commit[:12]
+def capture_commit(commit: str, kind: str = "emit") -> Path:
+    """The manifest of `commit`'s capture of `kind`: the kept one under the kind's root (TestResults/arch-oracle[-parse]/
+    <commit12>/) when it is that commit's clean capture, else a new one, made by the commit's OWN capture_oracle.py in a
+    detached worktree of it (its host, its population, its row sources) and kept there with its blobs. Exits 2 when no
+    capture can be made."""
+    root = capture_oracle.KINDS[kind][0]
+    target = root / commit[:12]
     kept = target / "manifest.json"
     if kept.is_file():
         data = load(kept)
-        if data.get("commit") == commit and data.get("dirty") is False:
+        if data.get("commit") == commit and data.get("dirty") is False and kind_of(data) == kind:
             print(f"compare_oracle: the baseline is the kept capture of {commit[:12]} ({kept.parent.as_posix()})")
             return kept
     print(f"compare_oracle: capturing the baseline {commit[:12]} in a detached worktree ...", flush=True)
@@ -90,9 +114,10 @@ def capture_commit(commit: str) -> Path:
         tree = Path(scratch) / "tree"
         capture_oracle.git("worktree", "add", "--detach", str(tree), commit)
         try:
-            r = subprocess.run([sys.executable, str(tree / "scripts" / "arch" / "capture_oracle.py")], cwd=tree,
+            r = subprocess.run([sys.executable, str(tree / "scripts" / "arch" / "capture_oracle.py"),
+                                *(["--parse"] if kind == "parse" else [])], cwd=tree,
                                env=capture_oracle.oracle_environment())
-            captured = tree / "TestResults" / "arch-oracle" / commit[:12]
+            captured = tree / root.relative_to(capture_oracle.REPO) / commit[:12]
             if r.returncode != 0 or not (captured / "manifest.json").is_file():
                 print(f"compare_oracle: capturing the baseline {commit[:12]} failed (exit {r.returncode}); nothing to "
                       "compare against", file=sys.stderr)
@@ -111,10 +136,14 @@ def capture_commit(commit: str) -> Path:
 def show_diff(case_id: str, suffix: str, old_dir: Path, new_dir: Path) -> None:
     def read(d: Path) -> list[str]:
         f = d / (case_id + suffix)
-        return f.read_text(encoding="utf-8").splitlines() if f.exists() else []
+        if not f.exists():
+            return []
+        data = gzip.decompress(f.read_bytes()) if suffix.endswith(".gz") else f.read_bytes()
+        return data.decode("utf-8").splitlines()
 
-    diff = list(difflib.unified_diff(read(old_dir), read(new_dir), "baseline/" + case_id + suffix,
-                                     "new/" + case_id + suffix, lineterm="", n=2))
+    shown = suffix.removesuffix(".gz")
+    diff = list(difflib.unified_diff(read(old_dir), read(new_dir), "baseline/" + case_id + shown,
+                                     "new/" + case_id + shown, lineterm="", n=2))
     if not diff:
         print("    (the two blobs are identical: a blob directory is stale for its manifest)")
     for line in diff[:DIFF_LINES_PER_CASE]:
@@ -125,6 +154,11 @@ def show_diff(case_id: str, suffix: str, old_dir: Path, new_dir: Path) -> None:
 
 def compare(baseline_path: Path, new_path: Path, show: bool) -> int:
     old, new = load(baseline_path), load(new_path)
+    if kind_of(old) != kind_of(new):
+        print(f"compare_oracle: the baseline is a {kind_of(old)} capture and the new one a {kind_of(new)} capture; "
+              "compare two captures of one kind", file=sys.stderr)
+        return 2
+    verdict, observed = OBSERVED[kind_of(old)]
     old_cases, new_cases = old["cases"], new["cases"]
     old_dir, new_dir = baseline_path.parent, new_path.parent   # a capture's blobs sit beside its manifest
     differing = 0
@@ -134,25 +168,22 @@ def compare(baseline_path: Path, new_path: Path, show: bool) -> int:
         elif case_id not in old_cases:
             print(f"ADDED {case_id}")
         else:
-            (old_cs, old_diag), (new_cs, new_diag) = old_cases[case_id], new_cases[case_id]
-            if old_cs == new_cs and old_diag == new_diag:
+            pairs = list(zip(old_cases[case_id], new_cases[case_id]))
+            if all(a == b for a, b in pairs):
                 continue
-            if old_cs != new_cs:
-                print(f"CSHARP {case_id}")
-                if show:
-                    show_diff(case_id, ".g.cs", old_dir, new_dir)
-            if old_diag != new_diag:
-                print(f"DIAGNOSTICS {case_id}")
-                if show:
-                    show_diff(case_id, ".diag.txt", old_dir, new_dir)
+            for (label, suffix), (a, b) in zip(observed, pairs):
+                if a != b:
+                    print(f"{label} {case_id}")
+                    if show:
+                        show_diff(case_id, suffix, old_dir, new_dir)
         differing += 1
     total = len(old_cases.keys() | new_cases.keys())
     sides = f"baseline {old['commit'][:12]}{'-dirty' if old['dirty'] else ''}, " \
             f"new {new['commit'][:12]}{'-dirty' if new['dirty'] else ''}"
     if differing:
-        print(f"=== ARCH-ORACLE: DIFFERENT — {differing} of {total} cases differ ({sides}) ===")
+        print(f"=== {verdict}: DIFFERENT — {differing} of {total} cases differ ({sides}) ===")
         return 1
-    print(f"=== ARCH-ORACLE: IDENTICAL — {total} cases ({sides}) ===")
+    print(f"=== {verdict}: IDENTICAL — {total} cases ({sides}) ===")
     return 0
 
 
@@ -161,6 +192,8 @@ def main() -> int:
     parser.add_argument("baseline", nargs="?", type=Path, help="an existing capture's manifest.json (instead of --base)")
     parser.add_argument("new", nargs="?", type=Path, help="default: capture the current tree now")
     parser.add_argument("--base", help="the commit to compare against (default: the merge base with origin/main)")
+    parser.add_argument("--parse", action="store_true",
+                        help="compare the token streams and parse-tree shapes (the grammar waves' oracle)")
     parser.add_argument("--diff", action="store_true", help="print a unified diff of each differing case")
     parser.add_argument("--no-build", action="store_true", help="capture with the already-built host")
     parser.add_argument("--jobs", type=int, help="parallel compiles for the capture")
@@ -171,9 +204,14 @@ def main() -> int:
         if p is not None and (p.name != "manifest.json" or not p.is_file()):
             print(f"compare_oracle: {p} is not a capture's manifest.json (its blobs sit beside it)", file=sys.stderr)
             return 2
+    # A named baseline manifest carries its own kind, and the new capture is made of the same one.
+    kind = kind_of(load(args.baseline)) if args.baseline else ("parse" if args.parse else "emit")
+    if args.parse and kind != "parse":
+        print(f"compare_oracle: --parse names a parse comparison, and {args.baseline} is an emit capture", file=sys.stderr)
+        return 2
     try:
-        baseline = args.baseline or capture_commit(resolve_base(args.base))
-        new = args.new or capture_oracle.capture(build=not args.no_build, jobs=args.jobs)
+        baseline = args.baseline or capture_commit(resolve_base(args.base), kind)
+        new = args.new or capture_oracle.capture(build=not args.no_build, jobs=args.jobs, kind=kind)
     except (SystemExit, subprocess.CalledProcessError) as e:
         # capture_oracle stops with sys.exit(<message>), whose status is 1, and 1 means DIFFERENT here: a capture that
         # could not be made is exit 2, never a verdict.

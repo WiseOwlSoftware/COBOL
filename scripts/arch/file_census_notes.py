@@ -24,6 +24,12 @@ One note = one mechanism a single Delete / Unify / Move / Extract wave can take.
   unreachable-family  one note per primary src file (families whose members live in the same file merge)
   clone-family        one note per family
   folder-namespace    one note per disagreement
+  multi-type-file /
+  misnamed-file       one note per (kind, folder): DESIGN-architecture-review §8.2 rules 2 and 3, computed by the census
+                      (rule 6, kb/Work PB2351); a split or rename inside one folder keeps every namespace, so the folder
+                      is one Move wave. Filed ONLY with --targets, because the design record's `claims` say which
+                      files a designed wave already covers (BoundTree.cs's family split, PB2393/PB2394): without them
+                      a claimed file would be filed twice, so the run reports them `layout-needs-targets` instead.
   god-class           filed ONLY with --targets, the design record of DESIGN-architecture-review §8.3 (R1, kb/Work
                       PB2118), kept in the repository at docs/rearchitecture/evidence/arch-census/targets/<sha>.json
                       beside the census record it refines; a god-class finding with no record there is refused,
@@ -68,6 +74,7 @@ number and site in a note comes from the findings file or the targets file; noth
 import argparse
 import json
 import os
+import posixpath
 import re
 import sys
 import pathlib
@@ -113,9 +120,18 @@ DEFAULT_REASON = "behavior-neutral restructuring (Delete program PB2119, owner R
 NOT_FILED = {"god-class": "decomposition targets come from R1 (kb/Work PB2118): pass --targets",
              "test-only-family": "NEEDS-OPUS: 'only tests use it' is a judgment",
              "test-only-type": "NEEDS-OPUS: 'only tests use it' is a judgment",
-             "claimed-by-design": "a designed record of the --targets file already covers this finding's file"}
+             "claimed-by-design": "a designed record of the --targets file already covers this finding's file",
+             "layout-needs-targets": "a the design's §8.2 rule 2-3 finding is filed only against the design record's claims: pass "
+                                     "--targets"}
+# DESIGN-architecture-review §8.2 rules 2-3 (the census's per-type columns, rule 6; kb/Work PB2351): the finding kinds a
+# designed record's `claims` name, and the model each routes to.
+LAYOUT_KINDS = {"multi-type-file": "Sonnet (a rewriter-driven move of each type outside the file's family, R69 §4); a "
+                                   "type it judges a member of the type beside it (the design's §8.2 rule 2's companion) returns "
+                                   "NEEDS-OPUS",
+                "misnamed-file": "Sonnet (a rename, census-measured, mechanical)"}
 WAVE_OF_KIND = {"dead-artifact": "delete", "unreachable-type": "delete", "unreachable-family": "delete",
-                "clone-family": "unify", "folder-namespace": "move-rename", "god-class": "extract"}
+                "clone-family": "unify", "folder-namespace": "move-rename", "god-class": "extract",
+                **{k: "move-rename" for k in LAYOUT_KINDS}}
 PREFIX = {"delete": "Delete:", "unify": "Unify:", "move-rename": "Move/rename:", "extract": "Extract:",
           "grammar": "Grammar:", "re-model": "Re-model:", "measure": "Measure:"}
 EXTRACT_MODEL = "Opus (an extract wave: kb/Work R69 §4; `model_rules.json` routes area architecture to Opus)"
@@ -204,6 +220,8 @@ def group_findings(findings):
                 key = ("unreachable-multi", f["id"])
             else:
                 key = ("unreachable", files[0])
+        elif k in LAYOUT_KINDS:
+            key = ("layout", k, posixpath.dirname(f["site"]["files"][0]))
         else:
             key = (k, f["id"])
         groups.setdefault(key, []).append(f)
@@ -343,6 +361,14 @@ def render(group, nid, record_path, short_sha, design=None):
         sites.append("- type `%s`" % f["site"]["type"])
         sites.extend(whole_site(x, x, "the god class is split across its target types, so each file of it is rewritten")
                      for x in f["site"]["files"])
+    elif key[0] == "layout":
+        rule = "multi-type" if k == "multi-type-file" else "misnamed"
+        what = "%d %s file(s) in %s (DESIGN-architecture-review §8.2 rule %s)" % (
+            len(fs), rule, key[2], "2" if k == "multi-type-file" else "3")
+        why = ("each public type outside the file's family moves to its own file" if k == "multi-type-file"
+               else "the file is renamed for the type it holds")
+        for f in fs:
+            sites.extend(whole_site(x, x, why) for x in f["site"]["files"])
     elif k == "folder-namespace":
         f = fs[0]
         dis = f["measure"]["disagreements"]
@@ -365,6 +391,8 @@ def render(group, nid, record_path, short_sha, design=None):
     claims_design = [f["id"] for f in fs if f["kind"] == "clone-family"]
     if wave == "extract":
         who = EXTRACT_MODEL
+    elif k in LAYOUT_KINDS:
+        who = LAYOUT_KINDS[k]
     elif needs_opus or claims_design:
         who = ("NEEDS-OPUS: the finding's scenario or target names a design claim (%s); a Sonnet wave may not decide "
                "it" % ", ".join(needs_opus or claims_design))
@@ -479,9 +507,11 @@ def file_set_lines(moves):
 
 
 def missing_design_paths(design, root):
-    """The paths the targets file names (steps' `files`, designed records' `sites`) that do not exist under `root`."""
+    """The paths the targets file names (steps' `files`, designed records' `sites` and `claims`) that do not exist under
+    `root`: a claim on a path the tree lacks would match no finding, so the file it means would be filed twice."""
     spans = ["`%s`" % f for t in design.targets.values() for s in t.get("steps") or [] for f in s.get("files") or []]
     spans += [x for d in design.designed for x in d.get("sites") or []]
+    spans += ["`%s`" % c["file"] for d in design.designed for c in d.get("claims") or []]
     return work.named_missing_paths(" ".join(spans), pathlib.Path(root))
 
 
@@ -534,6 +564,8 @@ def file_notes(findings_path, id_pool, notes_dir, dry_run, targets=None, rerende
             skipped.setdefault("UNKNOWN:" + f["kind"], []).append(f["id"])
         elif f["id"] in census:
             skipped.setdefault("already-filed", []).append(f["id"])
+        elif f["kind"] in LAYOUT_KINDS and design is None:
+            skipped.setdefault("layout-needs-targets", []).append(f["id"])
         elif design and any((p, f["kind"]) in design.claims for p in site_files(f)):
             skipped.setdefault("claimed-by-design", []).append(f["id"])
         else:
@@ -1070,7 +1102,7 @@ def self_test():
                                     "id": "R0-9006"})
         with open(fp, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(fixture, fh)
-        for rel in ("src/U.cs", "src/U.X.cs", "src/W.cs"):   # the targets file's paths exist, or nothing files
+        for rel in ("src/U.cs", "src/U.X.cs", "src/W.cs", "src/Claimed2.cs"):   # the targets file's paths exist
             os.makedirs(os.path.join(tmp, "src"), exist_ok=True)
             open(os.path.join(tmp, rel), "w", newline="\n").close()
         os.remove(os.path.join(tmp, "src/W.cs"))
@@ -1136,6 +1168,48 @@ def self_test():
                 continue
             bare =work.note_sites(read(name[:-3]), roots=("src",)).unnamed
             assert not bare, (name, bare)
+
+        # DESIGN-architecture-review §8.2 rules 2-3 (kb/Work PB2351): one note per (kind, folder), filed only with
+        # --targets, a claimed file skipped as claimed-by-design, and a claim on a path the tree lacks refused.
+        def layout(rid, kind, path):
+            return {"kind": kind, "wave": "move-rename", "site": {"files": [path], "types": ["N.A", "N.B"]},
+                    "measure": {"publicTypes": 2}, "rule": "r", "scenario": "s", "target": "t", "id": rid}
+        lf = os.path.join(tmp, "fedcba9876543.findings.json")
+        with open(lf, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump({"findings": [layout("R0-9101", "multi-type-file", "src/L/A.cs"),
+                                    layout("R0-9102", "multi-type-file", "src/L/B.cs"),
+                                    layout("R0-9103", "misnamed-file", "src/L/A.cs"),
+                                    layout("R0-9104", "multi-type-file", "src/M/A.cs"),
+                                    layout("R0-9105", "misnamed-file", "src/Bound/Tree.cs")]}, fh)
+        ld = os.path.join(tmp, "Layout")
+        os.mkdir(ld)
+        lw, ls, _, _ = file_notes(lf, ["PB9201"], ld, True)
+        assert not lw and ls == {"layout-needs-targets": ["R0-9101", "R0-9102", "R0-9103", "R0-9104", "R0-9105"]}, ls
+        lt = {"schema": 2, "targets": {}, "designed": [
+            {"key": "T-tree", "wave": "move-rename", "what": "split Tree.cs", "sites": ["`src/Bound/Tree.cs`"],
+             "targets": ["one file per root"], "seam": "the roots", "order": "A", "order_text": "A", "blocked_by": [],
+             "claims": [{"file": "src/Bound/Tree.cs", "kinds": ["multi-type-file", "misnamed-file"]}]}]}
+        try:
+            file_notes(lf, ["PB9201", "PB9202", "PB9203", "PB9204"], ld, True, lt, path_root=tmp)
+            raise AssertionError("a claim on a path the tree lacks filed")
+        except SystemExit as e:
+            assert "src/Bound/Tree.cs" in str(e), e
+        for rel in ("src/L/A.cs", "src/L/B.cs", "src/M/A.cs", "src/Bound/Tree.cs"):
+            os.makedirs(os.path.dirname(os.path.join(tmp, rel)), exist_ok=True)
+            open(os.path.join(tmp, rel), "w", newline="\n").close()
+        stage(tmp)
+        lw, ls, ltail, _ = file_notes(lf, ["PB9201", "PB9202", "PB9203", "PB9204", "PB9205"], ld, False, lt,
+                                      path_root=tmp)
+        assert [(x[0], x[1]) for x in lw] == [("PB9201", "multi-type-file"), ("PB9202", "misnamed-file"),
+                                              ("PB9203", "multi-type-file"), ("PB9204", "designed")], lw
+        assert ls == {"claimed-by-design": ["R0-9105"]} and ltail == ["PB9205"], (ls, ltail)
+        with open(os.path.join(ld, "PB9201.md"), encoding="utf-8") as fh:
+            m = fh.read()
+        assert "census_ids: R0-9101, R0-9102" in m and "Move/rename: 2 multi-type file(s) in src/L" in m, m[:600]
+        assert "- `src/L/A.cs` (whole: " in m and "- `src/L/B.cs` (whole: " in m and "NEEDS-OPUS" in m, m
+        assert not work.note_sites(m, roots=("src",)).unnamed, m
+        with open(os.path.join(ld, "PB9202.md"), encoding="utf-8") as fh:
+            assert "1 misnamed file(s) in src/L (DESIGN-architecture-review §8.2 rule 3)" in fh.read()
     print("self-test OK")
     self_test_r2()
 

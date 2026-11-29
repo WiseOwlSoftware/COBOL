@@ -308,24 +308,29 @@ def _upsert(path: pathlib.Path, key: str, rec: dict) -> dict:
 def record_train(cdir: pathlib.Path, train: str, *, n_cap: int | None = None, size: int | None = None,
                  fixes: int | None = None, members: list[str] | None = None, outcome: str | None = None,
                  bisect_gates: int | None = None, dropped: list[str] | None = None, tokens: int | None = None,
-                 at: str | None = None) -> dict:
+                 at: str | None = None, own_gates: int | None = None) -> dict:
     """One TRAIN of the fix lane (kb/Work PB6357 item 1) in `<coord>/train-runs.jsonl`, an upsert on its id: `build` writes
     it with the N in force (`n_cap`), the members built (`size`), the fixes they carry and the branches dropped; the gate's
     outcome (`green`|`red`), the `bisect_gates` a red cost and the implementers' `tokens` are patched in later. Its `gates`
-    are the whole-population gates the train took, 1 + bisect_gates, so `train_summary` states gates per fix."""
+    are the whole-population gates the train took, `own_gates` (the gate runs its own worktree recorded,
+    `train.counted_gates`: a red fixed on the train branch and gated again is a gate too, kb/Work PB6398) + bisect_gates,
+    `own_gates` 1 when not counted, so `train_summary` states gates per fix."""
     if outcome not in (None, "green", "red"):
         raise ValueError(f"--outcome {outcome!r} is not green or red")
-    for k, v in (("size", size), ("fixes", fixes), ("bisect_gates", bisect_gates), ("tokens", tokens)):
+    for k, v in (("size", size), ("fixes", fixes), ("bisect_gates", bisect_gates), ("tokens", tokens),
+                 ("own_gates", own_gates)):
         if v is not None and v < 0:
             raise ValueError(f"{k} {v} is negative")
     path = cdir / measured_params.TRAIN_FILE
     old = next((r for r in measured_params.read(path) if r.get("train") == train), {})
-    gates = 1 + (bisect_gates if bisect_gates is not None else old.get("bisect_gates", 0))
+    own = own_gates if own_gates is not None else old.get("own_gates", 1)
+    gates = own + (bisect_gates if bisect_gates is not None else old.get("bisect_gates", 0))
     if not old and (n_cap is None or size is None or fixes is None):
         raise ValueError(f"train {train}: the first record names n_cap, size and fixes")
     return _upsert(path, "train", {"train": train, "at": at or now_iso(), "n_cap": n_cap, "size": size, "fixes": fixes,
                                    "members": members, "outcome": outcome, "bisect_gates": bisect_gates,
-                                   "dropped": dropped, "tokens": tokens, "gates": gates if (old or outcome) else None})
+                                   "dropped": dropped, "tokens": tokens, "own_gates": own_gates,
+                                   "gates": gates if (old or outcome) else None})
 
 
 def record_group(cdir: pathlib.Path, group: str, notes: int, files: int, tokens: int, cap: int,
