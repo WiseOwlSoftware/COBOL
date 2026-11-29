@@ -107,9 +107,9 @@ public sealed partial class SymbolTable
     /// Each declaration is an entry of its own, at the header's word (<paramref name="header"/>).</summary>
     internal void DeclareParagraph(string name, Core.ProcedureNameContext header, int pc, SectionInfo? section, OoMethodScope? method)
     {
-        CobolName key = Key(name);
+        CobolName key = NameKeys.Key(name);
         var paragraph = new ParagraphDefinition(pc);
-        Enter(NameClass.Procedure, name, PositionOf(header.Start), paragraph);
+        Enter(NameClass.Procedure, name, NameKeys.PositionOf(header.Start), paragraph);
         ProceduresOf(method).Paragraphs.Declare(key, paragraph);
         if (section is null) return;
         if (!_sectionParagraphs.TryGetValue(section, out var paragraphs)) _sectionParagraphs[section] = paragraphs = new();
@@ -120,8 +120,8 @@ public sealed partial class SymbolTable
     /// it is in a method body.</summary>
     internal void DeclareSection(SectionInfo section, Core.ProcedureNameContext header, OoMethodScope? method)
     {
-        Enter(NameClass.Procedure, section.Name, PositionOf(header.Start), section);
-        ProceduresOf(method).Sections.Declare(Key(section.Name), section);
+        Enter(NameClass.Procedure, section.Name, NameKeys.PositionOf(header.Start), section);
+        ProceduresOf(method).Sections.Declare(NameKeys.Key(section.Name), section);
     }
 
     /// <summary>The candidates several procedures carry, with each one's entry (the paragraphs', then the sections').</summary>
@@ -143,10 +143,10 @@ public sealed partial class SymbolTable
     {
         if (ProcedureWords(written) is not var (head, qualifier)) return default;
         var scope = ProceduresOf(site.Method);
-        CobolName name = Key(head);
+        CobolName name = NameKeys.Key(head);
         if (qualifier is not null)
         {
-            CobolName q = Key(qualifier);
+            CobolName q = NameKeys.Key(qualifier);
             if (!scope.Sections.TryResolve(q, out var section)) return default;
             if (scope.Sections.IsDuplicated(q))
                 return (Candidates(ProcedureAmbiguityRule.Qualification, qualifier, [], scope.Sections.Definitions(q), null), default);
@@ -186,6 +186,6 @@ public sealed partial class SymbolTable
                     => (head.GetText(), q.cobolWord().GetText()),
                 _ => null,
             },
-        _ => WordOf(written) is { } word ? (word.Word, null) : null,
+        _ => NameKeys.WordOf(written) is { } word ? (word.Word, null) : null,
     };
 }

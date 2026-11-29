@@ -115,7 +115,7 @@ internal static class ExpansionPlacementPass
             var resolutionEntries = origin.Skeleton.ResolutionEntries;
             var paragraph = ((Core.RepositoryParagraphContext)origin.Entry.Parent).repositoryEntry();
             var actualEntries = origin.ActualWords
-                .Select(w => SymbolTable.RepositoryScope.SpecifierDeclaring(paragraph, w)
+                .Select(w => RepositoryScope.SpecifierDeclaring(paragraph, w)
                     ?? throw new InvalidOperationException($"no specifier of the paragraph declares '{w}'")).ToList();
             bool namesGroup = false;
             foreach (var entry in resolutionEntries.Concat(actualEntries))

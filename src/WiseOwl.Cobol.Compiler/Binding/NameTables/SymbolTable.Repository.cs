@@ -54,7 +54,7 @@ public sealed partial class SymbolTable
     internal void DeclareContainingDefinitions(BoundUnit? unit)
     {
         _containingAreFunctions = unit?.IsFunction == true;
-        foreach (var u in BinderDriver.ContainingDefinitions(unit)) _containingDefinitions.TryAdd(Key(u.Name), u);
+        foreach (var u in BinderDriver.ContainingDefinitions(unit)) _containingDefinitions.TryAdd(NameKeys.Key(u.Name), u);
     }
 
     /// <summary>Declare the program-name or user-function-name of <paramref name="unit"/>, this source element (§2023:8.3.2.2): its
@@ -65,9 +65,9 @@ public sealed partial class SymbolTable
     /// occurrence of the entry when it spells the unit's name.</summary>
     internal void DeclareProgram(BoundUnit unit, Antlr4.Runtime.ParserRuleContext? endMarker)
     {
-        _ownUnitName = Key(unit.Name);
-        var id = Enter(NameClass.Program, unit.Name, PositionOf(unit.DeclaredAt), unit);
-        if (endMarker is not null && WordOf(endMarker) == _ownUnitName) Record(id, endMarker, report: true);
+        _ownUnitName = NameKeys.Key(unit.Name);
+        var id = Enter(NameClass.Program, unit.Name, NameKeys.PositionOf(unit.DeclaredAt), unit);
+        if (endMarker is not null && NameKeys.WordOf(endMarker) == _ownUnitName) Record(id, endMarker, report: true);
     }
 
     /// <summary>⛔ THE OCCURRENCE OF A PROGRAM A CALL OR CANCEL LITERAL NAMES (DESIGN-listing.md sections 6.7 and 6.7.1, "The program-name
@@ -89,19 +89,19 @@ public sealed partial class SymbolTable
     /// <summary>Does a REPOSITORY specifier's <paramref name="word"/> name this unit itself? Such a specifier is ignored
     /// (§2023:12.3.8.3 SR11 for a function-specifier, SR15 for a program-specifier, each of which says the specifier is ignored), so it declares no
     /// user-defined word: the unit's own name is the one declaration of that word (kb/Work PB990).</summary>
-    internal bool NamesOwnUnit(string word) => _ownUnitName == Key(word);
+    internal bool NamesOwnUnit(string word) => _ownUnitName == NameKeys.Key(word);
 
     /// <summary>Declare a program-specifier as written (<c>DataBinder.BindProgramSpecifier</c>); a repeat of a name keeps the first. Its
     /// entry stands at the program-prototype-name the specifier writes (§2023:12.3.8.2).</summary>
     internal void DeclareProgramSpecifier(ProgramSpecifier specifier)
     {
         Enter(NameClass.ProgramPrototype, specifier.Name,
-            PositionOf(((Frontend.Parsing.CobolParserCore.RepositoryEntryContext)specifier.At).programPrototypeName().Start), specifier);
-        _programSpecifiers.TryAdd(Key(specifier.Name), specifier);
+            NameKeys.PositionOf(((Frontend.Parsing.CobolParserCore.RepositoryEntryContext)specifier.At).programPrototypeName().Start), specifier);
+        _programSpecifiers.TryAdd(NameKeys.Key(specifier.Name), specifier);
     }
 
     /// <summary>Record that the specifier of <paramref name="word"/> registers no prototype, and why; the first reason stays.</summary>
-    internal void RefuseProgramSpecifier(string word, ProgramSpecifierRefusal why) => _refusedProgramSpecifiers.TryAdd(Key(word), why);
+    internal void RefuseProgramSpecifier(string word, ProgramSpecifierRefusal why) => _refusedProgramSpecifiers.TryAdd(NameKeys.Key(word), why);
 
     /// <summary>A contained unit's, or a class half's, inheritance of its container's program-specifiers (§2023:12.3.8.4 GR10;
     /// §2023:12.3.4 GR1), before its own bind; the container's order is kept.</summary>
@@ -118,7 +118,7 @@ public sealed partial class SymbolTable
     /// returns the FIRST specification's externalized name when <paramref name="name"/> repeats; null when the name is new.</summary>
     internal string? RepeatedRepositorySpecification(string name, RepositorySpecification specification, string externalized)
     {
-        var key = Key(name);
+        var key = NameKeys.Key(name);
         if (_repositorySpecified.TryGetValue(key, out var first))
         {
             var (prior, priorExternalized) = first;
@@ -158,7 +158,7 @@ public sealed partial class SymbolTable
     internal void ResolveProgramPrototypes(BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
     {
         var map = new Dictionary<CobolName, ProgramPrototype>();
-        var containing = BinderDriver.ContainingDefinitions(unit).Where(u => !u.IsFunction).Select(u => Key(u.Name)).ToList();
+        var containing = BinderDriver.ContainingDefinitions(unit).Where(u => !u.IsFunction).Select(u => NameKeys.Key(u.Name)).ToList();
         foreach (var (key, spec) in _programSpecifiers)
         {
             // §2023:12.3.8.3 SR15: a specifier naming the element's own or a containing program definition "is ignored" -- never
@@ -185,7 +185,7 @@ public sealed partial class SymbolTable
         // Each prototype answers the entry of what declared its name: the specifier, or the containing definition's program-name.
         foreach (var u in BinderDriver.ContainingDefinitions(unit))
             if (!u.IsFunction)
-                _entries.Answer(map[Key(u.Name)] = new ProgramPrototype(u.Name, u.ExternalizedName,
+                _entries.Answer(map[NameKeys.Key(u.Name)] = new ProgramPrototype(u.Name, u.ExternalizedName,
                     new ProgramAnswer(binders.SignatureOf(u), new GroupUnitOrigin(u))), _entries.IdOf(u));
         _programPrototypes = map;
     }
@@ -197,7 +197,7 @@ public sealed partial class SymbolTable
     /// element (<c>DataBinder.ResolveRestrictedPrototypes</c>, kb/Work PB2495); null for any other item and for a name this element's
     /// table does not hold.</summary>
     internal RestrictedPrototype? RestrictedProgramPrototypeOf(DataItem pointer) =>
-        pointer.Pic is { Category: PicCategory.ProgramPointer, RestrictedPrototypeName: { } name } && ProgramPrototypeNamed(Key(name)) is { } program
+        pointer.Pic is { Category: PicCategory.ProgramPointer, RestrictedPrototypeName: { } name } && ProgramPrototypeNamed(NameKeys.Key(name)) is { } program
             ? RestrictedPrototype.Of(program)
             : null;
 
@@ -208,13 +208,13 @@ public sealed partial class SymbolTable
     /// which was refused where it was declared; a comparison with such a side has no second fault to report
     /// (<see cref="StatementBinder.SignaturesDiffer"/>).</summary>
     internal CalleeSignature? ProgramSignatureOf(DataItem pointer) =>
-        pointer.Pic?.RestrictedPrototypeName is { } name ? ProgramPrototypeNamed(Key(name))?.Signature : null;
+        pointer.Pic?.RestrictedPrototypeName is { } name ? ProgramPrototypeNamed(NameKeys.Key(name))?.Signature : null;
 
     /// <summary>The signature of the program-prototype a program-address-identifier's program-prototype-name-1 arm names
     /// (§2023:8.4.3.13.4 GR3: the identifier "has the characteristics of a program-pointer restricted to" it); null for the
     /// identifier and literal arms and for a name the table does not hold.</summary>
     internal CalleeSignature? ProgramSignatureOf(BoundProgramAddress address) =>
-        address.Prototype is { } name ? ProgramPrototypeNamed(Key(name))?.Signature : null;
+        address.Prototype is { } name ? ProgramPrototypeNamed(NameKeys.Key(name))?.Signature : null;
 
     /// <summary>The two restrictions a program-address-identifier's program-prototype-name-1 arm is described with: its TO phrase by
     /// the prototype's externalized name (<see cref="PrototypeSignatures.NamedRestriction(string)"/>) and what it may contain, the
@@ -223,7 +223,7 @@ public sealed partial class SymbolTable
     /// restrictions are its TO phrase as written (kb/Work PB4107), which no signature identity can equal.</summary>
     internal PrototypeSignatures.PrototypeRestriction? ProgramRestrictionOf(BoundProgramAddress? address) =>
         address?.Prototype is not { } name ? null
-        : ProgramPrototypeNamed(Key(name)) is { } p
+        : ProgramPrototypeNamed(NameKeys.Key(name)) is { } p
             ? new(PrototypeSignatures.NamedRestriction(p.ExternalizedName), PrototypeSignatures.Identity(RestrictedPrototype.Of(p)))
             : new(PrototypeSignatures.NamedRestriction(name), PrototypeSignatures.NamedRestriction(name));
 
@@ -234,7 +234,7 @@ public sealed partial class SymbolTable
     /// asks (the spelling-(b) arm of <c>CallBinder</c>, <see cref="WhyNoPrototype"/>, the ADDRESS OF PROGRAM operand of
     /// <c>SetBinder</c> and the USAGE PROGRAM-POINTER TO screen of the data binder).</summary>
     internal bool DeclaresProgramSpecifier(string name) =>
-        _programSpecifiers.ContainsKey(Key(name)) || _refusedProgramSpecifiers.ContainsKey(Key(name));
+        _programSpecifiers.ContainsKey(NameKeys.Key(name)) || _refusedProgramSpecifiers.ContainsKey(NameKeys.Key(name));
 
     /// <summary>Whether a restricted pointer's <c>USAGE {FUNCTION|PROGRAM}-POINTER TO</c> phrase names a prototype in this element's
     /// scope (§2023:8.4.6.6 for a function-pointer, <paramref name="function"/>, §2023:8.4.6.8 for a program-pointer, the same
@@ -243,8 +243,8 @@ public sealed partial class SymbolTable
     /// the screen and the signature the restriction resolves to read one scope (kb/Work PB3121).</summary>
     internal bool DeclaresPrototypeName(string name, bool function) =>
         function
-            ? DeclaresFunction(Key(name))
-            : (!_containingAreFunctions && _containingDefinitions.ContainsKey(Key(name))) || DeclaresProgramSpecifier(name);
+            ? DeclaresFunction(NameKeys.Key(name))
+            : (!_containingAreFunctions && _containingDefinitions.ContainsKey(NameKeys.Key(name))) || DeclaresProgramSpecifier(name);
 
     /// <summary>Whether <paramref name="word"/> is the program-name of a CONTAINED program whose subtree holds <paramref name="node"/>:
     /// the program written around it and every contained program between it and the outermost one, each a containing program
@@ -257,7 +257,7 @@ public sealed partial class SymbolTable
         for (var up = node.Parent; up is not null; up = up.Parent)
             if (up is WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.NestedProgramContext nested
                 && nested.identificationDivision()?.identificationBody()?.programIdParagraph()?.programName()?.GetText() is { } name
-                && Key(name) == Key(word))
+                && NameKeys.Key(name) == NameKeys.Key(word))
                 return true;
         return false;
     }
@@ -267,7 +267,7 @@ public sealed partial class SymbolTable
     /// <see cref="EditionContext.NoteCauseReportedEarlier"/> answers for the refusal it builds. The twin of
     /// <see cref="IsRefusedFunctionReference"/>.</summary>
     internal bool IsRefusedProgramReference(string name, EditionContext edition) =>
-        _refusedProgramSpecifiers.TryGetValue(Key(name), out var refusal) && refusal == ProgramSpecifierRefusal.Literal3
+        _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal == ProgramSpecifierRefusal.Literal3
         && edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, name);
 
     /// <summary>WHY <paramref name="name"/> is no program prototype here, the one sentence <c>CallBinder.ResolvePrototype</c>
@@ -285,7 +285,7 @@ public sealed partial class SymbolTable
     internal string WhyNoPrototype(string name)
     {
         const string declared = "it is declared by a PROGRAM specifier in the REPOSITORY paragraph (ISO §2023:12.3.8.2), but ";
-        var key = Key(name);
+        var key = NameKeys.Key(name);
         if (_programSpecifiers.ContainsKey(key))
             return _refusedProgramSpecifiers.TryGetValue(key, out var refusal) && refusal == ProgramSpecifierRefusal.RepositoryFinding
                 ? declared + "the external repository's entry for it was refused by that repository's own finding, so it "

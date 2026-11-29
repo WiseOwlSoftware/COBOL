@@ -28,7 +28,7 @@ public sealed partial class SymbolTable
         DeclarationRefusal.Letterless => _letterlessRefused,
         DeclarationRefusal.RepositoryIntrinsic => _repositoryIntrinsicRefused,
         _ => throw new ArgumentOutOfRangeException(nameof(refusal), refusal, "not a declaration refusal of the funnel"),
-    }).Add(Key(word));
+    }).Add(NameKeys.Key(word));
 
     /// <summary>The census of ONE source element behind ISO §2023:8.3.2.2's "<i>Within a source element, a given user-defined
     /// word may be used as only one type of user-defined word</i>": the type each word was first recorded as, and the
@@ -62,7 +62,7 @@ public sealed partial class SymbolTable
         /// as often as it is written), or a word already reported, so a third record does not repeat the refusal.</summary>
         public UserWordKind? Record(string word, UserWordKind kind, EditionInfo edition)
         {
-            var key = Key(word);
+            var key = NameKeys.Key(word);
             if (_firstType.TryAdd(key, kind)) return null;
             var first = _firstType[key];
             return UserWordKinds.MayBeOneWord(first, kind, edition) || !_conflictReported.Add(key) ? null : first;
@@ -99,16 +99,16 @@ public sealed partial class SymbolTable
         /// many this source element has now declared: 1 for the first, more for a repeat that
         /// <c>DataBinder.DeclareUserWord</c> refuses (ISO §2023:8.4.2.1).</summary>
         public int DeclareUnqualified(string word, UserWordKind kind) =>
-            _unqualifiedDeclarations[(Key(word), kind)] = _unqualifiedDeclarations.GetValueOrDefault((Key(word), kind)) + 1;
+            _unqualifiedDeclarations[(NameKeys.Key(word), kind)] = _unqualifiedDeclarations.GetValueOrDefault((NameKeys.Key(word), kind)) + 1;
 
         /// <summary>How many unqualifiable declarations of <paramref name="word"/> as <paramref name="kind"/> this source
         /// element has made.</summary>
         public int UnqualifiedDeclarations(string word, UserWordKind kind) =>
-            _unqualifiedDeclarations.GetValueOrDefault((Key(word), kind));
+            _unqualifiedDeclarations.GetValueOrDefault((NameKeys.Key(word), kind));
 
         /// <summary>True when <paramref name="word"/> was first recorded in this source element as
         /// <paramref name="kind"/>.</summary>
         public bool IsDeclaredAs(string word, UserWordKind kind) =>
-            _firstType.TryGetValue(Key(word), out var declared) && declared == kind;
+            _firstType.TryGetValue(NameKeys.Key(word), out var declared) && declared == kind;
     }
 }

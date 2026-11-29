@@ -12,7 +12,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A WRITTEN object-class-name OR interface-name RESOLVES THROUGH ONE FUNNEL (<c>SymbolTable.ClassNames.Resolve</c> and its
+/// ⛔ A WRITTEN object-class-name OR interface-name RESOLVES THROUGH ONE FUNNEL (<c>ObjectClassNames.Resolve</c> and its
 /// non-diagnosing half <c>Lookup</c> — kb/Work PB365), AND THIS KEEPS IT TRUE. ISO §2023:8.4.6.4 scopes both to "the name of the
 /// containing object class definition or declared in the REPOSITORY paragraph of that or a containing source element"; the
 /// compilation group's tier holds the GROUP's names, which is a strictly wider set, so a lookup that skipped the scope would answer
@@ -73,8 +73,8 @@ public sealed class OoNameResolutionDriftTests
         var unadjudicated = found.Where(kv =>
             !Adjudicated.TryGetValue(kv.Key, out var a) || a.Count != kv.Value).ToList();
         Assert.True(unadjudicated.Count == 0,
-            "SymbolTable.ClassNames.GroupClassNamed / GroupInterfaceNamed call site(s) outside the adjudicated set (or an adjudicated "
-            + "file whose call count changed) — resolve a WRITTEN class-name / interface-name through SymbolTable.ClassNames.Resolve "
+            "ObjectClassNames.GroupClassNamed / GroupInterfaceNamed call site(s) outside the adjudicated set (or an adjudicated "
+            + "file whose call count changed) — resolve a WRITTEN class-name / interface-name through ObjectClassNames.Resolve "
             + "or Lookup so the ISO §2023:8.4.6.4 REPOSITORY scope applies, or adjudicate the group-wide reading here WITH its reason "
             + "(kb/Work PB365):\n  "
             + string.Join("\n  ", unadjudicated.Select(kv => $"{kv.Key} ({kv.Value} call(s))")));
@@ -97,7 +97,7 @@ public sealed class OoNameResolutionDriftTests
         {
             string text = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), rel));
             Assert.True(Funnel.IsMatch(text),
-                $"{rel} no longer resolves its written class-name / interface-name through SymbolTable.ClassNames.Resolve or Lookup "
+                $"{rel} no longer resolves its written class-name / interface-name through ObjectClassNames.Resolve or Lookup "
                 + "(kb/Work PB365 — ISO §2023:8.4.6.4 scopes the name to the referring source element)");
         }
     }

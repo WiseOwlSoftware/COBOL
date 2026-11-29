@@ -16,7 +16,7 @@ public sealed partial class SymbolTable
     /// remainder slice 5", which records the tier decided). A parameterized class or interface definition and every expansion a
     /// REPOSITORY specifier asks for are class and interface definitions of the GROUP: their names share the group's one namespace of
     /// object-class-names and interface-names (§2023:8.4.6.4, §2023:8.3.2.2), and an expansion's name is its identity in the group
-    /// (§2023:9.3.12). The expansion runs before <see cref="ClassNames"/> is built, because it makes the definitions that table is
+    /// (§2023:9.3.12). The expansion runs before <see cref="ObjectClassNames"/> is built, because it makes the definitions that table is
     /// built from, so its names are a table of their own here, made by <see cref="OoExpansion.Expand"/>, handed to
     /// <see cref="OoClassTable"/> in the expansion's result, and asked thereafter only whether a word names a parameterized definition
     /// (§2023:12.3.8.4 GR1) or one some expansion re-binds.
@@ -50,12 +50,12 @@ public sealed partial class SymbolTable
         private readonly HashSet<CobolName> _expanded = [];
 
         /// <summary>Declare a written parameterized definition; false when its name is a parameterized definition's already.</summary>
-        internal bool DeclareSkeleton(OoExpansion.Skeleton skeleton) => _skeletons.TryAdd(Key(skeleton.Name), skeleton);
+        internal bool DeclareSkeleton(OoExpansion.Skeleton skeleton) => _skeletons.TryAdd(NameKeys.Key(skeleton.Name), skeleton);
 
         /// <summary>The written parameterized definition the written word <paramref name="word"/> names (an EXPANDS phrase's target,
         /// a specifier's declared name), or null.</summary>
         internal OoExpansion.Skeleton? WrittenSkeleton(ParserRuleContext? word) =>
-            word is null || _skeletons.Count == 0 ? null : _skeletons.GetValueOrDefault(Key(word.GetText()));
+            word is null || _skeletons.Count == 0 ? null : _skeletons.GetValueOrDefault(NameKeys.Key(word.GetText()));
 
         /// <summary>The written parameterized definitions, in the order declared.</summary>
         internal IEnumerable<OoExpansion.Skeleton> WrittenSkeletons => _skeletons.Values;
@@ -65,42 +65,42 @@ public sealed partial class SymbolTable
 
         /// <summary>The published parameterized definition an EXPANDS phrase already read for the target it writes,
         /// <paramref name="word"/>, or null.</summary>
-        internal OoExpansion.Skeleton? ImportedSkeleton(ParserRuleContext word) => _importedSkeletons.GetValueOrDefault(Key(word.GetText()));
+        internal OoExpansion.Skeleton? ImportedSkeleton(ParserRuleContext word) => _importedSkeletons.GetValueOrDefault(NameKeys.Key(word.GetText()));
 
         /// <summary>Record the published parameterized definition read for the EXPANDS target <paramref name="word"/>.</summary>
         internal void DeclareImportedSkeleton(ParserRuleContext word, OoExpansion.Skeleton skeleton) =>
-            _importedSkeletons[Key(word.GetText())] = skeleton;
+            _importedSkeletons[NameKeys.Key(word.GetText())] = skeleton;
 
         /// <summary>Whether <paramref name="word"/> names a parameterized definition, written in the group or read from the
         /// repository: one that "may be specified only in the REPOSITORY paragraph" (§2023:12.3.8.4 GR1).</summary>
         internal bool IsParameterized(string word) =>
             (_skeletons.Count != 0 || _importedSkeletons.Count != 0)
-            && (_skeletons.ContainsKey(Key(word)) || _importedSkeletons.ContainsKey(Key(word)));
+            && (_skeletons.ContainsKey(NameKeys.Key(word)) || _importedSkeletons.ContainsKey(NameKeys.Key(word)));
 
         /// <summary>Declare <paramref name="word"/> as a class (or, <paramref name="isInterface"/>, an interface) an actual parameter
         /// may name: a written plain definition, or an expansion's name.</summary>
-        internal void DeclareDefinition(string word, bool isInterface) => (isInterface ? _interfaces : _classes).Add(Key(word));
+        internal void DeclareDefinition(string word, bool isInterface) => (isInterface ? _interfaces : _classes).Add(NameKeys.Key(word));
 
         /// <summary>Whether <paramref name="word"/> is declared as a class (or, <paramref name="isInterface"/>, an interface) an
         /// actual parameter may name.</summary>
-        internal bool DeclaresDefinition(string word, bool isInterface) => (isInterface ? _interfaces : _classes).Contains(Key(word));
+        internal bool DeclaresDefinition(string word, bool isInterface) => (isInterface ? _interfaces : _classes).Contains(NameKeys.Key(word));
 
         /// <summary>Declare <paramref name="expansion"/> under its name, or answer the expansion that name already declares (one name
         /// is one class instance, §2023:9.3.12).</summary>
         internal OoExpansion.Expansion? DeclareExpansion(OoExpansion.Expansion expansion) =>
-            _expansions.TryAdd(Key(expansion.Name), expansion) ? null : _expansions[Key(expansion.Name)];
+            _expansions.TryAdd(NameKeys.Key(expansion.Name), expansion) ? null : _expansions[NameKeys.Key(expansion.Name)];
 
         /// <summary>Whether two expansions' actual parameters are the same names, in order (§2023:9.3.12: expansions "with the same
         /// actual parameters are the same class instance").</summary>
         internal static bool SameActuals(IReadOnlyList<string> actuals, IReadOnlyList<string> others) =>
-            actuals.Count == others.Count && actuals.Select(Key).SequenceEqual(others.Select(Key));
+            actuals.Count == others.Count && actuals.Select(NameKeys.Key).SequenceEqual(others.Select(NameKeys.Key));
 
         /// <summary>Record that some expansion re-binds the parameterized definition <paramref name="word"/>.</summary>
-        internal void MarkExpanded(string word) => _expanded.Add(Key(word));
+        internal void MarkExpanded(string word) => _expanded.Add(NameKeys.Key(word));
 
         /// <summary>Whether some expansion re-binds the parameterized definition <paramref name="word"/>: it is then checked through
         /// its expansions, never also as itself (one fact, one diagnostic).</summary>
-        internal bool IsExpanded(string word) => _expanded.Count != 0 && _expanded.Contains(Key(word));
+        internal bool IsExpanded(string word) => _expanded.Count != 0 && _expanded.Contains(NameKeys.Key(word));
 
         // ---- questions of a definition's own words, asked of the parse tree --------------------------------------------------------
 
@@ -111,11 +111,11 @@ public sealed partial class SymbolTable
         internal static Core.RepositoryEntryContext? SpecifierDeclaring(IEnumerable<Core.RepositoryEntryContext> entries, string word,
             bool specifierOnly = false, bool? isInterface = null)
         {
-            var key = Key(word);
+            var key = NameKeys.Key(word);
             foreach (var r in entries)
                 if ((!specifierOnly || r.expandsPhrase() is null)
                     && (isInterface is not { } kind || (r.INTERFACE() is not null) == kind)
-                    && DeclaredWord(r) is { } declared && Key(declared.GetText()) == key)
+                    && DeclaredWord(r) is { } declared && NameKeys.Key(declared.GetText()) == key)
                     return r;
             return null;
         }
@@ -131,15 +131,15 @@ public sealed partial class SymbolTable
         {
             var seen = new HashSet<CobolName>();
             foreach (var f in formals)
-                if (!seen.Add(Key(f.GetText()))) yield return f;
+                if (!seen.Add(NameKeys.Key(f.GetText()))) yield return f;
         }
 
         /// <summary>Whether <paramref name="word"/> is one of the parameter-names <paramref name="formals"/>.</summary>
         internal static bool IsFormal(IReadOnlyList<Core.OoParameterNameContext> formals, string word)
         {
-            var key = Key(word);
+            var key = NameKeys.Key(word);
             foreach (var f in formals)
-                if (Key(f.GetText()) == key) return true;
+                if (NameKeys.Key(f.GetText()) == key) return true;
             return false;
         }
 
@@ -148,7 +148,7 @@ public sealed partial class SymbolTable
         internal static FormalSubstitution Substitution(IReadOnlyList<Core.OoParameterNameContext> formals, IReadOnlyList<string> actuals)
         {
             var map = new Dictionary<CobolName, string>();
-            for (int i = 0; i < formals.Count; i++) map[Key(formals[i].GetText())] = actuals[i];
+            for (int i = 0; i < formals.Count; i++) map[NameKeys.Key(formals[i].GetText())] = actuals[i];
             return new FormalSubstitution(map);
         }
     }
@@ -161,6 +161,6 @@ public sealed partial class SymbolTable
         internal FormalSubstitution(Dictionary<CobolName, string> actuals) => _actuals = actuals;
 
         /// <summary>The actual parameter that replaces <paramref name="word"/> when it is a formal parameter-name, else null.</summary>
-        internal string? ActualFor(string word) => _actuals.GetValueOrDefault(Key(word));
+        internal string? ActualFor(string word) => _actuals.GetValueOrDefault(NameKeys.Key(word));
     }
 }

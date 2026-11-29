@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// ⛔ EVERY DECLARED NAME IS AN ENTRY, AND EVERY IDENTIFICATION CARRIES ITS ENTRY (docs/rearchitecture/DESIGN-listing.md section 6.7.1,
 /// "Step 6b, the entry ids"; kb/Work PB5932's dated file <c>2026-11-19-step-6b-entry-ids</c>). Each class whose declaration is the
 /// symbol table's makes its entry (a <see cref="SymbolId"/>) where the binder declares the name, and <c>SymbolTable.Identify</c>,
-/// <c>IdentifyIndexName</c> and <c>SymbolTable.ClassNames.Lookup</c> hand the id back with the symbol, so listing step 7b joins an
+/// <c>IdentifyIndexName</c> and <c>ObjectClassNames.Lookup</c> hand the id back with the symbol, so listing step 7b joins an
 /// occurrence to its entry by id.
 /// <list type="bullet">
 /// <item>An identification without an entry cannot be made: <see cref="IdentifiedName"/>'s constructor refuses one (the planted
@@ -469,7 +469,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         AssertAnswers(bind, answer, NameClass.ReportVarying, "K", 15, "K FROM");
     }
 
-    /// <summary>The group tier's lookup (<c>SymbolTable.ClassNames.Lookup</c>) answers the interface's, the standard class's and the
+    /// <summary>The group tier's lookup (<c>ObjectClassNames.Lookup</c>) answers the interface's, the standard class's and the
     /// parameter-name's entries.</summary>
     [Fact]
     public void ProgramOo_EveryClassNameReference_AnswersItsDeclarationsEntry()

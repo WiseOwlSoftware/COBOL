@@ -22,11 +22,11 @@ public sealed partial class SymbolTable
     {
         List<KeyNameReading> named = [];
         if (!RecordKeyNameQualifiersAdmit(file, written.Qualifiers)) return new(named);
-        var key = Key(written.Name);
-        if (file.PrimeKey is { IsSourceForm: true } pk && Key(pk.RecordKeyName!) == key)
+        var key = NameKeys.Key(written.Name);
+        if (file.PrimeKey is { IsSourceForm: true } pk && NameKeys.Key(pk.RecordKeyName!) == key)
             named.Add(new KeyNameReading.RecordKeyName(file, -1));
         for (int i = 0; i < file.AlternateKeys.Count; i++)
-            if (file.AlternateKeys[i].Key is { IsSourceForm: true } alt && Key(alt.RecordKeyName!) == key)
+            if (file.AlternateKeys[i].Key is { IsSourceForm: true } alt && NameKeys.Key(alt.RecordKeyName!) == key)
                 named.Add(new KeyNameReading.RecordKeyName(file, i));
         return new(named);
     }
@@ -41,9 +41,9 @@ public sealed partial class SymbolTable
     /// another-file</c> was dropped unreported). A declaration question: no symbol answers.</summary>
     internal bool DeclaresUnresolvedKeyNamed(FileModel file, WrittenDataName written)
     {
-        var key = Key(written.Name);
+        var key = NameKeys.Key(written.Name);
         bool Matches(WrittenDataName clauseName, RecordKeySource? source) =>
-            Key(clauseName.Name) == key && (source is null || RecordKeyNameQualifiersAdmit(file, written.Qualifiers));
+            NameKeys.Key(clauseName.Name) == key && (source is null || RecordKeyNameQualifiersAdmit(file, written.Qualifiers));
         static bool Unresolved(DataItem? item, RecordKeySource? source) =>
             source is null ? item is null : source.Operands.Any(o => o.Item is null);
         return file.RecordKeyOperand is { } rk && file.PrimeKey is null && Matches(rk, file.RecordKeySource)
@@ -54,5 +54,5 @@ public sealed partial class SymbolTable
     /// Format 6's one file-name qualifier naming this file.</summary>
     private static bool RecordKeyNameQualifiersAdmit(FileModel file, IReadOnlyList<string> qualifiers) =>
         qualifiers.Count == 0
-        || qualifiers.Count == 1 && (Key(qualifiers[0]) == Key(file.SelectName) || Key(qualifiers[0]) == Key(file.CobolName));
+        || qualifiers.Count == 1 && (NameKeys.Key(qualifiers[0]) == NameKeys.Key(file.SelectName) || NameKeys.Key(qualifiers[0]) == NameKeys.Key(file.CobolName));
 }

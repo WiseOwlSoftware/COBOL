@@ -13,14 +13,14 @@ public sealed partial class SymbolTable
     /// declarations, compared here so that no pass beside the table compares COBOL names (docs/rearchitecture/DESIGN-listing.md
     /// section 6.7.1, "Equality of COBOL names is private too").</summary>
     internal static bool EndMarkerAgrees(ParserRuleContext endName, ParserRuleContext declared) =>
-        Key(endName.GetText()) == Key(declared.GetText());
+        NameKeys.Key(endName.GetText()) == NameKeys.Key(declared.GetText());
 
     /// <summary>Does an END PROGRAM or END FUNCTION marker name one of <paramref name="programs"/> (the program-names of the
     /// source units of one nesting chain: the containers still open, or the programs the unit contains)? The marker then stands
     /// where another unit's belongs (§2023:10.7.3 SR3, §1985:X.2.5.3 SR3: the markers out of order).</summary>
     internal static bool EndMarkerNamesAny(ParserRuleContext endName, IEnumerable<ParserRuleContext> programs)
     {
-        var key = Key(endName.GetText());
-        return programs.Any(p => Key(p.GetText()) == key);
+        var key = NameKeys.Key(endName.GetText());
+        return programs.Any(p => NameKeys.Key(p.GetText()) == key);
     }
 }

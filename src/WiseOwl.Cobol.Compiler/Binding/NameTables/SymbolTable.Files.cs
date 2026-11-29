@@ -55,10 +55,10 @@ public sealed partial class SymbolTable
     internal void Declare(FileModel file, string name, bool selected)
     {
         // The entry stands at the file control entry (FileModel.EntryAt; none for the model an FD or SD with no SELECT synthesizes).
-        Enter(NameClass.File, file.SelectName, PositionOf(file.EntryAt), file);
+        Enter(NameClass.File, file.SelectName, NameKeys.PositionOf(file.EntryAt), file);
         _data.State.Files.Declare(file);
-        _ownFiles[Key(name)] = file;
-        if (selected) _selectedFiles[Key(name)] = file;
+        _ownFiles[NameKeys.Key(name)] = file;
+        if (selected) _selectedFiles[NameKeys.Key(name)] = file;
     }
 
     /// <summary>The file a file-name denotes here: the element's own, which hides a container's of the same spelling
@@ -125,7 +125,7 @@ public sealed partial class SymbolTable
         void Note(Core.FileNameContext? name, Antlr4.Runtime.IToken start)
         {
             if (name is null) return;
-            var key = Key(name.GetText());
+            var key = NameKeys.Key(name.GetText());
             if (!_firstFileDescriptions.TryGetValue(key, out var at) || start.StartIndex < at) _firstFileDescriptions[key] = start.StartIndex;
         }
         foreach (var fd in fs.fileDescriptionEntry()) Note(fd.fileName(), fd.Start);
@@ -136,20 +136,20 @@ public sealed partial class SymbolTable
     /// <paramref name="name"/>? No qualifier can tell two descriptions of one file-name apart (a declaration question; the first
     /// stands).</summary>
     internal bool DescribedEarlier(Core.FileNameContext name, Antlr4.Runtime.IToken entryStart) =>
-        _firstFileDescriptions[Key(name.GetText())] != entryStart.StartIndex;
+        _firstFileDescriptions[NameKeys.Key(name.GetText())] != entryStart.StartIndex;
 
     /// <summary>How many distinct file-names the SAME clause <paramref name="same"/> writes, whatever each identifies: the
     /// clause is defined over two or more files (§2023:12.4.6.4.2, §2023:12.4.6.4.4 GR1).</summary>
     internal static int DistinctFileNamesWritten(Core.SameClauseContext same) =>
-        same.fileName().Select(f => Key(f.GetText())).Distinct().Count();
+        same.fileName().Select(f => NameKeys.Key(f.GetText())).Distinct().Count();
 
     /// <summary>The level-01 record among <paramref name="records"/> (one file description entry's) that the DATA RECORDS clause's
     /// data-name-1 <paramref name="written"/> names (§1985:VII.3.5.3 SR1); null when none does. The clause is the reference itself,
     /// so its occurrence is recorded.</summary>
     internal DataItem? IdentifyDataRecord(IReadOnlyList<DataItem> records, Core.CobolWordContext written)
     {
-        var key = Key(written.GetText());
-        var item = records.FirstOrDefault(r => r.Level == 1 && r.CobolName is { } n && Key(n) == key);
+        var key = NameKeys.Key(written.GetText());
+        var item = records.FirstOrDefault(r => r.Level == 1 && r.CobolName is { } n && NameKeys.Key(n) == key);
         if (item is not null) RecordData(item, written, report: true);
         return item;
     }
@@ -164,9 +164,9 @@ public sealed partial class SymbolTable
     internal FileModel? ContainerLocalFileSpelled(WrittenDataName operand)
     {
         if (operand.Qualifiers.Count != 0) return null;
-        var key = Key(operand.Name);
+        var key = NameKeys.Key(operand.Name);
         foreach (var f in _data.State.Inherited.ContainerLocalFiles)
-            if (Key(f.CobolName) == key) return f;
+            if (NameKeys.Key(f.CobolName) == key) return f;
         return null;
     }
 
@@ -178,10 +178,10 @@ public sealed partial class SymbolTable
     /// `FX OF FREC OF FA`, which only the container's FX answers, names it (GR2).</summary>
     internal bool FileQualifies(string qualifier, DataItem root)
     {
-        var key = Key(qualifier);
+        var key = NameKeys.Key(qualifier);
         if (_ownFiles.TryGetValue(key, out var own) && own.HoldsRecord(root)) return true;
         foreach (var file in _inheritedGlobalFiles)
-            if (Key(file.CobolName) == key && file.HoldsRecord(root)) return true;
+            if (NameKeys.Key(file.CobolName) == key && file.HoldsRecord(root)) return true;
         return false;
     }
 
@@ -193,7 +193,7 @@ public sealed partial class SymbolTable
         foreach (var file in _data.State.Inherited.AddContainerFiles(files, globalRoots, depth))
         {
             _inheritedGlobalFiles.Add(file);
-            if (_inheritedFiles.TryAdd(Key(file.CobolName), file))
+            if (_inheritedFiles.TryAdd(NameKeys.Key(file.CobolName), file))
                 _data.State.Inherited.SetFileDepth(file, depth);
         }
     }
@@ -212,5 +212,5 @@ public sealed partial class SymbolTable
     /// reference that file)? The directive stands outside every source element, so its word is no reference this element's table
     /// identifies; the statement's file is already identified, and the question is answered with the table's one name equality
     /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Equality of COBOL names is private too"; step 6b's remainder slice 5).</summary>
-    internal static bool DirectiveNamesFile(string directiveWord, FileModel file) => Key(directiveWord) == Key(file.CobolName);
+    internal static bool DirectiveNamesFile(string directiveWord, FileModel file) => NameKeys.Key(directiveWord) == NameKeys.Key(file.CobolName);
 }

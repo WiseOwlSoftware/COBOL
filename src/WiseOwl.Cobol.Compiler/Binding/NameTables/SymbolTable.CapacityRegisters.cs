@@ -32,11 +32,11 @@ public sealed partial class SymbolTable
     internal void DeclareCapacityRegister(OoMethodDataScope? method, string name, DataItem table)
     {
         var registers = method is null ? _capacityRegisters : MethodNamesOf(method).CapacityRegisters;
-        if (!registers.TryGetValue(Key(name), out var tables)) registers[Key(name)] = tables = [];
+        if (!registers.TryGetValue(NameKeys.Key(name), out var tables)) registers[NameKeys.Key(name)] = tables = [];
         // The register's entry, made by the element that defines it, on its table's line (SR30: "as though implicitly defined at the
         // same level as the entry containing the OCCURS clause"); a container's GLOBAL register, inherited here, is the container's.
         if (table.OccursSpec?.CapacityRegister is { } register && !_entries.IdOf(register).IsSet)
-            Enter(NameClass.CapacityRegister, name, PositionOf(table.ReferenceSite.DeclaredAt), register);
+            Enter(NameClass.CapacityRegister, name, NameKeys.PositionOf(table.ReferenceSite.DeclaredAt), register);
         int depth = _data.State.Forest.DeclaringDepth(table);
         int at = tables.Count;
         while (at > 0 && _data.State.Forest.DeclaringDepth(tables[at - 1]) > depth) at--;
@@ -52,8 +52,8 @@ public sealed partial class SymbolTable
     internal bool DuplicatesCapacityRegister(OoMethodDataScope? method, string name, DataItem table)
     {
         var registers = method is null ? _capacityRegisters : _methodNames.GetValueOrDefault(method)?.CapacityRegisters;
-        return (method is null ? DeclaresOwnDataName(name) : _methodNames.TryGetValue(method, out var own) && own.DataNames.ContainsKey(Key(name)))
-            || (registers is not null && registers.TryGetValue(Key(name), out var sameName)
+        return (method is null ? DeclaresOwnDataName(name) : _methodNames.TryGetValue(method, out var own) && own.DataNames.ContainsKey(NameKeys.Key(name)))
+            || (registers is not null && registers.TryGetValue(NameKeys.Key(name), out var sameName)
                 && !sameName.TrueForAll(t => _data.State.Forest.DeclaringDepth(t) != 0
                                              || ReferenceEquals(t.WrittenDefinition, table.WrittenDefinition)));
     }
@@ -90,7 +90,7 @@ public sealed partial class SymbolTable
     /// A METHOD's own register is never in this table: it lives in the method's <c>MethodNames</c> (kb/Work PB3165).</summary>
     private DataItem? NearestCapacityRegisterTable(string name)
     {
-        if (!_capacityRegisters.TryGetValue(Key(name), out var tables)) return null;
+        if (!_capacityRegisters.TryGetValue(NameKeys.Key(name), out var tables)) return null;
         DataItem? nearest = null;
         foreach (var table in tables)
             if (nearest is null || _data.State.Forest.DeclaringDepth(table) < _data.State.Forest.DeclaringDepth(nearest)) nearest = table;

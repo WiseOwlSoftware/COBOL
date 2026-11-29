@@ -81,11 +81,11 @@ public sealed partial class SymbolTable
     /// the report the scope, in the order written.</summary>
     internal void Declare(ReportModel model)
     {
-        Enter(NameClass.Report, model.Name, PositionOf(model.At), model);
+        Enter(NameClass.Report, model.Name, NameKeys.PositionOf(model.At), model);
         EnterReportEntries(model.WrittenEntries);
         _data.State.Reports.Declare(model);
-        _ownReports.TryAdd(Key(model.Name), model);
-        _visibleReports.TryAdd(Key(model.Name), model);
+        _ownReports.TryAdd(NameKeys.Key(model.Name), model);
+        _visibleReports.TryAdd(NameKeys.Key(model.Name), model);
     }
 
     /// <summary>Make a container's GLOBAL report visible here (ISO §2023:13.18.27.4 GR1/GR2): its report-name, its report groups
@@ -103,7 +103,7 @@ public sealed partial class SymbolTable
     /// known (<c>CounterResolver.SumCounterFamilyFor</c>).</para></summary>
     internal void InheritReport(ReportModel report, int depth)
     {
-        _visibleReports.TryAdd(Key(report.Name), report);
+        _visibleReports.TryAdd(NameKeys.Key(report.Name), report);
         _data.State.Reports.Inherit(report, depth);
         foreach (var family in report.SumFamilies)
             if (family.Name is { } sn) DeclareSumCounter(sn, report, family);
@@ -124,13 +124,13 @@ public sealed partial class SymbolTable
     /// hides its report-name here (<see cref="HideShadowedReports"/>), or null when no such report is hidden: the question
     /// <see cref="Declarations.ReportNameHiddenBy"/> asks before it names the hiding declaration (kb/Work PB5976).</summary>
     private int? HiddenReportDepth(string name) =>
-        _hiddenReportNames.Contains(Key(name)) && _visibleReports.TryGetValue(Key(name), out var report) ? _data.State.Reports.Depth(report) : null;
+        _hiddenReportNames.Contains(NameKeys.Key(name)) && _visibleReports.TryGetValue(NameKeys.Key(name), out var report) ? _data.State.Reports.Depth(report) : null;
 
     /// <summary>Record <paramref name="family"/>'s sum counter under <paramref name="name"/>: a list per name, a duplicated name
     /// being legal to declare (kb/Work PB882).</summary>
     internal void DeclareSumCounter(string name, ReportModel report, ReportSumFamily family)
     {
-        if (!_sumCounters.TryGetValue(Key(name), out var homonyms)) _sumCounters[Key(name)] = homonyms = [];
+        if (!_sumCounters.TryGetValue(NameKeys.Key(name), out var homonyms)) _sumCounters[NameKeys.Key(name)] = homonyms = [];
         homonyms.Add((report, family));
     }
 
@@ -144,7 +144,7 @@ public sealed partial class SymbolTable
         for (int i = 0; i < entries.Length; i++)
         {
             if (entries[i].dataName().NameOrNull() is not { } name) continue;
-            if (!_reportEntryLocations.TryGetValue(Key(name), out var list)) _reportEntryLocations[Key(name)] = list = [];
+            if (!_reportEntryLocations.TryGetValue(NameKeys.Key(name), out var list)) _reportEntryLocations[NameKeys.Key(name)] = list = [];
             if (!list.Any(l => ReferenceEquals(l.Entry, entries[i])))
                 list.Add(new ReportEntryLocation(entries, i, report));
         }
@@ -159,7 +159,7 @@ public sealed partial class SymbolTable
     {
         foreach (var entry in entries)
             if (!_entries.IdOf(entry).IsSet)
-                Enter(NameClass.Data, entry.dataName().NameOrNull() ?? "FILLER", PositionOf(entry.Start), entry);
+                Enter(NameClass.Data, entry.dataName().NameOrNull() ?? "FILLER", NameKeys.PositionOf(entry.Start), entry);
     }
 
     /// <summary>The classes of the REPORT SECTION's names, which <see cref="Identify(ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>
@@ -176,10 +176,10 @@ public sealed partial class SymbolTable
     /// <summary>The symbol of a report-section class the written context names here, or null.</summary>
     private (object? Symbol, SymbolId Id) ReportSymbolNamed(ParserRuleContext written, NameClass wanted, NameReach reach, ReportSite site) => wanted switch
     {
-        NameClass.Report => WordOf(written) is { } key ? Entered(ReportNamed(key, reach)) : default,
+        NameClass.Report => NameKeys.WordOf(written) is { } key ? Entered(ReportNamed(key, reach)) : default,
         NameClass.ReportGroup => (ReportGroupsNamed(written, reach), default),
         NameClass.SumCounter => written is Core.DataReferenceContext dref ? (SumCountersReached(dref, site.Report), default) : default,
-        NameClass.ReportVarying => WordOf(written) is { } key && site.Varyings is { } varyings
+        NameClass.ReportVarying => NameKeys.WordOf(written) is { } key && site.Varyings is { } varyings
             && VaryingCounterNamed(key, varyings) is { } counter ? (counter, VaryingCounterEntry(counter)) : default,
         NameClass.ReportEntry => written is Core.DataReferenceContext dref ? (ReportEntriesWritten(dref), default) : default,
         NameClass.ReportSumOperand => written is Core.DataReferenceContext dref ? (RolledEntriesNamed(dref), default) : default,
@@ -204,11 +204,11 @@ public sealed partial class SymbolTable
     /// (<see cref="VaryingCounterNames.Declare"/>). A counter is made per enclosing occurrence, so the declaration is its word.</summary>
     private SymbolId VaryingCounterEntry(ReportVaryingModel counter)
     {
-        var key = Key(counter.Name);
+        var key = NameKeys.Key(counter.Name);
         foreach (var clause in counter.Entry.reportGroupBody().reportGroupClause())
             if (clause.reportVaryingClause() is { } varying)
                 foreach (var spec in varying.reportVaryingSpec())
-                    if (spec.cobolWord() is { } word && Key(word.GetText()) == key)
+                    if (spec.cobolWord() is { } word && NameKeys.Key(word.GetText()) == key)
                         return _entries.IdOf(word);
         return default;
     }
@@ -252,7 +252,7 @@ public sealed partial class SymbolTable
     private ReportCandidates<(ReportModel Report, ReportSumFamily Family)>? SumCountersReached(Core.DataReferenceContext dref, ReportModel? within)
     {
         _data.State.Require(PassPhase.FilesResolved, "SumCounters");
-        if (_sumCounters.Count == 0 || ReferenceResolver.WrittenWordOf(dref) is not { } name || !_sumCounters.ContainsKey(Key(name))) return null;
+        if (_sumCounters.Count == 0 || ReferenceResolver.WrittenWordOf(dref) is not { } name || !_sumCounters.ContainsKey(NameKeys.Key(name))) return null;
         return SumCountersNamed(name, ReferenceResolver.ReadWritten(dref).Qualifiers, within) is { } hits
             ? CandidatesOf(hits, static h => h.Family.Entry) ?? new([], [])
             : null;
@@ -261,7 +261,7 @@ public sealed partial class SymbolTable
     /// <summary>The walk of <see cref="SumCountersReached"/> over a name and its qualifiers as read.</summary>
     private List<(ReportModel Report, ReportSumFamily Family)>? SumCountersNamed(string name, IReadOnlyList<string> qualifiers, ReportModel? within)
     {
-        if (!_sumCounters.TryGetValue(Key(name), out var homonyms)) return null;
+        if (!_sumCounters.TryGetValue(NameKeys.Key(name), out var homonyms)) return null;
         IEnumerable<(ReportModel Report, ReportSumFamily Family)> eligible =
             within is null ? homonyms : homonyms.Where(h => ReferenceEquals(h.Report, within));
         if (!eligible.Any()) return null;
@@ -307,7 +307,7 @@ public sealed partial class SymbolTable
     private static ReportVaryingModel? VaryingCounterNamed(CobolName key, IReadOnlyList<ReportVaryingModel> varyings)
     {
         for (int i = varyings.Count - 1; i >= 0; i--)
-            if (Key(varyings[i].Name) == key) return varyings[i];
+            if (NameKeys.Key(varyings[i].Name) == key) return varyings[i];
         return null;
     }
 
@@ -316,7 +316,7 @@ public sealed partial class SymbolTable
     /// constant entry's length phrase names a report item so (§2023:13.10.3 SR11) before the report section is bound. Null when none.</summary>
     private ReportCandidates<ReportEntryLocation>? ReportEntriesWritten(Core.DataReferenceContext dref)
     {
-        if (dref.cobolWord()?.GetText() is not { } name || !_reportEntryLocations.TryGetValue(Key(name), out var locs)) return null;
+        if (dref.cobolWord()?.GetText() is not { } name || !_reportEntryLocations.TryGetValue(NameKeys.Key(name), out var locs)) return null;
         var qualifiers = ReferenceResolver.ReadWritten(dref).Qualifiers;
         List<ReportEntryLocation> located = [.. locs.Where(l =>
         {
@@ -386,7 +386,7 @@ public sealed partial class SymbolTable
     {
         var seen = new HashSet<CobolName>();
         foreach (var word in words)
-            if (Declared.IsReportSubscriptCounter(word) && seen.Add(Key(word)))
+            if (Declared.IsReportSubscriptCounter(word) && seen.Add(NameKeys.Key(word)))
                 yield return word;
     }
 
@@ -414,8 +414,8 @@ public sealed partial class SymbolTable
         public VaryingCounterDeclaration Declare(Core.CobolWordContext word)
         {
             string name = word.GetText();
-            table.Enter(NameClass.ReportVarying, name, PositionOf(word.Start), word);
-            var key = Key(name);
+            table.Enter(NameClass.ReportVarying, name, NameKeys.PositionOf(word.Start), word);
+            var key = NameKeys.Key(name);
             var verdict = _own.Contains(key) ? VaryingCounterDeclaration.TwiceInEntry
                 : _enclosing.Any(c => c.Name == key) ? VaryingCounterDeclaration.DeclaredAbove
                 : VaryingCounterDeclaration.Declared;

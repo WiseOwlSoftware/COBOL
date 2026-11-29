@@ -58,7 +58,7 @@ public sealed partial class SymbolTable
     /// the lookup is false rather than the object's item (kb/Work PB3165 review R2-1's sibling arm).</summary>
     private bool TryResolve(string name, Scope scope, out List<DataItem> items)
     {
-        var key = Key(name);
+        var key = NameKeys.Key(name);
         bool declared = TryNearestTable(key, name, scope, static own => own.DataNames, _dataNames, out var found, out var tier);
         items = declared ? WithLapsedTypeMembers(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
         return declared;
@@ -192,7 +192,7 @@ public sealed partial class SymbolTable
     /// <see cref="TryResolve"/>).</summary>
     private bool TryResolveCondition(string name, Scope scope, out List<Condition88> conds)
     {
-        var key = Key(name);
+        var key = NameKeys.Key(name);
         bool declared = TryNearestTable(key, name, scope, static own => own.ConditionNames, _conditionNames, out var found, out var tier);
         conds = declared ? WithLapsedTypeConditions(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
         return declared;
@@ -218,7 +218,7 @@ public sealed partial class SymbolTable
         _data.State.Forest.Inherit(item, depth);
         if (item.CobolName is { } name) DeclareDataName(item, name, null);
         foreach (var cond in item.Own88s) DeclareConditionName(cond, null);
-        foreach (var index in item.Indexes) _indexNames.Add(Key(index.Name), index, depth);
+        foreach (var index in item.Indexes) _indexNames.Add(NameKeys.Key(index.Name), index, depth);
         if (item.OccursSpec is { CapacityName: { } cap, CapacityRegister: not null }) DeclareCapacityRegister(null, cap, item);
     }
 }

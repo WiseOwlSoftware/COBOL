@@ -51,7 +51,7 @@ using WiseOwl.Cobol.Runtime;
 /// <para><b>The definition itself emits nothing.</b> It is a skeleton, and §2023:12.3.8.4 GR1 ("If object-class-name-1
 /// is a class described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY
 /// paragraph") leaves it no other use. It is kept out of the class table and recorded as parameterized, so
-/// <see cref="SymbolTable.ClassNames.Resolve"/> can name GR1 when some other position writes it. It is still a class or
+/// <see cref="ObjectClassNames.Resolve"/> can name GR1 when some other position writes it. It is still a class or
 /// interface definition, so it BINDS as itself for its own rules — its data, environment and method headers, with each
 /// formal resolving as a formal (kb/Work PB2051; <c>OoDriver.BindParameterized</c>).</para>
 ///
@@ -228,7 +228,7 @@ internal static class OoExpansion
             // The definition's OWN REPOSITORY paragraph (§2023:11.3.3 SR8 / §2023:11.6.3 SR4 say "of this class
             // definition" / "of this interface definition" — never a factory's or object's, which §2023:12.3.3 SR3
             // forbids to carry one anyway).
-            var repo = SymbolTable.RepositoryScope.SpecifierEntries(env).ToList();
+            var repo = RepositoryScope.SpecifierEntries(env).ToList();
             var kinds = new List<bool?>();
             var repeated = SymbolTable.ExpansionNames.RepeatedFormals(formals).ToList();
             // A repeated parameter-name is refused in the USING clause itself from COBOL-2014 (§2014:11.3.2 SR9 / §2014:11.6.2 SR7,
@@ -274,7 +274,7 @@ internal static class OoExpansion
             // as itself (OoDriver.BindParameterized, kb/Work PB2051) declares the formal's class-specifier as an
             // object-class-name, and one word is only one type of user-defined word in a scope (§2023:8.3.2.2).
             new DataBinder(edition) { CobolWords = words }
-                .DeclareParameterNames(SymbolTable.RepositoryScope.RepositoryEntries(env), formals);
+                .DeclareParameterNames(RepositoryScope.RepositoryEntries(env), formals);
             // §2023:11.3.4 GR6 / §2023:11.6.4 GR4: a parameter-name may be specified "only where an object-class-name or an
             // interface-name is permitted". Every occurrence is substituted (that is GR5), so a formal written in
             // a DECLARATION slot would silently rename a data item, paragraph, method or file in every expansion;
@@ -436,7 +436,7 @@ internal static class OoExpansion
             var env = definition is Core.ClassDefinitionContext c2 ? c2.environmentDivision() : ((Core.InterfaceDefinitionContext)definition).environmentDivision();
             bool[] kinds = [.. found.Record.FormalIsInterface];
             var source = new SkeletonSource(target, identity, isInterface, definition, found.Record.Source, state, [.. formals.Select(f => f.GetText())],
-                kinds, [.. SymbolTable.RepositoryScope.SpecifierEntries(env).Where(r => !SymbolTable.ExpansionNames.IsFormal(formals, DeclaredName(r)!))], found.From);
+                kinds, [.. RepositoryScope.SpecifierEntries(env).Where(r => !SymbolTable.ExpansionNames.IsFormal(formals, DeclaredName(r)!))], found.From);
             var imported = new Skeleton(definition, target, isInterface, formals, [.. kinds.Select(k => (bool?)k)], source);
             names.DeclareImportedSkeleton(targetWord, imported);
             return imported;

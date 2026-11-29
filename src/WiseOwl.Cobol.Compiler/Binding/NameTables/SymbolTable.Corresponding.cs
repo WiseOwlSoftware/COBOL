@@ -19,14 +19,14 @@ public sealed partial class SymbolTable
         {
             foreach (var m in members)
             {
-                var key = Key(itemOf(m).CobolName!);
+                var key = NameKeys.Key(itemOf(m).CobolName!);
                 if (!_byName.TryGetValue(key, out var list)) _byName[key] = list = [];
                 list.Add(m);
             }
         }
 
         /// <summary>The members named as <paramref name="item"/> is; null when none is.</summary>
-        public IReadOnlyList<T>? NamedAs(DataItem item) => _byName.GetValueOrDefault(Key(item.CobolName!));
+        public IReadOnlyList<T>? NamedAs(DataItem item) => _byName.GetValueOrDefault(NameKeys.Key(item.CobolName!));
     }
 
     /// <summary>How many data items answer to each data-name at one qualification level of an operand (§2023:14.7.6 GR6's
@@ -36,9 +36,9 @@ public sealed partial class SymbolTable
         private readonly Dictionary<CobolName, int> _counts = [];
 
         /// <summary>Counts one item named <paramref name="name"/>.</summary>
-        public void Count(string name) => _counts[Key(name)] = _counts.GetValueOrDefault(Key(name)) + 1;
+        public void Count(string name) => _counts[NameKeys.Key(name)] = _counts.GetValueOrDefault(NameKeys.Key(name)) + 1;
 
         /// <summary>How many counted items are named as <paramref name="item"/> is.</summary>
-        public int Of(DataItem item) => _counts[Key(item.CobolName!)];
+        public int Of(DataItem item) => _counts[NameKeys.Key(item.CobolName!)];
     }
 }

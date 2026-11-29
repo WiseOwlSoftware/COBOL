@@ -63,7 +63,7 @@ public sealed partial class SymbolTable
             if (_table.NearestInNameSet(name, qualifiers, dataName ? NameSetClass.IndexName : ReferenceableOtherThanData, scope)
                 is { } answer) return answer;
             if (dataName) return null;
-            if (qualifiers.Count == 0 && _table.TypeDeclarationNamed(Key(name), scope) is not null) return new(DeclarationKind.TypeName);
+            if (qualifiers.Count == 0 && _table.TypeDeclarationNamed(NameKeys.Key(name), scope) is not null) return new(DeclarationKind.TypeName);
             // §2023:13.18.58.4 GR1: "Subordinate data description entries, condition-name entries, and RENAMES clauses are part of
             // the type declaration of that type" — a data-name or a condition-name such an entry declares.
             foreach (var declaration in _table.VisibleTypeDeclarations(scope))
@@ -87,16 +87,16 @@ public sealed partial class SymbolTable
         /// <summary>Does the data description entry <paramref name="entry"/> declare <paramref name="word"/> (its own data-name, never a
         /// subordinate's)? Asked of the entry whose description is being bound (<c>DataBinder.IsBeingDescribed</c>, §2023:13.10.3 SR4).</summary>
         public bool EntryDeclares(Core.DataDescriptionEntryContext entry, string word) =>
-            entry.dataName()?.GetText() is { } own && Key(own) == Key(word);
+            entry.dataName()?.GetText() is { } own && NameKeys.Key(own) == NameKeys.Key(word);
 
         /// <summary>Whether a SELECT of this element already names <paramref name="name"/> (§2023:12.4.5.2 SR2: one SELECT per
         /// file-name).</summary>
-        public bool IsSelected(string name) => _table._selectedFiles.ContainsKey(Key(name));
+        public bool IsSelected(string name) => _table._selectedFiles.ContainsKey(NameKeys.Key(name));
 
         /// <summary>A container's GLOBAL file of the spelling, with its containment depth; hidden or not, since the question
         /// is how near the GLOBAL declaration is (<c>FileControlBinder.ScreenEnclosingFileOperand</c>).</summary>
         public DeclarationFact? InheritedFile(string name) =>
-            _table._inheritedFiles.TryGetValue(Key(name), out var file)
+            _table._inheritedFiles.TryGetValue(NameKeys.Key(name), out var file)
                 ? new DeclarationFact(DeclarationKind.FileName, Depth: _data.State.Inherited.FileDepth(file), Spelling: file.CobolName)
                 : null;
 
@@ -146,7 +146,7 @@ public sealed partial class SymbolTable
         {
             foreach (var record in _data.State.Inherited.RecordAreas.Keys)
             {
-                if (record.CobolName is not { } recordName || Key(recordName) != Key(name)) continue;
+                if (record.CobolName is not { } recordName || NameKeys.Key(recordName) != NameKeys.Key(name)) continue;
                 // The record's own containment distance (a GLOBAL record under a non-GLOBAL FD has no file depth, §2023:13.18.27.3 SR1b).
                 int depth = _data.State.Inherited.DataRoots.First(r => ReferenceEquals(r.Root, record)).Depth;
                 return _table.NearestInNameSet(name, [], NameSetClass.All, referencedIn: null) is { } hider && hider.Depth < depth ? hider : null;

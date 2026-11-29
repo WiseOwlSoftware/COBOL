@@ -1862,9 +1862,9 @@ internal sealed class VersionConformancePass
                         && ctx.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause()
                             ?.Select(c => c.redefinesClause()).FirstOrDefault(r => r is not null)
                             ?.dataReference().cobolWord() is { } redefined
-                        && SymbolTable.WordOf(redefined) is { } redefinedKey
+                        && NameKeys.WordOf(redefined) is { } redefinedKey
                         && _level01External.TryGetValue(redefinedKey, out bool external) && external);
-                if (level == 1 && ctx.dataName() is { } dataName && SymbolTable.WordOf(dataName) is { } name)
+                if (level == 1 && ctx.dataName() is { } dataName && NameKeys.WordOf(dataName) is { } name)
                     _level01External[name] = HasClause(ctx, c => c.externalClause() is not null);
             }
             return base.VisitDataDescriptionEntry(ctx);

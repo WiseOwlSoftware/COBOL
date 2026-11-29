@@ -1333,8 +1333,8 @@ whole body, not only its LOCAL-STORAGE initializers. `MnemonicRegistry` reads th
 (`SymbolTable.Identify` with `NameClass.Mnemonic`: the unit's own mnemonic-names, then its container's, since listing step 6b slice 4,
 docs/rearchitecture/DESIGN-listing.md section 6.7.1; the device map is a configuration entry like the switch map), and its parse-tree
 ancestor walk is gone. `OoRepositoryScope.Build`
-(`Oo/OoNameResolution.cs` then; since listing step 6b, `SymbolTable.RepositoryScope.Build` in the symbol table's compilation-group
-tier, `SymbolTable.ClassNames`, DESIGN-listing.md section 6.7.1), the fourth reader with its own ancestor walk over the REPOSITORY paragraphs (the seventh
+(`Oo/OoNameResolution.cs` then; since listing step 6b, `RepositoryScope.Build` in the symbol table's compilation-group
+tier, `ObjectClassNames`, DESIGN-listing.md section 6.7.1), the fourth reader with its own ancestor walk over the REPOSITORY paragraphs (the seventh
 refuter, J2), is NOT a reader of the binder-side slice, and the estimate above was wrong about it: the class table
 resolves names in pass 1 (`OoClassTable.RepositoryScopeFor`: base classes, INHERITS and IMPLEMENTS), before any binder
 exists, so its REPOSITORY class- and interface-specifiers (each word and its AS phrase) are a pre-bind product of the
@@ -1816,14 +1816,14 @@ and the binding and code-generation files that call it (the note carries the cou
 **(10) `WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable`** — no candidate of the R0 record: listing step 6b gathered every name table
 into it after R1 was approved (`DESIGN-listing.md` section 6.7.1), and the R2 review found it (kb/Work PB6258, PB6291, PB6274,
 PB6275, PB6278, PB6368; the R2 pin's census names it R0-0003, a different record's id from (3)'s). **Designed 2026-11-29 (kb/Work
-PB6476, the decision record); built: PB6278 and step 1 (PB6258, the namespace and the call-site rule); the rest below is the
-design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
+PB6476, the decision record); built: PB6278, step 1 (PB6258, the namespace and the call-site rule) and step 2 (PB6291,
+`NameKeys`, `ObjectClassNames`, `RepositoryScope`, the key half's call arm and the ratchet); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
 does not own them.
 *Responsibilities, from the partials and the members.* One `partial class` in the files of `Binding/NameTables/`, which declare
 `namespace WiseOwl.Cobol.Compiler.Binding.NameTables` (step 1). Seven things live in it:
 - **The compilation group's tier**, one object per group and no member of an element's table: the object-class-names and
-  interface-names with their import and their answers (`SymbolTable.ClassNames`), the REPOSITORY scope of one source element read
-  from the parse tree (`SymbolTable.RepositoryScope`), the function units by word (`SymbolTable.UnitNames`), the
+  interface-names with their import and their answers (`ObjectClassNames`), the REPOSITORY scope of one source element read
+  from the parse tree (`RepositoryScope`), the function units by word (`SymbolTable.UnitNames`), the
   parameterized-definition tier (`SymbolTable.ExpansionNames`, `SymbolTable.FormalSubstitution`), the entries and the occurrence
   ledger (`SymbolTable.EntryStore`, `SymbolTable.Entry`), and the per-source-element census of "Within a source element, a given
   user-defined word may be used as only one type of user-defined word" (§2023:8.3.2.2; `SymbolTable.UserWordCensus`).
@@ -1836,7 +1836,7 @@ does not own them.
 - **A pass that reports**: `SymbolTable.ResolveProgramPrototypes` and `SymbolTable.ResolveFunctionPrototypes` take the unit, the
   `RepositoryResolver` and the `ElementBinders`, resolve every specifier and report REPO-1 and COBOL2969;
   `SymbolTable.RepeatedRepositorySpecification` reports the §2023:12.3.8.3 SR1 difference ("all the specifications for that name
-  shall be identical"). Three more members report: `SymbolTable.ClassNames.Resolve` words the not-declared refusals of an
+  shall be identical"). Three more members report: `ObjectClassNames.Resolve` words the not-declared refusals of an
   object-class-name or interface-name (two `EditionContext.Error` calls), `SymbolTable.SumCounterOperand85` reports the ambiguous
   sum-counter reference, and `SymbolTable.ClosesConstantCycle` asks the constant binder to report the cycle.
 - **The element's tables, one name class per partial, each a set of fields on the one type**: configuration-section names (nine
@@ -1874,7 +1874,7 @@ the second cannot stay as it is written:
   because the nested type is; lifted to an `internal` top-level type, each one turns the rule red (`ConfigurationNames<T>`'s and
   `ProcedureNames<T>`'s lookups, `IndexNameTable.Candidates`, `TieredNames<T>`, the resolvers `NameClasses` calls). Exempting the
   declarations of the namespace and stopping there would be unsafe: code outside it can already hold a `CobolName`
-  (`SymbolTable.WordOf` answers one to `VersionConformancePass`), so it could call a table's `internal` lookup directly, skip the
+  (`NameKeys.WordOf` answers one to `VersionConformancePass`), so it could call a table's `internal` lookup directly, skip the
   recording funnel, and the cross-reference listing would silently lose that reference. So the half reads CALLS: outside the
   namespace, every invocation, indexer access or method-group conversion of a member that takes a `CobolName` and gives a
   binder type (returned or `out`) is refused, wherever the member is declared; a DECLARATION of such a member is admitted inside
@@ -1987,7 +1987,12 @@ and its sites are re-read there.
 2. **PB6291** — `ObjectClassNames`, `RepositoryScope` and `NameKeys`. Pinned by rule (2)'s key half (a planted `NameKeys.Key` call
    outside the namespace) and by the new
    `NameTableCompositionDriftTests`, a ratchet over `SymbolTable`'s nested types, name-keyed fields and static members that every
-   later step lowers and none may raise.
+   later step lowers and none may raise. Built: the ratchet reads the built type by reflection and records 20 nested types, 36
+   name-keyed fields (a dictionary, lookup or set keyed by `CobolName` or `string`) and 30 static members at this step; a count
+   below its constant is red too, so the step that lowers it records the new count. The key half's call arm is
+   `NameTableOwnership.LookupCalls`' KEY finding (a use outside the namespace of a member that takes a `string` and gives a
+   `CobolName`). `RepositoryScope` reads `SymbolTable.IdentifyConstantBeforeBind` (an `internal static` member until step 6
+   moves it to `PreBindConstants`).
 3. **PB6274** — typed identification. Pinned by the new `IdentificationAnswerDriftTests`: every `NameClass` member is the class of
    exactly one token or is listed with the typed funnel that answers it, and no member of the namespace answers an `object`
    symbol.

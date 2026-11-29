@@ -446,23 +446,23 @@
       "reason": "its name operand is the parser context, identified through SymbolTable.Identify (step 6b, slice 4 converted it from a string); its strings word a diagnostic (a site, a rule citation)"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable.ClassNames.FindByExternalizedName(string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.ObjectClassNames.FindByExternalizedName(string)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable.ClassNames.FindInterfaceByExternalizedName(string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.ObjectClassNames.FindInterfaceByExternalizedName(string)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable.ClassNames.ImportClass(string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.ObjectClassNames.ImportClass(string)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable.ClassNames.ImportInterface(string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.ObjectClassNames.ImportInterface(string)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable.ClassNames.Resolve(WiseOwl.Cobol.Compiler.Binding.EditionContext, Antlr4.Runtime.RuleContext?, Antlr4.Runtime.ParserRuleContext, WiseOwl.Cobol.Compiler.Oo.OoNameWant, string, string, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.ObjectClassNames.Resolve(WiseOwl.Cobol.Compiler.Binding.EditionContext, Antlr4.Runtime.RuleContext?, Antlr4.Runtime.ParserRuleContext, WiseOwl.Cobol.Compiler.Oo.OoNameWant, string, string, string)",
       "reason": "its name operand is the parser context, resolved through the symbol table's compilation-group tier (SymbolTable.ClassNames; step 6b, the OO names, converted it from a string); its strings word a diagnostic (a site, a code, a rule citation)"
     },
     {
