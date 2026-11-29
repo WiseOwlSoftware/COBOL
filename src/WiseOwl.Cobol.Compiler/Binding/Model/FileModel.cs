@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The file organization (ISO/IEC 1989:2023 §2023:12.4.5.10). This slice implements the two sequential shapes;
 /// relative/indexed are later G5 slices (registered loud).</summary>
@@ -245,7 +245,7 @@ public enum SuppressWhenForm
 /// keyword figurative.</param>
 /// <param name="FigurativeKind">The keyword figurative's kind (<c>FigurativeConstants.KindOf</c>'s letters);
 /// null otherwise.</param>
-public sealed record SuppressWhenOperand(string Written, SuppressWhenForm Form, WiseOwl.Cobol.Common.LiteralClass? Class,
+public sealed record SuppressWhenOperand(string Written, SuppressWhenForm Form, WiseOwl.Cobol.Frontend.Common.LiteralClass? Class,
     string Characters, char? FigurativeKind);
 
 /// <summary>The §2023:12.4.5.6.4 GR6 key suppression value of one resolved alternate key, as the relation condition
@@ -589,7 +589,7 @@ public sealed class FileModel
     /// <c>true</c> = alphabet-name-2 / national (b), <c>false</c> = alphabet-name-1 / alphanumeric (a),
     /// <c>null</c> = no clause, or a clause whose alphabet failed SR1/SR2 and is not screened against.
     /// <para>⛔ The screen itself is <c>CheckCodeSetRecordItemsPass</c>, a DECLARED pass at
-    /// <see cref="WiseOwl.Cobol.Binding.Passes.PassPhase.SignResolved"/>, not the FD walk: SR3's "described with the SIGN IS SEPARATE
+    /// <see cref="WiseOwl.Cobol.Compiler.Binding.Passes.PassPhase.SignResolved"/>, not the FD walk: SR3's "described with the SIGN IS SEPARATE
     /// clause" and "described as usage display" are both facts a LATER pass settles (§2023:13.18.52.4 GR1 group-SIGN
     /// inheritance; §2023:13.18.60.4 GR1 group-USAGE inheritance), and reading them at the FD refused legal source
     /// (kb/Work PB536). This property is the only thing that travels between the two.</para></summary>
@@ -1279,7 +1279,9 @@ public sealed class FileModel
     /// <summary>⛔ DETERMINATION D-WRT1 (docs/CONFORMANCE.md §3, kb/Work PB1907) — THE ONE ANSWER to "does a WRITE or
     /// REWRITE of <paramref name="record"/> transfer bytes that extend outside the end of record-name-1?", the
     /// premise of §2023:14.9.51.4 GR13 and §2023:14.9.35.4 GR15 (Annex A.2 items 64 and 49), whose content those rules leave
-    /// undefined. WiseOwl COBOL's determination is that such a byte is the record AREA's content at its position
+    /// undefined, and of the same rules at COBOL-2002, §2002:14.8.47.3 GR12 and §2002:14.8.33.3 GR15 (the 2002 Annex B.2 items
+    /// 68 and 48: "the bytes that extend beyond the end of the record"); the mechanism runs at every edition (kb/Work PB5654).
+    /// WiseOwl COBOL's determination is that such a byte is the record AREA's content at its position
     /// (§2023:13.18.33.4 GR3: every level-1 entry is an implicit redefinition of the same area), so a statement that
     /// transfers more than record-name-1 sends <see cref="AreaRecord"/>'s image instead of record-name-1's own.
     /// <para>It transfers more exactly when ALL of these hold. (1) The number of bytes comes from somewhere other

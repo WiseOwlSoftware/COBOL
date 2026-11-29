@@ -1,15 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Symbols;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Collation;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -61,7 +61,8 @@ public sealed partial class SpecialNamesBinder
         if (_host.CobolWords.Is(word, "SYSTEM-DEFAULT")) return new LocalePhrase(Runtime.Globalization.LocalePhraseKind.SystemDefault, null);
         if (_host.CobolWords.Is(word, "USER-DEFAULT")) return new LocalePhrase(Runtime.Globalization.LocalePhraseKind.UserDefault, null);
         var sym = ResolveLocaleName(at, word, $"CHARACTER CLASSIFICATION{(national ? " FOR NATIONAL" : "")} {word}",
-            $"ISO §2023:12.3.6.3 SR3 — locale-name-{(national ? 2 : 1)} shall be a locale name defined in the SPECIAL-NAMES paragraph");
+            Edition.Edition.CiteRuleFrom2002("§2002:12.2.5.2 SR3", "§2023:12.3.6.3 SR3", y2014: "§2014:12.3.5.2 SR3")
+            + $" — locale-name-{(national ? 2 : 1)} shall be a locale name defined in the SPECIAL-NAMES paragraph");
         return sym is null ? null : new LocalePhrase(Runtime.Globalization.LocalePhraseKind.Named, sym);
     }
 

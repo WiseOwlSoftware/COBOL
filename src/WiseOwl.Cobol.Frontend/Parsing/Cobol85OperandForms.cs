@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -115,6 +115,6 @@ public static class Cobol85OperandForms
             ? SolePrimary(first)?.dataReference() : null;
 
     /// <summary>The primary a multiplicative term is when it is nothing more: no operator, no unary sign.</summary>
-    private static Core.PrimaryExpressionContext? SolePrimary(Core.MultiplicativeExpressionContext term) =>
+    public static Core.PrimaryExpressionContext? SolePrimary(Core.MultiplicativeExpressionContext term) =>
         term.powerExpression() is [var power] && power.unaryExpression() is [var unary] ? unary.primaryExpression() : null;
 }

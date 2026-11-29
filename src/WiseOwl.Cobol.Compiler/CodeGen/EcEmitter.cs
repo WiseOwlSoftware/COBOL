@@ -1,15 +1,17 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
 /// <summary>
 /// The EC exception-condition slice of the Roslyn backend (ISO/IEC 1989:2023 §2023:14.6.13;
@@ -592,11 +594,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// activating and activated" (§2023:14.8.4.1 for the EC-EXTERNAL trio, §2023:14.9.23.4 GR7c for EC-OO-UNIVERSAL), so the
     /// flag is read by an ACTIVATION BOUNDARY — <c>ExceptionEngine.ExternalActivatingMask</c> at the CALL boundary and
     /// a method prologue, a generated <c>__CobolInvoke</c> — and never by an <c>ExceptionEngine …Error</c> helper.
-    /// Derived from <see cref="Binding.Procedure.EcBinder.ExternalNames"/> so a fourth checkable EC-EXTERNAL name
+    /// Derived from <see cref="Binding.Procedure.Verbs.EcBinder.ExternalNames"/> so a fourth checkable EC-EXTERNAL name
     /// joins by construction; <c>ExceptionRaiseHelperDriftTests</c> exempts exactly these from the helper census and
     /// asserts the EC-EXTERNAL flags' boundary reader instead (kb/Work PB1138).</summary>
     internal static readonly IReadOnlySet<string> ActivatingHalfGates =
-        new HashSet<string>([.. Binding.Procedure.EcBinder.ExternalNames, "EC-OO-UNIVERSAL"], StringComparer.Ordinal);
+        new HashSet<string>([.. Binding.Procedure.Verbs.EcBinder.ExternalNames, "EC-OO-UNIVERSAL"], StringComparer.Ordinal);
 
     /// <summary>The inner EC dispatch of a checked statement: the fatal ambient gates enabled at it (with USE F3
     /// dispatch on the raise) or, when none is enabled, a plain statement emission. Wrapped by
@@ -676,10 +678,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 w.Line($"// RAISE {r.EcName}: checking not enabled — nonfatal, continues as if not raised (ISO §2023:14.6.13.1.4)");
                 return false;
             }
-            // A FATAL exception-name raised with checking off is the §2023:14.6.13.1.3 #8 implementor choice —
-            // this implementation terminates loudly (the §1.4 doctrine; recorded in the deep-dive).
-            w.Line($"throw new CobolFatalException({CsLiteral(r.EcName)}, \"raised by RAISE with checking not enabled "
-                + "(ISO 14.6.13.1.3 #8 - implementor-defined; this implementation terminates)\");");
+            // A FATAL exception-name raised with checking off is the §2023:14.6.13.1.3 GR8 implementor choice — this
+            // implementation terminates loudly (the §1.4 doctrine; recorded in the deep-dive). Nothing is raised
+            // (§2023:14.6.13.1.1), so the stop is the runtime's one unchecked abort, which names no condition an enclosing
+            // or activating statement guard could select (kb/Work PB6298 review R1-1).
+            w.Line($"throw ExceptionState.RaiseNotEnabled({CsLiteral(r.EcName)});   // checking not enabled: no condition is raised (ISO §2023:14.6.13.1.1)");
             return true;
         }
         string stmt = r.WithLocation ? "\"RAISE\"" : "null";
@@ -985,7 +988,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             }
             if (ecState.UnitHasF3Perform)
             {
-                w.Line("__sel = ExceptionState.RunTopFrame(__ec!, __f);   // GR17 — a matching WHEN preempts the USE declaratives");
+                w.Line("__sel = __en ? ExceptionState.RunTopFrame(__ec!, __f) : DispatchResult.NoHandler;   // GR17 — a matching WHEN preempts the USE declaratives; a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), so no WHEN sees it");
                 using (w.Block("if (__sel == DispatchResult.NoHandler)   // no WHEN matched → the USE tiers")) EmitUseTiers();
             }
             else EmitUseTiers();
@@ -1061,7 +1064,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// whose cross-reference to the RAISE clause is the standard's misprint for GR20, which names "General rules 17, 18, and 19";
     /// docs/CONFORMANCE.md §3, kb/Work PB438) - the composer returns <c>Normal</c> and the raise site's guard continues
     /// after the raiser (nonfatal) or terminates (fatal), whichever handler ran.</summary>
-    public void EmitRunF3(CodeWriter w, bool asLocal)
+    public static void EmitRunF3(CodeWriter w, bool asLocal)
     {
         using (w.Block($"{MemberMod(asLocal)}int __RunF3(int __u, int __pc, int __cu, int __cpc)"))
         {

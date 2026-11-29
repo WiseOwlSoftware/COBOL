@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 /// <summary>
 /// ⛔ THE PUBLISHED RECORD STRUCT (DESIGN-external-repository §4.3, the host-type table's group rows; kb/Work PB2099): the
@@ -222,8 +224,14 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
             using (w.Block($"internal static bool __TryGet(string __s, StorageCell? __c, int __at, string __name, ref global::System.FormatException? __bad, out {name} __r)"))
             {
                 w.Line($"__r = new {name}();");
-                if (!BitLayout.IsBitItem(group))
-                    w.Line($"__r.__image = __s.Substring(__at / 8, {width});");
+                // The image is kept by every record that publishes AsImage or FromImage, nested ones included (each struct
+                // emits both, and __Land reads it): the positions no member covers (FILLER) keep the content read, whatever the
+                // usage (a USAGE BIT root keeps its FILLER bits, kb/Work PB6270). A nested BIT group may start mid-byte, where
+                // the byte-granular Substring has no meaning, so it keeps the image only at a byte-aligned position (always
+                // for FromImage, which reads at 0).
+                w.Line(BitLayout.IsBitItem(group)
+                    ? $"if (__at % 8 == 0) __r.__image = __s.Substring(__at / 8, {width});"
+                    : $"__r.__image = __s.Substring(__at / 8, {width});");
                 w.Line("bool __ok = true;");
                 foreach (var m in members) EmitGet(root, group, m, w);
                 w.Line("return __ok;");

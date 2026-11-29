@@ -1,16 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Symbols;
 
 /// <summary>
 /// The FILE SECTION half of the file binder (ISO §2023:13.4.5 FD, §2023:13.4.6 SD; DESIGN-architecture-review §8.3 (1); kb/Work PB2296 M7):
@@ -60,7 +58,7 @@ public sealed partial class FileControlBinder
             if (fd.fileName() is not { } fdName) continue;
             string name = fdName.GetText();
             var records = _host.BindEntries(fd.dataDescriptionEntry(), rootNames, EntrySection.File);
-            if (_host.Symbols.Identify(fdName, NameClass.File, report: true, NameReach.Own) is not { Symbol: FileModel file })
+            if (_host.Symbols.IdentifyFile(fdName, report: true, NameReach.Own) is not { } file)
             {
                 // ISO §2023:13.4.5.3 SR1 — "File-name-1 shall be specified in a file control entry." The model is still
                 // built, so the entry's records resolve and the compile reports this one error rather than a
@@ -117,31 +115,19 @@ public sealed partial class FileControlBinder
                         file.ReportNames.Add(clauseName);
                         _reportNamesWritten[clauseName] = rn;
                     }
-                else if (clause.fileGlobalExternalClause() is { } ge)
+                else if (clause.externalClause() is { } ext)
                 {
-                    // FD IS EXTERNAL / IS GLOBAL (ISO §2023:13.18.22 / §2023:13.18.27.4 GR1): EXTERNAL ⇒ one run-unit file
-                    // connector + external record data (GR4a/GR4b), externalized as the FD name (GR5); GLOBAL ⇒
-                    // the file-name and record-names are global names, inherited by contained programs.
-                    if (ge.EXTERNAL() is not null)
-                    {
-                        file.IsExternal = true;
-                        // GR5's two sentences, in order: literal-1 when the AS phrase is written, the FD's own
-                        // file-name otherwise (kb/Work PB511). The literal is a character-string, not a COBOL
-                        // word, so its case is kept, while the file-name is written in its one upper-case spelling
-                        // (CobolNames.UpperFold: §2023:8.1.3.2's Annex C fold, kb/Work PB1965). §2023:13.18.22.3 SR3 screens it through the ONE shared
-                        // externalized-name screen (COBOL2156), which also FORMS it — leading and trailing
-                        // spaces removed (DOC-A.1-68, kb/Work PB1539).
-                        file.ExternalName =
-                            (ge.externalizedNamePhrase() is { } asPhrase
-                                ? ExternalizedName.Screen(asPhrase, _host.ReadConstant, Edition,
-                                    DiagnosticCatalog.ExternalClauseAsLiteral,
-                                    $"file '{name}' IS EXTERNAL AS {ExternalizedName.Written(asPhrase)}", "literal-1",
-                                    "ISO §2023:13.18.22.3 SR3", _host.LiteralEnv, rejectZeroLength: true)
-                                : null)
-                            ?? CobolNames.UpperFold(name);
-                    }
-                    if (ge.GLOBAL() is not null) file.IsGlobal = true;
+                    // FD IS EXTERNAL (ISO §2023:13.18.22): one run-unit file connector + external record data (GR4a/GR4b),
+                    // externalized under literal-1 or the FD's own file-name (GR5) — the ONE reading of the clause the
+                    // data description entry shares (ExternalizedName.AsLiteralOf / ExternalClauseName.Of; kb/Work PB2724).
+                    file.IsExternal = true;
+                    file.ExternalName = ExternalClauseName.Of(
+                        ExternalizedName.AsLiteralOf(ext, $"file '{name}'", _host.ReadConstant, Edition, _host.LiteralEnv), name);
                 }
+                else if (clause.globalClause() is not null)
+                    // FD IS GLOBAL (ISO §2023:13.18.27.4 GR1): the file-name and record-names are global names, inherited by
+                    // contained programs.
+                    file.IsGlobal = true;
             // §2023:13.4.5.3 SR8 — "Format 3 is the file description entry for a report file. No record description
             // entries or constant entries shall be associated with the file description entry for a report file."
             // Asked after the clause loop because the REPORT clause may follow any other clause (kb/Work PB1171:
@@ -172,7 +158,7 @@ public sealed partial class FileControlBinder
             if (sd.fileName() is not { } sdNameCtx) continue;
             string sdName = sdNameCtx.GetText();
             var sdRecords = _host.BindEntries(sd.dataDescriptionEntry(), rootNames, EntrySection.File);
-            if (_host.Symbols.Identify(sdNameCtx, NameClass.File, report: true, NameReach.Own) is not { Symbol: FileModel sdFile })
+            if (_host.Symbols.IdentifyFile(sdNameCtx, report: true, NameReach.Own) is not { } sdFile)
             {
                 // ISO §2023:13.4.6.3 SR1 — the SD twin of the FD arm above (kb/Work PB1290).
                 Edition.Error(DiagnosticCatalog.FileDescriptionWithoutSelect, $"sort-merge file description entry "
@@ -492,7 +478,7 @@ public sealed partial class FileControlBinder
             {
                 // A literal operand keeps its cursor too: §2023:13.18.34.3 SR3 reports AT integer-2 (ResolveLinage).
                 using var lit = Edition.At(i);
-                return new LinageOperand(WiseOwl.Cobol.Validation.IntegerOperandRules.HostValue(i), null) { At = Edition.Cursor };
+                return new LinageOperand(WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(i), null) { At = Edition.Cursor };
             }
             // "data-name-1 or integer-1": a bare word that names a CONSTANT is the integer-1 arm — the parse cannot tell
             // it from a data-name (§2023:13.10.3 SR2; kb/Work PB1948) — and the constant's integer is a literal operand
