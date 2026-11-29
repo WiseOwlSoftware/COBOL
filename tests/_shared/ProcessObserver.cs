@@ -149,6 +149,9 @@ internal static class ProcessObserver
         // code page. BOM-less, or the first record of every run would begin with U+FEFF.
         psi.StandardInputEncoding = new UTF8Encoding(false);
 
+        // The budget kill below runs in this host; a host that dies first must not leave the child running, so the child
+        // is born in the host's kill-on-close job: binding it after the start loses a race to the child (kb/Work PB5057, PB6117).
+        HostBoundChildren.BindHost();
         HostCpuTimes? hostAtStart = HostLoad.Sample();
         Process? proc;
         try
@@ -166,8 +169,6 @@ internal static class ProcessObserver
 
         using (proc)
         {
-            // The budget kill below runs in this host; a host that dies first must not leave the child running (kb/Work PB5057).
-            HostBoundChildren.Bind(proc);
             // Read both streams asynchronously BEFORE waiting: a child that fills a redirected pipe blocks
             // forever otherwise, which would present as a timeout that is really our own deadlock.
             var outTask = proc.StandardOutput.ReadToEndAsync();

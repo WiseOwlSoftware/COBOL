@@ -74,7 +74,8 @@ public static class CobolKeywordTokens
         lock (Probed)
         {
             if (Probed.TryGetValue(word, out int cached)) return cached;
-            int t = LexProbe(word);
+            // Memoized for the process, so the probe is no reading of the compile that first asks it (kb/Work PB2350).
+            int t = IReadingObserver.Unobserved(() => LexProbe(word));
             Probed[word] = t;
             return t;
         }
