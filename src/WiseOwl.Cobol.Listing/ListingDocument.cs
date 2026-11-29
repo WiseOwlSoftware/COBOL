@@ -239,8 +239,8 @@ public enum ListingLinePrinting
 /// <param name="Text">The physical text as the file holds it, tabs expanded.</param>
 /// <param name="Omitted">A false conditional-compilation branch omitted the line.</param>
 /// <param name="Listed">The visibility pass's answer: the LISTING state, a LISTING directive line or a COPY ... SUPPRESS statement
-/// lists the line. Whether the source section prints it is <see cref="Printing"/>, which also reads
-/// <paramref name="Replacement"/>.</param>
+/// lists the line. The source section prints a listed line unless it is a further comment-entry line of a replaced
+/// DATE-COMPILED paragraph (<paramref name="Replacement"/> is <see cref="ListingReplacement.DateCompiledEntry"/>).</param>
 /// <param name="PageBreakBefore">The visibility pass's answer: a page starts before it.</param>
 /// <param name="Program">The <see cref="ListingProgram.Id"/> of the innermost program containing the line.</param>
 /// <param name="Replacement">Which replacement the compiler made of the line, if any.</param>
