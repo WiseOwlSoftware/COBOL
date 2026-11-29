@@ -3,6 +3,7 @@
 using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
+using Compare = WiseOwl.Cobol.Compiler.Binding.Model.StrongTypeModel.ProfileCompare;
 
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 
@@ -10,13 +11,18 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// ⛔ THE ANALYZED PROFILE'S MEMBERS ARE ONE LIST, AND EVERY <see cref="PicInfo"/> MEMBER IS CLASSIFIED (kb/Work PB6369).
 /// §2023:8.5.3.1's PICTURE / SIGN / USAGE conjunct is answered by <c>StrongTypeModel.SameAnalyzedProfile</c>, and the
 /// type-identity key two separately compiled programs compare (§2023:14.8.2.2) renders the same facts. Both read
-/// <see cref="StrongTypeModel.AnalyzedProfile"/>; this test holds that list to the record, so a property added to
-/// <see cref="PicInfo"/> fails here until it is listed there (compared and keyed) or in
-/// <see cref="StrongTypeModel.NotEssentialProfileMembers"/> (neither), instead of joining every emitted key silently.
+/// <see cref="StrongTypeModel.AnalyzedProfile"/> through <see cref="StrongTypeModel.ProfileMemberOf"/>; this test holds
+/// that list to the record, so a property added to <see cref="PicInfo"/> fails here until it is listed there (compared and
+/// keyed as it says) or in <see cref="NotEssential"/> (neither), instead of joining every emitted key silently.
 /// </summary>
 public sealed class AnalyzedProfileMembersDriftTests
 {
     private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+
+    /// <summary>The <see cref="PicInfo"/> members that are neither compared nor keyed: a property added to the record for
+    /// a purpose other than §2023:8.5.3.1's essential characteristics is named here. Empty while every member is in
+    /// <see cref="StrongTypeModel.AnalyzedProfile"/>.</summary>
+    private static readonly string[] NotEssential = [];
 
     /// <summary>The record's members a profile can hold: its public instance properties, and the internal
     /// <see cref="PicInfo.WrittenDigitPositions"/>, the stored fact behind <see cref="PicInfo.DigitPositions"/>.</summary>
@@ -33,51 +39,50 @@ public sealed class AnalyzedProfileMembersDriftTests
         : throw new InvalidOperationException($"PicInfo field '{field.Name}' is neither an auto-property's backing field nor _digitPositions: "
                                               + "name the member it stores here");
 
+    private static readonly PicInfo[] Samples =
+    [
+        new(PicCategory.NumericEdited, Usage.Display, Length: 9, Digits: 7, Scale: -2, Signed: true)
+        {
+            EditMask = "$$,$$9.99-", CurrencyString = "$", PackedNoSign = true, DigitPositions = 5,
+        },
+        PicInfo.PointerItem("SOME-TYPE"),
+        PicInfo.ProgramPointerItem("SOME-PROTO"),
+    ];
+
     [Fact]
     public void EveryPicInfoMember_IsInTheProfileList_OrDeclaredNotEssential()
     {
-        var listed = StrongTypeModel.AnalyzedProfile.Select(m => m.Name).ToList();
-        var notEssential = StrongTypeModel.NotEssentialProfileMembers;
-        Assert.Equal(listed.Count, listed.Distinct(StringComparer.Ordinal).Count());
-        Assert.Empty(listed.Intersect(notEssential, StringComparer.Ordinal));
+        var listed = StrongTypeModel.AnalyzedProfile.Select(m => m.ToString()).ToList();
+        Assert.Empty(listed.Intersect(NotEssential, StringComparer.Ordinal));
 
         var members = RecordMembers().Select(p => p.Name).ToHashSet(StringComparer.Ordinal);
-        var unclassified = members.Where(n => !listed.Contains(n) && !notEssential.Contains(n)).ToList();
+        var unclassified = members.Where(n => !listed.Contains(n) && !NotEssential.Contains(n)).ToList();
         Assert.True(unclassified.Count == 0,
-            $"PicInfo member(s) {string.Join(", ", unclassified)} are in neither StrongTypeModel.AnalyzedProfile nor "
-            + "StrongTypeModel.NotEssentialProfileMembers: decide whether §2023:8.5.3.1 makes each an essential characteristic");
-        var stale = listed.Concat(notEssential).Where(n => !members.Contains(n)).ToList();
+            $"PicInfo member(s) {string.Join(", ", unclassified)} are in neither StrongTypeModel.ProfileMember nor this test's "
+            + "NotEssential list: decide whether §2023:8.5.3.1 makes each an essential characteristic");
+        var stale = listed.Concat(NotEssential).Where(n => !members.Contains(n)).ToList();
         Assert.True(stale.Count == 0, $"listed member(s) {string.Join(", ", stale)} are not PicInfo members");
     }
 
     [Fact]
     public void EveryStoredFact_IsListed_AndOnlyStoredFactsAreCompared()
     {
-        var byName = StrongTypeModel.AnalyzedProfile.ToDictionary(m => m.Name, StringComparer.Ordinal);
         var stored = typeof(PicInfo).GetFields(Instance).Select(StoredMemberOf).ToHashSet(StringComparer.Ordinal);
+        var listed = StrongTypeModel.AnalyzedProfile.ToDictionary(m => m.ToString(), StringComparer.Ordinal);
         foreach (var name in stored)
-            Assert.True(byName.ContainsKey(name) || StrongTypeModel.NotEssentialProfileMembers.Contains(name),
-                $"PicInfo stores '{name}', which is in neither list");
+            Assert.True(listed.ContainsKey(name) || NotEssential.Contains(name), $"PicInfo stores '{name}', which is in neither list");
         // A computed property is a function of the stored facts, so comparing it would be a second, hand-kept compare.
-        foreach (var m in StrongTypeModel.AnalyzedProfile.Where(m => !stored.Contains(m.Name)))
-            Assert.True(m.Compare is StrongTypeModel.ProfileCompare.Not, $"'{m.Name}' is computed, so the relation does not compare it");
+        foreach (var (name, m) in listed.Where(e => !stored.Contains(e.Key)))
+            Assert.True(StrongTypeModel.ProfileMemberOf(Samples[0], m).Compare is Compare.Not,
+                $"'{name}' is computed, so the relation does not compare it");
     }
 
     [Fact]
     public void EachEntry_ReadsTheMemberItNames()
     {
-        PicInfo[] samples =
-        [
-            new(PicCategory.NumericEdited, Usage.Display, Length: 9, Digits: 7, Scale: -2, Signed: true)
-            {
-                EditMask = "$$,$$9.99-", CurrencyString = "$", IsAlphabetic = false, PackedNoSign = true, DigitPositions = 5,
-            },
-            PicInfo.PointerItem("SOME-TYPE"),
-            PicInfo.ProgramPointerItem("SOME-PROTO"),
-        ];
         var props = RecordMembers().ToDictionary(p => p.Name, StringComparer.Ordinal);
-        foreach (var p in samples)
+        foreach (var p in Samples)
             foreach (var m in StrongTypeModel.AnalyzedProfile)
-                Assert.Equal(props[m.Name].GetValue(p), m.Of(p));
+                Assert.Equal(props[m.ToString()].GetValue(p), StrongTypeModel.ProfileMemberOf(p, m).Value);
     }
 }
