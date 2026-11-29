@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ONE piece of it that is a list rather than a rule is the set of functions that have an SDIDI body under NATIVE
 /// arithmetic (<c>RenderDec</c>'s switch): given an SDIDI-carried argument (a floating-point literal), those functions
 /// compute on the SDIDI and leave the float lane. A body added to the renderer's switch without its name in
-/// <see cref="FunctionValueLane.NativeSdidiBodies"/> would send that function's float-literal call to a COMP-2
+/// <see cref="IntrinsicCarrierRules.NativeSdidiBodies"/> would send that function's float-literal call to a COMP-2
 /// intermediate that rounds its SDIDI value, which is the defect this file holds shut.
 /// </summary>
 /// <remarks>The matrix that holds the whole prediction against the renderer's actual answer is the
@@ -106,8 +106,8 @@ public sealed class FunctionValueLaneDriftTests
 
     /// <summary>The other function sets the prediction shares with the renderer
     /// (<see cref="IntrinsicCarrierRules.CrossAligningFunctions"/>, <see cref="IntrinsicCarrierRules.ReturnsExactParse"/>,
-    /// <see cref="IntrinsicCarrierRules.SdidiQuotientFunctions"/>) route a call
-    /// to its SDIDI body, so each member's runtime body needs one in <see cref="FunctionValueLane.NativeSdidiBodies"/> - else
+    /// <see cref="IntrinsicCarrierRules.SdidiQuotientFunctions"/>, <see cref="IntrinsicCarrierRules.SelectionFunctions"/>) route a call
+    /// to its SDIDI body, so each member's runtime body needs one in <see cref="IntrinsicCarrierRules.NativeSdidiBodies"/> - else
     /// the prediction would name a lane the renderer cannot take (kb/Work PB3268, review R2-1). The sets name functions and
     /// the bodies are runtime methods, so each member meets its body through its catalog row (kb/Work PB4370).</summary>
     [Fact]
@@ -116,35 +116,39 @@ public sealed class FunctionValueLaneDriftTests
         var crossAligned = IntrinsicCarrierRules.CrossAligningFunctions;
         Assert.True(crossAligned.Count > 0);
         foreach (string fn in crossAligned)
-            Assert.True(FunctionValueLane.NativeSdidiBodies.Contains(IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn)),
+            Assert.True(IntrinsicCarrierRules.NativeSdidiBodies.Contains(IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn)),
                 $"CrossAligningFunctions names FUNCTION {fn}, which has no native SDIDI body in NativeSdidiBodies");
         foreach (string fn in new[] { "NUMVAL", "NUMVAL-C", "NUMVAL-F" })
         {
             Assert.True(IntrinsicCarrierRules.ReturnsExactParse(fn), $"FUNCTION {fn} returns the exact parse of its argument (§2023:15.67.4 r1 / §2023:15.68.4 r1 by definition, §2023:15.69.4 r2/r3 by the PB3839 determination)");
-            Assert.True(FunctionValueLane.NativeSdidiBodies.Contains(IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn)),
+            Assert.True(IntrinsicCarrierRules.NativeSdidiBodies.Contains(IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn)),
                 $"FUNCTION {fn} has no native SDIDI body in NativeSdidiBodies");
         }
         Assert.True(IntrinsicCarrierRules.SdidiQuotientFunctions.Count > 0);
         foreach (string fn in IntrinsicCarrierRules.SdidiQuotientFunctions)
-            Assert.True(FunctionValueLane.NativeSdidiBodies.Contains(IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn)),
+            Assert.True(IntrinsicCarrierRules.NativeSdidiBodies.Contains(IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn)),
                 $"SdidiQuotientFunctions names FUNCTION {fn}, which has no native SDIDI body in NativeSdidiBodies (kb/Work PB3860)");
+        Assert.True(IntrinsicCarrierRules.SelectionFunctions.Count > 0);
+        foreach (string fn in IntrinsicCarrierRules.SelectionFunctions)
+            Assert.True(IntrinsicCarrierRules.NativeSdidiBodies.Contains(IntrinsicCarrierRuleKeyDriftTests.KeyOf(fn)),
+                $"SelectionFunctions names FUNCTION {fn}, which has no native SDIDI body in NativeSdidiBodies (kb/Work PB6311)");
     }
 
     [Fact]
     public void NativeSdidiBodies_AreTheArmsOfRenderDec_ThatAreNotStandardDecimalOnly()
     {
         var native = new SortedSet<string>(NativeRenderDecArms().Keys, StringComparer.Ordinal);
-        var restated = new SortedSet<string>(FunctionValueLane.NativeSdidiBodies, StringComparer.Ordinal);
+        var restated = new SortedSet<string>(IntrinsicCarrierRules.NativeSdidiBodies, StringComparer.Ordinal);
         Assert.True(native.SetEquals(restated),
-            "FunctionValueLane.NativeSdidiBodies must be exactly RenderDec's native arms (kb/Work PB3268).\n"
+            "IntrinsicCarrierRules.NativeSdidiBodies must be exactly RenderDec's native arms (kb/Work PB3268).\n"
             + "  in RenderDec only: [" + string.Join(", ", native.Except(restated)) + "]\n"
             + "  in NativeSdidiBodies only: [" + string.Join(", ", restated.Except(native)) + "]");
     }
 
     /// <summary>The native SDIDI bodies whose value the renderer returns as an EXACT scale-0 value (SIGN, ORD-MAX, ORD-MIN:
-    /// built by <c>new NumX(...)</c>) are exactly <see cref="FunctionValueLane.NativeSdidiBodiesWithExactResult"/>, and those it
+    /// built by <c>new NumX(...)</c>) are exactly <see cref="IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult"/>, and those it
     /// returns as a run-time-scaled <c>Exact(...)</c> value its consumer lowers to the SDIDI (SUM, RANGE, MEAN, MIDRANGE, MAX, MIN,
-    /// MEDIAN) are exactly <see cref="FunctionValueLane.NativeSdidiBodiesWithWholeResult"/> — so a nested call the lane prediction
+    /// MEDIAN) are exactly <see cref="IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult"/> — so a nested call the lane prediction
     /// routes onto an SDIDI body is handed to its caller on the carrier the renderer's arm really returns (kb/Work PB3268, review R3-1:
     /// an INTEGER function is no longer exempted wholesale; kb/Work PB4980: MAX / MIN / MEDIAN were predicted as scale-0 values, and the
     /// function above them took the float lane in a multi-receiver MOVE where the single-receiver MOVE computed it on the SDIDI).</summary>
@@ -154,14 +158,14 @@ public sealed class FunctionValueLaneDriftTests
         var arms = NativeRenderDecArms();
         foreach ((ArmKind kind, string name, IReadOnlySet<string> restated) in new[]
         {
-            (ArmKind.Scalar, "NativeSdidiBodiesWithExactResult", (IReadOnlySet<string>)FunctionValueLane.NativeSdidiBodiesWithExactResult),
-            (ArmKind.Whole, "NativeSdidiBodiesWithWholeResult", FunctionValueLane.NativeSdidiBodiesWithWholeResult),
+            (ArmKind.Scalar, "NativeSdidiBodiesWithExactResult", (IReadOnlySet<string>)IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult),
+            (ArmKind.Whole, "NativeSdidiBodiesWithWholeResult", IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult),
         })
         {
             var built = new SortedSet<string>(arms.Where(a => a.Value == kind).Select(a => a.Key), StringComparer.Ordinal);
             Assert.NotEmpty(built);
             Assert.True(built.SetEquals(restated),
-                $"FunctionValueLane.{name} must be exactly RenderDec's native arms built as {kind}.\n"
+                $"IntrinsicCarrierRules.{name} must be exactly RenderDec's native arms built as {kind}.\n"
                 + "  in RenderDec only: [" + string.Join(", ", built.Except(restated)) + "]\n"
                 + $"  in {name} only: [" + string.Join(", ", restated.Except(built)) + "]");
         }
