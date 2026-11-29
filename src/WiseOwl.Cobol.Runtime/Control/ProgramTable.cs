@@ -355,6 +355,9 @@ public sealed class ProgramTable
     {
         try
         {
+            // The text subsystems' start-up (Control/CollationRuntime.cs) inside the boundary: a setting it cannot read
+            // ends the run unit through the catches below (kb/Work PB5918), never as a raw CLR exception.
+            CollationRuntime.Initialize();
             // The module's own registration is a statement of the run unit like any other (kb/Work PB2846): a refusal
             // is a CobolCallException (EC-PROGRAM-NOT-FOUND, §2023:14.9.4.4 GR3b), and the catches below end the run unit.
             RegisterEntryModule(ensureRegistered);
@@ -531,6 +534,7 @@ public sealed class ProgramTable
         Exception? ending = null;
         try
         {
+            CollationRuntime.Initialize();   // inside the boundary, as RunOnThisThread does (kb/Work PB5918)
             Activate(name, callerPath: null, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers,
                 siteSizeTruncationChecking, asFunction);
             // §2023:14.9.40.4 GR17 at the host boundary, the one activating site that emits no pickup of its own (kb/Work PB1177,
