@@ -16,6 +16,7 @@
       "tests/Directory.Build.props": "the test-tree props: links tests/_shared/**/*.cs and the weights into every test project",
       "tests/_shared/": "linked into every test project (TestRepo, SuiteManifest, the gate framework, the weights)",
       "scripts/gen-vault-reference.ps1": "the Cli project's Exec step",
+      "scripts/csharp_modifiers.json": "scripts/gen-vault-reference.ps1 (the Cli project's Exec step): the C# type modifiers its declaration pattern is built from",
       "scripts/gen-grammar-diagrams.ps1": "the Cli project's Exec step",
       "tools/rr/": "scripts/gen-grammar-diagrams.ps1 (the Cli project's Exec step)"
     },
@@ -138,6 +139,7 @@
           "tests/Directory.Build.props": ["everything", "the test-tree props"],
           "tests/_shared/": ["everything", "the shared harness: SuiteManifest, TestRepo, ScratchDirectory, the process observer"],
           "scripts/gen-vault-reference.ps1": ["everything", "the Cli project's Exec step (a build input)"],
+          "scripts/csharp_modifiers.json": ["everything", "read by scripts/gen-vault-reference.ps1, the Cli project's Exec step (a build input)"],
           "scripts/gen-grammar-diagrams.ps1": ["everything", "the Cli project's Exec step (a build input)"],
           "tools/rr/": ["everything", "a build input of the Cli project"],
           "tests/WiseOwl.Cobol.Tests.Conformance/": ["everything", "the harness itself: the theories, ConformanceSuiteRunner, CutRunner, the oracle's code"],

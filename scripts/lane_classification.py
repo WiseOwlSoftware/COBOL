@@ -438,6 +438,12 @@ CLASSIFICATION = Classification(inert={
                                      "and RepoDrift's GateLegDriftTests (the gated projects and the weights' assemblies, "
                                      "kb/Work PB5230)",
        "scripts/ci_workflow.py": "imported by scripts/test_population.py",
+       "scripts/csharp_modifiers.json": "scripts/csharp_modifiers.py (imported by scripts/spec/drift_rules.py and "
+                                        "code_location.py, which RepoDrift runs) and scripts/gen-vault-reference.ps1 (the "
+                                        "build's Exec step and VaultReferenceGeneratorDriftTests): the C# modifier words",
+       "scripts/csharp_modifiers.py": "imported by scripts/spec/drift_rules.py and code_location.py (RepoDrift's "
+                                      "TrackedTreeScopeDriftTests, TestRepoDriftTests, SpecTraceabilityInventoryDriftTests) "
+                                      "and scripts/arch/source_units.py",
        "scripts/detached.py": "imported by scripts/orchestrator/coord.py",
        "scripts/filter_population.py": "its self-test reads the built test assemblies",
        "scripts/gen-cobol-words.ps1": "a generator whose output a compiler drift test checks",
