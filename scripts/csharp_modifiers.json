@@ -1,0 +1,22 @@
+{
+  "about": "THE C# MODIFIER VOCABULARY OF THE REPOSITORY'S TOOLS (kb/Work PB6170): the one statement of which words may open a C# declaration, by POSITION. scripts/csharp_modifiers.py is its Python reader (each Python tool builds its pattern from it) and scripts/gen-vault-reference.ps1 its PowerShell reader; csharp_modifiers.py's self-test fails when a live tool spells its own list. A new C# modifier (C# 15 `closed`, kb/Work PB6168) is added HERE, once, to each position it may stand in.",
+  "type": {
+    "about": "the modifiers of a type declaration (class, struct, interface, enum, record, delegate): C#'s class, struct, interface, enum and delegate modifiers, `partial`, `file`, and C# 15's `closed` (a closed class is implicitly abstract)",
+    "words": ["public", "private", "protected", "internal", "new", "abstract", "sealed", "closed", "static", "partial",
+              "readonly", "ref", "unsafe", "file"]
+  },
+  "member": {
+    "about": "the modifiers of a non-type member declaration (field, constant, method, property, indexer, event, operator, constructor), with `scoped` (a ref parameter's or local's, read where a member header is)",
+    "words": ["public", "private", "protected", "internal", "new", "static", "readonly", "const", "volatile", "virtual",
+              "override", "abstract", "sealed", "extern", "unsafe", "async", "partial", "required", "ref", "scoped",
+              "fixed"]
+  },
+  "local_function": {
+    "about": "the modifiers of a local function declaration",
+    "words": ["static", "async", "unsafe", "extern"]
+  },
+  "abstract": {
+    "about": "the type modifiers that make a type abstract: `abstract`, and `closed`, which is implicitly abstract",
+    "words": ["abstract", "closed"]
+  }
+}
