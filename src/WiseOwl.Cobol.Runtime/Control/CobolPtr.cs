@@ -23,7 +23,8 @@ public static class CobolPtr
     /// bridge property aliases.</summary>
     public static StorageCell Deref(ManagedPointer? p, long classWidth)
     {
-        // ⛔ THESE FOUR THROW WHETHER OR NOT CHECKING IS ON, and that is the owner's decided rule rather than an
+        // ⛔ THESE FOUR END THE REFERENCE WHETHER OR NOT CHECKING IS ON (checking on: the condition, selectable by the statement guard;
+        // checking off: the run unit's termination with no condition raised, kb/Work PB6298), and that is the owner's decided rule rather than an
         // oversight: checking-off is lenient only where the standard NAMES the outcome, and §2023:13.18.5.4 GR3/GR4
         // name none. This method must return a StorageCell, so "lenient" could only mean fabricating one and
         // letting the program run on garbage — which no other COBOL does (GnuCOBOL and gcobol list both
@@ -34,16 +35,12 @@ public static class CobolPtr
         // reference reads blank storage (CellPointer.OmittedArgument; kb/Work PB2087).
         if (p is null || p.IsNull && p is not CellPointer)
         {
-            ExceptionState.DataPtrNullError(
-                "reference to a based item whose data-address pointer is NULL (ISO 13.18.5.4 GR3)");
-            throw new CobolFatalException("EC-DATA-PTR-NULL",
+            throw ExceptionState.DataPtrNullViolation(
                 "reference to a based item whose data-address pointer is NULL (ISO 13.18.5.4 GR3)");
         }
         if (p is not CellPointer w)
         {
-            ExceptionState.BoundPtrError(
-                "reference to a based item whose data-address pointer does not address data storage (ISO 13.18.5.4 GR4)");
-            throw new CobolFatalException("EC-BOUND-PTR",
+            throw ExceptionState.BoundPtrViolation(
                 "reference to a based item whose data-address pointer does not address data storage (ISO 13.18.5.4 GR4)");
         }
         if (w.Generation != w.Cell.Generation)
@@ -52,8 +49,7 @@ public static class CobolPtr
             // or a CANCEL — §2023:13.18.5.4 GR4's "not a valid address of storage", with §2023:8.6.5 naming the ways the
             // association ceases ("the actual data no longer exists, as specified 8.6.4 … and in 14.9.3").
             string ended = DanglingDetail(w.Cell.LastEnd);
-            ExceptionState.BoundPtrError(ended);
-            throw new CobolFatalException("EC-BOUND-PTR", ended);
+            throw ExceptionState.BoundPtrViolation(ended);
         }
         // ⛔ THE SUBTRACTION IS ON THE CELL SIDE, and that is the whole point (kb/Work PB465). The obvious
         // `w.Offset + classWidth > w.Cell.Ref.Length` WRAPS at 2^63 — and an offset that high is now a REACHABLE
@@ -67,8 +63,7 @@ public static class CobolPtr
         {
             string oob = $"reference to a based item outside its addressed storage (offset {w.Offset} + width "
                 + $"{classWidth} over {w.Cell.Ref.Length} positions — ISO 13.18.5.4 GR4)";
-            ExceptionState.BoundPtrError(oob);
-            throw new CobolFatalException("EC-BOUND-PTR", oob);
+            throw ExceptionState.BoundPtrViolation(oob);
         }
         return w.Cell;
     }
@@ -293,7 +288,7 @@ public static class CobolPtr
         return Allocate(up, fill, out notAvail);
     }
 
-    /// <summary>FREE (ISO §2023:14.9.15 GR1): (a) a pointer addressing the START of storage obtained by ALLOCATE
+    /// <summary>FREE (ISO §2023:14.9.15.4 GR1): (a) a pointer addressing the START of storage obtained by ALLOCATE
     /// and not yet freed — release it (the cell's life ends, <see cref="StorageCell.End"/>, and its image is
     /// dropped; every dangling alias then fails loud at <see cref="Deref"/>, the "contents become undefined"
     /// license made loud) and the operand becomes NULL; (b) a NULL operand — no operation; (c) anything else

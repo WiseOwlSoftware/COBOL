@@ -1,16 +1,8 @@
 {
  "rule-id": "1985-SR-XVI.3.3.3-2",
- "rule-digest": "0ef6110610be",
+ "rule-digest": "4ee94643065d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Segmentation.cs#CheckProcedures; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Segmentation.cs#RangeAllowed; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#CheckSegmentation; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#SegmentationFlowRestriction",
- "test-ref": "conformance:cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-2",
- "notes": "§1985:XVI.3.3.3 lets a MERGE in a non-independent segment name an output procedure \"Totally within non-independent segments\" (SR1) or \"Wholly contained in a single independent segment\" (SR2), and SR2's second sentence opens the rule for a MERGE in an independent segment. SortBinder.CheckSegmentation passes the OUTPUT PROCEDURE's range (procedure-name-1 THRU procedure-name-2) to Segmentation.CheckProcedures, in force only where the segment-number is an available construct (COBOL-85); RangeAllowed admits all-fixed ranges or one independent segment, which must be the statement's own when it is independent, and refuses with COBOL6877. Probes at --std 85 (classes b,c,e,f): MERGE in segment 10 with output in 20, in 49 THRU 30, in 70, in 70 THRU 70 compile and run (four merged records, IN OUT-B when THRU reaches it); 70 THRU 80, 30 THRU 70, 49 THRU 50 and segment 0 with 70 THRU 30 refused COBOL6877; at --std 2023 the segment-numbers are refused COBOL0902; an absent USING file ends the run with status 35. The witness refuses a MERGE in 60 naming 70; which procedures count is docs/CONFORMANCE.md's determination (those named, not their PERFORM closure).",
- "next": {
-  "kind": "REMOVED",
-  "edition": 2023,
-  "to": [],
-  "bridge": true,
-  "reason": "1985: \"If a MERGE statement appears in an independent segment, then any output procedure referenced by that MERGE statement must be contained\"; 2023: \"No 2023 clause holds the Segmentation feature; independent segments are absent, so no candidate states this restriction\". The rule restricts output procedures relative to independent segments. No 2023 clause holds segmentation, and the MERGE syntax rule (SR-14.9.24.3-1) does not mention segments.",
-  "source": "audit-1985/state-route"
- }
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Segmentation.cs#CheckProcedures; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#CheckSegmentation",
+ "test-ref": "conformance:cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-p1",
+ "notes": "Own witness from the read lineage-reads-1985/s-19.json, a reopened parent (a case of its id was placed before the mint and the reader wrote another), decided by the PB5453 rows pass (w20262131i): The row's own case puts the MERGE in section 60, an independent segment, so it witnesses p2 and L2.2 and not this item (the reader); the witness is the reader's s19_p13a (placed as 1985-SR-XVI_3_3_3-p1: a MERGE in non-independent section 10 whose OUTPUT PROCEDURE is wholly in independent segment 70, accepted). The bound (a procedure spanning segments) is unwitnessed for this item: the reader's refusal s19_p13c has no placed case. The read: Reopened parent: what is left is item (2) of the first list, \"Wholly contained in a single independent segment\", for a MERGE NOT in an independent segment. The row's existing case 1985-SR-XVI_3_3_3-2 puts the MERGE in section 60 (an independent segment) and so now witnesses p2 and L2.2, not this item (lead 3). s19_p13a (accepted) and s19_p13c (refused) are its witnesses. Code location: PERFORM/MERGE range containment in independent segments: Segmentation.CheckProcedures, SortBinder.CheckSegmentation. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#CheckSegmentation (kb/Work PB2341 extracted the member out of src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs into src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs; the same rule, moved with its body unchanged)"
 }

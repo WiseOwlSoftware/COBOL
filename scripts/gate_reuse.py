@@ -19,7 +19,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import buildgraph  # noqa: E402  — THE targets, their keys and the one store of their passes (kb/Work PB5207, PB5218)
 from test_population import GATED_ASSEMBLIES, PopulationError, UnreadableTrx, check as check_population, failed_results, passed_cases, parse_listing  # noqa: E402
 from test_leg_report import verdict_of  # noqa: E402  — THE reader of a host's verdict line
-from gate_verdict import HOST_PASSED, Outcome, audit_reasons, result_outcomes  # noqa: E402
+from gate_verdict import HOST_PASSED, PREFLIGHT_PREFIX, Outcome, audit_reasons, result_outcomes  # noqa: E402
 from gate_host import GATE_CONFIGURATION, Host  # noqa: E402
 from gate_runs import ORIGINAL_VERDICT_FILE, SCHEMA_WHOLE, VERDICT_FILE, read_record, record_schema, run_dirs, run_started  # noqa: E402
 
@@ -83,8 +83,9 @@ class PassCarry:
         """THE GATE'S COMPOSITION RULE, PER TARGET (kb/Work PB5099, owner 2026-11-09: "if only one test failed, any retry
         should test only that one case"; kb/Work PB5218): for each assembly in `todo` (a target the store does not show up
         to date), what the earlier runs of THIS WORKTREE passed at ITS key. An earlier run counts when it is a full-lane
-        run that measured its own tree (a RED one included, its trx are its results; a REUSED record ran nothing) and its
-        tree did not change while it ran; its trx of an assembly count when it recorded that assembly's key as this one.
+        run that measured its own tree (a RED one included, its trx are its results; a REUSED record ran nothing); its trx
+        of an assembly count when it recorded that assembly's key as this one and that key did not move while it ran
+        (its tree did not change, or its `keys_end` names the same key: kb/Work PB4333).
         `_tested` then runs only the listed cases those passes do not cover. The per-case evidence stays in this worktree's
         run directories in stage 1 (kb/Work PB5218): the store holds whole-target passes only. None when no run
         qualifies."""
@@ -96,14 +97,21 @@ class PassCarry:
         for p in reversed(run_dirs(self.run_root)):
             rec = read_record(p) if p != current else None
             if (rec is None or rec.get("reused_from") or rec.get("lane") != "full" or record_schema(rec) < SCHEMA_WHOLE
-                    or not rec.get("tree") or rec.get("tree_end") != rec["tree"]):
+                    or not rec.get("tree") or not rec.get("tree_end")):
                 continue
             keys = rec.get("keys") if isinstance(rec.get("keys"), dict) else {}
+            # A run whose tree moved while it ran counts for a target whose KEY did not (kb/Work PB4333): its recorded key
+            # at the end tree equals its key at the start.
+            still = keys if rec["tree_end"] == rec["tree"] else (
+                rec.get("keys_end") if isinstance(rec.get("keys_end"), dict) else {})
             found = {}
             try:
                 for asm in todo:
-                    if keys.get(asm) == out.keys.get(asm) and (p / f"{asm}.trx").is_file():
-                        found[asm] = passed_cases([p / f"{asm}.trx"])
+                    # its population's trx and its preflight's (kb/Work PB5872: a target the preflight ran whole has no
+                    # population trx at all)
+                    trxs = [f for f in (p / f"{asm}.trx", p / f"{PREFLIGHT_PREFIX}{asm}.trx") if f.is_file()]
+                    if keys.get(asm) == out.keys.get(asm) and still.get(asm) == keys.get(asm) and trxs:
+                        found[asm] = passed_cases(trxs)
             except UnreadableTrx as e:
                 self.say(f"build-local: ⚠ run {p.name}'s passes are not carried ({e})")
                 continue
@@ -111,21 +119,49 @@ class PassCarry:
                 runs.append(p.name)
                 for asm, names in found.items():
                     passed[asm] |= names
-                red_hosts |= {r["asm"] for r in rec.get("runs") or []
-                              if isinstance(r, dict) and r.get("red") and r.get("asm") in found
-                              and not self.red_explained(p, r["asm"])}
+                # every host of the run, its population's (`runs`) and its preflight's (`preflight.runs`, kb/Work PB5872
+                # review R1-1), each read by its own file stem: a red the cases do not explain reruns the whole assembly
+                pre = rec.get("preflight") if isinstance(rec.get("preflight"), dict) else {}
+                hosts = [r for r in [*(rec.get("runs") or []), *(pre.get("runs") or [])] if isinstance(r, dict)]
+                red_hosts |= {r["asm"] for r in hosts
+                              if r.get("red") and r.get("asm") in found
+                              and not self.red_explained(p, str(r.get("name") or r["asm"]))}
         return Carry(runs, passed, red_hosts=red_hosts) if runs else None
 
+    def end_keys(self, out: Outcome) -> dict[str, str]:
+        """EACH TARGET'S KEY AT THE END TREE (kb/Work PB4333): `out.keys` itself when the tree did not move; else the keys
+        at `out.tree_end`, a generated dependency's digest read from the store at ITS key there (so a generator whose
+        inputs moved has no digest and its dependents no key). A target whose key cannot be resolved is left out, and
+        records nothing; {} when the end tree is unknown or git cannot say."""
+        if not out.tree_end or not out.keys:
+            return {}
+        if out.tree_end == out.tree:
+            return dict(out.keys)
+        refused: dict[str, str] = {}
+        got = self.host.target_keys(out.tree_end, self.facets(str(out.toolchain)), refused=refused) or {}
+        for asm, why in refused.items():
+            self.say(f"build-local: {asm}'s key at the end tree {out.tree_end[:12]} is unresolved ({why})")
+        return got
+
     def record_passes(self, out: Outcome, run: Path, assemblies: list[str], generated: dict[str, str]) -> None:
-        """RECORD WHAT WAS PROVEN (kb/Work PB5218): each assembly whose host was green (or that ran no host because its
-        carried passes covered it) and whose population check was EXACT, at a tree that did not change while the gate
-        ran, gets its pass in the store at its key. A red, a partial or an unmeasured population records nothing."""
-        if not out.tree or out.tree_end != out.tree:
+        """RECORD WHAT WAS PROVEN (kb/Work PB5218, PB4333): each assembly whose host was green (or that ran no host because
+        its carried passes covered it), whose population check was EXACT and whose KEY did not move while the gate ran
+        (`out.keys_end`, its key at the end tree, equals `out.keys`) gets its pass in the store at its key. A red, a
+        partial or an unmeasured population records nothing, and neither does a target one of whose declared inputs
+        changed mid-run; a change to a path no target reads (a plan file committed while the gate ran) moves the tree
+        and leaves every pass standing."""
+        if not out.tree or not out.tree_end:
             return
         store = self.host.store()
         for asm in assemblies:
             pop, k = out.populations.get(asm), out.keys.get(asm)
             if pop is None or not pop.exact or k is None or any(r.asm == asm and r.red for r in out.runs):
+                continue
+            if out.keys_end.get(asm) != k:
+                # ⛔ ITS INPUTS MOVED WHILE IT RAN (kb/Work PB4333): the pass is keyed to the target's inputs, and they are
+                # not the ones it started on, so it proves neither key.
+                self.say(f"build-local: {asm}'s pass is NOT recorded: its key moved while it ran ({k[:12]} at the start, "
+                         f"{str(out.keys_end.get(asm) or 'unresolved')[:12]} at the end)")
                 continue
             target = self.host.targets()[asm]
             store.record(target.name, k, {
@@ -148,7 +184,8 @@ class PassCarry:
           * EVERY HOST FINISHED GREEN: the record lists each gated assembly's host with exit 0, its log ends in the host's
             own `Passed!  - Failed: 0, Passed: P, Skipped: S, Total: T` line, and its trx is COMPLETE against that line (T
             results, P Passed, S NotExecuted and nothing else: `result_outcomes`, the results that line counts). A host
-            that never finished has no such line; a short trx, too few results;
+            that never finished has no such line; a short trx, too few results. A GREEN preflight's host of an assembly
+            (kb/Work PB5872) is held to the same proof, and an assembly the preflight ran whole has no population host;
           * EVERY REASON IS AN AUDIT'S (`audit_reasons`): a host-level or population reason is never re-derived;
           * THE TREE DID NOT MOVE while it ran: it measured HEAD's own tree (`tree` equals `head_tree`, so nothing
             uncommitted), HEAD's reflog puts HEAD at the recorded head when the run started (`run_started`: its
@@ -183,34 +220,40 @@ class PassCarry:
         if not host_tools.matched or tools != rec.get("toolchain"):
             refusals.append(f"the toolchain it recorded ({rec.get('toolchain')}) is not this host's ({tools})")
         hosts = {r.get("asm"): r for r in rec.get("runs") or [] if isinstance(r, dict)}
+        # THE PREFLIGHT'S HOSTS (kb/Work PB5872): a GREEN preflight's host of an assembly is one of its hosts, held to the
+        # same proof, and an assembly it ran whole has no population host at all.
+        pre = rec.get("preflight") if isinstance(rec.get("preflight"), dict) else {}
+        pre_ran = set(pre.get("hosts_s") or {}) if pre.get("verdict") == "GREEN" else set()
         ends: list[float] = []
-        for asm in GATED_ASSEMBLIES:
-            r, log, trx = hosts.get(asm), run / f"{asm}.log", run / f"{asm}.trx"
-            if r is None or r.get("rc") != 0 or r.get("red"):
+        for asm, stem in [(a, s) for a in GATED_ASSEMBLIES
+                          for s in ([f"{PREFLIGHT_PREFIX}{a}"] if a in pre_ran else [])
+                          + ([a] if a in hosts or a not in pre_ran else [])]:
+            r, log, trx = hosts.get(asm), run / f"{stem}.log", run / f"{stem}.trx"
+            if stem == asm and (r is None or r.get("rc") != 0 or r.get("red")):
                 refusals.append(f"{asm}: the record does not show its host exiting green ({r})")
                 continue
             try:
                 line = verdict_of(log.read_text(encoding="utf-8", errors="replace").splitlines()) or ""
                 ends += [log.stat().st_mtime, trx.stat().st_mtime]
             except OSError as e:
-                refusals.append(f"{asm}: its host log or trx cannot be read ({e})")
+                refusals.append(f"{stem}: its host log or trx cannot be read ({e})")
                 continue
             m = HOST_PASSED.search(line)
             if m is None:
-                refusals.append(f"{asm}: its host log ends in no `Passed!` verdict line (it never finished): {line!r}")
+                refusals.append(f"{stem}: its host log ends in no `Passed!` verdict line (it never finished): {line!r}")
                 continue
             passed_n, skipped_n, total = (int(g) for g in m.groups())
             try:
                 outcomes = result_outcomes(trx)
             except UnreadableTrx as e:
-                refusals.append(f"{asm}: its trx cannot be read ({e})")
+                refusals.append(f"{stem}: its trx cannot be read ({e})")
                 continue
             got = (sum(outcomes.values()), outcomes["Passed"], outcomes["NotExecuted"])
             if got != (total, passed_n, skipped_n):
-                refusals.append(f"{asm}: its trx is not complete against its host's verdict line (results, Passed, "
+                refusals.append(f"{stem}: its trx is not complete against its host's verdict line (results, Passed, "
                                 f"NotExecuted {got}; the host said {(total, passed_n, skipped_n)})")
                 continue
-            found.append(f"{asm}: host exit 0, `Passed!` {passed_n:,} of {total:,}, trx complete")
+            found.append(f"{stem}: host exit 0, `Passed!` {passed_n:,} of {total:,}, trx complete")
         audit, other = audit_reasons([str(x) for x in rec.get("reasons") or []])
         if other:
             refusals.append(f"reasons no audit gave: {other}")
@@ -253,7 +296,8 @@ class PassCarry:
                 levels[asm] = "passes"
                 continue
             where, listed = listing
-            pop = check_population(asm, listed, [str(run / f"{asm}.trx")])
+            pop = check_population(asm, listed, [str(p) for p in (run / f"{asm}.trx", run / f"{PREFLIGHT_PREFIX}{asm}.trx")
+                                                 if p.is_file()])
             if not pop.exact:
                 return Rederived(None, found, [f"{asm}: not EXACT against the listing of run {where} at its key: "
                                                f"{pop.verdict_line()}"])
@@ -337,15 +381,16 @@ class PassCarry:
                                         newline="\n")
 
     @staticmethod
-    def red_explained(run: Path, asm: str) -> bool:
-        """WHETHER A RED HOST'S RED IS THE CASES ITS TRX NAMES (kb/Work PB5099, review R1-1 and R2-1): the host printed a
-        `Failed!` verdict whose Failed count equals the trx's Failed results, and there is at least one. Then a retry of
-        those cases tests everything the red was about. Any other red (no verdict line, a count the trx does not
-        account for, a crash after the last result, a cleanup failure) has a host-level cause no case carries, and the
-        assembly runs whole again."""
+    def red_explained(run: Path, stem: str) -> bool:
+        """WHETHER A RED HOST'S RED IS THE CASES ITS TRX NAMES (kb/Work PB5099, review R1-1 and R2-1): the host whose files
+        in `run` are `<stem>.log` and `<stem>.trx` (an assembly's population host, or `preflight-<assembly>`, kb/Work
+        PB5872) printed a `Failed!` verdict whose Failed count equals the trx's Failed results, and there is at least
+        one. Then a retry of those cases tests everything the red was about. Any other red (no verdict line, a count the
+        trx does not account for, a crash after the last result, a cleanup failure) has a host-level cause no case
+        carries, and the assembly runs whole again."""
         try:
-            verdict = verdict_of((run / f"{asm}.log").read_text(encoding="utf-8", errors="replace").splitlines())
-            failed = failed_results(run / f"{asm}.trx")
+            verdict = verdict_of((run / f"{stem}.log").read_text(encoding="utf-8", errors="replace").splitlines())
+            failed = failed_results(run / f"{stem}.trx")
         except (OSError, UnreadableTrx):
             return False
         m = re.match(r"Failed!\s+-\s+Failed:\s+(\d+)", verdict or "")

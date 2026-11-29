@@ -1,0 +1,133 @@
+{
+ "rule-id": "1985-SR-VI.6.25.3-5",
+ "rule-digest": "e02e874f4562",
+ "read": {
+  "pin": "dda6929f2cfe6ad8d99c2566b40fe3b869b63dbd",
+  "slice": "1985-pb6395",
+  "sources": {
+   "reader": "1f8b3aab92d489b9f3ed1ef8f235b1316112d3e1e85efc32403854e339ddbb43",
+   "refuter": "b1e0e818d5d386ba6943e1662215c1246d1596185a2a8402b8f8d611f88c4256"
+  },
+  "imported": {
+   "reader": "238bff0efbe243083ed988a3ae40bd40b919338141ae884011dd602cdf7f25ac",
+   "refuter": "80981ca6fe3143577c02971278cbe6f71b24106a854f1b542a579ff773a9ee08"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VI.6.25.3-5",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85, the STRING WITH POINTER identifier-4 must be an elementary numeric integer item (signed or unsigned, any numeric usage) without P in its PICTURE, large enough to hold 1 plus the size of identifier-3; a scaled, P-scaled, alphanumeric, numeric-edited, group, index or reference-modified pointer and an undersized pointer must be refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#StringPointer; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#ClassesOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#PointerTooSmall; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsUnscaledInteger",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#Report",
+    "switches": "the diagnostic's cited rule (Rule1985 §1985:VI.6.25.3 SR5 at --std 85) and, in Describe, a reference-modified operand's wording (§1985:IV.4.3.8.4.4 GR5); the admit/refuse decision does not consult the edition",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|CobolVersion|ConstructRegistry|DialectBehavior over OperandClassScreen.cs and StringUnstringBinder.cs#BindString: the only uses are ctx.Edition passed to OperandClassScreen.Screen, which reads it in Report and Describe for wording; ClassesOf and Admits take no edition.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb88-string-pointer-not-integer refuses a PIC 9V9 pointer; the size half, the P-symbol half and the other non-integer categories are not exercised by it",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s1.cob",
+    "printed": "error COBOL1651: STRING WITH POINTER identifier-4 'PS' shall reference an elementary numeric integer data item without the symbol P (§1985:VI.6.25.3 SR5); 'PS' is a numeric item that is not an integer",
+    "expected": "refused: PIC 9V9 is not an integer"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s2.cob",
+    "printed": "COBOL1651 for 'PP': an integer data item whose picture contains the symbol P",
+    "expected": "refused: P in the PICTURE"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s3.cob",
+    "printed": "COBOL1651 for 'PX': of class alphanumeric",
+    "expected": "refused: not numeric"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s4.cob",
+    "printed": "error COBOL1651: STRING WITH POINTER 'P1': identifier-4 is too small to contain 1 plus the size of identifier-3 'T9' (§1985:VI.6.25.3 SR5)",
+    "expected": "refused: PIC 9 cannot hold 10"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s11.cob",
+    "printed": "COBOL1651: 'P3' too small for 'T99'",
+    "expected": "refused: PIC 99 cannot hold 100"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s5.cob",
+    "printed": "..AB.... 5 / OVF / ..AB..XY 9",
+    "expected": "accepted: PIC 9 holds 9 = 1 + 8 for X(8); pointer advances to 5, then overflow at 9"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s13.cob",
+    "printed": " AB|99",
+    "expected": "accepted at the boundary: PIC 99 holds 99 = 1 + 98 for X(98)"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s8.cob",
+    "printed": "ABCD..... +05 / OVF0 / ABCD..... +00 / OVFN / ABCD..... -01",
+    "expected": "accepted: signed COMP integer pointer; zero and negative pointer values take ON OVERFLOW"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s6.cob",
+    "printed": "COBOL1651 for 'PG': a group item",
+    "expected": "refused: not elementary"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s7.cob",
+    "printed": "COBOL1651 for 'PE': of class alphanumeric (numeric-edited)",
+    "expected": "refused: numeric-edited"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s9.cob",
+    "printed": "COBOL1651 for 'P3(1:1)': reference-modified, which makes it alphanumeric (§1985:IV.4.3.8.4.4 GR5)",
+    "expected": "refused: a reference-modified item is not a numeric integer item"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/209-s10.cob",
+    "printed": "COBOL1651 for 'PI': an index data item",
+    "expected": "refused: an index data item is not a numeric item"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.25.3 SR5",
+    "check": "OK  §1985:VI.6.25.3 SR5  (║6.25.3 Syntax Rules║)  the text is in SR5"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.4.4 GR5",
+    "check": "OK  §1985:IV.4.3.8.4.4 GR5  (4.3.8.4.4 General Rules)  the text is in GR5"
+   }
+  ],
+  "notes": "Re-read at dda6929f2c after PB6384 moved the class half of the screen from the deleted StringUnstringBinder.StrUnstrIsInteger into the OperandPositions.StringPointer row (admits UnscaledIntegerItem: ClassesOf gives it only to a class-numeric fixed-point elementary item of scale 0, never a reference-modified place, a group or an index item); BindString makes one Screen call and then asks PointerTooSmall for the size half. Every earlier probe of this rule re-ran with the same verdicts; only the message wording changed (it now cites the 1985 rule). An item whose PICTURE was already refused fails open (ClassesOf's Undecidable), which only avoids a second diagnostic.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VI.6.25.3-5",
+  "refutation": "UPHELD",
+  "classes": "a,b,c,d,f",
+  "evidence": "Equivalence of the moved screen: old StrUnstrIsInteger = IntrinsicResultType.IsIntegerOperand(BoundFieldOperand(p)) (RefModPlace false; non-group item.Pic IsIntegerDescription) AND p.Item.Pic.IsUnscaledInteger (git show e0616be6c1). New ClassesOf: DenotedItem null (only RefModPlace overrides it, Place.cs:1225) -> None; group -> OtherClassItem; Index -> IndexDataItem; Numeric -> UnscaledIntegerItem only when p.Pic.IsUnscaledInteger; every Place override has Pic == Item.Pic (Place.cs:210-1165), so the only widening is ClassOfItem null (a non-group item with Pic null) -> Undecidable. Probes np1-np7 (01 PN. / USAGE COMP / COMPUTATIONAL-3 / SIGN LEADING SEPARATE / BLANK WHEN ZERO / VALUE 3 / JUSTIFIED, no PICTURE) each give COBOL0881 (§1985:VI.5.3.3 SR3) at the declaration, so the fail-open arm is reached only after an error: no program compiles that the old predicate refused. RENAMES: r66one (66 RENAMES of PIC 99/999/99 used as STRING POINTER, UNSTRING COUNT IN, POINTER, TALLYING) ran '..AB.... 05' / 'D    001 07 01' (correct); r66bad refused RENAMES of 9V9, 9PP and a THRU alias at all four positions; r66thru refused a THRU alias as pointer. SR5-specific: bwz.cob PIC 99 BLANK WHEN ZERO pointer refused COBOL1651 'of class alphanumeric (numeric-edited)', correct since 'When the BLANK WHEN ZERO clause is used for an item whose PICTURE is numeric, the category of the item is considered to be numeric edited' (cite.py: OK §1985:VI.5.4.4 GR2). sgn.cob qualified PB OF G1 SIGN LEADING SEPARATE pointer ran '..AB....|+05|'; usg.cob PIC S9(2) BINARY pointer ran '..AB....|+05|' (85 usage admitted); pgc2.cob PAGE-COUNTER as pointer ran '..AB.... 0000000005' (admitted, as 'PAGE-COUNTER may be used in any context in which a data item with an integer value can appear', OK §1985:XIII.3.5.5 SR2); idxn.cob index-name refused COBOL1637; later.cob BINARY-LONG refused at the declaration (COBOL0900, a 2002 form). cite.py: OK §1985:VI.6.25.3 SR5.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

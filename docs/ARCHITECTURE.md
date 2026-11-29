@@ -2,7 +2,7 @@
 
 > ⛔ **SUPERSEDED FOR DEPTH by `docs/DESIGN.md`** (the decision-complete SSOT — pipeline/bound-tree, data
 > model, numeric, control-flow PC-dispatcher, REDEFINES, strings, files, interprogram, OO, conditions/exceptions,
-> intrinsics, project reorg/rename, no-god-class structure, C# 14 usage, the §18 settled decisions, and the G0–G8
+> intrinsics, project reorg/rename, no-god-class structure, C# 15 usage, the §18 settled decisions, and the G0–G8
 > build order). This file remains the brief overview; where it conflicts, `DESIGN.md` wins — notably the
 > §3 numeric table below, which uses native `long`/`Int128`-unscaled (NO `decimal`).
 
@@ -48,8 +48,8 @@ source.cob
   → Bind: typed semantic model — every data item gets a .NET type (no byte offsets)        [task G2]
   → Render: the selected ICodeGenBackend (--backend roslyn|cil) renders the backend-NEUTRAL bound tree —
         NO shared lowered IR                                                                  [tasks G3–G4]
-  → Emit C# (WiseOwl.Cobol.CodeGen.CSharpEmitter → CodeWriter)                                    [all tasks]
-  → Compile C# (WiseOwl.Cobol.CodeGen.RoslynBackend → Roslyn CSharpCompilation) → assembly + .g.cs
+  → Emit C# (WiseOwl.Cobol.Compiler.CodeGen.CSharpEmitter → CodeWriter)                                    [all tasks]
+  → Compile C# (WiseOwl.Cobol.Compiler.CodeGen.RoslynBackend → Roslyn CSharpCompilation) → assembly + .g.cs
 Runtime: WiseOwl.Cobol.Runtime — CobolNum (numeric), CobolString (character), ManagedPointer, format/file helpers
          (reused from the clean, oracle-verified typed substrates; NO byte substrate)
 ```
@@ -118,7 +118,7 @@ subsets. (Task G4.)
   byte-exact (318 across NC/ST/RL/IX/IC/SQ/IF/SM/RW/OBSQ — incl. the full §15 intrinsic catalog, COPY/SM,
   LINAGE, Report Writer, EXTERNAL/GLOBAL FDs, cross-assembly CALL); final census 357/403 GREEN, zero diffs.
 - **G6 ✅** Deferred data cases: the full `REDEFINES`/`RENAMES` tier model — Tier C resolved as the zoned
-  digit-image codec (§2023:13.18.60 GR4); whole-group `AsImage`/`FromImage` incl. fixed-point BINARY/PACKED leaves;
+  digit-image codec (§2023:13.18.60.4 GR4); whole-group `AsImage`/`FromImage` incl. fixed-point BINARY/PACKED leaves;
   variable-length records (§2023:13.18.43) end-to-end.
 - **G7 (next)** Post-85 features (OO→.NET classes, UDF, pointers, national/boolean,
   JSON/XML, post-85 intrinsics) gated per `--std` — each with BOTH the per-edition spec behavior AND the
@@ -130,7 +130,7 @@ subsets. (Task G4.)
 
 ## 7. Conventions
 
-- Latest .NET 10 / C# 14 — or later (a .NET 11 upgrade is pre-authorized when its features advance the goals) —
+- Latest .NET 11 / C# 15 — or later (a later .NET upgrade is pre-authorized when its features advance the goals) —
   idioms where they aid clarity (records, primary constructors, collection expressions,
   pattern matching, `using` scopes). Full XML doc comments on public surface + inline rationale on non-obvious code.
 - The generated C# is written to `<name>.g.cs` next to the assembly — always inspectable.

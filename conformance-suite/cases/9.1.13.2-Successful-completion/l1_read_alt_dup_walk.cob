@@ -2,7 +2,7 @@
       *> id: l1_read_alt_dup_walk
       *> rules: [GR-9.1.13.2-2, GR-9.1.13.4-1, GR-14.9.30.4-21,
       *>    GR-14.9.30.4-26, GR-14.9.30.4-27]
-      *> accept: [2023]
+      *> accept: [2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -100,7 +100,7 @@
            READ F NEXT AT END DISPLAY "A5-ATEND=" F-ST END-READ.
       *> LEG B - reverse over the same key of reference.  The START
       *> re-establishes a valid file position indicator after the at
-      *> end above (§2023:14.9.41 GR16/GR17).
+      *> end above (§2023:14.9.41.4 GR16/GR17).
            MOVE "ZZ" TO R-ALT.
            START F KEY IS <= R-ALT
                INVALID KEY DISPLAY "B-START-INV"

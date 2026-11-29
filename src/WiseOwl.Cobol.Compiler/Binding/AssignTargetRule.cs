@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -45,7 +46,8 @@ internal static class AssignTargetRule
 {
     /// <summary>The device classes a two-operand TO phrase may lead with. Each denotes a file of the host file
     /// system named by the operand that follows. KEYBOARD / DISPLAY-style console devices are NOT provided: a
-    /// file connector here is always a host file, so such a word would promise a device it cannot deliver.</summary>
+    /// file connector here is always a host file, so such a word would promise a device it cannot deliver. Each is an
+    /// implementor-name, so the table is a source of <see cref="ImplementorNameRegistry"/> (kb/Work PB5884).</summary>
     internal static readonly IReadOnlySet<string> DeviceClasses =
         new HashSet<string>(CobolNames.Comparer) { "DISK", "PRINTER" };
 
@@ -62,16 +64,22 @@ internal static class AssignTargetRule
         using (edition.At(targets[1]))
             file.EntryShapeFindings.Add(new(DiagnosticCatalog.AssignTargetListNotAllowed, edition.Cursor,
                 $"SELECT {file.CobolName}: the ASSIGN clause's TO phrase lists {targets.Length} operands ("
-                + string.Join(" ", targets.Select(t => t.GetText())) + "); ISO §2023:12.4.5.2 SR5 leaves the "
+                + string.Join(" ", targets.Select(t => WrittenSource.Of(t))) + "); ", "§2023:12.4.5.2 SR5", " leaves the "
                 + "allowable specification of device-name-1 and literal-1 to the implementor, and this "
                 + "implementation allows ONE operand naming the file, or a device class ("
                 + string.Join(" or ", DeviceClasses.Order(StringComparer.Ordinal)) + ") followed by ONE operand "
                 + "naming the file (docs/CONFORMANCE.md §7 DOC-A.1-71)"
-                + (targets.Length == 2 ? (first.cobolWord() is null
+                + (targets.Length == 2 ? (IsLiteral(first)
                     ? " — here the first operand is a literal, not a device class"
-                    : $" — here '{first.GetText()}' is not a device class this implementation provides") : "")));
+                    : $" — here '{WrittenSource.Of(first)}' is not a device class this implementation provides") : "")));
         return Text(edition, env, targets[^1], file);
     }
+
+    /// <summary>Whether an operand is a LITERAL for the two-operand message. The grammar parses the token NULL as the predefined NULL at every edition
+    /// (<see cref="Text"/>), so a nonnumeric-literal context holding it is no literal: it is the reserved identifier from COBOL-2002 and the word
+    /// implementor-name-1 at COBOL-85, where §1985:IV.4.2.2.1 leaves it free (§1985:VII.2.3.3 SR3; kb/Work PB5802, PB6074).</summary>
+    private static bool IsLiteral(Core.AssignTargetContext t) =>
+        t.numericLiteral() is not null || t.nonNumericLiteral() is { } nn && nn.predefinedNull() is null;
 
     /// <summary>The physical name one operand gives. literal-1 is screened against §2023:12.4.5.2 SR4 — "an alphanumeric
     /// literal ... neither a figurative constant nor a zero-length literal" — and decoded (a §2023:8.8.3 concatenation
@@ -86,12 +94,20 @@ internal static class AssignTargetRule
             // entry's FORMAT: §1985:XI.2.3.3 has no rule making literal-1 nonnumeric, so Screen decides (kb/Work PB5587).
             using (edition.At(num))
                 file.EntryShapeFindings.Add(new(DiagnosticCatalog.AssignLiteralShape, edition.Cursor,
-                    $"ASSIGN TO {num.GetText()}: literal-1 shall be an alphanumeric literal (ISO §2023:12.4.5.2 SR4)"));
+                    $"ASSIGN TO {WrittenSource.Of(num)}: literal-1 shall be an alphanumeric literal (", Sr4Later, ")"));
             return "";
         }
-        if (t.nonNumericLiteral() is not { } nn) return WordText(edition, env, t.cobolWord());
-        void Refuse(string why) =>
-            Report(edition, nn, $"ASSIGN TO {nn.GetText()}: literal-1 {why} (ISO §2023:12.4.5.2 SR4)");
+        if (t.nonNumericLiteral() is not { } nn) return WordText(edition, env, t.cobolWord(), CobolWordRule.WrittenText(t.cobolWord()));
+        // ⛔ NULL IS A RESERVED WORD ONLY WHERE THE EDITION RESERVES IT (kb/Work PB5802). The grammar parses the token as the
+        // predefined NULL at every edition, but where it is free (COBOL-85: §1985:IV.4.2.2.1, reserved words and system-names
+        // form disjoint sets, and NULL is not in the 1985 reserved-word list) it is implementor-name-1, a system-name whose
+        // allowable content the implementor defines (§1985:VII.2.3.3 SR3) — the word reads as any other, so NULL names the
+        // file as NULLS does.
+        if (nn.predefinedNull() is not null && UnreservedKeywordReference.IsFreeAt("NULL", edition))
+            return WordText(edition, env, nn, CobolWordRule.WrittenText(nn));
+        void Refuse(string why, bool zeroLength = false) =>
+            Report(edition, nn, $"ASSIGN TO {WrittenSource.Of(nn)}: literal-1 {why} ("
+                + EditionInfo.Designated(zeroLength ? edition.Edition.Cite("§1985:IV.4.2.2.2.1", "§2023:12.4.5.2 SR4") : Sr4(edition, Rule1985Of(file))) + ")");
         string value;
         if (nn.concatenationExpression() is { } ce)
         {
@@ -113,27 +129,25 @@ internal static class AssignTargetRule
             // carries none (§1985:XI.2.3.3): the file's kind is not known until its SD is read, so Screen decides.
             using (edition.At(nn))
                 file.EntryShapeFindings.Add(new(DiagnosticCatalog.AssignLiteralShape, edition.Cursor,
-                    $"ASSIGN TO {nn.GetText()}: literal-1 shall not be a figurative constant (ISO §2023:12.4.5.2 SR4)"));
+                    $"ASSIGN TO {WrittenSource.Of(nn)}: literal-1 shall not be a figurative constant (", Sr4Later, ")"));
             return "";
         }
         else
         {
-            string token = nn.GetText();
-            if (nn.STRINGLIT() is null && nn.HEXLIT() is null
-                || CobolLiteral.ClassOf(token) != LiteralClass.Alphanumeric)
+            if (QuotedLiteral.In(nn) is not { Class: LiteralClass.Alphanumeric } literal)
             {
                 Refuse("shall be an alphanumeric literal");
                 return "";
             }
-            value = CobolLiteral.Decode(token);
+            value = literal.Value;
         }
-        if (value.Length == 0) { Refuse("shall not be a zero-length literal"); return ""; }
+        if (value.Length == 0) { Refuse("shall not be a zero-length literal", zeroLength: true); return ""; }
         return value;
     }
 
     /// <summary>⛔ ONE WORD, TWO ADMISSIBLE READINGS (kb/Work PB2500). A word at an ASSIGN operand is device-name-1 — a
     /// system-name — and is ALSO literal-1 when it names a constant entry (§2023:13.10.3 SR2: "constant-name-1 may be used
-    /// anywhere that a format specifies a literal of the class and category of constant-name-1"). §2023:8.3.2.1 4) lets one
+    /// anywhere that a format specifies a literal of the class and category of constant-name-1"). §2023:8.3.2.1 SR4 lets one
     /// word be a system-name and a user-defined word, and §2023:12.4.5.2 SR5 leaves "the meaning and rules for the allowable
     /// specification of device-name-1 and the value of literal-1" to the implementor; neither says which reading wins.
     /// <para>⚠ DETERMINATION (CLAUDE.md rule 1: ISO leaves it to the implementor → GnuCOBOL, which substitutes the
@@ -144,10 +158,10 @@ internal static class AssignTargetRule
     /// (§2023:13.10.4 GR1), so it meets §2023:12.4.5.2 SR4 as a written literal does: alphanumeric, not zero-length (a constant
     /// never stands for a figurative constant: §2023:13.10.3 SR6 refuses that at the entry). A constant whose own entry was
     /// refused reported there, so the operand recovers silently.</para></summary>
-    private static string WordText(EditionContext edition, LiteralEnvironment env, Core.CobolWordContext word)
+    private static string WordText(EditionContext edition, LiteralEnvironment env, Antlr4.Runtime.ParserRuleContext word,
+        string spelling)
     {
-        string spelling = word.GetText();
-        var reading = env.ReadConstant(spelling);
+        var reading = env.ReadConstant(word);
         switch (reading.Kind)
         {
             case ConstantReadingKind.NotAConstant: return spelling;
@@ -155,7 +169,7 @@ internal static class AssignTargetRule
         }
         string? fault = reading.Value.Category is not PicCategory.Alphanumeric
             ? $"shall be an alphanumeric literal; the constant-name '{spelling}' stands for a "
-                + $"{reading.Value.Category.ToString().ToLowerInvariant()} literal"
+                + $"{ItemCategory.CategoryName(reading.Value.Category)} literal"
             : reading.Value.Value.Length == 0 ? $"shall not be a zero-length literal; the constant-name '{spelling}' stands for a zero-length literal"
             : null;
         if (fault is null) return reading.Value.Value;
@@ -164,6 +178,30 @@ internal static class AssignTargetRule
             + "\"as if literal-1 … were written\")");
         return "";
     }
+
+    /// <summary>The rule that literal-1 of the ASSIGN clause is an alphanumeric literal and no figurative constant, in the edition in
+    /// force (kb/Work PB4950): §2023:12.4.5.2 SR4, and at COBOL-85 <paramref name="rule1985"/>, the SR3 of the module whose file
+    /// control entry the file's is (<see cref="Rule1985Of(FileOrganization)"/>) — "Literal-1 must be a nonnumeric literal and must
+    /// not be a figurative constant".</summary>
+    private static string Sr4(EditionContext edition, string rule1985) =>
+        edition.Edition.Cite(rule1985, Sr4Later);
+
+    private const string Sr4Later = "§2023:12.4.5.2 SR4";
+
+    /// <summary>⛔ THE 1985 RULE OF THE ASSIGN CLAUSE IS ITS MODULE'S (kb/Work PB6029): §1985:VII.2.3.3 SR3 for a sequential file,
+    /// §1985:VIII.2.3.3 SR3 for a relative and §1985:IX.2.3.3 SR3 for an indexed one, each "Literal-1 must be a nonnumeric literal
+    /// and must not be a figurative constant. The meaning and rules for the allowable content of implementor-name-1 and the value
+    /// of literal-1 are defined by the implementor." It was §1985:VII.2.3.3 SR3 for every organization. The organization is
+    /// known when the entry has been read, which is why a format-level finding records the text around its rule and the
+    /// later edition's rule, and the rule is chosen where it is reported (<see cref="FileControlKeyRules.Screen"/>).</summary>
+    internal static string Rule1985Of(FileOrganization organization) => organization switch
+    {
+        FileOrganization.Relative => "§1985:VIII.2.3.3 SR3",
+        FileOrganization.Indexed => "§1985:IX.2.3.3 SR3",
+        _ => "§1985:VII.2.3.3 SR3",
+    };
+
+    private static string Rule1985Of(FileModel file) => Rule1985Of(file.Organization);
 
     /// <summary>The ONE report of an ASSIGN operand's literal-1 shape (COBOL2645), anchored at the operand.</summary>
     private static void Report(EditionContext edition, Antlr4.Runtime.ParserRuleContext at, string message)

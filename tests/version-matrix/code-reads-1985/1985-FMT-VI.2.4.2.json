@@ -1,0 +1,121 @@
+{
+ "rule-id": "1985-FMT-VI.2.4.2",
+ "rule-digest": "6104eab4dc46",
+ "read": {
+  "pin": "a012d507517aa6f1a337c1a60204f25bb9c10e5b",
+  "slice": "1985-c07",
+  "sources": {
+   "reader": "57aecac6978246c4426329e186db64916e3d119f74f408c0d78f52ebd7fc56b5",
+   "refuter": "fb0ae45b7f80ed3b0c735d05dbb731791be1d07fa94c74ba95495c4ff2cba983"
+  },
+  "imported": {
+   "reader": "e8017cbec151b6625300894f0733cc918458a8b154c215648a211117df061b27",
+   "refuter": "a85c2cbbe9aed210033f198eb37fa5af7b04e92748f495016ff644ac78ef874e"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-FMT-VI.2.4.2",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85 the end program header is exactly END PROGRAM program-name followed by a separator period, program-name a user-defined word identical to the name of a preceding PROGRAM-ID; the compiler must accept that form (for a separately compiled program and, via X.2.5, a contained one) and refuse a missing name, a missing period, a literal name, a mismatched name and the END FUNCTION keyword COBOL-85 does not have.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#endProgramHeader; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programName; src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenProgram; src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#Report",
+    "switches": "only the rule cited in the COBOL2793 / SR1 message (§1985:X.2.5.3 or X.2.5.4 at 85, §2023:10.7.3 later)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#Screen",
+    "switches": "only the rule cited in COBOL2274 (§1985:X.2.5.4 GR2 vs §2023:10.6.1); END FUNCTION closing a PROGRAM-ID is refused by the same format test at every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SourceUnitShape.cs#ContainedFollowProcedureDivision",
+    "switches": "Year >= 2002: where contained programs stand relative to the procedure division; not the header's own form",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep of EndMarkerPass.cs, SourceUnitShape.cs and the endProgramHeader / programName grammar rules for Edition|Year|CiteRule|ConstructRegistry",
+  "behaviour-differs-by-edition": "no: the header's form and name rule run the same code; only diagnostic citations differ (a literal name is refused at 85 and at 2023 alike, COBOL5506)",
+  "witnesses-cover": "part: the witnesses exercise END PROGRAM on nested and sequenced programs and the END FUNCTION refusal; a missing period, a missing name, a literal name and a lowercase name are not exercised there",
+  "probes": [
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/ep1.cob",
+    "printed": "EP1 RUN / EP1B RUN (two separately compiled programs, each ended by END PROGRAM)",
+    "expected": "accepted and run"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/ep2.cob",
+    "printed": "COBOL0001: missing token before '<EOF>' (no period)",
+    "expected": "refused: the format requires the separator period"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/ep3.cob",
+    "printed": "COBOL0001: unexpected '.' (END PROGRAM.)",
+    "expected": "refused: program-name is required"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/ep4.cob",
+    "printed": "COBOL2274: END FUNCTION cannot close a program definition (§1985:X.2.5.4 GR2)",
+    "expected": "refused: COBOL-85 has only END PROGRAM"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/ep5.cob",
+    "printed": "COBOL2793: the end marker names 'EPX', but PROGRAM-ID is 'EP5' (§1985:X.2.5.3 SR2)",
+    "expected": "refused per VI.2.4.3 SR2"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/ep6.cob",
+    "printed": "COBOL5506: the alphanumeric literal \"EP6\" is not expected here (same at --std 2023)",
+    "expected": "refused: program-name must be a user-defined word (VI.2.4.3 SR1)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/ep7.cob",
+    "printed": "COBOL0001: unexpected 'DISPLAY' after the end program header",
+    "expected": "refused per VI.2.4.4 GR2"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/ep8.cob",
+    "printed": "EP8 (END PROGRAM ep8 in lowercase matches EP8)",
+    "expected": "accepted: lowercase letters are equivalent in a word"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.2.4.2",
+    "check": "OK  §1985:VI.2.4.2  the text is in the clause or rule: \"END PROGRAM program-name\""
+   },
+   {
+    "cite": "§1985:VI.2.4.3 SR2",
+    "check": "OK  §1985:VI.2.4.3 SR2  the text is in the clause or rule: \"must be identical to a program-name declared in a preceding PROGRAM-ID paragraph\""
+   }
+  ],
+  "notes": "The grammar rule endProgramHeader admits END (PROGRAM|FUNCTION) programName DOT; programName is a word only, so a literal is a parse refusal. SourceUnitShape refuses END FUNCTION on a PROGRAM-ID unit and EndMarkerPass refuses a mismatched name, citing the 1985 rules at --std 85.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-FMT-VI.2.4.2",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Probes probes-refute-c07/src/re*.cob at --std 85 aimed at forms the reader did not try: END PROGRAM starting in area B refused COBOL3734 (runs/re1-001, §1985:IV.7.6); a containing program with no END PROGRAM on its contained program refused COBOL2793 citing X.2.5.4 GR1 (re2-001); nested end headers in reversed order refused COBOL2793 citing X.2.5.3 SR3 (re3-001); a 30-character name accepted and run (re4-001); END / PROGRAM / name / period split over four lines accepted (re5-001, separators); a trailing extra word refused COBOL0001 (re6-001); a 31-character name refused COBOL1567 (re7-001). cite.py: 'OK  §1985:VI.2.4.2 ... END PROGRAM program-name'; 'OK  §1985:X.2.5.4 GR1'; 'OK  §1985:X.2.5.3 SR3'; 'OK  §1985:IV.7.6 ... The end program header must start in area A.'",
+  "edition-sites-missed": [
+   "area-A check behind COBOL3734 (reference-format pass): refuses an area-B END PROGRAM at 85 only; the reader's edition-consulted list omits it, but it governs IV.7.6 rather than the format and takes the right arm"
+  ],
+  "corrected": ""
+ }
+}

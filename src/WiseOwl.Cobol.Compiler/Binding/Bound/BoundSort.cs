@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // The SORT/MERGE/RELEASE/RETURN bound nodes (P7 Step 10i: the binder half moved to
 // Binding/Procedure/Verbs/SortBinder.cs; these types STAY here — the emitter, BoundStores,
 // UsageCollectionPass, and the source-generated visitor key on this namespace).
 
-/// <summary>One sort/merge key (ISO §2023:14.9.40 GR1/GR2 — significance is statement order, direction is the nearest
+/// <summary>One sort/merge key (ISO §2023:14.9.40.4 GR1/GR2 — significance is statement order, direction is the nearest
 /// preceding ASCENDING/DESCENDING word): its BYTE window within the SD record image (<paramref name="Offset"/>,
 /// <paramref name="Length"/> — compile-time, §2023:14.9.40.3 SR6a/SR6e: the same byte positions are the key in EVERY
 /// record of the file; a national position occupies two of those bytes, §2023:13.18.60.4 GR8 / D-N1) and its
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Binding.Bound;
 /// (GR8 → §2023:8.8.4.2.4 — never through a collating sequence, and <paramref name="Item"/> carries the leaf whose
 /// profile decodes the window), a NATIONAL key decodes its byte pairs and compares under the GR5 national sequence
 /// (§2023:8.8.4.2.9), and an alphanumeric or ordinary group key compares as characters under the GR5 alphanumeric
-/// sequence (§2023:8.8.4.2.7). (A BOOLEAN key is not a legal key — §2023:14.9.40.3 SR6 c), SR14 c); §2023:14.9.24.3 SR4 c).)
+/// sequence (§2023:8.8.4.2.7). (A BOOLEAN key is not a legal key — §2023:14.9.40.3 SR6c, SR14 c); §2023:14.9.24.3 SR4c.)
 /// <para><paramref name="LayoutRecord"/> is the place of the key's record when a variable-length member precedes
 /// the key (kb/Work PB1025; docs/CONFORMANCE.md §3 D-KWV): <paramref name="Offset"/> is then the key's offset in
 /// that record's FIXED run, and the runtime locates it in each record through the record type's layout. Null for
@@ -32,8 +32,8 @@ public sealed record BoundSortMergeKey(
 
 /// <summary>The RECORD IS VARYING model of an SD/FD bound for the sort verbs (ISO §2023:13.18.43): the resolved
 /// DEPENDING ON place — RELEASE takes each record's length from it (GR13a), RETURN restores each returned record's
-/// length into it (GR15) — and the min/max record sizes (the EC-SORT-MERGE-RELEASE bounds, §2023:14.9.40 GR12b;
-/// §2023:13.18.43.4 GR14 b) / GR19 b) for the RELEASE statement — tested by CobolSort, kb/Work PB1036).
+/// length into it (GR15) — and the min/max record sizes (the EC-SORT-MERGE-RELEASE bounds, §2023:14.9.40.4 GR12b;
+/// §2023:13.18.43.4 GR14b / GR19 b) for the RELEASE statement — tested by CobolSort, kb/Work PB1036).
 /// <paramref name="Depending"/> is null for a variable-length SD/FD with no DEPENDING phrase (RECORD m TO n —
 /// GR13b/c: each record then releases/writes at its own size; there is no length register to restore).</summary>
 public sealed record SortVaryingInfo(Place? Depending, int Min, int Max);
@@ -88,7 +88,7 @@ public sealed record BoundTableSort(
 /// <summary>Where a Format-2 table SORT's elements are stored — the closed answer the binder reads off the table's
 /// data description (§2023:14.9.40.3 SR13, §2023:13.18.44.4 GR1). The data-name-2 reference's own subscripts are the ENCLOSING
 /// tables' occurrences (§2023:8.4.2.3.3 SR3, SR5 e), SR6), read once at the statement and carried here as structure.</summary>
-public abstract record TableSortStorage
+public closed record TableSortStorage
 {
     /// <summary>A table with its own typed element array, reached by <paramref name="Array"/> — the whole-table
     /// access path, with an index for each enclosing table (<c>PlaceBuilder.BuildTablePath</c>).
@@ -139,8 +139,8 @@ public sealed record BoundMerge(
 
 /// <summary><c>RELEASE record-name-1 [FROM x]</c> (ISO §2023:14.9.32): release the SD record's image to the initial
 /// phase of the active sort (GR2). FROM ≡ <c>MOVE x TO record-name-1</c> then the same RELEASE (GR4). A varying SD
-/// releases at the length the RECORD VARYING DEPENDING ON item holds (§2023:13.18.43 GR13); a fixed SD at its ONE record
-/// size, the largest record description's (§2023:13.18.43.4 GR5 a) — a shorter record description sends the record area's
+/// releases at the length the RECORD VARYING DEPENDING ON item holds (§2023:13.18.43.4 GR13); a fixed SD at its ONE record
+/// size, the largest record description's (§2023:13.18.43.4 GR5a) — a shorter record description sends the record area's
 /// image, kb/Work PB322 F). A short USING-file record is filled by §2023:14.9.40.4 GR7, the USING transfer's own rule
 /// (kb/Work PB1140), and a short RETURNed record for a GIVING file by GR16. <paramref name="RangeFailsStatement"/> is
 /// the compile edition's answer for a record outside the SD's record range with checking off: COBOL-85 makes the
@@ -153,7 +153,7 @@ public sealed record BoundRelease(
 /// <summary><c>RETURN file-name-1 RECORD [INTO x] AT END … [NOT AT END …]</c> (ISO §2023:14.9.34): make the next record
 /// (in key order) available in the SD record area (GR3); INTO ≡ RETURN then MOVE record-area → x (GR5, skipped at
 /// end); at end → <paramref name="AtEnd"/>, else <paramref name="NotAtEnd"/> (GR3/GR4). A varying SD restores the
-/// returned record's length into the DEPENDING item (§2023:13.18.43 GR15).</summary>
+/// returned record's length into the DEPENDING item (§2023:13.18.43.4 GR15).</summary>
 public sealed record BoundReturn(
     FileModel File, Place RecordArea, BoundMove? IntoMove,
     IReadOnlyList<BoundStatement>? AtEnd, IReadOnlyList<BoundStatement>? NotAtEnd,

@@ -1,0 +1,69 @@
+{
+ "rule-id": "1985-GR-VIII.4.8.4-4",
+ "rule-digest": "c458ad37989c",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-232",
+  "sources": {
+   "reader": "cf8681bc145484779ce9f0982ab21570945da69ac24767a7d14fca700f8c6174",
+   "refuter": "0909c661edb5a95d13731204d31a3269aaf920b55ee57278af641637447929de"
+  },
+  "imported": {
+   "reader": "63ae1757f8eb020caa8b1633af91b84b5964bc09ba989fad355fc6cd4c7f1da7",
+   "refuter": "51253a2202568fd832813c16dcf2425a78eba10eafaffccdefca774719187913"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VIII.4.8.4-4",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85, when a USE statement names file-name-1 explicitly, only that declarative is selected for the file's I-O conditions; an INPUT/OUTPUT/I-O/EXTEND declarative never also runs for it.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery",
+    "switches": "DialectLevel >= 2002 adds the SORT GR17 return filter around the declarative's run; below 2002 a plain try/finally. Selection is not affected",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition/DialectLevel/DialectBehavior in UseTierEmitter.cs (none; its remarks record the tiers as edition-invariant by determination) and DispatchEmitter.cs (one hit, above)",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witness is one relative-file case; not exercised: an OPEN failing on a file that has both a file-name USE and a USE of the mode it is being opened in",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p5_use2.cob",
+    "printed": "1 OPEN INPUT RA (absent): '  U-RA 35' only; 10 OPEN INPUT RA again: '  U-RA 35' only, while USE ON INPUT exists",
+    "expected": "only the file-name declarative runs for RA"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p5_use2.cob",
+    "printed": "2 OPEN INPUT RB (absent): '  U-IN 35 35' (RB has no file-name USE)",
+    "expected": "the INPUT declarative runs for a file no USE names"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VIII.4.8.4 GR4",
+    "check": "OK  §1985:VIII.4.8.4 GR4  (4.8.4 General Rules)  the text is in GR4"
+   }
+  ],
+  "notes": "EmitScopeTiers emits the file-name switch first and each case ends the selection, so the mode tier is never reached for a named file. Probed with a relative file failing OPEN INPUT under both a USE ON file and a USE ON INPUT. A GLOBAL USE across nested programs was not probed (that is the inter-program module's rule).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VIII.4.8.4-4",
+  "refutation": "UPHELD",
+  "classes": "b,e",
+  "evidence": "Read UseTierEmitter.EmitScopeTiers (file-name switch first, mode tier only for files no case named) and FileConnector.UseModeView. Probe r5_use.cob at --std 85 (runs/r5_use-001), relative dynamic file RA with its own USE plus USE ON INPUT/OUTPUT/I-O: OPEN I-O RA twice -> only '  U-RA 41'; READ key 5 with no phrase -> only '  U-RA 23' (the I-O declarative did not also run). The nested-program angle (an inner USE ON INPUT against an outer USE naming the file) is governed by §1985:X.5.5.4 GR1a, which picks the declarative of the program containing the statement first, so it is no counter-case. cite.py: 'OK  §1985:VIII.4.8.4 GR4  (4.8.4 General Rules)  the text is in GR4'; 'OK  §1985:X.5.5.4 GR1a  (║5.5.4 General Rules║)  the text is in GR1a'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

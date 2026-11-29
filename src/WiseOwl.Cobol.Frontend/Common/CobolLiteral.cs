@@ -3,7 +3,15 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Common;
+namespace WiseOwl.Cobol.Frontend.Common;
+
+/// <summary>The class of a quoted literal (ISO §2023:8.3.3.2 / §2023:8.3.3.4 / §2023:8.3.3.5) — what <see cref="CobolLiteral.ClassOf"/>
+/// answers from the prefix. Front-end-side (no PICTURE model here); the binder maps it onto its data category.</summary>
+public enum LiteralClass { Alphanumeric, National, Boolean }
+
+/// <summary>Which of a literal's own §2023:8.3.3 syntax rules <see cref="CobolLiteral.SyntaxViolation"/> found violated: the
+/// prefixed formats' content repertoire, the hexadecimal grouping, or the length.</summary>
+public enum LiteralRule { Repertoire, HexGrouping, Length }
 
 /// <summary>
 /// The ONE COBOL string-literal codec (ISO/IEC 1989:2023 §2023:8.3.3.1 — the quotation-mark (<c>"…"</c>) and
@@ -14,14 +22,6 @@ namespace WiseOwl.Cobol.Common;
 /// twins AND — the confirmed silent-miscompile fix — the hard-coded <c>'"'</c>-only guards that used to gate whether
 /// to decode, so an apostrophe-delimited <c>VALUE 'x'</c> no longer falls through to raw text (DESIGN-data-model §2.8).
 /// </summary>
-/// <summary>The class of a quoted literal (ISO §2023:8.3.3.2 / §2023:8.3.3.4 / §2023:8.3.3.5) — what <see cref="CobolLiteral.ClassOf"/>
-/// answers from the prefix. Front-end-side (no PICTURE model here); the binder maps it onto its data category.</summary>
-public enum LiteralClass { Alphanumeric, National, Boolean }
-
-/// <summary>Which of a literal's own §2023:8.3.3 syntax rules <see cref="CobolLiteral.SyntaxViolation"/> found violated: the
-/// prefixed formats' content repertoire, the hexadecimal grouping, or the length.</summary>
-public enum LiteralRule { Repertoire, HexGrouping, Length }
-
 public static class CobolLiteral
 {
     /// <summary>The prefix letters a quoted literal may carry: <c>N</c> national (§2023:8.3.3.5), <c>B</c> boolean
@@ -34,8 +34,6 @@ public static class CobolLiteral
     /// </remarks>
     private const string PrefixLetters = "NnBbXx";
 
-    /// <summary>The prefix letter (upper-cased, <c>'\0'</c> when none) and the quoted body of a literal, or
-    /// <see langword="null"/> when <paramref name="raw"/> is not a quoted literal at all.</summary>
     /// <summary>The prefix as WRITTEN, upper-cased — <c>""</c>, <c>"N"</c>, <c>"B"</c>, <c>"X"</c>, <c>"NX"</c>
     /// or <c>"BX"</c> — and the quoted body; null when <paramref name="raw"/> is not a quoted literal.</summary>
     private static (string Prefix, string Body)? SplitLiteral(string raw)
@@ -45,7 +43,7 @@ public static class CobolLiteral
         string body = raw[open..];
         // ⛔ ONE literal, WELL-FORMED (kb/Work PB71): the former first/last-character test answered "a literal" for
         // `"A"&"B"` (a concatenation's source text) and Decode then produced `A"&"B`. Inside the delimiters an
-        // embedded delimiter shall be doubled (§2023:8.3.3.2.3 r3), so an undoubled one before the end is not this literal.
+        // embedded delimiter shall be doubled (§2023:8.3.3.2.3 SR3), so an undoubled one before the end is not this literal.
         if (body.Length < 2 || body[^1] != body[0]) return null;
         char d = body[0];
         for (int i = 1; i < body.Length - 1; i++)
@@ -70,9 +68,9 @@ public static class CobolLiteral
     /// <summary>True when <paramref name="raw"/> opens a delimited literal and never closes it — the text of a literal
     /// TOKEN the line ended inside (kb/Work PB3245). The general formats close every alphanumeric, boolean and national
     /// literal (ISO §2023:8.3.3.2.2, §2023:8.3.3.4.2, §2023:8.3.3.5.2), and one may stay open at a line's end only when a continuation
-    /// line continues it (§2023:6.3.5 1), §2023:6.4.2), which the reference-format stage has already joined; the lexer still makes
+    /// line continues it (§2023:6.3.5 SR1, §2023:6.4.2), which the reference-format stage has already joined; the lexer still makes
     /// such a literal ITS token (CobolLexer.g4 STR_BODY), and this is the question that tells the two apart. Read left to
-    /// right as the lexer reads it, a doubled delimiter being one embedded delimiter (§2023:8.3.3.2.3 r3): <c>"AB""</c> is
+    /// right as the lexer reads it, a doubled delimiter being one embedded delimiter (§2023:8.3.3.2.3 SR3): <c>"AB""</c> is
     /// open, <c>"AB"</c> is closed. Not a well-formedness test: text with an undoubled delimiter before its end
     /// (<c>"A"&amp;"B"</c>) is not one literal, closed or open, and answers false.</summary>
     public static bool IsUnterminated(string raw)
@@ -101,7 +99,7 @@ public static class CobolLiteral
     /// quoted body AFTER the prefix letters, so every spelling the four formats admit — <c>""</c>, <c>''</c>,
     /// <c>N""</c>, <c>B""</c>, <c>X""</c>, <c>NX""</c>, <c>BX""</c> — answers true and nothing else does.
     /// <para>⛔ NOT <c>Decode(raw).Length == 0</c>: <see cref="Decode"/> yields the empty string for an ILL-FORMED
-    /// hexadecimal literal too (<c>X"414"</c> — the §2023:8.3.3.2.3 r6 grouping violation <see cref="HexGroupViolation"/>
+    /// hexadecimal literal too (<c>X"414"</c> — the §2023:8.3.3.2.3 SR6 grouping violation <see cref="HexGroupViolation"/>
     /// reports), so that spelling of the question would answer "zero-length" for a literal that is not one, and the
     /// several syntax rules that forbid a zero-length literal (§2023:14.9.37.3 SR13, §2023:12.3.7.3 SR11, …) would report the
     /// wrong rule.</para></summary>
@@ -113,20 +111,42 @@ public static class CobolLiteral
     /// PB71): the VALUE-clause validator computed the class from <c>raw[0]</c>/<c>raw[1]</c> and so refused the
     /// Format-2 hexadecimal spellings (<c>NX"…"</c>, <c>BX"…"</c>) and every <c>ALL literal</c>; the ALL-figurative
     /// binder tested two token kinds of four. Both ask this now.</summary>
-    public static LiteralClass? ClassOf(string raw) => SplitLiteral(raw) switch
+    public static LiteralClass? ClassOf(string raw) => SplitLiteral(raw) is { } lit ? ClassOfPrefix(lit.Prefix) : null;
+
+    /// <summary>The class and format of a delimited literal TOKEN by its written prefix — the question
+    /// <see cref="ClassOf"/> and <see cref="IsHexadecimalFormat"/> answer, asked of a token the lexer made one of its four
+    /// quoted-literal tokens, so it opens a delimiter by construction but may not close one (an open literal is the
+    /// token of a line that ends inside it, COBOL5563, kb/Work PB3245, and the bind still reads it). The class is the
+    /// prefix's whether or not the literal closes, as the lexer's token kind is. ⛔ The one reader of the parser's
+    /// <c>quotedLiteral</c> node asks this (<c>Parsing.QuotedLiteral</c>, kb/Work PB2725); text that opens no delimiter
+    /// is no such token and throws.</summary>
+    public static (LiteralClass Class, bool Hexadecimal) FormOfToken(string token)
     {
-        null => null,
-        ("N" or "NX", _) => LiteralClass.National,
-        ("B" or "BX", _) => LiteralClass.Boolean,
+        int open = OpeningDelimiterAt(token);
+        if (open < 0)
+            throw new System.ArgumentException($"'{token}' opens no delimited literal, so it is no quoted-literal token", nameof(token));
+        string prefix = token[..open].ToUpperInvariant();
+        return (ClassOfPrefix(prefix), IsHexadecimalPrefix(prefix));
+    }
+
+    /// <summary>The class a written prefix (upper-cased) gives its literal: <c>N</c>/<c>NX</c> national (§2023:8.3.3.5.1),
+    /// <c>B</c>/<c>BX</c> boolean (§2023:8.3.3.4.1), none or <c>X</c> alphanumeric (§2023:8.3.3.2.1).</summary>
+    private static LiteralClass ClassOfPrefix(string prefix) => prefix switch
+    {
+        "N" or "NX" => LiteralClass.National,
+        "B" or "BX" => LiteralClass.Boolean,
         _ => LiteralClass.Alphanumeric,
     };
+
+    /// <summary>Whether a written prefix (upper-cased) is a hexadecimal format's: <c>X</c>, <c>NX</c> or <c>BX</c>.</summary>
+    private static bool IsHexadecimalPrefix(string prefix) => prefix is "X" or "NX" or "BX";
 
     /// <summary>True when <paramref name="raw"/> is written in a HEXADECIMAL FORMAT — <c>X"…"</c> (§2023:8.3.3.2 Format 2),
     /// <c>NX"…"</c> (§2023:8.3.3.5.2 Format 2) or <c>BX"…"</c> (§2023:8.3.3.4.2 Format 2). ⛔ THE ONE hexadecimal-format question,
     /// asked of the parsed PREFIX (the classifier's own) and never of a second <c>text[0] is 'X'</c> test: the rules
     /// that treat a hexadecimal literal apart from its decoded characters (§2023:12.3.7.3 SR19 and SR26 — a currency literal
     /// "in hexadecimal format") need the FORM, which the decoded characters cannot tell (kb/Work PB791).</summary>
-    public static bool IsHexadecimalFormat(string raw) => SplitLiteral(raw) is { Prefix: "X" or "NX" or "BX" };
+    public static bool IsHexadecimalFormat(string raw) => SplitLiteral(raw) is { } lit && IsHexadecimalPrefix(lit.Prefix);
 
     /// <summary>True when <paramref name="raw"/> opens a delimited literal with an APOSTROPHE — <c>'…'</c>, <c>X'…'</c>,
     /// <c>N'…'</c>, <c>NX'…'</c>, <c>B'…'</c>, <c>BX'…'</c> — closed or not. ⛔ THE ONE delimiter question, asked of the
@@ -221,8 +241,8 @@ public static class CobolLiteral
         if (SplitLiteral(raw) is not { } lit || RepertoireViolation(raw) is not null) return null;
         (int per, string clause) = lit.Prefix switch
         {
-            "X" => (2, "§2023:8.3.3.2.3 r6"),
-            "NX" => (4, "§2023:8.3.3.5.3 r5"),
+            "X" => (2, "§2023:8.3.3.2.3 SR6"),
+            "NX" => (4, "§2023:8.3.3.5.3 SR5"),
             _ => (0, ""),      // BX has no grouping rule; every other prefix is not hexadecimal at all
         };
         if (per == 0) return null;
@@ -309,11 +329,11 @@ public static class CobolLiteral
     /// rules, one number, one symbol. The edition's own bound is <see cref="MaxPositions"/>.</summary>
     public const int MaxLiteralPositions = 8191;
 
-    /// <summary>The bound below the edition that relaxed it — 160 character positions. ⚠ THE EDGE IS DERIVED, NOT QUOTED
-    /// (kb/Work PB1615; docs/VERSION_CHANGE_REFERENCE.md row 7.43): the repository holds no 1985, 2002 or 2014 text, so the
-    /// method of owner decision kb/Work R61 dates it — GnuCOBOL 3.2's per-standard dialect files carry
-    /// <c>literal-length: 160</c> in <c>cobol85.conf</c> AND <c>cobol2002.conf</c> and 8191 in <c>cobol2014.conf</c>, and
-    /// Annex E (2014 to 2023) lists no change, so 2014 already had 8,191.</summary>
+    /// <summary>The bound below the edition that relaxed it — 160 character positions. THE EDGE IS QUOTED
+    /// (kb/Work PB1615, PB3965; docs/VERSION_CHANGE_REFERENCE.md row 7.43): §1985:IV.4.2.2.2.1 allows "nonnumeric literals
+    /// of 1 through 160 characters", §2002:8.3.1.2.1.2 SR1 bounds a literal at "less than or equal to 160 alphanumeric
+    /// character positions", and §2014:8.3.1.2.1.2 SR1 at 8,191, §2014:E.3 item 15 recording the increase "from 160
+    /// character positions to 8,191 character positions".</summary>
     public const int MaxLiteralPositionsBeforeRelaxation = 160;
 
     /// <summary>⭐ THE EDITION-KEYED LITERAL BOUND, in one place beside <see cref="CobolWordRule.MaxLength"/>: how many
@@ -324,7 +344,7 @@ public static class CobolLiteral
     /// never name different editions. A relaxation, not an introduction: a longer literal is a length error at the older
     /// edition, so it draws the length rule's own code, also under <c>--permissive</c> (the word-length ceiling's posture).</summary>
     public static int MaxPositions(int dialectLevel) =>
-        ConstructRegistry.IsAvailable(new EditionInfo(dialectLevel), Constructs.LiteralLength81912014)
+        ConstructRegistry.IsAvailable(EditionInfo.Of(dialectLevel), Constructs.LiteralLength81912014)
             ? MaxLiteralPositions : MaxLiteralPositionsBeforeRelaxation;
 
     /// <summary>The bound as the standard prints it ("8,191"), culture-invariant so a diagnostic reads the same on every
@@ -372,7 +392,8 @@ public static class CobolLiteral
         {
             LiteralClass.National => ("national", "§2023:8.3.3.5.3 SR1"),
             LiteralClass.Boolean => ("boolean", "§2023:8.3.3.4.3 SR1"),
-            _ => ("alphanumeric", "§2023:8.3.3.2.3 SR1"),
+            // 1985 has the alphanumeric (nonnumeric) literal only; the boolean and national classes begin later (kb/Work PB4950).
+            _ => ("alphanumeric", EditionInfo.Of(dialectLevel).Cite("§1985:IV.4.2.2.2.1", "§2023:8.3.3.2.3 SR1")),
         };
         return $"is {positions} {name} character positions long — {clause} limits {(cls == LiteralClass.Alphanumeric ? "an" : "a")} {name} literal to "
             + $"{MaxPositionsText(dialectLevel)}{BoundProvenance(dialectLevel)}";

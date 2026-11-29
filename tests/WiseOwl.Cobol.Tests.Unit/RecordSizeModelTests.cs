@@ -4,8 +4,8 @@
 using System;
 using System.IO;
 using System.Linq;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -112,7 +112,7 @@ public sealed class RecordSizeModelTests
 
     /// <summary>Binds <paramref name="fileSection"/> and returns its one file. ⛔ The source must bind CLEAN, binder
     /// errors included: a size measured on source the compile refuses is not a record size (kb/Work PB1604 — e.g.
-    /// a dynamic-capacity table under an FD record, which COBOL1526 refuses per §2023:8.5.1.9.1 3)).</summary>
+    /// a dynamic-capacity table under an FD record, which COBOL1526 refuses per §2023:8.5.1.9.1 SR3).</summary>
     private static FileModel Single(string fileSection, string specialNames = "")
     {
         string src = "       IDENTIFICATION DIVISION.\r\n"
@@ -135,7 +135,7 @@ public sealed class RecordSizeModelTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend() { InitialFormat = InitialReferenceFormat.Auto }.Parse(path, diags);
+            var tree = new CnFrontend() { InitialFormat = TestSourceFormat.Inline }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();

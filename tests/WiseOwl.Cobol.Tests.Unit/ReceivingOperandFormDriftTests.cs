@@ -2,7 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -41,7 +42,7 @@ public sealed class ReceivingOperandFormDriftTests
         {
             string path = TestRepo.Within("src/WiseOwl.Cobol.Frontend/Grammar/", rel);
             Assert.True(File.Exists(path), $"grammar file '{rel}' not found — if it moved, move this guard");
-            string g4 = Regex.Replace(File.ReadAllText(path), @"//[^\n]*", " ");
+            string g4 = Regex.Replace(GrammarSource.Read(path), @"//[^\n]*", " ");
             foreach (Match m in Regex.Matches(g4, @"^(?<name>[a-z][A-Za-z0-9_]*)\s*\r?\n?\s*:(?<body>.*?);",
                          RegexOptions.Multiline | RegexOptions.Singleline))
                 rules.TryAdd(m.Groups["name"].Value, m.Groups["body"].Value);
@@ -57,7 +58,7 @@ public sealed class ReceivingOperandFormDriftTests
             Assert.True(ReceivingOperandForms.Rules.TryGetValue(form, out var rule),
                 $"NonReceivableForm.{form} has no row in ReceivingOperandForms.Rules — decide the rule that forbids it as a "
                 + "receiving operand before adding the form");
-            string message = rule.Message("X");
+            string message = rule.Message("X", EditionInfo.Latest);
             Assert.Matches(@"ISO §2023:8\.4\.3\.\d+\.3 SR\d", message);
             Assert.StartsWith("ISO §2023:8.4.3.", rule.Descriptor.IsoSection, StringComparison.Ordinal);
         }

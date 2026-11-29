@@ -1,0 +1,152 @@
+{
+ "rule-id": "1985-GR-XI.3.2.4-2",
+ "rule-digest": "f850e3ce1316",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-233",
+  "sources": {
+   "reader": "d5767a4d1b8f183c1b26f5da0e39f022e8e9cd05a366a0ffb799105169a627dc",
+   "refuter": "0791f68cd40c59737f5d0cc5aedbe62476dc3b7f692de925a6495b580da8532f"
+  },
+  "imported": {
+   "reader": "5cb9e7b622b390599d11fa7ec92f9ff7e7a2c89171c6144c57820e80b60366c7",
+   "refuter": "312766361880c20fb3ad313c6ba64b84962d2c81b38bc1d4ef6340e7af83a733"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XI.3.2.4-2",
+  "verdict": "CONFORMS",
+  "requirement": "The RECORD clause of an SD obeys the whole Sequential I-O RECORD clause (§1985:VII.3.8): Format 1 refuses a record longer than integer-1; Format 2 refuses records outside integer-2..integer-3, integer-3 not greater than integer-2, and a DEPENDING ON item that is not an elementary unsigned integer in Working-Storage or Linkage; Format 3 has no syntax rule at 1985; at run time RELEASE sends the DEPENDING ON length (else the record's, ODO included) and leaves the item unchanged, a length outside the range makes RELEASE unsuccessful with no I-O status, and RETURN sets the item to the returned length and moves that many characters for INTO.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionClause; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Sr6Sentence; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#CitationAt; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenRecordDependingOccurs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SortEmitter.cs#EmitReturn",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt",
+    "switches": "a row is screened only at an edition at or after its Since: the Format 3 ordering rule (integer-5 greater than integer-4) starts at 2002, so at 85 RECORD CONTAINS 7 TO 3 is accepted",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#CitationAt",
+    "switches": "the diagnostic cites the §1985:VII.3.8.3 rule below 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#Sr6Sentence",
+    "switches": "SR4 wording names working-storage or linkage below 2002 (local-storage from 2002)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease",
+    "switches": "RangeFailsStatement = DialectLevel < 2002: at 85 a record outside the range makes RELEASE unsuccessful (not released); from 2002 EC-SORT-MERGE-RELEASE, and with checking off the record is released",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep DialectLevel|Since|Of1985 in RecordClauseRules.cs, SortBinder.cs, SortEmitter.cs; the four sites above are every edition switch on the path.",
+  "behaviour-differs-by-edition": "yes: at 85 Format 3 has no ordering rule, an out-of-range RELEASE is unsuccessful with no exception condition, and the citations are the 1985 rules; from 2002 the Format 3 rule is screened and an out-of-range RELEASE raises EC-SORT-MERGE-RELEASE",
+  "witnesses-cover": "part: g85_bf07_11 covers Formats 1, 2 (with DEPENDING ON, RETURN restoring the length) and 3 at run time; not exercised: the four syntax-rule refusals, RELEASE leaving data-name-1 unchanged (GR9), an out-of-range RELEASE (GR10 last paragraph), RETURN INTO participation (GR12), and an ODO record with no DEPENDING ON (GR10c)",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_sr1.cob",
+    "printed": "error COBOL2010: record 'R1' describes 6 bytes, but the RECORD clause states integer-1 = 4",
+    "expected": "VII.3.8.3 SR1: refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_sr2big.cob",
+    "printed": "error COBOL2010: record 'R1' describes 8 bytes, which is more than the integer-3 = 6",
+    "expected": "SR2 upper half: refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_sr2small.cob",
+    "printed": "error COBOL2010: record 'R1' describes 2 bytes, which is fewer than the integer-2 = 4",
+    "expected": "SR2 lower half: refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_sr3.cob",
+    "printed": "error COBOL2009: FROM 6 TO 4; integer-3 shall be greater than integer-2 (ANSI §1985:VII.3.8.3 SR3)",
+    "expected": "SR3: refused"
+   },
+   {
+    "class": "b,d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_sr4signed.cob",
+    "printed": "error COBOL2922: DEPENDING ON 'RL' is not an unsigned integer",
+    "expected": "SR4: a signed item refused"
+   },
+   {
+    "class": "b,d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_sr4frac.cob",
+    "printed": "error COBOL2922: DEPENDING ON 'RL' is not an unsigned integer",
+    "expected": "SR4: a scaled item refused"
+   },
+   {
+    "class": "b,d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_sr4alpha.cob",
+    "printed": "error COBOL2922: DEPENDING ON 'RL' is not an unsigned integer",
+    "expected": "SR4: an alphanumeric item refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_sr4file.cob",
+    "printed": "error COBOL2922: DEPENDING ON 'RL' is described in the file section",
+    "expected": "SR4: an item outside Working-Storage and Linkage refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_sr4link.cob",
+    "printed": "EXIT 0 (compiled)",
+    "expected": "SR4 admits a Linkage Section item"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_f3rev.cob",
+    "printed": "EXIT 0 (compiled)",
+    "expected": "1985 prints no syntax rule for Format 3 (GR14 only says the record descriptions define each size), so RECORD CONTAINS 7 TO 3 is not refused at 85"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_run.cob",
+    "printed": "after RELEASE C-LEN=3 / RET C-LEN=3 INTO=[BBB     ] / RET C-LEN=6 INTO=[CCCCCC  ] / RET O INTO=[A4PQRS  ] / RET O INTO=[B2XY    ]",
+    "expected": "GR9 RELEASE leaves C-LEN 3; GR11 RETURN sets C-LEN to the returned length; GR12 INTO moves exactly that many characters; GR10c an ODO record with no DEPENDING ON is released at its fixed part plus current occurrences (B2 -> 4 characters)"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/sd_range.cob",
+    "printed": "after over-long RELEASE / after short RELEASE / RET C C-LEN=4 / SORT DONE",
+    "expected": "GR10 last paragraph: a RELEASE of 8 or 1 characters outside 2..6 is unsuccessful (nothing released, no I-O status), so only the 4-character record is returned"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XI.3.2.4 GR2",
+    "check": "OK  §1985:XI.3.2.4 GR2  (3.2.4 General Rules)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:VII.3.8.4 GR10",
+    "check": "OK  §1985:VII.3.8.4 GR10  (3.8.4 General Rules)  the text is in GR10"
+   },
+   {
+    "cite": "§1985:VII.3.8.3 SR4",
+    "check": "OK  §1985:VII.3.8.3 SR4  (3.8.3 Syntax Rules)  the text is in SR4"
+   }
+  ],
+  "notes": "The SD shares the FD's RECORD clause grammar, size screen (one rule table with 1985 rows and a Since edition per row) and DEPENDING ON screen; RELEASE and RETURN carry the varying length through the sort store. The 85 arm differs from 2023 exactly where the 1985 text does (no Format 3 rule, unsuccessful RELEASE without an exception condition).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XI.3.2.4-2",
+  "refutation": "UPHELD",
+  "classes": "a,b,c,d,f",
+  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-233/src: sd_gr6.cob (Format 2 with no FROM/TO, DEPENDING ON, records of 3 and 6): RELEASE at C-LEN 2 (below the least described length) and 7 (above the greatest) are unsuccessful, only C (4) and D (3) are returned; a RETURN at end leaves C-LEN at 8 (GR9). sd_odo_sr2.cob (fixed 2 + OCCURS 1 TO 4 X(2), FROM 2 TO 8): COBOL2010 '4 to 10 bytes ... more than integer-3 = 8' (SR2 with GR5b maximum elements). sd_odo_sr1.cob (RECORD CONTAINS 6, same ODO record): COBOL2010 SR1. sd_sr4edit.cob (PIC Z9), sd_sr4grp.cob (group), sd_sr4tab.cob (item under OCCURS): refused COBOL2922/COBOL2922/COBOL2270. sd_merge.cob (MERGE USING two variable FDs, RETURN INTO): C-LEN 2,3,5,1 and INTO moves exactly that many characters (GR11, GR12). cite.py: OK §1985:VII.3.8.4 GR6 the text is in GR6; OK §1985:VII.3.8.4 GR9 the text is in GR9; OK §1985:VII.3.8.4 GR5 the text is in GR5; OK §1985:VII.3.8.4 GR11 the text is in GR11.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

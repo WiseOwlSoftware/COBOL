@@ -40,6 +40,31 @@
   ],
   "dialectBehaviors": [
     {
+      "id": "address-of-subordinate-strong-group-needs-no-own-type-clause",
+      "vcrRow": "7.125",
+      "changedIn": 2023
+    },
+    {
+      "id": "any-length-admits-value",
+      "vcrRow": "7.130",
+      "changedIn": 2014
+    },
+    {
+      "id": "block-contains-range-ordered",
+      "vcrRow": "7.108",
+      "changedIn": 2002
+    },
+    {
+      "id": "call-any-length-operand-rule-by-format",
+      "vcrRow": "7.122",
+      "changedIn": 2014
+    },
+    {
+      "id": "call-restricted-pointer-signature-same",
+      "vcrRow": "7.121",
+      "changedIn": 2014
+    },
+    {
       "id": "cancel-refuses-every-active-program",
       "vcrRow": "7.66",
       "changedIn": 2002
@@ -60,8 +85,33 @@
       "changedIn": 2023
     },
     {
+      "id": "constant-length-subscripts-are-literals",
+      "vcrRow": "7.124",
+      "changedIn": 2014
+    },
+    {
       "id": "control-footing-page-groups-see-prior-values",
       "vcrRow": "7.54",
+      "changedIn": 2002
+    },
+    {
+      "id": "currency-hexadecimal-literal-rules",
+      "vcrRow": "7.116",
+      "changedIn": 2014
+    },
+    {
+      "id": "currency-picture-symbol-literal-alphanumeric-and-unique",
+      "vcrRow": "7.128",
+      "changedIn": 2014
+    },
+    {
+      "id": "divide-remainder-signed-subsidiary",
+      "vcrRow": "7.110",
+      "changedIn": 2002
+    },
+    {
+      "id": "entry-clause-implicit-qualifiers",
+      "vcrRow": "7.112",
       "changedIn": 2002
     },
     {
@@ -75,13 +125,53 @@
       "changedIn": 2002
     },
     {
+      "id": "exception-statement-is-63-characters",
+      "vcrRow": "7.117",
+      "changedIn": 2023
+    },
+    {
       "id": "file-sharing-facility",
       "vcrRow": "7.39",
       "changedIn": 2002
     },
     {
+      "id": "float-edited-picture-wide-bounds",
+      "vcrRow": "7.119",
+      "changedIn": 2014
+    },
+    {
+      "id": "flow-global-exit-is-never-set",
+      "vcrRow": "7.118",
+      "changedIn": 2023
+    },
+    {
+      "id": "generate-report-name-single-detail",
+      "vcrRow": "7.106",
+      "changedIn": 2002
+    },
+    {
+      "id": "group-comparison-is-elementary-alphanumeric",
+      "vcrRow": "7.114",
+      "changedIn": 2002
+    },
+    {
+      "id": "group-indicate-as-present-when",
+      "vcrRow": "7.104",
+      "changedIn": 2002
+    },
+    {
       "id": "group-indicate-consumed-by-issued-generate",
       "vcrRow": "7.60",
+      "changedIn": 2002
+    },
+    {
+      "id": "implied-dollar-currency-clause",
+      "vcrRow": "7.120",
+      "changedIn": 2014
+    },
+    {
+      "id": "index-name-qualification",
+      "vcrRow": "7.107",
       "changedIn": 2002
     },
     {
@@ -105,8 +195,43 @@
       "changedIn": 2002
     },
     {
+      "id": "inspect-size-rules-are-general-rules",
+      "vcrRow": "7.113",
+      "changedIn": 2002
+    },
+    {
+      "id": "integer-argument-rounded-under-standard-arithmetic",
+      "vcrRow": "7.81",
+      "changedIn": 2014
+    },
+    {
       "id": "integer-date-form-bounded-9999",
       "vcrRow": "7.61",
+      "changedIn": 2002
+    },
+    {
+      "id": "io-status-values-outside-1985-lists",
+      "vcrRow": "7.86",
+      "changedIn": 2002
+    },
+    {
+      "id": "linage-violating-open-leaves-file-open",
+      "vcrRow": "7.84",
+      "changedIn": 2002
+    },
+    {
+      "id": "line-sequential-file-rules",
+      "vcrRow": "7.88",
+      "changedIn": 2023
+    },
+    {
+      "id": "move-sign-is-the-values-sign",
+      "vcrRow": "7.85",
+      "changedIn": 2014
+    },
+    {
+      "id": "native-arithmetic-comparison",
+      "vcrRow": "7.115",
       "changedIn": 2002
     },
     {
@@ -115,9 +240,24 @@
       "changedIn": 2002
     },
     {
+      "id": "next-group-needs-line-number",
+      "vcrRow": "7.97",
+      "changedIn": 2002
+    },
+    {
       "id": "numval-c-currency-content-rules",
       "vcrRow": "7.62",
       "changedIn": 2002
+    },
+    {
+      "id": "page-footing-first-line-absolute",
+      "vcrRow": "7.100",
+      "changedIn": 2002
+    },
+    {
+      "id": "parameter-name-appears-once-in-using-clause",
+      "vcrRow": "7.129",
+      "changedIn": 2014
     },
     {
       "id": "perform-varying-after-init-inner-first",
@@ -125,14 +265,84 @@
       "changedIn": 2002
     },
     {
+      "id": "prototype-special-names-admit-alphabet-and-symbolic",
+      "vcrRow": "7.127",
+      "changedIn": 2023
+    },
+    {
       "id": "record-contains-range-binds-record-size",
       "vcrRow": "7.63",
       "changedIn": 2002
     },
     {
+      "id": "relation-operand-not-a-literal",
+      "vcrRow": "7.109",
+      "changedIn": 2002
+    },
+    {
+      "id": "relative-read-previous-after-open-compares-fpi",
+      "vcrRow": "7.123",
+      "changedIn": 2023
+    },
+    {
       "id": "relative-write-key-out-of-range-permanent-error",
       "vcrRow": "7.64",
       "changedIn": 2014
+    },
+    {
+      "id": "release-outside-record-range-raises-exception",
+      "vcrRow": "7.111",
+      "changedIn": 2002
+    },
+    {
+      "id": "report-code-clause-operand",
+      "vcrRow": "7.94",
+      "changedIn": 2002
+    },
+    {
+      "id": "report-control-data-references",
+      "vcrRow": "7.95",
+      "changedIn": 2002
+    },
+    {
+      "id": "report-control-operand-uniqueness",
+      "vcrRow": "7.92",
+      "changedIn": 2002
+    },
+    {
+      "id": "report-entry-clause-rules",
+      "vcrRow": "7.102",
+      "changedIn": 2002
+    },
+    {
+      "id": "report-group-page-fit-at-compile-time",
+      "vcrRow": "7.98",
+      "changedIn": 2002
+    },
+    {
+      "id": "report-group-vertical-limits",
+      "vcrRow": "7.99",
+      "changedIn": 2002
+    },
+    {
+      "id": "report-page-width",
+      "vcrRow": "7.90",
+      "changedIn": 2002
+    },
+    {
+      "id": "report-vertical-integer-limit",
+      "vcrRow": "7.93",
+      "changedIn": 2002
+    },
+    {
+      "id": "saved-next-group-forces-page-advance",
+      "vcrRow": "7.82",
+      "changedIn": 2002
+    },
+    {
+      "id": "search-all-key-subscript-sentences",
+      "vcrRow": "7.91",
+      "changedIn": 2002
     },
     {
       "id": "search-index-below-table-unsuccessful",
@@ -145,8 +355,43 @@
       "changedIn": 2014
     },
     {
+      "id": "sum-additions-in-dependency-order",
+      "vcrRow": "7.87",
+      "changedIn": 2002
+    },
+    {
+      "id": "sum-counter-alphanumeric-cap",
+      "vcrRow": "7.103",
+      "changedIn": 2002
+    },
+    {
+      "id": "sum-data-name-rules",
+      "vcrRow": "7.89",
+      "changedIn": 2002
+    },
+    {
+      "id": "sum-only-in-control-footing",
+      "vcrRow": "7.101",
+      "changedIn": 2002
+    },
+    {
+      "id": "sum-reset-level-order",
+      "vcrRow": "7.96",
+      "changedIn": 2002
+    },
+    {
       "id": "sum-size-error-blanks-printable-item",
       "vcrRow": "7.58",
+      "changedIn": 2002
+    },
+    {
+      "id": "sum-size-error-raised-at-addition",
+      "vcrRow": "7.83",
+      "changedIn": 2014
+    },
+    {
+      "id": "sum-upon-same-report",
+      "vcrRow": "7.105",
       "changedIn": 2002
     },
     {
@@ -155,8 +400,18 @@
       "changedIn": 2002
     },
     {
+      "id": "turn-directive-repeats-only-name-file-combination",
+      "vcrRow": "7.126",
+      "changedIn": 2023
+    },
+    {
       "id": "unphrased-size-error-is-fatal",
       "vcrRow": "7.71",
+      "changedIn": 2002
+    },
+    {
+      "id": "unstring-zero-length-sender-terminates",
+      "vcrRow": "7.80",
       "changedIn": 2002
     }
   ],
@@ -987,15 +1242,43 @@
     "COBOL7354",
     "COBOL7355",
     "COBOL7363",
+    "COBOL7369",
     "COBOL7390",
-    "COBOL7391"
+    "COBOL7391",
+    "COBOL7441",
+    "COBOL7486",
+    "COBOL7558",
+    "COBOL7598",
+    "COBOL7599",
+    "COBOL7609",
+    "COBOL7610",
+    "COBOL7624",
+    "COBOL7641",
+    "COBOL7654",
+    "COBOL7672",
+    "COBOL7735",
+    "COBOL7736",
+    "COBOL7737",
+    "COBOL7933",
+    "COBOL7987",
+    "COBOL8092"
   ],
   "cliOptions": [
+    "--conformance-checking",
     "--copy",
     "--flag-extensions",
+    "--flat",
+    "--frames",
     "--help",
+    "--listing",
+    "--listing-format",
+    "--listing-output",
+    "--listing-page-length",
+    "--listing-page-width",
+    "--listing-sections",
     "--nist",
     "--numeric-display",
+    "--operands",
     "--output",
     "--permissive",
     "--reference",
@@ -1006,6 +1289,7 @@
     "--sign-encoding",
     "--source-format",
     "--std",
+    "--suppress",
     "--version"
   ],
   "cliExitStatuses": [
@@ -1122,6 +1406,15 @@
     },
     {
       "name": "LastReturnedExtents",
+      "parameters": [
+        {
+          "name": "name",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "LastReturnedImage",
       "parameters": [
         {
           "name": "name",
@@ -1325,6 +1618,11 @@
     "PerformVaryingIdentifierFromIndex",
     "SearchVaryingIdentifier",
     "SetIndexAssignmentReceiver",
+    "StringPointer",
+    "UnstringCountIn",
+    "UnstringPointer",
+    "UnstringTallying",
+    "ValidateIdentifier",
     "WriteAdvancingIdentifier"
   ]
 }

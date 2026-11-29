@@ -1,0 +1,81 @@
+{
+ "rule-id": "1985-SR-IV.4.3.8.1-L2.3",
+ "rule-digest": "6a8dbe6cd93c",
+ "read": {
+  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
+  "slice": "1985-m01",
+  "sources": {
+   "reader": "7dca8738df1eef999039af91f9e658b8f88eab2f9cb9b139e01adbdc4f6035f3",
+   "refuter": "0afe07775dfc140e2155ea435ec895ea8284ad18ecc3a53a279bb67c78e15ef2"
+  },
+  "imported": {
+   "reader": "5b2413e20ec782abee1380d339501b7c5e54362c439a8aa6e203030632dc5777",
+   "refuter": "11e8e90d30a2d08fce37aa959a0d1d73be879cfcdecf00fe6c56abfdeee66170"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-IV.4.3.8.1-L2.3",
+  "verdict": "CONFORMS",
+  "requirement": "IN and OF are interchangeable in every qualification format (data and condition-names, paragraph IN section, LINAGE-COUNTER, PAGE-/LINE-COUNTER, report items) with identical meaning.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#qualification; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#dataReference; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#procedureName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference",
+  "edition-consulted": [],
+  "edition-search": "grep for DialectLevel, Edition.Year, EditionContext, CobolVersion, Permissive and ConstructRegistry in NameResolution.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.IndexNames.cs, SymbolTable.Procedures.cs, SymbolTable.ConditionNames.cs, QualifiedNameClasses.cs, OccursKeyResolvePass.cs, OdoResolvePass.cs, StatementValidation.cs, DataBinder.cs#UniqueOrReportAmbiguous; the grammar rules qualification, dataReference, procedureName and reportGroupReference carry no version predicate; each grammar alternative is (OF | IN) with no predicate",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: data and condition-name qualification; procedure-name, LINAGE-COUNTER, report counters and cd-name qualifiers are not exercised",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/qpos.cob",
+    "printed": "exit 0: AAAA BBBB / CCCC DDDD / OK-R1-A OK-R1-B OK-R2-C OK-R2-D / 78 / 123 / CCCC / UNIQ / ZZZZZ / FFF12GGG34",
+    "expected": "every reference made unique by its qualifiers resolves to its own item: full and gapped chains, IN and OF mixed, record-name as data-name-1 and as qualifier, file-name qualifier, condition-names qualified by their conditional variable and its groups, subscripted qualified items, an unqualified unique name"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/ppos.cob",
+    "printed": "exit 0: S1-P1 / S2-P1 x3 / S1-P2 / S1-P1 / S1-P2 / LC 03 02 / END",
+    "expected": "P1 OF S1, P1 IN S2, unqualified P1 from within S2, PERFORM P1 OF S1 THRU P2 IN S1, GO TO FIN OF S9, LINAGE-COUNTER OF/IN file all resolve"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/rwq.cob",
+    "printed": "exit 0: 0000000001 0000000001 0000000001 0000000002; with PAGE-COUNTER unqualified: COBOL2729 (SRL2.10)",
+    "expected": "PAGE-COUNTER/LINE-COUNTER OF/IN report-name resolve (format 5, IN and OF equivalent)"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/cdq.cob",
+    "printed": "exit 0: 00010002",
+    "expected": "DEST-COUNT OF CDA and DEST-COUNT IN OREC2 IN CDB resolve through format 1's cd-name qualifier"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/kpos.cob",
+    "printed": "exit 0: 00 DATA1 / INV2 23 / 00 R03RDATA / RINV4 23",
+    "expected": "qualified RECORD KEY, ALTERNATE RECORD KEY, RELATIVE KEY, FILE STATUS and READ KEY IS resolve; indexed dynamic and relative random; a failed READ gives 23"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.3.8.1 SRL2.3",
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.3  the text is in SRL2.3 (quoted: IN and OF are logically equivalent)"
+   }
+  ],
+  "notes": "Every grammar rule that takes a qualifier spells it (OF | IN) and the binder reads only the qualifier word, so the two cannot differ; probes mix IN and OF in one chain in each format and get the same item.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-IV.4.3.8.1-L2.3",
+  "refutation": "UPHELD",
+  "classes": "d,e",
+  "evidence": "Format 3: CopyProcessor.cs (the COPY statement parse) takes w.IsWord(\"OF\") || w.IsWord(\"IN\") alike; cpy1.cob COPY NOSUCH IN NOLIB and COPY NOSUCH OF NOLIB give the identical CBL3620. Format 6: rw6.cob GENERATE D IN RA / D OF RB and USE BEFORE REPORTING D OF RB -> BEFORE DB twice, LINE-COUNTER IN RA / OF RB. dbq.cob: USE FOR DEBUGGING ON P1 IN S1 V IN R2 fires for PERFORM P1 OF S1 and MOVE TO V OF R2. cite: OK  §1985:IV.4.3.8.1 SRL2.3  the text is in SRL2.3.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

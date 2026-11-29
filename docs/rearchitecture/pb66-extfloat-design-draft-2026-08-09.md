@@ -32,7 +32,7 @@ Companion docs (this doc defers to them and must be merged into them on landing)
 `docs/rearchitecture/DESIGN-edition-framework.md` (`constructs/` rows).
 
 > **The standard has no term "external floating-point".** It calls this construct a **floating-point
-> numeric-edited item** (§2023:13.18.40.4 GR13 b) and never uses "external floating-point" anywhere in the 2023 text
+> numeric-edited item** (§2023:13.18.40.4 GR13b and never uses "external floating-point" anywhere in the 2023 text
 > (`grep` over `specs/ISO_COBOL_2023.md`: 0 occurrences). Every diagnostic, comment, doc line and `constructs/`
 > field this wave touches adopts the standard's term; "external floating-point" survives only as a
 > parenthetical in the `PB66` note and in the legacy diagnostic string that §12 replaces.
@@ -67,7 +67,7 @@ Companion docs (this doc defers to them and must be merged into them on landing)
 
 ### 1.1 The construct
 
-A **floating-point numeric-edited item** is defined by §2023:13.18.40.4 GR13 b):
+A **floating-point numeric-edited item** is defined by §2023:13.18.40.4 GR13b:
 
 > "To define a floating-point numeric-edited item, characters-string-1 shall consist of two parts, separated
 > without any spaces, by the symbol 'E'. The first part represents the significand; the second part represents
@@ -81,7 +81,7 @@ A **floating-point numeric-edited item** is defined by §2023:13.18.40.4 GR13 b)
 approximate below two levels and prints `13)`).
 
 Its **category is numeric-edited** (§2023:13.18.40.4 GR3 lists the eight categories a PICTURE clause may define;
-§2023:8.5.2.13 r1: "A data item described as numeric-edited by its PICTURE character-string"). Its **class is
+§2023:8.5.2.13 GR1: "A data item described as numeric-edited by its PICTURE character-string"). Its **class is
 alphanumeric** when its usage is display and **national** when its usage is national (§2023:8.5.2.1 Table 2).
 
 `E` is a real character position: "The symbol 'E' represents a character position into which the character 'E'
@@ -171,7 +171,7 @@ nonzero. For `PIC 9.9(5)E+99` (1 integer digit position) that means `[1.00000, 9
 (2 integer digit positions) it means `[10.0000, 99.9999]`. The design's normalizer targets **the mask's own
 integer-digit-position count**, which is the only reading that leaves the leading position nonzero.
 
-§2023:13.18.40.5 rule 8 pins zero: "If the value to be edited into a floating-point edited item is zero, then after
+§2023:13.18.40.5 GR8 pins zero: "If the value to be edited into a floating-point edited item is zero, then after
 editing all digit positions of the significand and all digit positions of the exponent shall be zero; the sign of
 the significand, if present, shall be positive; and the sign of the exponent shall be positive." ✔ OK.
 Combined with Table 8 (fixed insertion), `PIC -9.9(5)E+99` at zero renders `" 0.00000E+00"` (a `-` symbol renders
@@ -200,7 +200,7 @@ underflow as zero while `ADD … GIVING` raises SIZE ERROR on the same value. §
 receiving item is a numeric or a numeric-edited data item." ✔ OK. §2023:3.56 defines de-editing as the "logical removal
 of all editing characters from a numeric-edited data item in order to determine that item's numeric value".
 
-§2023:14.6.13.2 rule 4: "When a numeric-edited data item is the sending operand of a de-editing MOVE statement and the
+§2023:14.6.13.2 GR4: "When a numeric-edited data item is the sending operand of a de-editing MOVE statement and the
 content of that data item is not a possible result for any editing operation in that data item, the result of the
 MOVE operation is undefined and an EC-DATA-INCOMPATIBLE exception condition is set to exist." ✔ OK.
 
@@ -274,7 +274,7 @@ specified as floating-point" has a working literal channel to build the VALUE ru
 
 **Inventory fan-out this wave unblocks** (`tests/version-matrix/traceability-inventory.json`): §2023:13.18.40.3 — 37
 rows, all GAP; §2023:13.18.40.4 — 19 rows, all GAP; §2023:13.18.40.5 — 15 rows, all GAP; §2023:14.6.8.4 — 2 rows, both GAP with
-a blank verdict; §2023:15.43.4 r1 and §2023:15.58.4 r1 — the two `NOT-IMPLEMENTED` rows PB66 owns.
+a blank verdict; §2023:15.43.4 RV1 and §2023:15.58.4 RV1 — the two `NOT-IMPLEMENTED` rows PB66 owns.
 
 **Metadata defect found while writing this design.** `tests/version-matrix/constructs/`, row
 `pic-external-float-2002`, carries `"source": "… 01 W-E PIC +9V99E+99. …"`. **That picture is illegal**: Table 10
@@ -288,7 +288,7 @@ the `green_gates_arent_evidence` shape.
 
 ### D-EF1. Storage is the existing numeric-edited `string` image; no new `PicCategory`, no new CLR carrier.
 
-The item's category IS numeric-edited (§2023:8.5.2.13 r1) and its class IS alphanumeric (§2023:8.5.2.1 Table 2). Every
+The item's category IS numeric-edited (§2023:8.5.2.13 GR1) and its class IS alphanumeric (§2023:8.5.2.1 Table 2). Every
 character-position surface already in the tree — `DataItem.ByteWidth`/`ImageWidth`, `GroupImageCodec`,
 `RecordFraming`, reference modification, `INSPECT`, `STRING`, relation conditions — therefore works unchanged the
 moment `PictureAnalyzer` returns `PicCategory.NumericEdited` with the right `Length`.
@@ -296,7 +296,7 @@ moment `PictureAnalyzer` returns `PicCategory.NumericEdited` with the right `Len
 *Rejected:* (a) a new `PicCategory.FloatEdited` — REJECTED: it would fork ~30 `is PicCategory.NumericEdited`
 tests (the grep in §14 lists them), every one of which is correct for both forms; the standard has one category
 and so must the model. (b) storing a decoded `(significand, exponent)` pair and re-rendering on read — REJECTED:
-it is a byte-substrate-shaped idea in disguise, it breaks `REDEFINES`/group-image identity, and §2023:14.6.13.2 rule 4
+it is a byte-substrate-shaped idea in disguise, it breaks `REDEFINES`/group-image identity, and §2023:14.6.13.2 GR4
 *requires* that an arbitrary character image be representable so its de-edit can be diagnosed.
 
 ### D-EF2. The FULL range is implemented: significand 1–36 digit positions, exponent 1–4 digits.
@@ -335,7 +335,7 @@ a different name, and the `NumX` lane would have to be doubled. (c) `decimal`/`B
 ### D-EF4. `PicInfo` gains ONE nullable projection, `FloatEdit`, and it is the sole discriminator.
 
 ```csharp
-/// <summary>The parsed two-part structure of a FLOATING-POINT numeric-edited PICTURE (ISO §2023:13.18.40.4 GR13 b) —
+/// <summary>The parsed two-part structure of a FLOATING-POINT numeric-edited PICTURE (ISO §2023:13.18.40.4 GR13b —
 /// non-null exactly for that form, null for every fixed-point numeric-edited item.</summary>
 public sealed record FloatEditSpec(
     string SigMask,      // the significand's expanded character-string, sign symbol included
@@ -420,7 +420,7 @@ and the `SkeletonGate` recovery at `:122-123`. The `E` case is lifted OUT of the
 1.  count 'E'. 0 → not this form (fall through unchanged).
                 >1 → COBOL1643 (§2023:13.18.40.3 SR12 b: 'E' may appear only once).
 2.  split at the single 'E' → sig, exp.
-3.  exp must match  '+' '9'{1,4}                       else COBOL1644 (§2023:13.18.40.4 GR13 b).
+3.  exp must match  '+' '9'{1,4}                       else COBOL1644 (§2023:13.18.40.4 GR13b.
         ExpDigits = |'9's|.
 4.  sig:
       a. optional leading '+' or '-'                    → SigSigned, SigSign
@@ -477,7 +477,7 @@ A `string` of exactly `Length` characters. Layout (a worked example, `PIC -9.9(5
  mask  : - 9 . 9 9 9 9 9 E  +  9  9
  value :   1 . 2 3 4 5 0 E  -  0  7      ← +1.23450 × 10^-7
  value : - 9 . 9 9 9 9 9 E  +  9  9      ← the LOWEST-ALGEBRAIC extreme
- value :   0 . 0 0 0 0 0 E  +  0  0      ← zero (§2023:13.18.40.5 rule 8)
+ value :   0 . 0 0 0 0 0 E  +  0  0      ← zero (§2023:13.18.40.5 GR8)
 ```
 
 `DefaultInitializer` is unchanged — `new string(' ', Length)` (the numeric-edited initial state).
@@ -613,7 +613,7 @@ exponent digits          → digits, else INCOMPATIBLE
 return new CobolDec(negative ? -sig : sig, expValue - SigScale)
 ```
 
-`INCOMPATIBLE` ⇒ **EC-DATA-INCOMPATIBLE** (§2023:14.6.13.2 rule 4) and a deterministic result (the value assembled
+`INCOMPATIBLE` ⇒ **EC-DATA-INCOMPATIBLE** (§2023:14.6.13.2 GR4) and a deterministic result (the value assembled
 from whatever digits were readable, non-digits contributing zero — the same tolerant direction
 `CobolNum.Image.cs`'s decoder already takes for incompatible zoned/packed content). The design DOES check —
 today's fixed-point `CobolEdit.DeEdit` silently contributes zero for any non-digit and never raises the EC, which
@@ -647,7 +647,7 @@ The receiver store is the existing `CobolDec.ToUnscaled(receiverScale, mode)`, w
 | `VALIDATE` format validation | §2023:13.18.40.4 GR15's per-symbol checks, `E` "checked to contain the character 'E'" | the VALIDATE wave; this design supplies the per-symbol table |
 | `REDEFINES`, group image, file record, SORT key | `Length` character positions of a `string` leaf — unchanged (D-EF1) | unchanged |
 | `FUNCTION HIGHEST-ALGEBRAIC` / `LOWEST-ALGEBRAIC` | §10 | `IntrinsicBinder.BindAlgebraicFold` |
-| `FUNCTION SMALLEST-ALGEBRAIC` | **rejected** — §2023:15.83.3 r1 admits only category numeric ✔ OK; the existing arm already rejects numeric-edited | unchanged |
+| `FUNCTION SMALLEST-ALGEBRAIC` | **rejected** — §2023:15.83.3 AR1 admits only category numeric ✔ OK; the existing arm already rejects numeric-edited | unchanged |
 
 ---
 
@@ -694,9 +694,9 @@ Legal: §2023:13.18.8.3 SR1 admits any "elementary item described by its picture
 numeric-edited" ✔ OK, and SR22's `S`/`*` ban is vacuous here. §2023:13.18.8.4 GR1: "the content of the data item is set
 to all spaces when the item is a receiving operand and the value being stored is zero" ✔ OK.
 
-**This collides with §2023:13.18.40.5 rule 8 (zero ⇒ all-zero digits).** The design resolves it as **BLANK WHEN ZERO
+**This collides with §2023:13.18.40.5 GR8 (zero ⇒ all-zero digits).** The design resolves it as **BLANK WHEN ZERO
 wins** — spaces — on three grounds: (a) GR1 is unconditional and specific to the clause's presence; (b) the
-standard states exactly this precedence for the sibling case, §2023:13.18.40.5 rule 10, "A BLANK WHEN ZERO clause takes
+standard states exactly this precedence for the sibling case, §2023:13.18.40.5 GR10, "A BLANK WHEN ZERO clause takes
 precedence over locale editing"; (c) it matches what `CobolEdit.Format` already does for every fixed-point edited
 mask (`cs:64`). **⚠ Interpretive — see §15 Q2.**
 
@@ -726,7 +726,7 @@ Probe `pb66d03` proves the floating-point literal channel already works end to e
 
 ### 9.6 The 2023 `PICTURE … EDITING` phrase
 
-Banned for this form (§1.2 / §2023:13.18.40.3 SR12 a). `PictureAnalyzer.ValidateEditing` runs BEFORE the `E` scan
+Banned for this form (§1.2 / §2023:13.18.40.3 SR12a. `PictureAnalyzer.ValidateEditing` runs BEFORE the `E` scan
 today; the float analyzer rejects an `EDITING` phrase on a float-edited picture with `COBOL1645`'s
 character-1 leg before `ValidateEditing`'s SR10 ("character-1 shall appear at least once") can produce a
 confusing secondary error.
@@ -737,18 +737,18 @@ confusing secondary error.
 
 ### 10.1 What the rules say
 
-§2023:15.43.3 r1 / §2023:15.58.3 r1: "Argument-1 shall be a data item of category numeric or numeric-edited and shall not be
+§2023:15.43.3 AR1 / §2023:15.58.3 AR1: "Argument-1 shall be a data item of category numeric or numeric-edited and shall not be
 an integer function or numeric function." ✔ OK — a floating-point edited item **is** admitted.
 
-§2023:15.43.4 r1 (**RV-15.43.4-1**): "When argument-1 is a floating-point numeric-edited item, the data description
+§2023:15.43.4 RV1 (**RV-15.43.4-1**): "When argument-1 is a floating-point numeric-edited item, the data description
 entry with which argument-1 is described shall be such that, if argument-1 contained the positive value farthest
 from zero that is permitted according to that data description entry, an IN-ARITHMETIC-RANGE test of argument-1
 would return a true value." ✔ OK.
-§2023:15.58.4 r1 (**RV-15.58.4-1**): the same for a **signed** floating-point edited item and the negative extreme.
+§2023:15.58.4 RV1 (**RV-15.58.4-1**): the same for a **signed** floating-point edited item and the negative extreme.
 ✔ OK.
-§2023:15.43.4 r2 / §2023:15.58.4 r2 give the returned value: the greatest / lowest finite magnitude representable. ✔ OK.
+§2023:15.43.4 RV2 / §2023:15.58.4 RV2 give the returned value: the greatest / lowest finite magnitude representable. ✔ OK.
 
-The test they name is defined by §2023:8.8.4.4.4 GR3 l): "If IN-ARITHMETIC-RANGE Is specified, the condition is true if
+The test they name is defined by §2023:8.8.4.4.4 GR3l: "If IN-ARITHMETIC-RANGE Is specified, the condition is true if
 the numeric content of the data item referenced by identifier-1 is neither farther from zero nor closer to zero
 than is permitted for the form of an intermediate data item appropriate to the mode of arithmetic in effect."
 ✔ OK (`cite.py` prints an approximate path `3) d) 2.` — the printed label is `l)`).
@@ -770,12 +770,12 @@ For `FloatEditSpec(SigDigits d, SigScale f, SigSigned s, ExpDigits e)`, with `in
 
 ```
 HIGHEST-ALGEBRAIC = (10^d - 1) × 10^(-f) × 10^(+maxExp)            // all-nines significand, max exponent
-LOWEST-ALGEBRAIC  = -HIGHEST-ALGEBRAIC   when SigSigned            // §2023:15.58.4 r2
+LOWEST-ALGEBRAIC  = -HIGHEST-ALGEBRAIC   when SigSigned            // §2023:15.58.4 RV2
                   =  0                   when not SigSigned        // an unsigned mask cannot hold a negative
 ```
 
 (The unsigned case matches the standard's own fixed-point NOTE table, where `$**,**9.99` — no sign symbol —
-returns `0` for LOWEST-ALGEBRAIC. §2023:15.58.4 r1 is worded for a *signed* item precisely because the unsigned answer
+returns `0` for LOWEST-ALGEBRAIC. §2023:15.58.4 RV1 is worded for a *signed* item precisely because the unsigned answer
 is trivially zero.)
 
 The smallest nonzero magnitude, needed for the "closer to zero" half:
@@ -793,7 +793,7 @@ The smallest nonzero magnitude, needed for the "closer to zero" half:
 | **STANDARD-BINARY** | documented-unsupported (D3; the mode is obsolete per §2023:8.8.1.4.1's NOTE) — the existing `ArithmeticMode.StandardBinary` rejection covers it | — | — |
 
 **Rule (D-EF9):** at the function reference, if `HIGHEST-ALGEBRAIC(item) > farthest` or
-`minNonZero < closest`, emit **`COBOL1648`** naming §2023:15.43.4 r1 / §2023:15.58.4 r1, the mode in effect, and the
+`minNonZero < closest`, emit **`COBOL1648`** naming §2023:15.43.4 RV1 / §2023:15.58.4 RV1, the mode in effect, and the
 bound.
 
 **Both halves are live — worked out for `intDigits = 1`:**
@@ -832,8 +832,8 @@ covers what happens at `--std 2002`.
 | `--std` | Behaviour |
 |---|---|
 | **85** | `COBOL0900` — "a floating-point numeric-edited PICTURE (the symbol E) requires COBOL-2002 (targeting COBOL-85)". Unchanged mechanism: the `constructs/` row `pic-external-float-2002` with `introducedIn: 2002`, fired by `VersionConformancePass`'s `GateData` enumerator. **The `SkeletonGate` carrier is DELETED** — it exists only because `PicInfo.Recovery` erased the category; once the analyzer returns a real `PicCategory.NumericEdited` the enumerator keys on `Pic.IsFloatEdited`, exactly as the National/Boolean rows key on `Pic.Category`. (`PicInfo.SkeletonGate`'s doc-comment names external float as one of its two users; after this wave only `NationalEdited2002` remains, and the property's comment must say so.) |
-| **2002** | Fully live. §2023:15.43.4/§2023:15.58.4 r1 in the 2014 wording did not yet exist, so `COBOL1648` is issued citing **§2023:8.8.1.3 + Annex A.3** (the implementor-defined intermediate and the processor-dependent capability) rather than §2023:15.43.4 r1. The *test* is identical — the constraint is physical, not editorial: the compiler cannot return a value its intermediate cannot hold. |
-| **2014 / 2023** | Fully live; `COBOL1648` cites §2023:15.43.4 r1 / §2023:15.58.4 r1. |
+| **2002** | Fully live. §2023:15.43.4/§2023:15.58.4 RV1 in the 2014 wording did not yet exist, so `COBOL1648` is issued citing **§2023:8.8.1.3 + Annex A.3** (the implementor-defined intermediate and the processor-dependent capability) rather than §2023:15.43.4 r1. The *test* is identical — the constraint is physical, not editorial: the compiler cannot return a value its intermediate cannot hold. |
+| **2014 / 2023** | Fully live; `COBOL1648` cites §2023:15.43.4 RV1 / §2023:15.58.4 r1. |
 
 `constructs/` row changes: `status: pending → active`, `diagnosticCode`/`expectDiagnostic` unchanged
 (`COBOL0900`), `description` rewritten (drop "silent-misbinds"/"Phase 6"), `display` → "a floating-point
@@ -847,7 +847,7 @@ illegal `PIC +9V99E+99` to `PIC +9.99E+99`** (§2).
 
 ## 12. Diagnostics
 
-Next free code is **`COBOL1643`** (`scripts/session-probe.ps1`: "src-grep max COBOL1642 · catalog max
+Next free code is **`COBOL1643`** (`scripts/session_probe.py`: "src-grep max COBOL1642 · catalog max
 COBOL1641 · next free = COBOL1643").
 
 | Code | Condition | Citation in the message |
@@ -857,7 +857,7 @@ COBOL1641 · next free = COBOL1643").
 | `COBOL1645` | a symbol appears in the significand that may not precede `E`. **Separate legs**, each naming the symbol and its own rule: `V`/`P` (Table 10 row E; SR17/SR20 point exclusivity), `S` (Table 10 row E; SR18), `Z`/`*` (GR13 b "Neither floating insertion editing nor zero suppression with replacement shall be specified for the significand"), the currency symbol (GR13 b + Table 10 row E), `CR`/`DB` (Table 10 row E), an `EDITING` character-1 (SR12 a + §2023:13.18.40.6's `es`≡`cs` precedence) | §2023:13.18.40.6 Table 10 + the named rule |
 | `COBOL1646` | significand digit positions outside 1..36 | §2023:13.18.40.3 SR15 |
 | `COBOL1647` | a `VALUE` literal for a floating-point format that is a non-zero **fixed-point** numeric literal | §2023:13.18.63.3 SR6 |
-| `COBOL1648` | `HIGHEST-`/`LOWEST-ALGEBRAIC` argument-1's extreme value is outside the intermediate data item's range for the mode in effect | §2023:15.43.4 r1 / §2023:15.58.4 r1 (≥2014); §2023:8.8.1.3 + Annex A.3 (2002) |
+| `COBOL1648` | `HIGHEST-`/`LOWEST-ALGEBRAIC` argument-1's extreme value is outside the intermediate data item's range for the mode in effect | §2023:15.43.4 RV1 / §2023:15.58.4 RV1 (≥2014); §2023:8.8.1.3 + Annex A.3 (2002) |
 | existing `COBOL0900` | below COBOL-2002 | `constructs/` row |
 | existing SIGN validation | a `SIGN` clause on the entry | §2023:13.18.52.3 SR1 |
 
@@ -895,7 +895,7 @@ character-position count is asserted, not eyeballed.
 | `-123.45` | `-9.9(5)E+99` | `"-1.23450E+02"` | Table 8 |
 | `-123.45` | `+9.9(5)E+99` | `"-1.23450E+02"` | Table 8 |
 | `+123.45` | `+9.9(5)E+99` | `"+1.23450E+02"` | Table 8 |
-| `0` | `-9.9(5)E+99` | `" 0.00000E+00"` | §2023:13.18.40.5 rule 8 |
+| `0` | `-9.9(5)E+99` | `" 0.00000E+00"` | §2023:13.18.40.5 GR8 |
 | `0` | `+9.9(5)E+99` | `"+0.00000E+00"` | rule 8 ("the sign … shall be positive") |
 | `+0.000123` | `-9.9(5)E+99` | `" 1.23000E-04"` | GR1 + Table 8 on the exponent sign |
 | `+123.45` | `-99.9(4)E+99` | `" 12.3450E+01"` | GR1 normalizes to the MASK's integer digit count |
@@ -917,9 +917,9 @@ zeroed). Plus the `ON SIZE ERROR`-absent form asserting EC-SIZE-TRUNCATION under
 ### 13.5 De-edit
 
 Round-trip: `MOVE x TO F-ED` then `MOVE F-ED TO PIC S9(18)V9(9)` for each §13.3 row, asserting the recovered
-value. Plus: a huge exponent de-edited into a small receiver (high-order truncation per §2023:14.6.8.2 r4);
+value. Plus: a huge exponent de-edited into a small receiver (high-order truncation per §2023:14.6.8.2 GR4);
 a hand-injected malformed image via `REDEFINES`/alphanumeric MOVE (`"1.2345XE+02"`, `"1.23450F+02"`) asserting
-EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 rule 4) and the deterministic value.
+EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR4) and the deterministic value.
 
 ### 13.6 The two owned inventory rows
 
@@ -930,7 +930,7 @@ EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 rule 4) and the deterministic value.
 `ARITHMETIC IS STANDARD-DECIMAL` (the mode-parameterised half of D-EF9 — the probe that flips the axis the
 subject holds fixed, `feedback_probe_the_shape_the_subject_hides`);
 `FUNCTION HIGHEST-ALGEBRAIC (PIC 9.9E+9999)` → `COBOL1648` under BOTH modes (both halves of the range test).
-`FUNCTION SMALLEST-ALGEBRAIC` of a float-edited item → the existing §2023:15.83.3 r1 rejection (a NEGATIVE test that
+`FUNCTION SMALLEST-ALGEBRAIC` of a float-edited item → the existing §2023:15.83.3 AR1 rejection (a NEGATIVE test that
 must keep failing).
 
 ### 13.7 Category / class goldens
@@ -1015,13 +1015,13 @@ friendlier but rejects/flags source the standard permits.
 **Q4 — INTERPRETIVE, recommendation given. Is `PIC 999E+99` (a significand with no `.`) legal?** GR13 b requires
 the significand to be "a valid character-string for either a numeric item or a numeric-edited item for a
 fixed-point result"; `999` is a valid numeric character-string, Table 10 row `E` admits `9` before `E`, and
-nothing requires a decimal point (unlike a floating-point *literal*, where §2023:8.3.3.3.3 r2 explicitly says the
+nothing requires a decimal point (unlike a floating-point *literal*, where §2023:8.3.3.3.3 SR2 explicitly says the
 significand "shall include a decimal point"). Recommendation: **legal**, `SigScale = 0`. The asymmetry with the
 literal rule is deliberate in the standard and this design follows it. Flagged because it is the kind of
 asymmetry a reader will assume is a mistake.
 
 **Q5 — SCOPE, needs a `kb/Work` note, not a decision here. The fixed-point `CobolEdit.DeEdit` never raises
-EC-DATA-INCOMPATIBLE.** §2023:14.6.13.2 rule 4 applies to every numeric-edited sender, and the current implementation
+EC-DATA-INCOMPATIBLE.** §2023:14.6.13.2 GR4 applies to every numeric-edited sender, and the current implementation
 silently contributes zero for any non-digit (`CobolEdit.cs:284`). §7 adds the check on the float path only.
 Fixing the fixed-point twin is a separate, larger change (it touches every existing edited golden) and belongs in
 its own note — recording it here so it is not lost, per CLAUDE.md rule 8's "a newly found defect becomes a note
@@ -1064,40 +1064,40 @@ produced this draft. `OK` = the quoted text was found inside that clause's own r
 | §2023:13.18.40.3 SR4 | "The maximum number of characters allowed in character-string-1 is 63" | OK |
 | §2023:13.18.40.3 SR2 | "The allowable combinations of symbols for a PICTURE clause are specified in 13.18.40.6, Precedence rules" | OK |
 | §2023:13.18.40.3 SR7 | "If the symbol ',' or the symbol '.' is the last symbol of character-string-1…" | OK |
-| §2023:13.18.40.5 rule 2 (Table 7) | "Simple insertion, special insertion, and fixed insertion for the significand part" | OK |
-| §2023:13.18.40.5 rule 5 | "Fixed insertion editing results in the insertion character(s) occupying the same character position(s)…" | OK |
-| §2023:13.18.40.5 rule 8 | "If the value to be edited into a floating-point edited item is zero, then after editing all digit positions…" | OK |
+| §2023:13.18.40.5 GR2 (Table 7) | "Simple insertion, special insertion, and fixed insertion for the significand part" | OK |
+| §2023:13.18.40.5 GR5 | "Fixed insertion editing results in the insertion character(s) occupying the same character position(s)…" | OK |
+| §2023:13.18.40.5 GR8 | "If the value to be edited into a floating-point edited item is zero, then after editing all digit positions…" | OK |
 | §2023:13.18.40.6 | "character-string-1 for a numeric-edited item for a floating-point edited result is considered as two separate strings" | OK |
 | §2023:13.18.40.6 | "The symbol '+' that appears in a column and in a row by itself, represents its use in the exponent part…" | OK |
-| §2023:14.6.8.2 r1 | "If the sending operand is an intermediate data item or a data item described with a standard floating-point usage…" | OK |
+| §2023:14.6.8.2 GR1 | "If the sending operand is an intermediate data item or a data item described with a standard floating-point usage…" | OK |
 | §2023:14.6.8.3 | "A floating-point numeric data item is a data item described with the FLOAT-SHORT usage…" | OK |
-| §2023:14.6.8.4 r1 | "If the algebraic value of the sending operand is not zero, the exponent and significand of the value are adjusted…" | OK |
-| §2023:14.6.8.4 r2 | "Alignment and zero fill or truncation take place as described in the general rules and editing rules in 13.18.40" | OK |
+| §2023:14.6.8.4 GR1 | "If the algebraic value of the sending operand is not zero, the exponent and significand of the value are adjusted…" | OK |
+| §2023:14.6.8.4 GR2 | "Alignment and zero fill or truncation take place as described in the general rules and editing rules in 13.18.40" | OK |
 | §2023:14.9.25.4 GR5 | "De-editing takes place only when the sending operand is a numeric-edited data item…" | OK |
 | §2023:14.9.25.4 GR6 4 | "If the receiving data item is described with a standard floating-point usage or is a floating-point numeric-edited item" | OK |
 | §2023:14.9.25.4 GR6 4a | "…farther from zero than is permitted…the EC-DATA-OVERFLOW exception condition is set to exist" | OK |
 | §2023:14.9.25.4 GR6 4b | "…nearer to zero than is permitted…the numeric value is treated as zero" | OK |
-| §2023:14.6.13.2 r4 | "When a numeric-edited data item is the sending operand of a de-editing MOVE statement…" | OK |
+| §2023:14.6.13.2 GR4 | "When a numeric-edited data item is the sending operand of a de-editing MOVE statement…" | OK |
 | §2023:14.7.5 case 3 | "if, after radix point alignment…further from zero than permitted for the associated resultant data item" | OK |
 | §2023:14.7.5 case 4 | "if the nonzero result…is nearer to zero than permitted for the associated resultant data item" | OK |
 | §2023:14.9.2.3 SR4 | "Identifier-3 shall reference a numeric data item or a numeric-edited data item" | OK |
 | §2023:14.9.20.4 GR6 c | Table row "Numeric-edited | Figurative constant ZEROES" | OK |
-| §2023:15.43.3 r1 | "Argument-1 shall be a data item of category numeric or numeric-edited and shall not be an integer function…" | OK |
-| §2023:15.43.4 r1 | "When argument-1 is a floating-point numeric-edited item, the data description entry…shall be such that" | OK |
-| §2023:15.43.4 r2 | "The value returned is equal to the positive algebraic value of greatest finite magnitude…" | OK |
-| §2023:15.58.4 r1 | "When argument-1 is a signed floating-point numeric-edited item, the data description entry…shall be such that" | OK |
-| §2023:15.58.4 r2 | "The value returned is equal to the lowest finite algebraic value that may be represented in argument-1" | OK |
-| §2023:15.83.3 r1 | "Argument-1 shall be a data item of category numeric" | OK |
+| §2023:15.43.3 AR1 | "Argument-1 shall be a data item of category numeric or numeric-edited and shall not be an integer function…" | OK |
+| §2023:15.43.4 RV1 | "When argument-1 is a floating-point numeric-edited item, the data description entry…shall be such that" | OK |
+| §2023:15.43.4 RV2 | "The value returned is equal to the positive algebraic value of greatest finite magnitude…" | OK |
+| §2023:15.58.4 RV1 | "When argument-1 is a signed floating-point numeric-edited item, the data description entry…shall be such that" | OK |
+| §2023:15.58.4 RV2 | "The value returned is equal to the lowest finite algebraic value that may be represented in argument-1" | OK |
+| §2023:15.83.3 AR1 | "Argument-1 shall be a data item of category numeric" | OK |
 | §2023:8.8.4.4.4 GR3 l | "If IN-ARITHMETIC-RANGE Is specified, the condition is true if the numeric content…" | OK (path printed approximate) |
 | §2023:8.8.4.4.3 SR6 | "If FARTHEST-FROM-ZERO, IN-ARITHMETIC-RANGE, or NEAREST-TO-ZERO is specified, identifier-1 shall reference a data item whose category is numeric" | OK |
 | §2023:8.8.4.2.3 SR2 | "All identifiers shall be of class alphabetic, alphanumeric, index, national, or numeric…" | OK |
 | §2023:8.8.4.2.4 | "For operands whose class is numeric, a comparison is made with respect to the algebraic value…" | OK |
-| §2023:8.5.2.13 r1 | "A data item described as numeric-edited by its PICTURE character-string" | OK |
+| §2023:8.5.2.13 GR1 | "A data item described as numeric-edited by its PICTURE character-string" | OK |
 | §2023:8.5.2.1 | "The category of an elementary data item depends upon its description" (Table 2) | OK |
 | §2023:8.8.1.3 | "Native arithmetic is an implementor-defined method of evaluating an arithmetic expression" | OK |
 | §2023:8.8.1.5.2 | "with a maximum precision of 34 decimal digits" / "the smallest positive nonzero value is 1.0E-6176" | OK |
-| §2023:8.3.3.3.3 r1 | "A floating-point numeric literal is formed from two fixed-point numeric literals separated by the letter 'E'…" | OK |
-| §2023:8.3.3.3.3 r3 | "The literal to the right of the 'E' represents the exponent…a maximum of four digits and no decimal point" | OK |
+| §2023:8.3.3.3.3 SR1 | "A floating-point numeric literal is formed from two fixed-point numeric literals separated by the letter 'E'…" | OK |
+| §2023:8.3.3.3.3 SR3 | "The literal to the right of the 'E' represents the exponent…a maximum of four digits and no decimal point" | OK |
 | §2023:13.18.63.3 SR6 | "Literals for fixed-point formats shall be specified as fixed-point, while literals for floating-point formats…" | OK |
 | §2023:13.18.63.3 SR11 | "Editing characters in a picture character-string for a numeric-edited data item are used in editing of the initial value…" | OK |
 | §2023:13.18.52.3 SR1 | "The SIGN clause may be specified only for" | OK |

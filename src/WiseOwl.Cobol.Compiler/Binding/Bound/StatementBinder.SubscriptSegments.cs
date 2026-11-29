@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
 /// D18 — a FUNCTION-IDENTIFIER in a SUBSCRIPT or REFERENCE-MODIFIER position (fix-queue PB17).
@@ -46,20 +46,20 @@ public sealed partial class StatementBinder
     /// <summary>The description of the temporary that holds a materialized segment's ORDINAL POSITION — an
     /// integer, because the integrality rule has already been asked by the time anything is stored in it.
     /// <para>⛔ <b>WHY THE TEST RUNS BEFORE THE STORE, NOT AT THE POSITION READ</b> (kb/Work PB1890). GR1b says a
-    /// subscript whose expression "does not result in an integer" SETS EC-BOUND-SUBSCRIPT, and §2023:8.4.3.3.4 rule 5)c)
+    /// subscript whose expression "does not result in an integer" SETS EC-BOUND-SUBSCRIPT, and §2023:8.4.3.3.4 GR5)c)
     /// says the same for a ref-mod position. This temp used to be the §2023:15.4 function-value item (21 integer + 9
     /// fraction digits, TRUNCATION) with the test left to the position read, so a value whose fraction lay past the
     /// 9th digit was an integer by the time it was asked: <c>T(IX + 0.0000000001)</c> and <c>T(F)</c> with
     /// <c>F COMP-2 2.0000000001</c> selected occurrence 2 with checking on. No fixed fraction width is exact for an
     /// arbitrary native intermediate, an SDIDI or a binary64, so <see cref="BoundPositionValue"/> asks the question
     /// of the value on its own carrier (docs/CONFORMANCE.md DOC-A.1-124) and stores only the answer.</para>
-    /// <para>38 digits, signed (kb/Work PB2695): the intake (<c>CobolTable.OccValue*</c> /
-    /// <c>CobolString.RefModValue*</c>) stores the position's EXACT integer, saturating by sign at this item's own
+    /// <para>38 digits, signed (kb/Work PB2695): the intake (<c>CobolPosition&lt;use&gt;.Value*</c> /
+    /// <c>CobolPosition&lt;use&gt;.Value*</c>) stores the position's EXACT integer, saturating by sign at this item's own
     /// capacity (10^38 − 1) — an out-of-range position must stay out of range, never wrap back into 1..n, so a
     /// saturated value is stored as the capacity and never truncated modulo it. It was 19 digits holding the
     /// <c>long</c>-saturated position, which made the subscript read name 9223372036854775807 in EC-BOUND-SUBSCRIPT's
     /// detail for <c>EL(A + 5)</c> with <c>A PIC 9(21)</c> holding 10^20: the narrowing to <c>long</c> now happens only
-    /// at the subscript read (<c>CobolTable.Occ</c>, which carries the exact value to the diagnostic). The item takes
+    /// at the subscript read (<c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c>, which carries the exact value to the diagnostic). The item takes
     /// the <c>Int128</c> wide tier (<c>PicInfo.IsWide</c>, &gt;18 digits), which the position
     /// read accepts (<see cref="SubscriptBinder.NumericPositionCarriers"/>). The temp is synthetic and never enters
     /// <c>DataBinder.ConformanceForest</c>, so the edition digit-capacity gates do not apply to it.</para></summary>
@@ -68,9 +68,10 @@ public sealed partial class StatementBinder
 
     /// <summary>Materialize one position the resolver's direct walk cannot read — a function-bearing subscript or
     /// ref-mod bound, a division, an exponentiation, a decimal literal (the D18 route; the
-    /// <c>SubscriptBinder.MaterializeSegment</c> hook), given the position's own <c>arithmeticExpression</c> parse
+    /// statement site's <see cref="IStatementSite.MaterializeSegment"/>), given the position's own <c>arithmeticExpression</c> parse
     /// node (kb/Work PB2151: the node is bound where the grammar parsed it). Returns the §2023:15.4 temporary the value
-    /// lands in, or <see langword="null"/> to leave the caller's loud posture untouched. A position that is not an
+    /// lands in, or none to leave the caller's loud posture untouched (marked <see cref="SegmentValue.Unbuilt"/> when an
+    /// operand of the position is a deferred shape). A position that is not an
     /// arithmetic expression never arrives: the resolver refuses it by name (COBOL2363, kb/Work PB1030).
     ///
     /// <para><b>Ordering is why this binds HERE and not at the drain.</b> A nested segment
@@ -83,10 +84,10 @@ public sealed partial class StatementBinder
     /// numeric renderer and the ONE arithmetic store path, but the integrality question is asked of the value on
     /// its own carrier BEFORE the store, which a <c>BoundCompute</c> into a fixed-scale temp could not do (kb/Work
     /// PB1890). The temp is the saturated integer position, so a size error at the store is unreachable.</para></summary>
-    private DataItem? BindPositionTemporary(Frontend.Generated.CobolParserCore.ArithmeticExpressionContext expr,
+    private SegmentValue BindPositionTemporary(Frontend.Parsing.CobolParserCore.ArithmeticExpressionContext expr,
         SegmentPosition position, int line)
     {
-        // ⛔ THE POSITION DECIDES THE CONTEXT (kb/Work PB170/PB172). ISO §2023:13.18.38.3 r7 lists five contexts in
+        // ⛔ THE POSITION DECIDES THE CONTEXT (kb/Work PB170/PB172). ISO §2023:13.18.38.3 SR7 lists five contexts in
         // which an index-name may be referenced — "as a subscript; in the VARYING phrase of a PERFORM statement;
         // in the VARYING phrase of a SEARCH statement; in the SET statement; as an operand in a relation
         // condition" — and a REFERENCE-MODIFICATION position is not among them. This site hard-coded
@@ -100,9 +101,8 @@ public sealed partial class StatementBinder
         if (value is BoundExprError err)
         {
             // Refused: the expression binder reported it. Unbuilt: an operand of the segment is a deferred shape, so
-            // the REFERENCE is deferred too, not refused (kb/Work PB1030) — the resolver reads that from here.
-            if (err.IsUnbuilt) refs.NoteSegmentDeferred();
-            return null;
+            // the REFERENCE is deferred too, not refused (kb/Work PB1030) — the answer tells the resolver so.
+            return new SegmentValue(null, Unbuilt: err.IsUnbuilt);
         }
 
         // The MODEL is a description carrier only: Temps.Create clones its Pic (and, for a group, its
@@ -110,10 +110,10 @@ public sealed partial class StatementBinder
         var model = new DataItem { Level = 1, CobolName = "__SUBEXPR-MODEL", ClrName = "__subexprModel",
                                   Pic = SegmentTempPic };
         var temp = data.Temps.Create(model, "__SUBEXPR-", "__subexpr", $"L{line}");
-        if (Ctx.Refs.Places.ResolveItem(temp) is not { } place) return null;
+        if (Ctx.Refs.Places.ResolveItem(temp) is not { } place) return default;
 
         data.Procedure.PendingPreOps.Add(new BoundPositionValue(value, place, RefMod: position == SegmentPosition.RefMod));
-        return temp;
+        return new SegmentValue(temp, Unbuilt: false);
     }
 
     /// <summary>⛔ THE OCCURS DEPENDING ON OBJECTS AN OPERAND'S IDENTIFICATION READS, PINNED AT ITS IDENTIFICATION (ISO
@@ -124,7 +124,7 @@ public sealed partial class StatementBinder
     /// <paramref name="preOpMark"/>, and the place returned reads the temps (<see cref="OdoDependence.Rebind"/>, the one
     /// walk over every place kind). A DEPENDING ON place the walk meets twice is copied once. The copy is a plain MOVE, so the value it pins is exactly the one the operand site would
     /// have read at <paramref name="preOpMark"/>.
-    /// <para>Two callers: the <c>ReferenceResolver.FreezeOdoExtent</c> hook, when a reference modifier's position
+    /// <para>Two callers: the statement site's <see cref="IStatementSite.FreezeOdoExtent"/>, when a reference modifier's position
     /// registered pre-ops (a function activation that may change the object runs after the length, steps 6 then 7), and
     /// <see cref="FreezeOdoExtentForStatement"/>.</para></summary>
     private Place FreezeOdoExtentBeforeRefMod(Place place, int preOpMark, int line)

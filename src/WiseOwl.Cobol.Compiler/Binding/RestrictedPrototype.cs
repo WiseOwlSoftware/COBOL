@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>The prototype a restricted program- or function-pointer's <c>TO prototype-name-1</c> phrase resolves to
-/// through its unit's prototype tables (<c>BinderDriver.ProgramPrototypesOf</c> / <c>UserFunctionsOf</c>, ISO §2023:8.4.6.8 /
+/// through its unit's prototype tables (<c>SymbolTable.ResolveProgramPrototypes</c> / <c>SymbolTable.ResolveFunctionPrototypes</c>, ISO §2023:8.4.6.8 /
 /// §2023:8.4.6.6 and §2023:12.3.8.4 GR10 / GR11): its namespace, its externalized name, and its signature — the external repository
 /// entry's when GR10 c) / GR11 c) take the details from there (DESIGN-external-repository §8.2). Attached to the pointer as
 /// <see cref="DataItem.RestrictedPrototype"/> (kb/Work PB2495), it gives the pointer its two restrictions: the TO phrase's

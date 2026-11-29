@@ -46,8 +46,9 @@ from typing import Any, NamedTuple
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import lineage  # noqa: E402  (an older edition's change record and its state)
+import code_read_store  # noqa: E402  (the code reads' counts, summary's line of them: kb/Work PB5759)
 from inventory_schema import (HELD, NEWEST, REGISTER_EXTRACT_REL, REPO, SCHEMA_REL, WORKING_TREE, Edition,  # noqa: E402
-                              NotReadAhead, Schema, Tree, edition, edition_key_errors, load_schema, read_view_ahead,
+                              NotReadAhead, Schema, Tree, edition, edition_key_errors, load_schema, raw_schema, read_view_ahead,
                               refuter_files)
 from inventory_store import STORE_KEYS, inventory_dir, read_store, store_at  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
@@ -231,7 +232,7 @@ def check() -> int:
     question, `edition_gates.check`: this module is in the conformance-suite generator's import closure, and the
     reconciliation ledgers' reader is not.)"""
     schema = load_schema()
-    findings: list[str] = edition_key_errors(WORKING_TREE.json(SCHEMA_REL))
+    findings: list[str] = edition_key_errors(raw_schema())
     for year in sorted(HELD, reverse=True):
         ed = schema.edition(year)
         v = view(year, schema)
@@ -301,19 +302,32 @@ def edition_views(schema: Schema | None = None) -> dict[int, list[Row]]:
     return {year: inventory(year, schema) for year in sorted(HELD, reverse=True)}
 
 
-def lower_bound(ed: Edition, tree: Tree = WORKING_TREE) -> str:
-    """The note every printed rule count of `ed` carries while its count is a lower bound (kb/Work PB5256, branch review
-    R1-5): the clauses its content-keyed manifest holds pending and the rule-shaped headings no kind types
-    (`Edition.outside`), whose rules are not counted yet; "" when the count is the whole denominator."""
+def pending(ed: Edition, tree: Tree = WORKING_TREE) -> dict[str, int]:
+    """What keeps `ed`'s rule count a LOWER BOUND (kb/Work PB5256, branch review R1-5), each by its count, all in
+    `Edition.outside`, whose rules are not counted yet: the clauses its content-keyed manifest holds pending, the
+    rule-shaped headings no kind types and the units of unnumbered text awaiting a disposition (kb/Work PB5449,
+    `pending-units`, a count); {} when the count is the whole denominator. THE one reading of the bound: `lower_bound`
+    prints it and `edition_status.inventory_part` counts it (kb/Work PB5994 review R1-1)."""
     out = ed.outside(tree)
-    parts = [f"{len(v)} {what}" for v, what in ((out.get("pending-clauses", []), "clauses pending adjudication"),
-                                                (out.get("untyped-headings", []), "rule-shaped headings untyped")) if v]
+    counts = {what: len(v) for v, what in ((out.get("pending-clauses", []), "clauses pending adjudication"),
+                                           (out.get("untyped-headings", []), "rule-shaped headings untyped")) if v}
+    if units := out.get("pending-units", 0):
+        counts["units of unnumbered text pending"] = units
+    return counts
+
+
+def lower_bound(ed: Edition, tree: Tree = WORKING_TREE) -> str:
+    """The note every printed rule count of `ed` carries while its count is a lower bound (`pending`); "" when the count
+    is the whole denominator."""
+    parts = [f"{n} {what}" for what, n in pending(ed, tree).items()]
     return f" (a lower bound: {', '.join(parts)})" if parts else ""
 
 
 def summary() -> list[str]:
     """The session probe's lines: each held edition's rules and GAP count side by side (the burn-down metric), then each
-    edition's adjudicated verdicts, and the CONFORMS rows a spec-derived test would close."""
+    edition's adjudicated verdicts, the CONFORMS rows a spec-derived test would close, and, for an older edition with a
+    store of code reads, its reads by outcome and the KEPT rows still owed one (`code_read_store.view_line`, kb/Work
+    PB5759: a line of its own, which the session probe prints as it prints every line; it changes no row's state)."""
     schema = load_schema()
     views = edition_views(schema)
     lines = ["invent : " + " | ".join(f"{year} {len(rows)} rules{lower_bound(schema.edition(year))} · "
@@ -328,6 +342,8 @@ def summary() -> list[str]:
         # *_MatchesLegacy differential, which resolves on disk, and still be open (only a SPEC-DERIVED test closes one).
         if need := sum(1 for r in adjudicated if r["verdict"] == "CONFORMS" and r["state"] == "GAP"):
             lines.append(f"       {year}: {need} CONFORMS still test-needed (each is one spec-derived golden from OK)")
+        if reads := code_read_store.view_line(schema.edition(year), schema, rows, views.get(schema.edition(year).next_held, [])):
+            lines.append(reads)
     return lines
 
 
@@ -506,7 +522,7 @@ def self_test() -> int:
     ok(any("docs/conformance/" in p.replace("\\", "/") for p in planted),   # the statement's sources (kb/Work PB5430)
        f"the probe sees a state input that reads the Markdown register (planted; opened {planted[:3]})")
     # Branch review R2-1: a tree main never held (a WIP checkpoint whose schema predates `editions.of`) is refused by name.
-    old_raw = json.loads(WORKING_TREE.text(SCHEMA_REL))
+    old_raw = raw_schema()
     old_raw["editions"]["values"] = [e["spelling"] for e in old_raw["editions"].pop("of")]
     repo.commit("a WIP checkpoint", {SCHEMA_REL: json.dumps(old_raw)})
     wip = repo.git("rev-parse", "HEAD").strip()

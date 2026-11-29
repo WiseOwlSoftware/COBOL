@@ -1,0 +1,149 @@
+{
+ "rule-id": "1985-SR-VII.3.7.3-1",
+ "rule-digest": "9fc11e8c6078",
+ "read": {
+  "pin": "3fd4a31c0d578fb436193f57d03b4df4b8ff0553",
+  "slice": "1985-228",
+  "sources": {
+   "reader": "1c0c5ae5a3b12639b78648b2fbf0646f57542f822ed1e3cd386b0ead35bbfe42",
+   "refuter": "2b214cd0b6ad6c66137a5ccb571ef3c1821ba5b3c099d9b430284fe38f77c1d4"
+  },
+  "imported": {
+   "reader": "71c865494f1ceae1de04413e77f62bb6eee4f8332555c6774334f4d2658f81dd",
+   "refuter": "bb31c045e38c1a3a5a853a940b82ad5d9857fd44a19e7ff4fbabdccb3225feb8"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VII.3.7.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 each LINAGE data-name (page body, FOOTING, TOP, BOTTOM) must resolve to an elementary, numeric, unsigned, integer data item (no fraction digits, not an index item, not edited, not a group), possibly qualified, and anything else must be refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#LinageOperandShapeFault; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsIntegerDescription; src/WiseOwl.Cobol.Compiler/Binding/LinageClauseRules.cs#Operand; src/WiseOwl.Cobol.Compiler/Binding/Rule1985.cs#CitationAt",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveLinage",
+    "switches": "Edition.DialectLevel < 2002 chooses the 1985 OCCURS message citing §1985:IV.4.3.8.2.3 SR4 instead of §2023:13.18.34.3 SR1; same refusal",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Rule1985.cs#CitationAt",
+    "switches": "DialectLevel < 2002 cites §1985:VII.3.7.3 SR1 instead of §2023:13.18.34.3 SR2; predicate identical",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportItemOperandRefused",
+    "switches": "below 2002 a sum counter can be the operand (judged by the shape screen)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep DialectLevel|Edition\\. in ResolveLinage and LinageOperandShapeFault; the shape predicate has no edition switch.",
+  "behaviour-differs-by-edition": "no: the same predicate refuses the same operands; only the citation and OCCURS wording differ.",
+  "witnesses-cover": "part: pb524_linage_operand_shapes (legal DISPLAY/COMP) and pb5801 level 66; not exercised at 85 by them: signed, fractional, P-scaled, alphanumeric, group, index, edited, condition-name, OCCURS, subscripted operands.",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln01.cob",
+    "printed": "COBOL2025 'D1' is a signed numeric data item, not an unsigned one (ANSI §1985:VII.3.7.3 SR1)",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln02.cob",
+    "printed": "COBOL2025 FOOTING 'D2' (PIC 9V9) ... not an integer data item",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln03.cob",
+    "printed": "COBOL2025 TOP 'D3' is a category-alphanumeric item, not a numeric data item",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln04.cob",
+    "printed": "COBOL2025 BOTTOM 'D4' is a group item, not an elementary item",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln05.cob",
+    "printed": "COBOL2025 'D5' is an index data item (class index), not a numeric data item",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln06.cob",
+    "printed": "compiles; WRITE prints NOEOP (PIC 9P VALUE 10)",
+    "expected": "legal: trailing P has no positions right of the decimal point (integer)"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln07.cob",
+    "printed": "COBOL2025 'D7' (PIC P9) ... not an integer data item",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln08.cob",
+    "printed": "COBOL1639 'D8' is declared as a condition-name",
+    "expected": "refused"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln09.cob",
+    "printed": "COBOL2025 'D9' is subject to an OCCURS clause ... must be subscripted (ANSI §1985:IV.4.3.8.2.3 SR4)",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln10.cob",
+    "printed": "COBOL2025 'D10' is a category-numeric-edited item",
+    "expected": "refused"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln11.cob",
+    "printed": "compiles; page 3 (COMP), footing 2, TOP 0, BOTTOM 0 (COMP): first WRITE prints EOP",
+    "expected": "legal; LINAGE-COUNTER 2 >= footing 2 gives end-of-page"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln12.cob",
+    "printed": "COBOL2024 LINAGE clause operand 'D9 (1)' is written with a subscript",
+    "expected": "refused: data-name, not identifier"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-228/src/ln13.cob",
+    "printed": "compiles, NOEOP (D15 OF G15 qualified)",
+    "expected": "legal (SR2 qualification)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.3.7.3 SR1",
+    "check": "python scripts/spec/cite.py --check \"§1985:VII.3.7.3 SR1\" \"must reference elementary unsigned numeric integer data items\" -> OK §1985:VII.3.7.3 SR1"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.2.3 SR4",
+    "check": "python scripts/spec/cite.py --check \"§1985:IV.4.3.8.2.3 SR4\" \"Each table element reference must be subscripted\" -> OK §1985:IV.4.3.8.2.3 SR4"
+   }
+  ],
+  "notes": "LinageOperandShapeFault asks elementary, numeric, not index, integer (PicInfo.IsIntegerDescription, scale <= 0) and unsigned, in that order; every refusal probe was refused with the 1985 citation and the legal forms (DISPLAY, COMP, 9P, qualified, level 66 witness) compile and run with the right end-of-page result.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VII.3.7.3-1",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Probes at --std 85: lnbwz2 (PIC 99 BLANK WHEN ZERO, no VALUE) COBOL2025 'category-numeric-edited item, not a numeric data item' (cite.py --check \"§1985:VI.5.4.4 GR2\" \"the category of the item is considered to be numeric edited\" -> OK); lnftbwz (FOOTING operand BWZ) COBOL2025; ln66thru (66 RENAMES A1 THRU A2 of PIC 9 items, a group) COBOL2025; lnsum (a Report Section sum counter PIC 999, the 85-only operand arm) COBOL2025 'signed numeric data item', correct since the sum counter is 'a compiler-generated numeric data item with an operational sign' (cite.py --check \"§1985:XIII.3.19.4 GR1\" ... -> OK); lnsignsep (PIC 99) and lnfd (operand in the File Section, which SR1 does not bar) compile and run. cite.py --check \"§1985:VII.3.7.3 SR1\" \"must reference elementary unsigned numeric integer data items\" -> OK. No admitted form refused, no refused form admitted.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

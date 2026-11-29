@@ -44,7 +44,7 @@ The unifying invariant across all four: **typed-native only** — values travel 
 | `CobolEdit` (static) | Numeric-edited formatting + de-edit + alphanumeric-edited; comma-mode canonicalization; MaskScale/MaskCapacity folds | 404 | **Dense but cohesive.** The largest single-purpose value file; two-pass R-to-L / L-to-R algorithm. **Invoked at compile time** for constant VALUE folding (reuse). Watch: `MaskScale`/`MaskCapacity`/`FractionDigits` each re-scan the mask (internal repetition). |
 | `CobolRounding` (enum) | The 8 ISO ROUNDED modes | 34 | **Fine** — but its numeric values are pinned to legacy `PicRuntime.Round*` int constants "while both pipelines coexist." That coupling note is now **obsolete** (no byte pipeline). |
 | `CobolSizeError` (Exception) | Evaluation-time size-error carrier w/ EC-name | 20 | Clean, minimal. |
-| `CobolInspect` (static) | INSPECT one-shared-cycle engine (TALLY/REPLACE/CONVERT, BACKWARD) | 307 | **Strong.** Heavily spec-cited (§2023:14.9.22 GR8–GR23); the shared-cycle model is correct and subtle. Parallel-array API (kinds/patterns/befores/afters) is verbose but deliberate. |
+| `CobolInspect` (static) | INSPECT one-shared-cycle engine (TALLY/REPLACE/CONVERT, BACKWARD) | 307 | **Strong.** Heavily spec-cited (§2023:14.9.22.4 GR8–GR23); the shared-cycle model is correct and subtle. Parallel-array API (kinds/patterns/befores/afters) is verbose but deliberate. |
 | `CobolStringOps` (static) | STRING/UNSTRING kernels | 128 | **Clean**, per-operand/per-receiver granularity, spec-cited; the `< 1` pointer guard the legacy engine lacked is a genuine fix. |
 | `CobolString` (static) | Char-position store/compare/ref-mod/splice, PROGRAM COLLATING compare | 114 | **Clean, central.** One substrate for alphanumeric/national/boolean via a `pad` char + optional `weights[]`. |
 | `CobolBool` (static) | B-AND/OR/XOR/NOT, equality, ALL-figurative combine, resize | 114 | Clean; well-cited (§2023:8.8.2 rules 9/10). |
@@ -97,7 +97,7 @@ compile/runtime split is clean and, in the edited path, exemplary reuse:
   (`NumericRenderer.cs:80`). ONE editing implementation serves both a runtime MOVE and a compile-time constant — the
   singular pattern working as intended.
 - The runtime overload triplets (`CobolNum.StoreDisplay`/`FormatDisplay` × {long, Int128, string};
-  `CobolTable.Occ` × {long, string}) are a **deliberate storage-form bridge**, not duplication — they let the binder
+  `CobolPosition<PositionUse.Subscript>.Read` × {long, string}) are a **deliberate storage-form bridge**, not duplication — they let the binder
   emit one expression whose field storage form (`StoreAsImage`) is decided later, reconciled by C# overload
   resolution. `DESIGN-data-model.md §2.1` already owns this (StorageForm makes it non-load-bearing).
 
@@ -151,7 +151,7 @@ for consolidation but **omits these three numeric parsers** (see gap check §8).
   `ImageProfileOf` (`FieldEmitter.cs:271`) further does a `with { SignKind = … }` override for binary/packed image
   form. A field-rename on `NumProfile` breaks silently at generated-compile time today — `DESIGN-data-model.md §2.7`
   already flags routing this through the façade.
-- **`CobolNum` is the hub**: `CobolEdit.Rescale`, `CobolFloat.ToScaled`→Store, `CobolDec`→Store overload, `CobolTable.Occ`
+- **`CobolNum` is the hub**: `CobolEdit.Rescale`, `CobolFloat.ToScaled`→Store, `CobolDec`→Store overload, `CobolPosition<PositionUse.Subscript>.Read`
   → `FromAlphanumeric`, and `FieldEmitter` image codec (`FormatDisplay`/`ParseDisplay`) all depend on it. Refactors to
   `CobolNum`'s public surface ripple widely — but the surface is small and stable, so this is healthy centralization.
 - **`CobolString` is the text hub** (Store/Compare) used by `CobolBool` resize semantics, ref-mod splices, and the
@@ -164,7 +164,7 @@ for consolidation but **omits these three numeric parsers** (see gap check §8).
 ## 7. Latent-bug risks
 
 1. **[LOW] `CobolNum.FromAlphanumeric` (`:301`) accumulates in Int128 with no width cap / no overflow guard.** An
-   alphanumeric operand of >38 digit characters used in a numeric context (or as a `CobolTable.Occ(string)` subscript)
+   alphanumeric operand of >38 digit characters used in a numeric context (or as a `CobolPosition.Digits(string)` subscript)
    overflows `Int128` silently. Realistically unreachable (subscripts/decodes are short), but unguarded. Spec-wise the
    value should reduce to the receiver's capacity — which `Store` does downstream — so only the *intermediate* is at
    risk.

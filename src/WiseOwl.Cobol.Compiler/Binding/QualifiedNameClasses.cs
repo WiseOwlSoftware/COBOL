@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>⛔ ONE ROW PER §2023:8.4.2.2.2 QUALIFIED-NAME FORMAT — the resolution each routes through, so the uniqueness
 /// obligation ISO §2023:8.4.2.2.3 SR1 places on EVERY user-defined name ("For each non unique user-defined name that is
@@ -33,18 +34,18 @@ internal static class QualifiedNameClasses
 
     internal static readonly IReadOnlyList<Row> All =
     [
-        new("qualified-data-name", Disposition.Resolved, typeof(DataBinder), "QualifiedCandidates",
+        new("qualified-data-name", Disposition.Resolved, typeof(SymbolTable), "DataNameCandidates",
             "§2023:8.4.2.2.3 SR1 + SR4 — counted by DataBinder.UniqueOrReportAmbiguous (data division) and "
             + "NameResolution.ReportUnidentified (procedure division)"),
         new("qualified-condition-name", Disposition.Resolved, typeof(ConditionBinder), "ConditionOf",
             "§2023:8.4.2.2.3 SR1 + SR5"),
         new("qualified-index-name", Disposition.Resolved, typeof(NameResolution), "ResolveIndexName",
             "§2023:8.4.2.2.3 SR1 + SR6 — counted by DataBinder.UniqueOrReportAmbiguous (kb/Work PB919)"),
-        new("qualified-procedure-name", Disposition.Resolved, typeof(ProcedureTableBuilder), "ResolveProcedureWord",
+        new("qualified-procedure-name", Disposition.Resolved, typeof(SymbolTable), "ProcedureNamed",
             "§2023:8.4.2.2.3 SR1 + SR7"),
         new("qualified-screen-name", Disposition.Declined, typeof(ScreenFacility), "ReportSection",
             "the SCREEN SECTION is the declined Annex A.4.2 module (COBOL1560) — no screen-name is declared"),
-        new("qualified-record-key-name", Disposition.Resolved, typeof(Model.FileModel), "RecordKeyNameCandidates",
+        new("qualified-record-key-name", Disposition.Resolved, typeof(SymbolTable), "RecordKeyNamesOf",
             "§2023:8.4.2.2.3 SR1 — every file's record-key-names (Format 6: one file-name qualifier) and the data-name reading "
             + "are one KeyNameReading set, counted by DataBinder.UniqueOrReportAmbiguous (kb/Work PB1099)"),
         new("qualified-linage-counter", Disposition.Resolved, typeof(CounterResolver), "LinageFileOf",

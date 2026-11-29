@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The CheckCodeSetRecordItems pass: row 12 of the per-unit resolve pipeline (SignResolved to SignResolved).
@@ -85,7 +85,7 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
             {
                 if (file.CodeSetBothAlphabets && file.WrittenRecords.Any())
                 {
-                    using var at = binder.Edition.At(file.FdClauses[FileDescriptionIdentity.CodeSet].At);
+                    using var at = binder.Edition.At(file.FdClauses[FdClause.CodeSet].At);
                     binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, "CODE-SET: if any record description entries are "
                         + "associated with the file and no SELECT WHEN clauses are specified, either alphabet-name-1 or "
                         + "alphabet-name-2 may be specified, but not both (ISO §2023:13.18.13.3 SR3)");
@@ -109,7 +109,10 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         var seen = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
         foreach (var name in file.ReportNames)
         {
-            if (binder.State.Reports.Named(name.Name) is not { } report) continue;   // an unresolved REPORT name is ResolveReports' to refuse
+            // The clause's report-name was referenced where the REPORT clauses are screened (ReportSectionBinder.ScreenReportClauseNames),
+            // so this reading is a probe; an unresolved REPORT name is that screen's to refuse.
+            if (binder.Symbols.IdentifyReport(binder.FileControl.WrittenReportName(name), report: false)
+                is not { } report) continue;
             foreach (var group in report.Groups)
                 foreach (var line in group.Lines)
                     foreach (var field in line.Fields)
@@ -137,12 +140,12 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
         string name = it.CobolName ?? "FILLER";
         string usage = wantNational ? "national" : "display";
         string usageRule = report
-            ? "all data in that file must be described as USAGE IS DISPLAY (ISO §1985:VII.3.4.3 SR1)"
+            ? "all data in that file must be described as USAGE IS DISPLAY (§1985:VII.3.4.3 SR1)"
             : $"all elementary data items of all record description entries shall be described as usage {usage} "
-                + $"(ISO §2023:13.18.13.3 SR3 {(wantNational ? "b" : "a")})";
+                + $"({binder.Edition.Edition.CiteRule("§1985:VII.3.4.3 SR1", $"§2023:13.18.13.3 SR3 {(wantNational ? "b" : "a")}")})";
         string signRule = report
-            ? "must be described with the SIGN IS SEPARATE clause (ISO §1985:VII.3.4.3 SR1)"
-            : $"shall be described with the SIGN IS SEPARATE clause (ISO §2023:13.18.13.3 SR3 {(wantNational ? "b" : "a")}; §2023:13.18.52.3 SR3)";
+            ? "must be described with the SIGN IS SEPARATE clause (§1985:VII.3.4.3 SR1)"
+            : $"shall be described with the SIGN IS SEPARATE clause ({binder.Edition.Edition.CiteRule("§1985:VII.3.4.3 SR1", $"§2023:13.18.13.3 SR3 {(wantNational ? "b" : "a")}; §2023:13.18.52.3 SR3")})";
         bool right = !wantNational && pic.Usage is Usage.Display || wantNational && pic.Usage is Usage.National;
         if (!right)
             binder.Edition.Error(DiagnosticCatalog.CodeSetClauseViolation,

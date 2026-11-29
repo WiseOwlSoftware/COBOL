@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>IntrinsicRenderer.RenderNum</c> routes on <c>AnyRealArgument</c>, so every exact-family function with a §2023:15.3
 /// type-10 (numeric) position has an exact <see cref="Int128"/> body AND a binary64 one (a type-6 position takes its
 /// integer before the lane is chosen, kb/Work PB651). Its sibling <c>IntrinsicRealArgDriftTests</c> asserts the
-/// second body EXISTS; nothing asserted that the two AGREE, and they did not. MOD's §2023:15.64.3 r2 zero-divisor rule
+/// second body EXISTS; nothing asserted that the two AGREE, and they did not. MOD's §2023:15.64.3 AR2 zero-divisor rule
 /// was written into both bodies and then corrected in only one: <c>ModReal</c> read <c>b == 0 ? 0 : …</c>, a
 /// second independent guard that returned the §2023:15.3 default without ever SETTING EC-ARGUMENT-FUNCTION. Under
 /// <c>&gt;&gt;TURN EC-ARGUMENT-FUNCTION CHECKING ON</c> the run unit sailed past a condition Table 13
@@ -43,7 +43,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     }
 
     /// <summary>
-    /// §2023:15.64.3 r2 / §2023:15.77.3 r2: a zero divisor sets EC-ARGUMENT-FUNCTION — from EVERY carrier the function has:
+    /// §2023:15.64.3 AR2 / §2023:15.77.3 AR2: a zero divisor sets EC-ARGUMENT-FUNCTION — from EVERY carrier the function has:
     /// the exact <see cref="Int128"/> lane, the SDIDI decimal carrier (an arithmetic-expression argument under
     /// ARITHMETIC IS STANDARD-DECIMAL) and, for REM, binary64. MOD has no binary64 carrier: both its positions are
     /// §2023:15.3 type 6, so the renderer takes their integers before any lane is chosen (kb/Work PB651). The binary64 arm
@@ -63,8 +63,8 @@ public sealed class IntrinsicCarrierAgreementDriftTests
 
             // The SDIDI (CobolDec) carrier — this arm named the WRONG function's rule (kb/Work PB304).
             var dec = Assert.Throws<CobolFatalException>(() => fn == "MOD"
-                ? CobolIntrinsics.ModDec(CobolRounding.NearestAwayFromZero, CobolDec.From(11, 0), CobolDec.From(0, 0))
-                : CobolIntrinsics.RemDec(CobolRounding.NearestAwayFromZero, CobolDec.From(11, 0), CobolDec.From(0, 0)));
+                ? CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0))
+                : CobolIntrinsics.RemDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0)));
 
             // The native SDIDI lane's exact-argument body (kb/Work PB4568) and the exact wide body (kb/Work PB3953).
             var exactValue = Assert.Throws<CobolFatalException>(() => fn == "MOD"
@@ -99,7 +99,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         try
         {
             Assert.Equal(0, (double)CobolIntrinsics.ModScaled(11, 0));
-            Assert.Equal(0, CobolIntrinsics.ModDec(CobolRounding.NearestAwayFromZero, CobolDec.From(11, 0), CobolDec.From(0, 0)).ToDouble());
+            Assert.Equal(0, CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), CobolDec.From(11, 0), CobolDec.From(0, 0)).ToDouble());
             Assert.Equal(0, CobolIntrinsics.ModExact(CobolRounding.NearestAwayFromZero, CobolExact.From(11, 0), CobolExact.From(0, 0)).ToDouble());
             Assert.Equal(0, CobolIntrinsics.RemExact(CobolRounding.NearestAwayFromZero, CobolExact.From(11, 0), CobolExact.From(0, 0)).ToDouble());
             Assert.Equal(0, (double)CobolIntrinsics.RemScaled(11, 0));
@@ -113,7 +113,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     /// <see cref="Int128"/> lane, the SDIDI, and binary64. The third had NO argument rule at all — measured,
     /// <c>FUNCTION COMBINED-DATETIME(1, F)</c> with a COMP-2 F holding 86400 computed 1.8639999999999 and set no
     /// exception condition, while the identical value in a <c>PIC 9(5)V9(8)</c> item terminated the run unit in
-    /// the same program. §2023:15.17.3 r2 constrains the argument's VALUE ("in standard numeric time form", which
+    /// the same program. §2023:15.17.3 AR2 constrains the argument's VALUE ("in standard numeric time form", which
     /// §2023:15.5.5 defines by magnitude), so the USAGE of the item holding it cannot decide whether §2023:15.3's
     /// "incorrect value for that argument" applies. One rule ⇒ one raise site ⇒ one message, asserted.
     /// </summary>
@@ -122,7 +122,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     {
         UnderChecking(() =>
         {
-            // §2023:15.17.3 r2 — 86 400 seconds is outside standard numeric time form (§2023:7.3.17.4 GR5, the implied OFF).
+            // §2023:15.17.3 AR2 — 86 400 seconds is outside standard numeric time form (§2023:7.3.17.4 GR5, the implied OFF).
             var exact = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetime(1, 86400, 0));
             var dec = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetimeDec(
                 CobolRounding.NearestAwayFromZero, 1, CobolDec.From(86400, 0)));
@@ -132,7 +132,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
                 Assert.Equal("EC-ARGUMENT-FUNCTION", e.EcName);
                 Assert.Equal(exact.Message, e.Message);
             }
-            // §2023:15.17.3 r1 — and the §2023:15.5.2 integer date form's ceiling, from each carrier, with its own message.
+            // §2023:15.17.3 AR1 — and the §2023:15.5.2 integer date form's ceiling, from each carrier, with its own message.
             var d1 = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetime(3067672, 0, 0));
             var d2 = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetimeDec(
                 CobolRounding.NearestAwayFromZero, 3067672, CobolDec.From(0, 0)));
@@ -142,8 +142,8 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             Assert.Contains("15.5.2", d1.Message);
         });
         // ⛔ AND THE FAILURE BRANCH MUST BE REACHABLE ONLY AT THE BOUND. One step inside it every carrier answers
-        // §2023:15.17.4 r1's expression — a guard that raised early would be as wrong as one that never raised.
-        // Each expected value is §2023:15.17.4 r1's expression evaluated by hand at the argument's OWN scale,
+        // §2023:15.17.4 RV1's expression — a guard that raised early would be as wrong as one that never raised.
+        // Each expected value is §2023:15.17.4 RV1's expression evaluated by hand at the argument's OWN scale,
         // never a measurement: argument-1 + (argument-2 / 100000).
         //   exact   86 399.999 99       / 100000 = 0.863 999 999 9       + 1 = 1.863 999 999 9
         //                                             read at scale 5+5 = 10 -> the unscaled 18 639 999 999
@@ -158,25 +158,6 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         Assert.Equal(1.863999999, CobolIntrinsics.CombinedDatetimeReal(1, 86399.9999), 9);
     }
 
-    /// <summary>
-    /// ⛔ THE GENERAL GUARD: no <c>…Real</c> body may answer a domain guard with a bare literal.
-    /// </summary>
-    /// <remarks>
-    /// Every legitimately-guarded real body routes to a shared raise site — <c>RemZeroDivisor</c> for the
-    /// REM division rule (a §2023:15.3 type-6 position has no real body at all: its operand is taken as its integer
-    /// before any lane is chosen, and <c>IntrinsicRealArgDriftTests.NoRealBody_ServesAFunctionWhoseEveryPositionIsType6</c> forbids one;
-    /// MOD's divisor guard is <c>ModZeroDivisor</c>, shared by its exact twin). A body
-    /// that instead writes <c>x == 0 ? 0 : …</c> has silently re-implemented an exception condition as a default
-    /// value, which is precisely how MOD and REM drifted from their exact twins. The empty-argument
-    /// <c>xs.Length == 0 ? 0</c> forms are NOT this defect and are excluded by name: a zero-argument variadic
-    /// call cannot be written in COBOL (the general formats require at least one argument), so those are
-    /// unreachable defensive returns rather than a rule being defaulted.
-    /// <para>⚠ IT SCANS CODE ONLY, AND IT PROVED IT NEEDED TO BY FAILING ON ITS OWN FIRST RUN. The prose above
-    /// and the remarks on <c>ModZeroDivisor</c> both QUOTE the defective form <c>b == 0 ? 0 : …</c> so a later reader
-    /// knows what was wrong; scanning raw file text therefore reported the fixed code as an offender. Comments
-    /// are stripped before matching. A guard that cannot tell a defect from a description of a defect would have
-    /// had to be silenced, and a silenced guard is the dead lookup this project keeps finding.</para>
-    /// </remarks>
     /// <summary>The detector, so that both the guard below and its self-test use the SAME one — a self-test
     /// against a re-typed copy of the pattern proves nothing about the pattern actually shipped.</summary>
     private static List<string> DomainGuardOffenders(string source)
@@ -209,7 +190,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
 
     /// <summary>
     /// ⛔ EACH ZERO-DIVISOR RAISE SITE NAMES ITS OWN FUNCTION'S RULE, IN EVERY CARRIER FILE (kb/Work PB304).
-    /// §2023:15.64.3 r2 and §2023:15.77.3 r2 are word-for-word identical ("The value of argument-2 shall not be zero.") and
+    /// §2023:15.64.3 AR2 and §2023:15.77.3 AR2 are word-for-word identical ("The value of argument-2 shall not be zero.") and
     /// belong to different functions, so a copy-pasted body that calls the other function's raise site reads as
     /// correct. This scans every <c>CobolIntrinsics*.cs</c> for a <c>Mod…</c>/<c>Rem…</c> body and fails when one
     /// calls the other's <c>…ZeroDivisor()</c> — a rule over ALL carriers, so a fourth carrier cannot repeat it
@@ -250,6 +231,25 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             + string.Join("; ", offenders));
     }
 
+    /// <summary>
+    /// ⛔ THE GENERAL GUARD: no <c>…Real</c> body may answer a domain guard with a bare literal.
+    /// </summary>
+    /// <remarks>
+    /// Every legitimately-guarded real body routes to a shared raise site — <c>RemZeroDivisor</c> for the
+    /// REM division rule (a §2023:15.3 type-6 position has no real body at all: its operand is taken as its integer
+    /// before any lane is chosen, and <c>IntrinsicRealArgDriftTests.NoRealBody_ServesAFunctionWhoseEveryPositionIsType6</c> forbids one;
+    /// MOD's divisor guard is <c>ModZeroDivisor</c>, shared by its exact twin). A body
+    /// that instead writes <c>x == 0 ? 0 : …</c> has silently re-implemented an exception condition as a default
+    /// value, which is precisely how MOD and REM drifted from their exact twins. The empty-argument
+    /// <c>xs.Length == 0 ? 0</c> forms are NOT this defect and are excluded by name: a zero-argument variadic
+    /// call cannot be written in COBOL (the general formats require at least one argument), so those are
+    /// unreachable defensive returns rather than a rule being defaulted.
+    /// <para>⚠ IT SCANS CODE ONLY, AND IT PROVED IT NEEDED TO BY FAILING ON ITS OWN FIRST RUN. The prose above
+    /// and the remarks on <c>ModZeroDivisor</c> both QUOTE the defective form <c>b == 0 ? 0 : …</c> so a later reader
+    /// knows what was wrong; scanning raw file text therefore reported the fixed code as an offender. Comments
+    /// are stripped before matching. A guard that cannot tell a defect from a description of a defect would have
+    /// had to be silenced, and a silenced guard is the dead lookup this project keeps finding.</para>
+    /// </remarks>
     [Fact]
     public void NoRealBody_AnswersADomainGuardWithALiteral()
     {
@@ -269,9 +269,9 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     // right for a PARTIAL function: §2023:15.5.2's date forms and FACTORIAL's unrepresentable results genuinely make
     // an out-of-range argument "an incorrect value … according to the rules specified in the function
     // definition" (§2023:15.3), so raising EC-ARGUMENT-FUNCTION there is the standard's own answer. It swept up the
-    // TOTAL functions too. §2023:15.90.3 r1 / §2023:15.91.3 r1 say only "Argument-1 shall be an integer" and §2023:15.90.4 r1a
-    // / §2023:15.91.4 r1a are CATCH-ALLS; §2023:15.37.3 r3 says only "argument-3 shall be an integer data item or integer
-    // literal" and §2023:15.37.4 r2/r3 answer for every integer. For those three the landing MANUFACTURED an
+    // TOTAL functions too. §2023:15.90.3 AR1 / §2023:15.91.3 AR1 say only "Argument-1 shall be an integer" and §2023:15.90.4 RV1a
+    // / §2023:15.91.4 RV1a are CATCH-ALLS; §2023:15.37.3 AR3 says only "argument-3 shall be an integer data item or integer
+    // literal" and §2023:15.37.4 RV2/r3 answer for every integer. For those three the landing MANUFACTURED an
     // exception condition — fatal under checking, and with checking off it substituted 0, which reported
     // TEST-DATE-YYYYMMDD(1.0E19) as a VALID DATE and FIND-STRING(… START AFTER 9999999999999999999) as a match
     // at position 1 where rule 3 requires zero.
@@ -317,15 +317,27 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     /// <remarks>⛔ A HEAD STARTS ITS LINE. Unanchored, the pattern also matched the C# conditional
     /// <c>{(ic.FindLast ? "true" : "false")}</c> inside FIND-STRING's arm as an arm named <c>true</c>, so the intake that
     /// follows it was attributed to <c>true</c> and the FIND-STRING arm was never examined at all (found by the PB651
-    /// review finisher; <see cref="EveryTotalIntegerArgument_TakesTheWideIntake"/> now asserts which arms it examined).</remarks>
+    /// review finisher; <see cref="EveryTotalIntegerArgument_TakesTheWideIntake"/> now asserts which arms it examined).
+    /// <para>⛔ AN ARM IS NAMED BY THE BODIES IT EMITS (kb/Work PB2627). The renderer's arms are labelled with the FUNCTION
+    /// (<c>case "TEST-DATE-YYYYMMDD" or "TEST-DAY-YYYYDDD":</c>) and name each runtime body through a <c>RuntimeApi</c> constant (<c>RuntimeApi.IntrinsicBody.TestNumval</c>), so the body an
+    /// arm pairs with is read off the arm itself (<see cref="BodyName"/>), never guessed from its label; a label may itself be a
+    /// body's constant (the binary64 lane's <c>RuntimeApi.IntrinsicBody.Random =&gt;</c>).</para></remarks>
     private static readonly Regex ArmHead = new(
-        """^[ \t]*(?:case\s+)?"(?<n>[A-Za-z][A-Za-z0-9]*)"(?<more>(?:\s+or\s+"[A-Za-z][A-Za-z0-9]*")*)\s*(?:when\b[^\n]*?)?(?::|=>)""",
+        """^[ \t]*(?:case\s+)?(?:"[A-Z][A-Z0-9-]*"|RuntimeApi\.\w+Body\.\w+)(?:\s+or\s+(?:"[A-Z][A-Z0-9-]*"|RuntimeApi\.\w+Body\.\w+))*\s*(?:when\b[^\n]*?)?(?::|=>)""",
         RegexOptions.Compiled | RegexOptions.Multiline);
+
+    /// <summary>A runtime body an arm names, its <c>Dec</c> or <c>Exact</c> carrier suffix dropped so the SDIDI and exact twins of a
+    /// body join its entry (<c>AnnuityDec</c> and <c>AnnuityExact</c> are ANNUITY's, as <see cref="SingleCarrierIntrinsicBodies"/> pairs them).</summary>
+    private static readonly Regex BodyName = new(
+        @"RuntimeApi\.(?:IntrinsicBody|DateBody|LocaleBody)\.(?<b>\w+?)(?:Dec|Exact)?\b", RegexOptions.Compiled);
+
+    /// <summary>The start of a class member (four-space indent), where the arm before it ends.</summary>
+    private static readonly Regex MemberStart = new(@"^    (?:private|internal|public|protected)\b", RegexOptions.Compiled | RegexOptions.Multiline);
 
     private static readonly Regex NarrowIntake = new(@"\b(?:IntArg|ArgInt)\(", RegexOptions.Compiled);
     private static readonly Regex WideIntake = new(@"\b(?:IntArgWide|IntArgWideSaturating|ArgIntWide)\(", RegexOptions.Compiled);
 
-    /// <summary>The renderer's dispatch arms — every name an arm head carries, with the arm's text from its head to the
+    /// <summary>The renderer's dispatch arms — every runtime body an arm names, with the arm's text from its head to the
     /// next head. Comments are stripped for the same reason the PB32 guard strips them: the remarks on IntArg and
     /// AsIntWide NAME both helpers, so raw text would report the documentation as the defect.</summary>
     private static IEnumerable<(string Name, string Arm)> Arms(string rendererSource)
@@ -335,10 +347,12 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         for (int k = 0; k < heads.Count; k++)
         {
             int end = k + 1 < heads.Count ? heads[k + 1].Index : src.Length;
+            // The last arm of a switch ends with its member: the members after it are not its text (kb/Work PB2627: they name bodies too).
+            Match member = MemberStart.Match(src, heads[k].Index);
+            if (member.Success && member.Index < end) end = member.Index;
             string arm = src[heads[k].Index..end];
-            yield return (heads[k].Groups["n"].Value, arm);
-            foreach (Match more in Regex.Matches(heads[k].Groups["more"].Value, "\"([A-Za-z][A-Za-z0-9]*)\""))
-                yield return (more.Groups[1].Value, arm);
+            foreach (string body in BodyName.Matches(arm).Select(b => b.Groups["b"].Value).Distinct(StringComparer.Ordinal))
+                yield return (body, arm);
         }
     }
 
@@ -374,13 +388,14 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         {
             ["TestDateYyyymmdd"] = true, ["TestDayYyyyddd"] = true, ["Factorial"] = false,
         };
+        const string both = """sig.Name is "TEST-DATE-YYYYMMDD" ? RuntimeApi.DateBody.TestDateYyyymmdd : RuntimeApi.DateBody.TestDayYyyyddd""";
         Assert.Equal(2, IntakeWidthOffenders(
-            """case "TestDateYyyymmdd" or "TestDayYyyyddd": return DateFn(m, IntArg(ic, 0));""", wide).Count);
+            $$"""case "TEST-DATE-YYYYMMDD" or "TEST-DAY-YYYYDDD": return DateFn({{both}}, IntArg(ic, 0));""", wide).Count);
         Assert.Empty(IntakeWidthOffenders(
-            """case "TestDateYyyymmdd" or "TestDayYyyyddd": return DateFn(m, IntArgWide(ic, 0));""", wide));
-        Assert.Single(IntakeWidthOffenders("""case "Factorial": return Intrinsic(m, IntArgWide(ic, 0));""", wide));
+            $$"""case "TEST-DATE-YYYYMMDD" or "TEST-DAY-YYYYDDD": return DateFn({{both}}, IntArgWide(ic, 0));""", wide));
+        Assert.Single(IntakeWidthOffenders("""case "FACTORIAL": return Intrinsic(RuntimeApi.IntrinsicBody.Factorial, IntArgWide(ic, 0));""", wide));
         Assert.Empty(IntakeWidthOffenders(
-            """/// this arm used to read case "TestDateYyyymmdd": … IntArg(ic, 0)""", wide));
+            """/// this arm used to read case "TEST-DATE-YYYYMMDD": RuntimeApi.DateBody.TestDateYyyymmdd … IntArg(ic, 0)""", wide));
     }
 
     /// <summary>The guard proper, over the shipped renderer and the shipped runtime signatures.</summary>
@@ -393,7 +408,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         Assert.True(wide.GetValueOrDefault("TestDateYyyymmdd"), "TestDateYyyymmdd is not paired as a wide body");
         Assert.True(wide.GetValueOrDefault("TestDayYyyyddd"), "TestDayYyyyddd is not paired as a wide body");
         Assert.True(wide.GetValueOrDefault("FindString"), "FindString is not paired as a wide body");
-        // kb/Work PB636 — RANDOM's seed joined the set: §2023:15.75.3 r2 constrains the sign alone and §2023:15.75.4 r3
+        // kb/Work PB636 — RANDOM's seed joined the set: §2023:15.75.3 AR2 constrains the sign alone and §2023:15.75.4 RV3
         // makes the distinct-sequence subset a floor, so the body declares Int128 and the arm must go wide.
         Assert.True(wide.GetValueOrDefault("Random"), "Random is not paired as a wide body");
         Assert.False(wide.GetValueOrDefault("Factorial", true), "Factorial is not paired as a narrow body");
@@ -414,9 +429,59 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             + "the §2023:15.3 landing. Offenders: " + string.Join("; ", offenders));
     }
 
+    /// <summary>⛔ THE ONE LIST OF BINDINGS THAT READ A RAW ARGUMENT'S <c>.Expr</c> (kb/Work PB6266). <c>RawArg</c> and
+    /// <c>RawWideArg</c> return the argument on ITS OWN carrier, and the unsigned-wide carrier (<c>NumX.U</c>, a 16-byte unsigned
+    /// COMP-5 read, <c>UInt128</c>) converts to no <c>Int128</c> runtime parameter, so an arm that binds the raw operand and
+    /// writes its <c>Expr</c> into a call is a Roslyn CS1503 on a conforming program unless the operand first enters the one
+    /// funnel, <c>NumericRenderer.DeU</c> (kb/Work PB2698 fixed five arms one at a time; COMBINED-DATETIME was the sixth).
+    /// A binding in this list hands the operand to a helper that takes every carrier itself: the exact family's
+    /// <c>ExactArg</c> / <c>DomainArg</c> and the exact wide lane. Anything else binds through <c>DeU</c>.</summary>
+    private static readonly string[] RawArgBindingsThatTakeEveryCarrier =
+        ["NumX x = RawArg(ic, 0);", "NumX x = RawWideArg(ic, 0);"];
+
+    /// <summary>The detector, shared by the guard and its self-test: every <c>NumX v = RawArg(…)</c> / <c>RawWideArg(…)</c>
+    /// binding in the renderer (comments stripped, as <see cref="Arms"/> strips them) that neither funnels through
+    /// <c>NumericRenderer.DeU</c> nor sits in <see cref="RawArgBindingsThatTakeEveryCarrier"/>.</summary>
+    private static List<string> UnfunnelledRawArgBindings(string rendererSource)
+    {
+        string src = Regex.Replace(Regex.Replace(rendererSource, @"/\*.*?\*/", "", RegexOptions.Singleline), @"//[^\n]*", "");
+        return Regex.Matches(src, @"NumX\s+\w+\s*=\s*(?!NumericRenderer\.DeU\()Raw(?:Wide)?Arg\([^;]*;")
+            .Select(m => m.Value)
+            .Where(b => !RawArgBindingsThatTakeEveryCarrier.Contains(b, StringComparer.Ordinal))
+            .ToList();
+    }
+
+    /// <summary>The detector fails on the shape that was the defect (the COMBINED-DATETIME arm as it was written), passes the
+    /// funnelled form, and reads no comment that names the shape.</summary>
+    [Fact]
+    public void TheRawArgBindingDetector_CatchesTheUnfunnelledBindingAndNothingElse()
+    {
+        Assert.Single(UnfunnelledRawArgBindings("NumX t = RawArg(ic, 1);\nreturn Date(t.Expr);"));
+        Assert.Single(UnfunnelledRawArgBindings("NumX t = RawWideArg(ic, 2);"));
+        Assert.Empty(UnfunnelledRawArgBindings("NumX t = NumericRenderer.DeU(RawArg(ic, 1));"));
+        Assert.Empty(UnfunnelledRawArgBindings("NumX x = RawArg(ic, 0);"));
+        Assert.Empty(UnfunnelledRawArgBindings("// NumX t = RawArg(ic, 1);\n/* NumX u = RawArg(ic, 1); */"));
+    }
+
+    /// <summary>The guard proper, over the shipped renderer: no intrinsic arm reads an unfunnelled raw argument's
+    /// <c>Expr</c>, so the next function that takes a numeric argument is covered without a seventh one-arm fix. The generated-C#
+    /// half is the unsigned-wide carrier's own compile, in <c>conformance:cases/15.17.3-Argument-rules/pb6266_combined_datetime_unsigned_wide_comp5</c>
+    /// and <c>conformance:cases/15.84.4-Returned-value-rules/pb6266_unsigned_wide_scaled_float_arguments</c>.</summary>
+    [Fact]
+    public void EveryRawArgBinding_EntersTheUnsignedWideFunnel_OrTakesEveryCarrier()
+    {
+        string source = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "IntrinsicRenderer.cs"));
+        Assert.Contains("NumericRenderer.DeU(RawArg(ic, 1))", source);   // the arm this guard exists for is in the file it reads
+        var offenders = UnfunnelledRawArgBindings(source);
+        Assert.True(offenders.Count == 0,
+            "An intrinsic arm binds a raw argument without the unsigned-wide funnel (kb/Work PB6266): an unsigned 16-byte COMP-5 "
+            + "item is a UInt128 and converts to no Int128 parameter (CS1503). Wrap the binding in NumericRenderer.DeU, or take the "
+            + "operand through a helper that handles every NumX carrier. Offenders: " + string.Join("; ", offenders));
+    }
+
     /// <summary>A TOTAL integer argument whose value rides the SDIDI — kb/Work PB637. An SDIDI integer holds 34 significant
     /// digits at ANY exponent, so it reaches past <c>Int128</c> as well as past <c>long</c>: ANNUITY's argument-2
-    /// (§2023:15.9.3 r3 "a positive integer", no magnitude) is an SDIDI integer the equivalent expression evaluates, and a
+    /// (§2023:15.9.3 AR3 "a positive integer", no magnitude) is an SDIDI integer the equivalent expression evaluates, and a
     /// native integer carrier ANYWHERE between the position intake and the body (<c>IntArg</c>, <c>IntArgWide</c>, an
     /// <c>Int128</c> / <c>long</c> parameter) lands it on a width that ends the run unit
     /// (<c>ANNUITY(0, 10 ** 40)</c> through <c>IntegerArgWideDec</c> was a fatal EC-SIZE-OVERFLOW). The arm keeps the
@@ -443,17 +508,17 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         // kb/Work PB637 — ANNUITY's SDIDI arm as it was written (long), as the first fix wrote it (Int128), and as it stands.
         Assert.Single(SdidiIntegerOffenders(
             """"
-            "Annuity" => Dec(RuntimeApi.Intrinsic("AnnuityDec", $"{mode}, {DecArg(ic, 0)}, {IntArg(ic, 1)}")),
+            "ANNUITY" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.AnnuityDec, $"{mode}, {DecArg(ic, 0)}, {IntArg(ic, 1)}")),
             """"));
         Assert.Single(SdidiIntegerOffenders(
             """"
-            "Annuity" => Dec(RuntimeApi.Intrinsic("AnnuityDec", $"{mode}, {DecArg(ic, 0)}, {IntArgWide(ic, 1)}")),
+            "ANNUITY" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.AnnuityDec, $"{mode}, {DecArg(ic, 0)}, {IntArgWide(ic, 1)}")),
             """"));
         Assert.Empty(SdidiIntegerOffenders(
             """"
-            "Annuity" => Dec(RuntimeApi.Intrinsic("AnnuityDec", $"{mode}, {DecArg(ic, 0)}, {DecArg(ic, 1)}")),
+            "ANNUITY" => Dec(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.AnnuityDec, $"{arithmetic}, {DecArg(ic, 0)}, {DecArg(ic, 1)}")),
             """"));
-        Assert.Empty(SdidiIntegerOffenders("""// the Annuity arm once read "Annuity" => … IntArg(ic, 1)"""));
+        Assert.Empty(SdidiIntegerOffenders("""// the Annuity arm once read "ANNUITY" => RuntimeApi.IntrinsicBody.AnnuityDec … IntArg(ic, 1)"""));
     }
 
     [Fact]
@@ -519,31 +584,31 @@ public sealed class IntrinsicCarrierAgreementDriftTests
     /// ⛔ THE INTEGER INTAKE IS TOTAL OVER EVERY CARRIER A NumX CAN BE (kb/Work PB638 + PB1526). The bounded and the
     /// total landing were two hand-copied dispatches; the narrow one had no unsigned-wide arm, so a COMP-5 item over
     /// a 19+-digit unsigned PICTURE at INTEGER-OF-DATE / CHAR / BASE-CONVERT reached Roslyn as a CS1503. The carrier
-    /// list is NOT kept here: <see cref="WiseOwl.Cobol.CodeGen.Emit.NumXCarrier"/> is the compiler's own enumeration, so a
+    /// list is NOT kept here: <see cref="WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier"/> is the compiler's own enumeration, so a
     /// fifth carrier fails THIS test (the intake throws on a carrier it does not map) before it can reach a user.
     /// Every (carrier × width) pair must render a call onto the runtime's integrality-checked intake family.
     /// </summary>
     [Fact]
     public void EveryIntegerIntake_IsTotalOverTheNumXCarriers()
     {
-        foreach (var carrier in Enum.GetValues<WiseOwl.Cobol.CodeGen.Emit.NumXCarrier>())
+        foreach (var carrier in Enum.GetValues<WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier>())
         foreach (bool wide in new[] { false, true })
         {
             var x = carrier switch
             {
-                WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.Scaled => new WiseOwl.Cobol.CodeGen.Emit.NumX("e", 2),
-                WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.UnsignedWide => new WiseOwl.Cobol.CodeGen.Emit.NumX("u", 2, U: true),
-                WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.Sdidi => new WiseOwl.Cobol.CodeGen.Emit.NumX("d", 0, Dec: true),
-                WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.Binary64 => new WiseOwl.Cobol.CodeGen.Emit.NumX("r", 0, Real: true),
+                WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.Scaled => new WiseOwl.Cobol.Compiler.CodeGen.Emit.NumX("e", 2),
+                WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.UnsignedWide => new WiseOwl.Cobol.Compiler.CodeGen.Emit.NumX("u", 2, U: true),
+                WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.Sdidi => new WiseOwl.Cobol.Compiler.CodeGen.Emit.NumX("d", 0, Dec: true),
+                WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.Binary64 => new WiseOwl.Cobol.Compiler.CodeGen.Emit.NumX("r", 0, Real: true),
                 _ => throw new InvalidOperationException($"the test builds no operand for the new carrier {carrier}"),
             };
             Assert.Equal(carrier, x.Carrier);
-            string call = WiseOwl.Cobol.CodeGen.Emit.IntrinsicRenderer.IntegerIntake(x, wide);
+            string call = WiseOwl.Cobol.Compiler.CodeGen.Emit.IntrinsicRenderer.IntegerIntake(x, wide);
             Assert.StartsWith("CobolIntrinsics.IntegerArg", call);
             // A scaled operand (scale != 0) and every non-scaled carrier go through the integrality-checked family; a
             // scale-0 operand is integral by construction and is the only shape that is not routed through it.
-            Assert.Contains(carrier == WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.Scaled || carrier == WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.UnsignedWide
-                ? "Scaled" : carrier == WiseOwl.Cobol.CodeGen.Emit.NumXCarrier.Sdidi ? "Dec" : "Real", call);
+            Assert.Contains(carrier == WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.Scaled || carrier == WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.UnsignedWide
+                ? "Scaled" : carrier == WiseOwl.Cobol.Compiler.CodeGen.Emit.NumXCarrier.Sdidi ? "Dec" : "Real", call);
         }
     }
 
@@ -597,8 +662,8 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         Int128 past = Int128.Parse("12345678901234567890");                 // 20 digits — beyond long.MaxValue
         UnderChecking(() =>
         {
-            Assert.Equal(1, CobolDate.TestDateYyyymmdd(past));               // §2023:15.90.4 r1a — > 99 999 999
-            Assert.Equal(1, CobolDate.TestDayYyyyddd(past));                 // §2023:15.91.4 r1a — > 9 999 999
+            Assert.Equal(1, CobolDate.TestDateYyyymmdd(past));               // §2023:15.90.4 RV1a — > 99 999 999
+            Assert.Equal(1, CobolDate.TestDayYyyyddd(past));                 // §2023:15.91.4 RV1a — > 9 999 999
             Assert.Equal(1, CobolDate.TestDateYyyymmdd(-past));              // r1a's LOWER half
             Assert.Equal(1, CobolDate.TestDayYyyyddd(-past));
             // A binary64 argument reaches the ONE body through the clamping intake (IntrinsicRenderer.IntArgWideSaturating,
@@ -615,7 +680,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             Assert.Equal(20240229, CobolIntrinsics.IntegerArgSaturatingDec(new CobolDec(20240229, 0)));
             Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, CobolIntrinsics.IntegerArgSaturatingDec(new CobolDec(1, 40)), false));
             Assert.Equal(1, CobolIntrinsics.FindString("abcabc", "abc", false, CobolIntrinsics.IntegerArgSaturatingDec(new CobolDec(-1, 40)), false));
-            // §2023:15.37.4 r3 — argument-3 ignores every match, so none is left and the answer is 0, not a position.
+            // §2023:15.37.4 RV3 — argument-3 ignores every match, so none is left and the answer is 0, not a position.
             Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, past, false));
             Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", true, past, false));
             // ... and the clamped extremes answer as every count past the matches (0) and every negative count (the

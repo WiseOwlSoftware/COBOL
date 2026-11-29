@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 /// <summary>The selectable code-generation backends (DESIGN-backend-abstraction / DESIGN-codegen-backend §2.2;
 /// the dual-backend mandate, REARCHITECTURE_PLAN §3): <see cref="Roslyn"/> renders typed-native C# and
@@ -28,8 +28,13 @@ public enum BackendId
 /// <param name="Edition">The targeted edition. The Roslyn backend does not consult it — emit is
 /// edition-agnostic by the P3 pipeline contract (every edition diagnostic precedes emit) — but the seam carries
 /// it for backend-neutral plumbing a future backend may need (e.g. per-edition runtime feature switches, P16).</param>
-/// <param name="EmitPdb">RESERVED (declared by the design contract; not yet honored — P7 Step 1 is
-/// no-behavior-change, and today's backend emits no symbols. A later phase wires it).</param>
+/// <param name="EmitPdb">Write a portable PDB beside the assembly (<c>&lt;out&gt;.pdb</c>) holding one sequence point per COBOL
+/// statement at the place it is written (<c>BoundStatement.Span</c>; DESIGN-listing.md section 6.9): a .NET debugger steps through
+/// COBOL source, and the source listing's object-code map reads each statement's code back from it. Every backend honours it.</param>
+/// <param name="DocumentRoot">The directory the PDB names every source document relative to, with '/' separators: the main source's
+/// directory (DESIGN-listing.md section 6.9). A PDB that named documents by full path would make the assembly's bytes depend on where the
+/// source tree lies (the PE names its PDB by a hash of the PDB's content), and identical source must compile to an identical assembly in
+/// any directory. Null: full paths.</param>
 /// <param name="Inputs">The compilation's ambient-input record (kb/Work PB985) — a backend that reads anything
 /// outside the bound tree (the WHEN-COMPILED clock) reads it through this, so the record stays complete.</param>
 /// <param name="RepositoryReferences">The assemblies of the external repository the generated code names a type of — every one a
@@ -38,25 +43,7 @@ public enum BackendId
 /// which is the Roslyn backend's own. Null: none.</param>
 public sealed record BackendOptions(string OutputPath, string AssemblyName, EditionInfo Edition,
     bool EmitPdb = true, WiseOwl.Cobol.Frontend.CompilationInputs? Inputs = null,
-    IReadOnlyList<string>? RepositoryReferences = null);
-
-/// <summary>One diagnostic a backend reports (kb/Work PB4272): the seam's own type, so a backend that is not Roslyn
-/// reports an error without referencing Roslyn, and the driver reads every backend's diagnostics the same way. Each backend
-/// translates its own diagnostics into it (<c>RoslynBackend.Neutral</c>), and the line it renders is the ONE diagnostic
-/// text, <see cref="Diagnostic.Render"/>.</summary>
-/// <param name="Code">The backend's identifier of the diagnostic (Roslyn's <c>CS0103</c>).</param>
-/// <param name="Severity">Error, warning or information.</param>
-/// <param name="Message">The diagnostic's text.</param>
-/// <param name="Location">Where it lies in the source the backend compiled (the Roslyn backend's generated C#), or
-/// <see langword="null"/> when it names no position (an output file the backend could not write).</param>
-public sealed record BackendDiagnostic(string Code, DiagnosticSeverity Severity, string Message, SourceLocation? Location)
-{
-    /// <summary>The diagnostic fails the emission.</summary>
-    public bool IsError => Severity == DiagnosticSeverity.Error;
-
-    /// <inheritdoc/>
-    public override string ToString() => Diagnostic.Render(Location, Severity, Code, Message);
-}
+    IReadOnlyList<string>? RepositoryReferences = null, string? DocumentRoot = null);
 
 /// <summary>The outcome of one backend emission (DESIGN-codegen-backend §2.2).</summary>
 /// <param name="Success">True iff the assembly was produced.</param>
@@ -70,7 +57,7 @@ public sealed record BackendDiagnostic(string Code, DiagnosticSeverity Severity,
 /// and restore, stated by the component that wrote it rather than re-derived by the caller.</param>
 /// <param name="Library">The assembly is a library — the group has no main program (DESIGN-external-repository §7.2) —
 /// so a host loads it and nothing launches it.</param>
-public sealed record BackendArtifact(bool Success, IReadOnlyList<BackendDiagnostic> Diagnostics,
+public sealed record BackendArtifact(bool Success, IReadOnlyList<Diagnostic> Diagnostics,
     string? GeneratedSourcePath, string? AssemblyPath, IReadOnlyList<string> OutputFiles, bool Library);
 
 /// <summary>
@@ -81,9 +68,6 @@ public sealed record BackendArtifact(bool Success, IReadOnlyList<BackendDiagnost
 /// </summary>
 internal interface ICodeGenBackend
 {
-    /// <summary>Which backend this is.</summary>
-    BackendId Id { get; }
-
     /// <summary>Render <paramref name="program"/> and produce the executable per <paramref name="options"/>.</summary>
     BackendArtifact Emit(BoundCompilation program, BackendOptions options);
 }

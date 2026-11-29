@@ -1,0 +1,121 @@
+{
+ "rule-id": "1989-AR-A.2.24.3-1",
+ "rule-digest": "26bcf8aadcad",
+ "read": {
+  "pin": "e14987286bd9c554f1472215a32fb73e4acdccbe",
+  "slice": "1985-226",
+  "sources": {
+   "reader": "3ea24128ece6257870afbb626f5a12a2062043a2fe62843bdf80fee9defc9a2d",
+   "refuter": "72e4a837b9f57d04b8ca2ef0ee37583050ad98fdb6ed32b939ff82a827a9f3a7"
+  },
+  "imported": {
+   "reader": "9b5b1513d4f614e5f2d4b76ab0c8667aa76b079b41e2de0d906420b2dac475b0",
+   "refuter": "9891d48b120a6d2a0cc7f1845744ec2c98dde0cb3b8fd5e0b69d3922243cb769"
+  }
+ },
+ "reader": {
+  "rule-id": "1989-AR-A.2.24.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85 with the 1989 Intrinsic Function amendment, every argument-1 of FUNCTION MEAN (identifier, literal, arithmetic expression, function, table ALL reference) must be of class numeric; an alphanumeric, alphabetic, numeric-edited, group, reference-modified or alphanumeric-function argument, or a nonnumeric literal, is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Violation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Admissible; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPlace; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPic; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
+    "switches": "sig.IntroducedIn > ctx.Edition.DialectLevel: MEAN's catalog row has IntroducedIn 85, so the function is available at --std 85",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "Read CheckArgumentClasses, the MEAN row of IntrinsicArgumentRules.Verified (Uniform 'n', no predicates), Violation and Admissible('n' = class numeric by ByClass), and the class readers; grep for DialectLevel / Edition in IntrinsicArgumentRules.cs finds none on this path; MEAN's row has no edition-gated predicate.",
+  "behaviour-differs-by-edition": "no: the class-numeric screen is one path at every edition.",
+  "witnesses-cover": "part: g85_f37_02 exercises the rule at 1985; the refusals of numeric-edited, group, reference-modified, alphanumeric-function and figurative SPACE arguments are not exercised.",
+  "probes": [
+   {
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/mean1legal.cob",
+    "printed": "N -2.7500; ALL 4.0000 (a zero element included); EXPR 5.1250; FN 499999993.0000 (INTEGER(-12.5) with a COMP item); MAX18 9999999999999.0000 (a 14-digit item, cut to 13 integer digits by the probe's own editing picture); ZERO 0.0000",
+    "expected": "legal: signed, scaled, binary, table ALL, expressions, an integer function and zero; values are the arithmetic means (A.2.24.4)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/mean2x.cob",
+    "printed": "error COBOL1627: FUNCTION MEAN argument-2 is of class alphanumeric; ISO §2023:15.3 requires class numeric",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/mean3a.cob",
+    "printed": "error COBOL1627: argument-1 is of class alphabetic",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/mean4ne.cob",
+    "printed": "error COBOL1627: argument-1 is of class alphanumeric (numeric-edited)",
+    "expected": "refused: numeric-edited is class alphanumeric at 1985"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/mean5lit.cob",
+    "printed": "error COBOL1627: argument-2 is of class alphanumeric (\"5\")",
+    "expected": "refused: a nonnumeric literal"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/mean6grp.cob",
+    "printed": "error COBOL1627: argument-1 is of class alphanumeric (group of one numeric item)",
+    "expected": "refused: a group is class alphanumeric"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/mean7rm.cob",
+    "printed": "error COBOL1627: argument-1 is of class alphanumeric (WN2(1:2))",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/mean8fn.cob",
+    "printed": "error COBOL1627: argument-1 is of class alphanumeric (CURRENT-DATE(1:4))",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/mean9fnx.cob",
+    "printed": "error COBOL1627: argument-2 is of class alphanumeric (UPPER-CASE(WX))",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-226/mean10sp.cob",
+    "printed": "error COBOL1627: argument-2 is of class alphanumeric or national (SPACE)",
+    "expected": "refused"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1989:A.2.24.3 AR1",
+    "check": "OK  §1989:A.2.24.3 AR1  (2.24.3 Arguments)  the text is in AR1"
+   },
+   {
+    "cite": "§1985:IV.4.3.3",
+    "check": "OK  §1985:IV.4.3.3  (4.3.3 Concept of Classes of Data)  the text is in the clause"
+   }
+  ],
+  "notes": "Conforms. Message text at --std 85 cites §2023:15.3 / §2023:15.60.3 r1, and the SPACE refusal names 'alphanumeric or national' although 1985 has no class national (message text only).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1989-AR-A.2.24.3-1",
+  "refutation": "UPHELD",
+  "classes": "a,b,c,d,f",
+  "evidence": "e1legal2.cob at --std 85, EXIT 0: MEAN(9PP, S9(4) COMP, SIGN TRAILING SEPARATE) 0091.66666; MEAN(SVPP9 = -.005, 1) 0000.49750; MEAN(2-dim table (ALL ALL)) 0004.00000; MEAN(T(2 ALL) T(ALL 1)) 0004.60000; MEAN(LENGTH, ORD functions) 0034.50000 (each the arithmetic mean). Refused COBOL1627: e2tabx.cob alphanumeric table ALL; e3tabg.cob table of group elements ALL; e4ae.cob numeric-edited PIC 9B9; e5hv.cob HIGH-VALUE. e6float.cob MEAN(3 1.5E2) refused COBOL0900 'a floating-point numeric literal requires COBOL-2002'. cite.py: 'OK  §1989:A.2.24.3 AR1  (2.24.3 Arguments)  the text is in AR1'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -1,13 +1,16 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using System.Globalization;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
 /// <summary>The SET-family emitter (P7 Step 9i — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>): SET … TO / UP-DOWN BY / pointer F4 senders / OCCURS-DYNAMIC capacity /
@@ -118,7 +121,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         foreach (var r in s.Receivers)
             if (r.Based is { } based) ptr.EmitSetAddressOfBased(based, src);       // GR13 — data-name-1
             else ctx.Writer.Line(StorePointer(sender, s.Receivers.Count, r.Pointer!, src)   // GR12 — identifier-5
-                                 + "   // SET pointer (ISO §2023:14.9.39.4 Format 7 GR12)");
+                                 + "   // SET pointer (ISO §2023:14.9.39.4 GR12, Format 7)");
     }
 
     /// <summary>The store of a pointer-family SET's sending address <paramref name="src"/> into <paramref name="receiver"/>
@@ -210,7 +213,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             foreach (var t in s.Targets) AugmentSetTarget(t, s.Down, new NumX(tmp, 0), verb);
     }
 
-    /// <summary>SET Format 14 (ISO §2023:14.9.39 GR29; OCCURS DYNAMIC, data-model D9): the amount is evaluated ONCE,
+    /// <summary>SET Format 14 (ISO §2023:14.9.39.4 GR29; OCCURS DYNAMIC, data-model D9): the amount is evaluated ONCE,
     /// then the owning table's current capacity is set / raised / lowered through the runtime — new occurrences
     /// seeded (§2023:8.5.1.9.5), clamped to the minimum, and EC-FLOW-SEARCH raised if a SEARCH of the same table is
     /// active (GR31). The register carries no storage; the operation is on the <c>CobolDynTable&lt;T&gt;</c> itself.</summary>
@@ -251,7 +254,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         // kb/Work PB1529); the emitter narrows nothing.
         var x = num.Render(s.Amount, ReceiverContext.None);
         ctx.Writer.Line(PlaceRenderer.Write(s.Target,
-            SetSizeCall(x, PlaceRenderer.Read(s.Target), s.MaxSize.ToString())));
+            SetSizeCall(x, PlaceRenderer.Read(s.Target), s.MaxSize.ToString(CultureInfo.InvariantCulture))));
     }
 
     /// <summary>⛔ THE SET SIZE RUNTIME CALL, ONE ARM PER CARRIER (kb/Work PB464; the sibling of
@@ -297,10 +300,10 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     }
 
     /// <summary>THE store into a SET-style target (shared by SET TO and PERFORM VARYING initialization): an
-    /// index-name field or index data item takes the integer value UNCHANGED (§2023:14.9.39 GR2a/2b — an index IS its
+    /// index-name field or index data item takes the integer value UNCHANGED (§2023:14.9.39.4 GR2a/2b — an index IS its
     /// occurrence number); a numeric data item takes it through its own PICTURE store (GR2c).
     /// <para>⛔ PRECONDITION — <paramref name="value"/> SHALL ALREADY HAVE COME THROUGH <see cref="LandAmount"/>
-    /// when the target is an index (kb/Work PB459): the integrality (§2023:14.9.39.4 GR2 a) 1. a) and implementor-range
+    /// when the target is an index (kb/Work PB459): the integrality (§2023:14.9.39.4 GR2a.1.a) and implementor-range
     /// (GR2 a) 1. b / §2023:13.18.38.4 GR2) guards are stated over the value BEFORE it reaches the <c>long</c> carrier,
     /// so they cannot be applied here — by the time this renders, a fraction and a 64-bit overflow are already
     /// gone. Both of this method's callers land first (<see cref="EmitSetTo"/>, and
@@ -319,7 +322,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             case SetPlaceTarget { Place: var p } when p.Item.Pic is { Usage: Usage.Index }:
                 // A WINDOWED index data item (Tier-B / image-stored — the Step D arm-1 dissolution) stores
                 // its 8 occurrence-number bytes (the R40 pin); a native one takes the raw long unchanged
-                // (§2023:14.9.39 GR2b). The raw arm against a window was CS1503 in generated code.
+                // (§2023:14.9.39.4 GR2b). The raw arm against a window was CS1503 in generated code.
                 ctx.Writer.Line(PlaceRenderer.Write(p, p.Item.StoreAsImage
                     ? RuntimeApi.NumFormatImage(NumericRenderer.Align(value, 0), p.Item.ProfileName)
                     : NumericRenderer.Align(value, 0)));
@@ -333,11 +336,11 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// <summary>THE augment of a SET-style target by ±amount (shared by SET UP/DOWN BY, PERFORM VARYING and
     /// SEARCH's varied item, §2023:14.9.37.4 GR3 b)/c)): index-name / index data item → THE GUARDED occurrence-number augment; a
     /// numeric data item → an in-place add through its PICTURE store (legal as a VARYING induction variable,
-    /// §2023:14.9.28 GR13). ⛔ A plain <c>SET</c> UP/DOWN on a numeric item is invalid COBOL and is now REFUSED AT
+    /// §2023:14.9.28.4 GR13). ⛔ A plain <c>SET</c> UP/DOWN on a numeric item is invalid COBOL and is now REFUSED AT
     /// BIND (§2023:14.9.39.2 Format 2's receiving operand is index-name-3; COBOL2112, kb/Work PB449) — this comment
     /// used to say "the edition validator will diagnose it", and no validator did: the statement compiled and
     /// ran. The numeric arm survives because PERFORM VARYING and SEARCH reach this same augment.
-    /// <para>⛔ THE INDEX ARMS ARE GUARDED (kb/Work PB459). §2023:14.9.39.4 GR4 a) and §2023:13.18.38.4 GR2 — which names
+    /// <para>⛔ THE INDEX ARMS ARE GUARDED (kb/Work PB459). §2023:14.9.39.4 GR4a and §2023:13.18.38.4 GR2 — which names
     /// PERFORM VARYING and SEARCH beside SET as the three statements that may modify an index — make a result
     /// "outside the range of the values allowed by the implementor" the EC-RANGE-INDEX case with the receiving
     /// operand unchanged. The former <c>{ix} += (long)(…)</c> formed the sum IN the carrier, so the boundary was a
@@ -364,7 +367,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             case SetPlaceTarget { Place: var p } when p.Item.Pic is { Usage: Usage.Index }:
                 // The windowed twin of the StoreSetTarget arm (Step D): decode → augment → re-encode.
                 // sending: false — an INDEX data item's class and category are INDEX, not numeric
-                // (§2023:13.18.60.4 GR10), so §2023:14.6.13.2 rule 2 ("a numeric sending item") is not about it.
+                // (§2023:13.18.60.4 GR10), so §2023:14.6.13.2 GR2 ("a numeric sending item") is not about it.
                 string cur = p.Item.StoreAsImage
                     ? RuntimeApi.NumParseImage(PlaceRenderer.Read(p), p.Item.ProfileName, sending: false)
                     : PlaceRenderer.Read(p);
@@ -411,8 +414,8 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             // ALIASED numeric variable (StoreAsImage) handed a `long` to a `string` field — `SET PK-SEVEN TO
             // TRUE` over `05 PK PIC 9(4) COMP-3` under a REDEFINES failed the whole compilation with CS1503.
             // Every one of the five is a branch InitializerFrom already had, because the VALUE clause needs it.
-            // WHICH ARM DID I FIX? The STORE. The TEST arm (ConditionRenderer.StringMembershipExpr /
-            // FloatMembershipValue) already called this recipe's shared pieces, which is why a SET-then-IF
+            // WHICH ARM DID I FIX? The STORE. The TEST arm (ConditionRenderer.StringMembershipOperand and the numeric
+            // membership relation) already called this recipe's shared pieces, which is why a SET-then-IF
             // round-trip returned FALSE; both arms now read §2023:13.18.63's rules from the same code.</para>
             string rhs = Data.ValueImageOf(parent.Item, low);
             // An ORDINARY (alphanumeric) group has neither a PICTURE nor an as-if one (DataItem.OperandPic, the
@@ -426,7 +429,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             // assignment: PlaceRenderer.Write's MemberPlace arm assigns the record struct, so handing it a string
             // is the CS0029 above. §2023:14.9.25.4 GR4 — a group receiver is "filled without consideration for the
             // individual elementary or group items" — and §2023:14.9.39.4 GR6's OCCURS-dependent length is exactly the
-            // §2023:13.18.38 GR8 splice WriteGroupImage already carries. A bit / national group is NOT an image group:
+            // §2023:13.18.38.4 GR8 splice WriteGroupImage already carries. A bit / national group is NOT an image group:
             // its as-if value is boolean positions / national positions, which Write routes to FromBits / FromNat.
             ctx.Writer.Line(imageGroup
                 ? PlaceRenderer.WriteGroupImage(parent, rhs, $"SET condition '{cond.Name}' TO {(toTrue ? "TRUE" : "FALSE")}")

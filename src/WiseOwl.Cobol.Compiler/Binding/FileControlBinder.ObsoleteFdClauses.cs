@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -21,7 +21,7 @@ public sealed partial class FileControlBinder
 {
     /// <summary>VALUE OF data-name-1 operands as written, resolved and screened once the data division is bound
     /// (<see cref="ResolveValueOfDataNames"/>): a Working-Storage item may be described after the FILE SECTION.</summary>
-    private readonly List<(string Name, IReadOnlyList<string> Qualifiers, Editions.DiagnosticCursor At)> _valueOfDataNames = [];
+    private readonly List<(WrittenDataName Operand, Editions.DiagnosticCursor At)> _valueOfDataNames = [];
 
     /// <summary>§1985:VII.3.5.3 SR1: "Data-name-1 is the name of a data record and must have an 01 level-number record
     /// description, with the same name, associated with it." Asked of each data-name against the 01 entries of THIS file
@@ -30,11 +30,11 @@ public sealed partial class FileControlBinder
     {
         foreach (var word in clause.cobolWord())
         {
+            if (_host.Symbols.IdentifyDataRecord(records, word) is not null) continue;
             string name = word.GetText();
-            if (records.Any(r => r.Level == 1 && r.CobolName is { } n && CobolNames.Comparer.Equals(n, name))) continue;
             using var _ = Edition.At(word);
             Edition.Error(DiagnosticCatalog.FileDescriptionClauseOperand, $"DATA RECORDS {name}: '{name}' is not the name of an "
-                + $"01 record description of file '{fileName}' (ISO §1985:VII.3.5.3 SR1: \"Data-name-1 is the name of a data "
+                + $"01 record description of file '{fileName}' (§1985:VII.3.5.3 SR1: \"Data-name-1 is the name of a data "
                 + "record and must have an 01 level-number record description, with the same name, associated with it.\")");
         }
     }
@@ -45,15 +45,15 @@ public sealed partial class FileControlBinder
     private void CaptureValueOf(Core.ValueOfClauseContext clause, FileModel file)
     {
         using (Edition.At(clause))
-            file.FdClauses[FileDescriptionIdentity.ValueOf] = new(
+            file.FdClauses[FdClause.ValueOf] = new(
                 FileDescriptionIdentity.ValueOfValue(clause.valueOfEntry().Select(e => (e.cobolWord().GetText(), e.literal() is { } lit ? ValueOfLiteralValue(lit) : null))),
-                WiseOwl.Cobol.Frontend.Parsing.WrittenSource.Of(clause), Edition.Cursor);
+                WrittenSource.Of(clause), Edition.Cursor);
         foreach (var entry in clause.valueOfEntry())
             if (entry.dataReference() is { } dref)
             {
-                var (name, quals) = _host.ClauseDataName(dref, "VALUE OF");   // §1985:VII.3.9.3 SR1 "cannot be subscripted"
+                var operand = _host.ClauseDataName(dref, "VALUE OF", _host.OperandSubscriptRule("data-name-1 \"should be qualified when necessary, but cannot be subscripted\" (§1985:VII.3.9.3 SR1)", ""));
                 using var _ = Edition.At(dref);
-                _valueOfDataNames.Add((name, quals, Edition.Cursor));
+                _valueOfDataNames.Add((operand, Edition.Cursor));
             }
     }
 
@@ -80,10 +80,10 @@ public sealed partial class FileControlBinder
         var nn = lit.nonNumericLiteral();
         if (nn.figurativeConstant() is { } fig)
         {
-            var form = WiseOwl.Cobol.CodeGen.FigurativeConstants.Classify(fig.GetText(), includeNull: false);
+            var form = WiseOwl.Cobol.Compiler.CodeGen.Roslyn.FigurativeConstants.Classify(fig.GetText(), includeNull: false);
             return form.Kind is { } kind ? $"F:{kind}"
                 : form.AllLiteral is { } all ? "ALL:" + Classed(CobolLiteral.ClassOf(all), CobolLiteral.Decode(all))
-                : "F:" + CobolNames.UpperFold(fig.GetText());   // ALL symbolic-character / constant-name: named, compared by name
+                : "F:" + CobolNames.UpperFold(WrittenSource.Of(fig));   // ALL symbolic-character / constant-name: named, compared by name
         }
         if (nn.concatenationExpression() is { } ce)
         {
@@ -111,7 +111,7 @@ public sealed partial class FileControlBinder
         using (Edition.At(clause))
         {
             string label = clause.STANDARD() is not null ? "STANDARD" : "OMITTED";
-            file.FdClauses[FileDescriptionIdentity.Label] = new(label, label, Edition.Cursor);
+            file.FdClauses[FdClause.Label] = new(label, label, Edition.Cursor);
         }
     }
 
@@ -127,25 +127,25 @@ public sealed partial class FileControlBinder
     /// with the clause and is admitted.</summary>
     private void ResolveValueOfDataNames()
     {
-        foreach (var (name, quals, at) in _valueOfDataNames)
+        foreach (var (operand, at) in _valueOfDataNames)
         {
-            if (_host.ResolveClauseOperand(name, quals, "VALUE OF", at) is not { } item) continue;
+            if (_host.ResolveClauseOperand(operand, "VALUE OF", at) is not { } item) continue;
             string? fault = item.Pic is { Usage: Usage.Index } || item.OwnUsage is Usage.Index
-                ? "is described with the USAGE IS INDEX clause (ISO §1985:VII.3.9.3 SR1: \"nor can data-name-1 be an item "
+                ? "is described with the USAGE IS INDEX clause (§1985:VII.3.9.3 SR1: \"nor can data-name-1 be an item "
                   + "described with the USAGE IS INDEX clause\")"
                 : item.IsTableElement
                     ? $"is a table element (its description contains, or is subordinate to, {item.SubscriptArity} OCCURS clause"
-                      + $"{(item.SubscriptArity == 1 ? "" : "s")}), which can only be referenced subscripted, and a VALUE OF clause cannot subscript it (ISO §1985:VII.3.9.3 SR1: "
+                      + $"{(item.SubscriptArity == 1 ? "" : "s")}), which can only be referenced subscripted, and a VALUE OF clause cannot subscript it (§1985:VII.3.9.3 SR1: "
                       + "\"cannot be subscripted\"; §1985:IV.4.3.8.2.3 SR4: \"Each table element reference must be subscripted except\" a SEARCH subject, a REDEFINES "
                       + "clause or an OCCURS KEY IS phrase, none of which this is)"
                 : item.Section is not EntrySection.WorkingStorage
                     ? $"is defined in the {(item.Section is { } s ? DataBinder.SectionWords(s) : "data division")}, not in the "
-                      + "Working-Storage Section (ISO §1985:VII.3.9.3 SR2: \"Data-name-1 must be in the Working-Storage Section.\")"
+                      + "Working-Storage Section (§1985:VII.3.9.3 SR2: \"Data-name-1 must be in the Working-Storage Section.\")"
                     : null;
             if (fault is null) continue;
             using var _ = Edition.At(at);
             Edition.Error(DiagnosticCatalog.FileDescriptionClauseOperand,
-                $"the VALUE OF clause's data-name-1 '{DataBinder.WrittenQualified(name, quals)}' {fault}");
+                $"the VALUE OF clause's data-name-1 '{operand.Written}' {fault}");
         }
     }
 }

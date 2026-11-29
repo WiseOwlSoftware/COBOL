@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: l1_search_index_default
       *> rules: [GR-14.9.37.4-3]
-      *> accept: [85, 2023]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> ISO §2023:14.9.37.4 GR3 a) — "If the VARYING phrase is not
+      *> ISO §2023:14.9.37.4 GR3a — "If the VARYING phrase is not
       *> specified, the search index is the index referenced by the
       *> first (or only) index-name specified in the INDEXED phrase in
       *> the OCCURS clause associated with identifier-1", together with

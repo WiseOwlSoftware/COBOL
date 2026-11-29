@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -149,7 +149,7 @@ public sealed class RecordClauseRuleDriftTests
     }
 
     /// <summary>⛔ THE ABSENCES ARE DERIVED, NOT ASSUMED. The table deliberately carries no row for SR7 or SR8,
-    /// and the whole justification is §2023:5.5 1)'s sentence about what <c>integer-n</c> IS: "a fixed-point integer
+    /// and the whole justification is §2023:5.5 SR1's sentence about what <c>integer-n</c> IS: "a fixed-point integer
     /// literal that shall be unsigned and nonzero unless otherwise specified in the associated rules". UNSIGNED
     /// is what makes a negative integer-2 unwritable — so the general format, not a screen, discharges those two
     /// rules — and "unless otherwise specified" is what makes SR7/SR8 the express permission for ZERO. If that
@@ -231,16 +231,19 @@ public sealed class RecordClauseRuleDriftTests
         static string Bare(string l) => l.Replace("║", "").Trim();
         string text2023 = SpecClauseText.Norm(string.Join(' ', SpecClauseText.Lines()));
         var designations = RecordClauseRules.Catalog.Where(r => r.Of1985 is not null).Select(r => r.Of1985!.Value)
-            .Concat([LinageClauseRules.Operand, LinageClauseRules.Footing]).ToList();
+            .Concat([LinageClauseRules.Operand, LinageClauseRules.Footing, ClauseOperandRules1985.TableElementSubscripted,
+                ClauseOperandRules1985.FileStatusItem, ClauseOperandRules1985.RelativeKeyUnsignedInteger,
+                ClauseOperandRules1985.RelativeKeyNotInRecord]).ToList();
         Assert.True(designations.Count >= 9, $"only {designations.Count} 1985 designations — the table lost rules.");
         foreach (var rule in designations)
         {
-            string subsection = "### " + rule.Clause[(rule.Clause.IndexOf('.') + 1)..] + " Syntax Rules";
+            // Every 1985 subclause title is a markdown heading (e.g. "###### 4.3.8.2.3 Syntax Rules"); the leading marks are trimmed to compare the title text.
+            string subsection = rule.Clause[(rule.Clause.IndexOf('.') + 1)..] + " Syntax Rules";
             string numbered = $"({rule.Ordinal}) ";
             bool found = false;
             for (int i = 0; i < lines.Length && !found; i++)
             {
-                if (Bare(lines[i]) != subsection) continue;
+                if (Bare(lines[i]).TrimStart('#', ' ') != subsection) continue;
                 for (int j = i + 1; j < lines.Length && !Bare(lines[j]).StartsWith('#'); j++)
                     if (Bare(lines[j]).StartsWith(numbered, StringComparison.Ordinal)
                         && SpecClauseText.Norm(lines[j]).Contains(SpecClauseText.Norm(rule.RuleText)))
@@ -313,7 +316,7 @@ public sealed class RecordClauseRuleDriftTests
         Assert.Null(fixedLen.RecordClause!.Value.Lower);
 
         var varying = new FileModel { CobolName = "F", SelectName = "F", AssignTarget = "F",
-            Varying = new VaryingRecordInfo(0, 20, "L", VaryingClause: true) };
+            Varying = new VaryingRecordInfo(0, 20, new WrittenDataName("L"), VaryingClause: true) };
         Assert.Equal(RecordClauseFormat.Varying, varying.RecordClause!.Value.Format);
         Assert.Equal((0, 20), (varying.RecordClause!.Value.Lower, varying.RecordClause!.Value.Upper));
 

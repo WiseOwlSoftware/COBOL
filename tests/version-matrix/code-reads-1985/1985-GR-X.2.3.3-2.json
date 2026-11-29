@@ -1,0 +1,90 @@
+{
+ "rule-id": "1985-GR-X.2.3.3-2",
+ "rule-digest": "e059a7786fb5",
+ "read": {
+  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
+  "slice": "1985-m03",
+  "sources": {
+   "reader": "50301e8c2c28f44e33bbedb50d51e6fb23077f024502d63116148dae1b74f56e",
+   "refuter": "85756383dc96cad17f5ef5a81cd1be1d0e43ad5574f8ba91649d778bd3bb79c3"
+  },
+  "imported": {
+   "reader": "97a73b5847269a3f0e2bf9bca4904d37c41f85dd866c990afa9c0e806e83f339",
+   "refuter": "d56040e25d835b2d07e25a5fa317fa5edf8409fd52ade3581ac0735755eb62ad"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-X.2.3.3-2",
+  "verdict": "CONFORMS",
+  "requirement": "A directly or indirectly contained program is compiled as a separate program (its own data, procedure names, declaratives and state) that may also reference the container's global data, files and reports and the container's Configuration Section entries.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Produce; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#Seed; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#InheritContainerReports; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.cs#NearestDeclaring",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData",
+    "switches": "hands session.Edition to the unit's DataBinder (EditionContext): diagnostics wording and edition-gated clause checks; the inheritance seed (InheritStep.Seed) and InheritContainerGlobalData take no edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#ClauseOperandsTakeImplicitQualifiers",
+    "switches": "below 2002 a data-description clause operand (ODO, KEY, RENAMES) takes no implicit qualifiers; not on the procedure-division reference path these rules govern",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep -n 'Edition|CobolVersion|Cobol1985|Cobol85|IsAtLeast|DialectBehavior' over InheritStep.cs, SymbolTable/SymbolTable.cs, SymbolTable.Reports.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.Declarations.cs, SymbolTable.Files.cs, SymbolTable.IndexNames.cs, SymbolTable.ConditionNames.cs, ReportScope.cs and DataBinder.cs: TryResolve, TryResolveUnqualified, NearestDeclaring, NearestDeclaringData, NearestDeclaringConditions, NearerConditionNameHides, InheritGlobalSubtree and InheritReport consult no edition; the only hits are message citations (Edition.Edition.Cite), SumCounterOperand85 and ClauseOperandsTakeImplicitQualifiers",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_f06_05 covers the nested structure; the probes add the container's Configuration Section, separate paragraph names and separate WORKING-STORAGE state",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/struct1.cob",
+    "printed": "I X=INN E=1,25 K=1 / I HEX / I OTHER / I X=INN E=1,25 K=2 / I HEX / I OTHER / O X=OUT CNT=2",
+    "expected": "contained program has its own X, own paragraph P-OTHER and its own last-used state (K=2), and reaches the container's GLOBAL CNT and its Configuration Section (DECIMAL-POINT IS COMMA, CLASS HEXC)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/structref.cob",
+    "printed": "COBOL1639 PERFORM 'I-PARA' (outer naming a contained program's paragraph); PERFORM 'O-PARA' and GO TO 'O-PARA' (contained naming the container's paragraph)",
+    "expected": "refused: paragraph-names are referenced only in the program that declares them (§1985:X.1.3.8)"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/scope1.cob",
+    "printed": "I X=MID / I Y=INY / I YG=OUY / I XG=OUX / I Z=OUZ / I C=FALSE / I CCV=TRUE / J X=MID Z=OUZ / J C=FALSE / 3 X=OUX / 3 C=TRUE / O REC=IREC1 / O Y=NEW N=4 V=4AB**",
+    "expected": "B's own Y (GR3a); unqualified X and C in SCOPEI/SCOPEJ the middle program's (GR3b1), in SCOPE3 the outer's; Y OF G, X OF G, C OF CV and Z the one object qualification identifies (GR1, GR2); the global FD and its record written from the contained program; the ODO record and reference modification of a global group altered from the contained program"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/rpt1.cob",
+    "printed": "O T1=03 / O T2=01 / O LC1=03 / O LC2=01 / I LC=04 / I PC=01 / I T1=07 / I T2=03 / O LC1B=04 / O PC1B=09 / O T1B=50",
+    "expected": "contained program reads unqualified LINE-COUNTER and PAGE-COUNTER OF R1 of the container's GLOBAL report (its only visible report), alters PAGE-COUNTER and sum counter T OF LN1, and the container sees the same registers"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.2.3.3 GR2",
+    "check": "OK  §1985:X.2.3.3 GR2  (python scripts/spec/cite.py --check \"§1985:X.2.3.3 GR2\" \"considered in these specifications as a separate program\")"
+   },
+   {
+    "cite": "§1985:X.1.3.8.3",
+    "check": "OK  §1985:X.1.3.8.3  (python scripts/spec/cite.py --check \"§1985:X.1.3.8.3\" \"Index-names cannot be qualified\")"
+   }
+  ],
+  "notes": "The contained program keeps its own X, paragraph P-OTHER and last-used K across calls, cannot name the container's paragraphs or be named by it, and reaches the container's GLOBAL CNT, GLOBAL FD, GLOBAL report and its DECIMAL-POINT IS COMMA and CLASS HEXC. The ConfigurationStep member read is Produce (the seed names Inherit).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.2.3.3-2",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Attacked the 1985-only arms of 'separate program ... may additionally reference certain resources defined in the containing program' (§1985:X.2.3.3 GR2) with §1985:VI.4.2 ('The Configuration Section must not be stated in a program which is contained directly or indirectly within another program'; 'The entries explicitly or implicitly stated in the Configuration Section of a program which contains other programs apply to each contained program'). cfg1.cob (contained program with its own CONFIGURATION SECTION, DECIMAL-POINT IS COMMA) at --std 85: EXIT 65, 'cfg1.cob(10,8): error COBOL1643: a CONFIGURATION SECTION is specified in a program contained within another program' citing §1985:VI.4.2 (the later editions' form refused at 85). cfg2.cob (container: PROGRAM COLLATING SEQUENCE IS REV, ALPHABET REV IS 'B' 'A', SYMBOLIC CHARACTERS STAR IS 43, CURRENCY SIGN IS 'Q'; contained program compares 'A' < 'B', edits PIC QQ9.99, moves STAR): EXIT 0, 'O A>=B / I A>=B / I M= Q5.00 / I S=*': the container's collating sequence, currency sign and symbolic character apply in the contained program. sep1.cob (container and contained program both declare section MAIN-S, paragraphs P-1 and PX and 01 K; CALL twice, CANCEL, CALL): 'O PX K=1 / I PX K=6 / I PX K=7 / I PX K=6': each PERFORM PX reaches its own program's paragraph, the contained program keeps its own last-used state and CANCEL restores its initial state. The reader's structref already covers cross-program procedure references. No probe overturned. Citations: OK §1985:X.2.3.3 GR2 ('may additionally reference certain resources defined in the containing program'); OK §1985:VI.4.2 ('The Configuration Section must not be stated in a program which is contained directly or indirectly within another program'); OK §1985:VI.4.2 ('apply to each contained program').",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

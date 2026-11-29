@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -28,6 +30,9 @@ using Core = CobolParserCore;
 ///         SR3 — a CONSTANT RECORD item or one subordinate to it; SR6 — a dynamic-length elementary item, an element
 ///         of or item under a dynamic-capacity table, an item under a group that contains a dynamic-length
 ///         elementary item → <see cref="DiagnosticCatalog.AddressOfOperandKind"/>.</item>
+///   <item>§2002:8.4.2.11.2 SR4 / §2014:8.4.2.11.2 SR5 (below 2023 only) — a strongly-typed group item shall carry its own
+///         TYPE clause referencing a STRONG declaration → <see cref="DiagnosticCatalog.AddressOfOperandKind"/>,
+///         kb/Work PB5705.</item>
 ///   <item>SR4 (2002: SR3) — a bit item must have literal subscripts and reference-modification positions and lengths, and sit on a byte
 ///         boundary → <see cref="DiagnosticCatalog.AddressOfBitAlignment"/>, through the ONE static-start walk
 ///         CALL, INVOKE and the function-identifier already spend (<see cref="ParameterConformance.BitStartOf"/>).</item>
@@ -43,7 +48,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
     public bool Admit(Core.DataReferenceContext written, ReferenceResolver.AddressOfOperand operand)
     {
         var item = operand.Item;
-        string text = DataBinder.WrittenText(written);
+        string text = WrittenSource.Of(written);
         bool ok = true;
 
         // SR1, second sentence.
@@ -81,6 +86,21 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
             ok = false;
         }
 
+        // 2002 SR4 / 2014 SR5 (no 2023 counterpart): a strongly-typed GROUP item shall be defined with its OWN TYPE clause
+        // referencing a STRONG declaration, so a group merely subordinate to a strong record is refused. 2023 drops the
+        // rule: its GR2 types such a group by position (StrongTypeModel.AddressOfRestriction).
+        if (!DialectBehaviors.IsActive(DialectBehavior.AddressOfSubordinateStrongGroupNeedsNoOwnTypeClause, ctx.Edition.DialectLevel)
+            && item.IsGroupEntry && !item.StrongType
+            && StrongTypeModel.StrongRoot(item) is { } owner)
+        {
+            Report(DiagnosticCatalog.AddressOfOperandKind, text,
+                $"is a strongly-typed group item subordinate to '{owner.CobolName}' and defined without a TYPE clause of its "
+                + "own, so it shall not be the identifier-1 of ADDRESS OF; identifier-1 shall be defined with a TYPE clause "
+                + "referencing a type declaration described with the STRONG phrase "
+                + ctx.Edition.Edition.Cite("(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2002:8.4.2.11.2 SR4)", "(ISO §2014:8.4.2.11.2 SR5)"));
+            ok = false;
+        }
+
         // SR3.
         if (ctx.Data.IsConstantRecordItem(item))
         {
@@ -110,13 +130,13 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
                 case ParameterConformance.BitStartFault.NonLiteralRefMod:
                     Report(DiagnosticCatalog.AddressOfBitAlignment, text,
                         "is a bit item whose reference-modification leftmost position or length is not a fixed-point numeric "
-                        + $"literal or an arithmetic expression of such literals without exponentiation (ISO {rule.Clause} a))");
+                        + $"literal or an arithmetic expression of such literals without exponentiation ({EditionInfo.Designated(rule.Clause)} a))");
                     ok = false;
                     break;
                 case ParameterConformance.BitStartFault.NonLiteralSubscript:
                     Report(DiagnosticCatalog.AddressOfBitAlignment, text,
                         "is a bit item whose subscripts are not fixed-point numeric literals or arithmetic "
-                        + $"expressions of such literals without exponentiation (ISO {rule.Clause} a))");
+                        + $"expressions of such literals without exponentiation ({EditionInfo.Designated(rule.Clause)} a))");
                     ok = false;
                     break;
                 default:
@@ -124,7 +144,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
                     {
                         Report(DiagnosticCatalog.AddressOfBitAlignment, text,
                             $"is a bit item that starts at bit {bits} of its record, so it is not aligned on a byte "
-                            + $"boundary (ISO {rule.Clause} b) and {rule.AlignmentClause})");
+                            + $"boundary ({EditionInfo.Designated(rule.Clause)} b) and {rule.AlignmentClause})");
                         ok = false;
                     }
                     break;

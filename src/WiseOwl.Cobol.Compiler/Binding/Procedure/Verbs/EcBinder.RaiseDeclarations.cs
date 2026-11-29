@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
 /// ⛔ THE EXCEPTION-NAMES A STATEMENT CAN RAISE ARE ONE STRUCTURE (kb/Work PB3102, PB1762;
@@ -30,11 +30,17 @@ internal sealed partial class EcBinder
 {
     /// <summary>What a statement's ambient declarations depend on besides the statement itself: the kind of the
     /// ACTIVATED element that owns it (the *-ARG-OMITTED rule is one rule per element kind, kb/Work PB971) and whether
-    /// the module declares a CHARACTER CLASSIFICATION (T5 of DESIGN-locale-facility §4.10).</summary>
-    internal readonly record struct EcRaiseScope(ActivatedElementKind Element, bool LocaleClassification);
+    /// the module declares a CHARACTER CLASSIFICATION (T5 of DESIGN-locale-facility §4.10), and the ISO edition the
+    /// compilation targets (<see cref="EditionYear"/>) for a raise that only some editions state
+    /// (<see cref="NodeKindRaise.NeverFrom"/>).</summary>
+    internal readonly record struct EcRaiseScope(ActivatedElementKind Element, bool LocaleClassification, int EditionYear);
 
-    /// <summary>A statement SHAPE that raises <see cref="Names"/> through its own node kind (no file connector).</summary>
-    internal sealed record NodeKindRaise(Func<BoundStatement, bool> Matches, IReadOnlyList<string> Names);
+    /// <summary>A statement SHAPE that raises <see cref="Names"/> through its own node kind (no file connector).
+    /// <see cref="NeverFrom"/> names the <see cref="DialectBehavior"/> whose ACTIVE edition no longer states the raise
+    /// (§2023 states no rule that sets EC-FLOW-GLOBAL-EXIT, §2002:14.8.13.3 GR2 does): from that edition the row declares
+    /// nothing, so the edition that dropped a raise is written once, in <see cref="DialectBehaviors"/>.</summary>
+    internal sealed record NodeKindRaise(Func<BoundStatement, bool> Matches, IReadOnlyList<string> Names,
+        DialectBehavior? NeverFrom = null);
 
     /// <summary>The names raised once PER FILE CONNECTOR a statement touches (the EC-I-O family): the pair
     /// (name, file) is what §2023:7.3.25.3 SR4's <c>FILE</c> association keys on.</summary>
@@ -60,7 +66,7 @@ internal sealed partial class EcBinder
         ["EC-SIZE-TRUNCATION", "EC-SIZE-OVERFLOW", "EC-SIZE-UNDERFLOW", "EC-SIZE-ZERO-DIVIDE", "EC-SIZE-EXPONENTIATION"];
 
     /// <summary>The EC-I-O family a file connector can set to exist — §2023:9.1.13.1's status-derived names plus the
-    /// ones a rule names outright (EC-I-O-LINAGE, §2023:13.18.34.4 GR6 b) 2) — in THE canonical mask order
+    /// ones a rule names outright (EC-I-O-LINAGE, §2023:13.18.34.4 GR6b.2) — in THE canonical mask order
     /// (<see cref="ExceptionCatalog.IoMaskNames"/>; the emitter's per-statement mask bits).</summary>
     private static readonly string[] IoNames = ExceptionCatalog.IoMaskNames;
 
@@ -69,7 +75,7 @@ internal sealed partial class EcBinder
     /// phase commences — §2023:14.9.40.4 GR9).</summary>
     private static readonly string[] SortProcedureNames = ["EC-SORT-MERGE-ACTIVE", "EC-SORT-MERGE-FILE-OPEN"];
 
-    /// <summary>…and one with a USING phrase, whose implicit release also raises -RELEASE (§2023:14.9.40.4 GR12 b)).</summary>
+    /// <summary>…and one with a USING phrase, whose implicit release also raises -RELEASE (§2023:14.9.40.4 GR12b).</summary>
     private static readonly string[] SortUsingNames = [.. SortProcedureNames, "EC-SORT-MERGE-RELEASE"];
 
     /// <summary>The conditions a MERGE raises itself (kb/Work PB1036): -ACTIVE (§2023:14.9.24.4 GR8), -FILE-OPEN
@@ -140,7 +146,7 @@ internal sealed partial class EcBinder
 
     /// <summary>The EC-EXTERNAL family an ACTIVATION raises when the activated element's external descriptions do not
     /// conform (ISO §2023:14.8.4): a CALL through <c>CobolCallException</c> (§2023:14.9.4.4 GR3e), an INVOKE's method activation
-    /// through <c>CobolFatalException</c> (§2023:14.9.23.4 GR7 d); kb/Work PB1138). The checkable trio — EC-EXTERNAL-IMP has
+    /// through <c>CobolFatalException</c> (§2023:14.9.23.4 GR7d; kb/Work PB1138). The checkable trio — EC-EXTERNAL-IMP has
     /// no raise site, this implementation defines no implementor-specific external checks. The site-enabled subset is
     /// ALSO §2023:14.8.4.1's activating-element half (<c>EcEmitter.FatalAmbientGates</c>).</summary>
     internal static readonly string[] ExternalNames =
@@ -216,6 +222,10 @@ internal sealed partial class EcBinder
         // §2023:14.9.18.4 GR6 — PRECISE: the only statement that can set EC-FLOW-GLOBAL-GOBACK is a GOBACK, and the
         // emitter's run-time `__useActive` test is the raise site (kb/Work PB409).
         new(s => s is BoundGoback, ["EC-FLOW-GLOBAL-GOBACK"]),
+        // §2002:14.8.13.3 GR2 / §2014:14.9.13.3 GR2 — PRECISE: an EXIT PROGRAM, EXIT FUNCTION (bound as the GOBACK it is
+        // equivalent to) or a GOBACK in a function or method is the statement that sets EC-FLOW-GLOBAL-EXIT, by the same run-time
+        // `__useActive` test (kb/Work PB5715). §2023 states no rule that sets it, so the row declares nothing from 2023.
+        new(s => s is BoundExitProgram or BoundGoback, ["EC-FLOW-GLOBAL-EXIT"], DialectBehavior.FlowGlobalExitIsNeverSet),
         // The three Report Writer verbs (kb/Work PB326). PRECISE: each condition's ONLY raise site is a precondition
         // of the engine call the node emits.
         new(s => s is BoundInitiate, InitiateNames),
@@ -224,7 +234,7 @@ internal sealed partial class EcBinder
         // The sort-merge flow conditions (kb/Work PB349, PB1036). PRECISE: the ONLY raise sites are CobolSort's
         // RELEASE / RETURN statement entries, reached from exactly these bound nodes — the implicit USING release and
         // GIVING return use the unchecked primitives, because GR1 of each verb governs the STATEMENT the program
-        // writes. RELEASE's record size is §2023:13.18.43.4 GR14 b) / GR19 b); the -ACTIVE rule for a RELEASE in an output
+        // writes. RELEASE's record size is §2023:13.18.43.4 GR14b / GR19 b); the -ACTIVE rule for a RELEASE in an output
         // procedure / a RETURN in an input procedure is §2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8.
         new(s => s is BoundRelease, ["EC-FLOW-RELEASE", "EC-SORT-MERGE-ACTIVE", "EC-SORT-MERGE-RELEASE"]),
         // COMMIT / ROLLBACK (kb/Work PB3338). PRECISE: the run unit's TransactionControl raises EC-FLOW-COMMIT /
@@ -234,11 +244,11 @@ internal sealed partial class EcBinder
         // name has no FileModel here, so its EC-I-O-PERMANENT-ERROR (the one condition a refusal raises, '30') is declared
         // with no file, and only a directive naming no file enables it (review finding w1154a R1-3).
         // VALIDATE (kb/Work PB5577). PRECISE: stage five's raise sites are ValidateEmitter's — EC-VALIDATE-FORMAT when an element's internal indicator is
-        // invalid on format (§2023:14.9.50.4 GR6 e). Stages three and four (EC-VALIDATE-CONTENT, EC-VALIDATE-RELATION) join as they are built.
+        // invalid on format (§2023:14.9.50.4 GR6e). Stages three and four (EC-VALIDATE-CONTENT, EC-VALIDATE-RELATION) join as they are built.
         new(s => s is BoundValidate, ["EC-VALIDATE-FORMAT"]),
         new(s => s is BoundCommitRollback { IsCommit: true }, ["EC-FLOW-COMMIT", "EC-I-O-PERMANENT-ERROR"]),
         new(s => s is BoundCommitRollback { IsCommit: false }, ["EC-FLOW-ROLLBACK", "EC-I-O-PERMANENT-ERROR"]),
-        // §2023:14.6.13.1.3 item 8's ROLLBACK (kb/Work PB3544): a fatal status on a file under commit control executes "a
+        // §2023:14.6.13.1.3 GR8's ROLLBACK (kb/Work PB3544): a fatal status on a file under commit control executes "a
         // ROLLBACK statement", which raises EC-FLOW-ROLLBACK under §2023:14.9.36.4 GR2 when the input-output statement runs in
         // a SORT or MERGE input or output procedure or under a recursive runtime element. The SORT and MERGE statements
         // themselves never reach item 8 (item 2: "the rules for those statements apply").
@@ -276,22 +286,22 @@ internal sealed partial class EcBinder
         new(s => s is BoundCallProgram { IsFunction: true }, FunctionActivationNames),
         // PRECISE: only an activation THROUGH a function-pointer can find the pointer NULL (§2023:8.4.3.2.4 GR6c; PB847).
         new(s => s is BoundCallProgram { IsFunction: true, IsPointerTarget: true }, ["EC-FUNCTION-PTR-NULL"]),
-        new(s => s is BoundCancel, ProgramNames),   // CANCEL raises no EC-EXTERNAL — external state persists (§2023:14.9.5 GR8)
+        new(s => s is BoundCancel, ProgramNames),   // CANCEL raises no EC-EXTERNAL — external state persists (§2023:14.9.5.4 GR8)
         // ⛔ THE DEAD RAISE THIS ENUMERATION WAS MISSING (kb/Work PB452): EC-PROGRAM-NOT-FOUND was named ONLY in
-        // ProgramNames, so PtrEmitter.EmitSetEntry's checking-gated §2023:8.4.3.13 GR4 block could never be emitted.
+        // ProgramNames, so PtrEmitter.EmitSetEntry's checking-gated §2023:8.4.3.13.4 GR4 block could never be emitted.
         new(s => s is BoundSetEntry, ["EC-PROGRAM-NOT-FOUND"]),
         // The Format-8 twin (§2023:8.4.3.12.4 GR4's locate miss and §2023:14.9.39.4 GR14's signature screen).
         new(s => s is BoundSetFunctionAddress, ["EC-FUNCTION-NOT-FOUND", "EC-FUNCTION-PTR-INVALID"]),
         // §2023:14.9.39.4 GR21 — SET LOCALE through a pointer holding no saved locale: only SET LOCALE can raise it.
         new(s => s is BoundSetLocale, ["EC-LOCALE-INVALID-PTR"]),
-        new(s => s is BoundFree, ["EC-STORAGE-NOT-ALLOC"]),   // §2023:14.9.15 GR1c (nonfatal; Phase-4b inc 2)
+        new(s => s is BoundFree, ["EC-STORAGE-NOT-ALLOC"]),   // §2023:14.9.15.4 GR1c (nonfatal; Phase-4b inc 2)
         // EC-RANGE-PERFORM-VARYING (fatal, §2023:14.9.28.4 GR3): a PERFORM VARYING that initializes an index-name from a
         // non-positive FROM item raises it. A PERFORM is ONE identifiable node, so a PRECISE row drives the
         // FatalAmbientGates wrapper — the emitted index-init check (ControlFlowEmitter) throws inside that try.
         new(s => s is BoundInlinePerform { Control: PerformVarying { CheckIndexRange: true } }
                   or BoundOutOfLinePerform { Control: PerformVarying { CheckIndexRange: true } },
             ["EC-RANGE-PERFORM-VARYING"]),
-        // EC-DATA-OVERFLOW (fatal, §2023:14.9.25.4 GR6 d)4.a) is MOVE-only: a MOVE whose finite algebraic value overflows a
+        // EC-DATA-OVERFLOW (fatal, §2023:14.9.25.4 GR6d.4.a) is MOVE-only: a MOVE whose finite algebraic value overflows a
         // single-precision float receiver to ±Inf; MOVE CORRESPONDING expands to BoundMove steps the sequence walk sees.
         new(s => s is BoundMove, ["EC-DATA-OVERFLOW"]),
         // EC-RANGE-INSPECT-SIZE (fatal, §2023:14.9.22.4 GR14/GR15/GR22 — kb/Work PB1126) is INSPECT's own: the three rules
@@ -313,12 +323,12 @@ internal sealed partial class EcBinder
         // condition is set to exist": the program-address-identifier is the operand, in a relation (§2023:8.8.4.2.2
         // Format 3) and an INVOKE argument (§2023:14.9.23.3 SR9) alike.
         (p => OperandsIn(p).Any(o => o is BoundAddressOperand { Program: not null }), "EC-PROGRAM-NOT-FOUND"),
-        // ⛔ THE FUNCTION REFERENCE (kb/Work PB26, PB3102). ISO §2023:15.3 item 14 attaches EC-ARGUMENT-FUNCTION to the
+        // ⛔ THE FUNCTION REFERENCE (kb/Work PB26, PB3102). ISO §2023:15.3 AR14 attaches EC-ARGUMENT-FUNCTION to the
         // REFERENCE — "If the evaluation of an argument results in an incorrect value for that argument or for the
         // returned value according to the rules specified in the function definition … the EC-ARGUMENT-FUNCTION exception
         // condition is set to exist" — with no statement-kind qualification, and the families that ride the same inline
-        // intrinsic call are the same shape: EC-ORDER-NOT-SUPPORTED (fatal, §2023:15.85.4 r2 — FUNCTION STANDARD-COMPARE),
-        // EC-DATA-CONVERSION (nonfatal, §2023:15.19.4 r1/r3 — FUNCTION CONVERT's substitution character) and EC-LOCALE-INVALID
+        // intrinsic call are the same shape: EC-ORDER-NOT-SUPPORTED (fatal, §2023:15.85.4 RV2 — FUNCTION STANDARD-COMPARE),
+        // EC-DATA-CONVERSION (nonfatal, §2023:15.19.4 RV1/r3 — FUNCTION CONVERT's substitution character) and EC-LOCALE-INVALID
         // (§2023:8.2.1 — the LOCALE intrinsics over incomplete locale content). The intrinsic renders inline inside an
         // arbitrary expression, so the statement's guard wraps the STATEMENT and the raise site consults the flag; a guard
         // around a statement whose argument is valid is a no-op.
@@ -330,39 +340,24 @@ internal sealed partial class EcBinder
 
     /// <summary>⛔ THE OPERAND-DECLARED RAISE NAMES OF A STATEMENT (kb/Work PB1453, PB3102): the exception-names that a value
     /// part in THIS statement's own value parts (<see cref="BoundStatementTree.OwnValueParts"/>, generated from the semantic
-    /// model — a statement kind or operand slot added tomorrow is covered without an edit) can raise, per
-    /// <see cref="OperandRaises"/>. Nested statements are NOT walked: each is bound and wrapped through its own
+    /// model — a statement kind or operand slot added tomorrow is covered without an edit) and in the operands of the report
+    /// description a GENERATE or TERMINATE evaluates (<see cref="ReportValueWalk.EvaluatedBy"/>: the model the statement holds by
+    /// reference, which the generated walk does not enter; kb/Work PB6349) can raise, per <see cref="OperandRaises"/>. Nested statements are NOT walked: each is bound and wrapped through its own
     /// <see cref="EcWrap"/> and is an EC region boundary of its own (kb/Work PB441), so a part is asked where it is
     /// written, under that statement's own TURN state — the former nested-statement recursion of the intrinsic test
     /// wrapped twice, and let an enclosing statement's line switch on a flag its nested statement's line had off.</summary>
     internal static IEnumerable<string> OperandRaisableNames(BoundStatement s)
     {
-        var parts = s.OwnValueParts().ToList();
+        var parts = s.OwnValueParts().Concat(ReportValueWalk.EvaluatedBy(s)).ToList();
         if (parts.Count == 0) return [];
         return OperandRaises.Where(r => parts.Any(r.Carries)).Select(r => r.Name);
     }
 
-    /// <summary>The operands one generated value part holds: itself when it is one, or those a condition compares,
-    /// classifies or tests (the condition hierarchy is walked to its leaves). Expressions hold no address operand
-    /// (§2023:8.5.2.1 Table 2 — a pointer is not an arithmetic operand), so they contribute none.</summary>
-    private static IEnumerable<BoundOperand> OperandsIn(object part) => part switch
-    {
-        BoundOperand o => [o],
-        BoundCondition c => ConditionOperands(c),
-        _ => [],
-    };
-
-    private static IEnumerable<BoundOperand> ConditionOperands(BoundCondition c) => c switch
-    {
-        BoundRelational r => [r.Left, r.Right],
-        BoundLogical l => l.Operands.SelectMany(ConditionOperands),
-        BoundNot n => ConditionOperands(n.Operand),
-        BoundClassCondition cc => [cc.Operand],
-        BoundUserClassCondition uc => [uc.Operand],
-        BoundCodedSetClassCondition cs => [cs.Operand],
-        BoundUdfEvaluated u => ConditionOperands(u.Inner),
-        _ => [],
-    };
+    /// <summary>Every operand under one generated value part: the part itself when it is one, and each operand a condition
+    /// compares, classifies, tests or bounds, an expression computes with, or a function call takes as an argument —
+    /// all of them, by <see cref="BoundValueWalk"/>, the one walk of the value tree (kb/Work PB6328).</summary>
+    private static IEnumerable<BoundOperand> OperandsIn(object part) =>
+        BoundValueWalk.SelfAndDescendants(part).OfType<BoundOperand>();
 
     // ── Source 3: the AMBIENT sites ──────────────────────────────────────────────────────────────────────────
 
@@ -380,7 +375,7 @@ internal sealed partial class EcBinder
         // (§2023:12.3.6.4 GR7b) is not an intrinsic-bearing statement and can raise it at use (LocaleFacts.Require), as can a
         // case function without a phrase (GR7a). The intrinsic-bearing arm is an OperandRaises row.
         new("EC-LOCALE-INVALID", NeedsLocaleClassification: true),
-        // EC-LOCALE-SIZE (§2023:13.18.40.5 r14 b; PB64 T6 — the ONE raise site is CobolLocaleEdit.Format's move of the
+        // EC-LOCALE-SIZE (§2023:13.18.40.5 GR14 b; PB64 T6 — the ONE raise site is CobolLocaleEdit.Format's move of the
         // hypothetical item into the SIZE-declared item): any statement that stores into a format-2 item can raise it.
         new("EC-LOCALE-SIZE"),
         // EC-DATA-CONVERSION also rides ANY statement (nonfatal; DOC-A.1-31/-33/-46, kb/Work PB547): an alphanumeric item
@@ -427,7 +422,7 @@ internal sealed partial class EcBinder
         // riding the tail so the 2-argument Set picks up the ambient (statement, location) pair (kb/Work R14).
         new("EC-STORAGE-NOT-AVAIL"),
         new("EC-RANGE-INVALID"),
-        // EC-DATA-NOT-FINITE (fatal, §2023:14.6.13.2 item 3): any non-exempt read of a NaN/±Inf standard-float sending
+        // EC-DATA-NOT-FINITE (fatal, §2023:14.6.13.2 GR3): any non-exempt read of a NaN/±Inf standard-float sending
         // operand raises it (the always-emitted CobolFloat.Sending wrap at the two float read chokepoints).
         new("EC-DATA-NOT-FINITE"),
         // EC-DATA-INCOMPATIBLE (fatal, §2023:14.6.13.2) — ⛔ NOT a node-kind row (kb/Work PB230). Rule 2 is not MOVE-specific:
@@ -479,7 +474,7 @@ internal sealed partial class EcBinder
     private static IEnumerable<(string Ec, FileModel? File)> LeafRaisableNames(BoundStatement node, EcRaiseScope scope)
     {
         foreach (var row in NodeKindRaises)
-            if (row.Matches(node))
+            if (row.Matches(node) && (row.NeverFrom is not { } dropped || !DialectBehaviors.IsActive(dropped, scope.EditionYear)))
                 foreach (string n in row.Names)
                     yield return (n, null);
         foreach (var file in IoRaise.FilesOf(node))
@@ -507,57 +502,14 @@ internal sealed partial class EcBinder
 
     // ── The intrinsic walk (an OperandRaises predicate) ──────────────────────────────────────────────────────
 
-    /// <summary>One generated value part → does it carry an intrinsic call? The four value hierarchies each have
-    /// their own walker below; a part of any other shape (a <c>Place</c>, a receiver) carries no expression and
-    /// answers false. ⛔ ISO §2023:15.3 item 14 attaches the condition to the FUNCTION REFERENCE with no statement-kind
-    /// qualification, so the list of parts is the GENERATED <see cref="BoundStatementTree.OwnValueParts"/> — a hand-written
-    /// switch over statement kinds with a `_ => false` default was a silent wrong answer (FUNCTION LOG10(0) raised in
-    /// COMPUTE, MOVE, DISPLAY and IF and was silent in STRING; kb/Work PB26). <c>EcArgumentFunctionGateDriftTests</c> pins
-    /// the walk's shape.</summary>
-    private static bool PartHasIntrinsic(object part) => part switch
-    {
-        BoundExpr e => ExprHasIntrinsic(e),
-        BoundCondition c => CondHasIntrinsic(c),
-        BoundOperand o => OpHasIntrinsic(o),
-        BoundBoolExpr b => BoolExprHasIntrinsic(b),
-        _ => false,
-    };
-
-    private static bool OpHasIntrinsic(BoundOperand op) => op switch
-    {
-        BoundComputedOperand c => ExprHasIntrinsic(c.Expr),
-        BoundBoolOperand b => BoolExprHasIntrinsic(b.Expr),
-        _ => false,
-    };
-
-    /// <summary>The intrinsic walk over the boolean channel (ISO §2023:8.8.2). Boolean-op operands are boolean items/
-    /// literals today — intrinsic operands inside a boolean expression are named residue — but the walk is TOTAL
-    /// from day one (the DEVLOG-607 rule: a new node must register in every exhaustive walk).</summary>
-    private static bool BoolExprHasIntrinsic(BoundBoolExpr e) => e switch
-    {
-        BoundBoolBinary b => BoolExprHasIntrinsic(b.Left) || BoolExprHasIntrinsic(b.Right),
-        BoundBoolNot n => BoolExprHasIntrinsic(n.Operand),
-        BoundBoolShift s => BoolExprHasIntrinsic(s.Operand) || ExprHasIntrinsic(s.Count),   // the count is a numeric expr
-        BoundBoolCall => true,   // a boolean-result function reference (kb/Work PB68)
-        _ => false,
-    };
-
-    private static bool ExprHasIntrinsic(BoundExpr e) => e switch
-    {
-        BoundIntrinsicCall => true,
-        BoundBinary b => ExprHasIntrinsic(b.Left) || ExprHasIntrinsic(b.Right),
-        BoundNegate n => ExprHasIntrinsic(n.Operand),
-        BoundPower p => ExprHasIntrinsic(p.Base) || ExprHasIntrinsic(p.Exp),
-        _ => false,
-    };
-
-    private static bool CondHasIntrinsic(BoundCondition c) => c switch
-    {
-        BoundRelational r => OpHasIntrinsic(r.Left) || OpHasIntrinsic(r.Right),
-        BoundLogical l => l.Operands.Any(CondHasIntrinsic),
-        BoundNot n => CondHasIntrinsic(n.Operand),
-        BoundSignCondition s => ExprHasIntrinsic(s.Expr),
-        BoundBooleanCondition bc => BoolExprHasIntrinsic(bc.Expr),
-        _ => false,
-    };
+    /// <summary>One generated value part → does any value node under it call an intrinsic function? ⛔ ISO §2023:15.3 AR14
+    /// attaches the condition to the FUNCTION REFERENCE with no statement-kind and no condition-kind qualification, so the
+    /// parts are the GENERATED <see cref="BoundStatementTree.OwnValueParts"/> and the nodes under each are
+    /// <see cref="BoundValueWalk"/>'s, which reads every operand position of every value node. A hand-written switch with
+    /// a `_ => false` default was a silent wrong answer twice: over statement kinds (FUNCTION LOG10(0) raised in COMPUTE,
+    /// MOVE, DISPLAY and IF and was silent in STRING; kb/Work PB26) and over condition kinds (a class condition, a user or
+    /// alphabet class condition and a range membership held an intrinsic and answered false; kb/Work PB6328).
+    /// <c>EcArgumentFunctionGateDriftTests</c> and <c>BoundValueWalkDriftTests</c> pin the walk's shape.</summary>
+    private static bool PartHasIntrinsic(object part) =>
+        BoundValueWalk.SelfAndDescendants(part).Any(n => n is BoundIntrinsicCall);
 }

@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -29,48 +29,58 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class GlobalNameClassDriftTests
 {
-    /// <summary>Name index → the text <c>ForestSlice.Inherit</c> (which <c>DataBinder.InheritGlobalSubtree</c> calls for every
-    /// item of a GLOBAL subtree) reaches it by.</summary>
+    /// <summary>A member of <c>SymbolTable.Declarations</c>, a nested class, ends at this indent.</summary>
+    private const string Nested = "        ";
+
+    /// <summary>Name index → the text <c>SymbolTable.InheritGlobalItem</c> (which <c>DataBinder.InheritGlobalSubtree</c> calls for
+    /// every item of a GLOBAL subtree) reaches it by.</summary>
     private static readonly Dictionary<string, string> Inherited = new()
     {
-        ["ForestSlice._byName"] = "_byName",                    // data-names and RENAMES (§2023:8.4.6.2.2)
-        ["ForestSlice._conditions"] = "_conditions",            // condition-names (§2023:8.4.6.2.2)
-        ["ForestSlice.IndexNames"] = "IndexNames.Inherit(",     // index-names (§2023:8.4.6.2.3)
-        ["ForestSlice._capacityRegisters"] = "AddCapacityRegister(",   // CAPACITY registers (§2023:13.18.38.3 SR30, PB1674)
+        ["SymbolTable._dataNames"] = "DeclareDataName(item, name, null)",          // data-names and RENAMES (§2023:8.4.6.2.2)
+        ["SymbolTable._conditionNames"] = "DeclareConditionName(cond, null)",      // condition-names (§2023:8.4.6.2.2)
+        ["SymbolTable._indexNames"] = "_indexNames.Add(",       // index-names (§2023:8.4.6.2.3)
+        ["SymbolTable._capacityRegisters"] = "DeclareCapacityRegister(",   // CAPACITY registers (§2023:13.18.38.3 SR30, PB1674)
     };
 
     /// <summary>Name indexes that are NOT names a GLOBAL data description entry hands to a contained program.</summary>
     private static readonly Dictionary<string, string> NotPerEntryGlobalNames = new()
     {
-        ["ForestSlice._typeDecls"] = "a type-name is inherited BEFORE Bind by InheritStep.Seed (§2023:13.18.58.4 GR3; kb/Work PB1303), "
+        ["SymbolTable._ownTypeNames"] = "a type-name is inherited BEFORE Bind by InheritStep.Seed (§2023:13.18.58.4 GR3; kb/Work PB1303), "
             + "and a template's subordinate names are kept off the name index",
-        ["InheritedGlobals._typeDecls"] = "the inherited half of the type-name index itself (InheritStep.Seed; kb/Work PB2296)",
-        ["ClauseFacts.LapsedTypeMembers"] = "the members of THIS element's referenced type declarations, which COUNT for §2023:8.4.2.2.1 "
-            + "rule 4 and never resolve (kb/Work PB1476) — a derived view of TypeDecls, declaring no name of its own",
-        ["ImplicitRegisters._debugRegisters"] = "the X3.23-1985 DEBUG-ITEM special register of the element's own debugging declaratives, "
+        ["SymbolTable._inheritedTypeNames"] = "the inherited half of the type-name index itself (InheritStep.Seed; kb/Work PB2296)",
+        ["SymbolTable._lapsedTypeMembers"] = "the members of THIS element's referenced type declarations, which COUNT for §2023:8.4.2.2.1 "
+            + "rule 4 and never resolve (kb/Work PB1476) — a derived view of the type declarations, declaring no name of its own",
+        ["SymbolTable._debugRegisters"] = "the X3.23-1985 DEBUG-ITEM special register of the element's own debugging declaratives, "
             + "never declared by a data description entry",
-        ["ConstantEntryBinder._constants"] = "a constant entry occupies no storage, so a GLOBAL constant is inherited BEFORE Bind by "
-            + "InheritStep.Seed (InheritedGlobals.Constants; §2023:13.18.27.4 GR1-GR2; kb/Work PB1009), not bridged by InheritGlobalSubtree",
+        ["SymbolTable._ownConstants"] = "a constant entry occupies no storage, so a GLOBAL constant is inherited BEFORE Bind by "
+            + "InheritStep.Seed (SymbolTable.InheritConstants; §2023:13.18.27.4 GR1-GR2; kb/Work PB1009), not bridged by InheritGlobalSubtree",
     };
 
-    /// <summary>The types whose instances hold a source element's name indexes: the binder, and every slice of its
-    /// <see cref="DataBindState"/> (kb/Work PB2296), found by reflection so a slice added tomorrow is walked too. A field of a
-    /// slice is named <c>Slice.field</c>.</summary>
+    /// <summary>The types whose instances hold a source element's name indexes: the binder, the one store of names it owns
+    /// (<see cref="SymbolTable"/>, docs/rearchitecture/DESIGN-listing.md section 6.7.1, which listing step 6b fills class by
+    /// class), and every slice of its <see cref="DataBindState"/> (kb/Work PB2296), found by reflection so a slice added
+    /// tomorrow is walked too. A field of a slice is named <c>Slice.field</c>.</summary>
     private static IEnumerable<(Type Owner, string Prefix)> StateOwners()
     {
         yield return (typeof(DataBinder), "");
         yield return (typeof(DataBindState), $"{nameof(DataBindState)}.");
-        yield return (typeof(ConstantEntryBinder), $"{nameof(ConstantEntryBinder)}.");   // the unit's constant entries (kb/Work PB2358)
+        yield return (typeof(SymbolTable), $"{nameof(SymbolTable)}.");   // the one store of names: the constant entries since step 6b slice 3
         foreach (var p in typeof(DataBindState).GetProperties())
             if (p.PropertyType.IsClass && p.PropertyType.Assembly == typeof(DataBinder).Assembly)
                 yield return (p.PropertyType, $"{p.PropertyType.Name}.");
     }
 
-    /// <summary>The constant binder's private registry of an element's constant entries (no product type outside the
-    /// binder names it, so it is private; kb/Work PB2361).</summary>
+    /// <summary>The symbol table's private registry of an element's constant entries (listing step 6b slice 3 moved it there
+    /// from <c>ConstantEntryBinder</c>, kb/Work PB5932).</summary>
     private static readonly Type ConstantScope =
-        typeof(ConstantEntryBinder).GetNestedType("ConstantScope", BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("ConstantEntryBinder declares no nested ConstantScope: the registry was renamed or moved");
+        typeof(SymbolTable).GetNestedType("ConstantNames", BindingFlags.NonPublic)
+        ?? throw new InvalidOperationException("SymbolTable declares no nested ConstantNames: the registry was renamed or moved");
+
+    /// <summary>The symbol table's index-name namespace of one scope (listing step 6b, kb/Work PB5932): a registry type that is itself
+    /// a name index.</summary>
+    private static readonly Type IndexNameTable =
+        typeof(SymbolTable).GetNestedType("IndexNameTable", BindingFlags.NonPublic)
+        ?? throw new InvalidOperationException("SymbolTable declares no nested IndexNameTable: the index-name namespace was renamed or moved");
 
     private static IEnumerable<string> NameIndexFields(Type owner)
     {
@@ -79,7 +89,7 @@ public sealed class GlobalNameClassDriftTests
             // A registry type that is itself a name index: the index-names, and an element's constant entries (a
             // constant-name is a user-defined word its element declares, so it hides a same-spelled word of a
             // containing element; kb/Work PB3164, PB3153 review round 3).
-            if (f.FieldType == typeof(IndexNameRegistry) || f.FieldType == ConstantScope)
+            if (f.FieldType == IndexNameTable || f.FieldType == ConstantScope)
             {
                 yield return MemberName(f);
                 continue;
@@ -89,7 +99,7 @@ public sealed class GlobalNameClassDriftTests
             // A slice hands out a name index as a read-only view, so the view's own type counts as one too.
             if (new[] { f.FieldType }.Concat(f.FieldType.GetInterfaces()).Any(i => i.IsGenericType
                     && (i.GetGenericTypeDefinition() == typeof(IDictionary<,>) || i.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>)))
-                && args[0] == typeof(string) && Mentions(args[1]))
+                && (args[0] == typeof(string) || args[0] == typeof(CobolName)) && Mentions(args[1]))
                 yield return MemberName(f);
         }
     }
@@ -123,104 +133,150 @@ public sealed class GlobalNameClassDriftTests
         var walk = Regex.Match(binder, @"private void InheritGlobalSubtree\(DataItem item, int depth\)\s*\{(?<body>.*?)\n    \}",
             RegexOptions.Singleline);
         Assert.True(walk.Success, "InheritGlobalSubtree not found in DataBinder.cs");
-        Assert.True(walk.Groups["body"].Value.Contains("State.Forest.Inherit(item, depth)", StringComparison.Ordinal),
-            "InheritGlobalSubtree no longer hands each item of the subtree to ForestSlice.Inherit.");
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Model", "ForestSlice.cs"));
-        var m = Regex.Match(text, @"internal void Inherit\(DataItem item, int depth\)\s*\{(?<body>.*?)\n    \}",
+        Assert.True(walk.Groups["body"].Value.Contains("Symbols.InheritGlobalItem(item, depth)", StringComparison.Ordinal),
+            "InheritGlobalSubtree no longer hands each item of the subtree to SymbolTable.InheritGlobalItem.");
+        string table = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.cs"));
+        var item = Regex.Match(table, @"internal void InheritGlobalItem\(DataItem item, int depth\)\s*\{(?<body>.*?)\n    \}",
             RegexOptions.Singleline);
-        Assert.True(m.Success, "Inherit not found in ForestSlice.cs");
+        Assert.True(item.Success, "InheritGlobalItem not found in SymbolTable.cs");
+        Assert.True(item.Groups["body"].Value.Contains("_data.State.Forest.Inherit(item, depth)", StringComparison.Ordinal),
+            "SymbolTable.InheritGlobalItem no longer records the item's declaring depth (ForestSlice.Inherit).");
         foreach (var (index, reach) in Inherited)
-            Assert.True(m.Groups["body"].Value.Contains(reach, StringComparison.Ordinal),
-                $"ForestSlice.Inherit no longer reaches the name index '{index}' (expected '{reach}').");
+            Assert.True(item.Groups["body"].Value.Contains(reach, StringComparison.Ordinal),
+                $"SymbolTable.InheritGlobalItem no longer reaches the name index '{index}' (expected '{reach}').");
     }
 
-    /// <summary>Inherited name index → the text <c>DataBinder.DeclaredNearerThan</c> asks it by.</summary>
+    /// <summary>Inherited name index → the text the ONE resolver of §1985:X.1.3.8.2 GR1's set, <c>SymbolTable.NearestInNameSet</c>,
+    /// reads it by (kb/Work PB5975).</summary>
     private static readonly Dictionary<string, string> AskedByShadowing = new()
     {
-        ["ForestSlice._byName"] = "Forest.ByName.TryGetValue(",
-        ["ForestSlice._conditions"] = "Forest.Conditions.TryGetValue(",
-        ["ForestSlice.IndexNames"] = "Forest.IndexNames.Declares(",
-        ["ForestSlice._capacityRegisters"] = "Forest.CapacityRegistersSoFar.TryGetValue(",
+        ["SymbolTable._dataNames"] = "_dataNames.TryGetValue(",
+        ["SymbolTable._conditionNames"] = "_conditionNames.TryGetValue(",
+        ["SymbolTable._indexNames"] = "_indexNames.Candidates(",
+        ["SymbolTable._capacityRegisters"] = "NearestCapacityRegisterTable(",   // the register tables are read only in SymbolTable.CapacityRegisters.cs
     };
 
-    /// <summary>⛔ THE SAME LIST DECIDES SHADOWING (kb/Work PB3154 review R2-1). An inherited constant-name or
-    /// symbolic-character is hidden by a NEARER declaration of its spelling in ANY name class (ISO §2023:8.4.6.1 — "even
-    /// when it is a different type of user-defined word, is to the item which that source element describes"), and
-    /// <c>DeclaredNearerThan</c> is the one predicate that asks. It asked <c>ByName</c>, <c>Conditions</c> and
-    /// <c>IndexNames</c> but not the CAPACITY register index, so a contained program's register spelled like its
-    /// container's symbolic-character read the figurative. Every name index a contained program inherits is a name
-    /// class a nearer element can declare, so the predicate must ask each one.</summary>
+    /// <summary>The body of <c>SymbolTable.NearestInNameSet</c>, the one resolver every cross-class question asks.</summary>
+    private static string NameSetResolver()
+    {
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.NameSet.cs"));
+        var m = Regex.Match(text, @"private DeclarationFact\? NearestInNameSet\(.*?\n    \}", RegexOptions.Singleline);
+        Assert.True(m.Success, "SymbolTable.NearestInNameSet not found in SymbolTable.NameSet.cs");
+        return m.Value;
+    }
+
+    /// <summary>⛔ THE SAME LIST DECIDES SHADOWING (kb/Work PB3154 review R2-1, PB5975). An inherited constant-name,
+    /// symbolic-character, file-name, report-name or sum counter is hidden by a NEARER declaration of its spelling in ANY name class
+    /// (§1985:X.1.3.8: a reference "even when it is a different type of user-defined word, is to the object which that program
+    /// describes"), and <c>DeclaredNearerThan</c> asks the one resolver over every class. The shadowing once asked <c>ByName</c>,
+    /// <c>Conditions</c> and <c>IndexNames</c> but not the CAPACITY register index, so a contained program's register spelled like
+    /// its container's symbolic-character read the figurative. Every name index a contained program inherits is a name class a
+    /// nearer element can declare, so the resolver must read each one.</summary>
     [Fact]
     public void DeclaredNearerThan_AsksEveryInheritedNameIndex()
     {
         Assert.Equal(Inherited.Keys.Order(StringComparer.Ordinal), AskedByShadowing.Keys.Order(StringComparer.Ordinal));
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.NonDataNames.cs"));
-        var m = Regex.Match(text, @"internal bool DeclaredNearerThan\(string name, int depth\)\s*\{(?<body>.*?)\n    \}",
-            RegexOptions.Singleline);
-        Assert.True(m.Success, "DeclaredNearerThan not found in DataBinder.NonDataNames.cs");
+        string resolver = NameSetResolver();
         foreach (var (index, ask) in AskedByShadowing)
-            Assert.True(m.Groups["body"].Value.Contains(ask, StringComparison.Ordinal),
-                $"DeclaredNearerThan no longer asks the name index '{index}' (expected '{ask}').");
+            Assert.True(resolver.Contains(ask, StringComparison.Ordinal),
+                $"SymbolTable.NearestInNameSet no longer reads the name index '{index}' (expected '{ask}').");
         // The REPORT SECTION sum counters are a name index too, kept off ByName, and they hold a container's GLOBAL
         // report's counters beside this element's own: asked by spelling alone, a FARTHER container's counter hid a
-        // NEARER container's constant (kb/Work PB3154 review R3-1). The ask places each counter by its report.
-        Assert.True(m.Groups["body"].Value.Contains("State.Reports.Depth(c.Report) < depth", StringComparison.Ordinal),
-            "DeclaredNearerThan no longer places a sum counter by its report's depth (ReportScope.Depth).");
+        // NEARER container's constant (kb/Work PB3154 review R3-1). The resolver places each counter by its report.
+        Assert.True(resolver.Contains("_sumCounters.TryGetValue(", StringComparison.Ordinal)
+                    && resolver.Contains("State.Reports.Depth(counterReport)", StringComparison.Ordinal),
+            "SymbolTable.NearestInNameSet no longer places a sum counter by its report's depth (ReportScope.Depth).");
+        // The file-names and the report-names are classes of §1985:X.1.3.8.2's set too, held off the name indexes in the table's
+        // own file and report tables (kb/Work PB5973): the file through the one file lookup (FileNamed), own or inherited.
+        foreach (var ask in new[] { "FileNamed(", "_visibleReports.TryGetValue(", "EntriesNamed(" })
+            Assert.True(resolver.Contains(ask, StringComparison.Ordinal),
+                $"SymbolTable.NearestInNameSet no longer reads the file-name, report-name or report entry tier (expected '{ask}').");
+        string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Declarations.cs"));
+        var m = Regex.Match(declarations, @"public bool DeclaredNearerThan\(string name, int depth\) =>(?<body>.*?);", RegexOptions.Singleline);
+        Assert.True(m.Success && m.Groups["body"].Value.Contains("DeclaredNearerInNameSet(name, [], depth, NameSetClass.All)", StringComparison.Ordinal),
+            "DeclaredNearerThan no longer asks the one resolver over every class (DeclaredNearerInNameSet ... NameSetClass.All).");
+        string inherit = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "InheritStep.cs"));
+        foreach (var hide in new[] { "HideShadowedFiles(data.Symbols.Declared.DeclaredNearerThan)", "HideShadowedReports(data.Symbols.Declared.DeclaredNearerThan)" })
+            Assert.True(inherit.Contains(hide, StringComparison.Ordinal),
+                $"InheritStep.DropShadowed no longer hides the inherited names by DeclaredNearerThan (expected '{hide}').");
     }
 
-    /// <summary>A METHOD's model name index → the text <c>OoMethodDataScope.IndexesDeclare</c> asks it by.</summary>
-    private static readonly Dictionary<string, string> AskedByMethodShadowing = new()
+    /// <summary>The <see cref="DeclarationKind"/>s that are no class of §1985:X.1.3.8.2's set of a contained program: a screen entry
+    /// (the section is refused), an alphabet-name of SPECIAL-NAMES, and the type declarations, whose names are inherited before Bind
+    /// and resolved by their own lookups.</summary>
+    private static readonly string[] NotInNameSet =
+        ["ScreenEntry", "AlphabetName", "TypeName", "TypeDeclarationMember", "TypeDeclarationCondition"];
+
+    /// <summary>⛔ ONE RESOLVER, AND EVERY CLASS IN IT (kb/Work PB5975). §1985:X.1.3.8.2 GR1-GR3 are one algorithm over one set of
+    /// names; PB5973 implemented them as per-class paths that each asked some other classes' "declared nearer" predicates, so every
+    /// class pair had to be remembered by hand (an own index-name did not hide a container's GLOBAL data item in an OCCURS
+    /// DEPENDING ON operand: the program ran on the container's item). The classes are <c>NameSetClass</c>, each named after the
+    /// <see cref="DeclarationKind"/> it answers as; this holds the two lists to each other and the resolver to an arm per class, so a
+    /// class added to either is ranked against every other class at once.</summary>
+    [Fact]
+    public void TheNameSetResolver_HasAnArmForEveryClass()
     {
-        ["ByName"] = "ByName.ContainsKey(",
-        ["Conditions"] = "Conditions.ContainsKey(",
-        ["IndexNames"] = "IndexNames.Declares(",
-        ["CapacityRegisters"] = "CapacityRegisters.ContainsKey(",
-        ["TypeDecls"] = "TypeDecls.ContainsKey(",              // a method's type-names are its own (kb/Work PB3192)
+        var classes = Enum.GetNames<NameSetClass>().Where(n => n is not ("None" or "All")).ToList();
+        var kinds = Enum.GetNames<DeclarationKind>().Except(NotInNameSet).ToList();
+        Assert.Equal(kinds.Order(StringComparer.Ordinal), classes.Order(StringComparer.Ordinal));
+        string resolver = NameSetResolver();
+        foreach (string c in classes)
+        {
+            Assert.True(resolver.Contains($"NameSetClass.{c}) != 0", StringComparison.Ordinal),
+                $"SymbolTable.NearestInNameSet has no arm for NameSetClass.{c}");
+            Assert.True(resolver.Contains($"DeclarationKind.{c}", StringComparison.Ordinal),
+                $"SymbolTable.NearestInNameSet never answers DeclarationKind.{c}");
+        }
+    }
+
+    /// <summary>A METHOD's name table the SYMBOL TABLE holds (<c>SymbolTable.MethodNames</c>, listing step 6b, kb/Work PB5932) → the
+    /// text <c>MethodNames.Declares</c> asks it by.</summary>
+    private static readonly Dictionary<string, string> AskedByMethodNames = new()
+    {
+        ["DataNames"] = "DataNames.ContainsKey(",              // a method's data-names are its own (§2023:11.7.4 GR5; step 6b's closing slice)
+        ["ConditionNames"] = "ConditionNames.ContainsKey(",    // and its condition-names
+        ["TypeNames"] = "TypeNames.ContainsKey(",              // a method's type-names are its own (kb/Work PB3192)
+        ["CapacityRegisters"] = "CapacityRegisters.ContainsKey(",   // a method's CAPACITY registers are its own (kb/Work PB3165)
+        ["IndexNames"] = "IndexNames.Declares(",                     // a method's index-names are its own (§2023:11.7.4 GR5)
     };
 
     /// <summary>The method's words the BINDER keeps (kb/Work PB2402: binder working state, never on the model scope) → the
-    /// text <c>ConstantEntryBinder.MethodDeclares</c> asks them by: its constant entries (kb/Work PB3164) and the words its
+    /// text <c>SymbolTable.MethodDeclaresWord</c> asks them by: its constant entries (kb/Work PB3164) and the words its
     /// data division defines before any entry binds (kb/Work PB3192).</summary>
-    private static readonly string[] AskedByMethodConstants = ["Declared.ContainsKey(", "OtherWords.Contains("];
+    private static readonly string[] AskedByMethodConstants = ["tables.Declares(key)", "Declared.ContainsKey(", "OtherWords.Contains("];
 
     /// <summary>⛔ THE METHOD TIER ASKS EVERY NAME INDEX OF THE METHOD (the kb/Work PB3165 merge-queue bounce). A method
     /// is a source element of its own (§2023:10.5), its names the NEAREST tier a reference in it can reach, so a method's
     /// declaration of a spelling in ANY name class hides the class's constant-name or symbolic-character of it
-    /// (§2023:8.4.6.1, §2023:8.4.6.2.1 3) a)). When PB3165 moved a method's CAPACITY registers out of the binder's index into
-    /// <see cref="OoMethodDataScope.CapacityRegisters"/>, the binder's hand-written method predicate kept asking the
+    /// (§2023:8.4.6.1, §2023:8.4.6.2.1 GR3a). When PB3165 moved a method's CAPACITY registers out of the binder's index into
+    /// the method's own register index (since listing step 6b <c>SymbolTable.MethodNames</c>), the binder's hand-written method predicate kept asking the
     /// old index, and <c>conformance-suite/cases/_unassigned/pb3154_half_capacity_register_hides_symbolic.cob</c> displayed the
-    /// figurative <c>CCC</c> for the method's own register. The model scope's name indexes are found by REFLECTION, so an
-    /// index added to the scope must be asked by <c>OoMethodDataScope.IndexesDeclare</c> too; the binder's half
-    /// (<c>ConstantEntryBinder.MethodDeclares</c>) asks the method's constants and early words; and THE question,
-    /// <c>DataBinder.MethodDeclares</c>, asks both halves (kb/Work PB2402 split the one predicate when the census and the
-    /// constants left the model scope).</summary>
+    /// figurative <c>CCC</c> for the method's own register. Every table of a method is the symbol table's
+    /// (<c>SymbolTable.MethodNames</c>, found by REFLECTION, so a table added there must be asked by <c>MethodNames.Declares</c>
+    /// too), the model scope holds none (listing step 6b's closing slice moved its data-names and condition-names), and THE
+    /// question, <c>SymbolTable.MethodDeclaresWord</c>, asks the tables and the method's constants and early words.</summary>
     [Fact]
     public void MethodDeclares_AsksEveryMethodNameIndex()
     {
-        Assert.Equal(AskedByMethodShadowing.Keys.Order(StringComparer.Ordinal),
-            NameIndexFields(typeof(OoMethodDataScope)).Order(StringComparer.Ordinal));
-        string scope = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Model", "OoMethodDataScope.cs"));
-        var m = Regex.Match(scope, @"internal bool IndexesDeclare\(string word\)\s*\{(?<body>.*?)\n    \}", RegexOptions.Singleline);
-        Assert.True(m.Success, "OoMethodDataScope.IndexesDeclare not found in OoMethodDataScope.cs");
-        foreach (var (index, ask) in AskedByMethodShadowing)
-            Assert.True(m.Groups["body"].Value.Contains(ask, StringComparison.Ordinal),
-                $"OoMethodDataScope.IndexesDeclare no longer asks the method's name index '{index}' (expected '{ask}').");
+        Assert.Empty(NameIndexFields(typeof(OoMethodDataScope)));
 
-        string constants = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "ConstantEntryBinder.cs"));
-        var c = Regex.Match(constants, @"internal bool MethodDeclares\(OoMethodDataScope method, string word\) =>(?<body>.*?);",
+        var methodNames = typeof(SymbolTable).GetNestedType("MethodNames", BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("SymbolTable declares no nested MethodNames: the method's tables were renamed or moved");
+        Assert.Equal(AskedByMethodNames.Keys.Order(StringComparer.Ordinal), NameIndexFields(methodNames).Order(StringComparer.Ordinal));
+        string tables = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.MethodNames.cs"));
+        var t = Regex.Match(tables, @"public bool Declares\(CobolName word\)\s*\{(?<body>.*?)\n        \}", RegexOptions.Singleline);
+        Assert.True(t.Success, "SymbolTable.MethodNames.Declares not found in SymbolTable.MethodNames.cs");
+        foreach (var (index, ask) in AskedByMethodNames)
+            Assert.True(t.Groups["body"].Value.Contains(ask, StringComparison.Ordinal),
+                $"SymbolTable.MethodNames.Declares no longer asks the method's name table '{index}' (expected '{ask}').");
+
+        string constants = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Constants.cs"));
+        var c = Regex.Match(constants, @"internal bool MethodDeclaresWord\(OoMethodDataScope method, string word\) =>(?<body>.*?);",
             RegexOptions.Singleline);
-        Assert.True(c.Success, "ConstantEntryBinder.MethodDeclares not found in ConstantEntryBinder.cs");
+        Assert.True(c.Success, "SymbolTable.MethodDeclaresWord not found in SymbolTable.Constants.cs");
         foreach (string ask in AskedByMethodConstants)
             Assert.True(c.Groups["body"].Value.Contains(ask, StringComparison.Ordinal),
-                $"ConstantEntryBinder.MethodDeclares no longer asks '{ask}'.");
-
-        string binder = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs"));
-        var d = Regex.Match(binder, @"internal bool MethodDeclares\(OoMethodDataScope method, string word\) =>(?<body>.*?);",
-            RegexOptions.Singleline);
-        Assert.True(d.Success, "DataBinder.MethodDeclares not found in DataBinder.cs");
-        foreach (string ask in (string[])["method.IndexesDeclare(word)", "Constants.MethodDeclares(method, word)"])
-            Assert.True(d.Groups["body"].Value.Contains(ask, StringComparison.Ordinal),
-                $"DataBinder.MethodDeclares no longer asks '{ask}': a method-local word of that half would not hide the object's.");
+                $"SymbolTable.MethodDeclaresWord no longer asks '{ask}'.");
     }
 
     /// <summary>⛔ EVERY SYMBOL-TABLE LOOKUP WITH A METHOD TIER ASKS THE METHOD'S WHOLE DECLARATION (kb/Work PB3165 branch
@@ -230,42 +286,45 @@ public sealed class GlobalNameClassDriftTests
     /// but <c>IndexCandidates</c>, <c>TryResolve</c> and <c>TryResolveCondition</c> each asked only their own class's
     /// method index and then fell through to the object's: a method CAPACITY register spelled like an object
     /// index-name was refused as an index in COMPUTE, and a method condition-name let <c>MOVE X</c> read the object's
-    /// data-name <c>X</c>. Every <see cref="SymbolTable"/> member whose body opens a method tier
-    /// (<c>scope.Method is { } m</c>) must ask <c>_data.MethodDeclares(m, name)</c> (<c>DataBinder.MethodDeclares</c>) before
+    /// data-name <c>X</c>. Every <see cref="SymbolTable"/> member, in every file of the table, whose body opens a method tier
+    /// (<c>if (scope.Method is { } m)</c>) must ask <c>MethodDeclaresWord(m, ...)</c> before
     /// it reaches the unit's maps. The
     /// behavioural half is <c>conformance-suite/cases/_unassigned/pb3165_method_capacity_register_scope.cob</c> (SHOWF) and the
     /// three <c>negative/pb3165-method-*-hides-object-*</c> cases.</summary>
     [Fact]
     public void EverySymbolTableMethodTier_AsksTheMethodsWholeDeclaration()
     {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Model", "SymbolTable.cs"));
-        var members = Regex.Matches(text, @"^    public [^\r\n]*?\b(?<name>\w+)(?:<\w+>)?\((?<rest>.*?)(?=^    public |\z)",
-            RegexOptions.Multiline | RegexOptions.Singleline);
-        var tiered = members.Where(m => m.Groups["rest"].Value.Contains("scope.Method is { } m", StringComparison.Ordinal))
+        // Every file of the one store (the lookups moved into its partial files class by class, listing step 6b, kb/Work PB5932).
+        var tiered = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable"), "SymbolTable*.cs")
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f),
+                @"^    (?:public|internal|private) [^\r\n]*?\b(?<name>\w+)(?:<\w+>)?\((?<rest>.*?)(?=^    (?:public|internal|private) |\z)",
+                RegexOptions.Multiline | RegexOptions.Singleline))
+            .Where(m => m.Groups["rest"].Value.Contains("if (scope.Method is { } m)", StringComparison.Ordinal))
             .ToList();
-        Assert.True(tiered.Count >= 4, $"expected the four method-tiered lookups in SymbolTable.cs, found {tiered.Count}");
+        // Four: the data-name and condition-name lookups share one method tier, SymbolTable.TryNearestTable (kb/Work PB2157).
+        Assert.True(tiered.Count >= 4, $"expected the four method-tiered lookups of SymbolTable, found {tiered.Count}");
         foreach (var m in tiered)
-            Assert.True(Regex.IsMatch(m.Groups["rest"].Value, @"\b_data\.MethodDeclares\(m, name\)"),
-                $"SymbolTable.{m.Groups["name"].Value} opens a method tier but never asks _data.MethodDeclares(m, name): a "
+            Assert.True(Regex.IsMatch(m.Groups["rest"].Value, @"\bMethodDeclaresWord\(m, (?:name|key\.Word)\)"),
+                $"SymbolTable.{m.Groups["name"].Value} opens a method tier but never asks MethodDeclaresWord(m, name): a "
                 + "method-local name of the spelling in another name class would not hide the object's (ISO §2023:11.7.4 GR5).");
     }
 
-    /// <summary>⛔ A REPORT SECTION ENTRY TAKES PART IN §2023:8.4.6.2.1 3) IN THE ONE NARROWING, NEVER IN A CALLER (kb/Work
+    /// <summary>⛔ A REPORT SECTION ENTRY TAKES PART IN §2023:8.4.6.2.1 GR3) IN THE ONE NARROWING, NEVER IN A CALLER (kb/Work
     /// PB4196). A report entry is a data-name of the source element that declares its report (§2023:8.4.2.2.3 SR1), so "if the
     /// name is declared in source element B, the item in source element B is the referenced item" ranks it with the data
     /// items: a contained program's report entry <c>PV</c> hides its container's GLOBAL <c>PV</c>. The lookup took a lone
     /// GLOBAL data item without asking, so <c>MOVE PV TO W</c> and <c>FILE STATUS IS PV</c> used another program's data.
     /// <c>SymbolTable.NearestDeclaringData</c> and <c>NearestDeclaringConditions</c> are the narrowings every data-name and
-    /// condition-name set goes through (each asks <c>ReportScope.NearerEntryHides</c>, the condition one through
-    /// <c>NearerDataNameHides</c>, and each asks the OTHER class's nearer declaration, kb/Work PB4219), so no lookup outside <c>SymbolTable</c> may call the bare
-    /// <c>NearestDeclaring</c> (it would skip the entries), and the other-class predicates (<c>NearerDataOrConditionNameHides</c>, over <c>NearerDataNameHides</c>,
-    /// for index-names and capacity registers, <c>DeclaredNearerThan</c> for constants) must ask the entries too. The behavioural
+    /// condition-name set goes through (each asks the one resolver of every OTHER class's nearer declaration,
+    /// <c>SymbolTable.NearestInNameSet</c>, kb/Work PB4219, PB5975), so no lookup outside <c>SymbolTable</c> may call the bare
+    /// <c>NearestDeclaring</c> (it would skip the entries), and the other-class predicates (<c>NearerNameOfAnotherClassHides</c>
+    /// for index-names and capacity registers, <c>DeclaredNearerThan</c> for constants) ask the same resolver. The behavioural
     /// half is the <c>pb4196-*</c> cases of <c>conformance-suite/cases/13.8.6.2.3-Report-Items</c>.</summary>
     [Fact]
     public void ADataNameNarrowing_RanksTheReportEntriesToo()
     {
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        string symbolTable = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Model", "SymbolTable.cs"));
+        string symbolTable = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.cs"));
         var bare = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
@@ -277,46 +336,46 @@ public sealed class GlobalNameClassDriftTests
             + $"declares (use NearestDeclaringData / NearestDeclaringConditions, ISO §2023:8.4.6.2.1 3) a)): "
             + string.Join(", ", bare.Select(Path.GetFileName)));
 
+        // Every narrowing asks the ONE resolver (kb/Work PB5975), whose ReportEntry arm reads the report entries
+        // (TheNameSetResolver_HasAnArmForEveryClass): the data-name and condition-name tiers, the classes resolved before them
+        // (index-names, CAPACITY registers) and the inherited names a nearer declaration hides.
         string table = File.ReadAllText(symbolTable);
-        AssertBodyAsks(table, @"public List<DataItem> NearestDeclaringData\(", "NearerEntryHides(");
-        AssertBodyAsks(table, @"public List<DataItem> NearestDeclaringData\(", "NearerConditionNameHides(");
-        AssertBodyAsks(table, @"public List<Condition88> NearestDeclaringConditions\(", "NearerDataNameHides(");
-        AssertBodyAsks(table, @"public bool NearerDataNameHides\(", "NearerEntryHides(");
-        string constants = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.NonDataNames.cs"));
-        AssertBodyAsks(constants, @"internal bool DeclaredNearerThan\(", "NearerEntryHides(");
-
-        // The classes resolved BEFORE the data-name lookup ask the data-name AND the condition-name (kb/Work PB4432): a
-        // contained program's own level-88 hides a container's GLOBAL index-name or capacity register as its own data item does.
-        var either = Regex.Match(table, @"public bool NearerDataOrConditionNameHides\(.*?;", RegexOptions.Singleline);
-        Assert.True(either.Success && either.Value.Contains("NearerDataNameHides(", StringComparison.Ordinal)
-                    && either.Value.Contains("NearerConditionNameHides(", StringComparison.Ordinal),
-            "NearerDataOrConditionNameHides no longer asks both NearerDataNameHides and NearerConditionNameHides.");
-        AssertBodyAsks(table, @"public NameCandidates<IndexDeclaration>\? IndexCandidates\(", "NearerDataOrConditionNameHides(");
+        AssertBodyAsks(table, @"private List<DataItem> NearestDeclaringData\(", "DeclaredNearerInNameSet(");
+        AssertBodyAsks(table, @"private List<DataItem> NearestDeclaringData\(", "NameSetClass.All & ~NameSetClass.DataItem");
+        AssertBodyAsks(table, @"private List<Condition88> NearestDeclaringConditions\(", "DeclaredNearerInNameSet(");
+        var either = Regex.Match(table, @"internal bool NearerNameOfAnotherClassHides\(.*?;", RegexOptions.Singleline);
+        Assert.True(either.Success && either.Value.Contains("DeclaredNearerInNameSet(name, qualifiers, depth, NameSetClass.All & ~own)", StringComparison.Ordinal),
+            "NearerNameOfAnotherClassHides no longer asks the one resolver over every class but the asking one.");
+        string indexNames = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.IndexNames.cs"));
+        AssertBodyAsks(indexNames, @"private NameCandidates<IndexDeclaration>\? IndexCandidates\(", "NearerNameOfAnotherClassHides(");
         string resolver = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "ReferenceResolver.cs"));
-        AssertBodyAsks(resolver, @"internal CapacityRef\? CapacityRegisterFor\(", "NearerDataOrConditionNameHides(");
-        // ... and the non-data declarations of one spelling are RANKED by depth (NonDataDeclarationOf), never returned from
-        // the first class asked: a farther constant-name, index-name or file-name would beat a nearer condition-name.
-        string nonData = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.NonDataNames.cs"));
-        var ranked = Regex.Match(nonData, @"internal NonDataDeclaration\? NonDataDeclarationOf\(.*?\n    \}", RegexOptions.Singleline).Value;
-        Assert.Contains("Offer(", ranked);
-        Assert.DoesNotMatch(@"return new\(NonDataDeclarationKind\.(ConstantName|IndexName|FileName|ConditionName)", ranked);
-        // ... and the REVERSE arm (kb/Work PB4432 review R1-1): the condition-name narrowing asks the same list of the other
-        // name classes, so a contained program's own index-name, constant-name or file-name hides a container's GLOBAL
-        // level-88 as its own data item does. One list (NonConditionDeclarationsOf) serves both directions, so a class
-        // added to it ranks in both. The CAPACITY register has its own one lookup (CapacityRegisterReferenceDriftTests), so
-        // the condition lookup asks CapacityRegisterFor of it.
-        AssertBodyAsks(table, @"public List<Condition88> NearestDeclaringConditions\(", "NonConditionDeclarationHides(");
-        AssertBodyAsks(nonData, @"private NonDataDeclaration\? NonConditionDeclarationNearerThan\(", "NonConditionDeclarationsOf(");
-        Assert.Contains("NonConditionDeclarationsOf(", ranked);
+        AssertBodyAsks(resolver, @"internal CapacityRef\? CapacityRegisterFor\(", "NearerNameOfAnotherClassHides(");
+        // ... and the non-data declarations of one spelling are RANKED by depth (SymbolTable.Declarations.OtherThanData), never returned from
+        // the first class asked: a farther constant-name, index-name or file-name would beat a nearer condition-name. They are ranked
+        // by the SAME resolver in its referenceable view (kb/Work PB6278): one enumeration of the classes and one tie rule, so
+        // Declarations keeps no ranking of its own and no second list of the classes to hold in the resolver's arm order.
+        string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Declarations.cs"));
+        var ranked = Regex.Match(declarations, @"public DeclarationFact\? OtherThanData\(.*?\n        \}", RegexOptions.Singleline).Value;
+        Assert.Contains("NearestInNameSet(name, qualifiers, dataName ? NameSetClass.IndexName : ReferenceableOtherThanData, scope)", ranked);
+        Assert.DoesNotMatch(@"return new\(DeclarationKind\.(ConstantName|IndexName|FileName|ConditionName|ReportName|CdName)", ranked);
+        Assert.DoesNotContain("Offer(", declarations);
+        // The referenceable view reads each class through the lookup a reference takes in its scope (the method tier, §2023:11.7.4 GR5).
+        string nameSet = NameSetResolver();
+        foreach (var ask in new[] { "IndexCandidates(name, qualifiers, scope)", "TryResolveCondition(name, scope,", "NameReach.Visible", "_hiddenReportNames.Contains(" })
+            Assert.True(nameSet.Contains(ask, StringComparison.Ordinal),
+                $"SymbolTable.NearestInNameSet's referenceable view no longer reads '{ask}' (Declarations.OtherThanData's question).");
+        // ... and the REVERSE arm (kb/Work PB4432 review R1-1) names the hider from the same resolver. The CAPACITY register has its
+        // own one lookup (CapacityRegisterReferenceDriftTests), so the condition lookup asks CapacityRegisterFor of it.
+        AssertBodyAsks(declarations, @"public DeclarationFact\? ConditionNameHiddenByNearerNonDataName\(", "NearestInNameSet(", Nested);
         string conditionBinder = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "ConditionBinder.cs"));
         AssertBodyAsks(conditionBinder, @"public Condition88\? ConditionOf\(", "CapacityRegisterHides(");
 
-        static void AssertBodyAsks(string text, string signature, string ask)
+        static void AssertBodyAsks(string text, string signature, string ask, string indent = "    ")
         {
-            var m = Regex.Match(text, signature + @".*?\n    \}", RegexOptions.Singleline);
+            var m = Regex.Match(text, signature + @".*?\n" + indent + @"\}", RegexOptions.Singleline);
             Assert.True(m.Success, $"{signature} not found");
             Assert.True(m.Value.Contains(ask, StringComparison.Ordinal),
-                $"{signature} no longer asks {ask}: a report entry of a nearer source element would stop hiding the farther name.");
+                $"{signature} no longer asks {ask}: a nearer declaration of another name class would stop hiding the farther name.");
         }
     }
 }

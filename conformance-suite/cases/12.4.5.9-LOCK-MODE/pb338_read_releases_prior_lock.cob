@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: pb338_read_releases_prior_lock
-      *> rules: [GR-12.4.5.9.4-6, GR-14.9.30.4-11]
+      *> rules: [GR-12.4.5.9.4-6, GR-14.9.30.4-11, GR-9.1.16-p2]
       *> accept: [2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> ISO §2023:14.9.30.4 GR11 a) — "If single record locking is specified
+      *> ISO §2023:14.9.30.4 GR11a — "If single record locking is specified
       *> for the file connector associated with file-name-1, any prior
       *> record lock associated with that file connector is released BY
       *> THE EXECUTION OF THE READ STATEMENT."  §2023:12.4.5.9.4 GR6 states
@@ -34,7 +34,7 @@
       *>
       *> C1..C3 walk the same file through the other connector.  C3 is
       *> the CONTROL: the third record is locked by another file
-      *> connector, so §2023:14.9.30.4 GR9 + §2023:9.1.13.8 item 1 make it '51'
+      *> connector, so §2023:14.9.30.4 GR9 + §2023:9.1.13.8 GR1 make it '51'
       *> and GR10 a) leaves C's file position indicator unchanged.
       *>
       *> A4 is the SUBJECT.  It is a plain READ that finds no next

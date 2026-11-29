@@ -1,14 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
 /// <summary>The MOVE/ADD/SUBTRACT CORRESPONDING emitter (P7 Step 9c — a real collaborator over the per-unit
 /// <see cref="EmitContext"/>, extracted from the CSharpEmitter partial of the same name).</summary>
 internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, ArithmeticEmitter arith, EcEmitter ec)
 {
+    /// <summary>The statement emitter, for a COBOL-85 MOVE pair's identification steps (<see cref="BoundCorresponding.PairIdentification"/>).</summary>
+    internal StatementEmitter Statements { get; set; } = null!;
+
     /// <summary>
     /// MOVE/ADD/SUBTRACT CORRESPONDING (ISO §2023:14.7.6): render the bind-time-expanded pairs as the per-pair implied
     /// statements, in D1 declaration order. MOVE pairs are ordinary MOVEs (MOVE GR11 §2023:14.9.25.4 — "the same as if
@@ -29,7 +33,11 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
             Deferred(() =>
             {
                 foreach (var p in c.Pairs)
+                {
+                    // §1985:VI.6.19.4 GR1/GR2: a COBOL-85 pair identifies the groups afresh, immediately before its move (kb/Work PB5767).
+                    foreach (var step in c.PairIdentification) Statements.EmitStatement(step);
                     move.Emit(p.Move!);   // BOUND with the pair (kb/Work PB880); never null for CorrVerb.Move
+                }
             });
             return;
         }

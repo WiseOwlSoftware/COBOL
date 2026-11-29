@@ -1,0 +1,79 @@
+{
+ "rule-id": "1985-GR-VII.4.4.4-8",
+ "rule-digest": "f44eeeaf6725",
+ "read": {
+  "pin": "ee6815f0e920cae98eaebf59fdec02b58ab7ce17",
+  "slice": "slice",
+  "sources": {
+   "reader": "3409715c4351c446ffa5179b36e4718b6d6fbbc9453e40281054f9763adc3b80",
+   "refuter": "1898d112fb567415885c57be5901100356e3ef014f0505666692f7af2ed7f59a"
+  },
+  "imported": {
+   "reader": "03e7b7c3eb209d7f83a2a2fdb698f28d9d43f26c88fb5c27245c4f31714236b8",
+   "refuter": "2663ab81a712f768567e25ace0056f6751b8203f7d06014c1cd73d3e8bd60617"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VII.4.4.4-8",
+  "verdict": "CONFORMS",
+  "requirement": "READ ... INTO does the READ, then (only if it was successful) moves the current record, sized by the RECORD clause, from the record area to identifier-1 by MOVE without CORRESPONDING, as a group move when the FD has RECORD IS VARYING; identifier-1's subscripts are evaluated after the read; the record stays in the record area.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindIntoPhrase; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#Read; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#Read",
+    "switches": "IntoPhraseRules cite text: §1985:VII.4.4.4 GR8b for 1985 versus §2023:14.9.30.4 GR4 b)",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindIntoPhrase",
+    "switches": "ctx.Edition.DialectLevel selects only the cite phrase; sender choice (BoundCurrentRecord, group move for FORMAT 2 VARYING) is edition-invariant",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the arm is shared; the 1985 text's group-move sentence is the behaviour 2023 states through GR16 sizing",
+  "witnesses-cover": "part: the witness is one case; probes cover VARYING, unsuccessful read, subscripts",
+  "probes": [
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd9.cob",
+    "printed": "READ INTO G (14 bytes) of a 3-byte then 10-byte record: G=[ABC           ] then [0123456789    ] (space padded, group move); record at EOF leaves G unchanged ([yyyy...])",
+    "expected": "group move pads; no move on unsuccessful READ"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd11.cob",
+    "printed": "VARYING record '12' INTO PIC 9(4): N=[12  ] (group move, alphanumeric); fixed 9(2) INTO PIC 9(4): M=[0012] (numeric move)",
+    "expected": "group move only when RECORD IS VARYING"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd10.cob",
+    "printed": "READ F INTO T(RI), RI read from the record (3): T(3)=[3abc], R=3abc; at EOF no move",
+    "expected": "subscript evaluated after the read; record kept in the record area"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/md85-coderead/probes-c09/rd9.cob",
+    "printed": "READ after EOF without FILE STATUS: abnormal termination status 46",
+    "expected": "read past end is an error, outside this rule"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.4.4.4 GR8",
+    "check": "cite.py --check with 'If the file description entry contains a RECORD IS VARYING clause, the implied move is a group move.' returned the rule text (a. ... b.)"
+   }
+  ],
+  "notes": "Only sequential files probed; keyed READ INTO (VIII.4.5.4, IX.4.5.4) share BindIntoPhrase by code reading, not probed. RECORD clause sizing for a CONTAINS-larger record is handled by RecordClauseExceedsDescriptions, not probed.",
+  "seeded": true
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VII.4.4.4-8",
+  "refutation": "UPHELD",
+  "classes": "a,d,e,f",
+  "evidence": "cite.py --check '§1985:VII.4.4.4 GR8' 'The current record is moved from the record area to the area specified by identifier-1' returned OK. Keyed READ INTO (the untested path): k1 indexed READ F INTO G KEY IS K gave G=[BBB22222    ] R=[BBB22222] (move, record kept, space padded to 12); keyed READ with INVALID KEY (ZZZ) left G=[yyyyyyyyyyyy] (no move on unsuccessful read). k2 relative READ F INTO G with RECORD CONTAINS 4 TO 8 gave G=[abcdef      ] (group move sized by the record read). RECORD larger than descriptions: k4 FD RECORD CONTAINS 10 with 01 R PIC X(4), file written as 10 bytes through a second FD, READ F INTO G gave G=[abcdefghij  ] R=[abcd], so the move is sized by the RECORD clause (10), not by the 4-byte description. k3 same FD written through the 4-byte record gave G=[abcd        ] (consistent). One side observation outside this rule: READ F NEXT after an unsuccessful keyed READ ended with status 46 in k1; the text for that position effect is outside GR8 and was not adjudicated.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

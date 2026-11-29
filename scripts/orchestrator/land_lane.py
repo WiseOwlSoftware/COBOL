@@ -77,6 +77,9 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                 request is still open (kb/Work PB3145; nothing queued, nothing red)  retried at this head once no open
                                                                    pull request into main owns an entry the branch
                                                                    carries (`wait_free`); never the enqueue unit's
+       exit 18 — TRAIN WAITING: READY branches wait for a train and the branch is no train (enqueue step 0b, kb/Work
+                PB6357; nothing ran, nothing red)           retried at this head once none waits (`wait_free`); never
+                                                            the enqueue unit's
        exit 12 — GATE BUSY: a gate of the worktree was running or retried at this head once the worktree's gate lock
                 starting when the landing would write the worktree   is free (`wait_free`; a gate holds it until
                 (kb/Work PB3527, PB3662, PB4204); nothing written,   its verdict is written); never the enqueue
@@ -92,6 +95,9 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
                                                                    re-armed; the enqueue unit dispatches its finisher
                                                                    or reviewer, and re-arms a stop resolved with no
                                                                    new commit (`rearm`)
+     Before the candidates are decided, THE TRAIN LANE's step (`step_trains`, train_lane.py, kb/Work PB6398): it plans,
+     builds, gates, releases, records and bisects the train the READY branches wait for, so an exit 18 waits on work the
+     loop runs, and a branch a train took this tick is waited on no longer.
      A launch writes the attempt and starts `land_lane.py run <attempt>` DETACHED through scripts/detached.py (the one
      launch that outlives its caller's tree kill, kb/Work PB3536), which runs `enqueue.py land <branch> --worktree <wt>` with its output in
      the log and records the outcome. (A permission refusal cannot happen here: a script has no permission layer.)
@@ -104,7 +110,7 @@ THE TICK, in order (the queue watch, step 4, runs right after the survey, ahead 
      QUEUE_GRACE_MIN after its checks' work ended (the newest check-run's end; a stuck one's JOB time) is a STALLED read:
      read 1 re-runs the stuck check's workflow run, read 2 (one grace after) closes, reopens and re-queues the pull
      request, refused while a run on its head is in progress (both enqueue.py's: the only file that queues), read 3
-     sends the operator a mailbox question and the watch acts no more; each read is recorded on the
+     sends the running account's lane a mailbox question (notify_account, kb/Work PB6094) and the watch acts no more; each read is recorded on the
      attempt (`watch`) and in landing_measure.py's record (`stalls`). A pull request the queue REMOVED (a merge-group
      red) is CLASSIFIED before anyone is blamed (the class section above `watch_step`; kb/Work PB4271, PB4331): INFRA
      and RUNNER are re-queued once by the lane, no agent woken; GENUINE, MERGE, UNCLASSIFIED and a second red of the
@@ -140,16 +146,14 @@ sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
-                     QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
+                     EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
 from gate_slot import ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
 from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller, kb/Work PB3536)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line, kb/Work PB3714)
 from standard_streams import ensure_utf8  # noqa: E402
 
-LANE_DIR = "land-lane"
 ATTEMPTS = "attempts"
 SURVEY = "survey.json"
-HALT = "HALT"
 REARM = "rearm"
 TICK_LOCK = "tick.lock"
 EXIT_STATE = 2           # enqueue.py: usage or state, among them "main moved under every catch-up merge"
@@ -157,7 +161,8 @@ EXIT_STATE = 2           # enqueue.py: usage or state, among them "main moved un
 #: the branch, so neither is ever the enqueue unit's (kb/Work PB2701; PB3527: a held gate lock was read as a red).
 WAITS = {EXIT_GATE_BUSY: "the worktree's gate lock (a running gate holds it until its verdict is written)",
          EXIT_LAND_BUSY: "the worktree's land lock",
-         EXIT_PREDECESSOR_QUEUED: "the open pull request of the predecessor whose DEVLOG entry it carries"}
+         EXIT_PREDECESSOR_QUEUED: "the open pull request of the predecessor whose DEVLOG entry it carries",
+         EXIT_TRAIN_WAITING: "the READY branches waiting for a train (enqueue step 0b: none may wait, or the branch is a train)"}
 # How old survey.json may be before next_unit.py treats the lane as not ticking (the supervisor ticks every
 # -LandLaneSeconds, 300 by default, for as long as it lives, unit or no unit, and once as each unit starts).
 SURVEY_MAX_AGE_MIN = 30
@@ -180,7 +185,7 @@ class LaneError(RuntimeError):
 
 # ── the state ──────────────────────────────────────────────────────────────────────────────────────────────────────
 def lane_dir(cdir: pathlib.Path) -> pathlib.Path:
-    return cdir / LANE_DIR
+    return cdir / coord.LAND_LANE_DIR
 
 
 def now_utc() -> dt.datetime:
@@ -636,10 +641,28 @@ def predecessor_free(worktree: str, gh: Callable[[list[str]], tuple[int, str, st
     return True, ""
 
 
+def train_wait_free(worktree: str) -> tuple[bool, str]:
+    """Whether exit 18's wait is over (kb/Work PB6357 review R1-1): no READY branch the worktree's branch does not contain
+    waits for a train, or the branch is itself a train (`train.waiting_for`, the reader step 0b of `land` asked). An
+    unreadable worktree is NOT free (with why)."""
+    import enqueue  # noqa: PLC0415
+    import train  # noqa: PLC0415
+    try:
+        here = enqueue.worktree_state(pathlib.Path(worktree))
+    except (OSError, subprocess.SubprocessError) as exc:
+        return False, f"{worktree} could not be read ({exc})"
+    if here is None or not here.branch:
+        return False, f"{worktree} has no branch checked out"
+    ready, is_train = train.waiting_for(here.branch, pathlib.Path(worktree))
+    if is_train or not ready:
+        return True, ""
+    return False, f"{len(ready)} READY branch(es) wait for a train: " + ", ".join(sorted(ready)[:5])
+
+
 def wait_free(rc: int | None, worktree: str, *,
               gh: Callable[[list[str]], tuple[int, str, str]] | None = None) -> tuple[bool, str]:
     """Whether what a retry-when-free exit (WAITS) waits on is free now: exit 12, the worktree's gate lock is free; exit 13, the worktree's land lock
-    is free; exit 15, no open pull request owns a DEVLOG entry the branch carries (`gh`: GitHub's reader, the real one
+    is free; exit 18, no READY branch waits for a train (or the branch is one); exit 15, no open pull request owns a DEVLOG entry the branch carries (`gh`: GitHub's reader, the real one
     unless a self-test plants it)."""
     if rc == EXIT_PREDECESSOR_QUEUED:
         import ruleset  # noqa: PLC0415
@@ -648,18 +671,21 @@ def wait_free(rc: int | None, worktree: str, *,
         return gate_lock_free(worktree)
     if rc == EXIT_LAND_BUSY:
         return land_lock_free(worktree)
+    if rc == EXIT_TRAIN_WAITING:
+        return train_wait_free(worktree)
     raise ValueError(f"exit {rc} is no retry-when-free exit (WAITS)")
 
 
-def notify_operator(cdir: pathlib.Path, subject: str, body: str, ref: str, say: Say, kind: str = "info") -> None:
-    """One open mailbox message per subject (the supervisor's own pattern for an owed publish); never fatal. `kind`:
-    `info` for what the operator should know, `question` for what it must decide (the queue watch's alert)."""
+def notify_account(cdir: pathlib.Path, subject: str, body: str, ref: str, say: Say, kind: str = "info") -> None:
+    """One open mailbox message per subject (the supervisor's own pattern for an owed publish), to the lane of the
+    account the loop runs under (mailbox.TO_ACCOUNT, kb/Work PB6094: account 1's loop alerted account 2); never fatal.
+    `kind`: `info` for what that session should know, `question` for what it must decide (the queue watch's alert)."""
     try:
         import mailbox  # noqa: PLC0415
-        mailbox.send(cdir, to="operator", kind=kind, subject=subject, body=body[:mailbox.BODY_MAX], refs=[ref],
+        mailbox.send(cdir, to=mailbox.recipient(cdir, mailbox.TO_ACCOUNT), kind=kind, subject=subject, body=body[:mailbox.BODY_MAX], refs=[ref],
                      sender="loop", session=f"land_lane.py pid {os.getpid()}", unless_pending=True)
     except Exception as exc:  # noqa: BLE001  (a mailbox that cannot be written must not stop the lane; it is said)
-        say(f"land lane: the operator's mailbox was not written ({exc}); {subject}")
+        say(f"land lane: the account's mailbox was not written ({exc}); {subject}")
 
 
 # ── the enqueue unit's re-arm ──────────────────────────────────────────────────────────────────────────────────────
@@ -1213,7 +1239,7 @@ def real_effects(cdir: pathlib.Path, say: Say, repo: pathlib.Path = coord.REPO) 
     return WatchEffects(
         rerun=lambda repo, run: enqueue.rerun_check(repo, run, gh=ruleset.real_gh),
         requeue=lambda repo, pr, head: enqueue.requeue(repo, pr, head, gh=ruleset.real_gh, state=enqueue.queue_state),
-        alert=lambda subject, body, ref: notify_operator(cdir, subject, body, ref, say, kind="question"),
+        alert=lambda subject, body, ref: notify_account(cdir, subject, body, ref, say, kind="question"),
         measure=measure, red_facts=red_facts, measure_red=measure_red,
         open_causes=lambda: open_causes_now(cdir, lambda note: note_landed(repo, note), say,
                                             lambda cases: cause_note(repo, cases)),
@@ -1348,7 +1374,7 @@ def stop_reason(cdir: pathlib.Path) -> str | None:
     STOP), the owner's global stop, or HALT. Never `STOP-UNIT` alone (kb/Work PB3402): that is the soft context cap's
     signal to the running UNIT, and a landing is its own process, which adds nothing to the unit's context, so the
     unit's size must not hold finished work."""
-    halt = lane_dir(cdir) / HALT
+    halt = lane_dir(cdir) / coord.LAND_HALT
     return loop_stop(cdir) or (f"HALT (a run ended QUEUE NOT ACTIVE; `land_lane.py clear-halt`) ({halt})"
                                if halt.exists() else None)
 
@@ -1381,13 +1407,13 @@ def reap(cdir: pathlib.Path, atts: list[dict[str, Any]], alive: Callable[[dict[s
             say(f"land lane: {a['branch']}: the runner of attempt {a['id']} is gone with no exit code (DIED; {a['log']})")
     for a in atts:
         if finished(a) and a.get("rc") == EXIT_QUEUE_NOT_ACTIVE and not a.get("halted"):
-            halt = lane_dir(cdir) / HALT
+            halt = lane_dir(cdir) / coord.LAND_HALT
             if not halt.exists():
                 halt.write_text(f"{now_utc().isoformat(timespec='seconds')} {a['branch']} attempt {a['id']}: "
                                 f"{a.get('verdict')}\n", encoding="utf-8", newline="\n")
                 say(f"land lane: HALTED — {a['branch']} ended QUEUE NOT ACTIVE; no landing starts until the operator "
                     f"runs `land_lane.py clear-halt` once `ruleset.py check` reports ACTIVE")
-                notify_operator(cdir, "Landing lane halted: the merge queue is not ACTIVE",
+                notify_account(cdir, "Landing lane halted: the merge queue is not ACTIVE",
                                 f"enqueue.py land {a['branch']} ended QUEUE NOT ACTIVE (exit 8): "
                                 f"{a.get('verdict')}. The landing lane starts no landing until the queue is ACTIVE "
                                 "(`python scripts/orchestrator/ruleset.py check`) and the operator runs "
@@ -1449,7 +1475,10 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
          alive: Callable[[dict[str, Any]], bool] = runner_alive,
          wait_free: Callable[[int | None, str], tuple[bool, str]] = wait_free,
          argv_for: Callable[[dict[str, Any]], list[str] | None] = lambda row: None,
-         effects: WatchEffects | None = None, now: dt.datetime | None = None, say: Say = print) -> int:
+         effects: WatchEffects | None = None, now: dt.datetime | None = None, say: Say = print,
+         trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None = None) -> int:
+    """THE TICK (module doc). `trains(cdir, repo, say)` is the train lane's step (kb/Work PB6398; `train_lane.real_step`
+    unless a self-test plants one), run after the stops and before the landings are decided."""
     d = lane_dir(cdir)
     d.mkdir(parents=True, exist_ok=True)
     lock = ExclusiveLock.try_take(d / TICK_LOCK, f"land_lane.py tick (pid {os.getpid()}, {now_utc():%Y-%m-%d %H:%M:%S}Z)")
@@ -1477,6 +1506,7 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
         if why:
             say(f"land lane: {why}: no landing starts (a running one finishes)")
             return 0
+        step_trains(cdir, repo, trains, say)
         pending = drop_stale_rearms(cdir, rows, say)
         failed = 0
         for row in candidates(rows, order, branches, pending):
@@ -1502,6 +1532,21 @@ def tick(cdir: pathlib.Path, repo: pathlib.Path, *,
             say(f"land lane: {row['name']} @{row['tip'][:12]}: enqueue.py land started ({dec.why}; pid {rec['pid']}, "
                 f"{rec['log']})")
         return 1 if failed else 0
+
+
+def step_trains(cdir: pathlib.Path, repo: pathlib.Path, trains: Callable[[pathlib.Path, pathlib.Path, Say], None] | None,
+                say: Say) -> None:
+    """THE TRAIN LANE'S STEP (kb/Work PB6398; train_lane.py): every tick plans, builds, gates, releases, records and
+    bisects the trains READY branches wait for, so a landing refused exit 18 (TRAIN WAITING) is waiting on work the loop
+    runs. Before the landings: a branch a train took this tick is waited on no longer. Never fatal, like the tick: a
+    step that fails is said with its cause, and the landings go on."""
+    if trains is None:
+        import train_lane  # noqa: PLC0415  (it imports train, which imports enqueue: only the tick needs it)
+        trains = train_lane.real_step
+    try:
+        trains(cdir, repo, say)
+    except Exception as exc:  # noqa: BLE001  (the lane's contract: a failed step is said, never the tick's end)
+        say(f"train lane: the step failed ({type(exc).__name__}: {exc}); the landings go on")
 
 
 # ── the runner ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1567,7 +1612,7 @@ def view(cdir: pathlib.Path) -> Lane:
     at = dt.datetime.fromisoformat(s["at"]) if isinstance(s, dict) and s.get("at") else None
     unreadable: list[str] = []
     latest = [(atts[-1], effective(atts)) for atts in by_branch(attempts(cdir, unreadable)).values()]
-    halt = (d / HALT).read_text(encoding="utf-8").strip() if (d / HALT).exists() else None
+    halt = (d / coord.LAND_HALT).read_text(encoding="utf-8").strip() if (d / coord.LAND_HALT).exists() else None
     pending = rearms(cdir, unreadable)
     return Lane(at, (s or {}).get("rows", []) if isinstance(s, dict) else [], latest, halt, unreadable, pending)
 
@@ -1635,7 +1680,7 @@ def rearm_hold(rec: dict[str, Any], row: dict[str, Any] | None) -> str:
                 "it (the queue watch keeps reading it until it merges, and acts if it leaves the queue unmerged)")
     if row.get("state") == "NOT QUEUED":
         return ("the survey reads it NOT QUEUED: its pull request was handed to the queue, so the next tick does NOT "
-                "land it. The queue watch acts on it (a re-run, a requeue, then an alert to the operator); once it "
+                "land it. The queue watch acts on it (a re-run, a requeue, then an alert to the running account); once it "
                 "has ALERTED, only the operator does (the branch's status line says the watch's state)")
     return ""
 
@@ -1745,7 +1790,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.verb == "rearm":
         return rearm(cdir, a.branch, a.why)
     if a.verb == "clear-halt":
-        halt = lane_dir(cdir) / HALT
+        halt = lane_dir(cdir) / coord.LAND_HALT
         if not halt.exists():
             print("land lane: not halted")
             return 0

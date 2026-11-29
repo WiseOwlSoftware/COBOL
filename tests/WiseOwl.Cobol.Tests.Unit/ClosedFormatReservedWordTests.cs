@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -71,11 +73,9 @@ public sealed class ClosedFormatReservedWordTests
         // §2023:12.3.7.2 — the SPECIAL-NAMES paragraph: the INNERMOST open list names it, not the configuration section's.
         { "special-names", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           GLOBAL.\n" + Proc,
           "COBOL1970", "'GLOBAL' is not a clause of the SPECIAL-NAMES paragraph" },
-        // §2023:12.3.6.2 — the OBJECT-COMPUTER paragraph, whose clauses may follow its period with no computer-name.
-        // (SOURCE-COMPUTER prints nothing but the name there, so `SOURCE-COMPUTER. GLOBAL.` reads as a configuration
-        // section paragraph — the configuration-section case below.)
-        { "object-computer", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. GLOBAL.\n" + Proc,
-          "COBOL1970", "'GLOBAL' is not a clause of the OBJECT-COMPUTER paragraph" },
+        // §2023:12.3.6.2 — the OBJECT-COMPUTER paragraph. A reserved word right after its header (`OBJECT-COMPUTER. GLOBAL.`)
+        // stands where computer-name-1 does and is no system-name (§2023:8.3.2.1 SR1; §1985:III.2), so it is the computer-name
+        // refusal COBOL7654, not a closed-list refusal (kb/Work PB5985): EditionCitationTests.ReservedWordAsComputerName_IsNoSystemName.
         // §2023:12.3.5.2 / §2023:12.3.6.2 AFTER the computer-name (kb/Work PB3370): XYZ could be the name or an unrecognized
         // configuration paragraph, both readings fail at GLOBAL, and the error-time prediction used to take the
         // configuration section's (a bare COBOL0307). The paragraphs' superset-parsed second period makes the name win.
@@ -121,12 +121,21 @@ public sealed class ClosedFormatReservedWordTests
         { "object-computer-after-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. XYZ \"LIT\".\n" + Proc,
           "COBOL1970", "'\"LIT\"' is not a clause of the OBJECT-COMPUTER paragraph" },
         { "object-computer-without-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. N\"LIT\".\n" + Proc,
-          "COBOL1970", "'N\"LIT\"' is not a clause of the OBJECT-COMPUTER paragraph" },
+          "COBOL7654", "'N\"LIT\"' is written where the OBJECT-COMPUTER paragraph's computer-name-1 stands" },
         { "object-computer-integer", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. 12.\n" + Proc,
-          "COBOL1970", "'12' is not a clause of the OBJECT-COMPUTER paragraph" },
+          "COBOL7654", "'12' is written where the OBJECT-COMPUTER paragraph's computer-name-1 stands" },
         { "special-names", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           DECIMAL-POINT IS COMMA B\"1\".\n" + Proc,
           "COBOL1970", "'B\"1\"' is not a clause of the SPECIAL-NAMES paragraph" },
         { "configuration-section", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       \"LIT\".\n" + Proc,
+          "COBOL1971", "'\"LIT\"' is not a paragraph of the CONFIGURATION SECTION" },
+        // ... but a run right after a SOURCE-COMPUTER paragraph that wrote no name IS the name, written as what is none
+        // (kb/Work PB5920): the paragraph's own rule ends at the period, so the grammar meets the run as the next
+        // configuration paragraph. A paragraph that wrote its name keeps the configuration section's refusal.
+        { "source-computer-literal-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. \"LIT\".\n" + Proc,
+          "COBOL7654", "'\"LIT\"' is written where the SOURCE-COMPUTER paragraph's computer-name-1 stands" },
+        { "source-computer-integer-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. 12.\n" + Proc,
+          "COBOL7654", "'12' is written where the SOURCE-COMPUTER paragraph's computer-name-1 stands" },
+        { "paragraph-after-a-named-source-computer", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ.\n       \"LIT\".\n" + Proc,
           "COBOL1971", "'\"LIT\"' is not a paragraph of the CONFIGURATION SECTION" },
         { "identification", Head + "       X\"41\".\n" + Proc,
           "COBOL1971", "'X\"41\"' is not a paragraph of the IDENTIFICATION DIVISION" },
@@ -142,7 +151,7 @@ public sealed class ClosedFormatReservedWordTests
         { "data-entry", Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X \"A\".\n" + Proc,
           "COBOL1941", "'\"A\"' is not a clause of the data description entry for 'W-X'" },
         // A LITERAL OF MORE THAN ONE TOKEN is a literal too (kb/Work PB3373, review finding R1-1): a sign-led numeric
-        // literal (ISO §2023:8.3.3.3.2 2), MINUS INTEGERLIT outside the list regions), a concatenation expression (§2023:8.8.3.3
+        // literal (ISO §2023:8.3.3.3.2 SR2), MINUS INTEGERLIT outside the list regions), a concatenation expression (§2023:8.8.3.3
         // 3)) and a DECIMAL-POINT IS COMMA literal. The run opens at a sign-led one and continues through all three,
         // where it used to end at the sign, the `&` or the comma with a bare parse error and a false missing period.
         { "source-computer-signed-after-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. XYZ +1.5.\n" + Proc,
@@ -152,7 +161,7 @@ public sealed class ClosedFormatReservedWordTests
         { "object-computer-signed-after-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. XYZ -1.\n" + Proc,
           "COBOL1970", "'-1' is not a clause of the OBJECT-COMPUTER paragraph" },
         { "object-computer-signed-without-name", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. -1.\n" + Proc,
-          "COBOL1970", "'-1' is not a clause of the OBJECT-COMPUTER paragraph" },
+          "COBOL7654", "'-1' is written where the OBJECT-COMPUTER paragraph's computer-name-1 stands" },
         { "object-computer-signed-in-run", Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. XYZ FOO -1 \"A\" & ZERO.\n" + Proc,
           "COBOL1970", "'FOO' is not a clause of the OBJECT-COMPUTER paragraph" },
         { "data-entry-signed-opening", Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 W-X PIC X -1.\n" + Proc,
@@ -233,7 +242,7 @@ public sealed class ClosedFormatReservedWordTests
     }
 
     /// <summary>A sign SEPARATED from its digits at the run's opening is screened as it is in every other signed literal
-    /// slot (COBOL2155, ISO §2023:8.3.3.3.2 2) — the run's tail holds <c>signedNumericLiteral</c>, which LiteralScreen
+    /// slot (COBOL2155, ISO §2023:8.3.3.3.2 SR2) — the run's tail holds <c>signedNumericLiteral</c>, which LiteralScreen
     /// already screened), and the run is still refused once, quoting the literal as written.</summary>
     [Fact]
     public void SeparatedSignAtTheOpening_IsScreenedAndRefused()
@@ -252,7 +261,8 @@ public sealed class ClosedFormatReservedWordTests
         Assert.True(errors.Count == 1, $"[{name}] expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
         Assert.Contains($"error {code}: ", errors[0]);
         Assert.Contains(sentence, errors[0]);
-        Assert.Contains("is a closed list", errors[0]);
+        // A closed format's own sentence, except where the run stands in a computer-name slot, whose sentence says what the slot holds.
+        Assert.Contains(code == "COBOL7654" ? "it is no system-name" : "is a closed list", errors[0]);
         // The "a data-name is expected here" guess yields to the structural refusal (kb/Work PB3373).
         Assert.DoesNotContain("data-name is expected", errors[0]);
     }
@@ -354,12 +364,26 @@ public sealed class ClosedFormatReservedWordTests
     [Theory]
     [InlineData("SOURCE-COMPUTER. XYZ \"LIT\".", "SOURCE-COMPUTER")]
     [InlineData("OBJECT-COMPUTER. XYZ \"LIT\".", "OBJECT-COMPUTER")]
-    [InlineData("OBJECT-COMPUTER. \"LIT\".", "OBJECT-COMPUTER")]
     public void LiteralAfterTheComputerName_AtCobol85_IsTheOneRefusal(string paragraph, string subject)
     {
         var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       " + paragraph + "\n" + Proc, 85);
         Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
         Assert.Contains($"error COBOL1970: '\"LIT\"' is not a clause of the {subject} paragraph", errors[0]);
+    }
+
+    /// <summary>kb/Work PB5920: the literal written IN PLACE of the computer-name is one refusal too, about the name it is
+    /// (COBOL7654), not about a stray paragraph or clause, in either paragraph and at every edition.</summary>
+    [Theory]
+    [InlineData("SOURCE-COMPUTER. \"LIT\".", "SOURCE-COMPUTER", 85)]
+    [InlineData("OBJECT-COMPUTER. \"LIT\".", "OBJECT-COMPUTER", 85)]
+    [InlineData("SOURCE-COMPUTER. \"LIT\".", "SOURCE-COMPUTER", 2002)]
+    [InlineData("OBJECT-COMPUTER. \"LIT\".", "OBJECT-COMPUTER", 2014)]
+    [InlineData("OBJECT-COMPUTER. \"LIT\".", "OBJECT-COMPUTER", 2023)]
+    public void LiteralInPlaceOfTheComputerName_IsTheOneRefusal(string paragraph, string subject, int edition)
+    {
+        var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       " + paragraph + "\n" + Proc, edition);
+        Assert.True(errors.Count == 1, $"expected exactly one diagnostic, got:\n{string.Join("\n", errors)}");
+        Assert.Contains($"error COBOL7654: '\"LIT\"' is written where the {subject} paragraph's computer-name-1 stands", errors[0]);
     }
 
     /// <summary>An unsigned integer the data division's run never holds keeps the missing-period diagnosis where it may
@@ -516,7 +540,7 @@ public sealed class ClosedFormatReservedWordTests
 
     /// <summary>⛔ A RESERVED WORD WHERE THE ENTRY'S NAME IS DUE IS THE NAME THE SOURCE WROTE (kb/Work PB4604). ISO §2023:13.16.3 SR4
     /// puts the entry-name directly after the level-number, so the first word of <c>01 MOVE PIC X.</c> is read as the
-    /// name and as the first clause, and a word that is no clause is §2023:8.3.2.1 1)'s violation. It used to draw COBOL1941
+    /// name and as the first clause, and a word that is no clause is §2023:8.3.2.1 SR1's violation. It used to draw COBOL1941
     /// "'MOVE' is not a clause of the data description entry". Every level-number of the one entry rule, a verb, a
     /// word no statement begins with, a figurative constant and a word reserved for an extension; the ONLY diagnostic,
     /// at every edition.</summary>
@@ -543,6 +567,23 @@ public sealed class ClosedFormatReservedWordTests
             Assert.DoesNotContain("COBOL1941", errors[0]);
             Assert.DoesNotContain("is not a clause", errors[0]);
         }
+    }
+
+    /// <summary>⛔ THE RESERVED-WORD SENTENCE NAMES BOTH KINDS OF WORD AND CITES THE EDITION'S OWN RULE (kb/Work PB6072). The rule bars a
+    /// reserved word from being "user-defined words or system-names" (§2023:8.3.2.1 SR1, §2002:8.3.1.1, §2014:8.3.1.1,
+    /// §1985:IV.4.2.2.1.3), and the one sentence is reported at a system-name slot as at a user-defined-word one; the 2002 and 2014
+    /// refusals cite their own clause, not the 2023 one.</summary>
+    [Theory]
+    [InlineData(85, "(§1985:IV.4.2.2.1.3)")]
+    [InlineData(2002, "(ISO §2002:8.3.1.1)")]
+    [InlineData(2014, "(ISO §2014:8.3.1.1)")]
+    [InlineData(2023, "(ISO §2023:8.3.2.1 SR1)")]
+    public void ReservedWordSentence_NamesUserDefinedWordAndSystemName_AndCitesItsOwnEdition(int edition, string citation)
+    {
+        var errors = Compile(Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 MOVE PIC X.\n" + Proc, edition);
+        string first = Assert.Single(errors);
+        Assert.Contains("cannot be used as a user-defined word or system-name " + citation, first);
+        Assert.DoesNotContain(edition < 2023 ? "§2023" : "§2002", first);
     }
 
     /// <summary>The word AFTER a name or after a clause is a clause position only, so the closed-format refusal stands
@@ -589,7 +630,7 @@ public sealed class ClosedFormatReservedWordTests
     /// close a header, and no format follows a data-name with either. Where a period lets the header follow, the fault is
     /// that period (ISO §2023:13.16.2 ends the entry with one), one report, with no cascade from the header it used to swallow:
     /// the second-report rows prove the recovery resumes in the procedure division. Where none does, the report is the plain
-    /// one at the word it fails, as after a complete entry. PROCEDURE is reserved at every edition (§2023:8.3.2.1 1)), so it
+    /// one at the word it fails, as after a complete entry. PROCEDURE is reserved at every edition (§2023:8.3.2.1 SR1), so it
     /// names no entry whatever follows it.</summary>
     [Theory]
     [InlineData("01\n" + Proc, 85, "COBOL0307: unexpected 'PROCEDURE'. A period may be missing")]
@@ -730,7 +771,7 @@ public sealed class ClosedFormatReservedWordTests
             string src = Path.Combine(dir, "pb4706u.cob");
             File.WriteAllText(src, Head + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       " + entry + "\n" + Proc);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "pb4706u.dll"), DialectLevel: edition, CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "pb4706u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
             Assert.True(r.Success, string.Join("\n", r.Errors));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -744,7 +785,7 @@ public sealed class ClosedFormatReservedWordTests
             string src = Path.Combine(dir, "pb2533u.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "pb2533u.dll"), DialectLevel: edition, CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "pb2533u.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
             Assert.False(r.Success, "the source is non-conforming and must be rejected");
             return r.Errors;
         }

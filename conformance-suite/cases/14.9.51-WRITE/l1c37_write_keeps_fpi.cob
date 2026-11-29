@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c37_write_keeps_fpi
-      *> rules: [GR-14.9.51.4-2]
+      *> rules: [GR-14.9.51.4-2, 1985-GR-VII.4.7.4-5,
+      *>    1985-GR-VIII.4.9.4-5, 1985-GR-IX.4.9.4-5]
       *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
@@ -11,12 +12,12 @@
       *>   execution of a WRITE statement."
       *>   cite.py --check 14.9.51.4 "The file position indicator is
       *>   not affected by the execution of a WRITE statement"
-      *>   -> OK  §2023:14.9.51.4 2)  (General rules)
+      *>   -> OK  §2023:14.9.51.4 GR2  (General rules)
       *>   cite.py --check 14.9.30.4 "If the file position indicator
       *>   was established by a prior successful READ statement, the
       *>   first existing record in the physical file whose relative
       *>   key number is greater than the file position indicator"
-      *>   -> OK  §2023:14.9.30.4 21) (relative-file list, item c); cite.py
+      *>   -> OK  §2023:14.9.30.4 GR21 (relative-file list, item c); cite.py
       *>   cannot tell the relative and sequential items apart, PB1554)
       *> DERIVATION. The file is loaded with records 1,2,3, reopened
       *> I-O, and a random READ of key 1 establishes the file position

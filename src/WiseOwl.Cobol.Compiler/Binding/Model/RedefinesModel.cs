@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One storage part of a RENAMES THRU span (kb/Work PB96): a leaf of the record (a REDEFINES view is as
 /// good a reader of the storage it overlays as the entry it redefines — NC252A's RDF8-5 THRU RDF8-6 lives inside a
@@ -59,19 +60,14 @@ public sealed record RenamesSpanPart(DataItem Leaf, int? Occurrence, int StartBy
 /// </summary>
 public sealed class RenamesInfo
 {
-    /// <summary>The <c>data-name-2</c> (FROM) operand text as written.</summary>
-    public required string FromName { get; init; }
+    /// <summary>The <c>data-name-2</c> (FROM) operand as written, its IN/OF qualifiers innermost first (kb/Work PB978: they are NOT
+    /// redundant inside the owning record, two same-named items in one record are distinguished only by them, §2023:8.4.2.2.3 SR1).
+    /// Only the symbol table resolves it (<c>SymbolTable.IdentifyRegionOperand</c>; docs/rearchitecture/DESIGN-listing.md section
+    /// 6.7.1, "Step 6b, remainder slice 3").</summary>
+    public required WrittenDataName FromOperand { get; init; }
 
-    /// <summary>The <c>data-name-3</c> (THRU) operand text, or <see langword="null"/> for the no-THRU form.</summary>
-    public string? ThruName { get; init; }
-
-    /// <summary>The IN/OF qualifiers written on data-name-2 — innermost first (kb/Work PB978). They are NOT
-    /// redundant inside the owning record: two same-named items in one record are distinguished only by them
-    /// (§2023:8.4.2.2.3 SR1).</summary>
-    public IReadOnlyList<string> FromQualifiers { get; init; } = [];
-
-    /// <summary>The IN/OF qualifiers written on data-name-3 (empty for the no-THRU form).</summary>
-    public IReadOnlyList<string> ThruQualifiers { get; init; } = [];
+    /// <summary>The <c>data-name-3</c> (THRU) operand as written, or <see langword="null"/> for the no-THRU form.</summary>
+    public WrittenDataName? ThruOperand { get; init; }
 
     /// <summary>The resolved FROM item (set post-build).</summary>
     public DataItem? From { get; set; }
@@ -90,7 +86,7 @@ public sealed class RenamesInfo
     public IEnumerable<DataItem> SpanLeaves => Span.Select(p => p.Leaf);
 
     /// <summary>True for a single no-THRU alias (Tier A forward, GR1); false for a THRU span (a Tier-B composition, GR2).</summary>
-    public bool IsAlias => ThruName is null;
+    public bool IsAlias => ThruOperand is null;
 
     /// <summary>⛔ THE DATA ITEMS A THROUGH ALIAS <i>INCLUDES</i>, in declaration order — §2023:13.18.45.4 GR2 verbatim:
     /// <i>"When the THROUGH phrase is specified, data-name-1 defines an alphanumeric group item that includes all
@@ -276,7 +272,7 @@ public sealed class RedefinesClass
     /// <summary>THE one verdict-application site (P5.11d — single-source the tier verdict, DESIGN-data-model §2.3):
     /// exactly two callers exist. <c>ClassifyRedefinesClassesPass</c> applies the §2023:13.18.44 REDEFINES
     /// verdict once per class (its <c>ComputeTier</c> reason table carries the ISO citations — the 2-byte
-    /// national overlay per D-N1/D-N2 and the dynamic-table reject per §2023:13.18.44 SR5; the float/COMP-5/BINARY-*/
+    /// national overlay per D-N1/D-N2 and the dynamic-table reject per §2023:13.18.44.3 SR5; the float/COMP-5/BINARY-*/
     /// INDEX "Tier-C island" row is GONE, since every numeric usage now has a pinned §2023:13.18.60.4 byte form and a
     /// mixed-usage class is an ordinary Tier-B byte-window class — kb/Work PB164, the Step D arm-1 dissolution).
     /// <c>DataBinder.ForceStringCanonical</c> — the ONE cell-backing

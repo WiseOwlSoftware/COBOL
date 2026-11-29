@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;                             // ProcessObserver — the ONE child-process observer
 
@@ -35,7 +36,7 @@ public abstract class WiseOwlCobolTestBase : IDisposable
         string dllPath = Path.Combine(TempDir, "prog.dll");
         File.WriteAllText(srcPath, source);
 
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, dllPath, DialectLevel: dialectLevel, SourceFormat: InitialReferenceFormat.Auto));
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Of(dialectLevel), dllPath, SourceFormat: TestSourceFormat.Inline));
         if (!result.Success)
             return (false, "", $"{result.Status}: {string.Join("\n", result.Errors)}");
         return RunAssembly(dllPath);
@@ -47,7 +48,7 @@ public abstract class WiseOwlCobolTestBase : IDisposable
     /// warnings before running it.</summary>
     protected (bool ok, string stdout, string detail) RunAssembly(string dllPath)
     {
-        // The ONE child-process observer (tests/_shared/ProcessObservation.cs) — a run that does not complete
+        // The ONE child-process observer (tests/_shared/ProcessObserver.cs) — a run that does not complete
         // raises rather than returning an empty stdout for the caller to compare. See plan §11 A12.
         var psi = new ProcessStartInfo("dotnet", $"\"{dllPath}\"") { WorkingDirectory = TempDir };
         var obs = ProcessObserver.ObserveOrThrow(psi, runDirectory: TempDir);

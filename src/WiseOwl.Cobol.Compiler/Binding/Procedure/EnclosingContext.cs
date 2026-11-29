@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>The KIND of source element whose PROCEDURE DIVISION is being bound. ISO §2023:14.2.2 SR10 enumerates the
 /// five source elements that may carry a Format-1/2 procedure division — "a function definition, a function
@@ -24,7 +25,7 @@ internal enum SourceElementKind
     /// says "a program procedure division"; the alternative reading would reject source the standard never
     /// forbids.
     /// <para>REACHABLE since kb/Work PB894 made §2023:11.10.2 Format 2 writable (<c>prototypePhrase</c>, shared with
-    /// FUNCTION-ID). Any statement in a prototype's procedure division is refused by §2023:10.6.2 SR4 f)
+    /// FUNCTION-ID). Any statement in a prototype's procedure division is refused by §2023:10.6.2 SR4f
     /// (COBOL2272, <c>PrototypeUnitRules</c>), NOT by the placement rules — which is what
     /// <c>ExitPlacementContextDriftTests.ProgramPrototypeDefinition_ExitProgram_IsRefusedBySr4fNotBySr7</c>
     /// pins; §2023:14.9.4.3 SR13's NESTED screen (<c>CallBinder</c>) refuses this element, because its "program
@@ -213,7 +214,7 @@ internal static partial class PlacementRules
         if (!ctx.Enclosing.InGlobalDeclarative) return false;
         ctx.Edition.Error(DiagnosticCatalog.ReturnInGlobalDeclarative,
             $"{site.Verb} shall not be specified in a declarative procedure whose USE statement carries the "
-            + $"GLOBAL phrase ({site.Cite(site.GlobalDeclarativeRule)})");
+            + $"GLOBAL phrase ({site.Cite(ctx.Edition.Edition, EcRaiseRule.GlobalDeclarative)})");
         return true;
     }
 
@@ -228,8 +229,9 @@ internal static partial class PlacementRules
     {
         if (ctx.Enclosing.InDeclarativeOrPerformWhen) return false;
         ctx.Edition.Error(DiagnosticCatalog.RaisingLastOutOfPlace,
-            $"{site.Context} LAST EXCEPTION: the LAST phrase may be specified only in a declarative procedure "
-            + $"or a WHEN phrase of a PERFORM statement ({site.Cite(site.LastRule)})");
+            $"{site.Context} LAST EXCEPTION: the LAST phrase may be specified only in a declarative procedure"
+            + ctx.Edition.Edition.Cite("", " or a WHEN phrase of a PERFORM statement", y2002: "")   // 2002 and 2014 SR6: a declarative only
+            + $" ({site.Cite(ctx.Edition.Edition, EcRaiseRule.Last)})");
         return true;
     }
 }

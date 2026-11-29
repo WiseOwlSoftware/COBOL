@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
-/// A level-88 condition-name (ISO §2023:13.18.4 / §2023:8.8.4.2.7 r2): a named boolean predicate over a conditional variable
+/// A level-88 condition-name (ISO §2023:13.18.4 / §2023:8.8.4.2.7 GR2): a named boolean predicate over a conditional variable
 /// (its immediately superior data item). It owns no storage — referencing it tests whether the parent's current
 /// value is among the condition's VALUE set (singletons and THRU ranges); <c>SET cond TO TRUE</c> moves the first
 /// VALUE into the parent and <c>SET cond TO FALSE</c> moves <see cref="FalseValue"/> (DESIGN §3.5;
@@ -22,6 +23,10 @@ public sealed class Condition88
     /// <summary>The conditional variable (the immediately superior data item the condition tests).</summary>
     public required DataItem Parent { get; init; }
 
+    /// <summary>Where the level-88 entry is written (the resultant position of its level-number), which the finished symbol table
+    /// carries (docs/rearchitecture/DESIGN-listing.md section 6.6); a copy stands where its template is written.</summary>
+    public WiseOwl.Cobol.Editions.DiagnosticCursor DeclaredAt { get; init; }
+
     /// <summary>
     /// The VALUE set: each entry is a single value (<c>High</c> null) or an inclusive THRU range. The raw source
     /// text of each operand is kept (e.g. <c>"\"Y\""</c>, <c>5</c>, <c>-9</c>); the emitter decodes it against the
@@ -29,9 +34,10 @@ public sealed class Condition88
     /// </summary>
     public List<(string Low, string? High)> Values { get; } = [];
 
-    /// <summary>alphabet-name-1 of the clause's <c>IN</c> phrase as written (ISO §2023:13.18.63.2 formats 3 and 5 —
-    /// <c>[ IN alphabet-name-1 ]</c> stands OUTSIDE the repeated literal group, so one alphabet governs the whole
-    /// VALUE set), or null when the phrase is absent. §2023:14.7.8 rule 2 makes it the collating sequence every THRU
+    /// <summary>The collating sequence alphabet-name-1 of the clause's <c>IN</c> phrase names, the identity of the carrier the one
+    /// resolver made (<see cref="DataBindResult.RangeCollations"/>)
+    /// (ISO §2023:13.18.63.2 formats 3 and 5 — <c>[ IN alphabet-name-1 ]</c> stands OUTSIDE the repeated literal group, so one
+    /// alphabet governs the whole VALUE set), or null when the phrase is absent or was refused. §2023:14.7.8 GR2 makes it the collating sequence every THRU
     /// range in the set is evaluated in, overriding the no-phrase arm's implementor default — which for this
     /// compiler is the PROGRAM COLLATING SEQUENCE.
     /// <para>⛔ IT WAS PARSED AND DROPPED (kb/Work PB398), which is a silent wrong answer rather than a missing
@@ -39,8 +45,9 @@ public sealed class Condition88
     /// value the range contains, because the range was weighed natively. The EVALUATE twin could not even be
     /// written. §2023:14.7.8's opening sentence — "This specification applies to THROUGH phrases specified in the VALUE
     /// clause and the EVALUATE statement" — is why both now resolve through the one
-    /// <c>SpecialNamesBinder.TryResolveRangeAlphabet</c>.</para></summary>
-    public string? Alphabet { get; set; }
+    /// <c>SpecialNamesBinder.TryResolveRangeAlphabet</c>, which hands this node its carrier: no name is looked up again
+    /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 4").</para></summary>
+    public RangeCollationId? Collation { get; set; }
 
     /// <summary>literal-4 of the clause's <c>[ WHEN SET TO FALSE IS literal-4 ]</c> phrase (ISO §2023:13.18.63.2
     /// format 3 — the bracket printed on the line after the IN phrase) as WRITTEN, in the same raw-operand-text
@@ -63,8 +70,8 @@ public sealed class Condition88
     /// (§2023:13.18.49.4 GR2a) — and it lives HERE, next to the state, because a copier written at the call site is
     /// a list of fields that silently stops being exhaustive.
     /// <para>⛔ IT WAS EXACTLY THAT (kb/Work PB555 sibling sweep). <c>DataBinder.CloneConditionOnto</c> copied
-    /// <see cref="Values"/> and nothing else, so a clone lost <see cref="Alphabet"/> — a SILENT WRONG ANSWER,
-    /// since §2023:14.7.8 rule 2's sequence reverting to the program default re-answers every THRU range the clone
+    /// <see cref="Values"/> and nothing else, so a clone lost the IN phrase's alphabet (<see cref="Collation"/>) — a SILENT WRONG ANSWER,
+    /// since §2023:14.7.8 GR2's sequence reverting to the program default re-answers every THRU range the clone
     /// tests — and would have lost <see cref="FalseValue"/> the moment it existed. Every constituent
     /// §2023:13.18.63.2 Format 3 prints is carried here; <c>Condition88CloneDriftTests</c> fails if a field is added
     /// to this class and not to this method.</para>
@@ -72,7 +79,7 @@ public sealed class Condition88
     /// CLONE's storage, not the template's.</para></summary>
     public Condition88 CopyOnto(DataItem newParent)
     {
-        var c = new Condition88 { Name = Name, Parent = newParent, Alphabet = Alphabet, FalseValue = FalseValue };
+        var c = new Condition88 { Name = Name, Parent = newParent, DeclaredAt = DeclaredAt, Collation = Collation, FalseValue = FalseValue };
         c.Values.AddRange(Values);
         c._clonedFrom = this;
         return c;
@@ -80,8 +87,8 @@ public sealed class Condition88
 
     /// <summary>The condition-name <see cref="CopyOnto"/> reproduced this one from, or null for a written entry —
     /// the copy's provenance, never a constituent of Format 3 (so it is read-only and not "carried"). Followed to
-    /// its end it names the WRITTEN definition the copy stands for, which ISO §2023:8.4.2.2.1 rule 4's "any other
-    /// definition of the name" is about (kb/Work PB1476; <c>DataBinder.WithLapsedTypeConditions</c>).</summary>
+    /// its end it names the WRITTEN definition the copy stands for, which ISO §2023:8.4.2.2.1 SR4's "any other
+    /// definition of the name" is about (kb/Work PB1476; <c>SymbolTable.WithLapsedTypeConditions</c>).</summary>
     public Condition88? ClonedFrom => _clonedFrom;
     private Condition88? _clonedFrom;
 }

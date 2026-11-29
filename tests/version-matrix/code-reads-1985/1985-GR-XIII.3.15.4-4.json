@@ -1,0 +1,69 @@
+{
+ "rule-id": "1985-GR-XIII.3.15.4-4",
+ "rule-digest": "ea74ff22d7e5",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-234",
+  "sources": {
+   "reader": "5e0b08c073caf5306a862a48971856ff2aa3fc72e06e7a1e3f13151f9242b82e",
+   "refuter": "dd1503825093059e4b10a3dc6d1f6906a81d04e32f50a044286696e8cc2c78e9"
+  },
+  "imported": {
+   "reader": "12c606439bb719c53c58b9d7aba8749b091216decabc377df53044825c51a592",
+   "refuter": "c9f4a77b2611ee31bf56a0b946b461c938d157990113b8fe89f2386390d67b96"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XIII.3.15.4-4",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 a relative LINE NUMBER clause that is not the first in its group prints on the group's previous print line + integer-2 (integer-2 zero = the same line, overprinted), and a first relative clause is placed by the presentation rules tables for its group type (RH HEADING + integer - 1, PH after an RH at LINE-COUNTER + integer, body per §1985:XIII.3.10.8 GR4, RF at FOOTING + integer or the PF's final LINE-COUNTER + integer, unpaged LINE-COUNTER + integer).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SubsequentTarget; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLines; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Overprint; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#FirstLineTarget; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentHeadingFooting; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageFooting; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportLineClauses",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ScreenReportLineClauses",
+    "switches": "Edition.DialectLevel < 2002: refuses a relative first LINE in a page footing (§1985:XIII.3.15.3 SR9) and integers over three significant digits (SR1); neither changes GR4's placement",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "SubsequentTarget, RelativeValue, PresentLine and FirstLineTarget consult no edition (read whole); grep for Edition/DialectBehaviors in ReportWriter.cs finds no switch on line placement.",
+  "behaviour-differs-by-edition": "no (placement); the binder's 85-only SR9 refusal keeps a relative first PF line out of 85, which 2023 places from FOOTING",
+  "witnesses-cover": "part: g85_f29_02 exercises body groups only (PLUS 2 after absolute, PLUS 0 overprint, first relative at FD and at LC+3); not RH/PH/PF/RF subsequent or first relative lines",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-234/p2ln4.cob",
+    "printed": "RHA@2 (HEADING 2 + 1 - 1), RHB@3 with rh0 overprinted, PHA@5 (LC 3 + 2, RH on page) with ph0, DEA@8 (FD), DEB@10 with de0, PFA@26, PFB@28 with pf0, RFA@29 (PF final LC 28 + 1) with rf0; LC 10 then 29",
+    "expected": "GR4: previous line + integer-2, PLUS 0 on the same line; first relative per §1985:XIII.3.10.6 GR3b, §1985:XIII.3.10.8 GR4b, §1985:XIII.3.10.10 GR3b"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.15.4 GR4",
+    "check": "OK  §1985:XIII.3.15.4 GR4  the text is in GR4"
+   },
+   {
+    "cite": "§1985:XIII.3.10.10 GR3",
+    "check": "OK  §1985:XIII.3.10.10 GR3  the text is in GR3"
+   }
+  ],
+  "notes": "SubsequentTarget is LINE-COUNTER + integer-2, and PresentLine sets LINE-COUNTER to each printed line, so it is the group's previous print line; a zero relative is merged into the held-back image (Overprint). The PH first-line rule rests on the reconstructed folio XIII-30 (low confidence, kb/Work PB4952); the probe's PH line matches that reconstruction.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XIII.3.15.4-4",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "SubsequentTarget is LINE-COUNTER + integer-2, and PresentLine sets LINE-COUNTER to every printed line, so LINE-COUNTER is always the previous print line. E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-234/r2ln.cob (run r2ln-001): A1@5, a blank-image line at 8 (PLUS 3), A3@9; second DE A1@10, blank 13, A3@14. A print line with blank content still counts as the previous print line. In the A R group, B1@20, B2@22, then PLUS 0 overprints on 22 ('B2@22    b0@22'), then B3@24. In E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-234/r1sav.cob R3 (no PF), the RF's first relative line goes to FOOTING 25 + 2 = 27 (§1985:XIII.3.10.10 GR3b), PLUS 0 overprints on 27 and PLUS 2 lands on 29. Refusal half at 85: c7 (LINE inside a LINE entry, §1985:XIII.3.15.3 SR2) and c8 (absolute after relative, SR3) give COBOL2199. c1 ('+'), c2 (bare NEXT PAGE), c3 (PLUS ... ON NEXT PAGE) and c4 (multiple LINE) give COBOL0900. cite.py: `OK  §1985:XIII.3.15.4 GR4  ... the text is in GR4`; `OK  §1985:XIII.3.15.3 SR2  ... the text is in SR2`.",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#Check: ConstructRegistry gates refuse the '+' symbol (report-plus-symbol-2002), a LINE NEXT PAGE without an integer, and the multiple LINE form at 85. These gate the relative clause's written form, not its placement."
+  ],
+  "corrected": ""
+ }
+}

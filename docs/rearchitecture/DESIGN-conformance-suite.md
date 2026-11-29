@@ -1,11 +1,12 @@
 # The per-edition conformance suites — design (kb/Work PB3160, PB4614)
 
-**Status: Revision 3, APPROVED by the owner 2026-11-04** (decisions 1-17 and 17a-17j, §1.1). It replaces revision 2
-(approved 2026-10-14), whose slices S0a to S2 built the tree it extends (§13). Revision 3 answers kb/Work PB4614: what a test covers (§3.4), how a diagnosis is judged (§3.2), how
-a test is placed at each edition (§3.5), how completeness and NIST-85 subsumption are measured (§4.1, §6.3), and how
-every test is derived from the text (§6.1, §6.2). Seventeen owner decisions and the seventeenth's ten
-sub-decisions bind it (§1.1). Figures were measured on main at 33f2c1ecc, decision 17's at 022838e99, by the scripts in
-`E:/COBOL-coord/scratch/pb4614/`, to which a path below with no root is relative.
+**Status: Revision 4, decided 2026-11-22 (kb/Work PB6046)** on the owner's "replan the test suite. Lots has changed", after
+1985 read COMPLETE (#1937; five code reads moved since, kb/Work PB6053). It keeps revision 3's tool contracts (§3-§5, the case file, the site judgment, the adapters and the
+verdicts) and the owner's decisions 1-17 (§1.1) except decision 15, whose order §8 replaces, and replaces its order of work (§8) and its slices (§13) for COBOL-85:
+the 85 suite's unit is the 1985 catalog's row; four denominators are measured first; one pilot runs end to end; tests clear
+mechanically where two compilers agree. Revision 3 (approved 2026-11-04) answered kb/Work PB4614; its figures, measured on
+main at 33f2c1ecc by the scripts in `E:/COBOL-coord/scratch/pb4614/`, stand in §2-§7 as that revision's measurement, and
+revision 4's own are in §2's first paragraph and PB6046.
 
 ## 1. The direction and the decisions
 
@@ -15,7 +16,7 @@ need not use the NIST structure as that is a 40+ year old designs. We can modern
 COBOL compiler" can run the suites (expected results are outputs and diagnosis sites, never WiseOwl codes, and the suite
 can be licensed on its own); that they are "A: one tree, generated" (§4); that revision 1's case format, tree, harness
 and migration "Looks right"; and "Pilot now, rest after GAP": the move and the pilot now, the clause-by-clause
-completion after zero GAP and zero known defects (kb/Work PB2911).
+completion after zero GAP (kb/Work PB2911; the owner released its "zero known defects" half on 2026-11-24).
 
 **Success** is one suite per edition (85, 2002, 2014, 2023, and 2027 once published), each witnessing every rule of its
 edition that a program can observe, inherited rules included, and every coverage point of those rules (§3.4), by tests
@@ -59,7 +60,7 @@ version." And: "Fuzz generation is random and we want a comprehensive ISO spec t
 | 12 | WiseOwl implements the Communication facility at 85 and 2002 (NIST's CM module), so the suites can witness it; its current refusal gets a kb/Work note | §3.5, §6.3 |
 | 13 | Intake programs (fuzz, vetting and report repros) are committed as source material holding provenance only; their target rows and status live in their kb/Work notes | §6.2 |
 | 14 | The portable 2014 suite withholds the four unproven 2014 edges (picture-63, the float format phrase, OPTIONS FLOAT-BINARY, OPTIONS FLOAT-DECIMAL) and the rows resting on them, listed as unplaced at 2014 with their evidence | §3.5 |
-| 15 | The pilot (S3, PB3178) runs after S5-S8 and before the coverage-point catalog, and sets its scope | §8 |
+| 15 | The pilot (S3, PB3178) runs after S5-S8 and before the coverage-point catalog, and sets its scope. **Superseded by revision 4** (PB6046): the pilot runs after Stage 0's measurements, which include the 1985 point catalog | §8 |
 | 16 | The tool slices (generator, point extractor, NIST crosswalk) may start now as pilot work; the GAP rise they cause is reported as newly measured scope, not regression | §4.1, §8 |
 | 17 | Fewer files: "We should reduce the number of files in the test suites by colocating closely related COBOL features in the same source file." The unit of the tree is a case file holding the tests of closely related features | §3-§6, §9, §13 |
 
@@ -76,6 +77,13 @@ Decision 17's sub-decisions, approved by the owner 2026-11-04 ("approve 17a-17j"
 - 17j. **The WiseOwl layer** (§3.2, §4): a file per case file, keyed by test id.
 
 ## 2. What exists (main at 33f2c1ecc)
+
+**Revision 4's measurement (main 608ccf507c, 2026-11-22, kb/Work PB6046).** 11,098 tests (against 6,323 below) and 5,329
+WiseOwl diagnosis files (3,370). The 1985 catalog holds 3,109 rows (GR 1,861, SR 874, FMT 213, RV 91, AR 70), all closed;
+2,624 tests in 293 `cases/<clause>@1985-<Name>/` folders name one, 43 of them cleared. By row: 46 have a suite test,
+1,973 only an uncleared accepted test, 325 only a refusal test, 647 no test header naming them, 113 a derivation, 5
+documented non-support. The generator's completeness report counts the 2023 rows banded at 85 (33 of 1,870 observable)
+and not the 1985 catalog, which revision 4's status line corrects (§13). The figures that follow are revision 3's.
 
 Revision 1's adapter passed 5 of 40 positive 2002 programs on GnuCOBOL 3.2, mostly not for GnuCOBOL non-conformances,
 which shaped revision 2's portable model. GnuCOBOL's `-std` (no 2023) selects "warnings/features for a specific
@@ -149,7 +157,7 @@ not a prototype (132 accepted assigned tests open with a prototype, function, cl
 `check17/first_unit.py`); it ends by DISPLAYing `*DONE`. "The compilation units in a compilation group may be all or
 part of a run unit or may be unrelated compilation units" (§2023:10.2); 50 NIST-85 programs, 41 green in WiseOwl's NIST
 lane, hold a caller and its callees (`check17/nist_multi.py`; `inferred`). Each adapter states how the driver becomes
-the entry (§5): "The implementor shall document how a main program is identified" (§2023:15.65.4 GR 5, MODULE-NAME; A.1
+the entry (§5): "The implementor shall document how a main program is identified" (§2023:15.65.4 RV5, MODULE-NAME; A.1
 item 136; the standard says nowhere else). A test's solo program, the driver and that test alone, defines what the test
 means; a grouped PASS stands for the solo verdict (§5). Bands stay per test: 216 of the 378 folders holding accepted
 tests mix `accept` sets, and splitting by band would make 1,215 files.
@@ -169,7 +177,7 @@ until it is placed in the inactive state, it is canceled, or the end of the comp
 5), and TURN enables checking "for the procedure division statements and procedure division headers that follow in the
 compilation group" (§2023:7.3.25.4 GR 6). So does a test touching run-unit state, one that sets the runtime locale, which "remains
 in effect for the run unit until another runtime locale is established" (§2023:8.2.1); references RANDOM, whose
-"subsequent references without specifying argument-1 return the next number in the current sequence" (§2023:15.75.3 GR 5);
+"subsequent references without specifying argument-1 return the next number in the current sequence" (§2023:15.75.3 AR5);
 or reads the last exception status, which "exists for the entire run unit" (§2023:14.6.13.1.1). Of 2,329 accepted assigned
 tests, 382 hold a directive or REPLACE statement (283 a TURN), 21 sit in the EXIT, GOBACK and STOP clauses, and 26
 more touch that state: 426 (`check17/solo_union.py`, `check17/run_unit_state.py`). A refused test, a flagged program,
@@ -201,6 +209,8 @@ The file block holds one field, `source-format` (`fixed` or `free`, required; fi
 | `requires` | Optional or processor-dependent elements needed, by stable `constructs/` module id (`module-report-writer`), never by A.4 number, which differs between editions. The module row records the element's status per edition; a profile not claiming it where it is optional or processor-dependent gets NOT APPLICABLE |
 | `implementor-defined` | A.1 items whose enumerated value the output depends on (§3.3) |
 | `files` | Copybooks, data files and other units the test needs, beside the case file |
+| `stdin` | A file beside the test, LF line ends only, that is the program's standard input (PB5755). Without it the input is closed (end of file), and what an ACCEPT then stores is the implementor's (DOC-A.1-5), which no rule states. The generator refuses a test that names a rule of the transfer of data from the input device (an ACCEPT statement's general rule whose catalog text speaks of its device and not of a screen: §1985:VI.6.5.4 GR1-GR5, §2023:14.9.1.4 GR1-GR5), executes an ACCEPT reading standard input (no FROM, or FROM CONSOLE, SYSIN or a mnemonic-name SPECIAL-NAMES binds to one) and declares none. The test runs solo |
+| `output-file` | `{name: <file the program leaves in its run directory>, expected: <file beside the test holding its content>}` (PB5765): compared once the process has ended, on the normalization of the standard output, in addition to it, so a rule whose effect shows only after the run unit ends (STOP RUN's implicit CLOSE, §1985:VI.6.24.4 GR2) has an observable. A missing file, a file that differs and an absent expected file are three distinct FAILs, each naming the file. `expected` never ends in `.out`; the files of one test (`files`, `stdin`, `expected`) are distinct. Only an accepted test declares it; it runs solo |
 | `main` | `yes`: the test runs as the run unit's main program, alone; the only test that may write a STOP statement |
 | `build` | WiseOwl tests only (PB2101): ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test; it runs solo. Refused in `cases/`: how separate units find each other is implementor-defined |
 | `servers` | WiseOwl tests only (PB4745, DESIGN-message-control.md §0 Q9): a map from a message server name to a declared file, `{BALANCE: balsrv.cbl}`. The in-process runner compiles each file as a `build` unit is (its options `wiseowl/options/<id>.<file>.json`) and starts its main program, before the test, as a concurrent run unit serving the name in the test's own MCS directory; it ends them with the test. A name is compared as a server name is (trailing spaces removed, without regard to case); a file's assembly is neither the test's nor a build step's nor another server's. It runs solo. Refused in `cases/`: how a second run unit is started and found is implementor-defined |
@@ -299,6 +309,11 @@ generator refuses a run-time expectation at 85; exit status and abnormal termina
 with no mark (a refusal not yet made a flagged test) or one pinning each use of an obsolete element; otherwise the
 site's first line is the line. The in-process runner requires the code, with that severity, at each line and edition,
 and where the test is also accepted, compares output. Message text lives once, in `DiagnosticCatalog`.
+*As built (kb/Work PB5461):* the layer is one file per test, `wiseowl/diagnostics/<id>.json`, `{"refuse-at": [...], "warn-at": [...],
+"expect": "..."}`: `refuse-at` is the refusal of a test WiseOwl does not accept, and `warn-at` the editions at which WiseOwl compiles
+the test (accepted or flagged there) and reports `expect` as a warning, which `warns` on the test's own manifest entry carries to the
+in-process runner. A flagged test needs the file for one of the two lists. The `lines` and `severity` fields above are not built: a
+flagged test's site is its marked line, and the severity is the key.
 
 ### 3.3 Expected output that is portable
 
@@ -313,8 +328,13 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   alphanumeric representation of that figurative constant" (GR 3), but only SPACE, ZERO, QUOTE and ALL literals of
   allowed characters are portable, since "The character that has the highest ordinal position in the program collating
   sequence is associated with the figurative constant HIGH-VALUE" (§2023:12.3.7.4 GR 8; GR 9 likewise for LOW-VALUE). A
-  reference-modified display numeric item is alphanumeric (§2023:8.4.3.3.4 GR 6 c) and allowed unless signed without SIGN
+  reference-modified display numeric item is alphanumeric (§2023:8.4.3.3.4 GR6c and allowed unless signed without SIGN
   SEPARATE: "Neither the representation nor the position of that operational sign is specified" (§2023:13.18.52.4 GR 4).
+- **The lint reads the text the compiler reads.** Text manipulation comes first: a `COPY ... REPLACING` phrase is applied to the
+  library text it copies and each `REPLACE` statement to the text after it, by the comparison cycle of §1985:XII.2.4 GR5 (a REPLACE statement's: §1985:XII.3.4 GR6)
+  (`cobol_source.replace_text`, `apply_replace_statements`), so pseudo-text holding the word DISPLAY is no DISPLAY statement
+  and an operand a replacement introduces is judged (kb/Work PB3178: nine REPLACE tests and two COPY tests were refused
+  for text no compiler reads).
 - **The lint judges the storage an operand shows.** A group is allowed only when every item it holds is alphanumeric,
   numeric-edited, or unsigned or separately signed display numeric, and none is SYNCHRONIZED ("The effect of this clause
   is defined by the implementor", §2023:13.18.55.4 GR 9). An item whose storage another entry describes (REDEFINES, the
@@ -407,6 +427,39 @@ Table cells and lettered sub-items are credited there too; how, since no parse n
 coverage measure uses WiseOwl's parser; a grammar defect that credits a wrong point is bounded by the map's drift test,
 the grammar-versus-printed-figure audit (`spec-grammar-conformance`), and a second compiler's run of the test.
 
+**The catalog at 85 (Stage 0, kb/Work PB6050)** is S14 and S15 cut to the 1985 figures, built before the pilot so the
+denominator is fixed first.
+- **The catalog**, `scripts/spec/data/format-points-1985.json` (digest in the file; the 2023 catalog is its own file when S14
+  reaches it), holds for each of the 213 FMT rows each format's tree and points. The figures are the transcription's decided
+  blocks (`figures-1985/` verdicts, written into `specs/ANSI_COBOL_1985.md`), not the PDF, which the 1985 scan has no text layer to
+  measure; `harness/formats.py` reads one drawing into a tree of five nodes (required word, optional word, operand, sequence,
+  alternation, bracket, repetition) from the drawing's own delimiters (`figure_reading`), and `harness/points.py` derives the
+  points and writes the file. `points.py --edition 85 --check` regenerates it and is the drift check; a figure whose notation the
+  reading cannot resolve fails the build, and the two typed-delimiter figures it cannot take (EVALUATE, the report group SIGN
+  clause) are hand-read from the page in `formats.DECIDED_READINGS` and held to the words of their drawing.
+- **A point** is one thing a format lets a program do: each alternative of a brace or of a bracket of stacked rows written, a
+  bracket and an optional word written and omitted, a repeated portion written twice, one choice-indicator alternative alone and
+  two out of order, and the format itself. Ids are the row, the format and the point's words (`1985-FMT-VI.6.19.2/f2/written:CORR`),
+  an operand-only alternative named by its operand, a name a format gives twice told apart by `#n`. Must-diagnose points are the
+  refusal side's (Stage 3's obligations, §6.1) and are not in this catalog.
+- **The credit** is `harness/coverage.py`. `cobol points-batch` (WiseOwl's parse, `ParseNodeReader`) prints, per test and per parse
+  node of the rules a row names (`coverage.frames_of`: the grammar rule that carries the row's format, held by a self-test), the
+  node's tokens; a nested statement is one token and so is a longer operand context, a one-token operand is the token whose
+  lexer type is its kind. `coverage.Matcher` chart-parses each node whole against each format of the rows that name its rule and
+  credits the points on a derivation, so a keyword point is credited only where the keyword is in the text. A row whose format
+  prints its context before a clause (`level-number data-name-1 REDEFINES`) is also matched without it, and a file or report
+  description entry is also matched without the entries after its period. Rows with no parse node (COPY and REPLACE, read before the
+  parse; a section header; the four division-structure rows; a nonnumeric literal, one token to the lexer) keep every point owed and
+  `--report` names why. Alternatives whose operands have one token class (`identifier-1` against `index-name-1`) are credited
+  together until the operand-kind map names their grammar elements.
+- **The record** is `wiseowl/points/<test id>.json`, `{"85": "3-17,21"}`: the catalog's point numbers as ranges (a test credits
+  hundreds of points; ids would weigh megabytes), one file per test as `wiseowl/diagnostics/` is, and `wiseowl/points-inputs.json`,
+  the catalog's digest, the reading's (the rules the parse is read through, the row-to-frame mapping and the matcher,
+  `coverage.reading_of`), and each test's text digest. `coverage.unmet` raises, never counts, when a test accepted at
+  the edition has no record or changed since, or the catalog or the reading changed. `coverage.py --edition 85 --record` rewrites it
+  (about a minute); `suite_status.py` prints `points N owed`. A change to the grammar that moves a credit is not seen by the digest:
+  the record is re-run with the grammar's own gates (kb/Work PB6050 lead).
+
 ### 3.5 Placing a test at each edition
 
 A test's editions are checked against the inventory's bands (does the rule exist at V?) and the windows of constructs,
@@ -446,7 +499,10 @@ for the clause pass), each `portable: unverified` until that pass clears it. A d
 placed beside its test and declared in its header (`files`, §3.1), the same texts the harness staged when it judged the
 draft; a clause folder holds one file of a name, so a draft needing a name another test of the folder holds with other
 text refuses the placement until the draft is given its own text-name, and a draft whose text lies in a library folder
-is not placed (only a WiseOwl test may declare one) (kb/Work PB5067). Its witness is recorded on the rule's store
+is placed as a WiseOwl test of the same clause folder under `wiseowl/cases/` (only a WiseOwl test may declare one: where
+a library-name's text is found is the implementor's; kb/Work PB5067, PB5453). A draft whose expected outcome rests on
+an implementor's determination (a native ordinal, where margin R stands) carries it (`determination`), and the placed
+test's comment names it, so the header never says the rule alone requires that outcome (kb/Work PB5453). Its witness is recorded on the rule's store
 row as a witness-only `test-ref` where the rule's verdict is its own (CHANGED or REMOVED); a KEPT rule's test is its
 chain's and stays unrecorded there, and a rule with no change record yet is placed and listed as unclassified, its
 witness recorded once a change record classifies it. A rule is placed once, whichever pass's records place it: a run
@@ -518,6 +574,46 @@ section passing. CD 1.3 renumbers 167 of 588 clauses (`review-feasibility/cd13_n
 each 2023 row is matched to its 2027 rule: a changed `rule-digest` is a `variants` candidate, a new rule an `@2027`
 row, an unmatched one a band ending at 2023 (S20, PB4397).
 
+### 3.6 Source format before 2002, and the converter (kb/Work PB5754)
+
+**What a free-form case may be before 2002.** Free form is a 2002 feature (§2023:6.4; `generate.FIRST_FREE_FORM`, and
+`generate.format_defined_at` is the one statement of the fact). A free-form test of `cases/` is refused where it is
+ACCEPTED or FLAGGED before 2002 (`check_editions`, §4). A free-form REFUSAL test may still be refused at 85 (its
+`wiseowl/diagnostics/` `refuse-at`), and a free-form test of `wiseowl/cases/` may run at 85: both exercise WiseOwl's
+`--source-format free` extension (docs/CONFORMANCE.md DOC-A.1-158) and the edition gates, and main keeps about 1,250
+such refusal tests as regression tests. What none of them is, is a WITNESS of a row of an edition before 2002: a case
+witnesses a row at an edition only when its text is in a reference format that edition defines (kb/Work PB5754;
+`lineage_reads.format_problem`, which the inventory's audit, its writer and its planner ask: DESIGN-spec-conformance-
+review.md section 10.6). So a free-form case a 1985 row needs as its witness is converted to fixed form, and a
+free-form test no 1985 row names is left as it is. A test whose subject is free form itself or the `--source-format`
+option stays free form and witnesses no 1985 row.
+
+**A witness cites its row (kb/Work PB6067).** The inventory's `test-ref` and a case's `rules` are two statements of one
+fact, and `generate.py` refuses them differing (`_check_store_witnesses`): a case a row names as its own witness holds the
+row in `rules`, or, for an older edition's row KEPT into a later rule (`next.to`), that rule, because a case accepted at
+2002 or later cannot cite a 1985 row (`check_cases`: the older row's band is its own edition). A case that no cite of the
+row can hold, because it is accepted at an edition outside the band of every candidate (an introduction gate, or a rule
+whose row is not yet widened down to the case's edition), is exempt. A witness that does not state the row it is listed
+under is retired from the row (`record_verdicts.py` `retire-witnesses`), never left to be read as one.
+
+**The converter.** `python conformance-suite/harness/reformat.py [--dry-run] <case.cob>...` (S8's tool, §13) rewrites a
+free-form case and each library text it declares and copies, IN PLACE, in the 1985 layout (§1985:IV.7): division,
+section and paragraph headers, paragraph-names, FD/SD/CD/RD, level-numbers 01 and 77, DECLARATIVES and end markers in
+area A (columns 8-11); every sentence, entry and continued line in area B (column 12 on); any other data description
+entry where it was, right of margin A; a comment line `      *> text` (the asterisk in column 7), an inline floating
+comment moved to a comment line of its own before its line; a free-form mark `*> <<` becomes `<<` in the sequence
+number area (§3.2); margin R at column 72 (cobol_source.FIXED_TEXT_END), a longer line re-wrapped between separators.
+The header's `source-format:` becomes `fixed` and its lines move to column 7; nothing else in it changes; line endings
+stay LF. It decides each line from the harness's own reader (`cobol_source`: the tokens, `floating_comment`), never a
+second tokenizer, and a refusal test's expected position (`(line,col)`, `at line N`) moves with its text. It does not
+guess: a `>>` directive, a tab, a literal that would need the continuation rule, a line whose kind it cannot decide (a
+one-word sentence whose word is reserved at only some of the editions the free-form text is written for), a
+comment-entry, a line no separator lets end by column 72, a shared or twice-placed library text and a marked line whose
+comment holds more than its mark are each a refusal naming the file and line, and the converted text must have the
+original's tokens in the same order (comments aside) or it is refused and nothing is written. The gate proves each
+conversion: the case runs at every edition it is placed at with its expectation unchanged. A fixed-form text the
+compiler handles differently from its free-form original is a compiler defect, filed with the pair as its repro.
+
 ## 4. The tree, the generator and where it lives
 
 ```
@@ -534,12 +630,14 @@ conformance-suite/
   profiles/<compiler>.json      per edition: claims with evidence, A.1 values, DISPLAY conversion, extra reserved words
   adapters/<compiler>.json      compile, run, flag and conformance commands, the driver as entry, edition map (§5)
   baselines/<compiler>.json     the compiler's recorded verdicts, per test (§5)
+  measurements/<compiler>.json  the compiler's verdicts over every test an edition's catalog rows name, and each failure's bucket and cause (§5)
   harness/                      the generator, its sibling modules, the runner
   wiseowl/diagnostics/<file>.jsonl  WiseOwl's diagnoses, one line per test (§3.2)
-  wiseowl/points/<file>.json    points WiseOwl's parse credits, per test and accepted edition (§3.4); generated
+  wiseowl/points/<test id>.json points WiseOwl's parse credits, per test and accepted edition, as catalog point numbers (§3.4); generated
+  wiseowl/points-inputs.json    what the record was measured from: the catalog, the reading of the parse, each test's text (§3.4)
   wiseowl/options/<file>.json   WiseOwl compile options keyed by test id (and build step); such a test runs solo
   wiseowl/cases/<clause>/       WiseOwl-only case files: documented non-support, no normative rule, not portable
-scripts/spec/data/format-points.json   every FMT row's points (§3.4)
+scripts/spec/data/format-points-1985.json   every 1985 FMT row's formats and points (§3.4; the other editions' catalogs are S14's)
 scripts/spec/facility.py               the one facility resolver (§3.5)
 tests/nist/crosswalk/<program>.json    each NIST-85 program's units and dispositions (§6.3)
 ```
@@ -557,8 +655,10 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   text) is the ONE reader of blocks and `.flagged.jsonl` lines, the one writer of manifests and the one place
   refusals are raised. At 1,936 lines it is already large, so revision 3's derivations go to sibling modules that take
   the parsed tests and return facts or refusals, each with a `--self-test` and one owning slice: `casefile.py` (S5b),
-  `derive.py` (S6), `obligations.py` and `completeness.py` (S9), `placement.py` (S10-S12), `coverage.py` (S15),
-  `crosswalk.py` (S17), and two tools, `reformat.py` (S8) and `group.py` (S5b's one-time migration).
+  `derive.py` (S6), `completeness.py` (S9), `obligations.py` (landed at Stage 0, cut to the held editions' catalogs: §6.1),
+  `measurements.py` (§5) and `suite_status.py` (§8; both landed at Stage 0), `placement.py` (S10-S12), `formats.py`, `points.py` and
+  `coverage.py` (the format-point catalog and its credit, S14 and S15; landed at Stage 0 for the 1985 catalog, §3.4),
+  `crosswalk.py` (landed at Stage 0 as the mechanical map, §6.3; S17 adjudicates its residue), and two tools, `reformat.py` (S8) and `group.py` (S5b's one-time migration).
 - **The refusals.** Every "refuses" in §3 and §6.3 is a generator refusal. Besides them it refuses: a syntax flag on a
   row neither FMT- nor identified-as a syntax rule; a conformance flag outside 14.8.2, 14.8.3 and 9.3.8.2.3; a test
   accepted and flagged at one edition whose kind does not allow it; an `id` shared or equal to a file's name; a file of
@@ -566,7 +666,9 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   under a clause none of its rules belongs to, or with no rules outside `_unassigned/`; editions outside a band or
   window; a rule whose band begins after every construct its test is written in (PB870), unless the row's `notes` name
   it; a flagged line whose control is unaccepted at its editions, an obsolete or archaic flagged line at an edition where
-  its control holds another element of that kind, and a mark no line names; free form at 85 in `cases/`; a STOP
+  its control holds another element of that kind, and a mark no line names; free form ACCEPTED or FLAGGED at 85 in
+  `cases/` (a free-form REFUSAL test may refuse there, §3.6); a test the inventory names as a row's witness whose `rules`
+  do not cite the row (§3.6, kb/Work PB6067); a STOP
   statement in a test that is not marked `main` and enters a grouped program; a test not marked `main` holding no program
   definition that is not a prototype (none today, `rev3e/noprog.py`); a test with no `accept`, no flagged line and no
   WiseOwl diagnosis; an accepted test that displays nothing; a literal beginning `*TEST `; an undeclared COPY (a COPY
@@ -588,7 +690,20 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
 
 For each edition, each row in band is counted once, under the first witness kind that holds: documented non-support,
 suite test, determination (a DOC row `docs/CONFORMANCE.md` §7 carries), derivation, WiseOwl-only, none. The old count
-read "none 0" at 85, so the report adds these axes:
+read "none 0" at 85, so the report adds these axes.
+
+**An edition whose own text is held** (1985 and 2002 today: `inputs.older`) is counted on that edition's catalog, never on
+the newest edition's rows banded at it (revision 4, kb/Work PB6047): `harness/obligations.py` counts each row once under the
+first witness kind that holds, non-support, suite (a cleared test that accepts the edition names it), determination,
+derivation, accepted-uncleared (only `cases/` tests not yet cleared), wiseowl-tree-only (only `wiseowl/` tests, a tree that joins no suite, so authoring, kb/Work PB6104), refusal-only (only a test WiseOwl refuses or the suite flags),
+other-edition-only, then, for a row no header names, header-omits (its inventory `test-ref` names a test that accepts the
+edition ALONE and sits in `cases/`, whose header only lacks the row: `obligations.py --repair-headers` writes it, no agent), shared-test (the
+`test-ref` tests accept another edition too, and the generator refuses a test accepted outside the band of a rule it names,
+so the row needs an edition-only test: authoring, Stage 3) and no-test (authoring). Measured at the 1985 catalog (2026-11-22, after the
+header repair): 3,109 rows, of which 9 are documented non-support and 115 derivations; of the 2,985 observable rows 24 have a
+cleared test, 2,258 only an uncleared `cases/` test, 18 only a `wiseowl/` test, 340 only a refusal test, and 345 are named
+by no header (219 shared-test, 126 no-test; the 302 header-omits rows were repaired, 178 headers). The 85 figures in the axes below were
+measured on the 2023 rows banded at 85 and are the 2023 suite's cut, not the 85 suite's.
 
 - **WiseOwl-only, split** into a `cases/` test at this edition not yet cleared, one at another edition only, and an xUnit
   test only. At 85 the 2,017 rows divide as 427 positive case only, 305 positive and negative, 350 negative only, 457
@@ -628,8 +743,14 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. A profile states
   each enumerating A.1 item's value and its extra reserved words per edition (GnuCOBOL's: what `cobc --list-reserved`
   lists beyond `reserved-words.json`).
-- **Each program runs in its own fresh directory** with its tests' declared files and stdin closed; case files run in
-  parallel. A declared file lies there at its place beside the test's source, so a library text in a library folder
+- **Each program runs in its own fresh directory** with its tests' declared files and stdin closed, or fed the file the
+  test's `stdin` declares (PB5755): both runners feed it to the program's run alone, never to a compile, and the manifest
+  entry carries it as `stdin`, a suite-relative path (`run.py`'s `execute` and an adapter hook's `StepContext.stdin`; the
+  in-process runner's `CutRunner.RunExit`). A test that declares an `output-file` (PB5765) is also judged on that file once
+  the process has ended (`run.py`'s `output_file`, the in-process runner's `OutputFileVerdict`), the manifest entry carrying
+  `{name, expected}`; each key is present only for a test that declares it. If a runner forgot a key, the planted tests of
+  `run.py --self-test` and of `ConformanceSuiteDeclaredFilesTests` fail, and so does the verdict comparison of §9 on every
+  suite test that declares it. Case files run in parallel. A declared file lies there at its place beside the test's source, so a library text in a library folder
   (`<library>/<file>`) keeps its library; `run.py` (`Run.staged`) and the in-process runner (`ConformanceSuiteRunner.Stage`)
   stage it the same way.
 - **A case file runs in three steps** (17d, 17g), so one failing test never hides another or fails the file. (1) Compile
@@ -655,14 +776,32 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
   context" (§2023:8.10) used in that context is a keyword use. So each test's `words` are its words that are none of the
   standard's, plus the names it defines that its edition does not reserve; the generator intersects them with a
   profile to build its group, and a runner does so for a solo test, reading no program.
+- **A second compiler's measurement** (kb/Work PB6054) is not its baseline. A baseline names only tests the edition's suite
+  holds (`config.check_tree` refuses any other), and Stage 2 has yet to clear most tests, so
+  `measurements/<compiler>.json` records, per held edition, the verdict of every test of `cases/` that accepts the edition
+  and whose header names a row of that edition's own text (GnuCOBOL at 85: 1,762 tests, cobc 3.2.0, PASS 1,271, FAIL 470,
+  NOT APPLICABLE 7, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
+  compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
+  one of `gnucobol-nonconformance` (with its `§1985:` citation), `non-portable-test`, `wiseowl-expectation-defect`, or
+  `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
+  against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
+  `cite.py --check`. GnuCOBOL at 85 has none left unclassified: of the 484, 284 are gnucobol-nonconformance and 200
+  non-portable-test, and none is a wiseowl-expectation-defect (kb/Work PB6054 and its addenda). `harness/measurements.py record` writes the file
+  from `run.py`'s `results.json` (keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
+  into the baseline; `generate.py --check` refuses a measurement naming a test of no population, a failure with no bucket
+  or cause, a cause outside the three and a citation off the held text. The 85 run took 1,624 tests from the 2026-11-22
+  measurement (no conformance-suite file had changed since) and the 138 tests PB6048's header repair added to the
+  population from a run of their own; a changed test's record is stale until `record` is run again. A run of some
+  tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that
+  rewrote a test re-measures it with a run of that test alone.
 - **Results** are JUnit XML and JSON, one result per test naming its file, totalled per edition, clause and placement
   class, INTERFERENCE apart, with CHANGES against the compiler's baseline, so a second compiler is a regression net, not
   a permanently red leg. A run is RED when a verdict differs from its record and is FAIL or NO VERDICT or was a recorded
   PASS; with no baseline, on any FAIL or NO VERDICT; on WiseOwl, also on any INTERFERENCE. `--record-baseline`
   replaces the baseline (with `--editions`, those editions' records).
 - **In WiseOwl's pipeline** the xUnit runner in `WiseOwl.Cobol.Tests.Conformance` executes the same manifests
-  in-process by the same three steps, one xUnit result per test; it checks `wiseowl/diagnostics/` and recomputes
-  `wiseowl/points/`. An accepted test compiles alone only when it must (at least 426 of 2,329, §3). A drift test runs
+  in-process by the same three steps, one xUnit result per test; it checks `wiseowl/diagnostics/`; `wiseowl/points/` is a measurement
+  `coverage.py --record` writes and `coverage.unmet` checks against its inputs (§3.4). An accepted test compiles alone only when it must (at least 426 of 2,329, §3). A drift test runs
   `run.py` with the WiseOwl adapter on the same suites and requires equal verdicts, in every gate and on both CI
   operating systems, with both output normalizations pinned to `harness/normalization-fixture.json`. The GnuCOBOL
   adapter does not replace `scripts/gnucobol_differential.py`, which runs the other direction.
@@ -713,7 +852,8 @@ kb/Conformance burn-down, whose ledger page is the owner's (PB2912), so a new se
 ### 6.1 Obligations: every case derived from the text
 
 `harness/obligations.py` derives each row's obligations at each edition in its band from the inventory's fields and the
-point catalog:
+point catalog (landed at Stage 0 for the held editions' catalogs: the kind's obligation and the row's witness, §4.1; the
+points are PB6050's, so its FMT obligation reads the accepted-test half until `coverage.py` exists):
 - GR or RV: an accepted test whose output shows the rule's effect;
 - AR: an accepted test, and from 2002 one observing the exception condition where the rule sets one;
 - SR: an accepted test of the legal form, plus a flagged test where `restricts` is `yes` and it is `identified-as` a
@@ -761,6 +901,13 @@ regression test.
 
 ### 6.3 Subsuming and replacing NIST-85
 
+**Revision 4 (kb/Work PB6046) changes this section's premises:** the 1985 text is held, so NIST's ANSI-REFERENCE settings
+resolve through `cite.py --edition 1985` and the map starts mechanically (PB6049); the 1985 catalog holds Segmentation,
+Debug and ALTER, so no unit takes the `unit` disposition; the suite need not follow NIST's model (NIST-85 is a coverage
+floor, never a template); and the exit is an invariant: a compiler that passes the WiseOwl 85 suite passes every NIST-85
+unit not excluded, so a NIST failure beside a WiseOwl pass is a suite defect closed by a WiseOwl test. The text below is
+revision 3's where it says otherwise.
+
 **A feature map, not a copy** (decision 3). Subsumption is a property of the suite: a rule is covered when the suite
 holds a validated 85 test of it that some compiler has passed.
 
@@ -779,7 +926,7 @@ unheld 1985 text.
   `construct:<id>` and derives its output from the unit's own expectation. Reported as unit-level coverage.
 - `excluded`, with a reason: `fips-pub-21-1` (decision 11) or `ccvs-scaffolding` (CCVS's own machinery, such as the
   X-card parameters). A CCVS check a later edition's text contradicts is not excluded: RL118A's REL-TEST-2 holds at
-  85 (a key of 0 is the invalid key condition '24', §1985:VIII.1.3.4) and fails from 2014 (§2014:14.9.47.3 GR26 b)
+  85 (a key of 0 is the invalid key condition '24', §1985:VIII.1.3.4) and fails from 2014 (§2014:14.9.47.3 GR26b
   answers '34', a permanent error; kb/Work PB5125), so it maps as `rows`, its 2014 report a per-edition golden.
 - `open`: not yet mapped.
 
@@ -794,8 +941,37 @@ its test cites that §'s row and derives its expected section from it.
 (`nist85_clause_map.json`), and confuses facilities sharing a keyword; compiling them at `--std 2023 --permissive`
 shows what 2023 removed, such as ALTER at 92 sites (`nist85_probe_2023.json`).
 
+**The mechanical map** (`harness/crosswalk.py`, landed at Stage 0, kb/Work PB6049; `tests/nist/crosswalk/<program>.json`,
+`--build` writes it, `--check` audits it). The unit is a distinct `MOVE "<name>" TO PAR-NAME` literal of a program, blanks
+trimmed (6,884 units in 389 programs, fewer than §2's 6,929, which counted spacing variants of one name apart), and each
+expected flag of the 31 flagging programs (40 OBSOLETE, 177 NON-CONFORMING STANDARD): 7,101 units. A PAR-NAME move that
+names no literal (a table-driven name: 7 sites in DB105A, NC107A, NC210A, OBIC1A, OBIC3A) is listed `unenumerated` and counted
+owed. The `ANSI-REFERENCE` in effect at a unit is the last one its program moved before the unit, read as page and section
+tokens (`VI-106 6.19.4 GR1`; `V1`, `1V` are typing for `VI`, `IV`; `GR1-5`, `(5)`, `6.15.3/4`) and resolved by the cited
+section's locator (`§1985:VI.6.19.4`) to the catalog's rows. **NIST's numbering is not the held text's after the ENTER
+statement** (NC's MULTIPLY units cite 6.19.4, which the held text gives to MOVE; its MULTIPLY is 6.20.4), so a literal
+resolution is believed only when it also names every rule it cites and the cited section's subject begins or continues a word
+of the unit's FEATURE or paragraph name. A unit that passes is `rows` (350 at landing; a format-keyed name adds the
+statement's FMT row); any other is `open`, `ambiguous` when the literal reference or the one section of the cited chapter
+whose subject names the unit (`by-name`: NIST's rule numbers applied to it) offers candidate rows (4,126), `unmapped`
+otherwise (2,448, 2,385 of them units whose program sets no reference at all: Segmentation, Debug, Communication and the
+file-I/O programs). A flag unit maps through Appendix C.1: the catalog marks each obsolete row `obsolete: C.1(n)` and the
+flagged statement names the element n; an element with one row maps to it, one with several is `ambiguous`; the 177 FIPS
+flags are `excluded` (`fips-pub-21-1`). An entry's `basis: "mechanical"` marks what the tool reproduces and `--check`
+enforces; Stage 4's adjudicated entries carry `basis: "adjudicated: <reason>"` (any other basis is a broken record that
+`--build` keeps and reports and `--check` refuses), and the audit holds them only to the program's facts and the
+catalog's rows. **A rebuild keeps an adjudication** (kb/Work PB6131): `--build` merges each program's file by unit name, writes
+every adjudicated entry back verbatim, and reports (verdict `BUILD RED`) each kept one whose recorded facts (lines, FEATURE,
+ANSI-REFERENCE, flag) the program now contradicts or whose unit the program no longer has, so a decision is never silently
+overwritten nor silently kept stale; a unit adjudicated twice stops the build before any file is written. `--check` runs the
+same merge and refuses a file in which a rebuild would change an adjudicated entry. The files are written as UTF-8 bytes
+with LF line ends. `unmet(edition)`, the status line's NIST term, counts the units still owed at row level: every `open` unit,
+every `unenumerated` site and every `rows` unit with a row that no cleared test, determination or derivation witnesses (6,931
+of 6,931 at landing). The coverage points are PB6050's: a `rows` unit is subsumed at row level only until `coverage.py`
+exists.
+
 **One NIST map**: S17 moves the 16 `nist:` test-refs into the crosswalk, and the ref grammar stops accepting them.
-**The audit** (`harness/crosswalk.py`) refuses an unknown row, point, construct or case; a row whose band
+**The audit** (`harness/crosswalk.py --check`, a gate audit `NIST-85 CROSSWALK` and a CI step, so a committed file never goes stale) refuses an unknown row, point, construct or case; a row whose band
 excludes 85; a case not accepted (or not flagged) at 85; a `unit` case not naming its construct; a divergent golden
 without `differs`; an exclusion without a known reason; a unit with no disposition.
 
@@ -817,21 +993,44 @@ with the excluded units listed. Only then does §6 step 5 retire `tests/nist/` f
 
 ## 8. Order of work
 
-1. **Now** ("Pilot now, rest after GAP"): the tool slices of §13 are released as pilot work (decision 16) in §13's
-   `blocked_by` order, so S14 and S15 follow S3 and S20 waits for the 2027 text. They change no test's expected
-   behaviour, and the GAP their new rows and points add is reported as newly measured scope (§4.1).
-2. **The pilot, S3, runs after S5-S8 and S5b and before S14 and S15, and sets their scope** (decision 15). It runs §6
-   steps 3 and 4 at all four editions on WiseOwl and GnuCOBOL, crediting points by hand, for clause 11 (114 rows),
-   §2023:14.9.8 COMPUTE and one file statement (`pb355_start_length_past_operand`), plus one sample per long pole of the 85
-   path: crosswalk programs needing `rows`, `unit` and `differs`, new 85 tests, MOVE's Table 16 as one control, and
-   `restricts` for its SR rows. It compiles the 1,074 85 candidates at 85, checks the driver as entry and each edition's
-   return on both compilers, and measures the compiles grouping saves, the cost per obligation and the share of step 3's
-   outcomes.
-3. **After zero GAP and zero known defects, COBOL-85 first** (decision 4): the 85 clause passes, the new 85 tests and
-   the crosswalk, until §6.3's report reads that the suite subsumes NIST-85, after S5, S12, S13 and the Communication
-   facility (decision 12). Then 2002, 2014 and 2023 in turn, each running forward over the tests earlier editions
-   cleared.
-4. **2027**, once published: the schema is ready (S5), and its differences are found from the text first (S20).
+Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 4), each with a measured exit:
+0. **Measure.** `harness/suite_status.py --edition 85` (landed, kb/Work PB6047) and the four denominators: rows (each observable 1985 row has a
+   cleared accepted test WiseOwl passes at 85), points (every alternative of every 1985 general format, decisions 1 and
+   7), NIST (every unit dispositioned and subsumed, §6.3), second compiler (every cleared test has a recorded GnuCOBOL
+   verdict, each FAIL classified with a citation). The line prints `=== SUITE 85: COMPLETE ===` only when all are zero
+   and the 1985 transcription's second independent pass has found nothing (owner 2026-11-22).
+   The line names each term, read from its own tool: rows from `obligations.py` (the observable rows no cleared test
+   witnesses), second compiler from `measurements.py` (tests with no recorded verdict plus failures with no cause),
+   points from `coverage.py` `unmet(edition)` (PB6050), NIST from `crosswalk.py` `unmet(edition)` (PB6049) and the
+   transcription from the ledger's `second_pass` `{pages_swept, findings}` (PB6051). A term whose tool does not exist
+   yet prints `UNMEASURED`, never 0, and keeps the line `INCOMPLETE`; a tool that exists and cannot answer fails the line
+   loudly (exit 2). Today: rows 2,961 · points 994 · NIST 6,931 · second compiler 0 · transcription UNMEASURED.
+1. **The pilot** (PB3178, re-scoped): one slice of about 100 rows end to end with the real tools; its cost per row, per
+   test cleared, per test written and per NIST unit sets the stop rule of every later stage (above twice: redesign).
+   **Measured 2026-11-23** on INSPECT (VI.6.18), the PICTURE clause (VI.5.9), COPY (XII.2) and REPLACE (XII.3), 105 rows:
+   the suite witnesses 75 of the 104 observable rows (2 before), 73 rows closed in the whole catalog. Of the 86 tests the
+   slice accepts at 85, 34 cleared as they were (lint-clean, WiseOwl PASS, a GnuCOBOL verdict recorded), 21 after a
+   mechanical rewrite of each DISPLAY of an unsigned numeric item through a numeric-edited item (output equal to the old
+   `.out` under zero suppression, checked by a run), 11 once the lint read the text after REPLACE (a lint defect, not a
+   test defect), and 20 stay (15 a numeric DISPLAY the rewrite does not reach: a table item, a multi-line DISPLAY, a
+   test with a library text or a second program unit; 3 unclassifiable names, 1 function result, 1 operand `.`).
+   Five rows with no test got one written from the text (five tests, each PASS on WiseOwl and GnuCOBOL with the expected
+   output derived from the rule). 11 of the 74 NIST INSPECT units of NC115A, NC216A and NC221A were adjudicated to rows.
+   The cost is in `kb/Work/PB3178/2026-11-23-pilot-measurement.md`.
+2. **Clear the existing tests.** A test clears when the portability lint passes, WiseOwl passes it at 85, its expected
+   output is the one the 1985 reads recorded for its row, and its GnuCOBOL verdict is recorded; two compilers agreeing
+   clear it with no agent. The residue is bucketed by cause, one fix train per bucket.
+3. **Write what is missing**, only for a measured obligation (§6.1's authoring lane, PB4697).
+4. **NIST-85 subsumed** (§6.3, PB4696): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
+   leaves the gate and the nightly guard.
+5. **The shipped shape**: case files (decision 17, S5b, PB4685) over the 85 folders, held neutral by both compilers'
+   verdicts; results; the archive (S4, PB3179, held for the license, PB3159).
+
+**At 85 the portable suite flags only obsolete elements and nonstandard extensions.** 1985 requires those two warning
+mechanisms (§1985:I.1.5.2.3, §1985:I.1.5.2.5.2) and no diagnosis of a syntax-rule violation, so a test of a violation at
+85 is judged at its site (§3.2) in a diagnosis layer reported apart and never a FAIL. Stage 0's tooling may change no
+test's expected behaviour. The 2002, 2014 and 2023 suites, and the slices only they need (S5, S10-S13, S20), are planned
+after the 85 suite, each from its own edition's catalog.
 
 ## 9. Drift tests
 
@@ -846,8 +1045,10 @@ gate's and CI's audits before the build, so a refused test is red in seconds. Be
   test twice, so it stays out of the gate.
 - `format-points.json` matches the printed figures where the PDF is held, and its shape and digest everywhere; every
   point's window agrees with its words unless a construct governs it, and no construct window contradicts them.
-- Every operand-kind point of an implemented format maps to a grammar element; every `wiseowl/points/` file equals what
-  the parse credits now.
+- Every row of a point catalog has a grammar frame or a stated reason it has none (`coverage.frames_of`, a self-test); every
+  `wiseowl/points/` file is a record of the test as it stands (`coverage.unmet`'s inputs check, in the status line), and a nightly
+  re-run of `coverage.py --record` equals the committed record, which sees a grammar change the digest cannot.
+- Every operand-kind point of an implemented format maps to a grammar element (the operand-kind map, S15's remainder).
 - Every SR row has a decided `restricts`, every SR and FMT row an `identified-as` equal to its heading, every DOC row a
   decided `enumerates`; every row and edition outside documented non-support and derivations yields an obligation.
 - Every normative sentence of clauses 6-16 and the A.1 references is held by a row or recorded as covered by one,
@@ -902,19 +1103,34 @@ Decision 17's case file (§3-§6, §9, §13) was then revised against a checker'
 text before it is `DESIGN-conformance-suite.rev3c.md.pre17`. §1.1's "Lands in" column maps each decision to its
 sections.
 
+### 12.1 What revision 4 changed and why (kb/Work PB6046)
+
+The 1985 text is held and its catalog complete, so the 85 suite is counted on the 1985 rows, not on 2023 rows banded at
+85, and a 1985 row's test runs at 85 alone, which takes the cross-edition slices (S5, S10-S13) off the 85 path. NIST's
+ANSI-REFERENCE settings resolve in the held 1985 text (`cite.py --edition 1985`), so the crosswalk starts mechanically and
+its `unit` disposition goes: the 1985 catalog holds Segmentation, Debug and ALTER. The tree doubled (11,098 tests), so
+revision 3's whole-tree migrations (S5b, S7) move after the suite they package. Denominators come first (the owner's
+lesson from 1985, 2026-11-22), so the point catalog (S14, S15) moves into Stage 0, cut to the 1985 figures.
+
 ## 13. Implementation slices
 
-Each slice is one kb/Work note in the PB3160 campaign, ordered by `blocked_by`; the notes hold status, this section
-scope. Every slice ships its tests and drift tests and corrects this document where it proves it wrong (CLAUDE.md
-rules 2, 5, 6).
+**Revision 4's stage notes** (kb/Work, cluster PB3160; the notes hold status, §8 scope): Stage 0 is PB6047 (the status
+line and the 1985 completeness count), PB6048 (the 1985 row obligations and the 647 unnamed rows), PB6049 (the NIST-85
+unit list and its mechanical map, S17's first half), PB6050 (the 1985 coverage-point catalog and its credit from the
+parse, S14 and S15 cut to 85), PB6054 (the second-compiler denominator: GnuCOBOL at 85, its baseline and buckets) and PB6051 (the second independent pass of `specs/ANSI_COBOL_1985.md`). Stage 1 is
+PB3178; Stage 3's authoring lane is PB4697; Stage 4 is PB4696; Stage 5 is PB4685 (S5b) and PB3179 (S4). The slices
+below that revision 4 did not name are revision 3's, planned with the editions after 85.
 
 **Landed:** S0a-S2 (PB3172-PB3177). **Held:** S4 (PB3179), the release archives, until the owner chooses the license
 (PB3159).
 
-**Filed from revision 3** (2026-11-04), in this order, each blocked by the one before; each owns one module or register.
+**Filed from revision 3** (2026-11-04), in this order; each owns one module or register. Each is blocked by the one before it except where revision 4 moved it: S8
+(PB4684) waits on the pilot (PB3178) and S5 (PB4683) on Stage 4 (PB4696).
 - **S5 — the edition schema (§3.5).** (PB4683) Band start and optional end in schema, validator and C# twin; per-edition clause
   locators; `@<edition>` ids and folders; `{from: <edition>}`.
-- **S8 — the free-to-fixed converter (§6).** (PB4684) `reformat.py`, ahead of S5b, which uses it.
+- **S8 — the free-to-fixed converter (§6).** (PB4684) `reformat.py`, ahead of S5b, which uses it. The converter exists
+  (§3.6, kb/Work PB5754: built for the free-form cases 1985 rows name, its cases under `harness/selftests/reformat/`);
+  S8's remainder is its run over the mixed folders for S5b.
 - **S5b — the case file (§3-§5, §6 step 2; decision 17).** (PB4685) `casefile.py`: blocks, solo programs, per-profile grouped
   programs and their driver (`generate.py --profile`), sectioned outputs, `main` and what runs alone, the case-file
   refusals; the three-step run and INTERFERENCE in both runners, one xUnit result per test; the adapters' entry
@@ -936,14 +1152,15 @@ rules 2, 5, 6).
   85 passes.
 - **S13 — removed facilities' rows (§3.5).** (PB4692) The extractor on the held drafts for the facilities and whole rules 2023
   removed; the `ruleText: none` constructs.
-- **S14 — the coverage-point catalog (§3.4), scoped by S3.** (PB4693) The script over the 2023, FCD and 2002 figures; word ids;
+- **S14 — the coverage-point catalog (§3.4), scoped by S3.** (PB4693; the 1985 catalog landed at Stage 0, PB6050) The script over the 2023, FCD and 2002 figures; word ids;
   derived windows; must-diagnose points; the 25 unpaired delimiters; table cells and sub-items; the CI digest check.
-- **S15 — crediting points from the parse (§3.4), sized by S14.** (PB4694) Keyword points from
+- **S15 — crediting points from the parse (§3.4), sized by S14.** (PB4694; the credit at 85 landed at Stage 0, PB6050) Keyword points from
   node tokens; the operand-kind map; `wiseowl/points/`; `coverage.py`.
 - **S16 — the A.1 verdict (§3.3, §5).** (PB4695) UNDOCUMENTED in both runners; A.1 values held to `docs/CONFORMANCE.md` §7;
   `implementor-defined.json` deleted.
 - **S17 — the NIST-85 crosswalk (§6.3), sized by S3.** (PB4696) 459 files adjudicated per program with a refuter; the 17 FIPS
-  programs `excluded`; `crosswalk.py`; the 16 `nist:` refs moved; the NIST axis.
+  programs `excluded`; `crosswalk.py`; the 16 `nist:` refs moved; the NIST axis. Landed at Stage 0 (PB6049): the unit list, the
+  FIPS exclusions and the mechanical map (§6.3); the residue adjudication stays here.
 - **S18 — the authoring lane (§6.1, §6.2).** (PB4697) The dossier, the new overturn kinds, and the validator, which runs the
   INTERFERENCE check on the case files it writes.
 - **S19 — the text-to-rows check (§9)** (PB4698), and the missing rows added through the extractor, 8.3.2.1 and 6.4.2 first.

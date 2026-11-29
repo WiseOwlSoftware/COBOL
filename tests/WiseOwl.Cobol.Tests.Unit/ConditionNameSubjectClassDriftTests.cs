@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -124,7 +125,7 @@ public sealed class ConditionNameSubjectClassDriftTests
         {
             string src = Path.Combine(dir, "CNDRIFT.cob");
             File.WriteAllText(src, Program(decls, tests));
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, DialectLevel: 2023, SourceFormat: InitialReferenceFormat.Auto));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, $"{klass}: " + string.Join("\n", r.Errors));
             Assert.NotNull(r.GeneratedCsPath);
 
@@ -183,7 +184,7 @@ public sealed class ConditionNameSubjectClassDriftTests
            01 EB PIC 1(3) USAGE BIT.
               88 EB-R VALUE B"000" THRU B"111".
     """)]
-    // A national THROUGH range is spec-legal (§2023:14.7.8 rule 2 orders it under the national sequence); whatever this
+    // A national THROUGH range is spec-legal (§2023:14.7.8 GR2 orders it under the national sequence); whatever this
     // compiler does with it, it must do the same to both subject shapes.
     [InlineData("national", """
            01 GN GROUP-USAGE NATIONAL.
@@ -220,7 +221,7 @@ public sealed class ConditionNameSubjectClassDriftTests
         {
             string src = Path.Combine(dir, "CNDRIFT.cob");
             File.WriteAllText(src, Program(decls, "            CONTINUE."));
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, DialectLevel: 2023, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto));
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
             var codes = r.Errors
                 .SelectMany(e => e.Split(' ', StringSplitOptions.RemoveEmptyEntries))
                 .Select(w => w.TrimEnd(':'))

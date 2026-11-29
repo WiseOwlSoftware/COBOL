@@ -2,14 +2,14 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;           // ITerminalNode — a paragraph's separator period
-using WiseOwl.Cobol.Binding;             // EditionContext
-using WiseOwl.Cobol.Binding.Passes;       // GroupBindContext
+using WiseOwl.Cobol.Compiler.Binding;             // EditionContext
+using WiseOwl.Cobol.Compiler.Binding.Passes;       // GroupBindContext
 using WiseOwl.Cobol.Editions.Diagnostics; // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Cst;         // ClosedFormats — the ONE table of closed general formats
-using WiseOwl.Cobol.Frontend.Generated;   // CobolParserCore
-using WiseOwl.Cobol.Frontend.Parsing;     // WrittenSource — the opening item quoted as written
+using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore; WrittenSource — the opening item quoted as written
+using WiseOwl.Cobol.Editions;
 
-namespace WiseOwl.Cobol.Validation;
+namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// THE ONE PLACE A CLOSED GENERAL FORMAT'S RESIDUE IS REFUSED BY NAME (kb/Work PB829) — a sibling to
@@ -118,8 +118,8 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
             using var at = _edition.At(period.Symbol);
             _edition.Error(DiagnosticCatalog.ParagraphInteriorPeriod,
                 $"{row.Subject} paragraph: a separator period follows '{WrittenOpening(sentences[i].Entries[^1])}' "
-                + $"and the paragraph goes on with '{WrittenOpening(sentences[i + 1].Entries[0])}' — the ISO "
-                + $"§2023:{row.Clause} general format prints {row.Printed} (§2023:5.2.1); delete this period");
+                + $"and the paragraph goes on with '{WrittenOpening(sentences[i + 1].Entries[0])}' — the "
+                + $"{EditionInfo.Designated(row.FormatCitation(_edition.Edition))} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); delete this period");
         }
         if (sentences[^1].Period is null)
         {
@@ -127,7 +127,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
             using var at = _edition.At(last.Stop);
             _edition.Error(DiagnosticCatalog.ParagraphPeriodMissing,
                 $"{row.Subject} paragraph: it ends after '{WrittenOpening(last)}' without a separator period — the "
-                + $"ISO §2023:{row.Clause} general format prints {row.Printed} (§2023:5.2.1); write the period");
+                + $"{EditionInfo.Designated(row.FormatCitation(_edition.Edition))} general format prints {row.PrintedIn(_edition.Edition)} ({ParagraphPeriod.PunctuationRule(_edition.Edition)}); write the period");
         }
     }
 
@@ -142,7 +142,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
     /// division's comment-entry paragraphs are counted and ranked at 85 only).</summary>
     private void ScreenClauseRepetition(ParserRuleContext container)
     {
-        Dictionary<(string Format, object Element), (ClauseList List, int Count, ParserRuleContext First, ParserRuleContext Second)>? seen = null;
+        Dictionary<(string Format, Type Element), (ClauseList List, int Count, ParserRuleContext First, ParserRuleContext Second)>? seen = null;
         (int Rank, ParserRuleContext Clause)? latest = null;   // the element the figure prints LAST among those written so far
         for (int i = 0; i < container.ChildCount; i++)
         {
@@ -176,8 +176,8 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
             string subject = $"{list.Subject}{OwnerSuffix(container)}", written = $"the {noun} '{WrittenOpening(first)}'";
             // A figure whose clauses sit in CHOICE INDICATORS is §2023:5.2.6.4's, read by the ONE choice-indicator reader
             // (COBOL2104); any other repeated bracket is §2023:5.2.6.2 / §2023:5.2.7's (COBOL2423; kb/Work PB3133, review R1-1).
-            if (list.ChoiceIndicators) ChoiceIndicators.AtMostOnce(_edition, count, subject, written, list.Format);
-            else UnrepeatedElements.AtMostOnce(_edition, count, subject, written, list.Format, orderFree: list.Sequence is null);
+            if (list.ChoiceIndicators) ChoiceIndicators.AtMostOnce(_edition, count, subject, written, list.FormatIn(_edition.Edition));
+            else UnrepeatedElements.AtMostOnce(_edition, count, subject, written, list.FormatIn(_edition.Edition), orderFree: list.Sequence is null);
         }
     }
 
@@ -191,9 +191,9 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
         using var at = _edition.At(clause);
         _edition.Error(DiagnosticCatalog.FormatElementOutOfOrder,
             $"{list.Subject}{OwnerSuffix(container)}: '{WrittenOpening(clause)}' is written after "
-            + $"'{WrittenOpening(printedLater)}', but {list.Format}'s general format prints it before — no rule "
+            + $"'{WrittenOpening(printedLater)}', but {list.FormatIn(_edition.Edition)}'s general format prints it before — no rule "
             + "of that format frees the order, so the elements shall be written in the sequence the format gives "
-            + "(§2023:5.2.1)");
+            + $"({_edition.Edition.Cite("§1985:IV.2.1", "§2023:5.2.1")})");
     }
 
     private static string OwnerSuffix(ParserRuleContext container)
@@ -202,9 +202,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
     /// <summary>The first words of a clause as the programmer wrote them (at most 32 characters), to name it in the message.</summary>
     private static string WrittenOpening(ParserRuleContext clause)
     {
-        string text = clause.Start?.InputStream is { } chars && clause.Stop is { } stop
-            ? chars.GetText(new Antlr4.Runtime.Misc.Interval(clause.Start.StartIndex, stop.StopIndex))
-            : clause.GetText();
+        string text = WrittenSource.Of(clause);
         text = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         return text.Length <= 32 ? text : text[..32] + "…";
     }
@@ -227,7 +225,7 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
         var format = ClosedFormats.Of(ctx.Parent?.GetType());
         // The drift test makes a missing row impossible; refuse anyway rather than return silently, because a
         // silent return here is precisely the defect this pass exists to end.
-        string word = ctx.GetChild(0) is ParserRuleContext opening ? WrittenSource.Of(opening) : ctx.GetText();
+        string word = ctx.GetChild(0) is ParserRuleContext opening ? WrittenSource.Of(opening) : WrittenSource.Of(ctx);
         if (format is null)
         {
             _edition.Error(DiagnosticCatalog.ClosedFormatUnrecognizedClause,
@@ -235,7 +233,14 @@ internal sealed class ClosedFormatPass(EditionContext edition) : CursorFollowing
                 + "in ClosedFormats.ByContext, which ClosedFormatDriftTests exists to prevent");
             return null;
         }
-        _edition.Error(format.Diagnostic, format.Refusal(word, ClosedFormats.OwnerName(ctx)));
+        // A run written where a paragraph's computer-name stands is the NAME written as something that is none, and the
+        // refusal says so (COBOL7654, kb/Work PB5920) rather than calling it a stray paragraph or clause.
+        if (ctx is CobolParserCore.UnrecognizedClauseContext run && ClosedFormats.ComputerNameSlotOf(run) is { } paragraph)
+        {
+            _edition.Error(DiagnosticCatalog.ComputerNameNotASystemName, ClosedFormats.ComputerNameRefusal(word, paragraph, _edition.Edition));
+            return null;
+        }
+        _edition.Error(format.Diagnostic, format.Refusal(word, ClosedFormats.OwnerName(ctx), _edition.Edition));
         return null;   // nothing below an error production is diagnosed — one diagnostic per word run
     }
 

@@ -3,7 +3,7 @@
 using System.Collections.Frozen;
 using Antlr4.Runtime;
 
-using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Frontend.Cst;
 
@@ -17,6 +17,9 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// ISO/IEC 1989:2023, <c>"ANSI X3.23-1985"</c> for an earlier edition's figure that the 2023 text does not carry
 /// (<see cref="Earlier"/>; kb/Work PB2532).</param>
 /// <param name="FormatLabel">"Format 1 " where the subclause prints several formats; the empty string otherwise.</param>
+/// <param name="Format1985">How a diagnostic at COBOL-85 names this figure when it has no <see cref="Earlier"/> figure of its
+/// own: <c>"§1985:VI.5.3.2"</c> where one 1985 clause prints it, <c>"ANSI X3.23-1985"</c> where the figure is spread over
+/// the I-O modules (the file description and file control entries), kb/Work PB4950.</param>
 /// <param name="Subject">The construct as the standard names it ("data description entry").</param>
 /// <param name="Repeatable">The figure's elements that ARE allowed to repeat: an ellipsis follows them in the figure
 /// (the file control entry's ALTERNATE RECORD KEY and collating-sequence clauses, §2023:12.4.5.1; the 1985 SPECIAL-NAMES
@@ -42,9 +45,6 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// that frees it; the 1985 SPECIAL-NAMES paragraph fixes its sequence by §1985:IV.2.1.
 /// <c>ClauseCardinalityDriftTests</c> requires a sequence to hold exactly the list's alternatives outside
 /// <see cref="NotInFigure"/>, so a clause added to such a list cannot go unranked.</param>
-/// <param name="KindOf">The element an alternative instance fills, when the grammar folds two figure elements into
-/// one alternative (the FD's <c>IS EXTERNAL</c> and <c>IS GLOBAL</c> slots are one <c>fileGlobalExternalClause</c>);
-/// null means "the alternative itself".</param>
 /// <param name="Earlier">⛔ THE EDITION DECISION (kb/Work PB2532): the figure an EARLIER edition printed for the same
 /// list, where it differs from this one — below <see cref="EarlierFigure.Until"/> the screen reads that figure instead
 /// (<see cref="At"/>). Null when every edition the compiler targets prints this figure, or prints a subset of it whose
@@ -59,9 +59,14 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// COBOL2423). A choice-indicator group is order-free by the same clause, so it carries no
 /// <see cref="Sequence"/> (kb/Work PB3133, ISO review R1-1).</param>
 public sealed record ClauseList(string Format, string FormatLabel, string Subject, IReadOnlySet<Type> Repeatable,
-    IReadOnlySet<Type> NotInFigure, IReadOnlyList<Type>? Sequence, Func<ParserRuleContext, object>? KindOf = null, EarlierFigure? Earlier = null,
-    bool ChoiceIndicators = false)
+    IReadOnlySet<Type> NotInFigure, IReadOnlyList<Type>? Sequence, EarlierFigure? Earlier = null,
+    bool ChoiceIndicators = false, string? Format1985 = null)
 {
+    /// <summary>The general format as a diagnostic names it in the edition in force (kb/Work PB4950): the 1985 clause
+    /// where this figure has one recorded (<see cref="Format1985"/>), otherwise <see cref="Format"/>, which an
+    /// <see cref="Earlier"/> figure already words as "ANSI X3.23-1985".</summary>
+    public string FormatIn(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.Cite(Format1985 ?? Format, Format);
+
     /// <summary>The figure the edition <paramref name="year"/> prints for this list: this one, or the
     /// <see cref="Earlier"/> chain's figure in force at that edition.</summary>
     public ClauseList At(int year) => Earlier is { } earlier && year < earlier.Until ? earlier.Figure.At(year) : this;
@@ -74,15 +79,15 @@ public sealed record ClauseList(string Format, string FormatLabel, string Subjec
     }
 
     /// <summary>Whether <paramref name="element"/> may be written more than once (<see cref="Repeatable"/>).</summary>
-    public bool Repeats(object element) => element is Type type && Repeatable.Contains(type);
+    public bool Repeats(Type element) => Repeatable.Contains(element);
 
     /// <summary>The position of <paramref name="element"/> in <see cref="Sequence"/>, or null when the list's
     /// order is free or the element is not ranked.</summary>
-    public int? RankOf(object element)
+    public int? RankOf(Type element)
     {
-        if (Sequence is null || element is not Type type) return null;
+        if (Sequence is null) return null;
         for (int i = 0; i < Sequence.Count; i++)
-            if (Sequence[i] == type) return i;
+            if (Sequence[i] == element) return i;
         return null;
     }
 }
@@ -132,25 +137,25 @@ public static class ClauseCardinalities
                 new("ISO §2023:13.16.2", "Format 1 ", "data description entry",
                     new HashSet<Type> { typeof(Core.ValidationClauseContext) },
                     new HashSet<Type> { typeof(Core.UnrecognizedDataClauseContext) },
-                    Sequence: null),
+                    Sequence: null, Format1985: "§1985:VI.5.3.2"),
 
             // §2023:13.15.2: sixteen brackets and one braced choice {source | sum | value}, no ellipsis. ORDER: free,
             // §2023:13.15.3 SR2 ("All other clauses may be written in any order").
             [typeof(Core.ReportGroupClauseContext)] =
-                new("ISO §2023:13.15.2", "", "report group description entry", None, None, Sequence: null),
+                new("ISO §2023:13.15.2", "", "report group description entry", None, None, Sequence: null, Format1985: "§1985:XIII.3.9.2"),
 
             // §2023:13.4.5.2 Formats 1-3: every element in its own bracket (`IS EXTERNAL` and `IS GLOBAL` are two). ORDER:
             // free, §2023:13.4.5.3 SR2 ("The clauses that follow file-name-1 may appear in any order").
             [typeof(Core.FileDescriptionClauseContext)] =
                 new("ISO §2023:13.4.5.2", "", "file description entry", None,
                     new HashSet<Type> { typeof(Core.UnrecognizedDataClauseContext) },
-                    Sequence: null, KindOfFileDescriptionClause),
+                    Sequence: null, Format1985: "ANSI X3.23-1985"),
 
             // §2023:13.4.6.2: `SD file-name-1 [ record-clause ] .` (and the '85 DATA RECORDS clause, removal-gated at
             // 2002). ORDER: nothing to order — the figure prints one element.
             [typeof(Core.SortMergeDescriptionClauseContext)] =
                 new("ISO §2023:13.4.6.2", "", "sort-merge file description entry", None,
-                    new HashSet<Type> { typeof(Core.UnrecognizedDataClauseContext) }, Sequence: null),
+                    new HashSet<Type> { typeof(Core.UnrecognizedDataClauseContext) }, Sequence: null, Format1985: "ANSI X3.23-1985"),
 
             // §2023:12.4.5.1: only `ALTERNATE RECORD KEY … …` and `[ collating-sequence-clause ] …` carry an ellipsis.
             // ORDER: free after SELECT, §2023:12.4.5.2 SR1 ("The clauses that follow the SELECT clause may appear in any
@@ -159,7 +164,7 @@ public static class ClauseCardinalities
                 new("ISO §2023:12.4.5.1", "", "file control entry",
                     new HashSet<Type> { typeof(Core.AlternateKeyClauseContext), typeof(Core.FileCollatingSequenceClauseContext) },
                     new HashSet<Type> { typeof(Core.UnrecognizedClauseContext) },
-                    Sequence: null),
+                    Sequence: null, Format1985: "ANSI X3.23-1985"),
 
             // §2023:11.9.2 (RENDERED, PDF p302 / folio 272): `OPTIONS.` then seven separate brackets and an independent
             // `[.]` — no ellipsis and no choice indicators — and §2023:11.9.3 has one syntax rule (the period), so no rule
@@ -186,7 +191,7 @@ public static class ClauseCardinalities
                     [
                         typeof(Core.SourceComputerParagraphContext), typeof(Core.ObjectComputerParagraphContext),
                         typeof(Core.SpecialNamesParagraphContext), typeof(Core.RepositoryParagraphContext),
-                    ]),
+                    ], Format1985: "§1985:VI.4.2"),
 
             // §2023:11.2.1: the identification division prints `[ options-paragraph ]` ONCE after the PROGRAM-ID (or other
             // identifying) paragraph, which the grammar already places first — so a second OPTIONS paragraph, which
@@ -236,16 +241,13 @@ public static class ClauseCardinalities
             // exempted it; the table counts it, the ONE choice-indicator reader ChoiceIndicators.AtMostOnce reports it as COBOL2104 — ChoiceIndicators: true). The '85 clauses MEMORY SIZE and SEGMENT-LIMIT are not elements of this
             // figure — the removal gate (COBOL0902) refuses them at 2002+ — so they are not counted against it.
             //
-            // ⛔ EARLIER: THE COBOL-85 FIGURE (kb/Work PB3133), in force below 2002. ⚠ DERIVED, NOT QUOTED — the repository
-            // holds no 1985 text (docs/VERSION_CHANGE_REFERENCE.md ratified decision #1; row 7.7 for the clause). ANSI
-            // X3.23-1985 prints `OBJECT-COMPUTER. [ computer-name [ MEMORY SIZE integer-1 { WORDS | CHARACTERS | MODULES } ]
-            // [ PROGRAM COLLATING SEQUENCE IS alphabet-name-1 ] [ SEGMENT-LIMIT IS segment-number ] ] .` — three clauses,
-            // each in its own bracket with no ellipsis and no choice indicators, so each is written at most once and in
-            // that sequence (§2023:5.2.6.2, §2023:5.2.7, §2023:5.2.1 state the conventions); IBM Enterprise COBOL's language reference
-            // prints the same figure for the same paragraph (the precedence of CLAUDE.md rule 1, there being no
-            // GnuCOBOL arm: its parser takes the clauses in any order and any number). CHARACTER CLASSIFICATION is a 2002
-            // introduction, refused at 85 by its own gate, so it is not counted. Overturn here if a 1985 text says
-            // otherwise.
+            // ⛔ EARLIER: THE COBOL-85 FIGURE (kb/Work PB3133), in force below 2002, QUOTED from the 1985 text
+            // (kb/Work PB3965; VERSION_CHANGE_REFERENCE row 7.7): §1985:VI.4.4.2 prints `OBJECT-COMPUTER. [ computer-name
+            // [ MEMORY SIZE integer-1 { WORDS | CHARACTERS | MODULES } ] [ PROGRAM COLLATING SEQUENCE IS alphabet-name-1 ] . ]`
+            // and the composite language skeleton of Section V adds `[ SEGMENT-LIMIT IS segment-number ]` after them —
+            // three clauses, each in its own bracket with no ellipsis and no choice indicators, so each is written at most
+            // once and in that sequence (§2023:5.2.6.2, §2023:5.2.7, §2023:5.2.1 state the conventions). CHARACTER
+            // CLASSIFICATION is a 2002 introduction, refused at 85 by its own gate, so it is not counted.
             [typeof(Core.ObjectComputerClauseContext)] =
                 new("ISO §2023:12.3.6.2", "", "OBJECT-COMPUTER paragraph", None,
                     new HashSet<Type>
@@ -314,20 +316,13 @@ public static class ClauseCardinalities
                             ]))),
         }.ToFrozenDictionary();
 
-    /// <summary>The figure element a written clause fills: its alternative's context type, refined by
-    /// <see cref="ClauseList.KindOf"/> where one alternative serves two elements; null when the alternative is not an
-    /// element of the figure (<see cref="ClauseList.NotInFigure"/>).</summary>
-    public static object? ElementOf(ClauseList list, ParserRuleContext clause)
+    /// <summary>The figure element a written clause fills: its alternative's context type (every grammar alternative is ONE
+    /// figure element — the FD's <c>IS EXTERNAL</c> and <c>IS GLOBAL</c> brackets are the two rules <c>externalClause</c> and <c>globalClause</c>,
+    /// kb/Work PB2724); null when the alternative is not an element of the figure (<see cref="ClauseList.NotInFigure"/>).</summary>
+    public static Type? ElementOf(ClauseList list, ParserRuleContext clause)
     {
         if (clause.ChildCount != 1 || clause.GetChild(0) is not ParserRuleContext alternative) return null;
         Type type = alternative.GetType();
-        if (list.NotInFigure.Contains(type)) return null;
-        return list.KindOf?.Invoke(alternative) ?? type;
+        return list.NotInFigure.Contains(type) ? null : type;
     }
-
-    /// <summary>The FD's <c>fileGlobalExternalClause</c> is the figure's <c>[ IS EXTERNAL [ AS literal-1 ] ]</c> or its
-    /// <c>[ IS GLOBAL ]</c> — two brackets, so GLOBAL and EXTERNAL are different elements.</summary>
-    private static object KindOfFileDescriptionClause(ParserRuleContext alternative) =>
-        alternative is Core.FileGlobalExternalClauseContext g ? (g.GLOBAL() is not null ? "GLOBAL" : "EXTERNAL")
-                                                              : alternative.GetType();
 }

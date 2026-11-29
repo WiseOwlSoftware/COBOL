@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Repository;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Cli;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime.Repository;
 using WiseOwl.Cobol.Tests.Shared;
@@ -110,8 +112,8 @@ public sealed class ExternalRepositoryExpansionTests
         Directory.CreateDirectory(dir);
         string src = Path.Combine(dir, name + ".cob");
         File.WriteAllText(src, source);
-        return CompilerDriver.Compile(new CompilerDriver.Options(src, Path.Combine(dir, name + ".dll"), DialectLevel: level,
-            SourceFormat: InitialReferenceFormat.Free, Permissive: permissive));
+        return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(level, permissive), Path.Combine(dir, name + ".dll"),
+            SourceFormat: InitialReferenceFormat.Free));
     }
 
     /// <summary>Run the compiled program <paramref name="dll"/> in <paramref name="dir"/> (the repository directory is the run unit's
@@ -301,7 +303,7 @@ public sealed class ExternalRepositoryExpansionTests
                 Directory.CreateDirectory(outs);
                 string src = Path.Combine(outs, id + ".cob");
                 File.WriteAllText(src, Client(id));
-                return CompilerDriver.Compile(new CompilerDriver.Options(src, Path.Combine(outs, id + ".dll"), DialectLevel: 2014,
+                return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), Path.Combine(outs, id + ".dll"),
                     SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [holds, boxes, outs]));
             }
             var first = Make("CLIENT1", boxes1);
@@ -404,7 +406,7 @@ public sealed class ExternalRepositoryExpansionTests
                 Directory.CreateDirectory(at);
                 string src = Path.Combine(at, id + ".cob");
                 File.WriteAllText(src, source);
-                return CompilerDriver.Compile(new CompilerDriver.Options(src, Path.Combine(at, id + ".dll"), DialectLevel: 2014,
+                return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2014), Path.Combine(at, id + ".dll"),
                     SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [.. searched]));
             }
             // HOLD's code uses HELPER; BOX is in two libraries and HELPER in one of them: CLIENT1 holds {LIBB's BOX, LIBA's HELPER},
@@ -439,7 +441,7 @@ public sealed class ExternalRepositoryExpansionTests
                 Directory.CreateDirectory(outs);
                 string src = Path.Combine(outs, id + ".cob");
                 File.WriteAllText(src, Client(id));
-                return CompilerDriver.Compile(new CompilerDriver.Options(src, Path.Combine(outs, id + ".dll"), DialectLevel: level,
+                return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(level), Path.Combine(outs, id + ".dll"),
                     SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [holds, boxes, outs]));
             }
             Assert.True(Make("CLIENT1", boxes1, 2014).Success);
@@ -642,7 +644,7 @@ public sealed class ExternalRepositoryExpansionTests
         Directory.CreateDirectory(dir);
         string src = Path.Combine(dir, name + ".cob");
         File.WriteAllText(src, source);
-        return CompilerDriver.Compile(new CompilerDriver.Options(src, Path.Combine(dir, name + ".dll"), DialectLevel: level,
+        return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(level), Path.Combine(dir, name + ".dll"),
             SourceFormat: InitialReferenceFormat.Free, RepositoryPaths: [repository]));
     }
 
@@ -829,7 +831,7 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // §2023:6.2.3.1, §2023:6.5 8): the free-form lines of an expansion's text read back as the text does, for a literal of any length.
+    [Fact]   // §2023:6.2.3.1, §2023:6.5 GR8: the free-form lines of an expansion's text read back as the text does, for a literal of any length.
     public void TheFreeFormLines_OfALiteralLongerThanALine_ReadBackAsTheLiteral()
     {
         string literal = string.Concat(Enumerable.Range(0, 220).Select(i => i % 7 == 0 ? "it''s " : $"w{i} ")).TrimEnd();   // doubled apostrophes straddle fill points
@@ -924,7 +926,7 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(Compile(dir, "LIBX", Box + Hold(RelationOfLiterals), level: 2023).Success);
             string src = Path.Combine(dir, "CLIENT1.cob");
             File.WriteAllText(src, Client("CLIENT1"));
-            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, Path.Combine(dir, "CLIENT1.dll"), DialectLevel: 2023,
+            var r = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "CLIENT1.dll"),
                 SourceFormat: InitialReferenceFormat.Free, CheckOnly: true));
             Assert.True(r.Success, Codes(r));
             Assert.False(File.Exists(Path.Combine(dir, "HOLD-BOX.dll")));
@@ -1027,7 +1029,7 @@ public sealed class ExternalRepositoryExpansionTests
             Assert.True(Compile(dir, "LIBX", Box + Hold(TwoRelationsOfLiterals), level: 2023).Success);
             string src = Path.Combine(dir, "CLIENT1.cob");
             File.WriteAllText(src, Client("CLIENT1"));
-            var checkOnly = CompilerDriver.Compile(new CompilerDriver.Options(src, Path.Combine(dir, "CLIENT1.dll"), DialectLevel: 2023,
+            var checkOnly = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.Combine(dir, "CLIENT1.dll"),
                 SourceFormat: InitialReferenceFormat.Free, CheckOnly: true));   // the group's bind is the only report
             var ownAssembly = Compile(dir, "CLIENT1", Client("CLIENT1"), level: 2023);   // the expansion's own compilation reports
             Assert.True(File.Exists(Path.Combine(dir, "HOLD-BOX.dll")));
@@ -1243,23 +1245,37 @@ public sealed class ExternalRepositoryExpansionTests
     {
         string temp = Path.Combine(Path.GetTempPath(), "expansion-0123456789abcdef.cob");
         var entry = new WiseOwl.Cobol.Frontend.Common.SourceLocation("client.cob", 0, 7, 4);   // line 8, column 5 as a user reads it
-        string At(string diagnostic) => ExpansionAssemblies.AtTheEntry(diagnostic, temp, "HOLD-BOX", entry);
+        string At(string code, string message, WiseOwl.Cobol.Frontend.Common.SourceLocation? at,
+            WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity severity = WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity.Error) =>
+            ExpansionAssemblies.AtTheEntry(new WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic(code, severity, message, at, default),
+                temp, "HOLD-BOX", entry).ToString();
+        WiseOwl.Cobol.Frontend.Common.SourceLocation InTemp(int line, int column) => new(temp, 0, line - 1, column - 1);
 
         // A positioned diagnostic: the throw-away file and its line are replaced; the expansion is named.
         Assert.Equal("client.cob(8,5): error COBOL2690: boom (ISO §2023:6.4.2) [in the expansion 'HOLD-BOX']",
-            At($"{temp}(41,9): error COBOL2690: boom (ISO §2023:6.4.2)"));
-        Assert.Equal("client.cob(8,5): warning COBOL0903: obsolete [in the expansion 'HOLD-BOX']", At($"{temp}(3,1): warning COBOL0903: obsolete"));
+            At("COBOL2690", "boom (ISO §2023:6.4.2)", InTemp(41, 9)));
+        Assert.Equal("client.cob(8,5): warning COBOL0903: obsolete [in the expansion 'HOLD-BOX']",
+            At("COBOL0903", "obsolete", InTemp(3, 1), WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity.Warning));
         // A diagnostic that names no position takes the entry's.
-        Assert.Equal("client.cob(8,5): error COBOL5962: nothing [in the expansion 'HOLD-BOX']", At("error COBOL5962: nothing"));
+        Assert.Equal("client.cob(8,5): error COBOL5962: nothing [in the expansion 'HOLD-BOX']", At("COBOL5962", "nothing", null));
         // A mention of the file inside a message is not left pointing at a file that is gone.
-        string mention = At($"error COBOL0001: cannot read {temp}");
+        string mention = At("COBOL0001", $"cannot read {temp}", null);
         Assert.DoesNotContain("expansion-0123456789abcdef", mention, StringComparison.Ordinal);
         Assert.Contains("the text of the expansion 'HOLD-BOX'", mention, StringComparison.Ordinal);
-        // The header line and the Roslyn diagnostics of the generated C# are not positions in the text.
-        Assert.Equal("the expansion assembly 'HOLD-BOX.dll' (ISO §2023:9.3.12):", At("the expansion assembly 'HOLD-BOX.dll' (ISO §2023:9.3.12):"));
-        Assert.Equal("HOLD-BOX.g.cs(12,3): error CS0103: no", At("HOLD-BOX.g.cs(12,3): error CS0103: no"));
+        // A Roslyn diagnostic of the generated C# is no position in the text: it keeps its own.
+        Assert.Equal("HOLD-BOX.g.cs(12,3): error CS0103: no", At("CS0103", "no", new("HOLD-BOX.g.cs", 0, 11, 2)));
+        // A line of the compilation's report with no record (an output the host refused) names no source: it is kept, with a
+        // mention of the throw-away file made the expansion's name; each line with a record is that record, moved.
+        var record = new WiseOwl.Cobol.Frontend.Diagnostics.Diagnostic("COBOL2690", WiseOwl.Cobol.Frontend.Diagnostics.DiagnosticSeverity.Error,
+            "boom", InTemp(41, 9), default);
+        var result = new CompilerDriver.Result(CompilerDriver.Outcome.OutputNotWritable, "", null,
+            [record.ToString(), $"cannot write the output of '{temp}': denied"], []) { Diagnostics = [record] };
+        var (errors, warnings, records) = ExpansionAssemblies.AtTheEntry(result, temp, "HOLD-BOX", entry);
+        Assert.Equal(["client.cob(8,5): error COBOL2690: boom [in the expansion 'HOLD-BOX']",
+            "cannot write the output of 'the text of the expansion 'HOLD-BOX'': denied"], errors);
+        Assert.Empty(warnings);
+        Assert.Equal(errors[0], Assert.Single(records).ToString());
     }
-
     [Fact]   // PB4457: the CLI names the generated C# only when there is a file to open.
     public void TheBackendFailureHeadline_NamesTheGeneratedCSharp_OnlyWhenItExists()
     {

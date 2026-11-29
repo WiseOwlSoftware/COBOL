@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Generated;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The DynamicResolve pass: row 19 of the per-unit resolve pipeline (OccursResolved to OccursResolved).
@@ -38,24 +38,21 @@ internal sealed class DynamicResolvePass : IBindPass
     /// </summary>
     public void Run(DataBinder binder)
     {
-        // §2023:8.5.1.9.1 item 3 (:8195) — the roots of every FILE SECTION record, so a dynamic table in one is rejected.
-        var fileRecordRoots = new HashSet<DataItem>(binder.State.Files.Declared.SelectMany(f => f.Records));
-
         foreach (var item in binder.ClauseResolutionForest())
         {
             if (item.OccursSpec is not { IsDynamic: true } spec) continue;
             using var _ = binder.Edition.At(item);
             string subject = item.CobolName ?? item.ClrName;
 
-            // §2023:8.5.1.9.1 item 3 (:8195) — a dynamic-capacity table "may be defined in any place, OTHER THAN the file
+            // §2023:8.5.1.9.1 SR3 (:8195) — a dynamic-capacity table "may be defined in any place, OTHER THAN the file
             // section" (its out-of-line CobolDynTable has no place in a record image). Reject a dynamic table whose
             // storage root is an FD/SD record.
             // ⛔ A fault of PLACEMENT is positioned at the entry that placed it (kb/Work PB1629): a table that reaches the
             // record through a TYPE or SAME AS clause is legal in the declaration it is copied from, so the error is
             // at the clause's subject (DataItem.ReferenceSite) — the FD record or the group inside it — never at the
             // working-storage declaration, whose line the user would be told to change.
-            DataItem root = item; while (root.Parent is { } p) root = p;
-            if (fileRecordRoots.Contains(root))
+            // §2023:8.5.1.9.1 SR3: a dynamic-capacity table in a FILE SECTION record (its root is an FD or SD record) is refused.
+            if (item.Root.RecordOfFile is not null)
             {
                 using var __ = binder.Edition.At(item.ReferenceSite);
                 binder.Edition.Error(DiagnosticCatalog.DynamicCapacityTableInFileSection, $"OCCURS DYNAMIC on '{subject}': a dynamic-capacity table shall not be "
@@ -114,7 +111,7 @@ internal sealed class DynamicResolvePass : IBindPass
             //        clause itself, all data description clauses associated with an item whose description includes
             //        an OCCURS clause apply to each occurrence of the item described."
             //
-            //    Both are already what the emitter does with no code of its own: ValueInitializer.FieldInit opens a
+            //    Both are already what the emitter does with no code of its own: FieldInitializer.FieldInit opens a
             //    CobolDynTable at `OccursSpec.InitialCap ?? 0` and seeds EVERY occurrence from the one-occurrence
             //    initializer, which for a Format 1 VALUE is DataItem.ValueAt → RawValue. The refusal's two arms
             //    disagreed with each other, too, which is what gave the defect away: the GROUP arm fired only when
@@ -127,17 +124,17 @@ internal sealed class DynamicResolvePass : IBindPass
             // implementor digit count is 10 (unsigned BinaryLong): the CobolDynTable implementor maximum,
             // 0x3FFF_FFFF ≈ 1.07e9, fits in 10 digits (§2023:8.5.1.9.1 — "a number of digits sufficient to hold the
             // maximum"). Kept off ByName/Roots — reachable ONLY through a register-name map, which only
-            // SymbolTable.CapacityCandidates reads.
+            // SymbolTable.CapacityRegisterNamed reads.
             // ⛔ MINTED FOR EVERY DYNAMIC TABLE, NAMED ONLY WHEN `CAPACITY IN data-name-3` IS WRITTEN (kb/Work
             // PB61): the view over the table's current capacity is what FUNCTION LENGTH / BYTE-LENGTH read for a
-            // variable-length group (§2023:15.50.4 r7c / §2023:15.14.4 r6c — "based on their current capacity"), whether or
+            // variable-length group (§2023:15.50.4 RV7c / §2023:15.14.4 RV6c — "based on their current capacity"), whether or
             // not the program gave the register a name. An unnamed register has no CobolName and no
             // CapacityRegisters entry, so no COBOL reference can reach it.
             // ⛔ IT CARRIES A REAL POSITION IN THE HIERARCHY (kb/Work PB457): §2023:13.18.38.3 SR30 — "If qualifiers are
             // required for uniqueness, it shall be treated as though implicitly defined at the same level as the
             // entry containing the OCCURS clause" — so its Parent is the OCCURS entry's Parent, making it a SIBLING
             // of the table. That one assignment is what lets the ONE §2023:8.4.2.2 qualifier matcher
-            // (DataBinder.QualifierChainMatches) answer `WS-CAP OF WS-TABLE`, and what makes the register of a table
+            // (SymbolTable.QualifierChainMatches) answer `WS-CAP OF WS-TABLE`, and what makes the register of a table
             // NESTED under another table answer SubscriptArity > 0 — the §2023:8.4.2.3.3 SR3/SR5-vs-§2023:13.18.38.3 SR31 conflict that
             // ReferenceResolver.CapacityRegisterFor reports, instead of the flat name-dictionary's false "not
             // defined". It is NOT added to Parent.Children: the register has no storage and takes no record slot.
@@ -159,7 +156,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // ⛔ "ELSEWHERE IN THE SOURCE ELEMENT" IS THIS ELEMENT'S OWN NAMES (kb/Work PB3766 review R2-1): a contained
             // program inherits its containers' GLOBAL data-names and CAPACITY registers before this pass runs
             // (InheritContainerGlobalData), and those are defined in ANOTHER source element — this element's own
-            // declaration of the spelling hides them (§2023:8.4.6.2.1 3) — so only the depth-0 names and registers are the
+            // declaration of the spelling hides them (§2023:8.4.6.2.1 GR3) — so only the depth-0 names and registers are the
             // duplicates SR30 forbids (DeclaresOwnDataName; DeclaringDepth).
             // ⛔ "DEFINED ELSEWHERE" COMPARES DEFINITIONS, NOT EXPANSIONS (kb/Work PB2988): data-name-3 written once in a
             // type declaration (or under a SAME AS operand) is reproduced by every TYPE / SAME AS copy of its entry,
@@ -174,11 +171,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // word is declared in both, and never against a sibling method's. The name lands in the same scope.
             var method = binder.Oo.RootOwner.GetValueOrDefault(item.Root);   // the method whose data the table is, as ScopeOf finds it
             var methodScope = method?.DataScope;
-            var registers = methodScope?.CapacityRegisters ?? binder.State.Forest.CapacityRegistersSoFar;
-            if ((methodScope is null ? binder.State.Forest.DeclaresOwnDataName(capName) : methodScope.ByName.ContainsKey(capName))
-                || (registers.TryGetValue(capName, out var sameName)
-                    && !sameName.TrueForAll(t => binder.State.Forest.DeclaringDepth(t) != 0
-                                                 || ReferenceEquals(t.WrittenDefinition, item.WrittenDefinition))))
+            if (binder.Symbols.DuplicatesCapacityRegister(methodScope, capName, item))
             {
                 binder.Edition.Error(DiagnosticCatalog.CapacityRegisterNameDuplicated, $"CAPACITY IN '{capName}' on '{subject}': data-name-3 is implicitly "
                     + "defined by the OCCURS DYNAMIC entry and shall not duplicate another data-name or "
@@ -194,7 +187,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // (A method's word lands in the method's own census — the funnel reads it off the declaration scope.)
             if (method is null) binder.DeclareUserWord(capName, UserWordKind.DataName);
             else using (binder.Oo.EnterMethodDeclarations(method)) binder.DeclareUserWord(capName, UserWordKind.DataName);
-            binder.State.Forest.AddCapacityRegister(methodScope, capName, item);
+            binder.Symbols.DeclareCapacityRegister(methodScope, capName, item);
         }
     }
 }

@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen.Emit;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Emit;
 
 /// <summary>
 /// ⛔ WHAT DISPLAY WRITES FOR A NUMERIC FUNCTION'S RETURNED VALUE under <c>--numeric-display decimal</c> (kb/Work PB3514;
@@ -78,7 +79,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     private static bool Describes(BoundIntrinsicCall ic) => ic.Sig.DeviceForm switch
     {
         FunctionDeviceForm.FixedDigits => true,
-        FunctionDeviceForm.Argument => ic.Sig.RuntimeMethod != "MeanScaled" || SingleArgument(ic),
+        FunctionDeviceForm.Argument => ic.Sig.Name != "MEAN" || SingleArgument(ic),
         _ => false,
     };
 
@@ -106,18 +107,19 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     {
         if (Describes(ic))
         {
-            switch (ic.Sig.DeviceForm, ic.Sig.RuntimeMethod)
+            // A MAX or MIN whose arguments are compared as strings has a string result and no numeric temporary (kb/Work PB2627).
+            switch (ic.Sig.DeviceForm, ic.ComparesStrings ? null : ic.Sig.Name)
             {
                 case (FunctionDeviceForm.FixedDigits, _):
                     return RuntimeApi.FunctionFieldOfDigits(num.DecOperand(num.Render(ic, ReceiverContext.None)), ic.Sig.DeviceDigits);
-                case (_, "AbsScaled"): return RuntimeApi.FunctionFieldAbs(Field(ic.Args[0]));
-                case (_, "MaxScaled"): return RuntimeApi.FunctionFieldMax(ArgumentList(ic));
-                case (_, "MinScaled"): return RuntimeApi.FunctionFieldMin(ArgumentList(ic));
-                case (_, "MedianScaled"):
+                case (_, "ABS"): return RuntimeApi.FunctionFieldAbs(Field(ic.Args[0]));
+                case (_, "MAX"): return RuntimeApi.FunctionFieldMax(ArgumentList(ic));
+                case (_, "MIN"): return RuntimeApi.FunctionFieldMin(ArgumentList(ic));
+                case (_, "MEDIAN"):
                     return num.StandardDecimal
                         ? RuntimeApi.FunctionFieldMedianStandard(num.IntermediateMode, ArgumentList(ic))
                         : RuntimeApi.FunctionFieldMedian(num.IntermediateMode, ArgumentList(ic));
-                case (_, "MeanScaled"): return Field(ic.Args[0]);
+                case (_, "MEAN"): return Field(ic.Args[0]);
             }
         }
         return ValueField(num.Render(ic, ReceiverContext.None, keepWide: true));
@@ -186,7 +188,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
             case BoundFieldOperand { Place: { DescribedItem: { IsGroup: false, Pic: { Category: PicCategory.Numeric } pic } } place }:
                 NumX read = num.AsNum(a, ReceiverContext.None);
                 // The copy's length is the item's own, by the one reading the binder gives FUNCTION LENGTH(field) and BYTE-LENGTH(field):
-                // positions (§2023:15.50.4 r2/r3) and bytes (§2023:15.14.4 r1) differ for a usage-national item.
+                // positions (§2023:15.50.4 RV2/r3) and bytes (§2023:15.14.4 RV1) differ for a usage-national item.
                 return pic.IsFloat
                     ? RuntimeApi.FunctionFieldOfFloatItem(num.DecOperand(read), place.Item.ProfileName, OperandText.AsTransferString(a, num, "DISPLAY of"), place.Item.ByteWidth)
                     : RuntimeApi.FunctionFieldOfItem(num.DecOperand(read), place.Item.ProfileName, ItemLength.Positions(place.Item), place.Item.ByteWidth);

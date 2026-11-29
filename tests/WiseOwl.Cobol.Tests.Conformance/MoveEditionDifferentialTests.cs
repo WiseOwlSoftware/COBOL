@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -17,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// error strict / warning permissive, silent below 2023) for every member of the list EXCEPT SPACE, which was
 /// already prohibited (ISO/IEC 1989:2002 clause 14.8.24.2 SR5: "The figurative constant SPACE shall not be moved to a
 /// numeric or numeric-edited item"; VCR row 7.41) and is refused COBOL0819 at every edition (kb/Work PB3605). Value semantics: §2023:8.3.3.6.4 GR2 (character-by-character
-/// repetition to the associated size) + §2023:14.9.25.4 GR6d3b (a figurative sending operand takes the RECEIVER's
+/// repetition to the associated size) + §2023:14.9.25.4 GR6d.3.b (a figurative sending operand takes the RECEIVER's
 /// digit count, fraction digits included). Pre-removal semantics of the prohibited shapes are a provisional
 /// adjudication (ratified owner decision 1): the fill characters become the receiver's character
 /// image, so IS NUMERIC is false and numeric reads decode deterministically (§2023:14.6.13.2).
@@ -57,8 +58,7 @@ public sealed class MoveEditionDifferentialTests
             string src = Path.Combine(dir, "prog.cob");
             string dll = Path.Combine(dir, "prog.dll");
             src = CompiledProgramCache.StageSource(src, source);
-            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, dll,
-                DialectLevel: edition, Permissive: permissive, SourceFormat: InitialReferenceFormat.Auto));
+            var result = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition, permissive), dll, SourceFormat: TestSourceFormat.Inline));
             if (!result.Success)
                 return (false, "", $"[compile] {result.Status}: {string.Join("\n", result.Errors)}");
             return CutRunner.Run(dll, dir);
@@ -66,10 +66,10 @@ public sealed class MoveEditionDifferentialTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    // ═══ Item 1 — the ALL-digit value semantics (§2023:8.3.3.6.4 GR2 + §2023:14.9.25.4 GR6d3b) ══════════════════════════
+    // ═══ Item 1 — the ALL-digit value semantics (§2023:8.3.3.6.4 GR2 + §2023:14.9.25.4 GR6d.3.b) ══════════════════════════
 
     [Fact]
-    // §2023:14.9.25.4 GR6d3b: the figurative takes the receiver's digit count and is "replicated in this item, from
+    // §2023:14.9.25.4 GR6d.3.b: the figurative takes the receiver's digit count and is "replicated in this item, from
     // left to right" — ALL "5" → PIC 9(3) stores 555 (was the BoundAllLiteral runtime-loud latent bug).
     public void AllDigitToInteger_FillsEveryDigitPosition_Sr5_Gr6d3b()
         => AssertSpec(Program("MVEDA1", "01 W-INT PIC 9(3).",
@@ -492,7 +492,7 @@ public sealed class MoveEditionDifferentialTests
     }
 
     /// <summary>§2023:14.9.25.3 SR1 — "The class of identifier-1 or identifier-2 shall not be index" — is
-    /// version-INVARIANT (§2023:13.18.60 GR10 admits only SET/SEARCH/relation references), never an Annex-E
+    /// version-INVARIANT (§2023:13.18.60.4 GR10 admits only SET/SEARCH/relation references), never an Annex-E
     /// removal row: COBOL0809 error at EVERY edition, on the receiver AND the sender arm, and it stays an
     /// ERROR under --permissive (the review caught the 0902 row mislabeling this "permitted through 2014").</summary>
     [Theory]

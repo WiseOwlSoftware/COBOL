@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using Microsoft.CodeAnalysis.CSharp;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen.Emit;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Emit;
 
 /// <summary>
 /// The shared spine the decomposed backend emitters/renderers cooperate over (DESIGN §17 §2.1): the
@@ -17,12 +19,12 @@ namespace WiseOwl.Cobol.CodeGen.Emit;
 /// the H1 staleness class by construction.
 /// </summary>
 internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAllocator names, GroupAtomTable atoms,
-    Lazy<string> whenCompiledStamp)
+    Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations)
 {
     /// <summary>The C# output writer.</summary>
     public CodeWriter Writer { get; } = writer;
 
-    /// <summary>The COMPILATION-scoped WHEN-COMPILED stamp (§2023:15.99.3 r2) — captured ONCE per
+    /// <summary>The COMPILATION-scoped WHEN-COMPILED stamp (§2023:15.99.3 RV2) — captured ONCE per
     /// <see cref="ProgramEmitter"/> (one compilation of one run unit), so every unit of the run unit — the
     /// containing compilation unit and its contained source units alike — bakes the SAME constant (r2's second
     /// sentence), while the next compilation in the same process gets a FRESH capture (kb/Work PB120: a
@@ -33,6 +35,9 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 
     /// <summary>The bound DATA DIVISION model.</summary>
     public DataBindResult Data { get; } = data;
+
+    /// <summary>The THROUGH range carriers as seen from this unit's type, its containers' included (<see cref="RangeCollationFields"/>).</summary>
+    public RangeCollationFields RangeCollations { get; } = rangeCollations;
 
     /// <summary>The METHOD OPTIONS override of the code now emitted (ISO §2023:11.9.4 GR1): a method's own OPTIONS model,
     /// which <c>OoEmitter.EmitMethod</c> pushes over the unit's (<see cref="ConfigurationFacts.Options"/>) around the
@@ -101,16 +106,16 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 
     /// <summary>The trailing collation argument for collated comparison renders — <c>", __COLLATE"</c> (the program's
     /// ONE <c>CobolCollation</c> carrier — a literal-phrase table or a LOCALE sequence, kb/Work PB101) when a
-    /// PROGRAM COLLATING SEQUENCE is active (ISO §2023:12.3.6 GR11 — relation and condition-name comparisons), else empty
+    /// PROGRAM COLLATING SEQUENCE is active (ISO §2023:12.3.6.4 GR11 — relation and condition-name comparisons), else empty
     /// (the native two-argument <c>CobolString.Compare</c> overload).</summary>
-    public string CollateArg => Data.Configuration.Collating is null ? "" : ", __COLLATE";
+    public string CollateArg => Data.Configuration.Collating is null ? "" : $", {ObjectComputerEmit.ProgramCollation}";
 
     /// <summary>The NATIONAL twin of <see cref="CollateArg"/> — <c>", __COLLATE_NAT"</c> when a NON-native
-    /// NATIONAL program collating sequence is active (ISO §2023:12.3.6 GR11 / §2023:8.8.4.2.9 — an <c>ALPHABET … FOR
+    /// NATIONAL program collating sequence is active (ISO §2023:12.3.6.4 GR11 / §2023:8.8.4.2.9 — an <c>ALPHABET … FOR
     /// NATIONAL</c> literal phrase; the identity sequences NATIVE/UCS-4 stay null, D-N3), else empty. National
     /// comparisons NEVER take the alphanumeric <c>__COLLATE</c> table (its 256-entry domain would alias national
     /// characters through <c>&amp; 0xFF</c>).</summary>
-    public string NatCollateArg => Data.Configuration.NationalCollating is null ? "" : ", __COLLATE_NAT";
+    public string NatCollateArg => Data.Configuration.NationalCollating is null ? "" : $", {ObjectComputerEmit.NationalProgramCollation}";
 
     /// <summary>The trailing collation argument a relation between operands of categories
     /// <paramref name="leftCategory"/> and <paramref name="rightCategory"/> takes — <see cref="CollateArg"/>,
@@ -149,7 +154,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
     /// IS form is admitted (§2023:13.18.40.3 SR12 bars only the FOR form's extended symbols; kb/Work PB866) a dropped
     /// suffix renders the mask LETTER. One producer, so the next edited-store site cannot drop it.</para></summary>
     public string EditCfg(PicInfo? pic) =>
-        // A format-2 (LOCALE) item takes NEITHER argument: the currency string is the LOCALE's (§2023:13.18.40.5 r9)
+        // A format-2 (LOCALE) item takes NEITHER argument: the currency string is the LOCALE's (§2023:13.18.40.5 GR9)
         // and DECIMAL-POINT IS COMMA has no effect on locale editing (§2023:12.3.7.4 GR14) — and CobolLocaleEdit's
         // signature has no such parameters, so leaking either is a generated-code CS1739 (PB64 T6).
         pic?.LocaleEdit is not null ? ""
@@ -172,7 +177,7 @@ internal sealed class EmitContext(CodeWriter writer, DataBindResult data, NameAl
 /// and <see cref="Dec"/> are mutually exclusive.</param>
 /// <param name="U">True when <see cref="Expr"/> is a <c>UInt128</c>-typed UNSIGNED-WIDE intermediate (kb/Work
 /// R10): a 16-byte unsigned COMP-5 item's field read, or a folded literal beyond <see cref="Int128.MaxValue"/>
-/// (the HIGHEST-ALGEBRAIC container bound, §2023:15.43.4 r2). The VALUE paths (store, display, relation) keep the
+/// (the HIGHEST-ALGEBRAIC container bound, §2023:15.43.4 RV2). The VALUE paths (store, display, relation) keep the
 /// full [0, 2^128) range via the runtime's <c>UInt128</c> overloads; the ARITHMETIC paths funnel through
 /// <c>CobolNum.Widen</c> (loud beyond the documented Int128 intermediate — CONFORMANCE.md DOC-A.1-123), never a
 /// silent wrap. Mutually exclusive with <see cref="Dec"/> and <see cref="Real"/>.</param>
@@ -327,10 +332,10 @@ internal static class EmitText
     /// form.</para></summary>
     public static NumX UnscaledLit(string text)
     {
-        if (!WiseOwl.Cobol.Common.NumericLiteral.TryUnscaledParts(text, out string digits, out int scale))
+        if (!WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryUnscaledParts(text, out string digits, out int scale))
             return new NumX(text.Trim().TrimStart('+'), 0, Real: true);
         var (lit, u) = IntLiteralX(digits);
-        return new NumX(lit, scale, U: u, Digits: WiseOwl.Cobol.Common.NumericLiteral.UnscaledDigitBound(digits));
+        return new NumX(lit, scale, U: u, Digits: WiseOwl.Cobol.Frontend.Common.NumericLiteral.UnscaledDigitBound(digits));
     }
 
     /// <summary>The C# literal for an unscaled integer digit string: <c>…L</c> while it fits <see cref="long"/>
@@ -339,7 +344,7 @@ internal static class EmitText
 
     /// <summary>The carrier-aware form of <see cref="IntLiteral"/>. A SOURCE literal never exceeds 31 digits
     /// (ISO §2023:8.3.3.3.2), but a COMPILER-SYNTHESIZED literal can: the HIGHEST-ALGEBRAIC fold of a 16-byte
-    /// unsigned COMP-5 container is 2^128−1 (39 digits, §2023:15.43.4 r2 — kb/Work R10 F73; the old unconditional
+    /// unsigned COMP-5 container is 2^128−1 (39 digits, §2023:15.43.4 RV2 — kb/Work R10 F73; the old unconditional
     /// <c>Int128.Parse</c> threw <c>OverflowException</c> at run time). A positive magnitude beyond
     /// <see cref="Int128.MaxValue"/> renders as <c>UInt128.Parse</c> and is flagged unsigned-wide (<c>U</c>) so
     /// the renderer routes it down the unsigned lane. (A NEGATIVE value never needs it — the most negative fold,

@@ -1,0 +1,81 @@
+{
+ "rule-id": "1985-SR-IV.4.3.8.1-L2.4",
+ "rule-digest": "3c8175ef8314",
+ "read": {
+  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
+  "slice": "1985-m01",
+  "sources": {
+   "reader": "7dca8738df1eef999039af91f9e658b8f88eab2f9cb9b139e01adbdc4f6035f3",
+   "refuter": "0afe07775dfc140e2155ea435ec895ea8284ad18ecc3a53a279bb67c78e15ef2"
+  },
+  "imported": {
+   "reader": "fd666a6ecc1293472e558b52c1c0a7bb04c688d3eb96bb280bb9c6cc0ee0213a",
+   "refuter": "dd0670f8d272f4c838bfb7ff1829a0038a37d3ff815ce351a2787973bcaa13cc"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-IV.4.3.8.1-L2.4",
+  "verdict": "CONFORMS",
+  "requirement": "In format 1 a qualifier must be a file-name/cd-name (level indicator), a group to which the item is subordinate, or a condition-name's conditional variable (and its groups), written innermost first; any other qualifier or order identifies nothing.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#ConditionQualifierChainMatches; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf; src/WiseOwl.Cobol.Compiler/Validation/ExpressionFormationPass.cs#VisitDataReference",
+  "edition-consulted": [],
+  "edition-search": "grep for DialectLevel, Edition.Year, EditionContext, CobolVersion, Permissive and ConstructRegistry in NameResolution.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.IndexNames.cs, SymbolTable.Procedures.cs, SymbolTable.ConditionNames.cs, QualifiedNameClasses.cs, OccursKeyResolvePass.cs, OdoResolvePass.cs, StatementValidation.cs, DataBinder.cs#UniqueOrReportAmbiguous; the grammar rules qualification, dataReference, procedureName and reportGroupReference carry no version predicate",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: condition-name and data-name chains and a report group; wrong order, sibling qualifiers, a wrong file and cd-name qualifiers are not exercised",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/qpos.cob",
+    "printed": "exit 0: AAAA BBBB / CCCC DDDD / OK-R1-A OK-R1-B OK-R2-C OK-R2-D / 78 / 123 / CCCC / UNIQ / ZZZZZ / FFF12GGG34",
+    "expected": "every reference made unique by its qualifiers resolves to its own item: full and gapped chains, IN and OF mixed, record-name as data-name-1 and as qualifier, file-name qualifier, condition-names qualified by their conditional variable and its groups, subscripted qualified items, an unqualified unique name"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/qneg.cob",
+    "printed": "exit 65, ten COBOL1639: X (2 match), X OF G (2 match), X OF R1 OF G (order), X OF T OF R1 (sibling not superordinate), UNIQ OF UNIQ, OK OF N OF R1 (not its conditional variable), OK (2 level-88s), FX OF GREC OF F1 (wrong file), FX (2), X OF R3 (no such qualifier)",
+    "expected": "each nonunique or misqualified reference refused (1985 IV.4.3.8.1 SRL2.1, SRL2.4)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/qord.cob",
+    "printed": "exit 65: COBOL2776 'OF T' follows a subscript ... write the qualifiers first (line 40); line 41 E OF T OF R1 (1) accepted",
+    "expected": "qualifiers precede subscripts (1985 IV.4.3.8.5.2 format 2)"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/cdq.cob",
+    "printed": "exit 0: 00010002",
+    "expected": "DEST-COUNT OF CDA and DEST-COUNT IN OREC2 IN CDB resolve through format 1's cd-name qualifier"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/ONEG5.cob",
+    "printed": "exit 65: COBOL2353 'K OF R1 OF T' ... no data item so named under the written qualifiers",
+    "expected": "a key with qualifiers out of hierarchy order names nothing"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.3.8.1 SRL2.4",
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.4  the text is in SRL2.4 (quoted: Qualifiers are specified in the order of successively more inclusive levels)"
+   }
+  ],
+  "notes": "The walk starts at the item's parent (AT the conditional variable for a level-88) and lets only the outermost qualifier be the owning file or cd-name; probes refuse wrong order, a sibling group, the item itself, a non-associated variable and another file's record, and COBOL2776 refuses a qualifier written after a subscript.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-IV.4.3.8.1-L2.4",
+  "refutation": "UPHELD",
+  "classes": "b,d,e",
+  "evidence": "ord2.cob: K OF F1 OF FR (file not outermost), K OF W OF F1 (WS record under a file), Z OF F1 (77 under a file), K OF FR OF F1 OF F1 -> four COBOL1639. redq.cob: a REDEFINES sibling and a 66 RENAMES name as qualifier -> COBOL1639. sdq.cob: an SD file-name as level-indicator qualifier accepted; rw6.cob a report-name accepted. cite: OK  §1985:IV.4.3.8.1 SRL2.4  the text is in SRL2.4.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

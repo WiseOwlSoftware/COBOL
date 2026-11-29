@@ -69,8 +69,8 @@ serves as the diagnostic→phase map). See [[kb/Semantics/Validation Rules]] and
 | `COBOL1555` | SAME AS subject-entry rule | Error | §2023:13.18.49.3 | Bind | SAME AS |
 | `COBOL1556` | SAME AS referenced-entry rule | Error | §2023:13.18.49.3 | Bind | SAME AS |
 | `COBOL1557` | SAME AS cyclic reference | Error | §2023:13.18.49.3 SR3/4 | Bind | SAME AS / TYPE |
-| `COBOL1558` | EXTERNAL type misuse | Error | §2023:13.18.22 SR5/GR2 | Bind | EXTERNAL TYPEDEF |
-| `COBOL1570` | numeric-edited VALUE oversize (2023) | Error / Warn | §2023:13.18.63 SR4/5 | Validate | VALUE (edition) |
+| `COBOL1558` | EXTERNAL type misuse | Error | §2023:13.18.22.3 SR5/GR2 | Bind | EXTERNAL TYPEDEF |
+| `COBOL1570` | numeric-edited VALUE oversize (2023) | Error / Warn | §2023:13.18.63.3 SR4/5 | Validate | VALUE (edition) |
 | `COBOL1625` | numeric VALUE out of PICTURE range | Error | §2023:13.18.63.3 SR2/3 | Bind | VALUE |
 | `COBOL1577` | method REDEFINES out of method scope | Error | §2023:13.18.44.3 | Bind | OO method data |
 | `COBOL1582` | file COLLATING SEQUENCE malformed | Error | §2023:12.4.5.7.3 SR3-8 | Bind | indexed key collation |
@@ -95,9 +95,9 @@ One code, **~40 stable Ids**, all sharing suppress key `recognized-not-implement
 `oo-interface-property-prototype`, `oo-method-declaratives`, `oo-method-raising-last`,
 `oo-external-method-working-storage`), pointers (`usage-function-pointer`, `program-pointer-restricted`), linkage
 (`any-length-returning`, `by-value-formal-carrier`, `optional-formal`), recursion (`recursive-*-working-storage`),
-strong-group comparison members (`strong-group-comparison-member`), arithmetic (`arithmetic-standard-intrinsic`), and a large
+strong-group comparison members (`strong-group-comparison-member`), and a large
 **Report Writer** cluster (`report-*` — CODE clause, NEXT GROUP, multiple LINE, OCCURS-in-group, rolled/cross SUM, …).
-`construct-staged-not-implemented` is the generic marker. These are the implementation backlog — cross-reference
+These are the implementation backlog — cross-reference
 the work register (`kb/Work/`).
 
 ## Supplementary — string-literal codes (not yet in the descriptor catalog)

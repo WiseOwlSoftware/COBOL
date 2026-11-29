@@ -1,15 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>Which uniqueness rule a procedure-name reference broke. The two are separated because their
 /// REPAIRS differ, and a diagnostic that cannot tell them apart tells the user to do something impossible
 /// (kb/Work PB466).</summary>
 internal enum ProcedureAmbiguityRule
 {
-    /// <summary>ISO §2023:8.4.2.2.1 rule 1 is false and no rule 2-6 excuse applies, so §2023:8.4.2.2.3 SR1 requires
+    /// <summary>ISO §2023:8.4.2.2.1 SR1 is false and no rule 2-6 excuse applies, so §2023:8.4.2.2.3 SR1 requires
     /// qualification: more than one procedure in the source element carries the spelling, and the reference
     /// wrote no qualifier (or wrote one that is itself duplicated).</summary>
     Qualification,

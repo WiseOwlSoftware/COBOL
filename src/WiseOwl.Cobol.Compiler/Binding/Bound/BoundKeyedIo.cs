@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // The keyed (RELATIVE/INDEXED) I/O bound nodes (P7 Step 10h: the binder half moved to
 // Binding/Procedure/Verbs/KeyedIoBinder.cs; these types STAY here — the VersionConformancePass edition
@@ -22,28 +22,13 @@ public sealed record KeyedInvalidKey(
 /// <para>⛔ ONE ENUM FOR BOTH READ NODES. It was <c>KeyedReadKind</c>, reachable only from
 /// <see cref="BoundKeyedRead"/>, while the sequential-organization <c>BoundRead</c> had no direction member at
 /// all — so <c>READ … PREVIOUS</c> on a SEQUENTIAL file bound as a forward read and the COBOL0900 edition
-/// gate, which keys on this enum, never fired (kb/Work PB334). Both nodes carry it now and both are reached
-/// through <see cref="IBoundRead"/>, so a rule written on the direction cannot be written for one organization
-/// only.</para>
+/// gate, which keyed on this enum, never fired (kb/Work PB334). Both nodes carry it now, and
+/// <c>BoundIoPhraseConsumptionDriftTests</c> holds every READ phrase to a member the emitter reads; the edition
+/// gate keys on the parse fact (<c>VersionConformancePass.VisitReadDirection</c>, kb/Work PB353).</para>
 /// <para><see cref="Random"/> is unreachable on a sequential-organization file: §2023:12.4.5.5.2 SR2 ("The DYNAMIC
 /// and RANDOM phrases shall not be specified for a sequential file") leaves only ACCESS MODE SEQUENTIAL, and
 /// §2023:14.9.30.3 SR8 then implies the NEXT phrase.</para></summary>
 public enum ReadKind { Next, Previous, Random }
-
-/// <summary>The two READ bound nodes (ISO §2023:14.9.30 Formats 1 and 2, every organization) seen through the state
-/// whose rules are ORGANIZATION-INDEPENDENT: the GR19 read kind and the GR22 ADVANCING ON LOCK phrase. Both are
-/// edition-gated constructs (<c>read-previous-2002</c>, <c>record-lock-phrase-2002</c>), and
-/// <c>VersionConformancePass.GateStatement</c> now gates them from ONE arm over this interface instead of one
-/// arm per node — which is exactly the shape kb/Work PB334 reported: the <c>BoundKeyedRead</c> arm gated
-/// PREVIOUS, the <c>BoundRead</c> arm beside it gated only ADVANCING ON LOCK, and a sequential
-/// <c>READ … PREVIOUS</c> compiled clean at <c>--std 85</c> (feedback_two_arm_dispatch).</summary>
-public interface IBoundRead
-{
-    /// <summary>The §2023:14.9.30.4 GR19 read kind — the direction phrase and the format, one fact.</summary>
-    ReadKind Kind { get; }
-    /// <summary>ADVANCING ON LOCK (§2023:14.9.30.4 GR22) — bracket 1 of §2023:14.9.30.2, a COBOL-2002 introduction.</summary>
-    bool AdvancingOnLock { get; }
-}
 
 /// <summary>The positioning basis of a START (ISO §2023:14.9.41 general format): FIRST / LAST (2002+), or the KEY
 /// relational phrase (the COBOL-85 form; KEY omitted ⇒ EQUAL on the relative key / prime key, GR8/GR15).</summary>
@@ -57,7 +42,7 @@ public enum KeyedStartMode { First, Last, Key }
 public sealed record BoundKeyedRead(
     FileModel File, ReadKind Kind, int KeyIndex, BoundMove? IntoMove,
     IReadOnlyList<BoundStatement>? AtEnd, IReadOnlyList<BoundStatement>? NotAtEnd,
-    KeyedInvalidKey? InvalidKey) : BoundStatement, IBoundRead, IBoundImplicitOperands, IBoundIntoPhrase
+    KeyedInvalidKey? InvalidKey) : BoundStatement, IBoundImplicitOperands, IBoundIntoPhrase
 {
     /// <summary>The record area the implicit INTO move sends is the verb's own, not an operand the program wrote (X3.23-1985 USE FOR
     /// DEBUGGING general rule 5: "explicitly references"); the INTO identifier is written.</summary>
@@ -72,13 +57,13 @@ public sealed record BoundKeyedRead(
     /// "The I-O status is set in accordance with the rules for the RETRY phrase") to the one place that
     /// executes §2023:14.7.9.3, <c>FileRegistry.RetryLoop</c>. See <see cref="RetryKind"/>.</summary>
     public RetrySpec? Retry { get; init; }
-    /// <summary>ADVANCING ON LOCK (§2023:14.9.30 GR22, Format 1 only — SR6) — bracket 1: skip-scan locked records.</summary>
+    /// <summary>ADVANCING ON LOCK (§2023:14.9.30.4 GR22, Format 1 only — SR6) — bracket 1: skip-scan locked records.</summary>
     public bool AdvancingOnLock { get; init; }
-    /// <summary>IGNORING LOCK (§2023:14.9.30 GR12) — bracket 1, INDEPENDENT of <see cref="Lock"/> (§2023:5.2.6.1).</summary>
+    /// <summary>IGNORING LOCK (§2023:14.9.30.4 GR12) — bracket 1, INDEPENDENT of <see cref="Lock"/> (§2023:5.2.6.1).</summary>
     public bool IgnoringLock { get; init; }
 }
 
-/// <summary><c>WRITE record [FROM x] [INVALID KEY …]</c> on a RELATIVE or INDEXED file (ISO §2023:14.9.51 GR29–GR33
+/// <summary><c>WRITE record [FROM x] [INVALID KEY …]</c> on a RELATIVE or INDEXED file (ISO §2023:14.9.51.4 GR29–GR33
 /// relative / GR34–GR42 indexed). For a sequential-access relative file the released RRN is MOVEd back into the
 /// RELATIVE KEY item on success (GR29a/GR30); for random/dynamic access the key item is read first (GR29b).</summary>
 public sealed record BoundKeyedWrite(
@@ -87,11 +72,11 @@ public sealed record BoundKeyedWrite(
     /// <summary>The explicit record-lock phrase (ISO §2023:14.9.51 — WITH LOCK / WITH NO LOCK), or None; WITH LOCK
     /// locks the record written on a sharing-active file (GR11), single locking releases the prior lock (GR10).</summary>
     public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
-    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.51 GR16), or null.</summary>
+    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.51.4 GR16), or null.</summary>
     public RetrySpec? Retry { get; init; }
 }
 
-/// <summary><c>REWRITE record [FROM x] [INVALID KEY …]</c> on a RELATIVE or INDEXED file (ISO §2023:14.9.35 GR18–GR25):
+/// <summary><c>REWRITE record [FROM x] [INVALID KEY …]</c> on a RELATIVE or INDEXED file (ISO §2023:14.9.35.4 GR18–GR25):
 /// relative random/dynamic replaces the slot named by the relative key (absent → '23', GR21); indexed sequential
 /// requires the prime key to equal the last-read key ('21', GR22), random/dynamic an existing prime key ('23',
 /// GR23).</summary>
@@ -101,7 +86,7 @@ public sealed record BoundKeyedRewrite(
     /// <summary>The explicit record-lock phrase (ISO §2023:14.9.35 — WITH LOCK / WITH NO LOCK), or None; a record
     /// locked by another connector blocks the rewrite (GR11 → status 51), the GR12 discipline follows.</summary>
     public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
-    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.35 GR11), or null.</summary>
+    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.35.4 GR11), or null.</summary>
     public RetrySpec? Retry { get; init; }
 }
 
@@ -110,7 +95,7 @@ public sealed record BoundKeyedRewrite(
 /// (GR3), relative by the relative key item (GR4) — absent record → invalid key '23'. The FPI is unaffected (GR9).</summary>
 public sealed record BoundKeyedDelete(FileModel File, KeyedInvalidKey? InvalidKey) : BoundStatement
 {
-    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.10 GR6 — a record locked by another connector blocks the
+    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.10.4 GR6 — a record locked by another connector blocks the
     /// deletion, status 51), or null. (DELETE RECORD carries no record-lock phrase — §2023:14.9.10 general format.)</summary>
     public RetrySpec? Retry { get; init; }
 }
@@ -122,7 +107,7 @@ public sealed record BoundKeyedDelete(FileModel File, KeyedInvalidKey? InvalidKe
 public sealed record BoundKeyedDeleteFile(
     FileModel File, IReadOnlyList<BoundStatement>? OnException, IReadOnlyList<BoundStatement>? NotOnException) : BoundStatement
 {
-    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.10 GR15 — the physical file open by another connector is the
+    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.10.4 GR15 — the physical file open by another connector is the
     /// '62' file-sharing conflict, re-attempted under RETRY), or null.</summary>
     public RetrySpec? Retry { get; init; }
 

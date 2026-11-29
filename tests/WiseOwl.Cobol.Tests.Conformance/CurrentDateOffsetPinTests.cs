@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -8,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// CURRENT-DATE end to end, through the <c>WISEOWL_COBOL_CLOCK</c> seam — what a COBOL program actually receives in
-/// the §2023:15.21.3 r1 21-character layout when the run unit's clock carries an extreme UTC offset.
+/// the §2023:15.21.3 RV1 21-character layout when the run unit's clock carries an extreme UTC offset.
 ///
 /// <para>The unit table (<c>CurrentDateOffsetDeterminationTests</c>) pins the formatter position by position.
 /// This pins the whole path a user's program travels: the intrinsic reference binds, the renderer emits the
@@ -17,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// meaningful at this level: it says what a PROGRAM sees, and positions 18-19 carrying "14" is the observable it
 /// documents.</para>
 ///
-/// <para>Expected values are derived from §2023:15.21.3 r1's table applied to the pinned instant (cite.py --check
+/// <para>Expected values are derived from §2023:15.21.3 RV1's table applied to the pinned instant (cite.py --check
 /// 15.21.3 "The character positions returned, numbered from left to right, are" → OK), never copied from a run.
 /// Both signs are exercised: '+' at 14 exceeds r1's "00 through 13", and '–' at 14 exceeds its "00 through 12" —
 /// the minus side is unreachable from any IANA/Windows host zone but reachable through the pin, because
@@ -46,7 +48,7 @@ public sealed class CurrentDateOffsetPinTests
                     DISPLAY CD
                     STOP RUN.
                 """);
-            var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, dll, DialectLevel: 2023, SourceFormat: InitialReferenceFormat.Auto));
+            var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), dll, SourceFormat: TestSourceFormat.Inline));
             Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
 
             var (ok, stdout, detail) = CutRunner.Run(dll, dir, null,
@@ -57,9 +59,41 @@ public sealed class CurrentDateOffsetPinTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <summary>⛔ A PIN THE RUNTIME CANNOT READ STOPS THE RUN (kb/Work PB5839): it used to fall back to the real clock with no
+    /// message, so a test that mistyped its pin ran against wall time. The run fails, and its message names the variable and
+    /// the value.</summary>
+    [Fact]
+    public void UnparseablePin_StopsTheRun_NamingTheVariable()
+    {
+        string dir = ScratchDirectory.Create("cdbad");
+        try
+        {
+            string src = CompiledProgramCache.StageSource(Path.Combine(dir, "DDCDBAD.cob"), """
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. DDCDBAD.
+                DATA DIVISION.
+                WORKING-STORAGE SECTION.
+                01 D PIC 9(6).
+                PROCEDURE DIVISION.
+                MAIN.
+                    ACCEPT D FROM DATE
+                    DISPLAY D
+                    STOP RUN.
+                """);
+            string dll = Path.Combine(dir, "DDCDBAD.dll");
+            var compiled = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(85), dll, SourceFormat: TestSourceFormat.Inline));
+            Assert.True(compiled.Success, string.Join("\n", compiled.Errors));
+            var (ok, stdout, detail) = CutRunner.Run(dll, dir, null,
+                new Dictionary<string, string?> { [WiseOwl.Cobol.Runtime.IO.SystemClock.PinVariable] = "not-a-date" });
+            Assert.False(ok, $"an unparseable pin ran to completion, printing [{stdout}]");
+            Assert.Contains("WISEOWL_COBOL_CLOCK='not-a-date'", detail, StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     [Fact]
     public void CurrentDate_PlusFourteen_ReportsTrueOffset_PinnedToSpec() =>
-        // Pacific/Kiritimati. §2023:15.21.3 r1 positions 18-19 admit only "00 through 13" under a '+' sign, and the
+        // Pacific/Kiritimati. §2023:15.21.3 RV1 positions 18-19 admit only "00 through 13" under a '+' sign, and the
         // table offers no other value for such a host — clamping to 13 would misreport and '0' would assert the
         // false "no facility to provide the local time differential factor" case. The owner determination is to
         // report the true offset; this is that determination's observable, documented in CONFORMANCE.md §7.

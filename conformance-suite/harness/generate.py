@@ -67,9 +67,12 @@ sys.path.insert(0, str(REPO / "scripts" / "spec"))
 import construct_store  # noqa: E402  (scripts/spec: the construct catalogue, one file per construct, kb/Work PB5110)
 import cobol_source as cobol  # noqa: E402  (this directory's: the program-text facts the refusals need)
 import config  # noqa: E402  (this directory's: the harness's adapter, profile and baseline formats)
+import obligations  # noqa: E402  (this directory's: the held editions' row obligations and witnesses, kb/Work PB6048)
+import measurements  # noqa: E402  (this directory's: the second compiler's recorded verdicts, kb/Work PB6054)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)
 import inventory_view  # noqa: E402  (the one view of the inventory, kb/Work PB4992)
+import lineage  # noqa: E402  (the `conformance:<key>` test-ref form, kb/Work PB6067)
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -87,10 +90,12 @@ Problem = tuple[str, str]
 #: A `build` step's output base name: the assembly's file name without `.dll`.
 OUTPUT_BASE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]*$")
 #: wiseowl/options/ (§4): the WiseOwl compile options a WiseOwl test may need, and each one's values (the `cobol`
-#: command's --sign-encoding, --numeric-display, --flag-extensions and --repository-update). Only a test of the wiseowl
-#: tree may name one.
+#: command's --sign-encoding, --numeric-display, --flag-extensions, --repository-update, --conformance-checking and --listing). Only a test of the
+#: wiseowl tree may name one. `listing` writes the program's text listing beside its assembly in the run directory
+#: (`<id>.lst`, the listing's default destination), where the program may read it (kb/Work PB5926: a WHEN-COMPILED value
+#: compared with the instant its listing's heading prints, §1989:A.2.46.3 RV3).
 WISEOWL_OPTIONS = {"sign-encoding": ("ibm", "ascii"), "numeric-display": ("decimal", "digits"), "flag-extensions": ("on", "off"),
-                   "repository-update": ("on", "off")}
+                   "repository-update": ("on", "off"), "conformance-checking": ("on", "off"), "listing": ("on", "off")}
 #: The option a build STEP alone may name (the `cobol` command's --std): the edition that unit is compiled at, where the test's
 #: own edition is the one every other unit and the test's source compile at. Its values are the schema's editions. A whole
 #: test never names it: the test runs once per `accept` edition, and an edition fixed for it would contradict that list.
@@ -120,8 +125,11 @@ CONTINUATION = "    "
 FIELDS = {
     "id": "scalar", "rules": "list", "accept": "list", "flag": "map", "control": "scalar", "requires": "list",
     "implementor-defined": "list", "files": "list", "source-format": "scalar", "portable": "scalar",
-    "constructs": "list", "build": "list", "servers": "map",
+    "constructs": "list", "build": "list", "servers": "map", "stdin": "scalar", "output-file": "map",
 }
+#: The two keys of an `output-file` map (§3.1): the file the program leaves in its run directory, and the file beside the
+#: test that holds what it must contain.
+OUTPUT_FILE_KEYS = ("name", "expected")
 FLAG_FIELDS = {"kind": "scalar", "at": "list", "why": "scalar"}
 #: §3.2: the kinds of standard-conformance diagnostic a flagged test requires.
 FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-dependent")
@@ -198,6 +206,14 @@ class Case:
     #: in memory is checked exactly as one read from disk).
     observes_at: tuple[Path | str, int] | None = None
     format_line: int = 1
+    #: The file beside the test that is its standard input (§3.1 `stdin`), None for a test whose input is closed.
+    stdin: str | None = None
+    #: The test's declared output file (§3.1 `output-file`): `(name in the run directory, expected-content file beside the
+    #: test)`, None for a test that declares none.
+    output_file: tuple[str, str] | None = None
+    #: Where the program (or a library text it copies) executes an ACCEPT that reads standard input, `(path, line)`, None
+    #: when it executes none (`cobol_source.device_accepts`); read once so `check_cases` needs the Case alone.
+    device_accept_at: tuple[Path | str, int] | None = None
 
     @property
     def in_suite(self) -> bool:
@@ -216,7 +232,8 @@ class Inputs:
     requirable: frozenset[str]
     #: Annex A.1 item -> the values the standard enumerates for it (implementor-defined.json).
     implementor_defined: dict[int, tuple[str, ...]]
-    #: wiseowl/diagnostics/<id>.json: test id -> {"refuse-at": [...], "expect": "..."}.
+    #: wiseowl/diagnostics/<id>.json: test id -> {"refuse-at": [...], "warn-at": [...], "expect": "..."}: the editions at
+    #: which WiseOwl refuses the program and those at which it compiles it with a warning, and the code or text reported.
     diagnostics: dict[str, dict[str, Any]]
     #: The two evidence predicates of the report, injectable so the self-test can drive every witness kind.
     determined: Callable[[dict[str, Any]], bool]
@@ -233,6 +250,9 @@ class Inputs:
     #: The rules of each OLDER held edition (DESIGN-spec-conformance-review.md §10.2), by id: the edition whose own text
     #: states the rule. Their rows are in `rows` too (the ids cannot collide: an older id opens with its year).
     older: dict[str, inventory_schema.Edition] = field(default_factory=dict)
+    #: Is the rule one that states the transfer of data from the standard-input device (an ACCEPT statement's rule that
+    #: speaks of its device)? Read from the rule catalogs' text on first use, injectable so the self-test plants the answer.
+    device_accept_rule: Callable[[str], bool] = lambda rule_id: False
 
     @property
     def editions(self) -> list[str]:
@@ -433,9 +453,11 @@ class Reader:
         except ValueError as e:
             self.refuse(rel, line, f"{key}: {e}")
             return ()
-        if spelled.split(self.inputs.schema.editions_sep) != values:
-            self.refuse(rel, line, f"{key} lists its editions in ascending order: [{spelled.replace(',', ', ')}]")
-        return tuple(spelled.split(self.inputs.schema.editions_sep)) if spelled else ()
+        schema = self.inputs.schema
+        ordered = schema.split(spelled, schema.editions_sep)   # the schema's one splitter (§8.2 rule 7, kb/Work PB6098)
+        if ordered != values:
+            self.refuse(rel, line, f"{key} lists its editions in ascending order: [{', '.join(ordered)}]")
+        return tuple(ordered)
 
     # ── one test ──
 
@@ -459,14 +481,13 @@ class Reader:
         if not TEST_ID.match(test_id):
             self.refuse(rel, h.lines["id"], f"id {test_id!r} is letters, digits, '-' and '_' (an expected output "
                                             f"is named <id>.<...>.out, so an id holds no '.')")
-        fmt = self._shaped(rel, h, "source-format", "scalar")
-        if fmt is None:
+        declared = self._shaped(rel, h, "source-format", "scalar")
+        fmt = source_format_of(h)
+        if declared is None:
             self.refuse(rel, 1, "no source-format: every test states it, because compilers differ in their default "
                                 "(§3.1)")
-            fmt = h.source_format_seen
-        elif fmt not in SOURCE_FORMATS:
-            self.refuse(rel, h.lines["source-format"], f"source-format is fixed or free, not {fmt!r}")
-            fmt = h.source_format_seen
+        elif declared not in SOURCE_FORMATS:
+            self.refuse(rel, h.lines["source-format"], f"source-format is fixed or free, not {declared!r}")
         elif fmt != h.source_format_seen:
             self.refuse(rel, h.lines["source-format"], f"source-format is {fmt} but the metadata block is written in "
                                                        f"{h.source_format_seen} form")
@@ -490,6 +511,7 @@ class Reader:
             else:
                 items.append(int(v))
         build = self._build(rel, h, tree, test_id, self._shaped(rel, h, "files", "list") or ())
+        stdin, output_file = self._run_files(rel, h, test_id, accept, self._shaped(rel, h, "files", "list") or ())
         case = Case(
             tree=tree, folder=folder, path=rel, test_id=test_id, source_format=fmt, rules=rules, accept=accept,
             flag=flag, control=self._shaped(rel, h, "control", "scalar"),
@@ -497,11 +519,61 @@ class Reader:
             files=tuple(self._shaped(rel, h, "files", "list") or ()),
             constructs=tuple(self._shaped(rel, h, "constructs", "list") or ()),
             portable=portable_value is None, marked_line=None,
-            build=build,
+            build=build, stdin=stdin, output_file=output_file,
             servers=self._servers(rel, h, tree, test_id, self._shaped(rel, h, "files", "list") or (), build))
         self.sources[test_id] = text
         self._check_program(case, h, text)
         return case
+
+    def _run_files(self, rel: Path, h: Header, test_id: str, accept: tuple[str, ...],
+                   files: Iterable[str]) -> tuple[str | None, tuple[str, str] | None]:
+        """The two files a test declares about its run (§3.1): `stdin`, the file beside the test the program reads as its
+        standard input, and `output-file`, `{name: <file the program leaves in its run directory>, expected: <file beside
+        the test holding its content>}`. Each names a file of the test's own folder (never a path); the files a test
+        declares (`files`, `stdin`, `expected`) are distinct, since each plays one part in the run; and a test that no
+        edition accepts is never run, so it declares neither. Their existence and the form of the input are read where
+        the folder is (`_read_folder`)."""
+        declared = set(files)
+        stdin = self._shaped(rel, h, "stdin", "scalar")
+        raw = self._shaped(rel, h, "output-file", "map")
+        output_file = None
+        for key, value in (("stdin", stdin), ("output-file", raw)):
+            if value is not None and not accept:
+                self.refuse(rel, h.lines[key], f"{key} on a test no edition accepts: it is never run, so nothing "
+                                               f"feeds or reads it")
+        if stdin is not None and self._bare_name(rel, h.lines["stdin"], "stdin", stdin):
+            if stdin in declared or stdin == test_id + ".cob":
+                self.refuse(rel, h.lines["stdin"], f"stdin names {stdin!r}, which is also another file of the run "
+                                                   f"(`files` or the test's source): a file plays one part in the run")
+        if raw is not None:
+            line = h.lines["output-file"]
+            if sorted(raw) != sorted(OUTPUT_FILE_KEYS) or not all(isinstance(v, str) for v in raw.values()):
+                self.refuse(rel, line, f"output-file is `{{name: <file the program writes>, expected: <file beside the "
+                                       f"test>}}`, not {raw!r}")
+            else:
+                name, expected = raw["name"], raw["expected"]
+                ok = self._bare_name(rel, line, "output-file name", name)
+                ok &= self._bare_name(rel, line, "output-file expected", expected)
+                if ok:
+                    output_file = (name, expected)
+                    if expected.endswith(".out"):
+                        self.refuse(rel, line, f"output-file expected {expected!r} ends in `.out`, which names a test's "
+                                               f"expected standard output (§3.3)")
+                    for what, other in (("`files` declares it", name in declared or expected in declared),
+                                        ("`stdin` names it", stdin in (name, expected)),
+                                        ("it is the test's own source", name == test_id + ".cob")):
+                        if other:
+                            self.refuse(rel, line, f"output-file {name!r} / {expected!r}: {what}; a file plays one "
+                                                   f"part in the run")
+        return stdin, output_file
+
+    def _bare_name(self, rel: Path, line: int, what: str, name: str) -> bool:
+        """Is `name` a file name (no folder, no `..`), as a declared run file lies in the test's own folder? Refuses it
+        otherwise."""
+        if not name or name in (".", "..") or "/" in name or "\\" in name:
+            self.refuse(rel, line, f"{what} is a file beside the test, not a path: {name!r}")
+            return False
+        return True
 
     def _build(self, rel: Path, h: Header, tree: str, test_id: str,
                files: Iterable[str]) -> tuple[tuple[str | None, str | None], ...] | None:
@@ -652,12 +724,14 @@ class Reader:
                 self.refuse(stmt.source or rel, stmt.line, f"COPY {stmt.name}: the library text is not a declared "
                                                            f"file of this test (`files`, §3.1)")
         # A run-time expectation at 85 (§3.2), in the program or in the library text it copies.
-        expanded = cobol.expand_copies(tokens, lambda name: self._library(case, name))
+        expanded = cobol.apply_replace_statements(cobol.expand_copies(tokens, lambda name: self._library(case, name)))
         case.words = frozenset(t.text.upper() for t in expanded
                                if t.kind == cobol.WORD and any(ch.isalpha() for ch in t.text))
         case.defined = frozenset(cobol.defined_names(expanded))
         observed = cobol.observes_exception(expanded)
         case.observes_at = (observed.source or rel, observed.line) if observed is not None else None
+        reading = cobol.device_accepts(expanded)
+        case.device_accept_at = (reading[0].source or rel, reading[0].line) if reading else None
         case.format_line = h.lines.get("source-format", 1)
         # The portability lint (§3.3), for a test the suites carry: on the program text the compiler reads, the
         # test's own and every library text it copies.
@@ -739,6 +813,7 @@ class Reader:
         for case in cases:
             claimed.add(case.path.name)
             claimed.update(case.files)
+            claimed.update(self._run_file_names(case))
             self._outputs(case, folder)
             claimed.update(p.name for p in case.outputs.values())
         # A WiseOwl test may declare library text in a LIBRARY folder beside it (`<library>/<file>`): where a
@@ -757,6 +832,7 @@ class Reader:
             elif f.name not in claimed and not f.name.endswith(".cob"):
                 self.refuse(rel, 1, "a file no test of this folder declares (`files`) or expects as its output")
         for case in cases:
+            self._check_run_files(case, folder)
             for name in case.files:
                 if not (folder / name).is_file():
                     self.refuse(case.path, 1, f"files names {name!r}, which is not beside the test")
@@ -764,6 +840,24 @@ class Reader:
                     self.refuse(case.path, 1, f"files names {name!r}: a declared file lies beside the test (a WiseOwl "
                                               f"test's library text may lie in a library folder, `<library>/<file>`)")
         self.cases.extend(cases)
+
+    @staticmethod
+    def _run_file_names(case: Case) -> list[str]:
+        """The files beside the test that its `stdin` and `output-file` declare: the folder's own, claimed by the test."""
+        return [*([case.stdin] if case.stdin else []), *([case.output_file[1]] if case.output_file else [])]
+
+    def _check_run_files(self, case: Case, folder: Path) -> None:
+        """The declared standard input is a file beside the test that holds LF line ends alone (a CR LF would reach the
+        program as characters of its input on one host and as a line end on another), and the expected content of the declared output file is a file beside the test."""
+        if case.stdin is not None:
+            path = folder / case.stdin
+            if not path.is_file():
+                self.refuse(case.path, 1, f"stdin names {case.stdin!r}, which is not beside the test")
+            elif b"\r" in path.read_bytes():
+                self.refuse(case.path, 1, f"the declared standard input {case.stdin} holds LF line ends alone (a CR is a "
+                                          f"character of the input on one host and a line end on another)")
+        if case.output_file is not None and not (folder / case.output_file[1]).is_file():
+            self.refuse(case.path, 1, f"output-file expected names {case.output_file[1]!r}, which is not beside the test")
 
     def _outputs(self, case: Case, folder: Path) -> None:
         """The expected-output files `<id>[.<edition>][.<item>=<value>...].out` (§3.1, §3.3)."""
@@ -810,6 +904,17 @@ def check_cases(reader: Reader) -> None:
         if case.flag is not None and set(case.flag.at) & set(case.accept):
             both = sorted(set(case.flag.at) & set(case.accept), key=inputs.editions.index)
             reader.refuse(rel, 1, f"accepted and flagged at {', '.join(both)}")
+        # A test that executes an ACCEPT reading standard input, runs with it closed (no `stdin`) and names a rule that
+        # states the transfer of data from that device would pin the end-of-input determination (DOC-A.1-5: spaces,
+        # which the standard does not state) and claim a transfer rule (kb/Work PB5755).
+        if case.accept and case.stdin is None and case.device_accept_at is not None:
+            for rule in case.rules:
+                if rule in inputs.rows and inputs.device_accept_rule(rule):
+                    path, line = case.device_accept_at
+                    reader.refuse(rel, 1, f"rules names {rule}, a rule of the transfer of data from the input device, "
+                                          f"and the program executes an ACCEPT reading standard input ({path}:{line}) "
+                                          f"with no `stdin` declared: it would read end of input, which no rule of the "
+                                          f"transfer states (§3.1 `stdin`)")
         # Rules: known, filed under this clause, present at each edition the test is judged at.
         for rule in case.rules:
             if rule not in inputs.rows:
@@ -855,6 +960,7 @@ def check_cases(reader: Reader) -> None:
                 reader.refuse(rel, 1, f"requires names {name!r}, not an Annex A.4 module `A.4.<n>` or an Annex A.3 "
                                       f"element `A.3-<n>` of the standard")
         _check_outputs(reader, case)
+    _check_store_witnesses(reader)
     # wiseowl/diagnostics/ (§9): one file per refused test.
     for test_id, entry in inputs.diagnostics.items():
         where = sidecar_path(DIAGNOSTICS_DIR, test_id)
@@ -862,20 +968,35 @@ def check_cases(reader: Reader) -> None:
         if case is None:
             reader.refuse(where, 1, f"an entry for {test_id!r}, which is no test")
             continue
-        at = entry.get("refuse-at") if isinstance(entry, dict) else None
         expect = entry.get("expect") if isinstance(entry, dict) else None
-        if not isinstance(at, list) or not at or not isinstance(expect, str) or not expect:
-            reader.refuse(where, 1, f"{test_id}: an entry is {{\"refuse-at\": [<editions>], \"expect\": "
-                                    f"\"<code or text>\"}}")
+        shape = isinstance(entry, dict) and set(entry) <= {"refuse-at", "warn-at", "expect"}
+        lists = {key: entry.get(key) for key in ("refuse-at", "warn-at")} if shape else {}
+        if (not shape or not isinstance(expect, str) or not expect or not any(lists.values())
+                or any(v is not None and (not isinstance(v, list) or not v) for v in lists.values())):
+            reader.refuse(where, 1, f"{test_id}: an entry is {{\"refuse-at\": [<editions>], \"warn-at\": [<editions>], "
+                                    f"\"expect\": \"<code or text>\"}}, with one of the two lists or both")
             continue
+        spelled: dict[str, list[str]] = {}
         try:
-            spelled = inputs.schema.spell_editions(at).split(inputs.schema.editions_sep)
+            for key, at in lists.items():
+                if at is not None:
+                    spelled[key] = inputs.schema.split(inputs.schema.spell_editions(at), inputs.schema.editions_sep)
         except ValueError as e:
-            reader.refuse(where, 1, f"{test_id}: refuse-at: {e}")
+            reader.refuse(where, 1, f"{test_id}: {key}: {e}")
             continue
-        if overlap := sorted(set(spelled) & set(case.accept), key=inputs.editions.index):
+        if overlap := sorted(set(spelled.get("refuse-at", ())) & set(case.accept), key=inputs.editions.index):
             reader.refuse(where, 1, f"{test_id}: WiseOwl refuses it at {', '.join(overlap)}, where the test must be "
                                     f"accepted")
+        # A warning is the compiler's report on a program it COMPILES: at an edition the test is accepted at, or at one
+        # it is flagged at (a flagged test's judge is a diagnostic at its marked line, a warning or an error, §3.2),
+        # never where WiseOwl refuses it (kb/Work PB5461).
+        compiled = set(case.accept) | set(case.flag.at if case.flag else ())
+        if stray := sorted(set(spelled.get("warn-at", ())) - compiled, key=inputs.editions.index):
+            reader.refuse(where, 1, f"{test_id}: WiseOwl warns at {', '.join(stray)}, where the test is neither "
+                                    f"accepted nor flagged")
+        if both := sorted(set(spelled.get("warn-at", ())) & set(spelled.get("refuse-at", ())),
+                          key=inputs.editions.index):
+            reader.refuse(where, 1, f"{test_id}: WiseOwl both refuses and warns at {', '.join(both)}")
     # wiseowl/options/ (§4): WiseOwl's compile options, for WiseOwl's own tests only, one file per test or build step.
     for test_id, entry in inputs.options.items():
         where = sidecar_path(OPTIONS_DIR, test_id)
@@ -907,7 +1028,53 @@ def check_cases(reader: Reader) -> None:
     for case in reader.cases:
         if case.flag is not None and case.test_id not in inputs.diagnostics:
             reader.refuse(case.path, 1, "a flagged test needs a file wiseowl/diagnostics/<id>.json: the editions at "
-                                        "which WiseOwl COBOL refuses it and what it reports (§4, §9)")
+                                        "which WiseOwl COBOL refuses it or warns of it, and what it reports (§4, §9)")
+
+
+def _check_store_witnesses(reader: Reader) -> None:
+    """A conformance-suite case the inventory names as a row's own witness (`conformance:<key>` in its `test-ref`) says
+    so in its header (kb/Work PB6067): the case's `rules` hold the row, or, for an older edition's row KEPT into a rule
+    of the next (`lineage.chained`), a rule the row is KEPT into (`next.to`, which the case cites because a case accepted
+    at 2002 or later cannot cite an older edition's rule, `check_cases`). `rules` and the store are two statements of
+    one fact: left to differ, a lineage read that asks "does this witness cite its row" is answered by whichever it
+    reads. An older row with a verdict of its own (not chained) is witnessed by a case at its own edition that cites
+    the 2023 rules it is read against, so the older row is no part of that case's `rules`.
+    A case that `check_cases` forbids to cite any of them (it is accepted at an edition outside the band of each: the
+    rule's introduction gate, or a rule whose row has not been widened down to the case's edition) is exempt: the
+    store names it, and its `rules` cannot.
+    """
+    inputs = reader.inputs
+    by_key = {_posix(c.path).removesuffix(".cob"): c for c in reader.cases}
+    for rid, row in inputs.rows.items():
+        if rid in inputs.older and not lineage.chained(row, inputs.schema):
+            continue
+        refs = inputs.schema.split(row.get("test-ref", "") or "", inputs.schema.test_ref_sep)
+        cites = {rid, *((row.get("next") or {}).get("to") or ())}
+        for ref in refs:
+            form, _, key = ref.partition(":")
+            case = by_key.get(key.strip()) if form.strip() == lineage.SUITE_FORM else None
+            if case is None or cites & set(case.rules):
+                continue
+            if not any(all(e in inputs.band(c) for e in case.accept) for c in cites if c in inputs.rows):
+                continue
+            reader.refuse(case.path, 1, f"the inventory names this test as a witness of {rid} (its test-ref), and "
+                                        f"`rules` does not cite {' or '.join(sorted(cites))} (kb/Work PB6067)")
+
+
+def format_defined_at(source_format: str, edition: str, order: list[str]) -> bool:
+    """Does `edition` define the reference format `source_format`? Fixed form at every edition; free form from
+    FIRST_FREE_FORM on (§2023:6.4). THE one statement of the fact: `check_editions` refuses a `cases/` test placed where
+    its format is not defined, and the traceability inventory's evidence rule counts no case as a witness there
+    (scripts/spec/lineage_reads.py `format_problem`, kb/Work PB5754)."""
+    return source_format != "free" or order.index(edition) >= order.index(FIRST_FREE_FORM)
+
+
+def source_format_of(header: Header) -> str:
+    """A case's source format as its header states it (`source-format`, one of SOURCE_FORMATS), else the form its
+    metadata block is written in: the value `Reader.read_case` gives `Case.source_format` (it refuses the header that
+    needs the fallback), and the one a reader of a single case's header takes."""
+    declared = header.fields.get("source-format")
+    return declared if isinstance(declared, str) and declared in SOURCE_FORMATS else header.source_format_seen
 
 
 def check_editions(reader: Reader, case: Case) -> None:
@@ -923,10 +1090,9 @@ def check_editions(reader: Reader, case: Case) -> None:
                           f"{', '.join(early)}: run-time violations are judged only from {FIRST_RUN_TIME} on (§3.2)")
     # Free form before it existed. A WiseOwl test may use it at 85: `--source-format free` at every edition is
     # WiseOwl's extension (docs/CONFORMANCE.md §7, DOC-A.1-158), and its own regression tests exercise it.
-    if case.source_format == "free" and case.tree != "wiseowl":
-        first = order.index(FIRST_FREE_FORM)
-        early = sorted({e for e in case.accept + (case.flag.at if case.flag else ()) if order.index(e) < first},
-                       key=order.index)
+    if case.tree != "wiseowl":
+        early = sorted({e for e in case.accept + (case.flag.at if case.flag else ())
+                        if not format_defined_at(case.source_format, e, order)}, key=order.index)
         if early:
             reader.refuse(case.path, case.format_line, f"free form at {', '.join(early)}: the free-form "
                                                        f"reference format is a {FIRST_FREE_FORM} feature")
@@ -1066,6 +1232,13 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
             expected[".".join(f"{i}={v}" for i, v in key)] = _posix(path)
         entry.update({"expect": "accept", "implementor-defined": list(case.implementor_defined),
                       "expected-output": expected})
+        # What a runner feeds and reads back beyond the standard output (§3.1): present only for a test that declares it,
+        # so every other entry keeps its shape.
+        folder = case.path.parent
+        if case.stdin is not None:
+            entry["stdin"] = _posix(folder / case.stdin)
+        if case.output_file is not None:
+            entry["output-file"] = {"name": case.output_file[0], "expected": _posix(folder / case.output_file[1])}
     else:
         assert case.flag is not None and case.marked_line is not None
         entry.update({"expect": "flag", "flag": case.flag.kind, "line": case.marked_line, "control": case.control})
@@ -1081,14 +1254,23 @@ def manifests(cases: list[Case], inputs: Inputs) -> dict[str, dict[str, Any]]:
                  if c.in_suite and (e in c.accept or (c.flag is not None and e in c.flag.at))]
         out[e] = {"edition": e, "generator": "conformance-suite/harness/generate.py", "tests": tests}
     wiseowl: dict[str, Any] = {"generator": "conformance-suite/harness/generate.py", "editions": {}, "diagnostics": {}}
+    def warned(case: Case, edition: str) -> dict[str, str]:
+        """`warns`: the diagnostic WiseOwl reports as a WARNING on a program it compiles at this edition (its
+        `wiseowl/diagnostics/` entry's `warn-at`), which the runner requires beside the test's own verdict."""
+        entry = inputs.diagnostics.get(case.test_id, {})
+        spelled = inputs.schema.split(inputs.schema.spell_editions(entry.get("warn-at", [])), inputs.schema.editions_sep)
+        return {"warns": entry["expect"]} if edition in spelled else {}
+
     for e in inputs.editions:
         wiseowl["editions"][e] = [
             {**entry_for(c, e, inputs), "tree": c.tree, "portable": c.portable, "in-suite": c.in_suite,
-             "options": dict(inputs.options.get(c.test_id, {}))}
+             "options": dict(inputs.options.get(c.test_id, {})), **warned(c, e)}
             for c in ordered if e in c.accept or (c.flag is not None and e in c.flag.at)]
     by_id = {c.test_id: c for c in cases}
     for test_id in sorted(inputs.diagnostics):
         entry = inputs.diagnostics[test_id]
+        if "refuse-at" not in entry:
+            continue   # a warning alone is no refusal: it is carried on the test's own entry above
         case = by_id[test_id]
         # What a runner needs to compile the refused program as the suite compiles it: its source, its reference
         # format and its declared files (a copybook it COPYs), never a re-read of its header.
@@ -1115,6 +1297,14 @@ def completeness(cases: list[Case], inputs: Inputs) -> dict[str, dict[str, int]]
     report: dict[str, dict[str, int]] = {}
     schema = inputs.schema
     for e in inputs.editions:
+        # An edition whose own text is held is counted on that text's catalog, split by what witnesses each row (§4.1,
+        # obligations.py), never on the newest edition's rows banded at it: the 85 suite is the 1985 rows' (revision 4).
+        catalog = [row for rule_id, row in inputs.rows.items() if rule_id in inputs.older and inputs.older[rule_id].spelling == e]
+        if catalog:
+            report[e] = obligations.counts(obligations.classify(
+                catalog, cases, diagnostics=inputs.diagnostics, determined=inputs.determined, derived=inputs.derived,
+                test_refs=lambda row: schema.split(row.get("test-ref", ""), schema.test_ref_sep), edition=e))
+            continue
         counts = dict.fromkeys(WITNESS_KINDS, 0)
         for rule_id, row in inputs.rows.items():
             # The newest edition's rows, banded: an older edition's rules are counted by its own view (inventory_view.py
@@ -1147,9 +1337,17 @@ def print_report(report: dict[str, dict[str, int]]) -> None:
     widths = [max(len(h), 5) for h in head]
     print("  " + "  ".join(f"{h:>{w}}" for h, w in zip(head, widths)))
     for e, c in report.items():
-        cells = [e, str(c["rows"]), *(str(c[k]) for k in WITNESS_KINDS)]
-        print("  " + "  ".join(f"{v:>{w}}" for v, w in zip(cells, widths)))
+        if "unmet" not in c:
+            cells = [e, str(c["rows"]), *(str(c[k]) for k in WITNESS_KINDS)]
+            print("  " + "  ".join(f"{v:>{w}}" for v, w in zip(cells, widths)))
     for e, c in report.items():
+        if "unmet" in c:  # a held edition's own catalog (obligations.py)
+            print(f"  {e}'s own catalog, {c['rows']} rows, by witness: " + ", ".join(f"{k} {c[k]}" for k in obligations.WITNESS))
+            print(f"  suite measure at {e}: {c['suite'] + c['determination']} of the {c['observable']} observable rows have a "
+                  f"cleared test; {c['unmet']} do not: {c['accepted-uncleared']} only an uncleared accepted test, "
+                  f"{c['wiseowl-tree-only']} only a test of the wiseowl/ tree, {c['refusal-only']} only a refusal test, "
+                  f"{c['header-omits'] + c['shared-test'] + c['no-test']} named by no header")
+            continue
         print(f"  suite measure at {e}: {c['suite']} of the {c['observable']} rows a program can observe are "
               f"witnessed by a suite test; documented non-support ({c['documented-non-support']}) is unwitnessed "
               f"until implemented")
@@ -1281,12 +1479,29 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
             register = schema.register_items()
         return schema.anchor_for(row) is not None and row.get("rule-id") in register
 
+    catalog_text: dict[str, dict[str, str]] = {}
+
+    def device_accept_rule(rule_id: str) -> bool:
+        """An ACCEPT statement's general rule whose text speaks of its device and not of a screen: the rules of the
+        transfer of data from the input device (§1985:VI.6.5.4 GR1-GR5, §2023:14.9.1.4 GR1-GR5), read from the rule
+        catalog of the edition that states the rule (an input of the target, like the inventory view's), so a rule the
+        next edition adds is covered with no list to edit."""
+        row = rows[rule_id]
+        if row.get("kind") != "GR" or "ACCEPT STATEMENT" not in str(row.get("subject", "")).upper():
+            return False
+        catalog = (older[rule_id] if rule_id in older else schema.newest).catalog
+        if catalog not in catalog_text:
+            catalog_text[catalog] = {r["id"]: r["text"] for r in
+                                     json.loads((REPO / catalog).read_text(encoding="utf-8"))["rules"]}
+        text = catalog_text[catalog].get(rule_id, "").lower()
+        return bool(re.search(r"\bdevice\b", text)) and "screen" not in text
+
     spec = SPEC_PATH.read_text(encoding="utf-8")
     inputs = Inputs(
         schema=schema, rows=rows, constructs=constructs, requirable=annex_names(spec),
         implementor_defined=a1, diagnostics=diagnostics,
         determined=determined, derived=schema.derivation_stands, reserved=reserved_words(), keywords=standard_keywords(spec),
-        options=options, older=older)
+        options=options, older=older, device_accept_rule=device_accept_rule)
     return inputs, problems
 
 
@@ -1314,6 +1529,9 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
     for rel, message in config.check_tree(root, inputs.editions, inputs.requirable, inputs.implementor_defined,
                                           suite_ids(reader.cases, inputs.editions)):
+        reader.refuse(rel, 1, message)
+    # A second compiler's measurement of each held edition's catalog rows (§5, kb/Work PB6054).
+    for rel, message in measurements.check_tree(root, measurements.populations(reader.cases, inputs.schema)):
         reader.refuse(rel, 1, message)
     if reader.refusals:
         if echo:
@@ -1375,6 +1593,8 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         row("SR-1.1.1-2", "1.1.1", "SR", "2002,2014,2023"),
         row("AR-1.1.1-1", "1.1.1", "AR", "85,2002,2014,2023"),
         row("SR-2.2.2-1", "2.2.2", "SR", "85,2002,2014,2023"),
+        row("SR-2.2.2-2", "2.2.2", "SR", "85,2002,2014,2023", test_ref="conformance:cases/2.2.2-Rule/uncited"),
+        row("SR-2.2.2-3", "2.2.2", "SR", "2023", test_ref="conformance:cases/2.2.2-Rule/gate"),
         row("GR-1.1.1-2", "1.1.1", "GR", "2002,2014,2023"),
         row("GR-1.1.1-3", "1.1.1", "GR", "85,2002,2014,2023", verdict=NON_SUPPORT),
         row("GR-1.1.1-4", "1.1.1", "GR", "85,2002,2014,2023", test_ref="unit:Some.Test_PinnedToSpec"),
@@ -1392,11 +1612,13 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         requirable=frozenset({"A.4.11", "A.3-2"}), implementor_defined={9: ("one", "two")},
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
-            "free-flag": {"refuse-at": ["2002"], "expect": "X2"}},
+            "free-flag": {"refuse-at": ["2002"], "expect": "X2"},
+            "own": {"warn-at": ["2023"], "expect": "W1"}},
         determined=lambda r: r["rule-id"] in ("DOC-A.1-9", "DOC-A.1-10"), derived=lambda r: bool(r.get("derivation")),
         reserved={"85": frozenset({"IDENTIFICATION", "DIVISION", "PROGRAM-ID", "DATA", "WORKING-STORAGE", "SECTION",
                                    "PIC", "VALUE", "PROCEDURE", "DISPLAY", "STOP", "RUN"})},
-        keywords=frozenset({"STOP", "W-E"}), older={older_rule: oldest})
+        keywords=frozenset({"STOP", "W-E"}), older={older_rule: oldest},
+        device_accept_rule=lambda rule_id: rule_id == "GR-1.1.1-4")
 
 
 def _fixed(header: list[str], body: list[str]) -> str:
@@ -1408,6 +1630,10 @@ _PROGRAM = ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       
             "       WORKING-STORAGE SECTION.", "       01 W-A PIC X(3) VALUE \"ABC\".", "       01 W-N PIC 9(3).",
             "       01 W-E PIC ZZ9.", "       PROCEDURE DIVISION.", "       MAIN-PARA.",
             "           DISPLAY \"OK \" W-A W-E", "           STOP RUN."]
+
+
+#: `_PROGRAM` with an ACCEPT of its alphanumeric item, which reads standard input (ISO §2023:14.9.1.4 GR5).
+_ACCEPTING = _PROGRAM[:9] + ["           ACCEPT W-A"] + _PROGRAM[9:]
 
 
 def _plant(root: Path, files: dict[str, str]) -> None:
@@ -1428,6 +1654,10 @@ def self_test() -> int:
         rc |= 0 if ok else 1
 
     print("=== generate.py --self-test ===")
+    table = (REPO / "src" / "WiseOwl.Cobol.Editions" / "ImplementorNames.cs").read_text(encoding="utf-8")
+    table_inputs = set(re.findall(r'new\("([A-Z0-9-]+)",\s*SystemNameKind\.Device,\s*DeviceCapability\.Input', table))
+    check("arm: the device-names the ACCEPT check reads as standard input are the compiler's input devices "
+          "(ImplementorNames.cs)", cobol.STDIN_DEVICES == table_inputs, table_inputs)
     good = {
         "cases/1.1.1-Rule/accepted.cob": _fixed(["id: accepted", "rules: [GR-1.1.1-1]", "accept: [85, 2002, 2014, 2023]",
                                                  "source-format: fixed"], _PROGRAM),
@@ -1436,6 +1666,11 @@ def self_test() -> int:
                                                     "constructs: [c-2002]", "source-format: fixed"], _PROGRAM),
         "cases/1.1.1-Rule/per-edition.out": "a\n",
         "cases/1.1.1-Rule/per-edition.2023.out": "b\n",
+        # The store names this case as a witness of SR-2.2.2-3, which begins at 2023: a case accepted at 2002 cannot cite
+        # it (the introduction gate), so its `rules` need not (`_check_store_witnesses`).
+        "cases/2.2.2-Rule/gate.cob": _fixed(["id: gate", "rules: [SR-2.2.2-1]", "accept: [2002]", "source-format: fixed"],
+                                            _PROGRAM),
+        "cases/2.2.2-Rule/gate.out": "OK ABC  0\n",
         "cases/1.1.1-Rule/stated-late.cob": _fixed(["id: stated-late", "rules: [GR-1.1.1-6]", "accept: [2002]",
                                                     "constructs: [c-old]", "source-format: fixed"], _PROGRAM),
         "cases/1.1.1-Rule/stated-late.out": "x\n",
@@ -1480,6 +1715,27 @@ def self_test() -> int:
         "wiseowl/cases/1.1.1-Rule/served.out": "x\n",
         "wiseowl/cases/1.1.1-Rule/U1.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. U1.\n",
         "wiseowl/cases/1.1.1-Rule/U2.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. U2.\n",
+        # The standard input and the output file a test declares (§3.1, kb/Work PB5755, PB5765): each reaches its entry as
+        # a path relative to the suite; a test that declares neither has no key.
+        "wiseowl/cases/1.1.1-Rule/fed.cob": _fixed(
+            ["id: fed", "rules: [GR-1.1.1-4]", "accept: [2023]", "stdin: fed.in",
+             "output-file: {name: R.DAT, expected: fed.R.exp}", "source-format: fixed"], _ACCEPTING),
+        "wiseowl/cases/1.1.1-Rule/fed.out": "x\n",
+        "wiseowl/cases/1.1.1-Rule/fed.in": "L1\nL2\n",
+        "wiseowl/cases/1.1.1-Rule/fed.R.exp": "A\nB\n",
+        # A rule of the transfer is witnessed with no input declared only by a program that reads no standard input.
+        "wiseowl/cases/1.1.1-Rule/dated.cob": _fixed(
+            ["id: dated", "rules: [GR-1.1.1-4]", "accept: [2023]", "source-format: fixed"],
+            _PROGRAM[:9] + ["           ACCEPT W-N FROM DATE"] + _PROGRAM[9:]),
+        "wiseowl/cases/1.1.1-Rule/dated.out": "x\n",
+        "wiseowl/cases/1.1.1-Rule/screened.cob": _fixed(
+            ["id: screened", "rules: [GR-1.1.1-4]", "accept: [2023]", "source-format: fixed"],
+            _PROGRAM[:7] + ["       SCREEN SECTION.", "       01 SCR."] + _PROGRAM[7:9] + ["           ACCEPT SCR"]
+            + _PROGRAM[9:]),
+        "wiseowl/cases/1.1.1-Rule/screened.out": "x\n",
+        "wiseowl/cases/1.1.1-Rule/other-rule.cob": _fixed(
+            ["id: other-rule", "rules: [GR-1.1.1-5]", "accept: [2023]", "source-format: fixed"], _ACCEPTING),
+        "wiseowl/cases/1.1.1-Rule/other-rule.out": "x\n",
         "cases/2.2.2-Free/free-test.cob": "*>--- conformance-case\n*> id: free-test\n*> rules: [RV-2.2.2-1]\n"
                                           "*> accept: [2002]\n*> source-format: free\n*>---\n"
                                           + "\n".join(line.strip() for line in _PROGRAM) + "\n",
@@ -1555,6 +1811,14 @@ def self_test() -> int:
                       {"name": "BALANCE", "file": unit + "U2.cbl", "output": "U2", "options": {"repository-update": "off"}},
                       {"name": "audit ", "file": unit + "U1.cbl", "output": "U1", "options": {}}]
                   and "servers" not in w2023["multi"], w2023["served"])
+            check("arm: a test's declared standard input and output file reach its entry as suite-relative paths, and a test "
+                  "that declares neither has no key",
+                  w2023["fed"]["stdin"] == unit + "fed.in"
+                  and w2023["fed"]["output-file"] == {"name": "R.DAT", "expected": unit + "fed.R.exp"}
+                  and not {"stdin", "output-file"} & set(w2023["own"]), w2023["fed"])
+            check("arm: a rule of the transfer from the input device is witnessed with no `stdin` by a program that reads no "
+                  "standard input (FROM DATE, a screen item), and by one that reads it when the rule is another's: not refused",
+                  {"dated", "screened", "other-rule"} <= set(w2023), sorted(w2023))
             check("arm: ... and all three are in the wiseowl manifest",
                   {"loose", "own"} <= set(w2023) and "unverified" in {t["id"] for t in mw["editions"]["85"]}, w2023)
             check("arm: the wiseowl manifest carries wiseowl/diagnostics/'s refusals",
@@ -1563,14 +1827,24 @@ def self_test() -> int:
                   {k: mw["diagnostics"]["free-flag"][k] for k in ("source", "source-format", "files", "refuse-at")}
                   == {"source": "cases/2.2.2-Free/free-flag.cob", "source-format": "free", "files": [],
                       "refuse-at": ["2002"]}, mw["diagnostics"]["free-flag"])
+            check("arm: a test WiseOwl compiles with a warning carries it as `warns` on its own entry, at the edition named "
+                  "(and no other test or edition has the key), and is no refusal",
+                  w2023["own"].get("warns") == "W1" and "warns" not in w2023["loose"]
+                  and not any("warns" in t for t in mw["editions"]["85"]) and "own" not in mw["diagnostics"],
+                  (w2023["own"], sorted(mw["diagnostics"])))
             report = json.loads((root / "suites/completeness.json").read_text(encoding="utf-8"))
             r85 = report["85"]
+            r2002 = report["2002"]
             check("arm: completeness counts each row once under its first witness kind",
-                  {k: r85[k] for k in WITNESS_KINDS} == {"documented-non-support": 1, "suite": 3, "determination": 1,
-                                                         "derivation": 1, "wiseowl-only": 1, "none": 3}
-                  and r85["rows"] == 10 and r85["observable"] == 8, r85)
+                  {k: r2002[k] for k in WITNESS_KINDS} == {"documented-non-support": 1, "suite": 7, "determination": 1,
+                                                           "derivation": 1, "wiseowl-only": 2, "none": 2}
+                  and r2002["rows"] == 14 and r2002["observable"] == 12, r2002)
+            check("arm: an edition whose own text is held is counted on that catalog's rows, by what witnesses each "
+                  "(obligations.py), not on the newest edition's rows banded at it",
+                  {k: r85[k] for k in obligations.WITNESS if r85[k]} == {"suite": 1}
+                  and (r85["rows"], r85["observable"], r85["unmet"]) == (1, 1, 0), r85)
             check("arm: a row not in the edition's band is not counted there (GR-1.1.1-2, SR-1.1.1-2 are 2002 on)",
-                  report["2002"]["rows"] == 13, report["2002"])
+                  report["2002"]["rows"] == 14, report["2002"])
         remove_tree(root / "suites")
         rc_check, _ = generate(root, inputs, [], None)
         check("arm: --check writes nothing", rc_check == 0 and not (root / "suites").exists())
@@ -1724,6 +1998,10 @@ def self_test() -> int:
                                                 _PROGRAM), "a test with no rules belongs in _unassigned/"),
         "folder": ("cases/COMPUTE/folder.cob", _fixed(["id: folder", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                        "source-format: fixed"], _PROGRAM), "a clause folder is named"),
+        "store witness not cited": ("cases/2.2.2-Rule/uncited.cob",
+                                    _fixed(["id: uncited", "rules: [SR-2.2.2-1]", "accept: [2002]",
+                                            "source-format: fixed"], _PROGRAM),
+                                    "the inventory names this test as a witness of SR-2.2.2-2"),
         "free at 85": ("cases/2.2.2-Free/free85.cob",
                        "*>--- conformance-case\n*> id: free85\n*> rules: [RV-2.2.2-1]\n*> accept: [85]\n"
                        "*> source-format: free\n*>---\nSTOP RUN.\n", "free form at 85"),
@@ -1791,6 +2069,14 @@ def self_test() -> int:
         "a baseline of no adapter": (
             "baselines/nobody.json", json.dumps({"compiler": "nobody", "verdicts": {"85": {"ok": "PASS"}}}),
             "a baseline of 'nobody', which has no adapter"),
+        "a measurement of a test no population holds": (
+            "measurements/stub.json",
+            json.dumps({"compiler": "stub", "editions": {"85": {"verdicts": {"nobody": "PASS"}, "failures": {}}}}),
+            "85 nobody: no test of the 85 population has this id"),
+        "a measurement failure with no cause": (
+            "measurements/silent.json",
+            json.dumps({"compiler": "silent", "editions": {"85": {"verdicts": {"nobody": "FAIL"}, "failures": {}}}}),
+            "nobody: a FAIL with no bucket and cause"),
         "build in a suite test": ("cases/1.1.1-Rule/bld-suite.cob",
                                   _fixed(["id: bld-suite", "rules: [GR-1.1.1-1]", "accept: [85]", "files: [CPY1.cpy]",
                                           "build: [CPY1.cpy]", "source-format: fixed"], _PROGRAM),
@@ -1857,6 +2143,50 @@ def self_test() -> int:
             _fixed(["id: srv-nonfile", "rules: [GR-1.1.1-1]", "accept: [2023]", "files: [U1.cbl]",
                     "servers: {SRV: [U1.cbl]}", "source-format: fixed"], _PROGRAM),
             "maps to a declared file"),
+        **{label: (f"wiseowl/cases/1.1.1-Rule/{test_id}.cob",
+                   _fixed([f"id: {test_id}", "rules: [GR-1.1.1-4]", "accept: [2023]", *header, "source-format: fixed"],
+                          program), want)
+           for label, (test_id, header, program, want) in {
+               "stdin names a missing file": ("rf-gone", ["stdin: gone.in"], _PROGRAM, "which is not beside the test"),
+               "stdin holding a CR LF": ("rf-crlf", ["stdin: crlf.in"], _PROGRAM, "holds LF line ends alone"),
+               "stdin that is a path": ("rf-path", ["stdin: sub/x.in"], _PROGRAM, "a file beside the test, not a path"),
+               "stdin that is also a declared file": ("rf-twice-file", ["files: [U1.cbl]", "stdin: U1.cbl"], _PROGRAM,
+                                                     "a file plays one part in the run"),
+               "stdin declared twice": ("rf-twice", ["stdin: fed.in", "stdin: fed.in"], _PROGRAM,
+                                        "the field 'stdin' twice"),
+               "an output file whose expected content is missing": (
+                   "rf-nox", ["output-file: {name: R.DAT, expected: gone.exp}"], _PROGRAM,
+                   "output-file expected names 'gone.exp', which is not beside the test"),
+               "an output file named by a path": (
+                   "rf-opath", ["output-file: {name: ../R.DAT, expected: fed.R.exp}"], _PROGRAM,
+                   "output-file name is a file beside the test, not a path"),
+               "an output file whose expected content ends in .out": (
+                   "rf-dotout", ["output-file: {name: R.DAT, expected: fed.out}"], _PROGRAM, "which names a test's expected"),
+               "an output file with a missing key": (
+                   "rf-key", ["output-file: {name: R.DAT}"], _PROGRAM, "output-file is `{name:"),
+               "an output file with a third key": (
+                   "rf-key3", ["output-file: {name: R.DAT, expected: fed.R.exp, extra: x}"], _PROGRAM,
+                   "output-file is `{name:"),
+               "an output file declared twice": (
+                   "rf-otwice", ["output-file: {name: R.DAT, expected: fed.R.exp}",
+                                 "output-file: {name: R.DAT, expected: fed.R.exp}"], _PROGRAM,
+                   "the field 'output-file' twice"),
+               "an output file that is also the standard input": (
+                   "rf-same", ["stdin: fed.in", "output-file: {name: fed.in, expected: fed.R.exp}"], _PROGRAM,
+                   "`stdin` names it"),
+               "an ACCEPT of the input device, a transfer rule and no declared input": (
+                   "rf-accept", [], _ACCEPTING, "with no `stdin` declared"),
+               "an ACCEPT FROM CONSOLE, a transfer rule and no declared input": (
+                   "rf-console", [], _PROGRAM[:9] + ["           ACCEPT W-A FROM CONSOLE"] + _PROGRAM[9:],
+                   "with no `stdin` declared"),
+               "an ACCEPT FROM a mnemonic-name of the input device, a transfer rule and no declared input": (
+                   "rf-mnemonic", [], _PROGRAM[:2] + ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
+                                                      "       SPECIAL-NAMES.", "           SYSIN IS SIN."] + _PROGRAM[2:9]
+                   + ["           ACCEPT W-A FROM SIN"] + _PROGRAM[9:], "with no `stdin` declared"),
+           }.items()},
+        "stdin on a test no edition accepts": ("wiseowl/cases/1.1.1-Rule/rf-unrun.cob",
+                                               _fixed(["id: rf-unrun", "rules: [GR-1.1.1-4]", "stdin: fed.in",
+                                                       "source-format: fixed"], _PROGRAM), "no edition accepts"),
         "duplicate id": ("wiseowl/cases/1.1.1-Rule/ok.cob",
                          _fixed(["id: ok", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                          "is also"),
@@ -1894,6 +2224,13 @@ def self_test() -> int:
     base["cases/1.1.1-Rule/bld-suite.out"] = "x\n"
     for name in ("bld-undeclared", "bld-twice", "bld-own", "bld-name", "bld-self"):
         base[f"wiseowl/cases/1.1.1-Rule/{name}.out"] = "x\n"
+    for name in ("rf-gone", "rf-crlf", "rf-path", "rf-twice-file", "rf-nox", "rf-opath", "rf-dotout", "rf-key", "rf-key3",
+                 "rf-same", "rf-accept", "rf-console", "rf-mnemonic"):
+        base[f"wiseowl/cases/1.1.1-Rule/{name}.out"] = "x\n"
+    base["wiseowl/cases/1.1.1-Rule/crlf.in"] = "a\r\nb\r\n"
+    base["wiseowl/cases/1.1.1-Rule/fed.in"] = "L1\n"
+    base["wiseowl/cases/1.1.1-Rule/fed.R.exp"] = "A\n"
+    base["wiseowl/cases/1.1.1-Rule/fed.out"] = "x\n"
     base["wiseowl/cases/1.1.1-Rule/U1.cbl"] = "       IDENTIFICATION DIVISION.\n"
     base["wiseowl/cases/1.1.1-Rule/U2.cbl"] = "       IDENTIFICATION DIVISION.\n"
     for name in ("ctl-unflagged", "gone", "ec-copy", "copy-margin", "copy-display"):
@@ -1914,6 +2251,9 @@ def self_test() -> int:
         "no-control", "late-control", "gr-flag", "unmarked", "loud", "ar-flag", "early-flag", "weak-ctl")}
     diagnostics["ghost"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["ok"] = {"refuse-at": ["85"], "expect": "X"}
+    diagnostics["rough"] = {"warn-at": ["2002"], "expect": "X"}
+    diagnostics["copy-margin"] = {"refuse-at": ["2002"], "warn-at": ["2002"], "expect": "X"}
+    diagnostics["copy-display"] = {"warn-at": [], "expect": "X"}
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         _plant(root, base | {path: text for path, text, _ in bad.values()})
@@ -1929,6 +2269,12 @@ def self_test() -> int:
               any("an entry for 'ghost', which is no test" in r for r in refused), refused[:3])
         check("arm: a wiseowl/diagnostics/ refusal where the test must be accepted is refused",
               any("ok: WiseOwl refuses it at 85, where the test must be accepted" in r for r in refused))
+        check("arm: a warning at an edition the test is neither accepted nor flagged at is refused",
+              any("rough: WiseOwl warns at 2002, where the test is neither accepted nor flagged" in r for r in refused))
+        check("arm: an edition both refused and warned at is refused",
+              any("copy-margin: WiseOwl both refuses and warns at 2002" in r for r in refused))
+        check("arm: an entry with an empty list, or neither list, is refused",
+              any("copy-display: an entry is" in r for r in refused))
         check("arm: a problem in implementor-defined.json is refused", any("planted" in r for r in refused))
         check("arm: a refused tree writes nothing", not (root / "suites").exists())
     with tempfile.TemporaryDirectory() as d:
@@ -1986,6 +2332,29 @@ def self_test() -> int:
     check("arm: a reference-modified numeric display item is alphanumeric; a computational one is not; a floating "
           "comment is no operand", issues == [("A", "a data item of class " + cobol.NUMERIC_COMPUTATIONAL_CLASS)],
           issues)
+
+    # §1985:XII.3.4 GR1-GR4 and XII.2.4 GR3-GR5: REPLACE and REPLACING change the text the compiler reads, so the lint
+    # judges the text after them: pseudo-text holding DISPLAY is no DISPLAY statement, and a name the replacement
+    # introduces is the operand (kb/Work PB3178: a REPLACE test's pseudo-text was read as the statement).
+    replace_head = ["       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       01 W PIC X.", "       01 N PIC 9.",
+                    "       PROCEDURE DIVISION."]
+
+    def replaced(*lines: str) -> list[str]:
+        return [i.operand for i in cobol.display_issues(cobol.apply_replace_statements(
+            fixed_tokens(*replace_head, *lines, "           STOP RUN.")))]
+
+    check("arm: a REPLACE statement's pseudo-text is no DISPLAY statement",
+          replaced("       REPLACE ==SHOW, IT== BY ==DISPLAY 12==.", "           MOVE 1 TO N.") == [])
+    check("arm: a REPLACE introduces the statement the lint then judges, until REPLACE OFF",
+          replaced("       REPLACE ==SHOW== BY ==DISPLAY N==.", "           SHOW.", "       REPLACE OFF.",
+                   "           SHOW.") == ["N"])
+    check("arm: the first pair that matches replaces, a lowercase word matches its uppercase, a pair with no match "
+          "leaves the text",
+          replaced("       REPLACE ==NOPE== BY ==DISPLAY N== ==show== BY ==DISPLAY W==.", "           SHOW.") == [])
+    copy_tokens = cobol.expand_copies(fixed_tokens(*replace_head, "           COPY LIB REPLACING ==SHOW== BY ==DISPLAY N==."),
+                                      lambda name: fixed_tokens("           SHOW.") if name == "LIB" else None)
+    check("arm: COPY REPLACING is applied to the library text it copies",
+          [i.operand for i in cobol.display_issues(copy_tokens)] == ["N"])
 
     def refused(data: list[str], displays: list[str], environment: tuple[str, ...] = ()) -> list[str]:
         """The operands the lint refuses in a one-unit program with `data` and one DISPLAY per `displays` item."""

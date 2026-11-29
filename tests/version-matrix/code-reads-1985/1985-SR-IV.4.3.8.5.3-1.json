@@ -1,0 +1,75 @@
+{
+ "rule-id": "1985-SR-IV.4.3.8.5.3-1",
+ "rule-digest": "c4be5f50238b",
+ "read": {
+  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
+  "slice": "1985-m01",
+  "sources": {
+   "reader": "7dca8738df1eef999039af91f9e658b8f88eab2f9cb9b139e01adbdc4f6035f3",
+   "refuter": "0afe07775dfc140e2155ea435ec895ea8284ad18ecc3a53a279bb67c78e15ef2"
+  },
+  "imported": {
+   "reader": "92855f5da6e4c3c7df58f74bcd153ff1a2adc694b63429199c3cb2b71e009a4a",
+   "refuter": "d083672463cd2f6da3e8a5a4f98ec77df34c16ca4fd215924b8f5588a5bd8690"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-IV.4.3.8.5.3-1",
+  "verdict": "CONFORMS",
+  "requirement": "In an identifier (format 2: a data-name qualified by data-names and a cd-, file- or report-name), IN and OF are equivalent.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#qualification; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#dataReference; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#procedureName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference",
+  "edition-consulted": [],
+  "edition-search": "grep for DialectLevel, Edition.Year, EditionContext, CobolVersion, Permissive and ConstructRegistry in NameResolution.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.IndexNames.cs, SymbolTable.Procedures.cs, SymbolTable.ConditionNames.cs, QualifiedNameClasses.cs, OccursKeyResolvePass.cs, OdoResolvePass.cs, StatementValidation.cs, DataBinder.cs#UniqueOrReportAmbiguous; the grammar rules qualification, dataReference, procedureName and reportGroupReference carry no version predicate; each grammar alternative is (OF | IN) with no predicate",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: data-name and condition-name qualification; cd-name, file-name and report-name qualifiers are not exercised",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/qpos.cob",
+    "printed": "exit 0: AAAA BBBB / CCCC DDDD / OK-R1-A OK-R1-B OK-R2-C OK-R2-D / 78 / 123 / CCCC / UNIQ / ZZZZZ / FFF12GGG34",
+    "expected": "every reference made unique by its qualifiers resolves to its own item: full and gapped chains, IN and OF mixed, record-name as data-name-1 and as qualifier, file-name qualifier, condition-names qualified by their conditional variable and its groups, subscripted qualified items, an unqualified unique name"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/cdq.cob",
+    "printed": "exit 0: 00010002",
+    "expected": "DEST-COUNT OF CDA and DEST-COUNT IN OREC2 IN CDB resolve through format 1's cd-name qualifier"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/kpos.cob",
+    "printed": "exit 0: 00 DATA1 / INV2 23 / 00 R03RDATA / RINV4 23",
+    "expected": "qualified RECORD KEY, ALTERNATE RECORD KEY, RELATIVE KEY, FILE STATUS and READ KEY IS resolve; indexed dynamic and relative random; a failed READ gives 23"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/rwq.cob",
+    "printed": "exit 0: 0000000001 0000000001 0000000001 0000000002; with PAGE-COUNTER unqualified: COBOL2729 (SRL2.10)",
+    "expected": "PAGE-COUNTER/LINE-COUNTER OF/IN report-name resolve (format 5, IN and OF equivalent)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IV.4.3.8.5.3 SR1",
+    "check": "OK  §1985:IV.4.3.8.5.3 SR1  the text is in SR1 (quoted: The words IN and OF are equivalent)"
+   }
+  ],
+  "notes": "Same mechanism as SRL2.3: the qualification rule is (OF | IN) and only the word after it is read; probes mixing IN and OF through data-, file- and cd-name qualifiers resolve the same items.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-IV.4.3.8.5.3-1",
+  "refutation": "UPHELD",
+  "classes": "d,e",
+  "evidence": "Identifier qualification through a file-name (recq, ok2), a sort file (sdq), a report-name (rw6) and RENAMES operands (ren1), IN and OF mixed, resolves the same items. cite: OK  §1985:IV.4.3.8.5.3 SR1  the text is in SR1 (The words IN and OF are equivalent).",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -4,7 +4,6 @@ using System.Globalization;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -20,9 +19,15 @@ public static partial class ConditionalCompilationProcessor
     /// <summary>Process one <c>&gt;&gt;DISPLAY</c> line's operand text: parse it (§2023:7.3.12.2), evaluate each operand in
     /// order (§2023:7.3.12.4 GR4), resolve the destinations (GR5, GR6), and — when nothing is wrong and every PARAMETER value
     /// is available (GR3) — transfer ONE line per destination. A violation is reported and nothing is transferred: a
-    /// half-evaluated line is not what the author wrote.</summary>
+    /// half-evaluated line is not what the author wrote.
+    /// <para>⛔ WHERE THE LISTING DESTINATION GOES is decided here, once: with a listing (<paramref name="trace"/> records),
+    /// "data is transferred to the same device as that used for source listings" (GR5 a) — the listing itself, at the
+    /// directive at <paramref name="at"/> (DESIGN-listing.md section 6.10), "irrespective of whether it is suppressed by the
+    /// LISTING directive" (GR2); with none, "the result of the DISPLAY directive is defined by the implementor" (GR2): the line
+    /// is a <see cref="CompileOutputStream.Listing"/> transfer, which the command line writes to standard output (DOC-A.1-53,
+    /// DOC-A.1-54).</para></summary>
     private static void ApplyDisplay(string rest, CompileTimeExpressionEvaluator evaluator, DirectiveDiag diag,
-        CompilationInputs inputs, DiagnosticBag? bag)
+        CompilationInputs inputs, DiagnosticBag? bag, TextStageTrace trace, Common.SourceOrigin at)
     {
         if (rest.Length == 0) return;   // §2023:7.3.12.2 writes at least one operand: that PRESENCE is the central check's (COBOL1911)
         if (ParseDisplayFragment(rest, diag, ">>DISPLAY", compiled: true) is not { } fragment) return;
@@ -33,7 +38,7 @@ public static partial class ConditionalCompilationProcessor
         {
             if (operand.compileTimeOperand() is { } compileTime)
             {
-                diag.FlagArithmetic(compileTime);          // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4 b), as every evaluated operand
+                diag.FlagArithmetic(compileTime);          // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b), as every evaluated operand
                 diag.GateBooleanOperators(compileTime);
                 if (evaluator.EvaluateOperand(compileTime, ">>DISPLAY") is { } value) images.Add(DisplayImage(value));
                 else valid = false;                        // already reported by the shared evaluator
@@ -50,13 +55,15 @@ public static partial class ConditionalCompilationProcessor
 
         // GR1 / GR4: the operands, in the order written, as one line; DOC-A.1-53 joins the images with one space.
         string line = string.Join(' ', images);
-        foreach (var destination in destinations) bag.Transfer(destination, line);
+        foreach (var destination in destinations)
+            if (destination == CompileOutputStream.Listing && trace.Records) trace.Display(at, line);
+            else bag.Transfer(destination, line);
     }
 
     /// <summary>The value of the PARAMETER phrase's compilation-variable-name from the operating environment (§2023:7.3.11.4
     /// GR4, §2023:7.3.12.4 GR3), or null when none is made available: the environment variable named by the name in its
     /// canonical UPPER-CASE spelling (DOC-A.1-49, DOC-A.1-55), which is <see cref="CobolNames.UpperFold"/> — the Annex C
-    /// fold of §2023:8.1.3.2 GR3 b) with the basic letters raised, the ONE upper-case key of a COBOL word — and not the
+    /// fold of §2023:8.1.3.2 GR3b with the basic letters raised, the ONE upper-case key of a COBOL word — and not the
     /// host's <c>ToUpperInvariant</c>. A compilation-variable-name is a COBOL word, so every spelling of one name (§2023:8.3.1;
     /// an extended letter and its own lowercase) reads ONE variable, and two names Annex C keeps apart (the Kelvin sign
     /// and K, kb/Work PB4420) read two. The ONE lookup of the DEFINE and DISPLAY directives, recorded on the compilation's inputs (kb/Work PB985,
@@ -66,7 +73,8 @@ public static partial class ConditionalCompilationProcessor
 
     /// <summary>The streams an UPON phrase names, in the order written, or null (reported) when it breaks its format.
     /// §2023:7.3.12.4 GR6: no UPON phrase is as if UPON LISTING; GR5 a): LISTING is "the same device as that used for source
-    /// listings" — none is produced (DOC-A.1-117), so it is the compiler's standard output; GR5 b): compile-time-device-1
+    /// listings", <see cref="CompileOutputStream.Listing"/> (<see cref="ApplyDisplay"/> sends it into the listing when one is
+    /// produced); GR5 b): compile-time-device-1
     /// is "the device defined by the implementor" — an OUTPUT-capable device-name of the ONE implementor-name table
     /// (<see cref="ImplementorNames"/>, DOC-A.1-54), so the directive and a SPECIAL-NAMES entry cannot disagree about
     /// what a device-name means. §2023:7.3.12.2's braces carry §2023:5.2.6.4 CHOICE INDICATORS: one or more of the device group
@@ -74,7 +82,7 @@ public static partial class ConditionalCompilationProcessor
     /// twice, or two separate runs of devices, is refused.</summary>
     private static List<CompileOutputStream>? DisplayDestinations(CobolParserCore.DisplayUponPhraseContext? upon, DirectiveDiag diag)
     {
-        if (upon is null) return [CompileOutputStream.Standard];
+        if (upon is null) return [CompileOutputStream.Listing];
         var destinations = new List<CompileOutputStream>();
         bool listing = false, devices = false, inDeviceRun = false, valid = true;
         foreach (var wordNode in upon.cobolWord())
@@ -85,13 +93,13 @@ public static partial class ConditionalCompilationProcessor
                 if (listing) { diag.DisplayUpon("LISTING is written twice — the choice indicators of §2023:5.2.6.4 admit each alternative at most once"); valid = false; }
                 listing = true;
                 inDeviceRun = false;
-                destinations.Add(CompileOutputStream.Standard);
+                destinations.Add(CompileOutputStream.Listing);
                 continue;
             }
             if (ImplementorNames.Lookup(word) is not { Kind: SystemNameKind.Device } row || !row.Device.HasFlag(DeviceCapability.Output))
             {
                 diag.DisplayUpon($"'{word}' is not an output device this implementation makes available as compile-time-device-1 "
-                    + $"(ISO §2023:7.3.12.4 GR5 b); the device-names are {ImplementorNames.DescribeDevices()}, and LISTING names the listing");
+                    + $"(ISO §2023:7.3.12.4 GR5b); the device-names are {ImplementorNames.DescribeDevices()}, and LISTING names the listing");
                 valid = false;
                 continue;
             }

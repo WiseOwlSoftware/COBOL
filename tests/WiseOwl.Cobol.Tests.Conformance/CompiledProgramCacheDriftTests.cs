@@ -3,7 +3,9 @@
 using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.CodeGen;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -39,7 +41,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
 
     private CompilerDriver.Options Options(string src, string runDir = "run", int edition = 2023,
         IReadOnlyList<string>? copyPaths = null) =>
-        new(src, Path.Combine(_dir, runDir, "prog.dll"), DialectLevel: edition, CopyPaths: copyPaths);
+        new(src, EditionInfo.Of(edition), Path.Combine(_dir, runDir, "prog.dll"), CopyPaths: copyPaths);
 
     private (CompilerDriver.Result Result, bool Hit) Through(CompilerDriver.Options o) =>
         CompiledProgramCache.CompileThrough(o, Store);
@@ -252,7 +254,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
     }
 
     /// <summary>A hit replays the compilation's OWN output — the lines its DISPLAY directives transferred (ISO
-    /// §2023:7.3.12.4 1): "The DISPLAY directive causes the contents of each operand to be transferred to the source
+    /// §2023:7.3.12.4 GR1: "The DISPLAY directive causes the contents of each operand to be transferred to the source
     /// listing or compile-time-device-1") — exactly as the cold compile produced them. Before the entry carried them,
     /// a hit returned none, and a test reading them would have passed cold and failed warm.</summary>
     [Fact]
@@ -283,16 +285,23 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         foreach (var property in CompiledProgramCache.OptionProperties)
         {
             object? current = property.GetValue(baseline);
-            object? flipped = property.Name switch
+            // An edition is two keyed parts, the year and the strict/permissive axis: each is flipped on its own, so
+            // dropping either from the key's rendering fails here.
+            object?[] flips = property.Name switch
             {
-                nameof(CompilerDriver.Options.SourcePath) => twin,
-                nameof(CompilerDriver.Options.OutputPath) => Path.Combine(_dir, "run", "other.dll"),
-                _ => Flip(property.PropertyType, current),
+                nameof(CompilerDriver.Options.SourcePath) => [twin],
+                nameof(CompilerDriver.Options.OutputPath) => [Path.Combine(_dir, "run", "other.dll")],
+                _ when current is EditionInfo edition =>
+                    [EditionInfo.Of(edition.Year == 2002 ? 2014 : 2002, edition.Permissive), edition with { Permissive = !edition.Permissive }],
+                _ => [Flip(property.PropertyType, current)],
             };
-            if (flipped is null && current is null) { unflipped.Add($"{property.Name} ({property.PropertyType})"); continue; }
-            var options = With(baseline, property, flipped);
-            Assert.True(CompiledProgramCache.PrimaryKey(options) != baseKey,
-                $"flipping Options.{property.Name} ({current ?? "null"} → {flipped ?? "null"}) did not change the key");
+            foreach (object? flipped in flips)
+            {
+                if (flipped is null && current is null) { unflipped.Add($"{property.Name} ({property.PropertyType})"); continue; }
+                var options = With(baseline, property, flipped);
+                Assert.True(CompiledProgramCache.PrimaryKey(options) != baseKey,
+                    $"flipping Options.{property.Name} ({current ?? "null"} → {flipped ?? "null"}) did not change the key");
+            }
         }
         Assert.True(unflipped.Count == 0, "no flip is derivable for: " + string.Join(", ", unflipped));
 
@@ -311,6 +320,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
             return Enum.GetValues(t).Cast<object>().First(v => !Equals(v, value));
         if (typeof(IEnumerable<string>).IsAssignableFrom(t))
             return value is null ? new List<string> { "pb985-lib" } : null;
+        if (t == typeof(WiseOwl.Cobol.Listing.ListingRequest)) return value is null ? new WiseOwl.Cobol.Listing.ListingRequest() : null;
         return null;   // no flip for this type: reported by the caller
     }
 
@@ -494,7 +504,7 @@ public sealed class CompiledProgramCacheDriftTests : IDisposable
         {
             // The ANTLR tool's generated recognizers expose display-name tables (channelNames, modeNames) as
             // public static arrays; they are build output the compiler never assigns, not a settable input.
-            foreach (var type in asm.GetExportedTypes().Where(t => t.Namespace != "WiseOwl.Cobol.Frontend.Generated"))
+            foreach (var type in asm.GetExportedTypes().Where(t => t.Namespace != "WiseOwl.Cobol.Frontend.Parsing"))
             {
                 const BindingFlags flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly;
                 offenders.AddRange(type.GetFields(flags).Where(f => !f.IsInitOnly && !f.IsLiteral)

@@ -1,17 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Collation;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>The CLASS and SYMBOLIC CHARACTERS clauses (ISO §2023:12.3.7.2; §2023:12.3.7.3 SR16, SR17; §2023:12.3.7.4 GR11, GR12).
 /// A partial of <see cref="SpecialNamesBinder"/>.</summary>
@@ -21,7 +22,7 @@ public sealed partial class SpecialNamesBinder
     /// twin of <c>ConstantOf</c> (one shape for "a word that stands for a literal"). A resolution: the word is
     /// recorded as used as a symbolic-character (§2023:8.3.2.2; kb/Work PB3153).</summary>
     internal (string Value, bool National)? SymbolicOf(Core.DataReferenceContext dref) =>
-        dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w ? SymbolicOf(dref, w.GetText()) : null;
+        dref.dataReferenceSuffix().Length == 0 && dref.cobolWord() is { } w ? SymbolicOf(w) : null;
 
     /// <summary>Does a BARE data reference spell a symbolic character visible here? The predicate twin of
     /// <see cref="SymbolicOf(Core.DataReferenceContext)"/>, recording no use.</summary>
@@ -30,23 +31,26 @@ public sealed partial class SpecialNamesBinder
 
     /// <summary>Does the bare word <paramref name="word"/> name a symbolic character visible here (one
     /// <see cref="HidesSymbolic"/> does not hide)? The predicate twin of
-    /// <see cref="SymbolicOf(Antlr4.Runtime.RuleContext, string)"/>, recording no use.</summary>
-    internal bool NamesSymbolic(string word) => Cfg.SymbolicCharacters.Declares(word) && !HidesSymbolic(word);
+    /// <see cref="SymbolicOf(Antlr4.Runtime.ParserRuleContext)"/>, recording no use.</summary>
+    internal bool NamesSymbolic(string word) =>
+        _host.Symbols.DeclaresConfigurationName(NameClass.SymbolicCharacter, word) && !HidesSymbolic(word);
 
-    /// <summary>The symbolic character the word <paramref name="word"/> written at <paramref name="site"/> names, or
-    /// null (the FigurativeOperand ALL-form lookup, a concatenation operand). A resolution, recorded as a use
-    /// (§2023:8.3.2.2; kb/Work PB3153) — only when the symbolic-character is visible: one a nearer declaration of the
-    /// spelling hides (<see cref="HidesSymbolic"/>) is not what the word references, so it is neither resolved nor
-    /// recorded.</summary>
-    internal (string Value, bool National)? SymbolicOf(Antlr4.Runtime.RuleContext site, string word) =>
-        !HidesSymbolic(word) && Cfg.SymbolicCharacters.TryUse(site, word, out var def) ? def : null;
+    /// <summary>The symbolic character the written word <paramref name="word"/> names, or null (the FigurativeOperand ALL-form
+    /// lookup, a concatenation operand). A resolution through <see cref="SymbolTable.Identify(Antlr4.Runtime.ParserRuleContext,
+    /// NameClass, bool, NameReach, ProcedureSite?)"/>, recorded as a use (§2023:8.3.2.2; kb/Work PB3153) — only when the
+    /// symbolic-character is visible: one a nearer declaration of the spelling hides (<see cref="HidesSymbolic"/>) is not what
+    /// the word references, so it is neither resolved nor recorded.</summary>
+    internal (string Value, bool National)? SymbolicOf(Antlr4.Runtime.ParserRuleContext word) =>
+        !HidesSymbolic(word.GetText())
+        && _host.Symbols.Identify(word, NameClass.SymbolicCharacter, report: true)?.Symbol is SymbolicCharacterName s
+            ? (s.Value, s.National) : null;
 
     /// <summary>Whether a nearer declaration of <paramref name="word"/> hides the symbolic-character of that spelling
-    /// (§2023:8.4.6.1, §2023:8.4.6.2.1 3); kb/Work PB3154 review R1-1): an inherited one a nearer source element's data-,
+    /// (§2023:8.4.6.1, §2023:8.4.6.2.1 GR3; kb/Work PB3154 review R1-1): an inherited one a nearer source element's data-,
     /// condition- or index-name hides (<see cref="InheritStep.DropShadowed"/>), or any one the method being bound
     /// declares a name of (<see cref="OoDataBinder.ActiveMethodDeclares"/>). Asked by every symbolic lookup, the resolving and the
     /// predicate alike, so they cannot disagree.</summary>
-    private bool HidesSymbolic(string word) => _host.State.Inherited.HidesSymbolic(word) || _host.Oo.ActiveMethodDeclares(word);
+    private bool HidesSymbolic(string word) => _host.Symbols.HidesSymbolic(word) || _host.Oo.ActiveMethodDeclares(word);
 
     /// <summary>One <c>CLASS class-name-1 [FOR {ALPHANUMERIC | NATIONAL}] IS {literal-5 [THROUGH literal-6]}…
     /// [IN alphabet-name-4]</c> clause (ISO §2023:12.3.7.2): expand each value item to its member characters — a
@@ -77,7 +81,7 @@ public sealed partial class SpecialNamesBinder
         if (cd.cobolWord().Length > 1)
         {
             string inName = cd.cobolWord(1).GetText();
-            inSet = CodedCharacterSetOf(cd.cobolWord(1), inName, $"CLASS {name} IN {inName}",
+            inSet = CodedCharacterSetOf(cd.cobolWord(1), $"CLASS {name} IN {inName}",
                 "ISO §2023:12.3.7.3 SR17 d — alphabet-name-4 shall not reference an alphabet specified with the LOCALE phrase");
             if (inSet is null) return;
             // SR17 b1/c1 — "When the IN phrase is specified, alphabet-name-4 shall reference an alphabet that defines
@@ -123,9 +127,9 @@ public sealed partial class SpecialNamesBinder
             if (distinct > inSet.OrdinalCount)
                 Edition.Error(DiagnosticCatalog.ClassClauseViolation, $"{rules.What} IN {cd.cobolWord(1).GetText()}: "
                     + $"{distinct} characters are specified — more than the {inSet.OrdinalCount} characters of the "
-                    + $"character set referenced by alphabet-name-4 ({inSet.Phrase}) (ISO §2023:12.3.7.3 {rules.Rule('5')})");
+                    + $"character set referenced by alphabet-name-4 ({inSet.Phrase}) ({rules.CiteRule(Edition.Edition, '5')})");
         }
-        Cfg.UserClasses.TryAdd(name, new UserClassDef(set, national));
+        _host.Symbols.Declare(cd.cobolWord(0).Start, new UserClassDef(set, national));
     }
 
     /// <summary>⛔ THE ONE READING OF A SPECIAL-NAMES FOR PHRASE, for all three clauses that print it (ALPHABET,
@@ -153,7 +157,7 @@ public sealed partial class SpecialNamesBinder
         CodedCharacterSet? inSet = null;
         if (sc.cobolWord() is { } inWord && inWord is not null)
         {
-            inSet = CodedCharacterSetOf(inWord, inWord.GetText(), $"SYMBOLIC CHARACTERS IN {inWord.GetText()}",
+            inSet = CodedCharacterSetOf(inWord, $"SYMBOLIC CHARACTERS IN {inWord.GetText()}",
                 "ISO §2023:12.3.7.3 SR16 g — alphabet-name-3 shall not reference an alphabet specified with the LOCALE phrase");
             if (inSet is null) return;
             if (inSet.National != national)
@@ -172,18 +176,20 @@ public sealed partial class SpecialNamesBinder
                 Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, "SYMBOLIC CHARACTERS: the clause repeats the "
                     + "group {symbolic-character-1}... [IS|ARE] {integer-1}..., so each repetition names at least one "
                     + "symbolic-character-1 and then at least one integer-1: the clause must open with a "
-                    + "symbolic-character-1 and close with an integer-1 (ISO §2023:12.3.7.2 general format)");
+                    + "symbolic-character-1 and close with an integer-1 ("
+                    + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR9", "§2023:12.3.7.2 general format") + ")");
             else
                 Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"SYMBOLIC CHARACTERS: {names.Count} "
                     + $"symbolic-character name(s) against {ords.Count} integer(s) — there shall be a one-to-one "
                     + "correspondence between the occurrences of symbolic-character-1 and of integer-1 in the clause, "
-                    + "paired by position (ISO §2023:12.3.7.3 SR16 b/c)");
+                    + "paired by position ("
+                    + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR8/SR9", "§2023:12.3.7.3 SR16 b/c") + ")");
             // RECOVERY, so the one refusal does not cascade into a false "'SC1' is not defined" at each use: the names
             // the clause wrote are declared with a placeholder value (never observed: the clause failed).
             foreach (var name in names)
             {
                 _host.DeclareUserWord(name.GetText(), UserWordKind.SymbolicCharacter);
-                Cfg.SymbolicCharacters.TryAdd(name.GetText(), ("\0", national));
+                _host.Symbols.DeclareSymbolicCharacter(name.Start, "\0", national);
             }
             return;
         }
@@ -191,7 +197,7 @@ public sealed partial class SpecialNamesBinder
         {
             string symName = names[i].GetText();
             _host.DeclareUserWord(symName, UserWordKind.SymbolicCharacter);   // §2023:8.3.2.2 (kb/Work PB1083)
-            // integer-1 is an INTEGERLIT — unsigned digits by the grammar (§2023:5.5 1)) — or an integer constant-name
+            // integer-1 is an INTEGERLIT — unsigned digits by the grammar (§2023:5.5 SR1) — or an integer constant-name
             // (§2023:13.10.3 SR2, read by the same reader: kb/Work PB1948) — so only its magnitude can be wrong. ⛔ It used to be read with `int.TryParse` and a failure `continue`d: an ordinal too long
             // for an int bound NOTHING and drew NO diagnostic, and the name then surfaced as "not defined" at
             // its first use (kb/Work PB1557's sibling). It is an integer-n, so it is read by THE ONE integer-n
@@ -211,19 +217,20 @@ public sealed partial class SpecialNamesBinder
                     Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"SYMBOLIC CHARACTERS {symName} IS "
                         + $"{ordText}: the ordinal position does not exist in the "
                         + $"{(inSet is not null ? $"character set referenced by the IN alphabet ({inSet.Phrase}, {inSet.OrdinalCount} characters)" : $"native character set ({CollatingTable.Repertoire} characters)")}"
-                        + $" — ISO §2023:12.3.7.3 SR16 {(national ? "f" : "e")}{(inSet is not null ? "1" : "2")}");
+                        + " — " + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR10", $"§2023:12.3.7.3 SR16 {(national ? "f" : "e")}{(inSet is not null ? "1" : "2")}"));
                 // RECOVERY, so one bad ordinal does not cascade: the name is DECLARED (DeclareUserWord above), and a
                 // statement that uses it must find it defined rather than draw a second, false diagnostic ("'BIG' is
                 // not defined") for a name the program did write. The placeholder value is never observed — the
                 // clause already failed, so the compilation produces no program (the posture LiteralPhraseOperand's
                 // class-rule recovery takes for an operand of the wrong class). kb/Work PB1091.
-                Cfg.SymbolicCharacters.TryAdd(symName, ("\0", national));
+                _host.Symbols.DeclareSymbolicCharacter(names[i].Start, "\0", national);
                 continue;
             }
-            if (!Cfg.SymbolicCharacters.TryAdd(symName, (value, national)))
+            if (!_host.Symbols.DeclareSymbolicCharacter(names[i].Start, value, national))
                 Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"SYMBOLIC CHARACTERS: '{symName}' is "
                     + "already defined — a given symbolic-character-1 may be specified only once within the SYMBOLIC "
-                    + "CHARACTER clauses of this SPECIAL-NAMES paragraph (ISO §2023:12.3.7.3 SR16 a)");
+                    + "CHARACTER clauses of this SPECIAL-NAMES paragraph ("
+                    + Edition.Edition.CiteRule("§1985:VI.4.5.3 SR7", "§2023:12.3.7.3 SR16 a") + ")");
         }
     }
 
@@ -239,7 +246,7 @@ public sealed partial class SpecialNamesBinder
     /// literal, so a constant-name ordinal after a literal one opens a NEW entry). The entry is therefore NOT a unit of
     /// the rule: this walk reads the entries' tokens as one stream in SOURCE ORDER whatever the parse called them and
     /// decides each WORD by the one fact only the binder has — whether the compilation unit defines it as a constant
-    /// (<see cref="ConstantEntryBinder.FindConstant"/>): a literal is an ordinal; a word that names a constant is an ordinal; the first word
+    /// (<c>SymbolTable.Identify</c>): a literal is an ordinal; a word that names a constant is an ordinal; the first word
     /// after IS/ARE is an ordinal whatever it names (so an undefined one is reported by the reader as "not a defined
     /// constant-name"); any other word is a symbolic-character-1. An ordinal whose value is null was refused by the
     /// reader and is already reported.</para></summary>
@@ -271,7 +278,7 @@ public sealed partial class SpecialNamesBinder
                     Core.IntegerOperandContext io when io.integerLiteral() is null => io.cobolWord(),
                     _ => null,
                 };
-                if (word is not null && !afterIs && _host.Constants.FindConstant(word.GetText()) is null && !_host.Constants.IsFailedConstant(word.GetText()))
+                if (word is not null && !afterIs && _host.Symbols.Identify(word, NameClass.Constant, report: false) is null && !_host.Symbols.IsFailedConstant(word))
                 {
                     names.Add(word);
                     firstIsName ??= true;
@@ -284,10 +291,10 @@ public sealed partial class SpecialNamesBinder
                 ordinals.Add(child switch
                 {
                     Core.IntegerLiteralContext il => (il.GetText(),
-                        (int?)WiseOwl.Cobol.Validation.IntegerOperandRules.HostValue(il)),
+                        (int?)WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(il)),
                     Core.IntegerOperandContext io => (io.GetText(), _host.Constants.IntegerOperandValue(io, where)),
-                    _ => (word!.GetText(), _host.Constants.ConstantIntegerText(word, word.GetText(), where) is { } digits
-                        ? WiseOwl.Cobol.Validation.IntegerOperandRules.HostValue(digits) : null),
+                    _ => (word!.GetText(), _host.Constants.ConstantIntegerText(word, word, where) is { } digits
+                        ? WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(digits) : null),
                 });
             }
         }

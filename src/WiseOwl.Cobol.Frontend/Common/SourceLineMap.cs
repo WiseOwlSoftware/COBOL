@@ -133,7 +133,18 @@ public sealed class SourceLineMap
     private readonly LineOrigin[] _origins;
 
     /// <param name="origins">One origin per resultant line piece (<c>text.Split('\n')</c> order), index 0 = line 1.</param>
-    public SourceLineMap(LineOrigin[] origins) => _origins = origins;
+    public SourceLineMap(LineOrigin[] origins)
+    {
+        _origins = origins;
+        Frame = Interlocked.Increment(ref s_frames);
+    }
+
+    /// <summary>This map's identity as a numbering of resultant lines, never 0: each map numbers the lines of one text, and a
+    /// location it produces (<see cref="Locate(int, int, string)"/>) names it (<see cref="SourceLocation.Frame"/>), so a reader
+    /// of a location's resultant line knows which text's line it is (DESIGN-listing.md section 6.3).</summary>
+    public int Frame { get; }
+
+    private static int s_frames;
 
     /// <summary>The identity map: resultant line n of <paramref name="file"/> is source line n, column for column.</summary>
     public static SourceLineMap Identity(string file, int lineCount)
@@ -142,6 +153,9 @@ public sealed class SourceLineMap
         for (int i = 0; i < o.Length; i++) o[i] = new LineOrigin(new SourceOrigin(file, i + 1));
         return new SourceLineMap(o);
     }
+
+    /// <summary>How many resultant lines the map holds (line 1 through this).</summary>
+    public int Count => _origins.Length;
 
     /// <summary>The file and physical line of RESULTANT line <paramref name="line"/> (1-based, the ANTLR token line), or
     /// null when the line is outside the mapped text (a synthetic position).</summary>
@@ -170,10 +184,19 @@ public sealed class SourceLineMap
     /// <summary>THE diagnostic location of RESULTANT line <paramref name="line"/> (1-based) at 0-based resultant
     /// <paramref name="column"/>: the physical file, line and column it came from (kb/Work PB1801), or
     /// <paramref name="fallbackFile"/> at that same line and column when the line is outside the map.</summary>
+    /// <remarks>A location inside the map keeps the resultant line it was located from and this map's <see cref="Frame"/>
+    /// (<see cref="SourceLocation.ResultantLine"/>), so every diagnostic located here carries them with no reporter asking.</remarks>
     public SourceLocation Locate(int line, int column, string fallbackFile) =>
         line >= 1 && line <= _origins.Length
-            ? _origins[line - 1].Locate(column)
+            ? _origins[line - 1].Locate(column).LocatedFrom(line, Frame)
             : new SourceOrigin(fallbackFile, line).ToLocation(column);
+
+    /// <summary>The stretches of RESULTANT line <paramref name="line"/> (1-based), in resultant-column order, each with its physical
+    /// origin (<see cref="LineOrigin.Spans"/>); empty when the line is outside the map. What maps a stretch of resultant text that
+    /// crosses origins (a token continued onto another physical line) to each physical line it came from (DESIGN-listing.md
+    /// section 7.2).</summary>
+    public ReadOnlySpan<OriginSpan> SpansAt(int line) =>
+        line >= 1 && line <= _origins.Length ? _origins[line - 1].Spans : [];
 
     /// <summary>The stretch that holds 0-based resultant <paramref name="column"/> of RESULTANT line <paramref name="line"/>
     /// (1-based), rebased to start there (<see cref="LineOrigin.PointAt"/>) — its origin AND the place it was laid out at
@@ -291,7 +314,7 @@ public sealed class OriginWriter
 
     /// <summary>Append <paramref name="s"/>, text this stage writes itself: every piece of it originates at
     /// <paramref name="at"/> (<see cref="MappedText.PointAt"/>, one stretch), its characters a CHARACTER POSITION further
-    /// each (<see cref="CharacterPositions"/>, §2023:6.1 1) c): a supplementary-plane character is two resultant units and one
+    /// each (<see cref="CharacterPositions"/>, §2023:6.1 GR1c): a supplementary-plane character is two resultant units and one
     /// position, so the span splits at its second unit exactly as the reference-format stage's <c>TextSite.Spans</c> does
     /// for text it reads (kb/Work PB3031) — a column the parser reports inside the written text names the position the
     /// programmer counts, whatever the characters.</summary>

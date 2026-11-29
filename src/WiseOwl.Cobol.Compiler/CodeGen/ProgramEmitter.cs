@@ -1,15 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>
 /// The RUN-UNIT emission orchestrator (P7 Step 9n — the inter-program half formerly on the
@@ -36,9 +39,9 @@ internal sealed class ProgramEmitter
     private readonly CallUnitState _callState = new();
     private OoEmitter _oo = null!;
 
-    /// <summary>The WHEN-COMPILED stamp for THIS compilation (§2023:15.99.3 r2 — "the date and time of compilation
+    /// <summary>The WHEN-COMPILED stamp for THIS compilation (§2023:15.99.3 RV2 — "the date and time of compilation
     /// of the compilation unit that contains this function"), captured once per <c>EmitBound</c> through the
-    /// injectable <see cref="Binding.Procedure.IntrinsicBinder.CompileClock"/> seam (deep-dive D6) and shared
+    /// injectable <see cref="Binding.Procedure.Verbs.IntrinsicBinder.CompileClock"/> seam (deep-dive D6) and shared
     /// by every unit of the run unit — contained source units bake the CONTAINING compilation's stamp (r2's
     /// second sentence). Per-compilation, NOT per-process (kb/Work PB120): a long-lived compiler process gives
     /// each successive compilation its OWN capture.</summary>
@@ -51,7 +54,7 @@ internal sealed class ProgramEmitter
     {
         var recorder = inputs ?? new WiseOwl.Cobol.Frontend.CompilationInputs();
         _whenCompiledStamp = new Lazy<string>(
-            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(Binding.Procedure.IntrinsicBinder.CompileClock)),
+            () => RuntimeApi.DateFormat21(recorder.ReadCompilationTime(Binding.Procedure.Verbs.IntrinsicBinder.CompileClock)),
             LazyThreadSafetyMode.None);
     }
 
@@ -61,10 +64,12 @@ internal sealed class ProgramEmitter
 
     /// <summary>Begin one emitted unit: re-create the per-unit context/renderer quadruple and every
     /// collaborator emitter over the fresh writer/data/resolver (the <see cref="UnitEmitters"/> ctor wires
-    /// the cycles).</summary>
-    internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places)
+    /// the cycles). <paramref name="container"/> is the unit's containing program, null for an outermost program, a class or an
+    /// interface: a contained program renders its containers' GLOBAL condition-names, whose THROUGH range carriers are the
+    /// containers' (<see cref="RangeCollationFields"/>).</summary>
+    internal void BeginUnit(CodeWriter w, DataBindResult data, PlaceTable places, BoundUnit? container)
         => Current = new UnitEmitters(w, data, places, _names, _atoms, _dispatchState, _ecState, _callState, _oo,
-            _whenCompiledStamp);
+            _whenCompiledStamp, RangeCollationFields.Of(data, container));
 
     /// <summary>The EMIT half (rearch PHASE-03 Step 14a / PHASE-06 Step 2): render the run unit's C# from an
     /// already-bound immutable <see cref="BoundCompilation"/> — reached ONLY after the driver confirmed the edition
@@ -75,7 +80,7 @@ internal sealed class ProgramEmitter
     /// <param name="assemblySimpleName">The emitted assembly's simple name: every emitted type lives in its
     /// one-segment namespace <c>Cobol.&lt;S&gt;</c> (<see cref="CsNames.ModuleNamespaceOf"/>; DESIGN-external-repository
     /// §2023:4.5).</param>
-    internal string Emit(BoundCompilation comp, string assemblySimpleName)
+    internal string Emit(BoundCompilation comp, string assemblySimpleName, string? documentRoot = null)
     {
         _ecState.Active = comp.EcActive;
         _oo = new OoEmitter(_dispatchState, _ecState, _callState, this, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
@@ -90,6 +95,9 @@ internal sealed class ProgramEmitter
         w.Line("// </auto-generated>");
         w.Line("#nullable enable");
         w.Line("#pragma warning disable CS0164   // unreferenced label — SEARCH/NEXT-SENTENCE emit per-boundary labels; not every one is jumped to");
+        // DESIGN-listing.md section 6.9: every line but a statement's first line of code is hidden from a debugger and from the PDB, so
+        // the program's sequence points are its COBOL statements' (StatementEmitter.EmitStatement maps each).
+        w.HideUnmappedLines(documentRoot);
         // The module's namespace and its record (DESIGN-external-repository §4.5, §6.2; kb/Work PB2097). Every emitted
         // type lives in Cobol.<S>, and every name outside it is global::-rooted: the using directives sit INSIDE the
         // namespace and name their namespaces from global::, so a simple name such as CobolNum finds the runtime's type
@@ -157,7 +165,8 @@ internal sealed class ProgramEmitter
         // is the compilation's one (kb/Work PB803): a group of prototypes alone — the library that publishes them to the
         // external repository (DESIGN-external-repository §7.2) — emits no program class, so no unit emitter is current here.
         new HostEntryEmitter(comp.SignEncoding, _atoms,
-            data => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp))).Emit(comp.EntryUnits,
+            data => new DataEmitter(new EmitContext(w, data, _names, _atoms, _whenCompiledStamp, RangeCollationFields.Of(data, null))),
+            comp.Edition).Emit(comp.EntryUnits,
             units.Where(u => u.Parent is null).Select(u => u.ClassName)
                 .Concat(classes.SelectMany(c => c.Symbol.FactoryOrInstanceClrNames))
                 .Concat(comp.Interfaces.Select(i => i.ClrName))
@@ -173,7 +182,7 @@ internal sealed class ProgramEmitter
     /// <summary>⛔ THE ONE PLACE A CHARACTER-CARRIED LINKAGE FORMAL'S LENGTH REGIME IS DECIDED — and the
     /// standard describes THREE of them, where this dispatch used to have two (kb/Work PB165).
     /// <list type="bullet">
-    ///   <item><b>ANY LENGTH</b> (ISO §2023:13.18.2 GR1) — the formal's length IS the argument's, fixed for the
+    ///   <item><b>ANY LENGTH</b> (ISO §2023:13.18.2.4 GR1) — the formal's length IS the argument's, fixed for the
     ///     activation: the full-string view, width sentinel −1.</item>
     ///   <item><b>DYNAMIC LENGTH</b> (ISO §2023:13.18.19.4 GR1/GR2) — the length VARIES during execution, minimum
     ///     zero, maximum the LIMIT phrase: the full-string view whose store carries §2023:8.5.1.10.4's replace-and-
@@ -253,27 +262,6 @@ internal sealed class ProgramEmitter
             _ => FormalTextCarrier(f, textWidth, seeds),
         };
 
-    /// <summary>⛔ THE ONE PLACE A LINKAGE FORMAL'S CROSSING FORM IS DECIDED (kb/Work PB663) — the ACTIVATED
-    /// half of <see cref="CallEmitter.CrossingOf(Place)"/>, which is the ACTIVATING half. Before this there was
-    /// a <c>bool isNum</c> here and a three-predicate chain there: two formulations of one rule, and this one
-    /// had only TWO arms where the model has four, so every formal of class pointer or object-reference fell
-    /// into the CHARACTER arm and was declared as a space-filled <c>ManagedPointer&lt;string&gt;</c> — not a
-    /// wrong value but uncompilable C# (Roslyn CS1503 on the formal's first reference, on conforming source).
-    /// <para>A CARRIER-RESIDENT formal has no <see cref="Place"/> to classify — its storage IS the carrier's
-    /// <c>Value</c> — so it is classified from its own <c>DataItem</c>, by the same three tests in the same
-    /// order: the managed-slot population (<c>SlotWindow.CarriedBySlot</c>), then a native fixed-point leaf,
-    /// then the character image. It can never be VarGroup: residency demands a childless elementary item.</para>
-    /// <para>A non-resident formal whose item resolves to NO place keeps the character arm, whose copy-in
-    /// stages the existing loud — an unresolvable formal must not acquire a silently-typed cell.</para></summary>
-    internal static CallCrossing FormalCrossing(LinkageFormal f, Place? place) =>
-        f.CarrierResident
-            ? SlotWindow.CarriedBySlot(f.Item) ? CallCrossing.Managed
-            : f.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false } && !f.Item.StoreAsImage
-                ? CallCrossing.Native
-                : CallCrossing.Text
-        : place is null ? CallCrossing.Text
-        : CallEmitter.CrossingOf(place);
-
     /// <summary>The <c>T</c> of the formal's <c>ManagedPointer&lt;T&gt;</c> field, one per crossing form.
     /// Native AND Managed carry the formal's OWN cell type (kb/Work R12 + PB663): a wide or unsigned numeric
     /// formal used to get a <c>ManagedPointer&lt;long&gt;</c> cell its carrier-typed reads could not compile
@@ -296,7 +284,7 @@ internal sealed class ProgramEmitter
     private void EmitProgramClass(BoundUnit unit, CodeWriter w)
     {
         var data = unit.Data;
-        BeginUnit(w, data, unit.Places);
+        BeginUnit(w, data, unit.Places, unit.Parent);
         var places = Current.Places;
         _callState.SelfPath = unit.RegistryKey;
         _callState.ReturningPlace = data.Linkage.Returning is { } ret ? places.Of(ret) : null;
@@ -322,8 +310,13 @@ internal sealed class ProgramEmitter
         var formals = data.Linkage.Formals
             .Select(f =>
             {
+                // A CARRIER-RESIDENT formal has no Place (its storage IS the carrier's Value), so it is classified from its
+                // own DataItem; a non-resident formal whose item resolves to NO place keeps the character arm, whose copy-in
+                // stages the existing loud — an unresolvable formal must not acquire a silently-typed cell (kb/Work PB663).
                 Place? place = f.CarrierResident ? null : places.Of(f.Item);
-                var crossing = FormalCrossing(f, place);
+                var crossing = f.CarrierResident ? ActivationCrossing.Of(f.Item)
+                    : place is null ? CallCrossing.Text
+                    : ActivationCrossing.Of(place);
                 return (Formal: f, Place: place, Crossing: crossing, Carrier: FormalCarrierType(f, crossing));
             })
             .ToList();
@@ -376,7 +369,7 @@ internal sealed class ProgramEmitter
                     CallBridgeKind.ArgumentArea => $"{nameof(CellPointer)}?",
                     // The carrier's cell type is the formal's own crossing form — the ONE dispatch the container
                     // declares it with (a resident formal has no Place, so it classifies from its DataItem).
-                    CallBridgeKind.Carrier => $"ManagedPointer<{FormalCarrierType(b.Formal!, FormalCrossing(b.Formal!, null))}>",
+                    CallBridgeKind.Carrier => $"ManagedPointer<{FormalCarrierType(b.Formal!, ActivationCrossing.Of(b.Formal!.Item))}>",
                     _ => b.Item!.Occurs is not null ? b.Item.ElementType + "[]" : b.Item.ElementType,
                 };
                 w.Line($"private ref {type} {b.MemberClrName} => ref {target};   // GLOBAL item of a containing program (ISO §2023:13.18.27.4 GR2 — container storage, contained visibility)");
@@ -416,7 +409,7 @@ internal sealed class ProgramEmitter
                 // (DataEmitter.UnboundFormalCarrier — the carrier's shape of the one unbound value an AREA formal's
                 // record-shaped cell takes too, DataEmitter.UnboundFormalRecord; kb/Work PB2671): spaces for a character item, the zero ENCODING for an image-stored numeric of any usage — a
                 // space image read as binary or packed data is a nonzero, invalid value — and EMPTY for a
-                // dynamic-length item (§2023:14.6.2.3.2 GR7: "The length of each dynamic-length elementary item that is
+                // dynamic-length item (§2023:14.6.2.3.2 GRL2.7: "The length of each dynamic-length elementary item that is
                 // specified without a VALUE clause is set to zero"). A variable-length carrier seeds EMPTY — a
                 // space image of its collapsed width would be a wrong-shaped value, not a benign one (kb/Work PB204).
                 string init = crossing switch
@@ -480,18 +473,17 @@ internal sealed class ProgramEmitter
                 }
             Current.Transactions.EmitMembers(w);
             Current.Communication.EmitMembers(w);
-            using (w.Block("public void CloseFiles()"))   // CANCEL §2023:14.9.5 GR9 / run-unit close §2023:14.6.11
+            // The implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9; §1985:X.5.3.4 GR10), which an INITIAL program's return
+            // also executes (§2023:14.9.18.4 GR2; §1985:X.5.4.4 GR3). It is THE ONE CLOSE an explicit CLOSE is, reached
+            // through SequentialIoEmitter.EmitImplicitClose, so it stores the I-O status as every CLOSE does (kb/Work PB5847).
+            using (w.Block("public void CloseFiles()"))
                 foreach (var file in data.Files.Declared)
-                    // CANCEL closes INTERNAL connectors only (§2023:14.9.5 GR9); an EXTERNAL connector persists
+                    // CANCEL closes INTERNAL connectors only (§2023:14.9.5.4 GR9); an EXTERNAL connector persists
                     // (GR8 / §2023:13.18.22.4 GR4a). An SD is not a file connector at all — it never registers
                     // (the same skip every registration/IO loop takes), so closing it would Require() a
                     // name the registry cannot hold.
                     if (!file.IsExternal && !file.IsSortMerge)
-                        // GR9 scopes the implicit CLOSE to a connector "that is open" — the guarded entry
-                        // skips a closed one instead of stamping it '42' (kb/Work PB154); a close failure
-                        // maps to '30' inside FileConnector.Close (PB140), so the loop never abandons the
-                        // remaining files ("executed for ALL such files, even when an error occurs").
-                        w.Line($"{RuntimeApi.FileCloseIfOpen(FileKeyExpr(file))};");
+                        Current.SeqIo.EmitImplicitClose(file);
             // §2023:14.6.13.1.4 #3 for a condition raised at a RUNTIME site: the ABI face of this unit's Format-3
             // selection, so the raise site — which has no statement-level node to hang a dispatch on — reaches
             // the declaratives of the ACTIVATION that is executing (kb/Work PB367b; the activation boundary in
@@ -500,6 +492,11 @@ internal sealed class ProgramEmitter
             if (Current.Ec.UnitHasDispatchFunnel)
                 w.Line($"int INonfatalSelector.NonfatalDispatch(string __ec) => {Current.Ec.EcDispatchExpr("__ec", "\"\"")};"
                     + "   // ISO §2023:14.6.13.1.4 #3 / §2023:14.9.49.4 GR3");
+            // A COBOL-85 element's intrinsic argument that breaks its function's argument rules terminates the run unit
+            // (§1989:A.2.2 p3: the result is undefined; §1993:p.B-46 allows termination; kb/Work PB6019). The activation
+            // boundary installs this for the activation; a later edition emits nothing and raises EC-ARGUMENT-FUNCTION.
+            if (data.DialectLevel < 2002)
+                w.Line("bool ICobolProgram.IsCobol85 => true;   // §1989:A.2.2 p3 / §1993:p.B-46 (kb/Work PB6019)");
             if (unit.Children.Count > 0 && ChainHasGlobalUse(unit))
                 EmitRunGlobalUse(unit, w);
             // The Format-2 half of §2023:14.9.49.4 GR4 (kb/Work PB369): per visible report, the selector its GENERATE
@@ -621,7 +618,7 @@ internal sealed class ProgramEmitter
                 foreach (var root in unit.Data.Forest.LocalStorageRoots)
                 {
                     if (unit.Data.Linkage.SuppressedRootFields.Contains(root.ClrName)) continue;
-                    if (root.Class is { Tier: RedefinesTier.Alias } && !root.IsCanonical) continue;   // Tier-A view — no field
+                    if (root.IsAliasView) continue;   // Tier-A view — no field
                     if (fields.MethodRedefinesBackingDecl(root) is { } bkl)   // Tier-B canonical → the ONE string backing
                         w.Line($"{bkl.Name} = {bkl.Init};   // LOCAL-STORAGE {root.CobolName} (Tier-B backing) — initial state each activation (§2023:13.6.4 GR1 / §2023:14.6.2.3.2)");
                     else if (root.Class is { Tier: RedefinesTier.StringCanonical })
@@ -639,7 +636,7 @@ internal sealed class ProgramEmitter
                 {
                     // Per-access aliasing of the caller's storage (§2023:14.2.3 GR8): every reference to the formal
                     // reads/writes through this carrier (every access path to it starts at the carrier,
-                    // DataItem.ResidentCarrier). An ANY LENGTH formal (ISO §2023:13.18.2 GR1 — its length IS the caller's argument length) takes the FULL-STRING
+                    // DataItem.ResidentCarrier). An ANY LENGTH formal (ISO §2023:13.18.2.4 GR1 — its length IS the caller's argument length) takes the FULL-STRING
                     // view (the width -1 sentinel), never a Pic.Length=1 window that would truncate the caller.
                     // A BY VALUE formal adopts the DETACHED value-copy cell instead (§2023:14.2.3 GR10 — the
                     // activated element's stores reach only the copy, never the caller; §2023:14.2.2 SR2 restricts
@@ -693,7 +690,7 @@ internal sealed class ProgramEmitter
                         w.Line($"{copyCarrier}.{nameof(ManagedPointer<string>.Watch)}({f.CarrierField});");
                 }
             }
-            // An ANY LENGTH RETURNING item (§2023:13.18.2.3 SR3 b)) has no length of its own: §2023:13.18.2.4 GR1 b) makes it
+            // An ANY LENGTH RETURNING item (§2023:13.18.2.3 SR3b) has no length of its own: §2023:13.18.2.4 GR1b makes it
             // "the length of the corresponding … returning item of the activating runtime element", which only the
             // activator's receiver (__ret) states. The item is seeded with that length before the first statement runs,
             // so FUNCTION LENGTH, a MOVE and the delivery below all see n (kb/Work PB1167).
@@ -776,7 +773,7 @@ internal sealed class ProgramEmitter
             && CallEmitter.AreaOf(ret, _atoms) is { } area)
             return RuntimeApi.ArgAdaptStoreReturnArea("__ret", area, leafGroup.ByteWidth, CellComponents.PerOccurrence(leafGroup));
         string? atoms = CallEmitter.BoundaryAtoms(ret, _atoms);
-        if (CallEmitter.CallPlaceIsVarGroup(ret))
+        if (ActivationCrossing.Of(ret) is CallCrossing.VarGroup)
             return RuntimeApi.ArgAdaptStoreReturn("__ret", PlaceRenderer.VarGroupBoundaryImage(ret, "RETURNING item"), atoms!);
         string? profile = ret.DescribedItem is { Pic: { Category: PicCategory.Numeric, IsFloat: false, Usage: not Usage.Index } } item
             ? item.ProfileName : null;
@@ -867,7 +864,7 @@ internal sealed class ProgramEmitter
                 // FUNCTION reference must not see a program). Program lines stay byte-identical.
                 string fnFlag = u.IsFunction ? ", isFunction: true" : "";
                 // PROGRAM-ID/FUNCTION-ID … AS literal (§2023:11.10.4 GR1 / §2023:11.5.4 GR1): the unit registers under BOTH
-                // names — Name for what MODULE-NAME reports (§2023:15.65.4 r4), the externalized one for what
+                // names — Name for what MODULE-NAME reports (§2023:15.65.4 RV4), the externalized one for what
                 // CALL/CANCEL/ENTRY resolve (§2023:14.9.4.4 GR3b → §2023:8.3.2.2). OMITTED when they coincide, so every
                 // AS-less unit's Register line stays byte-identical (kb/Work PB303).
                 string extName = string.Equals(u.ExternalizedName, u.Name, StringComparison.Ordinal)
@@ -883,7 +880,7 @@ internal sealed class ProgramEmitter
     /// <c>OutputKind.DynamicallyLinkedLibrary</c> with no <c>Main</c> and no <c>runtimeconfig.json</c>, reached through its
     /// host entries (§2023:4.3) and, by a COBOL CALL, through <c>EnsureRegistered()</c> from the sibling probe. A prototype
     /// precedes every other unit (§2023:10.6.2 SR1), so units[0] may be a prototype; a PROGRAM prototype (§2023:11.10.2 Format 2,
-    /// kb/Work PB894) is not a program definition and has no body (§2023:10.6.2 SR4 f), so it is never the main — the same
+    /// kb/Work PB894) is not a program definition and has no body (§2023:10.6.2 SR4f, so it is never the main — the same
     /// exclusion the Register loop applies. One function, read by <see cref="EmitMain"/> and by the backend's output
     /// kind, so the two cannot disagree.</summary>
     internal static BoundUnit? MainUnit(IReadOnlyList<BoundUnit> units) =>

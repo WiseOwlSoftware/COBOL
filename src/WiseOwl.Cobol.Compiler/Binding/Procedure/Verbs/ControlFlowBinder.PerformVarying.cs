@@ -1,14 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -63,9 +62,12 @@ internal sealed partial class ControlFlowBinder
         if (options.Length > 1)
             ctx.Edition.Error(DiagnosticCatalog.PerformInlineHeadMultipleControlPhrases,
                 $"an inline PERFORM carries {options.Length} loop-control phrases "
-                + $"({string.Join(", ", options.Select(PhraseName))}), and ISO §2023:14.9.28.2 Format 2 prints ONE "
-                + "bracket over the three stacked alternatives times-phrase / until-phrase / varying-phrase, so "
-                + "at most one may be specified. A VARYING phrase already carries its own UNTIL");
+                + $"({string.Join(", ", options.Select(PhraseName))}), and "
+                + ctx.Edition.Edition.Cite(
+                    "§1985:VI.6.21.2 prints the TIMES, UNTIL and VARYING phrases in three formats of their own (Formats 2, 3 and 4), so "
+                    + "at most one may be specified. A VARYING phrase already carries its own UNTIL",
+                    "ISO §2023:14.9.28.2 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / "
+                    + "varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL"));
     }
 
     /// <summary>The phrase's own name as the general format prints it, for the cardinality diagnostic.</summary>
@@ -84,19 +86,19 @@ internal sealed partial class ControlFlowBinder
     {
         var levels = new List<VaryingLevel>();
         if (BindVaryingLevel(v.receivingIdentifier(), v.valueOperand(), v.performUntilTarget(), firstLevel: true) is not { } head)
-            return Unsupported($"PERFORM VARYING induction variable '{v.receivingIdentifier().GetText()}'");
+            return Unsupported($"PERFORM VARYING induction variable '{WrittenSource.Of(v.receivingIdentifier())}'");
         levels.Add(head);
         foreach (var a in v.performVaryingAfter())
         {
             if (BindVaryingLevel(a.receivingIdentifier(), a.valueOperand(), a.performUntilTarget(), firstLevel: false) is not { } level)
-                return Unsupported($"PERFORM VARYING AFTER induction variable '{a.receivingIdentifier().GetText()}'");
+                return Unsupported($"PERFORM VARYING AFTER induction variable '{WrittenSource.Of(a.receivingIdentifier())}'");
             levels.Add(level);
         }
         // §2023:14.9.28.4 GR3: an index-name varied/AFTER from an IDENTIFIER FROM whose value is non-positive raises
         // the fatal EC-RANGE-PERFORM-VARYING. Capture the enable flag NOW (F10/V3 template) so the emitter keeps
         // the directive-free output byte-identical (no check emitted when off).
         bool checkIndexRange = ctx.EcState.Turn.Enabled("EC-RANGE-PERFORM-VARYING", null, v.Start.Line);
-        // §1985:VI.6.21.4 GR10 d) 1 augments the outer variable BEFORE setting the inner one; §2002 and §2023:14.9.28.4
+        // §1985:VI.6.21.4 GR10d 1 augments the outer variable BEFORE setting the inner one; §2002 and §2023:14.9.28.4
         // GR13 e) 2 a–c set the inner one first (kb/Work PB5101, PB436).
         bool augmentOuterFirst = !DialectBehaviors.IsActive(DialectBehavior.PerformVaryingInitInnerBeforeAugmentOuter, ctx.Edition.Edition.Year);
         return new PerformVarying(levels, v.TEST() is not null && v.AFTER() is not null, augmentOuterFirst, checkIndexRange);
@@ -148,7 +150,7 @@ internal sealed partial class ControlFlowBinder
     /// <param name="Literal">The literal's value when <paramref name="Kind"/> is <c>Literal</c> and the text
     /// parses — SR4 b) ("a positive integer"), SR4 c) ("a nonzero integer") and SR6 ("shall not be zero") are
     /// value tests, and they are decidable entirely at compile time because they constrain a LITERAL.</param>
-    /// <param name="IsInteger">The §2023:5.5 2) integer test, through the ONE classifier
+    /// <param name="IsInteger">The §2023:5.5 SR2 integer test, through the ONE classifier
     /// (<see cref="IntrinsicResultType.IsIntegerOperand(BoundExpr)"/>).</param>
     /// <param name="Text">The operand as written, for the diagnostics.</param>
     /// <param name="Present">False for an OMITTED BY phrase — §2023:14.9.28.4 GR12 "For any BY phrase that is
@@ -174,7 +176,7 @@ internal sealed partial class ControlFlowBinder
             _ = host.Expr.ResolveReceiving(varied);
             return null;
         }
-        if (host.Set.SetTargetOf(dref) is not { } var) return null;
+        if (host.Set.Index.SetTargetOf(dref) is not { } var) return null;
         // §2023:14.9.28.4 GR12: "Item identification for identifier-2, identifier-5, index-name-1, or index-name-3 is done each
         // time the content of the data item referenced by the identifier ... is set or augmented", so ControlFlowEmitter
         // places an object-property induction variable's accessors around each setting and augmenting store, where the
@@ -185,18 +187,18 @@ internal sealed partial class ControlFlowBinder
         // division": the varied identifier is a class-closed position of the ONE operand-class screen. A PIC X
         // induction variable used to compile and throw at run time.
         if (var is SetPlaceTarget { Place: var vp })
-            OperandClassScreen.Screen(ctx.Edition, OperandPositions.PerformVaryingIdentifier, vp, dref.GetText());
+            OperandClassScreen.Screen(ctx.Edition, OperandPositions.PerformVaryingIdentifier, vp, WrittenSource.Of(dref));
         var from = BindVaryingOperand(ops[0], firstLevel ? VaryingSlot.FirstFrom : VaryingSlot.AfterFrom);
         var by = ops.Length > 1 ? BindVaryingOperand(ops[1], VaryingSlot.By) : OmittedBy;
         CheckVaryingOperandRules(dref, var, from, by);
-        var untilMark = host.Udf.Mark;
+        var untilMark = host.Window.Mark;
         // The varying-phrase prints `UNTIL condition-1` / `UNTIL condition-2`: an EXIT here is the superset
         // spelling CheckUntilExitPlacement has already refused under §2023:14.9.28.3 SR8 (COBOL2954), so the level
         // carries a refused condition rather than a loop the program never asked for.
         var cond = until.condition() is { } c
             ? host.Cond.BindCondition(c)
             : host.Cond.Refused("an UNTIL EXIT in the varying-phrase (ISO §2023:14.9.28.3 SR8)");
-        return new VaryingLevel(var, from.Expr, by.Expr, host.Udf.UdfAttachPerEvaluation(cond, untilMark), from.Kind);
+        return new VaryingLevel(var, from.Expr, by.Expr, host.Window.AttachPerEvaluation(cond, untilMark), from.Kind);
     }
 
     /// <summary>Bind ONE operand of the varying phrase and classify it against the brace group §2023:14.9.28.2 prints.
@@ -206,15 +208,16 @@ internal sealed partial class ControlFlowBinder
     /// reaches the ONE numeric-context literal reading instead of failing to parse at all.</para></summary>
     private VaryingOperand BindVaryingOperand(Core.ValueOperandContext op, VaryingSlot slot)
     {
-        var mark = host.Udf.Mark;
+        var mark = host.Window.Mark;
         // §2023:14.9.28.3 SR3 is the rule that closes THIS operand list, so a non-numeric literal is sent to it
-        // rather than to §2023:8.8.1.1 alone. PERFORM VARYING is a §2023:13.18.38.3 r7 index-name window (kb/Work R29) but
+        // rather than to §2023:8.8.1.1 alone. PERFORM VARYING is a §2023:13.18.38.3 SR7 index-name window (kb/Work R29) but
         // not on §2023:13.18.60.3 SR10's index-data-item list, and §2023:14.9.28.3 SR2 wants a numeric item (kb/Work PB215).
         BoundExpr e = host.Expr.BindIndexNameWindowOperandExpr(op,
-            "\"Each literal shall be numeric\" (ISO §2023:14.9.28.3 SR3)");
+            ctx.Edition.Edition.Cite("\"Each literal represents a numeric literal\" (§1985:VI.6.21.3 SR5)",
+                "\"Each literal shall be numeric\" (ISO §2023:14.9.28.3 SR3)"));
         // GR12's window, applied before anything else can read the operand: an operand whose setting/augmenting
         // operation repeats carries its function activations to that operation (kb/Work PB437).
-        if (IsPerEvaluationWindow(slot)) e = host.Udf.UdfAttachPerEvaluation(e, mark);
+        if (IsPerEvaluationWindow(slot)) e = host.Window.AttachPerEvaluation(e, mark);
 
         // As written (kb/Work PB3961): GetText() would spell a ZERO the rewriter made arithmetic as its token text "0".
         string text = WrittenSource.Of(op);
@@ -231,7 +234,7 @@ internal sealed partial class ControlFlowBinder
         // placement rule's (§1985:IV.4.3.8.3.3 SR4; IntrinsicBinder.ScreenIdentifierPlacement, kb/Work PB5108).
         if (soleFunction is not null)
             host.Intrinsic.ScreenIdentifierPlacement(soleFunction, e is BoundUdfEvaluatedExpr window ? window.Inner : e);
-        // ⛔ ONLY A SOLE PRIMARY OR ONE SIGNED LITERAL IS A MEMBER OF THE BRACE GROUP (§2023:8.8.1.1, §2023:8.3.3.3.2 rule 2; kb/Work PB4865):
+        // ⛔ ONLY A SOLE PRIMARY OR ONE SIGNED LITERAL IS A MEMBER OF THE BRACE GROUP (§2023:8.8.1.1, §2023:8.3.3.3.2 SR2; kb/Work PB4865):
         // the binder drops grouping parentheses and a separated unary sign, so Classify sees only the BoundNumRef or literal
         // underneath and would admit `BY (FUNCTION TWO)`, `BY + FUNCTION TWO` or `FROM + (1)` as the identifier or literal
         // §2023:14.9.28.2 prints. The WRITTEN shape decides, through the ONE sole-operand readers: a single unparenthesized primary
@@ -245,7 +248,7 @@ internal sealed partial class ControlFlowBinder
         if (!Admits(slot, kind) && e is not BoundExprError)
         {
             ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandShape,
-                $"'{text}' is not one of the operands ISO §2023:14.9.28.2's varying-phrase prints in this slot — "
+                $"'{text}' is not one of the operands {ctx.Edition.Edition.CiteRule("§1985:VI.6.21.2", "§2023:14.9.28.2")}'s varying-phrase prints in this slot — "
                 + (slot is VaryingSlot.By
                     ? "the BY phrase's brace group is { identifier-4 | literal-2 }"
                     : "the FROM phrase's brace group is { identifier-3 | index-name-2 | literal-1 }")
@@ -254,7 +257,7 @@ internal sealed partial class ControlFlowBinder
                     : ". An arithmetic expression is not admitted here; compute it into a data item first"));
             kind = VaryingOperandKind.Invalid;
         }
-        // The §2023:5.5 2) integer test reads the function value through its OPERAND twin, so the LENGTH sum is the integer function
+        // The §2023:5.5 SR2 integer test reads the function value through its OPERAND twin, so the LENGTH sum is the integer function
         // value it is (IntrinsicBinder.OperandOf marks it FunctionValue) and not the unmarked BoundBinary of an expression.
         // The per-evaluation carrier (BoundUdfEvaluatedExpr, the GR12 window's function activations) is transparent to the
         // TYPE as Classify makes it transparent to the KIND: the integer test reads the value the carrier wraps (kb/Work PB4865).
@@ -271,7 +274,7 @@ internal sealed partial class ControlFlowBinder
     /// (qualified, subscripted, reference-modified) data reference, a function-identifier, a user-function
     /// result, a special register — so a new reference node is an identifier automatically, which is precisely
     /// what the <c>is BoundNumRef</c> test it replaced could never be (kb/Work PB439). A leading sign is part of
-    /// the numeric literal (§2023:8.3.3.3.2 rule 2), so a negated literal is a literal and a negated identifier is
+    /// the numeric literal (§2023:8.3.3.3.2 SR2), so a negated literal is a literal and a negated identifier is
     /// not an identifier.</para></summary>
     private static (VaryingOperandKind Kind, decimal? Literal) Classify(BoundExpr e) => e switch
     {
@@ -312,12 +315,15 @@ internal sealed partial class ControlFlowBinder
         {
             // a) "The identifier in the associated FROM and BY phrases shall reference an integer data item."
             if (from.Kind is VaryingOperandKind.Identifier && !from.IsInteger) Sr(from.Text, "FROM", "SR4 a)",
-                "The identifier in the associated FROM and BY phrases shall reference an integer data item");
+                "The identifier in the associated FROM and BY phrases shall reference an integer data item",
+                "SR7a", "The identifier in the associated FROM and BY phrases must reference an integer data item");
             if (by.Present && by.Kind is VaryingOperandKind.Identifier && !by.IsInteger) Sr(by.Text, "BY", "SR4 a)",
-                "The identifier in the associated FROM and BY phrases shall reference an integer data item");
+                "The identifier in the associated FROM and BY phrases shall reference an integer data item",
+                "SR7a", "The identifier in the associated FROM and BY phrases must reference an integer data item");
             // b) "The literal in the associated FROM phrase shall be a positive integer."
             if (from.Kind is VaryingOperandKind.Literal && !(from.IsInteger && from.Literal is > 0m))
-                Sr(from.Text, "FROM", "SR4 b)", "The literal in the associated FROM phrase shall be a positive integer");
+                Sr(from.Text, "FROM", "SR4 b)", "The literal in the associated FROM phrase shall be a positive integer",
+                    "SR7b", "The literal in the associated FROM phrase must be a positive integer");
         }
         if (fromIsIndexName)
         {
@@ -326,7 +332,7 @@ internal sealed partial class ControlFlowBinder
             // draws SR2 alone rather than both rules.
             if (var is SetPlaceTarget { Place: var p }
                 && OperandClassScreen.Admits(OperandPositions.PerformVaryingIdentifier, p))
-                OperandClassScreen.Screen(ctx.Edition, OperandPositions.PerformVaryingIdentifierFromIndex, p, dref.GetText());
+                OperandClassScreen.Screen(ctx.Edition, OperandPositions.PerformVaryingIdentifierFromIndex, p, WrittenSource.Of(dref));
             // b) "The identifier in the associated BY phrase shall reference an integer data item."
             if (by.Present && by.Kind is VaryingOperandKind.Identifier && !by.IsInteger) Sr(by.Text, "BY", "SR5 b)",
                 "The identifier in the associated BY phrase shall reference an integer data item");
@@ -337,16 +343,24 @@ internal sealed partial class ControlFlowBinder
             // same defect. §2023:14.9.28.4 GR12 makes the consequence concrete: the augment value would be 0, so no
             // induction variable ever changes and the UNTIL condition can never become true through the phrase.
             if (by.Literal is 0m)
-                Sr(by.Text, "BY", "SR6", "The literal in the BY phrase shall not be zero");
+                Sr(by.Text, "BY", "SR6", "The literal in the BY phrase shall not be zero",
+                    "SR9", "Literal in the BY phrase must not be zero");
             // c) of SR4 ("a nonzero integer") and of SR5 ("an integer") — the residue once zero is out.
             else if (varIsIndexName && !by.IsInteger)
-                Sr(by.Text, "BY", "SR4 c)", "The literal in the associated BY phrase shall be a nonzero integer");
+                Sr(by.Text, "BY", "SR4 c)", "The literal in the associated BY phrase shall be a nonzero integer",
+                    "SR7c", "The literal in the associated BY phrase must be a nonzero integer");
             else if (fromIsIndexName && !by.IsInteger)
                 Sr(by.Text, "BY", "SR5 c)", "The literal in the associated BY phrase shall be an integer");
         }
 
-        void Sr(string operand, string phrase, string rule, string quoted) =>
+        // The 1985 text states each of these rules in SR4 (the numeric elementary item), SR7 (an index-name in the VARYING or AFTER
+        // phrase) and SR9 (the BY literal), in its own words: a rule it does not have (SR5, an index-name FROM) cites the 2023 one.
+        void Sr(string operand, string phrase, string rule, string quoted, string? rule1985 = null, string? quoted1985 = null)
+        {
+            string later = $"§2023:14.9.28.3 {rule}: \"{quoted}\"";
             ctx.Edition.Error(DiagnosticCatalog.PerformVaryingOperandRule,
-                $"the PERFORM VARYING {phrase} operand '{operand}' violates ISO §2023:14.9.28.3 {rule}: \"{quoted}\"");
+                $"the PERFORM VARYING {phrase} operand '{operand}' violates "
+                + ctx.Edition.Edition.CiteRule(rule1985 is null ? later : $"§1985:VI.6.21.3 {rule1985}: \"{quoted1985}\"", later));
+        }
     }
 }

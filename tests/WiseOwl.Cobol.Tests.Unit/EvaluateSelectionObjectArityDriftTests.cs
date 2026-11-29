@@ -3,7 +3,7 @@
 using System.Text.RegularExpressions;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -30,9 +30,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///
 /// <para>⛔ <b>THE FIX WAS THE ARITY, AND MUST NOT BECOME AN ALTERNATIVE REORDER.</b> Putting <c>condition</c>
 /// before <c>valueOperand</c> in <c>evaluateWhenItem</c> would also retarget <c>EVALUATE X / WHEN Y</c> where Y is
-/// a level-88 condition-name — a value comparison (§2023:14.9.13.4 GR4a6) silently becoming a truth-value test —
+/// a level-88 condition-name — a value comparison (§2023:14.9.13.4 GR4a.6) silently becoming a truth-value test —
 /// because <b>Table 15</b> makes the object's legality depend on the SUBJECT, which no context-free ordering can
-/// express. The subject-dependent half lives in <c>EvaluateBinder.BindWhenItem</c> via
+/// express. The subject-dependent half lives in <c>WhenPhraseBinder.BindWhenItem</c> via
 /// <c>ConditionBinder.BareOperandAsCondition</c>. Both facts are pinned below.</para>
 ///
 /// <para>⛔ <b>THE BRACKETED NOT BELONGS TO THE FIVE ALTERNATIVES THAT PRINT IT, NEVER TO THE WHOLE OBJECT (kb/Work
@@ -115,7 +115,7 @@ public sealed class EvaluateSelectionObjectArityDriftTests
     }
 
     /// <summary>⛔ The alternative ORDER is load-bearing and deliberately unchanged: <c>valueOperand</c> precedes
-    /// <c>condition</c>, so a bare name under a VALUE subject stays an equality operand (§2023:14.9.13.4 GR4a6). The
+    /// <c>condition</c>, so a bare name under a VALUE subject stays an equality operand (§2023:14.9.13.4 GR4a.6). The
     /// subject-dependent reclassification is the binder's job, not the parser's.</summary>
     [Fact]
     public void WhenItem_KeepsValueOperandBeforeCondition()
@@ -165,7 +165,7 @@ public sealed class EvaluateSelectionObjectArityDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics.Select(d => d.ToString())));
             return Assert.IsAssignableFrom<IParseTree>(tree);
         }
@@ -187,7 +187,7 @@ public sealed class EvaluateSelectionObjectArityDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics.Select(d => d.ToString())));
             Assert.NotNull(tree);
 
@@ -196,7 +196,7 @@ public sealed class EvaluateSelectionObjectArityDriftTests
             foreach (var call in calls)
                 Assert.True(call.functionArgList() is not null,
                     $"the function-identifier '{call.GetText()}' took NO argument list — its argument parenthesis "
-                    + "was peeled off and re-read as a second selection object (PB45). ISO §2023:8.4.3.2 SR6: when a "
+                    + "was peeled off and re-read as a second selection object (PB45). ISO §2023:8.4.3.2.3 SR6: when a "
                     + "function's definition permits arguments, that left parenthesis is always its argument list.");
         }
         finally { FileHarness.TryDelete(path); }

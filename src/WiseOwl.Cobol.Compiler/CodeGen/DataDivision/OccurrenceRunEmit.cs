@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
 
 /// <summary>⛔ THE ONE EMIT OF A TABLE'S INITIAL CONTENT FROM ITS OCCURRENCE RUNS (kb/Work PB1722). Every lane that
-/// writes the initial state of a table — the record-struct arrays (<see cref="ValueInitializer.FieldInit"/>), the
-/// character-image and bit-carrier seeds (<see cref="GroupImageCodec"/>), the dynamic-capacity seed switch
+/// writes the initial state of a table — the record-struct arrays (<see cref="FieldInitializer.FieldInit"/>), the
+/// character-image and bit-carrier seeds (<see cref="ImageInitializer"/>), the dynamic-capacity seed switch
 /// (<see cref="ValueInitializer.DynTableNew"/>) and the group-VALUE slicer (<see cref="GroupValueSlicer"/>) — composes
 /// ONE element per run period and emits the run, never one element per occurrence. The runs come from
 /// <see cref="TableValueRuns.Of"/> (or, for the slicer, <see cref="RunsOfRepeats"/>), so the emitted text is

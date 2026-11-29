@@ -1,0 +1,99 @@
+{
+ "rule-id": "1989-FMT-A.2.37.2",
+ "rule-digest": "302542f52e4f",
+ "read": {
+  "pin": "1712645b4772cda5433a5a24f9b7d597298915e6",
+  "slice": "1985-230",
+  "sources": {
+   "reader": "cb3be01a78846309688098d11baa3d09e17121eaadae4196bf7c132343a631e8",
+   "refuter": "025c5d214ae191eb324d267335fc86df1d6e8dd720161061dd4841a11927f046"
+  },
+  "imported": {
+   "reader": "1f9ac7ccba132e5a89d4ee9c8ea16c516a78db8299d7af99549bdb17df3932d1",
+   "refuter": "98f97b27e0be2f7b3f19ee50510fb7a4dcf0f3144f3cfc62faa7782e023c5446"
+  }
+ },
+ "reader": {
+  "rule-id": "1989-FMT-A.2.37.2",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 (with the 1989 Intrinsic Function amendment) the compiler must accept FUNCTION REM followed by a parenthesized list of exactly two arguments (literals, identifiers including subscripted ones, arithmetic expressions, nested function-identifiers, separated by spaces or ', '), used in an arithmetic expression, and refuse the form with fewer or more arguments, no argument list, or an empty '( )'.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindFunctionResult",
+    "switches": "the D8 window sig.IntroducedIn > DialectLevel; REM's row (IntrinsicCatalog Build) carries IntroducedIn 85, so 85 passes like 2023",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitFunctionCall",
+    "switches": "an empty argument list '( )' is refused below 2002 (function-empty-argument-list-2002, COBOL0900)",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#ScreenIdentifierPlacement",
+    "switches": "a numeric function-identifier outside an arithmetic expression is refused below 2002 (NumericFunctionIdentifierOperand2002, COBOL0900)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel|IntroducedIn in IntrinsicBinder.cs and IntrinsicCatalog.cs; grep functionCall in VersionConformancePass.cs; the arity check (MinArgs/MaxArgs 2/2) has no edition arm",
+  "behaviour-differs-by-edition": "yes: at 85 FUNCTION REM is admitted only inside an arithmetic expression and '( )' draws an additional 2002-introduction refusal; the two-argument format itself is the same at every edition",
+  "witnesses-cover": "part: g85_f39_02 covers space and comma separators, literal, signed item, decimal item and expression arguments; not exercised: subscripted and nested function arguments, the 18-digit extreme, and the refusal of 0, 1 or 3 arguments",
+  "probes": [
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-230/c5ok.cob",
+    "printed": "R1=-0000000000000009.00 / R2= 0000000000000003.00 / R3= 0000000000000001.25 / R4= 0000000000000100.00 / R5= 0000000000000000.00",
+    "expected": "REM(-999999999999999999 10) = -9; REM(E(I) E(I + 1)) = REM(23 4) = 3; REM(7.25, -2) = 1.25; 100 + REM(0 3) = 100; REM(REM(29 10) (2 + 1)) = REM(9 3) = 0"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-230/c5bad.cob",
+    "printed": "COBOL1504 FUNCTION REM takes 2 argument(s); 1 given / 3 given / 0 given, plus COBOL0900 empty function argument list '( )' requires COBOL-2002",
+    "expected": "the format admits exactly two arguments"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-230/c5bad2.cob",
+    "printed": "COBOL1504: FUNCTION REM takes 2 argument(s); 0 given",
+    "expected": "FUNCTION REM with no argument list is refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-230/c5bad3.cob",
+    "printed": "COBOL0900: a numeric or integer function-identifier where an identifier is written (not in an arithmetic expression) requires COBOL-2002, for MOVE and DISPLAY",
+    "expected": "§1985:IV.4.3.8.3.3 SR4: a numeric function may be used only in an arithmetic expression"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1989:A.2.37.2",
+    "check": "OK  §1989:A.2.37.2  (2.37.2 General Format)  the text is in the clause"
+   },
+   {
+    "cite": "§1989:A.2.37.4 RV1",
+    "check": "OK  §1989:A.2.37.4 RV1  (2.37.4 Returned Values)  the text is in RV1"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.3.3 SR4",
+    "check": "OK  §1985:IV.4.3.8.3.3 SR4  (4.3.8.3.3 Syntax Rules)  the text is in SR4"
+   }
+  ],
+  "notes": "The grammar's functionCall takes any argument list; the catalog row (REM, Fixed 2..2, IntroducedIn 85) drives the arity check in BindFunctionResult, so every count other than two is refused with COBOL1504. The values follow the truncating INTEGER-PART definition, including a negative 18-digit argument-1 and a negative argument-2.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1989-FMT-A.2.37.2",
+  "refutation": "UPHELD",
+  "classes": "c,d,f",
+  "evidence": "refute-1985-230/r5a.cob at --std 85: FUNCTION REM (7 -2) -> 1.00, (A -2) -> 1.00, (-7 +2) -> -1.00, (A, +3) -> 1.00, REM(17 5) with no space before '(' -> 2.00: a signed literal after a space is argument-2, not a binary minus (1985 binary operators need spaces on both sides). r5b.cob: a data item named REM (function names are not reserved in the 1989 amendment) used as argument-1 inside FUNCTION REM (REM E (1)) -> 9.00; expression arguments with ';' and ',' separators (E (2) * 5 ; E (3)) -> 2.00, (REM / 2 , E (3) - 1) -> 0.50. All match RV1 argument-1 - (argument-2 * INTEGER-PART(argument-1 / argument-2)). cite.py: OK  §1989:A.2.37.2  (2.37.2 General Format)  the text is in the clause.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

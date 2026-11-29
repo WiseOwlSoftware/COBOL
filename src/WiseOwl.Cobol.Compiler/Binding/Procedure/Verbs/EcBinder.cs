@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -31,7 +32,7 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Configure the EC bind context (called per bound unit — <see cref="BinderDriver"/> for program
     /// units, the OO bind half for class rosters):
     /// the compilation group's TurnState, its position-ruled directive sites (§2023:7.3.25.3 SR5 and its PUSH/POP
-    /// siblings) and this unit's PROGRAM-ID name (the §2023:15.30.3 r2 location element).</summary>
+    /// siblings) and this unit's PROGRAM-ID name (the §2023:15.30.3 RV2 location element).</summary>
     public void ConfigureEc(TurnState turn, IReadOnlyList<Frontend.Preprocessor.DirectiveSite> sites,
         string programName)
     {
@@ -90,7 +91,7 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
             {
                 using var atOperand = ctx.Edition.At(oref);   // SR2 is about identifier-1 (kb/Work PB4722, as EcBindRaising)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.RaiseOperandRule,
-                    $"RAISE '{oref.GetText()}': identifier-1 shall be a USAGE OBJECT REFERENCE data item "
+                    $"RAISE '{WrittenSource.Of(oref)}': identifier-1 shall be a USAGE OBJECT REFERENCE data item "
                     + "(ISO §2023:14.9.29.3 SR2)");
             }
             return new BoundRaiseObject(op);
@@ -219,10 +220,10 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
             // wave)". A placement violation would then print a SECOND diagnostic about a form the program did not
             // write. The Error above already fails the compile, so the node below is never emitted.
             PlacementRules.RefusedRaisingLastHere(ctx, site);
-            // RAISING LAST EXCEPTION (§2023:14.9.18.4 GR1b3): the name is the run-unit last exception status, so the
+            // RAISING LAST EXCEPTION (§2023:14.9.18.4 GR1b.3): the name is the run-unit last exception status, so the
             // whole determination is a RUN-TIME one. What the BINDER owns is GR1b3a's other operand — "the
             // RAISING phrase of the procedure division header of the source element in which this EXIT statement
-            // is contained" — and the §2023:15.32.3 r2 / §2023:15.30.3 r2 operands of the SUBSTITUTED condition, which
+            // is contained" — and the §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands of the SUBSTITUTED condition, which
             // this statement itself causes (§2023:7.3.25.4 GR7 keys them on the TURN governing THAT name HERE).
             bool rnsLoc = ctx.EcState.Turn.WithLocation(RaisingNotSpecified, null, line);
             return new BoundRaising(null, IsLast: true, Fatal: false,
@@ -248,14 +249,14 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
             if (!isNull && op is null) return null;   // reported
             if (op?.Item.Pic is not { Category: PicCategory.ObjectReference } opic)
             {
-                // NULL references no object, and §2023:14.9.18.4 GR1 b) 2. makes "the object referenced by identifier-1"
+                // NULL references no object, and §2023:14.9.18.4 GR1b.2 makes "the object referenced by identifier-1"
                 // the exception object — there is nothing to propagate (kb/Work PB1425's determination).
                 ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule, isNull
                     ? $"{site.Context} NULL: the predefined NULL references no object, and the object referenced by "
                       + $"identifier-1 is what becomes the exception object in the activating runtime element "
-                      + $"({site.Cite(site.ObjectRule)}; GR1 b) 2.)"
-                    : $"{site.Context} '{DataBinder.WrittenText(oref)}': identifier-1 shall be a USAGE OBJECT REFERENCE "
-                      + $"data item ({site.Cite(site.ObjectRule)})");
+                      + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object)}; GR1 b) 2.)"
+                    : $"{site.Context} '{WrittenSource.Of(oref)}': identifier-1 shall be a USAGE OBJECT REFERENCE "
+                      + $"data item ({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object)})");
                 return null;
             }
             // ⛔ SR5d (EXIT) / SR4d (GOBACK) ask ONE thing — is this reference UNIVERSAL — and before kb/Work PB389 it was
@@ -267,14 +268,14 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
             {
                 ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule,
                     $"{site.Context} '{op.Item.CobolName}': identifier-1 shall not be a UNIVERSAL object "
-                    + $"reference ({site.Cite(site.ObjectRule, "d")})");
+                    + $"reference ({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object, "d")})");
                 return null;
             }
             // a) / b) / c) — each asks the identifier's description (the ObjectRefDescriptor tuple) against the
             // PD-header RAISING phrase (the RaisingTarget tuples), FACTORY flag to FACTORY flag.
             if (RaisingObjectMismatch(host.OoClasses, od, ctx.EcState.PdRaisingObjects) is { } bad)
                 ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule, $"{site.Context} '{op.Item.CobolName}': {bad.Message} "
-                    + $"({site.Cite(site.ObjectRule, bad.Sub)})");
+                    + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object, bad.Sub)})");
             return new BoundRaising(null, IsLast: false, Fatal: false, ObjectSource: op);
         }
 
@@ -287,12 +288,12 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
         if (info.Level2Parent is "EC-USER" && !ctx.EcState.PdRaising.Contains(info.Name))
             ctx.Edition.Error(DiagnosticCatalog.EcUserNotSpecifiedInRaising, $"{site.Context} {info.Name}: an EC-USER exception-name shall be "
                 + "specified in the RAISING phrase of the procedure division header "
-                + $"({site.Cite(site.Level3Rule)} — otherwise EC-RAISING-NOT-SPECIFIED, Table 13)");
+                + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Level3)} — otherwise EC-RAISING-NOT-SPECIFIED, Table 13)");
         // kb/Work R07: the location operands travel like BoundRaise's — WITH LOCATION per THIS name at THIS
         // line (§2023:7.3.25.4 GR7); the statement name is the Table 12 row (verb's first word: GOBACK, or EXIT —
         // EXIT PROGRAM / FUNCTION / METHOD are formats of the EXIT statement).
         // ⛔ NO `Enabled:` ARGUMENT (kb/Work PB408). This element's own §2023:7.3.25 fold answers "is checking
-        // enabled HERE"; §2023:14.9.18.4 GR1 b) asks whether it is enabled in the ACTIVATING runtime element, which
+        // enabled HERE"; §2023:14.9.18.4 GR1b asks whether it is enabled in the ACTIVATING runtime element, which
         // is a different element and not knowable here. Staging is unconditional; the activating statement's
         // EcCheckingProfile decides.
         return new BoundRaising(info.Name, IsLast: false,
@@ -312,7 +313,7 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
     {
         if (host.Oo.OoBindComputedObjectReference(oref) is { } computed)
             return host.Oo.OoObjectReferenceTemporary(computed, oref, DiagnosticCatalog.RaisingObjectOperandRule.Code,
-                $"identifier-1 shall be an object reference ({site.Cite(site.ObjectRule)})");
+                $"identifier-1 shall be an object reference ({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object)})");
         var term = oref.objectReferenceAtom()!.objectReferenceTerm()!;
         if (term.selfAndSuper() is { } selfOrSuper)
             return host.Oo.OoBindOoIdentifier(selfOrSuper) is BoundNumRef self ? self.Place : null;
@@ -379,10 +380,10 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
                     + $"'{od.Name}' names in an expansion — it shall be specified there");
         if (od.Kind is ObjectRefKind.Interface)
         {
-            var mine = table?.FindInterface(od.Name!);
+            var mine = table?.Names.InterfaceOf(od);
             foreach (var t in raising)
                 if (t.Kind is RaisingTargetKind.Interface && mine is not null
-                    && table?.FindInterface(t.Name) is { } listed
+                    && table?.Names.InterfaceOf(t) is { } listed
                     && OoConformance.InterfaceConformsTo(table!, mine, listed))
                     return null;
             return ("b", $"its interface '{od.Name}' shall conform to an interface specified in the RAISING phrase "
@@ -395,7 +396,7 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
         string what = od.Kind is ObjectRefKind.ActiveClass
             ? $"the class containing it ('{od.Name}', ACTIVE-CLASS)" : $"its declared class '{od.Name}'";
         RaisingTarget? factoryMismatch = null;
-        for (var c = table?.Find(od.Name!); c is not null; c = c.Base)
+        for (var c = table?.Names.ClassOf(od); c is not null; c = c.Base)
             foreach (var t in raising)
             {
                 if (t.Kind is not RaisingTargetKind.ObjectClass
@@ -414,7 +415,7 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
     // ── The per-statement TurnState fold (deep-dive D10) ─────────────────────────────────────────────────────
 
     /// <summary>Give every <see cref="IProfiledStatement"/> in <paramref name="node"/> the activating
-    /// statement's own checking profile (§2023:14.9.18.4 GR1 b)). A no-op when nothing is enabled at the line — the
+    /// statement's own checking profile (§2023:14.9.18.4 GR1b). A no-op when nothing is enabled at the line — the
     /// zero-scaffolding gate: such a site emits byte-identical text.
     /// <para>BOTH container shapes are traversed, and both must be: a bind-time desugar hoists its activation
     /// into a <see cref="BoundSequence"/>, and <see cref="BoundImplicitSeries.Rewrap"/> keeps a multi-operand
@@ -445,7 +446,7 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
     {
         if (!ctx.EcState.Turn.AnyEnabled) return bound;
         int line = s.Start.Line;
-        // §2023:14.9.18.4 GR1 b) — THE ACTIVATOR'S HALF, stamped here because here is the one exit every statement
+        // §2023:14.9.18.4 GR1b — THE ACTIVATOR'S HALF, stamped here because here is the one exit every statement
         // funnels through. A condition a callee's GOBACK / EXIT … RAISING stages is raised in the ACTIVATING
         // runtime element only "if checking for that exception condition is enabled in the activating runtime
         // element", and RAISING LAST EXCEPTION picks the name at RUN time — so the activating statement carries
@@ -458,44 +459,46 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
         // can raise come from DeclaredRaisableNames — the statement-shape rows, the operand rows and the ambient rows —
         // and this is the ONE place they are filtered by the TurnState at the statement's line (§2023:7.3.25.4 GR6). Nothing
         // else computes a statement's names, so a name added to a table is checkable by construction.
-        var scope = new EcRaiseScope(ElementKindOf(ctx.SourceElement), ctx.Data.State.Configuration.Classification is not null);
+        var scope = new EcRaiseScope(ElementKindOf(ctx.SourceElement), ctx.Data.State.Configuration.Classification is not null,
+            ctx.Edition.Edition.Year);
+        // ⛔ THE NAME THE EDITION'S TEXT RAISES (kb/Work PB6107): a table names a condition by its 2014/2023 spelling; at 2002 the
+        // function's locate miss and the omitted-argument reference are EC-PROGRAM-NOT-FOUND and EC-PROGRAM-ARG-OMITTED
+        // (ExceptionNameRule.NameInEdition), which is what a 2002 program can write in a TURN directive or a USE statement.
         var enabled = DeclaredRaisableNames(bound, scope)
-            .Where(d => ctx.EcState.Turn.Enabled(d.Ec, d.File?.CobolName, line))
+            .Select(d => (Ec: ExceptionNameRule.NameInEdition(d.Ec, scope.EditionYear), d.File))
+            .Where(d => ctx.EcState.Turn.Enabled(d.Ec, d.File, line))
             .Distinct()   // a sequence's steps can re-contribute a family (two hoisted activations ⇒ ProgramNames twice)
             .ToList();
 
         if (enabled.Count == 0) return bound;
         ctx.EcState.Checked = true;
         if (enabled.Any(e => e.Ec.StartsWith("EC-I-O", StringComparison.Ordinal))) ctx.EcState.IoChecked = true;
-        // §2023:15.32.3 r3: the recorded name comes from Table 12's 'Statement name' column, resolved from the
+        // §2023:15.32.3 RV3: the recorded name comes from Table 12's 'Statement name' column, resolved from the
         // statement KIND (the parse rule) — the first TOKEN gave GO where Table 12 requires GO TO, and no token
         // can repair it because TO is an optional word (`GO PARA.` never spells one). kb/Work R04.
-        // WITH LOCATION is resolved PER (name, file) pair — §2023:15.32.3 r1 keys the answer on the TURN option of
+        // WITH LOCATION is resolved PER (name, file) pair — §2023:15.32.3 RV1 keys the answer on the TURN option of
         // the condition that was RAISED, so one WITH LOCATION directive must not contaminate the statement's
         // other enabled conditions (kb/Work R06; the former statement-level Any() did exactly that).
         var info = new EcStatementInfo(
             [.. enabled.Select(e => (e.Ec, e.File,
-                ctx.EcState.Turn.WithLocation(e.Ec, e.File?.CobolName, line)))],
+                ctx.EcState.Turn.WithLocation(e.Ec, e.File, line)))],
             Table12StatementNames.NameOf(s), EcLocation(line));
         // ⛔ THE WRAPPER DISTRIBUTES OVER AN IMPLICIT-STATEMENT SERIES, IT DOES NOT ENCLOSE IT. A multi-operand
         // CLOSE / FREE / INITIALIZE / INITIATE / OPEN / TERMINATE / VALIDATE *is* a separate statement per operand
         // (ISO §2023:14.9.6.4 GR10, §2023:14.9.15.4 GR2, §2023:14.9.20.4 GR3, §2023:14.9.21.4 GR5, §2023:14.9.27.4 GR20, §2023:14.9.46.4 GR4,
         // §2023:14.9.50.4 GR3), and each of those seven rules names the resumption point of a declarative's RESUME …
-        // NEXT STATEMENT as "the next implicit … statement, if any" — the §2023:14.9.33.4 GR2 a) escape ("unless
+        // NEXT STATEMENT as "the next implicit … statement, if any" — the §2023:14.9.33.4 GR2a) escape ("unless
         // general rules associated with the applicable statement specify otherwise"). The checked wrapper IS the
         // statement site the `-2` action falls out of, so one wrapper around the whole series would put the
         // landing past the LAST operand: measured as a silent wrong answer on INITIALIZE (kb/Work PB419).
         // Each member gets the SAME EcStatementInfo — one written statement, one >>TURN scope, one Table-12 name
-        // and one §2023:15.30.3 r2 location — because they are one statement's implicit expansion, not seven.
+        // and one §2023:15.30.3 RV2 location — because they are one statement's implicit expansion, not seven.
         return bound is BoundImplicitSeries ser
             ? new BoundImplicitSeries([.. ser.Members.Select(m => (BoundStatement)new BoundEcChecked(m, info))])
             : new BoundEcChecked(bound, info);
     }
 
-    /// <summary>The §2023:15.30.3 r2 location string for a statement on <paramref name="line"/>:
-    /// "element-name; paragraph[ OF section]|section; line-id" (the line-id is the final preprocessed-text line
-    /// number — the implementor-defined identifier of the source line).</summary>
-    /// <summary>The §2023:15.30.3 r2b location string (kb/Work PB63): part 1 the element name — "as specified in the
+    /// <summary>The §2023:15.30.3 RV2b location string (kb/Work PB63): part 1 the element name — "as specified in the
     /// FUNCTION-ID, METHOD-ID, or PROGRAM-ID paragraph of the function, method, or program containing the
     /// statement", so a statement inside a METHOD names the method, not its class; part 2 the procedure field —
     /// (a) no paragraph-name and no section-name: empty ("; ; "), (b) a paragraph-name, plus " OF section" when

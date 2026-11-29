@@ -3,11 +3,11 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 
@@ -41,7 +41,7 @@ public sealed record LinkageFormal(DataItem Item, int Position, string CarrierFi
     /// parameter occupies the same storage area as the argument". Derived from the class the binder claimed
     /// (<c>PtrBindBasedAndAddressablesPass</c>), so the emitter and the binder cannot disagree about which
     /// formals are areas.</summary>
-    public bool IsArea => !CarrierResident && Item.Class?.BasedPointerField == CarrierField;
+    public bool IsArea => FormalCarrier.IsAreaFormal(Item, CarrierResident);
 
     /// <summary>⛔ The member holding a BY REFERENCE carrier-resident formal's ARGUMENT AREA (kb/Work PB2089) — the
     /// <c>CobolArg.Area</c> it arrived with, or null when its argument's storage is not a cell. The formal's storage IS
@@ -59,8 +59,8 @@ public sealed record LinkageFormal(DataItem Item, int Position, string CarrierFi
 /// renders <c>private ref string {BackingClrName} =&gt; ref ExternalStore.Cell({ExternalName}, «seed»).Ref;</c>
 /// and every reference windows it through the Tier-B view machinery. <see cref="Record"/> carries the record's own
 /// DataItem, which is ALL the emitter needs: the seed is composed by the ONE Tier-B seeder
-/// (<c>GroupImageCodec.ImageInitOf</c>), with VALUEs suppressed for a plain external item — whose VALUE takes
-/// effect only during INITIALIZE, not at initial state (§2023:13.18.63 GR4a) — and honoured for a CONSTANT RECORD,
+/// (<c>ImageInitializer.ImageInitOf</c>), with VALUEs suppressed for a plain external item — whose VALUE takes
+/// effect only during INITIALIZE, not at initial state (§2023:13.18.63.4 GR4a) — and honoured for a CONSTANT RECORD,
 /// which §2023:11.9.10.4 GR7 DOES initialize at initial state (the one external exception: external WS items are not
 /// initialized at initial state "except for those with the CONSTANT RECORD clause"). ⛔ There is no precomputed
 /// InitImage field any more: it was a SECOND seeder, hand-rolled in the binder from a char-fill model that
@@ -70,7 +70,13 @@ public sealed record LinkageFormal(DataItem Item, int Position, string CarrierFi
 /// and its MANAGED SLOTS, so a pointer-class member of an external record addresses the same storage every other
 /// describer does (kb/Work PB231).</param>
 public sealed record CallExternalBacking(string BackingClrName, string CellClrName, string ExternalName, int Width,
-                                         DataItem Record);
+                                         DataItem Record)
+{
+    /// <summary>What this source element says of the external record, the run time's own descriptor of it
+    /// (<see cref="ExternalRecordDescription.Of"/>, kb/Work PB5996): the registration renders it and the group's agreement rule
+    /// compares it.</summary>
+    public ExternalDescriptor Descriptor => ExternalRecordDescription.Of(this);
+}
 
 /// <summary>The kind of thing an EXTERNAL entry externalizes (ISO §2023:8.3.2.2 list item 2: "data-names, file-names, and
 /// record-names of items described with the EXTERNAL attribute"). A record is a data item, so a data-name and a
@@ -82,10 +88,9 @@ internal enum ExternalizedSubjectKind { DataItem, File }
 
 /// <summary>One EXTERNAL file connector or record of a source element, as the externalized-name namespace sees it
 /// (<see cref="LinkageBinder.ExternalizedSubjects"/>). <paramref name="Name"/> is the externalized name (§2023:13.18.22.4
-/// GR5); <paramref name="Word"/> the entry's own user-defined word; <paramref name="Spelling"/> how a diagnostic
-/// names the entry back to the user.</summary>
+/// GR5); <paramref name="Spelling"/> how a diagnostic names the entry back to the user.</summary>
 internal readonly record struct ExternalizedSubject(
-    ExternalizedSubjectKind Kind, string Name, string Word, string Spelling, DiagnosticCursor At);
+    ExternalizedSubjectKind Kind, string Name, string Spelling, DiagnosticCursor At);
 
 /// <summary>One FUNCTION-ID unit's activation signature (ISO §2023:9.4 user-defined functions; M2-UDF-1): the
 /// registered function name, its PROCEDURE DIVISION RETURNING item (whose description the caller-side result
@@ -101,7 +106,7 @@ internal readonly record struct ExternalizedSubject(
 /// The activation the emitter writes names the callee THIS way, because that is the key the run-unit registry
 /// holds it under — the two must not drift (kb/Work PB303).</param>
 /// <param name="DefinitionCompiledHere">True when the signature is a DEFINITION this compilation group compiles
-/// (§2023:12.3.8.4 GR11 a), or §2023:8.4.6.6's containing definition), so a reference to it activates the function whose formals
+/// (§2023:12.3.8.4 GR11a, or §2023:8.4.6.6's containing definition), so a reference to it activates the function whose formals
 /// were checked at bind time (<c>RepositoryOrigin.IsDefinitionCompiledHere</c>; DESIGN-external-repository §4.2).</param>
 public sealed record UserFunctionSignature(
     string Name, string Externalized, DataItem? Returning, IReadOnlyList<LinkageFormal> Formals, bool DefinitionCompiledHere)
@@ -135,7 +140,7 @@ public sealed record CalleeSignature(IReadOnlyList<LinkageFormal> Formals, DataI
 /// prototype name itself otherwise; §2023:12.3.8.4 GR10 NOTE 1 states that identity outright ("Literal-3, if specified,
 /// is the externalized name of the program prototype; otherwise, the externalized name is
 /// program-prototype-name-1"). Collected by <c>DataBinder.BindProgramSpecifier</c>; RESOLVED by
-/// <c>BinderDriver.ProgramPrototypesOf</c>. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
+/// <c>SymbolTable.ResolveProgramPrototypes</c>. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
 /// resolution (REPO-1 and the external repository's, DESIGN-external-repository §14) is reported.</summary>
 public sealed record ProgramSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
 
@@ -157,7 +162,7 @@ internal enum RefusedSpecifierKind
 /// REPO-1 at the specifier (§2023:12.3.8.3 SR14) — has no member: it is the specifier having a row and no entry here.</summary>
 internal enum ProgramSpecifierRefusal
 {
-    /// <summary>Its <c>AS literal-3</c> was refused (§2023:12.3.8.3 SR2), so it has no row of <c>ConfigurationSlice.ProgramSpecifiers</c>.</summary>
+    /// <summary>Its <c>AS literal-3</c> was refused (§2023:12.3.8.3 SR2), so it has no row of the symbol table's program-specifiers.</summary>
     Literal3,
 
     /// <summary>No provider answers it and the external repository's own finding refuses it, which suppresses REPO-1
@@ -168,8 +173,8 @@ internal enum ProgramSpecifierRefusal
 /// <summary>One §2023:12.3.8.2 user-defined-function-specifier as WRITTEN — <c>FUNCTION function-prototype-name-1 [AS
 /// literal-5]</c>. <paramref name="ExternalizedName"/> is literal-5 when the AS phrase is present and the name itself
 /// otherwise (§2023:12.3.8.4 GR11 NOTE 2). <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
-/// resolution (<c>BinderDriver.UserFunctionsOf</c>, COBOL2969) is reported. Collected by
-/// <c>DataBinder</c>'s REPOSITORY loop; RESOLVED by <c>RepositoryResolver.ResolveFunction</c>.</summary>
+/// resolution (<c>SymbolTable.ResolveFunctionPrototypes</c>, COBOL2969) is reported. Declared by
+/// <c>DataBinder</c>'s REPOSITORY loop into the symbol table; RESOLVED by <c>RepositoryResolver.ResolveFunction</c>.</summary>
 internal sealed record FunctionSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
 
 /// <summary>One RESOLVED program prototype, as §2023:12.3.8.4 GR10 defines it: the declared program-prototype-name, the
@@ -200,7 +205,7 @@ internal sealed record ProgramPrototype(string Name, string ExternalizedName, Pr
 /// belongs to the caller); the PROCEDURE DIVISION header's USING/RETURNING operands then designate which roots
 /// are formal parameters (§2023:14.2.2 SR1) and how each is carried. EXTERNAL level-01/77 records become Tier-B
 /// string windows over a run-unit <c>ExternalStore</c> cell (§2023:8.6.7 — one storage copy per name per run unit);
-/// GLOBAL level-01/77 roots are collected for the emitter's containment inheritance (§2023:13.18.27 GR1–2).
+/// GLOBAL level-01/77 roots are collected for the emitter's containment inheritance (§2023:13.18.27.4 GR1–2).
 /// <para>It binds INSIDE the data binder's passes, over the forest <paramref name="data"/> owns: the name tables, the
 /// entry binder and the cell-backing forcer are the binder's, the linkage facts are this type's.</para>
 /// </summary>
@@ -222,7 +227,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// mechanism provides the member: a carrier-resident LINKAGE formal has no field, because its storage is reached
     /// through its carrier (<see cref="DataItem.ResidentCarrier"/> — the caller owns the storage, ISO §2023:13.7.1 /
     /// §2023:14.2.3 GR8), and an inherited
-    /// GLOBAL table's index field is a <c>ref</c>-bridge to the containing instance (ISO §2023:13.18.27 GR2 —
+    /// GLOBAL table's index field is a <c>ref</c>-bridge to the containing instance (ISO §2023:13.18.27.4 GR2 —
     /// global index-names are shared, never duplicated). Written by this binder and by the OO binder
     /// (<see cref="SuppressRootField"/>). The inherited-index seeding member this comment once named was deleted by
     /// kb/Work PB919, whose per-table index declarations now carry an inherited GLOBAL index-name.</summary>
@@ -233,7 +238,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// <c>FieldEmitter</c> must not declare it (<see cref="SuppressedRootFields"/>).</summary>
     internal void SuppressRootField(string clrName) => _suppressedRootFields.Add(clrName);
 
-    /// <summary>Level-1 roots carrying an ADMITTED GLOBAL clause (ISO §2023:13.18.27.3 SR1 b) — file, working-storage,
+    /// <summary>Level-1 roots carrying an ADMITTED GLOBAL clause (ISO §2023:13.18.27.3 SR1b) — file, working-storage,
     /// local-storage or linkage section), plus the records of a GLOBAL FD (§2023:13.18.27.4 GR1) — visible to every
     /// directly/indirectly contained program (GR1–2); the emitter injects them into contained units' binders and
     /// bridges their fields into the nested classes.</summary>
@@ -246,7 +251,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// container's class name for a static one — kb/Work PB1133) (ISO §2023:13.18.27.4 GR2: "A statement in a program
     /// contained directly or indirectly within a program that describes a global name may reference that name
     /// without describing it again" — the storage stays the container's). A reference renders the root's STORAGE member and, for the residences that
-    /// have them, the members around it, so every residence §2023:13.18.27.3 SR1 b) admits (file, working-storage,
+    /// have them, the members around it, so every residence §2023:13.18.27.3 SR1b) admits (file, working-storage,
     /// local-storage, linkage) is answered here:
     /// <list type="bullet">
     /// <item>a Tier-B class (REDEFINES / EXTERNAL / BASED / ADDRESS-OF-taken) → its string backing, plus the
@@ -321,8 +326,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// <summary>The item whose emitted member a reference to <paramref name="item"/> renders: itself, except a Tier-A
     /// (Alias) REDEFINES view, which owns no member and reads its canonical's (ISO §2023:13.18.44.4 GR1 — one storage
     /// area; the one rule <c>PlaceBuilder.PlaceForItem</c> applies to every reference).</summary>
-    private static DataItem AnchorOf(DataItem item) =>
-        item.Class is { Tier: RedefinesTier.Alias } cls && !item.IsCanonical ? cls.Canonical : item;
+    private static DataItem AnchorOf(DataItem item) => item.AliasCanonical ?? item;
 
 
     /// <summary>⛔ EVERY C# MEMBER NAME THIS UNIT'S GLOBAL ROOT <paramref name="g"/> OCCUPIES IN A CONTAINED UNIT'S
@@ -359,183 +363,47 @@ internal sealed class LinkageBinder(DataBinder data)
         if (program.dataDivision()?.linkageSection() is { } ls)
             _roots.AddRange(data.BindEntries(ls.dataDescriptionEntry(), rootNames, EntrySection.Linkage));
 
-        if (program.procedureDivision() is not { } pd)
+        // The header's USING and RETURNING phrases: the ONE header binding every arm calls (ProcedureHeaderBinder, kb/Work
+        // PB3213). The names any ADDRESS OF in this unit or a contained one takes are the SAME scan the pointer pass forces
+        // cells from (a GLOBAL formal can be addressed from a contained program, kb/Work PB1009/PB1019).
+        var header = program.procedureDivision() is { } pd
+            ? ProcedureHeaderBinder.Bind(data, pd, _roots,
+                () => SymbolTable.AddressedBy(data.ClaimScans.AddressTargets(pd)
+                    .Concat(program.nestedProgram().SelectMany(data.ClaimScans.AddressTargets))),
+                new ProcedureHeaderScreen(data.Edition, "PROCEDURE DIVISION"), method: false)
+            : ProcedureHeader.None;
+        foreach (var f in header.Formals)
         {
-            SealLinkageRules(_roots, [], null, data.UnitIsFunction);
-            AnyLengthValidateUnit();
-            return;
-        }
-
-        // The using-phrase modes (ISO §2023:14.2.2 :23636 — { [BY REFERENCE] {[OPTIONAL] d}… | BY VALUE {d}… }…):
-        // BY REFERENCE / BY VALUE are TRANSITIVE across the parameters that follow until the other phrase
-        // appears; BY REFERENCE is assumed before the first phrase (§2023:14.2.3 GR4). Threaded flat over the
-        // grammar's one-parameter-per-node shape (the CALL callArgument precedent).
-        int pos = 0;
-        bool byValue = false;
-        var header = new ProcedureHeaderScreen(data.Edition, "PROCEDURE DIVISION");   // §2023:14.2.2 SR1/SR5/SR6 — the ONE screen (kb/Work PB1145)
-        // The names any ADDRESS OF in this unit or a contained one takes (the SAME scan the pointer pass forces
-        // cells from — a GLOBAL formal can be addressed from a contained program, kb/Work PB1009/PB1019).
-        // Asked only of a unit that has formals to classify (kb/Work PB4302): the set is read per formal, and a procedure
-        // division with no USING phrase would otherwise collect every contained program's names to read none of them.
-        var formals = pd.usingClause()?.usingParameter() ?? [];
-        var addressed = formals.Length == 0
-            ? new HashSet<string>(CobolNames.Comparer)
-            : data.ClaimScans.AddressTargets(pd)
-                .Concat(program.nestedProgram().SelectMany(data.ClaimScans.AddressTargets))
-                .Select(t => t.Name).ToHashSet(CobolNames.Comparer);
-        foreach (var prm in formals)
-        {
-            using var _ = data.Edition.At(prm);
-            Core.DataReferenceContext dref;
-            bool optional = false;
-            if (prm.usingByValue() is { } vb) { byValue = true; dref = vb.dataReference(); }
-            else if (prm.usingByReference() is { } rb)
-            {
-                byValue = false;
-                dref = rb.dataReference();
-                optional = rb.OPTIONAL() is not null;
-            }
-            else { dref = prm.dataReference(); optional = prm.OPTIONAL() is not null; }
-            // §2023:14.2.2's OPTIONAL phrase now CARRIES (kb/Work PB133 wave C): the formal records the flag,
-            // the SR24/count checks read it at the AS NESTED bind, and the §2023:8.8.4.8 omitted-argument
-            // condition tests the carrier's presence — the staged OptionalFormal rejection is lifted.
-
-            string pname = dref.GetText();
-            var item = FindLinkageRoot(pname);
-            if (item is null)
-            {
-                // §2023:14.2.2 SR1: each formal parameter shall be a level-01/77 entry in the LINKAGE SECTION.
-                data.Edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
-                    $"PROCEDURE DIVISION USING parameter '{pname}' is not a level-01/77 LINKAGE SECTION item "
-                    + "(ISO §2023:14.2.2 SR1)");
-                pos++;
-                continue;
-            }
-            // SR1: uniqueness, and no REDEFINES / BASED clause — the ONE header screen. A BASED formal's flag clears
-            // there: a carrier-resident formal's ClrName rewrite would poison the based class's BackingClrName into
-            // invalid C#, so the entry binds as an ordinary (already-diagnosed) formal. A REPEATED formal is not
-            // admitted a second time (`USING A A` reached the backend as a duplicate carrier member).
-            if (!header.AdmitFormal(pname, item)) { pos++; continue; }
-            if (optional && byValue) header.OptionalNeedsByReference(pname);   // §2023:14.2.1: OPTIONAL is a BY REFERENCE word
-
-            if (byValue)
-            {
-                // §2023:14.2.2 SR2 (:23664): "Each data-name-1 specified in a BY VALUE phrase shall be defined as a
-                // data item of class numeric, message-tag, object, or pointer." Class message-tag is the MCS
-                // module (not modeled — undeclarable here, so unreachable). Class numeric (fixed-point or floating-
-                // point) and the MANAGED classes (object / the three pointer categories) are the CARRIED legs of the
-                // §2023:14.2.3 GR10 detached-cell value copy — GR10 names both: "a COMPUTE statement without the ROUNDED
-                // phrase" for the numeric one, "a SET statement" for class object or pointer, which is the
-                // reference copy CobolArgAdapt.SlotValue performs (kb/Work PB663). The FLOATING-POINT usage is the
-                // same COMPUTE on the float lane — landed by FloatResultant into a detached float cell
-                // (CobolArgAdapt.NumValue; kb/Work PB1114).
-                data.CompleteDescriptionAhead(item);   // a TYPE-typed formal has no class until its subject is composed (kb/Work PB3222)
-                header.ByValueClass(pname, item);   // the class set is the header screen's, shared with the method arm (PB1051)
-            }
-
-            // ⛔ THE CARRIER NAME IS Uid-KEYED, NOT POSITIONAL (kb/Work PB1009). A carrier-resident formal's
-            // "field" IS `carrier.Value`, and a GLOBAL formal (§2023:13.18.27.3 SR1 b) admits GLOBAL in the linkage
-            // section) is referenced from every contained program by that same text through a ref-bridge — so
-            // a positional `__lnkp0` collided with the contained program's OWN first formal: its references to
-            // either item read one carrier, and the bridge declared a second member of the same name. The
-            // Uid-keyed name (the `__omit{Uid}` presence member's rule) cannot collide within a group.
-            string carrier = $"__lnk{item.Uid}";
-            // Carrier-resident = per-access aliasing of the caller's storage (design D1: "refs to LK-CTR
-            // read/write LK_CTR.Value — the one unavoidable indirection"). Available for an elementary
-            // fixed-point/character formal NOT overlaid by another linkage entry; a group formal (a different
-            // C# struct type than the caller's — every cross-program group IS a category reinterpretation) and
-            // a redefined formal are AREA formals instead, laid over the argument's own storage cell
-            // (LinkageFormal.IsArea; PtrBindBasedAndAddressables claims the class — kb/Work PB2087). A BY VALUE
-            // formal is carrier-resident over its DETACHED value-copy cell (§2023:14.2.3 GR10 — same per-access
-            // mechanism, different carrier: CobolArgAdapt.NumValue instead of the aliasing Num view).
-            bool resident = FormalIsCarrierResident(item, _roots, addressed);
-            if (resident)
+            // ⛔ THE CARRIER NAME IS Uid-KEYED, NOT POSITIONAL (kb/Work PB1009): a GLOBAL formal (§2023:13.18.27.3 SR1b) is
+            // referenced from every contained program by its carrier's text through a ref-bridge, so a positional name
+            // collided with the contained program's OWN first formal (FormalCarrier.AreaPointerName).
+            string carrier = FormalCarrier.AreaPointerName(f.Item);
+            // Carrier-resident = per-access aliasing of the caller's storage (design D1). A group formal and a redefined or
+            // addressed one are AREA formals instead, laid over the argument's own storage cell (LinkageFormal.IsArea;
+            // PtrBindBasedAndAddressables claims the class, kb/Work PB2087). A BY VALUE formal is carrier-resident over its
+            // DETACHED value-copy cell (§2023:14.2.3 GR10).
+            if (f.CarrierResident)
             {
                 // Every place built over the item starts at the carrier and steps to the caller's storage
                 // (PlaceBuilder.AddRoot, a CarrierValueSegment) — the item keeps its own name, which no member
                 // declares (kb/Work PB4320).
-                item.ResidentCarrier = new FormalCarrier.Member(carrier);
-                _suppressedRootFields.Add(item.ClrName);
+                f.Item.ResidentCarrier = new FormalCarrier.Member(carrier);
+                _suppressedRootFields.Add(f.Item.ClrName);
             }
-            _formals.Add(new LinkageFormal(item, pos, carrier, resident, byValue, optional));
-            pos++;
+            _formals.Add(new LinkageFormal(f.Item, f.Position, carrier, f.CarrierResident, f.ByValue, f.Optional));
         }
-
-        // PROCEDURE DIVISION RETURNING (§2023:14.2) + RAISING (§2023:14.2.2) — the COBOL-2002 introduction gates are now
-        // VersionConformancePass ParseArm.VisitReturning/RaisingClause (14g.4, recognition, InMethodDefinition-guarded
-        // so only PROGRAM-unit PDs gate — this CallBindLinkage runs for program units only, matching that scope). The
-        // RETURNING §2023:14.2.3 GR6/SR1 resolution + the RAISING EC semantics (StatementBinder.Exceptions) stay bind-time.
-        if (pd.returningClause()?.dataReference() is { } rref)
-        {
-            using var returningAt = data.Edition.At(rref);   // the RETURNING item's own position, as each USING parameter's (kb/Work PB2034)
-            // §2023:14.2.3 GR6: the returning item's storage is allocated IN THE ACTIVATED element — it stays an
-            // ordinary callee-local field; its value transfers out at termination (GR7, the Call copy-out).
-            Returning = FindLinkageRoot(rref.GetText());
-            if (Returning is null)
-                data.Edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
-                    $"PROCEDURE DIVISION RETURNING item '{rref.GetText()}' is not a level-01/77 LINKAGE SECTION "
-                    + "item (ISO §2023:14.2.2 SR1)");
-            else
-                header.CheckReturning(rref.GetText(), Returning);
-        }
+        Returning = header.Returning;
 
         SealLinkageRules(_roots, _formals.ConvertAll(f => f.Item), Returning, data.UnitIsFunction);
-        AnyLengthValidateUnit();
-    }
-
-    /// <summary>The ANY LENGTH placement sweep of this unit's forest (ISO §2023:13.18.2.3 SR2/SR3/SR4) — runs at the
-    /// end of <see cref="CallBindLinkage"/>, when the unit's sections AND its PD-header formals are bound but no
-    /// method data has (methods sweep in <c>OoDataBinder.BindMethodData</c>). SR2: an elementary level-1 LINKAGE entry of a
-    /// FUNCTION or a CONTAINED program — never an outermost program (the §2023:13.18.2.3 NOTE: a prototype-less CALL
-    /// cannot associate arguments with an ANY LENGTH formal) and never the object/factory paragraph of a class.
-    /// SR3 (contained program): referenced in the PD header as a formal WITH THE BY REFERENCE PHRASE (stated
-    /// or implied — a BY VALUE formal does not qualify, SR3a) or as the RETURNING item. SR4 (function): as a
-    /// BY REFERENCE formal only — a function's ANY LENGTH RETURNING is illegal.
-    /// A violation clears <see cref="DataItem.IsAnyLength"/> (the IsBased discipline: the item binds as its
-    /// ordinary one-character shape under an already-failed compile — never a half-varying state).</summary>
-    private void AnyLengthValidateUnit()
-    {
-        foreach (var root in data.State.Forest.Roots)
-        {
-            if (!root.IsAnyLength) continue;
-            using var _ = data.Edition.At(root);
-            string where = $"data item '{root.CobolName ?? "FILLER"}'";
-            if (!_roots.Contains(root))
-                data.Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in an "
-                    + "elementary level 1 entry in the LINKAGE SECTION (ISO §2023:13.18.2.3 SR2)");
-            else if (root.IsGroup)
-                data.Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the subject of an ANY LENGTH clause shall be "
-                    + "ELEMENTARY — this entry has subordinate items (ISO §2023:13.18.2.3 SR2)");
-            else if (data.Oo.IsClassUnit)
-                // This binder's own LINKAGE is the OBJECT/FACTORY paragraph's, never a method's (method
-                // linkage binds via OoDataBinder.BindMethodData into OoMethodBinding.LinkageRoots, swept there).
-                data.Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may be specified only in the "
-                    + "linkage section of a function, a contained program, or a method that is not a property "
-                    + "method — not in a factory or instance definition (ISO §2023:13.18.2.3 SR2)");
-            else if (!data.UnitIsContained && !data.UnitIsFunction)
-                data.Edition.Error(DiagnosticCatalog.AnyLengthPlacement, $"{where}: the ANY LENGTH clause may not be specified in an "
-                    + "OUTERMOST program — only in a function, a contained program, or a method "
-                    + "(ISO §2023:13.18.2.3 SR2 and its NOTE)");
-            else
-            {
-                // SR3a/SR4 require the BY REFERENCE phrase (stated or implied) — a BY VALUE formal never
-                // qualifies (its length is fixed by the value copy, not the caller's argument).
-                bool formal = Formals.Any(f => ReferenceEquals(f.Item, root) && !f.ByValue);
-                bool returning = ReferenceEquals(Returning, root);
-                if (data.UnitIsFunction ? !formal : !(formal || returning))
-                    data.Edition.Error(DiagnosticCatalog.AnyLengthSubjectNotInHeader, data.UnitIsFunction
-                        ? $"{where}: in a FUNCTION the subject of an ANY LENGTH clause shall be referenced in "
-                          + "the procedure division header as a formal parameter with the BY REFERENCE phrase "
-                          + "(ISO §2023:13.18.2.3 SR4)"
-                        : $"{where}: in a contained program the subject of an ANY LENGTH clause shall be "
-                          + "referenced in the procedure division header as a BY REFERENCE formal parameter or "
-                          + "as the RETURNING item (ISO §2023:13.18.2.3 SR3)");
-                else
-                    continue;   // conformant — keep the flag. A RETURNING item (SR3 b)) is seeded with the
-                                // ACTIVATOR's receiver length at activation entry (§2023:13.18.2.4 GR1 b); ProgramEmitter.EmitCallMethod).
-            }
-            root.IsAnyLength = false;
-        }
+        // The ANY LENGTH placement sweep of this unit's forest, once its sections AND its header are bound but no method data
+        // has (methods sweep in OoDataBinder.BindMethodData). This binder's own LINKAGE is a class's OBJECT/FACTORY
+        // paragraph's, never a method's.
+        ProcedureHeaderBinder.SweepAnyLength(data.Edition, data.State.Forest.Roots, _roots,
+            data.Oo.IsClassUnit ? ProcedureHeaderOwner.ClassData
+                : data.UnitIsFunction ? ProcedureHeaderOwner.Function
+                : data.UnitIsContained ? ProcedureHeaderOwner.ContainedProgram
+                : ProcedureHeaderOwner.OutermostProgram,
+            header, prefix: "");
     }
 
     /// <summary>The LINKAGE records the procedure division may NOT reference (ISO §2023:13.7.3 SR4), keyed by identity — the
@@ -565,15 +433,16 @@ internal sealed class LinkageBinder(DataBinder data)
         {
             // c): a REDEFINES whose object is a)-satisfying. The object is the ORIGINAL entry (§2023:13.18.44.3 SR11 refuses
             // a redefinition of a redefinition), so one step reaches it.
-            bool viaObject = root.RedefinesTargetName is { } target
-                && roots.FirstOrDefault(o => !ReferenceEquals(o, root)
-                    && CobolNames.Same(o.CobolName, target)) is { } original
-                && Satisfied(original);
+            bool viaObject = SymbolTable.RedefinedAmong(root, roots) is { } original && Satisfied(original);
             if (!Satisfied(root) && !viaObject) _unreferenceableLinkageRoots.Add(root);
         }
         if (function)
             foreach (var formal in formalItems) _functionFormals.Add(formal);
     }
+
+    /// <summary>Whether this source element has a LINKAGE record the procedure division may not reference: the one count
+    /// test a screen asks before it walks an operand (kb/Work PB5876).</summary>
+    internal bool HasUnreferenceableLinkage => _unreferenceableLinkageRoots.Count != 0;
 
     /// <summary>The record of a LINKAGE item the procedure division may not reference (ISO §2023:13.7.3 SR4), or null when
     /// the reference is permitted — or the item is no linkage item of THIS source element (a GLOBAL linkage item a
@@ -588,18 +457,15 @@ internal sealed class LinkageBinder(DataBinder data)
     internal bool IsFunctionFormal(DataItem item) =>
         _functionFormals.Count != 0 && _functionFormals.Contains(item);
 
-    private DataItem? FindLinkageRoot(string name) =>
-        _roots.FirstOrDefault(r => CobolNames.Same(r.CobolName, name));
-
     /// <summary>
     /// Collect the roots whose EXTERNAL / GLOBAL clause the clause-placement screen ADMITTED
     /// (<see cref="DataItem.HasExternalClause"/> / <see cref="DataItem.HasGlobalClause"/> — ISO §2023:13.18.22.3 SR1,
-    /// §2023:13.18.27.3 SR1 b), §2023:13.16.3 SR5–SR7) and re-base each EXTERNAL record onto a run-unit <c>ExternalStore</c>
+    /// §2023:13.18.27.3 SR1b, §2023:13.16.3 SR5–SR7) and re-base each EXTERNAL record onto a run-unit <c>ExternalStore</c>
     /// cell. Runs at the END of <c>Bind</c>
     /// (after REDEFINES classification) so an EXTERNAL record that is also a redefines anchor folds its whole
     /// class onto the shared backing. The mechanism is the existing Tier-B string-canonical machinery: the
     /// backing becomes a <c>ref</c>-property over the external cell, every member an (offset,width) window —
-    /// ONE storage copy per name per run unit (§2023:8.6.7), not reset by CANCEL (§2023:14.9.5 GR8). FD-level EXTERNAL
+    /// ONE storage copy per name per run unit (§2023:8.6.7), not reset by CANCEL (§2023:14.9.5.4 GR8). FD-level EXTERNAL
     /// joins here too: the FD's record area is EXTERNAL record data (ISO §2023:13.18.22.4 GR4b — one record area per
     /// run unit, shared by every program describing the file), re-based through the SAME mechanism with the cell
     /// keyed by the file's externalized name (GR5 — so two programs' differently-named records over one EXTERNAL
@@ -610,17 +476,21 @@ internal sealed class LinkageBinder(DataBinder data)
     {
         // ⛔ READ FROM THE BOUND ITEMS, NEVER FROM THE PARSE TREE (kb/Work PB518 / PB519). The clause-placement
         // screen (DataBinder.ClausePlacement.cs) has already ADMITTED or REFUSED every EXTERNAL / GLOBAL clause at
-        // its entry — level 1 (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1 b)), the data-name format (SR7), the
+        // its entry — level 1 (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1b), the data-name format (SR7), the
         // section (EXTERNAL: working-storage only), and EXTERNAL×REDEFINES/BASED (SR5) — and only an admitted
         // clause sets HasExternalClause / HasGlobalClause. The parse-tree scan this replaces re-derived the rule
         // as `continue` filters, so a misplaced clause was accepted and silently annulled; it never read the FILE
-        // SECTION, so a GLOBAL record there (legal per SR1 b)) was UNDEFINED in every containee; and it re-based
+        // SECTION, so a GLOBAL record there (legal per SR1b) was UNDEFINED in every containee; and it re-based
         // an EXTERNAL REDEFINES entry, folding the redefines ANCHOR onto the external cell and discarding its VALUE.
         // The population is every residence SR1 b) admits: working-storage, local-storage, linkage and file.
         foreach (var item in data.State.Forest.WorkingStorageRoots.Concat(data.State.Forest.LocalStorageRoots).Concat(_roots)
                      .Concat(data.State.Files.Declared.SelectMany(f => f.Records)))
         {
-            if (item.HasGlobalClause && !_globalRoots.Contains(item)) _globalRoots.Add(item);
+            // A global name (§2023:8.4.6.2.2): the record's own GLOBAL clause, or its GLOBAL FD's — the record-names of a GLOBAL FD
+            // are global names (§2023:13.18.27.4 GR1), so contained programs reach the OWNER's record area through the standard
+            // containment bridges (GR2: container storage, contained visibility). The file-NAME half of the rule is the contained
+            // unit's file lookup (SymbolTable.InheritFiles).
+            if (item.IsGlobalName && !_globalRoots.Contains(item)) _globalRoots.Add(item);
             if (!item.HasExternalClause) continue;
             // §2023:13.16.3 SR5 makes this unreachable (the screen refuses EXTERNAL beside REDEFINES), and it must STAY
             // unreachable: re-basing a redefinER re-homes its whole class — the anchor included — onto the cell.
@@ -631,7 +501,7 @@ internal sealed class LinkageBinder(DataBinder data)
             CallMakeExternal(item);
         }
 
-        // Records EXTERNAL BY TYPE (ISO §2023:13.18.22 GR3; P10 Step 16): a record whose TYPE clause names an
+        // Records EXTERNAL BY TYPE (ISO §2023:13.18.22.4 GR3; P10 Step 16): a record whose TYPE clause names an
         // EXTERNAL type declaration is itself external "subject to the same rules" — ExpandType marked it
         // (the record's own entry carries no EXTERNAL clause, so the parse-tree scan above cannot see it).
         // Re-based through the SAME cell mechanism, keyed by the record's own name (GR5). An entry that ALSO
@@ -640,9 +510,8 @@ internal sealed class LinkageBinder(DataBinder data)
         // keyed by the FILE's externalized name (GR4b/GR5), so a record that is ALSO external by its type
         // (`FD F IS EXTERNAL. 01 R TYPE TG.` with `TG IS TYPEDEF STRONG EXTERNAL`) must not take a second cell and backing
         // under its own name: both declared `_scell_R` / `_redef_R` (CS0102).
-        var externalFdRecords = data.State.Files.Declared.Where(f => f.IsExternal).SelectMany(f => f.Records).ToHashSet();
         foreach (var item in data.State.Forest.Roots)
-            if (item is { ExternalFromType: true, HasExternalClause: false, CobolName: not null } && !externalFdRecords.Contains(item))
+            if (item is { ExternalFromType: true, HasExternalClause: false, CobolName: not null } && item.RecordOfFile is not { IsExternal: true })
                 CallMakeExternal(item);
 
         // EXTERNAL FDs: the record area is run-unit storage keyed by the externalized FILE name (§2023:13.18.22.4
@@ -659,24 +528,12 @@ internal sealed class LinkageBinder(DataBinder data)
         // "the data contained in all record description entries" is ONE copy per run unit. It used to be staged
         // loud as COBOL0899: the character half alone would have split the area in two.
         foreach (var file in data.State.Files.Declared)
-            if (file is { IsExternal: true, ExternalName: { } extName } && file.Records.Count > 0)
+            if (file is { IsExternal: true, ExternalName: not null } && file.Records.Count > 0)
             {
-                if (file.CharacterAnchor is { } anchor) CallMakeExternal(anchor, "FD::" + extName);
-                int k = 0;
+                if (file.CharacterAnchor is { } anchor) CallMakeExternal(anchor, file.ExternalAreaName(anchor));
                 foreach (var record in file.Records.Where(FileModel.IsOutOfLineRecord))
-                    CallMakeExternal(record, $"FD::{extName}#{++k}");
+                    CallMakeExternal(record, file.ExternalAreaName(record));
             }
-
-        // GLOBAL FDs: the record-names of a GLOBAL FD are GLOBAL names (ISO §2023:13.18.27.4 GR1 — the file-name and the
-        // record-names described subordinate to the FD are global names): the records join the GLOBAL roots so
-        // contained programs reach the OWNER's record area through the standard containment bridges
-        // (§2023:13.18.27 GR2 — container storage, contained visibility). The file-NAME half of the rule is the
-        // contained unit's VisibleFiles lookup (InheritedGlobals.Files).
-        foreach (var file in data.State.Files.Declared)
-            if (file.IsGlobal)
-                foreach (var rec in file.Records)
-                    if (!GlobalRoots.Contains(rec))
-                        _globalRoots.Add(rec);
 
         CheckExternalizedNameUniqueness();
     }
@@ -710,6 +567,10 @@ internal sealed class LinkageBinder(DataBinder data)
         // so it costs nothing when there is nothing to compare.
         if (_externalBackings.Count == 0 && !data.State.Files.Declared.Any(f => f.IsExternal)) return;
         var seen = new Dictionary<string, string>(CobolNames.Comparer);   // the ExternalTable's own comparer
+        const string Rule2023 = "\"In the same source element, the externalized name of the subject of the entry that includes the "
+            + "EXTERNAL clause shall not be the same as the externalized name of any other entry that includes the EXTERNAL "
+            + "clause\" (ISO §2023:13.18.22.3 SR2). The EXTERNAL clause's AS phrase names the run-unit cell the subject shares "
+            + "(§2023:13.18.22.4 GR5), so two subjects claiming one name would share one storage area.";
         void Claim(string externalized, string where, DiagnosticCursor at)
         {
             if (seen.TryGetValue(externalized, out var prior))
@@ -717,12 +578,14 @@ internal sealed class LinkageBinder(DataBinder data)
                 using var _ = data.Edition.At(at);   // an unset cursor leaves the current position standing
                 data.Edition.Error(DiagnosticCatalog.ExternalizedNameNotUnique,
                     $"{where}: the externalized name '{externalized}' is already the externalized name of "
-                    + $"{prior} in this source element; \"In the same source element, the externalized name of "
-                    + "the subject of the entry that includes the EXTERNAL clause shall not be the same as the "
-                    + "externalized name of any other entry that includes the EXTERNAL clause\" "
-                    + "(ISO §2023:13.18.22.3 SR2). The EXTERNAL clause's AS phrase names the run-unit cell the "
-                    + "subject shares (§2023:13.18.22.4 GR5), so two subjects claiming one name would share one "
-                    + "storage area.");
+                    + $"{prior} in this source element; "
+                    + data.Edition.Edition.Cite(
+                        "\"In the same program, the data-name specified as the subject of the entry whose level-number is 01 that "
+                        + "includes the EXTERNAL clause must not be the same data-name specified for any other data description entry "
+                        + "which includes the EXTERNAL clause\" (§1985:X.4.5.3 SR2). The record named by the data-name is the "
+                        + "run unit's one external record, which every program describing it shares (§1985:X.4.5.4 GR1), so two "
+                        + "subjects claiming one name would share one storage area.",
+                        Rule2023));
                 return;
             }
             seen[externalized] = where;
@@ -745,13 +608,11 @@ internal sealed class LinkageBinder(DataBinder data)
     {
         foreach (var file in data.State.Files.Declared)
             if (file is { IsExternal: true, ExternalName: { } extName })
-                yield return new ExternalizedSubject(ExternalizedSubjectKind.File, extName,
-                    file.CobolName ?? extName, $"file '{file.CobolName}'", file.EntryAt);
+                yield return new ExternalizedSubject(ExternalizedSubjectKind.File, extName, $"file '{file.CobolName}'", file.EntryAt);
         foreach (var backing in _externalBackings)
-            if (!backing.ExternalName.StartsWith("FD::", StringComparison.Ordinal))
+            if (!backing.ExternalName.StartsWith(FileModel.ExternalAreaPrefix, StringComparison.Ordinal))
                 yield return new ExternalizedSubject(ExternalizedSubjectKind.DataItem, backing.ExternalName,
-                    backing.Record.CobolName ?? backing.ExternalName, $"data item '{backing.Record.CobolName}'",
-                    backing.Record.DeclaredAt);
+                    $"data item '{backing.Record.CobolName}'", backing.Record.DeclaredAt);
     }
 
     /// <summary>Re-base one EXTERNAL record onto the run-unit external cell (see
@@ -773,13 +634,14 @@ internal sealed class LinkageBinder(DataBinder data)
                 + $"{item.Class?.RejectReason ?? "unsupported leaf"} — recognized but not yet implemented");
             return;
         }
-        // ISO §2023:13.18.22.4 GR5, THE ONE PLACE ITS TWO SENTENCES ARE APPLIED (kb/Work PB511): the cell key is
-        // literal-1 when the entry's EXTERNAL clause writes `AS literal-1`, and the record's own data-name
-        // otherwise. `externalName` overrides both — it is the FD-record case, whose key is the FILE
-        // connector's externalized name (GR4b/GR5's first alternative), already resolved at the FD entry.
+        // ISO §2023:13.18.22.4 GR5 (kb/Work PB511): the cell key is literal-1 when the entry's EXTERNAL clause writes
+        // `AS literal-1`, and the record's own data-name otherwise — DataItem.ExternalizedRecordName, which asks the ONE
+        // reading of GR5 (ExternalClauseName.Of; kb/Work PB2724). `externalName` overrides both — it is the
+        // FD-record case, whose key is the FILE connector's externalized name (GR4b/GR5's first alternative), already
+        // resolved at the FD entry by the same reading.
         _externalBackings.Add(new CallExternalBacking(
             cls.BackingClrName, cls.BackingCellClrName,
-            externalName ?? item.ExternalizedAs ?? CobolNames.UpperFold(item.CobolName!),
+            externalName ?? item.ExternalizedRecordName(),
             cls.Width, item));
     }
 
@@ -799,9 +661,9 @@ internal sealed class LinkageBinder(DataBinder data)
     /// as identifier-1 of ADDRESS OF, and §2023:8.4.3.11.4 GR1 makes the result "the address of identifier-1" — an address
     /// the BASED machinery dereferences to a StorageCell, which a carrier accessor does not have; so an addressed formal
     /// is an AREA formal and its address IS the argument's (§2023:14.2.3 GR8).</para></summary>
-    internal static bool FormalIsCarrierResident(DataItem item, IEnumerable<DataItem> linkageRoots, IReadOnlySet<string> addressed) =>
+    internal static bool FormalIsCarrierResident(DataItem item, IEnumerable<DataItem> linkageRoots, SymbolTable.AddressedNames addressed) =>
         item.Children.Count == 0 && item.IsElementary && item.Pic is { IsFloat: false }
-        && !addressed.Contains(item.CobolName ?? "")
-        && !linkageRoots.Any(r => !ReferenceEquals(r, item) && r.RedefinesTargetName is { } t && CobolNames.Same(t, item.CobolName));
+        && !addressed.Names(item)
+        && !SymbolTable.IsRedefinedAmong(item, linkageRoots);
 
 }

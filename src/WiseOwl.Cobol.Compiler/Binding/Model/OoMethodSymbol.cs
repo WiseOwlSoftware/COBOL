@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>One method of a class roster (ISO §2023:11.7): the COBOL name, the emitted C# method name, the header
 /// USING/RETURNING presence recorded at pass-1, and — filled by <c>OoDataBinder.BindMethodData</c> at class
@@ -18,7 +18,7 @@ public sealed record OoMethodSymbol
         (Name, HasUsing, HasReturning, Origin) = (name, hasUsing, hasReturning, origin);
     }
 
-    /// <summary>The COBOL method name (an accessor's is its pinned GET/SET family name, ISO §2023:11.7.4 GR1 a).</summary>
+    /// <summary>The COBOL method name (an accessor's is its pinned GET/SET family name, ISO §2023:11.7.4 GR1a).</summary>
     public string Name { get; }
 
     /// <summary>Whether the PROCEDURE DIVISION header has a USING phrase (an accessor's formal for a SET).</summary>
@@ -33,7 +33,7 @@ public sealed record OoMethodSymbol
     /// and an imported method have no body to bind and no position of their own, so asking for one is a loud internal error.</summary>
     public OoSymbolOrigin Origin { get; }
 
-    /// <summary>The name this method is externalized under (ISO §2023:11.7.4 GR1 b): "the name is
+    /// <summary>The name this method is externalized under (ISO §2023:11.7.4 GR1b): "the name is
     /// method-name-1. However, literal-1, if specified, is the name of method that is externalized to the
     /// operating environment"). It defaults to <see cref="Name"/>, and it is the ROSTER KEY: §2023:14.9.23.2
     /// gives INVOKE no word form for the method at all — only literal-1 or identifier-2 — and §2023:14.9.23.4
@@ -43,6 +43,10 @@ public sealed record OoMethodSymbol
     /// (kb/Work PB303).</summary>
     public string ExternalizedName { get => _externalizedName ?? Name; init => _externalizedName = value; }
     private readonly string? _externalizedName;
+
+    /// <summary><see cref="ExternalizedName"/> as the ROSTER KEY every class and interface roster is keyed by
+    /// (<see cref="ExternalizedMethodName"/>).</summary>
+    public ExternalizedMethodName RosterKey => new(ExternalizedName);
 
     /// <summary>The key a UNIVERSAL dispatch selects this method by (kb/Work PB1405): §2023:8.3.2.2 1) treats a universal
     /// INVOKE's method-name "as a COBOL word that maps to the externalized name of the method to be invoked", so the
@@ -63,7 +67,7 @@ public sealed record OoMethodSymbol
     /// formal's class-level statics (numeric profiles) at CONTENT-conversion call sites.</summary>
     public OoClassSymbol Owner { get; set; } = null!;
 
-    /// <summary>The method's checking slice (<see cref="MethodChecking"/>): §2023:14.9.23.4 GR7 c)'s EC-OO-UNIVERSAL half
+    /// <summary>The method's checking slice (<see cref="MethodChecking"/>): §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL half
     /// at the method's PROCEDURE DIVISION HEADER, §2023:14.8.4.1's activated-method EC-EXTERNAL mask and automatic propagation
     /// (§2023:7.3.21.4 GR1/GR3), written by <c>CheckingFold</c> once every method symbol exists and before any
     /// method body binds, and read by <c>OoEmitter</c>.
@@ -77,12 +81,12 @@ public sealed record OoMethodSymbol
     /// <see cref="OoClassSymbol.FactoryClrName"/>.</summary>
     public bool IsFactory { get; init; }
 
-    /// <summary>METHOD-ID … OVERRIDE (§2023:11.7 SR3/SR4a — the OVERRIDE/FINAL wave, DEVLOG 605): an explicit
+    /// <summary>METHOD-ID … OVERRIDE (§2023:11.7.3 SR3/SR4a — the OVERRIDE/FINAL wave, DEVLOG 605): an explicit
     /// override declaration. Redefinition WITHOUT it is the SR4a 0837 (error strict; warning + the pre-wave
     /// name-match inference under <c>--permissive</c> — the documented migration leniency).</summary>
     public bool HasOverride { get; init; }
 
-    /// <summary>METHOD-ID … [IS] FINAL (§2023:11.7 GR3 — shall not be overridden; 0839 on the attempt). Emits
+    /// <summary>METHOD-ID … [IS] FINAL (§2023:11.7.4 GR3 — shall not be overridden; 0839 on the attempt). Emits
     /// C# <c>sealed override</c> (or a non-virtual fresh slot at a root).</summary>
     public bool IsFinal { get; init; }
 
@@ -95,7 +99,7 @@ public sealed record OoMethodSymbol
     public string? PropertyName { get; init; }
 
     /// <summary>The method as the SOURCE names it, for a diagnostic: <c>GET PROPERTY p</c> / <c>SET PROPERTY p</c>
-    /// for an accessor (whose <see cref="Name"/> is the implementor-defined roster name of §2023:11.7.4 GR1 a), never
+    /// for an accessor (whose <see cref="Name"/> is the implementor-defined roster name of §2023:11.7.4 GR1a), never
     /// written by the user), else the method-name.</summary>
     public string SourceName => Accessor switch
     {
@@ -127,7 +131,7 @@ public sealed record OoMethodSymbol
     public List<RaisingTarget> Raising { get; } = [];
 
     /// <summary>For a PROPERTY-clause-synthesized accessor: the SUBJECT data item (the emitter renders a
-    /// direct field read/write — observably identical to the spec's implicit MOVE method, §2023:13.18.42 GR1/GR2
+    /// direct field read/write — observably identical to the spec's implicit MOVE method, §2023:13.18.42.4 GR1/GR2
     /// :21214-21229, because the cloned descriptions are identical by construction). Null for explicit
     /// GET/SET PROPERTY methods (they carry real bodies).</summary>
     public DataItem? PropertySubject { get; set; }
@@ -144,7 +148,7 @@ public sealed record OoMethodSymbol
     /// intended type-level ordering guard (never a silent -1 sentinel).</summary>
     public OoMethodBinding? Binding { get; internal set; }
 
-    /// <summary>The method's own name scope (§2023:11.7 GR5 shadowing; sibling invisibility — trap #6).</summary>
+    /// <summary>The method's own name scope (§2023:11.7.4 GR5 shadowing; sibling invisibility — trap #6).</summary>
     public OoMethodDataScope DataScope { get; } = new();
 
     /// <summary>The base-chain method this method OVERRIDES (slice 3a — §2023:9.3.6 dispatch is on the runtime

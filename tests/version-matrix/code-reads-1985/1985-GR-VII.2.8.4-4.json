@@ -1,0 +1,63 @@
+{
+ "rule-id": "1985-GR-VII.2.8.4-4",
+ "rule-digest": "293766be4fe0",
+ "read": {
+  "pin": "946daf5a4d16ed4c6a2370978e1249457c072b90",
+  "slice": "1985-238",
+  "sources": {
+   "reader": "bd51bd42dc7eae79d677c61d04c699dbba6c55fdded09335f78d837e80675e3e",
+   "refuter": "b1986a107a45a96ed6025d8e93ac905af98a87ec7189304b319f653500884522"
+  },
+  "imported": {
+   "reader": "c9ff0215a7546959b3fc5007926e424c7d4c168d01ccbadef36d0f9225984f2e",
+   "refuter": "8976965534d5590c6b3116723f761054677cdc55105b87404046f8b54fb21616"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VII.2.8.4-4",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985, a sequential file whose entry has no RECORD DELIMITER clause determines the length of each variable-length record on the medium by a method the implementor specifies.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#NextFrame; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitFileRegistration",
+  "edition-consulted": [],
+  "edition-search": "grep RecordDelimiter over src (non-generated): no ConstructRegistry construct, no VersionConformancePass visitor, no DialectBehavior; SequentialConnector consults DialectBehavior only for LINAGE; the DialectLevel passed by EmitFileRegistration does not reach framing; RecordFraming.cs has no edition reference",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb292 covers the prefix round trip; not a variable-length file with no RECORD DELIMITER clause read through its DEPENDING ON item at several lengths",
+  "probes": [
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-238/rdel1.cob",
+    "printed": "FN (no clause): RDELN.DAT = 03 00 00 00 'ABC' 08 00 00 00 'DEFGHIJK'; read back N 03 [ABC], N 08 [DEFGHIJK]; third READ FN EOF",
+    "expected": "the documented method (DOC-A.1-151: 4-byte little-endian length prefix), lengths 3 and 8 returned in the DEPENDING ON item, prefix absent from the record area"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-238/rdel2.cob",
+    "printed": "FB1 00 04 [AB] FB2 00 05 [WXYZ1]",
+    "expected": "binary-framed records round trip with trailing spaces kept"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.2.8.4 GR4",
+    "check": "OK  §1985:VII.2.8.4 GR4  (║2.8.4 General Rules║)  the text is in GR4"
+   }
+  ],
+  "notes": "The method is specified in docs/conformance/7/DOC-A.1-151 (a 4-byte length prefix for record sequential, the line delimiter for line sequential). That entry cites only the 2023 rule, but the method is the same at every edition and the 1985 run writes exactly that frame.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VII.2.8.4-4",
+  "refutation": "UPHELD",
+  "classes": "a,d",
+  "evidence": "Probe refute-1985-238/rdelz.cob (runs/rdelz-001) at --std 85: a variable-length file with no RECORD DELIMITER clause writes a 6-character record holding an LF and a NUL byte and a 1-character record: 'W1 00' 'W2 00', read back 'R1 00 06' 'R1 SAME' 'R2 00 01 [Z]'; medium bytes 06 00 00 00 'AB' LF NUL '  ' 01 00 00 00 'Z': the 4-byte length prefix of DOC-A.1-151 (a documented implementor method), any byte content, prefix not in the record area. Also rseq1 (two 01s, no RECORD clause) keeps lengths 3 and 8. cite.py: OK  §1985:VII.2.8.4 GR4 the text is in GR4.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

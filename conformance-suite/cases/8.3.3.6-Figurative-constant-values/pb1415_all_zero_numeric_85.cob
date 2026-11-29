@@ -1,12 +1,12 @@
       *>--- conformance-case
       *> id: pb1415_all_zero_numeric_85
-      *> rules: [SR-8.3.3.6.3-1]
+      *> rules: [SR-8.3.3.6.3-1, 1985-SR-IV.4.2.2.2.3-p4]
       *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
       *>---
       *> ALL ZERO WHERE THE LITERAL IS NUMERIC-RESTRICTED, AT COBOL-85 (kb/Work PB1415).
-      *> ISO/IEC 1989:2023 §2023:8.3.3.6.3 SR1 a) admits ZERO in a numeric-restricted
+      *> ISO/IEC 1989:2023 §2023:8.3.3.6.3 SR1a admits ZERO in a numeric-restricted
       *> position only "without the ALL phrase"; the edge is DERIVED at 2002 (VCR Table 7
       *> row 7.28), and at 85 the word ALL before a figurative word is redundant: CCVS-85
       *> writes VALUE ALL ZEROS on PIC 999 (NC201A). So each ALL ZERO below IS the

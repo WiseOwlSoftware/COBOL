@@ -1,0 +1,84 @@
+{
+ "rule-id": "1985-GR-XIII.3.19.4-10",
+ "rule-digest": "ae579e101636",
+ "read": {
+  "pin": "a05cc533dc71b8875b14f48db632f610014f78ec",
+  "slice": "1985-250",
+  "sources": {
+   "reader": "e0eed3f705dfb2a90fe0df9dd236ea3a447256afca7a34f6a550a7cba6a9d917",
+   "refuter": "13b851ab30b0140c836035bcb153c21ff86be64ba419c7a2ad35d678f68935a5"
+  },
+  "imported": {
+   "reader": "ffb1ef295a390684d221c3f9b4e3d5773c38d2cf6cd201a39e770524dddc77b3",
+   "refuter": "e20c6b89b5290f2b5a9521e78616554ac4cf5550860bc0c59558cad3e599deb3"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XIII.3.19.4-10",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 an addend written n times in a SUM clause (a subtotalled item or a crossfooted or rolled sum counter) is added n times, and a detail named n times in an UPON phrase (qualified or not) makes each GENERATE of that detail add the addends n times; UPON operands must name a detail of the same report.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Fires; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#GenerateCore; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#ApplyRolled; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#SumAddition; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#RegisterCrossEngineAdditions; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveUponDetail",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ResolveUponDetail",
+    "switches": "DialectLevel < 2002: an UPON operand naming a detail of another report is refused (§1985:XIII.3.19.3 SR2); from 2002 it registers a cross-report trigger",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/ReportWriterEmitter.cs#RegisterCrossEngineAdditions",
+    "switches": "DialectBehavior.SumAdditionsInDependencyOrder: order of rolled/crossfoot registrations (definition order at 85); each duplicated rolled addend is registered once per appearance at every edition",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "Fires and the GENERATE subtotalling loop in ReportWriter.cs read no edition (grep Edition|DialectBehavior: lines 654, 751, 981, 1097, 1209, 1505 only)",
+  "behaviour-differs-by-edition": "yes: only the operand class: at 2023 UPON may name another report's detail (p4c compiles at 2023, refused at 85); the repetition counting is one arm",
+  "witnesses-cover": "part: g85_bf09_09 covers duplicate UPON operands; not exercised: duplicated subtotalled identifiers, a duplicated crossfooted and rolled sum counter, repeated SUM phrases, a qualified and unqualified spelling of one detail, scaled and signed addends",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p4a.cob",
+    "printed": "CF K=1: 30 24 27 60 24; CF K=2: 2 2 2 4 2; FINAL: 64 26",
+    "expected": "SUM X X = 2*(5+3+7)=30; SUM X UPON D1 D1 = 2*(5+7)=24; UPON D1 D2 D1 = 10+3+14=27; crossfoot SUM S1 S1 = 60; two SUM X UPON D1 phrases = 24; rolled SUM S1 S1 = 2*(30+2)=64; UPON D1 OF R1 D1 = 2*13=26"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p4b.cob",
+    "printed": "4.0  -2988",
+    "expected": "signed scaled X (-1.5, 2.5) with SUM X X UPON D1 D1 = 4*(1.0) = 4.0; COMP-3 Y (-999, 3) SUM Y Y Y = -2988"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p4c.cob",
+    "printed": "at 85: COBOL2046 twice, the UPON operand 'D2 OF R2' names a detail report group of report 'R2' (§1985:XIII.3.19.3 SR2); at 2023: exit 0",
+    "expected": "1985 SR2 refuses another report's detail, each repeated operand"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.19.4 GR10",
+    "check": "OK  §1985:XIII.3.19.4 GR10  (3.19.4 General Rules)  the text is in GR10"
+   },
+   {
+    "cite": "§1985:XIII.3.19.3 SR2",
+    "check": "OK  §1985:XIII.3.19.3 SR2  (3.19.3 Syntax Rules)  the text is in SR2"
+   }
+  ],
+  "notes": "Duplicate generate-driven addends fold into one ADD closure that sums every written addend; duplicate UPON operands are counted by Fires; duplicate rolled/crossfooted counters register one addition per appearance. Class f (size error) was not decisive here: p4b's PIC 9 counter SUM Y Y overflowed and printed 6, a result 1985 leaves undefined (no ON SIZE ERROR); classes a and e do not apply.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XIII.3.19.4-10",
+  "refutation": "UPHELD",
+  "classes": "b,d",
+  "evidence": "Read §1985:XIII.3.19.4 GR9a, GR9c and GR10. Probed operand forms the reader did not try (r4a): subscripted duplicates SUM T(1) T(1) gave 24 (2*(5+7)); the same addend spelled two ways, SUM T(I) T(1) T(2) with I=1, gave 27; a counter that is its own addend twice, SUM S3 S3, after MOVE 5 TO S3 gave 15 = 5 + 5 + 5 (GR9a uses the initial value for each reference); a mixed SUM T(1) S4 after MOVE 100 TO S4 gave 200; the second control group gave 2 4 0 2, as expected. Run r4a-001. cite.py: 'OK  §1985:XIII.3.19.4 GR10  (3.19.4 General Rules)  the text is in GR10'; 'OK  §1985:XIII.3.19.4 GR9a  (3.19.4 General Rules)  the text is in GR9a'. Also read the PB5895 self-addend arm (ReportSectionBinder.cs, SumAdditionsInDependencyOrder gate at 1985); the reader names that gate in the emitter.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

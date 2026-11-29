@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The CheckUsageDeclarations pass: row 5 of the per-unit resolve pipeline (UsageResolved to UsageResolved).
@@ -33,7 +33,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     ///
     /// <para>⛔ Runs over <see cref="DataBinder.ConformanceForest"/>, NOT <see cref="DataBinder.CompositionForest"/>. These are
     /// properties of the WRITTEN clause list, and the forest choice is what makes the verdict once-per-source:
-    /// it walks <see cref="ForestSlice.Roots"/> (which already holds the LINKAGE roots) + the TYPEDEF templates in <see cref="ForestSlice.TypeDecls"/>
+    /// it walks <see cref="ForestSlice.Roots"/> (which already holds the LINKAGE roots) + the TYPEDEF templates in <see cref="ForestSlice.TypeDeclarations"/>
     /// and PRUNES the TYPE-clone subtrees, so <c>01 W IS TYPEDEF. 05 WP USAGE POINTER.</c> is rejected ONCE at
     /// the template no matter how many <c>TYPE W</c> reference sites exist — the entry the programmer must
     /// change. A SAME AS copy is NOT pruned (<see cref="StrongTypeModel.TypeAnchor"/> keys on a TYPE clause,
@@ -73,10 +73,10 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
             // ── §2023:13.18.60.3 SR15 ─────────────────────────────────────────────────────────────────────────
             // The DIRECT declaration arm. Its SAME AS twin (§2023:13.18.49.3 SR6) has been enforced since the SAME
             // AS landing while this one had no screen at all — the two-arm dispatch, with the arm that needs
-            // no indirection missing. IsFileSectionItem is the twin's own root test, shared rather than
+            // no indirection missing. DataItem.IsInFileSectionRecord is the twin's own root test, shared rather than
             // re-written. Reported independently of SR14: an FD record may legally be a level-1 elementary
             // item, so `01 R USAGE OBJECT REFERENCE C.` under an FD passes SR14 and violates only SR15.
-            if (item.Pic is { Category: PicCategory.ObjectReference } && binder.IsFileSectionItem(item))
+            if (item.Pic is { Category: PicCategory.ObjectReference } && item.IsInFileSectionRecord)
             {
                 binder.Edition.Error(DiagnosticCatalog.UsageObjectReferenceFileSection, $"data item '{name}' is "
                     + "described with USAGE OBJECT REFERENCE and belongs to a file section record — the USAGE "
@@ -337,7 +337,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// "POINTER" would make the one symptom of that invariant breaking look like an ordinary correct verdict.
     /// A message that cannot be false is worth one arm.</summary>
     private static string Sr14PhraseNameOf(DataItem d) => Sr14PhraseOf(d)
-        ?? $"an unnamed usage of category {d.Pic?.Category.ToString() ?? "(none)"} — this is a compiler defect: a "
+        ?? $"an unnamed usage of category {(d.Pic is { } pic ? ItemCategory.CategoryName(pic) : "(none)")} — this is a compiler defect: a "
             + "slot-carried item whose profile names no §2023:13.18.60.3 SR14 usage";
 
     /// <summary>SR14's "at level 1" arm. ⛔ 77 SATISFIES IT — see this file's header for the derivation
@@ -353,7 +353,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// INDEX. Keeping them as two predicates is the whole guard against a future "unification" that would start
     /// rejecting legal <c>05 IX USAGE INDEX.</c>; the unit drift test asserts the difference is exactly INDEX.
     /// <para>⛔ BOTH PHRASE READERS NOW LIVE ON <see cref="ItemCategory"/> (kb/Work PB391), because SR4's
-    /// population is also §2023:14.7.6 rule 4's CLASS exclusion and §2023:13.16.3 SR24 e)'s, and the CORRESPONDING binder
+    /// population is also §2023:14.7.6 GR4's CLASS exclusion and §2023:13.16.3 SR24e's, and the CORRESPONDING binder
     /// is outside <c>DataBinder</c>. This file keeps only what is about USAGE-CLAUSE PLACEMENT.</para>
     /// <para>Reads the RESOLVED class as well as the written clause, because SR4's reach is "in a data item
     /// described with the CONSTANT RECORD clause, or in any item subordinate to" it — an inherited usage inside

@@ -18,9 +18,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <see cref="CodeSetConversion.Represents"/> answers for every other organization's '91'. A national record
 /// area's characters are written as UTF-16BE (§2023:13.18.60.4 GR8 / D-N1) and keep no ceiling.</para>
 /// <para><b>WHY ONE TYPE:</b> the standard names this one set from three places and they must never disagree —
-/// §2023:14.9.30.4 GR16 (a successful READ whose record area holds one ⇒ I-O status '09', §2023:9.1.13.2 item 7),
-/// §2023:14.9.51.4 GR23 (WRITE ⇒ unsuccessful, '71') and §2023:14.9.35.4 GR17 d) (REWRITE ⇒ unsuccessful, '71';
-/// §2023:9.1.13.10 item 1 covers both write directions and adds that the record area remains unchanged). Before
+/// §2023:14.9.30.4 GR16 (a successful READ whose record area holds one ⇒ I-O status '09', §2023:9.1.13.2 GR7),
+/// §2023:14.9.51.4 GR23 (WRITE ⇒ unsuccessful, '71') and §2023:14.9.35.4 GR17d) (REWRITE ⇒ unsuccessful, '71';
+/// §2023:9.1.13.10 GR1 covers both write directions and adds that the record area remains unchanged). Before
 /// kb/Work PB329 only the REWRITE arm existed and it carried its own ad-hoc CR/LF test, so the WRITE arm was
 /// missing outright and the READ arm could not produce '09' at all.</para>
 /// <para><b>WHY THIS BOUNDARY</b> (the derivation the A.1 row publishes):
@@ -78,7 +78,7 @@ public static class LineSequentialCharacterSet
             // Every unit of a national area on this channel is one BYTE of a UTF-16BE pair; a unit that is not a
             // byte image cannot form a national character (the storage-byte law, StorageByte).
             if (FileCharacterSet.HasCharacterWithoutByteImage(recordArea)) return true;
-            var chars = new char[recordArea.Length / CobolBits.BytesPerNational];
+            var chars = new char[recordArea.Length / NationalImage.BytesPerNational];
             for (int i = 0; i < chars.Length; i++)
                 chars[i] = (char)((StorageByte.ToByte(recordArea[2 * i]) << 8) | StorageByte.ToByte(recordArea[2 * i + 1]));
             return HasCharacterOutsideOfClass(chars, national: true, codeSet);

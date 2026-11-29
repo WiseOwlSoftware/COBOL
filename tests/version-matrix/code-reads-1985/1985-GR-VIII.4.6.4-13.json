@@ -1,0 +1,75 @@
+{
+ "rule-id": "1985-GR-VIII.4.6.4-13",
+ "rule-digest": "d6ea11141b3a",
+ "read": {
+  "pin": "a012d507517aa6f1a337c1a60204f25bb9c10e5b",
+  "slice": "1985-c07",
+  "sources": {
+   "reader": "57aecac6978246c4426329e186db64916e3d119f74f408c0d78f52ebd7fc56b5",
+   "refuter": "fb0ae45b7f80ed3b0c735d05dbb731791be1d07fa94c74ba95495c4ff2cba983"
+  },
+  "imported": {
+   "reader": "acf1fa444ff9671eceaa92ee74d082da0fa2979ec932ea8d86265c4f284c1cfb",
+   "refuter": "a2ecde3951cab6468978210d7da134d4551c2b3c197f48b71ecb94dbde9c19ab"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VIII.4.6.4-13",
+  "verdict": "CONFORMS",
+  "requirement": "For a relative file in random or dynamic access, REWRITE must replace the record whose relative record number is the RELATIVE KEY's content, and when no such record exists (never written, deleted, key 0 or beyond the file) raise the invalid key condition: no update, record area unchanged, I-O status 23, the INVALID KEY phrase or the USE procedure taking control.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#RecordNotFound; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/KeyedIoEmitter.cs#EmitRegistration",
+    "switches": "passes DialectLevel to the relative connector, which consults it only for RelativeWriteKeyOutOfRangeIsPermanentError on WRITE, not on REWRITE",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep of RelativeConnector.cs for DialectBehaviors|Edition: Rewrite consults no edition; the connector's only edition switch is the WRITE boundary status",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: g85_bf26_03 covers a random REWRITE of a missing record; dynamic access, a deleted slot, key 0, the USE-declarative path and record-area preservation are not exercised",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/rr1.cob",
+    "printed": "A1 INVALID 23 [NEW3  0333]; A2 key 3 still absent 23; A3 USE FIRED 23 (no INVALID KEY phrase); A4 key 0 INVALID 23; A5 deleted slot INVALID 23; A6 OK 00 / A7 NEW4  0444 (random); B1/B3 INVALID 23 (dynamic, before and after a READ NEXT); B4 00 / B5 D-NEW5 (dynamic success)",
+    "expected": "GR13: invalid key, status 23, no update, record area unaffected; an existing record is replaced"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/fo1.cob",
+    "printed": "OPEN I-O of an absent file 35; the REWRITE then 49 through USE, not INVALID KEY, record area unchanged",
+    "expected": "the statement after a failed OPEN is not an invalid key condition"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/rr1.cob",
+    "printed": "RELATIVE KEY 0 and 9 (beyond the last record) both 23",
+    "expected": "no record specified by the key: invalid key"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VIII.4.6.4 GR13",
+    "check": "OK  §1985:VIII.4.6.4 GR13  the text is in the clause or rule: \"the contents of the record area are unaffected\""
+   }
+  ],
+  "notes": "RelativeConnector.Rewrite takes the pending key for random and dynamic access and returns RecordNotFound (23) before any replacement when the slot is empty; the emitted INVALID KEY / USE dispatch keys off that status.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VIII.4.6.4-13",
+  "refutation": "UPHELD",
+  "classes": "e,f",
+  "evidence": "Probe probes-refute-c07/src/rr2.cob at --std 85 (runs/rr2-002, EXIT 0), dynamic access: after READ NEXT of record 1, RELATIVE KEY set to 3 and REWRITE replaces record 3, not the last record read (C1 00; C4 shows 000000003 NEW-THREE, record 1 unchanged until C2); after a random READ of 2, key set to 1 and REWRITE replaces 1 (C2 00); key 999999999 gives invalid key 23 with the record area unchanged (C3 INVALID 23 [HUGE]). KeyedIoEmitter.cs consults DialectLevel only at registration (lines 62, 72), as the reader found. cite.py: 'OK  §1985:VIII.4.6.4 GR13 ... logically replaces the record specified by the content of the relative key data'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

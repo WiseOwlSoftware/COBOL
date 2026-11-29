@@ -1,0 +1,57 @@
+{
+ "rule-id": "1985-GR-X.5.4.4-3",
+ "rule-digest": "3c621f2c069f",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-233",
+  "sources": {
+   "reader": "d5767a4d1b8f183c1b26f5da0e39f022e8e9cd05a366a0ffb799105169a627dc",
+   "refuter": "0791f68cd40c59737f5d0cc5aedbe62476dc3b7f692de925a6495b580da8532f"
+  },
+  "imported": {
+   "reader": "e6f1db6d2e7bc486ce4b39fbda69b0d367e5a00f157c0fd3c66c3d01be773ff7",
+   "refuter": "3fe98f5bea1841c3f381d241b032f5d0da5ed0ccd7f0777e46fe18b704ba5d60"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-X.5.4.4-3",
+  "verdict": "CONFORMS",
+  "requirement": "An EXIT PROGRAM executed in a called program with the INITIAL attribute also performs the CANCEL of that program: its open internal files are implicitly closed without USE procedures (EXTERNAL connectors stay open), every program it contains is cancelled (their files closed, their storage reset), and the program is at present cancelled.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelContained; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImplicitClose",
+  "edition-consulted": [],
+  "edition-search": "grep DialectLevel|CobolVersion|DialectBehavior|ConstructRegistry in CallEmitter.cs#EmitExitProgram (none: it throws ProgramReturn under __asCalled), ProgramTable.cs CallProgram/EndInitialActivation/CancelContained (CancelContained passes refusesEveryActiveProgram: true for every edition, documented as agreeing for an INITIAL container) and the CloseFiles block of ProgramEmitter.cs: none. The INITIAL clause is admitted at 85 (the probe compiled).",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb5847 covers the implicit close of the initial program's own sequential file, its status store and a file it closed itself; not exercised: the cancel of its contained programs (their storage reset and their files closed) and an EXTERNAL file that must stay open",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-233/src/x_init.cob",
+    "printed": "P open PFL=00 PCALLS=1 / Q QCALLS=1 open QF=00 / M1 GS=00 GE=00 / M write external=00 / P open PFL=00 PCALLS=1 / Q QCALLS=1 open QF=00 / M2 GS=00 GE=00",
+    "expected": "after the INITIAL program's EXIT PROGRAM its own file PFL is closed (00 stored over 99; reopened with 00, not 41), its contained program XIQ is cancelled (QCALLS back to 1, QF closed and reopened with 00), and the EXTERNAL file EF stays open (the main program's WRITE succeeds with 00)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.4.4 GR3",
+    "check": "OK  §1985:X.5.4.4 GR3  (5.4.4 General Rules)  the text is in GR3"
+   }
+  ],
+  "notes": "EXIT PROGRAM emits a ProgramReturn under __asCalled; CallProgram's finally runs EndInitialActivation for an INITIAL node on return, which runs the emitted CloseFiles (internal, non-SD files, no USE hook), cancels contained programs in reverse order through CancelNode and marks the program cancelled. The path never consults the edition.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.5.4.4-3",
+  "refutation": "UPHELD",
+  "classes": "b,c,e",
+  "evidence": "Probes at --std 85: x_nest_init.cob (run x_nest_init-001): a NESTED program XNI IS INITIAL inside a non-initial container opens its own file LF1 and writes the container's GLOBAL file GF; after its EXIT PROGRAM, LS1 (moved to 99 just before the EXIT) reads 00 (the implicit CLOSE stored its status), the re-CALL's OPEN of LF1 gives 00 not 41, N restarts at 1, and the container's GLOBAL GF stays open (its WRITE after each return gives 00). x_main_init.cob (run x_main_init-001): a main program with IS INITIAL, not under a caller, executing EXIT PROGRAM continues with the next statement (GR1): CNT stays 5 and its file stays open (WRITE and CLOSE give 00), so no CANCEL is applied there. cite.py: OK §1985:X.5.4.4 GR3 the text is in GR3; OK §1985:X.5.4.4 GR1 the text is in GR1. The reader's x_init covered contained-program cancel and an EXTERNAL file.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

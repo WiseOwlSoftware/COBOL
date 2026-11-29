@@ -47,7 +47,6 @@ import git_batch  # noqa: E402  (scripts/: one git process for many objects)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SCHEMA_REL = "tests/version-matrix/inventory-schema.json"
-SCHEMA_PATH = REPO / SCHEMA_REL
 # The IMPLEMENTOR-DEFINED ELEMENT REGISTER is docs/CONFORMANCE.md §7, whose rows are keyed by the inventory rule-id
 # `DOC-A.1-<n>` because `kinds.DOC.anchor-template` computes that key as the row's own anchor; `conformance_source.py` is the
 # one reader of it (kb/Work PB5395). An item's FURTHER determinations are keyed by that id plus a letter (`DOC-A.1-92b`,
@@ -68,8 +67,7 @@ class Tree:
     the repository at `root`. The state rule reads more than the store: the schema, the catalog, docs/CONFORMANCE.md's
     registers and the Annex A.2 list. A view of a commit reads each of them as that commit has it, and a view of another
     worktree reads that worktree's (branch review R1-3, R1-4). `files`, when given, are the commit's files already read
-    (by path), as a reader that reads many commits' blobs in one batch has them (`gen_ledger.measure_commits`,
-    `read_view_ahead`): every path it was ASKED, its text or None for a file the commit lacks.
+    (by path), as a reader that reads a commit's blobs in one batch has them (`read_view_ahead`): every path it was ASKED, its text or None for a file the commit lacks.
 
     ⛔ A PATH IT WAS NOT ASKED IS `NotReadAhead`, never None (kb/Work PB5374 branch review R1-1). The view's inputs grow
     (the older catalogs, then the refuter record files a §8 row names), and when a read-ahead list missed one the commit's
@@ -125,6 +123,15 @@ class NotReadAhead(RuntimeError):
 WORKING_TREE = Tree()
 
 
+def raw_schema(tree: Tree = WORKING_TREE) -> dict[str, Any] | None:
+    """THE ONE PARSE OF THE INVENTORY SCHEMA (DESIGN-architecture-review §8.2 rule 7; kb/Work PB3206, PB6098): the JSON of
+    `SCHEMA_REL` as `tree` has it, a fresh dict on every call (so a self-test may plant an entry in it and build a `Schema`
+    of it), or None when the tree has no schema file. `load_schema` and every script that needs the raw entries call this;
+    none opens or parses the file itself, and the RULE 7 drift test (scripts/selftests/spec/inventory_schema/) holds them
+    to it."""
+    return tree.json(SCHEMA_REL)
+
+
 @dataclasses.dataclass(frozen=True)
 class Edition:
     """An edition of the standard as the schema's `editions.of` states it, the one home of the editions (kb/Work PB4991,
@@ -166,10 +173,11 @@ class Edition:
         """The adjudicated fields of a rule nobody has adjudicated: each empty (the change record an empty object)."""
         return {f: {} if f == "next" else "" for f in self.adjudicated}
 
-    def outside(self, tree: Tree = WORKING_TREE) -> dict[str, list[str]]:
+    def outside(self, tree: Tree = WORKING_TREE) -> dict[str, Any]:
         """What this edition's rule count leaves out (kb/Work PB5256, branch review R1-5): the catalog's
-        `outside-denominator`, the content-keyed manifest's clauses awaiting a disposition (`pending-clauses`) and the
-        rule-shaped headings no kind types (`untyped-headings`); empty when the count is the whole denominator."""
+        `outside-denominator`, the content-keyed manifest's clauses awaiting a disposition (`pending-clauses`), the
+        rule-shaped headings no kind types (`untyped-headings`) and the number of units of unnumbered text awaiting a
+        disposition (`pending-units`, kb/Work PB5449); empty when the count is the whole denominator."""
         doc = tree.json(self.catalog) or {}
         return doc.get("outside-denominator", {})
 
@@ -253,7 +261,9 @@ class ChangeKind:
 class ChangeRecord:
     """The shape of an older edition's change record, the schema's `next` (DESIGN-spec-conformance-review.md section
     10.2, kb/Work PB4993): the keys it may carry, the fields that state a verdict and its evidence, and its kinds. Exactly
-    one kind is `chained` (KEPT): its record carries none of `verdict_fields`, and its rule is judged by its chain."""
+    one kind is `chained` (KEPT): its record carries none of `verdict_fields` (a verdict and the code read behind it), and
+    its rule is judged by its chain; its own-edition evidence, a `test-ref` or a `derivation` of its own, is not among
+    them (kb/Work PB5675, PB5822)."""
     keys: frozenset[str]
     verdict_fields: tuple[str, ...]
     kinds: Mapping[str, ChangeKind]
@@ -277,7 +287,9 @@ def change_record_of(raw: dict[str, Any]) -> ChangeRecord:
     return ChangeRecord(frozenset(spec["keys"]), tuple(spec["verdict-fields"]), kinds)
 
 
-_RAW_SCHEMA: dict[str, Any] = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+_RAW_SCHEMA: dict[str, Any] | None = raw_schema()
+if _RAW_SCHEMA is None:
+    raise SystemExit(f"inventory schema not found: {SCHEMA_REL} in {REPO}")
 #: Every edition, oldest first (the schema's `editions.of`); `HELD` are the years of those with a catalog and a store, and
 #: `NEWEST` is the newest of them, whose rows carry the `editions` band.
 EDITIONS: tuple[Edition, ...] = editions_of(_RAW_SCHEMA)
@@ -375,6 +387,27 @@ def retired_symbols_left_in_prose(after_notes: str, retired: Iterable[str], live
             and re.search(rf"(?<![A-Za-z0-9_]){re.escape(sym)}(?![A-Za-z0-9_])", prose)]
 
 
+def dropped_sites_named_in_prose(before_locations: Iterable[str], after_locations: Iterable[str], after_notes: str,
+                                 retired: Iterable[str]) -> list[str]:
+    """The code-locations a write DROPS (not retired by name) whose symbol the row's PROSE still names (kb/Work PB6066).
+
+    ⛔ THE SHAPE OF kb/Work PB6066: a re-adjudication that flips a row to CONFORMS re-sites its code-location to the one
+    method it added (`resites`), so the sites that implement the rest of the rule leave the field while the notes still
+    say "OdoResolve asks DependingAttributeFault" and the next reader is sent to a method the row no longer cites. The
+    sibling of `retired_symbols_left_in_prose`, which asks the same of a RETIREMENT: here the site left by the re-site, not
+    by a named retirement. The prose is the present state of the code, so a site it names stays in the field, as the union
+    of the old sites and the new (or the prose stops naming it). A site whose symbol another cited location still names
+    (it MOVED), a bare path, and a retired witness are exempt.
+    """
+    kept = list(after_locations)
+    still_cited = {s for loc in kept if (s := symbol_of(loc))}
+    gone = set(retired)
+    prose = prose_of(after_notes)
+    return [ref for ref in dict.fromkeys(before_locations)
+            if ref not in kept and ref not in gone and (sym := symbol_of(ref)) and sym not in still_cited
+            and re.search(rf"(?<![A-Za-z0-9_]){re.escape(sym)}(?![A-Za-z0-9_])", prose)]
+
+
 def resites(field: str, before_verdict: str, after_verdict: str) -> bool:
     """Does a write REPLACE this witness field rather than merge it? Only a re-adjudication's code-location."""
     return (CODE_LOCATION_RESITES_ON_READJUDICATION and field == "code-location"
@@ -389,10 +422,13 @@ class WitnessLoss(NamedTuple):
     retired: bool   # the AFTER row's notes record it as a deliberate retirement
     resited: bool   # a re-adjudication's code-location, which the write rule REPLACES (see `resites`)
     respelled: bool = False   # the SAME test file under its new name, which the AFTER row cites (`witness_losses`)
+    #: the row's text moved under its record (a split carved part of it, rule_moves) and the record was withdrawn, so
+    #: the row is open for re-adjudication: its witnesses were evidence for text it no longer has (kb/Work PB5452)
+    withdrawn: bool = False
 
     @property
     def excused(self) -> bool:
-        return self.retired or self.resited or self.respelled
+        return self.retired or self.resited or self.respelled or self.withdrawn
 
 
 def witness_shape_error(field: str, ref: str, schema: "Schema") -> str | None:
@@ -495,7 +531,8 @@ def statement_text(row: dict[str, Any], field: str) -> str:
     return (prose_of(value) if field == "notes" else value).strip()
 
 
-def statement_losses(before: dict[str, Any], after: dict[str, Any], schema: "Schema") -> list[StatementLoss]:
+def statement_losses(before: dict[str, Any], after: dict[str, Any], schema: "Schema",
+                     chain_closed: bool | None = None) -> list[StatementLoss]:
     """Every statement field `before` said something in that `after` says nothing in — THE one definition of an
     erased statement, the sibling of `witness_losses` (kb/Work PB3795, PB3375).
 
@@ -512,12 +549,16 @@ def statement_losses(before: dict[str, Any], after: dict[str, Any], schema: "Sch
     `verdict-does-not-resolve`). Without the second, a rule closed on a derivation and then found defective could
     not be re-adjudicated at all (the derivation is refused when kept, this rule refused when dropped). Nothing
     else is excused: a statement that changed is not a loss, one that went blank is.
+
+    A CHAINED (KEPT) ROW'S DERIVATION goes by the same rule (kb/Work PB5822): it holds no verdict of its own, so the
+    verdict it is judged under is its chain's, and the caller that holds the next edition's rows passes `chain_closed`
+    (`lineage.chain_of`; None for every other row). Without it the row's empty verdict would excuse every loss.
     """
     out: list[StatementLoss] = []
     for field in ADJUDICATED:
         if field in WITNESS_FIELDS or not (was := statement_text(before, field)) or statement_text(after, field):
             continue
-        if field == schema.derivation_field and schema.derivation_superseded(after):
+        if field == schema.derivation_field and schema.derivation_superseded(after, chain_closed):
             continue
         out.append(StatementLoss(before.get("rule-id", ""), field, len(was)))
     return out
@@ -804,6 +845,9 @@ class Derivation:
     1985 edition's mechanical arm, as that standard has no Annex A.2: the rule's own text declares the result undefined.
     A signer whose `refuter` is set (the deciding session, kb/Work PB5373) signs an ARGUED arm only beside an UPHELD
     `cobol-refuter` record of the row (`refuter_outcome`), which keeps the independent read the owner's signature gave.
+    A CHAINED (KEPT) row of an older edition takes one too (kb/Work PB5822): it stands in for that row's own-edition
+    witness and nothing else, its chain must still be closed (refusal 2's reading for it), and a derivation on the rule
+    it carries into never closes it (`lineage.derivation_refusals`).
 
     ⛔ CHECKABLE, NOT A FREE-TEXT ESCAPE HATCH — the note's own second consequence, and the reason this is a
     predicate rather than a convention. The `undefined-A.2` arm is MECHANICAL: Annex A.2 is the standard's own
@@ -913,8 +957,14 @@ class Derivation:
             self._undefined = {it["item"]: set(it["rule-ids"]) for it in doc["items"]}
         return self._undefined
 
-    def refusals(self, row: dict[str, Any], schema: "Schema") -> list[Refusal]:
+    def refusals(self, row: dict[str, Any], schema: "Schema", chain_closed: bool | None = None) -> list[Refusal]:
         """Why this row's derivation does NOT stand — empty when it does.
+
+        `chain_closed` is the verdict the row is judged under (`Schema.judged_verdict_resolves`): None for a row that
+        holds a verdict of its own; for a chained (KEPT) row of an older edition, whether its chain is closed, which the
+        caller computes from the next held edition's rows (`lineage.derivation_refusals`, the one asker that has them,
+        kb/Work PB5822). Every other refusal reads the row's own fields and its OWN edition's catalog unchanged: a
+        derivation on the rule a row carries into is never this row's.
 
         ⛔ ONE PREDICATE, TWO CALLERS, and deliberately so: `record_verdicts.validate` prints these reasons at
         record time and `state_for` merely asks whether the list is empty. Writing the bounds twice is how a
@@ -940,11 +990,15 @@ class Derivation:
             out.append(Refusal("has-spec-derived-test",
                                "this row already carries a SPEC-DERIVED test-ref, so it has an observable "
                                "obligation and may not close on a derivation (design doc §1.1 refusal 1)"))
-        # ⛔ REFUSAL 2 — a derivation explains why no test can exist, never why a non-resolving verdict is fine.
-        if (row.get("verdict") or "") not in schema.resolving:
+        # ⛔ REFUSAL 2 — a derivation explains why no test can exist, never why a non-resolving verdict is fine. A chained
+        # row's verdict is its chain's, so for it the refusal reads "its chain is not closed" (kb/Work PB5822).
+        if not schema.judged_verdict_resolves(row, chain_closed):
             out.append(Refusal("verdict-does-not-resolve",
                                f"verdict '{row.get('verdict') or ''}' does not resolve — a derivation stands in "
-                               "for the covering test, not for the verdict"))
+                               "for the covering test, not for the verdict" if chain_closed is None else
+                               "its chain is not closed (a rule it carries into is not OK at the next held edition "
+                               "with a band that names this edition) — a derivation stands in for the row's own "
+                               "witness, not for its chain's verdict"))
         # ⛔ REFUSAL 3 — a kind that owes a register determination must have STATED it first. A DOC row asks the
         # implementor to state a choice, and "nothing to observe" about an unstated choice is unfalsifiable
         # (kb/Work PB280 Q2); DOC-A.1-19 is admitted precisely because §7 states its determination.
@@ -1034,6 +1088,41 @@ class Derivation:
                                 f"determination '{entry.key}': the quotation {m.group(1)!r} is not in the text of "
                                 f"{rid} in its edition's catalog")]
             return []
+        if check == "register-key":
+            # kb/Work PB5831: the determination the argument rests on must be a row of the conformance register, read
+            # through the extract the DOC anchors read (`register_items`, `determination_keys`); the argument is the
+            # refuter's to attack (an argued arm).
+            key = m.group(1)
+            if key not in schema.register_items() and key not in schema.determination_keys():
+                return [Refusal("determination-not-in-register",
+                                f"determination '{entry.key}': names '{key}', which is no row of the conformance "
+                                "register (a section 7 item or a section 3 determination)")]
+            return []
+        if check == "informs":
+            # kb/Work PB6012: the row only INFORMS the reader of the standard. The Names cell is `describes the
+            # standard's <what>: "<quotation>"` (groups 1, 2) or `explains <rule-id>: "<quotation>"` (groups 3, 4); the
+            # quotation lies inside the row's own catalog text, and an explained rule is another rule of the row's own
+            # edition. The argument that every sentence informs is the refuter's to attack (an argued arm).
+            named, quote = m.group(3), m.group(2) if m.group(2) is not None else m.group(4)
+            own = schema.catalog_entry(rid)
+            if named is not None:
+                if named == rid:
+                    return [Refusal("explains-itself",
+                                    f"determination '{entry.key}': a rule cannot explain itself — `explains` names the "
+                                    "requirement another rule states")]
+                other = schema.catalog_entry(named)
+                if other is None or own is None or other[0] != own[0]:
+                    return [Refusal("unknown-rule",
+                                    f"determination '{entry.key}': explains '{named}', not a rule of the catalog of "
+                                    f"{rid}'s own edition")]
+            if own is None:
+                return [Refusal("unknown-rule",
+                                f"determination '{entry.key}': {rid} is not a rule of any held catalog")]
+            if spaced(quote) not in spaced(own[1]):
+                return [Refusal("quote-not-in-rule",
+                                f"determination '{entry.key}': the quotation {quote!r} is not in the text of {rid} in "
+                                "its edition's catalog")]
+            return []
         return [Refusal("unknown-check",
                         f"determination '{entry.key}': arm {entry.arm} declares check '{check}', which this "
                         "evaluator does not implement — the schema and the writer disagree")]
@@ -1093,6 +1182,7 @@ class Schema:
         self._catalogs: dict[int, dict[str, str]] = {}
         #: The §7 register, injectable — see `register_items`.
         self._register_items: set[str] | None = None
+        self._determination_keys: set[str] | None = None
         self._register_leads: dict[str, str] | None = None
 
     @functools.cached_property
@@ -1225,6 +1315,16 @@ class Schema:
             self._register_items = {r["key"] for r in register_extract(self.tree)["annexA1"]}
         return self._register_items
 
+    def determination_keys(self) -> set[str]:
+        """The keys of docs/CONFORMANCE.md's section 3 and 3.1 determinations (`D-<NAME>`), as this tree's extract has
+        them (`REGISTER_EXTRACT_REL`), read through the same extract as `register_items`: the keys an
+        `unfalsifiable-under-determination` derivation may name besides a section 7 item (kb/Work PB5831). Injectable
+        through `_determination_keys` for a hermetic case; read once, from this schema's tree. An extract written before
+        the key existed has none."""
+        if self._determination_keys is None:
+            self._determination_keys = set(register_extract(self.tree).get("determinations", []))
+        return self._determination_keys
+
     def is_observable(self, row: dict[str, Any]) -> bool:
         """Does this row name a site in the compiler a program could observe the determination through?
 
@@ -1330,12 +1430,20 @@ class Schema:
         """The row field a §1.1 derivation is written in, or None when the schema defines none."""
         return self.derivation.field if self.derivation is not None else None
 
-    def derivation_superseded(self, row: dict[str, Any]) -> bool:
+    def judged_verdict_resolves(self, row: dict[str, Any], chain_closed: bool | None = None) -> bool:
+        """Does the verdict `row` is judged under resolve? Its own verdict's, when `chain_closed` is None; for a chained
+        (KEPT) row of an older edition, which holds no verdict of its own (its verdict is its chain's), `chain_closed`
+        itself: whether every rule it carries into is OK at the next held edition with a band that names its edition
+        (`lineage.chain_closed`, kb/Work PB5822). The caller that knows the next edition's rows decides which."""
+        return (row.get("verdict") or "") in self.resolving if chain_closed is None else chain_closed
+
+    def derivation_superseded(self, row: dict[str, Any], chain_closed: bool | None = None) -> bool:
         """Is `row` one a derivation may not stand on: it carries a spec-derived test (the derivation's premise,
-        that none can exist, is refuted) or its verdict does not resolve (a derivation stands in for the covering
-        test, never for the verdict)? These are `Derivation.refusals`' first two refusals; `statement_losses` asks
-        it, so the one place that lets a derivation go is the one place that refuses it staying."""
-        return self.has_spec_derived_test(row) or (row.get("verdict") or "") not in self.resolving
+        that none can exist, is refuted) or the verdict it is judged under does not resolve (a derivation stands in
+        for the covering test, never for the verdict; for a chained row, `chain_closed` False: its chain is not
+        closed, `judged_verdict_resolves`)? These are `Derivation.refusals`' first two refusals; `statement_losses`
+        asks it, so the one place that lets a derivation go is the one place that refuses it staying."""
+        return self.has_spec_derived_test(row) or not self.judged_verdict_resolves(row, chain_closed)
 
     def derivation_stands(self, row: dict[str, Any]) -> bool:
         """Does this row carry a signed DERIVATION that stands in place of §1(c)'s test?
@@ -1460,8 +1568,7 @@ def refuter_files(extract: dict[str, Any] | None) -> list[str]:
 def read_view_ahead(tree: Tree) -> Tree:
     """`tree` (a commit) with EVERY file its view reads besides the store read ahead, in two batches: the files its schema
     names (`Schema.view_files`), then the refuter record files its register extract names (`refuter_files`). The one
-    list of a commit's view inputs, read by `inventory_view.inventory_at`; `gen_ledger.measure_commits` reads the same
-    two stages for many commits at once. A file both miss is `NotReadAhead` when the view reads it. A working tree is
+    list of a commit's view inputs, read by `inventory_view.inventory_at`. A file both miss is `NotReadAhead` when the view reads it. A working tree is
     returned as it is."""
     if tree.rev is None:
         return tree
@@ -1471,7 +1578,7 @@ def read_view_ahead(tree: Tree) -> Tree:
 
 def load_schema(tree: Tree = WORKING_TREE) -> Schema:
     """The schema as `tree` has it (the working tree by default)."""
-    raw = tree.json(SCHEMA_REL)
+    raw = raw_schema(tree)
     if raw is None:
         raise SystemExit(f"inventory schema not found: {SCHEMA_REL} in {tree.rev or tree.root}")
     try:

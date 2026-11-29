@@ -2,14 +2,15 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
@@ -27,16 +28,18 @@ using WiseOwl.Cobol.Runtime;
 internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
 {
     /// <summary>⛔ §2023:8.4.3.3.3 SR3 — "Identifier-1 shall not be a reference-modification format identifier." The
-    /// grammar cannot express it, so the written reference is COUNTED (<see cref="WrittenReference.RefModCount"/>);
-    /// ONE screen for every entry that reads a reference-modified identifier — <see cref="Resolve"/> and
-    /// <see cref="ResolveForAddressOf"/> (kb/Work PB1407). False having reported.</summary>
-    internal bool ScreenRefModCount(Core.DataReferenceContext dref, WrittenReference written, string name)
+    /// grammar cannot express it, so the written reference is COUNTED (<see cref="WrittenReference.RefModCount"/>, or the
+    /// modifiers an inline invocation or a function result carries);
+    /// ONE screen for every entry that reads a reference-modified identifier — <see cref="Resolve"/>,
+    /// <see cref="ResolveForAddressOf"/> (kb/Work PB1407), a function result and an inline method invocation
+    /// (<see cref="RefModOf"/>; kb/Work PB6304). <paramref name="writtenAt"/> is the node the report is keyed by. False having reported.</summary>
+    internal bool ScreenRefModCount(int count, object writtenAt, string name)
     {
-        if (written.RefModCount <= 1) return true;
-        if (!refs.Probing && refs.Diagnosed.Add(dref))   // R30 purity: a probe never diagnoses (kb/Work PB157)
+        if (count <= 1) return true;
+        if (refs.ReportOnce(writtenAt))   // R30 purity: a probe never diagnoses (kb/Work PB157)
             data.Edition.Error(DiagnosticCatalog.RefModOfRefMod,
-                $"'{name}' carries {written.RefModCount} reference modifications; a reference-modified item cannot itself "
-                + "be reference-modified (ISO §2023:8.4.3.3.3 SR3). Compose the positions into one modifier instead.");
+                $"'{name}' carries {count} reference modifications; a reference-modified item cannot itself "
+                + $"be reference-modified ({data.Edition.Edition.CiteRule("§1985:IV.4.3.8.4.2", "§2023:8.4.3.3.3 SR3", "§2002:8.4.2.3.2 SR3", "§2014:8.4.2.3.2 SR3")}). Compose the positions into one modifier instead.");
         return false;
     }
 
@@ -54,46 +57,51 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         out RefResolution? refusal)
     {
         refusal = null;
-        if (RefModExclusion(described) is { } why)
+        if (RefModExclusion(described, data.Edition.Edition) is { } why)
         {
-            if (!refs.Probing && refs.Diagnosed.Add(dref))   // R30 purity: a probe never diagnoses (kb/Work PB157)
+            if (refs.ReportOnce(dref))   // R30 purity: a probe never diagnoses (kb/Work PB157)
                 data.Edition.Error(DiagnosticCatalog.RefModIdentifierNotPermitted,
-                    $"'{DataBinder.WrittenText(dref)}': reference modification of {why} is not permitted (ISO §2023:8.4.3.3.3 SR1)");
-            refusal = RefResolution.Refused(DataBinder.WrittenText(dref));
+                    $"'{WrittenSource.Of(dref)}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
+            refusal = RefResolution.Refused(WrittenSource.Of(dref));
             return null;
         }
         if (ReadRefMod(written.RefModPart!) is not { } spec)   // RefModCount > 0 ⇒ the first modifier is in hand
         {
-            refusal = refs.SegmentFailure(DataBinder.WrittenText(dref));   // a bound the materializer refused or deferred (§2023:8.4.3.3.3 SR4)
+            refusal = refs.SegmentFailure(WrittenSource.Of(dref));   // a bound the materializer refused or deferred (§2023:8.4.3.3.3 SR4)
             // A REFUSED segment was reported by whoever refused it (the materializer, or ReadRefMod's omitted
             // leftmost-position), so the reference counts as diagnosed: a caller that asks (ADDRESS OF's binder) then
             // adds no second, misleading "mis-subscripted" error of its own.
-            if (refusal.Outcome == RefOutcome.Reported && !refs.Probing) refs.Diagnosed.Add(dref);
+            if (refusal.Outcome == RefOutcome.Reported) _ = refs.ReportOnce(dref);   // the report was made; only the ledger entry is taken
             return null;
         }
-        if (!ScreenRefModLiterals(dref, described, spec, dref.Start.Line))
+        if (!ScreenRefModLiterals(dref, FixedPositionCount(described), spec, dref.Start.Line))
         {
-            refusal = RefResolution.Refused(DataBinder.WrittenText(dref));
+            refusal = RefResolution.Refused(WrittenSource.Of(dref));
             return null;
         }
         return spec;
     }
 
-    /// <summary>Reference-modify an ALREADY-RESOLVED place — §2023:8.4.3.1.4 GR1 g)'s tail ("a reference modifier
+    /// <summary>Reference-modify an ALREADY-RESOLVED place — §2023:8.4.3.1.4 GR1g)'s tail ("a reference modifier
     /// applies to the identifier on the left") over an identifier that is not a data-NAME reference. Its one
-    /// caller today is the §2023:8.4.3.4 inline method invocation, whose §2023:8.4.3.4.4 GR1 c) temporary has no
-    /// <c>dataReference</c> context of its own (kb/Work PB428). It is a thin ENTRY, not a second reading: the
-    /// §2023:8.4.3.3.3 SR1 screen is <see cref="RefModExclusion"/> and the view is <see cref="RefModView"/> — the
-    /// same two the syntactic path runs, in the same order, with the same COBOL1647.</summary>
-    internal Place? RefModOf(Place inner, Core.RefModPartContext rmp, string what)
+    /// caller today is the §2023:8.4.3.4 inline method invocation, whose §2023:8.4.3.4.4 GR1c temporary has no
+    /// <c>dataReference</c> context of its own (kb/Work PB428). It is a thin ENTRY, not a second reading: it runs the
+    /// screens the syntactic path runs, in the same order — the §2023:8.4.3.3.3 SR3 count
+    /// (<see cref="ScreenRefModCount"/>, over every modifier WRITTEN, so <c>obj :: "m" (1:5) (2:2)</c> is refused as
+    /// <c>W (1:5) (2:2)</c> is), the SR1 exclusion (<see cref="RefModExclusion"/>), the SR4 literal range screen
+    /// (<see cref="ScreenRefModLiterals"/>, over the temporary's own description) and the view
+    /// (<see cref="RefModView"/>) — with the same COBOL1647 (kb/Work PB6304).</summary>
+    internal Place? RefModOf(Place inner, IReadOnlyList<Core.RefModPartContext> written, Antlr4.Runtime.ParserRuleContext writtenAt, string what)
     {
-        if (RefModExclusion(inner.Item) is { } why)
+        if (!ScreenRefModCount(written.Count, writtenAt, what)) return null;
+        if (RefModExclusion(inner.Item, data.Edition.Edition) is { } why)
         {
             data.Edition.Error(DiagnosticCatalog.RefModIdentifierNotPermitted,
-                $"'{what}': reference modification of {why} is not permitted (ISO §2023:8.4.3.3.3 SR1)");
+                $"'{what}': reference modification of {why} is not permitted ({EditionInfo.Designated(RefModIdentifierRule(data.Edition.Edition))})");
             return null;
         }
-        return ReadRefMod(rmp) is { } spec ? RefModView(inner.Item, inner, spec) : null;
+        return ReadRefMod(written[0]) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, what)
+            ? RefModView(inner.Item, inner, spec) : null;
     }
 
     /// <summary>⛔ THE ONE REFERENCE-MODIFICATION VIEW BUILDER (kb/Work PB205): the SUBSTRATE wrap that turns an
@@ -159,7 +167,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             if ((!inner.OwnsStorageCell || !data.IsImageBackedEarly(item)) && inner is not RedefViewPlace)
                 inner = new NumericImagePlace(inner);
         }
-        // National/boolean items reference-modify in their OWN character positions (§2023:8.4.3.3 GR1/GR5a — a
+        // National/boolean items reference-modify in their OWN character positions (§2023:8.4.3.3.4 GR1/GR5a — a
         // national position is one UTF-16 char, a bit position one '0'/'1' char, under D-N1/D-B1); alphanumeric,
         // alphabetic, alphanumeric-edited and numeric-edited items are character strings already.
         return new RefModPlace(inner, spec.Start, spec.Length) { AllowZeroLength = spec.AllowZeroLength };
@@ -178,9 +186,14 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// described by data-name-2 (§2023:13.18.45.4 GR1), never by its own entry (kb/Work PB1380).</para></summary>
     public Place? ResolveItemRefMod(DataItem item, IReadOnlyList<int> subscripts, int start, int? length, bool allowZeroLength = false) =>
         refs.Places.ResolveOccurrence(item, subscripts) is { } inner
-            && RefModExclusion(inner.Item) is null
+            && RefModExclusion(inner.Item, data.Edition.Edition) is null
             ? RefModView(inner.Item, inner, new RefModSpec(new PositionConstant(start), length is { } l ? new PositionConstant(l) : null, allowZeroLength))
             : null;
+
+    /// <summary>The citation of §2023:8.4.3.3.3 SR1 in the edition in force: COBOL-85 says "Data-name-1 must reference a data
+    /// item whose usage is DISPLAY" (§1985:IV.4.3.8.4.3 SR1; kb/Work PB4950).</summary>
+    internal static string RefModIdentifierRule(EditionInfo edition) =>
+        edition.Cite("§1985:IV.4.3.8.4.3 SR1", "§2023:8.4.3.3.3 SR1");
 
     /// <summary>ISO §2023:8.4.3.3.3 SR1, read as an EXCLUSION test: the reason <paramref name="item"/> may NOT be
     /// identifier-1 of a reference modification, or null when it may. Admitted: a boolean, national, alphanumeric or
@@ -198,7 +211,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// wraps as a <c>NatImagePlace</c> over its <c>AsNat()</c> national-position string — §2023:13.18.29.4 GR2b's as-if
     /// PICTURE N(m) counts national positions, which since kb/Work PB327 are no longer the same string as the
     /// group's byte image.</summary>
-    internal static string? RefModExclusion(DataItem item)
+    internal static string? RefModExclusion(DataItem item, EditionInfo edition)
     {
         if (item.IsGroup)
             return StrongTypeModel.IsStrongGroup(item) ? "a strongly-typed group item"
@@ -213,14 +226,16 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             { Category: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } => null,
             { Category: PicCategory.NumericEdited } =>
                 underStrong ? "a numeric-edited item subordinate to a strongly-typed group item" : null,
-            { Category: PicCategory.Numeric, Usage: Usage.Index } => "an index data item (class index, ISO §2023:13.18.60)",
+            { Category: PicCategory.Numeric, Usage: Usage.Index } => edition.Cite("an index data item (usage INDEX)",
+                "an index data item (class index, ISO §2023:13.18.60)"),
             { Category: PicCategory.Numeric, Usage: Usage.Display or Usage.National, IsFloat: false } =>
                 underStrong ? "a numeric item subordinate to a strongly-typed group item" : null,
             { Category: PicCategory.Numeric } p =>
-                $"a numeric item of USAGE {p.Usage} (SR1 admits usage DISPLAY or NATIONAL only)",
+                $"a numeric item of USAGE {UsageFamilies.UsageWord(p.Usage)} (SR1 admits usage "
+                + edition.Cite("DISPLAY only", "DISPLAY or NATIONAL only") + ")",
             { Category: PicCategory.ObjectReference } => "an object reference",
             { Category: PicCategory.Pointer or PicCategory.ProgramPointer or PicCategory.FunctionPointer } => "a pointer",
-            { } p => $"an item of category {p.Category}",
+            { } p => $"an item of category {ItemCategory.CategoryName(p)}",
         };
     }
 
@@ -229,37 +244,48 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// 5) b): leftmost-position is a position of the item, 1 through its size; 5) c): a specified length is a positive
     /// nonzero integer (zero only under REF-MOD-ZERO-LENGTH, §2023:7.3.23) and "The sum of leftmost-position and length
     /// minus the value one shall be less than or equal to the number of positions in the data item referenced by
-    /// identifier-1". A violation is the fatal EC-BOUND-REF-MOD; §2023:14.6.13.1.3 8)'s last paragraph licenses the
+    /// identifier-1". A violation is the fatal EC-BOUND-REF-MOD; §2023:14.6.13.1.3 GR8's last paragraph licenses the
     /// compiler to produce no code for one it detects while checking is not enabled, and GnuCOBOL (cobc/typeck.c,
     /// "offset of '%s' out of bounds" / "length of '%s' out of bounds") refuses it, so the caller reports
     /// <see cref="DiagnosticCatalog.RefModLiteralOutOfRange"/> there and the warning twin where checking is on.
-    /// <para>Only an item of FIXED size is screened — the size is then a compile-time fact: a DYNAMIC LENGTH item
-    /// (§2023:8.5.1.10), an ANY LENGTH item (§2023:13.18.2) and an item with an OCCURS DEPENDING beneath it (or a dynamic
-    /// table) have a run-time size, which is the run-time range test's. <paramref name="start"/> /
+    /// <para>The screen judges a reference against <paramref name="size"/>, the positions of identifier-1: a data item's
+    /// <see cref="FixedPositionCount"/>, or a function result's static width (<c>IntrinsicBinder.ResultRefMod</c>, kb/Work
+    /// PB6351), each null where only the run time knows it. <paramref name="start"/> /
     /// <paramref name="length"/> are null for a position that is not an integer literal; a bound is judged only when
     /// it is known, so <c>X(1:N)</c> is never screened and <c>X(7:N)</c> is refused on its start alone. A length
     /// literal that exceeds the whole item is refused whatever the start, because no start in 1..size can make it fit.
     /// Returns the violated clause's words, or null.</para></summary>
-    internal static string? LiteralRefModRangeViolation(DataItem item, Int128? start,
-        Int128? length, bool omittedLength, bool allowZeroLength)
+    internal static string? LiteralRefModRangeViolation(int size, Int128? start,
+        Int128? length, bool omittedLength, bool allowZeroLength, EditionInfo edition)
     {
-        if (item.IsDynamicLength || item.IsAnyLength || HasOdoOnOrBeneathOrDynamicTable(item)) return null;
-        int size = RefModPlace.PositionCount(item);
         if (start is { } s && (s < 1 || s > size))
-            return $"leftmost-position {s} is not a position of the {size}-position item (ISO §2023:8.4.3.3.4 5) b))";
+            return $"leftmost-position {s} is not a position of the {size}-position item ("
+                + edition.CiteRule("§1985:IV.4.3.8.4.4 GR4a", "§2023:8.4.3.3.4 GR5b", "§2002:8.4.2.3.3 GR5b", "§2014:8.4.2.3.3 GR5b") + ")";
         if (omittedLength || length is not { } len) return null;
         if (len == 0 && !allowZeroLength)
-            return "a zero length is not a positive nonzero integer (ISO §2023:8.4.3.3.4 5) c); REF-MOD-ZERO-LENGTH is not on)";
+            return "a zero length is not a positive nonzero integer ("
+                + LengthRule(edition) + "; REF-MOD-ZERO-LENGTH is not on)";
         // (written `len > size - s2 + 1`, never `s2 + len - 1 > size`: a literal near Int128's top would wrap the sum;
         // s2 is within 1..size here, so the rewritten form cannot overflow)
         if (len > 0 && (start is { } s2 ? len > size - s2 + 1 : len > size))
             return $"the reference modification ({(start is { } s3 ? s3.ToString() : "…")}:{len}) extends past the "
-                + $"{size}-position item (ISO §2023:8.4.3.3.4 5) c))";
+                + $"{size}-position item (" + LengthRule(edition) + ")";
         return null;
     }
 
-    private static bool HasOdoOnOrBeneathOrDynamicTable(DataItem item) =>
-        DataItem.HasOdoOnOrBeneath(item) || item.IsDynamicTable || DataItem.HasVariableLengthSubordinate(item);
+    /// <summary>The length rule of the edition in force: §1985:IV.4.3.8.4.4 GR4b, §2002:8.4.2.3.3 GR5c, §2014:8.4.2.3.3 GR5c,
+    /// §2023:8.4.3.3.4 GR5c.</summary>
+    private static string LengthRule(EditionInfo edition) =>
+        edition.CiteRule("§1985:IV.4.3.8.4.4 GR4b", "§2023:8.4.3.3.4 GR5c", "§2002:8.4.2.3.3 GR5c", "§2014:8.4.2.3.3 GR5c");
+
+    /// <summary>The positions of <paramref name="item"/> when its size is a compile-time fact, else null: a DYNAMIC LENGTH item
+    /// (§2023:8.5.1.10), an ANY LENGTH item (§2023:13.18.2) and an item with an OCCURS DEPENDING beneath it (or a dynamic table)
+    /// have a run-time size, which is the run-time range test's.</summary>
+    internal static int? FixedPositionCount(DataItem item) =>
+        item.IsDynamicLength || item.IsAnyLength || DataItem.HasOdoOnOrBeneath(item) || item.IsDynamicTable
+        || DataItem.HasVariableLengthSubordinate(item)
+            ? null
+            : RefModPlace.PositionCount(item);
 
     /// <summary>The decimal-integer LITERAL a rendered position is, or null when it is anything else (a data-name
     /// read, an expression, a narrowing call) — the screen's "is this position known at compile time". A figurative
@@ -271,25 +297,28 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         _ => null,
     };
 
-    /// <summary>The hook that answers "is checking for EC-BOUND-REF-MOD enabled at this source line?" — installed by
-    /// <c>StatementBinder</c> (which owns the statement-level TURN fold, overlays included) exactly as
-    /// <see cref="MaterializeSegment"/> is, and null on the DATA-division resolution paths, where no statement
-    /// exists for a checking directive to govern (so the screen reads null as "not enabled").</summary>
-    internal Func<int, bool>? RefModCheckingAt { get; set; }
-
-    /// <summary>Screen the literal positions of a reference modification of <paramref name="described"/> written at
+    /// <summary>Screen the literal positions of a reference modification of an identifier-1 of <paramref name="size"/> positions
+    /// (null: a size only the run time knows, never screened) written at
     /// <paramref name="line"/> and report a violation once per written reference: the error
     /// (<see cref="DiagnosticCatalog.RefModLiteralOutOfRange"/>, the reference is refused — the caller returns
-    /// false) where EC-BOUND-REF-MOD checking is not enabled, the warning twin where it is (the reference binds).</summary>
-    private bool ScreenRefModLiterals(Core.DataReferenceContext dref, DataItem described, RefModSpec spec, int line)
+    /// false) where EC-BOUND-REF-MOD checking is not enabled, the warning twin where it is (the reference binds).
+    /// Whether checking is enabled at the line is the statement site's answer (<see cref="IStatementSite.RefModCheckingAt"/>,
+    /// which owns the statement-level TURN fold, overlays included); a data-division resolver has no site, and no
+    /// statement exists there for a checking directive to govern, so it reads as not enabled. <paramref name="writtenAt"/> is
+    /// the node the report is keyed by and, unless <paramref name="written"/> names it better (a function result's
+    /// display), the text the message quotes. Every entry that reference-modifies a described item asks it — the
+    /// syntactic path, an inline method invocation, a user-defined function result (kb/Work PB6304) and an intrinsic function
+    /// result whose width its definition fixes (kb/Work PB6351).</summary>
+    internal bool ScreenRefModLiterals(Antlr4.Runtime.ParserRuleContext writtenAt, int? size, RefModSpec spec, int line,
+        string? written = null)
     {
-        if (refs.Probing) return true;   // R30 purity: a probe never diagnoses (kb/Work PB157)
-        if (LiteralRefModRangeViolation(described, LiteralPosition(spec.Start), LiteralPosition(spec.Length),
-                spec.Length is null, spec.AllowZeroLength) is not { } why) return true;
-        bool checking = RefModCheckingAt?.Invoke(line) ?? false;
-        if (refs.Diagnosed.Add(dref))
+        if (refs.Probing || size is not { } positions) return true;   // R30 purity: a probe never diagnoses (kb/Work PB157)
+        if (LiteralRefModRangeViolation(positions, LiteralPosition(spec.Start), LiteralPosition(spec.Length),
+                spec.Length is null, spec.AllowZeroLength, data.Edition.Edition) is not { } why) return true;
+        bool checking = refs.Site?.RefModCheckingAt(line) ?? false;
+        if (refs.ReportOnce(writtenAt))
         {
-            string at = $"'{DataBinder.WrittenText(dref)}': {why}";
+            string at = $"'{written ?? WrittenSource.Of(writtenAt)}': {why}";
             if (checking) data.Edition.Warning(DiagnosticCatalog.RefModLiteralOutOfRangeChecked, at);
             else data.Edition.Error(DiagnosticCatalog.RefModLiteralOutOfRange, at);
         }
@@ -316,11 +345,12 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         var spec = rmp.refModSpec();
         if (spec.leftmost is null)
         {
-            // R30 purity: a probe never diagnoses (kb/Work PB157); one report per written modifier (Diagnosed).
-            if (!refs.Probing && refs.Diagnosed.Add(rmp))
+            // R30 purity: a probe never diagnoses (kb/Work PB157); one report per written modifier (ReportOnce).
+            if (refs.ReportOnce(rmp))
                 data.Edition.Error(DiagnosticCatalog.RefModLeftmostPositionOmitted,
-                    $"'{DataBinder.WrittenText(rmp).Trim()}': a reference modifier is written ( leftmost-position : "
-                    + "[ length ] ) and only the length may be omitted, so the colon cannot lead (ISO §2023:8.4.3.3.2). Write "
+                    $"'{WrittenSource.Of(rmp).Trim()}': a reference modifier is written ( leftmost-position : "
+                    + "[ length ] ) and only the length may be omitted, so the colon cannot lead ("
+                    + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.4.2", "§2023:8.4.3.3.2") + "). Write "
                     + "the leftmost position explicitly, for example (1:2).");
             return null;
         }
@@ -333,7 +363,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
                 is not { } l) return null;
             rmLen = l;
         }
-        // §2023:7.3.23 / §2023:8.4.3.3.4 item 5c: the ref-mod allows a zero-length result iff REF-MOD-ZERO-LENGTH is ON at
+        // §2023:7.3.23 / §2023:8.4.3.3.4 GR5c: the ref-mod allows a zero-length result iff REF-MOD-ZERO-LENGTH is ON at
         // this site's source line (the group's compile-time directive fold; OFF everywhere by default).
         return new RefModSpec(rmStart, rmLen, data.RefModZeroLength.IsOnAt(rmp.Start.Line));
     }
@@ -365,7 +395,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             foreach (var item in list.subscriptItem())
             {
                 if (item.functionArgument() is { } arg && !WritesFigurativeZero(arg)
-                    && WiseOwl.Cobol.Validation.IntegerOperandRules.TryHostValue(arg.GetText(), out int v, out _))
+                    && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(arg.GetText(), out int v, out _))
                     values.Add(v);   // a literal beyond the host range saturates, and no OCCURS count reaches it: the range screen refuses it
                 else subscriptNonLiteral = true;
             }
@@ -394,18 +424,18 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// <summary>A <c>refModPart</c> as integer literals: each position shall be ONE integer literal (§2023:13.18.16.3 SR4
     /// and its twins), so its whole text is the value or the read fails; an omitted length — §2023:8.4.3.3.2's bracketed
     /// form — is the only omission permitted.
-    /// ⛔ Read through THE ONE integer-literal reader, <see cref="WiseOwl.Cobol.Validation.IntegerOperandRules.TryHostValue(string, out int, out bool)"/>
+    /// ⛔ Read through THE ONE integer-literal reader, <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(string, out int, out bool)"/>
     /// (kb/Work PB1579): an int.TryParse sent an 11-digit literal to the "not an integer literal" branch, a false
     /// sentence; the reader answers "integer literal, beyond the host range" (<c>Beyond</c>) instead.</summary>
     private static (int Start, int? Length, bool Ok, bool Beyond) ReadLiteralPositions(Core.RefModPartContext rmp)
     {
         var spec = rmp.refModSpec();
         if (spec.leftmost is null || WritesFigurativeZero(spec.leftmost)
-            || !WiseOwl.Cobol.Validation.IntegerOperandRules.TryHostValue(spec.leftmost.GetText(), out int start, out bool b0))
+            || !WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(spec.leftmost.GetText(), out int start, out bool b0))
             return (0, null, false, false);
         if (spec.length is null) return (start, null, true, b0);
         return !WritesFigurativeZero(spec.length)
-            && WiseOwl.Cobol.Validation.IntegerOperandRules.TryHostValue(spec.length.GetText(), out int len, out bool b1)
+            && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(spec.length.GetText(), out int len, out bool b1)
             ? (start, len, true, b0 || b1) : (0, null, false, false);
     }
 
@@ -430,7 +460,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
 /// <param name="BeyondHostLimit">Exactly one ref-mod is written, both segments ARE integer literals, and one of them
 /// lies beyond the host range (kb/Work PB1579). <see cref="Start"/> and <see cref="Length"/> are then null: a
 /// clause that lays the slice out (the CONTROL prior-value copy, §2023:13.18.16.4 GR3) reports COBOL2427 through
-/// <see cref="WiseOwl.Cobol.Validation.IntegerOperandRules.BeyondLimitMessage"/> rather than allocate a saturated
+/// <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondLimitMessage"/> rather than allocate a saturated
 /// bound.</param>
 /// <param name="Subscript">The written subscripts' values, read lexically (kb/Work PB5602).</param>
 internal readonly record struct RefModSuffixes(

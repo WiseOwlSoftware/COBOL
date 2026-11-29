@@ -13,7 +13,7 @@
       *> exceed either limit is unsuccessful and receives an I-O status
       *> that indicates that condition."  WiseOwl COBOL's per-connector
       *> maximum IS 15 (PhysicalFileTable.ConnectorLockMax, the
-      *> standard's floor); §2023:9.1.13.8 item 4 prices the denial '54'.
+      *> standard's floor); §2023:9.1.13.8 GR4 prices the denial '54'.
       *>
       *> THE SUBJECT.  Three legs.  Each opens ONE connector under
       *> LOCK MODE IS MANUAL WITH LOCK ON MULTIPLE RECORDS — the only
@@ -38,13 +38,13 @@
       *> condition: §2023:14.9.30.4 GR9 defines that condition as "the record
       *> identified for access is locked by ANOTHER file connector",
       *> where '53'/'54' are this connector's own lock COUNT.  So
-      *> §2023:14.9.30.4 GR10 a)'s "The file position indicator is unchanged"
+      *> §2023:14.9.30.4 GR10a's "The file position indicator is unchanged"
       *> does not reach it and GR18 applies in full: "Unless otherwise
       *> specified, at the completion of any unsuccessful execution of a
       *> READ statement, the content of the associated record area is
       *> undefined, the key of reference is undefined for indexed files,
       *> and the file position indicator is set to indicate that no
-      *> valid record position has been established."  §2023:9.1.13.7 item 6
+      *> valid record position has been established."  §2023:9.1.13.7 GR6
       *> then reads that state back: "I-O status = 46.  A sequential
       *> READ statement is attempted referencing a file connector open
       *> in the input or I-O mode and no valid next record has been

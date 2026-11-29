@@ -1,12 +1,12 @@
-*>--- conformance-case
-*> id: pb1139-merge-file-repeated
-*> rules: [SR-14.9.24.3-7]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb1139-merge-file-repeated
+      *> rules: [SR-14.9.24.3-7]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
       *> kb/Work PB1139 - A FILE-NAME REPEATED WITHIN A MERGE IS REFUSED.
       *>   cite.py --check 14.9.24.3 "File-names shall not be repeated within the MERGE statement." ->
-      *>     OK §2023:14.9.24.3 7)
+      *>     OK §2023:14.9.24.3 SR7
       *> F1 is named twice in USING (the rule covers file-name-2 through file-name-4 together). No set-membership test
       *> existed, so the statement compiled clean.
        IDENTIFICATION DIVISION.

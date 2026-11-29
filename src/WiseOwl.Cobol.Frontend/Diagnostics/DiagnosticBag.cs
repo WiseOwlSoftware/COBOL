@@ -12,6 +12,10 @@ public sealed class DiagnosticBag
     private readonly List<Diagnostic> _diagnostics = [];
 
     public IReadOnlyList<Diagnostic> Diagnostics => _diagnostics;
+
+    /// <summary>The warnings this compilation does not record (<c>--suppress</c>; <see cref="WarningSuppression"/>, kb/Work PB2652). Every
+    /// way into the bag asks it.</summary>
+    public WarningSuppression Suppression { get; init; } = WarningSuppression.None;
     public bool HasErrors => _diagnostics.Exists(d => d.IsError);
 
     private readonly List<CompileOutputLine> _compileOutput = [];
@@ -29,11 +33,19 @@ public sealed class DiagnosticBag
     /// compilation's).</summary>
     public void AddCompileOutput(IEnumerable<CompileOutputLine> lines) => _compileOutput.AddRange(lines);
 
+    /// <summary>Record a diagnostic; <paramref name="flag"/> is the edition flag it is, when it is one (an obsolete or removed
+    /// construct's, from <see cref="Editions.ConstructRegistry.VerdictAt"/>; DESIGN-listing.md section 6.11).</summary>
     public void Report(string code, DiagnosticSeverity severity, string message,
-        SourceLocation location, TextSpan span)
+        SourceLocation location, TextSpan span, Editions.EditionFlag? flag = null)
     {
-        _diagnostics.Add(new Diagnostic(code, severity, message, location, span));
+        Add(new Diagnostic(code, severity, message, location, span) { Flag = flag });
     }
+
+    /// <summary>Record the report of construct verdict <paramref name="verdict"/> (<see cref="Editions.ConstructRegistry.VerdictAt"/>)
+    /// in words of the reporting stage's own: its severity, its code and its flag are the verdict's.</summary>
+    public void Report(Editions.EditionVerdict verdict, string message, SourceLocation location, TextSpan span) =>
+        Report(verdict.Code, verdict.Severity == Editions.EditionSeverity.Error ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning,
+            message, location, span, verdict.Flag);
 
     public void ReportError(string code, string message, SourceLocation location, TextSpan span)
     {
@@ -45,7 +57,11 @@ public sealed class DiagnosticBag
         Report(code, DiagnosticSeverity.Warning, message, location, span);
     }
 
-    public void Add(Diagnostic diagnostic) => _diagnostics.Add(diagnostic);
+    /// <summary>Record <paramref name="diagnostic"/>, unless it is a warning <see cref="Suppression"/> mutes.</summary>
+    public void Add(Diagnostic diagnostic)
+    {
+        if (!Suppression.Mutes(diagnostic)) _diagnostics.Add(diagnostic);
+    }
 
     /// <summary>
     /// Add <paramref name="causes"/> so that each reads BEFORE the first effect it can explain: the first diagnostic that stood
@@ -65,12 +81,14 @@ public sealed class DiagnosticBag
         var placed = new List<(int At, Diagnostic Cause)>();
         foreach (var cause in causes)
         {
+            if (Suppression.Mutes(cause)) continue;
             int at = effectCount;
             for (int i = from; i < effectCount; i++)
             {
-                var effect = _diagnostics[i].Location;
-                if (effect.FileName == cause.Location.FileName
-                    && (effect.Line, effect.Column).CompareTo((cause.Location.Line, cause.Location.Column)) >= 0)
+                // A diagnostic with no location (none of the front end's: its reporters always name one) orders against nothing.
+                if (_diagnostics[i].Location is not { } effect || cause.Location is not { } own) continue;
+                if (effect.FileName == own.FileName
+                    && (effect.Line, effect.Column).CompareTo((own.Line, own.Column)) >= 0)
                 {
                     at = i;
                     break;
@@ -106,14 +124,10 @@ public sealed class DiagnosticBag
     }
 
     /// <summary>
-    /// Report a diagnostic using a descriptor and format arguments.
+    /// Report a frontend descriptor's diagnostic, an error (<see cref="DiagnosticDescriptor"/> says why every one is), with its
+    /// message composed by <see cref="DiagnosticDescriptor.Format"/> from <paramref name="args"/>.
     /// </summary>
     public void Report(DiagnosticDescriptor descriptor, SourceLocation location, TextSpan span,
         params object[] args)
-    {
-        string message = args.Length > 0
-            ? string.Format(descriptor.MessageTemplate, args)
-            : descriptor.MessageTemplate;
-        _diagnostics.Add(new Diagnostic(descriptor.Code, descriptor.DefaultSeverity, message, location, span));
-    }
+        => Add(new Diagnostic(descriptor.Code, DiagnosticSeverity.Error, descriptor.Format(args), location, span));
 }

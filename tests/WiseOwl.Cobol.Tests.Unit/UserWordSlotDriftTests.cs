@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A NAME SLOT IS <c>cobolWord</c>, NEVER A BARE <c>IDENTIFIER</c> (kb/Work PB2721, PB2732) — the converse of
 /// <see cref="FormatWordDriftTests"/>' "a keyword slot may not borrow cobolWord".
 /// <para>A user-defined word is DECLARED through <c>cobolWord</c> (<c>dataName</c>, <c>programName</c>, the SELECT
-/// file-name), and ISO §2023:8.3.2.1 3) lets a §2023:8.10 context-sensitive word be one outside its construct. Many such words
+/// file-name), and ISO §2023:8.3.2.1 SR3 lets a §2023:8.10 context-sensitive word be one outside its construct. Many such words
 /// carry a lexer token (CAPACITY, CYCLE, BYTES, …) that <c>cobolWord</c> admits and <c>IDENTIFIER</c> does not, so a
 /// REFERENCE slot spelled <c>IDENTIFIER</c> refuses a name its declaration accepted: <c>01 CAPACITY TYPEDEF …</c>
 /// then <c>TYPE CAPACITY</c>, and <c>FUNCTION-ID. CAPACITY.</c> then <c>FUNCTION CAPACITY(V)</c>, were COBOL0001.</para>
@@ -50,6 +50,9 @@ public sealed class UserWordSlotDriftTests
     internal static IEnumerable<string> BareIdentifierRules(string grammar)
     {
         string text = Comment.Replace(grammar, "");
+        // The area-A guard (kb/Work PB6018, AreaAOpeningDriftTests) asks WHERE the token stands, never which word it spells:
+        // an IDENTIFIER behind it alone is as bare as one behind no predicate.
+        text = text.Replace("{!nextEntryOpensHere()}?", " ", StringComparison.Ordinal);
         text = StripActions(text);
         foreach (Match m in Rule.Matches(text))
         {
@@ -94,9 +97,9 @@ public sealed class UserWordSlotDriftTests
     {
         var files = ParserGrammars().ToList();
         Assert.True(files.Count >= 10, $"only {files.Count} parser grammar file(s) found — the scan is blind");
-        int rules = files.Sum(f => Rule.Matches(StripActions(Comment.Replace(File.ReadAllText(f), ""))).Count);
+        int rules = files.Sum(f => Rule.Matches(StripActions(Comment.Replace(GrammarSource.Read(f), ""))).Count);
         Assert.True(rules > 500, $"only {rules} parser rule(s) read — the rule scan broke");
-        var found = files.SelectMany(f => BareIdentifierRules(File.ReadAllText(f))).ToHashSet(StringComparer.Ordinal);
+        var found = files.SelectMany(f => BareIdentifierRules(GrammarSource.Read(f))).ToHashSet(StringComparer.Ordinal);
         var unargued = found.Where(r => !ArguedSites.ContainsKey(r)).OrderBy(r => r, StringComparer.Ordinal).ToList();
         Assert.True(unargued.Count == 0,
             $"rule(s) [{string.Join(", ", unargued)}] spell a bare IDENTIFIER. A user-defined-word slot is `cobolWord` — the "
@@ -112,7 +115,7 @@ public sealed class UserWordSlotDriftTests
     [Fact]
     public void TheMovedSlots_ReadCobolWord()
     {
-        string all = string.Join("\n", ParserGrammars().Select(f => StripActions(Comment.Replace(File.ReadAllText(f), ""))));
+        string all = string.Join("\n", ParserGrammars().Select(f => StripActions(Comment.Replace(GrammarSource.Read(f), ""))));
         string Body(string rule) => Rule.Matches(all).Single(m => m.Groups[1].Value == rule).Groups[2].Value;
         Assert.Matches(@"TYPE\s+TO\?\s+cobolWord", Body("typeClause"));
         Assert.Matches(@"^\s*cobolWord\s*\|\s*intrinsicKeywordName\s*$", Body("functionName"));

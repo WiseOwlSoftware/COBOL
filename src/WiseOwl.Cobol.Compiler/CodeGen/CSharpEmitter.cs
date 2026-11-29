@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 /// <summary>
 /// The emit entry of the Roslyn backend (P7 Step 9n — the recorded deviation from the original
@@ -19,8 +19,10 @@ public sealed partial class CSharpEmitter
     /// half of the bind/emit split) — a fresh <see cref="ProgramEmitter"/> per call; the compilation carries
     /// everything emission needs (incl. the OO class table + interface forests), so the emit side reads NO
     /// bind-host state. Whether the module carries its units' signature attributes is the compilation's own fact
-    /// (<see cref="BoundCompilation.PublishesSignatures"/>, DESIGN-external-repository §9.1; kb/Work PB4319).</summary>
-    internal string EmitBound(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.CompilationInputs? inputs = null)
-        => new ProgramEmitter(inputs).Emit(comp, assemblySimpleName);
+    /// (<see cref="BoundCompilation.PublishesSignatures"/>, DESIGN-external-repository §9.1; kb/Work PB4319). Each statement's line
+    /// directive names its file relative to <paramref name="documentRoot"/> (<see cref="BackendOptions.DocumentRoot"/>).</summary>
+    internal string EmitBound(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.CompilationInputs? inputs = null,
+        string? documentRoot = null)
+        => new ProgramEmitter(inputs).Emit(comp, assemblySimpleName, documentRoot);
 
 }

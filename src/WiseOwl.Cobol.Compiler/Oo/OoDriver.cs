@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
 
@@ -29,7 +29,7 @@ internal sealed class OoDriver(BindSession session)
     /// entry's level (§2023:13.16.3 SR16), a data-division section's placement (§2023:13.7.3 SR1), a duplicate METHOD-ID, a USAGE
     /// the targeted edition does not have — governs its text whether or not anything expands it, and until this bind
     /// those rules were asked of an expansion only, so an unexpanded definition compiled whatever its body held. Its
-    /// parameter-names resolve through the one funnel as formals (<c>OoNameResolution.Result.IsFormal</c>), and a
+    /// parameter-names resolve through the one funnel as formals (<c>OoNameResult.IsFormal</c>), and a
     /// reference typed by a formal takes the alternative its REPOSITORY specifier declares, marked
     /// <see cref="ObjectRefDescriptor.Formal"/>: what the formal names is known only in an expansion, where §2023:9.3.8.2.4
     /// asks every question that turns on it "as if the actual parameter classes or interfaces were substituted". The
@@ -71,7 +71,7 @@ internal sealed class OoDriver(BindSession session)
         // processor-dependence screens live, an interface could select a declined arithmetic mode in silence
         // (kb/Work PB197: the second hollow arm, found by sweeping all six optionsParagraph-bearing productions
         // rather than only the METHOD one the finding named). BindDeclarations binds it (kb/Work PB780).
-        ConfigurationStep.Produce(new ConfigurationSource.Own(definition.optionsParagraph()), data.State.Configuration);
+        ConfigurationStep.Produce(new ConfigurationSource.Own(definition.optionsParagraph()), data);
         OoEnvironmentRules.Screen(OoDefinition.Interface, $"interface '{iface.Name}'",
             definition.environmentDivision(), session.Edition);
         var synthetic = OoReparent(definition.environmentDivision(), dataDivision: null);
@@ -123,19 +123,19 @@ internal sealed class OoDriver(BindSession session)
         // definitions' baseline (ConfigurationStep carries the class OPTIONS model to them); the OBJECT and FACTORY
         // paragraphs' own override it clause by clause. Each binds in its binder's BindDeclarations, after the
         // definition's constant entries are declared (kb/Work PB780).
-        ConfigurationStep.Produce(new ConfigurationSource.Own(classCtx.optionsParagraph()), classData.State.Configuration);
+        ConfigurationStep.Produce(new ConfigurationSource.Own(classCtx.optionsParagraph()), classData);
         var classSynthetic = OoReparent(classCtx.environmentDivision(), dataDivision: null);
         classData.BindDeclarations(classSynthetic);
         using (edition.At(classCtx)) classData.DeclareUserWord(cls.Name, UserWordKind.ObjectClassName);
         classData.BindResolve(classSynthetic);
-        var classConfiguration = ConfigurationStep.ForClass(classData.State.Configuration);   // what both halves inherit
+        var classConfiguration = ConfigurationStep.ForClass(classData);   // what both halves inherit
 
         // The INSTANCE half: the OBJECT paragraph's own source element.
         var obj = classCtx.objectParagraph();
         var data = ElementBinder(obj, classCtx, cls.Name);
         data.CallSeedUids(session.TakeUidBand());
         // The class's configuration and OPTIONS model (the §2023:11.9.4 GR1 baseline), then the half's own OPTIONS paragraph.
-        ConfigurationStep.Produce(new ConfigurationSource.ClassHalf(classConfiguration, obj?.optionsParagraph()), data.State.Configuration);
+        ConfigurationStep.Produce(new ConfigurationSource.ClassHalf(classConfiguration, obj?.optionsParagraph()), data);
         var synthetic = OoReparent(obj?.environmentDivision(), obj?.dataDivision());
         data.Oo.ReserveClassMemberNames(cls.Symbol.ClrName, cls.Symbol.Methods);   // one C# class holds the object data AND the methods
         data.BindDeclarations(synthetic);
@@ -154,7 +154,7 @@ internal sealed class OoDriver(BindSession session)
         var fac = classCtx.factoryParagraph();
         var fdata = ElementBinder(fac, classCtx, cls.Name);
         fdata.CallSeedUids(session.TakeUidBand());
-        ConfigurationStep.Produce(new ConfigurationSource.ClassHalf(classConfiguration, fac?.optionsParagraph()), fdata.State.Configuration);   // §2023:11.9.4 GR1 (kb/Work PB135)
+        ConfigurationStep.Produce(new ConfigurationSource.ClassHalf(classConfiguration, fac?.optionsParagraph()), fdata);   // §2023:11.9.4 GR1 (kb/Work PB135)
         var fsynthetic = OoReparent(fac?.environmentDivision(), fac?.dataDivision());
         fdata.Oo.ReserveClassMemberNames(cls.Symbol.FactoryClrName, cls.Symbol.FactoryMethods);   // the factory class holds both, likewise
         fdata.BindDeclarations(fsynthetic);
@@ -173,37 +173,42 @@ internal sealed class OoDriver(BindSession session)
     /// implicitly specified in the configuration section of a source unit that contains other source units apply to
     /// each directly or indirectly contained source unit"), so a method's function-identifier and CALL
     /// program-prototype-name resolve through the SAME two lookups a program's do (kb/Work PB1100).</summary>
-    public void BindClassBody(OoClassUnit cls)
+    public void BindClassBody(OoClassUnit cls, IReadOnlyList<BoundUnit> group)
     {
         var repository = session.Repository;
-        // §2023:12.3.8.4 GR10 a) / GR11 a): "specified PREVIOUSLY" is relative to the class definition whose REPOSITORY
+        // §2023:12.3.8.4 GR10a / GR11 a): "specified PREVIOUSLY" is relative to the class definition whose REPOSITORY
         // paragraph holds the specifier (kb/Work PB989) — an expansion's text starts where its skeleton does.
         int position = session.Sources.Of(cls.Symbol).Start.StartIndex;
-        var (data, refs) = session.Binders.ObjectOf(cls);
-        var binder = new StatementBinder(data, refs)
+        var data = session.Binders.ObjectOf(cls).Data;
+        data.Symbols.ResolveFunctionPrototypes(unit: null, repository, position, session.Binders);
+        // A method contains no program and is contained in none: a CALL or CANCEL literal of its body reaches an outermost program of
+        // the compilation group (§2023:8.4.6.3 SR3), the scope both rosters' binders carry (kb/Work PB5963).
+        var programsInScope = BinderDriver.ProgramsInScopeOf(caller: null, group, session);
+        var binder = new StatementBinder(data)
         {
             OoClasses = session.OoClasses,
             OoCurrentClass = cls.Symbol,   // the SELF/SUPER resolution root (§2023:8.4.3.8; slice 3b)
-            UserFunctions = Binding.BinderDriver.UserFunctionsOf(data, unit: null, repository, position, session.Binders),
-            ProgramPrototypes = Binding.BinderDriver.ProgramPrototypesOf(data, unit: null, repository, position, session.Binders),
+            ProgramsInScope = programsInScope,
         };
-        binder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);   // methods fold the same source-ordered >>TURN state (§2023:7.3.25 GR6)
+        data.Symbols.ResolveProgramPrototypes(unit: null, repository, position, session.Binders);
+        binder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);   // methods fold the same source-ordered >>TURN state (§2023:7.3.25.4 GR6)
         // kb/Work PB971 — the method formals' EC-OO-ARG-OMITTED guards (§2023:14.9.23.4 GR10), before any body binds.
-        Binding.Procedure.EcBinder.MarkFormals(cls.Symbol.Methods, session.Turn);
-        Binding.Procedure.EcBinder.MarkFormals(cls.Symbol.FactoryMethods, session.Turn);
+        Binding.Procedure.Verbs.EcBinder.MarkFormals(cls.Symbol.Methods, session.Turn, session.Edition.DialectLevel);
+        Binding.Procedure.Verbs.EcBinder.MarkFormals(cls.Symbol.FactoryMethods, session.Turn, session.Edition.DialectLevel);
         cls.Bound = binder.BindMethodRoster(cls.Symbol, cls.Symbol.Methods);
 
         // The FACTORY roster binds through a SEPARATE binder over the factory forest, with the factory
         // SELF/SUPER context (§2023:14.9.23.3 SR4f/h; §2023:16.2.1 SELF|SUPER "NEW" — OoInFactory).
-        var (fdata, frefs) = session.Binders.FactoryOf(cls);
-        var fbinder = new StatementBinder(fdata, frefs)
+        var fdata = session.Binders.FactoryOf(cls).Data;
+        fdata.Symbols.ResolveFunctionPrototypes(unit: null, repository, position, session.Binders);
+        var fbinder = new StatementBinder(fdata)
         {
             OoClasses = session.OoClasses,
             OoCurrentClass = cls.Symbol,
             OoInFactory = true,
-            UserFunctions = Binding.BinderDriver.UserFunctionsOf(fdata, unit: null, repository, position, session.Binders),
-            ProgramPrototypes = Binding.BinderDriver.ProgramPrototypesOf(fdata, unit: null, repository, position, session.Binders),
+            ProgramsInScope = programsInScope,
         };
+        fdata.Symbols.ResolveProgramPrototypes(unit: null, repository, position, session.Binders);
         fbinder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);
         cls.FactoryBound = fbinder.BindMethodRoster(cls.Symbol, cls.Symbol.FactoryMethods);
     }
@@ -227,18 +232,9 @@ internal sealed class OoDriver(BindSession session)
     /// class-name references record into too; a null node, an absent FACTORY or OBJECT paragraph, gets a census of
     /// its own), <paramref name="definition"/> the class or interface definition whose first line decides the
     /// >>LEAP-SECOND state, and <paramref name="ownerClassName"/> what USAGE OBJECT REFERENCE [FACTORY OF]
-    /// ACTIVE-CLASS binds to — §2023:13.18.60.4 GR22 e), the class of the object that invoked the containing method
+    /// ACTIVE-CLASS binds to — §2023:13.18.60.4 GR22e, the class of the object that invoked the containing method
     /// (kb/Work PB389); null for an interface.</summary>
     private DataBinder ElementBinder(Antlr4.Runtime.RuleContext? element, Antlr4.Runtime.ParserRuleContext definition,
-        string? ownerClassName) => new(session.Edition)
-    {
-        OoClasses = session.OoClasses,
-        OwnWords = session.OoClasses.CensusOf(element) ?? new(),
-        OoRole = new OoUnitRole(ownerClassName),
-        RefModZeroLength = session.RefModZeroLength,
-        CobolWords = session.CobolWords,
-        Retypes = session.Retypes,
-        LeapSecond = session.LeapSecond.IsOnAt(definition.Start.Line),
-        CompilationVariables = session.CompilationVariables,
-    };
+        string? ownerClassName) =>
+        session.NewDataBinder(element, definition.Start.Line, new SourceElementFacts(OoRole: new OoUnitRole(ownerClassName)));
 }

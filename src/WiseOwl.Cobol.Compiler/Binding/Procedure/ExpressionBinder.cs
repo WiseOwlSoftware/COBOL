@@ -1,17 +1,19 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Common;
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 using Core = CobolParserCore;
+using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>
 /// WHY an expression is being bound, which decides whether an ALPHANUMERIC operand is admissible in it (DA6).
@@ -67,7 +69,7 @@ internal enum OperandContext
     CallByValue,
 
     /// <summary>An arithmetic-expression position that BOTH index clauses list — the SET statement's amounts and
-    /// values: §2023:13.18.38.3 r7 admits an INDEX-NAME here and §2023:13.18.60.3 SR10 admits an INDEX DATA ITEM here
+    /// values: §2023:13.18.38.3 SR7 admits an INDEX-NAME here and §2023:13.18.60.3 SR10 admits an INDEX DATA ITEM here
     /// (kb/Work R29, PB215). The §2023:8.8.1.1 class screening is otherwise identical to <see cref="Arithmetic"/>, so
     /// <c>SET IX UP BY N</c> and <c>SET IX TO IDN</c> stay legal while <c>COMPUTE N = IX + 1</c> does not.
     /// ⚠ A RELATION OPERAND IS NOT HERE (kb/Work PB2018). r7's "as an operand in a relation condition" and
@@ -79,7 +81,7 @@ internal enum OperandContext
     /// its golden read "inside an expression" as legal, a wider reading than r7 and §2023:8.8.4.2.13 give.</summary>
     ArithmeticIndexWindow,
 
-    /// <summary>An arithmetic-expression position that §2023:13.18.38.3 r7 lists and §2023:13.18.60.3 SR10 does NOT — a
+    /// <summary>An arithmetic-expression position that §2023:13.18.38.3 SR7 lists and §2023:13.18.60.3 SR10 does NOT — a
     /// SUBSCRIPT and the VARYING phrase of a PERFORM statement (kb/Work PB215). An index-NAME is a legal operand
     /// here (<c>T(IX + 1)</c>, <c>PERFORM … VARYING V FROM IX</c>); an index DATA ITEM is not, because SR10's
     /// closed list has no subscript and no PERFORM entry — so <c>E(IDX / 1)</c> and
@@ -89,7 +91,7 @@ internal enum OperandContext
     /// <summary>A PARENTHESIZED SOLE intrinsic-function argument, <c>(N)</c> / <c>(3)</c> / <c>(FUNCTION f(…))</c> (kb/Work PB4635).
     /// Enclosing parentheses make it an arithmetic expression (§2023:8.4.3.2.3 SR8: "Argument-1 shall be an identifier, a literal, a
     /// boolean expression, or an arithmetic expression"; §2023:8.8.1.1), so §2023:8.8.1.1's class screen governs its operand — except that the same written shape is
-    /// also "a boolean expression enclosed in parentheses" (§2023:8.8.2), which §2023:8.4.3.2.3 SR8 and §2023:15.45.3 r1 admit as an argument, so
+    /// also "a boolean expression enclosed in parentheses" (§2023:8.8.2), which §2023:8.4.3.2.3 SR8 and §2023:15.45.3 AR1 admit as an argument, so
     /// a class-BOOLEAN item or function is admitted here beside the numeric ones (<see cref="OperandContextRules.Rules"/>' fourth
     /// axis). A compound argument (an operator, a unary sign) is no boolean expression and binds under
     /// <see cref="Arithmetic"/>.</summary>
@@ -108,7 +110,7 @@ internal enum OperandContext
 ///         position have its own syntax rule? <c>CALL … BY VALUE</c> (§2023:14.9.4.3 SR22) and an intrinsic argument
 ///         (§2023:15.3) are governed by NARROWER rules of their own, so quoting §2023:8.8.1.1 at their programmer names a
 ///         rule that was not broken.</item>
-///   <item><b>IndexNameScreen</b> — is the §2023:13.18.38.3 r7 index-name screen applied HERE? r7's closed context
+///   <item><b>IndexNameScreen</b> — is the §2023:13.18.38.3 SR7 index-name screen applied HERE? r7's closed context
 ///         list is "as a subscript · PERFORM VARYING · SEARCH VARYING · SET · an operand in a relation
 ///         condition", which is exactly <see cref="OperandContext.ArithmeticIndexWindow"/> plus
 ///         <see cref="OperandContext.ArithmeticIndexNameWindow"/>; CALL BY VALUE is exempt because SR22 screens
@@ -117,7 +119,7 @@ internal enum OperandContext
 ///         ⛔ THIS IS A THIRD AXIS, NOT A CONSEQUENCE OF THE FIRST, and treating it as one was a measured
 ///         over-reach: SR10's list is "a SEARCH or SET statement, a relation condition, an intrinsic function
 ///         argument, an inline method invocation argument, the USING phrase of a procedure division header, or
-///         the USING phrase of a CALL or INVOKE statement" — which is NOT §2023:13.18.38.3 r7's list and NOT
+///         the USING phrase of a CALL or INVOKE statement" — which is NOT §2023:13.18.38.3 SR7's list and NOT
 ///         §2023:8.8.1.1's class rule. Deriving it from "class index is not class numeric" rejected
 ///         <c>SET IN1 TO IDN1</c> in EIGHT NIST programs (IC106A · IC107A · IC207A · IC208A · NC131A · NC133A ·
 ///         NC135A · NC236A), every one of them a SET statement SR10 names outright. A rule that enumerates
@@ -149,7 +151,7 @@ internal static class OperandContextRules
     internal static (bool NumericClassScreen, bool IndexNameScreen, bool IndexDataItemAdmitted, bool BooleanOperandAdmitted) Rules(
         this OperandContext c) => c switch
     {
-        //                                       §2023:8.8.1.1   §2023:13.18.38.3 r7   §2023:13.18.60.3 SR10   §2023:8.8.2
+        //                                       §2023:8.8.1.1   §2023:13.18.38.3 SR7   §2023:13.18.60.3 SR10   §2023:8.8.2
         OperandContext.Arithmetic            => (true,      true,            false,              false),
         OperandContext.FunctionArgument      => (false,     true,            true,               false),   // SR10: "an intrinsic function argument"
         OperandContext.CallByValue           => (false,     false,           true,               false),   // SR10: "the USING phrase of a CALL"
@@ -204,18 +206,22 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// re-resolving the word as a data-name (kb/Work PB919).</summary>
     public string? IndexFieldOf(Core.DataReferenceContext dref)
     {
-        if (dref.cobolWord()?.GetText() is not { } w) return null;
-        List<string>? quals = null;
+        if (WrittenQualifiedName.Of(dref) is not { } written) return null;
         foreach (var suffix in dref.dataReferenceSuffix())
         {
             // Only qualification: an index-name is never subscripted or reference-modified (§2023:8.4.2.2.2 Format 3
             // has neither), so such a reference is not an index-name reference.
             if (suffix.qualification() is not { } q || q.ChildCount != 2) return null;
-            (quals ??= []).Add(q.cobolWord().GetText());
         }
-        var ix = ctx.Refs.Names.ResolveIndexName(w, (IReadOnlyList<string>?)quals ?? [], dref);
+        var ix = ctx.Refs.Names.ResolveIndexName(written, dref);
         return ix.Outcome is IndexRefOutcome.NotAnIndexName ? null : ix.Cell;
     }
+
+    /// <summary>The receiver an INDEXED BY index-name written as <paramref name="dref"/> is (SET, PERFORM VARYING, SEARCH VARYING), linked to
+    /// the index-name's occurrence so the cross-reference finds the store (<see cref="ReferenceResolver.Linked(Bound.SetIndexTarget, Antlr4.Runtime.IToken)"/>);
+    /// <see langword="null"/> when it is no index-name (<see cref="IndexFieldOf"/>).</summary>
+    public SetIndexTarget? IndexTargetOf(Core.DataReferenceContext dref) =>
+        IndexFieldOf(dref) is { } ix ? ctx.Refs.Linked(new SetIndexTarget(ix), dref.Start) : null;
 
     // ── Operands & expressions ─────────────────────────────────────────────────────────────────────────────
 
@@ -240,7 +246,6 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // the folded value rides the same operand shapes the plain literals produce (P10 Step 14).
         if (nn.concatenationExpression() is { } ce) return ConcatOperand(ce);
         if (nn.figurativeConstant() is { } fig) return FigurativeOperand(fig);
-        if (nn.STRINGLIT() is { } s) return new BoundStringLiteral(CobolLiteral.Decode(s.GetText()));
         // ⛔ DA3 — X"…" is an ALPHANUMERIC literal, not a separate species: §2023:8.3.3.2 Format 2 IS the
         // hexadecimal-alphanumeric FORMAT of the alphanumeric literal, and §2023:8.3.3.2.1 makes every format of it "of
         // the class and category alphanumeric" (both cite.py-verified). So it belongs wherever an alphanumeric
@@ -249,13 +254,11 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // exist — cite.py --check, kb/Work PB182, whose note owns the remaining sites; the both-literals half is
         // StatementValidation.CheckRelationHasNonLiteralOperand's, kb/Work PB1470), MOVE, STRING, an
         // intrinsic argument. CobolLiteral.DecodeHex is the ONE hex codec (landed by DA1 for the §2023:12.3.7 ALPHABET
-        // path); this reuses it rather than decoding again.
-        if (nn.HEXLIT() is { } hx) return new BoundStringLiteral(CobolLiteral.DecodeHex(hx.GetText()));
+        // path); the one QuotedLiteral reader decodes through it.
         // National N"…" (§2023:8.3.3.5) / boolean B"…" (§2023:8.3.3.4) literals — LIVE (Phase 4a): the introduction
         // gate rides every occurrence (0900 below 2002); the length rule (COBOL0814) is LiteralScreen's, for
         // every class and position. The lexer already restricts a BOOLLIT's content to [01]+ (CobolLexer.g4).
-        if (nn.NATLIT() is { } nat) return NationalLiteralOperand(nat.GetText());
-        if (nn.BOOLLIT() is { } b) return BooleanLiteralOperand(b.GetText());
+        if (QuotedLiteral.In(nn) is { } literal) return QuotedLiteralOperand(literal);
         if (nn.predefinedNull() is { } pn) return RefusePredefinedNull(pn);
         return null;
     }
@@ -273,10 +276,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             var folded = ConcatFolder.Peek(ce, ctx.Data.LiteralEnv);
             return new BoundStringLiteral(folded.Value) { Category = folded.Category };
         }
-        if (nn.STRINGLIT() is { } s) return new BoundStringLiteral(CobolLiteral.Decode(s.GetText()));
-        if (nn.HEXLIT() is { } hx) return new BoundStringLiteral(CobolLiteral.DecodeHex(hx.GetText()));
-        if (nn.NATLIT() is { } nat) return new BoundStringLiteral(CobolLiteral.Decode(nat.GetText())) { Category = PicCategory.National };
-        return null;
+        return QuotedLiteral.In(nn) is { Class: not LiteralClass.Boolean } literal ? QuotedLiteralOperand(literal) : null;
     }
 
     /// <summary>A <c>literal</c> node as an operand: the non-numeric forms through the ONE
@@ -292,7 +292,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ THE ONE PRODUCER OF A NUMERIC LITERAL OPERAND THE PROGRAM WROTE (a literal, or the constant-name that
     /// substitutes one): the value is <see cref="CheckLiteral"/>'s canonical dot-decimal text, and the literal keeps
     /// the program's decimal separator for its character image. ISO §2023:14.9.11.4 GR1 leaves the conversion of a literal
-    /// to the device to the implementor, and §2023:12.3.7.4 GR14 a) makes the comma the character "written in numeric
+    /// to the device to the implementor, and §2023:12.3.7.4 GR14a makes the comma the character "written in numeric
     /// literals to represent the decimal separator", so `DISPLAY 1,5` under DECIMAL-POINT IS COMMA shows `1,5`
     /// (DOC-A.1-56; kb/Work PB1643 — it showed `1.5`, because one text field was both the value and the image).</summary>
     public BoundNumericLiteral NumericLiteralOperand(string asWritten) =>
@@ -354,26 +354,22 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         };
     }
 
-    /// <summary>Bind an <c>N"…"</c> national literal (ISO §2023:8.3.3.5). The content repertoire is the FULL national
+    /// <summary>Bind a quoted literal (<see cref="QuotedLiteral"/>, kb/Work PB2725): its decoded value in its class's category
+    /// (§2023:8.3.3.2.1, §2023:8.3.3.4.1, §2023:8.3.3.5.1). An <c>N"…"</c> national literal (ISO §2023:8.3.3.5): the content repertoire is the FULL national
     /// character set — one UTF-16 char per position (D-N1, §2023:8.1.2 NOTE 2) — including characters above U+00FF: the
     /// alphanumeric↔national correspondence (Annex A.1 item 33 — the TOTAL UTF-16 identity, both directions, PB59)
     /// is live through FUNCTION DISPLAY-OF / NATIONAL-OF (§2023:15.26/§2023:15.66), so the former staged-loud Latin-1-only
     /// guard is lifted (P10 national wave). The §2023:8.3.3.5.3 SR1 length and SR5 grouping rules are the literal's
-    /// own and LiteralScreen asks them of every literal token (kb/Work PB1393) — never a binder funnel.</summary>
-    public BoundStringLiteral NationalLiteralOperand(string raw) =>
-        // NationalLiteral2002 (the N"…" literal introduction) is the literal token's format gate, position-blind
-        // (LiteralScreen.GateFormat, kb/Work PB5416).
-        new(CobolLiteral.Decode(raw)) { Category = PicCategory.National };
-
-    /// <summary>Bind a <c>B"…"</c> boolean literal (ISO §2023:8.3.3.4): SR2 ('0'/'1' only) is lexer-enforced, and the
-    /// §2023:8.3.3.4.3 SR1 length rule is LiteralScreen's (kb/Work PB1393).</summary>
-    public BoundStringLiteral BooleanLiteralOperand(string raw) =>
-        // BooleanLiteral2002 (the B"…" literal introduction) is the literal token's format gate, position-blind
-        // (LiteralScreen.GateFormat, kb/Work PB5416).
-        new(CobolLiteral.Decode(raw)) { Category = PicCategory.Boolean };
+    /// own and LiteralScreen asks them of every literal token (kb/Work PB1393) — never a binder funnel. A <c>B"…"</c> boolean
+    /// literal (ISO §2023:8.3.3.4): SR2 ('0'/'1' only) is lexer-enforced, and the §2023:8.3.3.4.3 SR1 length rule is
+    /// LiteralScreen's (kb/Work PB1393).</summary>
+    public static BoundStringLiteral QuotedLiteralOperand(QuotedLiteral literal) =>
+        // NationalLiteral2002 / BooleanLiteral2002 (the N"…" / B"…" literal introductions) are the literal token's format
+        // gate, position-blind (LiteralScreen.GateFormat, kb/Work PB5416).
+        new(literal.Value) { Category = ConcatFolder.CategoryOf(literal.Class) };
 
     /// <summary>Bind a figurative constant to a bound operand. <c>ALL "literal"</c> / <c>ALL X"…"</c> (a
-    /// multi-character figurative, ISO §2023:8.3.3.6.4 Format 6) → <see cref="BoundAllLiteral"/>; <c>ALL ZEROS</c> etc.
+    /// multi-character figurative, ISO §2023:8.3.3.6 Format 6) → <see cref="BoundAllLiteral"/>; <c>ALL ZEROS</c> etc.
     /// are the single-character figurative repeated to width, identical to the bare word.</summary>
     /// <remarks>
     /// ⛔ The HEXLIT arm was the FIFTH site of the hexadecimal-literal defect (fix-queue PB4), and the one the
@@ -386,19 +382,19 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         // ⛔ ONE ARM FOR EVERY LITERAL-1 KIND (kb/Work PB71): §2023:8.3.3.6.3 SR2 admits an alphanumeric (plain or
         // hexadecimal), boolean or national literal-1, and the category rides on the literal's class through
-        // BoundAllLiteral.Of. Two arms of four were written here: `ALL B"1"` (the grammar HAD the token) parsed and
+        // ConcatFolder.AllLiteral. Two arms of four were written here: `ALL B"1"` (the grammar HAD the token) parsed and
         // died at RUN time exactly as `ALL X"41"` once did — the PB4 shape, one arm later, under the remark that
         // records it — and `ALL N"…"` had no grammar arm at all. Literal-1 in every written shape — a quoted literal,
         // a §2023:8.8.3 concatenation expression, a constant-name (kb/Work PB1627) — folds through the ONE reader, which
         // reports §2023:8.3.3.6.3 SR2 and the concatenation's §2023:8.8.3.2 rules.
         if (ConcatFolder.FoldAllLiteral(fig, ctx.Data.LiteralEnv, ctx.Edition) is { } literal1)
-            return BoundAllLiteral.Of(literal1);
+            return ConcatFolder.AllLiteral(literal1);
         // Format 7 — ALL symbolic-character-1 (§2023:8.3.3.6.2; §2023:12.3.7.4 GR11 — kb/Work PB110): the one-character
         // figurative the SYMBOLIC CHARACTERS clause defined, as the ALL literal of that character (§2023:8.3.3.6.4
         // GR10's "one or more of the character" IS the fill semantics BoundAllLiteral carries in every context).
         if (fig.cobolWord() is { } symWord)
         {
-            if (ctx.Data.SpecialNames.SymbolicOf(symWord, symWord.GetText()) is { } sym)
+            if (ctx.Data.SpecialNames.SymbolicOf(symWord) is { } sym)
                 return SymbolicOperand(sym) is BoundAllLiteral al7
                     ? al7 with { BeginsWithAll = true }   // the EXPLICIT ALL form — the word is written
                     : SymbolicOperand(sym);
@@ -415,7 +411,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         return BoundOperandError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}'");
     }
 
-    /// <summary>⛔ THE ONE §2023:8.3.3.6.3 SR1 a) test: "If the literal is restricted to a numeric literal, the only
+    /// <summary>⛔ THE ONE §2023:8.3.3.6.3 SR1a test: "If the literal is restricted to a numeric literal, the only
     /// figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase." The grammar has a distinct
     /// <c>ALL zeroWord</c> alternative, so <c>zeroWord()</c> alone also answers true for <c>ALL ZERO</c>. The ALL
     /// test is part of the rule (kb/Work PB218), and the numeric-restricted literal positions of CALL §2023:14.9.4.3 SR23
@@ -442,10 +438,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // and this scope positions what the mapping reports after it (the LINAGE-COUNTER refusal, a keyword-omitted
         // function's COBOL1543), so an operand on a continuation line is never reported at the statement's first token.
         using var _ = ctx.Edition.At(dref);
-        return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof ? IntrinsicBinder.OperandOf(kof, functionValue: true)   // §2023:8.4.3.2 SR2 — a repository intrinsic/function name + (args) without FUNCTION
+        return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof ? IntrinsicBinder.OperandOf(kof, functionValue: true)   // §2023:8.4.3.2.3 SR2 — a repository intrinsic/function name + (args) without FUNCTION
         : dref.LINAGE_COUNTER() is not null
             ? ctx.Refs.Counters.LinageFileOf(dref) is { } lcf ? new BoundComputedOperand(new BoundLinageCounterRef(lcf))
-                : BoundOperandError.Refused(ctx.Edition, $"LINAGE-COUNTER reference '{DataBinder.WrittenText(dref)}' (ISO §2023:8.4.3.14)")
+                : BoundOperandError.Refused(ctx.Edition, $"LINAGE-COUNTER reference '{WrittenSource.Of(dref)}' (ISO §2023:8.4.3.14)")
         // LINE-COUNTER / PAGE-COUNTER (ISO §2023:8.4.3.15) — RWCS registers, intercepted ahead of name resolution
         // (the LINAGE-COUNTER idiom); a BoundExprError inside the computed wrapper stays loud (§1.4).
         : host.Rw.CounterExpr(dref) is { } rcx ? new BoundComputedOperand(rcx)
@@ -455,7 +451,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         : ctx.Refs.Resolve(dref) is var r && r.Place is { } p ? new BoundFieldOperand(p) : r.OperandError(ctx.Edition);   // kb/Work PB1030
     }
 
-    /// <summary>The §2023:13.18.38.3 r7 screen for an operand slot OUTSIDE the five contexts that may reference an
+    /// <summary>The §2023:13.18.38.3 SR7 screen for an operand slot OUTSIDE the five contexts that may reference an
     /// index-name (a subscript · PERFORM VARYING · SEARCH VARYING · SET · a relation-condition operand) — kb/Work
     /// R16. <see cref="FieldOperand"/> deliberately still BINDS the index-name (the r7-legal consumers share it),
     /// so each ILLEGAL slot screens the result: before this, DISPLAY/STRING/MOVE-to-string aborted at RUN TIME
@@ -476,7 +472,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         if (op is not BoundComputedOperand { Expr: BoundIndexRef }) return false;
         ctx.Edition.Error(DiagnosticCatalog.IndexNameContext,
             $"{where} references the index-name '{sourceText}', which is not an identifier "
-            + "(ISO §2023:8.4.3.1.2); §2023:13.18.38.3 r7 admits an index-name only as a subscript, in PERFORM/SEARCH "
+            + $"({EditionInfo.Designated(ctx.Edition.Edition.NotAnIdentifier())}); {ctx.Edition.Edition.AdmitsIndexNameOnly()} as a subscript, in PERFORM/SEARCH "
             + "VARYING, in SET, or in a relation condition. SET a data item to the index first "
             + $"(SET data-item TO {sourceText}) and reference the data item");
         return true;
@@ -503,20 +499,20 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>A word that stands for a LITERAL where the program wrote a data reference (kb/Work PB1544): a
     /// constant-name, whose effect "is as if literal-1 … were written where constant-name-1 is written" (ISO §2023:13.10.4
     /// GR1; §2023:13.10.3 SR2: it "may be used anywhere that a format specifies a literal"), or a symbolic-character, which
-    /// "defines a figurative constant" (§2023:12.3.7.4 GR11 a); §2023:8.3.2.2.29), and a figurative constant "may be used
+    /// "defines a figurative constant" (§2023:12.3.7.4 GR11a; §2023:8.3.2.2.29), and a figurative constant "may be used
     /// whenever 'literal' appears in a format" (§2023:8.3.3.6.3 SR1). Exactly one of <paramref name="Constant"/> and
     /// <paramref name="Symbolic"/> is set.</summary>
     /// <param name="Word">The word as written, for diagnostics.</param>
     internal sealed record LiteralAlias(string Word, ConstantDef? Constant, (string Value, bool National)? Symbolic)
     {
         /// <summary>A numeric constant-name: the one alias a numeric-literal position admits (a symbolic-character is
-        /// never numeric — §2023:8.3.3.6.3 SR1 a) admits only ZERO where a literal is restricted to numeric).</summary>
+        /// never numeric — §2023:8.3.3.6.3 SR1a admits only ZERO where a literal is restricted to numeric).</summary>
         public bool IsNumeric => Constant is { Category: PicCategory.Numeric };
 
         /// <summary>The alias named for a diagnostic, with the rule that makes it a literal.</summary>
         public string Described => Constant is not null
             ? $"constant-name '{Word}', which substitutes the literal {Constant.RawText} (ISO §2023:13.10.4 GR1)"
-            : $"symbolic-character '{Word}', a figurative constant (ISO §2023:12.3.7.4 GR11 a))";
+            : $"symbolic-character '{Word}', a figurative constant (ISO §2023:12.3.7.4 GR11a)";
     }
 
     /// <summary>⛔ THE ONE LITERAL-ALIAS RESOLUTION (kb/Work PB1544): the constant-name table, then the SPECIAL-NAMES
@@ -527,23 +523,24 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// VALUE argument and INVOKE had neither half, or only the constant half, and refused conforming source.
     /// <c>LiteralAliasResolutionDriftTests</c> fails when a procedure binder reads either table itself.</summary>
     internal LiteralAlias? LiteralAliasOf(Core.DataReferenceContext dref) =>
-        ctx.Data.ConstantOfIdentifierPosition(dref) is { } k ? new(DataBinder.WrittenText(dref), k, null)
+        ctx.Data.ConstantOfIdentifierPosition(dref) is { } k ? new(WrittenSource.Of(dref), k, null)
         // A symbolic-character a CONTAINING element declares yields to the referring element's own item of the same
         // spelling: "a source element's reference to such a name, even when it is a different type of user-defined
         // word, is to the item which that source element describes" (§2023:8.4.6.1, kb/Work PB3153). Asked BEFORE the
         // resolution, which records the word as used as a symbolic-character (§2023:8.3.2.2). In one element the two
         // cannot coexist (COBOL2692 at the second declaration), so the own-item test changes no own-element answer.
         : ctx.Data.SpecialNames.NamesSymbolic(dref) && !ctx.Refs.DescribesOwnItem(dref)
-          && ctx.Data.SpecialNames.SymbolicOf(dref) is { } s ? new(DataBinder.WrittenText(dref), null, s)
+          && ctx.Data.SpecialNames.SymbolicOf(dref) is { } s ? new(WrittenSource.Of(dref), null, s)
         : null;
 
     /// <summary>The literal-alias a BARE WORD spells where the grammar writes <c>literal | cobolWord</c> — a position no
-    /// identifier can occupy (an inline method invocation's literal-1, §2023:8.4.3.4.2; kb/Work PB780), so there is no own
-    /// data item for the word to yield to and the §2023:8.4.6.1 own-item test of the data-reference overload does not arise.
-    /// The same two tables in the same order: a constant-name, then a symbolic-character.</summary>
+    /// identifier can occupy (an inline method invocation's literal-1, §2023:8.4.3.4.2, kb/Work PB780; the STOP statement's
+    /// literal-1, kb/Work PB5809), so there is no own data item for the word to yield to and the §2023:8.4.6.1 own-item test
+    /// of the data-reference overload does not arise. The same two tables in the same order: a constant-name, then a
+    /// symbolic-character.</summary>
     internal LiteralAlias? LiteralAliasOf(Core.CobolWordContext word) =>
-        word.GetText() is var w && ctx.Data.Constants.FindConstant(w) is { } k ? new(w, k, null)
-        : ctx.Data.SpecialNames.NamesSymbolic(w) && ctx.Data.SpecialNames.SymbolicOf(word, w) is { } s ? new(w, null, s)
+        word.GetText() is var w && ctx.Symbols.Identify(word, NameClass.Constant, report: true)?.Symbol is ConstantDef k ? new(w, k, null)
+        : ctx.Data.SpecialNames.NamesSymbolic(w) && ctx.Data.SpecialNames.SymbolicOf(word) is { } s ? new(w, null, s)
         : null;
 
     /// <summary>The bound operand <paramref name="alias"/> stands for: the SAME shape the equivalent written literal
@@ -568,7 +565,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Bind a data reference in a numeric-expression position: an INDEXED BY index-name reads its
     /// occurrence number (valid in SET/SEARCH/relations, ISO §2023:13.18.38); the LINAGE-COUNTER register reads its
-    /// file's runtime counter (ISO §2023:8.4.3.14 GR1 — an unsigned integer); otherwise the resolved item's value.
+    /// file's runtime counter (ISO §2023:8.4.3.14.4 GR1 — an unsigned integer); otherwise the resolved item's value.
     /// The ONE dataReference→<see cref="BoundExpr"/> mapping, used by every expression path.</summary>
     private BoundExpr RefExpr(Core.DataReferenceContext dref, OperandContext context)
     {
@@ -582,7 +579,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof ? ScreenIdentifierOperand(kof, dref, context)
         : dref.LINAGE_COUNTER() is not null
             ? ctx.Refs.Counters.LinageFileOf(dref) is { } lcf ? new BoundLinageCounterRef(lcf)
-                : BoundExprError.Refused(ctx.Edition, $"LINAGE-COUNTER reference '{DataBinder.WrittenText(dref)}' (ISO §2023:8.4.3.14)")
+                : BoundExprError.Refused(ctx.Edition, $"LINAGE-COUNTER reference '{WrittenSource.Of(dref)}' (ISO §2023:8.4.3.14)")
         // LINE-COUNTER / PAGE-COUNTER (ISO §2023:8.4.3.15): in the PROCEDURE DIVISION the registers may appear
         // wherever an integer item may (SR1) — read from the report's engine instance, never storage.
         : host.Rw.CounterExpr(dref) is { } rcx ? rcx
@@ -594,11 +591,11 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         : LiteralAliasOf(dref) is { } alias
             ? alias.Constant is { Category: PicCategory.Numeric } k ? NumericLiteralExpr(k.Text)
                 : NonNumericAliasExpr(alias)
-        : ctx.Refs.Resolve(dref) is var r && r.Place is { } p ? OperandRef(dref, p, context)
+        : ctx.Refs.Resolve(dref) is var r && r.Place is { } p ? OperandRef(p, context)
         : r.ExprError(ctx.Edition);   // kb/Work PB1030 — the resolver's answer picks Refused or Unbuilt
     }
 
-    /// <summary>The §2023:13.18.38.3 r7 screen for an INDEX-NAME reached as an expression operand (kb/Work R29 —
+    /// <summary>The §2023:13.18.38.3 SR7 screen for an INDEX-NAME reached as an expression operand (kb/Work R29 —
     /// the arithmetic sibling of R16's statement-slot screen). r7's closed context list admits an index-name
     /// in a subscript, PERFORM/SEARCH VARYING, SET, and a relation condition — those positions bind under
     /// <see cref="OperandContext.ArithmeticIndexWindow"/> or <see cref="OperandContext.ArithmeticIndexNameWindow"/>
@@ -621,24 +618,26 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// method's two lanes, an IDENTIFIER slot takes R16's single one.</para></summary>
     private BoundExpr IndexNameExpr(Core.DataReferenceContext dref, string ix, OperandContext context)
     {
+        var written = WrittenSource.Of(dref);
         if (context.Rules().IndexNameScreen)
         {
             if (ctx.Edition.Permissive)
                 ctx.Edition.Warning(DiagnosticCatalog.IndexNameContext,
-                    $"the index-name '{DataBinder.WrittenText(dref)}' is used as an arithmetic operand; §2023:13.18.38.3 r7 "
-                    + "admits an index-name only in a subscript, PERFORM/SEARCH VARYING, SET, or as an operand OF a "
-                    + "relation condition, never inside an arithmetic expression (§2023:8.8.4.2.13) — accepted under "
+                    $"the index-name '{written}' is used as an arithmetic operand; {ctx.Edition.Edition.AdmitsIndexNameOnly()} "
+                    + "in a subscript, PERFORM/SEARCH VARYING, SET, or as an operand OF a "
+                    + "relation condition, never inside an arithmetic expression"
+                    + ctx.Edition.Edition.Cite("", " (§2023:8.8.4.2.13)") + " — accepted under "
                     + "--permissive, computing the occurrence number");
             else
             {
                 ctx.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                    $"the index-name '{DataBinder.WrittenText(dref)}' is not an arithmetic operand (ISO §2023:8.8.1.1 names no "
-                    + "index-names; §2023:13.18.38.3 r7 admits an index-name only in a subscript, PERFORM/SEARCH "
+                    $"the index-name '{written}' is not an arithmetic operand ({EditionInfo.Designated(ctx.Edition.Edition.NotArithmetic())}; "
+                    + $"{ctx.Edition.Edition.AdmitsIndexNameOnly()} in a subscript, PERFORM/SEARCH "
                     + "VARYING, SET, or as an operand OF a relation condition, never inside an arithmetic "
-                    + "expression, §2023:8.8.4.2.13). SET a data item to the index first "
-                    + $"(SET data-item TO {DataBinder.WrittenText(dref)}) — or --permissive accepts it as the occurrence "
+                    + "expression" + ctx.Edition.Edition.Cite("", ", §2023:8.8.4.2.13") + "). SET a data item to the index first "
+                    + $"(SET data-item TO {written}) — or --permissive accepts it as the occurrence "
                     + "number");
-                return BoundExprError.Refused(ctx.Edition, $"index-name '{DataBinder.WrittenText(dref)}' in an arithmetic expression");
+                return BoundExprError.Refused(ctx.Edition, $"index-name '{written}' in an arithmetic expression");
             }
         }
         return new BoundIndexRef(ix);
@@ -657,7 +656,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// §2023:8.8.1.1)", raised by <see cref="NonNumericAliasExpr"/> for a non-numeric constant-name and for a
     /// national/boolean literal in this same position. A data item is the third shape of ONE rule, not a new rule.
     /// </para></summary>
-    private BoundExpr OperandRef(Core.DataReferenceContext dref, Place p, OperandContext context)
+    private BoundExpr OperandRef(Place p, OperandContext context)
     {
         // BOTH arithmetic contexts (kb/Work PB155): ArithmeticIndexWindow differs ONLY in the index-name
         // interception (handled before this point), exactly as the enum doc states — R29 flipped eleven call
@@ -687,26 +686,39 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             ctx.Edition.Error(DiagnosticCatalog.IndexDataItemContext, $"the index data item '{p.Item.CobolName ?? p.Item.ClrName}' "
                 + "is an intrinsic function argument: an index data item can be referenced explicitly only in a SEARCH or "
                 + "SET statement, a relation condition, the USING phrase of a Procedure Division header, or the USING "
-                + "phrase of a CALL statement (ISO §1985:VI.5.14.3 SR5)");
-            return BoundExprError.Refused(ctx.Edition, "an index data item as an intrinsic function argument (ISO §1985:VI.5.14.3 SR5)");
+                + "phrase of a CALL statement (§1985:VI.5.14.3 SR5)");
+            return BoundExprError.Refused(ctx.Edition, "an index data item as an intrinsic function argument (§1985:VI.5.14.3 SR5)");
         }
         if (rules.NumericClassScreen && !ClassScreenAdmits(new BoundFieldOperand(p), context))
         {
-            string what = NonNumericOperandKind(p);
+            string what = NonNumericOperandKind(p, ctx.Edition.Edition);
             bool decodable = IntrinsicArgumentRules.IsDigitDecodable(new BoundFieldOperand(p));
             if (ctx.Edition.Permissive && decodable)
-                ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand (ISO §2023:8.8.1.1); accepted "
+                ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())}); accepted "
                     + "under --permissive, decoding its digit characters as an unsigned integer");
             else
             {
-                ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: ISO §2023:8.8.1.1 admits only an "
-                    + "identifier referencing a NUMERIC data item, a numeric literal, or the figurative constant "
-                    + "ZERO in an arithmetic expression." + PermissiveDecodingHint(decodable));
-                return BoundExprError.Refused(ctx.Edition, $"{what} in an arithmetic expression (ISO §2023:8.8.1.1)");
+                ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} {ctx.Edition.Edition.Admits()} "
+                    + "in an arithmetic expression." + PermissiveDecodingHint(decodable));
+                return BoundExprError.Refused(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
             }
         }
         return new BoundNumRef(p);
     }
+
+    /// <summary>The §2023:8.8.1.1 operand screen over a RESOLVED place that is read as an arithmetic-expression operand
+    /// without being re-bound from its reference — an EVALUATE selection subject spliced into a sign condition
+    /// (§2023:14.9.13.3 SR8, kb/Work PB6329). It is the very body <see cref="RefExpr"/> runs after resolution, so a
+    /// reference-modified subject (§2023:8.4.3.3.4 GR6, class alphanumeric), a group, an index data item or any other
+    /// non-numeric place is refused here exactly as the written <c>IF X(1:2) IS POSITIVE</c> refuses it, and the verdict
+    /// has no second copy. Returns the operand expression, or the refusal.</summary>
+    internal BoundExpr ScreenPlaceOperand(Place p) => OperandRef(p, OperandContext.Arithmetic);
+
+    /// <summary>The §2023:13.18.38.3 SR7 index-name screen for an INDEX-NAME selection subject spliced into a sign
+    /// condition (§2023:14.9.13.3 SR8, kb/Work PB6329): the very body the written <c>IF IX IS POSITIVE</c> runs
+    /// (<see cref="IndexNameExpr"/>, under <see cref="OperandContext.Arithmetic"/>), so the verdict has no second copy.</summary>
+    internal BoundExpr ScreenIndexNameSignOperand(BoundIndexRef ix, Core.DataReferenceContext dref) =>
+        IndexNameExpr(dref, ix.IndexField, OperandContext.Arithmetic);
 
     /// <summary>A human-readable description of WHY a place is not a numeric operand — the DESCRIPTION half only.
     /// <para>
@@ -729,7 +741,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     ///         item "is referred to as a <b>numeric-edited data item</b>" — a DISTINCT defined term. Table 2
     ///         (§2023:8.5.2.1) puts category numeric-edited in class ALPHANUMERIC (usage display) or NATIONAL, never
     ///         class numeric. It is neither the class nor the category §2023:8.8.1.1 names.</item>
-    ///   <item>Every de-editing rule in the standard is a MOVE/editing rule — §2023:14.9.25.4 GR6d1 ("de-editing
+    ///   <item>Every de-editing rule in the standard is a MOVE/editing rule — §2023:14.9.25.4 GR6d.1 ("de-editing
     ///         establishes the operand's numeric value"), the CURRENCY SIGN and LOCALE clauses. GR6d1 has to
     ///         GRANT de-editing for the MOVE, which it would not need to do if de-editing were generally
     ///         available to any numeric context.</item>
@@ -742,26 +754,30 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// 's' string family still admits a numeric-edited item, because Table 2 genuinely makes it class
     /// alphanumeric and a CLASS rule means what it says.
     /// </para></summary>
-    private static string NonNumericOperandKind(Place p) => p switch
+    private static string NonNumericOperandKind(Place p, EditionInfo edition) => p switch
     {
         // ⛔ NEITHER ARM SPELLS A CLASS OF ITS OWN (kb/Work PB1400). Both said "class alphanumeric" outright, which
-        // told the user a GROUP-USAGE BIT group (class boolean, §2023:8.5.2.5 3)), a GROUP-USAGE NATIONAL group (class
-        // national, §2023:8.5.2.10 3)) and a reference-modified national item (§2023:8.4.3.3.4 GR6) were alphanumeric: one
+        // told the user a GROUP-USAGE BIT group (class boolean, §2023:8.5.2.5 GR3)), a GROUP-USAGE NATIONAL group (class
+        // national, §2023:8.5.2.10 GR3) and a reference-modified national item (§2023:8.4.3.3.4 GR6) were alphanumeric: one
         // rule written in two places. The class is ClassNameOf's, over the ONE §2023:8.5.2.1 classifier.
         RefModPlace =>
-            $"a reference-modified operand of class {IntrinsicArgumentRules.ClassNameOf(p)} (ISO §2023:8.4.3.3.4 GR6)",
+            $"a reference-modified operand of class {IntrinsicArgumentRules.ClassNameOf(p)} ("
+            + edition.CiteRule("§1985:IV.4.3.8.4.4 GR2", "§2023:8.4.3.3.4 GR6") + ")",
         _ when p.Item.IsGroup =>
-            $"group item '{p.Item.CobolName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} (ISO §2023:8.5.2.1)",
+            $"group item '{p.Item.CobolName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} ("
+            + edition.CiteRule("§1985:IV.4.3.3", "§2023:8.5.2.1") + ")",
         // The INDEX arm the old switch lacked (kb/Work PB170): §2023:8.5.2.1 Table 2 puts an index data item in class
         // INDEX, and §2023:13.18.60.3 SR10's closed reference list — "a SEARCH or SET statement, a relation condition,
         // an intrinsic function argument" — has no arithmetic-operand entry. Named by the same words
         // ScreenResultant already used for the receiving side, so the two halves of one rule read alike.
         _ when p.Item.Pic is { Usage: Usage.Index } =>
-            $"item '{p.Item.CobolName}', an index data item (class index, ISO §2023:8.5.2.1 Table 2; §2023:13.18.60.3 SR10 "
-            + "admits an index data item only in SEARCH/SET, a relation condition, or an intrinsic argument)",
+            $"item '{p.Item.CobolName}', an index data item ("
+            + edition.Cite("", "class index, ISO §2023:8.5.2.1 Table 2; ")
+            + edition.IndexDataItemRule().Replace("ISO §2023:13.18.60.3", "§2023:13.18.60.3") + ")",
         _ when p.Item.Pic is { Category: PicCategory.NumericEdited } =>
             $"item '{p.Item.CobolName}' of category numeric-edited (a numeric-edited data item is not a NUMERIC "
-            + "data item — ISO §2023:8.5.2.13 + §2023:8.5.2.1 Table 2; de-editing is a MOVE rule, §2023:14.9.25.4 GR6d1)",
+            + edition.Cite("data item — §1985:IV.4.3.3, whose numeric edited category is of the alphanumeric class)",
+                "data item — ISO §2023:8.5.2.13 + §2023:8.5.2.1 Table 2; de-editing is a MOVE rule, §2023:14.9.25.4 GR6d.1)"),
         // NO EditMask condition (kb/Work PB155): an alphanumeric-edited/national-edited picture is modeled as
         // Category Alphanumeric/National WITH an EditMask (there is no *Edited enum member for them), and the
         // old `EditMask: null` pattern let `ADD <PIC XXBXX> TO N` slip past the screen and digit-decode under
@@ -769,33 +785,36 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // national is not class numeric (ISO §2023:8.5.2.1 Table 2 / §2023:8.8.1.1).
         _ when p.Item.Pic is { Category: PicCategory.Alphanumeric or PicCategory.National } pic =>
             $"item '{p.Item.CobolName}' of category {ItemCategory.CategoryName(pic)}"
-            + (pic.EditMask is not null ? " (an edited item is not a NUMERIC data item — ISO §2023:8.5.2.1 "
-                + "Table 2; the de-editing grant is MOVE's alone, §2023:14.9.25.4 GR6d1)" : ""),
+            + (pic.EditMask is not null ? edition.Cite(
+                " (an edited item is not a NUMERIC data item — §1985:IV.4.3.3)",
+                " (an edited item is not a NUMERIC data item — ISO §2023:8.5.2.1 Table 2; the de-editing grant is MOVE's alone, §2023:14.9.25.4 GR6d.1)") : ""),
         // ⛔ TOTAL BY CONSTRUCTION. The classifier has already said "not class numeric", so there is no
         // admissible shape left to fall through to — a pointer, a program-pointer, an object reference and an
         // elementary boolean item all land here and are NAMED rather than silently admitted (which is what the
         // former `_ => null` did for the first three).
-        _ => $"item '{p.Item.CobolName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} (ISO §2023:8.5.2.1 Table 2)",
+        _ => $"item '{p.Item.CobolName}' of class {IntrinsicArgumentRules.ClassNameOf(p)} ({EditionInfo.Designated(edition.ClassRule())})",
     };
 
     /// <summary>Reject a non-numeric literal alias in a numeric-expression position (ISO §2023:8.8.1.1 — arithmetic
     /// operands shall be numeric): a constant-name stands for its literal (§2023:13.10.3 SR2), and a symbolic-character is a
-    /// figurative constant other than ZERO, the only one §2023:8.3.3.6.3 SR1 a) admits where a literal is restricted to
+    /// figurative constant other than ZERO, the only one §2023:8.3.3.6.3 SR1a admits where a literal is restricted to
     /// numeric (kb/Work PB1544: it used to fall to name resolution and be reported "not defined"). Mirrors the written
     /// national/boolean-literal rejection above (COBOL0844).</summary>
     private BoundExprError NonNumericAliasExpr(LiteralAlias alias)
     {
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, alias.Constant is { } k
-            ? $"constant-name '{alias.Word}' substitutes a literal of category {k.Category} and is not a numeric operand "
+            ? $"constant-name '{alias.Word}' substitutes a literal of category {ItemCategory.CategoryName(k.Category)} and is not a numeric operand "
                 + "(ISO §2023:8.8.1.1 / §2023:13.10.3 SR2)"
             : $"symbolic-character '{alias.Word}' is a figurative constant other than ZERO and is not a numeric operand "
-                + "(ISO §2023:8.8.1.1; §2023:12.3.7.4 GR11 a); §2023:8.3.3.6.3 SR1 a))");
+                + ctx.Edition.Edition.Cite(
+                    "(§1985:VI.6.2.1 — the only figurative constant an arithmetic expression admits is ZERO (ZEROS, ZEROES))",
+                    "(ISO §2023:8.8.1.1; §2023:12.3.7.4 GR11 a); §2023:8.3.3.6.3 SR1 a))"));
         return BoundExprError.Refused(ctx.Edition, $"'{alias.Word}' in a numeric context");
     }
 
     // Receiving references resolve through ResolveReceiving below — the ONE
     // receiving-side chokepoint: a report counter receiver is rejected at bind (LINE-COUNTER illegal per ISO
-    // §2023:8.4.3.15 SR3; PAGE-COUNTER staged loud) instead of being SILENTLY dropped by .OfType<Place>() (§1.4).
+    // §2023:8.4.3.15.3 SR3; PAGE-COUNTER staged loud) instead of being SILENTLY dropped by .OfType<Place>() (§1.4).
 
     // ── ROUNDED phrase → rounding mode + receiver resolution (ISO §2023:14.7.4) ───────────────────────────────────
 
@@ -838,18 +857,18 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <para>⛔ A REPORT'S PAGE-COUNTER RESOLVES HERE AS IT DOES ON THE RECEIVING SIDE (kb/Work PB1137, the sending twin
     /// of PB429). §2023:8.4.3.15.3 SR1 admits it "in any context where an integer data item may appear", and the ordinary
     /// resolver builds no place for a special register, so a position that needs the SENDING operand's Place — an
-    /// INVOKE argument passed BY CONTENT, which §2023:14.9.23.4 GR6 a) 2. makes of a keyword-less PAGE-COUNTER — was
+    /// INVOKE argument passed BY CONTENT, which §2023:14.9.23.4 GR6a.2 makes of a keyword-less PAGE-COUNTER — was
     /// deferred as "a special register in a position that does not yet read it". The place is the one
     /// <see cref="ResolveReceiving"/> builds, through the ONE counter-to-report resolution (a null there has already
     /// reported the qualification rule, so it is a refusal, never a deferral).</para>
     public RefResolution ResolveSending(Core.DataReferenceContext dref) =>
         dref.PAGE_COUNTER() is null ? ctx.Refs.Resolve(dref)
-        : host.Rw.CounterPlace(dref) is { } counter ? RefResolution.Resolved(counter, DataBinder.WrittenText(dref))
-        : RefResolution.Refused(DataBinder.WrittenText(dref));
+        : host.Rw.CounterPlace(dref) is { } counter ? RefResolution.Resolved(counter, WrittenSource.Of(dref))
+        : RefResolution.Refused(WrittenSource.Of(dref));
 
     /// <summary>Resolve a RECEIVING data reference to its <see cref="Place"/> — the ONE receiving-side
     /// chokepoint (MOVE targets, arithmetic resultants, SET receivers). A report counter here is rejected at
-    /// bind time: LINE-COUNTER shall not be a receiving operand (ISO §2023:8.4.3.15 SR3 — illegal); PAGE-COUNTER as a
+    /// bind time: LINE-COUNTER shall not be a receiving operand (ISO §2023:8.4.3.15.3 SR3 — illegal); PAGE-COUNTER as a
     /// receiver is legal but not yet implemented (staged loud). Without this guard the
     /// <c>.OfType&lt;Place&gt;()</c> receiver pipelines would DROP the counter silently — a silent-miscompile
     /// hazard (§1.4).</summary>
@@ -890,14 +909,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             // ⛔ THE RESOLVER'S ANSWER, NOT A GUESS (kb/Work PB1030): only a DEFERRED shape is reported here.
             if (answer.Outcome == RefOutcome.Deferred)
                 ctx.Edition.Error(DiagnosticCatalog.ReceivingReferenceNotImplemented,
-                    $"receiving operand '{DataBinder.WrittenText(dref)}' names a declared item in a reference shape WiseOwl COBOL does "
+                    $"receiving operand '{WrittenSource.Of(dref)}' names a declared item in a reference shape WiseOwl COBOL does "
                     + "not yet implement as a receiver (DESIGN §1.4 — rejected rather than dropped)");
             // ⛔ A REPORTED REFUSAL IS A CLAIM THE REFUSAL LEDGER CHECKS (kb/Work PB1407). The sending arm builds a
             // refusal NODE through a factory that records itself, so a resolver that said "reported" and did not is
             // caught per statement (COBOL2362). This receiving arm builds no node — the caller simply drops the
             // receiver — so the claim was never checked, and `MOVE "A" TO X (:2)` compiled CLEAN with the whole MOVE
             // missing. Recording the refusal here puts the receiving arm under the same per-statement check.
-            else ctx.Edition.NoteRefusal(DiagnosticCatalog.UnreportedRefusal, $"receiving operand '{DataBinder.WrittenText(dref)}'");
+            else ctx.Edition.NoteRefusal(DiagnosticCatalog.UnreportedRefusal, $"receiving operand '{WrittenSource.Of(dref)}'");
             return null;
         }
         if (ReceivingPlaceBar(dref, place) is { } placeBar) return Refuse(placeBar);
@@ -932,9 +951,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     ///   <item>MOVE: "Any length evaluation or subscripting associated with identifier-2 is evaluated immediately before the
     ///     data is moved to the respective data item" (§1985:VI.6.19.4 GR2; §2023:14.9.25.4 GR1);</item>
     ///   <item>the arithmetic statements: "Item identification for the receiving data items is done as each data item is
-    ///     accessed" (§2023:14.7.7 4) b); §1985:VI.6.4.6, the left-to-right sequence of statements);</item>
+    ///     accessed" (§2023:14.7.7 GR4b; §1985:VI.6.4.6, the left-to-right sequence of statements);</item>
     ///   <item>READ and RETURN … INTO: "Any subscripting associated with identifier-1 is evaluated after the record has been read
-    ///     and immediately before it is moved to the data item" (§1985:XI.4.3.4 GR6b; §2023:14.9.34.4 GR5 b) "Item
+    ///     and immediately before it is moved to the data item" (§1985:XI.4.3.4 GR6b; §2023:14.9.34.4 GR5b) "Item
     ///     identification of the data item referenced by identifier-1 is done after the record has been read").</item>
     /// </list>
     /// A subscript the resolver reads in place (an integer data item of a typed record, a literal) registers nothing and is read
@@ -955,7 +974,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         if (resolve() is not { } place) return null;
         if (pending.AnyAfter(mark))
             ctx.Data.Procedure.ReceiverIdentifications.Add(
-                new ReceiverBracket(new WrittenReceiverKey(place), host.Udf.OperandSteps(pending.DrainFrom(mark)), []));
+                new ReceiverBracket(new WrittenReceiverKey(place), host.Window.OperandSteps(pending.DrainFrom(mark)), []));
         return place;
     }
 
@@ -1002,10 +1021,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The <see cref="ReceivingBar"/> of a <see cref="NonReceivableForm"/> — its table row, naming the operand as
     /// written (rendered only here, once a prohibition applies: the screens run on every receiver).</summary>
-    private static ReceivingBar Bar(NonReceivableForm form, Antlr4.Runtime.ParserRuleContext written)
+    private ReceivingBar Bar(NonReceivableForm form, Antlr4.Runtime.ParserRuleContext written)
     {
         var rule = ReceivingOperandForms.Rules[form];
-        return new(rule.Descriptor.Code, rule.Message(DataBinder.WrittenText(written)));
+        return new(rule.Descriptor.Code, rule.Message(WrittenSource.Of(written), ctx.Edition.Edition));
     }
 
     /// <summary>Whether <paramref name="dref"/>, already resolved (as a SENDING operand) to <paramref name="place"/>,
@@ -1045,14 +1064,14 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // a property and receivable (§2023:8.4.3.9.3 SR6), and a view of a plain name parses as a `nonReceivableIdentifier`.
         if (ctx.Refs.ObjectProperties.IsObjectViewOfQualifiedItem(dref)) return Bar(NonReceivableForm.ObjectView, dref);
         // A constant-name substitutes a LITERAL (ISO §2023:13.10.3 SR2 / §2023:13.10.4 GR1) and a symbolic-character IS one, a
-        // figurative constant (§2023:12.3.7.4 GR11 a)) — a literal can never be a receiving operand; without this the name
+        // figurative constant (§2023:12.3.7.4 GR11a) — a literal can never be a receiving operand; without this the name
         // would fall to Refs.Resolve and fail as merely "unresolved" (a symbolic-character did, kb/Work PB1544).
         if (LiteralAliasOf(dref) is { } alias)
             return new(DiagnosticCatalog.ConstantAsReceiver.Code, alias.Constant is not null
                 ? $"constant-name '{alias.Word}' shall not be specified as a receiving operand — it substitutes a literal "
                     + "(ISO §2023:13.10.4 GR1)"
                 : $"symbolic-character '{alias.Word}' shall not be specified as a receiving operand — it is a figurative "
-                    + "constant (ISO §2023:12.3.7.4 GR11 a)), and a literal is never a receiving operand");
+                    + $"constant ({ctx.Edition.Edition.CiteRule("§1985:IV.4.2.2.2.3", "§2023:12.3.7.4 GR11a")}), and a literal is never a receiving operand");
         return null;
     }
 
@@ -1060,7 +1079,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// CONSTANT RECORD's content.</summary>
     private ReceivingBar? ReceivingPlaceBar(Core.DataReferenceContext dref, Place place)
     {
-        // The OCCURS DYNAMIC CAPACITY register (§2023:13.18.38 SR30–32; D9) is set ONLY by a SET Format 14 statement
+        // The OCCURS DYNAMIC CAPACITY register (§2023:13.18.38.3 SR30–32; D9) is set ONLY by a SET Format 14 statement
         // (which reroutes BEFORE this chokepoint). Any other receiving use — MOVE/arithmetic resultant/ordinary SET
         // receiver — is illegal; reject it here rather than reach CapacityRegisterPlace.Write (an internal throw).
         if (place is CapacityRegisterPlace cap)
@@ -1073,11 +1092,11 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // of the same clause says "subordinate to" when it means it), and the RETURNING item is no formal parameter.
         if (ctx.Data.Linkage.IsFunctionFormal(place.Item))
             return new(DiagnosticCatalog.FunctionFormalReceiving.Code,
-                $"'{DataBinder.WrittenText(dref)}' is a formal parameter of this function and shall not be used as a "
+                $"'{WrittenSource.Of(dref)}' is a formal parameter of this function and shall not be used as a "
                 + "receiving operand (ISO §2023:13.7.3 SR5); store into the RETURNING item or a WORKING-STORAGE copy");
         // A CONSTANT RECORD's content cannot be modified — neither the record nor any subordinate may be a
         // receiving operand (ISO §2023:13.18.15.3 SR2 → COBOL1548; DataBinder.ConstantStoreProhibition).
-        return ctx.Data.ConstantStoreProhibition(place, $"receiving operand '{DataBinder.WrittenText(dref)}'")
+        return ctx.Data.ConstantStoreProhibition(place, $"receiving operand '{WrittenSource.Of(dref)}'")
             is { } constant ? new(DiagnosticCatalog.ConstantAsReceiver.Code, constant) : null;
     }
 
@@ -1089,7 +1108,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// group resultant compiled clean and died in StoreArith's run-time loud, where §2023:4.2.2 requires a
     /// compile-time mechanism (the SENDING side has had DA6's screen for a month). Also rejected here: an
     /// index DATA item (category numeric in the storage model, but §2023:13.18.60.3 SR10's closed reference list
-    /// has no arithmetic-resultant entry) and a ref-mod slice (§2023:8.4.3.3.4 GR6c — category alphanumeric).
+    /// has no arithmetic-resultant entry) and a ref-mod slice (§2023:8.4.3.3.4 GR6 — never category numeric).
     /// <para>⛔ WHY THIS IS NOT ROUTED THROUGH <c>IntrinsicArgumentRules.IsArithmeticOperandClass</c>, ASKED AND
     /// ANSWERED (cluster-B review, sweep 478 — "a surviving fourth class-answer copy"). It is not a fourth copy:
     /// it answers a DIFFERENT question on the OTHER side of the statement. <c>IsArithmeticOperandClass</c> is
@@ -1101,10 +1120,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// which is the <paramref name="editedOk"/> parameter. Collapsing the two would either lose that axis or
     /// smuggle a receiver rule into the sending screen. The two DO share the class vocabulary
     /// (<c>ClassOfPlace</c> / <c>ClassOfItem</c>) already, which is the part that must not fork.</para></summary>
-    internal Place? ScreenResultant(Place p, Antlr4.Runtime.ParserRuleContext written, bool editedOk, string clause)
+    internal Place? ScreenResultant(Place p, Antlr4.Runtime.ParserRuleContext written, bool editedOk, EditionRule clause)
     {
         using var _ = ctx.Edition.At(written);   // kb/Work PB4406 — the resultant's own position, not the statement's
-        string refText = written.GetText();
+        string refText = WrittenSource.Of(written);
         var pic = p.Item.Pic;
         // ⛔ THE IDENTITY QUESTION, ASKED ONCE (kb/Work PB602). It used to be `p is not RefModPlace` — PB128's
         // route AROUND the fact that a decorated place reported the item underneath — and §2023:8.4.3.3.4 GR5's
@@ -1120,20 +1139,23 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         bool edited = elementary
             && pic is { AnalyzedCategory: PicCategory.NumericEdited };
         if (numeric || (edited && editedOk)) return p;
-        string actual = p is RefModPlace ? "a reference-modified slice (category alphanumeric, §2023:8.4.3.3.4 GR6c)"
+        // The category words are the place's own (ItemCategory.CategoryName): a slice has the category §2023:8.4.3.3.4 GR6 gives it,
+        // alphanumeric or national for a numeric or edited item and alphabetic for an alphabetic one (kb/Work PB5881).
+        string actual = p is RefModPlace ? $"a reference-modified slice (category {ItemCategory.CategoryName(p)}, "
+                + $"{ctx.Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6")})"
             : p.Item.IsGroup ? "a group item"
-            : pic is { Usage: Usage.Index } ? "an index data item (§2023:13.18.60.3 SR10)"
+            : pic is { Usage: Usage.Index } ? $"an index data item ({ctx.Edition.Edition.Cite("§1985:VI.5.14.3 SR5", "§2023:13.18.60.3 SR10")})"
             : edited ? "a numeric-edited item, which this receiver position does not admit"
-            : $"of category {pic?.Category.ToString() ?? "unknown"}";
+            : $"of category {ItemCategory.CategoryName(p) ?? "unknown"}";
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticResultantCategory,
-            $"the arithmetic resultant '{refText}' is {actual}; ISO {clause} requires an elementary numeric"
+            $"the arithmetic resultant '{refText}' is {actual}; {EditionInfo.Designated(clause.In(ctx.Edition.Edition))} requires an elementary numeric"
             + (editedOk ? " or numeric-edited" : "") + " data item");
         return null;
     }
 
     /// <summary>⛔ THE ONE CONSTRUCTION OF AN ARITHMETIC <see cref="Receiver"/> (kb/Work PB2078). Every arithmetic
     /// emitter stores its receivers one at a time through <c>ReceiverBracketEmitter.Receive</c>, so a receiver that is an
-    /// object property has its accessors placed around ITS store (ISO §2023:14.7.7 4) b): "Item identification for the
+    /// object property has its accessors placed around ITS store (ISO §2023:14.7.7 GR4b): "Item identification for the
     /// receiving data items is done as each data item is accessed") — the CLAIM that says so is made here, where the
     /// receiver list is built, and nowhere else.</summary>
     private Receiver ReceiverOf(Place resolved, Core.RoundedPhraseContext? rounded)
@@ -1146,19 +1168,19 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// carrying its own ROUNDED mode and screened per the caller's syntax rule (<paramref name="editedOk"/> — GIVING-style
     /// positions admit numeric-edited, in-place ones do not); an unresolvable or rejected reference is dropped after its
     /// diagnostic.</summary>
-    public List<Receiver> Receivers(IEnumerable<Core.ReceivingArithmeticOperandContext> ops, bool editedOk, string clause) =>
+    public List<Receiver> Receivers(IEnumerable<Core.ReceivingArithmeticOperandContext> ops, bool editedOk, EditionRule clause) =>
         ops.Select(o => ResolvedReceiver(o.receivingIdentifier(), o.roundedPhrase(), editedOk, clause)).OfType<Receiver>().ToList();
 
     /// <summary>Resolve the Format-1 TO / FROM / BY / INTO receivers of ADD, SUBTRACT, MULTIPLY and DIVIDE (the one
     /// <c>arithmeticPhraseOperand</c> rule, kb/Work PB2144). The caller has asked <c>ArithmeticOperandRole</c> first, so
     /// every operand here is a receiving identifier; one that is not is dropped, never bound as a receiver.</summary>
-    public List<Receiver> Receivers(IEnumerable<Core.ArithmeticPhraseOperandContext> ops, bool editedOk, string clause) =>
+    public List<Receiver> Receivers(IEnumerable<Core.ArithmeticPhraseOperandContext> ops, bool editedOk, EditionRule clause) =>
         ops.Select(o => ResolvedReceiver(o.receivingIdentifier(), o.roundedPhrase(), editedOk, clause)).OfType<Receiver>().ToList();
 
     /// <summary>Resolve the <c>COMPUTE</c> Format-1 resultants (<c>computeStore</c> = data reference + optional
     /// ROUNDED) — §2023:14.9.8.3 SR1 admits elementary numeric or numeric-edited.</summary>
     public List<Receiver> Receivers(IEnumerable<Core.ComputeStoreContext> stores) =>
-        stores.Select(s => ResolvedReceiver(s.receivingIdentifier(), s.roundedPhrase(), editedOk: true, "§2023:14.9.8.3 SR1"))
+        stores.Select(s => ResolvedReceiver(s.receivingIdentifier(), s.roundedPhrase(), editedOk: true, new("§1985:VI.6.8.3 SR1", "§2023:14.9.8.3 SR1")))
               .OfType<Receiver>().ToList();
 
     /// <summary>The ONE resolution of a written arithmetic receiver, for every receiver list above: the receiving
@@ -1166,13 +1188,13 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// its own ROUNDED phrase; null (after the diagnostic) when it does not resolve or is refused, or when the operand
     /// wrote no receiving identifier.</summary>
     private Receiver? ResolvedReceiver(Core.ReceivingIdentifierContext? written, Core.RoundedPhraseContext? rounded,
-                                       bool editedOk, string clause) =>
+                                       bool editedOk, EditionRule clause) =>
         written is not null && ResolveReceivingAtStore(written) is { } p && ScreenResultant(p, written, editedOk, clause) is { } sp
             ? ReceiverOf(sp, rounded) : null;
 
     /// <summary>Bind any numeric node (expression, operand wrapper, literal, or data reference) as an ISO §2023:8.8.1.1
     /// ARITHMETIC expression — numeric operands only. THE entry for COMPUTE, the arithmetic verbs and
-    /// reference-modifier offsets; the §2023:13.18.38.3 r7 index-name windows (subscripts, SET, PERFORM/SEARCH
+    /// reference-modifier offsets; the §2023:13.18.38.3 SR7 index-name windows (subscripts, SET, PERFORM/SEARCH
     /// VARYING, relation/EVALUATE operands) moved to <see cref="BindIndexWindowExpr"/> at R29 (kb/Work PB155
     /// re-unified the §2023:8.8.1.1 screening the move had silently dropped there).
     /// <para>Deliberately takes NO context parameter: an optional one would break the method-group conversions this
@@ -1195,11 +1217,11 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Bind an arithmetic expression at a position BOTH index clauses list — SET amounts/values — where an
-    /// index-name (§2023:13.18.38.3 r7) and an index data item (§2023:13.18.60.3 SR10) are legal operands (kb/Work R29,
+    /// index-name (§2023:13.18.38.3 SR7) and an index data item (§2023:13.18.60.3 SR10) are legal operands (kb/Work R29,
     /// PB215). Identical to <see cref="BindExpr"/> otherwise. A relation or EVALUATE operand is not one (PB2018).</summary>
     public BoundExpr BindIndexWindowExpr(IParseTree node) => BindExprCore(node, OperandContext.ArithmeticIndexWindow);
 
-    /// <summary>Bind an arithmetic expression at a position §2023:13.18.38.3 r7 lists and §2023:13.18.60.3 SR10 does not —
+    /// <summary>Bind an arithmetic expression at a position §2023:13.18.38.3 SR7 lists and §2023:13.18.60.3 SR10 does not —
     /// a subscript segment: an index-NAME is legal, an index DATA ITEM is not (kb/Work PB215).</summary>
     public BoundExpr BindIndexNameWindowExpr(IParseTree node) =>
         BindExprCore(node, OperandContext.ArithmeticIndexNameWindow);
@@ -1244,7 +1266,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     };
 
     /// <summary>A numeric literal expression from a <c>literal</c> node, mapping a figurative ZERO (incl. <c>ALL ZEROS</c>)
-    /// to <c>0</c> (ISO §2023:8.3.3.6.3 r1a / §2023:8.3.3.6.4 r4 — ZERO is the one figurative a numeric literal admits, and it is the numeric value 0); a non-numeric figurative (SPACE / HIGH-VALUE / …)
+    /// to <c>0</c> (ISO §2023:8.3.3.6.3 SR1a / §2023:8.3.3.6.4 GR4 — ZERO is the one figurative a numeric literal admits, and it is the numeric value 0); a non-numeric figurative (SPACE / HIGH-VALUE / …)
     /// in a numeric context is a loud error rather than the raw word rendered as an identifier. A national or
     /// boolean literal is NOT a numeric operand (§2023:8.8.1.1 — arithmetic operands shall be numeric): COBOL0844
     /// at bind, never raw literal text spliced into the generated expression.</summary>
@@ -1264,7 +1286,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>A COMPUTE right side that parsed as a boolean-expression but is a sole figurative ZERO
     /// (<see cref="ComputeFormats.SoleFigurativeZero"/>), read as the Format 1 arithmetic expression §2023:8.8.1.1 makes it:
     /// through the ONE numeric-context reading every arithmetic operand takes, so <c>ALL ZERO</c> meets the same
-    /// §2023:8.3.3.6.3 SR1 a) edition gate as in <c>ADD ALL ZERO TO X</c> (kb/Work PB1415; PB3830 review R2-1).</summary>
+    /// §2023:8.3.3.6.3 SR1a edition gate as in <c>ADD ALL ZERO TO X</c> (kb/Work PB1415; PB3830 review R2-1).</summary>
     internal BoundExpr ComputeZeroOperand(Core.NonNumericLiteralContext zero) =>
         NonNumericInNumericContext(zero, zero.GetText(), positionRule: null)
         ?? throw new InvalidOperationException("a sole figurative ZERO right side has no nonnumeric-literal node");
@@ -1274,7 +1296,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// sole operand (<c>ADD ZERO TO X</c>, <c>COMPUTE X = ALL ZERO</c>, through <see cref="NonNumericInNumericContext"/>)
     /// and the <c>[ALL] ZERO_ARITH</c> primary that an operator or a parenthesis beside it makes (<c>1 + ALL ZERO</c>,
     /// through <see cref="BindPrimary"/>; kb/Work PB3846). The value is 0 either way (§2023:8.3.3.6.4 GR4). ALL is
-    /// §2023:8.3.3.6.2 Format 1's optional word, and §2023:8.3.3.6.3 SR1 a) ("If the literal is restricted to a numeric literal,
+    /// §2023:8.3.3.6.2 Format 1's optional word, and §2023:8.3.3.6.3 SR1a) ("If the literal is restricted to a numeric literal,
     /// the only figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase") gives it an EDITION
     /// edge (kb/Work PB1415, VCR Table 7 row 7.28: redundant at 85, COBOL0902 from 2002), asked here through the ONE
     /// gate the VALUE clause asks, so the two forms cannot disagree.</summary>
@@ -1338,26 +1360,33 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             // The bare BoundExprError here carried no diagnostic and rendered as a RUNTIME NotImplemented —
             // the wrong stage for a syntax-rule violation (kb/Work PB155).
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"figurative constant '{ConcatFolder.Spelling(fig)}' is not a numeric "
-                + "operand (ISO §2023:8.8.1.1 — the only figurative constant an arithmetic expression admits is ZERO "
-                + "(ZEROS, ZEROES); §2023:8.3.3.6.3 SR1a — where the literal is restricted to a numeric literal, ZERO "
-                + "is permitted WITHOUT the ALL phrase)" + where);
+                + ctx.Edition.Edition.Cite(
+                    "operand (§1985:VI.6.2.1 — the only figurative constant an arithmetic expression admits is ZERO "
+                    + "(ZEROS, ZEROES))",
+                    "operand (ISO §2023:8.8.1.1 — the only figurative constant an arithmetic expression admits is ZERO "
+                    + "(ZEROS, ZEROES); §2023:8.3.3.6.3 SR1a — where the literal is restricted to a numeric literal, ZERO "
+                    + "is permitted WITHOUT the ALL phrase)") + where);
             return BoundExprError.Refused(ctx.Edition, $"figurative constant '{ConcatFolder.Spelling(fig)}' in a numeric context");
         }
-        if ((nn.NATLIT() ?? nn.BOOLLIT()) is not null)
+        var quoted = QuotedLiteral.In(nn);
+        if (quoted is { Class: LiteralClass.National or LiteralClass.Boolean } other)
         {
-            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"a {(nn.NATLIT() is not null ? "national" : "boolean")} "
-                + "literal is not a numeric operand (ISO §2023:8.8.1.1 — arithmetic operands shall be numeric)" + where);
+            ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"a {(other.Class is LiteralClass.National ? "national" : "boolean")} "
+                + $"literal is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
             return BoundExprError.Refused(ctx.Edition, $"literal '{text}' in a numeric context");
         }
-        if ((nn.STRINGLIT() ?? nn.HEXLIT()) is not null)
+        if (quoted is { Class: LiteralClass.Alphanumeric })
         {
             // kb/Work PB155: this arm fell through to BoundNumLiteral carrying the QUOTED text, and the
             // emitter rendered it into the generated arithmetic — a raw Roslyn error at the wrong stage
             // (the PB94 VALUE-clause fix's arithmetic sibling). Both formats of the alphanumeric literal —
             // quoted and hexadecimal — are of class and category alphanumeric (ISO §2023:8.3.3.2.1).
             ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, "an alphanumeric literal is not a numeric operand "
-                + "(ISO §2023:8.8.1.1 — arithmetic operands shall be numeric; §2023:8.3.3.2.1 — both formats of the "
-                + "alphanumeric literal are of class and category alphanumeric)" + where);
+                + ctx.Edition.Edition.Cite(
+                    "(§1985:VI.6.2.1 — an arithmetic expression is an identifier of a numeric elementary item, a numeric "
+                    + "literal or the figurative constant ZERO; a nonnumeric literal is none of them)",
+                    "(ISO §2023:8.8.1.1 — arithmetic operands shall be numeric; §2023:8.3.3.2.1 — both formats of the "
+                    + "alphanumeric literal are of class and category alphanumeric)") + where);
             return BoundExprError.Refused(ctx.Edition, $"literal {text} in a numeric context");
         }
         // The predefined NULL in an arithmetic position: no §2023:8.4.3.10.3 SR1 context is one, so it is the ONE SR1
@@ -1371,11 +1400,11 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // reaching here means the RULE grew an alternative this screen has not read — which is exactly the
         // condition that must fail loud rather than be admitted as a number (DESIGN §1.4).
         ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"the literal '{text}' is not a numeric operand "
-            + "(ISO §2023:8.8.1.1 — arithmetic operands shall be numeric)" + where);
+            + $"({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} — arithmetic operands shall be numeric)" + where);
         return BoundExprError.Refused(ctx.Edition, $"literal '{text}' in a numeric context");
     }
 
-    /// <summary>Normalize the decimal separator (DECIMAL-POINT IS COMMA, ISO §2023:12.3.7.4 GR14 a) — the comma form
+    /// <summary>Normalize the decimal separator (DECIMAL-POINT IS COMMA, ISO §2023:12.3.7.4 GR14a) — the comma form
     /// canonicalizes to dot-decimal so every emit-side decoder sees one shape) and bound a floating-point literal's
     /// exponent. The ONE literal chokepoint for the expression paths. The digit count (ISO §2023:8.3.3.3.2 — 1..18 at
     /// COBOL-85, 1..31 at 2002+) is not asked here: it is a property of the literal as written, asked once for every
@@ -1488,7 +1517,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// before the spine — <c>ConditionBinder.SoleFunctionCall</c> / <c>SoleInlineInvocation</c> in
     /// <c>ConditionBinder.ComparisonOperandOf</c>, which EVALUATE's operands also bind through — and this screen keys on the RULE
     /// (<c>Rules().NumericClassScreen</c>). ⛔ THE VERDICT READS THE CLASS, NOT ResultCategory (PB124 wave 5b):
-    /// the storage model folds §2023:15.2 item 6's INDEX functions into category numeric.
+    /// the storage model folds §2023:15.2 GR6's INDEX functions into category numeric.
     /// </para></summary>
     private BoundExpr BindIdentifierOperand(Antlr4.Runtime.ParserRuleContext id, OperandContext context)
     {
@@ -1517,28 +1546,27 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         string cls =IntrinsicArgumentRules.ClassOf(operand) is { } c ? IntrinsicArgumentRules.Name(c) : "non-numeric";
         string article = cls[0] is 'a' or 'e' or 'i' or 'o' or 'u' ? "an" : "a";
         string what = bound is BoundIntrinsicCall sc
-            ? $"FUNCTION {sc.Sig.Name} ({article} {cls} function, ISO §2023:15.2)"
+            ? $"FUNCTION {sc.Sig.Name} ({article} {cls} function, {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.3", "§2023:15.2")})"
             : id switch
             {
                 Core.InlineMethodInvocationContext =>
-                    $"the inline method invocation '{id.GetText()}' ({article} {cls} result, ISO §2023:8.4.3.4.4 GR1)",
+                    $"the inline method invocation '{WrittenSource.Of(id)}' ({article} {cls} result, ISO §2023:8.4.3.4.4 GR1)",
                 Core.ObjectViewContext =>
-                    $"the object-view '{DataBinder.WrittenText(id)}' (an object reference, ISO §2023:8.4.3.5.4 GR1)",
+                    $"the object-view '{WrittenSource.Of(id)}' (an object reference, ISO §2023:8.4.3.5.4 GR1)",
                 Core.SelfAndSuperContext =>
-                    $"'{DataBinder.WrittenText(id)}' (an object reference, ISO §2023:8.4.3.8.3 SR7)",
-                _ => $"the function-identifier '{id.GetText()}' ({article} {cls} result, ISO §2023:15.2)",
+                    $"'{WrittenSource.Of(id)}' (an object reference, ISO §2023:8.4.3.8.3 SR7)",
+                _ => $"the function-identifier '{WrittenSource.Of(id)}' ({article} {cls} result, {ctx.Edition.Edition.CiteRule("§1985:IV.4.3.3", "§2023:15.2")})",
             };
         bool decodable = IntrinsicArgumentRules.IsDigitDecodable(operand);
         if (ctx.Edition.Permissive && decodable)
         {
-            ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand (ISO §2023:8.8.1.1); accepted "
+            ctx.Edition.Warning(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())}); accepted "
                 + "under --permissive, decoding its digit characters as an unsigned integer");
             return bound;
         }
-        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: ISO §2023:8.8.1.1 admits only an "
-            + "identifier referencing a NUMERIC data item, a numeric literal, or the figurative constant "
-            + "ZERO in an arithmetic expression." + PermissiveDecodingHint(decodable));
-        return BoundExprError.Refused(ctx.Edition, $"{what} in an arithmetic expression (ISO §2023:8.8.1.1)");
+        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} {ctx.Edition.Edition.Admits()} "
+            + "in an arithmetic expression." + PermissiveDecodingHint(decodable));
+        return BoundExprError.Refused(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
     }
 
     /// <summary>⛔ THE ONE VERDICT OF THE CLASS SCREEN, for both its doors (<see cref="OperandRef"/>, <see cref="ScreenIdentifierOperand"/>):
@@ -1574,7 +1602,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>The INDEX-NAME-WINDOW twin of <see cref="BindOperandExpr"/>: the same breadth-first wrapper walk,
     /// run under <see cref="OperandContext.ArithmeticIndexNameWindow"/> so an index-name is a legal operand (ISO
-    /// §2023:13.18.38.3 r7 — "in the VARYING phrase of a PERFORM statement"; kb/Work R29) and an index DATA ITEM is
+    /// §2023:13.18.38.3 SR7 — "in the VARYING phrase of a PERFORM statement"; kb/Work R29) and an index DATA ITEM is
     /// not (§2023:13.18.60.3 SR10 has no PERFORM entry; kb/Work PB215). It exists because PERFORM VARYING's FROM/BY
     /// slots are a <c>valueOperand</c> WRAPPER (§2023:14.9.28.2's brace group, kb/Work PB432):
     /// <see cref="BindIndexNameWindowExpr"/> would reach <see cref="BindOperandExprCore"/> through
@@ -1590,11 +1618,11 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     private BoundExpr NotNumericIdentifier(Antlr4.Runtime.ParserRuleContext written)
     {
         using var _ = ctx.Edition.At(written);   // kb/Work PB4406 — the refusal stands at the operand
-        string what = $"'{DataBinder.WrittenText(written)}'";
-        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: ISO §2023:8.8.1.1 admits only an identifier "
-            + "referencing a NUMERIC data item, a numeric literal, or the figurative constant ZERO in an arithmetic "
+        string what = $"'{WrittenSource.Of(written)}'";
+        ctx.Edition.Error(DiagnosticCatalog.ArithmeticOperandNotNumeric, $"{what} is not a numeric operand: {EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())} "
+            + $"{ctx.Edition.Edition.Admits()} in an arithmetic "
             + "expression, and it is an object reference, the predefined NULL or an address.");
-        return BoundExprError.Refused(ctx.Edition, $"{what} in an arithmetic expression (ISO §2023:8.8.1.1)");
+        return BoundExprError.Refused(ctx.Edition, $"{what} in an arithmetic expression ({EditionInfo.Designated(ctx.Edition.Edition.ArithmeticCitation())})");
     }
 
     /// <inheritdoc cref="BindOperandExpr"/>

@@ -30,6 +30,16 @@ def result_outcomes(path) -> Counter:
 VERDICT = "=== BUILD-LOCAL GATE: "
 
 
+#: THE PREFLIGHT'S WORD (kb/Work PB5872): a code-lane gate whose preflight (the declared classes whose red means a derived
+#: or pinned file is stale, scripts/build_targets.json) has a red case ends `RED — PREFLIGHT RED: <case> …`, and the
+#: whole population does not run; its record's `preflight` says what ran, how long and what was red, so a later
+#: measurement can count what the stage saved.
+PREFLIGHT = "PREFLIGHT"
+#: The preflight's files in a run directory: `preflight-<assembly>.txt` (its retry file: one line per declared class),
+#: `.trx` and `.log`, beside the assembly's own population files.
+PREFLIGHT_PREFIX = "preflight-"
+
+
 #: A gate started while ANOTHER gate holds this worktree's gate lock: nothing about the change was measured and nothing
 #: is wrong with it, so it is neither RED nor a NOT RUN that needs a fix — it is BUSY, with its own exit code, and a
 #: caller waits for the lock or yields (enqueue.py read it as RED on 2026-10-22 12:30 and stopped PB3511's landing for
@@ -248,6 +258,16 @@ class Outcome:
     #: EACH TARGET'S KEY at the measured tree, by assembly (kb/Work PB5218; `Host.target_keys`): what the store and an
     #: earlier run's passes are matched on. Set by a full-lane gate; empty in another lane or when git cannot say.
     keys: dict[str, str] = field(default_factory=dict)
+    #: EACH TARGET'S KEY at the tree measured at the END (`tree_end`), by assembly (kb/Work PB4333; `PassCarry.end_keys`):
+    #: equal to `keys` when the tree did not move. A pass is KEYED TO ITS TARGET'S INPUTS, never to the whole tree: a target
+    #: whose key at the end equals its key at the start had no declared input change while it ran, so its pass stands
+    #: even when an input of no target (a plan file committed mid-gate) moved the tree. A target missing here (its key
+    #: could not be resolved at the end) records nothing.
+    keys_end: dict[str, str] = field(default_factory=dict)
+    #: THE PROGRAM DIFFERENTIAL (kb/Work PB4333; scripts/gate_differential.py): the harness key, whether a pass set stood
+    #: there, how many Conformance cases it carried and how many ran by which rule, and how many it recorded; empty when
+    #: it was not prepared (Conformance up to date, or no suite) and the whole population ran.
+    differential: dict = field(default_factory=dict)
     #: The targets the store showed UP TO DATE, by assembly: the pass that stands (its worktree, run, counts, evidence).
     up_to_date: dict[str, dict] = field(default_factory=dict)
     #: The assemblies whose pass THIS gate recorded in the store.
@@ -261,6 +281,10 @@ class Outcome:
     exhausted: list[str] = field(default_factory=list)
     unjudged: dict[str, list[str]] = field(default_factory=dict)
     peak_commit_bytes: int | None = None
+    #: THE PREFLIGHT (kb/Work PB5872; `Legs.preflight`): per assembly the declared classes it ran and how many cases, its
+    #: hosts' seconds, its verdict (GREEN or RED) and every red case; empty when no preflight ran (another lane, every
+    #: declaring target up to date, or the gate ended before it).
+    preflight: dict = field(default_factory=dict)
 
 
 class Ending(NamedTuple):

@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -11,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// kb/Work PB3245 — the token a literal its line ends inside becomes. The general formats close every alphanumeric,
 /// boolean and national literal (ISO §2023:8.3.3.2.2, §2023:8.3.3.4.2, §2023:8.3.3.5.2) and a literal may stay open at a line's end
-/// only when a continuation line continues it (§2023:6.3.5 1), §2023:6.4.2), which the reference-format stage joins before the
+/// only when a continuation line continues it (§2023:6.3.5 SR1, §2023:6.4.2), which the reference-format stage joins before the
 /// lexer runs. The lexer makes the rest the literal's OWN token (CobolLexer.g4 STR_BODY): its kind and prefix kept, its
 /// extent the rest of the line less trailing spaces and one trailing separator period (OnDelimitedLiteral), so the
 /// parser reads one literal and the statement still ends where the period says. Before it, the opening delimiter fell to
@@ -64,7 +65,7 @@ public sealed class UnterminatedLiteralTokenTests
     }
 
     /// <summary>A literal the line closes is the closed literal, whatever follows it: maximal munch prefers it, and the
-    /// action cuts nothing — the closing delimiter's own separator context stays SeparatorRule's (§2023:8.3.5 5)).</summary>
+    /// action cuts nothing — the closing delimiter's own separator context stays SeparatorRule's (§2023:8.3.5 SR5).</summary>
     [Theory]
     [InlineData("DISPLAY \"AB\".", "\"AB\"")]
     [InlineData("DISPLAY \"A.\".", "\"A.\"")]
@@ -85,13 +86,13 @@ public sealed class UnterminatedLiteralTokenTests
     {
         var reported = new List<(IToken Token, string Code, string Message)>();
         bool clean = LiteralScreen.ReportUnterminated(Tokens("DISPLAY \"OK\" 'IT''S\nDISPLAY N\"AB.\nDISPLAY \"DONE\"."),
-            (t, d, m) => reported.Add((t, d.Code, m)));
+            EditionInfo.Latest, v => reported.Add((v.Token, v.Descriptor.Code, v.Message)));
         Assert.False(clean);
         Assert.Equal([(1, 13), (2, 8)], reported.Select(r => (r.Token.Line, r.Token.Column)));
         Assert.All(reported, r => Assert.Equal("COBOL5563", r.Code));
         Assert.Contains("closing apostrophe (')", reported[0].Message);
         Assert.Contains("closing quotation mark (\")", reported[1].Message);
-        Assert.True(LiteralScreen.ReportUnterminated(Tokens("DISPLAY \"OK\"."), (_, _, _) => Assert.Fail("reported")));
+        Assert.True(LiteralScreen.ReportUnterminated(Tokens("DISPLAY \"OK\"."), EditionInfo.Latest, _ => Assert.Fail("reported")));
     }
 
     /// <summary>A fixed-form debugging line is a COMMENT unless its unit declares WITH DEBUGGING MODE (kb/Work PB1705):
@@ -102,11 +103,11 @@ public sealed class UnterminatedLiteralTokenTests
     public void ReportUnterminated_SkipsADebuggingLineThatIsAComment(string paragraph, int expected)
     {
         string text = string.Join("\n",
-            "PROGRAM-ID. P.", paragraph, ReferenceFormatProcessor.DebugLineCarrier + "DISPLAY \"OPEN", "STOP RUN.") + "\n";
+            "PROGRAM-ID. P.", paragraph, DebugLineCarrier.Text + "DISPLAY \"OPEN", "STOP RUN.") + "\n";
         var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream(text)));
         DebuggingLineRewriter.Rewrite(stream);
         int count = 0;
-        LiteralScreen.ReportUnterminated(stream.GetTokens(), (_, _, _) => count++);
+        LiteralScreen.ReportUnterminated(stream.GetTokens(), EditionInfo.Latest, _ => count++);
         Assert.Equal(expected, count);
     }
 }

@@ -17,10 +17,10 @@ options {
 
 performStatement
     // Out-of-line: explicit forms to avoid greedy "PERFORM target" swallowing options
-    : PERFORM procedureName performTimes                                       // PERFORM para N TIMES
-    | PERFORM procedureName performUntil                                       // PERFORM para UNTIL cond
-    | PERFORM procedureName performVarying                                     // PERFORM para VARYING ...
-    | PERFORM procedureName (THRU | THROUGH) procedureName performOptions?     // PERFORM para THRU para [options]
+    : PERFORM refProcedureName1=procedureName performTimes                                       // PERFORM para N TIMES
+    | PERFORM refProcedureName2=procedureName performUntil                                       // PERFORM para UNTIL cond
+    | PERFORM refProcedureName3=procedureName performVarying                                     // PERFORM para VARYING ...
+    | PERFORM refProcedureName4=procedureName (THRU | THROUGH) refProcedureName5=procedureName performOptions?     // PERFORM para THRU para [options]
     // Inline forms — Formats 2 & 3 MERGED into ONE inline alternative (design §1.4 ⇒ zero cross-format lookahead):
     //   ≥1 WHEN ⇒ Format 3 (exception-checking, §2023:14.9.28.2 Format 3), enforced at BIND
     //   (PF3-STRUCT-WHEN-REQUIRED / COBOL1597); no WHEN ⇒ Format 2 (inline). performInlineHead? absent +
@@ -38,7 +38,7 @@ performStatement
     | PERFORM performInlineHead? statementBlock
         performWhenPhrase* performWhenOther? performWhenCommon? performFinally?
       END_PERFORM
-    | PERFORM procedureName                                                    // PERFORM para (simple, out-of-line)
+    | PERFORM refProcedureName6=procedureName                                                    // PERFORM para (simple, out-of-line)
     ;
 
 // The inline head: Format-2 loop control (TIMES/UNTIL/VARYING) OR the Format-3 [WITH] LOCATION phrase.
@@ -73,25 +73,23 @@ performLocationPhrase
 // binds and the binder emits the specific COBOL0711 rather than a generic parse error).
 // imperative-statement-2 is unbracketed inside the WHEN group's brace ⇒ REQUIRED (§2023:5.2.6.3; kb/Work PB396).
 performWhenPhrase
-    : WHEN EXCEPTION performWhenModeList statementBlock      // EXCEPTION { INPUT|OUTPUT|I-O|EXTEND | file-name-1… }
+    : WHEN EXCEPTION refPerformWhenModeList1=performWhenModeList statementBlock      // EXCEPTION { INPUT|OUTPUT|I-O|EXTEND | file-name-1… }
     | WHEN           performWhenEcList   statementBlock      // exception-name-1… | exception-name-2 FILE file-name-2…
     ;
 
 // EXCEPTION { INPUT | OUTPUT | I-O | EXTEND | {file-name-1}… }. The figure's "IO" denotes I-O (§2023:8.9; a standard
 // typesetting defect — every sibling format prints I-O), so the existing I_O token is reused. A single WHEN
-// EXCEPTION selects exactly ONE mode OR a file-name list — never a mix; bind-enforced (COBOL1598).
+// EXCEPTION selects exactly ONE mode OR a file-name list — never a mix; bind-enforced (COBOL1598). The mode arm is the
+// shared `openMode` (CobolIO.g4); the file-name list stays this rule's own because its CONTINUATION is gated (a
+// statement, not a period, follows it), where USE Format 1's `useOnTarget` list is not.
 performWhenModeList
-    : INPUT | OUTPUT | I_O | EXTEND
-    | fileName ({whenOperandAhead()}? fileName)*             // gated CONTINUATION only (first operand unconditional)
+    : openMode
+    | refFileName1=fileName ({whenOperandAhead()}? refFileName2=fileName)*             // gated CONTINUATION only (first operand unconditional)
     ;
 
-// { exception-name-1 }… | { exception-name-2 FILE file-name-2 }… — the EC set is open (EC-USER-*) ⇒ cobolWord.
+// { exception-name-1 }… | { exception-name-2 FILE file-name-2 }… — each operand the shared `exceptionSelectionOperand`.
 performWhenEcList
-    : performWhenEcItem ({whenOperandAhead()}? performWhenEcItem)*   // gated CONTINUATION only
-    ;
-
-performWhenEcItem
-    : cobolWord (FILE fileName)*             // inner FILE-loop is self-bounding (FILE ∉ cobolWord, leads no statement)
+    : nnExceptionSelectionOperand1=exceptionSelectionOperand ({whenOperandAhead()}? nnExceptionSelectionOperand2=exceptionSelectionOperand)*   // gated CONTINUATION only
     ;
 // KNOWN LIMITATION (documented; masked while the F3 runtime is staged): a WHEN body that is a BARE 2023
 // inline-method-invocation (`WHEN EC-X  obj(args)`) whose object is a cobolWord can be annexed here as a
@@ -114,7 +112,7 @@ performFinally
     ;
 
 performTarget
-    : procedureName ((THRU | THROUGH) procedureName)?
+    : refProcedureName1=procedureName ((THRU | THROUGH) refProcedureName2=procedureName)?
     ;
 
 performOptions
@@ -129,7 +127,7 @@ performOptions
 // DISPLAY / INSPECT / FROM slots follow the same shape). kb/Work PB86: the arm was missing (a parse error), and
 // the keyword-omitted spelling bound but ran ONCE.
 performTimes
-    : (integerLiteral | functionCall | inlineMethodInvocation | dataReference) TIMES
+    : (integerLiteral | functionCall | inlineMethodInvocation | refDataReference1=dataReference) TIMES
     ;
 
 performUntil
@@ -228,7 +226,7 @@ ifStatement
 //     the ellipsis applies only to the portion between the matching braces immediately to its left, so WHEN
 //     OTHER is outside it — at most once, and only last. Written as a second ALTERNATIVE of the repeated
 //     clause it became admissible any number of times at any position, and EvaluateBinder's `other = body`
-//     silently discarded every earlier one (§2023:14.9.13.4 GR5 b) is written for exactly one such phrase).
+//     silently discarded every earlier one (§2023:14.9.13.4 GR5b is written for exactly one such phrase).
 evaluateStatement
     : EVALUATE evaluateSubject (ALSO evaluateSubject)*
       evaluateWhenClause+
@@ -238,7 +236,7 @@ evaluateStatement
 
 // ⛔ condition-1 IS THE ONE `condition` RULE, NOT A HAND-PICKED SUBSET OF IT (kb/Work PB842). §2023:14.9.13.2's
 // selection-subject brace prints `condition-1` beside identifier-1 / literal-1 / arithmetic-expression-1 /
-// boolean-expression-1 / TRUE / FALSE, and §2023:14.9.13.4 GR3 e) gives it its semantics ("Any selection subject
+// boolean-expression-1 / TRUE / FALSE, and §2023:14.9.13.4 GR3e) gives it its semantics ("Any selection subject
 // specified by condition-1 is assigned a truth value according to the rules for evaluating conditional
 // expressions"). This rule used to be `valueOperand (IS? NOT? className)?` — ONE shape of condition (the class
 // test) spelled as an operand suffix — so `EVALUATE NOT BW` (§2023:8.8.4.3.2's `[ NOT ] boolean-expression-1`),
@@ -247,11 +245,11 @@ evaluateStatement
 // §2023:8.8.4.4 alternative list, kb/Work PB590), bound by the ONE condition binder.
 // ALTERNATIVE ORDER IS LOAD-BEARING: a BARE word (`EVALUATE X`, `EVALUATE COND-88`) is both a valueOperand and a
 // condition, and ANTLR resolves that ambiguity to the FIRST alternative — the value subject, whose bare-operand
-// resolution (EvaluateBinder.ClassifyPair) is what tells a level-88 / switch-status condition-name from a data
+// resolution (WhenPhraseBinder.ClassifyPair) is what tells a level-88 / switch-status condition-name from a data
 // item, exactly as for a bare selection object. `condition` is reached only when the subject has a shape no
 // value operand spells (a relational operator, a class/sign test, NOT, AND/OR, a parenthesised condition), so
 // no subject that parsed before changes its parse.
-// ⛔ boolean-expression-1 (§2023:14.9.13.4 GR3 d) — "Any selection subject in which boolean-expression-1 is specified is
+// ⛔ boolean-expression-1 (§2023:14.9.13.4 GR3d) — "Any selection subject in which boolean-expression-1 is specified is
 // assigned a boolean value according to the rules for evaluating boolean expressions" — IS an alternative here
 // (kb/Work PB1412), behind the SAME `{boolExprAhead()}?` discriminator every other boolean-expression host uses
 // (primaryCondition, callArgument, argument, functionArgument …), because booleanExpression's leaf is valueOperand and
@@ -260,7 +258,7 @@ evaluateStatement
 // operator-bearing expression with no relational tail — `EVALUATE A B-AND C WHEN B"1000"` — is Table 15's
 // Boolean-expression column rather than a condition held to §2023:8.8.4.3.3 SR1's length-1 rule. A boolean RELATION
 // (`EVALUATE A B-AND C = B"1000"`) has a tail the alternative cannot consume and still parses as `condition`.
-// An ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier Format 9) IS identifier-1 / identifier-2, and §2023:14.9.13.3 SR7 a) makes
+// An ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier Format 9) IS identifier-1 / identifier-2, and §2023:14.9.13.3 SR7a makes
 // each subject/object pair "valid operands for comparison … in accordance with 8.8.4.2" — the relation that compares
 // data-pointers (kb/Work PB1060). It is the ONE `addressIdentifier` rule PB1021 gave comparisonOperand, so the
 // storage forcing and the 2002 introduction gate reach this surface unchanged. ADDRESS heads no valueOperand, so
@@ -269,8 +267,8 @@ evaluateSubject
     : booleanLiteral                                     // EVALUATE TRUE / FALSE
     | addressIdentifier                                  // identifier-1 that is an address-identifier (PB1060)
     | valueOperand                                       // identifier-1 / literal-1 / arithmetic-expression-1
-    | {boolExprAhead()}? booleanExpression               // boolean-expression-1 (§2023:14.9.13.4 GR3 d)
-    | condition                                          // condition-1 (§2023:14.9.13.4 GR3 e)
+    | {boolExprAhead()}? booleanExpression               // boolean-expression-1 (§2023:14.9.13.4 GR3d)
+    | condition                                          // condition-1 (§2023:14.9.13.4 GR3e)
     ;
 
 // One or more consecutive WHEN phrases share the following imperative (ISO 1989:1985
@@ -305,7 +303,7 @@ evaluateWhenOther
 // error). `FUNCTION PI > 1` always worked precisely because it has no argument parenthesis to peel.
 // ⛔ THE FIX IS THE ARITY, NOT THE ALTERNATIVE ORDER. Putting `condition` before `valueOperand` would also retarget
 // `EVALUATE X / WHEN Y` where Y is a level-88 condition-name — a value comparison silently becoming a condition test —
-// and §2023:14.9.13.4 Table 15 makes the object's legality depend on the SUBJECT, which no context-free ordering can
+// and §2023:14.9.13.3 Table 15 makes the object's legality depend on the SUBJECT, which no context-free ordering can
 // express. With one item the peel is simply not a parse of this rule, and the alternative order is left untouched.
 // Pinned by EvaluateSelectionObjectArityDriftTests.
 evaluateWhenPhrase
@@ -331,20 +329,20 @@ evaluateWhenPhrase
 // with §2023:8.8.4.11.3's precedence. EvaluateSelectionObjectArityDriftTests pins which alternatives may carry it.
 // ⛔ `NOT? booleanLiteral` AND `NOT? ANY` ARE THE PARSE-WIDE HALF OF A BIND-NARROW SCREEN (DESIGN-frontend-grammar.md
 // invariant 8). §2023:14.9.13.2 prints TRUE, FALSE and ANY with no NOT, so `WHEN NOT ANY` and `WHEN NOT TRUE` are source no
-// format admits and §2023:4.2.2 owes them an indication: they PARSE so EvaluateBinder.ScreenObjectNegation refuses them by
+// format admits and §2023:4.2.2 owes them an indication: they PARSE so WhenPhraseBinder.ScreenObjectNegation refuses them by
 // name (COBOL3710) rather than ANTLR reporting a stray token. `WHEN NOT ANY` used to compile clean and bind to the
 // negation of GR4 a) 1.'s constant true — an arm that can never run. TRUE/FALSE is its own alternative (it used to
 // reach the binder as a one-word `condition`), so the object word is read off the parse tree as ANY is; it precedes
 // `condition`, which a TRUE or FALSE inside a longer condition still parses as.
 // ⛔ ALTERNATIVE ORDER IS LOAD-BEARING AND IS NOT THE PLACE TABLE 15 IS DECIDED (see the block above). `valueRange`
 // leads because its THRU is what distinguishes it; `valueOperand` precedes `condition` because a BARE word is both
-// and only the resolved SYMBOL can say which (EvaluateBinder.ClassifyPair asks, once) — so `NOT X` too reads as
+// and only the resolved SYMBOL can say which (WhenPhraseBinder.ClassifyPair asks, once) — so `NOT X` too reads as
 // `NOT identifier-2` ahead of the negated condition `NOT X`, the same truth value for a condition-name; and
 // `partialExpression` is last of the shapes because `className`'s user-word alternative would otherwise claim a bare
 // identifier-2.
 // partial-expression-1 (§2023:14.9.13.3 SR5) had NO alternative here at all, so `EVALUATE WS-N WHEN > 5` — the first
 // shape SR5's own list names and the ordinary way to write a threshold arm — was a raw parse error, and FIVE rules
-// (SR5, SR7 d), SR8, SR6 e) and §2023:14.9.13.4 GR4 a) 2.) had no code site, with Table 15's Partial-expression row a
+// (SR5, SR7 d), SR8, SR6 e) and §2023:14.9.13.4 GR4a.2) had no code site, with Table 15's Partial-expression row a
 // permanently dead lookup (kb/Work PB398).
 // boolean-expression-2 (§2023:14.9.13.2's `[ NOT ] boolean-expression-2`, kb/Work PB1412) sits between valueOperand and
 // condition for the subject rule's reason: an operator-bearing object with no relational tail is Table 15's
@@ -355,7 +353,7 @@ evaluateWhenItem
     : NOT? valueRange                            // [NOT] range-expression: WHEN 1 THRU 10, WHEN NOT "A" THRU "M" IN ALPH
     | NOT? addressIdentifier                     // [NOT] identifier-2 that is an address-identifier (kb/Work PB1060)
     | NOT? valueOperand                          // [NOT] identifier-2 / literal-2 / arithmetic-expression-2: "A", 1, VAR
-    | {boolExprAhead()}? NOT? booleanExpression  // [NOT] boolean-expression-2: WHEN A B-AND C (§2023:14.9.13.4 GR4 a) 6.)
+    | {boolExprAhead()}? NOT? booleanExpression  // [NOT] boolean-expression-2: WHEN A B-AND C (§2023:14.9.13.4 GR4a.6)
     | NOT? booleanLiteral                        // TRUE / FALSE: a NOT here is refused by name (COBOL3710)
     | condition                                  // condition-2 (EVALUATE TRUE / complex WHEN), owning its leading NOT
     | partialExpression                          // WHEN > 5, WHEN NOT NUMERIC, WHEN > 5 AND < 10 (§2023:14.9.13.3 SR5), owning its NOT
@@ -388,9 +386,9 @@ evaluateWhenItem
 // integer" is met by an integer function and refused for a numeric one (§2023:8.4.3.2.3 SR11) — at bind, by the ONE
 // operand-class screen (OperandPositions.GoToDependingSelector). functionCall FIRST: it is keyword-led.
 goToStatement
-    : GO TO? procedureName+ DEPENDING ON?                 // §2023:14.9.17.2 Format 2 (depending)
-      (functionCall | inlineMethodInvocation | dataReference)
-    | GO TO? procedureName                                // §2023:14.9.17.2 Format 1 (unconditional)
+    : GO TO? refProcedureName1=procedureName+ DEPENDING ON?                 // §2023:14.9.17.2 Format 2 (depending)
+      (functionCall | inlineMethodInvocation | refDataReference1=dataReference)
+    | GO TO? refProcedureName2=procedureName                                // §2023:14.9.17.2 Format 1 (unconditional)
     | GO TO?                                              // ANSI X3.23-1985 target-less GO TO — no ISO 2023
                                                           // format prints it; DELETED by ISO 2002 and gated by
                                                           // name (BareGotoRemoved2002) rather than left to a
@@ -408,7 +406,7 @@ goToStatement
 // CobolErrorStrategy re-codes by name (COBOL2269, the one statement-format-shape code). AT is printed without an
 // underline in every AT END phrase (§2023:5.2.3 optional word), so `SEARCH … END …` is conforming ISO.
 searchStatement
-    : SEARCH dataReference (VARYING receivingIdentifier)?
+    : SEARCH refDataReference1=dataReference (VARYING receivingIdentifier)?
       conditionalPhrases
       searchWhenClause+
       END_SEARCH?
@@ -435,7 +433,7 @@ searchWhenClause
 // `searchAllKeyPhrase` this rule referenced was read by NO binder, so the phrase was accepted and silently
 // discarded. Both shapes now arrive as syntax errors that CobolErrorStrategy re-codes as COBOL2269.
 searchAllStatement
-    : SEARCH ALL dataReference
+    : SEARCH ALL refDataReference1=dataReference
       conditionalPhrases
       searchAllWhenClause
       END_SEARCH?
@@ -458,7 +456,7 @@ alterStatement
     ;
 
 alterEntry
-    : procedureName TO (PROCEED TO)? procedureName
+    : refProcedureName1=procedureName TO (PROCEED TO)? refProcedureName2=procedureName
     ;
 
 // ==========================================
@@ -492,24 +490,25 @@ useStatement
     // §1985:VII.4.6.2 underlines AFTER and PROCEDURE in Format 1; the version pass refuses each omission at --std 85
     // (use-without-after-2002, use-without-procedure-2002; kb/Work PB4919):
     // audit:required-word AFTER PROCEDURE decided-by VersionConformancePass.VisitUseStatement at 1985
-    : USE GLOBAL? BEFORE REPORTING reportGroupReference
+    : USE GLOBAL? BEFORE REPORTING refReportGroupReference1=reportGroupReference
     // Format 3 (exception-name, EC model 2002+ — binder-gated): USE [AFTER] {EXCEPTION CONDITION | EC}
     // {exception-name-1 | exception-name-2 {FILE file-name-2}…}… (ISO §2023:14.9.49.2; SR12: EC ≡ EXCEPTION
     // CONDITION). Exception-names are cobolWords — an OPEN set (EC-USER-*, §2023:14.6.13.1.1 / §2023:7.3.25.3 SR2), so
     // name validation (and SR13/SR14) is the binder's, never a token enumeration. (§2023:7.3.25.3 is the TURN
     // compiler directive's syntax rules, which is where the EC-USER-* name shape is fixed.)
-    | USE AFTER? (EXCEPTION CONDITION | EC) useEcEntry+
+    | USE AFTER? (EXCEPTION CONDITION | EC) nnExceptionSelectionOperand1=exceptionSelectionOperand+
     // Format 4 (ISO §2023:14.9.49.2 — USE [AFTER] {EXCEPTION OBJECT | EO} {class-name | interface-name}, ONE
     // operand; SR15: EO ≡ EXCEPTION OBJECT): the exception-OBJECT declarative selector (GR14 — class-or-
     // subclass / IMPLEMENTS match; GR3: F4 REPLACES the F1/F3 tiers for object raises). EC-OO wave.
-    | USE AFTER? (EXCEPTION OBJECT | EO) cobolWord
+    | USE AFTER? (EXCEPTION OBJECT | EO) refCobolWord1=cobolWord
     // Format 1: USE [GLOBAL] [AFTER] [STANDARD] {EXCEPTION | ERROR} [PROCEDURE] [ON] {file-name+ | INPUT | OUTPUT | I-O | EXTEND}
-    | USE GLOBAL? AFTER? STANDARD? (EXCEPTION | ERROR) PROCEDURE? ON? useOnTarget
+    | USE GLOBAL? AFTER? STANDARD? (EXCEPTION | ERROR) PROCEDURE? ON? refUseOnTarget1=useOnTarget
     // X3.23-1985 debug-module format (obsolete '85 element DELETED by ISO 2002 — the whole facility,
     // DEBUG-* registers included, is absent from the 2023 text): USE FOR DEBUGGING ON {cd-name-1 |
     // [ALL REFERENCES OF] identifier-1 | file-name-1 | procedure-name-1 | ALL PROCEDURES}… .
-    // Accepted-inert at 85 (the section is compiled as if comment lines — the conforming posture when
-    // WITH DEBUGGING MODE is absent, and our permanently-off object-time switch when present); the
+    // At 85 the section is compiled as if comment lines when WITH DEBUGGING MODE is absent, and compiled
+    // when it is present, running under the object-time switch (RunUnit.DebugMode: on by default,
+    // turned by WISEOWL_COBOL_DEBUG; kb/Work PB4997); the
     // EditionValidator flags it COBOL0902 ≥2002 (`use-for-debugging-removed-2002`, VCR Table 7
     // row 7.17). The printed format (§1985:XV.3.2.2, page XV-5) underlines only USE and DEBUGGING: FOR and ON are
     // optional words, so `USE DEBUGGING ALL PROCEDURES` is the same statement (kb/Work PB4919).
@@ -529,22 +528,34 @@ useStatement
 // takes it as the optional word whenever an identifier follows.
 useDebugTarget
     : ALL PROCEDURES
-    | ALL REFERENCES? OF? dataReference
-    | dataReference
+    | ALL REFERENCES? OF? refDataReference1=dataReference
+    | refDataReference2=dataReference
     ;
 
-// One Format-3 scope entry: an exception-name, optionally file-scoped ({FILE file-name-2}… — each file carries
-// its own FILE word per the §2023:14.9.49.2 format figure; SR13 requires an EC-I-O name when FILE is given).
-useEcEntry
-    : cobolWord (FILE fileName)*
-    ;
-
+// USE Format 1's operand: { file-name-1 }… | INPUT | OUTPUT | I-O | EXTEND. The mode arm is the shared `openMode`
+// (CobolIO.g4); the file-name list is ungated, because a period, never a statement, follows it.
 useOnTarget
-    : INPUT                     // all files opened for INPUT
-    | OUTPUT                    // all files opened for OUTPUT
-    | I_O                       // all files opened for I-O
-    | EXTEND                    // all files opened for EXTEND
-    | fileName+                 // specific file name(s)
+    : openMode                               // all files opened (or being opened) in that mode
+    | refFileName1=fileName+                 // specific file name(s)
+    ;
+
+// ==========================================
+// THE EXCEPTION-SELECTION OPERANDS (USE Formats 1 and 3, PERFORM Format 3 WHEN)
+// ==========================================
+// §2023:14.9.28.4 GR17: "The rules for determining a match are specified in General rules 3a to 3g of the USE
+// statement." A PERFORM Format-3 WHEN operand IS a USE operand, so each operand shape is written ONCE and both
+// statements reference it (kb/Work PB6139; ExceptionSelectionOperandDriftTests holds it so): the exception-name operand
+// below, and the open mode INPUT | OUTPUT | I-O | EXTEND, which is the OPEN statement's own `openMode` (CobolIO.g4),
+// because the GR3b tier selects the files open in the mode an OPEN statement writes. Only the LISTS stay per statement:
+// a WHEN list's continuation is gated by whenOperandAhead() because imperative-statement-2 follows it.
+
+// exception-name-1 | exception-name-2 { FILE file-name-2 }… (§2023:14.9.49.2 Format 3; §2023:14.9.28.2 Format 3).
+// The exception-name set is open (EC-USER-*, §2023:14.6.13.1.1), so the name is a cobolWord and its validation the
+// binder's (ExceptionSelectionOperands.Resolve). Each file carries its own FILE word; the inner FILE loop is
+// self-bounding (FILE is no cobolWord and leads no statement). §2023:14.9.49.3 SR13 / §2023:14.9.28.3 SR16 require an
+// EC-I-O name when FILE is given.
+exceptionSelectionOperand
+    : nnCobolWord1=cobolWord (FILE refFileName1=fileName)*
     ;
 
 // ==========================================
@@ -562,9 +573,15 @@ exitStatement
 // STOP (§2023:14.9.42)
 // ==========================================
 
+// ⛔ literal-1 MAY BE WRITTEN AS A WORD (kb/Work PB5809). A symbolic-character is a figurative constant (§1985:IV.4.2.2.2.3
+// GR7), and "a figurative constant may be used whenever 'literal' appears in a format" (GRL2.3); §1985:VI.6.24.3 SR1 bars
+// only the figurative constants that begin with ALL. The literal rule spells a word only as a concatenation operand,
+// so `STOP STAR.` was a parse error expecting '&'. The word arm is the superset: the binder decides what the word names
+// (ControlFlowBinder.BindStop) and the edition gate removes the statement from 2002 as it does the literal form.
 stopStatement
     : STOP RUN (statusPhrase)?   // status phrase introduction-gated after binding (VersionConformancePass → Check(StopRunStatus2002))
     | STOP literal                     // STOP literal (Format 2, obsolete)
+    | STOP refCobolWord1=cobolWord                   // STOP literal-1 written as a symbolic-character (Format 2, obsolete)
     ;
 
 // The shared run-unit-termination status phrase (ISO §2023:14.9.42.2 STOP / §2023:14.9.18.2 GOBACK). ONE rule referenced
@@ -581,7 +598,7 @@ stopStatement
 // at §2023:14.9.42.2 carries the identical underlining, which is why ONE rule is right for both verbs and why
 // fixing it here fixes both (feedback_scan_all_similar).
 statusPhrase
-    : WITH? (ERROR | NORMAL) STATUS? (dataReference | literal)?
+    : WITH? (ERROR | NORMAL) STATUS? (refDataReference1=dataReference | literal)?
     ;
 
 // ==========================================

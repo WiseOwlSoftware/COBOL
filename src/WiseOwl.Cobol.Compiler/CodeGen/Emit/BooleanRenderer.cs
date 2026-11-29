@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
-namespace WiseOwl.Cobol.CodeGen.Emit;
+namespace WiseOwl.Cobol.Compiler.CodeGen.Emit;
 
 /// <summary>
 /// Renders a bound boolean expression (<see cref="BoundBoolExpr"/>, ISO §2023:8.8.2) to a side-effect-free C#
@@ -23,7 +24,7 @@ internal static class BooleanRenderer
 
     /// <summary>Render a boolean expression whose value is taken at ISO §2023:14.9.8.4 GR3's width — "the number of
     /// boolean positions in the largest boolean item referenced in the expression" — for every site that states
-    /// it: COMPUTE Format 2, and the BY CONTENT boolean-expression argument of CALL and INVOKE (§2023:8.8.2 rule 10's
+    /// it: COMPUTE Format 2, and the BY CONTENT boolean-expression argument of CALL and INVOKE (§2023:8.8.2 GR10's
     /// same width). ⛔ THE WIDTH IS A RUN-TIME QUANTITY, so it is carried at run time (kb/Work PB589): each ITEM
     /// leaf is wrapped <c>CobolBool.Item</c> (its own positions), each literal <c>CobolBool.Literal</c> (none),
     /// the operators' <c>CobolBoolSized</c> overloads keep the max, and <c>CobolBool.ToItemWidth</c> applies it
@@ -87,12 +88,8 @@ internal static class BooleanRenderer
 
         private string RenderShift(BoundBoolShift s) =>
             // The count is a numeric operand rendered as an integer (m=0 implementor choice — a fractional count
-            // truncates, ISO §2023:8.8.2 rule 8 "repeat until iterations == K"); the runtime kernel guards k ≤ 0 / k ≥ N.
+            // truncates, ISO §2023:8.8.2 GR8 "repeat until iterations == K"); the runtime kernel guards k ≤ 0 / k ≥ N.
             RuntimeApi.BoolShift(s.Kind, s.Operand.Accept(this),
                 RuntimeApi.HostInt64(NumericRenderer.Align(num.Render(s.Count, ReceiverContext.None, sending), 0)));
     }
-
-    /// <summary>A boolean value expression as read for a relation operand — the same '0'/'1' string form.</summary>
-    public static string BoolRead(BoundBoolExpr e, NumericRenderer num, SendingRef sending = SendingRef.Normal) =>
-        Render(e, num, sending);
 }

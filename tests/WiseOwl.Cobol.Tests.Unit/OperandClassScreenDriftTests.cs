@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Binding.Procedure;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -28,17 +30,22 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class OperandClassScreenDriftTests
 {
     /// <summary>The class shapes, each with the classes ISO assigns it: §2023:8.5.2.1 Table 2 for the class, §2023:5.5
-    /// 2)b)2 for "integer" (fixed-point, scale zero). A numeric-edited item is class ALPHANUMERIC in Table 2; a
-    /// group is alphanumeric; a floating-point item is numeric and never an integer data item.</summary>
+    /// 2)b)2 for "integer" (fixed-point, no digit position right of the radix point, so a trailing-P picture is one), and
+    /// "without the symbol 'P'" for the STRING / UNSTRING integers (§2023:14.9.43.3 SR7, §2023:14.9.48.3 SR5 and SR6). A
+    /// numeric-edited item is class ALPHANUMERIC in Table 2; a group is alphanumeric; a floating-point item is numeric and
+    /// never an integer data item; a USAGE POINTER item is class POINTER.</summary>
     private static readonly (string Name, string Decl, OperandClasses Classes)[] Shapes =
     [
-        ("integer",        "01 SLOT PIC 9(2).",            OperandClasses.IntegerItem | OperandClasses.NumericElementaryItem),
+        ("integer",        "01 SLOT PIC 9(2).",
+            OperandClasses.IntegerItem | OperandClasses.UnscaledIntegerItem | OperandClasses.NumericElementaryItem),
+        ("trailing-P integer", "01 SLOT PIC 9(2)P.",       OperandClasses.IntegerItem | OperandClasses.NumericElementaryItem),
         ("scaled numeric", "01 SLOT PIC S9(2)V9.",         OperandClasses.NumericElementaryItem),
         ("floating-point", "01 SLOT USAGE FLOAT-LONG.",    OperandClasses.NumericElementaryItem),
-        ("alphanumeric",   "01 SLOT PIC X(2).",            OperandClasses.None),
-        ("numeric-edited", "01 SLOT PIC Z9.",              OperandClasses.None),
-        ("group",          "01 SLOT. 05 SLOT-A PIC 9(2).", OperandClasses.None),
+        ("alphanumeric",   "01 SLOT PIC X(2).",            OperandClasses.OtherClassItem),
+        ("numeric-edited", "01 SLOT PIC Z9.",              OperandClasses.OtherClassItem),
+        ("group",          "01 SLOT. 05 SLOT-A PIC 9(2).", OperandClasses.OtherClassItem),
         ("index data item","01 SLOT USAGE INDEX.",         OperandClasses.IndexDataItem),
+        ("pointer",        "01 SLOT USAGE POINTER.",       OperandClasses.PointerItem),
     ];
 
     /// <summary>One PROCEDURE DIVISION body per row, with <c>SLOT</c> in the row's position and every OTHER operand
@@ -57,6 +64,25 @@ public sealed class OperandClassScreenDriftTests
             "           PERFORM VARYING SLOT FROM IDX BY 1 UNTIL F = 1 CONTINUE END-PERFORM.\n           STOP RUN.\n",
         [OperandPositions.WriteAdvancingIdentifier] =
             "           OPEN OUTPUT OCSFILE.\n           WRITE OCSREC AFTER ADVANCING SLOT LINES.\n           CLOSE OCSFILE.\n           STOP RUN.\n",
+        [OperandPositions.StringPointer] =
+            "           STRING \"AB\" DELIMITED BY SIZE INTO OCSREC WITH POINTER SLOT.\n           STOP RUN.\n",
+        [OperandPositions.UnstringPointer] =
+            "           UNSTRING OCSREC INTO E(1) WITH POINTER SLOT.\n           STOP RUN.\n",
+        [OperandPositions.UnstringCountIn] =
+            "           UNSTRING OCSREC DELIMITED BY \",\" INTO E(1) COUNT IN SLOT.\n           STOP RUN.\n",
+        [OperandPositions.UnstringTallying] =
+            "           UNSTRING OCSREC INTO E(1) TALLYING IN SLOT.\n           STOP RUN.\n",
+        [OperandPositions.ValidateIdentifier] =
+            "           VALIDATE SLOT.\n           STOP RUN.\n",
+    };
+
+    /// <summary>The shapes whose class SELECTS another general format of the row's statement, so the row is never reached and
+    /// the other format's rule refuses the program under its own code: a USAGE POINTER receiver makes <c>SET SLOT TO IDX</c>
+    /// Format 7, the data-pointer SET, whose sender shall be a data-pointer (§2023:14.9.39.3 SR17). The theory holds such a
+    /// shape to "refused", not to the row's code.</summary>
+    private static readonly Dictionary<OperandPosition, string[]> OtherFormatShapes = new()
+    {
+        [OperandPositions.SetIndexAssignmentReceiver] = ["pointer"],
     };
 
     /// <summary>The ONE file every template may name (a WRITE row needs a file to write): a sequential print file
@@ -132,6 +158,12 @@ public sealed class OperandClassScreenDriftTests
         var errors = CompileErrors(source);
         bool refused = errors.Any(e => e.Contains(pos.Diagnostic.Code, StringComparison.Ordinal));
         bool excluded = (classes & pos.Admits) == 0;
+        if (excluded && OtherFormatShapes.TryGetValue(pos, out var others) && others.Contains(name))
+        {
+            Assert.True(errors.Count > 0, $"{pos.Statement} over a {name} item selects another format of the statement, which "
+                + "refuses its operands; it compiled clean");
+            return;
+        }
         Assert.True(refused == excluded,
             $"{pos.Statement} {pos.Operand} ({pos.Rule}) over a {name} item: expected "
             + (excluded ? $"{pos.Diagnostic.Code}" : "no " + pos.Diagnostic.Code)
@@ -196,7 +228,7 @@ public sealed class OperandClassScreenDriftTests
             string src = Path.Combine(dir, "ocs.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "ocs.dll"), DialectLevel: 2023, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(2023), Path.Combine(dir, "ocs.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
             return r.Errors;
         }
         finally { ScratchDirectory.Remove(dir); }

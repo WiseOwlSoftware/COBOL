@@ -3,7 +3,7 @@
   statement is unsuccessfully executed because the records are variable in length because of an OCCURS DEPENDING ON
   clause in the record in the associated record description entry and the associated DEPENDING ON item contains a
   value that makes the number of bytes in the record exceed the value specified or implied by the file description
-  entry"* — '34'. **WiseOwl COBOL's determination:** (i) the record's size at a count n is §2023:13.18.43.4 GR13 c)'s —
+  entry"* — '34'. **WiseOwl COBOL's determination:** (i) the record's size at a count n is §2023:13.18.43.4 GR13c's —
   the fixed portion plus the table at n occurrences — and "the value specified or implied by the file description
   entry" is the file's maximum record size (the largest description, or integer-1 / integer-3 of an explicit RECORD
   clause), so the test is a compile-time LIMIT on the count, the largest n whose record still fits, compared with the
@@ -30,3 +30,6 @@
   `…/pb1880_odo_read_depending_item_outside_record` (a WORKING-STORAGE DEPENDING ON item) and
   `…/pb1880_odo_read_34_exception_paths` (the '34' with a USE procedure only, with FILE STATUS and a USE procedure, on
   the relative arm, and uncovered, where the run unit terminates, Annex A.1 item 103).
+  **Edition (kb/Work PB5811):** the condition is in the 2023 text only (`cite.py --find` over 1985, 2002 and 2014 finds none), so the predicate
+  yields no test below `--std 2023`: an older edition's READ of such a record is successful (`§1985:IX.4.5.4 GR18`), the count only
+  making later references to the table undefined. Witnessed by `…/pb5811_read_odo_past_maximum_by_edition` (00 at 85, 2002 and 2014; 34 at 2023).

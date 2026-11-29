@@ -1,19 +1,19 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ <b>THE OBJECT OF AN OBJECT PROPERTY WHEN A WORD CANNOT SPELL IT</b> (kb/Work PB1425, PB1783) — the procedure
 /// binder's half of §2023:8.4.3.1.2 Format 7 (<c>property-name-1 OF identifier-3</c>), reached through the resolver's
-/// <c>BindPropertyObject</c> edge for the <c>propertyObject</c> suffix: SELF, SUPER and <c>object-class-name-1 OF
+/// statement site (<see cref="IStatementSite.BindPropertyObject"/>) for the <c>propertyObject</c> suffix: SELF, SUPER and <c>object-class-name-1 OF
 /// SUPER</c> (§2023:8.4.3.8.3 SR3 names "the object in an object-property identifier" as one of SUPER's two homes), an
 /// object-view, a function-identifier, NULL. The word chains (a qualified or subscripted data name, a chained property)
 /// never reach here: the resolver reads them itself.
@@ -53,7 +53,7 @@ internal sealed partial class OoBinder
             // predefined object reference NULL shall be specified."
             if (!probe)
                 ctx.Edition.Error(DiagnosticCatalog.PropertyObject,
-                    $"'{DataBinder.WrittenText(po.Parent.Parent as Antlr4.Runtime.ParserRuleContext ?? po)}': its object "
+                    $"'{WrittenSource.Of(po.Parent.Parent as Antlr4.Runtime.ParserRuleContext ?? po)}': its object "
                     + "shall not be the predefined object reference NULL (ISO §2023:8.4.3.9.3 SR2)");
             return null;
         }
@@ -70,7 +70,7 @@ internal sealed partial class OoBinder
         // A probe's reading of a view: the roster its LAST phrase describes, looked up without a diagnostic (the ONE reading
         // the invocation probe asks too, kb/Work PB4893).
         PropertyReceiver? DescribedByView(Core.ObjectViewContext view) =>
-            ViewRoster(view) is { } roster ? new(InvokeForm.Instance, null, roster.Class, roster.Interface, roster.Factory) : null;
+            ViewTarget(view) is { } target ? new(InvokeForm.Instance, null, target.Class, target.Interface, target.Factory) : null;
 
         // A probe's reading of a function-identifier (kb/Work PB2073): activating it is a side effect, so the probe takes
         // the description its result temporary WOULD carry — §2023:8.4.3.2.4 GR1: "the description, class, and category of

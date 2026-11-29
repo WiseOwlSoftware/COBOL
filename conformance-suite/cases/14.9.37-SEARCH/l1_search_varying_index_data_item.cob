@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: l1_search_varying_index_data_item
       *> rules: [GR-14.9.37.4-3]
-      *> accept: [85, 2023]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> ISO §2023:14.9.37.4 GR3 b) 1 — "If identifier-2 references an index
+      *> ISO §2023:14.9.37.4 GR3b 1 — "If identifier-2 references an index
       *> data item, that data item is incremented by the same amount as,
       *> and at the same time as, the search index."
       *> GR4 increments the search index by ONE OCCURRENCE NUMBER per

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>⛔ THE ONE bind-time cursor that extends an ALREADY-RESOLVED group <see cref="Place"/> member by member
 /// down to its subordinate items — so a qualified / subscripted group reference expands from the access path it
@@ -93,13 +93,10 @@ internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCurso
     /// <inheritdoc/>
     public override PlaceCursor? Child(DataItem child)
     {
-        if (child.Class is { } cls)
-        {
-            if (cls.Tier == RedefinesTier.StringCanonical && child.IsCanonical)
-                return new ViewCursor(Path.Add(new MemberSegment(cls.BackingClrName)),
-                    new PositionConstant(child.ClassOffset), child.ClassOffset, child, PlaceBuilder.BuildCellPath(cls));
-            if (cls.Tier != RedefinesTier.Alias || !child.IsCanonical) return null;
-        }
+        if (child.Class is { Tier: RedefinesTier.StringCanonical } cls && child.IsCanonical)
+            return new ViewCursor(Path.Add(new MemberSegment(cls.BackingClrName)),
+                new PositionConstant(child.ClassOffset), child.ClassOffset, child, PlaceBuilder.BuildCellPath(cls));
+        if (!child.IsPlainMember) return null;
         return new MemberCursor(Path.Add(new MemberSegment(child.ClrName)), child);
     }
 

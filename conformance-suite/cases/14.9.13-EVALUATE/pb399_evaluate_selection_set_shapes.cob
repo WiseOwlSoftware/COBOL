@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb399_evaluate_selection_set_shapes
-      *> rules: [SR-14.9.13.3-2, SR-14.9.13.3-4, SR-14.9.13.3-9]
+      *> rules: [SR-14.9.13.3-2, SR-14.9.13.3-4, SR-14.9.13.3-9,
+      *>    1985-SR-VI.6.13.3-5]
       *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
@@ -11,7 +12,7 @@
       *> SR2: "The number of selection objects within each set of selection objects shall be equal to the
       *> number of selection subjects."  A SET of selection objects is ONE WHEN phrase, so consecutive WHEN
       *> phrases sharing one imperative-statement are counted separately (leg TWO-PHRASES).
-      *> SR7 c): "The word ANY may correspond to a selection subject of any type", and §2023:14.9.13.4 GR4 a) 1.
+      *> SR7 c): "The word ANY may correspond to a selection subject of any type", and §2023:14.9.13.4 GR4a 1.
       *> makes such a pair true without consulting the subject (leg ANY-OK) — ANY still OCCUPIES a position
       *> and is counted.
       *> SR4: "The two operands in a range-expression shall be of the same class and shall not be of class
@@ -61,7 +62,7 @@
                WHEN OTHER
                    DISPLAY "NO-PHRASE"
            END-EVALUATE.
-      *> A numeric range: §2023:14.7.8 rule 1 — "the range of values includes literal-1, literal-2, and all
+      *> A numeric range: §2023:14.7.8 GR1 — "the range of values includes literal-1, literal-2, and all
       *> algebraic values between", and 2 is between 1 and 3.
            EVALUATE WS-A
                WHEN 1 THRU 3

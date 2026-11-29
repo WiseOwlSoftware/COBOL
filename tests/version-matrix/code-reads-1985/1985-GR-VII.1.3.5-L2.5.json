@@ -1,0 +1,95 @@
+{
+ "rule-id": "1985-GR-VII.1.3.5-L2.5",
+ "rule-digest": "d6985f93a2ee",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-232",
+  "sources": {
+   "reader": "cf8681bc145484779ce9f0982ab21570945da69ac24767a7d14fca700f8c6174",
+   "refuter": "0909c661edb5a95d13731204d31a3269aaf920b55ee57278af641637447929de"
+  },
+  "imported": {
+   "reader": "8f87d3503781fd7c3996f4df1012f6699df132ece75a230d7325568edbb9e92b",
+   "refuter": "973bdb67eb74ec1ca0337e7c4b40779e25347c88bbe3a4681c3ca422f5ad6e32"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VII.1.3.5-L2.5",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 an I-O status 9x is set only for an implementor-defined unsuccessful condition that none of the 1985 status values 00 through 49 describes, and a condition the edition does define keeps its own value (never 9x).",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#LinageValueViolation; src/WiseOwl.Cobol.Runtime/IO/FileStatus.cs#CharacterWithoutByteImage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LinageViolationStatus; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RefuseOpenForLinage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordHasCharacterWithoutByteImage; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#HasCharacterWithoutImage; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt",
+    "switches": "DialectBehavior.LinageViolatingOpenLeavesFileOpen: at 85 a LINAGE value violation refuses the OPEN with 90 and the file is not open, so a later WRITE/CLOSE answers the 1985 48/42 rather than 90",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenOnceEntered",
+    "switches": "SharingFacilityInEffect (DialectBehavior.FileSharingFacility): at 85 a host sharing refusal answers 30, never the 2002 status 61 the 1985 list lacks",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#TakeRunUnitFileLock",
+    "switches": "SharingFacilityInEffect: no run-unit file lock and no 61 at 85",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep of FileStatusCode 9x constants and their callers; grep DialectBehavior/SharingFacilityInEffect on the OPEN and WRITE paths",
+  "behaviour-differs-by-edition": "yes: at 85 the 90 OPEN leaves the file not open (later statements 48/42/41 per the 1985 list); from 2002 the OPEN succeeds into a broken page and later WRITEs repeat 90. The 9x values themselves (90 LINAGE, 91 character without byte image) are the same at every edition.",
+  "witnesses-cover": "part: LINAGE 90 and CODE-SET 91 on sequential files; not exercised: 91 on a sequential file with no CODE-SET and on a relative file, and the refusal of line sequential (the 71/06/09 organization) at 85",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p1_91.cob",
+    "printed": "USE 91 00 / SQ-W=91 / SQ-W2=00 / USE 00 91 / RL-W=91 / SQ-R=00 ABC / EOF / SQ-R2=10",
+    "expected": "a WRITE of a character with no byte image is an implementor-defined unsuccessful condition (none of 00-49 describes it): 9x, USE runs, nothing reaches the medium, next WRITE 00"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p1_91.cob",
+    "printed": "relative WRITE RL-W=91 with USE run",
+    "expected": "same 9x on the relative organization"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5845_linage_open_refused_85.cob",
+    "printed": "EXPECT: MATCH (OPEN 90, second OPEN 90 not 41, WRITE 48 not 90, CLOSE 42)",
+    "expected": "9x must not duplicate 4x: the not-open file's WRITE is 48, CLOSE 42"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p1_ls.cob",
+    "printed": "COBOL0900: ORGANIZATION LINE SEQUENTIAL requires COBOL-2023 (targeting COBOL-85)",
+    "expected": "a later edition's organization (whose 06/09/71 statuses 1985 lacks) is refused at 85"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.1.3.5 GRL2.5",
+    "check": "OK  §1985:VII.1.3.5 GRL2.5  (1.3.5 I-O Status)  the text is in GRL2.5"
+   },
+   {
+    "cite": "§1985:VII.1.3.5 GR5",
+    "check": "OK  §1985:VII.1.3.5 GR5  (1.3.5 I-O Status)  the text is in GR5"
+   }
+  ],
+  "notes": "The runtime defines exactly two 9x values (90 LINAGE value violation, 91 character with no byte image) and neither condition is one the 1985 00-49 list names. Conditions the 1985 list does name keep their values (48/42/41 after a refused OPEN). At 85 the sharing-refusal 61 is replaced by 30 and line sequential is refused, so no non-1985 status leaks.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VII.1.3.5-L2.5",
+  "refutation": "UPHELD",
+  "classes": "c,d,e",
+  "evidence": "Read 1985 VII.1.3.5 whole (00/04/05/07, 10, 30/34/35/37/38/39, 41-49): none names a LINAGE value violation (VII.3.7.4 GR2/GR3 only say 'The value must be greater than zero', no status) or a character with no byte image. grep of src for \"9[0-9]\" finds only FileStatusCode.LinageValueViolation '90' and CharacterWithoutByteImage '91' (MessageStore's 91-93 are communication statuses, not I-O). Probe refute-1985-232/r1_9x.cob at --std 85 (runs/r1_9x-001): LINAGE data-name PG set to 0 then WRITE AFTER ADVANCING PAGE -> USE ran, 90; FOOTING 9 > PG 5 then WRITE ADVANCING PAGE -> 90; relative REWRITE of 'X€Y' -> USE ran, 91, then READ gives 00 ABC (medium unchanged); indexed WRITE of a no-byte-image character -> 91, the next WRITE of the same key 00 (nothing stored). No 9x was produced for a condition the 1985 list names, and the reader's 48/42 after a refused OPEN stands. cite.py: 'OK  §1985:VII.1.3.5 GRL2.5  (1.3.5 I-O Status)  the text is in GRL2.5'; 'OK  §1985:VII.3.7.4 GR2  (║3.7.4 General Rules║)  the text is in GR2'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

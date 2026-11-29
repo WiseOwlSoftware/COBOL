@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Tests.Shared;                             // TestRepo — the ONE repo-root locator
+using WiseOwl.Cobol.Editions;
 using Xunit;
-using WiseOwl.Cobol.Frontend.Generated;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -51,8 +52,8 @@ MAIN.
         "COBOL2269", "SEARCH ALL NOT AT END")]
     [InlineData("F", "    SEARCH E AT END NEXT SENTENCE WHEN K (IX) = 9 DISPLAY \"H\".", "COBOL2269", "NEXT SENTENCE:")]
     [InlineData("G", "    SEARCH E WHEN K (IX) = 3 NEXT SENTENCE DISPLAY \"T\".", "COBOL2269", "NEXT SENTENCE:")]
-    [InlineData("H", "    SEARCH E WHEN K (IX) = 3 NEXT SENTENCE END-SEARCH.", "COBOL2409", "§2023:14.9.37.3 SR4")]
-    [InlineData("I", "    SEARCH ALL E WHEN K (IX) = 3 NEXT SENTENCE END-SEARCH.", "COBOL2409", "§2023:14.9.37.3 SR4")]
+    [InlineData("H", "    SEARCH E WHEN K (IX) = 3 NEXT SENTENCE END-SEARCH.", "COBOL2409", "WHEN phrase's body is NEXT SENTENCE")]
+    [InlineData("I", "    SEARCH ALL E WHEN K (IX) = 3 NEXT SENTENCE END-SEARCH.", "COBOL2409", "WHEN phrase's body is NEXT SENTENCE")]
     [InlineData("J", "    SEARCH E WHEN K (IX) = 9 DISPLAY \"N\" WHEN K (IX) = 3 NEXT SENTENCE END-SEARCH.",
         "COBOL2409", "SEARCH: the END-SEARCH phrase")]
     public void ShapeNoFormatPrints_IsRefusedAtCompileTime(string id, string body, string code, string text)
@@ -115,7 +116,7 @@ MAIN.
             string src = Path.Combine(dir, "pb446.cob");
             File.WriteAllText(src, source);
             var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "pb446.dll"), DialectLevel: edition, CheckOnly: true, SourceFormat: InitialReferenceFormat.Auto));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "pb446.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline));
             return (r.Success, r.Errors);
         }
         finally { ScratchDirectory.Remove(dir); }

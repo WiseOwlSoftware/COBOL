@@ -1,0 +1,95 @@
+{
+ "rule-id": "1985-GR-VII.3.8.4-3",
+ "rule-digest": "4b961861f710",
+ "read": {
+  "pin": "7a32e1dfd2227042dea69db82f70d1e0085a50cc",
+  "slice": "1985-232",
+  "sources": {
+   "reader": "cf8681bc145484779ce9f0982ab21570945da69ac24767a7d14fca700f8c6174",
+   "refuter": "0909c661edb5a95d13731204d31a3269aaf920b55ee57278af641637447929de"
+  },
+  "imported": {
+   "reader": "d4914f2631a4301385dadf5dd99b3d91f810d153b4a950bb7a9c9cc0aba36c60",
+   "refuter": "963c438a02288f4d66d92b35e3206f659935e91af09fffb49e5fd8d47ae2e913"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VII.3.8.4-3",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 a Format 1 RECORD CONTAINS integer-1 CHARACTERS makes every record of the file a fixed-length record of exactly integer-1 character positions, whatever record description (possibly shorter, never longer, SR1) is written or read.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindRecordClause; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordContains; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordWidth; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordClauseExceedsDescriptions; src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitRead",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordClause",
+    "switches": "the BYTES phrase (Constructs.RecordClauseBytes2023) is refused COBOL0900 below 2023",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#AppliesAt",
+    "switches": "which syntax rules apply at the edition (Since); SR1 applies at 85",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#CitationAt",
+    "switches": "the diagnostic cites §1985:VII.3.8.3 below 2002",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "the Format 1 arm of BindRecordClause returns before the only DialectBehavior check (Format 3's RecordContainsRangeBindsRecordSize); grep DialectLevel/DialectBehavior in FileModel found none on RecordWidth",
+  "behaviour-differs-by-edition": "no (the record size); only the BYTES spelling and the diagnostic's citation differ",
+  "witnesses-cover": "part: sequential FD and SD with one shorter description; not exercised: two descriptions of different sizes, a group record, the relative organization, and the SR1/BYTES refusals",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p2_fmt1c.cob",
+    "printed": "W1=00 W2=00; F2 (PIC X(12)) reads R2=[AAAAA   ] then R2=[BBBB1234], N=02 FS=10; file is 24 bytes; F1 reads RA=[AAAAA] RB=[BBBB1234]",
+    "expected": "RECORD CONTAINS 12 over a 5-position elementary and an 8-position group record: every record is 12 positions"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p2_fmt1c.cob",
+    "printed": "relative RECORD CONTAINS 12 over PIC X(5): two writes read back through a PIC X(12) description, RR2=[XXXXX] RR2=[YYYYY] RN=02 FS=10",
+    "expected": "relative records are 12 positions each"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p2_sr1.cob",
+    "printed": "COBOL2010 ... record 'RA' describes 5 bytes, but the RECORD clause states integer-1 = 4 (ANSI §1985:VII.3.8.3 SR1)",
+    "expected": "refused"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-232/p2_bytes.cob",
+    "printed": "COBOL0900: the RECORD clause BYTES phrase requires COBOL-2023 (targeting COBOL-85)",
+    "expected": "the 1985 Format 1 says CHARACTERS only; BYTES refused"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VII.3.8.4 GR3",
+    "check": "OK  §1985:VII.3.8.4 GR3  (3.8.4 General Rules)  the text is in GR3"
+   },
+   {
+    "cite": "§1985:VII.3.8.3 SR1",
+    "check": "OK  §1985:VII.3.8.3 SR1  (3.8.3 Syntax Rules)  the text is in SR1"
+   }
+  ],
+  "notes": "integer-1 sizes the file through FileModel.RecordWidth (max of integer-1 and the descriptions); every WRITE, whichever description, puts integer-1 positions on the medium, for sequential and relative files. The Format 1 path consults no edition for the size.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VII.3.8.4-3",
+  "refutation": "UPHELD",
+  "classes": "a,d,e",
+  "evidence": "Attacked the forms the reader did not try: a variable-occurrence record under Format 1 and the indexed organization. Probe r2_fmt1.cob at --std 85 (runs/r2_fmt1-003): FD RECORD CONTAINS 12 over 01 R1 (C1 PIC 9, T1 OCCURS 1 TO 9 DEPENDING ON C1); WRITE with C1=2 and with C1=9 -> 00, 00; the file is 24 bytes ('2AB' + 9 spaces, '9AB      Z  '), read back N=02 through PIC X(12): every record is 12 positions whatever the ODO count. Indexed FD RECORD CONTAINS 10 over a 5-position record: WRITE 00, read through a 10-position description of the same file -> 00 [K01ab     ]. Probe r3_nae.cob: a Format 1 file of 12 read through a PIC X(5) description gives FS=00 for whole 12-position records and 04 only for the 7-position tail, so integer-1 is the record size on the READ side too. cite.py: 'OK  §1985:VII.3.8.4 GR3  (3.8.4 General Rules)  the text is in GR3'; 'OK  §1985:VII.3.8.3 SR1  (3.8.3 Syntax Rules)  the text is in SR1'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

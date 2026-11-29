@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb429_page_counter_receiving
-      *> rules: [SR-8.4.3.1.3-12, SR-8.4.3.15.3-1, SR-14.9.25.3-4]
+      *> rules: [SR-8.4.3.1.3-12, SR-8.4.3.15.3-1, SR-14.9.25.3-4,
+      *>    1985-SR-VI.6.19.3-1, 1985-SR-XIII.3.5.5-2]
       *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
@@ -23,10 +24,10 @@
       *>
       *> SR1 NAMES NO STATEMENT, so this golden runs the COUNTER THROUGH THE CONTEXTS, not through MOVE:
       *> each line below is one context that admits an integer data item, and each expected value is the
-      *> arithmetic of the statement itself. INITIATE sets PAGE-COUNTER to 1 (§2023:14.9.21.4 GR1 c) and no page
+      *> arithmetic of the statement itself. INITIATE sets PAGE-COUNTER to 1 (§2023:14.9.21.4 GR1c and no page
       *> advance occurs here (one GENERATE on a 60-line page), so the counter's whole history is the program's.
       *>
-      *>   MOVE 7 TO PAGE-COUNTER OF RPT1        -> 0007   (§2023:14.9.25 — the qualified spelling, §2023:8.4.3.15 SR2)
+      *>   MOVE 7 TO PAGE-COUNTER OF RPT1        -> 0007   (§2023:14.9.25 — the qualified spelling, §2023:8.4.3.15.3 SR2)
       *>   ADD 3 TO PAGE-COUNTER                 -> 0010
       *>   SUBTRACT 4 FROM PAGE-COUNTER          -> 0006
       *>   MULTIPLY 2 BY PAGE-COUNTER            -> 0012

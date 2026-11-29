@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// without a hand-maintained list of bodies (CLAUDE.md rule 5). <see cref="NoIntrinsicBody_InventsAValueForAnEmptyArgumentList"/>
 /// bans the SHAPE — a variadic body testing its array for emptiness and answering anyway — structurally and
 /// with no exemption list. <see cref="EveryVariadicIntrinsicBody_AssertsTheInvariantOrForwardsTheWholeArray"/>
-/// is the positive half: every <c>params</c> array declaration in <c>src/WiseOwl.Cobol.Runtime/Intrinsics</c> either
+/// is the positive half: every <c>params</c> span declaration (kb/Work PB2636) in <c>src/WiseOwl.Cobol.Runtime/Intrinsics</c> either
 /// calls <c>RequireArguments</c> itself or hands the WHOLE array to a body that does, which is what makes the
 /// delegating bodies (STANDARD-DEVIATION over VARIANCE, MEAN over SUM, RANGE over MAX/MIN) correct by
 /// construction rather than by exemption. Both read only lines that are not wholly comments, so this file's own
@@ -52,8 +52,8 @@ public sealed class EmptyArgumentListDriftTests
 
     /// <summary>True when <paramref name="line"/> answers an empty argument list instead of asserting the §2023:15.3
     /// invariant. <c>source.Length == 0</c> and friends inside the TEXT functions are a different question — a
-    /// zero-length ARGUMENT VALUE, which several §15 returned-value rules answer explicitly (§2023:15.87.4 r1,
-    /// §2023:15.37.4 r5) — so the predicate fires only on an identifier named like an argument LIST.</summary>
+    /// zero-length ARGUMENT VALUE, which several §15 returned-value rules answer explicitly (§2023:15.87.4 RV1,
+    /// §2023:15.37.4 RV5) — so the predicate fires only on an identifier named like an argument LIST.</summary>
     private static bool AnswersAnEmptyArgumentList(string line)
     {
         string t = line.Trim();
@@ -108,9 +108,9 @@ public sealed class EmptyArgumentListDriftTests
         string[] legal =
         [
             "        RequireArguments(xs.Length, \"VARIANCE\");",
-            "        if (source.Length == 0 || froms.Any(f => f.Length == 0))",     // §2023:15.87.4 r1 — a VALUE rule
-            "        if (hay.Length == 0 || needle.Length == 0) return 0;",         // §2023:15.37.4 r5 — a VALUE rule
-            "        if (chars.Length == 0) return TrimOne(s, mode, ' ');",         // §2023:15.96.3 r3's antecedent
+            "        if (source.Length == 0 || froms.Any(f => f.Length == 0))",     // §2023:15.87.4 RV1 — a VALUE rule
+            "        if (hay.Length == 0 || needle.Length == 0) return 0;",         // §2023:15.37.4 RV5 — a VALUE rule
+            "        if (chars.Length == 0) return TrimOne(s, mode, ' ');",         // §2023:15.96.3 AR3's antecedent
             "        for (int i = 1; i < xs.Length; i++)",
             "        return CobolDec.Div(acc, CobolDec.From(xs.Length, 0), mode);",
             "    /// carried <c>if (xs.Length == 0) return 0;</c> — a silent value",
@@ -127,13 +127,13 @@ public sealed class EmptyArgumentListDriftTests
     /// says not to put where a structure belongs. The scope is the NUMERIC carriers — <c>double</c>,
     /// <c>CobolDec</c> and <c>Int128</c>, the three copies of the same ten statistical functions — because a
     /// variadic STRING list is a different question: §2023:15.18 CONCAT and §2023:15.96 TRIM have returned-value rules
-    /// that define their own empty cases, and the string extremes reach the invariant through their one
-    /// selection helper instead.</para></remarks>
+    /// that define their own empty cases. The extremes of every carrier reach the invariant through the one
+    /// selection rule, <c>ExtremeIndex</c>, whose own first statement the fact asserts (kb/Work PB2635).</para></remarks>
     [Fact]
     public void EveryVariadicNumericIntrinsicBody_AssertsTheAtLeastOneArgumentInvariant()
     {
-        var decl = new Regex(@"\bparams\s+(?:double|CobolDec|Int128)\[\]\s+(\w+)\s*\)", RegexOptions.Compiled);
-        var anyDecl = new Regex(@"\bparams\s+[\w.<>]+\[\]\s+\w+\s*\)", RegexOptions.Compiled);
+        var decl = new Regex(@"\bparams\s+ReadOnlySpan<(?:double|CobolDec|Int128)>\s+(\w+)\s*\)", RegexOptions.Compiled);
+        var anyDecl = new Regex(@"\bparams\s+(?:ReadOnlySpan<[\w.]+>|[\w.<>]+\[\])\s+\w+\s*\)", RegexOptions.Compiled);
         var offenders = new List<string>();
         int measured = 0;
         foreach (string file in IntrinsicSources())
@@ -156,7 +156,10 @@ public sealed class EmptyArgumentListDriftTests
                                   || (anyDecl.IsMatch(b) && !IsComment(b.Trim())))) break;
                     body += b + "\n";
                 }
-                if (!body.Contains($"RequireArguments({arr}.Length", StringComparison.Ordinal))
+                // A selection body (MAX / MIN / ORD-MAX / ORD-MIN) asserts it through the ONE selection rule, which the
+                // fact below holds to the assertion (kb/Work PB2635): a call SHAPE, not an exemption list.
+                if (!body.Contains($"RequireArguments({arr}.Length", StringComparison.Ordinal)
+                    && !body.Contains("ExtremeIndex(new ", StringComparison.Ordinal))
                     offenders.Add($"{Path.GetRelativePath(TestRepo.Root, file)}:{i + 1}  {t}");
             }
         }
@@ -164,6 +167,8 @@ public sealed class EmptyArgumentListDriftTests
         // ⛔ A RUN MUST ASSERT ITS POPULATION: a scan that found no `params` declaration at all would report
         // "no offenders" about nothing (feedback_verdict_evidence_invariant). Three carriers × the ten
         // statistical functions plus the two PRESENT-VALUE bodies is thirty-odd; twenty is the floor.
+        string kernel = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Runtime", "Intrinsics", "CobolIntrinsics.Selection.cs"));
+        Assert.Matches(@"int ExtremeIndex<TOrder>\([^)]*\)[^{]*\{\s*RequireArguments\(order\.Count, function\);", kernel);
         Assert.True(measured >= 20,
             $"only {measured} variadic numeric intrinsic body(ies) were measured — the scan found nothing to "
             + "check, which is not the same as finding nothing wrong");

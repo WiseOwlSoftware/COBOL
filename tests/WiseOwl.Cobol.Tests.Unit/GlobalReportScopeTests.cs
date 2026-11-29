@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
@@ -13,7 +13,7 @@ using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The GLOBAL clause on a report description entry (ISO §2023:13.18.27.3 SR1 e), §2023:13.18.27.4 GR1/GR2) and the Format-2
+/// The GLOBAL clause on a report description entry (ISO §2023:13.18.27.3 SR1e, §2023:13.18.27.4 GR1/GR2) and the Format-2
 /// half of §2023:14.9.49.4 GR4 — the USE BEFORE REPORTING declarative is selected per STATEMENT, from the source element
 /// containing the GENERATE / TERMINATE and then from the GLOBAL declaratives of its containers (kb/Work PB369). The
 /// run-time selection is witnessed by conformance:cases/13.18.27-GLOBAL/pb369_global_report_use_selection; this class pins the bind
@@ -67,14 +67,24 @@ public sealed class GlobalReportScopeTests
 
     // ── §2023:14.9.16.3 SR3/SR4 · §2023:14.9.21.3 SR2 · §2023:14.9.46.3 SR2 — the report's FD must be GLOBAL too ──────────────
 
+    /// <summary>Refused at each edition that has the rule, citing that edition's own rule (kb/Work PB5139; each citation checked
+    /// with cite.py --check against its edition's text).</summary>
     [Theory]
-    [InlineData("GENERATE DET-1.", "§2023:14.9.16.3 SR3")]
-    [InlineData("GENERATE R-1.", "§2023:14.9.16.3 SR4")]
-    [InlineData("INITIATE R-1.", "§2023:14.9.21.3 SR2")]
-    [InlineData("TERMINATE R-1.", "§2023:14.9.46.3 SR2")]
-    public void AContainedReportVerbOnAGlobalReportWhoseFileIsNotGlobal_IsRefused(string stmt, string rule)
+    [InlineData("GENERATE DET-1.", 2002, "§2002:14.8.15.2 SR3")]
+    [InlineData("GENERATE R-1.", 2002, "§2002:14.8.15.2 SR4")]
+    [InlineData("INITIATE R-1.", 2002, "§2002:14.8.20.2 SR2")]
+    [InlineData("TERMINATE R-1.", 2002, "§2002:14.8.42.2 SR2")]
+    [InlineData("GENERATE DET-1.", 2014, "§2014:14.9.15.2 SR3")]
+    [InlineData("GENERATE R-1.", 2014, "§2014:14.9.15.2 SR4")]
+    [InlineData("INITIATE R-1.", 2014, "§2014:14.9.20.2 SR2")]
+    [InlineData("TERMINATE R-1.", 2014, "§2014:14.9.42.2 SR2")]
+    [InlineData("GENERATE DET-1.", 2023, "§2023:14.9.16.3 SR3")]
+    [InlineData("GENERATE R-1.", 2023, "§2023:14.9.16.3 SR4")]
+    [InlineData("INITIATE R-1.", 2023, "§2023:14.9.21.3 SR2")]
+    [InlineData("TERMINATE R-1.", 2023, "§2023:14.9.46.3 SR2")]
+    public void AContainedReportVerbOnAGlobalReportWhoseFileIsNotGlobal_IsRefused(string stmt, int edition, string rule)
     {
-        var d = BindDiagnostics(Group(rdGlobal: true, fdGlobal: false, "", "", "           " + stmt), 2002);
+        var d = BindDiagnostics(Group(rdGlobal: true, fdGlobal: false, "", "", "           " + stmt), edition);
         Assert.Single(d, x => x.Contains("COBOL2392") && x.Contains(rule));
     }
 
@@ -128,7 +138,7 @@ public sealed class GlobalReportScopeTests
         Assert.DoesNotContain(".SumImage(", Inner(hidden));
     }
 
-    /// <summary>§2023:8.4.6.2.1 rule 3 a) — "If the name is declared in source element B, the item in source element B
+    /// <summary>§2023:8.4.6.2.1 GR3a — "If the name is declared in source element B, the item in source element B
     /// is the referenced item": a contained program's OWN report group DET-1 and its own report's PAGE-COUNTER are
     /// referenced, not the same-named group and counter of the container's GLOBAL report — no ambiguity, and the
     /// statement drives the contained program's own engine.</summary>
@@ -291,7 +301,7 @@ public sealed class GlobalReportScopeTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = level }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = level }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var edition = new EditionContext(level);
             new BinderDriver().Bind(tree!, edition);
@@ -307,7 +317,7 @@ public sealed class GlobalReportScopeTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 85 };
+            var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 85 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var emitter = new CSharpEmitter();

@@ -108,7 +108,7 @@ public sealed class ArithmeticOperandClassTests
     /// <c>SubscriptBinder.ResolveSubscriptName</c>, on the fast path EVERY subscript and reference-modification
     /// in the corpus takes, and it must have the SAME two lanes the expression-binder screen has: strict rejects,
     /// <c>--permissive</c> warns and decodes the digit characters. The decode is not new behaviour to write —
-    /// <c>CobolTable.Occ(string)</c> and <c>CobolString.RefModPosition(string, …)</c> already implement it — so
+    /// <c>CobolPosition.Digits(string)</c> and <c>CobolPosition&lt;PositionUse.RefMod&gt;.Read(string, …)</c> already implement it — so
     /// the permissive lane's EMITTED TEXT is unchanged and only the diagnostic differs.
     /// <para>The strict half is pinned at all four editions by the corpus fixtures
     /// <c>pb170-subscript-alphanumeric-simple</c> / <c>-compound</c> / <c>-edited</c> /
@@ -132,7 +132,7 @@ public sealed class ArithmeticOperandClassTests
     /// <summary>⛔ THE GROUP CARRIER AT A POSITION OPERAND (kb/Work PB201) — the shape the sibling test
     /// above could not reach, because a group is not a <c>string</c> field. The <c>--permissive</c> message
     /// promises to decode "its digit characters as an unsigned integer"; the emitted C# handed
-    /// <c>CobolTable.Occ</c> the group's per-program <c>record struct</c> instead (backend CS1503) and, for a
+    /// <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c> the group's per-program <c>record struct</c> instead (backend CS1503) and, for a
     /// class-tier BASED group, a bare COBOL word that is not a C# name at all (CS0103) — so the promise was
     /// never kept and the two shapes DIVERGED, which is the half of the defect a reject-only fixture cannot
     /// express. They agree now because neither is rendered by the fast path any more: both route to D18, where
@@ -214,7 +214,7 @@ public sealed class ArithmeticOperandClassTests
     /// §2023:8.8.1.1 admits "an identifier referencing a <b>numeric data item</b>", §2023:8.5.2.13 calls this a
     /// "<b>numeric-edited</b> data item" — a distinct defined term — and §2023:8.5.2.1 Table 2 puts that category in
     /// class ALPHANUMERIC (usage display) or NATIONAL, never numeric. Every de-editing rule in the standard is a
-    /// MOVE/editing rule (§2023:14.9.25.4 GR6d1), and GR6d1 has to GRANT de-editing for the MOVE, which would be
+    /// MOVE/editing rule (§2023:14.9.25.4 GR6d.1), and GR6d1 has to GRANT de-editing for the MOVE, which would be
     /// unnecessary if it were generally available. The sibling `IntrinsicArgumentRules` 'n' screen had already
     /// refuted this same reading, so the two rested on readings of §2023:8.8.1.1 that could not both be right.
     /// </para>
@@ -257,7 +257,7 @@ public sealed class ArithmeticOperandClassTests
         Assert.Equal(permissive, ok);   // the leniency still decides acceptance; only the COUNT changed
     }
 
-    /// <summary>⛔ §2023:13.18.38.3 r7 GETS ONE LANE POSTURE PER SLOT KIND, AND BOTH ROUTES TO THE SAME SLOT AGREE
+    /// <summary>⛔ §2023:13.18.38.3 SR7 GETS ONE LANE POSTURE PER SLOT KIND, AND BOTH ROUTES TO THE SAME SLOT AGREE
     /// (kb/Work PB219). A reference-modification bound is an ARITHMETIC position (§2023:8.4.3.3.3 SR4), so it takes
     /// R29's disposition: strict rejects with the r7 citation, <c>--permissive</c> warns and computes the
     /// occurrence number. Before this, the token renderer's fast path carried R16's IDENTIFIER-slot posture
@@ -287,6 +287,50 @@ public sealed class ArithmeticOperandClassTests
         Assert.Equal("RM=BC", output.Trim());   // the coercion computes occurrence 2 on BOTH routes
     }
 
+    /// <summary>⛔ THE COBOL1637 REFERENCE-MODIFICATION MESSAGE CITES THE RULE OF ITS OWN EDITION FOR EACH CLAIM (kb/Work
+    /// PB6088). The bounds are arithmetic expressions by §1985:IV.4.3.8.4.3 SR2 and §2023:8.4.3.3.3 SR4; §1985:VI.5.8.3 SR13
+    /// (OCCURS) says nothing of reference modification, and the 1985 text closes no list of contexts, so the 1985 message
+    /// claims no "five contexts" while the 2023 one names §2023:13.18.38.3 SR7's five.</summary>
+    [Theory]
+    [InlineData(85, "§1985:IV.4.3.8.4.3 SR2 makes both bounds", "five contexts")]
+    [InlineData(2023, "ISO §2023:8.4.3.3.3 SR4 makes both bounds", "§2023:13.18.38.3 SR7's five contexts")]
+    public void IndexNameInARefModBound_CitesTheBoundsRuleOfItsOwnEdition(int edition, string cited, string contexts)
+    {
+        const string ws = "       01 W PIC X(5) VALUE \"ABCDE\".\n       01 R2 PIC X(2).\n"
+            + "       01 T.\n          05 E PIC X OCCURS 3 TIMES INDEXED BY IX.";
+        const string body = "           SET IX TO 2.\n           MOVE W(IX:2) TO R2.\n           DISPLAY \"RM=\" R2.";
+        var (ok, errors, _) = EditionHarness.CompileFull(Program(ws, body), edition, permissive: false);
+        Assert.False(ok);
+        string message = Assert.Single(errors, e => e.Contains("COBOL1637", StringComparison.Ordinal));
+        Assert.Contains(cited, message, StringComparison.Ordinal);
+        Assert.DoesNotContain("§1985:VI.5.8.3 SR13 makes both bounds", message, StringComparison.Ordinal);
+        if (edition == 85) Assert.DoesNotContain(contexts, message, StringComparison.Ordinal);
+        else Assert.Contains(contexts, message, StringComparison.Ordinal);
+    }
+
+    /// <summary>⛔ NO COBOL1637 MESSAGE AT 85 ATTRIBUTES A CLOSED LIST OF CONTEXTS TO §1985:VI.5.8.3 SR13 (kb/Work PB6088, the
+    /// review finding R1-1). SR13 only requires INDEXED BY and says an index-name is not data; the 1985 message says what the
+    /// formats show, and from COBOL-2002 on §2023:13.18.38.3 SR7 "admits an index-name only" in its list. One statement per
+    /// message site: an arithmetic operand (COMPUTE), INSPECT, and ACCEPT.</summary>
+    [Theory]
+    [InlineData(85, "COMPUTE N = IX + 1.")]
+    [InlineData(2023, "COMPUTE N = IX + 1.")]
+    [InlineData(85, "INSPECT IX TALLYING N FOR ALL \"A\".")]
+    [InlineData(2023, "INSPECT IX TALLYING N FOR ALL \"A\".")]
+    [InlineData(85, "ACCEPT IX.")]
+    [InlineData(2023, "ACCEPT IX.")]
+    public void IndexNameContextMessages_NeverAttributeAClosedListToTheOccursRuleAt85(int edition, string statement)
+    {
+        const string ws = "       01 N PIC 9(4).\n       01 T.\n          05 E PIC X OCCURS 3 TIMES INDEXED BY IX.";
+        string body = "           SET IX TO 2.\n           " + statement;
+        var (ok, errors, _) = EditionHarness.CompileFull(Program(ws, body), edition, permissive: false);
+        Assert.False(ok);
+        string message = Assert.Single(errors, e => e.Contains("COBOL1637", StringComparison.Ordinal));
+        Assert.DoesNotContain("§1985:VI.5.8.3 SR13 admits", message, StringComparison.Ordinal);
+        if (edition == 85) Assert.Contains("the formats of the 1985 standard", message, StringComparison.Ordinal);
+        else Assert.Contains("§2023:13.18.38.3 SR7", message, StringComparison.Ordinal);
+    }
+
     /// <summary>⛔ A PROBE'S PLACE IS NOT A BOUND PLACE (kb/Work PB221). <c>Refs.Probe</c> is a
     /// type-discriminating sniff and is documented as side-effect-free, which means it applies NO position
     /// screen — so a caller that commits the probe's Place into the bound tree silently loses every screen.
@@ -313,8 +357,8 @@ public sealed class ArithmeticOperandClassTests
     /// <summary>⛔ THE REFUSAL NAMES THE CLASS §2023:8.5.2.1 GIVES THE OPERAND (kb/Work PB1400). The refusal of a group as an
     /// arithmetic operand was always right; the reason it gave was not — "group item … (class alphanumeric, ISO §2023:8.5)"
     /// for EVERY group, and "class alphanumeric" for every reference-modified operand. ISO §2023:8.5.2.1: "a bit group item
-    /// has class and category boolean — a national group item has class and category national"; §2023:8.5.2.5 3) and
-    /// §2023:8.5.2.10 3) reach a group "explicitly or implicitly described with a GROUP-USAGE clause", so the SUBORDINATE
+    /// has class and category boolean — a national group item has class and category national"; §2023:8.5.2.5 GR3 and
+    /// §2023:8.5.2.10 GR3 reach a group "explicitly or implicitly described with a GROUP-USAGE clause", so the SUBORDINATE
     /// group of each is the same class; "the class and the category of a strongly-typed group item are the type-name";
     /// §2023:8.4.3.3.4 GR6 keeps a reference-modified national item class national. GROUP-USAGE is COBOL-2002 (the 85
     /// refusal of the clause is <c>negative/pb79-group-usage-85</c>), and the text is edition-invariant from there.</summary>

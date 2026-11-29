@@ -35,8 +35,8 @@ No validate stage ran, so I validated every draft on this worktree's build at `-
 - 2002-GR-14.8.3.3-5: storage exhaustion (EC-STORAGE-NOT-AVAIL) cannot be probed on this host (host safety).
 
 
-**The merge group's red, root-fixed here (PB5820).** The first merge group of pull request 1759 failed `SlotImageRoundTripTests.DataPointerOf_APointerDisplacedBeyondTheWindow_ReadsBackAsItself_NeverAsAnotherArea` on Windows shard 4/7. That test had passed at all three of this branch's local gates, and this landing touches no runtime code. The cause was a runtime defect.
+**The merge group's red (PB5820, fixed on main as PB5928).** The first merge group of pull request 1759 failed `SlotImageRoundTripTests.DataPointerOf_APointerDisplacedBeyondTheWindow_ReadsBackAsItself_NeverAsAnotherArea` on Windows shard 4/7. That test had passed at all three of this branch's local gates, and this landing touches no runtime code. The cause was a runtime defect.
 - `SlotImageTable.Note` held a far pointer's `FarDisplacement` entry only by a `WeakReference`, and nothing else references that entry. Any collection between imaging a far pointer and decoding it turned the token foreign.
 - A `GC.Collect()` placed between the two steps reproduces it on every run.
-- The fix: `PointerImage.ICellLifeEntry` (`CellLife`, `FarDisplacement`) is held strongly while its cell life lasts and swept once the life ends. The freed-cell retention test now images a far pointer too.
+- Main fixed the same defect first (PB5928): every slot-image entry is an `ImagedEntry` held strongly and swept once its life ends. This branch's own fix was dropped for main's when it merged main. The branch keeps one test line: the freed-cell retention test now images a far pointer too.
 - The plan section 0 GAP sentence was dropped on the operator's instruction: every 2002 landing's figure conflicted with the next.

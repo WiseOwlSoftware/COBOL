@@ -40,9 +40,9 @@ public sealed class RunUnit
         Exceptions = new ExceptionEngine(Modules);   // the staged-RAISING slot names its activation (kb/Work PB892)
         Programs = new ProgramTable(this);
         Transactions = new TransactionControl(Files, Modules, SortFiles, Exceptions);
-        // The text-processing subsystems' cheap, idempotent initialization (Collation/CollationRuntime.cs): the key
+        // The text-processing subsystems' cheap, idempotent initialization (Control/CollationRuntime.cs): the key
         // cache configuration from the environment; the derived tables stay lazy unless COBOL_COLLATION_WARMUP asks.
-        Collation.CollationRuntime.Initialize();
+        CollationRuntime.Initialize();
     }
 
     /// <summary>The run-unit program registry (name resolution, §2023:14.6.2.3 state model, CANCEL).</summary>
@@ -57,7 +57,7 @@ public sealed class RunUnit
     /// <summary>The FUNCTION MODULE-NAME call-name stack (§2023:15.65).</summary>
     public ModuleStack Modules { get; } = new();
 
-    /// <summary>The external-switch store (§2023:12.3.7 GR4 NOTE 1 — switch scope is the run unit).</summary>
+    /// <summary>The external-switch store (§2023:12.3.7.4 GR4 NOTE 1 — switch scope is the run unit).</summary>
     public SwitchStore Switches { get; } = new();
 
     /// <summary>What this run unit has rendered as slot-image tokens, so a file's pointer and message-tag leaves read back as the
@@ -90,7 +90,7 @@ public sealed class RunUnit
     /// buffers of the SORT/MERGE statements this run unit executes, which no other run unit can see or mutate.</summary>
     public SortFileTable SortFiles { get; } = new();
 
-    /// <summary>The run unit's ONE current FUNCTION RANDOM sequence (ISO §2023:15.75.3 r4 — the implementor seed belongs
+    /// <summary>The run unit's ONE current FUNCTION RANDOM sequence (ISO §2023:15.75.3 AR4 — the implementor seed belongs
     /// to "the first reference to this function in the run unit"; kb/Work PB307).</summary>
     public RandomSequence Random { get; } = new();
 
@@ -109,13 +109,42 @@ public sealed class RunUnit
     public LocaleState Locale { get; } = new();
 
     /// <summary>The X3.23-1985 OBJECT-TIME (run-time) debug switch (the '85 debug module — deleted 2002, absent 2023;
-    /// WiseOwl COBOL models the facility only at <c>--std 85</c>, VCR Table 7 row 7.17). It is implementor-defined; for a
-    /// CCVS run it is ON. Default ON so a program compiled WITH DEBUGGING MODE runs its debugging declaratives (the
-    /// COMPILE-time switch — SOURCE-COMPUTER … WITH DEBUGGING MODE — is what gates whether the debug scaffolding is
-    /// emitted at all; this is the second switch that gates whether emitted triggers actually fire). The emitted
-    /// <c>__RunDebug</c> helper reads it, giving a future CLI <c>--debug-mode off</c> override a single home without
-    /// perturbing generated code. HOST CONFIGURATION like <see cref="Clock"/> (<see cref="HostConfiguration"/>).</summary>
-    public bool DebugMode { get; set; } = true;
+    /// WiseOwl COBOL models the facility only at <c>--std 85</c>, VCR Table 7 row 7.17). §1985:XV.1.3.4: "This switch
+    /// cannot be addressed in the program; it is controlled outside the COBOL environment", and "Recompilation of the
+    /// source program is not required to provide or take away this facility". The COMPILE-time switch (SOURCE-COMPUTER …
+    /// WITH DEBUGGING MODE) gates whether the debug scaffolding is emitted at all; this one gates whether the emitted
+    /// triggers fire, and the emitted <c>__RunDebug</c> helper reads it at each trigger. Unless a host sets it, its value
+    /// is the environment variable <see cref="DebugSwitchVariable"/>, read at its first use in the run unit: <c>OFF</c>
+    /// takes the facility away from a program built WITH DEBUGGING MODE, and <c>ON</c>, empty or unset gives it (the
+    /// CCVS posture), so a user of a built program turns it either way with no recompilation (kb/Work PB4997). A value
+    /// that is neither stops the run (an input the runtime cannot resolve; kb/Work PB5839's rule for the clock pin).
+    /// HOST CONFIGURATION like <see cref="Clock"/> (<see cref="HostConfiguration"/>).</summary>
+    public bool DebugMode
+    {
+        get => _debugMode ??= DebugSwitchFromEnvironment();
+        set => _debugMode = value;
+    }
+
+    /// <summary>The value a host set, or the one <see cref="DebugSwitchVariable"/> gave at first use; null until then, so
+    /// a run unit <see cref="Begin"/> starts carries over the host's choice without reading the environment for a
+    /// program that has no debugging section.</summary>
+    private bool? _debugMode;
+
+    /// <summary>The environment variable that turns the object-time debug switch (<see cref="DebugMode"/>):
+    /// <c>WISEOWL_COBOL_DEBUG</c>. Registered in <see cref="RuntimeConfig"/>.</summary>
+    public const string DebugSwitchVariable = "WISEOWL_COBOL_DEBUG";
+
+    /// <summary>The switch as <see cref="DebugSwitchVariable"/> sets it: OFF is off; ON, empty or unset is on (compared
+    /// without regard to case, surrounding spaces ignored); any other value stops the run, naming the variable.</summary>
+    private static bool DebugSwitchFromEnvironment()
+    {
+        string value = (Environment.GetEnvironmentVariable(DebugSwitchVariable) ?? "").Trim();
+        if (value.Length == 0 || value.Equals("ON", StringComparison.OrdinalIgnoreCase)) return true;   // not a COBOL word: an environment variable value
+        if (value.Equals("OFF", StringComparison.OrdinalIgnoreCase)) return false;   // not a COBOL word: an environment variable value
+        throw new CobolImplementorFatalException(
+            $"{DebugSwitchVariable}='{value}' is neither ON nor OFF (the object-time debug switch, §1985:XV.1.3.4); "
+            + "unset it to leave the switch on");
+    }
 
     /// <summary>The names of the members that are HOST CONFIGURATION rather than run-unit state: set by the host
     /// (or a test) that embeds the runtime, not by any COBOL statement, and carried from the ambient run unit into
@@ -137,7 +166,7 @@ public sealed class RunUnit
     /// run unit, created on first reference (the emitted <c>__Instance</c> property reads it). Creation runs the
     /// generated constructor — the factory's VALUE initialization and its file registrations (§2023:9.1.4) — once per
     /// run unit.
-    /// <para>⛔ THE ONE RESOURCE AN INVOKE CHECKS (ISO §2023:14.9.23.4 GR7 b): "If the method is not found or the resources
+    /// <para>⛔ THE ONE RESOURCE AN INVOKE CHECKS (ISO §2023:14.9.23.4 GR7b): "If the method is not found or the resources
     /// necessary to execute the method are not available, the EC-OO-METHOD exception condition is set to exist". The
     /// implementor defines which resources are checked (Annex A.1 item 102; docs/CONFORMANCE.md DOC-A.1-102), and this is
     /// it: the class's type initialization, which the first reference to its factory object triggers, completes. A class
@@ -194,9 +223,9 @@ public sealed class RunUnit
 
     /// <summary>Normal and abnormal run-unit termination's runtime epilogue — ONE method for every boundary
     /// (<see cref="ProgramTable.RunMain"/>'s, <see cref="Run"/>'s and a host activation's, <see cref="EndForHost"/>),
-    /// idempotent so a host that nests them runs it harmlessly twice. ISO §2023:14.6.11 2): "An implicit CLOSE statement without any phrases is executed for each file
+    /// idempotent so a host that nests them runs it harmlessly twice. ISO §2023:14.6.11 GR2: "An implicit CLOSE statement without any phrases is executed for each file
     /// that is in the open mode" (also after an abnormal termination, §2023:14.6.12). Then every adopted static storage
-    /// returns to its initial state, which RELEASES what it held — §2023:14.6.11 3) "Any storage obtained with an ALLOCATE
+    /// returns to its initial state, which RELEASES what it held — §2023:14.6.11 GR3 "Any storage obtained with an ALLOCATE
     /// statement and not yet released by a FREE statement is released", 4) "All instance objects are destroyed" and
     /// 6) "Any resources occupied by dynamic-capacity tables or dynamic-length elementary items are freed": a static
     /// POINTER, OBJECT REFERENCE or dynamic item is managed memory that stays reachable exactly as long as the
@@ -231,7 +260,7 @@ public sealed class RunUnit
             }
             finally
             {
-                // ISO §2023:14.6.11 item 7: each active message is answered EC-MCS-NORMAL-TERMINATION, and §2023:14.6.12 has an abnormal ending perform the same
+                // ISO §2023:14.6.11 GR7: each active message is answered EC-MCS-NORMAL-TERMINATION, and §2023:14.6.12 has an abnormal ending perform the same
                 // operations after the rollback; the peer then closes its links and listeners and deletes its socket files (design 5.6). Last, and in its
                 // own finally, so no failed close above can skip it.
                 Messaging.End(EndedAbnormally);
@@ -299,7 +328,7 @@ public sealed class RunUnit
         lock (_openRunUnits) _ = owes ? _openRunUnits.Add(this) : _openRunUnits.Remove(this);
     }
 
-    /// <summary>End every run unit the process leaves running, as a NORMAL termination (§2023:14.6.11 2): "These implicit
+    /// <summary>End every run unit the process leaves running, as a NORMAL termination (§2023:14.6.11 GR2): "These implicit
     /// close statements shall be executed for all open files in the run unit"; the first of them commits, §2023:9.1.18.5:
     /// "When a run unit terminates normally, all file changes are permanently committed"). A failure of one run unit's
     /// close is reported on standard error and does not stop the others, because a process exit has no caller to hand it to.</summary>
@@ -357,9 +386,9 @@ public sealed class RunUnit
 
     /// <summary>Begin a NEW run unit and make it the ambient one — the emitted run-unit driver's first statement
     /// (<c>ProgramRegistry.Reset()</c>). Every member of the new run unit is fresh (program table, EXTERNAL store,
-    /// MODULE-NAME stack, files, switches (§2023:12.3.7.4 4) — the implementor-defined scope is the run unit), locale
-    /// (§2023:14.6.11 5), FUNCTION RANDOM sequence
-    /// (§2023:15.75.3 r4), report flow, exception status, factory objects (§2023:9.3.14.2) and the termination status),
+    /// MODULE-NAME stack, files, switches (§2023:12.3.7.4 GR4 — the implementor-defined scope is the run unit), locale
+    /// (§2023:14.6.11 GR5), FUNCTION RANDOM sequence
+    /// (§2023:15.75.3 AR4), report flow, exception status, factory objects (§2023:9.3.14.2) and the termination status),
     /// because it is a new object — only the <see cref="HostConfiguration"/> carries over. The run unit it
     /// replaces is not touched: its own termination (<see cref="ProgramTable.RunMain"/>'s finally, or
     /// <see cref="Run"/>'s) closed its files, and dropping the last reference to it releases everything it owned
@@ -380,7 +409,7 @@ public sealed class RunUnit
         if (prior is not null)
         {
             ru.Clock = prior.Clock;
-            ru.DebugMode = prior.DebugMode;
+            ru._debugMode = prior._debugMode;
             ru.MessagingSettings = prior.MessagingSettings;
         }
         // design 5.5: a run unit that serves a name is reachable from its beginning. The ambient replacement of EndForHost serves nothing: no program runs

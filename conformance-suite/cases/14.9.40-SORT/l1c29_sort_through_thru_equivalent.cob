@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c29_sort_through_thru_equivalent
-      *> rules: [SR-14.9.40.3-7]
+      *> rules: [SR-14.9.40.3-7, 1985-SR-XI.4.4.3-5]
       *> accept: [85]
       *> source-format: fixed
       *> portable: unverified
@@ -8,7 +8,7 @@
       *> ISO §2023:14.9.40.3 SR7 — THROUGH and THRU name the same SORT procedure range
       *> Rule (§2023:14.9.40.3 SR7): "The words THROUGH and THRU are equivalent."
       *> cite.py --check 14.9.40.3 "The words THROUGH and THRU are equivalent"
-      *>   -> OK  §2023:14.9.40.3 7)  (Syntax rules)
+      *>   -> OK  §2023:14.9.40.3 SR7  (Syntax rules)
       *> Format 1 (§2023:14.9.40.2) prints { THROUGH | THRU } in BOTH the INPUT
       *> PROCEDURE and the OUTPUT PROCEDURE phrase. Two SORTs over the same
       *> three-paragraph ranges: SORT 1 writes INPUT ... THROUGH and OUTPUT

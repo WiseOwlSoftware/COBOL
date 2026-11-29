@@ -3,7 +3,7 @@
 using CellGroupShape = WiseOwl.Cobol.Runtime.CellGroupShape;
 using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// The ONE typed-lvalue model (DESIGN §3.3 / §14.1): a resolved reference to a storage location, built once
@@ -11,9 +11,10 @@ namespace WiseOwl.Cobol.Binding.Model;
 /// INSPECT/STRING/UNSTRING, file READ INTO / WRITE FROM, and CALL-by-reference all go through this contract. A
 /// <c>Place</c> is a BACKEND-NEUTRAL structural value (the G4 invariant): it carries an <see cref="AccessPath"/>,
 /// resolved <see cref="DataItem"/>s, and (until PHASE 15's D10) transitional index/offset strings — never C# render
-/// text. The C# read/write text is produced by <c>CodeGen.PlaceRenderer</c> (P7 Step 11); the binder never renders.
+/// text. The C# read/write text is produced by <c>CodeGen.Roslyn.PlaceRenderer</c> (P7 Step 11); the binder never renders.
 /// </summary>
-public abstract record Place
+[OperandModel]
+public closed record Place
 {
     /// <summary>The analyzed PICTURE of the location (<see langword="null"/> for a group item).</summary>
     public abstract PicInfo? Pic { get; }
@@ -50,6 +51,22 @@ public abstract record Place
     /// <c>PlaceDenotedItemDriftTests</c> holds the roster, so a new <c>Place</c> kind is a failing test rather
     /// than a silent inherit.</para></summary>
     public virtual DataItem? DenotedItem => DenotesAs ?? Item;
+
+    /// <summary>⛔ <b>THE DATA ITEM THE REFERENCE'S NAME DENOTES, UNDER EVERY DECORATION</b> (kb/Work PB5801 review R1-1) —
+    /// the data-name the program wrote, whatever reference modification, subscripting, qualification or operand view
+    /// decorates it: the level-66 alias when the resolver recorded one (<see cref="DenotesAs"/>, at any layer), else the
+    /// item underneath the decorations. Never null.
+    /// <para>It is a THIRD question beside <see cref="Item"/> (attributes and storage) and <see cref="DenotedItem"/> (the
+    /// whole declared data item the reference is, null for a reference-modified slice, which is a unique data item of its
+    /// own, §2023:8.4.3.3.4 GR5). A rule worded over what a statement REFERENCES by name asks this one:
+    /// §1985:XIII.3.20.3 SR5's "USE statements must not reference" a control data item or a group containing one —
+    /// <c>DISPLAY WS-KEY (1:1)</c> references WS-KEY, and <c>DISPLAY RX</c> of the alias RX references RX, not the item it
+    /// renames; INITIALIZE's "shall not contain a RENAMES clause" (§2023:14.9.20.3 SR5) asked of a reference-modified alias;
+    /// USE FOR DEBUGGING's "explicitly references" (X3.23-1985). Asked of <see cref="DenotedItem"/>, a reference-modified
+    /// operand escaped; asked of <see cref="Item"/>, an alias was read as the item it renames.
+    /// <c>PlaceNamedItemDriftTests</c> refuses a second hand-written answer (a decorator unwrap or a read of
+    /// <see cref="DenotesAs"/> outside this type).</para></summary>
+    public DataItem NamedItem => DenotesAs ?? (this is PlaceDecorator d ? d.Inner.NamedItem : Item);
 
     /// <summary>⛔ <b>THE DATA ITEM WHOSE DESCRIPTION THIS REFERENCE HAS</b> — <see cref="Item"/> when the reference is to a
     /// whole declared data item, <see langword="null"/> when it denotes a data item no data description entry declares
@@ -185,9 +202,9 @@ public abstract record Place
 /// <see cref="CapacityRegisterPlace"/>) derive from <see cref="Place"/> directly. <see cref="RenamesPlace"/> stays
 /// direct too — it composes N spanned leaves (no single inner) and its Pic/Item are the level-66 ALIAS's own, never a
 /// forward (the DESIGN §2.2 item-1 derive list was over-inclusive on that member). The backend
-/// <c>CodeGen.PlaceRenderer</c> renders each decorator's transformed access (a plain decorator renders as its inner).
+/// <c>CodeGen.Roslyn.PlaceRenderer</c> renders each decorator's transformed access (a plain decorator renders as its inner).
 /// </summary>
-public abstract record PlaceDecorator(Place Inner) : Place
+public closed record PlaceDecorator(Place Inner) : Place
 {
     /// <inheritdoc/>
     public override PicInfo? Pic => Inner.Pic;
@@ -212,7 +229,7 @@ public abstract record PlaceDecorator(Place Inner) : Place
 /// A direct member-access place: a static field or a (possibly nested, possibly subscripted) member of a
 /// <c>record struct</c> — e.g. <c>WS_N</c>, <c>WS_REC.WS_NAME</c>, <c>CobolTable.At(TBL.ROWS, i).VAL</c>. The access
 /// <paramref name="Path"/> is a structural <see cref="AccessPath"/> (a field chain + fixed-table accessors + the D10
-/// transitional subscript strings), rendered by <c>CodeGen.PlaceRenderer</c>. A fixed-table member is a plain lvalue,
+/// transitional subscript strings), rendered by <c>CodeGen.Roslyn.PlaceRenderer</c>. A fixed-table member is a plain lvalue,
 /// so its read and write render the same path (a subscripted OCCURS DYNAMIC element is the sibling
 /// <see cref="DynTablePlace"/>, whose accessor is direction-specific).
 /// </summary>
@@ -231,7 +248,7 @@ public sealed record MemberPlace(AccessPath Path, DataItem MemberItem) : Place
 /// <c>RefSending(occ)</c> on a read (an out-of-range occurrence is benign scratch) and <c>RefReceiving(occ)</c> on a
 /// write (an occurrence past the current capacity GROWS the table). The <see cref="Path"/>'s trailing
 /// <see cref="DynTableSegment"/> renders that polarity at emit time (SENDING for a read, RECEIVING for a write) — one
-/// structural path replaces the former two precomputed strings. Rendered by <c>CodeGen.PlaceRenderer</c>. (Kept a
+/// structural path replaces the former two precomputed strings. Rendered by <c>CodeGen.Roslyn.PlaceRenderer</c>. (Kept a
 /// distinct subtype rather than folded into <see cref="MemberPlace"/> to bound the Step 11 blast radius —
 /// <c>UsageCollectionPass</c>/<c>MoveEmitter</c> discriminate it by type.)
 /// </summary>
@@ -268,7 +285,7 @@ public sealed record DynTablePlace(AccessPath Path, DataItem ElementItem) : Plac
 /// whole-group numeric leaf. <paramref name="Backing"/> is the structural path to the class's stored backing field;
 /// <paramref name="Offset"/> is the 0-based window offset — a typed position (a constant, or the
 /// <see cref="PositionOffset"/> <c>classOffset + Σ (idx − 1) × stride</c> for a view inside an OCCURS, ISO §2023:13.18.44).
-/// Rendered by <c>CodeGen.PlaceRenderer</c>.
+/// Rendered by <c>CodeGen.Roslyn.PlaceRenderer</c>.
 /// </summary>
 public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Width, DataItem ViewItem) : Place
 {
@@ -430,7 +447,8 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
 /// carrier IS its bytes. Every coding keeps the window's byte geometry (<see cref="RedefViewPlace.Offset"/>
 /// and <see cref="RedefViewPlace.Width"/>, in bytes); a coding that also re-expresses the geometry in a finer
 /// unit carries it itself, as <see cref="BitWindow"/> does.</summary>
-public abstract record WindowCoding;
+[OperandModel]
+public closed record WindowCoding;
 
 /// <summary>A <see cref="RedefViewPlace"/>'s BIT window: the 0-based ABSOLUTE bit offset within the class's one
 /// byte backing (a typed position) and the member's boolean-position count
@@ -450,7 +468,7 @@ public sealed record BitWindow(Position Offset, int Bits) : WindowCoding
 /// <summary>A <see cref="RedefViewPlace"/>'s NATIONAL window (kb/Work PB231 — RESIDUE-11): the member occupies
 /// <see cref="RedefViewPlace.Width"/> bytes of the backing, two per national character position (ISO
 /// §2023:13.18.60.4 GR8 leaves the size to the implementor; D-N1 pins two), holding the UTF-16BE serialization
-/// <c>CobolBits.NatBytes</c> already defines for every other national storage channel. <paramref name="Positions"/>
+/// <c>NationalImage.Bytes</c> already defines for every other national storage channel. <paramref name="Positions"/>
 /// is the character-position count the member's VALUE carrier holds — <c>Width / 2</c>, carried explicitly so the
 /// renderer never re-derives it.</summary>
 public sealed record NationalWindow(int Positions) : WindowCoding
@@ -475,7 +493,7 @@ public sealed record NationalWindow(int Positions) : WindowCoding
         item is { IsElementary: true, Pic.Usage: Usage.National } ? item.ElementaryImageWidth : null;
 
     /// <summary>⛔ THE POSITION COUNT OF A MEMBER'S OWN WINDOW (kb/Work PB1653) — <see cref="PositionsOf"/> for an
-    /// elementary national item, and for a NATIONAL GROUP its as-if <c>PICTURE N(m)</c> length: §2023:13.18.29.4 GR2 b)
+    /// elementary national item, and for a NATIONAL GROUP its as-if <c>PICTURE N(m)</c> length: §2023:13.18.29.4 GR2b
     /// "a national group is treated as though it were an elementary data item of usage national and class and
     /// category national described with PICTURE N(m), where m is the length of the group". The window of a national
     /// group (<see cref="RedefViewPlace.For"/>) is therefore a NATIONAL window exactly as a bit group's is a bit
@@ -491,7 +509,7 @@ public sealed record NationalWindow(int Positions) : WindowCoding
 /// <see cref="RedefViewPlace.Backing"/>. ⛔ ONE BASE, so every consumer that rewrites the cell path of a place (the
 /// statement-local hoist, <c>PlaceIdentification.FreezeView</c>) rewrites EVERY cell-carrying coding with one expression
 /// — a coding added later cannot be forgotten there (kb/Work PB1026 added two).</summary>
-public abstract record CellWindowCoding(AccessPath Cell) : WindowCoding;
+public closed record CellWindowCoding(AccessPath Cell) : WindowCoding;
 
 /// <summary>A <see cref="RedefViewPlace"/>'s MANAGED-SLOT window (kb/Work PB231 — the pointer third): the member
 /// is of a pointer class, whose value is a managed reference and therefore has no byte image at all. Its bytes in
@@ -551,7 +569,7 @@ public sealed record SlotWindow(AccessPath Cell) : CellWindowCoding(Cell)
     /// DOC-A.1-216, DOC-A.1-212): the three pointer categories and the message tag do — <c>PointerImage</c> and
     /// <c>MessageTagImage</c> define the image, NULL as eight zero positions, and both DECODE it back to the reference — and
     /// the object reference, the one other slot-carried category, has no image and keeps its reserved placeholder (no file
-    /// record holds one: §2023:13.18.57.3 SR8). The cell seed (<c>GroupImageCodec.SlotSeedOf</c>), the group image
+    /// record holds one: §2023:13.18.57.3 SR8). The cell seed (<c>ImageInitializer.SlotSeedOf</c>), the group image
     /// (<c>SlotImageOf</c>), the file record codec's decode (<c>GroupImageCodec.SlotFromImage</c>) and the ALLOCATE seed
     /// (<see cref="TokenImageOffsetsOf"/>) all ask it.</summary>
     public static bool CarriesTokenImage(DataItem item) =>
@@ -572,8 +590,8 @@ public sealed record SlotWindow(AccessPath Cell) : CellWindowCoding(Cell)
             for (DataItem? n = member; n is not null && ReferenceEquals(n.Class, member.Class); n = n.Parent)
                 if (n.Occurs is { } count)
                 {
-                    int stride = n.ByteWidth;
-                    at = at.SelectMany(b => Enumerable.Range(0, count).Select(i => b + i * stride));
+                    var table = n;
+                    at = at.SelectMany(b => Enumerable.Range(0, count).Select(i => RecordLayout.OccurrenceAt(b, i, table.ByteWidth)));
                 }
             foreach (int offset in at) yield return offset;
         }
@@ -601,14 +619,14 @@ public sealed record DynSlotWindow(AccessPath Cell, Position Ordinal) : CellWind
 
 /// <summary>⛔ THE ONE MODEL OF A CELL-BACKED AREA'S VARIABLE-LENGTH COMPONENTS (kb/Work PB1026, PB1042). A component
 /// is a dynamic-length elementary item (<see cref="DynSlotWindow.CarriedBySlot"/>) or a dynamic-capacity table: ISO
-/// §2023:8.5.1.9.1 3) lets the table be "defined in any place, other than the file section, in which a fixed-capacity table
+/// §2023:8.5.1.9.1 SR3 lets the table be "defined in any place, other than the file section, in which a fixed-capacity table
 /// may be defined", so an EXTERNAL or ADDRESS-OF-taken record may hold one. Each rides its own managed slot of the
 /// cell (<c>StorageCell.DynAt</c> / <c>DynTableAt</c>), numbered in storage order with one slot per OCCURRENCE of
 /// every enclosing fixed table, and a table's elements are element cells that are a SCOPE of their own: the element's
 /// members are windows over its element cell, numbered from zero within it, so a table or a dynamic-length item inside
 /// a table element is this same model one level down. The ordinal walk (<c>DataBinder.ForceStringCanonical</c>), the
 /// reference geometry (<c>ReferenceResolver</c>), the group composer (<see cref="VarGroupWindow"/>) and the cell seeder
-/// (<c>GroupImageCodec.CellDynSeeds</c>) all read THIS enumeration, so they cannot disagree about where a component
+/// (<c>ImageInitializer.CellDynSeeds</c>) all read THIS enumeration, so they cannot disagree about where a component
 /// is.</summary>
 public static class CellComponents
 {
@@ -621,7 +639,7 @@ public static class CellComponents
     /// occurrence count.</summary>
     public static int PerOccurrence(DataItem item) =>
         IsComponent(item) ? 1
-        : item.Children.Where(c => c.RedefinesTargetName is null).Sum(c => PerOccurrence(c) * (c.Occurs ?? 1));
+        : RecordLayout.ItemSize(RecordLayout.OverStorageChildren(item, c => PerOccurrence(c)));
 
     /// <summary>The components of ONE occurrence of <paramref name="group"/>, in ordinal (storage) order with every
     /// fixed table's occurrences expanded, each with its position in the group's window and the occurrence numbers of
@@ -676,9 +694,9 @@ public static class CellComponents
                                                                                int shift, Subscripts fixedSubs)
     {
         foreach (var c in node.Children.Where(c => c.RedefinesTargetName is null))
-            for (int o = 0; o < (c.Occurs ?? 1); o++)
+            for (int o = 0; o < RecordLayout.Occurrences(c); o++)
             {
-                int s = shift + o * c.ByteWidth;
+                int s = RecordLayout.OccurrenceAt(shift, o, c.ByteWidth);
                 var f = c.Occurs is null ? fixedSubs : fixedSubs.With(o + 1);
                 if (IsComponent(c)) yield return (c, placed(c) + s, f);
                 else foreach (var x in Walk(c, placed, s, f)) yield return x;
@@ -745,8 +763,8 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
         OdoModel.TableUnder(group) is not { } table ? default
         : CellComponents.PerOccurrence(table) is var comps && comps == 0
             ? OdoModel.FixedImageTail(OdoModel.ImageHolder(group, table), table)
-        : new OdoTail(table.ByteWidth - CellComponents.Of(table).Where(p => p.Item.IsDynamicTable).Sum(p => p.Item.ByteWidth),
-                      table.Occurs ?? 1, comps);
+        : new OdoTail(table.ByteWidth - RecordLayout.ItemSize(CellComponents.Of(table).Where(p => p.Item.IsDynamicTable).Aggregate(0L, (sum, p) => RecordLayout.Plus(sum, p.Item.ByteWidth))),
+                      RecordLayout.Occurrences(table), comps);
 
     /// <summary>The window shape of one ELEMENT of the dynamic-capacity table <paramref name="table"/> when that
     /// element is itself a variable-length group (a runtime-length item or a nested table inside it), else null: the
@@ -772,7 +790,7 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
 /// Reading concatenates the leaves' character images (each leaf field invariantly holds exactly its image
 /// width); writing stores the value at the span's width and distributes the slices back into the leaves left to
 /// right — so a write through the alias is visible through every renamed item and vice versa (no second storage,
-/// SR/GR — RENAMES adds no data item). Rendered by <c>CodeGen.PlaceRenderer</c>.
+/// SR/GR — RENAMES adds no data item). Rendered by <c>CodeGen.Roslyn.PlaceRenderer</c>.
 /// </summary>
 public sealed record RenamesPlace(IReadOnlyList<Place> Leaves, DataItem AliasItem, IReadOnlyList<int> Widths) : Place
 {
@@ -787,13 +805,13 @@ public sealed record RenamesPlace(IReadOnlyList<Place> Leaves, DataItem AliasIte
 /// The <see cref="Place"/> of a GROUP operand whose subtree contains an occurs-depending table (ISO/IEC 1989:2023
 /// §2023:13.18.38 Format 2). It decorates the plain member place — read/write render as the struct lvalue unchanged (the
 /// inherited inner access), so every consumer that does not know about ODO behaves exactly as before — and the GR8
-/// operand seams (rendered by <c>CodeGen.PlaceRenderer</c> over this record's structure) consult the decoration:
+/// operand seams (rendered by <c>CodeGen.Roslyn.PlaceRenderer</c> over this record's structure) consult the decoration:
 /// <list type="bullet">
 ///   <item><b>Sending</b> (the sending side of BOTH GR8 quadrants): "only that part of the table area that is
 ///     specified by the value of [data-name-1] at the start of the operation will be used" — the group image
 ///     truncated to the current extent. SR22 (the subject may be followed within its record only by entries
 ///     subordinate to it) guarantees the table is the TRAILING storage, so the current extent is a character PREFIX
-///     of the maximum image; a zero count with no preceding fixed part is the zero-length item of §2023:8.5.4 item 1.</item>
+///     of the maximum image; a zero count with no preceding fixed part is the zero-length item of §2023:8.5.4 GR1.</item>
 ///   <item><b>Receiving, data-name-1 outside the group</b> (GR8a): the same current extent — character positions
 ///     past it are NOT modified; the stored prefix is spliced over the live image.</item>
 ///   <item><b>Receiving, data-name-1 inside the group</b> (GR8b): "the maximum length of the group will be used"
@@ -867,7 +885,8 @@ public sealed record TableAllPlace(Place Element, LocalVector Indices, IReadOnly
 /// <summary>The RANGE of one ALL subscript level of a <see cref="TableAllPlace"/> (ISO §2023:15.3) — structural, so the
 /// backend renders it: a fixed OCCURS count, an OCCURS DEPENDING table's current count, or a dynamic-capacity table's
 /// current capacity.</summary>
-public abstract record AllCount
+[OperandModel]
+public closed record AllCount
 {
     /// <summary>The places the count READS to give its range: the OCCURS DEPENDING ON item, the capacity register — none for a fixed count. A
     /// statement that holds a count holds these for its meaning, never because the program wrote them (X3.23-1985 USE FOR DEBUGGING
@@ -915,7 +934,7 @@ public abstract record AllCount
 /// A NUMERIC-DISPLAY item viewed as its CHARACTER IMAGE for reference modification (ISO §2023:8.4.3.3.4 GR6 — the unique
 /// result is an elementary alphanumeric item over the operand's standard data format): reading formats the stored
 /// value's display image; writing decodes the spliced image back into the typed field (sign-aware both ways via
-/// the FormatDisplay/StoreDisplay pair). Rendered by <c>CodeGen.PlaceRenderer</c>.
+/// the FormatDisplay/StoreDisplay pair). Rendered by <c>CodeGen.Roslyn.PlaceRenderer</c>.
 /// </summary>
 public sealed record NumericImagePlace(Place Inner) : PlaceDecorator(Inner);
 
@@ -923,13 +942,13 @@ public sealed record NumericImagePlace(Place Inner) : PlaceDecorator(Inner);
 /// A NATIONAL elementary cell viewed as the STORAGE BYTES its character positions occupy — UTF-16BE pairs, two per
 /// position (D-N1) — for a level-66 RENAMES THROUGH alias, which ISO §2023:13.18.45.4 GR2 makes "an alphanumeric group
 /// item" over the record's storage (kb/Work PB1665, PB2466). Reading serializes the cell's characters
-/// (<c>CobolBits.NatBytes</c>); writing decodes the byte image back into the cell's positions
-/// (<c>CobolBits.NatReadWindow</c>, the one inverse). The alias composes its spanned leaves through this view, and a
+/// (<c>NationalImage.Bytes</c>); writing decodes the byte image back into the cell's positions
+/// (<c>NationalImage.ReadWindow</c>, the one inverse). The alias composes its spanned leaves through this view, and a
 /// part that covers only some of a national cell's bytes is a <see cref="RefModPlace"/> over it in BYTES — which is
 /// how a window boundary, or an interior byte, on the odd byte of a national character is addressed: the bytes the
 /// alias renames, never a fraction of a character position. The national twin of <see cref="NumericImagePlace"/>'s
 /// role in the alias (both turn a leaf's value carrier into the bytes it occupies). Rendered by
-/// <c>CodeGen.PlaceRenderer</c>.
+/// <c>CodeGen.Roslyn.PlaceRenderer</c>.
 /// </summary>
 public sealed record NationalBytesPlace(Place Inner) : PlaceDecorator(Inner);
 
@@ -937,13 +956,13 @@ public sealed record NationalBytesPlace(Place Inner) : PlaceDecorator(Inner);
 /// A GROUP item viewed as its CHARACTER IMAGE for reference modification (ISO §2023:8.4.3.3.3 SR1 — "an alphanumeric
 /// group item" / "a group item that is neither a strongly-typed group nor a variable-length group"; §2023:8.4.3.3.4 GR6 —
 /// the unique data item is an elementary alphanumeric item over the group's positions): reading is the generated
-/// <c>AsImage()</c> (an occurs-depending group with data-name-1 outside sends its CURRENT-count part, §2023:13.18.38 GR8);
+/// <c>AsImage()</c> (an occurs-depending group with data-name-1 outside sends its CURRENT-count part, §2023:13.18.38.4 GR8);
 /// writing distributes the spliced image back through the ONE group-image store (<c>PlaceRenderer.WriteGroupImage</c>
 /// — <c>FromImage</c>, or the GR8a current-extent splice). A variable-length group or a group with a pointer/object-class leaf has no image (every NUMERIC leaf kind joined the image across kb/Work PB164 + R40)
 /// (<see cref="DataItem.IsImageCapable"/>) and stays the loud Tier-C island. The <see cref="NumericImagePlace"/>
 /// shape for groups — kb/Work PB70: before it, the resolver's category gate returned null for every group, which
 /// was a run-time NotImplemented for a sending ref-mod and a SILENT no-op for a receiving one. Rendered by
-/// <c>CodeGen.PlaceRenderer</c>.
+/// <c>CodeGen.Roslyn.PlaceRenderer</c>.
 /// </summary>
 public sealed record GroupImagePlace(Place Inner) : PlaceDecorator(Inner);
 
@@ -973,8 +992,8 @@ public sealed record GroupImagePlace(Place Inner) : PlaceDecorator(Inner);
 /// national case are now one shape read twice: the as-if elementary item's own alphabet gets its own place over
 /// the generated carrier face (<c>AsBits()</c> / <c>AsNat()</c>), and <see cref="GroupImagePlace"/> keeps the
 /// bytes.</para>
-/// <para>Rendered by <c>CodeGen.PlaceRenderer</c> through the generated <c>AsBits()</c> / <c>FromBits(string)</c>
-/// pair, which <c>GroupImageCodec.EmitBitMethods</c> already emits for every bit group — no new runtime code.
+/// <para>Rendered by <c>CodeGen.Roslyn.PlaceRenderer</c> through the generated <c>AsBits()</c> / <c>FromBits(string)</c>
+/// pair, which <c>BitImageCodec.EmitBitMethods</c> already emits for every bit group — no new runtime code.
 /// Because <see cref="RefModPlace"/> sits OVER this place, its start/length then index the boolean string
 /// directly and GR5a is satisfied structurally.</para>
 /// </summary>
@@ -996,7 +1015,7 @@ public sealed record BitImagePlace(Place Inner) : PlaceDecorator(Inner);
 /// two-alphabet split <see cref="BitImagePlace"/> carries — <c>AsImage()</c> speaks bytes, <c>AsNat()</c> speaks
 /// national positions — so a consumer reaching for the image reader on a national group compares UTF-16BE bytes
 /// against national literals.</para>
-/// <para>Rendered by <c>CodeGen.PlaceRenderer</c> through the generated <c>AsNat()</c> / <c>FromNat(string)</c>
+/// <para>Rendered by <c>CodeGen.Roslyn.PlaceRenderer</c> through the generated <c>AsNat()</c> / <c>FromNat(string)</c>
 /// pair (<c>GroupImageCodec.EmitNatMethods</c>, emitted for every national group). Because
 /// <see cref="RefModPlace"/> sits OVER this place, its start/length index the national string directly and
 /// GR5a is satisfied structurally.</para>
@@ -1004,7 +1023,7 @@ public sealed record BitImagePlace(Place Inner) : PlaceDecorator(Inner);
 public sealed record NatImagePlace(Place Inner) : PlaceDecorator(Inner);
 
 /// <summary>
-/// The CAPACITY register of an OCCURS DYNAMIC table (ISO/IEC 1989:2023 §2023:13.18.38 GR15 / §2023:8.5.1.9.1; data-model D9):
+/// The CAPACITY register of an OCCURS DYNAMIC table (ISO/IEC 1989:2023 §2023:13.18.38.4 GR15 / §2023:8.5.1.9.1; data-model D9):
 /// a VIEW over the table's current capacity, NOT its own storage. Reading renders <c>{table-path}.Capacity</c> — the
 /// runtime <see cref="WiseOwl.Cobol.Runtime.CobolDynTable{T}.Capacity"/> (a native <c>long</c>, an unsigned integer per
 /// SR31), so <see cref="RegisterItem"/> carries a native-binary <see cref="PicInfo"/> (scale 0) and the numeric
@@ -1067,7 +1086,7 @@ public sealed record ReportSumCounterPlace(
 /// confirming that a program assigning page numbers is the intended use.</para>
 /// <para>A VIEW over the RWCS engine's counter, never program storage — the <see cref="CapacityRegisterPlace"/>
 /// and <see cref="ReportSumCounterPlace"/> pattern: reading renders <c>__RPT_{n}.PageCounter</c> and writing
-/// <c>__RPT_{n}.SetPageCounter(…)</c>, produced by <c>CodeGen.PlaceRenderer</c> so no C# text lives here.
+/// <c>__RPT_{n}.SetPageCounter(…)</c>, produced by <c>CodeGen.Roslyn.PlaceRenderer</c> so no C# text lives here.
 /// <paramref name="RegisterItem"/> carries GR1's profile (<see cref="PicInfo.ReportCounterItem"/> — unsigned,
 /// scale 0), which is what makes an out-of-range or negative sender behave as it would for any other unsigned
 /// integer receiver.</para>
@@ -1086,7 +1105,7 @@ public sealed record ReportPageCounterPlace(int ReportIndex, DataItem RegisterIt
 
 /// <summary>The member of the X3.23-1985 <c>DEBUG-ITEM</c> register a <see cref="DebugRegisterPlace"/> refers to
 /// (the whole group, or one elementary member). A STRUCTURAL selector — the backend
-/// (<c>CodeGen.PlaceRenderer</c>) maps it to the C# read expression, so no C# text lives in the bound tree
+/// (<c>CodeGen.Roslyn.PlaceRenderer</c>) maps it to the C# read expression, so no C# text lives in the bound tree
 /// (the G4 backend-neutrality invariant; the <see cref="CapacityRegisterPlace"/> precedent).</summary>
 public enum DebugRegisterMember { Item, Line, Name, Sub1, Sub2, Sub3, Contents }
 
@@ -1096,7 +1115,7 @@ public enum DebugRegisterMember { Item, Line, Name, Sub1, Sub2, Sub3, Contents }
 /// (VCR Table 7 row 7.17). It is IMPLICITLY described (no DATA DIVISION entry) and referenced only inside debugging
 /// declaratives, so it is a VIEW, never its own storage: reading is the read-only program-instance
 /// <c>__dbgItem</c> member selected by <paramref name="Member"/> (<see cref="WiseOwl.Cobol.Runtime.DebugItem"/>), which
-/// the injected debug trigger populates — the C# text is produced by <c>CodeGen.PlaceRenderer</c>, NOT stored here
+/// the injected debug trigger populates — the C# text is produced by <c>CodeGen.Roslyn.PlaceRenderer</c>, NOT stored here
 /// (backend-neutral, like <see cref="CapacityRegisterPlace"/>). A COBOL program never assigns to a DEBUG-* register
 /// (the runtime sets it), so <c>PlaceRenderer.Write</c> of this place is an internal-error backstop.
 /// <see cref="RegisterItem"/> carries the member's <see cref="PicInfo"/> (its fixed width) so
@@ -1127,7 +1146,7 @@ public sealed record DebugRegisterPlace(DataItem RegisterItem, DebugRegisterMemb
 /// <see cref="CapacityRegisterPlace"/> and <see cref="DebugRegisterPlace"/> rather than in a verb.</para>
 /// <para>A VIEW, never storage: §2023:8.4.3.6.4 GR2 gives the run unit ONE instance of it, and GR1 makes its value
 /// "the current exception object … set to null" when none is associated — which is the runtime's
-/// <c>ExceptionState.ExceptionObject</c>. The C# text is produced by <c>CodeGen.PlaceRenderer</c>, never stored
+/// <c>ExceptionState.ExceptionObject</c>. The C# text is produced by <c>CodeGen.Roslyn.PlaceRenderer</c>, never stored
 /// here (backend-neutral, the <see cref="CapacityRegisterPlace"/> precedent).</para>
 /// <para>⛔ READ-ONLY BY RULE. §2023:8.4.3.6.3 SR1 — "EXCEPTION-OBJECT shall not be specified as a receiving operand"
 /// — is screened at the ONE receiving chokepoint (<c>ExpressionBinder.ResolveReceiving</c>) and at SET's own
@@ -1163,7 +1182,7 @@ public sealed record ExceptionObjectPlace(DataItem RegisterItem) : Place
 /// <paramref name="Start"/>/<paramref name="Length"/> are typed <see cref="Position"/>s (kb/Work PB2151), the SAME
 /// carrier <see cref="RefModPlace"/> holds, rendered only by the code generator.
 /// </summary>
-/// <param name="Start">The leftmost position (§2023:8.4.3.3.4 item 5b).</param>
+/// <param name="Start">The leftmost position (§2023:8.4.3.3.4 GR5b).</param>
 /// <param name="Length">The length, or <see langword="null"/> for the omitted "to the end" form (§2023:8.4.3.3.4 item
 /// 5c).</param>
 /// <param name="AllowZeroLength">The REF-MOD-ZERO-LENGTH directive (ISO §2023:7.3.23) is ON at this ref-mod's source
@@ -1175,12 +1194,12 @@ public readonly record struct RefModSpec(Position Start, Position? Length, bool 
 /// (<c>CobolString.RefMod</c>); writing splices the new slice back into the inner field (<c>CobolString.SpliceInto</c>),
 /// preserving the inner's width. <paramref name="Length"/> is <see langword="null"/> for the "to the end" form.
 /// <paramref name="Start"/>/<paramref name="Length"/> are typed <see cref="Position"/>s (kb/Work PB2151), rendered by
-/// <c>CodeGen.PlaceRenderer</c> through <c>CodeGen.PositionRenderer</c>.
+/// <c>CodeGen.Roslyn.PlaceRenderer</c> through <c>CodeGen.Roslyn.PositionRenderer</c>.
 /// </summary>
 public sealed record RefModPlace(Place Inner, Position Start, Position? Length) : PlaceDecorator(Inner)
 {
     /// <summary>The REF-MOD-ZERO-LENGTH directive (ISO §2023:7.3.23) is ON at this ref-mod's source line — a zero-length
-    /// result is ALLOWED (no EC-BOUND-REF-MOD raise, §2023:8.4.3.3.4 item 5c). The directive's GR default is OFF, so this
+    /// result is ALLOWED (no EC-BOUND-REF-MOD raise, §2023:8.4.3.3.4 GR5c). The directive's GR default is OFF, so this
     /// is <see langword="false"/> for every ref-mod outside a <c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c> region — an
     /// init-only property (not a positional member) so existing deconstructions/constructions stay untouched.</summary>
     public bool AllowZeroLength { get; init; }
@@ -1204,6 +1223,13 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
     /// data item …" — §2023:14.9.41.3 SR5's RELATIVE KEY identity, SR6's record key, the arithmetic resultant screen —
     /// must answer NO here, and every "is this a whole item" test is one reading of this (kb/Work PB602).</summary>
     public override DataItem? DenotedItem => null;
+
+    /// <summary>The category of THIS view's unique data item — <see cref="CategoryOf"/> over the inner item's
+    /// PICTURE, or ALPHANUMERIC for a ref-modified GROUP (§2023:8.4.3.3.3 SR1 "an alphanumeric group item"; a bit group
+    /// or national group would be boolean / national by SR1's last sentence once GROUP-USAGE is modelled — kb/Work
+    /// PB79). ⛔ THE ONE READER for consumers that hold a <see cref="RefModPlace"/> (kb/Work PB70): six of them
+    /// each re-spelled "Pic is {} ip ? CategoryOf(ip) : Alphanumeric", and one returned null for a group.</summary>
+    public PicCategory Category => Inner.Item.OperandPic is { } ip ? CategoryOf(ip) : PicCategory.Alphanumeric;   // a bit / national group is "treated as elementary" (§2023:8.4.3.3.3 SR1 last sentence; D20)
 
     /// <summary>
     /// The CATEGORY of the unique data item reference modification creates — <b>ISO §2023:8.4.3.3.4 GR6, verbatim</b>:
@@ -1259,13 +1285,6 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
     /// <see cref="PicCategory"/> member, both arms must appear here**, which is why they are named rather than
     /// silently absent.
     /// </remarks>
-    /// <summary>The category of THIS view's unique data item — <see cref="CategoryOf"/> over the inner item's
-    /// PICTURE, or ALPHANUMERIC for a ref-modified GROUP (§2023:8.4.3.3.3 SR1 "an alphanumeric group item"; a bit group
-    /// or national group would be boolean / national by SR1's last sentence once GROUP-USAGE is modelled — kb/Work
-    /// PB79). ⛔ THE ONE READER for consumers that hold a <see cref="RefModPlace"/> (kb/Work PB70): six of them
-    /// each re-spelled "Pic is {} ip ? CategoryOf(ip) : Alphanumeric", and one returned null for a group.</summary>
-    public PicCategory Category => Inner.Item.OperandPic is { } ip ? CategoryOf(ip) : PicCategory.Alphanumeric;   // a bit / national group is "treated as elementary" (§2023:8.4.3.3.3 SR1 last sentence; D20)
-
     public static PicCategory CategoryOf(PicInfo inner) => inner.Category switch
     {
         // GR6 c — numeric and numeric-edited become national under a national usage, alphanumeric otherwise.
@@ -1319,7 +1338,7 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
 
     /// <summary>The storage width, in BITS, of ONE position <see cref="PositionCount"/> counts — the unit a
     /// reference modifier's leftmost position is multiplied by to reach a byte displacement (kb/Work PB1407): 1 for
-    /// a bit position (§2023:8.4.3.3.4 GR5 a), 16 for a national character (D-N1: two bytes, UTF-16BE) and 8 for every
+    /// a bit position (§2023:8.4.3.3.4 GR5a), 16 for a national character (D-N1: two bytes, UTF-16BE) and 8 for every
     /// other character position. It reads the same <see cref="DataItem.OperandPic"/> discriminant
     /// <see cref="PositionCount"/> does, so the two cannot disagree about what a position is.</summary>
     public static int PositionBits(DataItem inner) => inner.OperandPic switch
@@ -1334,11 +1353,11 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
 
     /// <summary>⛔ <b>THE MOST POSITIONS identifier-1 can have</b> — the bound every slice of it lies within, which is
     /// the capacity §2023:14.9.25.4 GR1's intermediate result item needs (<c>SendingValueTemp.OfPlace</c>) and the maximum
-    /// extent §2023:14.8.2.2 rule 1 measures a run-time-length slice by (<c>ActivationDescriptions.OfReferenceModification</c>,
+    /// extent §2023:14.8.2.2 SR1 measures a run-time-length slice by (<c>ActivationDescriptions.OfReferenceModification</c>,
     /// docs/CONFORMANCE.md D-RM1 a)). It is identifier-1's <see cref="PositionCount"/> for every item whose description
     /// fixes a bound: its static count, or for a DYNAMIC LENGTH item its §2023:8.5.1.10.1 maximum size (it "is smallest of": "the
     /// value declared in the LIMIT phrase", …, "the maximum permitted by the implementor"), of which a reference-modified one's
-    /// current length (§2023:8.5.1.10.4) is never more. An ANY LENGTH item's description fixes none: §2023:13.18.2.4 GR1 b) gives it
+    /// current length (§2023:8.5.1.10.4) is never more. An ANY LENGTH item's description fixes none: §2023:13.18.2.4 GR1b gives it
     /// "n repetitions of the picture symbol … where n is the length of the corresponding argument", so its bound is the
     /// largest character string the run time holds, <see cref="WiseOwl.Cobol.Runtime.CobolDynString.MaxLength"/> (the
     /// carrier's own ceiling, the implementor maximum a dynamic-length item without a LIMIT takes). ⛔ Never
@@ -1350,7 +1369,7 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
 
     /// <summary>identifier-1's positions when its length is a COMPILE-TIME quantity — the <c>innerLength</c> a static
     /// reader passes to <see cref="StaticLength"/> — or null for an ANY LENGTH or DYNAMIC LENGTH identifier-1, whose
-    /// length is a run-time value (§2023:13.18.2.4 GR1 b); §2023:8.5.1.10.4); a reader that needs a bound for those asks
+    /// length is a run-time value (§2023:13.18.2.4 GR1b; §2023:8.5.1.10.4); a reader that needs a bound for those asks
     /// <see cref="MaximumInnerPositions"/>. ⛔ A GROUP'S length is static too: reading it through
     /// <see cref="DataItem.OperandPic"/>, which an alphanumeric group lacks, measured <c>G(3:)</c> as a run-time slice
     /// and every slice of a group as zero positions (kb/Work PB2077 review R1-1).</summary>

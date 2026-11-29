@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using static WiseOwl.Cobol.CodeGen.Emit.EmitText;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
-namespace WiseOwl.Cobol.CodeGen;
+namespace WiseOwl.Cobol.Compiler.CodeGen;
 
 /// <summary>
 /// ⛔ THE PUBLISHED RECORD STRUCT (DESIGN-external-repository §4.3, the host-type table's group rows; kb/Work PB2099): the
@@ -38,7 +40,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// <see cref="DataItem.CurrentExtentImageCapable"/>) — as the CALL lane's variable-length carrier (<c>CobolVarGroup</c>, <see cref="EmitVar"/>)
     /// or, when it also holds a pointer or object reference, as the CALL lane's cell AREA holding the references and the
     /// components together (<see cref="EmitArea"/>).
-    /// <para>⛔ <b>THERE IS NO GR13 RESTRICTION LEFT</b> (kb/Work PB3273; ISO §2023:14.2.3 13) obliges the implementor to STATE
+    /// <para>⛔ <b>THERE IS NO GR13 RESTRICTION LEFT</b> (kb/Work PB3273; ISO §2023:14.2.3 GR13) obliges the implementor to STATE
     /// restrictions, not to have one): a group holding BOTH a variable-length component and a pointer or object-reference
     /// member once published no entry, because the COBOL boundary had no crossing form for it (kb/Work PB3139 gave it one:
     /// <c>ActivationCrossing.LeafCarried</c>, <c>StorageCell.CopyArea</c>) and this emitter composed no such area. The record now
@@ -66,11 +68,11 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// components: those of the storage children before it, each times its occurrences — the order
     /// <see cref="CellComponents.Of"/> numbers them in.</summary>
     private static int OrdinalWithin(DataItem group, DataItem member) =>
-        group.Children.TakeWhile(c => !ReferenceEquals(c, member)).Where(c => c.RedefinesTargetName is null)
-            .Sum(c => CellComponents.PerOccurrence(c) * (c.Occurs ?? 1));
+        RecordLayout.ItemSize(group.Children.TakeWhile(c => !ReferenceEquals(c, member)).Where(c => c.RedefinesTargetName is null)
+            .Aggregate(0L, (sum, c) => RecordLayout.Plus(sum, RecordLayout.Times(CellComponents.PerOccurrence(c), c))));
 
     /// <summary>The minimum capacity of a dynamic-capacity table, integer-4 of its FROM phrase ("If integer-4 is absent,
-    /// a value of zero is assumed for it", ISO §2023:13.18.38.4 16)).</summary>
+    /// a value of zero is assumed for it", ISO §2023:13.18.38.4 GR16).</summary>
     private static int MinimumCapacity(DataItem table) => table.OccursSpec?.InitialCap ?? 0;
 
     /// <summary>Whether <paramref name="item"/> is or holds a member whose value rides a managed slot of its area rather
@@ -80,11 +82,11 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
         SlotWindow.CarriedBySlot(item) || DataItem.DescendantsOf(item).Any(SlotWindow.CarriedBySlot);
 
     /// <summary>The DEPENDING ON item of an OCCURS DEPENDING ON member <paramref name="table"/> whose count the record
-    /// <paramref name="root"/> itself holds — data-name-1 inside the record, which §2023:13.18.38.3 20) places before the
+    /// <paramref name="root"/> itself holds — data-name-1 inside the record, which §2023:13.18.38.3 SR20 places before the
     /// table — or null: a fixed table, or one whose data-name-1 is outside the record, whose property then holds the
     /// table's whole area, every occurrence the storage has (§2023:8.5.1.8; the image the boundary carries).</summary>
     private static DataItem? DependingInRecord(DataItem root, DataItem table) =>
-        table.OccursSpec is { DependingName: not null, Depending: { } dep } && RelativeBits(root, dep) >= 0 ? dep : null;
+        table.OccursSpec is { DependingOperand: not null, Depending: { } dep } && RelativeBits(root, dep) >= 0 ? dep : null;
 
     /// <summary>The bit offset of <paramref name="item"/> from the start of its ancestor <paramref name="ancestor"/>
     /// (0 for the ancestor itself), summed along the parent chain over the one placement walk
@@ -123,7 +125,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     /// (<see cref="OrdinalWithin"/>).</summary>
     private sealed record Member(DataItem Item, string Name, HostType Type, string? Record, DataItem? Depending, int Ordinal)
     {
-        public int Occurs => Item.Occurs ?? 0;
+        public int Occurs => RecordLayout.DeclaredOccurrences(Item);
         public int Minimum => Depending is null ? Occurs : Item.OccursSpec!.Min;
         public string Element => Record ?? Type.CsType!;
         public bool IsTable => Occurs > 0 || Item.IsDynamicTable;
@@ -222,8 +224,14 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
             using (w.Block($"internal static bool __TryGet(string __s, StorageCell? __c, int __at, string __name, ref global::System.FormatException? __bad, out {name} __r)"))
             {
                 w.Line($"__r = new {name}();");
-                if (!BitLayout.IsBitItem(group))
-                    w.Line($"__r.__image = __s.Substring(__at / 8, {width});");
+                // The image is kept by every record that publishes AsImage or FromImage, nested ones included (each struct
+                // emits both, and __Land reads it): the positions no member covers (FILLER) keep the content read, whatever the
+                // usage (a USAGE BIT group keeps its FILLER bits, kb/Work PB6270, PB6371). A BIT group is placed in bits
+                // (ISO §2023:8.5.1.6.3), so it may start mid-byte: its image is its own bit window read from the parent's
+                // image and packed from bit zero, ceil(bits / 8) characters whose trailing bits are zero.
+                w.Line(BitLayout.IsBitItem(group)
+                    ? $"__r.__image = {RuntimeApi.BitsPack(RuntimeApi.BitsReadWindow("__s", "__at", $"{BitLayout.WidthBits(group)}"), $"{BitLayout.WidthBits(group)}")};"
+                    : $"__r.__image = __s.Substring(__at / 8, {width});");
                 w.Line("bool __ok = true;");
                 foreach (var m in members) EmitGet(root, group, m, w);
                 w.Line("return __ok;");
@@ -238,7 +246,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
 
     /// <summary>⛔ THE CELL AREA OF A PUBLISHED RECORD HOLDING REFERENCES (DESIGN-external-repository §4.3's last host-type
     /// row; kb/Work PB2087, PB3273): the storage the CALL lane passes a group whose pointers and object references ride
-    /// managed slots, and the one the activated program's formal is laid over (ISO §2023:14.2.3 8): "operates as if the formal
+    /// managed slots, and the one the activated program's formal is laid over (ISO §2023:14.2.3 GR8): "operates as if the formal
     /// parameter occupies the same storage area as the argument"). <c>__Area</c> builds it and <c>__TryGetArea</c> reads it
     /// back, at the published ROOT only.
     /// <para>A record with no variable-length component is the landed image with each reference in its slot
@@ -537,7 +545,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
         using (w.Block(""))
         {
             // A table's array has its occurrences: the DEPENDING ON item's landed value for a count the record holds
-            // (ISO §2023:13.18.38.4 7)), the declared count otherwise.
+            // (ISO §2023:13.18.38.4 GR7), the declared count otherwise.
             string count = m.Depending is { } dep
                 ? $"HostLanding.LandedOccurrences({DependingImage(root, group, dep, "__b", buffer: true)}, {profileOf(dep)}, "
                     + $"{m.Minimum}, {m.Occurs}, __parameter, {path}, {CsLiteral(dep.CobolName!)})"
@@ -608,7 +616,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
             return;
         }
         // The table's current occurrences are the DEPENDING ON item's content, decoded by the validity rule and within
-        // the table's bounds (ISO §2023:13.18.38.4 7)); the occurrences past them are undefined there and are not decoded.
+        // the table's bounds (ISO §2023:13.18.38.4 GR7); the occurrences past them are undefined there and are not decoded.
         w.Line($"{{ if (HostLanding.TryOccurrences({DependingImage(root, group, dep, "__s", buffer: false)}, {profileOf(dep)}, "
             + $"{m.Minimum}, {m.Occurs}, {name}, {CsLiteral(dep.CobolName!)}, ref __bad, out int __n)) "
             + $"{{ __r.{m.Name} = new {m.Element}[__n]; for (int __i = 0; __i < __n; __i++) {each} }} else __ok = false; }}");
@@ -638,7 +646,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
             HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec =>
                 HostEntryEmitter.NumericDecode(type, pic, chars, profileOf(leaf), name, target, "__bad", " else __ok = false;"),
             // An INDEX data item is of class index, of which no class condition may be asked ("Identifier-1 shall not
-            // reference a data item of class index", ISO §2023:8.8.4.4.3 1)), so the validity rule does not apply: its eight
+            // reference a data item of class index", ISO §2023:8.8.4.4.3 SR1), so the validity rule does not apply: its eight
             // bytes are the value the program stored, and the codec decodes them as the record struct's GroupImageCodec does.
             HostTypeKind.Index => $"{target} = (long){RuntimeApi.NumParseImage(chars, profileOf(leaf), sending: false)};",
             // The image codec's own decode (the record struct's GroupImageCodec decodes a float leaf the same way): the

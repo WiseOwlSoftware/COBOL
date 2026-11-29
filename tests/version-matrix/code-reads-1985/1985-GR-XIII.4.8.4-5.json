@@ -1,0 +1,71 @@
+{
+ "rule-id": "1985-GR-XIII.4.8.4-5",
+ "rule-digest": "5b97eec058e8",
+ "read": {
+  "pin": "3aea93823653fc38e32b32d27bd2285bcde140e0",
+  "slice": "1985-243",
+  "sources": {
+   "reader": "50baea28fff1b1130ed7dc7371eef519b1dbecf2db5b95c789e2de6e16606944",
+   "refuter": "1cdee85f1cef6a188f265af79c7de7027d509ab37ab35084b55a77c001fa5c6f"
+  },
+  "imported": {
+   "reader": "56aede23fd46c12dfa346acf2caed88227b88d48f8940c98d3afca947b5fb086",
+   "refuter": "84ef209df9eb2989371e0c81748a0074e93104160f2b7e5d080c06c821f37324"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XIII.4.8.4-5",
+  "verdict": "CONFORMS",
+  "requirement": "At 85, after an unsuccessful input-output operation the run time executes the USE procedure naming the file (a) if one exists; otherwise the USE ON OUTPUT procedure when the file is open in, or being opened in, the output mode, and the USE ON EXTEND procedure for the extend mode (b, c), files named explicitly in another USE being excepted; and no mode procedure runs for a file in neither mode (a CLOSE of a file that is not open).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenedModeView; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenModeView; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#BeginOpen; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#BeginClose",
+  "edition-consulted": [],
+  "edition-search": "grep of DialectLevel|Edition.|CobolVersion|DialectBehavior in EcEmitter.cs (none) and read of UseTierEmitter (its remarks record both tiers as edition-invariant by determination, kb/Work PB344) and the DispatchEmitter __IoCheck body; FileConnector's mode views take no edition.",
+  "behaviour-differs-by-edition": "no: c3-modes prints the same eleven lines at --std 2023",
+  "witnesses-cover": "part: witnesses cover a (named files excepted), b (41 on OPEN OUTPUT), c (35 on OPEN EXTEND) and the 41-in-the-other-mode tie; a CLOSE of a file in no mode, an OPEN that fails 30 on an uncreatable path, and a non-report sequential file under the same OUTPUT procedure are covered only by this read's probe",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-243/c3-modes.cob",
+    "printed": "CLOSE-A0 42 / OPEN-A1 00 / CLOSE-A1 00 / CLOSE-A2 42 / USE-OUTPUT / OPEN-B 30 / USE-EXTEND / OPEN-C 35 / OPEN-D1 00 / USE-OUTPUT / OPEN-D2 41",
+    "expected": "no procedure for a CLOSE of a never-opened or already-closed report file (open in neither mode); USE-OUTPUT for OPEN OUTPUT of a report file failing 30 (being opened in output mode, b); USE-EXTEND for OPEN EXTEND failing 35 (c); USE-OUTPUT for a sequential file's second OPEN OUTPUT failing 41 (open in output mode, b)"
+   },
+   {
+    "class": "b",
+    "file": "conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf26_09.cob (witness, read)",
+    "printed": "not re-run; its golden expects USE-FILE for the named RPT-A/RPT-D and the mode procedures for RPT-B/RPT-C",
+    "expected": "a and the 'except those files referenced by file-name-1' clause"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.4.8.4 GR5a",
+    "check": "OK  §1985:XIII.4.8.4 GR5a  (4.8.4 General Rules)  the text is in GR5a"
+   },
+   {
+    "cite": "§1985:XIII.4.8.4 GR5b",
+    "check": "OK  §1985:XIII.4.8.4 GR5b  (4.8.4 General Rules)  the text is in GR5b"
+   },
+   {
+    "cite": "§1985:XIII.4.8.4 GR5c",
+    "check": "OK  §1985:XIII.4.8.4 GR5c  (4.8.4 General Rules)  the text is in GR5c"
+   }
+  ],
+  "notes": "Selection is a file-name tier then an open-mode tier rendered once (UseTierEmitter) and fed by the connector's statement-scoped mode (the mode an OPEN attempts, the mode a CLOSE began in) and its opened mode; a completed CLOSE clears the mode, so a later CLOSE (42) selects no mode procedure. The 'unless an AT END phrase takes precedence' clause has no report-file statement to reach (report files are only opened OUTPUT/EXTEND and written by GENERATE). A GENERATE whose implicit WRITE fails could not be induced without exhausting the host and is not probed.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "c3-modes: identical output at --std 2023",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XIII.4.8.4-5",
+  "refutation": "UPHELD",
+  "classes": "b,e",
+  "evidence": "Probes at --std 85 (refute-1985-243/runs): r3-orgs-002 (exit 0) with USE ON OUTPUT and USE ON EXTEND only: indexed DYNAMIC file OPEN OUTPUT, duplicate WRITE without INVALID KEY prints 'USE-OUTPUT' then 'W1-DUP-NOIK 22' (b, an indexed file open in the output mode); the same WRITE with INVALID KEY prints 'IK-BRANCH' and no USE (the phrase takes precedence); indexed SEQUENTIAL file OPEN EXTEND then an out-of-order WRITE prints 'USE-EXTEND' / 'EXT-W3 21' (c); a relative file OPEN I-O failing 35 and a sequential OPEN INPUT failing 35 run no procedure (neither output nor extend mode). r3-nested-001: a contained program's OPEN OUTPUT failing 30 does not run the containing program's non-GLOBAL USE ON OUTPUT ('INNER-OPEN 30' / 'BACK'), consistent with GR1's per-program scope. With the reader's report-file and sequential probes, a, b and c and the exclusion hold for every organization tried. cite.py: 'OK  §1985:XIII.4.8.4 GR5  (4.8.4 General Rules)  the text is in GR5' ('unless an AT END phrase takes precedence'); 'OK  §1985:XIII.4.8.4 GR5b  (4.8.4 General Rules)  the text is in GR5b'; 'OK  §1985:XIII.4.8.4 GR5c  (4.8.4 General Rules)  the text is in GR5c'. No edition site found on the path (the reader's grep; mode selection is edition-invariant), and nothing 1985-only to diverge on.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

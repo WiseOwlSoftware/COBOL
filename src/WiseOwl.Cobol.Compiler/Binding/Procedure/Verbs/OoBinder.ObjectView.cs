@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Bound;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Binding.Procedure;
+namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
@@ -30,13 +30,13 @@ using Core = CobolParserCore;
 internal sealed partial class OoBinder
 {
     /// <summary>Bind one object-view and return the expression that READS it — a <see cref="BoundNumRef"/> over the
-    /// view's temporary. Each AS phrase applies to the identifier on its left (§2023:8.4.3.1.4 GR1 c)), so a repeated phrase
+    /// view's temporary. Each AS phrase applies to the identifier on its left (§2023:8.4.3.1.4 GR1c), so a repeated phrase
     /// re-views the previous view.</summary>
     internal BoundExpr OoBindObjectView(Core.ObjectViewContext ov)
     {
         // The INTRODUCTION gate fires on RECOGNITION in the VersionConformancePass parse arm (VisitObjectView).
         var term = ov.objectReferenceTerm();
-        string written = DataBinder.WrittenText(term);
+        string written = WrittenSource.Of(term);
         if (term.selfAndSuper() is { } viewSelf && UnreservedPredefinedObjectRefusal(viewSelf) is { } unreserved)   // kb/Work PB4153
             return unreserved;
 
@@ -56,7 +56,7 @@ internal sealed partial class OoBinder
             {
                 // The shared §2023:8.4.3.8.3 SR1 refusal reports, at the SELF word; the expression channel carries it on.
                 using var atWord = ctx.Edition.At(term);   // kb/Work PB4652
-                _ = RefusePredefinedObjectOutsideMethod($"the object-view '{DataBinder.WrittenText(ov)}': SELF");
+                _ = RefusePredefinedObjectOutsideMethod($"the object-view '{WrittenSource.Of(ov)}': SELF");
                 return BoundExprError.Refused(ctx.Edition, "object-view of SELF outside a method");
             }
         }
@@ -88,10 +88,10 @@ internal sealed partial class OoBinder
     {
         foreach (var phrase in ov.objectViewPhrase())
         {
-            string phraseText = DataBinder.WrittenText(phrase);
+            string phraseText = WrittenSource.Of(phrase);
             ObjectRefDescriptor view = phrase.UNIVERSAL() is not null
                 ? ObjectRefDescriptor.Universal   // GR7
-                : ctx.Data.Oo.DescribeNamedReference(phrase, phrase.className().GetText(),
+                : ctx.Data.Oo.DescribeNamedReference(phrase, phrase.className(),
                     factory: phrase.FACTORY() is not null, only: phrase.ONLY() is not null,
                     $"the object-view '{written} {phraseText}'", "ISO §2023:8.4.3.5.2",
                     DiagnosticCatalog.ObjectViewInterfacePhrase, "ISO §2023:8.4.3.5.2; §2023:8.4.3.5.4 GR6");
@@ -104,11 +104,13 @@ internal sealed partial class OoBinder
         return new BoundNumRef(source!);
     }
 
-    /// <summary>The resolver's view edge (<c>ObjectPropertyResolver.ApplyObjectView</c>): the object-view of a qualified data
-    /// item written as one chain, <c>A OF G AS C</c> (§2023:8.4.3.1.4 GR1 a) before c)), over the item already resolved.
-    /// §2023:8.4.3.5.3 SR1 asks identifier-1's class here as it does for every other subject. Null having reported.</summary>
-    internal Place? OoApplyObjectView(Place subject, Core.ObjectViewContext ov, string written)
+    /// <summary>The resolver's view edge (<see cref="IStatementSite.ApplyObjectView"/>): the object-view of a qualified data
+    /// item written as one chain, <c>A OF G AS C</c> (§2023:8.4.3.1.4 GR1a before c)), over the item already resolved.
+    /// §2023:8.4.3.5.3 SR1 asks identifier-1's class here as it does for every other subject. <paramref name="subjectWritten"/>
+    /// is identifier-1 as written, which a refusal names. Null having reported.</summary>
+    internal Place? OoApplyObjectView(Place subject, Core.ObjectViewContext ov, Core.DataReferenceContext subjectWritten)
     {
+        string written = WrittenSource.Of(subjectWritten);
         if (subject.Item.Pic is not { Category: PicCategory.ObjectReference })
         {
             _ = RefuseViewSubject(written, "identifier-1 is not of class object (it is not an object reference)");

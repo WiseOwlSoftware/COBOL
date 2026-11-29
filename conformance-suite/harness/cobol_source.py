@@ -117,6 +117,16 @@ def _strip_floating(text: str, quote: str | None) -> tuple[str, str | None]:
     return "".join(out), quote
 
 
+def floating_comment(text: str) -> tuple[str, str | None, str | None]:
+    """`text` (a line of free-form program text) split at its floating comment indicator outside a literal: the program
+    text before it, the comment from `*>` on (None when the line has none), and the quote still open at the end of the
+    program text (None when every literal closes on the line). The free-form converter (reformat.py) moves the comment
+    and refuses an open literal."""
+    code, quote = _strip_floating(text, None)
+    rest = text[len(code):]
+    return code, (rest if rest.startswith("*>") else None), quote
+
+
 #: Area A of the fixed form: "character positions 8, 9, 10, and 11" (§1985:IV.7.2), the start of the program-text area.
 AREA_A_WIDTH = 4
 #: A division header at the start of a line's program text, and the division it names.
@@ -315,19 +325,16 @@ def copy_statements(tokens: list[Token]) -> list[CopyStatement]:
             name = target.text
         else:
             continue
-        replacing = False
-        for later in tokens[i + 2:]:
-            if later.kind == PERIOD:
-                break
-            if later.kind == WORD and later.upper == "REPLACING":
-                replacing = True
+        end = _statement_end(tokens, i + 2)
+        replacing = any(t.kind == WORD and t.upper == "REPLACING" for t in tokens[i + 2:end])
         found.append(CopyStatement(name, tok.line, replacing, tok.source))
     return found
 
 
 def expand_copies(tokens: list[Token], library: Callable[[str], list[Token] | None], depth: int = 0) -> list[Token]:
-    """`tokens` with each COPY statement replaced by its library text's tokens, recursively (REPLACING not applied:
-    the classification of names a REPLACING introduces is then unknown, which the lint reports, never guesses).
+    """`tokens` with each COPY statement replaced by its library text's tokens, recursively, the REPLACING phrase
+    applied to the text it copies (ISO 7.2.3.4 GR 3 onward; §1985:XII.2.4 GR3-GR5): the lint judges the program text
+    the compiler reads, so a name or a statement the phrase introduces is classified, never guessed.
 
     `library(name)` returns the library text's tokens or None when the text is not available (the refusal of an
     undeclared COPY is the caller's)."""
@@ -338,16 +345,130 @@ def expand_copies(tokens: list[Token], library: Callable[[str], list[Token] | No
         if tok.kind == WORD and tok.upper == "COPY" and i + 1 < len(tokens) and depth < 16:
             target = tokens[i + 1]
             name = target.text[1:-1] if target.kind == ALPHANUMERIC else target.text
-            j = i + 2
-            while j < len(tokens) and tokens[j].kind != PERIOD:
-                j += 1
+            j = _statement_end(tokens, i + 2)
             included = library(name)
             if included is not None:
-                out.extend(expand_copies(included, library, depth + 1))
+                copied = expand_copies(included, library, depth + 1)
+                phrase = next((k for k in range(i + 2, j) if tokens[k].kind == WORD and tokens[k].upper == "REPLACING"), None)
+                if phrase is not None:
+                    copied = replace_text(copied, _split_on_by(tokens[phrase + 1:j]) or [])
+                out.extend(copied)
             i = j + 1
             continue
         out.append(tok)
         i += 1
+    return out
+
+
+# ── REPLACE and the REPLACING phrase ─────────────────────────────────────────────────────────────────────────────────
+
+Pair = tuple[list[Token], list[Token]]
+
+
+def _statement_end(tokens: list[Token], start: int) -> int:
+    """The index of the separator period that ends the COPY or REPLACE statement whose operands begin at `start`
+    (len(tokens) when it has none). A period inside pseudo-text is text of the pseudo-text, not the statement's
+    terminator: pseudo-text holds any text words (§1985:XII.2.2 format, pseudo-text-1 and pseudo-text-2;
+    §2023:7.2.3.2), so the scan steps over each `==` ... `==` span whole."""
+    i = start
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok.kind == PERIOD:
+            return i
+        if tok.text == "=" and i + 1 < len(tokens) and tokens[i + 1].text == "=":
+            close = next((k for k in range(i + 2, len(tokens) - 1) if tokens[k].text == "=" and tokens[k + 1].text == "="), None)
+            if close is None:
+                return len(tokens)
+            i = close + 2
+            continue
+        i += 1
+    return len(tokens)
+
+
+def _split_on_by(tokens: list[Token]) -> list[Pair] | None:
+    """The `operand BY operand` pairs of a REPLACING phrase or a REPLACE statement's operands, each operand the tokens
+    between a pair of `==` delimiters (pseudo-text) or one word, literal or identifier (§1985:XII.2.2 format, ISO
+    7.2.3.2); None when the tokens are not of that shape, and the lint then classifies the text unreplaced, never
+    guessed."""
+    items: list[tuple[str, list[Token]]] = []
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok.kind == PUNCT and tok.text == "=" and i + 1 < len(tokens) and tokens[i + 1].text == "=":
+            close = next((k for k in range(i + 2, len(tokens) - 1) if tokens[k].text == "=" and tokens[k + 1].text == "="), None)
+            if close is None:
+                return None
+            items.append(("text", tokens[i + 2:close]))
+            i = close + 2
+        elif tok.kind == WORD and tok.upper == "BY":
+            items.append(("by", []))
+            i += 1
+        else:
+            items.append(("text", [tok]))
+            i += 1
+    if len(items) % 3 != 0:
+        return None
+    pairs: list[Pair] = []
+    for n in range(0, len(items), 3):
+        a, by, b = items[n:n + 3]
+        if a[0] != "text" or by[0] != "by" or b[0] != "text":
+            return None
+        pairs.append((a[1], b[1]))
+    return pairs
+
+
+def _same_word(a: Token, b: Token) -> bool:
+    """§1985:XII.2.4 GR5b: text words match character for character, a lowercase letter equal to its uppercase."""
+    return a.kind == b.kind and (a.upper == b.upper if a.kind in (WORD, NUMBER, PICTURE) else a.text == b.text)
+
+
+def replace_text(tokens: list[Token], pairs: list[Pair]) -> list[Token]:
+    """`tokens` with each match of a pair's first operand replaced by its second, by the comparison cycle of
+    §1985:XII.2.4 GR5 (a REPLACE statement's: §1985:XII.3.4 GR6, whose GR6b equates a separator comma, semicolon and
+    space): at each leftmost word the pairs are tried in order, the first match is replaced and the cycle
+    resumes after the matched words, and a word no pair matches is copied."""
+    if not pairs:
+        return tokens
+    out: list[Token] = []
+    i = 0
+    while i < len(tokens):
+        for old, new in pairs:
+            n = len(old)
+            if n and i + n <= len(tokens) and all(_same_word(tokens[i + k], old[k]) for k in range(n)):
+                out.extend(Token(t.kind, t.text, tokens[i].line, tokens[i].source) for t in new)
+                i += n
+                break
+        else:
+            out.append(tokens[i])
+            i += 1
+    return out
+
+
+def apply_replace_statements(tokens: list[Token]) -> list[Token]:
+    """`tokens` after the REPLACE statements, which are processed after every COPY statement (§1985:XII.3.4 GR4): each
+    `REPLACE ==x== BY ==y== ... .` is in effect from there to the next REPLACE statement (`REPLACE OFF.` ends it,
+    §1985:XII.3.4 GR2, GR3), and the statement itself leaves the text."""
+    out: list[Token] = []
+    pairs: list[Pair] = []
+    segment: list[Token] = []
+
+    def flush() -> None:
+        out.extend(replace_text(segment, pairs))
+        segment.clear()
+
+    i = 0
+    while i < len(tokens):
+        tok = tokens[i]
+        if tok.kind == WORD and tok.upper == "REPLACE" and i + 1 < len(tokens) and tokens[i + 1].kind != PERIOD:
+            j = _statement_end(tokens, i + 1)
+            flush()
+            operands = tokens[i + 1:j]
+            pairs = [] if (len(operands) == 1 and operands[0].upper == "OFF") else (_split_on_by(operands) or [])
+            i = j + 1
+            continue
+        segment.append(tok)
+        i += 1
+    flush()
     return out
 
 
@@ -988,3 +1109,47 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[[str], set[str] |
             j = k
         i = j
     return issues
+
+
+# ── ACCEPT from standard input ───────────────────────────────────────────────────────────────────────────────────────
+
+#: The device-names WiseOwl binds to standard input, and so what an ACCEPT FROM one of them (or from a mnemonic-name
+#: SPECIAL-NAMES binds to one) reads: the rows of `src/WiseOwl.Cobol.Editions/ImplementorNames.cs` whose capability
+#: includes input (ISO §2023:14.9.1.4 GR5: "The implementor shall specify the device that is used if the FROM phrase is
+#: not specified"; docs/conformance/7/DOC-A.1-2.md). A self-test of `generate.py` reads that table and holds this set to it.
+STDIN_DEVICES = frozenset({"CONSOLE", "SYSIN"})
+
+
+def device_accepts(tokens: list[Token]) -> list[Token]:
+    """The ACCEPT tokens of the procedure divisions in `tokens` (a compilation group, COPY already expanded) that begin a
+    statement reading standard input: an ACCEPT with no FROM phrase, or FROM a device-name of `STDIN_DEVICES` or a
+    mnemonic-name its unit's SPECIAL-NAMES binds to one. An ACCEPT of a screen item, or FROM DATE, DAY, TIME,
+    DAY-OF-WEEK or any other source, reads no standard input."""
+    found: list[Token] = []
+    for unit in source_units(tokens):
+        mnemonics: set[str] = set()
+        env = unit.environment
+        for k, tok in enumerate(env):
+            if tok.kind == WORD and tok.upper in STDIN_DEVICES:
+                j = k + 1
+                if j < len(env) and env[j].kind == WORD and env[j].upper == "IS":
+                    j += 1
+                if j < len(env) and env[j].kind == WORD:
+                    mnemonics.add(env[j].upper)
+        screens = {name for name, classes in data_classes(unit.data).items() if SCREEN_CLASS in classes}
+        proc = unit.procedure
+        for i, tok in enumerate(proc):
+            if not (tok.kind == WORD and tok.upper == "ACCEPT") or i + 1 >= len(proc) or proc[i + 1].kind != WORD:
+                continue
+            target = proc[i + 1].upper
+            j = i + 2
+            while j + 1 < len(proc) and proc[j].upper in ("OF", "IN") and proc[j + 1].kind == WORD:
+                j += 2
+            j, _ = _skip_parens(proc, j)
+            if j < len(proc) and proc[j].kind == WORD and proc[j].upper == "FROM":
+                source = proc[j + 1].upper if j + 1 < len(proc) else ""
+                if source in STDIN_DEVICES or source in mnemonics:
+                    found.append(tok)
+            elif target not in screens:
+                found.append(tok)
+    return found

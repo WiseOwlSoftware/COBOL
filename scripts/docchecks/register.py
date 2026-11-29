@@ -24,7 +24,6 @@ from conformance_source import Conformance  # noqa: E402
 
 EXTRACT_PATH = schema.REGISTER_EXTRACT_REL
 PROFILE_PATH = "conformance-suite/profiles/wiseowl.json"
-SCHEMA_PATH = schema.SCHEMA_REL
 EDITIONS = ["85", "2002", "2014", "2023"]
 CODE = re.compile(r"COBOL[0-9]{4}")
 #: An unresolved citation: a clause path whose last component is the literal `x` standing in for the part nobody derived.
@@ -69,16 +68,20 @@ def claims_support(disposition: str) -> bool:
 # ── the extract the compiler tests read ───────────────────────────────────────────────────────────────────────────
 
 def build_extract(conformance: Conformance, derivation_heading: str) -> dict:
-    """The register rows as data: §2, §5, §7 (the A.1 determinations) and §8 (the signed derivations), and the
+    """The register rows as data: §2, §5, §7 (the A.1 determinations), the keys of sections 3 and 3.1 (the
+    determinations) and §8 (the signed derivations), and the
     diagnostic codes §2 and §5 name. The rows stand in natural key order whatever order the document holds them in, so
     the extract is order-stable (kb/Work PB5429): the document's own order is `conformance_source.check`'s to hold."""
     return {
         "comment": "GENERATED from docs/CONFORMANCE.md by `python scripts/doc_audits.py --write-register`; held fresh by "
                    "the DOC AUDITS gate audit. Do not edit: edit the register and regenerate (kb/Work PB4453). annexA1 "
                    f"carries each §7 row's key and the first {LEAD_LENGTH} characters of its determination, enough for "
-                   "every schema determination-prefix; the prose behind it is not data and is not here.",
+                   "every schema determination-prefix; the prose behind it is not data and is not here. determinations "
+                   "carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the "
+                   "unfalsifiable-under-determination arm names (kb/Work PB5831).",
         "annexA1": [{"key": r.key, "lead": schema.plain(r.determination)[:LEAD_LENGTH]}
                     for r in sorted(conformance.a1_rows(), key=lambda r: conformance_source.natural_key(r.key))],
+        "determinations": sorted(conformance.determinations(), key=conformance_source.natural_key),
         "derivations": [{"key": r.key, "arm": r.arm, "names": r.names, "signature": r.signature, "refuter": r.refuter}
                         for r in sorted(conformance.derivation_rows(conformance_source.number_of(derivation_heading)),
                                         key=lambda r: conformance_source.natural_key(r.key))],
@@ -92,7 +95,7 @@ def render_extract(extract: dict) -> str:
 
 
 def _derivation_heading(root: Path) -> str:
-    return json.loads(common.text(root, SCHEMA_PATH))["derivation"]["register-heading"]
+    return schema.raw_schema(schema.Tree(root))["derivation"]["register-heading"]
 
 
 def current_extract(root: Path) -> str:
@@ -114,13 +117,13 @@ def schema_prefixes(node: object) -> list[str]:
 
 
 def prefixes_over_lead(prefixes: list[str], lead_length: int = LEAD_LENGTH) -> list[str]:
-    return [f"{SCHEMA_PATH}: the determination-prefix '{p}' is {len(p)} characters, over the extract's LEAD_LENGTH {lead_length} "
+    return [f"{schema.SCHEMA_REL}: the determination-prefix '{p}' is {len(p)} characters, over the extract's LEAD_LENGTH {lead_length} "
             f"({EXTRACT_PATH} keeps only that many of each §7 determination, so the C# selector would test nothing for it): "
             "raise LEAD_LENGTH in scripts/docchecks/register.py and regenerate the extract" for p in prefixes if len(p) > lead_length]
 
 
 def lead_covers_schema_prefixes(root: Path) -> list[str]:
-    return prefixes_over_lead(schema_prefixes(json.loads(common.text(root, SCHEMA_PATH))))
+    return prefixes_over_lead(schema_prefixes(schema.raw_schema(schema.Tree(root))))
 
 
 def register_extract_fresh(root: Path) -> list[str]:
@@ -338,7 +341,7 @@ def self_test() -> list[str]:
              "## 7. Annex A.1\n| A.1 item | E | D | P |\n|---|---|---|---|\n| DOC-A.1-82 | E | rounds \\|v\\| away from zero | — |\n").a1_rows()],
          ["rounds |v| away from zero"]),
         ("every determination-prefix the real schema carries fits the extract's lead",
-         prefixes_over_lead(schema_prefixes(json.loads((Path(__file__).resolve().parents[2] / SCHEMA_PATH).read_text(encoding="utf-8")))), []),
+         prefixes_over_lead(schema_prefixes(schema.raw_schema())), []),
         ("the prefixes are found in nested selector arms and in a list of arms, and only those",
          schema_prefixes({"a": [{"arms": [{"determination-prefix": ["P1", "P2"], "kinds": ["DOC"]}]}], "determination-prefix": ["P3"],
                           "b": "determination-prefix"}), ["P1", "P2", "P3"]),
@@ -346,6 +349,22 @@ def self_test() -> list[str]:
         ("a prefix exactly at the lead is not", prefixes_over_lead(["y" * 64]), []),
         ("the extract keeps each §7 key with the determination's lead, emphasis stripped",
          build_extract(conformance_source.parse(
+             "## 3. Determinations\n\n## 3.1 More\n\n"
              "## 7. Annex A.1\n| A.1 item | E | D | P |\n|---|---|---|---|\n| DOC-A.1-9 | E | **Not provided.** because | — |\n"), "## 8. Rules")["annexA1"],
          [{"key": "DOC-A.1-9", "lead": "Not provided.** because"}]),
+        ("the extract keeps the key of each section 3 and 3.1 determination, in natural key order (kb/Work PB5831)",
+         build_extract(conformance_source.parse(
+             "## 3. Determinations\n\n- **D-B10 — b**: text\n\n- **D-B2 — a**: text\n\n## 3.1 More\n\n- **D-A — c**: text\n\n"
+             "## 7. Annex A.1\n| A.1 item | E | D | P |\n|---|---|---|---|\n"), "## 8. Rules")["determinations"],
+         ["D-A", "D-B2", "D-B10"]),
+        ("the extract keeps an informative §8 row's Names cell verbatim: its apostrophe, colon and quotation "
+         "(kb/Work PB6012)",
+         build_extract(conformance_source.parse(
+             "## 3. Determinations\n\n## 3.1 More\n\n## 7. Annex A.1\n| A.1 item | E | D | P |\n|---|---|---|---|\n\n"
+             "## 8. Rules\n| Rule | Arm | Names | The derivation | Signed | Refuted |\n|---|---|---|---|---|---|\n"
+             "| DRV-1985-GR-IV.3.1-p1 | informative | describes the standard's kinds of rule: \"a syntax rule is one\" "
+             "| it informs | claude: 2026-11-12 | r.jsonl |\n"), "## 8. Rules")["derivations"],
+         [{"key": "DRV-1985-GR-IV.3.1-p1", "arm": "informative",
+           "names": "describes the standard's kinds of rule: \"a syntax rule is one\"", "signature": "claude: 2026-11-12",
+           "refuter": "r.jsonl"}]),
     ])

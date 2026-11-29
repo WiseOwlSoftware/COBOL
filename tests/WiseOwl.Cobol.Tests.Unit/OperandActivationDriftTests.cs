@@ -1,21 +1,22 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// kb/Work PB892 — <b>an activation written as an OPERAND has the statement it was written in, and one landing
-/// gives it that statement.</b> ISO §2023:14.9.18.4 GR1 b) raises a condition an activated element propagates "in the
+/// gives it that statement.</b> ISO §2023:14.9.18.4 GR1b raises a condition an activated element propagates "in the
 /// activating runtime element if checking for that exception condition is enabled in the activating runtime
-/// element", and §2023:14.9.33.4 GR2 a) 2. makes the applicable statement of a RESUME AT NEXT STATEMENT for it, "for an
+/// element", and §2023:14.9.33.4 GR2a.2 makes the applicable statement of a RESUME AT NEXT STATEMENT for it, "for an
 /// inline invocation or a function invocation, … the statement in which the inline invocation or function
 /// invocation was specified".
 ///
@@ -45,7 +46,7 @@ public sealed class OperandActivationDriftTests
     /// unwinds inside it — so no raise site chooses its own landing. Before PB1432 the choice was a per-emitter
     /// <c>Resume(inExpression, …)</c> helper that only activations reached: a §2023:15.4 subscript temporary store's
     /// size-error landing wrote <c>goto __xfer</c> inside a short-circuited operand's lambda (CS0159) and, hoisted,
-    /// fell back INTO the statement §2023:14.9.33.4 GR2 a) 1. says to leave.</summary>
+    /// fell back INTO the statement §2023:14.9.33.4 GR2a.1 says to leave.</summary>
     [Fact]
     public void OperandEvaluationLanding_IsDecidedOnceByTheDispatchState()
     {
@@ -61,7 +62,7 @@ public sealed class OperandActivationDriftTests
         string ec = CodeGenFile("EcEmitter.cs");
         Assert.DoesNotContain("Func<string, string>? landing", ec);
         foreach (var drain in new[] {
-            File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "UdfBinder.cs"])),
+            File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", "Procedure", "OperandEvaluationWindow.cs"])),
             File.ReadAllText(TestRepo.Src(["WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "OoBinder.cs"])) })
             Assert.Contains("with { OperandEvaluation = true }", drain);
     }
@@ -142,7 +143,7 @@ public sealed class OperandActivationDriftTests
     /// <summary>kb/Work PB1432 — a §2023:15.4 subscript temporary STORE in a short-circuited operand is an
     /// operand-evaluation step too: its size-error selection throws to the IF's landing from inside the lambda
     /// (it was <c>goto __xfer</c> there, CS0159), and hoisted before a first operand it throws as well rather than
-    /// falling back into the IF (§2023:14.9.33.4 GR2 a) 1. and NOTE 1: "transfer would be after the END-IF").</summary>
+    /// falling back into the IF (§2023:14.9.33.4 GR2a.1; NOTE 1 of §2023:14.9.33.4 GR2b: "transfer would be after the END-IF").</summary>
     [Fact]
     public void GeneratedCode_SubscriptTemporaryStoreLandsAtItsStatement()
     {
@@ -217,7 +218,7 @@ public sealed class OperandActivationDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 };
+            var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var emitter = new CSharpEmitter();

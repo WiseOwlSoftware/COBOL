@@ -5,7 +5,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> ISO §2023:15.68.3 rule 6 (NUMVAL-C) and §2023:15.69.3 rule 2 (NUMVAL-F) — "If native arithmetic is in
+      *> ISO §2023:15.68.3 AR6 (NUMVAL-C) and §2023:15.69.3 AR2 (NUMVAL-F) — "If native arithmetic is in
       *> effect, the total number of digits in argument-1 [NUMVAL-F: in the significand] shall not
       *> exceed 31." Native arithmetic is in effect here: there is no OPTIONS paragraph, and §2023:11.9.5.2
       *> GR4 says "If the ARITHMETIC clause is not specified in this source element or a containing
@@ -20,7 +20,7 @@
       *> whose rule is being measured — never by its sibling's control.
       *>
       *> NVC-31 / NVC-34 — the NUMVAL-C pair. What rule 6 bounds is the DIGIT count, and the currency
-      *>     string is not a digit: §2023:15.68.4 r2, "The currency string, if any, and any grouping
+      *>     string is not a digit: §2023:15.68.4 RV2, "The currency string, if any, and any grouping
       *>     separators preceding the decimal separator are ignored." So "$" + 25 + 6 digits is a
       *>     31-digit argument-1, at the bound and therefore REQUIRED to be accepted, and its value is
       *>     what comes back; "$" + 25 + 9 digits is 34, over the native cap, and §2023:15.3's closing

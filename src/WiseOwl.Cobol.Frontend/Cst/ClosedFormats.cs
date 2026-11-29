@@ -5,9 +5,10 @@ using System.Runtime.CompilerServices;   // RuntimeHelpers.GetUninitializedObjec
 using Antlr4.Runtime;
 using Antlr4.Runtime.Atn;
 using Antlr4.Runtime.Misc;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;     // DiagnosticCatalog — the band's three codes
 
-using Core = WiseOwl.Cobol.Frontend.Generated.CobolParserCore;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Frontend.Cst;
 
@@ -27,16 +28,22 @@ namespace WiseOwl.Cobol.Frontend.Cst;
 /// <param name="Diagnostic">The catalogue descriptor the refusal reports. §2023:13.16.2 keeps COBOL1941, allocated when
 /// it was closed alone (kb/Work PB487); the clause-list formats share COBOL1970 and the paragraph-list formats
 /// COBOL1971. Carried on the row, so neither refusal site re-derives the code from the noun.</param>
-public sealed record ClosedFormat(string Clause, string FormatLabel, string Subject, string Noun, DiagnosticDescriptor Diagnostic)
+/// <param name="Clause1985">The subclause of ANSI X3.23-1985 that prints the same closed format, in the locator form of
+/// <c>§1985:VI.5.3.2</c> without the edition prefix (several, joined as <c>VII.3.2.2, §1985:VIII.3.2.2</c>, where each module of
+/// the 1985 standard prints its own), or null where this row has none recorded (the message then cites
+/// <paramref name="Clause"/> at COBOL-85 too; kb/Work PB4950).</param>
+public sealed record ClosedFormat(string Clause, string FormatLabel, string Subject, string Noun, DiagnosticDescriptor Diagnostic,
+    string? Clause1985 = null)
 {
     /// <summary>⛔ THE ONE WORDING OF THE REFUSAL, for both of its sites (kb/Work PB2533): <c>ClosedFormatPass</c>, which
     /// refuses a word run the error production RECOGNIZED, and <c>CobolErrorStrategy</c>, which refuses a RESERVED word
     /// or a literal the data division's form cannot hold (<c>1,5</c>) written at the same position — a token the
     /// production never begins with (kb/Work PB3373, PB3390).
     /// <paramref name="owner"/> is the entry's own name (<see cref="ClosedFormats.OwnerName"/>) or null.</summary>
-    public string Refusal(string word, string? owner)
-        => $"'{word}' is not a {Noun} of the {Subject}{(owner is { Length: > 0 } n ? $" for '{n}'" : "")} — the ISO "
-           + $"§2023:{Clause} {FormatLabel}general format lists the {Noun}s that may be specified, and it is a closed list";
+    public string Refusal(string word, string? owner, EditionInfo edition)
+        => $"'{word}' is not a {Noun} of the {Subject}{(owner is { Length: > 0 } n ? $" for '{n}'" : "")} — the "
+           + $"{edition.CiteRule(Clause1985 is { } c1985 ? $"§1985:{c1985}" : $"§2023:{Clause}", $"§2023:{Clause}")} "
+           + $"{FormatLabel}general format lists the {Noun}s that may be specified, and it is a closed list";
 }
 
 /// <summary>
@@ -71,50 +78,53 @@ public static class ClosedFormats
             // folio 363. Keeps COBOL1941 and its message verbatim: the code was allocated for this format and
             // is pinned by conformance:cases/13.16-Data-description/pb487-unrecognized-data-clause.
             [typeof(Core.DataDescriptionClauseContext)] =
-                new("13.16.2", "Format 1 ", "data description entry", "clause", DiagnosticCatalog.DataClauseUnrecognized),
+                new("13.16.2", "Format 1 ", "data description entry", "clause", DiagnosticCatalog.DataClauseUnrecognized, "VI.5.3.2"),
 
             // §2023:13.4.5.2 — the file description entry (FD). PDF p372-373 / folios 342-343.
             [typeof(Core.FileDescriptionClauseContext)] =
-                new("13.4.5.2", "", "file description entry", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause),
+                new("13.4.5.2", "", "file description entry", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause,
+                    "VII.3.2.2, §1985:VIII.3.2.2 and §1985:IX.3.2.2"),
 
             // §2023:13.4.6.2 — the sort-merge file description entry (SD). PDF p376 / folio 346. The SAME grammar
             // rule used to serve both this format and the FD's, which is why one catch-all left TWO formats open.
             [typeof(Core.SortMergeDescriptionClauseContext)] =
-                new("13.4.6.2", "", "sort-merge file description entry", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause),
+                new("13.4.6.2", "", "sort-merge file description entry", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause, "XI.3.2.2"),
 
             // §2023:12.4.5.1 — the file control entry (SELECT). PDF p342-344 / folios 312-314.
             [typeof(Core.FileControlClausesContext)] =
-                new("12.4.5.1", "", "file control entry", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause),
+                new("12.4.5.1", "", "file control entry", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause,
+                    "VII.2.3.2, §1985:VIII.2.3.2, §1985:IX.2.3.2 and §1985:XI.2.3.2"),
 
             // §2023:12.4.6.2 — the I-O-CONTROL paragraph. PDF p363 / folio 333. ⚠ The alternative kb/Work PB487's
             // sweep missed: it is INLINE, not a named `xxxClause : genericClause` wrapper.
             [typeof(Core.IoControlClauseContext)] =
-                new("12.4.6.2", "", "I-O-CONTROL paragraph", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause),
+                new("12.4.6.2", "", "I-O-CONTROL paragraph", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause,
+                    "VII.2.10.2, §1985:VIII.2.6.2, §1985:IX.2.8.2 and §1985:XI.2.4.2"),
 
             // §2023:12.3.7.2 — the SPECIAL-NAMES paragraph. PDF p320 / folio 290.
             [typeof(Core.SpecialNameEntryContext)] =
-                new("12.3.7.2", "", "SPECIAL-NAMES paragraph", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause),
+                new("12.3.7.2", "", "SPECIAL-NAMES paragraph", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause, "VI.4.5.2"),
 
             // §2023:12.3.5.2 — the SOURCE-COMPUTER paragraph. PDF p314 / folio 284: `SOURCE-COMPUTER. [computer-name-1] .`
             // and nothing else (the WITH DEBUGGING MODE clause, §2002:12.2.4.1, obsolete 2002 and removed 2014, is modelled so
             // its edition gate can name it). Closed by kb/Work PB830 — the residue was a `~DOT` token sink, not `genericClause`.
             [typeof(Core.SourceComputerParagraphContext)] =
-                new("12.3.5.2", "", "SOURCE-COMPUTER paragraph", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause),
+                new("12.3.5.2", "", "SOURCE-COMPUTER paragraph", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause, "VI.4.3.2"),
 
             // §2023:12.3.6.2 — the OBJECT-COMPUTER paragraph. PDF p315 / folio 285: the CHARACTER CLASSIFICATION and
             // PROGRAM COLLATING SEQUENCE clauses (plus the modelled '85 MEMORY SIZE and SEGMENT-LIMIT, deleted
             // 2002). Closed by kb/Work PB830, the SOURCE-COMPUTER row's twin.
             [typeof(Core.ObjectComputerClauseContext)] =
-                new("12.3.6.2", "", "OBJECT-COMPUTER paragraph", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause),
+                new("12.3.6.2", "", "OBJECT-COMPUTER paragraph", "clause", DiagnosticCatalog.ClosedFormatUnrecognizedClause, "VI.4.4.2"),
 
             // §2023:12.3.2 — the configuration section. PDF p313 / folio 283. A PARAGRAPH list, not a clause list:
             // four bracketed paragraph names and nothing else.
             [typeof(Core.ConfigurationParagraphContext)] =
-                new("12.3.2", "", "CONFIGURATION SECTION", "paragraph", DiagnosticCatalog.ClosedFormatUnrecognizedParagraph),
+                new("12.3.2", "", "CONFIGURATION SECTION", "paragraph", DiagnosticCatalog.ClosedFormatUnrecognizedParagraph, "VI.4.2"),
 
             // §2023:11.2.1 — the identification division structure. PDF p293 / folio 263. Also a PARAGRAPH list.
             [typeof(Core.IdentificationParagraphContext)] =
-                new("11.2.1", "", "IDENTIFICATION DIVISION", "paragraph", DiagnosticCatalog.ClosedFormatUnrecognizedParagraph),
+                new("11.2.1", "", "IDENTIFICATION DIVISION", "paragraph", DiagnosticCatalog.ClosedFormatUnrecognizedParagraph, "VI.3.2.1"),
         }.ToFrozenDictionary();
 
     /// <summary>The closed general format an error production node (either form) violates, or null if its parent
@@ -169,6 +179,92 @@ public static class ClosedFormats
                 case Core.DataDivisionContext: return null;
             }
         return null;
+    }
+
+    /// <summary>⛔ THE ONE READING OF THE COMPUTER-NAME SLOT (kb/Work PB5920): the header of the SOURCE-COMPUTER or
+    /// OBJECT-COMPUTER paragraph whose <c>computer-name-1</c> position <paramref name="production"/> fills, or null where
+    /// it fills none. A computer-name is a system-name, a COBOL word (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1), so a run that
+    /// opens right after the header of a paragraph with no name and nothing else written is the name written as something
+    /// that is none, whether the grammar met it as the next CONFIGURATION SECTION paragraph (after SOURCE-COMPUTER, whose
+    /// rule ends the paragraph at the period when no name follows) or as the first clause of the OBJECT-COMPUTER
+    /// paragraph (whose rule takes clauses after the name slot). The two shapes are one question asked of two
+    /// contexts: a name word would have been taken by the paragraph's own <c>computerName</c>.</summary>
+    public static string? ComputerNameSlotOf(Core.UnrecognizedClauseContext production)
+    {
+        switch (production.Parent)
+        {
+            case Core.ObjectComputerClauseContext clause
+                when clause.Parent is Core.ObjectComputerParagraphContext { nnComputerName1: null } paragraph
+                     && paragraph.objectComputerClause(0) == clause:
+                return "OBJECT-COMPUTER";
+            case Core.ConfigurationParagraphContext header when header.Parent is { } section:
+                int at = Enumerable.Range(0, section.ChildCount).First(i => section.GetChild(i) == header);
+                return at > 0 && section.GetChild(at - 1) is Core.ConfigurationParagraphContext previous
+                       && previous.sourceComputerParagraph() is { nnComputerName1: null } source
+                       && source.debuggingModeClause() is null && source.unrecognizedClause() is null
+                    ? "SOURCE-COMPUTER"
+                    : null;
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>The same reading of the computer-name slot asked of the parse in progress (kb/Work PB5985, PB6011): the parse
+    /// layer refuses a RESERVED word (<c>OBJECT-COMPUTER. GLOBAL.</c>, <c>SOURCE-COMPUTER. MERGE.</c>) before any error
+    /// production can take it, so it asks here, of its half-built context, whether the word stands where computer-name-1
+    /// does: inside an OBJECT-COMPUTER paragraph that holds no name and no clause yet, or right after a SOURCE-COMPUTER paragraph
+    /// that its period closed with nothing written (the shape <see cref="ComputerNameSlotOf"/> reads from the finished tree).</summary>
+    public static string? ComputerNameSlotAt(ParserRuleContext? context, IToken word)
+    {
+        for (var c = context; c is not null; c = c.Parent as ParserRuleContext)
+            if (c is Core.ObjectComputerParagraphContext objectComputer)
+                return objectComputer.nnComputerName1 is null && objectComputer.objectComputerClause().All(k => k.ChildCount == 0)
+                    ? "OBJECT-COMPUTER" : null;
+        // The CONFIGURATION SECTION the parse stands in or has just closed: an ancestor, or the last-written descendant.
+        Core.ConfigurationSectionContext? section = null;
+        for (var c = context; c is not null && section is null; c = c.Parent as ParserRuleContext)
+            section = c as Core.ConfigurationSectionContext;
+        for (var last = context; section is null && last is { ChildCount: > 0 } && last.GetChild(last.ChildCount - 1) is ParserRuleContext child; last = child)
+            section = child as Core.ConfigurationSectionContext;
+        if (section is null) return null;
+        // Its last paragraph written (a paragraph the parse opened for the word and holds nothing yet is not one).
+        for (int i = section.ChildCount - 1; i >= 0; i--)
+        {
+            if (section.GetChild(i) is not Core.ConfigurationParagraphContext { ChildCount: > 0 } written) continue;
+            // On the header's own line (the paragraph holds nothing else): a word on a later line begins what follows it (a
+            // misplaced FILE-CONTROL. is no name).
+            return written.sourceComputerParagraph() is { nnComputerName1: null } source
+                   && source.debuggingModeClause() is null && source.unrecognizedClause() is null && source.Start.Line == word.Line
+                ? "SOURCE-COMPUTER" : null;
+        }
+        return null;
+    }
+
+    /// <summary>What §2023:8.3.2.3.1 (and its 2002 and 2014 twins) say of a system-name's formation.</summary>
+    private const string SystemNameFormation =
+        "\"The implementor may define rules for the formation of a system-name that add restrictions to the rules for formation of a COBOL word\"";
+
+    /// <summary>The COBOL7654 sentence (kb/Work PB5920), the one wording of both its reporters, the closed-format pass and the
+    /// parse layer: the paragraph whose computer-name-1 <paramref name="word"/> stands in, the rule that makes the computer-name
+    /// a system-name in the edition in force, and what the standard says a system-name is. The 1985 text prints the rule once
+    /// per paragraph (§1985:VI.4.3.3 SR1, §1985:VI.4.4.3 SR1); the later texts define the system-name types in one subclause.</summary>
+    /// <param name="reserved">The word is a reserved word, which no edition lets stand as a system-name (§1985:III.2 "Reserved
+    /// Word", §2023:8.3.2.1 SR1), so that rule is cited beside the computer-name's.</param>
+    public static string ComputerNameRefusal(string word, string paragraph, EditionInfo edition, bool reserved = false)
+    {
+        string rule = edition.Cite(
+            $"§1985:{(paragraph == "SOURCE-COMPUTER" ? "VI.4.3.3" : "VI.4.4.3")} SR1 \"Computer-name is a system-name.\"",
+            "§2023:8.3.2.3.1: " + SystemNameFormation,
+            y2002: "§2002:8.3.1.1.2: " + SystemNameFormation,
+            y2014: "§2014:8.3.1.1.2: " + SystemNameFormation);
+        string head = $"'{word}' is written where the {paragraph} paragraph's computer-name-1 stands, and it is no system-name — ";
+        if (!reserved)
+            return head + $"a computer-name is a system-name, which is a COBOL word, never a literal or a number ({EditionInfo.Designated(rule)})";
+        const string Later = ": \"Reserved words shall not be used as user-defined words or system-names\"";
+        string reservedRule = edition.Cite(
+            "§1985:III.2: a reserved word \"must not appear in the program as user-defined words or system-names\"",
+            "§2023:8.3.2.1 1)" + Later, y2002: "§2002:8.3.1.1 1)" + Later, y2014: "§2014:8.3.1.1 1)" + Later);
+        return head + $"a computer-name is a system-name, and a reserved word is never one ({EditionInfo.Designated(rule)}; {reservedRule})";
     }
 
     /// <summary>⛔ THE ENTRY WHOSE OWN NAME IS STILL DUE (kb/Work PB4604, PB4788), or null where no entry waits for one.

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ A WHOLE-RANGE float body takes an SDIDI argument UNNARROWED, and its domain is still the ONE screen's (kb/Work
 /// PB999). The SDIDI reaches 10^±6144 (ISO §2023:8.8.1.5.2) and binary64 does not, so narrowing before the body answered
-/// LOG10(10^−400) with log10(+0.0) and SIN(10^400) with sin(+∞) — the §2023:15.56.4 r1 / §2023:15.82.4 r1 returned value is the
+/// LOG10(10^−400) with log10(+0.0) and SIN(10^400) with sin(+∞) — the §2023:15.56.4 RV1 / §2023:15.82.4 RV1 returned value is the
 /// approximation of the function OF ARGUMENT-1, not of a substitute.
 /// </summary>
 /// <remarks>
@@ -32,9 +32,8 @@ public sealed class WholeRangeBodiesDriftTests
         Assert.NotEmpty(IntrinsicRenderer.WholeRangeBodies);
         foreach (string method in IntrinsicRenderer.WholeRangeBodies.Keys)
         {
-            // Each member's function-name is its runtime method upper-cased (LOG10 → Log10); the catalog proves it.
-            Assert.True(IntrinsicCatalog.TryGet(method.ToUpperInvariant(), out var sig) && sig.RuntimeMethod == method,
-                $"{method}: no catalog row whose runtime method it is");
+            // Each member is the binary64 body of exactly one function (IntrinsicRenderer.Binary64Bodies, kb/Work PB2627).
+            var sig = FunctionOf(method);
             Assert.True(sig.Float, $"{method}: a whole-range body must be a binary64-family (Float) row");
             Type want = sig.Domain is IntrinsicDomain.None ? typeof(CobolDec) : typeof(CobolDec?);
             var overload = typeof(CobolIntrinsics).GetMethod(method, BindingFlags.Public | BindingFlags.Static, [want]);
@@ -53,7 +52,7 @@ public sealed class WholeRangeBodiesDriftTests
     {
         foreach (var (method, intake) in IntrinsicRenderer.WholeRangeBodies)
         {
-            Assert.True(IntrinsicCatalog.TryGet(method.ToUpperInvariant(), out var sig));
+            var sig = FunctionOf(method);
             Type want = sig.Domain is IntrinsicDomain.None ? typeof(CobolWide) : typeof(CobolWide?);
             var wide = typeof(CobolIntrinsics).GetMethod(method + "Wide", BindingFlags.Public | BindingFlags.Static, [want, typeof(int)]);
             if (intake is IntrinsicRenderer.ExactIntake.Wide)
@@ -62,6 +61,15 @@ public sealed class WholeRangeBodiesDriftTests
             else
                 Assert.True(wide is null, $"{method}: has a {method}Wide body but its intake is {intake}, not Wide — the renderer never emits it");
         }
+    }
+
+    /// <summary>The catalog row of the one function whose binary64 body <paramref name="body"/> is.</summary>
+    private static IntrinsicSig FunctionOf(string body)
+    {
+        var functions = IntrinsicRenderer.Binary64Bodies.Where(kv => kv.Value == body).Select(kv => kv.Key).ToList();
+        Assert.True(functions.Count == 1, $"{body}: the binary64 body of {functions.Count} functions, not one");
+        Assert.True(IntrinsicCatalog.TryGet(functions[0], out var sig), functions[0]);
+        return sig;
     }
 
     private static CobolDec Pow10(int e) => new(1, e);
@@ -178,7 +186,7 @@ public sealed class WholeRangeBodiesDriftTests
             $"{method}({sig}E{exp}) = {actual:R}, oracle {expected:R} ({Math.Abs(actual - expected) / ulp:F1} ulps)");
     }
 
-    /// <summary>⛔ ANNUITY's §2023:15.9.4 1) b) denominator 1 − (1 + rate)^−n, evaluated without forming 1 + rate in
+    /// <summary>⛔ ANNUITY's §2023:15.9.4 RV1b denominator 1 − (1 + rate)^−n, evaluated without forming 1 + rate in
     /// binary64 (kb/Work PB1310): a rate below 2^−53 made it 1 − 1 = 0 and the value 0 where it is about 1/n.
     /// Oracle: Python <c>decimal</c> at 80 digits, to within two ulps.</summary>
     [Theory]
@@ -204,20 +212,20 @@ public sealed class WholeRangeBodiesDriftTests
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
         var row = new System.Text.RegularExpressions.Regex(
             "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.(?<arity>\\w+),\\s*[-\\w]+,"
-            + "\\s*[-\\w.]+,\\s*\"[^\"]*\",\\s*\"(?<m>\\w*)\",\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false),");
+            + "\\s*[-\\w.]+,\\s*\"[^\"]*\",\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false),");
         var rows = row.Matches(src).ToList();
         Assert.True(rows.Count >= 79, $"only {rows.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex.");
         var variadicFloat = rows
             .Where(m => m.Groups["float"].Value == "true" && m.Groups["arity"].Value == "Variadic")
-            .Select(m => m.Groups["m"].Value)
+            .Select(m => IntrinsicRenderer.Binary64Bodies[m.Groups["n"].Value])
             .ToHashSet(StringComparer.Ordinal);
         Assert.Equal(variadicFloat.Order(StringComparer.Ordinal), IntrinsicRenderer.ExactListBodies.Order(StringComparer.Ordinal));
 
         foreach (string method in IntrinsicRenderer.ExactListBodies)
         {
-            Type[] want = method == "PresentValue"
-                ? [typeof(CobolRounding), typeof(CobolExact), typeof(CobolExact[])]
-                : [typeof(CobolRounding), typeof(CobolExact[])];
+            Type[] want = method == nameof(CobolIntrinsics.PresentValue)
+                ? [typeof(CobolRounding), typeof(CobolExact), typeof(ReadOnlySpan<CobolExact>)]
+                : [typeof(CobolRounding), typeof(ReadOnlySpan<CobolExact>)];
             var overload = typeof(CobolIntrinsics).GetMethod(method, BindingFlags.Public | BindingFlags.Static, want);
             Assert.True(overload is not null && overload.ReturnType == typeof(double),
                 $"{method}: no public static double {method}({string.Join(", ", want.Select(t => t.Name))})");

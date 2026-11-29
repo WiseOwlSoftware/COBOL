@@ -1,0 +1,92 @@
+{
+ "rule-id": "1985-GR-IX.2.5.4-5",
+ "rule-digest": "026f1a6eb86e",
+ "read": {
+  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
+  "slice": "1985-218",
+  "sources": {
+   "reader": "cfe4d5c943059164c740b95b8c7610ab3083cbb9e458314248fa3d7317c57a2d",
+   "refuter": "446d7608587e1a37923ce3eb4eed10b4b95d56ffc03c222c898da3bf2ae5103a"
+  },
+  "imported": {
+   "reader": "2f629d692020ab3cbc792836461f1fd0d72ae000af3c14ddf012592fd3a5d048",
+   "refuter": "35163f1c9b13a7c1870ee1bb4b42a593d00663d0c7be2100d92a0d0f1c3e18c5"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-IX.2.5.4-5",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985, every file control entry of the run unit that describes one external indexed file connector must give its ALTERNATE RECORD KEY clauses the same data description entry for data-name-1, the same relative location in the record, the same number of alternate keys and the same DUPLICATES phrase; the compiler refuses a compilation group whose describers disagree and the run time detects a disagreement between separately compiled elements.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/FileEntryIdentity.cs#Segments; src/WiseOwl.Cobol.Compiler/Binding/FileEntryIdentity.cs#AlternateEntry; src/WiseOwl.Cobol.Compiler/Binding/FileEntryIdentity.cs#KeyEntry; src/WiseOwl.Cobol.Compiler/Binding/BackendAnswers.cs#Write; src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Describe",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check",
+    "switches": "is2023 gates only the FILE STATUS and LINAGE external-item rules; DialectLevel<2002 adds CheckFileDescriptions instead of CheckFormat after the segment comparison; the ALT segment comparison itself is edition-free",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Cite",
+    "switches": "which edition's citation the COBOL6847 message text names",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no: the ALT segment (description, offset, DUPLICATES, count via the sorted list) is compared the same way at every edition; 2002+ add SUPPRESS WHEN to the same segment, empty at 1985",
+  "witnesses-cover": "part: the witness pb5069_external_entries_agree is a RELATIVE file with no alternate key; no witness exercises the ALTERNATE RECORD KEY disagreement or an agreeing indexed external file",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-218/c1_alt_agree2.cob",
+    "printed": "0001AAAAONE / 0002AAAATWO (B reads by the alternate key WITH DUPLICATES the records A wrote)",
+    "expected": "agreeing entries compile and share the connector"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-218/c1_alt_dup_differs.cob",
+    "printed": "error COBOL6847 ... differ in the ALTERNATE RECORD KEY clauses",
+    "expected": "DUPLICATES phrase differs: violation of GR5"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-218/c1_alt_loc_differs.cob",
+    "printed": "error COBOL6847 ... differ in the ALTERNATE RECORD KEY clauses",
+    "expected": "relative location differs: violation of GR5"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-218/c1_alt_count_differs.cob",
+    "printed": "error COBOL6847 ... differ in the ALTERNATE RECORD KEY clauses",
+    "expected": "number of alternate keys differs: violation of GR5"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-218/c1_alt_desc_differs.cob",
+    "printed": "error COBOL0863 (numeric alternate key, IX.2.5.3 SR2) and error COBOL6847 ... differ in the ALTERNATE RECORD KEY clauses",
+    "expected": "data description entry differs (PIC 9(4) vs PIC X(4)): violation of GR5"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:IX.2.5.4 GR5",
+    "check": "OK  §1985:IX.2.5.4 GR5  (║2.5.4 General Rules║)  the text is in GR5"
+   }
+  ],
+  "notes": "The compile-time agreement check compares FileEntryIdentity.Segments, whose ALT segment carries each alternate key's name, offset, width, description and DUPLICATES, sorted, so count, location, description and DUPLICATES are all compared; the same fingerprint is registered for the run-time EC-EXTERNAL-FILE-MISMATCH check between separately compiled elements (not probed: the probe runner takes one source). The COBOL6847 message cites §1985:IX.2.3.4 GR1 and not IX.2.5.4 GR5; cosmetic only.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-IX.2.5.4-5",
+  "refutation": "UPHELD",
+  "classes": "b,c,e",
+  "evidence": "Read FileEntryIdentity.cs#Segments/#KeyEntry/#AlternateEntry and ExternalFileConnectorRules.cs#Check whole: the ALT segment is name+offset+G/E width+ActivationDescriptions+DUPLICATES, sorted; no edition arm on it. Probes at --std 85 (runs under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-218/runs): r1_gr4_second_record (second describer declares XA only in a second record description, GR4) compiles and B reads A's records by the alternate key: 0001AAAAONE / 0002AAAATWO; r1_qualified (ALTERNATE RECORD KEY IS XA OF XR in one entry, XA in the other) compiles and runs the same, so qualification is not mistaken for a different entry; r1_name_differs (same PIC and location, data-name YA vs XA) is refused COBOL6847 'differ in the ALTERNATE RECORD KEY clauses', which the 1985 text supports because a data description entry includes its data-name. cite.py: 'OK  §1985:IX.2.5.4 GR5  the text is in GR5'; 'OK  §1985:IX.2.5.4 GR4  the text is in GR4'; 'OK  §1985:VI.5.2.3  ... Each data description entry consists of a level-number followed by the data-name ... the text is in the clause'.",
+  "edition-sites-missed": [],
+  "corrected": "Reading noted, not overturning: the identity does not compare the level-number, which VI.5.2.3 also makes part of the entry; a difference there alone would be accepted. GR5 is a run-unit general rule whose violation the 1985 text does not require the implementor to diagnose, so leniency there is not a conformance failure; the compiler over-rejects nothing I could construct (GR4 second-record form and qualified form both accepted)."
+ }
+}

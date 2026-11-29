@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -71,7 +73,9 @@ internal static class RecoverySources
     /// <summary>Does the check-only compile of <paramref name="source"/> (as <see cref="Errors"/> compiles) accept it?</summary>
     public static bool Accepts(string source, int edition = DefaultEdition) => Check(source, edition).Success;
 
-    private static CompilerDriver.Result Check(string source, int edition)
+    /// <summary>The check-only compile of <paramref name="source"/> (free form, at <paramref name="edition"/>): the whole
+    /// result, for a test that asks which stage refused the source.</summary>
+    internal static CompilerDriver.Result Check(string source, int edition)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_PBREC_");
         try
@@ -79,7 +83,7 @@ internal static class RecoverySources
             string src = Path.Combine(dir, "prrec.cob");
             File.WriteAllText(src, source);
             return CompilerDriver.Compile(new CompilerDriver.Options(
-                src, Path.Combine(dir, "prrec.dll"), DialectLevel: edition, CheckOnly: true, SourceFormat: InitialReferenceFormat.Free));
+                src, EditionInfo.Of(edition), Path.Combine(dir, "prrec.dll"), CheckOnly: true, SourceFormat: InitialReferenceFormat.Free));
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -1,21 +1,8 @@
 {
  "rule-id": "1985-GR-X.5.1-4",
- "rule-digest": "19aad336fec5",
- "next": {
-  "kind": "KEPT",
-  "edition": 2023,
-  "to": [
-   "SR-13.7.3-4",
-   "FMT-14.2.1",
-   "FMT-14.9.4.2"
-  ],
-  "reason": "1985 GR4 a-e lets a Linkage Section item be referenced 'if, and only if' it is a USING operand, subordinate to one, a REDEFINES/RENAMES of one, subordinate to such, or an associated condition-name/index-name; level 1 must permit at least five USING data-names. §2023:13.7.3 SR4 restates a-e ('It is an operand of the USING phrase or the RETURNING phrase of the procedure division header' ...); its additions (based items, RETURNING operands) need 2023-only syntax, so 1985 programs are accepted or refused alike, at compile time. The USING lists of §2023:14.2.1 and §2023:14.9.4.2 are unbounded, covering the five-name minimum.",
-  "bridge": true,
-  "source": "adjudicate-712/slice-21",
-  "digests": {
-   "SR-13.7.3-4": "4d7c0cecdfa0",
-   "FMT-14.2.1": "604c99f50235",
-   "FMT-14.9.4.2": "02ef50f0e383"
-  }
- }
+ "rule-digest": "990482496376",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#NameResolution; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#LinkageBinder",
+ "test-ref": "conformance:cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_5_1-4",
+ "notes": "Own witness from the read lineage-reads-1985/s-99.json: the reader showed the compiler refuse at 85 a Linkage Section record that is not a USING operand (neg-item.cob, COBOL2746); the suite already holds that refusal as the row's own case (placed before the mint from the audit's confirmed draft), joined here by the PB5453 rows pass (w20262131i) instead of a second copy. The read: Upholding the refuter: the rule is 'if, and only if', and the pointer's sole 85 case is an accepted program for the 'if' half; its negative twins are free-form and run at no 85. The five fixed-form refusals and their control (runs re-read this pass: COBOL2746 on each, control 0007 / OK) are the own witness of the 'only if' half. Code location located after the read: cites 1985:X.5.1 GR4 at NameResolution lines 226-281 and LinkageBinder line 410"
 }

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -22,56 +22,110 @@ public sealed class ExternalFileEntryIdentityTests
         var f = new FileModel
         {
             CobolName = "XF", AssignTarget = "x.dat", Organization = FileOrganization.Indexed,
-            OrganizationWritten = true, AccessMode = FileAccessMode.Dynamic, RecordKeyName = "XK",
+            OrganizationWritten = true, AccessMode = FileAccessMode.Dynamic, RecordKeyOperand = new WrittenDataName("XK"),
         };
-        f.AlternateKeyNames.Add(new AlternateKeyClause { Name = "XA", Qualifiers = [], Duplicates = true });
+        f.AlternateKeyNames.Add(new AlternateKeyClause { Operand = new WrittenDataName("XA"), Duplicates = true });
         return f;
     }
 
     /// <summary>A key-level clause naming one key by its bare data-name, unresolved (no record items in this model),
     /// so the fingerprint keys the operand by its spelling.</summary>
     private static KeyLevelCollatingClause KeyClause(string key, string alphabet) =>
-        new([new CollatingKeyOperand { Name = key, Qualifiers = [] }], alphabet, default);
+        new([new CollatingKeyOperand { Operand = new WrittenDataName(key) }], alphabet, default);
 
     public static TheoryData<string, Action<FileModel>> Items => new()
     {
         { "a) OPTIONAL", f => f.Optional = true },
         { "b) ASSIGN literal-1", f => f.AssignTarget = "y.dat" },
-        { "b) ASSIGN USING data-name-1", f => f.AssignUsingName = "FNAME" },
-        { "c) RECORD DELIMITER feature-name-1", f => f.RecordDelimiter = "VARDELIM" },
+        { "b) ASSIGN USING data-name-1", f => f.AssignUsingOperand = new WrittenDataName("FNAME") },
+        // c) RECORD DELIMITER is not an equality item, so it has its own facts below (RecordDelimiter_*).
         { "d) RESERVE integer-1", f => f.ReserveAreas = 3 },
         { "e) organization", f => f.Organization = FileOrganization.Relative },
         { "f) access mode", f => f.AccessMode = FileAccessMode.Random },
         { "g) file-level COLLATING SEQUENCE", f => f.FileLevelCollating = ("REV", null) },
         { "g) key-level COLLATING SEQUENCE", f => f.KeyLevelCollating.Add(KeyClause("XA", "REV")) },
-        { "k) DUPLICATES phrase", f => f.AlternateKeyNames[0] = new AlternateKeyClause { Name = "XA", Qualifiers = [], Duplicates = false } },
+        { "k) DUPLICATES phrase", f => f.AlternateKeyNames[0] = new AlternateKeyClause { Operand = new WrittenDataName("XA"), Duplicates = false } },
         { "k) number of alternate record keys", f => f.AlternateKeyNames.Clear() },
         { "k) SUPPRESS WHEN phrase", f => f.AlternateKeyNames[0].SuppressWhen =
-            new SuppressWhenOperand("\"XX\"", SuppressWhenForm.Literal, WiseOwl.Cobol.Common.LiteralClass.Alphanumeric, "XX", null) },
+            new SuppressWhenOperand("\"XX\"", SuppressWhenForm.Literal, WiseOwl.Cobol.Frontend.Common.LiteralClass.Alphanumeric, "XX", null) },
         // j)/k) "each data-name-6" / "each data-name-3": the SOURCE phrase's operands, in order, are the key (kb/Work
         // PB1099; review R1-3 found no witness that the identity carries them).
         { "j) RECORD KEY SOURCE phrase", f => f.RecordKeySource = Source("XK", "XB", "XC") },
         { "k) ALTERNATE RECORD KEY SOURCE phrase", f => f.AlternateKeyNames[0] =
-            new AlternateKeyClause { Name = "XA", Qualifiers = [], Duplicates = true, Source = Source("XA", "XB") } },
+            new AlternateKeyClause { Operand = new WrittenDataName("XA"), Duplicates = true, Source = Source("XA", "XB") } },
         { "l) sharing mode", f => f.Sharing = SharingMode.NoOther },
         { "m) lock mode", f => f.LockMode = new LockModeInfo(LockKind.Manual, false) },
     };
 
-    /// <summary>An omitted RESERVE clause is the implementor's one area and an omitted RECORD DELIMITER clause the implementor's one method, which RESERVE 1
-    /// AREA and STANDARD-1 specify too (§1985:VII.2.9.3 GR1, §1985:VII.2.8.4 GR4; DOC-A.1-164, DOC-A.1-151), so the entries specify the same connector
-    /// (kb/Work PB5311); a clause that specifies something else still differs.</summary>
-    [Fact]
-    public void An_omitted_clause_is_its_implementor_value()
+    /// <summary>Whether two entries agree on every GR1 item, each by its own relation (<c>FileEntrySegment.Agrees</c>): the
+    /// question the compile-time check asks of each pair and the run time asks of the fingerprint and the RECORD DELIMITER field.</summary>
+    private static bool Agree(FileModel a, FileModel b)
     {
-        var plain = Entry();
-        plain.RecordDelimiter = null;
-        plain.ReserveAreas = null;
-        var written = Entry();
-        written.RecordDelimiter = "STANDARD-1";
+        var x = FileEntryIdentity.Segments(a);
+        var y = FileEntryIdentity.Segments(b);
+        return x.Count == y.Count && x.Zip(y).All(p => p.First.Agrees(p.Second));
+    }
+
+    /// <summary>A record sequential entry writing <paramref name="delimiter"/> (null: no RECORD DELIMITER clause).</summary>
+    private static FileModel Sequential(string? delimiter)
+    {
+        var f = new FileModel { CobolName = "SF", AssignTarget = "s.dat", RecordDelimiter = delimiter };
+        if (delimiter == "LINE-SEQUENTIAL") { f.Organization = FileOrganization.LineSequential; f.LineSequentialByDelimiter = true; }
+        return f;
+    }
+
+    /// <summary>An omitted RESERVE clause is the implementor's one area and an omitted RECORD DELIMITER clause the implementor's
+    /// method, which RESERVE 1 AREA writes, BINARY-SEQUENTIAL names and the declined STANDARD-1 leaves in force (§1985:VII.2.9.3 GR1,
+    /// §1985:VII.2.8.4 GR4; DOC-A.1-164, DOC-A.1-149, DOC-A.1-151), so the entries specify the same connector (kb/Work PB5311,
+    /// PB5844); a clause that specifies something else still differs.</summary>
+    [Theory]
+    [InlineData("STANDARD-1")]
+    [InlineData("BINARY-SEQUENTIAL")]
+    public void An_omitted_clause_is_its_implementor_value(string delimiter)
+    {
+        var plain = Sequential(null);
+        var written = Sequential(delimiter);
         written.ReserveAreas = 1;
-        Assert.Equal(FileEntryIdentity.Of(plain), FileEntryIdentity.Of(written));
+        Assert.True(Agree(plain, written));
+        Assert.True(Agree(written, plain));
         written.ReserveAreas = 3;
-        Assert.NotEqual(FileEntryIdentity.Of(plain), FileEntryIdentity.Of(written));
+        Assert.False(Agree(plain, written));
+    }
+
+    /// <summary>§1985:VII.2.8.4 GR6: "all RECORD DELIMITER clauses in the run unit which are associated with that file connector
+    /// must have the same specifications" (kb/Work PB5844, review R1-1). Two WRITTEN clauses agree only when they say the same
+    /// thing: STANDARD-1 differs from each implementor-name, and the two implementor-names, which name two methods, differ.
+    /// The pairs are disagreements in both orders, because the relation is checked pairwise in both directions.</summary>
+    [Theory]
+    [InlineData("STANDARD-1", "BINARY-SEQUENTIAL")]
+    [InlineData("STANDARD-1", "LINE-SEQUENTIAL")]
+    [InlineData("BINARY-SEQUENTIAL", "LINE-SEQUENTIAL")]
+    public void RecordDelimiter_TwoWrittenArmsThatDiffer_Disagree(string a, string b)
+    {
+        Assert.False(Agree(Sequential(a), Sequential(b)), $"{a} against {b}");
+        Assert.False(Agree(Sequential(b), Sequential(a)), $"{b} against {a}");
+    }
+
+    /// <summary>The same written arm agrees with itself; the relation is not transitive (omitted agrees with both STANDARD-1 and
+    /// BINARY-SEQUENTIAL, which disagree), which is why the compile-time check compares every pair.</summary>
+    [Theory]
+    [InlineData("STANDARD-1")]
+    [InlineData("BINARY-SEQUENTIAL")]
+    [InlineData("LINE-SEQUENTIAL")]
+    public void RecordDelimiter_TheSameWrittenArm_Agrees(string a) => Assert.True(Agree(Sequential(a), Sequential(a)));
+
+    /// <summary>The run time asks the same relation (separately compiled programs, EC-EXTERNAL-FILE-MISMATCH): an entry that
+    /// writes no clause registers beside STANDARD-1 and beside BINARY-SEQUENTIAL, and those two refuse each other.</summary>
+    [Fact]
+    public void RecordDelimiter_TheRunTimeCheck_IsPairwise()
+    {
+        var table = new WiseOwl.Cobol.Runtime.ExternalTable();
+        var gate = WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks.FileMismatch;
+        WiseOwl.Cobol.Runtime.ExternalDescriptor Desc(string? delimiter) => new("file", SelectFingerprint: "F", RecordDelimiter: delimiter);
+        table.Describe("P0", "XF", Desc(null), gate);
+        table.Describe("P1", "XF", Desc("STANDARD-1"), gate);
+        var x = Assert.Throws<WiseOwl.Cobol.Runtime.CobolCallException>(() => table.Describe("P2", "XF", Desc("BINARY-SEQUENTIAL"), gate));
+        Assert.Contains("EC-EXTERNAL-FILE-MISMATCH", x.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -82,6 +136,7 @@ public sealed class ExternalFileEntryIdentityTests
         change(changed);
         Assert.True(FileEntryIdentity.Of(Entry()) != FileEntryIdentity.Of(changed),
             $"§2023:12.4.5.3 GR1 {item}: an entry differing only in it has the same identity '{FileEntryIdentity.Of(changed)}'");
+        Assert.False(Agree(Entry(), changed), $"§2023:12.4.5.3 GR1 {item}: an entry differing only in it agrees");
     }
 
     [Fact]
@@ -103,7 +158,7 @@ public sealed class ExternalFileEntryIdentityTests
     private static RecordKeySource Source(string recordKeyName, params string[] operands) => new()
     {
         Name = recordKeyName,
-        Operands = [.. operands.Select(o => new KeySourceOperand { Name = o, Qualifiers = [] })],
+        Operands = [.. operands.Select(o => new KeySourceOperand { Operand = new WrittenDataName(o) })],
     };
 
     [Fact]

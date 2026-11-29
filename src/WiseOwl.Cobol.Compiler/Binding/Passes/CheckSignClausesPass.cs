@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding.Passes;
+namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
 /// The CheckSignClauses pass: row 10 of the per-unit resolve pipeline (UsageResolved to UsageResolved).
@@ -42,8 +42,9 @@ internal sealed class CheckSignClausesPass : IBindPass
         {
             if (item.OwnSign is null || !binder.State.Clauses.SignClauseWritten.Contains(item)) continue;
             string? defect = item.IsGroup
-                ? SignClauseGroupDefect(ItemCategory.GroupKindsOf(item))
-                : DataBinder.SignClauseElementaryDefect(item.Pic, item.PictureText, "data description entry");
+                ? SignClauseGroupDefect(ItemCategory.GroupKindsOf(item), binder.Edition.Edition)
+                : DataBinder.SignClauseElementaryDefect(item.Pic, item.PictureText, "data description entry", binder.Edition.Edition,
+                    reportGroup: false);
             if (defect is not null)
             {
                 using var _ = binder.Edition.At(item);
@@ -56,12 +57,13 @@ internal sealed class CheckSignClausesPass : IBindPass
         }
     }
 
-    /// <summary>⛔ THE COBOL-85 GROUP SUBJECT IS NARROWER (kb/Work PB1319). ANSI X3.23-1985 admitted the clause on "a
-    /// numeric data description entry whose PICTURE contains the character S, or a group item containing at least one
-    /// such numeric data description entry", and required "The numeric data description entries to which the SIGN clause
-    /// applies" to be "described … as USAGE IS DISPLAY". The 2023 §2023:13.18.52.3 keeps neither: SR1 admits any alphanumeric,
-    /// national or strongly-typed group and SR2 restricts only "an elementary item for which the SIGN clause is
-    /// specified". Each relaxation is a construct row introduced at 2002 (the derived edge, VCR row 7.40), so the 85
+    /// <summary>⛔ THE COBOL-85 GROUP SUBJECT IS NARROWER (kb/Work PB1319). §1985:VI.5.12.3 SR1 admits the clause on "a
+    /// group item containing at least one such numeric data description entry", and §1985:VI.5.12.3 SR2 requires that
+    /// the entries it applies to "must be described, implicitly or explicitly, as USAGE IS DISPLAY". §2002:13.16.50.2
+    /// and §2023:13.18.52.3 keep neither: SR1 admits "an alphanumeric group item, national group item, or strongly-typed
+    /// group item" and SR2 restricts only "an elementary item for which the SIGN clause is specified" (§2002:F.2 states
+    /// the first change, its item 124). Each relaxation is a construct row introduced at 2002 (the edge QUOTED from both
+    /// editions' texts, VCR row 7.40; kb/Work PB3965), so the 85
     /// compiler refuses what the 85 text refuses through the canonical funnel, and later editions take the 2023 rules.
     /// A subordinate that writes its own SIGN clause is the subject of that clause (§2023:13.18.52.4 GR2/GR3), so the group's
     /// clause applies neither to it nor below it.</summary>
@@ -78,10 +80,10 @@ internal sealed class CheckSignClausesPass : IBindPass
     }
 
     /// <summary>A numeric data description entry whose WRITTEN picture character-string contains the symbol 'S' — the
-    /// entry both editions' SIGN rules name.</summary>
+    /// entry both editions' SIGN rules name; at --std 85 a BLANK WHEN ZERO promotion of one is such an entry too
+    /// (<see cref="PicInfo.PictureIsSignedNumeric"/>, kb/Work PB5790).</summary>
     private static bool IsSignedNumericEntry(DataItem d) =>
-        d.IsElementary && d.Pic is { Category: PicCategory.Numeric, Signed: true, IsRecovery: false }
-        && d.PictureText is not null;
+        d.IsElementary && d.Pic is { PictureIsSignedNumeric: true } && d.PictureText is not null;
 
     /// <summary>The signed numeric items below <paramref name="group"/> that its own clause applies to: every one not
     /// at or under a subordinate entry that writes its own SIGN clause (§2023:13.18.52.4 GR2/GR3).</summary>
@@ -96,9 +98,9 @@ internal sealed class CheckSignClausesPass : IBindPass
     }
 
     /// <summary>SR1's group bullet — null when <paramref name="kinds"/> is one it admits.</summary>
-    private static string? SignClauseGroupDefect(GroupKinds kinds) =>
+    private static string? SignClauseGroupDefect(GroupKinds kinds, EditionInfo edition) =>
         (kinds & SignClauseGroupKinds) != 0 ? null
             : "the SIGN clause may be specified for a group item only when it is an alphanumeric group item, "
-              + $"national group item, or strongly-typed group item (ISO §2023:13.18.52.3 SR1) — this entry is one of the "
+              + $"national group item, or strongly-typed group item ({edition.CiteRule("§1985:VI.5.12.3 SR1", "§2023:13.18.52.3 SR1")}) — this entry is one of the "
               + $"{ItemCategory.Spell(kinds)}";
 }

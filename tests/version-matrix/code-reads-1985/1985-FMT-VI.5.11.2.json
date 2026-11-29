@@ -1,0 +1,73 @@
+{
+ "rule-id": "1985-FMT-VI.5.11.2",
+ "rule-digest": "11907b6f3a05",
+ "read": {
+  "pin": "1712645b4772cda5433a5a24f9b7d597298915e6",
+  "slice": "1985-229",
+  "sources": {
+   "reader": "f5081c2e6e45c84bcdd5c0f7a240f2fb217fe751699cc6f6751d3f1db55eeeaf",
+   "refuter": "d4cc1110df77fe77780a50cdb915af235d4469c622c06c4ebe041d9c013c1ef3"
+  },
+  "imported": {
+   "reader": "58b33c297982e2a22b81f8cd8eebded632806d2f398665a1d041d3a67e963a37",
+   "refuter": "38cbab33c2411d0532e27abb5351e7f14c2c08819c147a423a580700c4253e9f"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-FMT-VI.5.11.2",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 the compiler must accept a level-66 entry written `66 data-name-1 RENAMES data-name-2 [ {THROUGH|THRU} data-name-3 ] .` (data-name-1 required, THROUGH and THRU equivalent, data-name-2/3 qualifiable) and refuse any other shape of the renames entry.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#renamesClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionBody; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#CheckEntryFormat; src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#EntryNameObligation; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindRenames",
+  "edition-consulted": [],
+  "edition-search": "grep -i renames over src/**/*.cs, the grammar and src/WiseOwl.Cobol.Editions: renamesClause has no version predicate (CobolData.g4 line 832), VersionConformancePass has no VisitRenamesClause (it mentions 66 only to EXCLUDE level-66 entries from clause gates, InGatedDataEntry), LevelNumberPass states and does not consult the edition (no EditionContext/CobolVersion use), BindEntries' lvl==66 arm and ScreenRenamesPlacement take no edition branch; the only edition touch is EditionContext.Error rendering the diagnostic.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witnesses (pb917 clause repetition, pb430 MOVE) touch the clause incidentally; neither exercises THROUGH vs THRU, the optional THRU phrase, qualified operands, or the malformed-entry refusals",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/ren1.cob",
+    "printed": "[ABCD] [CD12EFG] [CD] [CD12] [ZZYY] [XXXX12EFG] (exit 0): THRU, THROUGH, no-THRU over an elementary item, no-THRU over a group, a qualified data-name-2 (A2 IN REC2), and a MOVE into the alias",
+    "expected": "every form of the format accepted and each alias spans its range (VI.5.11.2, VI.5.11.4 GR1/GR2)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/ren2.cob",
+    "printed": "COBOL0001 unexpected '.' (RENAMES with no operand); COBOL0001 unexpected 'B' (two operands, no THRU); COBOL0300 unexpected 'THRU' (two THRU phrases); COBOL0001 unexpected 'PIC' (a clause after RENAMES); COBOL0001 unexpected '.' (THRU with no data-name-3)",
+    "expected": "each is outside the general format and is refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-229/src/ren3.cob",
+    "printed": "COBOL1747 on `66 RENAMES A THRU B.` and on `66 FILLER RENAMES A THRU B.` (data-name-1 is required); COBOL1747 on `05 R5 RENAMES A THRU B.` (renames body at a level other than 66)",
+    "expected": "the format prints `66 data-name-1` unbracketed; no other level or nameless form"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.5.11.2",
+    "check": "OK  §1985:VI.5.11.2  (║5.11.2 General Format║)  the text is in the clause"
+   },
+   {
+    "cite": "§1985:VI.5.11.3 SR7",
+    "check": "OK  §1985:VI.5.11.3 SR7  (║5.11.3 Syntax Rules║)  the text is in SR7"
+   }
+  ],
+  "notes": "The one grammar rule renamesClause is the 1985 format exactly (one data-name-2, an optional THROUGH|THRU data-name-3), reached only as the whole body of a data description entry, so no other clause can join it; LevelNumberPass pins the 66 level and the required data-name-1. Nothing on the path branches on the edition, and the 1985 format is the same as the later editions'. Side observation (not this rule): an unqualified data-name-2 that also names an item of ANOTHER record is refused as ambiguous (COBOL1639 citing §1985:IV.4.3.8.1 SR3), which matches the 1985 uniqueness-of-reference rule and SR5 (`may be qualified`).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-FMT-VI.5.11.2",
+  "refutation": "UPHELD",
+  "classes": "b,c,d",
+  "evidence": "Probes under E:/COBOL-coord/scratch/coderead-1985/out/refute-1985-229/src, run with run_probe.py --std 85. rf1b.cob: data-name-2 AND data-name-3 both qualified (A OF REC THROUGH C IN G IN REC; B OF G OF REC THRU D OF REC; RENAMES C OF REC; a same-named R1 in a second record qualified by its 01) prints Q1 [ABCD12] Q2 [CD12EFG] Q3 [13] Q4 [ZZYY34] (the reader qualified only data-name-2). rf1.cob (my under-qualified first try) refused 'B OF G' and 'C' COBOL1639 because G and C exist in two records: correct, SR5 permits qualification and uniqueness demands it. Refusals: rf2 RENAMES A THRU B THROUGH T -> COBOL0300; '66 S3 IS RENAMES A' -> COBOL5506; 'RENAMES IS A' -> COBOL5506; missing separator period -> COBOL0307; rf3 'RENAMES T(1)' (subscripted, not a data-name) -> COBOL2024; rf4 a VALUE after RENAMES -> COBOL0001; rf6 '66 S7 PIC X.' -> COBOL1747. rf5 'A THRU A' and 'B THRU A' -> COBOL2740 (SR4/SR8 neighbours). No later-edition RENAMES form exists to refuse: the 1985 shape is the only shape. cite.py: OK §1985:VI.5.11.2 (the text is in the clause); OK §1985:VI.5.11.3 SR5. The grep of LevelNumberPass/DataBinder.RenamesEntry for CobolVersion|ConstructRegistry|IsAtLeast|DialectBehavior found nothing, which agrees with the reader's empty edition-consulted list. Side note: the refusals cite §2023 clauses at --std 85, which affects only the diagnostic text.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

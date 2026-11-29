@@ -1,0 +1,85 @@
+{
+ "rule-id": "1985-GR-XIII.3.10.7-4",
+ "rule-digest": "b5df2da673da",
+ "read": {
+  "pin": "a05cc533dc71b8875b14f48db632f610014f78ec",
+  "slice": "1985-250",
+  "sources": {
+   "reader": "e0eed3f705dfb2a90fe0df9dd236ea3a447256afca7a34f6a550a7cba6a9d917",
+   "refuter": "13b851ab30b0140c836035bcb153c21ff86be64ba419c7a2ad35d678f68935a5"
+  },
+  "imported": {
+   "reader": "9736df6f4b84ee5bc327d101eb5868a3b4988f8d9916144ef53568c571adbc0a",
+   "refuter": "e114e54be2155a18341e03ec3f0a5d3623b04000254c11a2b18ed4f4a7ceccd2"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-XIII.3.10.7-4",
+  "verdict": "CONFORMS",
+  "requirement": "At --std 85 after a page heading is presented LINE-COUNTER holds the line number of its final print line (including a LINE PLUS 0 overprint line, which stays on the same line), and a page heading that is not printable (no LINE NUMBER clause) leaves LINE-COUNTER unchanged.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentLines; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#PresentPageHeading; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#BeginGroup",
+  "edition-consulted": [],
+  "edition-search": "grep Edition|DialectBehavior|CobolVersion in ReportWriter.cs: the six hits (lines 654, 751, 981, 1097, 1209, 1505) are none on the page-heading path; PresentPageHeading applies no NEXT GROUP (SR5 refuses one) so LINE-COUNTER is the last PresentLine's target",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb5789 and pb1247 cover the final LINE-COUNTER after a printed page heading and the nonprintable case; not exercised: a final LINE PLUS 0 line and a page heading whose printing a SUPPRESS inhibited",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2a.cob",
+    "printed": "BEFORE DE LC 05 after PHA line 4, PHB line 5",
+    "expected": "rule a: final LC = 5"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2c.cob",
+    "printed": "BEFORE DE LC 03 after a one-line PH on line 3 of page 2",
+    "expected": "rule a: 3"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p3a.cob",
+    "printed": "PHA and PHB overprinted on line 4; BEFORE DE LC 04",
+    "expected": "rule a with LINE PLUS 0: the final print line is line 4"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p2d.cob",
+    "printed": "BEFORE PH LC 03, BEFORE DE LC 03",
+    "expected": "rule b: a nonprintable PH leaves the RH's final LC 3"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-250/src/p3c.cob",
+    "printed": "PH suppressed on page 1: BEFORE PH LC 03, BEFORE DE LC 03; page 2 PH printed lines 2-3",
+    "expected": "a suppressed PH changes no LINE-COUNTER (§1985 SUPPRESS); printed on page 2 as usual"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:XIII.3.10.7 GR4a",
+    "check": "OK  §1985:XIII.3.10.7 GR4a  (3.10.7 Page Heading Group Presentation Rules)  the text is in GR4a"
+   },
+   {
+    "cite": "§1985:XIII.3.10.7 GR4b",
+    "check": "OK  §1985:XIII.3.10.7 GR4b  (3.10.7 Page Heading Group Presentation Rules)  the text is in GR4b"
+   }
+  ],
+  "notes": "PresentLine sets LINE-COUNTER to each line's target before composing, so the last line leaves it there; BeginGroup returns before any presentation for a group with no present line or a SUPPRESS, so LINE-COUNTER is untouched. Classes a, d, e, f do not apply.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-XIII.3.10.7-4",
+  "refutation": "UPHELD",
+  "classes": "b",
+  "evidence": "Read §1985:XIII.3.10.7 GR4a-b. r1c: a USE BEFORE REPORTING D1 that reads LINE-COUNTER after a two-line PH whose 02-level lines are relative shows LC 05 = the PH's final print line, before the first DE. The reader's probes cover LINE PLUS 0, nonprintable and suppressed PH. cite.py: 'OK  §1985:XIII.3.10.7 GR4a  (3.10.7 Page Heading Group Presentation Rules)  the text is in GR4a'. Classes a, d, e and f do not reach a LINE-COUNTER setting.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "rule-id": "1985-SR-VI.6.27.3-4",
+ "rule-digest": "951610991de8",
+ "read": {
+  "pin": "dda6929f2cfe6ad8d99c2566b40fe3b869b63dbd",
+  "slice": "1985-pb6395",
+  "sources": {
+   "reader": "1f8b3aab92d489b9f3ed1ef8f235b1316112d3e1e85efc32403854e339ddbb43",
+   "refuter": "b1e0e818d5d386ba6943e1662215c1246d1596185a2a8402b8f8d611f88c4256"
+  },
+  "imported": {
+   "reader": "b9774b77fc8d82cc4e55a164a2d3a4d650c3d097ff63af6419d5e9539f036241",
+   "refuter": "64bb7c556f4c39ea4d5a0e3c4c3dd088ca5fc68dcbc38033b3f80287ca369f25"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-SR-VI.6.27.3-4",
+  "verdict": "CONFORMS",
+  "requirement": "At COBOL-85 the UNSTRING COUNT IN identifier-6 and TALLYING IN identifier-8 must each reference an integer (numeric, no positions right of the assumed decimal point) data item whose PICTURE has no symbol P; any other operand (scaled V or P, alphanumeric, edited, group, index item, reference-modified slice) is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#UnstringCountIn; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#UnstringTallying; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#ClassesOf; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsUnscaledInteger",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#Report",
+    "switches": "the diagnostic's cited rule (Rule1985 §1985:VI.6.27.3 SR4 at --std 85) and a reference-modified operand's wording; the decision does not consult the edition",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|CobolVersion|ConstructRegistry|DialectBehavior over OperandClassScreen.cs and StringUnstringBinder.cs#BindUnstring: ctx.Edition reaches only OperandClassScreen.Screen's Report and Describe (wording); the grammar rules unstringIntoTarget and unstringTallying carry no version predicate.",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witness pb88-unstring-count-without-delimited exercises SR6 (COUNT IN without DELIMITED BY), not the integer/P screen of identifier-6 or identifier-8",
+  "probes": [
+   {
+    "class": "d,f",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/219-u4ok.cob",
+    "printed": "C1=+02 C2=003 C3=+0000 C4=2 / T1=+014 / R1=AB   |R2=CDE  |R3=     |R4=F    |",
+    "expected": "legal signed COMP, display, zero-length and truncating PIC 9 counts accepted; counts 2,3,0,12 (12 stored in PIC 9 as 2); TALLYING 10+4=14"
+   },
+   {
+    "class": "b,d,a",
+    "file": "E:/COBOL-coord/scratch/finish-train-20261129T052059Z-b2/reader-src/219-u4bad.cob",
+    "printed": "16 x COBOL1651 citing §1985:VI.6.27.3 SR4: COUNT IN and TALLYING IN each refused for CV (not an integer), CP (integer whose picture contains the symbol P), CPL (not an integer), CX (class alphanumeric), CE (numeric-edited), CG (group), CI (index data item), CN (1:1) (reference-modified, alphanumeric per §1985:IV.4.3.8.4.4 GR5)",
+    "expected": "every one refused: not an integer data item, or P used (SR4)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.27.3 SR4",
+    "check": "OK  §1985:VI.6.27.3 SR4  (║6.27.3 Syntax Rules║)  the text is in SR4"
+   }
+  ],
+  "notes": "Re-read at dda6929f2c: the deleted StringUnstringBinder.StrUnstrIsInteger is replaced by the OperandPositions rows UnstringCountIn and UnstringTallying (both admit UnscaledIntegerItem, Rule1985 §1985:VI.6.27.3 SR4), each asked by one Screen call in BindUnstring on the operand as bound, so a reference-modified slice is refused. The earlier read's probes re-ran with the same accept/refuse result at every operand; the messages now cite SR4, the 1985 rule.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-SR-VI.6.27.3-4",
+  "refutation": "UPHELD",
+  "classes": "a,b,c,d,f",
+  "evidence": "Equivalence of the moved screen: old StrUnstrIsInteger = IntrinsicResultType.IsIntegerOperand(BoundFieldOperand(p)) (RefModPlace false; non-group item.Pic IsIntegerDescription) AND p.Item.Pic.IsUnscaledInteger (git show e0616be6c1). New ClassesOf: DenotedItem null (only RefModPlace overrides it, Place.cs:1225) -> None; group -> OtherClassItem; Index -> IndexDataItem; Numeric -> UnscaledIntegerItem only when p.Pic.IsUnscaledInteger; every Place override has Pic == Item.Pic (Place.cs:210-1165), so the only widening is ClassOfItem null (a non-group item with Pic null) -> Undecidable. Probes np1-np7 (01 PN. / USAGE COMP / COMPUTATIONAL-3 / SIGN LEADING SEPARATE / BLANK WHEN ZERO / VALUE 3 / JUSTIFIED, no PICTURE) each give COBOL0881 (§1985:VI.5.3.3 SR3) at the declaration, so the fail-open arm is reached only after an error: no program compiles that the old predicate refused. RENAMES: r66one (66 RENAMES of PIC 99/999/99 used as STRING POINTER, UNSTRING COUNT IN, POINTER, TALLYING) ran '..AB.... 05' / 'D    001 07 01' (correct); r66bad refused RENAMES of 9V9, 9PP and a THRU alias at all four positions; r66thru refused a THRU alias as pointer. SR4-specific: bwz.cob/bwz2.cob PIC 99 BLANK WHEN ZERO refused as COUNT IN and as TALLYING IN ('numeric-edited', §1985:VI.5.4.4 GR2 OK); sgn.cob subscripted COUNT IN CC (K) of S9(3) COMP OCCURS 3 and COUNT IN CC (1) / TALLYING IN CC (3) ran 'AB  |+002|...' / 'CD  |+002|+0007|+001|'; usg.cob COUNT IN PIC 9(4) BINARY and TALLYING IN S9(5) PACKED-DECIMAL ran 'CD  |0002|007|+00001|'; TALLYING IN PIC 9(4) COMP-3 ran (sgn.cob '0001'); pgc2.cob COUNT IN PAGE-COUNTER ran 'AB   0000000002'. SR4 says 'integer data items' with no 'elementary' and no usage limit, and the screen admits every 85 usage. cite.py: OK §1985:VI.6.27.3 SR4.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

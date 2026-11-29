@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
-using WiseOwl.Cobol.CodeGen;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
+using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
+using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using static WiseOwl.Cobol.CodeGen.SortEmitter;
+using static WiseOwl.Cobol.Compiler.CodeGen.Verbs.SortEmitter;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -29,7 +31,7 @@ public sealed class SortTransferRuleDriftTests
         { false, "GivingOpen", "TTCC" },
         { false, "GivingWrite", "TTCC" },
         { false, "GivingClose", "TTCC" },
-        // MERGE — §2023:14.9.24.4 GR7 a): a nonfatal OPEN terminates unless a USE procedure completes normally.
+        // MERGE — §2023:14.9.24.4 GR7a: a nonfatal OPEN terminates unless a USE procedure completes normally.
         { true, "UsingOpen", "TTCT" },
         { true, "UsingRead", "TTCC" },
         // GR7's closing paragraph: a nonfatal CLOSE continues with a normal USE and with none.

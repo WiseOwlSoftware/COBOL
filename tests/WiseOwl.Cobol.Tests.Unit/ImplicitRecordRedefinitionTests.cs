@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding;
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -75,7 +75,7 @@ public sealed class ImplicitRecordRedefinitionTests
                        STOP RUN.
             """;
         var (d, ed) = Compile(src);
-        Assert.Equal(RedefinitionKind.SameRecordArea, d.Forest.ByName["R2"][0].RedefinesKind);
+        Assert.Equal(RedefinitionKind.SameRecordArea, d.Forest.ItemNamed("R2").RedefinesKind);
         var sr4 = Assert.Single(ed.Diagnostics, x => x.Contains("COBOL5991", StringComparison.Ordinal));
         Assert.Contains("§2023:12.4.6.4.4 GR2", sr4);
         Assert.DoesNotContain(ed.Diagnostics, x => x.Contains("§2023:13.18.44", StringComparison.Ordinal));
@@ -90,7 +90,7 @@ public sealed class ImplicitRecordRedefinitionTests
     /// instead: <see cref="FileModel.OutOfLineRecords"/> is what a READ reaches, and the character-window record is
     /// the <see cref="FileModel.AreaRecord"/>. One row per out-of-line shape, so a new shape added to
     /// <see cref="FileModel.IsOutOfLineRecord"/> without its binder half fails here. (A dynamic-capacity table is
-    /// never one: it "may be defined in any place, other than the file section", §2023:8.5.1.9.1 3) — COBOL1526.)</summary>
+    /// never one: it "may be defined in any place, other than the file section", §2023:8.5.1.9.1 SR3 — COBOL1526.)</summary>
     [Theory]
     [InlineData("01 R3 USAGE POINTER.")]
     [InlineData("01 R3 USAGE PROGRAM-POINTER.")]
@@ -100,12 +100,12 @@ public sealed class ImplicitRecordRedefinitionTests
     {
         var (d, ed) = Compile(Fd("01 R2 PIC X(10).\n       " + record, ""));
         Assert.Empty(ed.Diagnostics);
-        var r3 = d.Forest.ByName["R3"][0];
+        var r3 = d.Forest.ItemNamed("R3");
         Assert.True(FileModel.IsOutOfLineRecord(r3));
         Assert.Equal(RedefinitionKind.None, r3.RedefinesKind);
         Assert.Null(r3.RedefinesTarget);
         var file = Assert.Single(d.Files.Declared, f => f.Records.Contains(r3));
-        Assert.Same(d.Forest.ByName["R2"][0], file.AreaRecord);
+        Assert.Same(d.Forest.ItemNamed("R2"), file.AreaRecord);
         Assert.Same(r3, Assert.Single(file.OutOfLineRecords));
     }
 
@@ -137,11 +137,11 @@ public sealed class ImplicitRecordRedefinitionTests
         """;
         var (d, ed) = Compile(src);
         Assert.Empty(ed.Diagnostics);
-        var f = Assert.Single(d.Files.Declared, x => x.Records.Contains(d.Forest.ByName["R1"][0]));
-        Assert.Same(d.Forest.ByName["GD"][0], Assert.Single(f.OutOfLineRecords));
-        Assert.Equal(RedefinitionKind.SameRecordArea, d.Forest.ByName["G2"][0].RedefinesKind);
-        Assert.Same(d.Forest.ByName["R1"][0], d.Forest.ByName["G2"][0].RedefinesTarget);
-        Assert.Equal(RedefinitionKind.None, d.Forest.ByName["GD"][0].RedefinesKind);
+        var f = Assert.Single(d.Files.Declared, x => x.Records.Contains(d.Forest.ItemNamed("R1")));
+        Assert.Same(d.Forest.ItemNamed("GD"), Assert.Single(f.OutOfLineRecords));
+        Assert.Equal(RedefinitionKind.SameRecordArea, d.Forest.ItemNamed("G2").RedefinesKind);
+        Assert.Same(d.Forest.ItemNamed("R1"), d.Forest.ItemNamed("G2").RedefinesTarget);
+        Assert.Equal(RedefinitionKind.None, d.Forest.ItemNamed("GD").RedefinesKind);
     }
 
     /// <summary>The record kinds, and the clause kind beside them: the one fact every clause screen now reads.</summary>
@@ -151,13 +151,13 @@ public sealed class ImplicitRecordRedefinitionTests
         var (d, ed) = Compile(Fd("01 R1 PIC X(4).\n       01 R2 PIC 9(4).",
             "       01 W1 PIC X(4).\n       01 W2 REDEFINES W1 PIC 9(4)."));
         Assert.Empty(ed.Diagnostics);
-        Assert.Equal(RedefinitionKind.None, d.Forest.ByName["R1"][0].RedefinesKind);
-        Assert.Equal(RedefinitionKind.ImplicitFileRecord, d.Forest.ByName["R2"][0].RedefinesKind);
-        Assert.Same(d.Forest.ByName["R1"][0], d.Forest.ByName["R2"][0].RedefinesTarget);
-        Assert.Equal(RedefinitionKind.Clause, d.Forest.ByName["W2"][0].RedefinesKind);
+        Assert.Equal(RedefinitionKind.None, d.Forest.ItemNamed("R1").RedefinesKind);
+        Assert.Equal(RedefinitionKind.ImplicitFileRecord, d.Forest.ItemNamed("R2").RedefinesKind);
+        Assert.Same(d.Forest.ItemNamed("R1"), d.Forest.ItemNamed("R2").RedefinesTarget);
+        Assert.Equal(RedefinitionKind.Clause, d.Forest.ItemNamed("W2").RedefinesKind);
         // One storage fact for both constructs: both pairs are ONE class.
-        Assert.Same(d.Forest.ByName["R1"][0].Class, d.Forest.ByName["R2"][0].Class);
-        Assert.Same(d.Forest.ByName["W1"][0].Class, d.Forest.ByName["W2"][0].Class);
+        Assert.Same(d.Forest.ItemNamed("R1").Class, d.Forest.ItemNamed("R2").Class);
+        Assert.Same(d.Forest.ItemNamed("W1").Class, d.Forest.ItemNamed("W2").Class);
     }
 
     private static string Fd(string records, string ws) => $"""
@@ -185,7 +185,7 @@ public sealed class ImplicitRecordRedefinitionTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Auto, DialectLevel = 2023 }.Parse(path, diags);
+            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
             var ed = new EditionContext(2023);

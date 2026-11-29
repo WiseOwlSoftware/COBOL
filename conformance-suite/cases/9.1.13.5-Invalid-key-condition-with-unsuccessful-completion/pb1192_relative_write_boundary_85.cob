@@ -2,21 +2,21 @@
       *> id: pb1192_relative_write_boundary_85
       *> rules: [GR-9.1.13.5-4, GR-14.9.51.4-29, GR-14.9.51.4-33,
       *>    DOC-A.1-107]
-      *> accept: [85]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *> portable: unverified
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1192RB.
-      *> ISO/IEC 1989:2023 §2023:9.1.13.5 item 4 and §2023:14.9.51.4 GR29 b) /
+      *> ISO/IEC 1989:2023 §2023:9.1.13.5 GR4 and §2023:14.9.51.4 GR29b /
       *> GR33 b) — the externally-defined boundary of a RELATIVE file,
       *> tested AT THE WRITE (kb/Work PB1192).
       *>
-      *> §2023:9.1.13.5 4): "I-O status = 24. An attempt is made to write
+      *> §2023:9.1.13.5 GR4: "I-O status = 24. An attempt is made to write
       *> outside the externally-defined boundaries of a physical
       *> relative or indexed file. The implementor specifies the
       *> manner in which these boundaries are defined."
-      *> §2023:14.9.51.4 GR33 b): "When an attempt is made to write outside
+      *> §2023:14.9.51.4 GR33b: "When an attempt is made to write outside
       *> the externally defined boundaries of the file, the I-O status
       *> associated with the write file connector is set to '24'."
       *> GR29 b) of 2023 (and 2014) adds: "If the relative key data item contains a
@@ -25,7 +25,7 @@
       *> statement is unsuccessful, and the I O status for the write
       *> file connector is set to '34'." That sentence is new in 2014
       *> (kb/Work PB5125): this COBOL-85 test takes the invalid key
-      *> condition '24' for the same attempt (§1985:VIII.1.3.4 item (3) c),
+      *> condition '24' for the same attempt (§1985:VIII.1.3.4 GRL2.3c,
       *> §1985:VIII.1.3.5); pb5125_relative_write_key_range witnesses 34.
       *> GR15: "If the execution of a WRITE statement is unsuccessful,
       *> the write operation does not take place, the content of the

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -83,8 +84,8 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
         File.WriteAllText(Path.Combine(_dir, name), text);
         int line = text.Split('\n').ToList().FindIndex(l => l.TrimStart().StartsWith(bare, StringComparison.Ordinal)) + 1;
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-            Path.Combine(_dir, name), Path.Combine(_dir, "out.dll"), DialectLevel: edition, CheckOnly: true,
-            CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed, Permissive: permissive));
+            Path.Combine(_dir, name), EditionInfo.Of(edition, permissive), Path.Combine(_dir, "out.dll"), CheckOnly: true,
+            CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed));
         return (line, r.Success, [.. r.Errors, .. r.Warnings]);
     }
 
@@ -163,6 +164,26 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
         AssertAt(lines, line, 12, "warning", "COBOL1572");
     }
 
+    /// <summary>The removal is a construct of the registry (row merge-in-sort-merge-proc-removed-2023, removed in 2023), so its
+    /// diagnostic carries the removed-construct flag of that row and the listing's table of flagged constructs by edition counts it
+    /// (DESIGN-listing.md section 6.11; listing PB5947 review lead R1-2, fixed in PB5949).</summary>
+    [Fact]
+    public void MergeInASortProcedure_At2023_IsAFlaggedRemovedConstruct()
+    {
+        string text = Prologue + Outer("sort-input") + "       PR SECTION.\n       P1.\n           " + Merge + "\n";
+        string name = "t" + Guid.NewGuid().ToString("N")[..6] + ".cob";
+        File.WriteAllText(Path.Combine(_dir, name), text);
+        var r = CompiledProgramCache.CompileCold(new CompilerDriver.Options(
+            Path.Combine(_dir, name), EditionInfo.Of(2023, true), Path.Combine(_dir, "flag.dll"), CheckOnly: true,
+            CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed,
+            Listing: new WiseOwl.Cobol.Listing.ListingRequest(OutputBase: "-")));
+        var listing = r.Listing!;
+        var merge = Assert.Single(listing.Diagnostics, d => d.Code == "COBOL1572");
+        var flagged = Assert.Single(listing.FlaggedConstructs, f => f.Diagnostics.Contains(merge.Id));
+        Assert.Equal((2023, WiseOwl.Cobol.Listing.ListingFlagKind.Removed, "merge-in-sort-merge-proc-removed-2023"),
+            (flagged.Edition, flagged.Kind, flagged.Construct));
+    }
+
     [Theory] // below 2023 the 2014 standard allowed it: no static diagnostic (EC-SORT-MERGE-ACTIVE is the dynamic net)
     [InlineData(2002)]
     [InlineData(2014)]
@@ -207,7 +228,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
         string name = "s" + Guid.NewGuid().ToString("N")[..6] + ".cob";
         File.WriteAllText(Path.Combine(_dir, name), text);
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-            Path.Combine(_dir, name), Path.Combine(_dir, "out.dll"), DialectLevel: edition, CheckOnly: true,
+            Path.Combine(_dir, name), EditionInfo.Of(edition), Path.Combine(_dir, "out.dll"), CheckOnly: true,
             CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed));
         return (r.Success, [.. r.Errors, .. r.Warnings]);
     }
@@ -241,7 +262,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
         string name = "w" + Guid.NewGuid().ToString("N")[..6] + ".cob";
         File.WriteAllText(Path.Combine(_dir, name), text);
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-            Path.Combine(_dir, name), Path.Combine(_dir, "out.dll"), DialectLevel: 2023, CheckOnly: true,
+            Path.Combine(_dir, name), EditionInfo.Of(2023), Path.Combine(_dir, "out.dll"), CheckOnly: true,
             CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed));
         Assert.False(r.Success);
         AssertAt([.. r.Errors, .. r.Warnings], 1, 8, "error", code);
@@ -277,7 +298,7 @@ public sealed class BoundArmDiagnosticPositionTests : IDisposable
         string name = "r" + Guid.NewGuid().ToString("N")[..6] + ".cob";
         File.WriteAllText(Path.Combine(_dir, name), text);
         var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-            Path.Combine(_dir, name), Path.Combine(_dir, "out.dll"), DialectLevel: 85, CheckOnly: true,
+            Path.Combine(_dir, name), EditionInfo.Of(85), Path.Combine(_dir, "out.dll"), CheckOnly: true,
             CopyPaths: [_dir], SourceFormat: InitialReferenceFormat.Fixed));
         Assert.False(r.Success);
         var gates = r.Errors.Where(d => d.Contains("COBOL0900")).ToList();

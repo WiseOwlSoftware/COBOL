@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -31,8 +32,8 @@ public sealed class SequentialFileIoSpecTests
             string src = Path.Combine(dir, "prog.cob");
             src = CompiledProgramCache.StageSource(src, source);
             string dll = Path.Combine(dir, "prog.dll");
-            var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.CompilerDriver.Options(
-                src, dll, DialectLevel: edition, Permissive: permissive, SourceFormat: InitialReferenceFormat.Auto));
+            var r = CompiledProgramCache.Compile(new WiseOwl.Cobol.Compiler.CompilerDriver.Options(
+                src, EditionInfo.Of(edition, permissive), dll, SourceFormat: TestSourceFormat.Inline));
             Assert.True(r.Success, $"must compile at --std {edition}"
                 + (permissive ? " --permissive: " : " strict: ") + string.Join("\n", r.Errors));
             var (ran, stdout, detail) = CutRunner.Run(dll, dir);
@@ -42,7 +43,7 @@ public sealed class SequentialFileIoSpecTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>CA15 — §2023:14.9.30.4 GR15 + NOTE 3 / §2023:9.1.13.2 item 5: an over-length LINE-SEQUENTIAL record is truncated
+    /// <summary>CA15 — §2023:14.9.30.4 GR15 + NOTE 3 / §2023:9.1.13.2 GR5: an over-length LINE-SEQUENTIAL record is truncated
     /// on the right to the record width, the READ is SUCCESSFUL with I-O status '06', the file position indicator
     /// references the next unread character in the record, and the following READ continues the remainder ('00'). The
     /// buggy path reported '00' on the truncated read and silently discarded the tail (the next READ skipped to the
@@ -79,7 +80,7 @@ public sealed class SequentialFileIoSpecTests
         Assert.Equal("1:ABCDE FS=06\n2:FGH   FS=00\nE FS=10", Run(prog, ("lslong.txt", "ABCDEFGH\n")));
     }
 
-    /// <summary>CA16 — §2023:14.9.27 GR17 + §2023:14.9.30.4 GR21 rule e / GR24: an ABSENT OPTIONAL file opened I-O is CREATED
+    /// <summary>CA16 — §2023:14.9.27.4 GR17 + §2023:14.9.30.4 GR21 rule e / GR24: an ABSENT OPTIONAL file opened I-O is CREATED
     /// (as if OPEN OUTPUT + CLOSE; OPEN returns '05'), the FPI is 1 (GR14), and the first READ on the now-empty file
     /// finds no record → AtEnd '10'. The buggy path created only a writer, so the first READ returned '47'
     /// (not-open-for-input) — which flips the AT END control flow (status[0] != '1'), running NOT AT END instead.</summary>
@@ -115,7 +116,7 @@ public sealed class SequentialFileIoSpecTests
     /// line replaces it, '00'; (b) a record of MORE bytes than the line ⇒ '44', the line unchanged. The byte count
     /// compared is record-name-1's — five bytes for every REWRITE REC here, whatever its trailing spaces (kb/Work
     /// PB1168: GR17 has no trailing-space rule — the WRITE statement's is §2023:14.9.51.4 GR21). The space-fill of
-    /// §2023:14.9.35.4 GR17 c), for a record of FEWER bytes, needs a variable-length record and is the golden
+    /// §2023:14.9.35.4 GR17c, for a record of FEWER bytes, needs a variable-length record and is the golden
     /// 2023/pb1168_ls_rewrite_gr17.
     /// The buggy path returned '30' for every line-sequential REWRITE (the seekable in-place branch was guarded
     /// by !_lineSequential).</summary>
@@ -155,7 +156,7 @@ public sealed class SequentialFileIoSpecTests
             Run(prog, ("lsrew.txt", "HELLO\nAB\nCDEFG\n")));
     }
 
-    /// <summary>CA18 — §2023:14.9.35.4 GR17a / §2023:9.1.13.7 item 4d: a REWRITE of a record whose preceding READ transferred
+    /// <summary>CA18 — §2023:14.9.35.4 GR17a / §2023:9.1.13.7 GR4d: a REWRITE of a record whose preceding READ transferred
     /// only PART of it (an over-length line-sequential read that returned '06') is '44'.</summary>
     [Fact]
     public void LineSequential_RewriteAfterOverLengthRead_IsPartial44()
@@ -223,7 +224,7 @@ public sealed class SequentialFileIoSpecTests
         """;
 
     /// <summary>§2023:9.1.14 final rule over a sequential WRITE that <c>--permissive</c> tolerated. The WRITE of a
-    /// 4-character record to a just-opened OUTPUT file succeeds, so the I-O status is '00' (§2023:9.1.13.2 item 1 —
+    /// 4-character record to a just-opened OUTPUT file succeeds, so the I-O status is '00' (§2023:9.1.13.2 GR1 —
     /// "the input-output statement is successfully executed and no further information is available"). §2023:9.1.14's
     /// final rule then decides both branches: its opening sentence — "If the invalid key condition does not
     /// exist … the INVALID KEY phrase is ignored, if specified" — kills the INVALID arm (it can never fire on
@@ -241,14 +242,17 @@ public sealed class SequentialFileIoSpecTests
     {
         var (stdout, warnings) = RunAt(SeqWriteInvalidKeyProgram, edition, permissive: true);
         Assert.Equal("W-NIK\nW=00", stdout);
+        // The rule of the edition in force (kb/Work PB4950): §2023:14.9.51.3 SR2, and at COBOL-85 the sequential WRITE general format,
+        // which prints no INVALID KEY phrase (§1985:VII.4.7.2).
+        string rule = edition == 85 ? "§1985:VII.4.7.2" : "14.9.51.3 SR2";
         Assert.Contains(warnings, x => x.Contains("COBOL1720") && x.Contains("INVALID KEY")
-            && x.Contains("WRITE") && x.Contains("14.9.51.3 SR2"));
+            && x.Contains("WRITE") && x.Contains(rule));
     }
 
     /// <summary>The REWRITE twin, one method away in the same binder (§2023:14.9.35.3 SR2 first arm). PB144 landed
     /// the COBOL1720 screen here but still dropped the phrase, reasoning that a sequential REWRITE has no
     /// '2x' condition to carry — true of the INVALID arm, false of the NOT INVALID arm, which §2023:9.1.14's final
-    /// rule item 2 runs on the SUCCESSFUL completion this REWRITE has ('00', §2023:9.1.13.2 item 1). Expected stdout
+    /// rule item 2 runs on the SUCCESSFUL completion this REWRITE has ('00', §2023:9.1.13.2 GR1). Expected stdout
     /// is "R-NIK" then "R=00"; the pre-fix compiler warned and then printed only "R=00".</summary>
     [Fact]
     public void Permissive_SequentialRewriteInvalidKey_RunsTheNotArmOnSuccess_AndWarns()

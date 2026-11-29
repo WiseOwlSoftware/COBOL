@@ -2,9 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding.Bound;
+namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  The WiseOwl COBOL bound semantic tree (DESIGN §2). The binder resolves every reference to a Place, every
@@ -230,7 +230,7 @@ public sealed record BoundDeclarative(
     int? ModeIndex,
     bool Global,
     ReportGroupModel? ReportGroup = null,
-    IReadOnlyList<(string Ec, FileModel? File)>? EcEntries = null,
+    IReadOnlyList<BoundExceptionSelector>? EcEntries = null,
     BoundEoOperand? Eo = null)
 {
     /// <summary>Is <paramref name="pc"/> a paragraph of THIS declarative section — the "am I binding inside this
@@ -242,8 +242,8 @@ public sealed record BoundDeclarative(
     public bool Contains(int pc) => !Range.IsEmpty && pc >= Range.Start && pc <= Range.End;
 }
 // EcEntries: the Format-3 scope (ISO §2023:14.9.49.2 — USE AFTER {EXCEPTION CONDITION | EC} {ec-name [FILE f]…}…):
-// each pair is one (exception-name, optional file) selection entry, consumed by the generated __EcDispatch
-// selector's GR3c–g tiers. Null for Format 1/2 declaratives; an F3 declarative has empty Files / null ModeIndex,
+// each entry is one (exception-name, optional file) selector carrying its GR3 tier (BoundExceptionSelector, the shape a
+// Format-3 PERFORM WHEN operand shares), consumed by the generated __EcDispatch selector's GR3c–g tiers. Null for Format 1/2 declaratives; an F3 declarative has empty Files / null ModeIndex,
 // so the F1 __IoCheck switches naturally exclude it.
 // Eo: Format 4's ONE operand (USE AFTER {EXCEPTION OBJECT | EO} {object-class-name-1 | interface-name-1},
 // §2023:14.9.49.2 — the EC-OO wave). See BoundEoOperand: the two alternatives are ONE discriminated value, never
@@ -259,9 +259,9 @@ public sealed record BoundDeclarative(
 /// interface-name-1 — so the discriminator is load-bearing at EMIT, not decoration.
 /// <para>Both alternatives render as a C# type test over the alternative's own census of emitted types (see the
 /// two cases); the pass structure and the per-pass census are the emitter's, in <c>EcEmitter</c>.</para></summary>
-public abstract record BoundEoOperand;
+public closed record BoundEoOperand;
 
-/// <summary>The object-class-name-1 alternative — ISO §2023:14.9.49.3 SR16, selected by §2023:14.9.49.4 GR14 a): the
+/// <summary>The object-class-name-1 alternative — ISO §2023:14.9.49.3 SR16, selected by §2023:14.9.49.4 GR14a: the
 /// exception object "is a factory object or instance object of object-class-name-1 or of a subclass of
 /// object-class-name-1". ONE clause naming BOTH object kinds, and a COBOL class is emitted as TWO DISJOINT C#
 /// hierarchies (the instance class and its sibling <c>__FACTORY_…</c> singleton, each rooted at its base's
@@ -271,7 +271,7 @@ public abstract record BoundEoOperand;
 /// silently).</summary>
 public sealed record BoundEoClass(OoClassSymbol Symbol) : BoundEoOperand;
 
-/// <summary>The interface-name-1 alternative — ISO §2023:14.9.49.3 SR17, selected by §2023:14.9.49.4 GR14 b): the
+/// <summary>The interface-name-1 alternative — ISO §2023:14.9.49.3 SR17, selected by §2023:14.9.49.4 GR14b: the
 /// exception object "is described with an IMPLEMENTS clause that references interface-name-1". §2023:11.8.4 GR2
 /// (instance objects) and §2023:11.4.4 GR2 (factory objects) make that a CLOSURE — a) the object's own IMPLEMENTS,
 /// b) "the instance object implements an interface that inherits intf-1", c) "the class containing the instance
@@ -302,7 +302,7 @@ public sealed record BoundParagraph(string CobolName, IReadOnlyList<IReadOnlyLis
 
 /// <summary>A bound numeric expression — a tree of resolved operands and operators (no parse context).</summary>
 [BoundNode]
-public abstract record BoundExpr;
+public closed record BoundExpr;
 
 /// <summary>A numeric literal, kept as raw source text (e.g. <c>"3.5"</c>, <c>"-12"</c>); the backend scales it.
 /// <paramref name="Carrier"/> is set only where the value is a BINARY floating-point carrier value that the text
@@ -374,7 +374,7 @@ public sealed record BoundPower(BoundExpr Base, BoundExpr Exp, bool NegativeBase
 public sealed record BoundIndexRef(string IndexField) : BoundExpr;
 
 /// <summary>The LINAGE-COUNTER special register of <paramref name="File"/> (ISO §2023:8.4.3.14): a READ-ONLY unsigned
-/// integer the I-O control system alone modifies (§2023:13.18.34 GR7b) — the current line within the page body. It is
+/// integer the I-O control system alone modifies (§2023:13.18.34.4 GR7b) — the current line within the page body. It is
 /// runtime-sourced (the connector's counter, DESIGN's register-attaches-to-its-subsystem rule), never a
 /// synthesized storage item; SR2 bars it from receiving positions (receiving resolution already fails loud).</summary>
 public sealed record BoundLinageCounterRef(FileModel File) : BoundExpr;
@@ -400,8 +400,8 @@ public sealed record BoundReportCounterRef(ReportModel Report, bool IsPage, int 
 /// SR2).</summary>
 public sealed record BoundReportVaryingRef(MethodLocal Counter) : BoundExpr;
 
-/// <summary>An OCCURS DEPENDING table's CURRENT extent (ISO §2023:13.18.38 GR8 — "the rules of the OCCURS clause for a
-/// sending data item", which §2023:15.50.4 r4b / §2023:15.14.4 r2b invoke; kb/Work PB61): <paramref name="FixedWidth"/> plus
+/// <summary>An OCCURS DEPENDING table's CURRENT extent (ISO §2023:13.18.38.4 GR8 — "the rules of the OCCURS clause for a
+/// sending data item", which §2023:15.50.4 RV4b / §2023:15.14.4 RV2b invoke; kb/Work PB61): <paramref name="FixedWidth"/> plus
 /// data-name-1's value × <paramref name="ElemWidth"/>, the value clamped to [<paramref name="MinOccurs"/>,
 /// <paramref name="MaxOccurs"/>] with EC-BOUND-ODO set outside them (§2023:13.18.38.4 GR7). A scale-0 integer,
 /// runtime-sourced from <paramref name="Depending"/> (data-name-1's place). Produced only by the LENGTH /
@@ -410,7 +410,7 @@ public sealed record BoundReportVaryingRef(MethodLocal Counter) : BoundExpr;
 /// position unit: characters, or — in a group holding USAGE BIT items (§2023:8.5.1.6.3; kb/Work PB2964) — BIT positions,
 /// with <paramref name="PositionsPerCharacter"/> positions to a character (8) so the extent rounds up to whole
 /// characters (<c>CobolTable.OdoExtentChars</c>, the image channel's rounding), or 1 when the positions ARE the
-/// answer (a bit group's LENGTH in boolean positions, §2023:15.50.4 r1). <paramref name="TrailingWidth"/> is the padding of
+/// answer (a bit group's LENGTH in boolean positions, §2023:15.50.4 RV1). <paramref name="TrailingWidth"/> is the padding of
 /// the table's LAST occurrence that its <paramref name="ElemWidth"/> stride counts and its extent does not (a bit table's
 /// with an ALIGNED subject or member, §2023:13.18.1.4 GR2; <c>BitLayout.TrailingFillerBits</c>): given back once an occurrence exists, so the
 /// answer is the one the same table fixed at that many occurrences has (kb/Work PB3156).</summary>
@@ -418,7 +418,7 @@ public sealed record BoundOdoExtent(Place Depending, int MinOccurs, int MaxOccur
     int TrailingWidth, int PositionsPerCharacter = 1) : BoundExpr
 {
     /// <summary>The BASED entry's data-address field (<c>__addr_X</c>) when the group is a BASED record (kb/Work PB80):
-    /// §2023:15.50.4 r4a / §2023:15.14.4 r2a — "if argument-1 is a based entry not associated with actual data … the length
+    /// §2023:15.50.4 RV4a / §2023:15.14.4 RV2a — "if argument-1 is a based entry not associated with actual data … the length
     /// of argument-1 is determined in accordance with the rules of the OCCURS clause for a receiving data item", i.e.
     /// GR8b's MAXIMUM; only an ASSOCIATED entry reads data-name-1 (r4b). The renderer tests the pointer for null
     /// BEFORE anything under the entry is dereferenced (a null data address traps in <c>CobolPtr.Deref</c>).</summary>
@@ -472,7 +472,7 @@ public sealed record BoundExprError : BoundExpr
 /// <paramref name="Activations"/> its <paramref name="Inner"/> expression consumes, for an operand window the
 /// statement evaluates REPEATEDLY — each activation runs once per evaluation of THAT window, not once per
 /// statement (ISO §2023:8.4.3.2.4 GR1/GR6a "the value … is determined when the function is referenced at runtime";
-/// §2023:8.8.4.13 r2). The windows that produce it today are §2023:14.9.28.4 GR12's: "Item identification for
+/// §2023:8.8.4.13 GR2). The windows that produce it today are §2023:14.9.28.4 GR12's: "Item identification for
 /// identifier-3, identifier-4, identifier-6, identifier-7, index-name-2, and index-name-4 is done each time the
 /// content … is used in a setting or augmenting operation" — a PERFORM VARYING BY operand (per augment) and an
 /// AFTER level's FROM operand (per outer-augment re-initialization). kb/Work PB437.
@@ -491,12 +491,12 @@ public sealed record BoundUdfEvaluatedExpr(IReadOnlyList<BoundStatement> Activat
 
 /// <summary>A resolved intrinsic-function call (ISO §15; INTRINSICS_DESIGN D2): the catalog row (already
 /// category-resolved for the polymorphic MAX/MIN families) plus the typed bound arguments — table(ALL) expanded,
-/// the §2023:15.68.3 r3 default currency injected — never a pre-rendered C# fragment. <paramref name="Args"/> are
+/// the §2023:15.68.3 AR3 default currency injected — never a pre-rendered C# fragment. <paramref name="Args"/> are
 /// <see cref="BoundOperand"/>s, NOT <see cref="BoundExpr"/>s: the string-argument functions (NUMVAL, ORD,
 /// LOWER-CASE …) take alphanumeric operands the expression tree cannot represent; numeric argument expressions
 /// wrap as <see cref="BoundComputedOperand"/> (the documented deviation from the deep-dive's original sketch —
 /// recorded there). <paramref name="Collate"/> marks a CHAR/ORD call bound under a NON-identity PROGRAM COLLATING
-/// SEQUENCE (§2023:15.15.4 r2 / §2023:15.70.4) — the backend then passes its collating-weights table; when false the field
+/// SEQUENCE (§2023:15.15.4 RV2 / §2023:15.70.4) — the backend then passes its collating-weights table; when false the field
 /// does not even exist (hazard H5).</summary>
 public sealed record BoundIntrinsicCall(
     IntrinsicSig Sig, IReadOnlyList<BoundOperand> Args, PicCategory ResultCategory, bool Collate = false) : BoundExpr
@@ -508,14 +508,50 @@ public sealed record BoundIntrinsicCall(
     /// temporary is an integer DATA ITEM where the expression it replaced was not, so a type re-read from the swapped
     /// <see cref="Args"/> made one call Integer or Numeric by whether a LATER argument activated a user-defined function.
     /// The <c>with</c> that settles a call copies this property, so the type stays the one the arguments as written
-    /// gave (§15.x.1's result-type tables).</summary>
-    public IntrinsicType ResultType { get; init; } = IntrinsicResultType.Resolve(Sig, Args);
+    /// gave (§15.x.1's result-type tables). It is decided when <see cref="Arithmetic"/> is set, because whether an argument
+    /// expression is an integer depends on the arithmetic that evaluates it (kb/Work PB5886 review R3-1).</summary>
+    public IntrinsicType ResultType => _resultType
+        ?? throw new InvalidOperationException($"FUNCTION {Sig.Name} was bound without the arithmetic in force, so its type is undecided");
+
+    /// <summary>⛔ THE ARITHMETIC IN FORCE FOR THE STATEMENT THAT REFERENCES THE FUNCTION (§2023:11.9.5, the ARITHMETIC clause; kb/Work
+    /// PB5886 review R3-1). Required, so no call is bound without it: whether an argument such as <c>B27 / 0.0001 / 16384 * 16384</c> is
+    /// always an integer depends on the digits that arithmetic keeps (<see cref="IntrinsicArgumentRules.IsAlwaysIntegral"/>), and the
+    /// call's type (MAX of an integer argument is an integer function) is decided from it, once, here.</summary>
+    public required ArithmeticMode Arithmetic
+    {
+        get => _arithmetic;
+        init
+        {
+            _arithmetic = value;
+            _resultType ??= IntrinsicResultType.Resolve(Sig, Args, value);
+            _carrierFacts ??= IntrinsicResultType.CarrierFacts(Sig, Args, _resultType.Value);
+        }
+    }
+
+    /// <summary>⛔ THE CATALOG FACTS THAT DECIDE THE CALL'S CARRIER, DECIDED ONCE WITH ITS TYPE (kb/Work PB5891 review R5-2): the data the
+    /// bound layer's carrier prediction (<see cref="FunctionValueLane"/>) and lane rule (<see cref="NumericLanes.LaneOf"/>) read of a call,
+    /// from the arguments as written (a frozen argument's temporary keeps them, as it keeps <see cref="ResultType"/>).</summary>
+    internal IntrinsicCarrierFacts CarrierFacts => _carrierFacts
+        ?? throw new InvalidOperationException($"FUNCTION {Sig.Name} was bound without the arithmetic in force, so its carrier facts are undecided");
+
+    private readonly IntrinsicCarrierFacts? _carrierFacts;
+
+    private readonly ArithmeticMode _arithmetic;
+    private readonly IntrinsicType? _resultType;
 
     /// <summary>CHAR-NATIONAL / ORD-over-a-national-argument bound under a NON-native NATIONAL program collating
-    /// sequence (an <c>ALPHABET … FOR NATIONAL</c> literal phrase; §2023:15.16.4 / §2023:15.70.4 r2) — the backend then
+    /// sequence (an <c>ALPHABET … FOR NATIONAL</c> literal phrase; §2023:15.16.4 / §2023:15.70.4 RV2) — the backend then
     /// passes the emitted <c>__COLLATE_NAT</c> table; when false the field does not even exist (the H5 twin).
     /// Never true together with <see cref="Collate"/> — each call reads exactly one class's sequence.</summary>
     public bool CollateNat { get; init; }
+
+    /// <summary>MAX, MIN, ORD-MAX or ORD-MIN whose arguments are compared as STRINGS (kb/Work PB2627): every argument is alphanumeric,
+    /// national or class-neutral and at least one is not neutral, so the class all arguments share (§2023:15.59.3 AR2: "All arguments
+    /// shall be of the same class") is a string class, and the comparisons "are made according to the rules for simple conditions"
+    /// (§2023:15.59.4 RV1) between strings, by the program collating sequence (<see cref="Collate"/> / <see cref="CollateNat"/>). ORD-MAX
+    /// and ORD-MIN still return an ordinal ("The type of this function is integer", §2023:15.71.1), so this is a fact about the
+    /// comparison and not the type. The binder decides it once (<c>IntrinsicBinder</c>); false for every other call.</summary>
+    public bool ComparesStrings { get; init; }
 
     /// <summary>DATE-OF-INTEGER, DAY-OF-INTEGER, INTEGER-OF-DATE or INTEGER-OF-DAY bound for an edition whose integer date form has
     /// no upper bound: the 1989 intrinsic function module, where the year is bounded below only (§1989:A.2.16.3 AR1;
@@ -545,7 +581,7 @@ public sealed record BoundIntrinsicCall(
     /// so exactly one emit site has to honour it, and a numeric-result call can never carry one.</para></summary>
     public RefModSpec? RefMod { get; init; }
 
-    /// <summary>EXCEPTION-FILE / EXCEPTION-FILE-N with a file-connector-name argument (§2023:15.28.4 r2 / §2023:15.29.4 r2,
+    /// <summary>EXCEPTION-FILE / EXCEPTION-FILE-N with a file-connector-name argument (§2023:15.28.4 RV2 / §2023:15.29.4 RV2,
     /// COBOL-2023): the resolved FD <see cref="FileModel"/> the function reports the I-O status of. Non-null only
     /// for the arg form; the renderer passes its <c>FileKeyExpr</c> so the runtime reads the NAMED connector's
     /// status (not the last exception's). Null for the no-argument form and every other function.</summary>
@@ -558,7 +594,7 @@ public sealed record BoundIntrinsicCall(
     /// <summary>STANDARD-COMPARE (§2023:15.85.2's optional <c>ordering-name-1</c>): the DECODED literal-9 of the
     /// SPECIAL-NAMES ORDER TABLE clause the name resolves to (§2023:12.3.7.4 GR17 — literal-9 identifies the cultural
     /// ordering table), captured at bind time from <c>SpecialNamesBinder.OrderTables</c>. <see langword="null"/> when no
-    /// ordering-name was written, which §2023:15.85.3 r5 defines as "the default ordering table 'ISO
+    /// ordering-name was written, which §2023:15.85.3 AR5 defines as "the default ordering table 'ISO
     /// 14651_2020_TABLE1' … shall be used", and for every other function.
     /// <para>⚠ The NAME is not carried: §2023:12.3.7.3 SR9 confines an ordering-name to this one function, so it
     /// identifies nothing outside the SPECIAL-NAMES paragraph, and a bound node carries complete semantics
@@ -566,14 +602,14 @@ public sealed record BoundIntrinsicCall(
     public string? OrderingTable { get; init; }
 
     /// <summary>The LOCALE functions (§2023:15.51–§2023:15.54; kb/Work PB64 T4): the optional <c>locale-name-1</c> resolved at
-    /// bind to the ONE <see cref="LocaleRef"/> — <see cref="LocaleRef.Current"/> when no name was written (§2023:14.6.6 r7/r8:
+    /// bind to the ONE <see cref="LocaleRef"/> — <see cref="LocaleRef.Current"/> when no name was written (§2023:14.6.6 GR7/r8:
     /// the locale current for LC_COLLATE / LC_TIME at use), the named symbol otherwise (its L1-normalized tag travels
     /// to the runtime; availability is decided at use — EC-LOCALE-MISSING). <see cref="LocaleRef.Current"/> for every
     /// other function.</summary>
     public LocaleRef Locale { get; init; } = LocaleRef.Current;
 
     /// <summary>NUMVAL-C / TEST-NUMVAL-C: the LOCALE KEYWORD was written (§2023:15.68.2 — <c>argument-1 LOCALE
-    /// [locale-name-1]</c>, the §2023:15.68.3 r5 arm). ⛔ Needed because <see cref="Locale"/> DEFAULTS to
+    /// [locale-name-1]</c>, the §2023:15.68.3 AR5 arm). ⛔ Needed because <see cref="Locale"/> DEFAULTS to
     /// <see cref="LocaleRef.Current"/> on every node, so a bare <c>LOCALE</c> (r5a's current-locale form) and NO
     /// phrase at all (the r3/r4 arm — a DIFFERENT accepted language) would reach the renderer identically
     /// (kb/Work PB64 T6). The case functions dodge this only because their phrase requires a name.</summary>
@@ -583,9 +619,9 @@ public sealed record BoundIntrinsicCall(
     /// (rule 1) rather than the first. False for every other function.</summary>
     public bool FindLast { get; init; }
 
-    /// <summary>The ANYCASE phrase was present — FIND-STRING's case-folded search (§2023:15.37.4 r4: case-insensitive
+    /// <summary>The ANYCASE phrase was present — FIND-STRING's case-folded search (§2023:15.37.4 RV4: case-insensitive
     /// matching, as if both arguments were lowered per LOWER-CASE) and the NUMVAL-C / TEST-NUMVAL-C case-folded
-    /// currency match (§2023:15.68.3 r4f) share the ONE flag. False for every other function.</summary>
+    /// currency match (§2023:15.68.3 AR4f) share the ONE flag. False for every other function.</summary>
     public bool Anycase { get; init; }
 
     /// <summary>SUBSTITUTE (§2023:15.87.2): one mode flag per (argument-2, argument-3) pair — bit 0 = FIRST (rule 3.a),
@@ -601,14 +637,14 @@ public sealed record BoundIntrinsicCall(
     /// time from the enumerated elements (<c>CobolIntrinsics.SubstituteFlat</c>); see <see cref="SubstituteModes"/>.</summary>
     public bool SubstituteFlat { get; init; }
 
-    /// <summary>FUNCTION LENGTH measured in BYTES over the argument's storage image (kb/Work PB61): §2023:15.50.4 r6
+    /// <summary>FUNCTION LENGTH measured in BYTES over the argument's storage image (kb/Work PB61): §2023:15.50.4 RV6
     /// gives a DYNAMIC LENGTH elementary item its "current length … in bytes" — for a national item 2 × its
     /// character positions — where every other LENGTH runtime shape is a character-position count over the string
     /// image. The renderer's Length arm reads the storage channel when this is set.</summary>
     public bool LengthInBytes { get; init; }
 
     /// <summary>FUNCTION LENGTH / BYTE-LENGTH of a VARIABLE-LENGTH GROUP, measured over its CURRENT-EXTENT IMAGE
-    /// (kb/Work PB244): §2023:15.50.4 rule 7 / §2023:15.14.4 rule 6 sum the group's fixed parts and every variable-length
+    /// (kb/Work PB244): §2023:15.50.4 RV7 / §2023:15.14.4 RV6 sum the group's fixed parts and every variable-length
     /// member's current length, which for a table of variable-length ELEMENTS under OCCURS DEPENDING or dynamic
     /// capacity is a per-occurrence loop over run-time storage that the binder's term-by-term sum
     /// (<c>IntrinsicBinder.VariableLengthGroupSum</c>) cannot write down. The group's own <c>CurrentImage</c> IS that
@@ -616,7 +652,7 @@ public sealed record BoundIntrinsicCall(
     /// length — the image is in storage characters, which are bytes.</summary>
     public bool OverCurrentImage { get; init; }
 
-    /// <summary>CONCAT (§2023:15.18.4 r3): the returned value is ALPHABETIC — argument-1 is usage display and every
+    /// <summary>CONCAT (§2023:15.18.4 RV3): the returned value is ALPHABETIC — argument-1 is usage display and every
     /// argument is class alphabetic (a PIC A item, or a nested CONCAT carrying this same rider). The RESULT
     /// CATEGORY stays <see cref="PicCategory.Alphanumeric"/> — the deliberate PIC A fold (PicInfo) is not
     /// reopened, because this is per-CALL derived state, not a declarable category, and no §2023:15.3 argument rule
@@ -633,19 +669,19 @@ public sealed record BoundIntrinsicCall(
     /// function.</summary>
     public int ConvertDest { get; init; }
 
-    /// <summary>CONVERT (§2023:15.19.2): the HEX destination modifier (§2023:15.19.4 r2/r4). False for every other function.</summary>
+    /// <summary>CONVERT (§2023:15.19.2): the HEX destination modifier (§2023:15.19.4 RV2/r4). False for every other function.</summary>
     public bool ConvertDestHex { get; init; }
 
-    /// <summary>MODULE-NAME (§2023:15.65.2): the keyword selector — 0 = CURRENT (r7), 1 = ACTIVATING (r5/r6),
-    /// 2 = NESTED (r8), 3 = STACK (r9), 4 = TOP-LEVEL (r10). Zero for every other function.</summary>
-    public int ModuleNameKind { get; init; }
+    /// <summary>MODULE-NAME (§2023:15.65.2): the keyword argument, the runtime's own type (kb/Work PB2742). Null for every other
+    /// function.</summary>
+    public ModuleNameKeyword? ModuleNameKeyword { get; init; }
 }
 
 // ── General operands (DISPLAY / MOVE source / comparison) — render as string or number per context ─────────────
 
 /// <summary>A bound operand usable where either a string image or a numeric value may be required.</summary>
 [BoundNode]
-public abstract record BoundOperand
+public closed record BoundOperand
 {
     /// <summary>True when the operand is an EXPRESSION AS WRITTEN - an arithmetic expression with an operator, a unary sign or
     /// enclosing parentheses (§2023:8.8.1.1, "an arithmetic expression enclosed in parentheses"), or a boolean expression enclosed in
@@ -656,7 +692,7 @@ public abstract record BoundOperand
     /// register written sole, and <c>(B1)</c> the same field operand as <c>B1</c>; a screen that must tell identifier-1 from an
     /// expression (a class condition's subject, §2023:8.8.4.4.2) asks THIS, never the tree's shape. Set only by
     /// <c>ConditionBinder.CompoundOperand</c>, <c>ConditionBinder.EnclosedBooleanOperand</c> and EVALUATE's boolean-expression
-    /// subject (<c>EvaluateBinder.BindSubjectValue</c>), the wrappers of an expression operand.</summary>
+    /// subject (<c>EvaluateSubjectBinder.BindSubjectValue</c>), the wrappers of an expression operand.</summary>
     public bool ExpressionAsWritten { get; init; }
 }
 
@@ -685,7 +721,7 @@ public sealed record BoundNumericLiteral(string Text) : BoundOperand
     public string? FoldedFunction { get; init; }
 
     /// <summary>The decimal separator the SOURCE wrote this literal with: the comma under DECIMAL-POINT IS COMMA
-    /// (ISO §2023:12.3.7.4 GR14 a): "The character written in numeric literals to represent the decimal separator shall
+    /// (ISO §2023:12.3.7.4 GR14a): "The character written in numeric literals to represent the decimal separator shall
     /// be the comma"; a contained program inherits it, §2023:12.3.4 GR1), else the period. <see cref="Text"/> is always
     /// the canonical dot-decimal value spelling the numeric decoders read; this is only the spelling of the
     /// literal's CHARACTER image (<see cref="Image"/>). Default '.', which is right for every literal the compiler
@@ -721,7 +757,7 @@ public sealed record BoundFieldOperand(Place Place) : BoundOperand;
 
 /// <summary>
 /// THE CURRENT RECORD — the sending operand of the implicit MOVE a <c>READ … INTO</c> / <c>RETURN … INTO</c>
-/// performs. ISO §2023:14.9.30.4 GR4 b) and §2023:14.9.34.4 GR5 b) say it in one sentence each: "The current record is
+/// performs. ISO §2023:14.9.30.4 GR4b and §2023:14.9.34.4 GR5b say it in one sentence each: "The current record is
 /// moved from the record area to the area specified by identifier-1 according to the rules for the MOVE
 /// statement without the CORRESPONDING phrase. The size of the current record is determined by rules specified
 /// in [for] the RECORD clause. If the file description entry contains a RECORD IS VARYING clause, the implied
@@ -741,12 +777,12 @@ public sealed record BoundFieldOperand(Place Place) : BoundOperand;
 /// <see cref="BoundFieldOperand"/>.</para>
 /// </summary>
 /// <param name="Area">The FD/SD record area the record was made available in (<c>FileModel.AreaRecord</c>'s
-/// resolved place — the LARGEST record's view, §2023:13.18.33.4 GR3 / §2023:13.18.43.4 GR5 a)).</param>
+/// resolved place — the LARGEST record's view, §2023:13.18.33.4 GR3 / §2023:13.18.43.4 GR5a).</param>
 /// <param name="File">The file/sort-file whose current-record length is read at execution: a connector's
 /// last-read length, or — when <c>FileModel.IsSortMerge</c> — the sort store's last-returned length.</param>
 /// <param name="Depending">The resolved <c>RECORD VARYING … DEPENDING ON</c> item, or <see langword="null"/>
-/// when the phrase is absent. Present ⇒ §2023:13.18.43.4 GR16 a); absent ⇒ GR16 b).</param>
-/// <param name="AlphanumericGroupMove">§2023:14.9.30.4 GR4 b) / §2023:14.9.34.4 GR5 b)'s explicit designation — true iff
+/// when the phrase is absent. Present ⇒ §2023:13.18.43.4 GR16a; absent ⇒ GR16 b).</param>
+/// <param name="AlphanumericGroupMove">§2023:14.9.30.4 GR4b / §2023:14.9.34.4 GR5b's explicit designation — true iff
 /// the file description entry contains a RECORD IS VARYING clause (FORMAT 2). It makes the implied move a
 /// §2023:14.9.25.4 GR4 group move WHATEVER the record area's own level structure: no conversion, no editing, the
 /// receiving area "filled without consideration for the individual elementary or group items".</param>
@@ -778,7 +814,7 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
     /// and INVOKE arms, the activation description).
     /// <para>⛔ THE ANSWER IS THE BINDER'S STATEMENT, NEVER THE TREE'S SHAPE (kb/Work PB3678). A parenthesized function,
     /// <c>(FUNCTION MIN(N 3))</c>, is an arithmetic expression: §2023:14.9.4.4 GR8 regards as an identifier only "an argument that
-    /// consists merely of a single identifier or literal", and an arithmetic expression is no MOVE sender (§2023:14.8.2.2 rule 2). The
+    /// consists merely of a single identifier or literal", and an arithmetic expression is no MOVE sender (§2023:14.8.2.2 SR2). The
     /// expression binder drops the parentheses, so its tree is the same <see cref="BoundIntrinsicCall"/> the sole function
     /// binds to, and an answer read from the tree made <c>(FUNCTION MIN(N 3))</c> a MOVE sender while <c>(FUNCTION
     /// LENGTH(VG))</c>, whose tree is a <see cref="BoundBinary"/>, was refused. Only the category is read from the call: a
@@ -825,7 +861,7 @@ public sealed record BoundPredefinedNull : BoundOperand
     private BoundPredefinedNull() { }
 }
 
-/// <summary>The figurative <c>ALL "literal"</c> (ISO §2023:8.3.3.6.4 Format 6): the multi-character <paramref name="Literal"/>
+/// <summary>The figurative <c>ALL "literal"</c> (ISO §2023:8.3.3.6 Format 6): the multi-character <paramref name="Literal"/>
 /// repeated to the associated width (the receiver in a MOVE, the other operand in a comparison — GR2) or used once in a
 /// length-unspecified context such as DISPLAY (GR3c).</summary>
 public sealed record BoundAllLiteral(string Literal) : BoundOperand
@@ -839,7 +875,8 @@ public sealed record BoundAllLiteral(string Literal) : BoundOperand
     /// <summary>The literal's data category — literal-1's own (§2023:8.3.3.6.3 SR2 admits an alphanumeric, boolean or
     /// national literal-1; §2023:14.9.25.4 GR7 / Table 17 give the ALL figurative that category): Alphanumeric for
     /// <c>ALL "…"</c> / <c>ALL X"…"</c>, National for <c>ALL N"…"</c> / <c>ALL NX"…"</c>, Boolean for
-    /// <c>ALL B"…"</c> / <c>ALL BX"…"</c>. Set through <see cref="Of"/> — the ONE constructor from source text.</summary>
+    /// <c>ALL B"…"</c> / <c>ALL BX"…"</c>. Set by <c>ConcatFolder.AllLiteral</c>, the ONE constructor from source text, in the binder
+    /// that owns the literal's fold (kb/Work PB2419: the bound tree names no binding type).</summary>
     public PicCategory Category { get; init; } = PicCategory.Alphanumeric;
 
     /// <summary>False for a BARE symbolic-character figurative (§2023:8.3.3.6.2 Format 7 without ALL — kb/Work PB110):
@@ -847,30 +884,6 @@ public sealed record BoundAllLiteral(string Literal) : BoundOperand
     /// screens that bar "a figurative constant that begins with the word ALL" (STRING/UNSTRING §2023:14.9.43.3 SR2 /
     /// §2023:14.9.48.3 SR5; INSPECT §2023:14.9.22.3 SR3) key on THIS — the word, not the semantics.</summary>
     public bool BeginsWithAll { get; init; } = true;
-
-    /// <summary>THE constructor from the literal's RAW source text (kb/Work PB71): the value through
-    /// <see cref="WiseOwl.Cobol.Common.CobolLiteral.Decode"/>, the category through the ONE literal-class classifier
-    /// (<see cref="WiseOwl.Cobol.Common.CobolLiteral.ClassOf"/>). Every producer of an ALL literal from raw VALUE text —
-    /// INITIALIZE REPLACING, a Report Writer VALUE — builds through this, so a national or boolean literal-1 keeps
-    /// its category everywhere; the raw text is already ONE literal (the VALUE reader folds a concatenated or
-    /// constant-name literal-1 first, <c>DataBinder.RawValueOperandText</c>). The figurative-constant binder builds
-    /// from the parse tree through the <see cref="ConcatFolder.Folded"/> overload.</summary>
-    public static BoundAllLiteral Of(string rawLiteral) =>
-        new(WiseOwl.Cobol.Common.CobolLiteral.Decode(rawLiteral))
-        {
-            Category = WiseOwl.Cobol.Common.CobolLiteral.ClassOf(rawLiteral) switch
-            {
-                WiseOwl.Cobol.Common.LiteralClass.National => PicCategory.National,
-                WiseOwl.Cobol.Common.LiteralClass.Boolean => PicCategory.Boolean,
-                _ => PicCategory.Alphanumeric,
-            },
-        };
-
-    /// <summary>The ALL figurative over a literal-1 already folded by <see cref="WiseOwl.Cobol.Binding.ConcatFolder.FoldAllLiteral"/>
-    /// — the figurative-constant binder's constructor, which carries the fold's class and decoded value as they are
-    /// (a concatenated literal-1's class is the pairwise §2023:8.8.3.3 GR1 fold, never its first operand's prefix).</summary>
-    internal static BoundAllLiteral Of(WiseOwl.Cobol.Binding.ConcatFolder.Folded literal1) =>
-        new(literal1.Value) { Category = literal1.Category };
 }
 
 /// <summary>An operand the binder could not give a meaning to — the backend emits a loud runtime guard (§1.4).
@@ -923,7 +936,7 @@ public sealed record BoundOperandError : BoundOperand
 
 /// <summary>A bound boolean expression (DESIGN §11 / ISO §2023:8.8.2).</summary>
 [BoundNode]
-public abstract record BoundBoolExpr;
+public closed record BoundBoolExpr;
 
 /// <summary>A boolean literal <c>B"1010"</c>, decoded to its '0'/'1' bit string.</summary>
 public sealed record BoundBoolLiteral(string Bits) : BoundBoolExpr;
@@ -952,14 +965,14 @@ public sealed record BoundBoolAll(string Bits, bool IsAllLiteral = false) : Boun
 /// <c>'^'</c> B-XOR), positionwise with rule-9 right-zero-extension and rule-10 result length (§2023:8.8.2).</summary>
 public sealed record BoundBoolBinary(BoundBoolExpr Left, char Op, BoundBoolExpr Right) : BoundBoolExpr;
 
-/// <summary>Boolean negation (B-NOT) — length preserved (ISO §2023:8.8.2 rule 10).</summary>
+/// <summary>Boolean negation (B-NOT) — length preserved (ISO §2023:8.8.2 GR10).</summary>
 public sealed record BoundBoolNot(BoundBoolExpr Operand) : BoundBoolExpr;
 
 /// <summary>The four boolean shift operators (ISO §2023:8.8.2, COBOL-2023): logical (fill boolean 0) or circular
 /// (rotate), left or right.</summary>
 public enum BoolShiftKind { Left, Right, LeftCircular, RightCircular }
 
-/// <summary>A boolean shift/rotate (ISO §2023:8.8.2 rule 8, COBOL-2023): shift <paramref name="Operand"/> by the
+/// <summary>A boolean shift/rotate (ISO §2023:8.8.2 GR8, COBOL-2023): shift <paramref name="Operand"/> by the
 /// integer <paramref name="Count"/>. The result length equals the operand's length (rule 9 — the count contributes
 /// no positions). NOTE the rule-7b context-sensitive precedence (a shift inheriting a preceding B-OR/B-XOR's
 /// precedence) is a documented refinement — the grammar binds the shift tighter than B-AND (the unmixed default
@@ -969,8 +982,9 @@ public sealed record BoundBoolShift(BoundBoolExpr Operand, BoolShiftKind Kind, B
 /// <summary>A boolean expression the binder could not give a meaning to — the backend emits a loud runtime guard (§1.4).
 /// ⛔ THE WRONG USE IS UNREPRESENTABLE (kb/Work PB1029): the constructor is private, and the node is obtainable
 /// only as a <see cref="Refused"/> (the SOURCE is wrong and the site reported the rule — the one statement funnel
-/// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="Unbuilt"/> shape
-/// (WiseOwl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile SILENTLY into a
+/// fails the compile with COBOL2362 if the statement drew no error) or as a <see cref="Carry"/> of a failure already
+/// on the ledger from another value channel, which keeps its <see cref="IsUnbuilt"/> mark (an unbuilt shape is WiseOwl
+/// COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile SILENTLY into a
 /// run-time abort, which is what a STRING sending ALL literal (§2023:14.9.43.3 SR2) did before.</summary>
 public sealed record BoundBoolError : BoundBoolExpr
 {
@@ -989,22 +1003,6 @@ public sealed record BoundBoolError : BoundBoolExpr
         return new(feature, unbuilt: false);
     }
 
-    /// <summary>Report <paramref name="message"/> under <paramref name="rule"/> and return the refusal — the operand
-    /// twin of <see cref="BoundRejected.Report(EditionContext, Editions.Diagnostics.DiagnosticDescriptor, string)"/>.</summary>
-    public static BoundBoolError Report(EditionContext edition, Editions.Diagnostics.DiagnosticDescriptor rule,
-        string message, string feature)
-    {
-        edition.Error(rule, message);
-        return Refused(edition, feature);
-    }
-
-    /// <summary>A legal shape WiseOwl COBOL has not built — announced by the statement funnel (COBOL1756).</summary>
-    public static BoundBoolError Unbuilt(EditionContext edition, string feature)
-    {
-        edition.NoteUnbuilt(feature);
-        return new(feature, unbuilt: true);
-    }
-
     /// <summary>The SAME failure carried into another value channel — already on the ledger, so not re-noted.</summary>
     public static BoundBoolError Carry(string feature, bool unbuilt) => new(feature, unbuilt);
 }
@@ -1014,8 +1012,8 @@ public sealed record BoundBoolError : BoundBoolExpr
 /// ride the SAME BoundRelational + renderer branch, never a parallel node; feedback_one_mechanism_per_job).
 /// <para><paramref name="AtItemWidth"/> is the SENDING form of a BY CONTENT boolean-expression-1 / boolean literal-2
 /// argument of a CALL or INVOKE (kb/Work PB1014): §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement
-/// with the argument as the sending operand", and the value that MOVE sends is taken at §2023:8.8.2 rule 10's width — the largest
-/// boolean ITEM referenced (<see cref="WiseOwl.Cobol.CodeGen.Emit.BooleanRenderer.RenderAtItemWidth"/>), not the relation
+/// with the argument as the sending operand", and the value that MOVE sends is taken at §2023:8.8.2 GR10's width — the largest
+/// boolean ITEM referenced (<see cref="WiseOwl.Cobol.Compiler.CodeGen.Emit.BooleanRenderer.RenderAtItemWidth"/>), not the relation
 /// operand's unsized image. It lets the argument ride the one MOVE receiving store (<c>MoveEmitter.ConvertSource</c>)
 /// like every other sender, instead of a second store written beside it.</para></summary>
 public sealed record BoundBoolOperand(BoundBoolExpr Expr, bool AtItemWidth = false) : BoundOperand;
@@ -1024,7 +1022,7 @@ public sealed record BoundBoolOperand(BoundBoolExpr Expr, bool AtItemWidth = fal
 
 /// <summary>A bound condition — a side-effect-free predicate tree (DESIGN §11).</summary>
 [BoundNode]
-public abstract record BoundCondition;
+public closed record BoundCondition;
 
 /// <summary>A relational comparison <c>left op right</c> (<paramref name="Op"/> is the mapped C# operator).</summary>
 public sealed record BoundRelational(BoundOperand Left, string Op, BoundOperand Right) : BoundCondition;
@@ -1049,24 +1047,24 @@ public sealed record BoundCondition88(Place Parent, Condition88 Condition, bool 
 
 /// <summary>An alphanumeric/national THRU-range membership test (the EVALUATE WHEN <c>lo THRU hi</c> form, and the
 /// carrier for EC-RANGE-INVALID checking): <c>Left</c> is within [<c>Lo</c>, <c>Hi</c>] in the effective collating
-/// sequence. When <paramref name="CheckInvalid"/> and <c>lo</c> collates after <c>hi</c> (§2023:14.7.8 rule 2) the nonfatal
+/// sequence. When <paramref name="CheckInvalid"/> and <c>lo</c> collates after <c>hi</c> (§2023:14.7.8 GR2) the nonfatal
 /// EC-RANGE-INVALID is set and the range is treated as empty — realized by the runtime <c>CobolString.ThruMember</c>
 /// (the empty behaviour is already emergent from the inclusive-bound test, so only the EC-set is added).
-/// <para><paramref name="Alphabet"/> is alphabet-name-1 of the range's <c>IN</c> phrase AS WRITTEN, or null when
-/// the phrase is absent. §2023:14.7.8 rule 2 makes it the ordering outright — "the collating sequence used for range
+/// <para><paramref name="Collation"/> is the collating sequence alphabet-name-1 of the range's <c>IN</c> phrase names (its carrier's
+/// identity, <see cref="RangeCollationId"/>), or null when the phrase is absent. §2023:14.7.8 GR2 makes it the ordering outright — "the collating sequence used for range
 /// evaluation is the collating sequence defined by that alphabet" — so it OVERRIDES the implementor default, which
 /// for this compiler is the PROGRAM COLLATING SEQUENCE: a range under <c>IN STANDARD-1</c> collates natively even
-/// inside a program whose PCS reorders the alphabet. A COBOL NAME rides here, never a generated field: the renderer
-/// maps it through <c>SpecialNamesBinder.RangeCollations</c>.</para>
+/// inside a program whose PCS reorders the alphabet. The identity of the carrier the one resolver made rides here
+/// (<c>SpecialNamesBinder.TryResolveRangeAlphabet</c>), so the renderer looks no alphabet-name up.</para>
 /// <para>⛔ A RANGE WITH AN <c>IN</c> PHRASE ALWAYS BINDS TO THIS NODE, checked or not, because the alternative
 /// lowering — a pair of <c>BoundRelational</c>s — has nowhere to put a per-range collating sequence: a relation's
 /// sequence is derived from its operands' categories, which is exactly the rule the IN phrase overrides. The
 /// unchecked rendering of this node is the same inclusive <c>Compare</c> pair that lowering produced.</para></summary>
 public sealed record BoundRangeMembership(BoundOperand Left, BoundOperand Lo, BoundOperand Hi, bool CheckInvalid,
-    string? Alphabet = null) : BoundCondition;
+    RangeCollationId? Collation = null) : BoundCondition;
 
 /// <summary>A sign condition: <paramref name="Expr"/> IS [NOT] {POSITIVE | NEGATIVE | ZERO}. <paramref
-/// name="Format2Float"/> marks the ISO §2023:8.8.4.7.3 Format 2 form — a bare (unparenthesized) standard
+/// name="Format2Float"/> marks the ISO §2023:8.8.4.7 Format 2 form — a bare (unparenthesized) standard
 /// floating-point data-name — which tests the IEEE sign BIT (§2023:8.8.4.7.4 GR2: +0.0 IS POSITIVE, −0.0 IS
 /// NEGATIVE) rather than the Format-1 algebraic value.</summary>
 public sealed record BoundSignCondition(BoundExpr Expr, char Kind, bool Negated, bool Format2Float = false) : BoundCondition;   // Kind: P/N/Z
@@ -1079,7 +1077,7 @@ public sealed record BoundOmittedCondition(OmittedProbe Probe, bool Negated) : B
 
 /// <summary>A class condition: <paramref name="Operand"/> IS [NOT] {NUMERIC | ALPHABETIC | ALPHABETIC-UPPER |
 /// ALPHABETIC-LOWER, BOOLEAN} (ISO §2023:8.8.4.4). <paramref name="ClassKind"/> is one of
-/// <see cref="WiseOwl.Cobol.Binding.ClassConditionModel"/>'s kind constants — N, A, U, L, B — which is also the tag
+/// <see cref="WiseOwl.Cobol.Compiler.Binding.ClassConditionModel"/>'s kind constants — N, A, U, L, B — which is also the tag
 /// its §2023:8.8.4.4.3 operand rules are keyed on. The class-name and alphabet-name alternatives have their own
 /// bound nodes (<see cref="BoundUserClassCondition"/>, <see cref="BoundCodedSetClassCondition"/>).</summary>
 public sealed record BoundClassCondition(BoundOperand Operand, char ClassKind, bool Negated) : BoundCondition;
@@ -1103,13 +1101,13 @@ public sealed record BoundConditionError(string Feature) : BoundCondition;
 /// <summary>A condition carrying the user-defined-function <paramref name="Activations"/> its
 /// <paramref name="Inner"/> predicate consumes, for a CONDITIONALLY or REPEATEDLY evaluated window: each
 /// activation runs ONCE PER EVALUATION of this condition — a function-identifier "references a temporary data
-/// item whose value is determined when the function is referenced at runtime" and its arguments are evaluated
-/// "at the beginning of the evaluation of the function-identifier" (ISO §2023:8.4.3.2.4 GR1 :6963 / GR6a :6995), and
+/// item whose value is determined when the function is referenced at runtime" (ISO §2023:8.4.3.2.4 GR1, spec :6963) and its
+/// arguments are evaluated "at the beginning of the evaluation of the function-identifier" (§2023:8.4.3.2.4 GR6a, spec :6995), and
 /// functions in conditions are evaluated "if and when the conditions containing them are evaluated"
-/// (§2023:8.8.4.13 r2). The binder attaches the statement-pending activations here instead of the once-per-statement
+/// (§2023:8.8.4.13 GR2). The binder attaches the statement-pending activations here instead of the once-per-statement
 /// hoist at every such window: a PERFORM UNTIL / VARYING UNTIL condition (re-evaluated per iteration, §2023:14.9.28),
 /// a SEARCH / SEARCH ALL WHEN condition (per pass, §2023:14.9.37), an EVALUATE selection-object term (per WHEN
-/// consideration, §2023:14.9.13), and a non-first AND/OR combined-condition operand (§2023:8.8.4.13 r1 short-circuit).
+/// consideration, §2023:14.9.13), and a non-first AND/OR combined-condition operand (§2023:8.8.4.13 GR1 short-circuit).
 /// The renderer emits an immediately-invoked <c>Func&lt;bool&gt;</c> so the activations execute exactly when the
 /// C# condition text evaluates — including inside loop headers and short-circuited <c>&amp;&amp;</c>/<c>||</c>
 /// chains. This is the ONE deliberate exception to the "side-effect-free predicate tree" contract above; the
@@ -1117,7 +1115,7 @@ public sealed record BoundConditionError(string Feature) : BoundCondition;
 /// <para>⚠ <paramref name="Activations"/> is <see cref="BoundStatement"/>, not <see cref="BoundCallProgram"/>,
 /// because the statement-pending list it drains from carries BOTH pre-op kinds (see
 /// <c>ProcedureBindState.PendingPreOps</c>): a user-function activation AND a D18 function-bearing subscript's §2023:15.4
-/// temporary store (fix-queue PB17). The window rule is identical for both — §2023:8.8.4.13 r2 governs "functions",
+/// temporary store (fix-queue PB17). The window rule is identical for both — §2023:8.8.4.13 GR2 governs "functions",
 /// not one spelling of them — so widening the carrier is what makes the subscript case ride the machinery the
 /// UDF case already proved, instead of a parallel one.</para></summary>
 public sealed record BoundUdfEvaluated(IReadOnlyList<BoundStatement> Activations, BoundCondition Inner)
@@ -1127,21 +1125,21 @@ public sealed record BoundUdfEvaluated(IReadOnlyList<BoundStatement> Activations
 
 /// <summary>A bound statement.</summary>
 [BoundNode]
-public abstract record BoundStatement
+public closed record BoundStatement
 {
     /// <summary>True when this node is not a statement the programmer wrote but a step of EVALUATING AN OPERAND of
     /// one — every pre-op drained from <c>ProcedureBindState.PendingPreOps</c> (a user-function activation, an inline method
     /// invocation, a D18 function-bearing subscript's §2023:15.4 temporary store, a sending-value temp) and every
     /// object-property accessor lowered around a statement (kb/Work PB892, PB1432). Wherever the step runs —
     /// hoisted before the statement, or inside a per-evaluation window's lambda — a condition it raises or
-    /// propagates belongs to the statement it was written in: ISO §2023:14.9.33.4 GR2 a) 1. ("the one in which the
+    /// propagates belongs to the statement it was written in: ISO §2023:14.9.33.4 GR2a.1) ("the one in which the
     /// exception condition was raised") and 2. ("for an inline invocation or a function invocation, … the statement
     /// in which the inline invocation or function invocation was specified"), and NOTE 1 ("If an exception condition
     /// was raised during the evaluation of 'a', transfer would be after the END-IF"). So its RESUME landing never
     /// falls back into that statement and never writes a <c>goto</c> (which a lambda cannot hold): the statement
     /// emitter opens <c>DispatchState.OperandEvaluation</c> around it, and the ONE landing
     /// (<c>DispatchState.ResumeTransfer</c>) unwinds to the carrying statement's <see cref="BoundActivationSite"/>.
-    /// Set at exactly two places — <c>UdfBinder.DrainPending</c> and <c>OoBinder.OoWrapPropertyOps</c> — never by a
+    /// Set at exactly two places — <c>OperandEvaluationWindow.DrainPending</c> and <c>OoBinder.OoWrapPropertyOps</c> — never by a
     /// construction site remembering to.</summary>
     public bool OperandEvaluation { get; init; }
 
@@ -1157,6 +1155,13 @@ public abstract record BoundStatement
     /// (an implicit-series member, a pre-op, a wrapper): the walker that reads it leaves the enclosing statement's
     /// position standing (<c>DiagnosticCursorExtensions.At</c>).</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor At { get; internal set; }
+
+    /// <summary>⛔ WHERE THE STATEMENT IS WRITTEN IN THE FILE THE USER EDITS (DESIGN-listing.md section 6.9): the span every backend places
+    /// the statement's sequence point at. Stamped by <c>StatementBinder.BindStatement</c> on the node it returns for a statement the
+    /// programmer wrote (the outermost node: a checked wrapper, a debug trigger, an implicit series), so the backend maps the statement's
+    /// code once, there. Null for a node the binder synthesised (its code is part of the statement that encloses it) and for a statement
+    /// of a skeleton read from the repository, whose text is no file of this compilation.</summary>
+    public StatementSpan? Span { get; internal set; }
 
     /// <summary>The user's source line of this statement - the X3.23-1985 DEBUG-LINE of a debugging section that "the statement
     /// ... causes" to run (§1985:XV.3.2.4 GR21 a, a USE procedure the statement executes), stamped by
@@ -1217,6 +1222,14 @@ public sealed record BoundRejected : BoundStatement
 
     private BoundRejected(string? code) => Code = code;
 
+    /// <summary>For a refused SORT or MERGE whose sort-merge file was resolved: the file and the INPUT/OUTPUT PROCEDURE ranges the refusal
+    /// left (kb/Work PB5496, PB6068). The refused statement is never a <see cref="BoundSort"/>/<see cref="BoundMerge"/>, so the placement of
+    /// a RELEASE or RETURN written in those ranges cannot be judged against it; one written elsewhere still can.</summary>
+    public RefusedSortMerge? RefusedSortMerge { get; private init; }
+
+    /// <summary>This refusal, marked as the refusal of a SORT or MERGE statement.</summary>
+    public BoundRejected RefusingSortMerge(RefusedSortMerge refused) => this with { RefusedSortMerge = refused };
+
     /// <summary>A refusal whose diagnostic a CALLEE already reported — a file-name or procedure-name resolution, an
     /// operand screen, a placement rule (kb/Work PB1029: ~100 sites wrote <c>return new BoundNop();</c> after such a
     /// call, where nothing checked that the callee had in fact reported). The refusal is put on the ledger, and the
@@ -1226,6 +1239,21 @@ public sealed record BoundRejected : BoundStatement
     public static BoundRejected Reported(EditionContext edition)
     {
         edition.NoteRefusal(Editions.Diagnostics.DiagnosticCatalog.UnreportedRefusal, "a statement");
+        return new BoundRejected((string?)null);
+    }
+
+    /// <summary>⛔ A STATEMENT WHOSE MEANING RESTS ON A CLAUSE ALREADY REFUSED WHERE IT IS WRITTEN (kb/Work PB6041): a START or READ
+    /// whose KEY operand is judged against a file control entry key clause (<see cref="FileModel.RelativeKeyRefused"/>,
+    /// <see cref="FileModel.RecordKeyClauseRefused"/>) that the entry's own resolution or syntax rules refused and reported. The
+    /// statement has no meaning and no rule of its own to report: a second verdict about the refused operand, at the statement,
+    /// would be a cascade of the first. The refusal is reported at the clause, outside this statement, so it is not put on the
+    /// per-statement ledger (the funnel would read COBOL2362 for a statement that rightly drew no error of its own); the
+    /// compile-wide backstop stands, and with no error recorded at all the compile is failed under COBOL2362.</summary>
+    public static BoundRejected OnRefusedClause(EditionContext edition)
+    {
+        if (edition.ErrorsRecorded == 0)
+            edition.Error(Editions.Diagnostics.DiagnosticCatalog.UnreportedRefusal,
+                EditionContext.UnreportedRefusalMessage("a statement over a refused file control entry clause"));
         return new BoundRejected((string?)null);
     }
 
@@ -1242,6 +1270,14 @@ public sealed record BoundRejected : BoundStatement
         return new BoundRejected(rule.Code);
     }
 }
+
+/// <summary>⛔ WHAT A REFUSED SORT OR MERGE KEEPS OF ITS PROCEDURE PHRASES (kb/Work PB5496, PB6068): the sort-merge <paramref name="File"/>,
+/// and for each of its INPUT and OUTPUT PROCEDURE phrases the pc range its names resolve to when they resolve
+/// (<paramref name="Input"/>, <paramref name="Output"/>), else that the phrase was written and could not be resolved
+/// (<paramref name="InputUnresolved"/>, <paramref name="OutputUnresolved"/>). A RELEASE or RETURN in a resolved range is judged as the
+/// statement's own procedure would be (§1985:XI.4.2.3 SR2, §1985:XI.4.3.3 SR3); only a phrase that names no procedure leaves the
+/// file's uses of that direction unjudgeable, since the range they would stand in is unknown.</summary>
+public sealed record RefusedSortMerge(FileModel File, PcRange? Input, PcRange? Output, bool InputUnresolved, bool OutputUnresolved);
 
 /// <summary>The STOP RUN / GOBACK termination status phrase (ISO §2023:14.9.42 / §2023:14.9.18.2 — COBOL-2002 on STOP,
 /// COBOL-2023 on GOBACK): <c>WITH {ERROR | NORMAL} STATUS [value]</c>. <paramref name="Error"/> selects the OS
@@ -1288,7 +1324,7 @@ public sealed record BoundDisplay(IReadOnlyList<BoundOperand> Operands, bool NoA
 /// MOVE binder's syntax screens, <c>VersionConformancePass.GateMove</c>, and any rule written tomorrow) reports
 /// the statement the programmer actually WROTE instead of a MOVE they never typed.
 /// <para><paramref name="Cite"/> is the clause that imports the MOVE statement's rules into the phrase — ISO
-/// §2023:14.9.32.4 GR4 a) for RELEASE, §2023:14.9.51.4 GR5 a) for WRITE, §2023:14.9.30.4 GR4 b) for READ INTO, and so on. It is
+/// §2023:14.9.32.4 GR4a for RELEASE, §2023:14.9.51.4 GR5a for WRITE, §2023:14.9.30.4 GR4b for READ INTO, and so on. It is
 /// carried, not re-derived, because the diagnostic has to name the rule that made the phrase a MOVE.</para></summary>
 public sealed record ImplicitMovePhrase(string Statement, string Cite)
 {
@@ -1303,7 +1339,7 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// <summary>True when the owning statement identifies the RECEIVING operand before it evaluates the sending one,
     /// so the move's store keeps that order instead of the MOVE statement's sender-first order (§2023:14.9.25.4 GR1,
     /// <c>PlaceIdentification.SenderFirst</c>; kb/Work PB3261). INITIALIZE is the one such statement: its rules give
-    /// no timing of their own, so §2023:14.6.4 7) applies — "the identifiers within a statement are evaluated in left to
+    /// no timing of their own, so §2023:14.6.4 GR7 applies — "the identifiers within a statement are evaluated in left to
     /// right order as the first operation of the execution of that statement" — and identifier-1, the receiver, is
     /// written before the REPLACING phrase's sending identifier.</summary>
     public bool ReceiverIdentifiedFirst { get; init; }
@@ -1315,7 +1351,7 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
 
     /// <summary>MOVE CORRESPONDING's per-pair move — ISO §2023:14.9.25.4 GR11, "The results are the same as if the user
     /// had referred to each pair of corresponding identifiers in separate MOVE statements." The pair was selected
-    /// by §2023:14.7.6 rule 2's own MOVE-validity filter, so the screens pass by construction and are asked anyway.</summary>
+    /// by §2023:14.7.6 GR2's own MOVE-validity filter, so the screens pass by construction and are asked anyway.</summary>
     public static readonly ImplicitMovePhrase MoveCorresponding =
         new("MOVE CORRESPONDING", "ISO §2023:14.9.25.4 GR11");
 
@@ -1332,18 +1368,18 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// because SR3 is ACCEPT's own rule over the same receiver classes Table 16 refuses (kb/Work PB887).</summary>
     public static readonly ImplicitMovePhrase AcceptTemporal =
         new("ACCEPT FROM DATE/DAY/DAY-OF-WEEK/TIME", "ISO §2023:14.9.1.4 GR6") { ValidityAskedByStatement = true };
-    /// <summary>UNSTRING's store of the examined characters into identifier-4 — ISO §2023:14.9.48.4 GR11 c), "shall be
+    /// <summary>UNSTRING's store of the examined characters into identifier-4 — ISO §2023:14.9.48.4 GR11c, "shall be
     /// moved into the current receiving area according to the rules for the MOVE statement" (kb/Work PB979). The
     /// validity question is the statement's own: §2023:14.9.48.3 SR4 names the admissible receivers (and SR10 the
     /// groups), and the sender is the conceptual elementary alphanumeric / national item GR11 c) defines, so the
     /// MOVE screens are not asked a second time.</summary>
     public static readonly ImplicitMovePhrase UnstringInto =
-        new("UNSTRING INTO", "ISO §2023:14.9.48.4 GR11 c)") { ValidityAskedByStatement = true };
+        new("UNSTRING INTO", "ISO §2023:14.9.48.4 GR11c") { ValidityAskedByStatement = true };
 
-    /// <summary>UNSTRING's store of the delimiting characters into identifier-5 — ISO §2023:14.9.48.4 GR11 d), the same
+    /// <summary>UNSTRING's store of the delimiting characters into identifier-5 — ISO §2023:14.9.48.4 GR11d, the same
     /// sentence for the DELIMITER IN phrase; §2023:14.9.48.3 SR2 is the statement's own validity screen for it.</summary>
     public static readonly ImplicitMovePhrase UnstringDelimiterIn =
-        new("UNSTRING DELIMITER IN", "ISO §2023:14.9.48.4 GR11 d)") { ValidityAskedByStatement = true };
+        new("UNSTRING DELIMITER IN", "ISO §2023:14.9.48.4 GR11d") { ValidityAskedByStatement = true };
 
     /// <summary>The element moves of a §2023:14.9.25.4 GR9 variable-length group MOVE — ISO §2023:14.6.9.2, "Correspondingly
     /// numbered elements are moved according to the rules of the MOVE statement specified in 14.9.25, MOVE
@@ -1401,7 +1437,7 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
 /// places (kb/Work PB337).</para>
 /// </summary>
 /// <param name="Statement">The phrase as the programmer wrote it, for every diagnostic.</param>
-/// <param name="MoveRule">The general rule that makes the phrase a MOVE — §2023:14.9.30.4 GR4 b) / §2023:14.9.34.4
+/// <param name="MoveRule">The general rule that makes the phrase a MOVE — §2023:14.9.30.4 GR4b / §2023:14.9.34.4
 /// GR5 b), which are the same sentence twice; at COBOL-85 READ's GR8 b of its I-O module and RETURN's §1985:XI.4.3.4 GR6 b
 /// (kb/Work PB5352).</param>
 /// <param name="AdmitsRecordLessEntry">True when the verb's description entry may legally have no record
@@ -1435,18 +1471,18 @@ public sealed record IntoPhraseRules(
     public ImplicitMovePhrase PhraseAt(int dialectLevel, FileOrganization organization) =>
         new(Statement, MoveRule.At(dialectLevel, organization));
 
-    /// <summary>Arm b) of the admissibility rule from COBOL-2002 (§2023:14.9.30.3 SR1 b, §2023:14.9.34.3 SR2 b).</summary>
+    /// <summary>Arm b) of the admissibility rule from COBOL-2002 (§2023:14.9.30.3 SR1 b, §2023:14.9.34.3 SR2b.</summary>
     private const string ArmB2023 =
         "\"describe an alphanumeric group item or an elementary item of category alphanumeric or category national\"";
 
-    /// <summary>Arm b) in COBOL-85 (§1985:VII.4.4.4 GR7 b and its twins, §1985:XI.4.3.4 GR5 b).</summary>
+    /// <summary>Arm b) in COBOL-85 (§1985:VII.4.4.4 GR7 b and its twins, §1985:XI.4.3.4 GR5b.</summary>
     private const string ArmB1985 = "\"describe a group item or an elementary alphanumeric item\"";
 
     /// <summary>The record-area COUNT this verb's admissibility arm a) and strong-receiver rule admit: 1, or
     /// 0 and 1 where the description entry may be record-less. Read by both rules, never re-derived.</summary>
     public bool AdmitsRecordCount(int count) => count == 1 || (count == 0 && AdmitsRecordLessEntry);
 
-    /// <summary><c>READ … INTO</c> — both organizations. ISO §2023:14.9.30.4 GR4 b): "The current record is moved
+    /// <summary><c>READ … INTO</c> — both organizations. ISO §2023:14.9.30.4 GR4b: "The current record is moved
     /// from the record area to the area specified by identifier-1 according to the rules for the MOVE statement
     /// without the CORRESPONDING phrase."</summary>
     public static readonly IntoPhraseRules Read = new(
@@ -1461,7 +1497,7 @@ public sealed record IntoPhraseRules(
         "\"there shall be at most one record area subordinate to the FD for file-name-1\"",
         "FD", RecordAreaVerb.Read);
 
-    /// <summary><c>RETURN … INTO</c>. ISO §2023:14.9.34.4 GR5 b) — the identical sentence, which is why the two
+    /// <summary><c>RETURN … INTO</c>. ISO §2023:14.9.34.4 GR5b — the identical sentence, which is why the two
     /// phrases share one binder and one sender builder rather than one each.</summary>
     public static readonly IntoPhraseRules Return = new(
         "RETURN INTO",
@@ -1566,12 +1602,12 @@ public sealed record SizeErrorPhrase(IReadOnlyList<BoundStatement>? OnError, IRe
 /// — the statements that OWN their size error condition: <c>ArithmeticEmitter.EmitArith</c> wraps their evaluation
 /// and stores in the §2023:14.7.5 shape (the SIZE ERROR phrase, the EC-SIZE handling, the fatal default), so the generic
 /// EC-SIZE statement guard skips them (kb/Work PB75 — otherwise a size error dispatched by the statement would be
-/// dispatched again by the guard). A structural marker, not a name list: a new arithmetic statement declares it with
-/// its <see cref="SizeError"/> and is excluded by construction (<c>EcSizeGuardDriftTests</c> holds the two in step).</summary>
-public interface IArithmeticStatement
-{
-    SizeErrorPhrase? SizeError { get; }
-}
+/// dispatched again by the guard). A structural marker, not a name list: a new arithmetic statement declares it beside
+/// its <see cref="SizeErrorPhrase"/> member and is excluded by construction. The marker carries no member: its only
+/// reader is a type test (<c>EcEmitter</c>'s <c>ec.Inner is IArithmeticStatement</c>), every consumer of the phrase reads
+/// the concrete node's own <c>SizeError</c>, and <c>EcSizeGuardDriftTests</c> holds marker and phrase in step in both
+/// directions (kb/Work PB2130).</summary>
+public interface IArithmeticStatement;
 
 /// <summary><c>ADD addends TO targets</c> — each target ← target + Σ addends.</summary>
 public sealed record BoundAddTo(IReadOnlyList<BoundExpr> Addends, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
@@ -1603,7 +1639,7 @@ public sealed record BoundCompute(BoundExpr Rhs, IReadOnlyList<Receiver> Targets
 /// <summary>The statement pre-operation that evaluates a subscript or reference-modifier bound written as an
 /// arithmetic EXPRESSION (or a floating-point item) and stores the ORDINAL POSITION it denotes in
 /// <paramref name="Temp"/>, an integer compiler temporary the reference reads back (kb/Work PB1890). The
-/// integrality rule — §2023:8.4.2.3.4 GR1b for a subscript (<paramref name="RefMod"/> false), §2023:8.4.3.3.4 rule 5)c) for a
+/// integrality rule — §2023:8.4.2.3.4 GR1b for a subscript (<paramref name="RefMod"/> false), §2023:8.4.3.3.4 GR5)c) for a
 /// leftmost-position or length — is asked of <paramref name="Value"/> on the carrier it evaluates on, BEFORE the
 /// store, so no fixed fraction width can turn a non-integer into an integer.</summary>
 public sealed record BoundPositionValue(BoundExpr Value, Place Temp, bool RefMod) : BoundStatement;
@@ -1624,7 +1660,7 @@ public sealed record BoundIf(
 
 /// <summary>How a PERFORM repeats its body.</summary>
 [BoundNode]
-public abstract record BoundPerformControl;
+public closed record BoundPerformControl;
 /// <summary>Run the body once.</summary>
 public sealed record PerformOnce : BoundPerformControl;
 /// <summary>Run the body <paramref name="Count"/> times.</summary>
@@ -1647,7 +1683,7 @@ public sealed record PerformForever : BoundPerformControl;
 public enum VaryingOperandKind
 {
     /// <summary>literal-1 / literal-2 (§2023:14.9.28.3 SR3 — numeric; a leading sign is part of the literal,
-    /// §2023:8.3.3.3.2 rule 2; the figurative ZERO is one, §2023:8.3.3.6.3 SR1).</summary>
+    /// §2023:8.3.3.3.2 SR2; the figurative ZERO is one, §2023:8.3.3.6.3 SR1).</summary>
     Literal,
     /// <summary>index-name-2 / index-name-4 — legal in the FROM slot only; §2023:14.9.28.4 GR12 takes its OCCURRENCE
     /// NUMBER as the initialization value, and §2023:14.9.28.4 GR3 is expressly NOT about it.</summary>
@@ -1673,7 +1709,7 @@ public sealed record VaryingLevel(BoundSetTarget Var, BoundExpr From, BoundExpr 
 /// Formats 1 and 2 — §2023:14.9.28.4 GR13): nested
 /// induction loops, leftmost level outermost.
 /// <para><paramref name="AugmentOuterFirst"/> is the EDITION's order of the two operations of a TEST BEFORE AFTER step
-/// when the inner condition is true (kb/Work PB5101): <c>true</c> at 1985, whose §1985:VI.6.21.4 GR10 d) 1 augments the
+/// when the inner condition is true (kb/Work PB5101): <c>true</c> at 1985, whose §1985:VI.6.21.4 GR10d 1 augments the
 /// outer variable and THEN sets the inner one to its from-value; <c>false</c> from 2002, whose §2023:14.9.28.4 GR13
 /// e) 2 a–c resets the inner variable FIRST. Decided by the binder so the emitter asks the rule's question, not the edition.</para></summary>
 public sealed record PerformVarying(IReadOnlyList<VaryingLevel> Levels, bool TestAfter,
@@ -1694,7 +1730,7 @@ public sealed record BoundInlinePerform(BoundPerformControl Control, IReadOnlyLi
 // when the debug facility is inactive (never read then).
 /// <para><paramref name="EntersDeclarative"/> — this PERFORM is written in the NONDECLARATIVE portion and its
 /// range is a declarative procedure (§2023:14.9.49.3 SR4 admits exactly this reference). It is then the landing of
-/// §2023:14.9.33.4 GR2 b): "If the declarative was not executed because of an exception condition but was executed
+/// §2023:14.9.33.4 GR2b: "If the declarative was not executed because of an exception condition but was executed
 /// instead by a PERFORM statement in the nondeclarative portion of the source element that referenced the
 /// declarative procedure, the implicit CONTINUE statement immediately follows the last statement of the terminating
 /// procedure referenced in that PERFORM statement" — the other arm of the ONE resume signal, whose exception arm
@@ -1754,7 +1790,7 @@ public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool Rep
 /// had been written for each … in the same order as specified", and each then adds the sentence THIS NODE EXISTS
 /// FOR: "If an implicit … statement results in the execution of a declarative procedure that executes a RESUME
 /// statement with the NEXT STATEMENT phrase, processing resumes at the next implicit … statement, if any."
-/// <para>That second sentence is what §2023:14.9.33.4 GR2 a) leaves room for — "the implicit CONTINUE statement
+/// <para>That second sentence is what §2023:14.9.33.4 GR2a leaves room for — "the implicit CONTINUE statement
 /// immediately follows the end of the statement that was executing when control was transferred to the exception
 /// processing procedure UNLESS GENERAL RULES ASSOCIATED WITH THE APPLICABLE STATEMENT SPECIFY OTHERWISE" — so a
 /// multi-operand verb's resumption point is a PER-OPERAND boundary, never the end of the written statement. The
@@ -1804,7 +1840,7 @@ public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) 
 /// and checking enabled for one of them reaches the statement's exception processing (kb/Work PB3338, review finding
 /// w1154a R1-3: with no entry there the mask was always 0, PB1036's shape).
 /// <para><paramref name="ForeignFiles"/>: the files of ANOTHER element's clause that this element can name — the
-/// GLOBAL file-names of its containers (§2023:13.18.27.4 GR1, <c>DataBindState.VisibleFiles</c>) under commit control there. Their refusal
+/// GLOBAL file-names of its containers (§2023:13.18.27.4 GR1, <c>SymbolTable.VisibleFiles</c>) under commit control there. Their refusal
 /// is told by the describing element, but a TURN directive of THIS element that names one enables checking "only for
 /// exception conditions associated with that file-name" (§2023:7.3.25.4 GR6, GR8), so each is an I-O file of the statement
 /// for <c>EcBinder.IoFilesOf</c> too (kb/Work PB3554, review finding w20261712a R1-1).</para></summary>
@@ -1868,12 +1904,12 @@ public sealed record BoundSetPointer(
     IReadOnlyList<BoundPointerReceiver> Receivers, Place? Source, bool ToNull,
     BoundAddressOf? Address = null) : BoundStatement;
 
-/// <summary><c>ADDRESS OF identifier</c> as a pointer VALUE (ISO §2023:8.4.3.11 GR1; Phase-4b increment 2): for a
+/// <summary><c>ADDRESS OF identifier</c> as a pointer VALUE (ISO §2023:8.4.3.11.4 GR1; Phase-4b increment 2): for a
 /// BASED item the value IS its implicit data-address pointer (§2023:8.6.5 :8791); for a cell-backed record the
 /// emitter renders <c>ManagedPointer.At(cell, classOffset)</c> over the item's forced/EXTERNAL storage cell.
 /// <paramref name="OccursDisplacement"/> carries a SUBSCRIPTED operand's occurrence displacement — the typed
 /// <c>(idx − 1) × width</c> terms (<see cref="OffsetTerm"/>) of character positions added to the item's class offset
-/// (the occurrences lie end-to-end in the ONE cell image, §2023:8.4.3.11 GR1 — the address OF THE OCCURRENCE); null for an
+/// (the occurrences lie end-to-end in the ONE cell image, §2023:8.4.3.11.4 GR1 — the address OF THE OCCURRENCE); null for an
 /// unsubscripted operand.
 /// <paramref name="RefMod"/> carries a REFERENCE-MODIFIED operand's leftmost position (kb/Work PB1407; null when none
 /// is written): the address is then the one of the unique data item reference modification creates, which §2023:8.4.3.3.4
@@ -1906,7 +1942,7 @@ public sealed record AddressRefMod(RefModSpec Spec, int? Positions, int UnitBits
 /// EXTERNALIZED name — §2023:8.4.3.13.4 GR2) or by the run-time content of <paramref name="NamePlace"/>
 /// (identifier-1, GR1a). <paramref name="Prototype"/> is set exactly for the program-prototype-name-1 arm, which
 /// GR3 makes a program-pointer RESTRICTED to that prototype. Produced by the ONE operand binder
-/// (<c>SetBinder.BindProgramAddressOperand</c>) for both surfaces that take it — the SET Format-9 sender and the
+/// (<c>SetAddressBinder.BindProgramAddressOperand</c>) for both surfaces that take it — the SET Format-9 sender and the
 /// CALL argument (kb/Work PB239).</summary>
 public sealed record BoundProgramAddress(string? NameLiteral, Place? NamePlace, string? Prototype);
 
@@ -1996,10 +2032,10 @@ public sealed record BoundFree(IReadOnlyList<Place> Operands) : BoundStatement;
 
 /// <summary>A SET receiving operand, dispatched by kind (the design's §12.3 rule).</summary>
 [BoundNode]
-public abstract record BoundSetTarget;
+public closed record BoundSetTarget;
 /// <summary>An INDEXED BY index-name receiver — its C# <c>long</c> occurrence-number field.</summary>
 public sealed record SetIndexTarget(string IndexField) : BoundSetTarget;
-/// <summary>A data-item receiver: an index data item (USAGE INDEX — receives the value unchanged, §2023:14.9.39 GR2b)
+/// <summary>A data-item receiver: an index data item (USAGE INDEX — receives the value unchanged, §2023:14.9.39.4 GR2b)
 /// or an integer data item (receives the occurrence number via its own PICTURE store, GR2c).</summary>
 public sealed record SetPlaceTarget(Place Place) : BoundSetTarget;
 
@@ -2011,7 +2047,7 @@ public sealed record BoundSetTo(IReadOnlyList<BoundSetTarget> Targets, BoundExpr
 /// (GR3), then each index is incremented/decremented by it (GR4).</summary>
 public sealed record BoundSetUpDown(IReadOnlyList<BoundSetTarget> Targets, BoundExpr Amount, bool Down) : BoundStatement;
 
-/// <summary>How SET Format 14 changes a dynamic table's current capacity (ISO §2023:13.18.38 Format 4 / §2023:14.9.39 GR29;
+/// <summary>How SET Format 14 changes a dynamic table's current capacity (ISO §2023:13.18.38 Format 4 / §2023:14.9.39.4 GR29;
 /// data-model D9).</summary>
 public enum SetCapacityKind { To, UpBy, DownBy }
 
@@ -2078,7 +2114,7 @@ public sealed record BoundSetContent(IReadOnlyList<SetContentStore> Stores) : Bo
 // ── SEARCH (ISO §2023:14.9.37 — Format 1 serial, Format 2 SEARCH ALL) ───────────────────────────────────────────────
 
 /// <summary>One WHEN arm of a SEARCH: its condition and imperative statements (evaluated in source order; the
-/// first true arm runs and ends the search — ISO §2023:14.9.37.4 GR1 a), "the search operation is terminated
+/// first true arm runs and ends the search — ISO §2023:14.9.37.4 GR1a, "the search operation is terminated
 /// immediately").</summary>
 public sealed record BoundSearchWhen(BoundCondition Condition, IReadOnlyList<BoundStatement> Statements);
 
@@ -2096,6 +2132,9 @@ public sealed record BoundSearchWhen(BoundCondition Condition, IReadOnlyList<Bou
 /// COBOL-2002 an index at or below zero is unsuccessful at once (§2023:14.9.37.4 GR4); at COBOL-85 only an index above the table is
 /// (§1985:VI.6.22.4 GR2a), and an index below it starts the scan (kb/Work PB5121); at COBOL-85 the advance test then judges the
 /// incremented index against both bounds (§1985:VI.6.22.4 GR2b, kb/Work PB5302).</para>
+/// <para><paramref name="VaryingIndex"/> is the index-name the VARYING phrase wrote when it names an index of the SAME table (GR3 c) 1.), which is
+/// then <paramref name="IndexField"/> itself and is stepped by the scan: the reference the program wrote, held only so the cross-reference finds
+/// the store (<see cref="BoundStores.StorePositionsOf"/>); the emitter reads <paramref name="IndexField"/>.</para>
 /// <para><paramref name="Table"/> is identifier-1 as the statement wrote it: the WHOLE table under the enclosing occurrence the
 /// statement names (<c>PlaceBuilder.WholeTable</c>), the operand SEARCH explicitly references (X3.23-1985 USE FOR DEBUGGING general
 /// rule 5; kb/Work PB4855). The scan reads <paramref name="IndexField"/>, never it.</para>
@@ -2109,7 +2148,8 @@ public sealed record BoundSearch(
     string IndexField, long Count, TableAllPlace Table, BoundSetTarget? AlsoVaried,
     IReadOnlyList<BoundStatement>? AtEnd, IReadOnlyList<BoundSearchWhen> Whens, IReadOnlyList<Position> WhenSubscripts,
     bool IsAll = false, Place? DependItem = null, AccessPath? DynTable = null,
-    bool CheckSearchIndex = false, bool CheckSearchNoMatch = false, bool IndexBelowTableIsUnsuccessful = true) : BoundStatement, IBoundEvaluatedPhrases, IBoundImplicitOperands
+    bool CheckSearchIndex = false, bool CheckSearchNoMatch = false, bool IndexBelowTableIsUnsuccessful = true,
+    SetIndexTarget? VaryingIndex = null) : BoundStatement, IBoundEvaluatedPhrases, IBoundImplicitOperands
 {
     /// <summary>The OCCURS DEPENDING ON item the scan's bound reads is the table's, not an operand the program wrote (X3.23-1985 USE FOR
     /// DEBUGGING general rule 5: "explicitly references"); the subscripts borrowed from the WHEN phrases are the phrases' own operands.</summary>
@@ -2140,7 +2180,7 @@ public enum BoundCloseKind
     /// members: folding them was what left <c>opt.REMOVAL()</c> with no consumer (kb/Work PB235).</summary>
     ReelUnitForRemoval,
     /// <summary>WITH NO REWIND — Table 14's Non-unit cell is c,g: the file IS closed AND the status is '07'
-    /// (§2023:9.1.13.2 item 6). Previously folded into Normal, reporting '00' (kb/Work PB141).</summary>
+    /// (§2023:9.1.13.2 GR6). Previously folded into Normal, reporting '00' (kb/Work PB141).</summary>
     NoRewind,
 }
 
@@ -2158,7 +2198,7 @@ public enum BoundRecordLock { None, WithLock, WithNoLock }
 /// (GR2), or FOREVER (GR3). ⛔ THE THREE FORMS ARE NOT INTERCHANGEABLE AND THIS ENUM MUST STAY THREE-VALUED —
 /// GR1's count is a bounded loop over the connector registry, GR2's timeout period is clamped to this
 /// implementation's maximum meaningful value of ZERO (Annex A.1 item 166) so it makes no further attempt, and
-/// GR3's unbounded wait is the ONE form whose failure this implementation reports as the §2023:9.1.13.8 item 2
+/// GR3's unbounded wait is the ONE form whose failure this implementation reports as the §2023:9.1.13.8 GR2
 /// deadlock. Which of them is which is decided in exactly one place, <c>FileRegistry.RetryLoop</c>
 /// (docs/FILES_DESIGN.md "D8"); nothing upstream may restate the outcome, because a comment that does
 /// is what drifted when the SECONDS/FOREVER arms were split (kb/Work PB346). GR4 a) — "the result of the
@@ -2237,11 +2277,11 @@ public sealed record BoundAdvancing(bool Before, bool Page, BoundOperand? Lines)
 
 /// <summary><c>WRITE record [FROM x] [ADVANCING …]</c> (ISO §2023:14.9.51): <paramref name="Record"/> is the record area
 /// place (its image is written); <paramref name="FromMove"/> is the BOUND implicit MOVE of the FROM phrase
-/// (§2023:14.9.51.4 GR5 a) — built by <c>MoveBinder.BindFromPhrase</c> under the MOVE statement's own syntax rules
+/// (§2023:14.9.51.4 GR5a) — built by <c>MoveBinder.BindFromPhrase</c> under the MOVE statement's own syntax rules
 /// (§2023:14.9.51.3 SR6), null when no FROM phrase is written. <paramref name="Advancing"/> null = a
 /// plain (data) WRITE. <paramref name="Unsupported"/> set (loud) when the owning file's organization is unsupported.
 /// <paramref name="AtEop"/>/<paramref name="NotAtEop"/> are the END-OF-PAGE / NOT END-OF-PAGE imperatives (ISO
-/// §2023:14.9.51 GR27b/GR28 — run after the SUCCESSFUL write, branching on the end-of-page condition; SR19 requires
+/// §2023:14.9.51.4 GR27b/GR28 — run after the SUCCESSFUL write, branching on the end-of-page condition; SR19 requires
 /// the file to have a LINAGE clause).</summary>
 public sealed record BoundWrite(FileModel File, Place Record, BoundMove? FromMove, BoundAdvancing? Advancing,
     string? Unsupported, IReadOnlyList<BoundStatement>? AtEop = null, IReadOnlyList<BoundStatement>? NotAtEop = null) : BoundStatement
@@ -2253,7 +2293,7 @@ public sealed record BoundWrite(FileModel File, Place Record, BoundMove? FromMov
     /// <summary>Whether the statement is the <c>FILE file-name-1</c> alternative (Annex A.4.13): its record is the FROM operand's, not a record
     /// description entry of the file, and a SELECT WHEN clause selects the entry it is formatted by (§2023:13.18.51.4 GR2).</summary>
     public bool FilePhrase { get; init; }
-    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.51 GR16), or null.</summary>
+    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.51.4 GR16), or null.</summary>
     public RetrySpec? Retry { get; init; }
     // ⛔ `AfterAdvancing` LIVED HERE AND IS GONE (kb/Work PB712). It held the SECOND ADVANCING phrase of a
     // `WRITE … BEFORE ADVANCING n AFTER ADVANCING m`, a spelling §2023:14.9.51.2 Format 1 never prints: the printed
@@ -2273,7 +2313,7 @@ public sealed record BoundWrite(FileModel File, Place Record, BoundMove? FromMov
 /// <summary><c>READ file [NEXT|PREVIOUS] [INTO x] [AT END …][NOT AT END …]</c> on a SEQUENTIAL or LINE
 /// SEQUENTIAL file (ISO §2023:14.9.30 Format 1): a sequential read that distributes the record image into the FD
 /// record (and, with INTO, MOVEs it to the receiver through <paramref name="IntoMove"/> — the BOUND implicit
-/// MOVE of §2023:14.9.30.4 GR4 b), whose sender is the §2023:13.18.43.4 GR16 slice of the record area). The AT END /
+/// MOVE of §2023:14.9.30.4 GR4b, whose sender is the §2023:13.18.43.4 GR16 slice of the record area). The AT END /
 /// NOT AT END imperatives branch on the at-end condition.
 /// <para>⛔ EVERY PHRASE <c>readStatement</c> CAN PRODUCE HAS A MEMBER HERE. Three of them did not, and the
 /// binder therefore never called their accessors: the record carried no direction (so <c>READ … PREVIOUS</c>
@@ -2281,7 +2321,7 @@ public sealed record BoundWrite(FileModel File, Place Record, BoundMove? FromMov
 /// enforced on the keyed arm only) and no INVALID KEY phrase (so a <c>NOT INVALID KEY</c> block was compiled
 /// away) — kb/Work PB334. The drift test that keeps this true for the next phrase is PB340.</para></summary>
 public sealed record BoundRead(
-    FileModel File, BoundMove? IntoMove, IReadOnlyList<BoundStatement>? AtEnd, IReadOnlyList<BoundStatement>? NotAtEnd, string? Unsupported) : BoundStatement, IBoundRead, IBoundImplicitOperands, IBoundIntoPhrase
+    FileModel File, BoundMove? IntoMove, IReadOnlyList<BoundStatement>? AtEnd, IReadOnlyList<BoundStatement>? NotAtEnd, string? Unsupported) : BoundStatement, IBoundImplicitOperands, IBoundIntoPhrase
 {
     /// <summary>The record area the implicit INTO move sends is the verb's own, not an operand the program wrote (X3.23-1985 USE FOR
     /// DEBUGGING general rule 5: "explicitly references"); the INTO identifier is written.</summary>
@@ -2304,11 +2344,11 @@ public sealed record BoundRead(
     /// lock rules are ALL-FORMATS rules, so they bind on the sequential organization too. None = LOCK MODE
     /// governs.</summary>
     public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
-    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.30 GR9) — bracket 1 of §2023:14.9.30.2, or null.</summary>
+    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.30.4 GR9) — bracket 1 of §2023:14.9.30.2, or null.</summary>
     public RetrySpec? Retry { get; init; }
-    /// <summary>ADVANCING ON LOCK (§2023:14.9.30 GR22) — bracket 1: skip-scan records locked by another connector.</summary>
+    /// <summary>ADVANCING ON LOCK (§2023:14.9.30.4 GR22) — bracket 1: skip-scan records locked by another connector.</summary>
     public bool AdvancingOnLock { get; init; }
-    /// <summary>IGNORING LOCK (§2023:14.9.30 GR12) — bracket 1: "the requested record is made available, even if it
+    /// <summary>IGNORING LOCK (§2023:14.9.30.4 GR12) — bracket 1: "the requested record is made available, even if it
     /// is locked". INDEPENDENT of <see cref="Lock"/> (§2023:5.2.6.1), so `IGNORING LOCK WITH NO LOCK` sets both.</summary>
     public bool IgnoringLock { get; init; }
 }
@@ -2323,7 +2363,7 @@ public sealed record BoundRewrite(FileModel File, Place Record, BoundMove? FromM
     public BoundRecordLock Lock { get; init; } = BoundRecordLock.None;
     /// <summary>Whether the statement is the <c>FILE file-name-1</c> alternative (Annex A.4.13), as <see cref="BoundWrite.FilePhrase"/>.</summary>
     public bool FilePhrase { get; init; }
-    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.35 GR11), or null.</summary>
+    /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.35.4 GR11), or null.</summary>
     public RetrySpec? Retry { get; init; }
     /// <summary>The <c>INVALID KEY</c> / <c>NOT INVALID KEY</c> pair, which ISO §2023:14.9.35.3 SR2's FIRST arm
     /// forbids on a sequential-organization REWRITE — so it is non-null ONLY under <c>--permissive</c>, where
@@ -2345,7 +2385,7 @@ public sealed record BoundInitiate(IReadOnlyList<ReportModel> Reports) : BoundSt
 /// <paramref name="Detail"/> after control-break/page-fit processing (GR1); a null detail is SUMMARY reporting
 /// (GR2 — the report-name form, same processing with no detail printed). <paramref name="SummaryDetail"/> is the detail
 /// group a SUMMARY statement still subtotals for and processes without printing (its USE BEFORE REPORTING procedure runs,
-/// §1985:XIII.3.20.4 GR11 b), kb/Work PB5337): §1985:XIII.3.20.4 GR11 processes "a GENERATE report-name statement" of a
+/// §1985:XIII.3.20.4 GR11b, kb/Work PB5337): §1985:XIII.3.20.4 GR11 processes "a GENERATE report-name statement" of a
 /// report with exactly one detail group "as though a GENERATE data-name statement were being executed", its step a) being
 /// "any subtotalling that has been designated for the detail report group" (a SUM ... UPON that group), and §2023:14.9.16.4
 /// GR2 gives the report-name form "the same processing as for a GENERATE data-name statement for the same report, except
@@ -2378,12 +2418,12 @@ public sealed record BoundTerminate(IReadOnlyList<ReportModel> Reports) : BoundS
 /// statement's kind — EC-SIZE-* for arithmetic, EC-I-O-* per referenced file connector, EC-OVERFLOW-* for
 /// STRING/UNSTRING, EC-PROGRAM-* for CALL/CANCEL, EC-ARGUMENT-FUNCTION for intrinsic-bearing statements. Never
 /// empty (an empty decision binds NO wrapper — the zero-scaffolding rule). ⛔ <b>WithLocation is PER
-/// (name, file) PAIR, never per statement</b> — §2023:15.32.3 r1 / §2023:15.30.3 r1 key the 63-spaces/one-space answer on
+/// (name, file) PAIR, never per statement</b> — §2023:15.32.3 RV1 / §2023:15.30.3 RV1 key the 63-spaces/one-space answer on
 /// "the TURN directive … that enabled checking for THE EXCEPTION CONDITION associated with the last exception
 /// status": one condition enabled WITH LOCATION must not make a sibling condition's raise record location
 /// information (kb/Work R06 — the former per-statement bool did exactly that).</param>
-/// <param name="StatementName">The uppercase statement name (§2023:15.32.3 r2, Table 12).</param>
-/// <param name="Location">The pre-rendered §2023:15.30.3 r2 location string ("element; para[ OF section]; line").</param>
+/// <param name="StatementName">The uppercase statement name (§2023:15.32.3 RV2, Table 12).</param>
+/// <param name="Location">The pre-rendered §2023:15.30.3 RV2 location string ("element; para[ OF section]; line").</param>
 public sealed record EcStatementInfo(
     IReadOnlyList<(string Ec, FileModel? File, bool WithLocation)> Enabled,
     string StatementName,
@@ -2396,7 +2436,7 @@ public sealed record BoundEcChecked(BoundStatement Inner, EcStatementInfo Info) 
 
 /// <summary>A statement that carries its own §2023:7.3.25 checking state to run time because the exception-name it may raise is NOT known at compile time:
 /// the activating statements CALL, INVOKE (typed or universal) and the lowered user-defined-function reference, and the messaging statements SEND and RECEIVE.
-/// <para><b>Activation.</b> ISO §2023:14.9.18.4 GR1 b): a condition a <c>GOBACK / EXIT … RAISING</c> stages in the activated element "is raised in the activating
+/// <para><b>Activation.</b> ISO §2023:14.9.18.4 GR1b: a condition a <c>GOBACK / EXIT … RAISING</c> stages in the activated element "is raised in the activating
 /// runtime element if checking for that exception condition is enabled in the ACTIVATING runtime element". The activated element cannot answer that — under
 /// separate compilation it cannot even see this element — and the propagated name is not known until run time (<c>RAISING LAST EXCEPTION</c>), so the answer
 /// travels as the activating STATEMENT's own checking state and is consulted by the site's propagation pickup.</para>
@@ -2423,7 +2463,7 @@ public interface IProfiledStatement
 /// per-evaluation inside one of its conditions or operands (<see cref="BoundUdfEvaluated"/> /
 /// <see cref="BoundUdfEvaluatedExpr"/>).
 /// <para>It is the landing of the transfer ISO §2023:14.9.33.4 GR2 a) 2. and 3. prescribe for a condition that such an
-/// activation propagates (§2023:14.9.18.4 GR1 b)): "for an inline invocation or a function invocation, it is the
+/// activation propagates (§2023:14.9.18.4 GR1b): "for an inline invocation or a function invocation, it is the
 /// statement in which the inline invocation or function invocation was specified", and "the lowest level
 /// statement, not the containing statement". The activation's pickup cannot express that transfer itself — an
 /// expression-position activation runs inside a C# expression, where no <c>goto</c> can leave, and a hoisted one
@@ -2432,7 +2472,7 @@ public interface IProfiledStatement
 /// STATEMENT continues after <paramref name="Inner"/>.</para>
 /// <para>The same landing serves every OTHER operand-evaluation step (<see cref="BoundStatement.OperandEvaluation"/>
 /// — kb/Work PB1432): a D18 function-bearing subscript's §2023:15.4 temporary store raises EC-SIZE-ZERO-DIVIDE in the
-/// statement it was written in (§2023:14.9.33.4 GR2 a) 1.), inside a short-circuited operand's lambda as readily as
+/// statement it was written in (§2023:14.9.33.4 GR2a.1), inside a short-circuited operand's lambda as readily as
 /// hoisted before the statement, and NOTE 1 places the RESUME AT NEXT STATEMENT "after the END-IF".</para>
 /// <para>Created by <c>StatementBinder.BindStatement</c> exactly when the statement drained an operand-evaluation
 /// step, so a statement without one binds byte-identically.</para></summary>
@@ -2448,15 +2488,15 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement;
 ///   <item>a data item whose IDENTIFICATION evaluates something — a subscript or reference modifier lowered to a §2023:15.4
 ///     temporary, a function activation in one: Open is that evaluation, and there is no Close
 ///     (<c>ExpressionBinder.ResolveReceivingAtStore</c>). The statements that identify a receiver as it is stored —
-///     §2023:14.9.25.4 GR1 (MOVE), §2023:14.7.7 4) b) (the arithmetic statements), the INTO phrase of READ and RETURN
-///     (§2023:14.9.30.4 GR4 b), §2023:14.9.34.4 GR5 b), §1985:XI.4.3.4 GR6b) — would otherwise identify it before the statement
+///     §2023:14.9.25.4 GR1 (MOVE), §2023:14.7.7 GR4b (the arithmetic statements), the INTO phrase of READ and RETURN
+///     (§2023:14.9.30.4 GR4b, §2023:14.9.34.4 GR5b, §1985:XI.4.3.4 GR6b) — would otherwise identify it before the statement
 ///     ran, at the hoist every other operand's evaluation rides.</item>
 /// </list></summary>
 public sealed record ReceiverBracket(ReceiverBracketKey Receiver, IReadOnlyList<BoundStatement> Open, IReadOnlyList<BoundStatement> Close);
 
 /// <summary>Which receiving operand a <see cref="ReceiverBracket"/> belongs to — the question the emitter asks of each store
 /// (<see cref="Names"/>).</summary>
-public abstract record ReceiverBracketKey
+public closed record ReceiverBracketKey
 {
     /// <summary>Is <paramref name="receiver"/>, the place a store is about to write, the operand this key names?</summary>
     public abstract bool Names(Place receiver);
@@ -2489,7 +2529,7 @@ public sealed record WrittenReceiverKey(Place Reference) : ReceiverBracketKey
 }
 
 /// <summary>⛔ A STATEMENT WHOSE RECEIVING OBJECT PROPERTIES ARE ACCESSED ONE RECEIVER AT A TIME (kb/Work PB2078).
-/// ISO §2023:14.7.7 4) b) stores the intermediate result "in or combined with and then stored in each single resulting
+/// ISO §2023:14.7.7 GR4b stores the intermediate result "in or combined with and then stored in each single resulting
 /// data item in the left-to-right order" and says "Item identification for the receiving data items is done as each
 /// data item is accessed"; §2023:14.9.25.4 GR1 identifies each MOVE receiver "immediately before the data is moved to the
 /// respective data item". A property receiver is that data item's stand-in (§2023:8.4.3.9.4 GR1–GR3), so its GET belongs
@@ -2522,7 +2562,8 @@ public sealed record BoundReceiverBrackets(BoundStatement Inner, IReadOnlyList<R
 /// The TURN decision is baked in at bind time (§2023:14.6.13.1.1: an exception condition is raised only when checking
 /// is enabled): <paramref name="Enabled"/> false + nonfatal ⇒ the statement is a no-op (§2023:14.6.13.1.4 first
 /// sentence — "execution continues as if the exception did not occur"); false + fatal ⇒ the implementor-defined
-/// §2023:14.6.13.1.3 #8 case — this implementation terminates loudly (§1.4). The RAISE identifier-1 (exception object)
+/// §2023:14.6.13.1.3 GR8 case — this implementation terminates loudly (§1.4) through the runtime's one unchecked abort, which
+/// names no condition (<c>ExceptionState.RaiseNotEnabled</c>, kb/Work PB6298). The RAISE identifier-1 (exception object)
 /// form binds loud until the OO wave.</summary>
 public sealed record BoundRaise(
     string EcName, bool Fatal, bool Enabled, bool WithLocation, string Location) : BoundStatement;
@@ -2571,11 +2612,11 @@ public sealed record BoundSaveLocale(Place Target, bool UserDefault) : BoundStat
 /// until the OO wave.</summary>
 public sealed record BoundRaising(string? EcName, bool IsLast, bool Fatal,
     Place? ObjectSource = null,
-    // kb/Work R07 — the RAISING statement's §2023:15.32.3 r2 / §2023:15.30.3 r2 operands, per-condition like BoundRaise's
+    // kb/Work R07 — the RAISING statement's §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands, per-condition like BoundRaise's
     // (§2023:7.3.25.4 GR7 keys them on the TURN governing THIS name at THIS line). StatementName is the Table 12
     // name: GOBACK, or EXIT (EXIT PROGRAM / FUNCTION / METHOD are formats of the EXIT statement).
     bool WithLocation = false, string? StatementName = null, string? Location = null,
-    // The LAST leg's §2023:14.9.18.4 GR1b3a input: the containing source element's PROCEDURE DIVISION header RAISING
+    // The LAST leg's §2023:14.9.18.4 GR1b.3.a input: the containing source element's PROCEDURE DIVISION header RAISING
     // list. A level-3 EC-USER condition NOT in it propagates as EC-RAISING-NOT-SPECIFIED instead — decidable only
     // at run time, because the LAST arm's name is.
     IReadOnlyList<string>? PdRaising = null);
@@ -2584,7 +2625,7 @@ public sealed record BoundRaising(string? EcName, bool IsLast, bool Fatal,
 // Fatal field is meaningless on this leg (the §2023:14.6.13.1.5 activator rules decide fatality).
 //
 // ⛔ THERE IS DELIBERATELY NO `Enabled` FIELD (kb/Work PB408, and ExceptionCheckingProfileDriftTests keeps it
-// that way). §2023:14.9.18.4 GR1 b) asks whether checking is enabled in the ACTIVATING runtime element, and the
+// that way). §2023:14.9.18.4 GR1b asks whether checking is enabled in the ACTIVATING runtime element, and the
 // activator is not known when this node is bound — it is not even in the compilation group under separate
 // compilation. The enablement test lives at the activating statement, which carries its own
 // <see cref="WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile"/>; staging here is unconditional.

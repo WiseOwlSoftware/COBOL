@@ -27,7 +27,7 @@ public sealed class CompileTimeBooleanCceTests
 
     private static CompileTimeExpressionEvaluator NewEval(CollectingDiag diag, Dictionary<string, CtValue>? names) =>
         new(edition: EditionInfo.Latest,
-            resolveName: w => names is not null && names.TryGetValue(w, out var v) ? v : null,
+            resolveName: w => names is not null && names.TryGetValue(w.GetText(), out var v) ? v : null,
             diag: diag, vocab: Vocab, decimalPointIsComma: false);
 
     private static (CtValue? Value, CollectingDiag Diag) EvalOperand(string text, Dictionary<string, CtValue>? names = null)
@@ -98,7 +98,7 @@ public sealed class CompileTimeBooleanCceTests
         Assert.Equal("1000", Bits(v));
     }
 
-    [Fact] // §2023:8.8.2 rule 8 (adversarial-review C2) — an astronomically large shift count must not overflow the
+    [Fact] // §2023:8.8.2 GR8 (adversarial-review C2) — an astronomically large shift count must not overflow the
            // (long) cast / hang. A logical shift by ≫ the length is all boolean zeros.
     public void Boolean_HugeShiftCount_NoCrash()
     {
@@ -107,7 +107,7 @@ public sealed class CompileTimeBooleanCceTests
         Assert.Equal("0000", Bits(v));
     }
 
-    [Fact] // §2023:8.8.2 rule 5 — the shift count shall be an integer operand.
+    [Fact] // §2023:8.8.2 SR5 — the shift count shall be an integer operand.
     public void Boolean_FractionalShiftCount_Rejected()
     {
         var (v, diag) = EvalOperand("B\"1100\" B-SHIFT-L 1.5");
@@ -115,7 +115,7 @@ public sealed class CompileTimeBooleanCceTests
         Assert.Contains(diag.Reports, x => x.Code == CtDiagCode.DirectiveRule && x.Message.Contains("integer operand"));
     }
 
-    [Fact] // §2023:8.8.2 rule 8 — a negative shift count is rejected. The sign is WRITTEN AGAINST the digits, so `-1` is
+    [Fact] // §2023:8.8.2 GR8 — a negative shift count is rejected. The sign is WRITTEN AGAINST the digits, so `-1` is
            // one integer literal (§2023:8.3.3.3.2); `- 1` is a unary operator, the Table 4 formation error
            // BooleanExpressionFormationTests covers (kb/Work PB1413).
     public void Boolean_NegativeShiftCount_Rejected()
@@ -262,7 +262,7 @@ public sealed class CompileTimeBooleanCceTests
         Assert.Contains(diag.Reports, x => x.Code == CtDiagCode.DirectiveRule && x.Message.Contains("SR10"));
     }
 
-    [Fact] // §2023:8.8.4.3 SR1 — a simple boolean condition shall be of length 1.
+    [Fact] // §2023:8.8.4.3.3 SR1 — a simple boolean condition shall be of length 1.
     public void Cce_BareBooleanLengthTwo_Rejected()
     {
         var (r, diag) = EvalCce("B\"11\"");

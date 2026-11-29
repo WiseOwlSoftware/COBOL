@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime;
 
-namespace WiseOwl.Cobol.Binding.Model;
+namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
 /// ⛔ WHAT "THE SAME PICTURE CLAUSE" MEANS — the ONE identity every identical-description rule of the standard
@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Binding.Model;
 /// <c>PIC Z9,99</c> under DECIMAL-POINT IS COMMA into a non-DPC <c>PIC Z9,99</c> receiver compiled clean, and the
 /// receiver read 1234 for the 12.34 the sender meant.</para>
 /// <para>The <see cref="CharacterString"/> is the EXPANDED character-string (repetition factors unrolled, letters
-/// uppercased — §2023:8.1.3.2 GR3 a) makes a picture symbol case-insensitive), so <c>PIC X(3)</c> and <c>PIC XXX</c> are
+/// uppercased — §2023:8.1.3.2 GR3a makes a picture symbol case-insensitive), so <c>PIC X(3)</c> and <c>PIC XXX</c> are
 /// one clause while <c>PIC A(5)</c> and <c>PIC X(5)</c> — equal in length and in storage — are two.
 /// <see cref="Editing"/> is the resolved PICTURE EDITING phrase set (§2023:13.18.40.2 Format 1), part of the clause.</para>
 /// <para>Computed ONCE, by <c>PictureAnalyzer.Analyze</c> — the one place the character-string, the unit's
@@ -56,15 +56,14 @@ public sealed record PictureClauseIdentity(string CharacterString, string? Curre
     public static PictureClauseIdentity Of(string expanded, char currencySymbol, string currencyString,
         bool decimalPointIsComma)
     {
-        bool hasCurrency = false, hasSeparator = false;
-        var chars = expanded.ToCharArray();
-        for (int i = 0; i < chars.Length; i++)
-        {
-            char c = char.ToUpperInvariant(chars[i]);
-            if (c == currencySymbol) { hasCurrency = true; chars[i] = '$'; }
-            else if (c is '.' or ',') hasSeparator = true;
-        }
-        return new PictureClauseIdentity(new string(chars), hasCurrency ? currencyString : null,
+        // Whole-string (vectorized) operations, never a loop per character: an expansion holds as many characters as
+        // the item has positions (kb/Work PB5913). A period or comma that is the currency symbol is no separator, so the
+        // separators are looked for after the currency symbol is canonicalized.
+        string upper = expanded.ToUpperInvariant();
+        bool hasCurrency = upper.Contains(currencySymbol);
+        string canonical = hasCurrency ? upper.Replace(currencySymbol, '$') : upper;
+        bool hasSeparator = canonical.AsSpan().IndexOfAny('.', ',') >= 0;
+        return new PictureClauseIdentity(canonical, hasCurrency ? currencyString : null,
             hasSeparator ? decimalPointIsComma : null, Editing: null);
     }
 

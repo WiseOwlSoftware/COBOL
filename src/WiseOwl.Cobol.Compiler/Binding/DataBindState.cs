@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
-using WiseOwl.Cobol.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// The data-binding state of ONE bound unit (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296,
@@ -57,24 +57,10 @@ public sealed class DataBindState
     /// <summary>The DEBUG-ITEM family and EXCEPTION-OBJECT, which no entry declares (<see cref="ImplicitRegisters"/>).</summary>
     public ImplicitRegisters Implicit { get; } = new();
 
-    /// <summary>The report description entries this unit declares and the GLOBAL ones it inherits, with the sum counters and
-    /// the name lookups over them (<see cref="ReportScope"/>; kb/Work PB2357): written by <see cref="ReportSectionBinder"/>
-    /// alone, read by every later phase.</summary>
+    /// <summary>The report description entries this unit declares and the GLOBAL ones it inherits (<see cref="ReportScope"/>;
+    /// kb/Work PB2357): written by <see cref="ReportSectionBinder"/> alone, read by every later phase. Their names (the report-names,
+    /// the sum counters, the report entries) are the symbol table's (<see cref="SymbolTable"/>).</summary>
     public ReportScope Reports { get; } = new();
-
-    /// <summary>REPORT SECTION sum counter names → their SUM entries (<see cref="ReportScope.SumCounters"/>), behind the P6
-    /// Step-6 watermark gate: the counters exist once <see cref="PassPhase.FilesResolved"/> has run.</summary>
-    public IReadOnlyDictionary<string, List<(ReportModel Report, ReportSumFamily Family)>> SumCounters
-    {
-        get { Require(PassPhase.FilesResolved, "SumCounters"); return Reports.SumCounters; }
-    }
-
-    /// <summary>⛔ THE ONE LOOKUP OF A FILE-NAME VISIBLE IN THIS SOURCE ELEMENT, at any point of the bind: its own file
-    /// (<see cref="FileSlice.FilesByName"/>), which hides a container's of the same spelling (§2023:8.4.6.2.1 3) a)), else the
-    /// nearest container's GLOBAL file (§2023:13.18.27.4 GR1; <see cref="InheritedGlobals.Files"/>, known before the unit binds). A
-    /// container's GLOBAL record qualified by its file (§2023:8.4.2.2.2 Format 1's file-report-qualifier) resolves through it
-    /// too (kb/Work PB3557 review R2-1).</summary>
-    public FileNameScope VisibleFiles => new(Files.FilesByName, Inherited.Files);
 
     /// <summary>The highest <see cref="PassPhase"/> whose producing pass has COMPLETED on this unit's forest (the P6 Step-6
     /// completion gate). Advanced by <c>DataBinder.BindResolve</c> (the per-unit prefix) and by <c>BinderDriver.Bind</c> (the
@@ -142,6 +128,13 @@ public sealed class DataBindState
     /// carrier holds only a value.</summary>
     public FactSet<DataItem> CharacterChannelItems { get; }
 
+    /// <summary>The numeric stores through the rules of the MOVE statement whose receiver is a SIGN HOLDER and whose sender may
+    /// be negative (<see cref="Bound.SendersSignStore"/>; kb/Work PB5852), appended at UsageCollected by
+    /// <see cref="Passes.UsageCollectionPass"/> from every <see cref="Bound.BoundMove"/> and INITIALIZE store, and read whole by
+    /// <c>StorageFormPass</c>, which at 1985 and 2002 promotes to its image each receiver such a store can hand a negative zero
+    /// (§1985:VI.6.19.4 GR4b.1 places the sign of the SENDING OPERAND, and a native carrier holds only a value).</summary>
+    public FactSet<Bound.NumericStore> NumericStores { get; }
+
     /// <summary>The parse nodes (and subscript tokens) the binder RESOLVED to a function activation or an object-property
     /// accessor invocation although the text carries no syntactic marker of one: a function-identifier written without
     /// the word FUNCTION (§2023:8.4.3.2.3 SR2 — <c>UPPER-CASE (X)</c> under <c>REPOSITORY. FUNCTION ALL INTRINSIC</c>) and a
@@ -153,14 +146,24 @@ public sealed class DataBindState
     /// not.</summary>
     public FactSet<object> ActivationSites { get; }
 
+    /// <summary>⛔ THE per-TYPE runtime carriers of the THROUGH ranges' <c>IN alphabet-name-1</c> phrase (ISO §2023:14.7.8 GR2 —
+    /// "the collating sequence used for range evaluation is the collating sequence defined by that alphabet"), one per
+    /// ALPHABET the phrase resolves to (kb/Work PB3214). Appended by <c>SpecialNamesBinder.TryResolveRangeAlphabet</c> in the
+    /// entry walk (a level-88 VALUE THROUGH range) and while the procedure division binds (an EVALUATE WHEN range), and read
+    /// whole by code generation through <see cref="DataBindResult.RangeCollations"/>, in the order the carriers were made
+    /// (<see cref="RangeCollationId.Ordinal"/>). Identity-keyed: the binder makes one carrier per alphabet definition.</summary>
+    public FactSet<RangeCollationCarrier> RangeCollations { get; }
+
     /// <summary>An empty state: every fact set empty, each checking its appends through <see cref="Gate"/>.</summary>
-    public DataBindState(Action<Antlr4.Runtime.RuleContext?, string, UserWordKind> recordConfigurationNameUse)
+    public DataBindState()
     {
-        Configuration = new(recordConfigurationNameUse);
-        Forest = new(fact => Require(PassPhase.OccursResolved, fact));
+        Configuration = new();
+        Forest = new();
         WholeGroupReferenced = new(FactSetKind.WholeGroupReferenced, Gate);
         ImageForcedItems = new(FactSetKind.ImageForcedItems, Gate);
         CharacterChannelItems = new(FactSetKind.CharacterChannelItems, Gate);
+        NumericStores = new(FactSetKind.NumericStores, Gate, Bound.NumericStore.Identity);
         ActivationSites = new(FactSetKind.ActivationSites, Gate, ReferenceEqualityComparer.Instance);
+        RangeCollations = new(FactSetKind.RangeCollations, Gate, ReferenceEqualityComparer.Instance);
     }
 }

@@ -160,7 +160,7 @@ public static partial class ConstructRegistry
     public static void Check(EditionInfo ed, IDiagnosticSink sink, string id, string where, SourceSpan? at = null)
     {
         var c = Require(id);
-        var verdict = c.StatusAt(ed.Year);
+        var verdict = c.Window.StatusAt(ed.Year);
         if (verdict == ConstructAvailability.Available) return;
         var sev = EditionSeverityPolicy.For(verdict, ed);
         var code = verdict switch
@@ -177,6 +177,16 @@ public static partial class ConstructRegistry
 Note the `Check` body is *identical* to today's logic (`ConstructDialectStatus.cs:183-203`); only the
 plumbing changes (EditionInfo + sink instead of `EditionContext`). This keeps behavior byte-stable
 for the migration.
+
+**The window is one type for every catalog (kb/Work PB2620).** The verdict and its severity are not the registry's own: a
+row's `IntroducedIn`/`RemovedIn`/`ObsoleteIn` columns are its `EditionWindow` (`src/WiseOwl.Cobol.Editions/EditionWindow.cs`),
+whose `StatusAt` is the one availability rule and whose `VerdictAt(edition, codes, construct, display)` is the one report
+verdict: the availability, the severity `EditionSeverityPolicy.For` dictates, the code the catalog passes for that
+availability (`EditionGateCodes`), and the edition flag. `ConstructRegistry.VerdictAt` passes the row's codes; the
+intrinsic-function catalog (`IntrinsicSig.Window`, the D8 window, codes COBOL1502/COBOL1503) and the exception-name catalog
+(`EcInfo.IntroducedIn`, COBOL0878, through `ExceptionNameRule.Window`) pass theirs. So a removed intrinsic function is an error
+strict and a warning under `--permissive`, as a removed construct is, and a fourth windowed catalog writes no fourth
+comparison.
 
 ### 2.6 Generate the registry FROM `constructs/` (fixes P7 — one source, auto-checked)
 
@@ -305,7 +315,7 @@ unconditionally through `EditionContext.Removed`) and implementor latitude (`--s
 | refactor | `Frontend/Preprocessor/ReferenceFormatProcessor.cs` (`EditionGates` inner class) & `CopyProcessor` | consume `EditionSeverityPolicy` + `ConstructRegistry.Check` over a shared sink; delete the inline `if(permissive)` | One severity policy (P2). |
 | refactor (×5) | inline gates `StatementBinder.Accept.cs:45` (0816), `StatementBinder.cs:1229` (0803), `AlterSwitches.cs:119/137` (0811/0810), `Call.cs:176` (0882) | `constructs/` rows (pinned codes) + `ConstructRegistry.Check` call sites | Kill the parallel gating mechanism; put them in the matrix (P4). |
 | absorb + delete | `Validation/EditionValidator.cs` | the `VersionConformancePass` (its §2023:8.9 reserved-word funnel moves into the pass) | One edition-gating funnel; shared metadata + sink (P9). |
-| rename | generated ns `legacy-root.Generated` (in assembly `WiseOwl.Cobol.Frontend`) | `WiseOwl.Cobol.Frontend.Generated` (the Frontend csproj's one `<AntlrNamespace>` property, passed to `Invoke-Antlr4CSharp.ps1`) | Remove the stale legacy namespace/alias (adjacent cleanup; enables clean `Editions`/`Frontend` refs). |
+| rename | generated ns `legacy-root.Generated` (in assembly `WiseOwl.Cobol.Frontend`) | `WiseOwl.Cobol.Frontend.Parsing` (the Frontend csproj's one `<AntlrNamespace>` property, passed to `Invoke-Antlr4CSharp.ps1`) | Remove the stale legacy namespace/alias (adjacent cleanup; enables clean `Editions`/`Frontend` refs). |
 | create | — | `scripts/doc_audits.py` (`docchecks/vcr.py`) + `VersionBehaviorMatrixTests` | Harness-driven VCR status + behavior-variant gating (P8). |
 | update | `docs/VERSION_CHANGE_REFERENCE.md` | generated output; `docs/DOC_INDEX.md` row | Ledger can no longer go stale (P7/P8). |
 | delete/quarantine | `CobolParserJsonXml.g4`, `CobolExtensionsJsonXml.g4` (jsonStatement/xmlStatement) | vendor axis (out of ISO scope) | Non-ISO; the edition framework must never map them to the 0900 band (already handled as `COBOL0313` — keep that, don't regress). |

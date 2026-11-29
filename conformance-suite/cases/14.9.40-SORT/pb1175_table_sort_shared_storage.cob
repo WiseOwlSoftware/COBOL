@@ -10,11 +10,11 @@
       *>
       *> THE RULES, --check validated:
       *>   cite.py --check 14.9.40.4 "The SORT statement sorts the table referenced by data-name-2 and presents the
-      *>     sorted table in data-name-2" -> OK §2023:14.9.40.4 18)
+      *>     sorted table in data-name-2" -> OK §2023:14.9.40.4 GR18
       *>   cite.py --check 14.9.40.4 "The sorted table elements of the table referenced by data-name-2 are placed in
-      *>     the table referenced by data-name-2" -> OK §2023:14.9.40.4 24)
+      *>     the table referenced by data-name-2" -> OK §2023:14.9.40.4 GR24
       *>   cite.py --check 13.18.44.4 "Storage association for the subject of the entry starts at the first bit of the
-      *>     data item referenced by data-name-2" -> OK §2023:13.18.44.4 1)
+      *>     data item referenced by data-name-2" -> OK §2023:13.18.44.4 GR1
       *> §2023:14.9.40.3 SR13 asks only that data-name-2 "have an OCCURS clause"; no rule excepts a table whose storage is
       *> shared with another description, and GR18/GR24 sort the table and present it in data-name-2, so the sorted
       *> elements ARE the storage the other views read. A compiler that cannot sort such a table must refuse the
@@ -33,7 +33,7 @@
       *>        ASCENDING -> -001 +002 +003 (algebraic value, GR19 -> §2023:8.8.4.2.4 — never the packed bytes' order)
       *>        DESCENDING -> +003 +002 -001
       *>   5  a table nested in another table inside the view: ROW OCCURS 4 / E PIC X OCCURS 3 over "CBAFEDIHGLKJ":
-      *>        SORT E(3) ASCENDING touches ROW 3 only -> CBAFEDGHILKJ
+      *>        SORT E(3, ALL) ASCENDING touches ROW 3 only (§2002:14.8.36.2 SR13: ALL is the rightmost subscript) -> CBAFEDGHILKJ
       *>        SORT E(I + 1, ALL) DESCENDING with I = 2 -> ROW 3 again -> CBAFEDIHGLKJ
       *>   6  a record area shared by two 01s of an FD: B's table D2 over A's "3142"  -> A reads "1234"
       *>   7  a BASED record's table BE over BUF "7316", DESCENDING                  -> BUF reads "7631"
@@ -99,7 +99,7 @@
            MOVE PV(3) TO ED3
            DISPLAY "4b " ED1 ED2 ED3
            MOVE "CBAFEDIHGLKJ" TO RAW5
-           SORT E(3) ASCENDING
+           SORT E(3, ALL) ASCENDING
            DISPLAY "5a " RAW5
            SORT E(I + 1, ALL) DESCENDING
            DISPLAY "5b " RAW5

@@ -1,0 +1,78 @@
+{
+ "rule-id": "1985-GR-X.5.2.4-4",
+ "rule-digest": "e5ef31c84239",
+ "read": {
+  "pin": "a012d507517aa6f1a337c1a60204f25bb9c10e5b",
+  "slice": "1985-c07",
+  "sources": {
+   "reader": "57aecac6978246c4426329e186db64916e3d119f74f408c0d78f52ebd7fc56b5",
+   "refuter": "fb0ae45b7f80ed3b0c735d05dbb731791be1d07fa94c74ba95495c4ff2cba983"
+  },
+  "imported": {
+   "reader": "779dfa997871ce6212ee070ea7e0f215b57cc2837f404c8a39f057aa7fc2b9b5",
+   "refuter": "525b446e057cba1073b7d7e1e5f1e9de8ee41655680139e11f7b539ba046f92e"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-X.5.2.4-4",
+  "verdict": "CONFORMS",
+  "requirement": "A CALL naming a program-name shared by several programs of the run unit must resolve by the 1985 program-name scope rules: a program directly contained in the caller first, then a COMMON program directly contained in a program that contains the caller (unless the caller is that common program or within it), otherwise the separately compiled program, for literal and identifier targets alike.",
+  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramNameScope.cs#FirstVisible; src/WiseOwl.Cobol.Runtime/Control/ProgramNameScope.cs#CommonProgramReferable; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ResolveVisible; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/Control/ProgramNameScope.cs#FirstVisible",
+    "switches": "arm 2 and the recursive exception read the RECURSIVE attribute, which no COBOL-85 program has; not an edition test",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitCall",
+    "switches": "ExternalizedNameInEdition: an identifier's value formed in the edition's name spelling",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep of ProgramNameScope.cs, ProgramTable.cs, CallBinder.cs and CallEmitter.cs for Edition|Dialect|ConstructRegistry: the resolution arms consult no edition",
+  "behaviour-differs-by-edition": "no (2023's recursive-common exception cannot arise at 85)",
+  "witnesses-cover": "part: g85_f02_04 covers one nested-versus-separate case; the common arm, the caller-inside-common exception, a sibling's view of a non-common nested program and identifier targets were probed here",
+  "probes": [
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/cl1.cob",
+    "printed": "M1/M2 NESTED SUB IN MAINP (literal and identifier); M3 from KID: SEPARATE SUB twice (a non-common sibling is not visible); A calls CSB: COMMON CSB IN OUTER; C inside CSB calls CSB: SEPARATE CSB twice; B in A by identifier: COMMON CSB IN OUTER",
+    "expected": "GR4 mechanism a, b and c"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/w20262138/coderead/probes-c07/src/cl2.cob",
+    "printed": "the common CSB calling CSB: SEPARATE CSB; GGK (indirectly contained) calls CSB: COMMON CSB",
+    "expected": "the caller is the common program: the separately compiled one is called; an indirect container reaches the common program"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.2.4 GR4",
+    "check": "OK  §1985:X.5.2.4 GR4  the text is in the clause or rule: \"that common program is called unless the calling program is contained within that common program\""
+   },
+   {
+    "cite": "§1985:X.1.3.8.1",
+    "check": "OK  §1985:X.1.3.8.1  the text is in the clause or rule: \"except programs it directly or indirectly contains\""
+   }
+  ],
+  "notes": "One shared scope walk (ProgramNameScope) answers the run-time resolver and the binder; arms 1 and 3 match the 1985 scope rules 1 and 2, with the separately compiled program as the fallback. Classes a, d and f do not apply to name resolution.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-X.5.2.4-4",
+  "refutation": "UPHELD",
+  "classes": "b,c",
+  "evidence": "Probe probes-refute-c07/src/rc1.cob at --std 85 (runs/rc1-002, EXIT 0): a non-common grandchild GSUB (in KA) is not visible to RC1, which calls the separately compiled GSUB by literal and identifier (SEPARATE GSUB twice); KA calling CX, a common program directly contained in sibling KB (which does not contain KA), gets the separately compiled CX (SEPARATE CX); KB calling its own common child gets COMMON CX IN KB. rc1-001 (CALL KB from KA, a non-common sibling with no separate KB) ended EC-PROGRAM-NOT-FOUND, which is right: KB is not referable from KA. The run-time message cites §2023:14.9.4.4 GR3b at --std 85 (diagnostic text only, outside this rule). cite.py: 'OK  §1985:X.5.2.4 GR4 ... resolved by using the scope of names conventions for program-names'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

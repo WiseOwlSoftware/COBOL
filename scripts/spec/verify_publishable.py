@@ -62,6 +62,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from cite import CORRECTION_NOTE  # noqa: E402  — ONE definition of what an editorial correction note looks like
 import cite  # noqa: E402  (THE reconstruction notes and their reader, kb/Work PB4952)
 import citation  # noqa: E402  (THE printed folio of the 1985 structure)
+import heading_levels  # noqa: E402  (THE level of a 1985 heading, derived from the printed contents, kb/Work PB6057)
 import reserved_word_order  # noqa: E402  (THE order of a reserved-word list, kb/Work PB5060)
 import spec_pdf  # noqa: E402  (scripts/spec: the one edition table, kb/Work PB4815)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
@@ -139,6 +140,24 @@ def tree_shapes() -> list[tuple[str, str]]:
     return list(dict.fromkeys(shape for edition in sorted(TREE_FORBIDDEN) for shape in TREE_FORBIDDEN[edition]))
 
 
+_TREE_PATTERNS: list[tuple[re.Pattern[str], str]] = []
+
+
+def text_stamp_hits(text: str) -> list[tuple[str, int]]:
+    """THE tree matcher (kb/Work PB6136): for each tree shape `text` holds, (what it is, the line of its first match).
+    The text is searched WHOLE, never line by line, because a shape's whitespace run crosses a line break (`order #` on one line,
+    its number on the next). The gate's tree check (`check_tree`) and the push-time scan (scripts/hooks/git_pre_push.py)
+    both read a file through this function, so what the push passes, the gate passes."""
+    if not _TREE_PATTERNS:
+        _TREE_PATTERNS.extend((re.compile(p), what) for p, what in tree_shapes())
+    return [(what, text.count("\n", 0, m.start()) + 1) for rx, what in _TREE_PATTERNS if (m := rx.search(text))]
+
+
+def stamp_hits(body: bytes) -> list[tuple[str, int]]:
+    """`text_stamp_hits` of a file's content; [] for a binary file (a NUL in its first 8000 bytes)."""
+    return [] if b"\0" in body[:8000] else text_stamp_hits(body.decode("utf-8", "replace"))
+
+
 def check_tree(repo: pathlib.Path = REPO) -> list[str]:
     """Every tracked file, as the index holds it, carries none of the tree shapes."""
     import subprocess
@@ -149,15 +168,8 @@ def check_tree(repo: pathlib.Path = REPO) -> list[str]:
     import coord  # noqa: E402  (the ONE list of the files no landing carries)
     blobs = {meta.split()[1]: path for meta, path in entries if not meta.startswith("160000") and coord.is_work(path)}
     failures = []
-    pats = [(re.compile(p), what) for p, what in tree_shapes()]
     for sha, body in git_batch.blobs(repo, blobs):
-        if b"\0" in body[:8000]:
-            continue
-        text = body.decode("utf-8", "replace")
-        for rx, what in pats:
-            if m := rx.search(text):
-                line = text.count("\n", 0, m.start()) + 1
-                failures.append(f"{what}: {blobs[sha]}:{line}")
+        failures += [f"{what}: {blobs[sha]}:{line}" for what, line in stamp_hits(body)]
     if failures:
         for f in failures[:20]:
             print(f"  ✗ {f}")
@@ -472,7 +484,9 @@ def check_reconstructions(lines: list[str], edition: int) -> list[str]:
     **Sources:** and its **Confidence:**, and each note stands alone (a line after it would render inside it). The folios
     a reconstruction names are exactly those the transcription's folio sequence skips where it stands, so a scan gap
     nobody filled is refused, and so is a reconstruction whose printed page has since been transcribed: its verbatim
-    text replaces the reconstruction, and the rule catalog's provisional rows go with it."""
+    text replaces the reconstruction, and the rule catalog's provisional rows go with it. A gap may instead hold the
+    printed pages transcribed from another scan, after a `cite.SOURCE` note naming their folios (kb/Work PB5789): those
+    folios count as printed, and each must stand as a folio line below the note on its page."""
     failures: list[str] = []
     print("\nreconstructions — each fills exactly the printed folios the scan lacks where it stands:")
     recons = cite.reconstructions(lines)
@@ -501,15 +515,28 @@ def check_reconstructions(lines: list[str], edition: int) -> list[str]:
     if folio is not None:
         # A page's folio is the LAST folio-shaped line of the page (`## Page N`): an Index entry's continuation line
         # (`      VI-73`) is folio-shaped too, and every page that prints a folio prints it last.
+        # Printed pages our scan lacks, transcribed from another scan (cite.SOURCE, kb/Work PB5789), stand at the top of
+        # the page after the gap: the folios their note names are printed there, before the page's own, and each must
+        # stand on the page as a folio line below the note.
         printed: list[tuple[int, str]] = []
         last: tuple[int, str] | None = None
+        sourced: list[tuple[int, str]] = []
+        seen: set[str] = set()
         for i, ln in enumerate(lines + ["## Page 0"]):
             if spec_pdf.PAGE_HEADING.match(ln):
+                for at, f in sourced:
+                    if f not in seen:
+                        failures.append(f"line {at + 1}: the note names folio {f}, which no folio line below it on "
+                                        "its page prints")
+                printed.extend(sourced)
                 if last is not None:
                     printed.append(last)
-                last = None
+                last, sourced, seen = None, [], set()
+            elif (m := cite.SOURCE.match(ln)) is not None:
+                sourced.extend((i, f) for f in cite.folios_of(m["folios"]))
             elif (m := folio.match(ln.strip())) is not None:
                 last = (i, m.group(1))
+                seen.add(m.group(1))
         placed: set[int] = set()
         for (i, a), (j, b) in zip(printed, printed[1:]):
             (sa, na), (sb, nb) = a.rsplit("-", 1), b.rsplit("-", 1)
@@ -601,6 +628,11 @@ def main(edition: int = spec_pdf.DEFAULT_EDITION) -> int:
     failures.extend(check_reconstructions(text.splitlines(), edition))
     if edition in LEDGER:
         failures.extend(check_ledger(text, json.loads((REPO / LEDGER[edition]).read_text(encoding="utf-8"))))
+    if edition == 1985:
+        levels = heading_levels.check(text)
+        print("\nheading levels — every heading at its number's depth, derived from the printed contents (kb/Work PB6057):")
+        print("\n".join(f"  ✗ {finding}" for finding in levels[:20]) or "  ✓ every heading of the standard at its derived level")
+        failures.extend(levels)
     if edition in reserved_word_order.LISTS:
         order = reserved_word_order.check(text, edition)
         print("\nreserved-word list — in the printed order:")
@@ -699,12 +731,12 @@ def self_test() -> int:
           len(quietly(check_text, good_2014.replace("COBOL is an industry language", "COBOL is a language"), 2014)) >= 1
           and quietly(check_text, good, 2014) != [])
     good_1985 =good.replace("ISO/IEC 1989:2023", "American National Standard X3.23-1985").replace(
-        '<a id="section-1"></a>\n\n## 1 Scope', "# SECTION I: INTRODUCTORY INFORMATION\n\n## Page 21").replace(
+        '<a id="section-1"></a>\n\n## 1 Scope', "# <u>SECTION I: INTRODUCTORY INFORMATION</u>\n\n## Page 21").replace(
         "# Addendum\n", "# Errata\n")
     check("a clean 1985 text passes, its body opening at Section I", quietly(check_text, good_1985, 1985) == [])
     check("1985 reads its own body line: 2023's text, which has no Section I heading, has no 1985 front matter",
           any(f.startswith("the body's opening line") for f in quietly(check_text, good, 1985)))
-    section_i = "# SECTION I: INTRODUCTORY INFORMATION\n"
+    section_i = "# <u>SECTION I: INTRODUCTORY INFORMATION</u>\n"
     body_only = good_1985.replace(section_i, "").replace("# Preface\n", "# Preface\n\n" + section_i)
     check("a text whose acknowledgment is only in the body is refused",
           "the acknowledgment appears in the body but NOT in the preface" in quietly(check_text, body_only, 1985))
@@ -780,6 +812,14 @@ def self_test() -> int:
                                       else ln for ln in filled], 1985))
           and any("no **Sources:**" in f for f in quietly(
               check_reconstructions, [opening.split(" **Sources:**")[0] if ln == opening else ln for ln in filled], 1985)))
+    # kb/Work PB5789: the gap may instead hold the printed pages from another scan, after a SOURCE note naming them.
+    source = "> ⚠ **SOURCE — folios XIII-30 and XIII-31, not in our copy.** Planted: from another scan."
+    sourced = ["## Page 1", "", "text", "", "XIII-29", "", "## Page 2", "", source, "", "(1) A rule.", "", "XIII-30", "",
+               "(2) A rule.", "", "XIII-31", "", "Report Writer - Body", "", "XIII-32", ""]
+    check("printed pages from another scan, named by a SOURCE note, fill the gap; a named folio no line prints is refused",
+          quietly(check_reconstructions, sourced, 1985) == []
+          and any("names folio XIII-31, which no folio line" in f
+                  for f in quietly(check_reconstructions, [ln for ln in sourced if ln != "XIII-31"], 1985)))
     check("a reconstruction note followed by text with no blank line is refused",
           any("followed by text" in f for f in quietly(
               check_reconstructions, [ln for k, ln in enumerate(filled) if k != 9], 1985)))
@@ -790,6 +830,13 @@ def self_test() -> int:
     check("the tree shapes of every edition are searched on every run",
           (r"\border\s*#\s*[A-Za-z_]*\d{4,}", "reseller order number") in tree_shapes()
           and (r"\bX_\d{6}\b", "reseller order number") in tree_shapes())
+    # kb/Work PB6136 review R1-2: THE tree matcher reads a file whole, so an order number broken across a line is found
+    # (on the line it starts), a binary file is skipped, and a clean text has no hit.
+    split_order = "x\norder " + "#\n" + "1234" + "56\n"
+    check("the tree matcher finds a shape that crosses a line break, on its first line, and skips a binary file",
+          text_stamp_hits(split_order) == [("reseller order number", 2)]
+          and stamp_hits(split_order.encode()) == [("reseller order number", 2)]
+          and stamp_hits(b"\0" + split_order.encode()) == [] and text_stamp_hits("order #\nnone\n") == [])
     check("a shape names no licensee and no order number",
           not any(re.search(r"\d{6}", p) for table in (FORBIDDEN, TREE_FORBIDDEN)
                   for rows in table.values() for p, _ in rows))

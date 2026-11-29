@@ -13,6 +13,12 @@ rule's text and wrote one record per rule (`{"records": [...]}` files under a di
     DRAFTED              a later pass wrote the witness itself (the triage of the drafts that did not match corrected a
                          suspect draft; the drafting pass wrote one for a rule the audit never drafted): the record names
                          its `pass` and carries the `draft` and its `redraft_run`, placed when that is MATCH
+    HELD                 the witness is a case the suite already holds (`case`, `conformance:cases/<folder>/<id>`, or a
+                         WiseOwl test's `conformance:wiseowl/cases/<folder>/<id>`): nothing is written, the record joins
+                         it to the rule (kb/Work PB5453)
+
+Records whose drafts are EQUAL witness their rules with one program: they are judged once and placed as ONE case, led
+by the first record's rule (its id and clause folder), its header naming every rule (kb/Work PB5453).
 
 This script does the placement from the records, never by hand:
 
@@ -32,8 +38,9 @@ model's, checked against its rule, never yet against the portability lint or the
   waits for the clause pass that writes it.
 A draft's library texts (its `files`, audit_batch.py `draft_problem`) lie beside its test and its header declares them
 (`files`, design §3.1), as the harness staged them when it judged the draft (kb/Work PB5067). A library text in a
-library folder (`<library>/<file>`) is no suite test's: where a library-name's text is found is the implementor's, so
-the generator admits the folder only in a WiseOwl test, and such a draft is skipped with that reason. A library text
+library folder (`<library>/<file>`) is no portable suite test's: where a library-name's text is found is the
+implementor's, so the generator admits the folder only in a WiseOwl test, and such a draft is placed as one, in the
+same clause folder under `wiseowl/cases/` (kb/Work PB5453: `COPY text-name OF library-name`). A library text
 whose name the folder already holds with other text (another test's) refuses the run before it writes anything. A
 refusal the compiler reports with no error at the violating line is skipped too (a warning alone refuses nothing).
 
@@ -43,11 +50,17 @@ and no other); when it is not, the run is refused before it writes anything, nam
 from and the records file that places it again. `--replace` replaces it instead: every file of the old case (its program
 in whatever clause folder, its `.out` files, its `wiseowl/diagnostics/` refusal) is removed before the new one is written.
 
-The witness of a rule whose change record is its own (`next` not `chained`: CHANGED, REMOVED) is recorded as a
-WITNESS-ONLY record (`{"rule-id", "test-ref"}`) in the batch this writes, for `record_verdicts.py --edition <year>`; its
-verdict (CONFORMS needs the code read, `code-location`) is the adjudicator's, never this script's. A KEPT rule's verdict
-and test are its chain's (design section 10.2: its store row holds none), and a rule with no change record yet has no adjudication a
-witness can join, so both are placed and listed, never recorded.
+The witness of a rule whose change record is its own (`next` not `chained`: CHANGED, REMOVED), or whose row holds a
+verdict of its own, is recorded as a WITNESS-ONLY record (`{"rule-id", "test-ref"}`) in the batch this writes, for
+`record_verdicts.py --edition <year>`; its verdict (CONFORMS needs the code read, `code-location`) is the adjudicator's,
+never this script's. A KEPT rule's verdict and test are its chain's (design section 10.2: its store row holds none), so
+it is placed and listed, never recorded. A rule the store holds NO adjudication of (no verdict, no change record: a 1985
+row read on its own text, kb/Work PB5453) is recorded with ITS OWN VERDICT when the record that places its witness
+carries the adjudication (`ADJUDICATION`: `verdict`, and `code-location` and `notes` as the schema's `requires` of the
+verdict asks): the full record `{"rule-id", "verdict", ..., "test-ref"}`, so the verdict, the code location and the test
+reach the store through this one batch and never by hand. A record whose adjudication is malformed, or that adjudicates
+a rule the store already adjudicates, refuses the run before it writes anything; a rule with neither is listed
+`unclassified`.
 """
 from __future__ import annotations
 
@@ -82,8 +95,19 @@ TOOL = "place_witnesses"
 CONFIRMED, UNDECIDED, REDRAFTED, PLACEABLE_REDRAFT = "CONFIRMED", "UNDECIDED", ("WEAK", "WRONG"), run_drafts.MATCH
 #: A witness a later pass wrote and ran itself; its record names that pass.
 DRAFTED = "DRAFTED"
+#: A witness the suite already holds (kb/Work PB5453): the record names the case (`case`, `conformance:cases/<folder>/<id>`)
+#: instead of carrying a draft; nothing is written, the gate runs it, and the record joins it to the rule.
+HELD = "HELD"
+#: The fields of a confirmation record that adjudicate a rule the store holds no adjudication of (`batch_of`).
+ADJUDICATION = ("verdict", "code-location", "notes")
 #: A fixed-form comment line of a placed test: the indicator `*>` in columns 7-8, the text inside margin R (column 72).
 COMMENT, MARGIN = "      *> ", 72
+#: The two homes of a case under the suite (`<root>/<clause folder>/<id>.cob`): the portable cases and the WiseOwl tests
+#: (a test whose outcome rests on an implementor's choice, as where a library folder's text is found; design §3.1).
+CASE_ROOTS = ("cases", "wiseowl/cases")
+#: A draft's optional `determination`: the docs/conformance determination (`DOC-A.1-<n>`, with what it fixes) its expected
+#: outcome rests on, where the rule leaves that outcome to the implementor; the placed test's comment names it.
+DETERMINATION = "determination"
 
 
 @dataclass(frozen=True)
@@ -94,6 +118,8 @@ class Witness:
     source: str
     #: the records file whose record gives it
     origin: pathlib.Path
+    #: the record's own adjudication of a rule the store holds none of (`ADJUDICATION`), empty when it gives none
+    adjudication: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass
@@ -122,16 +148,19 @@ def sort_records(records: list[tuple[pathlib.Path, dict[str, Any]]], drafts: dic
     out = Sorted([], {}, {})
     for origin, r in records:
         rid, decision = r["rule-id"], r["decision"]
+        own = tuple((k, r[k]) for k in ADJUDICATION if k in r)
         if decision == CONFIRMED:
             if rid in drafts:
-                out.witnesses.append(Witness(rid, drafts[rid], "the audit's draft, confirmed", origin))
+                out.witnesses.append(Witness(rid, drafts[rid], "the audit's draft, confirmed", origin, own))
             else:
                 out.unplaced[rid] = "CONFIRMED, but the audit run holds no draft of it"
         elif decision in REDRAFTED and r.get("redraft_run") == PLACEABLE_REDRAFT:
             out.witnesses.append(Witness(rid, r["draft"], f"the confirmation pass's redraft ({decision} original)",
-                                         origin))
+                                         origin, own))
         elif decision == DRAFTED and r.get("redraft_run") == PLACEABLE_REDRAFT:
-            out.witnesses.append(Witness(rid, r["draft"], f"written and run by {r['pass']}", origin))
+            out.witnesses.append(Witness(rid, r["draft"], f"written and run by {r['pass']}", origin, own))
+        elif decision == HELD:
+            out.witnesses.append(Witness(rid, {HELD: r["case"]}, f"the suite's case {r['case']}", origin, own))
         elif decision == UNDECIDED:
             out.undecided[rid] = r.get("question") or ""
         else:
@@ -176,12 +205,19 @@ def wrapped(text: str) -> list[str]:
     return lines + ([COMMENT + line] if line else [])
 
 
-def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None) -> str:
-    """The test's text: its metadata block (README, "A test"), the comment naming the rule and why each leg can fail, then
-    the draft's program."""
+def draft_key(draft: dict[str, Any]) -> str:
+    """The identity of a draft: two records whose drafts are equal witness their rules with ONE program, so they are
+    placed as one case (`place`)."""
+    return json.dumps(draft, sort_keys=True, ensure_ascii=False)
+
+
+def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None, also: list[dict[str, Any]] = ()) -> str:
+    """The test's text: its metadata block (README, "A test"), the comment naming the rule (and each further rule `also`
+    the same draft witnesses) and why each leg can fail, then the draft's program."""
     accepted = w.draft["expected"]["outcome"] == "output"
     files = sorted(w.draft.get("files", {}))
-    header = [f"id: {test_id(w.rule_id)}", f"rules: [{w.rule_id}]", *([f"accept: [{spelling}]"] if accepted else []),
+    rules = ", ".join([w.rule_id, *(r["rule-id"] for r in also)])
+    header = [f"id: {test_id(w.rule_id)}", f"rules: [{rules}]", *([f"accept: [{spelling}]"] if accepted else []),
               *([f"files: [{', '.join(files)}]"] if files else []), "source-format: fixed", "portable: unverified"]
     if accepted:
         why = (f"An output test: the program must translate and run at {spelling} and DISPLAY exactly the lines its .out "
@@ -189,7 +225,15 @@ def render(w: Witness, row: dict[str, Any], spelling: str, code: str | None) -> 
     else:
         why = (f"A refusal: the rule forbids line {w.draft['expected']['line']} of the program below, and WiseOwl refuses "
                f"it at {spelling} with {code} there; a compiler that accepts it fails.")
-    comment = wrapped(f"{row['citation']} ({row.get('subject') or row['section']}). {why} Placed from {w.source} by "
+    if any("/" in name for name in files):
+        why += (" A WiseOwl test: its library texts lie in library folders, and where a library-name's text is found is "
+                "the implementor's (design section 3.1).")
+    if w.draft.get(DETERMINATION):
+        # An outcome the rule leaves to the implementor (a native ordinal, where margin R stands): the header names the
+        # determination it rests on, so it never reads as the outcome the rule alone requires (kb/Work PB5453).
+        why += f" Its expected outcome rests on the implementor's determination {w.draft[DETERMINATION]}, not on the rule alone."
+    cited = "; ".join(dict.fromkeys([row["citation"], *(r["citation"] for r in also)]))
+    comment = wrapped(f"{cited} ({row.get('subject') or row['section']}). {why} Placed from {w.source} by "
                       f"scripts/spec/place_witnesses.py (kb/Work PB4995).")
     lines = ["      *>--- conformance-case", *(COMMENT + h for h in header), "      *>---", *comment]
     return "\n".join(lines + [w.draft["program"].rstrip("\n")]) + "\n"
@@ -235,7 +279,7 @@ def case_files(suite: pathlib.Path, tid: str) -> list[pathlib.Path]:
     """Every file of `suite` that is test `tid`'s case: its program in whatever clause folder, the expected-output files
     beside it (`<id>.out`, `<id>.<...>.out`: generate.py's names), the library texts it declares, and its refusal
     (`wiseowl/diagnostics/<id>.json`, `<id>.<step file>.json`)."""
-    programs = sorted((suite / "cases").glob(f"*/{tid}.cob"))
+    programs = sorted(p for root in CASE_ROOTS for p in (suite / root).glob(f"*/{tid}.cob"))
     outs = [o for p in programs for o in sorted(p.parent.glob(f"{tid}.*out")) if o.name.endswith(".out")]
     libraries = [f for p in programs for f in declared(p) if f.is_file()]
     diagnostics = suite / "wiseowl" / "diagnostics"
@@ -259,7 +303,19 @@ def placed_from(program: pathlib.Path) -> str:
 
 def judge_all(witnesses: list[Witness], adapter: pathlib.Path, variables: dict[str, str], edition: str,
               jobs: int) -> dict[str, tuple[str, str | None]]:
-    """Each witness judged on this build: rule id -> (its verdict or the reason it fails, the refusal's code)."""
+    """Each witness judged on this build: rule id -> (its verdict or the reason it fails, the refusal's code). Equal
+    drafts (`draft_key`) are judged once, under the first one's rule, and the verdict is every one's."""
+    lead: dict[str, str] = {}
+    for w in witnesses:
+        lead.setdefault(draft_key(w.draft), w.rule_id)
+    unique = [w for w in witnesses if lead[draft_key(w.draft)] == w.rule_id and HELD not in w.draft]
+    got = _judge_unique(unique, adapter, variables, edition, jobs)
+    got.update({w.rule_id: (run_drafts.MATCH, None) for w in witnesses if HELD in w.draft})   # the gate runs a held case
+    return {w.rule_id: got[lead[draft_key(w.draft)]] for w in witnesses}
+
+
+def _judge_unique(witnesses: list[Witness], adapter: pathlib.Path, variables: dict[str, str], edition: str,
+                  jobs: int) -> dict[str, tuple[str, str | None]]:
     with tempfile.TemporaryDirectory(prefix="witnesses-") as scratch:
         root = pathlib.Path(scratch)
         tests = {w.rule_id: run_drafts.tests_of(root, w.rule_id, w.draft) for w in witnesses}
@@ -286,25 +342,42 @@ def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict
     cases: dict[str, dict[pathlib.Path, str]] = {}
     #: rule id -> its library texts (path -> text), a part of its case
     library_texts: dict[str, dict[pathlib.Path, str]] = {}
+    # Records whose drafts are equal witness their rules with ONE program: one case, its header naming every rule, led
+    # by the first record's rule (its id, its clause folder), never a copy per rule.
+    groups: dict[str, list[Witness]] = {}
     for w in witnesses:
-        row = rows.get(w.rule_id)
+        if rows.get(w.rule_id) is None:
+            out.skipped[w.rule_id] = f"no rule of the {ed.year} catalog"
+        else:
+            groups.setdefault(draft_key(w.draft), []).append(w)
+    for w, *also in groups.values():
+        members = [w.rule_id, *(x.rule_id for x in also)]
+        row = rows[w.rule_id]
+        if HELD in w.draft:
+            ref = w.draft[HELD]
+            folder, _, tid = ref.removeprefix("conformance:").rpartition("/")
+            if (not ref.startswith("conformance:") or folder.rpartition("/")[0] not in CASE_ROOTS
+                    or not (suite / folder / f"{tid}.cob").is_file()):
+                out.skipped.update(dict.fromkeys(members, f"the held case {ref} is no case of the suite"))
+            else:
+                out.placed.update(dict.fromkeys(members, (folder, tid, None)))
+            continue
         verdict, code = judged.get(w.rule_id, ("not judged", None))
         refused = w.draft["expected"]["outcome"] != "output"
-        if row is None:
-            out.skipped[w.rule_id] = f"no rule of the {ed.year} catalog"
-        elif any("/" in name for name in w.draft.get("files", {})):
-            out.skipped[w.rule_id] = ("its library texts lie in a library folder, which only a WiseOwl test may declare "
-                                      "(where a library-name's text is found is the implementor's, design §3.1)")
-        elif verdict != run_drafts.MATCH:
-            out.skipped[w.rule_id] = verdict
+        why = None
+        if verdict != run_drafts.MATCH:
+            why = verdict
         elif refused and code is None:
-            out.skipped[w.rule_id] = (f"the compiler reports no error at its violating line "
-                                      f"{w.draft['expected']['line']} (a warning refuses nothing)")
+            why = (f"the compiler reports no error at its violating line {w.draft['expected']['line']} "
+                   "(a warning refuses nothing)")
+        if why is not None:
+            out.skipped.update(dict.fromkeys(members, why))
         else:
             clause = clause_of(row["section"])
-            folder, tid = f"{clause}@{ed.year}-{names[clause]}", test_id(w.rule_id)
-            where = suite / "cases" / folder
-            case = {where / f"{tid}.cob": render(w, row, ed.spelling, code)}
+            root = CASE_ROOTS[1] if any("/" in name for name in w.draft.get("files", {})) else CASE_ROOTS[0]
+            folder, tid = f"{root}/{clause}@{ed.year}-{names[clause]}", test_id(w.rule_id)
+            where = suite / folder
+            case = {where / f"{tid}.cob": render(w, row, ed.spelling, code, [rows[x.rule_id] for x in also])}
             if refused:
                 case[suite / "wiseowl" / "diagnostics" / f"{tid}.json"] = json.dumps(
                     {"refuse-at": [ed.spelling], "expect": code}) + "\n"
@@ -314,7 +387,7 @@ def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict
             case.update(libraries)
             cases[w.rule_id] = case
             library_texts[w.rule_id] = libraries
-            out.placed[w.rule_id] = (folder, tid, code)
+            out.placed.update(dict.fromkeys(members, (folder, tid, code)))
     by_rule = {w.rule_id: w for w in witnesses}
     held = {rid: case_files(suite, out.placed[rid][1]) for rid in cases}
     for rid, case in cases.items():
@@ -352,20 +425,54 @@ def place(witnesses: list[Witness], rows: dict[str, dict[str, Any]], names: dict
     return out
 
 
+def unadjudicated(row: dict[str, Any], change: inventory_schema.ChangeRecord) -> bool:
+    """Does the store hold no adjudication of the row: no verdict and no change record?"""
+    return not row.get("verdict") and change.kinds.get((row.get("next") or {}).get("kind", "")) is None
+
+
+def adjudication_errors(witnesses: list[Witness], rows: dict[str, dict[str, Any]], schema: inventory_schema.Schema
+                        ) -> list[str]:
+    """Why a witness's own adjudication cannot be recorded with it (`batch_of`): it adjudicates a rule the store already
+    adjudicates (the record would be dropped unseen), its verdict is none of the schema's, or it lacks a field the
+    schema's `requires` of the verdict asks (other than the `test-ref` the placement gives)."""
+    out = []
+    for w in witnesses:
+        own, row = dict(w.adjudication), rows.get(w.rule_id)
+        if not own or row is None:
+            continue
+        where = f"{w.origin}: {w.rule_id}"
+        if all(str(row.get(k) or "") == str(v) for k, v in own.items()):
+            continue   # the store holds this very adjudication (a re-run after its batch was applied): a witness-only join
+        if not unadjudicated(row, schema.next):
+            out.append(f"{where}: the record adjudicates a rule the store already adjudicates; a witness joins that "
+                       "adjudication as a witness-only record, so drop its verdict fields")
+        elif own.get("verdict") not in schema.verdicts:
+            out.append(f"{where}: verdict {own.get('verdict')!r} is not one of {sorted(schema.verdicts)}")
+        elif missing := [f for f in schema.requires(own["verdict"]) if f != "test-ref" and not str(own.get(f, "")).strip()]:
+            out.append(f"{where}: verdict {own['verdict']} requires {missing}, which the record does not give")
+    return out
+
+
 def batch_of(placement: Placement, rows: dict[str, dict[str, Any]], change: inventory_schema.ChangeRecord,
-             label: str) -> tuple[dict[str, Any], list[str], list[str]]:
-    """The witness-only records of every placed rule whose verdict is its own (its change record is not `chained`); the
-    placed rules whose verdict is their chain's, which no record of their own edition may carry; and the placed rules
-    with no change record yet, whose witness waits for the record that classifies them."""
+             label: str, witnesses: list[Witness] = ()) -> tuple[dict[str, Any], list[str], list[str]]:
+    """The records of every placed rule, in the one batch: a WITNESS-ONLY record for a rule whose verdict is its own (its
+    change record is not `chained`, or its row holds a verdict of its own); the FULL record (its own adjudication and the
+    witness, `ADJUDICATION`) for a rule the store holds no adjudication of when the record that placed it carries one;
+    the placed rules whose verdict is their chain's, which no record of their own edition may carry; and the placed rules
+    with neither an adjudication nor a record of one, whose witness waits for the record that classifies them."""
+    own = {w.rule_id: dict(w.adjudication) for w in witnesses}
     records, chained, unclassified = [], [], []
     for rid, (folder, tid, _) in sorted(placement.placed.items()):
+        ref = f"conformance:{folder}/{tid}"
         kind = change.kinds.get((rows[rid].get("next") or {}).get("kind", ""))
-        if kind is None:
-            unclassified.append(rid)
-        elif kind.chained:
+        if kind is not None and kind.chained:
             chained.append(rid)
+        elif kind is not None or rows[rid].get("verdict"):
+            records.append({"rule-id": rid, "test-ref": ref})
+        elif own.get(rid):
+            records.append({"rule-id": rid, **own[rid], "test-ref": ref})
         else:
-            records.append({"rule-id": rid, "test-ref": f"conformance:cases/{folder}/{tid}"})
+            unclassified.append(rid)
     return {"batch": label, "records": records}, chained, unclassified
 
 
@@ -388,9 +495,12 @@ def run_placement(confirm: pathlib.Path, state: pathlib.Path, year: int, adapter
     rows = rows if rows is not None else inventory_view.inventory(year, schema)
     by_id = {r["rule-id"]: r for r in rows}
     s = sort_records(read_confirmations(confirm), answers_by_id(state, "drafts"))
+    if bad := adjudication_errors(s.witnesses, by_id, schema):   # before anything is judged or written
+        raise SystemExit(f"{TOOL}: {len(bad)} record(s) adjudicate what cannot be recorded (nothing was written):\n  "
+                         + "\n  ".join(bad))
     judged = judge_all(s.witnesses, adapter, variables, ed.spelling, jobs)
     placement = place(s.witnesses, by_id, clause_names(rows), ed, judged, suite, replace)
-    batch, chained, unclassified = batch_of(placement, by_id, schema.next, f"place-witnesses-{year}")
+    batch, chained, unclassified = batch_of(placement, by_id, schema.next, f"place-witnesses-{year}", s.witnesses)
     return batch, summary_of(s, placement, chained, unclassified)
 
 
@@ -399,7 +509,7 @@ def run_placement(confirm: pathlib.Path, state: pathlib.Path, year: int, adapter
 def self_test() -> int:
     """Three planted records through the harness's stub compiler (run.py `_STUB`): a CONFIRMED output draft of a CHANGED
     rule, a WEAK record's MATCH redraft refusing at its line (a KEPT rule), and an UNDECIDED record; then a redraft that
-    COPYs the library text it carries (placed with it), one whose text lies in a library folder (skipped), a refusal the
+    COPYs the library text it carries (placed with it), one whose text lies in a library folder (a WiseOwl test), a refusal the
     compiler only warns about, a MISMATCH redraft, a MATCH record that mismatches on this build and a DRAFTED record its
     pass ran to MISMATCH; then the same records again (nothing written), a draft needing a placed library text's name with
     other text (refused), another pass's records that place two of the rules in the other shape (refused) and the same
@@ -461,7 +571,8 @@ def self_test() -> int:
             {"rule-id": filed, "decision": "WEAK", "basis": "b", "redraft_run": "MISMATCH",
              "draft": {"program": "*> STUB run out Y", "expected": {"outcome": "output", "output": ["Z"]}}},
             {"rule-id": drafted, "decision": "DRAFTED", "pass": "the drafting pass", "redraft_run": "MATCH",
-             "draft": {"program": "*> STUB run out W", "expected": {"outcome": "output", "output": ["W"]}}},
+             "draft": {"program": "*> STUB run out W", "expected": {"outcome": "output", "output": ["W"]},
+                       "determination": "DOC-A.1-8 (a native ordinal is the code unit plus one)"}},
             # its record says MATCH, but on this build the program DISPLAYs another line: the re-judge skips it
             {"rule-id": stale, "decision": "WEAK", "basis": "b", "redraft_run": "MATCH",
              "draft": {"program": "*> STUB run out Y", "expected": {"outcome": "output", "output": ["Q"]}}},
@@ -493,9 +604,12 @@ def self_test() -> int:
         ok(refused_test.is_file() and "accept:" not in refused_test.read_text(encoding="utf-8")
            and json.loads(diag.read_text(encoding="utf-8")) == {"refuse-at": ["85"], "expect": "refused"},
            "a MATCH redraft refusal is a refused test with the code the compiler reports at its violating line")
+        wiseowl = suite / "wiseowl" / "cases" / folder.name
         ok(sorted(batch["records"], key=lambda r: r["rule-id"])
-           == [{"rule-id": rid, "test-ref": f"conformance:cases/{folder.name}/{test_id(rid)}"}
-               for rid in sorted((changed, copying, drafted))]
+           == sorted([{"rule-id": rid, "test-ref": f"conformance:cases/{folder.name}/{test_id(rid)}"}
+                      for rid in (changed, copying, drafted)]
+                     + [{"rule-id": in_library, "test-ref": f"conformance:wiseowl/cases/{folder.name}/{test_id(in_library)}"}],
+                     key=lambda r: r["rule-id"])
            and summary["chained"] == [kept] and summary["unclassified"] == [],
            "the CHANGED and REMOVED rules' witnesses are witness-only records; the KEPT rule's is its chain's, placed and "
            "not recorded")
@@ -505,14 +619,25 @@ def self_test() -> int:
            and (folder / "LIB1.cpy").read_text(encoding="utf-8") == library
            and (folder / f"{test_id(copying)}.out").read_text(encoding="utf-8") == "X\n",
            "a draft that COPYs is placed with its library text beside it, its header declaring it (kb/Work PB5067)")
-        ok("library folder" in summary["skipped"].get(in_library, "") and not (folder / "LIBA").exists(),
-           "a draft whose library text lies in a library folder is skipped: only a WiseOwl test may declare one")
+        in_lib = wiseowl / f"{test_id(in_library)}.cob"
+        lib_header, _ = generate.read_header(in_lib.read_text(encoding="utf-8")) if in_lib.is_file() else (None, [])
+        ok(in_library not in summary["skipped"] and not (folder / "LIBA").exists() and lib_header is not None
+           and lib_header.fields.get("files") == ["LIBA/LIB2.cpy"]
+           and (wiseowl / "LIBA" / "LIB2.cpy").read_text(encoding="utf-8") == library
+           and "A WiseOwl test" in in_lib.read_text(encoding="utf-8").replace("\n" + COMMENT, " "),
+           "a draft whose library text lies in a library folder is placed as a WiseOwl test of its clause folder, "
+           "its library folder beside it, its header declaring it, its comment naming the implementor's choice "
+           "(kb/Work PB5453); never as a portable case")
         ok((folder / f"{test_id(drafted)}.out").read_text(encoding="utf-8") == "W\n"
-           and "written and run by the drafting pass" in (folder / f"{test_id(drafted)}.cob").read_text(encoding="utf-8"),
-           "a DRAFTED record's MATCH draft is placed and recorded, its test naming the pass that wrote it")
+           and "written and run by the drafting pass" in (drafted_text := (folder / f"{test_id(drafted)}.cob").read_text(
+               encoding="utf-8").replace("\n" + COMMENT, " "))
+           and "rests on the implementor's determination DOC-A.1-8 (a native ordinal is the code unit plus one), not on "
+               "the rule alone" in drafted_text,
+           "a DRAFTED record's MATCH draft is placed and recorded, its test naming the pass that wrote it and the "
+           "implementor's determination its outcome rests on (kb/Work PB5453)")
         ok(summary["undecided"] == {undecided: "Is it testable?"} and filed in summary["unplaced"],
            "an UNDECIDED record is listed with its question; a MISMATCH redraft is a filed defect, never placed")
-        ok("no error" in summary["skipped"].get(warned, "") and summary["placed"] == 4,
+        ok("no error" in summary["skipped"].get(warned, "") and summary["placed"] == 5,
            "a refusal the compiler only warns about is skipped")
         ok("on this build" in summary["skipped"].get(stale, "") and not (folder / f"{test_id(stale)}.cob").exists()
            and stale not in summary["unplaced"],
@@ -525,7 +650,7 @@ def self_test() -> int:
 
         before = snapshot()
         _, again = run_placement(confirm, state, 1985, root / "adapters" / "stub.json", {}, 2, suite, rows, schema)
-        ok(again["placed"] == 4 and again["unchanged"] == 4 and snapshot() == before,
+        ok(again["placed"] == 5 and again["unchanged"] == 5 and snapshot() == before,
            "placing the same records again finds every case already there, byte for byte, and writes nothing")
         # another rule's draft needs the placed test's library text's name with other text: the folder has one file of
         # that name, so the run is refused before it writes
@@ -596,6 +721,71 @@ def self_test() -> int:
            and (folder / f"{test_id(kept)}.out").read_text(encoding="utf-8") == "K\n"
            and not (diagnostics / f"{test_id(kept)}.json").exists(),
            "--replace writes the new case and removes every file of the old shape (the .out files, the refusal)")
+        # kb/Work PB5453: a rule the store holds NO adjudication of is recorded with the adjudication the record that
+        # places it carries (one batch: verdict, code location, test); a row with a verdict of its own takes a
+        # witness-only record; one with neither stays unclassified; a malformed adjudication refuses the run.
+        own_rid, owned, bare = "1985-GR-VI.6.18.4-12", "1985-GR-VI.6.18.4-13", "1985-GR-VI.6.18.4-14"
+        own_suite, own_confirm = root / "suite-own", root / "confirm-own"
+        own_confirm.mkdir()
+        out_w = {"program": "*> STUB run out O", "expected": {"outcome": "output", "output": ["O"]}}
+        site = "src/WiseOwl.Cobol.Compiler/A.cs#M"
+        (own_confirm / "own.json").write_text(json.dumps({"records": [
+            {"rule-id": own_rid, "decision": "DRAFTED", "pass": "the PB5453 reader", "redraft_run": "MATCH",
+             "draft": out_w, "verdict": "CONFORMS", "code-location": site},
+            {"rule-id": owned, "decision": "DRAFTED", "pass": "the PB5453 reader", "redraft_run": "MATCH", "draft": out_w},
+            {"rule-id": bare, "decision": "DRAFTED", "pass": "the PB5453 reader", "redraft_run": "MATCH",
+             "draft": out_w}]}), encoding="utf-8", newline="\n")
+        own_rows = [row(own_rid, None), {**row(owned, None), "verdict": "CONFORMS"}, row(bare, None)]
+        own_batch, own_summary = run_placement(own_confirm, state, 1985, root / "adapters" / "stub.json", {}, 2,
+                                               own_suite, own_rows, schema)
+        own_folder = "VI.6.18@1985-INSPECT-STATEMENT"
+        shared = f"conformance:cases/{own_folder}/{test_id(own_rid)}"
+        ok(sorted(own_batch["records"], key=lambda r: r["rule-id"]) == [
+            {"rule-id": own_rid, "verdict": "CONFORMS", "code-location": site, "test-ref": shared},
+            {"rule-id": owned, "test-ref": shared}]
+           and own_summary["unclassified"] == [bare],
+           "an unadjudicated rule's record carries its own verdict and code location with the placed test, in the one "
+           "batch; a row with a verdict of its own takes a witness-only record; a rule with neither is unclassified")
+        lead_case = own_suite / "cases" / own_folder / f"{test_id(own_rid)}.cob"
+        ok(sorted(p.name for p in (own_suite / "cases" / own_folder).glob("*.cob")) == [lead_case.name]
+           and f"rules: [{own_rid}, {owned}, {bare}]" in lead_case.read_text(encoding="utf-8"),
+           "kb/Work PB5453: three records of one draft are ONE case led by the first rule, its header naming all three, "
+           "never a copy of the program per rule")
+        applied = [{**own_rows[0], "verdict": "CONFORMS", "code-location": site}, *own_rows[1:]]
+        rerun, _ = run_placement(own_confirm, state, 1985, root / "adapters" / "stub.json", {}, 2, own_suite, applied,
+                                 schema)
+        ok({"rule-id": own_rid, "test-ref": shared} in rerun["records"],
+           "review lead R1-1: a re-run after the batch was applied finds the store holding the record's own adjudication "
+           "and joins the witness alone, never refusing the run")
+        held_confirm = root / "confirm-held"
+        held_confirm.mkdir()
+        (held_confirm / "held.json").write_text(json.dumps({"records": [
+            {"rule-id": bare, "decision": "HELD", "case": shared, "verdict": "CONFORMS", "code-location": site},
+            {"rule-id": owned, "decision": "HELD", "case": f"conformance:cases/{own_folder}/no-such-case"}]}),
+            encoding="utf-8", newline="\n")
+        before_held = sorted(own_suite.rglob("*"))
+        held_batch, held_summary = run_placement(held_confirm, state, 1985, root / "adapters" / "stub.json", {}, 2,
+                                                 own_suite, own_rows, schema)
+        ok(held_batch["records"] == [{"rule-id": bare, "verdict": "CONFORMS", "code-location": site, "test-ref": shared}]
+           and "no case of the suite" in held_summary["skipped"].get(owned, "")
+           and sorted(own_suite.rglob("*")) == before_held,
+           "kb/Work PB5453: a HELD record joins a case the suite already holds to its rule with its adjudication and "
+           "writes nothing; a held case the suite lacks is skipped")
+        (own_confirm / "own.json").write_text(json.dumps({"records": [
+            {"rule-id": bare, "decision": "DRAFTED", "pass": "p", "redraft_run": "MATCH", "draft": out_w,
+             "verdict": "CONFORMS"},
+            {"rule-id": owned, "decision": "DRAFTED", "pass": "p", "redraft_run": "MATCH", "draft": out_w,
+             "verdict": "CONFORMS", "code-location": site}]}), encoding="utf-8", newline="\n")
+        before_own = sorted(own_suite.rglob("*"))
+        try:
+            run_placement(own_confirm, state, 1985, root / "adapters" / "stub.json", {}, 2, own_suite, own_rows, schema,
+                          replace=True)
+            ok(False, "a malformed adjudication refuses the run")
+        except SystemExit as e:
+            ok("requires ['code-location']" in str(e) and "already adjudicates" in str(e)
+               and sorted(own_suite.rglob("*")) == before_own,
+               "a verdict missing a field its schema entry requires, and an adjudication of an adjudicated row, refuse "
+               "the run before it writes anything")
         dup = confirm / "slice-03.json"
         dup.write_text(json.dumps({"records": [{"rule-id": changed, "decision": "CONFIRMED", "basis": "b"}]}),
                        encoding="utf-8", newline="\n")

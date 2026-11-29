@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -15,13 +15,13 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// has none, so every block is refused, once, at its EXEC (COBOL5818, <see cref="Report"/>); a block left without its
 /// END-EXEC is refused as that fault (COBOL5842).
 /// <para>A block is EXEC, a word naming the embedded language, and the text through the first END-EXEC, within one unit:
-/// no separator period between them (ISO §2023:8.3.5 rule 3, "The COBOL character period, when followed by a space, is a
+/// no separator period between them (ISO §2023:8.3.5 SR3, "The COBOL character period, when followed by a space, is a
 /// separator"), so the period of a qualified SQL name, <c>T.A</c>, is text of the block (review R1-2). <see cref="Read"/>
 /// makes each block one <c>EMBEDDED_BLOCK</c> token spanning it and moves the rest of its tokens to the
 /// <c>EMBEDDED_BLOCK_TEXT</c> channel, which the parser does not read and the screens of the COBOL text skip
 /// (<see cref="ProgramText"/>). Where a statement may begin, the parse takes the token as one
 /// (<c>embeddedBlockStatement</c>), so a block that is the only statement of an IF's or an ELSE's branch, a WHEN, or an
-/// inline PERFORM leaves that construct whole (ISO §2023:14.9.19.3 1)); elsewhere (an entry of WORKING-STORAGE)
+/// inline PERFORM leaves that construct whole (ISO §2023:14.9.19.3 SR1); elsewhere (an entry of WORKING-STORAGE)
 /// <see cref="CobolErrorStrategy"/> consumes it as nothing. Done before the parse, every prediction sees the token: a
 /// block the parse met as text was mispredicted (<c>WHEN 1 EXEC SQL …</c> read "1 IS EXEC", a class condition) or
 /// failed a decision made before it (<c>WHEN OTHER EXEC SQL …</c>), and drew false cascades.</para>
@@ -65,7 +65,7 @@ public sealed class EmbeddedBlockReading
         for (int i = 0; i < tokens.Count; i++)
         {
             if (!IsExec(tokens[i])) continue;
-            var (opening, language, last) = Scan(tokens, i);
+            var (opening, language, last) = Scan(stream, i);
             if (opening == Opening.Word) return new([]);
             found.Add((i, language, last, opening == Opening.Closed));
             unterminated |= opening == Opening.Unterminated;
@@ -82,7 +82,7 @@ public sealed class EmbeddedBlockReading
                 var t = tokens[i];
                 // ⛔ Every token of the block that is the program's COBOL text, whatever its channel (kb/Work PB4384): a
                 // semicolon with no space after it is on the HIDDEN channel so the separator screen can judge it (ISO
-                // §2023:8.3.5 rule 2), and inside a block it is SQL text. A token already off the COBOL text (an absent
+                // §2023:8.3.5 SR2), and inside a block it is SQL text. A token already off the COBOL text (an absent
                 // debugging line) stays where it is.
                 if (!ProgramText.Holds(t)) continue;
                 tokens[i] = i == exec
@@ -105,33 +105,21 @@ public sealed class EmbeddedBlockReading
     /// IDX</c>, <c>SYMBOLIC CHARACTERS EXEC BEL</c>, <c>ASCENDING KEY IS EXEC B</c>) puts a user-defined word after a
     /// declared EXEC too, and so does any operand list. Which it is, only the grammar knows, and <see cref="Read"/> asks
     /// the parse rather than keep a list of the positions.</para></summary>
-    private static (Opening Opening, string Language, int Last) Scan(IList<IToken> tokens, int exec)
+    private static (Opening Opening, string Language, int Last) Scan(ITokenStream stream, int exec)
     {
-        int at = NextDefault(tokens, exec);
-        if (at < 0 || !IsWord(tokens[at])) return (Opening.Word, "", exec);
-        string language = CobolNames.UpperFold(tokens[at].Text);
-        bool userWord = tokens[at].Type == CobolKeywordTokens.IdentifierType;
-        int last = at;
-        for (at = NextDefault(tokens, at); at >= 0; at = NextDefault(tokens, at))
+        if (TokenSpan.NextDefault(stream, exec) is not { } word || !IsWord(word)) return (Opening.Word, "", exec);
+        string language = CobolNames.UpperFold(word.Text);
+        bool userWord = word.Type == CobolKeywordTokens.IdentifierType;
+        int last = word.TokenIndex;
+        for (var t = TokenSpan.NextDefault(stream, last); t is { Type: not TokenConstants.EOF }; t = TokenSpan.NextDefault(stream, t.TokenIndex))
         {
-            var t = tokens[at];
-            if (t.Type == CobolLexer.DOT && SeparatorRule.IsSeparatorPeriod(t)) break;
-            if (IsWordSpelled(t, "END-EXEC")) return (Opening.Closed, language, at);
-            last = at;
+            // The sentence's end, where the period is also a separator in the text (SR3): before the block is read, the
+            // period of a qualified SQL name (T.A) is a DOT token too, and it is the block's text, not COBOL's period.
+            if (TokenSpan.EndsSentence(t) && SeparatorRule.IsSeparatorPeriod(t)) break;
+            if (IsWordSpelled(t, "END-EXEC")) return (Opening.Closed, language, t.TokenIndex);
+            last = t.TokenIndex;
         }
         return userWord ? (Opening.Unterminated, language, last) : (Opening.Word, "", exec);
-    }
-
-    /// <summary>The index of the next default-channel token after <paramref name="index"/> that is not the end of the
-    /// text, or -1.</summary>
-    private static int NextDefault(IList<IToken> tokens, int index)
-    {
-        for (int i = index + 1; i < tokens.Count; i++)
-        {
-            if (tokens[i].Type == TokenConstants.EOF) return -1;
-            if (tokens[i].Channel == TokenConstants.DefaultChannel) return i;
-        }
-        return -1;
     }
 
     /// <summary>A default-channel IDENTIFIER spelled EXEC. Only a four-character one has its text read.</summary>
@@ -148,25 +136,24 @@ public sealed class EmbeddedBlockReading
         => token.Type == CobolKeywordTokens.IdentifierType
            || CobolKeywordTokens.TryTokenType(token.Text, out int type) && type == token.Type;
 
-    /// <summary>The message of COBOL5818 for a closed block, or of COBOL5842 for an unterminated one, of
-    /// <paramref name="language"/>.</summary>
-    private static string Message(string language, bool closed)
+    /// <summary>COBOL5818 for a closed block, or COBOL5842 for an unterminated one, of <paramref name="language"/>, at
+    /// <paramref name="exec"/>, the separator period cited in the rule of <paramref name="edition"/>.</summary>
+    private static ScreenViolation Violation(IToken exec, string language, bool closed, EditionInfo edition)
         => closed
-            ? $"[{Diagnostics.DiagnosticDescriptors.COBOL5818.Code}] EXEC {language}: ISO/IEC 1989 defines no EXEC construct. "
+            ? new(exec, DiagnosticCatalog.EmbeddedPrecompilerBlock, $"EXEC {language}: ISO/IEC 1989 defines no EXEC construct. "
               + $"The text through END-EXEC is an embedded {language} block, the input of a precompiler that translates it to "
               + "COBOL before compilation (ISO §2023:4.2.14), and this implementation has no precompiler. Run the source through "
-              + "the precompiler first and compile the COBOL it writes."
-            : $"[{Diagnostics.DiagnosticDescriptors.COBOL5842.Code}] EXEC {language}: the embedded {language} block has no "
-              + "END-EXEC. The separator period that ends the sentence (ISO §2023:8.3.5 rule 3) comes first, so the block is taken "
-              + "through the text before that period. Write END-EXEC after the block's text and before that period.";
+              + "the precompiler first and compile the COBOL it writes.")
+            : new(exec, DiagnosticCatalog.UnterminatedEmbeddedBlock, $"EXEC {language}: the embedded {language} block has no "
+              + $"END-EXEC. The separator period that ends the sentence ({edition.CiteRule("§1985:IV.4.2.1 SR3", "§2023:8.3.5 rule 3")}) comes first, so the block is taken "
+              + "through the text before that period. Write END-EXEC after the block's text and before that period.");
 
     /// <summary>Does the source hold a block? Then it does not parse, whatever the parse's own syntax errors.</summary>
     public bool Any => _blocks.Count > 0;
 
-    /// <summary>Report each block once, at its EXEC, in source order, through <paramref name="report"/> (the token and the
-    /// message, the shape of a syntax error).</summary>
-    public void Report(Action<IToken, string> report)
+    /// <summary>Report each block once, at its EXEC, in source order, through <paramref name="report"/>.</summary>
+    public void Report(Action<ScreenViolation> report, EditionInfo edition)
     {
-        foreach (var (exec, language, closed) in _blocks) report(exec, Message(language, closed));
+        foreach (var (exec, language, closed) in _blocks) report(Violation(exec, language, closed, edition));
     }
 }

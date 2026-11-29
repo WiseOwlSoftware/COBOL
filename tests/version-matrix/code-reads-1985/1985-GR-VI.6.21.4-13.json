@@ -1,0 +1,97 @@
+{
+ "rule-id": "1985-GR-VI.6.21.4-13",
+ "rule-digest": "1e24fad40719",
+ "read": {
+  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
+  "slice": "1985-m02",
+  "sources": {
+   "reader": "efbf4963ccaa70131f8f8bd96cc5574940d470d98b4586024b70a14899215724",
+   "refuter": "9628720596d1587ba881cafe02b94091f98cef25959c1b296af5e372e4c3d705"
+  },
+  "imported": {
+   "reader": "4e1ac694feae78ddfe16bcba191bcdbb9af77891d96efe1f94622bd5492bb98d",
+   "refuter": "3a13e61ca4384f4f9251a1ed85743f771f2fec4302b3aff6159536b154dde908"
+  }
+ },
+ "reader": {
+  "rule-id": "1985-GR-VI.6.21.4-13",
+  "verdict": "CONFORMS",
+  "requirement": "At 1985 a PERFORM's procedure-name-1 and procedure-name-2 must name only paragraphs or sections of its own program (a reference into a containing, contained, sibling or separately compiled program is refused), and another program's statements run within a PERFORM range only through CALL and EXIT PROGRAM.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindPerform; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#PerformNameRule; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ResolveProcedureOperand; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectProcedureName",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#PerformNameRule",
+    "switches": "Edition.Cite: the message quotes §1985:VI.6.21.4 GR13 at 85, §2023:14.9.28.3 SR12/SR13 later; the resolution is one code",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "the procedure table is built per bound unit (ProcedureTableBuilder), so another program's paragraphs are never candidates at any edition; grep DialectLevel|CobolVersion in ControlFlowBinder.cs and ProcedureTableBuilder.cs found only the citation choice",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the witnesses cover an unknown procedure-name and GO TO DEPENDING; not exercised are PERFORM into a contained, containing, sibling or separately compiled program, a same-named paragraph in another program, and a range that reaches another program through CALL",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gr13_up.cob",
+    "printed": "error COBOL1639: PERFORM 'OUTPARA' names no procedure ... (ISO §1985:VI.6.21.4 GR13)",
+    "expected": "contained program performing a containing program's paragraph: refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gr13_down.cob",
+    "printed": "error COBOL1639: PERFORM 'I1' names no procedure ...",
+    "expected": "containing program performing a contained program's paragraphs: refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gr13_thru.cob",
+    "printed": "error COBOL1639: PERFORM THRU 'I2' names no procedure ...",
+    "expected": "procedure-name-2 a section of a contained program: refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gr13_sib.cob",
+    "printed": "error COBOL1639: PERFORM 'B1' names no procedure ...",
+    "expected": "sibling contained program: refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gr13_sep.cob",
+    "printed": "error COBOL1639: PERFORM 'BPARA' names no procedure ...",
+    "expected": "separately compiled program in the same source: refused"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gr13_run.cob",
+    "printed": "T=OIo",
+    "expected": "PERFORM DOIT THRU DOIT-X whose range CALLs a contained program that performs its own DOIT and EXIT PROGRAMs: O, I (the inner program's own DOIT, not the outer's), o"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:VI.6.21.4 GR13",
+    "check": "OK  §1985:VI.6.21.4 GR13  (6.21.4 General Rules)  the text is in GR13"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.1 SRL2.6",
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.6  (4.3.8.1 Qualification)  the text is in SRL2.6"
+   }
+  ],
+  "notes": "Procedure-name resolution consults only the current unit's procedure table, so every cross-program reference is refused with COBOL1639 quoting GR13, and a same-named paragraph resolves to the program's own; the CALL/EXIT PROGRAM path runs the other program's statements and returns into the range.",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
+ },
+ "refuter": {
+  "rule-id": "1985-GR-VI.6.21.4-13",
+  "refutation": "UPHELD",
+  "classes": "b,e",
+  "evidence": "At --std 85: a contained program's 'PERFORM P1 OF S1', where S1 is a section of the containing program and the contained program has its own P1 in another section, is refused (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/g13_qual.cob: COBOL1639 'PERFORM P1 OF S1 names no procedure ... §1985:IV.4.3.8.1 SRL2.6'), so a qualifier cannot reach into another program; a contained program's PERFORM of the containing program's USE GLOBAL declarative section is refused (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/g13_decl.cob: COBOL1639 PERFORM 'DGF'). The run-time half: a contained program's PERFORM K1 THRU K2 whose range does a failing OPEN on the container's GLOBAL file runs the container's USE GLOBAL declarative and then returns into the range (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/g13_declrun.cob, runs/g13_declrun-001: K1 / DECL FS=35 / K2 / K DONE / BACK). That declarative is another program's statement obeyed within the range without CALL, but it is selected by the USE precedence rule §1985:X.5.5.4 GR1b (cite.py: 'OK  §1985:X.5.5.4 GR1b ... the text is in GR1b'), the more specific rule, and reached by the implicit declarative transfer of §1985:IV.4.4.2, not by the PERFORM; read that way it is no breach of GR13. cite.py: 'OK  §1985:VI.6.21.4 GR13', 'OK  §1985:IV.4.3.8.1 SRL2.6'.",
+  "edition-sites-missed": [],
+  "corrected": ""
+ }
+}

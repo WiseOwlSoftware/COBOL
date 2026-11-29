@@ -56,20 +56,60 @@ public static class CobolTable
         // A NULL table is itself an out-of-range chain: a multi-dimension reference whose OUTER subscript was
         // out of range continues through the zeroed scratch struct, whose nested OCCURS arrays are null
         // (NC401M's 5-deep FAIL-path read) — every further level resolves benignly too.
-        if (table is not null && position >= 1 && position <= table.Length) return ref table[(int)(position - 1)];
-        return ref OutOfRange<T>(table, occurrence);
+        int highest = table?.Length ?? 0;
+        if (Permissible(position, highest)) return ref table![(int)(position - 1)];
+        SubscriptOutOfRange(occurrence, highest);
+        return ref OutOfRange<T>();
     }
 
-    /// <summary>⛔ THE ONE OUT-OF-RANGE OUTCOME of a fixed-table reference. §2023:8.4.2.3.4 GR2 — "If the value of the
-    /// subscript is not a positive integer or is less than one or is greater than the highest permissible occurrence
-    /// number, the EC-BOUND-SUBSCRIPT exception condition is set to exist." Raised BEFORE the scratch fallback so a
-    /// CHECKING-ON reference reports the condition; with checking off the helper returns and the scratch read stands
-    /// unchanged. The detail names the subscript's value as the program holds it (<see cref="Occurrence.ToString"/>).</summary>
-    private static ref T OutOfRange<T>(T[]? table, Occurrence occurrence)
+    /// <summary>⛔ THE ONE §2023:8.4.2.3.4 GR2 RANGE TEST of a subscript, for every kind of table the runtime holds: a
+    /// fixed or occurs-depending table here, a dynamic-capacity table's <see cref="CobolDynTable{T}"/> accessors and a
+    /// report writer's repeating sum counter (kb/Work PB2648: each kind used to write the test itself). GR2: "If the
+    /// value of the subscript is not a positive integer or is less than one or is greater than the highest permissible
+    /// occurrence number, the EC-BOUND-SUBSCRIPT exception condition is set to exist." <paramref name="highest"/> is
+    /// the highest permissible occurrence number of the table kind asking.</summary>
+    internal static bool Permissible(long position, long highest) => position >= 1 && position <= highest;
+
+    /// <summary>⛔ THE ONE §2023:8.4.2.3.4 GR2 RAISE (kb/Work PB2648): sets EC-BOUND-SUBSCRIPT with the one detail text,
+    /// which names the subscript's value as the program holds it (<see cref="Occurrence.ToString"/>, even past
+    /// <c>long</c>) and the range it left. Raised BEFORE any continuation, so a CHECKING-ON reference reports the
+    /// condition; with checking off it returns and the caller continues with its own table kind's continuation (the
+    /// fixed table's <see cref="OutOfRange{T}"/>, the dynamic table's seeded scratch, the sum counter's zero).</summary>
+    /// <param name="occurrence">The subscript's value.</param>
+    /// <param name="highest">The highest permissible occurrence number, or <see langword="null"/> when the reference
+    /// has no upper bound (a dynamic table's RECEIVING reference grows to any positive occurrence, §2023:8.5.1.9.3);
+    /// the detail then says the value "is not a positive integer".</param>
+    /// <param name="subject">What the subscript selects, when it is not a data item's table (a report's sum counter).</param>
+    /// <param name="range">What the range is, when it is not the table's size (a dynamic table's current capacity).</param>
+    /// <param name="clause">The clause that defines the range, cited before GR2 (a dynamic table's 8.5.1.9.2).</param>
+    internal static void SubscriptOutOfRange(Occurrence occurrence, long? highest, string? subject = null,
+                                             string? range = null, string? clause = null)
     {
-        ExceptionState.SubscriptError($"subscript {occurrence} is outside 1..{(table?.Length ?? 0)} (ISO 8.4.2.3.4 GR2)");
+        string outside = highest is { } h ? $"is outside 1..{h}{(range is null ? "" : ", " + range)}" : "is not a positive integer";
+        ExceptionState.SubscriptError(
+            $"{(subject is null ? "" : subject + " ")}subscript {occurrence} {outside} (ISO {(clause is null ? "" : clause + ", ")}8.4.2.3.4 GR2)");
+    }
+
+    /// <summary>The checking-off continuation of a fixed or occurs-depending table's out-of-range reference, reached
+    /// only after <see cref="SubscriptOutOfRange"/> returned (the policy <see cref="At{T}(T[], Occurrence)"/> states):
+    /// the per-thread scratch cell, re-defaulted on every out-of-range access to the empty value
+    /// (<c>string.Empty</c> for a string element, the zeroed value otherwise).</summary>
+    private static ref T OutOfRange<T>()
+    {
         Scratch<T>.Slot = typeof(T) == typeof(string) ? (T)(object)string.Empty : default!;
         return ref Scratch<T>.Slot;
+    }
+
+    /// <summary>⛔ THE ONE §2023:13.18.38.4 GR7 BOUND TEST of an OCCURS DEPENDING value (kb/Work PB2648: the element
+    /// reference and the extent channel each wrote it): "the value of the data item referenced by data-name-1 shall
+    /// fall within the bounds from integer-1 through integer-2. If the value of the data item does not fall within
+    /// the specified bounds, the EC-BOUND-ODO exception condition is set to exist." <paramref name="where"/> names the
+    /// use the value was tested at, when that is a reference to the table.</summary>
+    private static void TestOdoBounds(Occurrence depending, int min, int max, string? where = null)
+    {
+        if (depending.Value < min || depending.Value > max)
+            ExceptionState.OdoError(
+                $"OCCURS DEPENDING value {depending} is outside {min}..{max}{(where is null ? "" : " " + where)} (ISO 13.18.38.4 GR7)");
     }
 
     /// <summary>An element of an OCCURS DEPENDING table, referenced where EC-BOUND-ODO checking can be enabled:
@@ -80,14 +120,32 @@ public static class CobolTable
     /// item subordinate to it passes through this level's subscript, so the test is made HERE, before the element is
     /// located (kb/Work PB1268 — only the superordinate group's extent, <see cref="OdoExtent"/>, used to test it).
     /// With checking off the condition is not raised and the element reference proceeds exactly as
-    /// <see cref="At{T}(T[], Occurrence)"/>; the subscript's own range is still 1..integer-2 (§2023:8.4.2.3.4 2): "the highest
+    /// <see cref="At{T}(T[], Occurrence)"/>; the subscript's own range is still 1..integer-2 (§2023:8.4.2.3.4 GR2): "the highest
     /// permissible occurrence number … of an occurs-depending table is the maximum number of occurrences").</summary>
     public static ref T At<T>(T[] table, Occurrence occurrence, Occurrence depending, int min, int max)
     {
-        if (depending.Value < min || depending.Value > max)
-            ExceptionState.OdoError(
-                $"OCCURS DEPENDING value {depending} is outside {min}..{max} at a reference to the table (ISO 13.18.38.4 GR7)");
+        TestOdoBounds(depending, min, max, "at a reference to the table");
         return ref At(table, occurrence);
+    }
+
+    /// <summary>⛔ THE SUBSCRIPT OF A TABLE REFERENCE THAT LOCATES ITS ELEMENT BY ARITHMETIC, not through <see cref="At{T}(T[], Occurrence)"/>
+    /// — a Tier-B view's window over its class's one backing (kb/Work PB5762): the §2023:8.4.2.3.4 GR2 range test
+    /// (<see cref="Permissible"/> / <see cref="SubscriptOutOfRange"/>, the same ONE test and raise) against
+    /// <paramref name="highest"/>, the table's highest permissible occurrence number. Returns the subscript's value; with
+    /// checking off the reference continues, as every out-of-range reference does.</summary>
+    public static long Subscript(Occurrence occurrence, long highest)
+    {
+        if (!Permissible(occurrence.Value, highest)) SubscriptOutOfRange(occurrence, highest);
+        return occurrence.Value;
+    }
+
+    /// <summary>The <see cref="Subscript(Occurrence, long)"/> of an element of an occurs-depending table: the same bound test of
+    /// data-name-1 (§2023:13.18.38.4 GR7, kb/Work PB5605) the <see cref="At{T}(T[], Occurrence, Occurrence, int, int)"/> of an
+    /// element path makes, before the subscript's own range (§2023:8.4.2.3.4 GR2 against integer-2).</summary>
+    public static long Subscript(Occurrence occurrence, long highest, Occurrence depending, int min, int max)
+    {
+        TestOdoBounds(depending, min, max, "at a reference to the table");
+        return Subscript(occurrence, highest);
     }
 
     /// <summary>The out-of-range reference's scratch cell (checking off: the reference reads the empty value and a
@@ -103,114 +161,6 @@ public static class CobolTable
         public static ref T Slot => ref (s_cell ??= new Cell()).Value;
 
         private sealed class Cell { public T Value = default!; }
-    }
-
-    /// <summary>A NON-NUMERIC position operand's occurrence-number value — the two carriers only a
-    /// <c>--permissive</c> position operand has: an index DATA item (an <c>IndexCell</c> is a <c>long</c>) and an
-    /// alphanumeric / national / boolean item whose digit characters the documented COBOL0844 leniency decodes
-    /// as an unsigned integer. A NUMERIC position operand never comes here: it reads through the profile arity
-    /// below, which is where §2023:14.6.13.2 rule 2 lives.</summary>
-    public static long Occ(long value) => value;
-
-    /// <inheritdoc cref="Occ(long)"/>
-    /// <remarks>The digit decode of a non-numeric item's characters — <see cref="CobolNum.DigitMagnitude"/>, the
-    /// extension COBOL0844's <c>--permissive</c> message promises (kb/Work PB170). Not a rule 2 read: the
-    /// operand is not a numeric sending item, so there is no numeric class condition for its content to fail.</remarks>
-    public static Occurrence Occ(string image) => Occurrence.Of(CobolNum.DigitMagnitude(image), 0);
-
-    /// <summary>⛔ THE NUMERIC POSITION READ — a NUMERIC data item used as a subscript, as the current count of an
-    /// OCCURS DEPENDING table, or as any other integer the runtime positions by (a RECORD VARYING DEPENDING
-    /// length, a report DEPENDING count), decoded through the item's OWN profile. One arity for every storage
-    /// form: the bind-time subscript text names the field and C# overload resolution picks the carrier (native
-    /// <c>long</c>, the character image the post-bind whole-group analysis may select, the <see cref="Int128"/>
-    /// wide tier, or the unsigned <c>ulong</c> / <see cref="UInt128"/> BINARY-CAPACITY containers of §2023:13.18.60.4
-    /// GR12) at backend-compile time — kb/Work PB201's carrier set, which <c>PositionCarrierOverloadDriftTests</c>
-    /// holds to the compiler's list.
-    /// <para><b>The profile carries both rules the read owes.</b> (1) ISO §2023:14.6.13.2 rule 2 — "When the content of
-    /// a numeric sending item that is not described with a standard floating-point usage is referenced during the
-    /// execution of a statement and the content of that sending operand would evaluate to false in a numeric class
-    /// condition", EC-DATA-INCOMPATIBLE is set. A position operand is item identification, and rule 1 says so in
-    /// as many words: the condition "is set to exist for a class condition and a VALIDATE statement when invalid
-    /// data is detected during item identification" — so the class-condition exemption covers the ITEM a class
-    /// test examines, never the subscript that locates it, and this read is checked in every context (kb/Work
-    /// PB1117). The character-image arm is therefore <see cref="CobolNum.ParseImageSending"/>, THE checked
-    /// fixed-point sending read; the native arms cannot hold invalid content and pay nothing. (2) §2023:8.4.2.3.4 GR1b's
-    /// integrality — the item's scale is <see cref="NumProfile.FractionDigits"/>, so a scaled item needs no second
-    /// arity. Before PB1117 the image arm was the tolerant <see cref="CobolNum.DigitMagnitude"/> scan, which also
-    /// DISCARDED the sign: a signed image holding −1 positioned occurrence 1.</para>
-    /// <para>Narrowing SATURATES (<see cref="CobolNum.Position(Int128)"/>): an occurrence number past
-    /// <c>long.MaxValue</c> must stay out of range, or §2023:8.4.2.3.4 GR2's condition is lost to a wrap. The result is an
-    /// <see cref="Occurrence"/>: the saturated <c>long</c> every accessor positions by, with the item's exact value
-    /// riding along so the diagnostic names what the program holds (kb/Work PB2695) — and it converts to <c>long</c>
-    /// implicitly for the consumers that only position. With
-    /// EC-BOUND-SUBSCRIPT checking OFF a fractional position truncates toward zero and the reference continues —
-    /// the lenient posture <see cref="At{T}(T[], Occurrence)"/> takes for an out-of-range occurrence. The FLOAT carriers are
-    /// deliberately absent: a float subscript routes to the D18 §2023:15.4 temp, where GR1b is applied once, to the
-    /// result.</para></summary>
-    public static Occurrence Occ(long unscaled, in NumProfile item) => OccScaled(unscaled, item.FractionDigits);
-
-    /// <inheritdoc cref="Occ(long, in NumProfile)"/>
-    public static Occurrence Occ(Int128 unscaled, in NumProfile item) => OccScaled(unscaled, item.FractionDigits);
-
-    /// <inheritdoc cref="Occ(long, in NumProfile)"/>
-    public static Occurrence Occ(string image, in NumProfile item) => item.ImageExceedsInt128
-        ? Occ(CobolNum.ParseImageU128Sending(image, item), item)
-        : OccScaled(CobolNum.ParseImageSending(image, item), item.FractionDigits);
-
-    /// <inheritdoc cref="Occ(long, in NumProfile)"/>
-    public static Occurrence Occ(ulong unscaled, in NumProfile item) => OccScaled(unscaled, item.FractionDigits);
-
-    /// <inheritdoc cref="Occ(long, in NumProfile)"/>
-    /// <remarks>Read as the UNSIGNED-WIDE value it is — never narrowed through <see cref="Int128"/> first, which a
-    /// value at or above 2^127 does not fit — so §2023:8.4.2.3.4 GR1b's integrality and the position both see the value
-    /// itself (a scale that divides it back inside <c>long</c>'s range makes it a valid occurrence).</remarks>
-    public static Occurrence Occ(UInt128 unscaled, in NumProfile item)
-    {
-        if (CobolNum.HasFraction(unscaled, item.FractionDigits))
-            NotAnInteger(CobolNum.PlainValue(unscaled, item.FractionDigits));
-        return Occurrence.Of(unscaled, item.FractionDigits);
-    }
-
-    private static Occurrence OccScaled(Int128 unscaled, int scale)
-    {
-        if (CobolNum.HasFraction(unscaled, scale))
-            NotAnInteger(CobolNum.PlainValue(unscaled, scale));
-        return Occurrence.Of(unscaled, scale);
-    }
-
-    private static void NotAnInteger(string shown) =>
-        ExceptionState.SubscriptError($"subscript value {shown} is not an integer (ISO 8.4.2.3.4 GR1b)");
-
-    /// <summary>A subscript that is an arithmetic EXPRESSION (or a floating-point item), as the occurrence number it
-    /// denotes — the statement pre-operation's intake, asked on the carrier the expression evaluated on (kb/Work
-    /// PB1890). §2023:8.4.2.3.4 GR1b: "If the evaluation of arithmetic-expression-1 does not result in an integer, the
-    /// EC-BOUND-SUBSCRIPT exception condition is set to exist" — so the test reads the EXACT intermediate, never a
-    /// copy stored at a fixed fraction width, which made <c>T(IX + 0.0000000001)</c> an integer. The same lenient
-    /// continue as <see cref="Occ(long, in NumProfile)"/> with checking off: the position truncates toward zero.
-    /// Three carriers, three names (an integer literal converts to both <c>Int128</c> and <c>double</c>).
-    /// <para>The result is the EXACT integer the 38-digit position temporary then holds
-    /// (<see cref="CobolNum.PositionOfWide(Int128, int)"/>), not a <c>long</c>: the subscript read
-    /// (<see cref="Occ(Int128, in NumProfile)"/>) narrows it, and only that narrowing saturates, so
-    /// EC-BOUND-SUBSCRIPT's detail names the value the expression computed (kb/Work PB2695).</para></summary>
-    public static Int128 OccValue(Int128 unscaled, int scale)
-    {
-        if (CobolNum.HasFraction(unscaled, scale))
-            NotAnInteger(CobolNum.PlainValue(unscaled, scale));
-        return CobolNum.PositionOfWide(unscaled, scale);
-    }
-
-    /// <inheritdoc cref="OccValue(Int128, int)"/>
-    public static Int128 OccValueDec(CobolDec value)
-    {
-        if (value.HasFraction) NotAnInteger(value.ToDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture));
-        return CobolNum.PositionOfWide(value);
-    }
-
-    /// <inheritdoc cref="OccValue(Int128, int)"/>
-    public static Int128 OccValueReal(double value)
-    {
-        if (CobolNum.HasFraction(value)) NotAnInteger(value.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
-        return CobolNum.PositionOfWide(value);
     }
 
     /// <summary>The CURRENT character extent of an occurs-depending GROUP operand (ISO/IEC 1989:2023 §2023:13.18.38
@@ -248,14 +198,10 @@ public static class CobolTable
     /// integer-1..integer-2 and clamped to 0..integer-2.</summary>
     private static long CurrentCount(Occurrence count, int min, int max)
     {
-        // §2023:13.18.38.4 GR7 — the value "shall fall within the bounds from integer-1 through integer-2. If the
-        // value of the data item does not fall within the specified bounds, the EC-BOUND-ODO exception condition
-        // is set to exist." Both ends matter; checking off keeps the clamp, whose result GR7's closing sentence
-        // makes undefined content and therefore a conforming implementor choice.
+        // §2023:13.18.38.4 GR7: both ends matter (TestOdoBounds); checking off keeps the clamp, whose result GR7's
+        // closing sentence makes undefined content and therefore a conforming implementor choice.
+        TestOdoBounds(count, min, max);
         long n = count.Value;
-        if (n < min || n > max)
-            ExceptionState.OdoError(
-                $"OCCURS DEPENDING value {count} is outside {min}..{max} (ISO 13.18.38.4 GR7)");
         return n < 0 ? 0 : n > max ? max : n;
     }
 
@@ -263,7 +209,7 @@ public static class CobolTable
     /// <paramref name="positionsPerChar"/> units (1 for a character subtree, 8 for one holding USAGE BIT leaves —
     /// ISO/IEC 1989:2023 §2023:8.5.1.6.3, kb/Work PB173): <see cref="OdoExtentTrimmed"/> rounded UP to whole characters.
     /// The ceiling is where §2023:8.5.1.6.3's trailing-filler rule puts the group's own partial byte, and it is the same
-    /// rounding §2023:15.50.4 r9 requires of every other bit width. With <paramref name="positionsPerChar"/> = 1 it is
+    /// rounding §2023:15.50.4 RV9 requires of every other bit width. With <paramref name="positionsPerChar"/> = 1 it is
     /// the identity, so the character channel has ONE arm, never a units branch.
     /// <para>⛔ The LAST occurrence's <paramref name="trailingUnits"/> are given back BEFORE the ceiling, exactly as the
     /// position channel gives them back (kb/Work PB3167): a bit table whose occurrences stride whole bytes can begin in
@@ -337,16 +283,16 @@ public static class CobolTable
     }
 
     /// <summary>"The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the reference to the
-    /// function-identifier is undefined" (ISO §2023:15.3 14)), defined here as EC-ARGUMENT-FUNCTION (set when checking is on, fatal,
+    /// function-identifier is undefined" (ISO §2023:15.3 AR14)), defined here as EC-ARGUMENT-FUNCTION (set when checking is on, fatal,
     /// USE-dispatchable) ending the reference either way - raised by the enumeration that ranged over nothing (<see cref="AllArgs{T}"/>)
     /// and by the HELD form of the argument (<c>BoundHoldTableAll</c>) when its copy found nothing, which is the same evaluation, at the
     /// argument's place in the list (§2023:8.4.3.2.4 GR2), before a later argument's activation.</summary>
     public static void RequireOccurrences(long count)
     {
         if (count != 0) return;
-        const string why = "a table(ALL) intrinsic argument ranged over no occurrences — the ALL subscript shall result in at least one argument (ISO §2023:15.3)";
-        ExceptionState.ArgumentError(why);                          // EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable)
-        throw new CobolFatalException("EC-ARGUMENT-FUNCTION", why);  // the undefined case is defined LOUD, checking or not
+        string why = "a table(ALL) intrinsic argument ranged over no occurrences — the ALL subscript shall result in at least one argument ("
+            + ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3") + ")";
+        throw ExceptionState.ArgumentFunctionViolation(why);   // EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable), else a stop that raises none (PB6298)
     }
 
     /// <summary>⛔ A FIXED TABLE'S INITIAL ELEMENTS, built at run time: <paramref name="element"/> composes occurrence
@@ -364,7 +310,7 @@ public static class CobolTable
     /// <summary>Whether an occurrence's RANK lies in the run <paramref name="lo"/>..<paramref name="hi"/> of a
     /// Format-2 (table) VALUE phrase AND is the run position that takes literal number <paramref name="residue"/>
     /// of <paramref name="modulus"/> (ISO §2023:13.18.63.4 GR13: the literals "are reused, in the order specified") — the
-    /// run-time occurrence test of INITIALIZE … TO VALUE (§2023:14.9.20.4 GR6 a) 3.).</summary>
+    /// run-time occurrence test of INITIALIZE … TO VALUE (§2023:14.9.20.4 GR6a.3).</summary>
     public static bool InSpan(long rank, long lo, long hi, int modulus, int residue) =>
         rank >= lo && rank <= hi && (modulus == 1 || (rank - lo) % modulus == residue);
 
@@ -394,7 +340,7 @@ public static class CobolTable
     /// GR19c/GR3c require of equal keys. But the framework's array sort CATCHES anything a comparer throws and
     /// re-throws it as <see cref="InvalidOperationException"/> "Failed to compare two elements in the array",
     /// on the assumption that a throwing comparer is an inconsistent one. A COBOL comparer is not: §2023:14.9.40.4
-    /// GR8 makes a key comparison follow the relation-condition rules, and §2023:14.6.13.2 rule 2 makes REFERENCING a
+    /// GR8 makes a key comparison follow the relation-condition rules, and §2023:14.6.13.2 GR2 makes REFERENCING a
     /// numeric key whose content is not valid set the fatal EC-DATA-INCOMPATIBLE. Wrapped, that fatal never
     /// matched the emitted statement guard's <c>catch (CobolFatalException)</c>, so a program with a USE
     /// declarative for the condition died with an unhandled .NET exception instead of running its declarative.

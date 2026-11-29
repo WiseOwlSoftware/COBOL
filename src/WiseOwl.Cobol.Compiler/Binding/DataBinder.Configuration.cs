@@ -1,17 +1,18 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Common;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Frontend.Generated;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Collation;
 
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 /// <summary>
 /// The configuration-section services the data binder keeps for itself: the REPOSITORY paragraph's specifier screens
@@ -40,19 +41,19 @@ public sealed partial class DataBinder
     /// <para>What the specifier RESOLVES to — §2023:12.3.8.4 GR10's a)/b)/c) search of the compilation group, and
     /// §2023:12.3.8.3 SR15's "this specifier is ignored" for the unit's own or a containing program's name — needs the
     /// unit's identity and its siblings, which this binder does not have. Those run in
-    /// <c>BinderDriver.ProgramPrototypesOf</c>, exactly where the function twin's GR11 search runs
-    /// (<c>BinderDriver.UserFunctionsOf</c>, through <c>RepositoryResolver</c>). Collecting the SYNTAX here and resolving
-    /// it there is the same split.</para></summary>
+    /// <see cref="SymbolTable.ResolveProgramPrototypes"/>, exactly where the function twin's GR11 search runs
+    /// (<c>SymbolTable.ResolveFunctionPrototypes</c>, through <c>RepositoryResolver</c>). Collecting the SYNTAX here and resolving
+    /// it there is the same split. The specifier is the symbol table's (<see cref="SymbolTable.DeclareProgramSpecifier"/>).</para></summary>
     private void BindProgramSpecifier(Core.RepositoryEntryContext re, string name)
     {
         // A rejected literal-3 registers NO prototype (the PB237 posture — a CALL through it then draws the
         // undeclared-prototype diagnostic rather than silently activating the declared word), but the word IS declared by
         // the paragraph: it is remembered apart, so that diagnostic never calls it undeclared (kb/Work PB4708).
         if (BindSpecifierExternalizedName(re, "PROGRAM", name, "literal-3") is { } externalized)
-            State.Configuration.ProgramSpecifiers.TryAdd(name, new ProgramSpecifier(name, externalized, re));
+            Symbols.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re));
         else
         {
-            State.Configuration.RefusedProgramSpecifiers.TryAdd(name, ProgramSpecifierRefusal.Literal3);
+            Symbols.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3);
             Edition.NoteSpecifierRefusalReported(RefusedSpecifierKind.Program, name);   // reported by BindSpecifierExternalizedName
         }
     }
@@ -65,7 +66,7 @@ public sealed partial class DataBinder
     /// <para>§2023:12.3.8.3 SR2: "Literal-1, literal-2, literal-3, literal-4, and literal-5 shall be alphanumeric literals
     /// or national literals and shall be neither figurative constants nor zero-length literals" — the SAME sentence
     /// the identification paragraphs restate, so the ONE <c>ExternalizedName.Screen</c> (kb/Work PB303). SR1 is asked
-    /// of the WHOLE specification by <see cref="CheckRepositorySpecification"/> (kb/Work PB1017).</para></summary>
+    /// of the WHOLE specification by <see cref="SymbolTable.RepeatedRepositorySpecification"/> (kb/Work PB1017).</para></summary>
     private string? BindSpecifierExternalizedName(Core.RepositoryEntryContext re, string kind, string name, string tag)
     {
         using var _ = Edition.At(re);   // the sink stamps every report below with THIS entry's position (PB82)
@@ -79,52 +80,12 @@ public sealed partial class DataBinder
         }
         var spec = new RepositorySpecification(kind, re.externalizedNamePhrase() is null ? null : externalized,
             ExpandsText(re.expandsPhrase()));
-        return CheckRepositorySpecification(name, spec, externalized) ?? externalized;
-    }
-
-    /// <summary>ONE REPOSITORY specification of a name, as §2023:12.3.8.3 SR1 compares it: the specifier KIND (class,
-    /// interface, program, property, user-defined function, or intrinsic function), the value of its
-    /// <c>[ AS literal-n ]</c> (null when absent — the name is then externalized by the implementor's mapping of the
-    /// user-defined word, §2023:8.3.2.2, so two case spellings of one word are one specification), and the canonical
-    /// text of its <c>[ EXPANDS … USING … ]</c> phrase (null when absent). Every part of the written specification
-    /// that carries a meaning is a component, so "identical" is record equality.</summary>
-    private sealed record RepositorySpecification(string Kind, string? As, string? Expands)
-    {
-        public override string ToString() =>
-            $"{Kind}{(As is null ? "" : $" AS \"{As}\"")}{(Expands is null ? "" : " " + Expands)}";
+        return Symbols.RepeatedRepositorySpecification(name, spec, externalized) ?? externalized;
     }
 
     /// <summary>The kind an intrinsic-function-name-1 of <c>FUNCTION { intrinsic-function-name-1 } … INTRINSIC</c>
     /// is specified with.</summary>
     private const string IntrinsicKind = "FUNCTION … INTRINSIC";
-
-    /// <summary>⛔ THE ONE §2023:12.3.8.3 SR1 CHECK, OVER THE WHOLE SPECIFICATION (kb/Work PB1017). "If any
-    /// object-class-name-1, interface-name-2, program-prototype-name-1, function-prototype-name-1,
-    /// intrinsic-function-name-1 or property-name-1 is specified more than once in the REPOSITORY paragraph, all
-    /// the specifications for that name shall be identical." The rule is keyed on THE NAME — not on (kind, name) —
-    /// and compares everything the specification says: its kind, its externalized name, and its EXPANDS phrase.
-    /// It used to compare the externalized name alone, per kind, so `CLASS QC EXPANDS QP USING QA` then
-    /// `CLASS QC EXPANDS QP USING QB` (two different classes created under one name, §2023:12.3.8.4 GR5), a name
-    /// specified as a CLASS and as an INTERFACE, and `FUNCTION F INTRINSIC` beside `FUNCTION F` were all accepted.
-    /// The externalized name is compared ordinally — an operating-environment name, not a COBOL word — and the
-    /// declared name case-insensitively (§2023:8.3.2). Returns the FIRST specification's externalized name when this one
-    /// repeats a name (after reporting a difference), null when the name is new.</summary>
-    private string? CheckRepositorySpecification(string name, RepositorySpecification spec, string externalized)
-    {
-        string key = name;
-        if (_repositorySpecified.TryGetValue(key, out var first))
-        {
-            var (prior, priorExternalized) = first;
-            if (prior != spec)
-                Edition.Error(DiagnosticCatalog.RepositoryProgramSpecifier,
-                    $"REPOSITORY '{name}' is specified more than once with different specifications ('{prior}' then "
-                    + $"'{spec}'); ISO §2023:12.3.8.3 syntax rule 1 requires all the specifications for one name to be "
-                    + "identical");
-            return priorExternalized;
-        }
-        _repositorySpecified[key] = (spec, externalized);
-        return null;
-    }
 
     /// <summary>The canonical text of an EXPANDS phrase — <c>EXPANDS target USING actual …</c>, each word
     /// upper-cased (§2023:8.3.2: a user-defined word is case-insensitive), so two spellings of one phrase compare equal.</summary>
@@ -132,35 +93,27 @@ public sealed partial class DataBinder
         : $"EXPANDS {ep.expandsTarget().GetText().ToUpperInvariant()} USING "
           + string.Join(" ", ep.expandsActual().Select(a => a.GetText().ToUpperInvariant()));
 
-    /// <summary>Upper-cased declared name → its FIRST specification and the externalized name it gave: the
-    /// §2023:12.3.8.3 SR1 memory, for THIS unit's REPOSITORY.</summary>
-    private readonly Dictionary<string, (RepositorySpecification Spec, string Externalized)> _repositorySpecified
-        = new(CobolNames.Comparer);
-
     /// <summary>The literal environment of a position OUTSIDE the SPECIAL-NAMES paragraph (kb/Work PB1406).</summary>
     internal LiteralEnvironment LiteralEnv => LiteralEnvironment.Program(this);
-
-    /// <summary>Does <paramref name="word"/> name a constant here — one of this unit's constant entries (bound, bindable
-    /// or refused) or an inherited GLOBAL one? The question a position whose word alternative has a meaning of its own
-    /// (an ALPHABET code-name, an external-locale-name) asks before taking that meaning.</summary>
-    internal bool NamesConstant(string word) => Constants.IsDeclaredConstant(word) || Constants.FindConstant(word) is not null;
 
     /// <summary>⛔ THE CONSTANT A BARE REFERENCE NAMES WHERE THE FORMAT ADMITS A DATA-NAME TOO (kb/Work PB5301): an operand
     /// position that takes "identifier or literal", which a constant-name may stand in (§2023:13.10.3 SR2). A constant-name and a
     /// data-name may have one spelling in a source element — "the same name may be used as any of the following types of
     /// user-defined words: constant-name, data-name, property-name, record-key-name, record-name" (§2023:8.3.2.2 exception 3;
-    /// §2002:8.3.1.1.1) — and the name is then not unique: §2023:8.4.2.2.1 rule 1 lets it be written unqualified only when "No other
+    /// §2002:8.3.1.1.1) — and the name is then not unique: §2023:8.4.2.2.1 SR1 lets it be written unqualified only when "No other
     /// name has the identical spelling", a constant-name takes no qualifier, and §2023:8.4.2.2.3 SR1 refuses the reference
     /// that does not uniquely identify its item. So the constant is ONE CANDIDATE AMONG THE DATA ITEMS OF ITS SPELLING, counted
     /// with them as <c>CounterResolver</c> counts a sum counter (kb/Work PB3232): COBOL1639 at the reference, once per node,
     /// and under <c>--permissive</c> a warning and the constant (the reading this lookup always took). A program that never
-    /// references the name stays legal. The data items are the ones the active scope sees (<see cref="QualifiedCandidates"/>,
+    /// references the name stays legal. The data items are the ones the active scope sees (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>,
     /// the set every ordinary lookup reads), so a position that cannot be reached by an identifier asks <see cref="ConstantEntryBinder.ConstantOf"/>
     /// instead, as do the silent probes.</summary>
     internal ConstantDef? ConstantOfIdentifierPosition(Core.DataReferenceContext dref)
     {
         if (Constants.ConstantOf(dref) is not { } constant) return null;
-        string name = dref.cobolWord().GetText();
+        // The constant-name is the reference's one word (ConstantOf answers only a bare reference).
+        var written = new WrittenQualifiedName(dref.cobolWord().Start, []);
+        string name = written.Name;
         // §2023:8.4.6.2.1 GR3: among items of one spelling declared at different tiers the NEAREST declaration is the referenced
         // item — a constant THIS source element declares is "the item in source element B is the referenced item" (GR3a), a
         // GLOBAL constant of the n-th container is "The item in source element A if the name is declared in source element A"
@@ -168,12 +121,12 @@ public sealed partial class DataBinder
         // hidden by the constant, and one nearer has already removed an inherited constant (InheritStep.DropShadowed). The tier is
         // 0 for a constant of this element (or of the method being bound), else the container's distance (kb/Work PB5301,
         // reviews R1-1 of w20262006b and of its finisher).
-        int constantTier = Constants.IsDeclaredConstant(name) ? 0 : Constants.InheritedDepthOf(name);
-        int dataItems = QualifiedCandidates(name, [], ActiveScope)
+        int constantTier = Symbols.IsDeclaredConstant(name) ? 0 : Symbols.InheritedConstantDepthOf(name);
+        int dataItems = Symbols.IdentifyDataName(written, report: false)
             .Where(d => State.Forest.DeclaringDepth(d) == constantTier).Count;
         if (dataItems > 0 && _sharedSpellingReported.Add(dref))
         {
-            string msg = $"'{WrittenText(dref)}' does not uniquely identify its item — it is the name of a constant-name "
+            string msg = $"'{WrittenSource.Of(dref)}' does not uniquely identify its item — it is the name of a constant-name "
                 + $"(ISO §2023:13.10.3 SR2) and of {(dataItems == 1 ? "a data item" : $"{dataItems} data items")} "
                 + "(§2023:8.3.2.2 exception 3 lets them share a spelling), and a constant-name cannot be qualified: \"For each non unique "
                 + "user-defined name that is explicitly referenced, uniqueness shall be established through a sequence of qualifiers "
@@ -195,7 +148,7 @@ public sealed partial class DataBinder
     /// that a format specifies a literal of the class and category of constant-name-1" — and §2023:13.10.4 GR1 — "the
     /// effect of specifying constant-name-1 in other than this entry is as if literal-1 … were written where
     /// constant-name-1 is written". The constant entry stands later, in the DATA DIVISION; it was declared before this
-    /// paragraph binds (DeclareDataEntries), so <see cref="FindConstant"/> binds it now, on demand. The caller holds the
+    /// paragraph binds (DeclareDataEntries), so <c>SymbolTable.Identify</c> binds it now, on demand. The caller holds the
     /// returned literal-1 to its own operand's rules (class, form, length), exactly as it holds a written literal.
     /// Null, reported through the caller's <paramref name="report"/>, when the word names no constant entry; null
     /// silently when it names one whose own entry was refused (that entry was reported).</summary>
@@ -205,19 +158,21 @@ public sealed partial class DataBinder
     internal ConstantDef? SpecialNamesConstant(Core.CobolWordContext word, Action<string> report, string what, string operand)
     {
         string name = word.GetText();
-        if (Constants.FindConstant(name) is { } constant) return constant;
-        if (!Constants.IsFailedConstant(name))
+        if (Symbols.Identify(word, NameClass.Constant, report: true)?.Symbol is ConstantDef constant) return constant;
+        if (!Symbols.IsFailedConstant(word))
             report($"{what}: {ConstantReading.NotAConstantMessage(operand, name)}");
         return null;
     }
 
-    /// <summary>What <paramref name="name"/> stands for at a literal position INSIDE the data bind (kb/Work PB2588) — the
-    /// AS phrase of a REPOSITORY specifier or of an EXTERNAL clause, read by <see cref="ExternalizedName.Screen"/>. The
-    /// same lookup as <see cref="SpecialNamesConstant"/> (<see cref="FindConstant"/> binds the entry on demand and sees
-    /// a container's GLOBAL constant), answered as a <see cref="ConstantReading"/>, the shape the pre-bind reader
-    /// (<see cref="PreBindConstants"/>) gives the AS phrases read before this bind.</summary>
-    internal ConstantReading ReadConstant(string name) =>
-        Constants.FindConstant(name) is { } k ? ConstantReading.Of(new ConcatFolder.Folded(k.Category, k.Text))
-        : Constants.IsFailedConstant(name) ? ConstantReading.Refused
+    /// <summary>What the word <paramref name="written"/> stands for at a literal position INSIDE the data bind (kb/Work
+    /// PB2588): the AS phrase of a REPOSITORY specifier or of an EXTERNAL clause, read by <see cref="ExternalizedName.Screen"/>,
+    /// ASSIGN's operand and the PADDING CHARACTER clause's. The same lookup as <see cref="SpecialNamesConstant"/>
+    /// (<c>SymbolTable.Identify</c> binds the entry on demand and sees a container's GLOBAL constant), answered as a
+    /// <see cref="ConstantReading"/>, the shape the pre-bind reader (<c>SymbolTable.IdentifyConstantBeforeBind</c>) gives the
+    /// AS phrases read before this bind. Only one word is a name: a reference of several tokens is no constant.</summary>
+    internal ConstantReading ReadConstant(Antlr4.Runtime.ParserRuleContext written) =>
+        Symbols.Identify(written, NameClass.Constant, report: true)?.Symbol is ConstantDef k
+            ? ConstantReading.Of(new ConcatFolder.Folded(k.Category, k.Text))
+        : Symbols.IsFailedConstant(written) ? ConstantReading.Refused
         : ConstantReading.NotAConstant;
 }

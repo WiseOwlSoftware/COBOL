@@ -9,7 +9,7 @@ order: 18
 > standard names no implementor choice of PLACEMENT, so the two spellings are ONE path (`SequentialConnector.WriteRecord`
 > reroutes the omitted phrase to `WriteAdvancingRecord(lines: 1, before: false)`), whatever the device holds: after a
 > BEFORE write, whose own advance already ended the line, a plain WRITE advances AGAIN (one empty line, as AFTER
-> does); on a LINAGE page the first plain WRITE after OPEN presents on body line 2 (§2023:13.18.34.4 GR7 d) puts the
+> does); on a LINAGE page the first plain WRITE after OPEN presents on body line 2 (§2023:13.18.34.4 GR7d puts the
 > counter at 1, and the AFTER advance makes it 2, GR7 c) 3), and an overflowing plain WRITE presents ON line 1 of the
 > next page (GR26 a) with the AFTER phrase implied); a line sequential file no longer travels twice around an AFTER
 > write. Before PB1027 the omitted phrase took BEFORE's placement whenever no line was open, so each of those was one
@@ -40,4 +40,4 @@ order: 18
 > followed by `AFTER ADVANCING 1 LINE` `B` is LF `A` LF `B` LF, the file the all-spelled-out program writes
 > (`1985-GR-VII_4_7_4-16-plain-first`). An EXTERNAL file shared by programs is a print file when ANY describing program writes an ADVANCING phrase to
 > it (`FileRegistry.Register` ORs the declaration into the one connector), and one whose describers register after its
-> first plain WRITE has run still inherits the capability at run time from the first ADVANCING write (`_printControl`).)
+> first plain WRITE has run still inherits the capability at run time from the first ADVANCING write (`_printControl`).) **A describer compiled APART is consulted from its activation, not before** (kb/Work PB5766, 2026-11-16): (b) is a fact of the COMPILATION GROUP the compiler reads (`ExternalFileConnectorRules.ShareAdvancing` shares it across that group's describers, kb/Work PB5570), and a separately compiled program is reached only when a CALL activates it (`FileRegistry.Register`), so an EXTERNAL file whose only ADVANCING describer is compiled apart is not a print file until that describer has registered or its ADVANCING write has run, and the opener's earlier plain WRITEs are bare records. Which files support vertical positioning is the implementor's (above), and a program compiled apart is found at its CALL: nothing the run unit holds when the file is opened names it. Pinned by `conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/pb5766_external_advancing_separate_unit` (P1 and P2 bare, A2 after two line feeds, P3 after one).

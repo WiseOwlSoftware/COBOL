@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -17,6 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// convention added to <see cref="SignEncoding"/> is checked the moment it exists rather than the day somebody
 /// remembers to widen a test.</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class ZonedSignTableDriftTests
 {
     private static SignEncoding[] All => Enum.GetValues<SignEncoding>();
@@ -84,7 +87,7 @@ public sealed class ZonedSignTableDriftTests
 
     /// <summary>A plain digit is always a valid sign character (an item whose sign was never punched — what a group
     /// MOVE of raw characters deposits), and a character outside both tables never is. The negative case is what
-    /// makes §2023:8.8.4.4.4 GR3 n)1.a able to answer FALSE at all.</summary>
+    /// makes §2023:8.8.4.4.4 GR3n.1a able to answer FALSE at all.</summary>
     [Fact]
     public void ValidSignSet_AdmitsPlainDigits_AndRefusesForeignCharacters()
     {
@@ -125,7 +128,7 @@ public sealed class ZonedSignTableDriftTests
             Digits = 3, FractionDigits = 0, Signed = true,
             Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned,
         }.SignEncoding);
-        Assert.Equal(SignEncoding.Ibm, new WiseOwl.Cobol.CompilerDriver.Options("x.cob", SourceFormat: InitialReferenceFormat.Auto).SignEncoding);
+        Assert.Equal(SignEncoding.Ibm, new WiseOwl.Cobol.Compiler.CompilerDriver.Options("x.cob", EditionInfo.Latest, SourceFormat: TestSourceFormat.Inline).SignEncoding);
 
         var pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 3, Digits: 3, Scale: 0, Signed: true);
         Assert.DoesNotContain("SignEncoding", pic.ProfileInitializer(SignEncoding.Ibm));
@@ -156,5 +159,27 @@ public sealed class ZonedSignTableDriftTests
     {
         Assert.Equal([.. All.Select(e => e.ToString().ToLowerInvariant())], ZonedSign.OptionSpellings);
         foreach (string s in ZonedSign.OptionSpellings) Assert.True(ZonedSign.TryParseOption(s, out _));
+    }
+
+    /// <summary>⛔ NO OTHER RUNTIME FILE SPELLS AN OVER-PUNCH TABLE (kb/Work PB6248). The overlapping MOVE kept its own copy
+    /// of the IBM table and wrote the ASCII one as arithmetic, which this class could not see: a third convention would have
+    /// been read and punched there as ASCII. Every table's punched characters (a positive table that is the plain digits
+    /// punches nothing) are looked for, as a string literal's content, in every runtime source file but ZonedSign's.</summary>
+    [Fact]
+    public void NoOtherRuntimeFile_SpellsAnOverPunchTable()
+    {
+        var spelled = All.Select(ZonedSign.Table)
+            .SelectMany(t => new[] { t.Positive, t.Negative })
+            .Where(s => s != "0123456789")
+            .ToArray();
+        foreach (string file in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Runtime"), "*.cs", SearchOption.AllDirectories))
+        {
+            if (Path.GetFileName(file) is "ZonedSign.cs" || file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")) continue;
+            string text = File.ReadAllText(file);
+            foreach (string table in spelled)
+                Assert.False(text.Contains(table, StringComparison.Ordinal),
+                    $"{Path.GetFileName(file)} spells the over-punch table \"{table}\". ZonedSign is the one place a table is "
+                    + "written; read it through ZonedSign.Table / Punch / TryUnpunch (kb/Work PB803, PB6248).");
+        }
     }
 }

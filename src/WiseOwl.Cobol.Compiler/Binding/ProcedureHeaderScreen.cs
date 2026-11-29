@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
-namespace WiseOwl.Cobol.Binding;
+namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
 /// ⛔ THE ONE SCREEN OF A PROCEDURE DIVISION HEADER'S FORMAL PARAMETERS AND RETURNING ITEM (kb/Work PB1145) — the rules
@@ -27,10 +27,17 @@ namespace WiseOwl.Cobol.Binding;
 /// </summary>
 internal sealed class ProcedureHeaderScreen(EditionContext edition, string where)
 {
+    /// <summary>The element whose header this screens, as its messages name it.</summary>
+    public string Where => where;
+
     private readonly HashSet<DataItem> _formals = new(ReferenceEqualityComparer.Instance);
 
-    private void Refuse(string requirement, string rule) =>
-        edition.Error(DiagnosticCatalog.ProcedureHeaderParameter, $"{where}: {requirement} (ISO §2023:14.2.2 {rule})");
+    private void Refuse(string requirement, string rule, string? rule1985 = null) =>
+        edition.Error(DiagnosticCatalog.ProcedureHeaderParameter,
+            // The procedure division header's syntax rules are numbered alike at 2002 (§2002:14.1.2), 2014 (§2014:14.2.2) and 2023
+            // (§2023:14.2.2), SR1 to SR13 (kb/Work PB5922; each re-read 2026-11-24).
+            $"{where}: {requirement} ({edition.Edition.CiteRule(rule1985 ?? $"§2002:14.1.2 {rule}", $"§2023:14.2.2 {rule}",
+                $"§2002:14.1.2 {rule}", $"§2014:14.2.2 {rule}")})");
 
     /// <summary>Screen one formal parameter (data-name-1) against SR1. Returns false when the parameter shall not be
     /// admitted as a formal — a repeated one, whose second occurrence would be a second formal of the same item.
@@ -40,11 +47,13 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     {
         bool admitted = _formals.Add(item);
         if (!admitted)
-            Refuse($"data-name-1 '{written}' appears more than once in the USING phrase — \"A particular user-defined "
-                + "word shall not appear more than once as data-name-1\"", "SR1");
+            Refuse($"data-name-1 '{written}' appears more than once in the USING phrase — "
+                + edition.Edition.Cite("\"A particular user-defined word may not appear more than once as data-name-1\"",
+                    "\"A particular user-defined word shall not appear more than once as data-name-1\""), "SR1", "§1985:X.5.1");
         if (item.RedefinesTargetName is not null)
-            Refuse($"formal parameter '{written}' shall not contain a REDEFINES clause — \"The data description entry "
-                + "for data-name-1 shall not contain a BASED clause or a REDEFINES clause\"", "SR1");
+            Refuse($"formal parameter '{written}' shall not contain a REDEFINES clause — "
+                + edition.Edition.Cite("\"The data description entry for data-name-1 must not contain a REDEFINES clause\"",
+                    "\"The data description entry for data-name-1 shall not contain a BASED clause or a REDEFINES clause\""), "SR1", "§1985:X.5.1");
         if (item.IsBased)
         {
             Refuse($"formal parameter '{written}' shall not contain a BASED clause — \"The data description entry for "
@@ -91,7 +100,10 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
         if (cls is null or CobolClass.MessageTag or CobolClass.Numeric or CobolClass.Object or CobolClass.Pointer) return;
         edition.Error(DiagnosticCatalog.ByValueFormalClass,
             $"{where}: BY VALUE formal parameter '{written}' is of class {IntrinsicArgumentRules.ClassNameOf(item)}; it shall "
-            + "be of class numeric, message-tag, object, or pointer (ISO §2023:14.2.2 SR2)");
+            // Class message-tag is COBOL-2023's (kb/Work PB5922): §2002:14.1.2 SR2 and §2014:14.2.2 SR2 name "numeric, object, or pointer".
+            + edition.Edition.Cite("be of class numeric, object, or pointer", "be of class numeric, message-tag, object, or pointer",
+                y2002: "be of class numeric, object, or pointer")
+            + $" ({EditionInfo.Designated(edition.Edition.Cite("§2002:14.1.2 SR2", "§2023:14.2.2 SR2", y2002: "§2002:14.1.2 SR2", y2014: "§2014:14.2.2 SR2"))})");
     }
 
     /// <summary>§2023:14.2.1's using-phrase prints OPTIONAL only inside the BY REFERENCE alternative

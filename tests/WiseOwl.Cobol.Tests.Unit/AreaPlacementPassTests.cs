@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol;
+using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
@@ -31,7 +32,7 @@ public sealed class AreaPlacementPassTests
             string src = Path.Combine(dir, "MAIN.cob");
             File.WriteAllText(src, source);
             foreach (var (name, text) in library) File.WriteAllText(Path.Combine(dir, name), text);
-            return CompilerDriver.Compile(new CompilerDriver.Options(src, DialectLevel: edition, CopyPaths: [dir],
+            return CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), CopyPaths: [dir],
                 CheckOnly: true, SourceFormat: InitialReferenceFormat.Fixed));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -159,7 +160,7 @@ public sealed class AreaPlacementPassTests
 
     /// <summary>The first 52 characters of a literal: positions 21-72 of a line whose DISPLAY stands in position 12, so the
     /// literal runs to margin R without a closing delimiter and the next line continues it with a FIXED continuation
-    /// indicator (§2023:6.3.5 1)); that next line is the continuation line, by §2023:6.3.5's paragraph common to both indicators:
+    /// indicator (§2023:6.3.5 SR1); that next line is the continuation line, by §2023:6.3.5's paragraph common to both indicators:
     /// "the next line that is not a comment line or a blank line is the continuation line".</summary>
     private const string FirstPartOfContinuedLiteral = "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -217,4 +218,123 @@ public sealed class AreaPlacementPassTests
             L("    STOP RUN.")),
             "ARCONT.cpy(2,8): error COBOL3735",
             ("ARCONT.cpy", Source(L("    DISPLAY \"" + FirstPartOfContinuedLiteral), C("\"JK\"."), C("        "))));
+
+    /// <summary>⛔ THE PARSE KNOWS AREA A (kb/Work PB6011). "Each Data Division entry begins with a level indicator or a
+    /// level-number ... The last clause is always terminated by a separator period" (§1985:IV.7.4), and an entry continued
+    /// on a later line goes on in area B (§1985:IV.7.3.3), so an integer that begins its line in area A is the next entry's
+    /// level-number. A literal list (VALUE, a condition-name's VALUE THRU) whose period is forgotten before it used to read
+    /// the level-number and the next entry's name as two more operands: COBOL3735 at the 01 and four cascades. At --std 85 it
+    /// is now the ONE report, at the place the period is missing; from COBOL-2002 on there are no areas (§2023:6.3.1), the
+    /// parse has no such fact, and the source is refused as it was.</summary>
+    [Theory]
+    [InlineData("01  A PIC X VALUE \"A\"", "01  B PIC X.")]
+    [InlineData("01  A PIC 9 VALUE 1.  88 A-OK VALUE 1 THRU 5", "01  B PIC X.")]
+    [InlineData("77  A PIC 9 VALUE 3", "77  B PIC X.")]
+    [InlineData("01  A PIC 9 VALUE 3", "05  B PIC X.")]   // any level-number may begin in area A (§1985:IV.7.4)
+    public void AMissingPeriodBeforeAnAreaALevelNumber_IsReportedOnce_WhereItIsMissing(string entry, string next)
+    {
+        string source = Source(
+            L("IDENTIFICATION DIVISION."),
+            L("PROGRAM-ID. ARNOPER."),
+            L("DATA DIVISION."),
+            L("WORKING-STORAGE SECTION."),
+            L(entry),
+            L(next),
+            L("PROCEDURE DIVISION."),
+            L("MAIN-PARA."),
+            L("    STOP RUN."));
+        var at85 = Check(85, source);
+        Assert.False(at85.Success);
+        string only = Assert.Single(at85.Errors);
+        Assert.Contains($"(6,8): error COBOL0307: cannot parse construct near '{next[..2]}'. A period may be missing", only);
+        Assert.False(Check(2002, source).Success);
+    }
+
+    /// <summary>⛔ THE PROCEDURE DIVISION'S TWIN (kb/Work PB6018). "The paragraph header or paragraph-name starts in area A"
+    /// (§1985:IV.7.3.3), "the section header must start in area A" (§1985:IV.7.3.2), and a sentence is continued "by starting
+    /// subsequent line(s) in area B" (§1985:IV.7.2.2), so a word or integer that begins its line in area A and writes a header
+    /// (the period or SECTION follows it) is the next paragraph's or section's name, never one more operand of the sentence
+    /// before it: a receiver (MOVE), an operand (DISPLAY, of a word or of an all-digit paragraph-name), a procedure-name (GO TO,
+    /// PERFORM, a required one included), or the operand of a statement nested in an IF. At --std 85 each is the ONE report at
+    /// the header, where the period is missing; from COBOL-2002 on there are no areas (§2023:6.3.1), and the parse there is
+    /// unchanged (<c>DISPLAY "X" 100.</c> is a legal sentence at 2002, so only the refused ones are asserted refused).</summary>
+    [Theory]
+    [InlineData("P0.", "    MOVE \"B\" TO A", "P1.", true)]
+    [InlineData("P0.", "    DISPLAY A", "P1.", true)]
+    [InlineData("P0.", "    IF A = \"A\" MOVE \"B\" TO A", "P1.", true)]
+    [InlineData("P0.", "    GO TO P2", "P1.", true)]
+    [InlineData("P0.", "    PERFORM P2", "P1.", true)]
+    [InlineData("P0.", "    PERFORM", "P1.", true)]
+    [InlineData("P0.", "    DISPLAY \"X\"", "100.", false)]
+    [InlineData("P0.", "    GO TO", "100.", true)]
+    [InlineData("S0 SECTION.", "    MOVE \"B\" TO A", "S1 SECTION.", true)]
+    public void AMissingPeriodBeforeAnAreaAProcedureHeader_IsReportedOnce_AtTheHeader(
+        string opening, string statement, string header, bool refusedAt2002)
+    {
+        string source = Source(
+            L("IDENTIFICATION DIVISION."),
+            L("PROGRAM-ID. ARNOPP."),
+            L("DATA DIVISION."),
+            L("WORKING-STORAGE SECTION."),
+            L("01  A PIC X VALUE \"A\"."),
+            L("PROCEDURE DIVISION."),
+            L(opening),
+            L(statement),
+            L(header),
+            L("    DISPLAY A."),
+            L("P2."),
+            L("    STOP RUN."));
+        var at85 = Check(85, source);
+        Assert.False(at85.Success);
+        string only = Assert.Single(at85.Errors);
+        Assert.Contains($"(9,8): error COBOL0307: ", only);
+        Assert.Contains($"'{header.Split(' ', '.')[0]}'. A period may be missing", only);
+        if (refusedAt2002) Assert.False(Check(2002, source).Success);
+        else Assert.True(Check(2002, source).Success, string.Join("\n", Check(2002, source).Errors));
+    }
+
+    /// <summary>The other side of the procedure-division rule (kb/Work PB6018): an operand continued on the next line in AREA
+    /// B is part of the sentence (§1985:IV.7.2.2), a header after a period begins in area A, and both stand at --std 85.</summary>
+    [Fact]
+    public void AnOperandContinuedInAreaB_AndAHeaderAfterThePeriod_Stand_At85()
+    {
+        var r = Check(85, Source(
+            L("IDENTIFICATION DIVISION."),
+            L("PROGRAM-ID. ARCONTB."),
+            L("DATA DIVISION."),
+            L("WORKING-STORAGE SECTION."),
+            L("01  A PIC X VALUE \"A\"."),
+            L("PROCEDURE DIVISION."),
+            L("S0 SECTION."),
+            L("P0."),
+            L("    MOVE \"B\" TO"),
+            L("      A."),
+            L("    GO TO P1."),
+            L("P1."),
+            L("    PERFORM 100."),
+            L("S1 SECTION."),
+            L("100."),
+            L("    STOP RUN.")));
+        Assert.True(r.Success, string.Join("\n", r.Errors));
+    }
+
+    /// <summary>The other side of the same rule: a literal list continued on a later line in AREA B is one entry
+    /// (§1985:IV.7.3.3), and the next entry's level-number after the period begins in area A as it must (kb/Work PB6011).</summary>
+    [Fact]
+    public void ALiteralListContinuedInAreaB_IsOneEntry_At85()
+    {
+        var r = Check(85, Source(
+            L("IDENTIFICATION DIVISION."),
+            L("PROGRAM-ID. ARVLIST."),
+            L("DATA DIVISION."),
+            L("WORKING-STORAGE SECTION."),
+            L("01  A PIC 9 VALUE 1."),
+            L("    88 A-OK VALUE 1 2"),
+            L("        3 THRU 5."),
+            L("01  B PIC X VALUE \"B\"."),
+            L("PROCEDURE DIVISION."),
+            L("MAIN-PARA."),
+            L("    STOP RUN.")));
+        Assert.True(r.Success, string.Join("\n", r.Errors));
+    }
 }
