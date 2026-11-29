@@ -120,11 +120,6 @@ public sealed partial class SymbolTable
                 _hiddenReportNames.Add(name);
     }
 
-    /// <summary>The depth of the report a reference to the report-name <paramref name="name"/> names here (0 for this element's own,
-    /// n for a container's GLOBAL one), or null when no report-name of the spelling is visible or a nearer declaration hides it.</summary>
-    private int? ReportNameDepth(CobolName name) =>
-        !_hiddenReportNames.Contains(name) && _visibleReports.TryGetValue(name, out var report) ? _data.State.Reports.Depth(report) : null;
-
     /// <summary>The depth of the containing program's GLOBAL report <paramref name="name"/> names when a nearer declaration of the spelling
     /// hides its report-name here (<see cref="HideShadowedReports"/>), or null when no such report is hidden: the question
     /// <see cref="Declarations.ReportNameHiddenBy"/> asks before it names the hiding declaration (kb/Work PB5976).</summary>
