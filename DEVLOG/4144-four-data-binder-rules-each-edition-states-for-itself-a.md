@@ -1,4 +1,4 @@
-## Four data-binder rules each edition states for itself: a level-88 table VALUE, a national group's sign, ANY LENGTH with VALUE, and the citations of the name-table refusals
+## Entry 4144 — 2026-11-29 14:02 PST — Four data-binder rules each edition states for itself: a level-88 table VALUE, a national group's sign, ANY LENGTH with VALUE, and the citations of the name-table refusals
 
 Wave 20262150, group B (kb/Work PB5713, PB5711, PB5708, PB5978). Every note was re-probed on a build of 7ea61d2e85 first; all four
 reproduced.
@@ -50,3 +50,4 @@ the occurrence as PB5602's FILE STATUS and keys do. Those two notes go back to t
 
 Gate: `=== BUILD-LOCAL GATE: GREEN — Conformance 29,210/29,210 ran · Unit up to date · RepoDrift 241/241 ran · Characterization up
 to date ... (run 000004-20261123T135259Z) ===`.
+
