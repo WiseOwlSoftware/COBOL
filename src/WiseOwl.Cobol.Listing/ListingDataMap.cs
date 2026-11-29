@@ -88,11 +88,13 @@ public enum ListingDataItemKind
 /// own describes it. A compiler temporary is no declared name and is not in the data map.</param>
 /// <param name="DynamicCapacity">For a table of dynamic capacity (an OCCURS DYNAMIC CAPACITY clause, ISO §2023:13.18.38 Format 4)
 /// the phrases the clause writes, else null; <paramref name="OccursMin"/> and <paramref name="OccursMax"/> are null with it.</param>
+/// <param name="CapacityOf">For the implicit register a CAPACITY IN phrase names (ISO §2023:13.18.38.3 SR30), the <see cref="Id"/> of
+/// the table whose capacity it holds, else null; the table links to its register by <see cref="ListingDynamicCapacity.CapacityRegister"/>.</param>
 public sealed record ListingDataItem(int Id, ListingDataItemKind Kind, string Name, int? Program, int? Line, int? Column, int? Level,
     int? Owner, string? Section, string? Usage, string? Picture, string? Category, int? OccursMin, int? OccursMax, int? DependingOn,
     IReadOnlyList<int> Indexes, int? Redefines, int? RenamesFrom, int? RenamesThru, bool Global, bool External, bool Based,
     int? Offset, int? Length, int? Bytes, string? NativeField, string? NativeType, IReadOnlyList<string> Values, bool TypeDeclaration,
-    bool Implicit, ListingDynamicCapacity? DynamicCapacity);
+    bool Implicit, ListingDynamicCapacity? DynamicCapacity, int? CapacityOf = null);
 
 /// <summary>The phrases of an OCCURS DYNAMIC CAPACITY clause (ISO §2023:13.18.38 Format 4), each as the entry writes it.</summary>
 /// <param name="From">integer-4, the minimum capacity of the table (ISO §2023:13.18.38.4 GR16: "If integer-4 is absent, a value of
@@ -100,7 +102,9 @@ public sealed record ListingDataItem(int Id, ListingDataItemKind Kind, string Na
 /// <param name="To">integer-5, the expected capacity of the table (ISO §2023:13.18.38.4 GR17), or null when the TO phrase is not
 /// written.</param>
 /// <param name="Initialized">The INITIALIZED phrase is written.</param>
-public sealed record ListingDynamicCapacity(int? From, int? To, bool Initialized);
+/// <param name="CapacityRegister">The <see cref="ListingDataItem.Id"/> of the register the CAPACITY IN phrase names (data-name-3, ISO
+/// §2023:13.18.38.3 SR30), or null when the phrase is not written.</param>
+public sealed record ListingDynamicCapacity(int? From, int? To, bool Initialized, int? CapacityRegister);
 
 /// <summary>One file-name of the file map (DESIGN-listing.md section 6.6).</summary>
 /// <param name="Id">1-based, in the order written.</param>

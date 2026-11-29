@@ -1184,11 +1184,26 @@
                   "initialized": {
                     "description": "The INITIALIZED phrase is written.",
                     "type": "boolean"
+                  },
+                  "capacityRegister": {
+                    "description": "The Id of the register the CAPACITY IN phrase names (data-name-3, ISO §2023:13.18.38.3 SR30), or null when the phrase is not written.",
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
                   "initialized"
                 ]
+              },
+              "capacityOf": {
+                "description": "For the implicit register a CAPACITY IN phrase names (ISO §2023:13.18.38.3 SR30), the Id of the table whose capacity it holds, else null; the table links to its register by CapacityRegister.",
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "default": null
               }
             },
             "required": [
@@ -1540,6 +1555,14 @@
               "verb": {
                 "description": "The verb of the statement, upper case.",
                 "type": "string"
+              },
+              "fromUnit": {
+                "description": "For a CALL edge whose source unit is no symbol of the cross-reference (a method, a function), the name of that unit as its Name gives it, with From null; else null.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "default": null
               }
             },
             "required": [

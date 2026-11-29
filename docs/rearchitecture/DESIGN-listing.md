@@ -849,11 +849,11 @@ or any binder type. Each attribute is written into the entry by the binder at th
 | level, name, definition position | the data division binder when it declares the item (`DataBinder.BindEntry`, from `DataItem.Level`, `CobolName`, `DeclaredAt`) |
 | section | the same (`DataItem.Section`, `EntrySection`) |
 | usage, picture, category | the same, once the picture is settled (`PicInfo`, `DataItem.PictureText`) |
-| OCCURS / DEPENDING ON / INDEXED BY | the same (`DataItem.Occurs`, `OccursSpec`, `Indexes`); the DEPENDING ON object and each index are entries of their own, linked by entry id. A table of dynamic capacity (Format 4) carries no minimum or maximum: `DataAttributes.DynamicCapacity` (`FROM`, `TO`, `INITIALIZED` as written, from `OccursSpec.InitialCap`, `ExpectedMax`, `Initialized`) is the fact, and the row prints `OCCURS DYNAMIC [FROM n] [TO m] [INITIALIZED]` (§2023:13.18.38.4 GR16, GR17) |
+| OCCURS / DEPENDING ON / INDEXED BY | the same (`DataItem.Occurs`, `OccursSpec`, `Indexes`); the DEPENDING ON object and each index are entries of their own, linked by entry id. A table of dynamic capacity (Format 4) carries no minimum or maximum: `DataAttributes.DynamicCapacity` (`FROM`, `TO`, `INITIALIZED` as written, from `OccursSpec.InitialCap`, `ExpectedMax`, `Initialized`) is the fact, and the row prints `OCCURS DYNAMIC [CAPACITY IN #id] [FROM n] [TO m] [INITIALIZED]` (§2023:13.18.38.4 GR16, GR17); the table links to the implicit register its CAPACITY IN phrase names (`DynamicCapacity.CapacityRegister`, §2023:13.18.38.3 SR30) and the register back (`CapacityOf`, printed `CAPACITY OF #id`), as a DEPENDING ON object is linked by entry id (PB6354) |
 | REDEFINES / RENAMES | the redefinition and renames passes (`DataItem.RedefinesTarget`, `Renames`), as entry ids |
 | GLOBAL / EXTERNAL / BASED | the declaring binder (`HasGlobalClause`, `HasExternalClause`, `IsBased`) |
 | offset in its record (first occurrence), length in character positions and bytes | the layout step that computes them (`RecordLayout.OffsetInRootWithEveryIndexOne`, `ItemLength.Positions`, `RecordLayout.OccupiedBytes`), once the sizes are final |
-| the native field and its .NET type | the storage-form decision (`StorageForm`, taken in Bind): the field's name (`DataItem.ClrName`, `StructName` for a group's record struct) and the .NET type the decision requires (`NativeInt` -> `long` or `Int128` of n digits, `CharImage` -> a character image of width n, `NativeFloat`, `DynamicTable`, `ObjectRef`, `PointerRef`, `TierBWindow` -> a window of a redefinition class), spelled by ONE function on `StorageForm` that both backends implement against. It is the binder's decision behind the backend-neutral seam, so it names no emitted source and is the same for the Roslyn and the CIL backend |
+| the native field and its .NET type | the storage-form decision (`StorageForm`, taken in Bind): the field's name (`DataItem.ClrName`, `StructName` for a group's record struct) and the .NET type the decision requires (`NativeInt` -> `long` or `Int128` of n digits, `CharImage` -> a character image of width n, `NativeFloat`, `DynamicTable`, `ObjectRef`, `PointerRef`, `TierBWindow` -> a window of a redefinition class), spelled by ONE function on `StorageForm` that both backends implement against. The map names a table of dynamic capacity's field as `dynamic table of <element type>` (`DataItem.ListedFieldType`), never the runtime class that holds it (PB6354). It is the binder's decision behind the backend-neutral seam, so it names no emitted source and is the same for the Roslyn and the CIL backend |
 
 Files get a file map, a view of the file entries: the file-name, organization, access, record keys, the record area and
 the connector's native field. (Step 6 review round 1, as built:) the record keys are the RECORD KEY's and each ALTERNATE
@@ -2674,6 +2674,10 @@ line its symbol is defined on, or to the symbol's cross-reference row when the p
 the cross-reference section (`id="Y<n>"`, `HtmlListingRenderer.SymbolId`) lists each symbol's references as links to their lines,
 and the PERFORM and CALL graphs link both ends; a statement line's margin links each defining line. The words are the text
 listing's (`CrossReferenceText`).
+
+(PB6148:) the CALL graph's FROM column is the source unit the line stands in: the program's symbol (`ListingEdge.From`), else, for a
+unit that is no symbol of the cross-reference (a method, a function), the unit's own name (`ListingEdge.FromUnit`, the `ListingProgram.Name`
+the line's program id selects), so a method's CALL or CANCEL never prints `-`.
 
 ### 7.3 JSON (`JsonListingWriter`) and its schema
 
