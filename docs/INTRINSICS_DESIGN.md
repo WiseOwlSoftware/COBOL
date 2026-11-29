@@ -831,7 +831,7 @@ RANGE and MIDRANGE do (PB4923): `MAX (F M2)` returns F's binary64 content when F
 `VARIANCE (FUNCTION MAX (F M2) M)` is then the binary64 body `VARIANCE (F M)` takes (DOC-A.1-92b). Their binary64 value is always an
 approximation (these four are the §2023:15.4.1 floating-math family, `IntrinsicCarrierRules.Binary64ResultIsApproximation`) and lands
 by its shortest round-trip decimal; with only fixed-point arguments the body is the exact one below. The four are members of
-`FunctionValueLane.NativeSdidiBodiesWithWholeResult`. Pinned by `conformance-suite/cases/15.98.4-Returned-value-rules/pb4979_functions_over_a_nested_selection_of_a_float_are_binary64`.
+`IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult`. Pinned by `conformance-suite/cases/15.98.4-Returned-value-rules/pb4979_functions_over_a_nested_selection_of_a_float_are_binary64`.
 
 **Under native arithmetic the value is the exact expression's, divided once (PB4111).** A 34-digit evaluation was the
 second way to lose the value: `VarianceDec`'s mean is a 34-digit quotient, and a mean off by δ adds exactly δ² to the
