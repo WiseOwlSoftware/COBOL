@@ -42,7 +42,7 @@ internal static class EnvironmentSetting
     private static bool IsAny(string value, params ReadOnlySpan<string> words)
     {
         foreach (string w in words)
-            if (value.Equals(w, StringComparison.OrdinalIgnoreCase)) return true;
+            if (value.Equals(w, StringComparison.OrdinalIgnoreCase)) return true;   // not a COBOL word: an environment variable value
         return false;
     }
 }

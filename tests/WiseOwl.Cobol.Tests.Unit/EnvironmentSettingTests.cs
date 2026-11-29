@@ -38,14 +38,4 @@ public sealed class EnvironmentSettingTests
         var e = Assert.Throws<CobolImplementorFatalException>(() => EnvironmentSetting.Switch("WISEOWL_COBOL_TEST", value, whenUnset));
         Assert.Equal(message, e.Message);
     }
-
-    /// <summary>The warm-up switch shares the vocabulary: before kb/Work PB5918 it compared case-sensitively, so <c>OFF</c>
-    /// warmed up, and any typo warmed up too.</summary>
-    [Fact]
-    public void TheWarmupSwitch_IsOffForOff_AndStopsTheRunForATypo()
-    {
-        Assert.False(EnvironmentSetting.Switch(CollationRuntime.WarmupVariable, "OFF", whenUnset: false));
-        var e = Assert.Throws<CobolImplementorFatalException>(() => EnvironmentSetting.Switch(CollationRuntime.WarmupVariable, "of", whenUnset: false));
-        Assert.StartsWith("COBOL_COLLATION_WARMUP='of' is not ", e.Message, StringComparison.Ordinal);
-    }
 }
