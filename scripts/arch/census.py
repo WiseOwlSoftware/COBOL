@@ -9,6 +9,9 @@ site instead of a remembered one.
 What it measures (the facts come from a Roslyn semantic model, never from grep):
   * per type, every partial included: lines, members, fields, nested types, fan-in, fan-out, and whether each
     partial's folder agrees with its namespace;
+  * per type, the layout of DESIGN-architecture-review §8.2 rules 2-3 (rule 6; kb/Work PB2351): the files it is
+    declared in, the public top-level types each of them declares, and whether one is named for it (`file_layouts`,
+    the one statement of the family rule);
   * per project, the dependency graph (declared project references), and the namespace-to-namespace graph measured
     from the code's actual uses;
   * type-2 clone families (the roslyn-analysis skill's detector, run inside the host over the same documents);
@@ -29,8 +32,8 @@ How:
      or source generator is a FAILED run, never a smaller census;
   5. the dead-artifact queries, then the record `docs/rearchitecture/evidence/arch-census/<sha>.json` (numbers and
      names, no source text) and its findings `<sha>.findings.json` (one entry per god-class candidate, clone family,
-     unreachable member family, dead artifact and folder/namespace disagreement, each with its site, the rule it
-     breaks, a scenario, the proposed target and the wave kind). ⛔ The findings are filed as kb/Work notes by a
+     unreachable member family, dead artifact, folder/namespace disagreement, multi-type file and misnamed file,
+     each with its site, the rule it breaks, a scenario, the proposed target and the wave kind). ⛔ The findings are filed as kb/Work notes by a
      clerk with orchestrator-allocated ids; this script never writes the register (CLAUDE.md rule 8).
 
 Usage:
@@ -264,7 +267,7 @@ def responsibilities(type_name: str, partial_files: list[str], method_names: lis
       * subjects — the PascalCase word after each method's leading verb (BindReportGroup → Report), kept when at
         least RESPONSIBILITY_MIN_METHODS methods share it, most frequent first (at most 8);
       * depends  — the namespaces it uses most (at most 4)."""
-    simple = type_name.split("+")[-1].split(".")[-1].split("`")[0]
+    simple = simple_name(type_name)
     concerns = sorted({Path(f).name[len(simple) + 1:-len(".cs")] for f in partial_files
                        if Path(f).name.startswith(simple + ".") and Path(f).name.endswith(".cs")
                        and len(Path(f).name) > len(simple) + 4})
@@ -277,6 +280,77 @@ def responsibilities(type_name: str, partial_files: list[str], method_names: lis
              if n >= RESPONSIBILITY_MIN_METHODS][:8]
     depends = [ns for ns, _ in sorted(fan_out.items(), key=lambda kv: (-kv[1], kv[0]))[:4]]
     return {"concerns": [c for c in concerns if c], "subjects": named, "depends": depends}
+
+
+def simple_name(type_id: str) -> str:
+    """A metadata name's own type name: `Ns.Outer+Inner`1` → `Inner` (no namespace, no container, no arity)."""
+    return type_id.split("+")[-1].split(".")[-1].split("`")[0]
+
+
+# ── the layout rules (DESIGN-architecture-review §8.2 rules 2-3, computed per rule 6) ─────────────────────────────
+
+@dataclass
+class FileLayout:
+    """One authored file as §8.2 rules 2-3 read it. `types` are the top-level types with a declaration in it (a
+    nested type lives in its container's file and is judged with it), `public` those declared public, `own` those it
+    is named for, `family` the root(s) its other public types may derive from, `strays` the public types outside it."""
+    file: str
+    types: list[str]
+    public: list[str]
+    own: list[str]
+    family: list[str]
+    strays: list[str]
+
+    @property
+    def multi_type(self) -> bool:
+        """Rule 2: more than one public type, one of them outside the file's closed family."""
+        return len(self.public) > 1 and bool(self.strays)
+
+    @property
+    def misnamed(self) -> bool:
+        """Rule 3: named for no type it declares, and not a family file of one closed root's leaves."""
+        return not self.own and not self.family
+
+
+def authored_files(t: dict) -> list[str]:
+    """The files a type's authored declarations live in (none for a generated type)."""
+    return [] if t["generated"] else sorted({p["file"] for p in t["partials"] if not p["generated"]})
+
+
+def names_file(t: dict, file: str) -> bool:
+    """Whether `file` is named for `t`: its stem is the type's name, or, for a partial declared in several files, the
+    type's name and the concern the partial holds (`DataBinder.Reports.cs`, §8.2 rule 4)."""
+    stem, name = Path(file).stem, simple_name(t["id"])
+    return stem == name or (len(authored_files(t)) > 1 and stem.startswith(name + "."))
+
+
+def file_layouts(raw: dict) -> dict[str, FileLayout]:
+    """Every authored file of the census, by path, read by §8.2 rules 2-3. The family rule, stated once: a public type
+    beside the file's own type belongs to its family when it names that type as a direct base (the closed node family
+    of rule 2, `SharedHarnessLayoutDriftTests`' rule for tests/_shared/); a file named for none of its types is a
+    family file of a closed root declared elsewhere when more of its public types derive directly from that one
+    `closed` root (§8.5) than from any other, and at least two do (the verb-family files of BoundStatement's leaves,
+    BoundCall.cs and BoundSort.cs): its name is the family's concern, and a public type beside the leaves is a stray."""
+    by_id = {t["id"]: t for t in raw["types"]}
+    tops: dict[str, list[dict]] = defaultdict(list)
+    for t in raw["types"]:
+        if "+" not in t["id"]:
+            for f in authored_files(t):
+                tops[f].append(t)
+    out = {}
+    for f, types in sorted(tops.items()):
+        types = sorted(types, key=lambda t: t["id"])
+        public = [t for t in types if t["accessibility"] == "public"]
+        own = [t["id"] for t in types if names_file(t, f)]
+        family = own
+        if not own:
+            roots = Counter(b for t in public for b in set(t["bases"]) if by_id.get(b, {}).get("closed"))
+            most = max(roots.values(), default=0)
+            leading = [b for b, n in roots.items() if n == most]
+            family = leading if most > 1 and len(leading) == 1 else []
+        strays = [t["id"] for t in public if t["id"] not in family and not set(t["bases"]) & set(family)]
+        out[f] = FileLayout(f, [t["id"] for t in types], [t["id"] for t in public], own, family, strays)
+    return out
 
 
 # ── dead artifacts ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -471,14 +545,18 @@ REACH_RULES_EXTRA = {
 }
 
 TYPE_COLUMNS = ["id", "project", "kind", "lines", "members", "fields", "nested", "fanIn", "fanInTests", "fanOut",
-                "partials", "folderMismatches", "generated", "reach"]
+                "partials", "folderMismatches", "generated", "reach", "files", "publicTypesInFile", "fileNameMatches"]
 
 
-def type_row(t: dict) -> list:
+def type_row(t: dict, layouts: dict[str, FileLayout]) -> list:
     mismatches = sorted({p["file"] for p in t["partials"]
                          if p["folderNamespace"] is not None and p["folderNamespace"] != t["namespace"]})
+    files = authored_files(t)
+    top = "+" not in t["id"] and bool(files)
     return [t["id"], t["project"], t["kind"], t["lines"], t["members"], t["fields"], t["nestedTypes"], t["fanIn"],
-            t["fanInTests"], t["fanOut"], len(t["partials"]), mismatches, t["generated"], t["reach"]]
+            t["fanInTests"], t["fanOut"], len(t["partials"]), mismatches, t["generated"], t["reach"],
+            files, [len(layouts[f].public) for f in files] if top else None,
+            any(names_file(t, f) for f in files) if top else None]
 
 
 def god_classes(raw: dict) -> list[dict]:
@@ -492,7 +570,7 @@ def god_classes(raw: dict) -> list[dict]:
     return sorted(out, key=lambda t: (-t["lines"], t["id"]))
 
 
-def findings(raw: dict, gods: list[dict], dead: list[dict]) -> list[dict]:
+def findings(raw: dict, gods: list[dict], dead: list[dict], layouts: dict[str, FileLayout]) -> list[dict]:
     out: list[dict] = []
 
     for t in gods:
@@ -588,13 +666,43 @@ def findings(raw: dict, gods: list[dict], dead: list[dict]) -> list[dict]:
             "scenario": "a reader looking for a type by its namespace looks in the wrong folder",
             "target": "move the files or rename the namespace so the two agree",
         })
+    out.extend(layout_findings(layouts))
     for i, f in enumerate(out, 1):
         f["id"] = f"R0-{i:04d}"
     return out
 
 
+def layout_findings(layouts: dict[str, FileLayout]) -> list[dict]:
+    """One finding per file and rule (§8.2 rules 2-3), the kinds `file_census_notes.py` files and a design record's
+    `claims` name (`multi-type-file`, `misnamed-file`): every rule-2 file, then every rule-3 file, each by path."""
+    out = []
+    for lay in (x for x in layouts.values() if x.multi_type):
+        out.append({
+            "kind": "multi-type-file", "wave": "move-rename", "site": {"files": [lay.file], "types": lay.public},
+            "measure": {"publicTypes": len(lay.public), "topLevelTypes": len(lay.types), "outsideFamily": lay.strays},
+            "rule": "one public type per file; a closed node family is one file named for its root "
+                    "(DESIGN-architecture-review §8.2 rule 2)",
+            "scenario": (f"{len(lay.public)} public types in one file, {len(lay.strays)} of them outside its family: a "
+                         "reader looking for a type by its name opens the wrong file, and a change to one re-reviews "
+                         "the others"),
+            "target": ("move each type outside the family to its own file named for it, in the same folder and "
+                       "namespace (no caller changes); a small enum or record that exists only as a member of the type "
+                       "beside it may stay, which the wave states"),
+        })
+    for lay in (x for x in layouts.values() if x.misnamed):
+        out.append({
+            "kind": "misnamed-file", "wave": "move-rename", "site": {"files": [lay.file], "types": lay.types},
+            "measure": {"declares": lay.types},
+            "rule": "file name equals its type, for a family file its root (DESIGN-architecture-review §8.2 rule 3)",
+            "scenario": f"{Path(lay.file).name} is named for none of the {len(lay.types)} type(s) it declares: a "
+                        "reader who follows the name finds no such type",
+            "target": "rename the file for the type it holds (when it holds several, split it by rule 2 first)",
+        })
+    return out
+
+
 def build_record(sha: str, date: str, scope: dict, raw: dict, population: list[dict], gods: list[dict],
-                 dead: list[dict], counts: dict) -> dict:
+                 dead: list[dict], counts: dict, layouts: dict[str, FileLayout]) -> dict:
     return {
         "_frozen": FROZEN_BANNER,
         "schema": SCHEMA,
@@ -614,6 +722,14 @@ def build_record(sha: str, date: str, scope: dict, raw: dict, population: list[d
             "fan": "fanOut: distinct other census types the type's own code uses; fanIn: distinct product types using "
                    "it; fanInTests: distinct test types using it; a type and its nested types are one unit",
             "folderNamespace": "a partial agrees when its namespace is the project's root namespace plus its folders",
+            "files": "the files a type's authored declarations live in (DESIGN-architecture-review §8.2 rule 6)",
+            "publicTypesInFile": "for a top-level authored type, per file of `files`, the public top-level types that "
+                                 "file declares (§8.2 rule 2: one, or a closed family: every other public type names "
+                                 "the file's own type, or the closed root its leaves share, as a direct base); null "
+                                 "for a nested or generated type",
+            "fileNameMatches": "for a top-level authored type, whether a file of `files` is named for it (the stem is "
+                               "its name, or its name and a partial's concern, §8.2 rules 3-4); null for a nested or "
+                               "generated type",
             "godClass": f"an authored type of at least {GOD_CLASS_LINES} lines; data-ize when fields are at least "
                         f"{DATA_TABLE_SHARE:.0%} of its members",
             "clones": "type-2: identical token-kind streams once identifiers and literals are canonicalized, over "
@@ -636,7 +752,7 @@ def build_record(sha: str, date: str, scope: dict, raw: dict, population: list[d
                                         "projectReferences", "documents", "generatedDocuments")}
                      for p in raw["projects"]],
         "typeColumns": TYPE_COLUMNS,
-        "types": [type_row(t) for t in raw["types"]],
+        "types": [type_row(t, layouts) for t in raw["types"]],
         "namespaceEdges": [[e["from"], e["to"], e["pairs"]] for e in raw["namespaceEdges"]],
         "clones": {"minTokens": raw["cloneMinTokens"], "mode": "type-2", "families": len(raw["clones"]),
                    "duplicatedLines": duplicated_lines(raw["clones"])},
@@ -758,16 +874,19 @@ def measure(commit: str, work: Path, out_dir: Path) -> Path:
                   "remove it with `git worktree remove --force`", flush=True)
 
     gods = god_classes(raw)
-    found = findings(raw, gods, dead)
+    layouts = file_layouts(raw)
+    found = findings(raw, gods, dead, layouts)
     members = Counter(m["reach"] for m in raw["members"])
     counts = {
         "types": len(raw["types"]), "authoredTypes": sum(1 for t in raw["types"] if not t["generated"]),
         "godClassCandidates": len(gods), "cloneFamilies": len(raw["clones"]),
         "unreachableMembers": members["unreferenced"], "testOnlyMembers": members["test-only"],
         "unreachableTypes": sum(1 for t in raw["types"] if t["reach"] == "unreferenced"),
-        "deadArtifacts": len(dead), "findings": len(found),
+        "deadArtifacts": len(dead), "authoredFiles": len(layouts),
+        "multiTypeFiles": sum(1 for x in layouts.values() if x.multi_type),
+        "misnamedFiles": sum(1 for x in layouts.values() if x.misnamed), "findings": len(found),
     }
-    record = build_record(sha, date, scope, raw, population, gods, dead, counts)
+    record = build_record(sha, date, scope, raw, population, gods, dead, counts, layouts)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{sha}.json"
     path.write_text(json.dumps(record, indent=None, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
@@ -865,6 +984,58 @@ def self_test() -> int:
                          {"WiseOwl.Cobol.A": 3, "WiseOwl.Cobol.B": 9})
     arm("responsibilities name the partial concerns, the shared method subjects and the main dependencies",
         r == {"concerns": ["Reports"], "subjects": ["Report (3)"], "depends": ["WiseOwl.Cobol.B", "WiseOwl.Cobol.A"]}, str(r))
+
+    # THE LAYOUT RULES (DESIGN-architecture-review §8.2 rules 2-3, computed per rule 6; kb/Work PB2351).
+    def ty(tid: str, *files: str, access: str = "public", bases: tuple[str, ...] = (), closed: bool = False,
+           generated: bool = False) -> dict:
+        return {"id": tid, "accessibility": access, "bases": list(bases), "closed": closed, "generated": generated,
+                "partials": [{"file": f, "generated": generated} for f in files]}
+    planted_types = [
+        ty("N.Foo", "src/A/Foo.cs"), ty("N.Bar", "src/A/Foo.cs"), ty("N.Foo+Inner", "src/A/Foo.cs"),
+        ty("N.Node", "src/A/Node.cs", closed=True), ty("N.Leaf1", "src/A/Node.cs", bases=("N.Node",)),
+        ty("N.Leaf2", "src/A/Node.cs", bases=("N.Node", "System.IDisposable")),
+        ty("N.Root", "src/A/Root.cs", closed=True),
+        ty("N.LeafA", "src/A/Verbs.cs", bases=("N.Root",)), ty("N.LeafB", "src/A/Verbs.cs", bases=("N.Root",)),
+        ty("N.LeafC", "src/A/Mixed.cs", bases=("N.Root",)), ty("N.Other", "src/A/Mixed.cs"),
+        ty("N.LeafD", "src/A/Exit.cs", bases=("N.Root",)),
+        ty("N.LeafE", "src/A/Call.cs", bases=("N.Root",)), ty("N.LeafF", "src/A/Call.cs", bases=("N.Root",)),
+        ty("N.Arg", "src/A/Call.cs"),
+        ty("N.Open", "src/A/Open.cs"), ty("N.Sub1", "src/A/Shapes.cs", bases=("N.Open",)),
+        ty("N.Sub2", "src/A/Shapes.cs", bases=("N.Open",)),
+        ty("N.Thing", "src/A/Things.cs", access="internal"), ty("N.Helper", "src/A/Foo.cs", access="internal"),
+        ty("N.DataBinder", "src/A/DataBinder.cs", "src/A/DataBinder.Reports.cs"),
+        ty("N.Gen`1", "src/A/Gen.cs"), ty("N.Gen", "src/A/Gen.cs"),
+        ty("N.Lone", "src/A/Lone.Part.cs"), ty("N.Made", "obj/Made.g.cs", generated=True),
+    ]
+    lay = file_layouts({"types": planted_types})
+    multi = sorted(f for f, x in lay.items() if x.multi_type)
+    misnamed = sorted(f for f, x in lay.items() if x.misnamed)
+    arm("rule 2: a second public type outside the file's family is a multi-type file; a private-or-internal one and a "
+        "nested one are not counted", multi == ["src/A/Call.cs", "src/A/Foo.cs", "src/A/Mixed.cs", "src/A/Shapes.cs"]
+        and lay["src/A/Foo.cs"].strays == ["N.Bar"] and lay["src/A/Call.cs"].strays == ["N.Arg"] and lay["src/A/Foo.cs"].public == ["N.Bar", "N.Foo"], str(multi))
+    arm("rule 2: a closed root's leaves in the root's own file, or in a family file of a root declared elsewhere, are "
+        "its family", not lay["src/A/Node.cs"].multi_type and not lay["src/A/Verbs.cs"].multi_type
+        and lay["src/A/Verbs.cs"].family == ["N.Root"] and lay["src/A/Call.cs"].family == ["N.Root"],
+        str(lay["src/A/Verbs.cs"]))
+    arm("rule 3: a file named for none of its types is misnamed, a lone leaf and an open base's leaves included; a "
+        "partial's concern file, a generic and a family file of a closed root (a stray beside its leaves too) are not",
+        misnamed == ["src/A/Exit.cs", "src/A/Lone.Part.cs", "src/A/Mixed.cs", "src/A/Shapes.cs", "src/A/Things.cs"]
+        and "obj/Made.g.cs" not in lay, str(misnamed))
+    found = layout_findings(lay)
+    arm("each rule-2 and rule-3 file is one finding of the kind a design record's claims name, its file in the site",
+        [(f["kind"], f["site"]["files"]) for f in found] == [("multi-type-file", [x]) for x in multi]
+        + [("misnamed-file", [x]) for x in misnamed], str([(f["kind"], f["site"]["files"]) for f in found]))
+    full = {t["id"]: {**t, "project": "P", "kind": "class", "namespace": "N", "lines": 1, "members": 0, "fields": 0,
+                      "nestedTypes": 0, "fanIn": 0, "fanInTests": 0, "fanOut": 0, "reach": None,
+                      "partials": [{**p, "folderNamespace": "N"} for p in t["partials"]]} for t in planted_types}
+    rows = {tid: dict(zip(TYPE_COLUMNS, type_row(t, lay))) for tid, t in full.items()}
+    arm("the type table carries files, publicTypesInFile and fileNameMatches; null for a nested or generated type",
+        len(TYPE_COLUMNS) == len(rows["N.Foo"]) and rows["N.Bar"]["files"] == ["src/A/Foo.cs"]
+        and rows["N.Bar"]["publicTypesInFile"] == [2] and rows["N.Bar"]["fileNameMatches"] is False
+        and rows["N.DataBinder"]["publicTypesInFile"] == [1, 1] and rows["N.DataBinder"]["fileNameMatches"] is True
+        and rows["N.Foo+Inner"]["publicTypesInFile"] is None and rows["N.Foo+Inner"]["fileNameMatches"] is None
+        and rows["N.Made"]["files"] == [] and rows["N.Made"]["fileNameMatches"] is None,
+        str({k: rows[k] for k in ("N.Bar", "N.DataBinder", "N.Foo+Inner", "N.Made")}))
 
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)

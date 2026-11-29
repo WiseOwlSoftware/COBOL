@@ -964,24 +964,38 @@ The rules (each a drift assertion, listed with the measure that shows today's di
    `WiseOwl.Cobol.Frontend.Generated`) and `Pipeline/` (2, in `WiseOwl.Cobol.Frontend`) and the runtime's `Collation/CLDR/`
    (4, `Cldr`), `IO/Sharing/` (3) and `Control/Signals/` (2, in `Runtime.Exceptions`) and `IO/` (1). The 19 notes are the first
    Move/rename waves. A folder whose name is not a namespace segment (`CLDR` versus `Cldr`) renames to the segment.
-2. **One public type per file.** Measured (*text scan, provisional*): 178 of 553 authored files declare more than one
-   top-level type and 129 declare more than one public one. The exception, stated once: **a closed node family is one
-   file named for its root** — a `[BoundNode]` root (`closed`, §8.5) and its sealed leaves (`BoundCall.cs` holds
-   `BoundCallProgram`, `BoundCancel`, `BoundGoback`…), and a small enum or record that exists only as a member of the
-   type beside it (`PassPhase` with `IBindPass`); the family is the unit a §8.5 `closed` root declares.
-3. **File name equals its type** (for a family file, its root). Measured: 22 files are named for no type they declare
-   (`CallAbi.cs` holds `CobolPassMode`, `CobolArg`, `BoundaryItem`…; `EmitCore.cs` holds `EmitContext`, `NumX`,
-   `NumXCarrier`; `ReportWriter.cs` holds `CobolReport`; `ExceptionState.cs` holds `ExceptionEngine`).
+2. **One public type per file.** Measured by the census (rule 6, record `ea506a02d2de`): 186 of 1,075 authored files
+   declare a second public top-level type outside their family (the census's `multi-type-file` finding; the text scan
+   it replaced had counted 178 of 553 with more than one top-level type). The exception, stated once: **a closed node
+   family is one file** — a `[BoundNode]` root (`closed`, §8.5) and the leaves that name it as a direct base, in the
+   root's own file, or in a family file of the leaves of a root declared elsewhere (`BoundCall.cs` holds
+   `BoundCallProgram`, `BoundCancel`, `BoundGoback`…, leaves of `BoundStatement`), whose root the census takes as the
+   one `closed` direct base most of the file's public types share, at least two (`census.py` `file_layouts`, the one
+   statement of the rule); and a small enum or record that exists only as a member of the type beside it (`PassPhase`
+   with `IBindPass`), which no compiler fact tells apart, so the census reports it and the Move wave states it (the
+   finding's target says so). `BoundCall.cs`'s `BoundCallArg` is that case.
+3. **File name equals its type** (for a family file, its root; for a family file of a root declared elsewhere, the
+   concern its leaves share, `BoundCall.cs`; for a partial, its type and the concern, rule 4). Measured by the census
+   (record `ea506a02d2de`): 32 files are named for no type they declare (`CallAbi.cs` holds `CobolPassMode`,
+   `CobolArg`, `BoundaryItem`…; `EmitCore.cs` holds `EmitContext`, `NumX`, `NumXCarrier`; `ReportWriter.cs` holds
+   `CobolReport`; the text scan had counted 22).
 4. **A partial type splits only along a named concern, and the partial is named for it.** Measured: 11 of the 52
    candidates are partial, with 45 named concerns between them (`DataBinder.Reports.cs`, `CobolIntrinsics.Dec.cs`);
    `DESIGN-module-topology.md` §2.15 goes further ("partial files are allowed only for source-generated halves") and
    that is the end state for a hand-maintained type: a concern that deserves a partial deserves a type (§8.3), so a
    partial is a transitional seam, allowed while the concern it names is on its way out.
 5. **Names say the responsibility** (§5.3): no `Helper`, `Utils`, `Manager`, `Core` or `State` without the noun that
-   says what; `EmitCore.cs` and `ExceptionState.cs` are the measured offenders among the 22 of rule 3.
-6. **The census computes rules 1–3** — three new per-type columns (`files`, `publicTypesInFile`, `fileNameMatches`)
-   so these counts stop being text scans, and `file_census_notes.py` files their findings like the others (rules 2 and
-   3 have no notes until it does); the drift assertions read the newest record, as `ArchCensusDriftTests` does.
+   says what; `EmitCore.cs` is the measured offender among the 32 of rule 3 (`ExceptionState.cs` now declares a type of
+   that name, beside `ExceptionEngine`: a rule-2 finding).
+6. **The census computes rules 1–3** (kb/Work PB2351): rule 1 by each partial's `folderNamespace`, rules 2 and 3 by
+   three per-type columns of the record's type table (`files`, the files a type's authored declarations live in;
+   `publicTypesInFile`, per file, the public top-level types it declares; `fileNameMatches`, whether one is named for
+   the type), from the host's facts (each type's declared accessibility, direct bases and `closed` modifier). Each file
+   that breaks rule 2 or 3 is one `multi-type-file` or `misnamed-file` finding, the kinds a designed record's `claims`
+   name (`BoundTree.cs`'s family split, PB2393/PB2394), and `file_census_notes.py` files them one note per kind and
+   folder, ONLY with `--targets` (without the claims a claimed file would be filed twice). The drift assertion
+   (`ArchCensusDriftTests.TheNewestRecord_ComputesTheLayoutRules`) reads the newest record: the columns are there, and
+   its summary's `multiTypeFiles` and `misnamedFiles` equal its findings of each kind.
 7. **A schema-owned vocabulary has no hand-kept copy in `scripts/`.** The inventory schema
    (`tests/version-matrix/inventory-schema.json`) owns the verdicts and their `resolves` flags, the test-ref forms, the
    list separators and the retired-witness mark; a script reads them through `inventory_schema.load_schema()`
@@ -2304,7 +2318,7 @@ deletions and rewriter-driven moves (the Move notes say so in their Model line) 
 | Not yet notes | What files them |
 |---|---|
 | the 67 test-only findings, less R0-0081, R0-0082 and R0-0198 (rule (c): deleted whole with PB2189/PB2190) | R2's Opus reviewer, by the rule above |
-| §8.2 rules 2–3 (178 multi-type files, 22 misnamed; `BoundTree.cs` already claimed by PB2393) | the census's columns (PB2351), then `file_census_notes.py` |
+| §8.2 rules 2–3 (186 multi-type files, 32 misnamed at census `ea506a02d2de`; `BoundTree.cs` already claimed by PB2393) | `file_census_notes.py --targets` (the census computes them, PB2351), once the targets record names today's paths |
 | the tests' re-home | R2's tests, scripts and CI reviewer, then `file_census_notes.py`; a wave under the partition (PB1754 amended) |
 
 **The calendar is the gates, not the chains.** With every gate clear the planner needs six waves for the whole
