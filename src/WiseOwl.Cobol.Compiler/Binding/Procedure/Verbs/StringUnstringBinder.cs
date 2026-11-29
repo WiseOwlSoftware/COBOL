@@ -102,12 +102,9 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // source, the wrong-stage family; the statement compiled clean and died when control reached it).
         if (into is RefModPlace)
             return Reject($"STRING INTO '{intoText}': identifier-3 shall not be reference-modified ({EditionInfo.Designated(Sr(false, 4))})");
-        if (into.Item.Pic is { Category: PicCategory.NumericEdited }
-            or { Category: PicCategory.Alphanumeric or PicCategory.National, EditMask: not null })
-            // The National arm too (kb/Work PB155's sweep): SR5 excludes ANY edited item, and a national-edited
-            // picture is modeled as Category National WITH an EditMask — the two-arm screen had covered only
-            // the numeric-edited and alphanumeric-edited forms. (Unreachable until Phase 4a residue #2 lands —
-            // a national-edited ITEM is 0899 at declaration — so no fixture pins it; shaped for that landing.)
+        if (into.Item.Pic is { } intoPic && ItemCategory.IsEditedCategory(intoPic))
+            // SR5 excludes ANY edited item, so it asks the ONE reader of Table 2's three edited categories (kb/Work PB6397):
+            // this site's own copy once covered only the numeric-edited and alphanumeric-edited forms (kb/Work PB155's sweep).
             return Reject($"STRING INTO '{intoText}': identifier-3 shall not reference an edited data item ({EditionInfo.Designated(Sr(false, 5))})");
         if (into.Item.Justified)
             return Reject($"STRING INTO '{intoText}': identifier-3 shall not be described with the JUSTIFIED clause ({EditionInfo.Designated(Sr(false, 5))})");
@@ -141,9 +138,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         {
             if (host.Expr.ResolveReceiving(pd) is not { } pp)
                 return new BoundUnsupported("STRING POINTER operand");   // identifier-4 is a receiver — the chokepoint reported it (kb/Work PB429)
-            if (!StrUnstrIsInteger(pp))
-                return Reject($"STRING WITH POINTER '{WrittenSource.Of(pd)}': identifier-4 shall be an elementary numeric integer "
-                    + $"data item without the symbol P ({EditionInfo.Designated(Sr(false, 7))})");
+            if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.StringPointer, pp, WrittenSource.Of(pd)))
+                return BoundRejected.Reported(ctx.Edition);
             if (PointerTooSmall(pp, into))
                 return Reject($"STRING WITH POINTER '{WrittenSource.Of(pd)}': identifier-4 is too small to contain 1 plus the size of "
                     + $"identifier-3 '{intoText}' ({EditionInfo.Designated(Sr(false, 7))})");
@@ -291,9 +287,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             {
                 if (host.Expr.ResolveReceiving(drefs[next]) is not { } c6)
                     return new BoundUnsupported("UNSTRING COUNT IN operand");   // identifier-6 is a receiver — the chokepoint reported it (kb/Work PB429)
-                if (!StrUnstrIsInteger(c6))
-                    return Reject($"UNSTRING COUNT IN '{WrittenSource.Of(drefs[next])}': identifier-6 shall reference an integer "
-                        + $"data item without the symbol P ({EditionInfo.Designated(Sr(true, 5))})");
+                if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringCountIn, c6, WrittenSource.Of(drefs[next])))
+                    return BoundRejected.Reported(ctx.Edition);
                 countIn = c6;
             }
             areas.Add((target, delimIn, countIn));
@@ -329,9 +324,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         {
             if (host.Expr.ResolveReceiving(pd) is not { } pp)
                 return new BoundUnsupported("UNSTRING POINTER operand");   // identifier-7 is a receiver — the chokepoint reported it (kb/Work PB429)
-            if (!StrUnstrIsInteger(pp))
-                return Reject($"UNSTRING WITH POINTER '{WrittenSource.Of(pd)}': identifier-7 shall be an elementary numeric integer "
-                    + $"data item without the symbol P ({EditionInfo.Designated(Sr(true, 6))})");
+            if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringPointer, pp, WrittenSource.Of(pd)))
+                return BoundRejected.Reported(ctx.Edition);
             if (source is BoundFieldOperand { Place: var sizedSender } && PointerTooSmall(pp, sizedSender))
                 return Reject($"UNSTRING WITH POINTER '{WrittenSource.Of(pd)}': identifier-7 is too small to contain 1 plus the size of "
                     + $"identifier-1 '{senderText}' ({EditionInfo.Designated(Sr(true, 6))})");
@@ -342,9 +336,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         {
             if (host.Expr.ResolveReceiving(td) is not { } tp)
                 return new BoundUnsupported("UNSTRING TALLYING operand");   // identifier-8 is a receiver — the chokepoint reported it (kb/Work PB429)
-            if (!StrUnstrIsInteger(tp))
-                return Reject($"UNSTRING TALLYING IN '{WrittenSource.Of(td)}': identifier-8 shall reference an integer data item "
-                    + $"without the symbol P ({EditionInfo.Designated(Sr(true, 5))})");
+            if (!OperandClassScreen.Screen(ctx.Edition, OperandPositions.UnstringTallying, tp, WrittenSource.Of(td)))
+                return BoundRejected.Reported(ctx.Edition);
             tallying = tp;
         }
 
@@ -654,16 +647,6 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         return ctx.Edition.Edition.Cite(c1985 ?? c2023, c2023);
     }
 
-    /// <summary>True for an elementary fixed-point INTEGER item with no P scaling — the shape STRING SR7 /
-    /// UNSTRING SR5–SR6 require of the POINTER / COUNT IN / TALLYING items (a V or P picture yields a non-zero
-    /// scale; P is the signed-scale encoding, §2023:13.18.40).
-    /// <para>⛔ ASKED OF THE OPERAND AS BOUND, NOT OF THE ITEM AS DECLARED (kb/Work PB5734): a reference modification of a numeric item
-    /// is alphanumeric (§2023:8.4.3.3.4 GR6), so <c>PT (2:1)</c> is no integer data item whatever the base item's PICTURE says —
-    /// the ONE integer classifier refuses it (<see cref="IntrinsicResultType.IsIntegerOperand(BoundOperand)"/>), and the binder
-    /// that read <c>Item.Pic</c> alone let the statement through to a C# compile error.</para></summary>
-    private static bool StrUnstrIsInteger(Place p) =>
-        IntrinsicResultType.IsIntegerOperand(new BoundFieldOperand(p)) && p.Item.Pic is { IsUnscaledInteger: true };
-
     /// <summary>⛔ THE POINTER'S SIZE RULE (kb/Work PB5607): "Identifier-4 shall be described as an elementary numeric integer data
     /// item of sufficient size to contain a value equal to 1 plus the size of the data item referenced by identifier-3"
     /// (§2023:14.9.43.3 SR7; UNSTRING identifier-7 against identifier-1, §2023:14.9.48.3 SR6; §1985:VI.6.25.3 SR5 and
@@ -696,8 +679,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
 
     /// <summary>⛔ ISO §2023:14.9.43.3 SR8 — the OFFENCE phrase for a STRING identifier-1 / identifier-2 that is an
     /// ELEMENTARY NUMERIC data item and is not "an integer without the symbol 'P' in its picture character-string",
-    /// or <see langword="null"/> (kb/Work PB1182). Only SR7's identifier-4 was ever asked
-    /// <see cref="StrUnstrIsInteger"/>, so `STRING N DELIMITED BY SIZE` over <c>PIC 9V9</c> sent "12". A group, a
+    /// or <see langword="null"/> (kb/Work PB1182). Only SR7's identifier-4 was ever asked whether it is an integer
+    /// (now <see cref="OperandPositions.StringPointer"/>), so `STRING N DELIMITED BY SIZE` over <c>PIC 9V9</c> sent "12". A group, a
     /// reference-modified slice (the §2023:8.4.3.3.4 GR6 unique item is not the numeric description) and a literal are not
     /// "an elementary numeric data item" and pass; a non-DISPLAY/NATIONAL usage was already refused by SR1.</summary>
     private static string? Sr8Offence(BoundOperand op) => op switch

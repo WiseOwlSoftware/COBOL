@@ -187,8 +187,8 @@ public sealed class GlobalNameClassDriftTests
                     && resolver.Contains("State.Reports.Depth(counterReport)", StringComparison.Ordinal),
             "SymbolTable.NearestInNameSet no longer places a sum counter by its report's depth (ReportScope.Depth).");
         // The file-names and the report-names are classes of §1985:X.1.3.8.2's set too, held off the name indexes in the table's
-        // own file and report tables (kb/Work PB5973).
-        foreach (var ask in new[] { "_ownFiles.TryGetValue(", "_inheritedFiles.TryGetValue(", "_visibleReports.TryGetValue(", "EntriesNamed(" })
+        // own file and report tables (kb/Work PB5973): the file through the one file lookup (FileNamed), own or inherited.
+        foreach (var ask in new[] { "FileNamed(", "_visibleReports.TryGetValue(", "EntriesNamed(" })
             Assert.True(resolver.Contains(ask, StringComparison.Ordinal),
                 $"SymbolTable.NearestInNameSet no longer reads the file-name, report-name or report entry tier (expected '{ask}').");
         string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Declarations.cs"));
@@ -351,12 +351,19 @@ public sealed class GlobalNameClassDriftTests
         string resolver = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "ReferenceResolver.cs"));
         AssertBodyAsks(resolver, @"internal CapacityRef\? CapacityRegisterFor\(", "NearerNameOfAnotherClassHides(");
         // ... and the non-data declarations of one spelling are RANKED by depth (SymbolTable.Declarations.OtherThanData), never returned from
-        // the first class asked: a farther constant-name, index-name or file-name would beat a nearer condition-name.
+        // the first class asked: a farther constant-name, index-name or file-name would beat a nearer condition-name. They are ranked
+        // by the SAME resolver in its referenceable view (kb/Work PB6278): one enumeration of the classes and one tie rule, so
+        // Declarations keeps no ranking of its own and no second list of the classes to hold in the resolver's arm order.
         string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Declarations.cs"));
         var ranked = Regex.Match(declarations, @"public DeclarationFact\? OtherThanData\(.*?\n        \}", RegexOptions.Singleline).Value;
-        Assert.Contains("Offer(", ranked);
-        Assert.DoesNotMatch(@"return new\(DeclarationKind\.(ConstantName|IndexName|FileName|ConditionName)", ranked);
-        Assert.Contains("NonConditionDeclarationsOf(", ranked);
+        Assert.Contains("NearestInNameSet(name, qualifiers, dataName ? NameSetClass.IndexName : ReferenceableOtherThanData, scope)", ranked);
+        Assert.DoesNotMatch(@"return new\(DeclarationKind\.(ConstantName|IndexName|FileName|ConditionName|ReportName|CdName)", ranked);
+        Assert.DoesNotContain("Offer(", declarations);
+        // The referenceable view reads each class through the lookup a reference takes in its scope (the method tier, §2023:11.7.4 GR5).
+        string nameSet = NameSetResolver();
+        foreach (var ask in new[] { "IndexCandidates(name, qualifiers, scope)", "TryResolveCondition(name, scope,", "NameReach.Visible", "_hiddenReportNames.Contains(" })
+            Assert.True(nameSet.Contains(ask, StringComparison.Ordinal),
+                $"SymbolTable.NearestInNameSet's referenceable view no longer reads '{ask}' (Declarations.OtherThanData's question).");
         // ... and the REVERSE arm (kb/Work PB4432 review R1-1) names the hider from the same resolver. The CAPACITY register has its
         // own one lookup (CapacityRegisterReferenceDriftTests), so the condition lookup asks CapacityRegisterFor of it.
         AssertBodyAsks(declarations, @"public DeclarationFact\? ConditionNameHiddenByNearerNonDataName\(", "NearestInNameSet(", Nested);

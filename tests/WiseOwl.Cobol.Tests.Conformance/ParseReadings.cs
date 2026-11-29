@@ -140,7 +140,7 @@ internal sealed class ParseReadings : IReadingObserver
             if (ctx.Parent is not null) return;
             var sb = owner.trees;
             sb.Append("== parse ").Append(++owner.parses).Append(": ").Append(parser.RuleNames[ctx.RuleIndex]);
-            // The speculative SLL pass of the whole-group parse (Frontend.ParsePass) bails with BailErrorStrategy, which
+            // The speculative SLL pass of the whole-group parse (CobolTokenStream.ParsePass) bails with BailErrorStrategy, which
             // marks every open context with its exception; its partial tree is discarded and the LL pass parses again.
             if (parser.ErrorHandler is BailErrorStrategy && ctx.exception is { } bailed)
             {
