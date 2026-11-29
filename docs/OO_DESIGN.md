@@ -1209,7 +1209,7 @@ unknown-INHERITS-base [trap #8], 2791 the INHERITS clauses' own rules, 0822 dupl
 multi-base class) BEFORE any unit binds, so a class defined anywhere in the group is RESOLVABLE from any
 unit — the cross-unit forward reference D1 exists for.
 
-⛔ **RESOLVABLE IS NOT REFERENCEABLE, and `SymbolTable.ClassNames` (`src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.ClassNames.cs`)
+⛔ **RESOLVABLE IS NOT REFERENCEABLE, and `SymbolTable.ClassNames` (`src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.ClassNames.cs`)
 is the ONE funnel that composes the two.** ISO §2023:8.4.6.4 scopes every written object-class-name and
 interface-name to "the name of the containing object class definition or declared in the REPOSITORY paragraph
 of that or a containing source element" — a strictly NARROWER set than the group table, and the set every

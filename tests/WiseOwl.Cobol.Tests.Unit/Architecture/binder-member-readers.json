@@ -16,7 +16,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder::BindDeclaredConstant": [
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder::BindRemainingConstants": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder",
@@ -57,20 +57,20 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder::LiteralTokenValue": [
       "WiseOwl.Cobol.Compiler.Binding.ExternalizedName",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder::ReportConstantCycle": [
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder::VariableStringValue": [
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ActiveScope": [
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.BinderContext",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.KeyedIoBinder",
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Validation.SearchAllFormat2Rules",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
     ],
@@ -174,7 +174,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Oo.OoExpansion"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::Communication": [
@@ -228,7 +228,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::CopyDescriptionToTemp": [
       "WiseOwl.Cobol.Compiler.Binding.CompilerTemps"
@@ -303,7 +303,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ReportGroupResolution",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Validation.SearchAllFormat2Rules",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
     ],
@@ -348,7 +348,7 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::InTypeDeclaration": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.DynamicResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.SymbolTableFinish"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::InheritSignWalk": [
@@ -389,7 +389,7 @@
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsTypeDeclarationCondition": [
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsWithinRegion": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.OccursKeyResolvePass",
@@ -429,7 +429,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.ExpressionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::LiteralEnv": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
@@ -465,7 +465,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ParameterConformance",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.UdfBinder",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Oo.OoDriver",
       "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass"
     ],
@@ -475,7 +475,7 @@
       "WiseOwl.Cobol.Compiler.Binding.OoDataBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.UseStatementBinder",
       "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::OoRole": [
       "WiseOwl.Cobol.Compiler.Binding.BindSession"
@@ -526,7 +526,7 @@
       "WiseOwl.Cobol.Compiler.Binding.LiteralEnvironment"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::RecordConfigurationNameUse": [
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::RefModZeroLength": [
       "WiseOwl.Cobol.Compiler.Binding.BindSession",
@@ -545,7 +545,7 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportEntryLocation": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportItemDescription": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
@@ -565,7 +565,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveReportsPass",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReserveInheritedMemberNames": [
       "WiseOwl.Cobol.Compiler.Binding.InheritStep"
@@ -592,7 +592,7 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScopeOf": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScreenDataNameShape": [
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.KeyedIoBinder",
@@ -643,7 +643,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SortMergePhraseBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.WhenPhraseBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::SpecialNamesConstant": [
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder"
@@ -705,7 +705,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation",
       "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass",
       "WiseOwl.Cobol.Compiler.Validation.VersionConformancePass"
@@ -777,7 +777,7 @@
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.Passes.DynamicResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::TemplateItems": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.ClassifyRedefinesClassesPass"
@@ -902,7 +902,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.UsageCollectionPass",
       "WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryCodec",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.LinkageBinder::GlobalBridgesOf": [
       "WiseOwl.Cobol.Compiler.Binding.InheritStep"
@@ -947,7 +947,7 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::ActiveMethodDeclares": [
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::BindMethodData": [
       "WiseOwl.Cobol.Compiler.Oo.OoDriver"
@@ -975,12 +975,12 @@
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::BoundMethods": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder",
       "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::CurrentMethodScope": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::DescribeNamedReference": [
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.OoBinder"
@@ -1045,7 +1045,7 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ReportEntriesInTierOf": [
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ReportEntryReferenceRefused": [
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
@@ -1086,7 +1086,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.InspectBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.WhenPhraseBinder",
-      "WiseOwl.Cobol.Compiler.Binding.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
     "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder::IsClassConditionWord": [
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder"

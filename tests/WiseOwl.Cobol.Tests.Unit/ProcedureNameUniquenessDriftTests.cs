@@ -35,7 +35,7 @@ public sealed class ProcedureNameUniquenessDriftTests
     /// a silent one (and <c>NameTableOwnershipDriftTests</c> refuses a name table anywhere outside <c>SymbolTable</c>).</summary>
     private static readonly string[] ScopeSources =
     [
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Procedures.cs"),
+        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Procedures.cs"),
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "ProcedureTableBuilder.cs"),
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "StatementBinder.cs"),
     ];

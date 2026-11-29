@@ -3,6 +3,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -135,7 +136,7 @@ public sealed class GlobalNameClassDriftTests
         Assert.True(walk.Success, "InheritGlobalSubtree not found in DataBinder.cs");
         Assert.True(walk.Groups["body"].Value.Contains("Symbols.InheritGlobalItem(item, depth)", StringComparison.Ordinal),
             "InheritGlobalSubtree no longer hands each item of the subtree to SymbolTable.InheritGlobalItem.");
-        string table = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.cs"));
+        string table = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.cs"));
         var item = Regex.Match(table, @"internal void InheritGlobalItem\(DataItem item, int depth\)\s*\{(?<body>.*?)\n    \}",
             RegexOptions.Singleline);
         Assert.True(item.Success, "InheritGlobalItem not found in SymbolTable.cs");
@@ -159,7 +160,7 @@ public sealed class GlobalNameClassDriftTests
     /// <summary>The body of <c>SymbolTable.NearestInNameSet</c>, the one resolver every cross-class question asks.</summary>
     private static string NameSetResolver()
     {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.NameSet.cs"));
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.NameSet.cs"));
         var m = Regex.Match(text, @"private DeclarationFact\? NearestInNameSet\(.*?\n    \}", RegexOptions.Singleline);
         Assert.True(m.Success, "SymbolTable.NearestInNameSet not found in SymbolTable.NameSet.cs");
         return m.Value;
@@ -191,7 +192,7 @@ public sealed class GlobalNameClassDriftTests
         foreach (var ask in new[] { "FileNamed(", "_visibleReports.TryGetValue(", "EntriesNamed(" })
             Assert.True(resolver.Contains(ask, StringComparison.Ordinal),
                 $"SymbolTable.NearestInNameSet no longer reads the file-name, report-name or report entry tier (expected '{ask}').");
-        string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Declarations.cs"));
+        string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Declarations.cs"));
         var m = Regex.Match(declarations, @"public bool DeclaredNearerThan\(string name, int depth\) =>(?<body>.*?);", RegexOptions.Singleline);
         Assert.True(m.Success && m.Groups["body"].Value.Contains("DeclaredNearerInNameSet(name, [], depth, NameSetClass.All)", StringComparison.Ordinal),
             "DeclaredNearerThan no longer asks the one resolver over every class (DeclaredNearerInNameSet ... NameSetClass.All).");
@@ -263,14 +264,14 @@ public sealed class GlobalNameClassDriftTests
         var methodNames = typeof(SymbolTable).GetNestedType("MethodNames", BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("SymbolTable declares no nested MethodNames: the method's tables were renamed or moved");
         Assert.Equal(AskedByMethodNames.Keys.Order(StringComparer.Ordinal), NameIndexFields(methodNames).Order(StringComparer.Ordinal));
-        string tables = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.MethodNames.cs"));
+        string tables = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.MethodNames.cs"));
         var t = Regex.Match(tables, @"public bool Declares\(CobolName word\)\s*\{(?<body>.*?)\n        \}", RegexOptions.Singleline);
         Assert.True(t.Success, "SymbolTable.MethodNames.Declares not found in SymbolTable.MethodNames.cs");
         foreach (var (index, ask) in AskedByMethodNames)
             Assert.True(t.Groups["body"].Value.Contains(ask, StringComparison.Ordinal),
                 $"SymbolTable.MethodNames.Declares no longer asks the method's name table '{index}' (expected '{ask}').");
 
-        string constants = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Constants.cs"));
+        string constants = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Constants.cs"));
         var c = Regex.Match(constants, @"internal bool MethodDeclaresWord\(OoMethodDataScope method, string word\) =>(?<body>.*?);",
             RegexOptions.Singleline);
         Assert.True(c.Success, "SymbolTable.MethodDeclaresWord not found in SymbolTable.Constants.cs");
@@ -295,7 +296,7 @@ public sealed class GlobalNameClassDriftTests
     public void EverySymbolTableMethodTier_AsksTheMethodsWholeDeclaration()
     {
         // Every file of the one store (the lookups moved into its partial files class by class, listing step 6b, kb/Work PB5932).
-        var tiered = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable"), "SymbolTable*.cs")
+        var tiered = Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables"), "SymbolTable*.cs")
             .SelectMany(f => Regex.Matches(File.ReadAllText(f),
                 @"^    (?:public|internal|private) [^\r\n]*?\b(?<name>\w+)(?:<\w+>)?\((?<rest>.*?)(?=^    (?:public|internal|private) |\z)",
                 RegexOptions.Multiline | RegexOptions.Singleline))
@@ -324,7 +325,7 @@ public sealed class GlobalNameClassDriftTests
     public void ADataNameNarrowing_RanksTheReportEntriesToo()
     {
         string root = TestRepo.Src("WiseOwl.Cobol.Compiler");
-        string symbolTable = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.cs"));
+        string symbolTable = Path.GetFullPath(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.cs"));
         var bare = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
                         && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
@@ -346,7 +347,7 @@ public sealed class GlobalNameClassDriftTests
         var either = Regex.Match(table, @"internal bool NearerNameOfAnotherClassHides\(.*?;", RegexOptions.Singleline);
         Assert.True(either.Success && either.Value.Contains("DeclaredNearerInNameSet(name, qualifiers, depth, NameSetClass.All & ~own)", StringComparison.Ordinal),
             "NearerNameOfAnotherClassHides no longer asks the one resolver over every class but the asking one.");
-        string indexNames = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.IndexNames.cs"));
+        string indexNames = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.IndexNames.cs"));
         AssertBodyAsks(indexNames, @"private NameCandidates<IndexDeclaration>\? IndexCandidates\(", "NearerNameOfAnotherClassHides(");
         string resolver = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "ReferenceResolver.cs"));
         AssertBodyAsks(resolver, @"internal CapacityRef\? CapacityRegisterFor\(", "NearerNameOfAnotherClassHides(");
@@ -354,7 +355,7 @@ public sealed class GlobalNameClassDriftTests
         // the first class asked: a farther constant-name, index-name or file-name would beat a nearer condition-name. They are ranked
         // by the SAME resolver in its referenceable view (kb/Work PB6278): one enumeration of the classes and one tie rule, so
         // Declarations keeps no ranking of its own and no second list of the classes to hold in the resolver's arm order.
-        string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Declarations.cs"));
+        string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Declarations.cs"));
         var ranked = Regex.Match(declarations, @"public DeclarationFact\? OtherThanData\(.*?\n        \}", RegexOptions.Singleline).Value;
         Assert.Contains("NearestInNameSet(name, qualifiers, dataName ? NameSetClass.IndexName : ReferenceableOtherThanData, scope)", ranked);
         Assert.DoesNotMatch(@"return new\(DeclarationKind\.(ConstantName|IndexName|FileName|ConditionName|ReportName|CdName)", ranked);

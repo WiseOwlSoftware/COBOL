@@ -3,6 +3,8 @@
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>

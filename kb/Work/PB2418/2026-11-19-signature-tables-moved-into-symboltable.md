@@ -4,9 +4,9 @@ This note's title and its "Seam" paragraph plan to move `BinderDriver.UserFuncti
 new `compiler.binding` type, `UnitSignatureTables`. Neither member exists on main any longer: listing step 6b moved each into the one
 store of names with its table, as the name class it resolves.
 
-- `ProgramPrototypesOf` is `SymbolTable.ResolveProgramPrototypes` (`src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Repository.cs`;
+- `ProgramPrototypesOf` is `SymbolTable.ResolveProgramPrototypes` (`src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Repository.cs`;
   step 6b slice 6, DESIGN-listing.md section 6.7.1, "Step 6b, slice 6").
-- `UserFunctionsOf` is `SymbolTable.ResolveFunctionPrototypes` (`src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Functions.cs`;
+- `UserFunctionsOf` is `SymbolTable.ResolveFunctionPrototypes` (`src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Functions.cs`;
   step 6b slice 7, the same section's "Step 6b, slice 7").
 
 So that part of the extraction is discharged, and in the binding layer already: no `UnitSignatureTables` type is to be made (it would

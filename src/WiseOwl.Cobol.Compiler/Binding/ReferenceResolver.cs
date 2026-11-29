@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -237,7 +238,7 @@ public sealed class ReferenceResolver
         set => _committer._varyingScope = value;
     }
 
-    /// <summary>Where a report-section name being bound is written (<see cref="Binding.ReportSite"/>): the enclosing report and the
+    /// <summary>Where a report-section name being bound is written (<see cref="NameTables.ReportSite"/>): the enclosing report and the
     /// VARYING counters in scope, both null outside a report section clause.</summary>
     internal ReportSite ReportSite => new(EnclosingReport, VaryingScope);
 
