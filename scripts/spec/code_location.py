@@ -45,6 +45,7 @@ from typing import Callable, Iterable
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position, kb/Work PB6170)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 ANCHOR_KINDS = REPO / "tests" / "doc-facts" / "inventory-anchor-kinds.json"
@@ -58,10 +59,10 @@ KEYWORDS = frozenset("""abstract as base break case catch checked class const co
 explicit extern false finally fixed for foreach goto if implicit in interface internal is lock namespace new null operator
 out override params private protected public readonly ref return sealed sizeof stackalloc static struct switch this throw
 true try typeof unchecked unsafe using virtual volatile while""".split())
-#: The modifiers a member declaration may open with (and `ref`/`readonly`/`scoped`, which also open a `ref` type).
-MODIFIERS = frozenset("""public private protected internal static readonly const volatile virtual override abstract sealed closed
-extern unsafe new partial async required file fixed ref scoped""".split())
-LOCAL_MODIFIERS = frozenset(("static", "async", "unsafe", "extern"))
+#: The modifiers a declaration in a type's body may open with, a nested type's included (and `ref`/`readonly`/`scoped`,
+#: which also open a `ref` type), and a local function's: the one vocabulary (scripts/csharp_modifiers.py, kb/Work PB6170).
+MODIFIERS = csharp_modifiers.DECLARATION
+LOCAL_MODIFIERS = csharp_modifiers.LOCAL_FUNCTION
 #: The contextual words of a pattern: `(1, true) or (3, true) => ...` in a switch expression is an arm, never a local function.
 PATTERN_WORDS = frozenset(("and", "or", "not", "when"))
 #: The two-character operators kept whole (never `>>`: a generic argument list closes one `>` at a time).
