@@ -3,9 +3,9 @@
 using WiseOwl.Cobol.Compiler.Binding;        // Place subtypes (RefModPlace, …), PicCategory, Usage
 using WiseOwl.Cobol.Frontend.Common;         // CobolLiteral — the ONE literal decoder / §2023:8.3.3 hex-grouping rule (R03); CobolWordRule — the ONE §2023:8.3.2.1 word-length ceiling (shared with the directive stages)
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.Binding.Procedure;   // Segmentation, StatementPosition, ProcedureNameShape, ProcedureReach
 using WiseOwl.Cobol.Compiler.Binding.Model;  // BoundUnit / OoClassUnit — the bound model (P6)
 using WiseOwl.Cobol.Compiler.Binding.Passes; // GroupBindContext — this pass is the manifest's NAMED terminal pass (P6 Step 4)
+using WiseOwl.Cobol.Compiler.Binding.Procedure;   // Segmentation, StatementPosition, ProcedureNameShape, ProcedureReach
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog / EditionDiagnostic / EditionCodes / EditionSeverity(Policy) — the §2023:8.9 funnel
 using WiseOwl.Cobol.Frontend.Cst;            // SetToStatementCst — the one reading of SET Format 7's spelling (kb/Work PB4231)
