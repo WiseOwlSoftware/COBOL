@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>What <see cref="SymbolTable.Identify(Antlr4.Runtime.ParserRuleContext, Symbols.NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>
+/// <summary>What <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>
 /// answers for a named OCCURS DYNAMIC CAPACITY register (§2023:13.18.38.3 SR30): the dynamic tables whose register carries the
 /// name and that the reference's scope reaches, nearest declaring source element first (§2023:8.4.6.2.1 GR3). A TYPE or SAME AS copy
 /// of one written entry reproduces its register (kb/Work PB2988), so the reference's qualifiers tell the copies apart; its funnel
@@ -66,13 +66,17 @@ public sealed partial class SymbolTable
                 ?? Enumerable.Empty<List<DataItem>>()).SelectMany(static t => t));
 
     /// <summary>⛔ THE ONE CAPACITY-REGISTER-NAME LOOKUP (kb/Work PB3165): the dynamic tables whose named OCCURS DYNAMIC
-    /// <c>CAPACITY IN</c> register the written word reaches in <paramref name="scope"/>, or null when it reaches none. The register
+    /// <c>CAPACITY IN</c> register the written word reaches in the binder's active scope, or null when it reaches none. The register
     /// is a data-name of its entry's source element (§2023:13.18.38.3 SR30), so it has the data-name's visibility (§2023:11.7.4
     /// GR5): a method sees its OWN registers first, and they REPLACE the object's; a method-local name of the spelling in any
     /// other class (<see cref="SymbolTable.MethodDeclaresWord"/>) hides an object-level register (the object's declaration is
     /// "inaccessible to this method"); a sibling method's registers are not in the scope at all. Else this element's, nearest
     /// declaring element first, read only once <c>DynamicResolvePass</c> has minted every register (the
     /// <see cref="Passes.PassPhase.OccursResolved"/> watermark, the P6 Step-6 gate): a read before it would see a null register.</summary>
+    internal CapacityRegisterCandidates? CapacityRegisterNamed(CobolName key) => CapacityRegisterNamed(key, _data.ActiveScope);
+
+    /// <summary>The CAPACITY register lookup in <paramref name="scope"/> (<see cref="CapacityRegisterNamed(CobolName)"/> asks it in
+    /// the binder's active scope, for <see cref="NameClasses.CapacityRegister"/>).</summary>
     private CapacityRegisterCandidates? CapacityRegisterNamed(CobolName key, Scope scope)
     {
         if (scope.Method is { } m)

@@ -84,7 +84,7 @@ internal static class ReportGroupResolution
     }, []);
 
     /// <summary>Resolve a possibly-qualified report-group reference: the symbol table answers EVERY candidate
-    /// (<see cref="SymbolTable.Identify(ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>,
+    /// (<see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>,
     /// <c>NameClass.ReportGroup</c>: a qualified reference restricts the candidate reports to the named one), and this funnel reports
     /// COBOL1920 when more than one survives — §2023:8.4.2.2.1 / §2023:8.4.2.2.3 SR1.</summary>
     /// <param name="written">The reference as written: a <c>reportGroupReference</c> or an UPON operand's <c>dataReference</c>.</param>
@@ -105,8 +105,8 @@ internal static class ReportGroupResolution
         group = null;
         var edition = binder.Edition;
         IReadOnlyList<(ReportModel Report, ReportGroupModel Group)> found =
-            binder.Symbols.Identify(written, NameClass.ReportGroup, report: true, reach)?.Symbol
-                is ReportCandidates<(ReportModel Report, ReportGroupModel Group)> { Hits: var hits } ? hits : [];
+            binder.Symbols.Identify(written, NameClasses.ReportGroup, report: true, reach)?.Symbol
+                is { Hits: var hits } ? hits : [];
         if (found.Count == 0) return Match.None;
         var (head, qualifier) = Words(written)!.Value;   // the table answered, so the reference has words
         // ⛔ A DATA ITEM OF THE SAME SPELLING IS ANOTHER DECLARATION OF THE NAME (kb/Work PB5775). A report group's name and a

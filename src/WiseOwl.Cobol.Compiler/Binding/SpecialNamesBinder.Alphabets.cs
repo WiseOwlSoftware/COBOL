@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
@@ -124,7 +125,7 @@ public sealed partial class SpecialNamesBinder
         bool national = rangeClass is CollatingClass.National;
         if (national)
         {
-            if (_host.Symbols.Identify(written, NameClass.NationalAlphabet, report: true)?.Symbol is NationalAlphabetDef nd)
+            if (_host.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol is { } nd)
             {
                 // §2023:12.3.7.4 Table 6 — UTF-8 / UTF-16 name a coded character set only; their collating-sequence
                 // column is empty, so they define no sequence this phrase could use.
@@ -138,7 +139,7 @@ public sealed partial class SpecialNamesBinder
                 return RangeCollationOf(alphabetName, nd);
             }
         }
-        else if (_host.Symbols.Identify(written, NameClass.Alphabet, report: true)?.Symbol is AlphabetDef ad)
+        else if (_host.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol is { } ad)
             return RangeCollationOf(alphabetName, ad);
         // The name IS an alphabet (the type test above) but not in this class's domain, so it is declared in the
         // other one — SR3 sentence 2's violation, told apart from a word that is no alphabet at all so the message
@@ -186,8 +187,8 @@ public sealed partial class SpecialNamesBinder
     internal CodedCharacterSet? CodedCharacterSetOf(Antlr4.Runtime.ParserRuleContext written, string site, string rule)
     {
         string alphabetName = WrittenSource.Of(written);
-        var a = _host.Symbols.Identify(written, NameClass.Alphabet, report: true)?.Symbol as AlphabetDef;
-        var n = a is null ? _host.Symbols.Identify(written, NameClass.NationalAlphabet, report: true)?.Symbol as NationalAlphabetDef : null;
+        var a = _host.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol;
+        var n = a is null ? _host.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol : null;
         if (a is null && n is null)
         {
             Edition.Error(DiagnosticCatalog.AlphabetNameNotDeclared, $"{site}: '{alphabetName}' is not an alphabet-name declared by a "
@@ -600,8 +601,8 @@ public sealed partial class SpecialNamesBinder
     internal CollatingAlphabet WrittenAlphabet(Antlr4.Runtime.ParserRuleContext written)
     {
         string name = written.GetText();
-        var alphanumeric = _host.Symbols.Identify(written, NameClass.Alphabet, report: false)?.Symbol as AlphabetDef;
-        var national = _host.Symbols.Identify(written, NameClass.NationalAlphabet, report: false)?.Symbol as NationalAlphabetDef;
+        var alphanumeric = _host.Symbols.Identify(written, NameClasses.Alphabet, report: false)?.Symbol;
+        var national = _host.Symbols.Identify(written, NameClasses.NationalAlphabet, report: false)?.Symbol;
         return new CollatingAlphabet(name, alphanumeric, national,
             DeclarationRefused: alphanumeric is null && national is null && _host.OwnWords.IsDeclaredAs(name, UserWordKind.AlphabetName));
     }

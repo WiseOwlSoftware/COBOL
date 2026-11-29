@@ -21,11 +21,13 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// </summary>
 public sealed class NameTableCompositionDriftTests
 {
-    /// <summary>The counts at step 2 (kb/Work PB6291: <c>ClassNames</c> and <c>RepositoryScope</c> left as top-level types,
-    /// <c>Key</c>, <c>WordOf</c> and the two <c>PositionOf</c> as <c>NameKeys</c>).</summary>
+    /// <summary>The counts as the last step that lowered one left them. Step 2 (kb/Work PB6291: <c>ClassNames</c> and
+    /// <c>RepositoryScope</c> left as top-level types, <c>Key</c>, <c>WordOf</c> and the two <c>PositionOf</c> as <c>NameKeys</c>):
+    /// 20, 36, 30. Step 3 (kb/Work PB6274: the class switches <c>IsConfigurationClass</c> and <c>IsReportClass</c> left with the
+    /// tokens of <c>NameClasses</c>): static members 30 to 28.</summary>
     private const int NestedTypes = 20;
     private const int NameKeyedFields = 36;
-    private const int StaticMembers = 30;
+    private const int StaticMembers = 28;
 
     private const BindingFlags Declared = BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic
         | BindingFlags.Instance | BindingFlags.Static;

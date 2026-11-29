@@ -1817,7 +1817,8 @@ and the binding and code-generation files that call it (the note carries the cou
 into it after R1 was approved (`DESIGN-listing.md` section 6.7.1), and the R2 review found it (kb/Work PB6258, PB6291, PB6274,
 PB6275, PB6278, PB6368; the R2 pin's census names it R0-0003, a different record's id from (3)'s). **Designed 2026-11-29 (kb/Work
 PB6476, the decision record); built: PB6278, step 1 (PB6258, the namespace and the call-site rule) and step 2 (PB6291,
-`NameKeys`, `ObjectClassNames`, `RepositoryScope`, the key half's call arm and the ratchet); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
+`NameKeys`, `ObjectClassNames`, `RepositoryScope`, the key half's call arm and the ratchet) and step 3 (PB6274, typed
+identification); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
 does not own them.
 *Responsibilities, from the partials and the members.* One `partial class` in the files of `Binding/NameTables/`, which declare
 `namespace WiseOwl.Cobol.Compiler.Binding.NameTables` (step 1). Seven things live in it:
@@ -1995,7 +1996,14 @@ and its sites are re-read there.
    moves it to `PreBindConstants`).
 3. **PB6274** — typed identification. Pinned by the new `IdentificationAnswerDriftTests`: every `NameClass` member is the class of
    exactly one token or is listed with the typed funnel that answers it, and no member of the namespace answers an `object`
-   symbol.
+   symbol. Built: `NameClassOf` (the untyped base a list of classes of several answer types holds, with
+   `Declares` for the configuration-section question) and `NameClassOf<T>`, 23 tokens in `NameClasses`, `NameReading` (one word,
+   a configuration-section word that records its §2023:8.3.2.2 use, a function word, a REPORT SECTION context), `IdentifiedName<T>`
+   and `IdentifiedEntry.Require` (the one no-entry refusal), `IdentifyProcedure` with `ProcedureIdentification`. Each class's
+   lookup is the same expression it was, behind its token, and the callers' 49 type tests and casts are reads; none tested a type
+   its class never answers, so no defect lead came of it. The configuration tables no longer carry their `UserWordKind`: the token
+   does. Two members of the namespace answer an `object` and are no identification, named with their reason in the test and
+   owed to step 5: the entry store's `Entry.Symbol` (a declaration's identity) and `EntryStore.LinkedSince`.
 4. **PB6275** — `MethodTier`, `MethodTiers` and `TieredNames<T>`. Pinned by `GlobalNameClassDriftTests` (its reflection read moves
    to `MethodTier`: `Declares` asks every table the tier holds, the constant tier among them) and by
    `NameTableCompositionDriftTests`: `MethodTiers.Declares` is the only member that answers whether a method declares a word, and
@@ -2259,8 +2267,9 @@ written name can denote (`ConstantDef`, `FileModel`, `ReportModel`, `ProgramProt
 candidate set, ...) share no base and are never dispatched over as one sum: a position asks ONE class and reads ONE type. So they
 are neither a `closed` hierarchy nor a union; the class token `NameClassOf<T>` carries the answer's type and `Identify<T>` returns
 it. The one sum among them is the procedure-name's answer (a paragraph, a section, or the candidates of an ambiguous reference),
-which becomes the `closed` record `ProcedureIdentification` with three cases, switched over by its one reader with no default
-arm. Designed, not built.
+which is the `closed` record `ProcedureIdentification` with three cases (`IdentifiedParagraph`, `IdentifiedSection`,
+`AmbiguousProcedure`), answered by `SymbolTable.IdentifyProcedure` and switched over by its one reader
+(`ProcedureTableBuilder.Identified`) with no default arm. Built (step 3).
 
 **The mechanism: C# 15 `closed`, not unions (owner 2026-11-24, kb/Work PB6168).** C# 15 shipped two features for this:
 the `closed` class modifier and union types. `closed` fits these hierarchies, and the owner approved it after a

@@ -65,7 +65,7 @@ public sealed partial class SymbolTable
     /// §2023:13.18.54.4 GR5 — "If a data-name immediately follows the level number in the entry containing the SUM clause, the
     /// data-name is the name of the sum counter, not the name of the associated printable item"). The counter is IMPLICITLY
     /// defined by its entry and is in no data-name table; GR12 ("It is permissible for procedure division statements to alter the
-    /// content of sum counters") is exercised through <see cref="Identify(ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>
+    /// content of sum counters") is exercised through <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>
     /// (kb/Work PB840).
     /// <para>⛔ A LIST PER NAME, NOT ONE ENTRY (kb/Work PB882). GR1 gives every ENTRY its own counter and nothing makes two
     /// entries' data-names distinct: §2023:8.4.2.2.1's uniqueness requirement bites on a REFERENCE, not on a declaration nobody
@@ -162,34 +162,15 @@ public sealed partial class SymbolTable
                 Enter(NameClass.Data, entry.dataName().NameOrNull() ?? "FILLER", NameKeys.PositionOf(entry.Start), entry);
     }
 
-    /// <summary>The classes of the REPORT SECTION's names, which <see cref="Identify(ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>
-    /// resolves from the written context (a qualified reference is read from the context's children, never its glued text).</summary>
-    private static bool IsReportClass(NameClass @class) => @class is NameClass.Report or NameClass.ReportGroup
-        or NameClass.SumCounter or NameClass.ReportVarying or NameClass.ReportEntry or NameClass.ReportSumOperand;
-
-    /// <summary>The report the written report-name identifies at <paramref name="reach"/>, or null: <see cref="Identify(ParserRuleContext,
-    /// NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/> asked for the report-name class, its occurrence recorded when
+    /// <summary>The report the written report-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the report-name class, its occurrence recorded when
     /// <paramref name="report"/> is true. The typed report-name question, the twin of <see cref="IdentifyFile"/> (kb/Work PB6173).</summary>
     internal ReportModel? IdentifyReport(ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
-        => Identify(written, NameClass.Report, report, reach)?.Symbol as ReportModel;
-
-    /// <summary>The symbol of a report-section class the written context names here, or null.</summary>
-    private (object? Symbol, SymbolId Id) ReportSymbolNamed(ParserRuleContext written, NameClass wanted, NameReach reach, ReportSite site) => wanted switch
-    {
-        NameClass.Report => NameKeys.WordOf(written) is { } key ? Entered(ReportNamed(key, reach)) : default,
-        NameClass.ReportGroup => (ReportGroupsNamed(written, reach), default),
-        NameClass.SumCounter => written is Core.DataReferenceContext dref ? (SumCountersReached(dref, site.Report), default) : default,
-        NameClass.ReportVarying => NameKeys.WordOf(written) is { } key && site.Varyings is { } varyings
-            && VaryingCounterNamed(key, varyings) is { } counter ? (counter, VaryingCounterEntry(counter)) : default,
-        NameClass.ReportEntry => written is Core.DataReferenceContext dref ? (ReportEntriesWritten(dref), default) : default,
-        NameClass.ReportSumOperand => written is Core.DataReferenceContext dref ? (RolledEntriesNamed(dref), default) : default,
-        _ => throw new ArgumentOutOfRangeException(nameof(wanted), wanted, "not a report-section class"),
-    };
+        => Identify(written, NameClasses.Report, report, reach)?.Symbol;
 
     /// <summary>The report a report-name denotes here: this element's own (<see cref="NameReach.Own"/>), else every visible one
     /// unless a nearer declaration of the spelling hides it, which a qualifier position (<see cref="NameReach.Qualifier"/>, the
     /// report-name of LINE-COUNTER OF and PAGE-COUNTER OF) reaches all the same (§1985:X.1.3.8.2 GR1; kb/Work PB5973 review R1-1).</summary>
-    private ReportModel? ReportNamed(CobolName key, NameReach reach) => reach switch
+    internal ReportModel? ReportNamed(CobolName key, NameReach reach) => reach switch
     {
         NameReach.Own => _ownReports.GetValueOrDefault(key),
         NameReach.Visible when _hiddenReportNames.Contains(key) => null,
@@ -202,7 +183,7 @@ public sealed partial class SymbolTable
 
     /// <summary>The entry of a VARYING counter: its declaring word, data-name-1 of the VARYING clause of the entry that declares it
     /// (<see cref="VaryingCounterNames.Declare"/>). A counter is made per enclosing occurrence, so the declaration is its word.</summary>
-    private SymbolId VaryingCounterEntry(ReportVaryingModel counter)
+    internal SymbolId VaryingCounterEntry(ReportVaryingModel counter)
     {
         var key = NameKeys.Key(counter.Name);
         foreach (var clause in counter.Entry.reportGroupBody().reportGroupClause())
@@ -221,7 +202,7 @@ public sealed partial class SymbolTable
     /// head and the qualifier are read by the one decomposition of a written report-group reference,
     /// <see cref="ReportGroupResolution.Words"/>, which the funnel's diagnostic reads too: a <c>reportGroupReference</c> (GENERATE,
     /// USE BEFORE REPORTING) or the <c>dataReference</c> of an UPON operand. Null when no group answers; <c>ReportGroupResolution.Resolve</c> decides what several mean.</summary>
-    private ReportCandidates<(ReportModel Report, ReportGroupModel Group)>? ReportGroupsNamed(ParserRuleContext written, NameReach reach)
+    internal ReportCandidates<(ReportModel Report, ReportGroupModel Group)>? ReportGroupsNamed(ParserRuleContext written, NameReach reach)
     {
         if (ReportGroupResolution.Words(written) is not (var head, var qualifier)) return null;
         var reports = reach == NameReach.Own ? _data.State.Reports.Declared : _data.State.Reports.Visible;
@@ -249,7 +230,7 @@ public sealed partial class SymbolTable
     /// <para>Every data-name reference asks it first (a sum counter resolves before the ordinary lookup), so a word no counter carries
     /// costs no allocation: the reference's qualifiers are read only for a name the table holds (DESIGN-listing.md section 9's `None`
     /// row, measured by step 6b slice 5).</para></summary>
-    private ReportCandidates<(ReportModel Report, ReportSumFamily Family)>? SumCountersReached(Core.DataReferenceContext dref, ReportModel? within)
+    internal ReportCandidates<(ReportModel Report, ReportSumFamily Family)>? SumCountersReached(Core.DataReferenceContext dref, ReportModel? within)
     {
         _data.State.Require(PassPhase.FilesResolved, "SumCounters");
         if (_sumCounters.Count == 0 || ReferenceResolver.WrittenWordOf(dref) is not { } name || !_sumCounters.ContainsKey(NameKeys.Key(name))) return null;
@@ -304,7 +285,7 @@ public sealed partial class SymbolTable
     /// source data item, as a subscript to a source data item …"), or null. The scope is the entry's and its enclosing entries'
     /// counters (§2023:13.18.64.3 SR2); a later counter of a spelling hides an earlier one, as the entry nearest the reference
     /// declares it last.</summary>
-    private static ReportVaryingModel? VaryingCounterNamed(CobolName key, IReadOnlyList<ReportVaryingModel> varyings)
+    internal static ReportVaryingModel? VaryingCounterNamed(CobolName key, IReadOnlyList<ReportVaryingModel> varyings)
     {
         for (int i = varyings.Count - 1; i >= 0; i--)
             if (NameKeys.Key(varyings[i].Name) == key) return varyings[i];
@@ -314,7 +295,7 @@ public sealed partial class SymbolTable
     /// <summary>The report group description entries a written reference names, as the RD entries write them (kb/Work PB1226): each
     /// qualifier, in the order written, is a name the entry is subordinate to (§2023:8.4.2.2.3 SR4), the report-name last. A
     /// constant entry's length phrase names a report item so (§2023:13.10.3 SR11) before the report section is bound. Null when none.</summary>
-    private ReportCandidates<ReportEntryLocation>? ReportEntriesWritten(Core.DataReferenceContext dref)
+    internal ReportCandidates<ReportEntryLocation>? ReportEntriesWritten(Core.DataReferenceContext dref)
     {
         if (dref.cobolWord()?.GetText() is not { } name || !_reportEntryLocations.TryGetValue(NameKeys.Key(name), out var locs)) return null;
         var qualifiers = ReferenceResolver.ReadWritten(dref).Qualifiers;
@@ -333,7 +314,7 @@ public sealed partial class SymbolTable
     /// reference names, the qualifiers consumed against each entry's own hierarchy and the REPORT-name last (§2023:8.4.2.2.3 SR4,
     /// §2023:8.4.2.2.2 Format 1), exactly as a sum counter's reference is (kb/Work PB1454). Null when none; the SUM clause's binder
     /// words several (<c>ReportSectionBinder.ScreenRolledAddend</c>).</summary>
-    private ReportCandidates<ReportEntryFamily>? RolledEntriesNamed(Core.DataReferenceContext dref)
+    internal ReportCandidates<ReportEntryFamily>? RolledEntriesNamed(Core.DataReferenceContext dref)
     {
         if (dref.cobolWord()?.GetText() is not { } name) return null;
         var qualifiers = ReferenceResolver.ReadWritten(dref).Qualifiers;

@@ -1033,8 +1033,10 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     the special registers that are implicitly defined names (CAPACITY, DEBUG-ITEM), the REPOSITORY specifiers and the
     OO class and interface tables (the group tier's, `ObjectClassNames`; a method roster is keyed by the
     externalized method name, no COBOL word, and stays on its class). Its one public LOOKUP of an element's names is
-    `SymbolTable.Identify(ParserRuleContext written, NameClass wanted, bool report) -> IdentifiedName`, where `written`
-    is the name as the parser read it and `NameClass` says which classes the position admits (a name a reference qualifies
+    `SymbolTable.Identify<T>(ParserRuleContext written, NameClassOf<T> wanted, bool report) -> IdentifiedName<T>`, where `written`
+    is the name as the parser read it and the token `wanted` (one of `NameClasses`, DESIGN-architecture-review §8.3 (10), kb/Work
+    PB6274) says which class the position admits and the type its answer is (a procedure-name is `IdentifyProcedure`'s, which
+    answers the closed `ProcedureIdentification`) (a name a reference qualifies
     whose candidate set is a struct is identified by its class's typed method beside it, `IdentifyIndexName`: section 6.7.1,
     "Step 6b, data-name lane, first slice"); the group tier's is `ObjectClassNames.Lookup`, above. Every other lookup the
     tables serve today becomes a private member of `SymbolTable`. The declaring binders create the entries
@@ -1164,7 +1166,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     `SymbolTable`" cannot be written: an outer type cannot call a nested type's private constructor, and a top-level type cannot
     restrict construction to another type. `IdentifiedName` and `CobolName` have internal constructors, and
     `NameTableOwnershipDriftTests` refuses an object creation of either outside `SymbolTable` (rule (2)'s companion).
-  - *`Identify` takes a reach.* `Identify(ParserRuleContext written, NameClass wanted, bool report, NameReach reach =
+  - *`Identify` takes a reach.* `Identify<T>(ParserRuleContext written, NameClassOf<T> wanted, bool report, NameReach reach =
     NameReach.Visible)`: a position that names only the element's OWN entries (an FD or SD's file-name, §2023:13.4.5.3 SR1,
     §2023:13.4.6.3 SR1; I-O-CONTROL SAME AREA; APPLY COMMIT) passes `NameReach.Own`, so it does not find a container's GLOBAL
     file as today's own-files lookups did not.
@@ -1601,12 +1603,12 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     answers the §2023:8.4.2.2 candidate set (`NameCandidates<DataItem>`), and `IdentifyConditionName(WrittenQualifiedName, report)`
     the condition-names' (`List<Condition88>`); `NameResolution.DataItemNamed(WrittenQualifiedName)` is the procedure division's one
     verdict over the set, as `ResolveIndexName` is the index-name's. The corrections the code proved:
-    - *A qualifiable class's typed method, not `SymbolNamed`'s arm (correction of the remainder's brief).* The remainder was written
-      as "`SymbolNamed` gaining its Data and Condition arms" beside the typed `IdentifyDataName`. `SymbolNamed` is the boxed
-      `Identify` arm, which answers an `IdentifiedName` around the symbol; this section's own correction (the data-name lane, review
+    - *A qualifiable class's typed method, not an `Identify` arm (correction of the remainder's brief).* The remainder was written
+      as "the one-word switch gaining its Data and Condition arms" beside the typed `IdentifyDataName`. That switch was the boxed
+      `Identify` arm (deleted by kb/Work PB6274's tokens), which answers an `IdentifiedName` around the symbol; this section's own correction (the data-name lane, review
       round 1) measured that boxing a qualifiable name's candidate set costs every compilation two objects per ask, over section 9's
       `None` budget. A data-name and a condition-name are qualifiable names whose identification IS the candidate set, so each class
-      has its own typed method beside `IdentifyIndexName`, and `SymbolNamed` gains no arm for them: one rule for the three
+      has its own typed method beside `IdentifyIndexName`, and no token of `NameClasses` answers them: one rule for the three
       qualifiable classes.
     - *A reference that writes no name is no name (correction).* `WrittenQualifiedName.Of(dataReference)` answers null for a
       LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER reference, whose `cobolWord` is its file-name or report-name QUALIFIER

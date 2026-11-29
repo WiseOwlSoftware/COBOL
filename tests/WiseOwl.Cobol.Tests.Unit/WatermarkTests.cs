@@ -47,7 +47,7 @@ public sealed class WatermarkTests
     {
         var db = new DataBinder();
         Assert.Throws<InvalidOperationException>(() =>
-            db.Symbols.Identify(WrittenWord.Of(new Antlr4.Runtime.CommonToken(1, "CAP")), WiseOwl.Cobol.Compiler.Symbols.NameClass.CapacityRegister,
+            db.Symbols.Identify(WrittenWord.Of(new Antlr4.Runtime.CommonToken(1, "CAP")), WiseOwl.Cobol.Compiler.Binding.NameTables.NameClasses.CapacityRegister,
                 report: false));
     }
 

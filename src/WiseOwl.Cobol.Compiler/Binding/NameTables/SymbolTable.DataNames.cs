@@ -140,7 +140,7 @@ public sealed partial class SymbolTable
     /// element (kb/Work PB5775); an unqualified name is the same walk with no qualifier to apply (<see cref="DataNameCandidates"/>,
     /// one rule for both arms since remainder slice 3). A qualifiable name's identification IS its candidate set, typed and unboxed
     /// (the index-name's <see cref="IdentifyIndexName"/>, the condition-name's <see cref="IdentifyConditionName"/>).
-    /// <paramref name="report"/> is <see cref="Identify(Antlr4.Runtime.ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>'s:
+    /// <paramref name="report"/> is <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
     /// listing step 7b records the occurrence here when it is true and the set has one member. Pure: it reports nothing.
     /// </summary>
     internal NameCandidates<DataItem> IdentifyDataName(WrittenQualifiedName written, bool report) =>

@@ -34,16 +34,15 @@ public sealed partial class SpecialNamesBinder
     /// <see cref="HidesSymbolic"/> does not hide)? The predicate twin of
     /// <see cref="SymbolicOf(Antlr4.Runtime.ParserRuleContext)"/>, recording no use.</summary>
     internal bool NamesSymbolic(string word) =>
-        _host.Symbols.DeclaresConfigurationName(NameClass.SymbolicCharacter, word) && !HidesSymbolic(word);
+        _host.Symbols.DeclaresConfigurationName(NameClasses.SymbolicCharacter, word) && !HidesSymbolic(word);
 
     /// <summary>The symbolic character the written word <paramref name="word"/> names, or null (the FigurativeOperand ALL-form
-    /// lookup, a concatenation operand). A resolution through <see cref="SymbolTable.Identify(Antlr4.Runtime.ParserRuleContext,
-    /// NameClass, bool, NameReach, ProcedureSite?)"/>, recorded as a use (§2023:8.3.2.2; kb/Work PB3153) — only when the
+    /// lookup, a concatenation operand). A resolution through <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, recorded as a use (§2023:8.3.2.2; kb/Work PB3153) — only when the
     /// symbolic-character is visible: one a nearer declaration of the spelling hides (<see cref="HidesSymbolic"/>) is not what
     /// the word references, so it is neither resolved nor recorded.</summary>
     internal (string Value, bool National)? SymbolicOf(Antlr4.Runtime.ParserRuleContext word) =>
         !HidesSymbolic(word.GetText())
-        && _host.Symbols.Identify(word, NameClass.SymbolicCharacter, report: true)?.Symbol is SymbolicCharacterName s
+        && _host.Symbols.Identify(word, NameClasses.SymbolicCharacter, report: true)?.Symbol is { } s
             ? (s.Value, s.National) : null;
 
     /// <summary>Whether a nearer declaration of <paramref name="word"/> hides the symbolic-character of that spelling
@@ -279,7 +278,7 @@ public sealed partial class SpecialNamesBinder
                     Core.IntegerOperandContext io when io.integerLiteral() is null => io.cobolWord(),
                     _ => null,
                 };
-                if (word is not null && !afterIs && _host.Symbols.Identify(word, NameClass.Constant, report: false) is null && !_host.Symbols.IsFailedConstant(word))
+                if (word is not null && !afterIs && _host.Symbols.Identify(word, NameClasses.Constant, report: false) is null && !_host.Symbols.IsFailedConstant(word))
                 {
                     names.Add(word);
                     firstIsName ??= true;

@@ -18,7 +18,7 @@ public sealed partial class SymbolTable
     /// or when every survivor is a lapsed type-declaration condition (§2023:8.4.2.2.1 SR4: alone it names nothing to test).
     /// <para>A qualifiable name's identification IS its candidate set, typed and unboxed, as the index-name's is
     /// (<see cref="IdentifyIndexName"/>): the data-names' twin is <see cref="IdentifyDataName"/>. <paramref name="report"/> is
-    /// <see cref="Identify(Antlr4.Runtime.ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>'s:
+    /// <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
     /// listing step 7b records the occurrence here when it is true and the set has one member. Pure: it reports nothing.</para>
     /// </summary>
     internal List<Condition88> IdentifyConditionName(WrittenQualifiedName written, bool report)

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
@@ -8,8 +9,7 @@ using WiseOwl.Cobol.Runtime;
 
 /// <summary>The READER of the SPECIAL-NAMES {mnemonic-name → implementor system-name} map (ISO §2023:12.3.7.2: <c>switch-name-1
 /// IS mnemonic-name-1</c> | <c>feature-name-1 IS mnemonic-name-2</c> | <c>device-name-1 IS mnemonic-name-3</c>), which is a
-/// table of the unit's <see cref="SymbolTable"/>, read through <see cref="SymbolTable.Identify(Antlr4.Runtime.ParserRuleContext,
-/// Symbols.NameClass, bool, NameReach, ProcedureSite?)"/> (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 4"):
+/// table of the unit's <see cref="SymbolTable"/>, read through <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 4"):
 /// the unit's own entries first, then its container's — SPECIAL-NAMES declarations are visible to contained source units (§2023:12.3.7.4 GR1),
 /// the nearest declaration winning — and, for a METHOD, its half's, which carries the class definition's (§2023:12.3.3 SR2: a
 /// method declares no configuration section; §2023:12.3.4 GR1). <see cref="SymbolTable.InheritConfigurationNames"/> produces the inheritance; this
@@ -37,9 +37,9 @@ internal sealed class MnemonicRegistry(DataBinder data)
     /// <summary>Resolve the mnemonic-name written as <paramref name="word"/>, recording the use (§2023:8.3.2.2). False, recording
     /// nothing, when no SPECIAL-NAMES entry in scope declares it.</summary>
     public bool TryUse(Antlr4.Runtime.ParserRuleContext word, [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ImplementorName row) =>
-        (row = data.Symbols.Identify(word, Symbols.NameClass.Mnemonic, report: true)?.Symbol as ImplementorName) is not null;
+        (row = data.Symbols.Identify(word, NameClasses.Mnemonic, report: true)?.Symbol) is not null;
 
     /// <summary>The row the written <paramref name="word"/> names, read WITHOUT recording a use: a diagnostic's question.</summary>
     public bool TryPeek(Antlr4.Runtime.ParserRuleContext word, [System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ImplementorName row) =>
-        (row = data.Symbols.Identify(word, Symbols.NameClass.Mnemonic, report: false)?.Symbol as ImplementorName) is not null;
+        (row = data.Symbols.Identify(word, NameClasses.Mnemonic, report: false)?.Symbol) is not null;
 }

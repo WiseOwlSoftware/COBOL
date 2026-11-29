@@ -64,7 +64,7 @@ public sealed partial class SymbolTable
     /// <summary>The file a file-name denotes here: the element's own, which hides a container's of the same spelling
     /// (§2023:8.4.6.2.1 GR3a)), else the nearest container's GLOBAL file unless a nearer declaration hides it (a qualifier
     /// position, <see cref="NameReach.Qualifier"/>, reaches it hidden or not).</summary>
-    private FileModel? FileNamed(CobolName name, NameReach reach) =>
+    internal FileModel? FileNamed(CobolName name, NameReach reach) =>
         _ownFiles.TryGetValue(name, out var own) ? own
         : reach != NameReach.Own && (reach == NameReach.Qualifier || !_hiddenFileNames.Contains(name))
             && _inheritedFiles.TryGetValue(name, out var inherited) ? inherited
@@ -97,12 +97,11 @@ public sealed partial class SymbolTable
         return null;
     }
 
-    /// <summary>The file the written file-name identifies at <paramref name="reach"/>, or null: <see cref="Identify(Antlr4.Runtime.ParserRuleContext,
-    /// NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/> asked for the file-name class, its occurrence recorded when
+    /// <summary>The file the written file-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the file-name class, its occurrence recorded when
     /// <paramref name="report"/> is true. The typed file-name question, so a caller outside the binding layer (the flag pass of
     /// compiler.validation) names no compiler.symbols type (kb/Work PB6173; docs/rearchitecture/architecture-edges.json).</summary>
     internal FileModel? IdentifyFile(Antlr4.Runtime.ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
-        => Identify(written, NameClass.File, report, reach)?.Symbol as FileModel;
+        => Identify(written, NameClasses.File, report, reach)?.Symbol;
 
     /// <summary>Every file of this element and of each containing program, GLOBAL or not, shadowed or not: this element's own
     /// files, then each container's, nearest first. A container's file need not be GLOBAL for an item it names

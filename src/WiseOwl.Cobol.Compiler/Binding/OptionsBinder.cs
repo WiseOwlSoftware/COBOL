@@ -218,7 +218,7 @@ internal static class OptionsBinder
         if (fill.cobolWord() is { } word)
         {
             string name = word.GetText();
-            if (constants.Identify(word, NameClass.Constant, report: true)?.Symbol is ConstantDef k)
+            if (constants.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } k)
                 return LiteralFill(sections, k.WrittenLiteral, $"constant-name {name}, standing for {k.StandsFor} "
                     + "(ISO §2023:13.10.4 GR1),", figurative: false, edition);
             edition?.Error(DiagnosticCatalog.OptionsInitializeFillLiteral, $"the INITIALIZE clause's fill {name} is "

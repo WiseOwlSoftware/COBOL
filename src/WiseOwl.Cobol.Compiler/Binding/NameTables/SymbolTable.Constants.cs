@@ -126,7 +126,7 @@ public sealed partial class SymbolTable
     /// but not yet bound (it stands later in the source than the reference, or in a section the binder walks later) is bound
     /// HERE, on demand, through <see cref="ConstantEntryBinder.BindDeclaredConstant"/>; so a reference may precede the entry it
     /// names (§2023:13.10.3 SR4 and SR5 forbid only a CIRCULAR dependence, which that bind reports).</summary>
-    private ConstantDef? ConstantNamed(CobolName name)
+    internal ConstantDef? ConstantNamed(CobolName name)
     {
         if (ConstantNamesFor(name) is not { } names) return null;
         if (names.Declared.TryGetValue(name, out var declared))
@@ -162,7 +162,7 @@ public sealed partial class SymbolTable
 
     /// <summary>Does the word <paramref name="written"/> name a constant entry, here, that yielded no value? Its own entry was reported
     /// (a cycle, a bad operand), so a reader recovers without a second "not a constant-name" error. It binds the entry on demand, as
-    /// a reference would, so it takes the written word like <see cref="Identify(Antlr4.Runtime.ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>
+    /// a reference would, so it takes the written word like <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>
     /// (kb/Work PB5932's dated file <c>2026-11-19-review-leads-slices-2-and-3</c>): only a single word is a name.</summary>
     internal bool IsFailedConstant(Antlr4.Runtime.ParserRuleContext written) => NameKeys.WordOf(written) is { } key && IsFailedConstant(key);
 

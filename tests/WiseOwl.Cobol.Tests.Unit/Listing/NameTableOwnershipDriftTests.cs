@@ -71,7 +71,7 @@ public sealed class NameTableOwnershipDriftTests
     /// <summary>Where every run writes its findings, one per line.</summary>
     private static readonly string MeasuredFile = Path.Combine(AppContext.BaseDirectory, "name-table-ownership.measured.txt");
 
-    private static readonly Lazy<(IReadOnlyList<NameFinding> Findings, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<string> Unresolved)> Product = new(() =>
+    private static readonly Lazy<(CSharpCompilation Compilation, IReadOnlyList<NameFinding> Findings, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<string> Unresolved)> Product = new(() =>
     {
         // The whole compiler's sources: this class is a tree-wide sweep of src/WiseOwl.Cobol.Compiler.
         CSharpCompilation compilation = NameTableOwnership.CompileCompiler(CompilerSources(),
@@ -81,8 +81,12 @@ public sealed class NameTableOwnershipDriftTests
         // The whole measured picture beside the run's output, so a red is read in full, never from a truncated message.
         // One finding per line, tab-separated (rule, key, where, what), so a script can read the keys whole.
         File.WriteAllLines(MeasuredFile, findings.Select(f => string.Join('\t', f.Rule, f.Key, f.Where, f.What)));
-        return (findings, errors, NameTableOwnership.UnresolvedNames(compilation, NameTableShape.Product));
+        return (compilation, findings, errors, NameTableOwnership.UnresolvedNames(compilation, NameTableShape.Product));
     });
+
+    /// <summary>The compiler's sources compiled once for every sweep of this folder that reads them by symbol
+    /// (<see cref="IdentificationAnswerDriftTests"/> too), with the compiler's own source generator run.</summary>
+    internal static CSharpCompilation ProductCompilation => Product.Value.Compilation;
 
     /// <summary>Every C# source of src/WiseOwl.Cobol.Compiler but its build output, in ordinal order, each by its path
     /// relative to the project.</summary>
@@ -228,6 +232,11 @@ public sealed class NameTableOwnershipDriftTests
                     internal Item? this[CobolName name] => _items.GetValueOrDefault(name.Folded);
                 }
 
+                // A generic answer and a closed sum's case: only the store makes either (rule (2)'s companion).
+                public sealed record Answer<T>(T Symbol) where T : class;
+                public abstract record Sum;
+                public sealed record SumCase : Sum;
+
                 // The one maker of a key from text (rule (2)'s key half), and a key from what the parser wrote (admitted anywhere).
                 internal static class NameKeys
                 {
@@ -274,6 +283,8 @@ public sealed class NameTableOwnershipDriftTests
                     // Rule (2)'s key half: a key made from text outside the namespace, called and as a method group.
                     internal bool Keyed(string w) => NameKeys.Key(w).Folded.Length > 0;
                     internal System.Func<string, CobolName> KeyGroup() => NameKeys.Key;
+                    internal object MakeAnswer(Item i) => new Answer<Item>(i);
+                    internal object MakeCase() => new SumCase();
                 }
             }
             """;
@@ -283,7 +294,10 @@ public sealed class NameTableOwnershipDriftTests
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
         Assert.Empty(compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
         var shape = new NameTableShape(["P.Binding"], "P.Binding.Names", "P.Binding.Names.SymbolTable", "P.Binding.Names.CobolName",
-            "P.Binding.Names.DeclarationFact", "P.Runtime.CobolNames", []);
+            "P.Binding.Names.DeclarationFact", "P.Runtime.CobolNames", [])
+        {
+            MadeOnlyByTable = ["P.Binding.Names.CobolName", "P.Binding.Names.Answer`1", "P.Binding.Names.Sum"],
+        };
         Assert.Empty(NameTableOwnership.UnresolvedNames(compilation, shape));
         // A moved type and a renamed store namespace are each named, never dropped.
         Assert.Equal(["namespace P.Binding.Gone", "type P.Binding.Names.Moved"],
@@ -306,6 +320,8 @@ public sealed class NameTableOwnershipDriftTests
             "(2) new(word)",
             "(2) n with { Folded = \"x\" }",
             "(2) default",
+            "(2) new Answer<Item>(i)",
+            "(2) new SumCase()",
             "(4) P.Binding.Names.SymbolTable.Declarations.Leak(string)",
             "(5) SAME Planted.cs P.Binding.Outside.Compare CobolNames.Same(a.Name, b)",
             "(5) CMP Planted.cs P.Binding.Outside.Words Comparer",

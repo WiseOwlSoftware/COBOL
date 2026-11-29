@@ -4605,8 +4605,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // used to be refused outright as "not yet supported" (COBOL1562, retired): the clause it names had no
             // grammar at all (kb/Work PB829).
             else if (dynLengthStructureName is not null
-                     && (dynStructure = Symbols.Identify(dynLengthStructureAt!, NameClass.DynamicLengthStructure, report: true)?.Symbol
-                         as DynamicLengthStructure) is null)
+                     && (dynStructure = Symbols.Identify(dynLengthStructureAt!, NameClasses.DynamicLengthStructure, report: true)?.Symbol) is null)
             {
                 Edition.Error(DiagnosticCatalog.DynamicLengthStructureReference, $"{entryWhere}: the DYNAMIC LENGTH "
                     + $"clause names '{dynLengthStructureName}', which is not a dynamic-length-structure-name "
@@ -4914,7 +4913,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // counted a literal here, `PIC X VALUE NULL` stored LOW-VALUE).
             return nn.predefinedNull() is null
                 && (nn.figurativeConstant()?.cobolWord()?.GetText() is not { } symWord
-                || SpecialNames.NamesSymbolic(symWord) || Symbols.Identify(nn.figurativeConstant().cobolWord(), NameClass.Constant, report: false) is not null);
+                || SpecialNames.NamesSymbolic(symWord) || Symbols.Identify(nn.figurativeConstant().cobolWord(), NameClasses.Constant, report: false) is not null);
         // §2023:8.3.3.3.2 SR2 makes a written sign part of the numeric literal — ONE sign, as its leftmost
         // character — so `VALUE -9999` is literal-1, while `--5`, `+-5` and `- 5` are no literal at all (kb/Work
         // PB1445: this arm used to strip ANY number of signs, and `VALUE --5` reached the C# backend as a
@@ -5207,8 +5206,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             return (literal, literal);
         }
         string word = sub.cobolWord().GetText();
-        if (Symbols.Identify(sub.cobolWord(), NameClass.Constant, report: true)?.Symbol
-                is ConstantDef { Category: PicCategory.Numeric, IntegerText: { } integer })
+        if (Symbols.Identify(sub.cobolWord(), NameClasses.Constant, report: true)?.Symbol
+                is { Category: PicCategory.Numeric, IntegerText: { } integer })
             return (integer, word);
         if (Symbols.IsFailedConstant(sub.cobolWord())) return null;   // its own entry was reported
         using var at = Edition.At(sub);
