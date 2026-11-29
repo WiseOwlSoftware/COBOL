@@ -523,6 +523,58 @@
           "upheld": 18,
           "measured": "2026-11-29",
           "source": "r2_cost.py --measure batch-3b over its one Workflow run wf_3f8c36b1-e40 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-3b/cost-record.json, 2026-11-29)"
+        },
+        {
+          "batch": "3c",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 56295,
+          "findings": 54,
+          "verdicts": 177,
+          "nulls": 0,
+          "finder_tokens": 3375234,
+          "skeptic_tokens": 2044704,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 80,
+          "tokens_by_model": {
+            "sonnet": 5419938,
+            "opus": 292064
+          },
+          "tokens_per_upheld_by_model": {
+            "opus": 20862,
+            "sonnet": 387138
+          },
+          "refuter_tokens": 292064,
+          "upheld": 14,
+          "measured": "2026-11-29",
+          "source": "r2_cost.py --measure batch-3c over its one Workflow run wf_d98d4eb2-846 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-3c/cost-record.json, 2026-11-29)"
+        },
+        {
+          "batch": "3d",
+          "pin": "9e65164eb3a9",
+          "line_dimensions": 27920,
+          "findings": 30,
+          "verdicts": 105,
+          "nulls": 0,
+          "finder_tokens": 1925917,
+          "skeptic_tokens": 1279957,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 46,
+          "tokens_by_model": {
+            "opus": 259240,
+            "sonnet": 3205874
+          },
+          "tokens_per_upheld_by_model": {
+            "opus": 259240,
+            "sonnet": 3205874
+          },
+          "refuter_tokens": 259240,
+          "upheld": 1,
+          "measured": "2026-11-29",
+          "source": "r2_cost.py --measure batch-3d over its one Workflow run wf_c463eee4-b51 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-3d/cost-record.json, 2026-11-29)"
         }
       ]
     },
