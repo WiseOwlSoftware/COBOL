@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WalkState = (WiseOwl.Cobol.Compiler.Binding.Bound.Reach.Builder Found, System.Collections.Generic.HashSet<object> Skip, bool YieldPlace,
+    bool StatementsAreDirect);
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -109,21 +111,21 @@ internal static class BoundReferences
     /// tuple's elements and a list's elements each one value), visited under the flags the node's position gives them.</summary>
     private static void VisitFields(object node, Reach.Builder found, HashSet<object> skip, bool yieldPlace, bool statementsAreDirect)
     {
-        var walk = new Walk(found, skip, yieldPlace, statementsAreDirect);
-        BoundOperandWalk.Members(node, ref walk);
+        WalkState state = (found, skip, yieldPlace, statementsAreDirect);
+        BoundOperandWalk.Members<Policy, WalkState>(node, ref state);
     }
 
-    /// <summary>The flags and accumulators one node's members are visited under.</summary>
-    private readonly record struct Walk(Reach.Builder Found, HashSet<object> Skip, bool YieldPlace, bool StatementsAreDirect) : IBoundMemberVisitor
+    /// <summary>The reference policy over one node's members, under the flags and accumulators of <see cref="WalkState"/>.</summary>
+    private readonly struct Policy : IBoundMemberVisitor<WalkState>
     {
         // A value held where the node declares a BoundMove is the implicit move a verb's FROM or INTO phrase performs (WRITE ... FROM x,
         // READ ... INTO x): part of the verb's own statement, whose operands the verb explicitly references (X3.23-1985 USE FOR DEBUGGING
         // general rule 5 a).
-        public void Visit(object value, Type declared) =>
-            BoundReferences.Visit(value, Found, Skip, YieldPlace, StatementsAreDirect || declared == typeof(BoundMove));
+        public static void Visit(object value, Type declared, ref WalkState state) =>
+            BoundReferences.Visit(value, state.Found, state.Skip, state.YieldPlace, state.StatementsAreDirect || declared == typeof(BoundMove));
 
         // A list an implicit-operand node names whole (a group MOVE's element moves, MOVE CORRESPONDING's pairs) is no reference.
-        public bool Enters(object collection) => !Skip.Contains(collection);
+        public static bool Enters(object collection, ref WalkState state) => !state.Skip.Contains(collection);
     }
 }
 

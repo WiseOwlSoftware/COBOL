@@ -322,9 +322,10 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     /// collection (any <c>IEnumerable&lt;T&gt;</c> that is no model type itself, <see cref="TryListElement"/>) element by element;
     /// a scalar (a primitive, an enum, a string) is never handed over, nor is a value whose declared type no model type is
     /// assignable to (a data item, a file description, a runtime struct); every other value is handed over with the type its
-    /// position declares, and the caller dispatches on it. Each position's handling is decided here, from the declared types,
+    /// position declares, and the caller dispatches on it. A held list is offered to the caller before its elements
+    /// (<c>IBoundMemberVisitor.Enters</c>), so a policy can decline a list it names whole by reference. Each position's handling is decided here, from the declared types,
     /// once: nothing at run time asks a value whether it is a tuple or a list.</para>
-    /// <para><c>Manifest</c> lists, for every walked type, each field the walk considered and whether it reads it, so the
+    /// <para><c>Manifest()</c> lists, for every walked type, each field the walk considered and whether it reads it, so the
     /// drift test can hold the walk to the runtime's own field list (<c>BoundOperandWalkDriftTests</c>).</para>
     /// </summary>
     private static void EmitOperandWalk(StringBuilder sb, Compilation compilation, List<INamedTypeSymbol> roots, List<INamedTypeSymbol> allTypes)
@@ -402,7 +403,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
             int arm = arms.Count;
             arms.Add((t, arm));
             methods.Append("    private static void W").Append(arm)
-                .Append("<TVisitor>(object node, ref TVisitor visitor) where TVisitor : struct, IBoundMemberVisitor\n    {\n")
+                .Append("<TVisitor, TState>(object node, ref TState state) where TVisitor : IBoundMemberVisitor<TState>\n    {\n")
                 .Append("        var x = (").Append(Display(t)).Append(")node;\n")
                 .Append(body).Append("    }\n\n");
         }
@@ -431,7 +432,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
             if (!IsModelType(s) && TryListElement(s, out var elem))
             {
                 string l = "l" + n++, e = "e" + n++;
-                b.Append(indent).Append("if (").Append(expr).Append(" is { } ").Append(l).Append(" && visitor.Enters(").Append(l).Append("))\n");
+                b.Append(indent).Append("if (").Append(expr).Append(" is { } ").Append(l).Append(" && TVisitor.Enters(").Append(l).Append(", ref state))\n");
                 if (s is INamedTypeSymbol { IsGenericType: true } g
                     && g.OriginalDefinition.ToDisplayString() == "System.Collections.Generic.IReadOnlyList<T>")
                 {
@@ -446,18 +447,19 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
                 return;
             }
             string leaf = "v" + n++;
-            b.Append(indent).Append("if (").Append(expr).Append(" is { } ").Append(leaf).Append(") visitor.Visit(").Append(leaf)
-                .Append(", typeof(").Append(Display(s)).Append("));\n");
+            b.Append(indent).Append("if (").Append(expr).Append(" is { } ").Append(leaf).Append(") TVisitor.Visit(").Append(leaf)
+                .Append(", typeof(").Append(Display(s)).Append("), ref state);\n");
         }
 
         sb.Append("\n/// <summary>The policy a BoundOperandWalk hands a node's state to: each value with the type its position declares, and\n");
         sb.Append("/// each collection the state holds, asked before its elements are handed over (a policy declines one by reference, as a\n");
-        sb.Append("/// statement's implicit operands name a whole list).</summary>\n");
-        sb.Append(GeneratedCodeLine).Append("internal interface IBoundMemberVisitor\n{\n");
+        sb.Append("/// statement's implicit operands name a whole list).\n");
+        sb.Append("/// The walk's own state is the caller's <typeparamref name=\"TState\"/>, passed by reference: the policy holds none.</summary>\n");
+        sb.Append(GeneratedCodeLine).Append("internal interface IBoundMemberVisitor<TState>\n{\n");
         sb.Append("    /// <summary>One value the state holds, with the type its position declares.</summary>\n");
-        sb.Append("    void Visit(object value, global::System.Type declared);\n\n");
+        sb.Append("    static abstract void Visit(object value, global::System.Type declared, ref TState state);\n\n");
         sb.Append("    /// <summary>Whether to hand over the elements of <paramref name=\"collection\"/>, a list the state holds.</summary>\n");
-        sb.Append("    bool Enters(object collection);\n}\n\n");
+        sb.Append("    static abstract bool Enters(object collection, ref TState state);\n}\n\n");
         sb.Append("/// <summary>⛔ THE STATE OF EVERY NODE OF THE OPERAND MODEL, generated (kb/Work PB6224): see BoundVisitorGenerator.EmitOperandWalk.</summary>\n");
         sb.Append(GeneratedCodeLine).Append("internal static class BoundOperandWalk\n{\n");
         foreach (var problem in problems.Distinct())
@@ -467,18 +469,18 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
         foreach (var (type, arm) in arms)
             sb.Append("            [typeof(").Append(Display(type)).Append(")] = ").Append(arm).Append(",\n");
         sb.Append("        });\n\n");
-        sb.Append("    /// <summary>Hand each value <paramref name=\"node\"/>'s state holds to <paramref name=\"visitor\"/>, in field order, the\n");
+        sb.Append("    /// <summary>Hand each value <paramref name=\"node\"/>'s state holds to <typeparamref name=\"TVisitor\"/>, in field order, the\n");
         sb.Append("    /// node's own type first: nothing for a node of no walked type, or one whose state holds no model value.</summary>\n");
-        sb.Append("    public static void Members<TVisitor>(object node, ref TVisitor visitor) where TVisitor : struct, IBoundMemberVisitor\n    {\n");
+        sb.Append("    public static void Members<TVisitor, TState>(object node, ref TState state) where TVisitor : IBoundMemberVisitor<TState>\n    {\n");
         sb.Append("        if (!s_arms.TryGetValue(node.GetType(), out var arm)) return;\n");
         sb.Append("        switch (arm)\n        {\n");
         foreach (var (_, arm) in arms)
-            sb.Append("            case ").Append(arm).Append(": W").Append(arm).Append("(node, ref visitor); return;\n");
+            sb.Append("            case ").Append(arm).Append(": W").Append(arm).Append("<TVisitor, TState>(node, ref state); return;\n");
         sb.Append("        }\n    }\n\n");
         sb.Append(methods);
         sb.Append("    /// <summary>Every walked type, with each field of its state the walk considered (a scalar never is) and whether it\n");
         sb.Append("    /// reads it: the drift test's view of the walk.</summary>\n");
-        sb.Append("    internal static readonly (global::System.Type Type, (string Name, bool Read)[] Members)[] Manifest =\n    [\n");
+        sb.Append("    internal static (global::System.Type Type, (string Name, bool Read)[] Members)[] Manifest() =>\n    [\n");
         sb.Append(manifest);
         sb.Append("    ];\n}\n");
     }

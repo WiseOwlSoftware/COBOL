@@ -1971,8 +1971,9 @@ and `EcBinder.OperandRaisableNames` reads it beside `OwnValueParts` (kb/Work PB6
 The third part of (b) is `BoundOperandWalk.Members` (kb/Work PB6224): the STATE of every node of the operand model (the
 bound namespace's types and the kinds of the bases marked `[OperandModel]`: `Place`, `AccessPath`, `AccessSegment`,
 `Position`, `WindowCoding`, `AllCount`, `OffsetTerm`), every instance field over the base chain, own type first, an
-auto-property's backing field read through its property, handed one value at a time to a caller's policy with the type
-its position declares. Its shape rule is decided from the declared types, once: a value tuple's elements, a list's
+auto-property's backing field read through its property, handed one value at a time to a caller's policy (a struct
+`IBoundMemberVisitor`) with the type its position declares, the policy asked before each held list is entered (an
+implicit-operand node names a whole list, MOVE CORRESPONDING's pairs). Its shape rule is decided from the declared types, once: a value tuple's elements, a list's
 elements (`TryListElement`, the one collection rule the three walks share), never a scalar or a value no model type can
 stand in; a field the walk cannot read that can hold a model value, or a collection of another shape, is an `#error`.
 `BoundReferences` (the USE FOR DEBUGGING, USE BEFORE REPORTING and listing reference reach) is the reference POLICY over it
