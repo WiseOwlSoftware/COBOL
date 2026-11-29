@@ -125,9 +125,9 @@ The test populations:
 
 Two more projects in the solution measure rather than test. `tests/WiseOwl.Cobol.ArchOracle` runs the architecture
 review's behavior-neutrality oracle outside xunit: `scripts/arch/capture_oracle.py` captures the C# and the diagnostics
-of every compile the file-driven suites perform, and `scripts/arch/compare_oracle.py` compares a tree's capture with
-one it makes on demand of the tree's own base commit, so a restructuring proves it changed no behavior and nothing is
-committed. `tests/WiseOwl.Cobol.Benchmarks` is the BenchmarkDotNet harness behind `scripts/arch/perf_baseline.py`, the
+of every compile the file-driven suites perform (with `--parse`, their token streams and parse-tree shapes, the oracle
+of a grammar change), and `scripts/arch/compare_oracle.py` compares a tree's capture with one it makes on demand of the
+tree's own base commit, so a restructuring proves it changed no behavior and nothing is committed. `tests/WiseOwl.Cobol.Benchmarks` is the BenchmarkDotNet harness behind `scripts/arch/perf_baseline.py`, the
 recorded performance baseline. No test asserts a time.
 
 ## Find your way around
