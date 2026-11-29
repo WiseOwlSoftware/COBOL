@@ -418,10 +418,51 @@ explains every listed case; a fix-lane landing, which legitimately changes emitt
 non-sentinel row a case, no two rows one case, and an observation free of machine paths and the clock. It pins the
 enumerator; no capture is committed for it to pin (kb/Work PB3107, `landing_rules.py --self-test` keeps it so).
 
-**Item 3 is not yet built.** The token-stream and parse-tree differential for grammar changes is the next step, and
-kb/Work PB2113 and PB2114 are its first consumers. It needs a capture of the lexer's token stream and the parse
-tree's shape over the same population. That is a second observation per case on this same enumerator (a `tokens`
-mode of the host), not a second population.
+### 4.2 The oracle of item 3: tokens and parse trees (kb/Work PB2350)
+
+**The oracle of every grammar and lexer wave**, and the same shape as §4.1: a capture is a manifest of hashes beside
+its blobs under `TestResults/arch-oracle-parse/<commit12>/` (gitignored), a pure function of its commit, and the
+baseline of a comparison is the capture of the change's own base commit. Nothing is committed (kb/Work PB3107).
+
+**The population is §4.1's, by construction.** It is the second observation of each `ArchOracle` case: the host's
+`parse` verb compiles every case exactly as the `capture` verb does (the same row sources, option builders and
+scratch directories), with `ParseReadings` (`tests/WiseOwl.Cobol.Tests.Conformance/ParseReadings.cs`) set as the
+compile's reading observer. So a golden added to a manifest is observed with no edit, and `ArchOracleDriftTests`
+pins the population for both kinds. The inputs observed are every reading the compile makes, never only the
+whole-group parse: every reading of COBOL text takes its lexer, its stream and its parser from `CobolTokenStream`
+(`TokenStreamPreparationDriftTests`), and the three calls there report to `IReadingObserver`
+(`src/WiseOwl.Cobol.Frontend/Parsing/IReadingObserver.cs`), an `AsyncLocal` that only the observing compile sets. A
+product compile has none and pays one read of it per lexer, stream and parser. The one reading left unobserved is the
+keyword probe (`CobolKeywordTokens.LexProbe`): the process memoizes its answer, so observing it would make a case's
+observation depend on which case asked first (`IReadingObserver.Unobserved`).
+
+**An observation** is two texts. *Tokens*: one section per stream a reading prepared, in order, written when
+`CobolTokenStream.Prepare` returns it: each token's index, type, channel, start and stop offsets, line, column and
+quoted text, then each error the reading's last lexer reported and the mode and mode stack that lexer ended in (the
+form kb/Work PB1715's replay compared). *Trees*: one section per parse any parser ran, in order, written when its
+outermost rule exits: the rule, then either `SLL bailed at @<token>` (the speculative SLL pass of the whole-group
+parse, whose partial tree is discarded) or the syntax-error count and the tree's SHAPE, one node a line indented by
+depth: a rule by its name (and its alternative's label, `#Label`), a terminal as `TYPE@index`, an error node as
+`!TYPE@index`. The shape holds no text, because the tokens carry it. A tree over a token list no reading prepared,
+such as a parameterized class's expansion or a copy of the stream, still names each terminal's type. Each blob is
+gzipped (`<id>.tokens.txt.gz`, `<id>.trees.txt.gz`); the hashes are of the text.
+
+**Commands.** `python scripts/arch/compare_oracle.py --parse [--base REV] [--diff]` captures the base with that
+commit's own `capture_oracle.py --parse` in a detached worktree, captures the current tree, and prints `TOKENS` or
+`TREES` per differing case (`ADDED`, `REMOVED` as in §4.1), then the verdict line
+`=== PARSE-ORACLE: IDENTICAL|DIFFERENT …`. `--diff` adds the unified diff of each differing blob. A grammar or
+lexer wave's DEVLOG entry shows the IDENTICAL line or explains every listed case. A base older than PB2350 has no
+`--parse` and is refused (exit 2). Measured at the first capture (2026-11-28): 23,833 cases, 26,061 streams,
+11,803,003 tokens and 27,454 parses (1,146 SLL bails, 1,184 parses with syntax errors), in 98 s at 12 jobs. A
+capture at 5 jobs was IDENTICAL. A planted grammar change (`PROGRAM_ID DOT` → `PROGRAM_ID plantDot`, `plantDot: DOT`)
+showed `TREES` and no `TOKENS` on every case of a sample, each diff showing the new node.
+
+**Drift.** `ParseOracleDriftTests` checks five things. A directive's fragment reading is observed beside the
+whole-group parse. A memoized probe is observed as no reading. Two observations of a positive golden, a refusal, a
+NIST program and a matrix cell are identical and name no machine path. Every section is well formed: a stream ends
+at EOF and is followed by its lexer errors and its mode, and a tree's depth grows one level at a time. A lexer error
+is observed with its stream. `scripts/selftests/arch/compare_oracle/` covers the two kinds' comparison. Like §4.1,
+it pins the enumerator and the observation, and no capture is committed for it to pin.
 
 ## 5. Standards applied
 
@@ -1924,7 +1965,7 @@ removed (kb/Work PB5007, PB5025: the union grammar, VersionConformancePass namin
 holds none (`ConstructGates_AreNone`); `Generated/` is a build output,
 never committed, regenerated by the csproj's `EnsureGeneratedFiles` target whenever any generation input is newer
 (`AntlrGenerationDriftTests`, kb/Work PB2719); the generated `CobolWords.g4` is committed because it is an input,
-single-sourced from its JSON; the token-stream and parse-tree differential (§4 item 3, not yet built) is the oracle of
+single-sourced from its JSON; the token-stream and parse-tree differential (§4 item 3, built by PB2350: §4.2, `compare_oracle.py --parse`) is the oracle of
 EVERY grammar wave, so no grammar wave runs before it exists (one owner exemption, PB2144, below). **The grammar leads, placed:** PB2143 (DISPLAY's inline
 sending set, blocked by 83 differing error trees) is the differential's first customer and lands only with it (its `blocked_by` names PB2350, as PB2145's
 and PB2146's do); PB2144
@@ -2241,8 +2282,8 @@ folder rule never saw: five Delete notes on slice files (PB2170, PB2175, PB2178,
 more (PB2155, PB2160, PB2180, PB2311, PB2314, PB2323); each names the last slice that edits its file, in §21's order.
 The plan_wave cases' sections 9d and 11 hold both readers: the two in-flight misses and the refuter's four slice plants
 (`BindSession.cs`, `GroupRepository.cs`, `OoConformance.cs`, `NonCobolActivatorReturnTests.cs`) each fail Draft 6's
-code and pass this one. A grammar wave needs §4 item 3 built
-(PB2350); a runtime wave that renames an emitted member lists its oracle differences in the brief before it runs.
+code and pass this one. A grammar wave needs §4 item 3 (PB2350, §4.2: `compare_oracle.py --parse`
+IDENTICAL or every case explained); a runtime wave that renames an emitted member lists its oracle differences in the brief before it runs.
 
 **The test-only judgment (67 findings, R0-0062–R0-0125, R0-0197, R0-0198, R0-0200).** A product member only tests
 use is one of three things, and the Delete program decides each family by this rule: (a) **a table's enumeration**
