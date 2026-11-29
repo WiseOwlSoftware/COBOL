@@ -156,7 +156,7 @@ The design names the structures each part reads. Every claim is from the tree at
 |---|---|
 | The physical text of every file read, tabs expanded | `ReferenceFormatMap.PhysicalText` (src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatMap.cs), one map per file in `CopyProcessor.ReferenceFormats`, each pass's maps returned by `Frontend.RunTextStages` |
 | Fixed or free form of each physical line | `ReferenceFormatMap.AreaAt`, `ReferenceFormatMap.Create` (format changes by line) |
-| The indicator area of a fixed-form line | `FixedFormLine.Indicator` (src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs): `internal`, THE one reader of fixed-form columns (kb/Work PB1966), and the front end grants `InternalsVisibleTo` to `WiseOwl.Cobol.Tests.Unit` only, so the Compiler cannot read it |
+| The indicator area of a fixed-form line | `FixedFormLine.Indicator` (src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs): `internal`, THE one reader of fixed-form columns (kb/Work PB1966), and the front end grants `InternalsVisibleTo` to two test assemblies only (`WiseOwl.Cobol.Tests.Unit`, and `WiseOwl.Cobol.Tests.Conformance` for the parse oracle's observer, kb/Work PB2350), so the Compiler cannot read it |
 | The kind of each fixed-form line | `FixedFormConverter.KindOf` classifies each line it converts into a PRIVATE enum `FixedFormConverter.LineKind` (`Source`, `Comment` for both '*' and '/', `Continuation`, `Debugging`, `CcvsExcluded`, `NotAnIndicator`) and keeps no record of the answer; `FixedFormConverter._inCommentEntry` knows a comment-entry line; `FreeFormConverter.Convert` classifies free-form lines the same way, unrecorded |
 | Resultant line to physical file, line and column | `SourceLineMap.Origin`, `SourceLineMap.Locate`, `LineOrigin.Spans`, `OriginSpan.Layout` (src/WiseOwl.Cobol.Frontend/Common/SourceLineMap.cs); `Frontend.LineMap` |
 | Lines a false `>>IF`/`>>WHEN` branch omitted | `LineOrigin.Omitted`, `SourceLineMap.IsOmitted`, marked in `ConditionalCompilationProcessor.Run.Render` |
@@ -504,8 +504,8 @@ no-listing behaviour of DOC-A.1-53/54 and §2023:7.3.12.4 GR2's implementor-defi
 
 #### 4.4.1 The kind of each physical line: `PhysicalLineKind` and `ReferenceFormatMap.KindAt`
 
-The Compiler cannot read `FixedFormLine` (internal; the front end's only `InternalsVisibleTo` is
-`WiseOwl.Cobol.Tests.Unit`, and none is added for this), and must not: `FixedFormLine` is THE one reader of fixed-form
+The Compiler cannot read `FixedFormLine` (internal; the front end grants `InternalsVisibleTo` to two test assemblies
+only, `WiseOwl.Cobol.Tests.Unit` and `WiseOwl.Cobol.Tests.Conformance`, and none is added for this), and must not: `FixedFormLine` is THE one reader of fixed-form
 columns (kb/Work PB1966), and a second reader of position 7 in the listing would misplace the indicator of a line whose
 sequence area holds a supplementary-plane character. The boundary is therefore a public RESULT, not public access to
 the reader. The normalizer already classifies every line it converts (`FixedFormConverter.KindOf`) and throws the answer
