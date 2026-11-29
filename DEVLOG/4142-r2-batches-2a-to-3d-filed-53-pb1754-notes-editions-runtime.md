@@ -1,4 +1,4 @@
-## R2 batches 2a to 3d filed: 53 PB1754 notes (editions, runtime text and I/O, preprocessor, grammar, data binding, parser), 22 finding files, cost records
+## Entry 4142 — 2026-11-29 11:19 PST — R2 batches 2a to 3d filed: 53 PB1754 notes (editions, runtime text and I/O, preprocessor, grammar, data binding, parser), 22 finding files, cost records
 
 One landing carries the filings of eight R2 batches at pin 9e65164eb. Each batch was read COMPLETE by one Workflow run; the evidence is the hand check of every filer and collector match (kb/Work/PB3259/2026-11-29-r2-batches-2a-3b-filer-and-collector-matches.md). Batch 2a was the first Sonnet/Opus A/B batch (`--mix ab`); 2b, 2c, 2d, 3a, 3b, 3c and 3d ran on `--mix new` (Sonnet finders and skeptics, Opus refuters). The commit also carries their cost records, appended to `cost.r2.batches` in scripts/orchestrator/model_rules.json (kb/Work PB2707).
 
@@ -21,3 +21,4 @@ Batch 3c (data-binding-3 and -4; run wf_d98d4eb2-846; 80 agents, 5.42 M Sonnet a
 Batch 3d (data-binding-5; run wf_c463eee4-b51; 46 agents, 3.21 M Sonnet and 0.26 M Opus tokens): 5 pairs, 1 finding upheld in 1 mechanism, 1 refuted, 22 leads, 1 invalid, 5 already tracked. 2 notes filed, PB6474 (FileControlKeyRules) and PB6475 (two declarations of a function argument class), the second from a tracked finding that named another mechanism than PB2315. Two finding files beside PB2315 (2 findings) and PB2405 (1).
 
 Batches 3c and 3d: the collector's bucket named another mechanism for 3 of 12 tracked findings (PB2296 and PB2356, landed steps of the DataBinder extraction, were merged into the notes of the residuals they describe; PB2315 for the ArgKinds finding), and carried 1 finding the adjudication refuted. The cost records of 3c and 3d are in the preceding commit.
+
