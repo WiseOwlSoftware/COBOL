@@ -102,13 +102,13 @@ internal sealed record RawWalkStats(
     IReadOnlyList<string> WalkMisses,
     double Seconds);
 
-/// <summary>The scope the caller assigns: every solution project is exactly one of census, reader or excluded,
-/// and the host refuses a solution with a project the scope does not name (a skipped project is never silent).
+/// <summary>The scope the caller assigns: every solution project is exactly one of census or reader, and the host
+/// refuses a solution with a project the scope does not name. There is no excluded role (kb/Work PB2683): an
+/// excluded project's uses still kept product members from reading as unreferenced.
 /// <c>EmittedSurface</c> names the assemblies generated programs call (their members are reached by emitted text).</summary>
 internal sealed record CensusScope(
     IReadOnlyList<string> Census,
     IReadOnlyList<string> Readers,
-    IReadOnlyList<string> Excluded,
     IReadOnlyList<string> EmittedSurface);
 
 [JsonSourceGenerationOptions(WriteIndented = false, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
