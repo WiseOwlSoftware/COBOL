@@ -144,6 +144,29 @@ public sealed class ReferenceSitePositionTests
         string data, string siteMarker, string declarationMarker) =>
         AssertReportedAt(string.Format(WsHead, id) + data + WsTail, 2023, code, siteMarker, declarationMarker);
 
+    /// <summary>§2023:8.4.2.1 with §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 (COBOL6862): a data item the copy brings in under
+    /// the name of a GLOBAL item is reported at the entry whose TYPE or SAME AS clause brought it in, never at the template member that
+    /// is legal on its own. A SAME AS template that is itself a record also clashes in place (its own line, a second refusal), so the copy's
+    /// refusal is the one whose message says it copies in.</summary>
+    [Theory]
+    [InlineData("PB6418T", "       01  T TYPEDEF.\n           05  G PIC X.\n       01  G PIC X GLOBAL.\n       01  V TYPE T.\n", "V TYPE T", "05  G PIC X.")]
+    [InlineData("PB6418S", "       01  SRC.\n           05  G PIC X.\n       01  G PIC X GLOBAL.\n       01  V SAME AS SRC.\n", "V SAME AS SRC", "05  G PIC X.")]
+    public void GlobalNameClashOfACopy_IsReportedAtTheEntryThatWroteTheClause(string id, string data,
+        string siteMarker, string templateMarker)
+    {
+        string source = string.Format(WsHead, id) + data + WsTail;
+        var lines = source.Split('\n');
+        int site = LineOf(lines, siteMarker);
+        int template = LineOf(lines, templateMarker);
+        var (ok, errors) = EditionHarness.Compile(source, 2023);
+        Assert.False(ok);
+        var copies = errors.Where(e => e.Contains("COBOL6862", StringComparison.Ordinal)
+            && e.Contains("copies in through its TYPE or SAME AS clause", StringComparison.Ordinal)).ToList();
+        Assert.Single(copies);
+        Assert.Contains($"({site},", copies[0], StringComparison.Ordinal);
+        Assert.DoesNotContain($"({template},", copies[0], StringComparison.Ordinal);
+    }
+
     /// <summary>A table written in place stays reported at itself, so the anchoring changed only the copies.</summary>
     [Fact]
     public void OccursDependingOnPlacementFault_WrittenInPlace_StaysAtItsOwnEntry() =>
