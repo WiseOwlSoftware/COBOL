@@ -328,8 +328,9 @@ def file_layouts(raw: dict) -> dict[str, FileLayout]:
     """Every authored file of the census, by path, read by §8.2 rules 2-3. The family rule, stated once: a public type
     beside the file's own type belongs to its family when it names that type as a direct base (the closed node family
     of rule 2, `SharedHarnessLayoutDriftTests`' rule for tests/_shared/); a file named for none of its types is a
-    family file of a closed root declared elsewhere when every public type it declares derives directly from that one
-    `closed` root (§8.5; the verb-family files BoundCall.cs and BoundSort.cs of BoundStatement's leaves)."""
+    family file of a closed root declared elsewhere when more of its public types derive directly from that one
+    `closed` root (§8.5) than from any other, and at least two do (the verb-family files of BoundStatement's leaves,
+    BoundCall.cs and BoundSort.cs): its name is the family's concern, and a public type beside the leaves is a stray."""
     by_id = {t["id"]: t for t in raw["types"]}
     tops: dict[str, list[dict]] = defaultdict(list)
     for t in raw["types"]:
@@ -342,9 +343,11 @@ def file_layouts(raw: dict) -> dict[str, FileLayout]:
         public = [t for t in types if t["accessibility"] == "public"]
         own = [t["id"] for t in types if names_file(t, f)]
         family = own
-        if not own and len(public) > 1:
-            shared = set.intersection(*(set(t["bases"]) for t in public))
-            family = sorted(b for b in shared if by_id.get(b, {}).get("closed"))
+        if not own:
+            roots = Counter(b for t in public for b in set(t["bases"]) if by_id.get(b, {}).get("closed"))
+            most = max(roots.values(), default=0)
+            leading = [b for b, n in roots.items() if n == most]
+            family = leading if most > 1 and len(leading) == 1 else []
         strays = [t["id"] for t in public if t["id"] not in family and not set(t["bases"]) & set(family)]
         out[f] = FileLayout(f, [t["id"] for t in types], [t["id"] for t in public], own, family, strays)
     return out
@@ -995,6 +998,8 @@ def self_test() -> int:
         ty("N.LeafA", "src/A/Verbs.cs", bases=("N.Root",)), ty("N.LeafB", "src/A/Verbs.cs", bases=("N.Root",)),
         ty("N.LeafC", "src/A/Mixed.cs", bases=("N.Root",)), ty("N.Other", "src/A/Mixed.cs"),
         ty("N.LeafD", "src/A/Exit.cs", bases=("N.Root",)),
+        ty("N.LeafE", "src/A/Call.cs", bases=("N.Root",)), ty("N.LeafF", "src/A/Call.cs", bases=("N.Root",)),
+        ty("N.Arg", "src/A/Call.cs"),
         ty("N.Open", "src/A/Open.cs"), ty("N.Sub1", "src/A/Shapes.cs", bases=("N.Open",)),
         ty("N.Sub2", "src/A/Shapes.cs", bases=("N.Open",)),
         ty("N.Thing", "src/A/Things.cs", access="internal"), ty("N.Helper", "src/A/Foo.cs", access="internal"),
@@ -1006,13 +1011,14 @@ def self_test() -> int:
     multi = sorted(f for f, x in lay.items() if x.multi_type)
     misnamed = sorted(f for f, x in lay.items() if x.misnamed)
     arm("rule 2: a second public type outside the file's family is a multi-type file; a private-or-internal one and a "
-        "nested one are not counted", multi == ["src/A/Foo.cs", "src/A/Mixed.cs", "src/A/Shapes.cs"]
-        and lay["src/A/Foo.cs"].strays == ["N.Bar"] and lay["src/A/Foo.cs"].public == ["N.Bar", "N.Foo"], str(multi))
+        "nested one are not counted", multi == ["src/A/Call.cs", "src/A/Foo.cs", "src/A/Mixed.cs", "src/A/Shapes.cs"]
+        and lay["src/A/Foo.cs"].strays == ["N.Bar"] and lay["src/A/Call.cs"].strays == ["N.Arg"] and lay["src/A/Foo.cs"].public == ["N.Bar", "N.Foo"], str(multi))
     arm("rule 2: a closed root's leaves in the root's own file, or in a family file of a root declared elsewhere, are "
         "its family", not lay["src/A/Node.cs"].multi_type and not lay["src/A/Verbs.cs"].multi_type
-        and lay["src/A/Verbs.cs"].family == ["N.Root"], str(lay["src/A/Verbs.cs"]))
+        and lay["src/A/Verbs.cs"].family == ["N.Root"] and lay["src/A/Call.cs"].family == ["N.Root"],
+        str(lay["src/A/Verbs.cs"]))
     arm("rule 3: a file named for none of its types is misnamed, a lone leaf and an open base's leaves included; a "
-        "partial's concern file, a generic and a family file of a closed root are not",
+        "partial's concern file, a generic and a family file of a closed root (a stray beside its leaves too) are not",
         misnamed == ["src/A/Exit.cs", "src/A/Lone.Part.cs", "src/A/Mixed.cs", "src/A/Shapes.cs", "src/A/Things.cs"]
         and "obj/Made.g.cs" not in lay, str(misnamed))
     found = layout_findings(lay)
