@@ -6,7 +6,6 @@ using WiseOwl.Cobol.Frontend.Common;              // CobolLiteral — the ONE li
 using WiseOwl.Cobol.Editions;             // Constructs, ConstructRegistry — the literal-format edition gates
 using WiseOwl.Cobol.Editions.Diagnostics; // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Expressions; // ArithmeticFormationRules — the ONE §2023:8.3.3.3.2 rule-2 contiguity test
-using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore contexts of the signed literal slots
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
