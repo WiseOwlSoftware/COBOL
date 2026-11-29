@@ -2023,6 +2023,18 @@ value node holds directly, the same read of every property, through lists, helpe
 `BoundValueWalk.SelfAndDescendants` recurses over: the ONE walk the EC operand declarations ask (kb/Work PB6223, PB6328). The report
 description a GENERATE or TERMINATE holds by reference is a cyclic model the generator does not enter; `ReportValueWalk` walks it once per node
 and `EcBinder.OperandRaisableNames` reads it beside `OwnValueParts` (kb/Work PB6349).
+The third part of (b) is `BoundOperandWalk.Members` (kb/Work PB6224): the STATE of every node of the operand model (the
+bound namespace's types and the kinds of the bases marked `[OperandModel]`: `Place`, `AccessPath`, `AccessSegment`,
+`Position`, `WindowCoding`, `AllCount`, `OffsetTerm`), every instance field over the base chain, own type first, an
+auto-property's backing field read through its property, handed one value at a time to a caller's policy (a struct
+`IBoundMemberVisitor`) with the type its position declares, the policy asked before each held list is entered (an
+implicit-operand node names a whole list, MOVE CORRESPONDING's pairs). Its shape rule is decided from the declared types, once: a value tuple's elements, a list's
+elements (`TryListElement`, the one collection rule the three walks share), never a scalar or a value no model type can
+stand in; a field the walk cannot read that can hold a model value, or a collection of another shape, is an `#error`.
+`BoundReferences` (the USE FOR DEBUGGING, USE BEFORE REPORTING and listing reference reach) is the reference POLICY over it
+and holds no walk of its own; it once read the fields by reflection, and so entered shapes the generated walks did not
+(PB6224's finding). `BoundOperandWalkDriftTests` holds the generated walk to the runtime's own field list, order and
+reachable types.
 `EcBinder` builds the ambient
 EC-ARGUMENT-FUNCTION gate on it (`EcBinder.cs:1000,1034`; §2023:15.3 AR14), and it is generated because of kb/Work PB26,
 a landed wrong-answer, silent defect: the gate was a hand-maintained switch over statement kinds, so the same FUNCTION
