@@ -1,8 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
-using Antlr4.Runtime.Atn;
-using Antlr4.Runtime.Misc;   // ParseCanceledException (thrown by BailErrorStrategy on the SLL pass)
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -498,9 +496,8 @@ public sealed class Frontend
     private static int CountLines(string s) => s.Count(c => c == '\n');
 
     /// <summary>
-    /// Phase 1 — lex + parse. Uses the proven two-stage strategy: fast SLL prediction first (with a
-    /// <see cref="BailErrorStrategy"/> so an ambiguity throws rather than hangs), falling back to full LL on
-    /// failure. The <c>ZERO</c>→<c>ZERO_ARITH</c> token rewrite runs between lexing and parsing to avoid an
+    /// Phase 1 — lex + parse. Each parse is the one whole-group pass (<see cref="CobolTokenStream.ParsePass"/>: fast SLL
+    /// prediction first, falling back to full LL on failure) inside the §2023:8.9 gate loop. The <c>ZERO</c>→<c>ZERO_ARITH</c> token rewrite runs between lexing and parsing to avoid an
     /// exponential-prediction ambiguity. Returns the tree the parser built and whether it is the program's (no syntax
     /// error was reported); the tree of a parse that reported errors is the parser's RECOVERED one, for the one reader that
     /// can use it (<see cref="Parse"/>'s §2023:14.9.28.4 GR14 op placement) and never an answer to hand on.
@@ -631,7 +628,7 @@ public sealed class Frontend
         // ReservationGateRewriter.ParseToFixpoint re-parses until no newly declared free gated word remains.
         int parseStart = diagnostics.Diagnostics.Count;   // the parse's own reports start here (the cause below is placed among them)
         var tree = ReservationGateRewriter.ParseToFixpoint(parser, tokens, retypes, diagnostics,
-            (bag, witness) => ParsePass(parser, tokens, bag, witness, sourcePath, areas, edition));
+            bag => new CobolErrorListener(bag, sourcePath, LineMap, areas, edition)).Tree;
 
         // ISO §2023:4.2.14 — each embedded precompiler block, reported once at its EXEC and placed among the parse's reports by
         // position (kb/Work PB4341); a source that holds one did not parse, whatever the parse's own errors.
@@ -822,71 +819,9 @@ public sealed class Frontend
         // index (ReadingParses), and a lazily fetched stream has not fetched them (kb/Work PB5466).
         copy.Fill();
         var parser = NewParser(copy, edition, cobolWordsMap, areas);
-        var first = new FirstOffender();
-        var tree = ReservationGateRewriter.ParseToFixpoint(parser, copy, retypes, new DiagnosticBag(), (bag, witness) =>
-        {
-            first.Offender = null;   // only the last pass of the gate's loop describes the stream
-            return ParsePass(parser, copy, bag, new Tee(witness, first), sourcePath, areas, edition);
-        });
-        return (parser.NumberOfSyntaxErrors == 0, first.Offender, tree);
-    }
-
-    /// <summary>Remembers the offending token of the first syntax error of a pass.</summary>
-    private sealed class FirstOffender : BaseErrorListener
-    {
-        public IToken? Offender { get; set; }
-
-        public override void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol, int line,
-            int charPositionInLine, string msg, RecognitionException e) => Offender ??= offendingSymbol;
-    }
-
-    /// <summary>Two listeners that hear every syntax error.</summary>
-    private sealed class Tee(IAntlrErrorListener<IToken> a, IAntlrErrorListener<IToken> b) : BaseErrorListener
-    {
-        public override void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol, int line,
-            int charPositionInLine, string msg, RecognitionException e)
-        {
-            a.SyntaxError(output, recognizer, offendingSymbol, line, charPositionInLine, msg, e);
-            b.SyntaxError(output, recognizer, offendingSymbol, line, charPositionInLine, msg, e);
-        }
-    }
-
-    /// <summary>One parse of the whole token stream from token 0: fast SLL prediction first (with a
-    /// <see cref="BailErrorStrategy"/> so an ambiguity throws rather than hangs), falling back to full LL on
-    /// failure.</summary>
-    private CobolParserCore.CompilationUnitContext ParsePass(CobolParserCore parser, CommonTokenStream tokens,
-        DiagnosticBag diagnostics, IAntlrErrorListener<IToken> gateWitness, string sourcePath, FixedFormAreas areas,
-        EditionInfo edition)
-    {
-        tokens.Seek(0);
-        parser.Reset();
-        parser.RemoveErrorListeners();
-        // ⛔ THE SLL PASS IS SPECULATIVE AND MUST NOT DIAGNOSE (kb/Work PB396). SLL is an APPROXIMATION of LL:
-        // it can fail on input full LL prediction accepts, and when it fails the LL pass below re-derives every
-        // diagnostic from token 0 — so a listener attached across both passes reported each real syntax error
-        // TWICE (once with ANTLR's own wording from BailErrorStrategy's inherited ReportError, once with
-        // CobolErrorStrategy's), and reported a FALSE error whenever SLL was merely the weaker predictor. The
-        // listener is therefore attached to the AUTHORITATIVE pass only. Measured on `IF X = 1 END-IF`: two
-        // errors at the same (8,12) before, one after.
-        try
-        {
-            parser.Interpreter.PredictionMode = PredictionMode.SLL;
-            parser.ErrorHandler = new BailErrorStrategy();
-            return parser.compilationUnit();
-        }
-        catch (Exception e) when (e is ParseCanceledException or RecognitionException)
-        {
-            // SLL bailed on a genuine parse ambiguity/mismatch (BailErrorStrategy throws ParseCanceledException,
-            // wrapping a RecognitionException) — retry with full LL prediction and the diagnostic-collecting error
-            // strategy. A NON-parse exception (a predicate/lexer-action bug) now propagates instead of being
-            // silently retried under LL, where it would surface as a misleading generic syntax error. (Rearch P1.)
-            tokens.Seek(0);
-            parser.Reset();
-            parser.Interpreter.PredictionMode = PredictionMode.LL;
-            parser.ErrorHandler = new CobolErrorStrategy();
-            parser.AddErrorListener(new CobolErrorListener(diagnostics, sourcePath, LineMap, areas, edition));
-            parser.AddErrorListener(gateWitness);
-            return parser.compilationUnit();
-        }
+        var parse = ReservationGateRewriter.ParseToFixpoint(parser, copy, retypes, new DiagnosticBag(),
+            bag => new CobolErrorListener(bag, sourcePath, LineMap, areas, edition));
+        // The last round's first offender: only the last round of the gate's loop describes the stream.
+        return (parser.NumberOfSyntaxErrors == 0, parse.Offenders.FirstOrDefault(), parse.Tree);
     }
 }
