@@ -394,8 +394,8 @@ the edition in force has no such rule, the message cites the edition where the r
   file control entry of each organization prints the clauses it takes, so `FileControlKeyRules.Rules1985` carries rows whose id is
   `1985-FMT-<clause>-<key>` (a clause WRITTEN where the 1985 format of its organization does not print it; an ACCESS RANDOM or
   DYNAMIC relative file without the RELATIVE KEY its format prints), re-derived by `FileControlKeyRuleDriftTests` from the clause's
-  "General Format" subsection. A 1985 row REPLACES the 2023 rows of the id it names in `Supersedes` that report under the same
-  diagnostic (`FileControlKeyRule.Replaces`): one 2023 id can hold two arms under two codes (SR11's sort-merge sentence, COBOL1900,
+  "General Format" subsection. A 1985 row (windowed below 2002 by its `FileControlKeyRule.Window`) REPLACES, where it is in force, the
+  2023 rows of the id it names in `Supersedes` that report under the same diagnostic (`FileControlKeyRule.Replaces`): one 2023 id can hold two arms under two codes (SR11's sort-merge sentence, COBOL1900,
   and its organization sentence, COBOL2912, whose 1985 row is the sequential entry's format, §1985:VII.2.3.2). A clause COBOL-2002
   introduced, written under `--std 85` past its edition gate, says "requires COBOL-2002 (targeting COBOL-85)" (the net's own
   edition-gate phrase) beside the 2023 rule (the report writer's PRESENT WHEN and VARYING). `SortKeyAdmission` and
