@@ -2572,23 +2572,28 @@ the rule and the tooling is a test.
 **17.1 The train (`scripts/orchestrator/train.py`).** An implementer runs only its targeted tests and the cheap audits and
 reports `READY` (`reports.Report.ready`: never `finished`, so no review, finisher or landing reads it as DONE; the branch
 survey names it `READY`, carried by a train branch that contains it). `train.py plan` lists the READY branches (the newest
-report of a branch says READY and its HEAD is the tip, the tip is not on main) and the train they make: the first N, oldest
+report of a branch says READY and its HEAD is the tip, the tip is not on main, and no LIVE train carries it: `train.live_trains`,
+a train whose report, pending or released, names it and whose branch exists unlanded) and the train they make: the first N, oldest
 report first, whose WORK files (everything but `DEVLOG/` and `kb/Work/`, one file per entry) are pairwise disjoint. `build`
 makes `train-<id>` from origin/main, merges each member with a merge commit, drops a member whose merge conflicts to the next
 train, and writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` (a `Train:` header, every member named; no reader
 of reports sees a `.pending` file, so nothing reviews or lands a train the gate has not measured, review R1-2). The build-local
-gate runs ONCE in the train's worktree; `train.py release <id>` publishes the DONE report only when `enqueue.tested_locally`
+gate runs ONCE in the train's worktree (the train lane starts it, 17.6); `train.py release <id>` publishes the DONE report only when `enqueue.tested_locally`
 finds a GREEN record covering the train's tip (a RED train, and a bisection's subset, stay unreleased until their own gate is GREEN).
 The existing review lane then reviews that ONE branch, and the landing lane lands it with `enqueue.py land`, whose `devlog.py stamp` folds the members' pending entries into ONE DEVLOG entry. A red train
 is bisected by halves (`train.py bisect`: gate the first half as its own train; GREEN puts the red in the second half, RED
 in the first; about log2 N gates), the red branch drops to the next train, and the rest is re-gated as that train.
 **The solo refusal:** `enqueue.py land <branch>` is refused (exit 18, a wait the landing lane retries once none waits; nothing ran, no report line) when the branch is no train and READY
-branches it does not contain wait (`train.solo_refusal`); `--lane`, `--fix-first` and the owner's `--solo "<his words>"` pass.
+branches it does not contain wait (`train.solo_refusal`; a branch a live train carries is not waiting: it waits on a gate or a
+landing the loop runs); `--lane`, `--fix-first` and the owner's `--solo "<his words>"` pass. Every command that ends the wait is
+the loop's own (17.6), so exit 18 waits at most one train cycle.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
 log2 N) / N, which at p = 5 % is 0.22 at N = 12, 0.19 at 20, 0.16 at 30. N starts at `model_rules.json` `train.n_start`
 (20); `train.py build` records each train (`train-runs.jsonl`: the N in force, size, fixes) and `train.py record` its
-outcome and bisect gates; `measured_params.train_n` shrinks N a quarter when more than half of the last trains at it
+outcome and its gates (`train.record_outcome`: the GREEN or RED gate runs its own worktree recorded, REUSED answers and
+NOT RUN left out, so a red fixed on the train branch and gated again counts, kb/Work PB6398; plus the bisection's subset
+gates); `measured_params.train_n` shrinks N a quarter when more than half of the last trains at it
 reded and grows it a quarter when the last three all passed and the latest was full, within `n_min`/`n_max`, and holds a new
 N until `min_samples` trains have measured it. `landing_measure.py summary` prints gates per fix by train size, N in force and why.
 
@@ -2619,3 +2624,29 @@ finders, completeness passes, null examiners and the three lens skeptics run on 
 adjudicates a finding the lens skeptics SPLIT on (`adjudicate-<pair>--c<j>.jsonl`, `r2_collect.py`: an adjudication decides a
 split, the majority decides the rest). `r2_collect.py --launch --mix new|old|ab` selects the mix (`ab`: even pairs new, odd pairs
 old, batch 2a's A/B), and `r2_cost.py --measure` records tokens per upheld finding per model family.
+
+
+**17.6 The train lane: the loop runs the whole cycle (`scripts/orchestrator/train_lane.py`, kb/Work PB6398).** PB6357 shipped the
+train's commands with no starter: no unit, lane or supervisor step ran `train.py build` or `release`, so a READY branch waited for a
+train nothing built, and every non-train landing was refused exit 18 behind it (2026-11-28: land-lane attempt 001286 on
+worktree-wf_cfb955a1-5a7-35, four READY branches waiting; the operator built trains by hand). The train lane is a deterministic
+script, no model and no agent turn, stepped by every landing-lane tick (`land_lane.step_trains`, after the tick's stops and HALT,
+before it decides its landings, never fatal: a failed step is said and the landings go on). It runs ONE train cycle at a time
+(`<coord>/train-lane/cycle.json`): **plan** when READY branches no live train carries wait and waiting buys nothing (at least N of
+them, or a gate slot is free now, `gate_slot.GateSlots.state`, or the oldest READY report has waited `model_rules.json`
+`train.max_wait_min`, 60); **build** (`train.select_train`, `train.build`, `train.record_built`); **gate** the train's worktree ONCE,
+`pwsh scripts/build-local.ps1 -Priority BelowNormal` started detached (scripts/detached.py) as a `landing`-class gate, so it waits for
+and holds a gate slot like every loop gate and outlives the tick, its outcome read back from the gate's own records (the worktree's
+gate lock: RUNNING; the newest verdict record at the gated head: GREEN, RED, or a reading such as NOT RUN that says nothing about the
+train); **GREEN**: `train.release_train`, then the review lane reviews the ONE branch and the landing lane lands it with one DEVLOG
+entry, and `record --outcome green` with the bisection's gates; **RED**: `train.shelve` (the `.pending` report becomes `.red`: no
+reader reads it, it carries nothing) and the bisection by halves (`train.bisect_next`), each half built and gated as a subset train
+`<id>-b<k>`; a GREEN subset is released as a train of its own, a RED one shelved, and the search ends on ONE branch, whose newest
+report `train.mark_red` turns SPLIT with the gate's evidence (the wave planner plans its finisher; it is no READY branch until a new
+report covers a new tip), `record --outcome red --bisect-gates K`; every other member is READY again and rides the next train. A gate
+with no verdict is relaunched once; the second time its report is shelved, the account's lane is told (the mailbox) and the lane
+holds an hour before it plans again (`hold.json`), so a host that kills gates is not retried every tick and no operator step is
+needed to resume. Outcomes go to `history.jsonl`; `train_lane.py status` prints the train in flight. A train the operator builds by
+hand is respected (`live_trains` carries its members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every
+command the solo refusal, the landing lane's waits and a train report tell an operator to run and requires each in
+`train_lane.STARTED_BY`, its starter reached from `step`, and `step` reached from the landing lane's tick.

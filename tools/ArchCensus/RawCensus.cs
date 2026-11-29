@@ -42,12 +42,19 @@ internal sealed record RawProject(
 /// <summary>One partial declaration of a type: its file, its line span, and the namespace its folder implies.</summary>
 internal sealed record RawPartial(string File, int Start, int End, string? FolderNamespace, bool Generated);
 
-/// <summary>One named type of a census project, every partial included.</summary>
+/// <summary>One named type of a census project, every partial included. <c>Accessibility</c> is its declared
+/// accessibility (<c>public</c>, <c>internal</c>, <c>private</c>…), <c>Bases</c> the full metadata names of its direct
+/// base class (none for <c>object</c>, <c>ValueType</c> and <c>Enum</c>) and of the interfaces its own base list names,
+/// and <c>Closed</c> whether a declaration carries the C# <c>closed</c> modifier (DESIGN-architecture-review §8.5): the
+/// facts <c>census.py</c>'s layout rules (the design's §8.2 rules 2-3) read.</summary>
 internal sealed record RawType(
     string Id,
     string Project,
     string Kind,
     string Namespace,
+    string Accessibility,
+    IReadOnlyList<string> Bases,
+    bool Closed,
     bool Generated,
     IReadOnlyList<RawPartial> Partials,
     int Lines,
