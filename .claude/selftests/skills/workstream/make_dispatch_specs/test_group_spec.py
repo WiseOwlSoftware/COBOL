@@ -70,6 +70,13 @@ def case_030_the_orientation_is_embedded_deduplicated_capped_and_fails_loudly(ex
                  (len(calls), calls[0][-1:], "NoSuchFile" in " ".join(calls[0])), (1, [present], False))
     expect.equal("a sentence a later line repeats is dropped (the once rule), a distinct one stays",
                  (once_rule.repeated_sentences(text), "survey that only one note carries" in text, text.count("planner that two notes")), ([], True, 1))
+    # PB6405: two files list the same two consecutive commits; each line is cut short of a stop, so the check's sentence
+    # runs from the end of the first line into the second, and no line alone repeats a counted sentence.
+    hist = ("-- HISTORY\n   02f7da79e5 2026-11-23 WIP checkpoint: PB2627 the catalog row names no member; the renderer keys on the function\n"
+            "   d514b2f39f 2026-11-21 PB4976: the audit reads the abbreviation\n")
+    joined = mds.orient_text([present], run=lambda argv: (0, "== a.cs\n" + hist + "== b.cs\n" + hist + "   9e4c53ec08 2026-11-21 a third commit\n"))
+    expect.equal("a sentence repeated across a line break is dropped too (the check's reading), the distinct line stays",
+                 (once_rule.repeated_sentences(joined), "9e4c53ec08" in joined), ([], True))
     big = mds.orient_text([present], run=lambda argv: (0, "\n".join(f"line {i} of the outline" for i in range(mds.ORIENT_LINES + 50))))
     expect.equal("a long orientation is cut at ORIENT_LINES and says where the rest is",
                  (len(big.splitlines()), big.splitlines()[-1].startswith("(... cut at")), (mds.ORIENT_LINES + 1, True))

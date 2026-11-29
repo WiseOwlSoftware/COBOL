@@ -127,7 +127,8 @@ NO_ORIENT = ('(no orientation computed for this render: run `python tools/claude
 
 def orient_text(files, run=None):
     """The orientation block of a spec: `orient.py` over the repository files of `files` that exist, its output with every
-    later copy of a sentence dropped (the once rule, check_practices PB3777: the learned lines of two notes repeat), capped
+    later copy of a sentence dropped (the once rule, check_practices PB3777: the learned lines of two notes repeat), read
+    the way the check reads it, across line breaks (PB6405: two files' HISTORY lists share consecutive commits), capped
     at ORIENT_LINES. `run(argv)` -> (exit status, text) defaults to the real process. Raises RuntimeError when orient.py
     fails or is missing: a spec without its orientation sends the implementer to re-survey, so it is no silent default."""
     present = [f for f in files if (REPO / f).is_file()]
@@ -145,8 +146,15 @@ def orient_text(files, run=None):
         raise RuntimeError(f'orient.py exited {code}: {out.strip()[:300]}')
     seen, kept = set(), []
     for line in out.splitlines():
+        if len(kept) > ORIENT_LINES:
+            break
         counted = [s for s in once_rule.sentences(line) if len(s) >= once_rule.SENTENCE_MIN and ' ' in s]
         if counted and all(s in seen for s in counted):
+            continue
+        # The check reads the whole spec, where a line with no closing stop runs on into the next (a HISTORY line cut
+        # at 150 characters): two consecutive lines that two files both list form one repeated sentence that no
+        # single line holds (kb/Work PB6405). A line is kept only when the block it ends states every sentence once.
+        if once_rule.repeated_sentences('\n'.join([*kept, line])):
             continue
         seen.update(counted)
         kept.append(line.rstrip())
