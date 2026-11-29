@@ -31,9 +31,21 @@ tests are new (`NameTableCompositionDriftTests`, a ratchet that reaches zero at 
 listing step 6b) and row 9 names it; §8.5 says why an identification's answer is typed by its request and not by a hierarchy;
 `DESIGN-listing.md` section 6.7.1 points at the design.
 
-**Left for the dispatcher:** the six existing notes were not edited, so PB6291, PB6274 and PB6275 still read `blocked_by: []`.
-Their order is in the dated file beside each (`kb/Work/<id>/2026-11-29-design-steps.md`) and in PB6477's `blocked_by`, which
-names all four earlier steps. Ten fix-lane branches live today touch these files and land before any step starts.
+**The order is in the notes:** `blocked_by` reads PB6258 on PB6291, PB6291 on PB6274, PB6274 on PB6275 and PB6258 on PB6368
+(step 1 closes it), and PB6477 names all four earlier steps; each existing note also has a dated file beside it
+(`kb/Work/<id>/2026-11-29-design-steps.md`). Ten fix-lane branches live today touch these files and land before any step starts.
+
+**After an adversarial review of the design (2026-11-29), six corrections:**
+- Rule (2)'s lookup half becomes a call-site rule at step 1. The declaration rule skips only effectively-private members, so
+  every lifted table would turn it red; and exempting the namespace's declarations alone would let outside code holding a
+  `CobolName` from `WordOf` call a table's lookup past the recording funnel and lose the reference from the listing.
+- Step 7 now moves EVERY report out of the namespace: `ClassNames.Resolve`, the sum-counter ambiguity and the constant cycle
+  join the prototype resolution, and `NameTablesReportNothingDriftTests` has no classification file.
+- The §2023:11.7.4 GR5 hide crosses classes, so step 4 gives it an owner, `MethodTier` with `MethodTiers.Declares`, and the pin
+  is worded around that owner.
+- PB6368 is blocked by PB6258, so it cannot be dispatched alone.
+- The text that said three notes had an empty `blocked_by` is reworded to the current state.
+- Step 1's pin asserts that every type name of `NameTableShape` resolves, and its sites list the two classification files.
 
 **Checks:** `work.py check`, `audit_code_citations.py --check`, `audit_doc_citations.py --check`, `doc_audits.py --check`,
 `line_endings.py --check` and `rename_retired_names.py --check`, each run at this commit's tree (verdicts in the commit message).
