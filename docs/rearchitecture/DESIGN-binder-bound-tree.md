@@ -520,6 +520,9 @@ to offer, and `dialect_two_axes` constrains the leniencies this compiler impleme
 | SET Format-1 receiving identifier-1 | §2023:14.9.39.3 SR1 — **exempt**; "a data item of class index or an integer data item". SR2–SR4 are the sender relation, asked once per statement in `SetIndexBinder.ScreenIndexAssignmentReceiver` | `OperandPositions.SetIndexAssignmentReceiver` → `OperandClassScreen` + COBOL2326 (PB212) | SR1/SR2: reject in BOTH lanes · SR3/SR4: `Removed` seam (strict rejects, `--permissive` warns and stores) |
 | PERFORM VARYING / AFTER varied identifier | §2023:14.9.28.3 SR2 ("a numeric elementary item") and SR5 a) ("an integer data item" when the FROM phrase holds an index-name) | `OperandPositions.PerformVaryingIdentifier` / `OperandPositions.PerformVaryingIdentifierFromIndex` → `OperandClassScreen` + COBOL2120 | identifier slot: reject in BOTH lanes |
 | WRITE … ADVANCING identifier-2 / integer-1 | §2023:14.9.51.3 SR14 ("an integer data item") and SR15 ("Integer-1 shall be positive or zero"); keyed on the BOUND shape so a constant-name is integer-1 (§2023:13.10.4 GR1) | `OperandPositions.WriteAdvancingIdentifier` → `OperandClassScreen`; integer-1 beside it in `SequentialIoBinder.ScreenAdvancingCount` — both COBOL2365 (PB1023) | reject in BOTH lanes |
+| STRING … WITH POINTER identifier-4 · UNSTRING … WITH POINTER identifier-7 | §2023:14.9.43.3 SR7 · §2023:14.9.48.3 SR6 — **exempt**; "an elementary numeric integer data item" whose picture does not use the symbol P (`OperandClasses.UnscaledIntegerItem`); the size half (1 plus the size of identifier-3 / identifier-1) is `StringUnstringBinder.PointerTooSmall` beside the row | `OperandPositions.StringPointer` / `OperandPositions.UnstringPointer` → `OperandClassScreen` + COBOL1651 (PB543, PB5734, PB6384) | identifier slot: reject in BOTH lanes |
+| UNSTRING … COUNT IN identifier-6 · TALLYING IN identifier-8 | §2023:14.9.48.3 SR5 — **exempt**; "integer data items", and "the symbol 'P' shall not be used" | `OperandPositions.UnstringCountIn` / `OperandPositions.UnstringTallying` → `OperandClassScreen` + COBOL1651 (PB5734, PB6384) | identifier slot: reject in BOTH lanes |
+| VALIDATE identifier-1 | §2023:14.9.50.3 SR2 — a closure by EXCLUSION ("shall not reference a data item of class index, message-tag, object, or pointer"), so the row admits `NumericElementaryItem` and `OtherClassItem`; the elements of the operand (GR2) ask the same classifier through `OperandClassScreen.IsIn` | `OperandPositions.ValidateIdentifier` → `OperandClassScreen` + COBOL4778 (PB3568, PB6384) | identifier slot: reject in BOTH lanes |
 
 **⛔ A CLASS-CLOSED IDENTIFIER POSITION IS A ROW OF `OperandPositions`, NEVER A HAND CHECK AT ITS BINDER**
 (`Binding/Procedure/OperandClassScreen.cs`; kb/Work PB210 · PB211 · PB212). Where a statement's syntax rule reads
@@ -530,7 +533,10 @@ the rule's own words, the admitted `OperandClasses` set and the diagnostic — a
 reference-modified operand is none of them (§2023:8.4.3.3.4 GR6c), and an undecidable (recovery) class fails OPEN.
 GO TO DEPENDING, SEARCH VARYING and the SET receiver were the SAME absence found three times — a bare
 `FieldOperand` / `Refs.Resolve` and nothing asked — and the sibling sweep found the PERFORM VARYING induction
-variable a fourth. `OperandClassScreenDriftTests` holds every row against every class shape END TO END with the
+variable a fourth. The STRING and UNSTRING integer positions and VALIDATE's class closure were the other drift: each was
+asked, by a private predicate at its binder, and the integer one was fixed twice in that copy alone (PB543, PB5734) until
+the positions became rows (PB6384). A rule that is not a row but is worded in the same classes (VALIDATE's elements,
+§2023:14.9.50.4 GR2; SEND's "integer data item" operands) asks `OperandClassScreen.IsIn`, the same classifier. `OperandClassScreenDriftTests` holds every row against every class shape END TO END with the
 shapes' classes written from the standard, independently of the classifier, and fails a row that no binder asks,
 that has no template, or that this table does not name. A FUNCTION-IDENTIFIER in a row's position is an
 identifier (§2023:8.4.3.1.2 Format 1) that references a temporary elementary item (§2023:8.4.3.2.4 GR1), so the screen
