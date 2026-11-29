@@ -45,8 +45,7 @@ public sealed class KeywordSpellingDriftTests
     [Fact]
     public void FigurativeWordRules_AreTheSpecFamilies()
     {
-        var parser = new CobolParserCore(new Antlr4.Runtime.CommonTokenStream(new CobolLexer(new Antlr4.Runtime.AntlrInputStream(""))));
-        var families = CobolErrorStrategy.FigurativeFamilies(parser)
+        var families = ParserGrammarFacts.FigurativeFamilies
             .Select(f => string.Join("|", f.ToIntegerList().Select(t => CobolLexer.DefaultVocabulary.GetLiteralName(t)!.Trim('\''))
                 .Order(StringComparer.Ordinal)))
             .ToList();

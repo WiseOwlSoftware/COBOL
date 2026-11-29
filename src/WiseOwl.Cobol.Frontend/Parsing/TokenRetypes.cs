@@ -76,7 +76,7 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
         var reserved = s_reservedNonDataNames.GetOrAdd(edition.Year, static year =>
         {
             var strict = EditionInfo.Of(year);
-            var functionNames = IntrinsicKeywordNameTokens.Value;
+            var functionNames = ParserGrammarFacts.FirstOf(CobolParserCore.RULE_intrinsicKeywordName);
             var set = new HashSet<int>();
             foreach (int t in CobolLexer.SubscriptTriggerTokens)
             {
@@ -93,12 +93,6 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, IReadOnlySet<int>>
         s_reservedNonDataNames = new();
-
-    private static readonly Lazy<Antlr4.Runtime.Misc.IntervalSet> IntrinsicKeywordNameTokens = new(() =>
-    {
-        var atn = CobolParserCore._ATN;
-        return atn.NextTokens(atn.ruleToStartState[CobolParserCore.RULE_intrinsicKeywordName]);
-    });
 
     /// <summary>The COBOL word a keyword token spells: its symbolic name with '_' read as '-' and the generator's
     /// clash-avoiding trailing '_' dropped (the <c>cobol-words.json</c> token convention, e.g. <c>B_OR</c> → B-OR,
