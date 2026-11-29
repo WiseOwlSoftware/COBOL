@@ -1,4 +1,4 @@
-## PB6441: one pairing of the GR14 implicit PUSH ALL / POP ALL
+## Entry 4150 — 2026-11-29 15:39 PST — PB6441: one pairing of the GR14 implicit PUSH ALL / POP ALL
 
 **The mechanism.** §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL reach three consumers, and each paired them with its
 own stack loop: `ImplicitFormatOps.Place` and `ConditionalCompilationResult.KeyImplicitOps` word for word, with the same
@@ -20,3 +20,4 @@ ReferenceFormatLogicalConversion, DirectiveStateStack and DocCommentShapeDrift t
 the conformance filter over the PB1066 PERFORM cases, `Passed! - Failed: 0, Passed: 9`; the behavior-neutrality oracle
 `compare_oracle.py`, `=== ARCH-ORACLE: IDENTICAL — 23858 cases (baseline a14a9e360221, new b1627305f5cd) ===`;
 `semgrep/verify.py` PASS with no rule's count raised; `work.py check` all well-formed. No inventory row: behavior-neutral restructuring.
+
