@@ -25,8 +25,21 @@ public readonly struct NameCandidates<T> where T : class
     private readonly List<T>? _items;
     private readonly int _reportEntries;
     private readonly int _conditionNames;
+    private readonly int _dataItems;
 
     internal NameCandidates(List<T> items) => _items = items;
+
+    /// <summary>The survivors, the REPORT SECTION entries and the condition-names beside them, and <paramref name="dataItems"/> ordinary
+    /// DATA ITEMS of the same spelling that a set of ANOTHER name class counts: the report groups of a GENERATE, USE BEFORE REPORTING or
+    /// UPON operand (kb/Work PB5775), whose homonym data item is one more declaration of the name and no member of the set
+    /// (<see cref="DataItemCount"/>; kb/Work PB6302).</summary>
+    private NameCandidates(List<T>? items, int reportEntries, int conditionNames, int dataItems)
+    {
+        _items = items;
+        _reportEntries = reportEntries;
+        _conditionNames = conditionNames;
+        _dataItems = dataItems;
+    }
 
     /// <summary>The survivors plus <paramref name="reportEntries"/> REPORT SECTION entries of the same spelling in the same source
     /// element: names §2023:8.4.2.2.3 SR1 counts with the ordinary ones, which <see cref="Count"/> counts and no member stands for
@@ -51,7 +64,7 @@ public readonly struct NameCandidates<T> where T : class
     /// <summary>How many declarations survive the reference's qualification, the REPORT SECTION entries of the same spelling
     /// included: a report entry's data-name is a user-defined name like any other (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1),
     /// so a data item that shares its name with one is not unique and the reference is the ambiguity.</summary>
-    public int Count => (_items?.Count ?? 0) + _reportEntries + _conditionNames;
+    public int Count => (_items?.Count ?? 0) + _reportEntries + _conditionNames + _dataItems;
 
     /// <summary>How many survivors are ITEMS (<see cref="Count"/> less the report entries, which resolve to no <typeparamref name="T"/>).</summary>
     public int ItemCount => _items?.Count ?? 0;
@@ -62,8 +75,20 @@ public readonly struct NameCandidates<T> where T : class
     /// <summary>How many of <see cref="Count"/> are condition-names of COBOL-85's shared disjoint set (kb/Work PB5972).</summary>
     public int ConditionNameCount => _conditionNames;
 
+    /// <summary>How many of <see cref="Count"/> are ordinary data items a set of another name class counts (kb/Work PB6302).</summary>
+    public int DataItemCount => _dataItems;
+
+    /// <summary>These survivors with <paramref name="reportEntries"/> REPORT SECTION entries of the same spelling counted beside them, in
+    /// place of any the set carried: the ordinary data items a sum counter shares its spelling with, and the counters themselves
+    /// (<c>CounterResolver.SumCounterFamilyFor</c>; kb/Work PB3232, PB6302).</summary>
+    internal NameCandidates<T> WithReportEntries(int reportEntries) => new(_items, reportEntries, _conditionNames, _dataItems);
+
+    /// <summary>These survivors with <paramref name="dataItems"/> ordinary data items of the same spelling counted beside them: the
+    /// homonyms of a report group (<c>ReportGroupResolution.Resolve</c>; kb/Work PB5775, PB6302).</summary>
+    internal NameCandidates<T> WithDataItems(int dataItems) => new(_items, _reportEntries, _conditionNames, dataItems);
+
     /// <summary>The declaration the reference identifies — non-null only when exactly one survives.</summary>
-    public T? Single => Count == 1 ? _items![0] : null;
+    public T? Single => Count == 1 && ItemCount == 1 ? _items![0] : null;
 
     /// <summary>The survivors a clause's OWN rule narrows the set to (e.g. §2023:12.4.5.12.3 SR2's "a record of this
     /// file"); the result is counted like any other set.</summary>
@@ -102,18 +127,18 @@ public readonly struct NameCandidates<T> where T : class
     /// uniqueness verdict (ISO §2023:8.4.2.2.1 SR4's lapsed type-declaration members); the existing survivors keep
     /// their places, so <see cref="FirstDeclaredForPermissive"/> is unchanged.</summary>
     internal NameCandidates<T> Including(IReadOnlyCollection<T> more) =>
-        more.Count == 0 ? this : new([.. _items ?? [], .. more], _reportEntries, _conditionNames);
+        more.Count == 0 ? this : new([.. _items ?? [], .. more], _reportEntries, _conditionNames, _dataItems);
 
     /// <summary>The survivors followed by another set's — one count over declarations of different origin that the
     /// same reference can name (the record-key-names of several files, kb/Work PB1099 review R1-2).</summary>
     internal NameCandidates<T> Plus(NameCandidates<T> other) =>
         other.Count == 0 ? this : Count == 0 ? other : new([.. _items ?? [], .. other._items ?? []], _reportEntries + other._reportEntries,
-            _conditionNames + other._conditionNames);
+            _conditionNames + other._conditionNames, _dataItems + other._dataItems);
 
     /// <summary>The survivors as another member type, in the same order — so a position whose format admits TWO
     /// name classes (data-name-1 or record-key-name-1) counts both in one set and meets the one verdict.</summary>
     internal NameCandidates<TOut> Select<TOut>(Func<T, TOut> map) where TOut : class =>
-        new(_items is null ? [] : _items.ConvertAll(i => map(i)), _reportEntries, _conditionNames);
+        new(_items is null ? [] : _items.ConvertAll(i => map(i)), _reportEntries, _conditionNames, _dataItems);
 
     /// <summary>The first-declared survivor — read ONLY by <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>'s
     /// <c>--permissive</c> arm (<c>DataNameResolutionDriftTests</c> holds every other reader out).</summary>

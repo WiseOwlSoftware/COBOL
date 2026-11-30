@@ -29,15 +29,29 @@ internal static class QualifiedNameClasses
         Declined,
     }
 
-    /// <summary>One §2023:8.4.2.2.2 format: its printed name, the member that owns its resolution (or decline), and
-    /// the rule that member enforces.</summary>
-    internal sealed record Row(string Format, Disposition Disposition, Type Owner, string Member, string Rule);
+    /// <summary>One §2023:8.4.2.2.2 format: its printed name, the member that owns its resolution (or decline), the rule that
+    /// member enforces, and the OTHER resolutions of names written in the format, each of which hands its candidate set to the one
+    /// §2023:8.4.2.2.3 SR1 verdict (<see cref="VerdictSites"/>).</summary>
+    internal sealed record Row(string Format, Disposition Disposition, Type Owner, string Member, string Rule,
+        IReadOnlyList<VerdictSite>? VerdictSites = null);
+
+    /// <summary>A resolution of a name class written in a row's format that counts its own candidates — a report group or a sum
+    /// counter is a qualified-data-name (§2023:8.4.2.2.2 Format 1) resolved before, or instead of, the ordinary data-name lookup —
+    /// and hands them to <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, never wording or disposing of an ambiguity itself
+    /// (kb/Work PB6302). <c>QualifiedNameClassDriftTests</c> holds each named member to existing and to calling the verdict.</summary>
+    internal sealed record VerdictSite(Type Owner, string Member, string NameClass);
 
     internal static readonly IReadOnlyList<Row> All =
     [
         new("qualified-data-name", Disposition.Resolved, typeof(SymbolTable), "DataNameCandidates",
             "§2023:8.4.2.2.3 SR1 + SR4 — counted by DataBinder.UniqueOrReportAmbiguous (data division) and "
-            + "NameResolution.ReportUnidentified (procedure division)"),
+            + "NameResolution.ReportUnidentified (procedure division)",
+            [
+                new(typeof(ReportGroupResolution), "Resolve", "a report group (GENERATE, USE BEFORE REPORTING, SUM UPON)"),
+                new(typeof(CounterResolver), "SumCounterFamilyFor", "a sum counter, beside the data items of its spelling"),
+                new(typeof(ReportSectionBinder), "SumCounterOperand85", "a sum counter as a COBOL-85 data division clause operand"),
+                new(typeof(ReportSectionBinder), "ScreenRolledAddend", "a report section entry as a SUM clause's data-name-1"),
+            ]),
         new("qualified-condition-name", Disposition.Resolved, typeof(ConditionBinder), "ConditionOf",
             "§2023:8.4.2.2.3 SR1 + SR5"),
         new("qualified-index-name", Disposition.Resolved, typeof(NameResolution), "ResolveIndexName",
