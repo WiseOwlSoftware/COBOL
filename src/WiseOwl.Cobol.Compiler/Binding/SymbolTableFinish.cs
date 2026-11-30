@@ -244,12 +244,14 @@ internal static class SymbolTableFinish
             Length: ItemLength.Positions(item),
             Bytes: type ? null : RecordLayout.OccupiedBytes(item),
             NativeField: ownsField ? item.ClrName : null,
-            NativeType: ownsField ? item.FieldType : null,
+            NativeType: ownsField ? item.ListedFieldType : null,
             TypeDeclaration: type,
             Implicit: implicitly,
             DynamicCapacity: item.OccursSpec is { IsDynamic: true } dynamic
-                ? new DynamicCapacityAttributes(dynamic.InitialCap, dynamic.ExpectedMax, dynamic.Initialized)
-                : null);
+                ? new DynamicCapacityAttributes(dynamic.InitialCap, dynamic.ExpectedMax, dynamic.Initialized,
+                    dynamic.CapacityRegister is { } capacityRegister ? ids(capacityRegister) : null)
+                : null,
+            CapacityOf: null);
     }
 
     /// <summary>Declare the communication description entry <paramref name="cd"/>: its cd-name (§1985:XIV.2.2), then the implicit
@@ -285,7 +287,8 @@ internal static class SymbolTableFinish
         Bytes: null, NativeField: null, NativeType: null,
         TypeDeclaration: false,
         Implicit: true,
-        DynamicCapacity: null);
+        DynamicCapacity: null,
+        CapacityOf: ids(table));
 
     /// <summary>The section of the data division an entry is described in.</summary>
     private static DataSection SectionOf(EntrySection? section) => section switch
@@ -356,7 +359,8 @@ internal static class SymbolTableFinish
         Bytes: null, NativeField: null, NativeType: null,
         TypeDeclaration: false,
         Implicit: false,
-        DynamicCapacity: null);
+        DynamicCapacity: null,
+        CapacityOf: null);
 
     private static FileNameAttributes FileAttributesOf(FileModel file, Func<object, int?> ids) =>
         new(file.IsSortMerge,
