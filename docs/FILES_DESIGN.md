@@ -1362,9 +1362,13 @@ declared and every index-aligned list downstream out of step with the written cl
 one row per rule, carrying its inventory rule-id, its clause, a verbatim span of the printed rule, the SET of
 file KINDS it is screened over (`FileKinds` — one flag per §2023:12.4.5.10.3 organization plus `SortMerge`), the entry
 CLAUSE it is stated about (`FileKeyRole`, whose `Entry` member is the rule stated about the entry itself), three
-predicates (precondition · violation · message) and an optional diagnostic code. `FileControlBinder.ResolveFiles` calls `Screen(file, Edition)` once per declared
-file, after the keys resolve. A rule COBOL-85 states differently is a row of the companion `Rules1985` catalog, screened only
-below COBOL-2002 (§1985:IX.2.7.3 SR3 and §1985:IX.2.5.3 SR3, a key naming a group that holds an OCCURS DEPENDING ON table, kb/Work PB5445); A 1985 row that is the SAME obligation as a 2023 row under the 1985 numbering and wording (the SR2 category and location rows of both key clauses, §1985:IX.2.7.3 SR2 and §1985:IX.2.5.3 SR2) names it in `Supersedes`, and `Rules85` drops the superseded 2023 row, so a refusal at `--std 85` cites the rule its edition prints (kb/Work PB5361). COBOL-2002's wider "variable-length data item" (§2002:13.16.36.3 GR8) is the `Rules2002` catalog, screened at 2002 alone. The `Rules2014` catalog restates the three OCCURS bans at COBOL-2014, whose key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1 and its siblings), so a key naming a table element is §2014:8.4.1.2.2 SR5's unsubscripted table element reference. A restating row (`Of1985`, the 2014 rows) takes its file kinds, role, precondition and violated predicate from the 2023 row it `Supersedes` (`FileControlKeyRules.Restating`), and carries only its own id, citation, quoted rule and message; `FileControlKeyRuleDriftTests` re-derives each 2014 row from `specs/ISO_COBOL_2014.md` (kb/Work PB6072). One-report-per-file is then a consequence of *where* the screen runs, not a set it
+predicates (precondition · violation · message), an optional diagnostic code and the `EditionWindow` of the editions that print it
+(`FileControlKeyRule.Window`, every edition by default). Each row type is its own file beside the table (`FileControlKeyRule`, `FileKeyRole`,
+`FileKinds`, `FileKeyOperand`, `FileFormats`, `EntryClause`, `RequiredClause`), and `FileKeyOperands` materializes the operands a role
+contributes (kb/Work PB6474). `FileControlBinder.ResolveFiles` calls `Screen(file, Edition)` once per declared
+file, after the keys resolve. The rows in force at an edition are ONE filter, `RulesFor`: the rows whose window holds the edition, less the 2023
+rows a held row restates; no arm names an edition year. A rule COBOL-85 states differently is a row of the companion `Rules1985` group, windowed
+below COBOL-2002 (§1985:IX.2.7.3 SR3 and §1985:IX.2.5.3 SR3, a key naming a group that holds an OCCURS DEPENDING ON table, kb/Work PB5445); A 1985 row that is the SAME obligation as a 2023 row under the 1985 numbering and wording (the SR2 category and location rows of both key clauses, §1985:IX.2.7.3 SR2 and §1985:IX.2.5.3 SR2) names it in `Supersedes`, and `RulesFor` drops the superseded 2023 row where the 1985 row is in force (`FileControlKeyRule.Replaces`), so a refusal at `--std 85` cites the rule its edition prints (kb/Work PB5361). The 1985 sort-merge entry is SELECT and ASSIGN only (§1985:XI.2.3.3 SR2): that rule is the 1985 row `1985-SR-XI.2.3.3-2` over each clause written past ASSIGN (`FileKeyRole.ClauseBeyondAssign`, screened first), and the 2023 rows of the sort-merge sentences are windowed from 2002 (kb/Work PB5071). COBOL-2002's wider "variable-length data item" (§2002:13.16.36.3 GR8) is the `Rules2002` catalog, screened at 2002 alone. The `Rules2014` catalog restates the three OCCURS bans at COBOL-2014, whose key clauses say "shall not be subscripted" (§2014:12.4.4.11.2 SR1 and its siblings), so a key naming a table element is §2014:8.4.1.2.2 SR5's unsubscripted table element reference. A restating row (`Of1985`, the 2014 rows) takes its file kinds, role, precondition and violated predicate from the 2023 row it `Supersedes` (`FileControlKeyRules.Restating`), and carries only its own id, citation, quoted rule and message; `FileControlKeyRuleDriftTests` re-derives each 2014 row from `specs/ISO_COBOL_2014.md` (kb/Work PB6072). One-report-per-file is then a consequence of *where* the screen runs, not a set it
 has to carry, and the diagnostic is positioned at the offending CLAUSE (`FileModel.RecordKeyAt` /
 `AlternateKeyClause.At` / `RelativeKeyAt`) or, for an absent clause, at the entry (`FileModel.EntryAt`).
 An absent clause is modelled as an operand with a null name, so a rule that requires a clause BECAUSE OF something
@@ -2178,7 +2182,8 @@ against the resolved item (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2). 
 is `PlaceTable.OccurrenceOf` / `FileStatusOf` / `RelativeKeyOf`; a key's location is `RecordLayout.OffsetOf(item, occurrence)` /
 `KeyWindowOf(root, key, bytes, occurrence)` (the first occurrence's walk plus `OccurrenceDisplacement`), and a READ/START KEY operand is a key
 by `RecordKey.Names(item, Place.ConstantOccurrence())`. The 2023 OCCURS bans of the three key clauses and of FILE STATUS are not in force at
-2002 (`FileControlKeyRules.Absent2002`, drift-tested against the 2002 text).
+2002 (the key clauses' OCCURS rows of `FileControlKeyRules.Rules` carry the 2023 window; `FileControlKeyRuleDriftTests` reads the 2002 text
+for the absence).
 
 **What it replaced.** Each of those clauses captured its operand as `d.cobolWord()?.GetText() ?? d.GetText()` —
 the FIRST word of the written reference, every IN/OF qualifier discarded — and then resolved it with
@@ -2190,7 +2195,7 @@ behaviour with no other edit (kb/Work PB489). For the special-register alternati
 nonterminal the first word is the FILE-NAME QUALIFIER, so `LINAGE IS LINAGE-COUNTER OF LPF LINES` recorded the
 file name as the clause's data-name and died at OPEN naming a word the programmer never wrote as a data item.
 
-**Where it lives.** The matcher is the symbol table's (`Binding/SymbolTable/SymbolTable.DataNameCandidates.cs`, private,
+**Where it lives.** The matcher is the symbol table's (`Binding/NameTables/SymbolTable.DataNameCandidates.cs`, private,
 since listing step 6b's remainder slice 3, kb/Work PB5932); the operand capture and its screen are `DataBinder`'s:
 
 - **`SymbolTable.DataNameCandidates(name, quals, scope)`** — THE §2023:8.4.2.2 matcher: every in-scope declaration whose

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -673,7 +674,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // for object-class-name-1".
             var lookup = host.OoClasses?.Names.Lookup(qualifier, qualifier, OoNameWant.Class) ?? default;
             // The formal superclass named as object-class-name-1: SR4 holds (it IS the class the INHERITS clause names).
-            if (lookup.IsFormal && SymbolTable.ClassNames.NamesFormalBase(qualifier, cur)) return (cur, null);
+            if (lookup.IsFormal && ObjectClassNames.NamesFormalBase(qualifier, cur)) return (cur, null);
             var named = lookup.Class;
             if (named is null || !ReferenceEquals(named, cur.Base))
             {

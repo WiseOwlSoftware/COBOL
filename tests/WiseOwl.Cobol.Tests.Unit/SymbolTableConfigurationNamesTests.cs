@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 using Xunit;
 
@@ -29,7 +30,7 @@ public sealed class SymbolTableConfigurationNamesTests
         containee.DeclareSwitchCondition(Word("OWN"), "SWITCH-2", isOn: true);
         containee.InheritConfigurationNames(container);
 
-        Assert.True(containee.DeclaresConfigurationName(NameClass.SwitchCondition, "S-ON"));
+        Assert.True(containee.DeclaresConfigurationName(NameClasses.SwitchCondition, "S-ON"));
         Assert.Equal(1, containee.SwitchConditionDepth("S-ON"));   // only the container declared it
         Assert.Equal(0, containee.SwitchConditionDepth("OWN"));
         Assert.Equal(0, container.SwitchConditionDepth("S-ON"));
@@ -85,6 +86,6 @@ public sealed class SymbolTableConfigurationNamesTests
 
         Assert.True(containee.HidesSymbolic("sc-a"));
         Assert.False(containee.HidesSymbolic("SC-B"));
-        Assert.True(containee.DeclaresConfigurationName(NameClass.SymbolicCharacter, "SC-A"));   // hidden, never removed
+        Assert.True(containee.DeclaresConfigurationName(NameClasses.SymbolicCharacter, "SC-A"));   // hidden, never removed
     }
 }

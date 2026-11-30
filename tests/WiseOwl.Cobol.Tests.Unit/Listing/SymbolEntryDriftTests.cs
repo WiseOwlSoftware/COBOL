@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -19,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// ⛔ EVERY DECLARED NAME IS AN ENTRY, AND EVERY IDENTIFICATION CARRIES ITS ENTRY (docs/rearchitecture/DESIGN-listing.md section 6.7.1,
 /// "Step 6b, the entry ids"; kb/Work PB5932's dated file <c>2026-11-19-step-6b-entry-ids</c>). Each class whose declaration is the
 /// symbol table's makes its entry (a <see cref="SymbolId"/>) where the binder declares the name, and <c>SymbolTable.Identify</c>,
-/// <c>IdentifyIndexName</c> and <c>SymbolTable.ClassNames.Lookup</c> hand the id back with the symbol, so listing step 7b joins an
+/// <c>IdentifyIndexName</c> and <c>ObjectClassNames.Lookup</c> hand the id back with the symbol, so listing step 7b joins an
 /// occurrence to its entry by id.
 /// <list type="bullet">
 /// <item>An identification without an entry cannot be made: <see cref="IdentifiedName"/>'s constructor refuses one (the planted
@@ -41,7 +42,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
     [Fact]
     public void AnIdentification_WithoutAnEntry_IsRefused()
     {
-        var refused = Assert.Throws<InvalidOperationException>(() => new IdentifiedName(NameClass.File, new object(), default));
+        var refused = Assert.Throws<InvalidOperationException>(() => new IdentifiedName<object>(NameClass.File, new object(), default));
         Assert.Contains("entered no entry", refused.Message, StringComparison.Ordinal);
     }
 
@@ -49,19 +50,19 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
     public void ACandidateSet_WithACandidateWithoutAnEntry_IsRefused_AndOneWithEveryEntry_IsAnAnswer()
     {
         Assert.Throws<InvalidOperationException>(() =>
-            new IdentifiedName(NameClass.ReportGroup, new ReportCandidates<string>(["A", "B"], [new SymbolId(1), default]), default));
+            new IdentifiedName<ReportCandidates<string>>(NameClass.ReportGroup, new ReportCandidates<string>(["A", "B"], [new SymbolId(1), default]), default));
         Assert.Throws<InvalidOperationException>(() =>   // a set names no one entry of its own
-            new IdentifiedName(NameClass.ReportGroup, new ReportCandidates<string>(["A"], [new SymbolId(1)]), new SymbolId(1)));
-        var answer = new IdentifiedName(NameClass.ReportGroup, new ReportCandidates<string>(["A", "B"], [new SymbolId(1), new SymbolId(2)]), default);
+            new IdentifiedName<ReportCandidates<string>>(NameClass.ReportGroup, new ReportCandidates<string>(["A"], [new SymbolId(1)]), new SymbolId(1)));
+        var answer = new IdentifiedName<ReportCandidates<string>>(NameClass.ReportGroup, new ReportCandidates<string>(["A", "B"], [new SymbolId(1), new SymbolId(2)]), default);
         Assert.False(answer.Id.IsSet);
         // An empty set (a sum counter whose qualifiers reach none, step 6b slice 5) is an answer with no entry to name.
-        Assert.False(new IdentifiedName(NameClass.SumCounter, new ReportCandidates<string>([], []), default).Id.IsSet);
+        Assert.False(new IdentifiedName<ReportCandidates<string>>(NameClass.SumCounter, new ReportCandidates<string>([], []), default).Id.IsSet);
     }
 
     [Fact]
     public void AnAnswerWithItsEntry_IsMade()
     {
-        var answer = new IdentifiedName(NameClass.File, new object(), new SymbolId(7));
+        var answer = new IdentifiedName<object>(NameClass.File, new object(), new SymbolId(7));
         Assert.Equal(new SymbolId(7), answer.Id);
     }
 
@@ -350,31 +351,30 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var bind = BindLive(Program2023, 2023);
         var entries = bind.Table("ENTRIES");
         var main = new ProcedureSite(null, null);
-        AssertAnswers(bind, Answer(entries, Word(bind, 20, "ALPHA-A"), NameClass.Alphabet), NameClass.Alphabet, "ALPHA-A", 25);
-        AssertAnswers(bind, Answer(entries, Word(bind, 55, "SW-ON"), NameClass.SwitchCondition), NameClass.SwitchCondition, "SW-ON", 23);
-        AssertAnswers(bind, Answer(entries, Word(bind, 56, "HEXDIG"), NameClass.ClassName), NameClass.ClassName, "HEXDIG", 24);
-        AssertAnswers(bind, Answer(entries, Word(bind, 57, "BELL"), NameClass.SymbolicCharacter), NameClass.SymbolicCharacter, "BELL", 26);
-        AssertAnswers(bind, Answer(entries, Word(bind, 62, "CONS-OUT"), NameClass.Mnemonic), NameClass.Mnemonic, "CONS-OUT", 22);
-        foreach (var (line, name, @class) in new[] { (27, "NAT-A", NameClass.NationalAlphabet), (28, "LOC-A", NameClass.Locale),
-                     (29, "ORD-T", NameClass.OrderingName), (30, "DLS", NameClass.DynamicLengthStructure) })
-            AssertAnswers(bind, Answer(entries, Word(bind, line, name), @class), @class, name, line);   // its declaring word
-        AssertAnswers(bind, Answer(entries, Word(bind, 39, "INFILE"), NameClass.File), NameClass.File, "INFILE", 36, "SELECT");
-        AssertAnswers(bind, Answer(entries, Word(bind, 58, "K"), NameClass.Constant), NameClass.Constant, "K", 42, "01");
-        AssertAnswers(bind, Answer(entries, Word(bind, 45, "T-TYPE"), NameClass.TypeName), NameClass.TypeName, "T-TYPE", 43, "01");
-        AssertAnswers(bind, Answer(entries, Word(bind, 61, "SUBP"), NameClass.ProgramPrototype), NameClass.ProgramPrototype, "SUBP", 33);
-        AssertAnswers(bind, Answer(entries, Word(bind, 60, "TWICE"), NameClass.FunctionPrototype), NameClass.FunctionPrototype, "TWICE", 32);
-        AssertAnswers(bind, Answer(entries, At<Core.ProcedureNameContext>(bind, 63, "P-2"), NameClass.Procedure, main),
+        AssertAnswers(bind, Answer(entries, Word(bind, 20, "ALPHA-A"), NameClasses.Alphabet), NameClass.Alphabet, "ALPHA-A", 25);
+        AssertAnswers(bind, Answer(entries, Word(bind, 55, "SW-ON"), NameClasses.SwitchCondition), NameClass.SwitchCondition, "SW-ON", 23);
+        AssertAnswers(bind, Answer(entries, Word(bind, 56, "HEXDIG"), NameClasses.ClassName), NameClass.ClassName, "HEXDIG", 24);
+        AssertAnswers(bind, Answer(entries, Word(bind, 57, "BELL"), NameClasses.SymbolicCharacter), NameClass.SymbolicCharacter, "BELL", 26);
+        AssertAnswers(bind, Answer(entries, Word(bind, 62, "CONS-OUT"), NameClasses.Mnemonic), NameClass.Mnemonic, "CONS-OUT", 22);
+        foreach (var (line, name, @class) in new (int, string, NameClassOf)[] { (27, "NAT-A", NameClasses.NationalAlphabet),
+                     (28, "LOC-A", NameClasses.Locale), (29, "ORD-T", NameClasses.OrderingName), (30, "DLS", NameClasses.DynamicLengthStructure) })
+            AssertAnswers(bind, UntypedAnswer(entries, Word(bind, line, name), @class), @class.Class, name, line);   // its declaring word
+        AssertAnswers(bind, Answer(entries, Word(bind, 39, "INFILE"), NameClasses.File), NameClass.File, "INFILE", 36, "SELECT");
+        AssertAnswers(bind, Answer(entries, Word(bind, 58, "K"), NameClasses.Constant), NameClass.Constant, "K", 42, "01");
+        AssertAnswers(bind, Answer(entries, Word(bind, 45, "T-TYPE"), NameClasses.TypeName), NameClass.TypeName, "T-TYPE", 43, "01");
+        AssertAnswers(bind, Answer(entries, Word(bind, 61, "SUBP"), NameClasses.ProgramPrototype), NameClass.ProgramPrototype, "SUBP", 33);
+        AssertAnswers(bind, Answer(entries, Word(bind, 60, "TWICE"), NameClasses.FunctionPrototype), NameClass.FunctionPrototype, "TWICE", 32);
+        AssertAnswers(bind, ProcedureAnswer(entries, At<Core.ProcedureNameContext>(bind, 63, "P-2"), main),
             NameClass.Procedure, "P-2", 65);
 
         // A candidate set's entries stand in its order (two paragraphs of one spelling in two sections, in declaration order).
-        var dup = Assert.IsType<ProcedureCandidates>(
-            entries.Identify(At<Core.ProcedureNameContext>(bind, 68, "DUP"), NameClass.Procedure, report: false, site: main)!.Symbol);
+        var dup = Assert.IsType<AmbiguousProcedure>(
+            entries.IdentifyProcedure(At<Core.ProcedureNameContext>(bind, 68, "DUP"), report: false, main)).Candidates;
         Assert.Equal(2, dup.Ids.Count);
         AssertEntryIs(bind, dup.Ids[0], NameClass.Procedure, "DUP", 68);
         AssertEntryIs(bind, dup.Ids[1], NameClass.Procedure, "DUP", 71);
 
-        var capacity = Assert.IsType<CapacityRegisterCandidates>(
-            entries.Identify(Word(bind, 59, "CAP"), NameClass.CapacityRegister, report: false)!.Symbol);
+        var capacity = entries.Identify(Word(bind, 59, "CAP"), NameClasses.CapacityRegister, report: false)!.Symbol;
         AssertEntryIs(bind, Assert.Single(capacity.Ids), NameClass.CapacityRegister, "CAP", 49, "05");
 
         var ix = entries.IdentifyIndexName(WrittenOf(bind, 58, "IX"), report: false)?.Single;
@@ -382,7 +382,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         AssertEntryIs(bind, entries.IndexEntryOf(ix), NameClass.Index, "IX", 47, "05");
 
         // §2023:12.3.8.3 SR11: the function's own name, though its REPOSITORY specifies it, goes to the function definition.
-        AssertAnswers(bind, Answer(bind.Table("RECUR"), Word(bind, 85, "RECUR"), NameClass.FunctionPrototype),
+        AssertAnswers(bind, Answer(bind.Table("RECUR"), Word(bind, 85, "RECUR"), NameClasses.FunctionPrototype),
             NameClass.Program, "RECUR", 74, "IDENTIFICATION");
     }
 
@@ -441,16 +441,16 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
     {
         var bind = BindLive(Program1985, 85);
         var table = bind.Table("ENTRIES85");
-        AssertAnswers(bind, Answer(table, Word(bind, 32, "RPT-FILE"), NameClass.File), NameClass.File, "RPT-FILE", 8, "SELECT");
-        AssertAnswers(bind, Answer(table, Word(bind, 33, "RPT"), NameClass.Report), NameClass.Report, "RPT", 18, "RD");
-        AssertAnswers(bind, Answer(table, Word(bind, 15, "CD-IN"), NameClass.CommunicationDescription),
+        AssertAnswers(bind, Answer(table, Word(bind, 32, "RPT-FILE"), NameClasses.File), NameClass.File, "RPT-FILE", 8, "SELECT");
+        AssertAnswers(bind, Answer(table, Word(bind, 33, "RPT"), NameClasses.Report), NameClass.Report, "RPT", 18, "RD");
+        AssertAnswers(bind, Answer(table, Word(bind, 15, "CD-IN"), NameClasses.CommunicationDescription),
             NameClass.CommunicationDescription, "CD-IN", 15, "CD");
-        var dtl = Assert.IsAssignableFrom<ICandidateEntries>(table.Identify(At<Core.ReportGroupReferenceContext>(bind, 34, "DTL"),
-            NameClass.ReportGroup, report: false)!.Symbol);
+        ICandidateEntries dtl = table.Identify(At<Core.ReportGroupReferenceContext>(bind, 34, "DTL"),
+            NameClasses.ReportGroup, report: false)!.Symbol;
         AssertEntryIs(bind, Assert.Single(dtl.Ids), NameClass.Data, "DTL", 19, "01");
-        AssertAnswers(bind, Answer(table, At<Core.DataReferenceContext>(bind, 26, "P-1"), NameClass.Procedure, new ProcedureSite(null, null)),
+        AssertAnswers(bind, ProcedureAnswer(table, At<Core.DataReferenceContext>(bind, 26, "P-1"), new ProcedureSite(null, null)),
             NameClass.Procedure, "P-1", 31);
-        var debugName = bind.Entries[Answer(table, Word(bind, 28, "DEBUG-NAME"), NameClass.DebugRegister).Id];
+        var debugName = bind.Entries[Answer(table, Word(bind, 28, "DEBUG-NAME"), NameClasses.DebugRegister)];
         Assert.Equal((NameClass.DebugRegister, "DEBUG-NAME"), (debugName.Class, debugName.Name));
     }
 
@@ -462,13 +462,13 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var declaring = At<Core.ReportGroupEntryContext>(bind, 14, "03");
         List<ReportVaryingModel> counters =
             [new() { Name = "J", Uid = 1, Entry = declaring }, new() { Name = "K", Uid = 2, Entry = declaring }];
-        var answer = bind.Table("RPTV").Identify(TokenWord(bind, 14, "K", after: "SOURCE "), NameClass.ReportVarying, report: false,
+        var answer = bind.Table("RPTV").Identify(TokenWord(bind, 14, "K", after: "SOURCE "), NameClasses.ReportVarying, report: false,
             reportSite: new ReportSite(null, counters));
         Assert.NotNull(answer);
-        AssertAnswers(bind, answer, NameClass.ReportVarying, "K", 15, "K FROM");
+        AssertAnswers(bind, answer.Id, NameClass.ReportVarying, "K", 15, "K FROM");
     }
 
-    /// <summary>The group tier's lookup (<c>SymbolTable.ClassNames.Lookup</c>) answers the interface's, the standard class's and the
+    /// <summary>The group tier's lookup (<c>ObjectClassNames.Lookup</c>) answers the interface's, the standard class's and the
     /// parameter-name's entries.</summary>
     [Fact]
     public void ProgramOo_EveryClassNameReference_AnswersItsDeclarationsEntry()
@@ -484,17 +484,36 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         AssertEntryIs(bind, names.Lookup(formal, formal, OoNameWant.Class).Entry, NameClass.ParameterName, "ELEM", 17);
     }
 
-    private static IdentifiedName Answer(SymbolTable table, ParserRuleContext written, NameClass @class, ProcedureSite? site = null)
+    /// <summary>The entry the identification of <paramref name="written"/> as <paramref name="class"/> answers.</summary>
+    private static SymbolId Answer<T>(SymbolTable table, ParserRuleContext written, NameClassOf<T> @class) where T : class
     {
-        var answer = table.Identify(written, @class, report: false, site: site);
+        var answer = table.Identify(written, @class, report: false);
         Assert.True(answer is not null, $"'{written.GetText()}' identified no {@class}");
-        return answer;
+        return answer.Id;
+    }
+
+    /// <summary>The same through a token of no static answer type (a list of classes of several types).</summary>
+    private static SymbolId UntypedAnswer(SymbolTable table, ParserRuleContext written, NameClassOf @class) => @class switch
+    {
+        NameClassOf<NationalAlphabetDef> c => Answer(table, written, c),
+        NameClassOf<LocaleSymbol> c => Answer(table, written, c),
+        NameClassOf<string> c => Answer(table, written, c),
+        NameClassOf<DynamicLengthStructure> c => Answer(table, written, c),
+        _ => throw new ArgumentOutOfRangeException(nameof(@class), @class, "a class this test does not list"),
+    };
+
+    /// <summary>The entry the identification of the procedure-name <paramref name="written"/> from <paramref name="site"/> answers.</summary>
+    private static SymbolId ProcedureAnswer(SymbolTable table, ParserRuleContext written, ProcedureSite site)
+    {
+        var answer = table.IdentifyProcedure(written, report: false, site);
+        Assert.True(answer is not null, $"'{written.GetText()}' identified no procedure");
+        return answer.Entry;
     }
 
     /// <summary>Assert <paramref name="answer"/>'s entry is the declaration of class <paramref name="class"/> named
     /// <paramref name="name"/> at <paramref name="word"/> (default: the name) on 1-based source line <paramref name="line"/>.</summary>
-    private static void AssertAnswers(LiveBind bind, IdentifiedName answer, NameClass @class, string name, int line, string? word = null) =>
-        AssertEntryIs(bind, answer.Id, @class, name, line, word);
+    private static void AssertAnswers(LiveBind bind, SymbolId answer, NameClass @class, string name, int line, string? word = null) =>
+        AssertEntryIs(bind, answer, @class, name, line, word);
 
     private static void AssertEntryIs(LiveBind bind, SymbolId id, NameClass @class, string name, int line, string? word = null)
     {

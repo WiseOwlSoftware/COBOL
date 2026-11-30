@@ -217,7 +217,23 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
                 EmitInputFile(input, sd, mg.File, mg.Varying, tx);
                 if (!closeAfterOutputProcedure) EmitInputClose(input, tx);
             }
-            w.Line($"{RuntimeApi.SortMerge(sd)};   // the keys and the GR5 sequences are Init's; GR6's sequence test");
+            // §2023:14.9.24.4 GR6: EC-SORT-MERGE-SEQUENCE sets the condition "to exist, all files associated with the MERGE
+            // statement are closed". With an OUTPUT PROCEDURE each USING file's as-if CLOSE is GR7c's, after the procedure, which
+            // the terminated statement never reaches - so the files the raise leaves open are closed here, as a program's
+            // implicit CLOSE closes an open file: no USE procedure, the I-O status stored (kb/Work PB5763). Without an output
+            // procedure every USING file is closed already and no GIVING file is open yet.
+            if (closeAfterOutputProcedure && mg.Using.Count > 0 && ec.EnabledHere("EC-SORT-MERGE-SEQUENCE"))
+            {
+                using (w.Block("try"))
+                    w.Line($"{RuntimeApi.SortMerge(sd)};   // the keys and the GR5 sequences are Init's; GR6's sequence test");
+                using (w.Block("catch (CobolFatalException __seqEx) when (__seqEx.EcName == \"EC-SORT-MERGE-SEQUENCE\")   // GR6 - all files associated with the MERGE statement are closed"))
+                {
+                    foreach (var input in mg.Using) seqIo.EmitImplicitClose(input);
+                    w.Line("throw;");
+                }
+            }
+            else
+                w.Line($"{RuntimeApi.SortMerge(sd)};   // the keys and the GR5 sequences are Init's; GR6's sequence test");
             if (mg.Giving.Count > 0)
                 foreach (var output in mg.Giving)
                     EmitGivingFile(output, sd, tx);   // GR12 — each file-name-4 receives the WHOLE merged result

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -196,7 +197,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // that names no data item is refused by the resolver as undefined (§2023:14.9.4.3 SR1, §2023:8.4.2.1).
             bool spellingB = prototype is null && ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null;
             if (spellingB && BarePrototypeWord(dref) is { } bareWord
-                && ctx.Symbols.Identify(bareWord, NameClass.ProgramPrototype, report: true)?.Symbol is ProgramPrototype bareProto)
+                && ctx.Symbols.Identify(bareWord, NameClasses.ProgramPrototype, report: true)?.Symbol is { } bareProto)
                 // GR3 b) third bullet: "If neither identifier-1 nor literal-1 is specified,
                 // program-prototype-name-1 determines the externalized program-name of the program being
                 // called, according to the rules specified in 12.3.8, REPOSITORY paragraph."
@@ -1203,7 +1204,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// WHY (<see cref="SymbolTable.WhyNoPrototype"/>).</summary>
     private ProgramPrototype? ResolvePrototype(Antlr4.Runtime.ParserRuleContext word, string verb, string alsoNot = "")
     {
-        if (ctx.Symbols.Identify(word, NameClass.ProgramPrototype, report: true)?.Symbol is ProgramPrototype proto) return proto;
+        if (ctx.Symbols.Identify(word, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto) return proto;
         string name = word.GetText();
         string nameWritten = WrittenSource.Of(word);
         if (ctx.Symbols.IsRefusedProgramReference(name, ctx.Edition)) return null;   // reported at the specifier (kb/Work PB4936)
@@ -1228,7 +1229,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (call.callAsPhrase() is { } asPhrase)
         {
             if (asPhrase.formatWord() is null)
-                return (ctx.Symbols.Identify(asPhrase.cobolWord(), NameClass.ProgramPrototype, report: false)?.Symbol as ProgramPrototype)?.Signature;
+                return (ctx.Symbols.Identify(asPhrase.cobolWord(), NameClasses.ProgramPrototype, report: false)?.Symbol)?.Signature;
             BoundOperand? literal1 = callTarget?.litProgramName1 is { } lit ? host.Expr.PeekNonNumericLiteralOperand(lit.nonNumericLiteral())
                 : target?.dataReference() is { } alias && host.Expr.LiteralAliasOf(alias) is { Constant.Category: not PicCategory.Numeric } constant
                     ? host.Expr.AliasOperand(constant)
@@ -1239,7 +1240,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // Spelling (b): a bare word that is no constant-name and names no data item.
         return ProgramPrototypeNamesExist && target?.dataReference() is { } dref && BarePrototypeWord(dref) is { } word
             && host.Expr.LiteralAliasOf(dref) is null && ctx.Refs.Probe(dref) is null
-            ? (ctx.Symbols.Identify(word, NameClass.ProgramPrototype, report: false)?.Symbol as ProgramPrototype)?.Signature
+            ? (ctx.Symbols.Identify(word, NameClasses.ProgramPrototype, report: false)?.Symbol)?.Signature
             : null;
     }
 
@@ -1286,7 +1287,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // (b)): the word is identifier-1, and the resolver refuses one that names no data item (§2023:8.4.2.1).
                 if (ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null && BarePrototypeWord(dref) is { } cWord)
                 {
-                    if (ctx.Symbols.Identify(cWord, NameClass.ProgramPrototype, report: true)?.Symbol is ProgramPrototype cProto)
+                    if (ctx.Symbols.Identify(cWord, NameClasses.ProgramPrototype, report: true)?.Symbol is { } cProto)
                     {
                         targets.Add((cProto.ExternalizedName, null));
                         continue;

@@ -2,203 +2,110 @@
  "rule-id": "1985-SR-IV.4.3.8.1-L2.1",
  "rule-digest": "eace164249d2",
  "read": {
-  "pin": "5be31a9ac58733517cba3f34eaea631b1396cf54",
-  "slice": "1985-f01",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa01",
   "sources": {
-   "reader": "b500843464897e5752f067943f9385ed1f109e039e870794dae28f673f0fa3d8",
-   "refuter": "159dbaa0fb5e65d4090966a8ab6cd1830ed71e8809c1a258c7a5c4a958a8837c"
+   "reader": "0d810eb33c50a3ac52f994412c8a952c549815929f7b11cd9ebecf0e0427f565",
+   "refuter": "75d153ab2fa4a038c3af70c08592257341edb814e8184e34943ee0fc741238ea"
   },
   "imported": {
-   "reader": "7538f87c1a4d98886a2adf4afd0cb6e31cd3004b58786664508cf07509349801",
-   "refuter": "eb0366f7161b473afba0bae43032afafbd9e21dba6fda533f43a21152eb05847"
+   "reader": "4e70f6408616dd5a8a7cb7acc151ec1a89fd9ca6321d230d56dbc658a91a1536",
+   "refuter": "4460605ee50eccd436f7bc34a46db11ef71dfdbd44bbc6b1511c5510671c1aca"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 every explicitly referenced nonunique user-defined name (data-name, record-name, condition-name with data-names, condition-names and record-names counted as one disjoint set, index-name, sum counter, file-qualified record items, clause operands such as OCCURS DEPENDING ON, RECORD KEY, SORT KEY and READ KEY) must be refused unless its qualifiers single out exactly one declaration; a reference whose qualifiers do reach exactly one must bind to it.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.ConditionDataNameSet.cs#DataItemsRivalingCondition; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierChainMatches; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run",
+  "requirement": "At 1985 every explicitly referenced nonunique user-defined name (data-name, record-name, condition-name, paragraph-name) must be made unique by its written qualifiers; a reference whose qualifiers still reach more than one declaration, or none, is refused, and data-division clause operands (ODO, KEY, RENAMES) take no implicit qualification.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#QualifierChainMatches; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.ConditionDataNameSet.cs#DataItemsRivalingCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#IdentifyEntryClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Procedures.cs#ProcedureNamed",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Editions/EditionInfo.cs#ConditionNamesShareTheDataNameSet",
-    "switches": "Year < 2002: condition-names, data-names and record-names are one disjoint set, so a level-88 and a data item of one tier reached by the same reference are counted together (COBOL-85 only)",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData",
+    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at 1985 a level-88 of the same spelling and tier counts as a rival candidate of a data-name reference (1985 disjoint set 4)",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData",
-    "switches": "counts the rival condition-names beside data items at 85; returns 0 at 2002+",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#ClauseOperandsTakeImplicitQualifiers",
+    "switches": "DialectBehavior.EntryClauseImplicitQualifiers (from 2002): at 1985 an entry-clause operand's candidates are the whole scope's, narrowed only by the written qualifiers; at 2002+ the innermost group or region subtree acts as implicit qualifiers",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.ConditionDataNameSet.cs#DataItemsRivalingCondition",
-    "switches": "counts the rival data items beside a level-88 at 85; returns 0 at 2002+",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#ClauseOperandsTakeImplicitQualifiers",
-    "switches": "DialectLevel >= 2002: a data description clause operand (ODO DEPENDING ON, SAME AS, OCCURS KEY, RENAMES) takes the subject's groups as implicit qualifiers; at 85 every candidate of the scope is counted",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName",
-    "switches": "ConstructRegistry qualified-index-name-2002 gate: a qualified index-name is refused at 85 (COBOL0900), as X.1.3.8.3 says index-names cannot be qualified",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
-    "switches": "Edition.Cite chooses the 1985 or 2023 citation text only; the verdict is the same code",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified",
+    "switches": "Edition.Cite chooses the cited rule text (§1985:IV.4.3.8.1 SRL2.1 vs §2023:8.4.2.2); diagnostic wording only, the verdict is the same code",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/UserWordKind.cs#MayBeOneWord",
-    "switches": "at 85 a level-88 and a data item may share a spelling (one disjoint set) instead of COBOL2692 at 2002+",
-    "same-arm-as-latest": false
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+    "switches": "Edition.Cite chooses the cited rule text; diagnostic wording only (Edition.Permissive is a mode, not the edition)",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep for Edition./DialectLevel/ConditionNamesShareTheDataNameSet/ConstructRegistry over Binding/SymbolTable and the seed sites",
-  "behaviour-differs-by-edition": "yes: at 85 a level-88 and a data item reached by one reference are one ambiguity (2023 refuses the declaration pair with COBOL2692); at 85 an ODO operand in the subject's own group is not implicitly qualified (2023 accepts s1-odo-same-group); at 85 an index-name cannot be qualified",
-  "witnesses-cover": "part: witnesses cover the level-88/data-name disjoint set, a switch condition-name and a duplicated index-name; not exercised there: insufficient qualification of a data-name or condition-name, file-name qualifiers, clause operands (ODO, RECORD KEY, SORT KEY, READ KEY), sum counters across reports",
+  "edition-search": "grep of Edition|DialectBehavior|ConstructRegistry|Cite( over the seed files and SymbolTable.ConditionDataNameSet.cs",
+  "behaviour-differs-by-edition": "yes: at 1985 an unqualified ODO object or KEY name that also names an item of another record is ambiguous (COBOL1639); at 2023 it resolves through implicit qualification (o01odoamb and o03keyamb run at --std 2023)",
+  "witnesses-cover": "part: no witnesses at the edition; the probes cover procedure-division data references, condition-names, file records, entry-clause operands and paragraph-names",
   "probes": [
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-qual-insufficient.cob",
-    "printed": "COBOL1639 'X OF A' does not uniquely identify a data item - 2 declarations",
-    "expected": "refused: X OF A reaches A.B.X and A.C.X"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/r02insuff.cob",
+    "printed": "COBOL1639 'A OF G1' ... 2 declarations of 'A' match the written qualifiers",
+    "expected": "refused: qualifier insufficient"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-qual-ok.cob",
-    "printed": "1 2 3 3 / P Q P / 9",
-    "expected": "each qualified reference binds to its one item: 1 2 3 3, P Q P, 9"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/r07condamb.cob",
+    "printed": "COBOL1639 the condition-name 'B-ONE' ... 2 declarations match",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/r08fileq.cob",
+    "printed": "COBOL1639 'FA' ... 2 declarations",
+    "expected": "refused: same name in two FDs unqualified"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-group-vs-elem.cob",
-    "printed": "COBOL1639 'Y' ... 2 declarations share the name",
-    "expected": "refused: Y names a group and an elementary item"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/r09fileqok.cob",
+    "printed": "EXIT 0 (FA OF F1, FA IN FREC2 IN F2 resolve)",
+    "expected": "accepted"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o01odoamb.cob",
+    "printed": "85: COBOL1639 OCCURS DEPENDING ON data-name-1 of 'T1' 'CNT' does not uniquely identify a data item; 2023: runs, prints 2",
+    "expected": "1985: refused (no implicit qualification)"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o03keyamb.cob",
+    "printed": "85: COBOL1639 OCCURS ASCENDING KEY IS data-name-2 'K' does not uniquely identify; 2023: runs",
+    "expected": "1985: refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-cond-qual-insufficient.cob",
-    "printed": "COBOL1639 condition-name 'K OF R1' ... 2 declarations match",
-    "expected": "refused: K OF R1 reaches two level-88s"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/n09amb.cob",
+    "printed": "COBOL1639 'RX' RENAMES 'A' does not uniquely identify a data item",
+    "expected": "1985: refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-cond-qual-ok.cob",
-    "printed": "A b c d 2",
-    "expected": "A b c d and G=2 after SET K OF G TO TRUE"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-odo-ambig.cob",
-    "printed": "COBOL1639 OCCURS DEPENDING ON ... 'N' ... 2 declarations",
-    "expected": "refused"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-odo-qual.cob",
-    "printed": "ABC| / ABCD|BCD|",
-    "expected": "N OF C governs: ABC| then ABCD|BCD|"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-odo-same-group.cob",
-    "printed": "85: COBOL1639 'N' 2 declarations; 2023: compiles and runs",
-    "expected": "85 refuses: 1985 has no implicit-qualifier exception for data description operands"
-   },
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-subscript-ambig.cob",
-    "printed": "COBOL1639 'N' ... 2 declarations",
-    "expected": "refused: a subscript N is nonunique"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-file-qual.cob",
-    "printed": "AAABBB",
-    "expected": "X OF FA and X IN RB OF FB bind to the two records: AAABBB"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-file-ambig.cob",
-    "printed": "COBOL1639 'X' 2 declarations",
-    "expected": "refused"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-reckey-ambig.cob",
-    "printed": "COBOL1639 RECORD KEY 'K' ... 2 declarations",
-    "expected": "refused"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-reckey-qual2.cob",
-    "printed": "two / INV9",
-    "expected": "K OF RA keyed read finds K02 -> two; K09 -> INVALID KEY"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-readkey-ambig.cob",
-    "printed": "COBOL1639 'K' 2 declarations",
-    "expected": "refused: READ ... KEY IS K"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-sortkey-ambig.cob",
-    "printed": "COBOL1639 'K' 2 declarations",
-    "expected": "refused: SORT KEY K"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-index-ambig-qual.cob",
-    "printed": "COBOL6863 duplicate index-name (VI.5.8.3 SR14); COBOL0900 qualified index-name requires COBOL-2002",
-    "expected": "both refused at 85"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-index-unique.cob",
-    "printed": "0506 / HIT",
-    "expected": "0506 HIT"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-report-sum.cob",
-    "printed": "+0010 +0005",
-    "expected": "TOT OF R1 = 10, TOT IN R2 = 5"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/s1-report-sum-ambig.cob",
-    "printed": "COBOL2145 'TOT' ambiguous - 2 entries establish a sum counter",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/q04amb3.cob",
+    "printed": "COBOL2121 PERFORM 'P2' not unique (P2 in S1 and S2, referenced from S0)",
     "expected": "refused"
    },
    {
     "class": "c",
-    "file": "conformance-suite IV.4.3.8@1985 pb5972-*-85 at 85 and 2023",
-    "printed": "85: one-set MATCH, unqualified condition/data/switch refused COBOL1639; 2023: all COBOL2692",
-    "expected": "85 counts level-88 and data item as one set"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/s05condvsdataq.cob",
+    "printed": "1 / COND (X OF R1 reaches the data item alone, X OF Y the condition-name alone)",
+    "expected": "accepted: qualification makes it unique"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.8.1 SRL2.1",
     "check": "OK  §1985:IV.4.3.8.1 SRL2.1  (4.3.8.1 Qualification)  the text is in SRL2.1"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.1 SR3",
-    "check": "OK  §1985:IV.4.3.8.1 SR3  (4.3.8.1 Qualification)  the text is in SR3"
-   },
-   {
-    "cite": "§1985:IV.4.2.2.1.1",
-    "check": "OK  §1985:IV.4.2.2.1.1  (4.2.2.1.1 User-Defined Words)  the text is in the clause"
-   },
-   {
-    "cite": "§1985:X.1.3.8.3",
-    "check": "OK  §1985:X.1.3.8.3  (1.3.8.3 Conventions for Index-Names)  the text is in the clause"
    }
   ],
-  "notes": "Every class of nonunique reference probed is refused with COBOL1639 (COBOL2145 for sum counters) and every sufficiently qualified one binds to the right item at run time. Two citation texts are used for the one requirement (SRL2.1 in most binders, SR3 in UniqueOrReportAmbiguous, OdoResolvePass and RECORD KEY); both pass cite.py, so this is wording, not a defect.",
+  "notes": "The 1985 arm of ClauseOperandsTakeImplicitQualifiers is the edition's own and correct: §1985:IV.4.3.8.1 admits only redefinition as an exception. Ambiguity is reported by the one verdict UniqueOrReportAmbiguous for clause operands and index-names, and by DataItemNamed with ReportUnidentified for procedure-division references.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -210,10 +117,18 @@
  },
  "refuter": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.1",
-  "refutation": "UPHELD",
-  "classes": "a,b,c,d,e",
-  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-fixed/out/refute-1985-f01/src/, each aimed past the reader's set. Refused with COBOL1639, as SRL2.1 requires: r1-01-vs-05 (01 X beside G.X, unqualified X), r1-self-name-ambig (01 D / 05 D, unqualified D), r1-call-using-ambig (CALL USING X), r1-write-rec-ambig (WRITE R, R in two FDs), r1-filestatus-ambig (FILE STATUS S), r1-relkey-ambig (RELATIVE KEY RK), r1-linage-ambig (LINAGE IS LN), r1-varying-ambig (RECORD VARYING DEPENDING ON RL), r1-occkey-ambig (OCCURS ASCENDING KEY K unqualified with K in two tables; class c: 1985 has no implicit qualifier for clause operands, and VI.5.8.3 SR2 'Data-name-1 and data-name-2 may be qualified' gives the remedy), r1-rw-source-ambig / r1-rw-sum-ambig / r1-rw-control-ambig (report SOURCE, SUM addend, CONTROL operand), r1-cond-group-qual (K OF G reaching a level-88 and a data item: one disjoint set at 85). Paragraph-names (format 2): r1-para-dup PERFORM P from a third section refused COBOL2121; r1-para-own printed S1-P/S2-P/S2-P (P unqualified inside its own section, SRL2.6; P OF S2). Accepted and bound right: r1-write-rec-qual2 ABCXYZ (WRITE R OF F1 / R IN F2), r1-occkey-qual 'T1 HIT 3','T2 HIT 6' (KEY K OF E1 / K IN T2 with SEARCH ALL), r1-rw-qual-ok sum 0007 from G2, r1-qualifier-nonunique 1234 (X OF G with G itself nonunique, D OF D), r1-redef-nonunique 'ab' (REDEFINES of a nonunique X, SR3 case (2)), r1-corr '21' (MOVE CORRESPONDING subordinates are not explicitly referenced), r1-cond-group-qual-ok COND/2/COND2. cite.py: OK §1985:IV.4.3.8.1 SRL2.1; OK §1985:IV.4.3.8.1 SRL2.6; OK §1985:VI.5.8.3 SR2. Edition search: grep of Edition./DialectLevel/ConstructRegistry/Permissive over NameResolution.cs, DataBinder.cs and SymbolTable/*.cs found only the sites the reader lists, plus EditionInfo.SubscriptedClauseOperands (subscript on a clause operand, not uniqueness) and Permissive (the --permissive CLI flag, not the edition).",
-  "edition-sites-missed": [],
-  "corrected": ""
- }
+  "refutation": "OVERTURNED",
+  "classes": "b,c",
+  "evidence": "Same defect as 1985-SR-IV.4.3.8.1-1: x02swcond.cob at --std 85, a SPECIAL-NAMES switch condition-name SW-ON and a data item SW-ON (05 under R1), `IF SW-ON` is accepted (EXIT 0, prints OFF) though the reference is nonunique in the condition-name/data-name/record-name set and no sequence of qualifiers is written (none can be: the switch takes none). The level-88 twin x08ifcond88.cob is refused COBOL1639, so the rule's own arm exists for 88s and misses switches. The reader's s05/r07 probes exercise only level-88s. Also probed: x04compl.cob 'A OF R1' with R1.A and R1.G.A refused COBOL1639 (1985 has no complete-qualification exception, correct); x05recsame.cob 'A OF A' (01 A. 05 A.) prints 2 (correct: the qualifier must be superordinate). cite.py: OK §1985:IV.4.3.8.1 SRL2.1 'For each nonunique user-defined name that is explicitly referenced, uniqueness must be established through a sequence of qualifiers which precludes any ambiguity of reference.'",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf: the switch-status operand arm asks no 1985 data-item rivalry"
+  ],
+  "corrected": "NON-CONFORMING (under-rejects, cause a): an unqualified switch-status condition-name reference whose spelling also names a data item of the same program is accepted at --std 85 and resolved to the switch; SRL2.1 requires the nonunique reference be refused. Repro x02swcond.cob; at --std 2023 the declaration is refused COBOL2692. Residual of PB5972 (landed), not filed."
+ },
+ "adjudication": {
+  "verdict": "PARTIAL",
+  "reason": "SRL2.1 is enforced for level-88 versus data item but not for a SPECIAL-NAMES switch condition-name versus data item: IF SW-ON is accepted with no qualifier, and none can be written for the switch.",
+  "ref": "kb/Work/PB5683/2026-11-29-rulings-symtab-a-rereads.md"
+ },
+ "work": "PB6497"
 }

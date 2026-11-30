@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -237,7 +238,7 @@ public sealed class ReferenceResolver
         set => _committer._varyingScope = value;
     }
 
-    /// <summary>Where a report-section name being bound is written (<see cref="Binding.ReportSite"/>): the enclosing report and the
+    /// <summary>Where a report-section name being bound is written (<see cref="NameTables.ReportSite"/>): the enclosing report and the
     /// VARYING counters in scope, both null outside a report section clause.</summary>
     internal ReportSite ReportSite => new(EnclosingReport, VaryingScope);
 
@@ -454,7 +455,7 @@ public sealed class ReferenceResolver
         // tail below. A qualified DEBUG-* falls through to loud.
         // Only a program whose debugging section activated the family asks (the suffix list is an allocation per reference).
         if (_data.State.Implicit.DebugRegisters.Count > 0 && dref.dataReferenceSuffix().All(suffix => suffix.refModPart() is not null)
-            && _data.Symbols.Identify(dref.cobolWord(), NameClass.DebugRegister, report) is { Symbol: DebugRegisterPlace dbg })
+            && _data.Symbols.Identify(dref.cobolWord(), NameClasses.DebugRegister, report) is { Symbol: var dbg })
         {
             if (!RefMods.ScreenRefModCount(written.RefModCount, dref, name)) return Ends(Refused());
             return new Identified(null, dbg.RegisterItem, written, [], dbg);
@@ -844,7 +845,7 @@ public sealed class ReferenceResolver
         // The word is identified before its text is read: a token's text is a new string at each read, and every data reference
         // asks this arm first (section 9's budget, PB5932 review round 1).
         if (dref.cobolWord() is not { } word
-            || _data.Symbols.Identify(word, NameClass.CapacityRegister, report) is not { Symbol: CapacityRegisterCandidates { Tables: var tables } })
+            || _data.Symbols.Identify(word, NameClasses.CapacityRegister, report) is not { Symbol: { Tables: var tables } })
             return null;
         string name = word.GetText();
         var written = ReadWritten(dref);
