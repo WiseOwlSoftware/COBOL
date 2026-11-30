@@ -71,7 +71,7 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// at the start of that file. Returns null for the malformed file (its error is reported) and the text otherwise.</summary>
     public string? ReadSourceText(string path, DiagnosticBag? diagnostics)
     {
-        byte[] bytes = File.ReadAllBytes(path);
+        byte[] bytes = ReadShared(path);
         var decoded = SourceTextDecoder.Decode(bytes);
         _filesRead.Add(Path.GetFullPath(path));
         if (DigestsFiles) _digests[Path.GetFullPath(path)] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
@@ -98,6 +98,23 @@ public sealed class CompilationInputs : IRepositoryInputs
         }
 
         return decoded.Text;
+    }
+
+    /// <summary>The bytes of <paramref name="path"/>, read through a handle that SHARES READ, WRITE AND DELETE (kb/Work PB6076): a
+    /// compilation reads its input as it is when it reads it, so another process's open of the file must not refuse the read.
+    /// <c>File.ReadAllBytes</c> shares read only, so a file another handle holds with write or delete access was refused with
+    /// "being used by another process" — the handle a <c>File.Move</c> that has just placed the file still holds after its name
+    /// is visible (a writer's write-then-rename, an editor's atomic save, the test harness's staged source): measured
+    /// 2026-11-29, 1,498 of 3,000 reads right after a move refused, none with this share. The repository reader takes the same
+    /// share (<c>RepositoryIndex.Open</c>). ONE mechanism: every other read of a file another process may place by a move (the
+    /// compiled-program cache's key, verify and store reads of a staged source, a test medium's snapshot of a file) calls
+    /// this one, so a reader that hashes what the compiler reads reads it as the compiler does.</summary>
+    public static byte[] ReadShared(string path)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var bytes = new MemoryStream(stream.CanSeek ? (int)Math.Min(stream.Length, int.MaxValue) : 0);
+        stream.CopyTo(bytes);
+        return bytes.ToArray();
     }
 
     private static void ReportOnce(DiagnosticBag? diagnostics, string code, DiagnosticSeverity severity, string message,

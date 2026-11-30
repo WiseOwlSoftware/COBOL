@@ -63,6 +63,7 @@ class World:
         self.said: list[str] = []
         self.verdicts: list[str] = []        # planted outcomes, consumed first; then RED/GREEN by membership
         self.refuse_release = False
+        self.hangs: list[dict] = []          # the `hung` records a HUNG gate's record carries (kb/Work PB6487)
         self.members: dict[str, list[str]] = {}
 
     def effects(self) -> "tl.Effects":
@@ -95,7 +96,7 @@ class World:
             shelve=lambda tid, why: self.shelved.append(tid), mark_red=mark_red,
             record=lambda tid, **f: self.records.append((tid, f["outcome"], f["bisect_gates"])),
             record_built=lambda tid, n, merged, dropped: self.built_records.append((tid, n, len(merged))),
-            notify=lambda subject, body: self.notes.append(subject), now=lambda: self.t)
+            notify=lambda subject, body: self.notes.append(subject), hang=lambda g: list(self.hangs), now=lambda: self.t)
 
     def step(self, k: int = 1) -> None:
         for _ in range(k):
@@ -200,6 +201,61 @@ def case_075_a_bisection_subset_with_no_verdict_keeps_the_trains_red(expect):
                  [r[1] for r in w.records], ["red"])
 
 
+HANG = {"name": "Unit", "tests": ["WiseOwl.Cobol.Tests.Unit.MessagingPeerTests.AReceive_GetsTheMessage"],
+        "modules": ["WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Tests.Unit"],
+        "paths": ["src/WiseOwl.Cobol.Runtime/", "tests/WiseOwl.Cobol.Tests.Unit/", "tests/_shared/"]}
+
+
+def case_076_a_red_no_subset_reproduces_names_nobody(expect):
+    w = World(["b-a", "b-b"])
+    w.verdicts = ["RED"]                  # the train's own gate is red; every subset gate then passes
+    w.run_out()
+    tid = w.built[0][0]
+    expect.equal("the train RED, [b-a] GREEN, and [b-b], left by elimination, gated alone GREEN: NOT REPRODUCED, nobody "
+                 "marked, both subsets released (their members land), the account told, recorded red with 2 gates "
+                 "(kb/Work PB6487 addendum 2026-11-29)",
+                 (w.marked, w.released, len(w.notes), "did not reproduce" in w.notes[0], w.records, tl.read_cycle(w.cdir)),
+                 ([], [f"{tid}-b1", f"{tid}-b2"], 1, True, [(tid, "red", 2)], None))
+
+
+def case_077_a_hang_is_bisected_whatever_code_its_stacks_name(expect):
+    # review R1-1 of train 20261130T054705Z: b-a's compiler change makes a program that blocks in the runtime, so the
+    # stacks name only src/WiseOwl.Cobol.Runtime/ and the test assembly; the stacks never clear a member
+    w = World(["b-a", "b-b"])
+    w.hangs = [HANG]
+    w.verdicts = ["HUNG", "HUNG"]         # the train hangs, and so does [b-a] alone
+    w.run_out()
+    tid = w.built[0][0]
+    expect.equal("the train's hang is a sample: [b-a] is gated, hangs again, and is the red member; b-b rides on",
+                 (w.built, w.marked, w.shelved, w.records, [r.branch for r in w.effects().ready()]),
+                 ([(tid, ["b-a", "b-b"]), (f"{tid}-b1", ["b-a"])], ["b-a"], [tid, f"{tid}-b1"], [(tid, "red", 1)], ["b-b"]))
+    expect("the step names the hung test", any("HUNG" in s and "MessagingPeerTests" in s for s in w.said), w.said)
+    w.step()
+    expect.equal("the next train is built at once (no hold) from what is left", w.built[-1][1], ["b-b"])
+
+
+def case_078_a_hang_that_does_not_come_back_blames_nobody(expect):
+    w = World(["b-solo"])
+    w.hangs = [HANG]
+    w.verdicts = ["HUNG"]                 # the train of one hangs once (a main defect that hangs now and then, PB6486)
+    w.run_out()
+    tid = w.built[0][0]
+    expect.equal("a train of one that hung is gated again alone; GREEN there: released (it lands), NOT REPRODUCED, nobody "
+                 "marked, the account told, recorded red with that one gate",
+                 (w.built[1:], w.released, w.marked, len(w.notes), w.records, tl.read_cycle(w.cdir)),
+                 ([(f"{tid}-b1", ["b-solo"])], [f"{tid}-b1"], [], 1, [(tid, "red", 1)], None))
+
+
+def case_079_a_hang_whose_stacks_name_no_code_is_bisected_too(expect):
+    w = World(["b-a"], red={"b-a"})
+    w.hangs = [{"name": "Unit", "tests": [], "modules": [], "paths": []}]
+    w.verdicts = ["HUNG"]
+    w.run_out()
+    expect.equal("a hang whose stacks name no code (no stack tool, an awaited test) is searched the same way: its member "
+                 "alone RED names it",
+                 (w.marked, [r[1:] for r in w.records]), (["b-a"], [("red", 1)]))
+
+
 def case_080_a_release_the_gate_record_refuses_is_no_verdict(expect):
     w = World(["b-a"])
     w.refuse_release = True
@@ -280,6 +336,8 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
     expect.equal("this launch's RED record is RED", tl.gate_outcome(g, now)[0], "RED")
     run(3, now - 5, "GREEN — 72000 passed")
     expect.equal("this launch's newest record decides: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
+    run(4, now - 2, "HUNG — Unit HUNG: N.T.M; … (kb/Work PB6487)")
+    expect.equal("this launch's HUNG record is HUNG, its own verdict class (kb/Work PB6487)", tl.gate_outcome(g, now)[0], "HUNG")
     expect.equal("a record of another head is not this train's",
                  tl.gate_outcome({**g, "head": "0" * 40, "launched": now - tl.START_GRACE_S - 60}, now)[0], "NONE")
 
