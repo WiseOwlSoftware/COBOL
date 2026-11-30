@@ -221,10 +221,11 @@ def computed_claims(coord_dir):
 
 def refused_overlaps(cfg, coord_dir, claim_of):
     """The overlaps of the groups file `cfg` with the dispatches in flight (dispatch_ledger.in_flight_overlaps): the
-    notes and files each group claims (group_claim) against every other running ledger entry."""
+    notes, files and members each group claims (group_claim) against every other running ledger entry."""
     status = {i.get('id'): i.get('status') for i in work.load()}
+    claims = [(g, group_claim(g, claim_of)) for g in cfg['groups']]
     groups = [{'letter': g['letter'], 'notes': list(dict.fromkeys(PB.findall(g.get('notes', '')))),
-               'files': sorted(group_claim(g, claim_of).files)} for g in cfg['groups']]
+               'files': sorted(c.files), 'members': c.member_lists()} for g, c in claims]
     return dispatch_ledger.in_flight_overlaps(
         coord_dir, str(cfg['wave']), groups, reports.load_reports(coord.reports_dir(coord_dir), coord_dir),
         lambda n: status.get(n) in work.TERMINAL_STATUSES)
