@@ -23,10 +23,6 @@ internal enum ClosureEdges
     /// <summary>Follow the semantic and precedence predicate edges (an edge a predicate guards is taken as though the
     /// predicate held).</summary>
     Predicates = 2,
-
-    /// <summary>Expand a rule stop state too: its epsilon edges return into the follow state of every call of the rule
-    /// anywhere in the grammar.</summary>
-    RuleEnds = 4,
 }
 
 /// <summary>An explicit scope terminator (ISO §2023:14.5.3.2): its reserved word, the statement-name it is defined for
@@ -137,7 +133,7 @@ internal static class ParserGrammarFacts
         {
             if (!visited.Add(state.stateNumber)) continue;
             yield return state;
-            if (state is RuleStopState && (edges & ClosureEdges.RuleEnds) == 0) continue;
+            if (state is RuleStopState) continue; // its edges return into the follow of EVERY caller of the rule (kb/Work PB6539)
             for (int i = 0; i < state.NumberOfTransitions; i++)
                 switch (state.Transition(i))
                 {
@@ -157,7 +153,7 @@ internal static class ParserGrammarFacts
 
     /// <summary>The token edges reachable from <paramref name="from"/> over epsilon edges alone, calling no rule.</summary>
     internal static IEnumerable<Transition> FirstTokenEdges(ATNState from)
-        => Closure(from, ClosureEdges.Predicates | ClosureEdges.RuleEnds).SelectMany(TokenEdges);
+        => Closure(from, ClosureEdges.Predicates).SelectMany(TokenEdges);
 
     /// <summary>Every rule <paramref name="rule"/> reaches through its calls, itself included, entering a called rule only
     /// where <paramref name="enters"/> says so.</summary>
