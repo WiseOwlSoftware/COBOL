@@ -41,6 +41,13 @@ a bisection's subset (`build --members`) is released only when its own gate is G
 subset beside the bisection. The members' `DEVLOG/pending-*.md` entries fold into the train's one entry at
 the stamp (devlog.py stamp, kb/Work PB3693).
 
+THE AUDITS FIRST (kb/Work PB6401; DESIGN-orchestrator-loop.md section 17.7). Before the report is written, `build` runs the
+gate's audits alone on the merged train (`gate_audits`: the train tree's own `scripts/gate.py --audits-only`). An audit red
+names its path, so it is attributed for free (`audit_offenders`): each member whose changed path a red audit's finding spells
+drops to the next train with the audit and the line (`mark_red`: its report turns SPLIT, so no plan retakes it), the train is rebuilt from its base without it, and the audits run
+again; a red no member's path explains is left to the gate and its bisection. `release` writes the gated tip as the report's
+HEAD and lists the commits made on the train after its build (`**built:**` is the build's head).
+
 THE GATE RED. A red train is bisected by halves (`bisect`): the first half of the members is gated as its own train
 (`build --members`), GREEN means the red is in the second half, RED means the first; the search ends on ONE branch, which
 drops to the next train (`mark_red`: its report turns SPLIT with the gate's evidence, so the wave planner plans its
@@ -72,6 +79,7 @@ import measured_params  # noqa: E402
 import reports as reports_mod  # noqa: E402
 from reports import Report, report_order, same_commit  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
+from gate_audits import AUDITS_VERDICT  # noqa: E402  (scripts/: the audits-only run's verdict line, kb/Work PB6401)
 
 REPO = coord.REPO
 #: The register: one file per entry (kb/Work PB5110), merged by plain git, so two branches that add entries share no file.
@@ -258,17 +266,19 @@ def waiting_for(branch: str, worktree: pathlib.Path | None = None) -> tuple[list
 
 
 def train_report(train_id: str, branch: str, worktree: str, base: str, head: str, wave: int, lead: str, k: int,
-                 members: Sequence[Ready], dropped: dict[str, str]) -> tuple[str, str]:
+                 members: Sequence[Ready], dropped: dict[str, str], audits: str = "") -> tuple[str, str]:
     """-> (the report's file name, its text): DONE for the review lane, naming every member (the reviewer reads one diff of N
-    fixes), with the `Train:` header the solo refusal reads."""
+    fixes), with the `Train:` header the solo refusal reads, and `audits`, the verdict line of the audits-only run the
+    build made on the merged train (`gate_audits`, kb/Work PB6401)."""
     name = f"w{wave}t{k}-{lead}-report.md"
     lines = ["DONE", f"# {lead} — train {train_id}: {len(members)} READY branches in one gate",
              f"**Status:** DONE · **Train:** `{train_id}` · **branch:** `{branch}` · **worktree:** `{worktree}` · "
-             f"**base:** `{base[:12]}` · **HEAD:** `{head[:12]}`",
+             f"**base:** `{base[:12]}` · **HEAD:** `{head[:12]}` · **built:** `{head[:12]}`",
              "", "## Members",
              *(f"- `{m.branch}` ({m.report.lead}, report {m.report.path.name}, tip `{m.tip[:12]}`)" for m in members),
              "", "## Dropped to the next train",
              *([f"- `{b}`: {why}" for b, why in dropped.items()] or ["none"]),
+             "", "## Audits before the gate", audits or "not run",
              "", "## Gate", GATE_PLACEHOLDER, ""]
     return name + PENDING, "\n".join(lines)
 
@@ -277,12 +287,19 @@ def release(pending: pathlib.Path, tested: Callable[[pathlib.Path, str, str], tu
     """Publish a built train's report (kb/Work PB6357 review R1-2): `tested(worktree, head, base)` (-> (ok, the evidence line),
     `enqueue.tested_locally` in the real run) must find a GREEN gate record covering the train worktree's tip; then the
     `.pending` file is renamed to its report name with the evidence line in its Gate section. Raises SystemExit when the
-    gate is not GREEN there: the train stays unreviewed and unlandable."""
+    gate is not GREEN there: the train stays unreviewed and unlandable.
+    ⛔ THE RELEASED HEAD IS THE GATED TIP (kb/Work PB6401): the report's `**HEAD:**` is rewritten to the tip the GREEN record
+    covers, and a `## Commits on the train after its build` section lists every commit since the build's head (`**built:**`):
+    a report whose HEAD is the build's while commits sit on top of it describes no commit of the tip, so the branch survey
+    held the released train IN FLIGHT or DECISION and the review lane never saw it (2026-11-29, trains 20261129T010941Z and
+    20261129T013226Z, both fixed by hand)."""
     text = pending.read_text(encoding="utf-8")
     m_wt = re.search(r"\*\*worktree:\*\* `([^`]+)`", text)
     m_base = re.search(r"\*\*base:\*\* `([^`]+)`", text)
-    if not (m_wt and m_base and pending.name.endswith(PENDING) and GATE_PLACEHOLDER in text):
-        raise SystemExit(f"{pending}: not an unreleased train report (no worktree, base or gate placeholder)")
+    m_head = re.search(r"\*\*HEAD:\*\* `([^`]+)`", text)
+    if not (m_wt and m_base and m_head and pending.name.endswith(PENDING) and GATE_PLACEHOLDER in text):
+        raise SystemExit(f"{pending}: not an unreleased train report (no worktree, base, HEAD or gate placeholder)")
+    built = (re.search(r"\*\*built:\*\* `([^`]+)`", text) or m_head).group(1)
     wt = pathlib.Path(m_wt.group(1))
     rc, head = git("rev-parse", "HEAD", cwd=wt)
     if rc:
@@ -290,8 +307,13 @@ def release(pending: pathlib.Path, tested: Callable[[pathlib.Path, str, str], tu
     ok, evidence = tested(wt, head, m_base.group(1))
     if not ok:
         raise SystemExit(f"NOT RELEASED: {evidence}")
+    rc, log = git("log", "--format=- `%h` %s", f"{built}..{head}", cwd=wt)
+    after = (log or "none") if rc == 0 else f"unreadable: the build's head {built} is not in the train's history ({log})"
+    body = text.replace(GATE_PLACEHOLDER, f"GREEN: {evidence}")
+    body = body.replace(m_head.group(0), f"**HEAD:** `{head[:12]}`", 1)
+    body = body.replace("\n## Gate\n", f"\n## Commits on the train after its build\n{after}\n\n## Gate\n", 1)
     out = pending.with_name(pending.name[:-len(PENDING)])
-    out.write_text(text.replace(GATE_PLACEHOLDER, f"GREEN: {evidence}"), encoding="utf-8", newline="\n")
+    out.write_text(body, encoding="utf-8", newline="\n")
     pending.unlink()
     return out
 
@@ -310,6 +332,80 @@ def pending_report(train_id: str, reports_dir: pathlib.Path) -> pathlib.Path:
     if len(found) != 1:
         raise SystemExit(f"train {train_id}: {len(found)} unreleased report(s) in {reports_dir}, expected one")
     return found[0]
+
+
+@dataclasses.dataclass(frozen=True)
+class AuditRun:
+    """One audits-only run (`gate.py --audits-only`, kb/Work PB6401) of a train's worktree: its verdict line (AUDITS_VERDICT,
+    or "" when the run printed none), the audits it reports RED or HANG, and each audit's finding lines (its block less the
+    lines that report a passed or reused self-test)."""
+    verdict: str
+    reds: tuple[str, ...]
+    findings: dict[str, tuple[str, ...]]
+
+    @property
+    def green(self) -> bool:
+        return self.verdict.startswith(AUDITS_VERDICT + "GREEN")
+
+
+AUDIT_BLOCK = re.compile(r"^--- audit (.+?) \(\d+(?:\.\d+)?s\) ---$")
+AUDIT_RED = re.compile(r"^=== (.+?): (?:RED|HANG) \(see above\) ===$")
+#: A line of an audit's block that names a path without blaming it: a self-test that passed or was reused.
+NOT_A_FINDING = re.compile(r":\s(?:GREEN|REUSED|PASS)\b")
+
+
+def parse_audits(text: str) -> AuditRun:
+    """The audits-only run's output, read: the gate prints each audit's block whole (`--- audit <NAME> (<s>s) ---`, then its
+    output), each red one's `=== <NAME>: RED (see above) ===`, and the run its one verdict line."""
+    blocks: dict[str, list[str]] = {}
+    name: str | None = None
+    reds: list[str] = []
+    verdict = ""
+    for line in text.splitlines():
+        if (m := AUDIT_BLOCK.match(line)) is not None:
+            name = m.group(1)
+            blocks[name] = []
+        elif (m := AUDIT_RED.match(line)) is not None:
+            reds.append(m.group(1))
+            name = None
+        elif line.startswith(AUDITS_VERDICT):
+            verdict = line
+        elif name is not None and not NOT_A_FINDING.search(line):
+            blocks[name].append(line)
+    return AuditRun(verdict, tuple(reds), {r: tuple(blocks.get(r, ())) for r in reds})
+
+
+def gate_audits(worktree: pathlib.Path, base: str) -> AuditRun:
+    """THE TRAIN'S PRE-CHECK (kb/Work PB6401): the gate's audits alone on the merged train, from the train's OWN tree
+    (`<worktree>/scripts/gate.py --audits-only --base <base>`: the audit set the train's gate will run), its output to a file
+    and never a pipe (an orphaned grandchild holding a pipe blocks its reader, kb/Work PB5098)."""
+    import tempfile  # noqa: PLC0415
+    with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
+        subprocess.run([sys.executable, str(worktree / "scripts" / "gate.py"), "--audits-only", "--base", base],
+                       cwd=worktree, stdout=fh, stderr=subprocess.STDOUT)
+        fh.seek(0)
+        return parse_audits(fh.read())
+
+
+def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str, str]:
+    """{member: why} — the members of a train whose audit run is RED that introduced what it names (kb/Work PB6401): a member
+    is an offender when a finding line of a red audit names a path the member changes (`paths`: {member: every path it
+    changes against the train's base, the register's included}). An audit red is a fact about a named path, so it is
+    attributed for free, where a bisection would cost about log2(N) gates and drop a member at the end of it. A red no
+    member's path explains (main's own, a prerequisite, a self-test failing on a file nobody changed) attributes nobody:
+    the gate and its bisection decide it."""
+    out: dict[str, str] = {}
+    for audit in run.reds:
+        for line in run.findings.get(audit, ()):
+            flat = line.replace("\\", "/")
+            for member, changed_paths in paths.items():
+                hit = next((p for p in changed_paths
+                            if re.search(r"(?<![\w./-])" + re.escape(p) + r"(?![\w/-])", flat)), None)
+                if hit is not None and member not in out:
+                    out[member] = (f"AUDIT RED before the train's gate (kb/Work PB6401): {audit} names {hit}, which it "
+                                   f"changes: `{line.strip()[:200]}`. Fix it on the branch (`python scripts/gate.py "
+                                   f"--audits-only` GREEN), then the next train")
+    return out
 
 
 def train_reports(reports_dir: pathlib.Path) -> list[pathlib.Path]:
@@ -356,9 +452,16 @@ def shelve(pending: pathlib.Path, why: str) -> pathlib.Path:
     return out
 
 
-def mark_red(report: Report, why: str) -> None:
+#: The section `mark_red` appends to a member's report: a red gate's bisection ended on it, or (build's pre-check, kb/Work
+#: PB6401) an audit red named its path before any gate ran.
+GATE_RED_SECTION = "Train gate RED"
+AUDIT_RED_SECTION = "Train audits RED"
+
+
+def mark_red(report: Report, why: str, section: str = GATE_RED_SECTION) -> None:
     """The member a red train's bisection ended on drops to the next train (kb/Work PB6398): the status READY of its own
-    newest report becomes SPLIT, and a `## Train gate RED` section names the gate, so the branch is no READY branch any
+    newest report becomes SPLIT, and a `## <section>` section (`## Train gate RED`, or `## Train audits RED` for build's
+    audit pre-check, kb/Work PB6401) names the evidence, so the branch is no READY branch any
     more (it rides no train until a new report covers a new tip) and the wave planner plans its finisher, as for any
     SPLIT report whose branch holds unlanded work. SystemExit when the report no longer says READY."""
     lines = report.path.read_text(encoding="utf-8").split("\n")
@@ -368,7 +471,7 @@ def mark_red(report: Report, why: str) -> None:
         raise SystemExit(f"{report.path}: its status is {found[1] if found else 'unreadable'}, not READY")
     out = [re.sub(r"\bREADY\b", "SPLIT", ln, count=1) if i < len(header) and reports_mod.STATUS_WORD.match(ln.strip()) else ln
            for i, ln in enumerate(lines)]
-    report.path.write_text("\n".join(out).rstrip("\n") + "\n\n## Train gate RED\n" + why + "\n", encoding="utf-8",
+    report.path.write_text("\n".join(out).rstrip("\n") + f"\n\n## {section}\n" + why + "\n", encoding="utf-8",
                            newline="\n")
 
 
@@ -414,29 +517,69 @@ def record_built(cdir: pathlib.Path, train_id: str, n: int, merged: Sequence[Rea
 
 
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
-          reports_dir: pathlib.Path) -> tuple[str, list[Ready], dict[str, str]]:
+          reports_dir: pathlib.Path, audits: Callable[[pathlib.Path, str], AuditRun] = gate_audits,
+          mark: Callable[[Ready, str], None] | None = None) -> tuple[str, list[Ready], dict[str, str]]:
     """Make the train branch `train-<id>` in `worktree` from origin/main, merge `ready` into it, drop each member whose
-    merge conflicts, write the train's report; -> (the branch, the merged members, {dropped branch: why})."""
+    merge conflicts, run the gate's audits on the merged train (`audits`, the pre-check) and drop each member a red audit
+    names (`audit_offenders`): its READY report turns SPLIT (`mark`, default `mark_red` under AUDIT_RED_SECTION, the one
+    drop a red bisection also makes, so no later plan retakes the branch until a new report covers a new tip and the wave
+    planner plans its finisher), the train is rebuilt from its base without it and the audits run again; then write the
+    train's report; -> (the branch, the merged members, {dropped branch: why}). A red no member explains is left to the
+    gate. The train lane's build (train_lane.real_effects) and the `build` verb both come here."""
+    mark = mark or (lambda m, why: mark_red(m.report, why, AUDIT_RED_SECTION))
     branch = f"{TRAIN_PREFIX}{train_id}"
-    rc, out = git("worktree", "add", "-b", branch, str(worktree), "origin/main")
+    _, base = git("rev-parse", "origin/main")
+    rc, out = git("worktree", "add", "-b", branch, str(worktree), base)
     if rc:
         raise SystemExit(f"git worktree add failed: {out}")
-    merged: list[Ready] = []
     dropped: dict[str, str] = {}
-    for m in ready:
+    candidates = list(ready)
+    while True:
+        merged = _merge_members(candidates, train_id, worktree, dropped)
+        if not merged:
+            raise SystemExit("no member merged: nothing to build")
+        run = audits(worktree, base)
+        offenders = {} if run.green else audit_offenders(run, {m.branch: _changed_since(base, m.tip) for m in merged})
+        if not offenders:
+            break
+        dropped.update(offenders)
+        for m in merged:
+            if m.branch in offenders:
+                mark(m, offenders[m.branch])
+        candidates = [m for m in merged if m.branch not in offenders]
+        if not candidates:
+            raise SystemExit(f"every member was dropped for an audit red before the gate: {'; '.join(offenders.values())}")
+        rc, out = git("reset", "-q", "--hard", base, cwd=worktree)   # the train's own new worktree, back to its base
+        if rc:
+            raise SystemExit(f"the train could not be rebuilt without {', '.join(offenders)}: {out}")
+    _, head = git("rev-parse", "HEAD", cwd=worktree)
+    audit_line = run.verdict or "the audits-only run printed no verdict line: the gate decides"
+    if not run.green and run.verdict:
+        audit_line += " — no member's path explains it: the gate (and its bisection) decides"
+    name, text = train_report(train_id, branch, str(worktree), base, head, wave, merged[0].lead, k, merged, dropped,
+                              audit_line)
+    (reports_dir / name).write_text(text, encoding="utf-8", newline="\n")
+    return branch, merged, dropped
+
+
+def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path, dropped: dict[str, str]) -> list[Ready]:
+    """Merge `members` into the train's worktree in order (a merge commit each); a member whose merge conflicts is aborted
+    and recorded in `dropped`. -> the members that merged."""
+    merged: list[Ready] = []
+    for m in members:
         rc, out = git("merge", "--no-ff", "-m", f"Train {train_id}: merge {m.branch} ({m.lead})", m.branch, cwd=worktree)
         if rc:
             git("merge", "--abort", cwd=worktree)
             dropped[m.branch] = f"its merge conflicts ({out.splitlines()[0] if out else 'no detail'}): the next train"
         else:
             merged.append(m)
-    if not merged:
-        raise SystemExit("no member merged: nothing to build")
-    _, head = git("rev-parse", "HEAD", cwd=worktree)
-    _, base = git("rev-parse", "origin/main")
-    name, text = train_report(train_id, branch, str(worktree), base, head, wave, merged[0].lead, k, merged, dropped)
-    (reports_dir / name).write_text(text, encoding="utf-8", newline="\n")
-    return branch, merged, dropped
+    return merged
+
+
+def _changed_since(base: str, tip: str) -> list[str]:
+    """Every path `tip` changes against `base` (the register's included: an audit reads kb/Work and DEVLOG too)."""
+    rc, out = git("diff", "--name-only", f"{base}...{tip}")
+    return out.splitlines() if rc == 0 else []
 
 
 def fixes_of(members: Sequence[Ready], cdir: pathlib.Path) -> int:
