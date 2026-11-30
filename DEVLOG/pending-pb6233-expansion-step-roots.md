@@ -33,3 +33,9 @@ the decision.
 1 failed (the stale `case InitializeStore` regex, fixed), then 29/29 and the six named tests passed. Conformance
 INITIALIZE/VALIDATE: 33/33. RepoDrift architecture: 19/19. `work.py check`: 5438 well-formed. No inventory row: a
 behavior-neutral restructuring.
+
+**Train red, fixed.** Train 20261129T044350Z's gate bisected to this branch: RENDERED VIEWS was RED before any test ran,
+because `drift_rules.py --check` found `InitializeLaneDriftTests` a tree-wide sweep (the new type-pattern scan enumerates every
+compiler source) without `[Trait("Sweep", "tree")]`. The successor cherry-picked both commits onto main dbfc558a41 (clean),
+added the class trait, and re-ran: `drift_rules.py --check` "the Host and Sweep traits hold"; `rendered_views.py --check`
+OK; build 0/0; unit filter 116/116; conformance INITIALIZE/VALIDATE 28/28; RepoDrift architecture 19/19; semgrep verify PASS.
