@@ -114,6 +114,35 @@ def case_050_a_solo_landing_is_refused_while_ready_branches_wait(expect):
     expect.equal("a train, a --lane or --fix-first landing, and one the owner exempts (his words) pass",
                  (tr.solo_refusal("train-1", w, True, None, False), tr.solo_refusal("fix", w, False, None, True),
                   tr.solo_refusal("fix", w, False, "owner 2026-11-28: land it alone", False)), (None, None, None))
+    # kb/Work PB6500: an inert change lands alone; a refusal says who retries it, and when nothing will, gives the command
+    orphan = tr.solo_refusal("notes-x", w, False, None, False, retried=False)
+    expect.equal("an INERT change passes; a refusal of a branch no report names says NOTHING retries it and gives the "
+                 "command; one a report names is retried by the landing lane",
+                 (tr.solo_refusal("notes-x", w, False, None, False, inert=True),
+                  orphan is not None and "NOTHING retries this landing" in orphan
+                  and "python scripts/orchestrator/enqueue.py land notes-x" in orphan,
+                  "retried by the landing lane once none waits" in why),
+                 (None, True, True))
+    repo = ScratchRepo.init(scratch_dir("train-inert-") / "r")
+    (repo.path / "src").mkdir()
+    (repo.path / "src" / "A.cs").write_text("class A {}\n", encoding="utf-8", newline="\n")
+    repo.git("add", "-A")
+    repo.git("commit", "--quiet", "-m", "base")
+    base = repo.git("rev-parse", "HEAD")
+    (repo.path / "kb" / "Work").mkdir(parents=True)
+    (repo.path / "kb" / "Work" / "PB9.md").write_text("---\nid: PB9\n---\n", encoding="utf-8", newline="\n")
+    repo.git("add", "-A")
+    repo.git("commit", "--quiet", "-m", "a note")
+    notes_tip = repo.git("rev-parse", "HEAD")
+    (repo.path / "src" / "A.cs").write_text("class A { int x; }\n", encoding="utf-8", newline="\n")
+    repo.git("commit", "--quiet", "-am", "code")
+    expect.equal("inert_change: a notes-only change is inert, one that edits code is not, an unreadable base is not",
+                 (tr.inert_change(repo.path, base, notes_tip), tr.inert_change(repo.path, base, repo.git("rev-parse", "HEAD")),
+                  tr.inert_change(repo.path, "0" * 40, notes_tip)), (True, False, False))
+    rd = scratch_dir("train-retries-")
+    _report(rd, 1, "a", "PB1", "READY", "b-a", "1111111")
+    expect.equal("lane_retries: the landing lane retries a branch a fix-lane report names, and no other",
+                 (tr.lane_retries("b-a", rd), tr.lane_retries("notes-x", rd)), (True, False))
     d = scratch_dir("train-waiting-")
     rep = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
     inner = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
@@ -275,6 +304,51 @@ def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_t
     body = src[src.index("\ndef main("):]
     expect("`train.py plan`, `build` and `waiting` read the live trains",
            "carried = live_trains(coord.reports_dir()" in body and "ready_branches(reps, tip_of, landed, changed, carried)" in body)
+
+
+def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_wins(expect):
+    # kb/Work PB6501, 2026-11-29: SymbolTable train A was carried by two trains in turn, both refused exit 6 by
+    # code_read_landing.py; A re-reported READY at a new head and no train could take it ("carried by train ...").
+    d = scratch_dir("train-refused-")
+    a = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
+    b = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
+    ms = [tr.Ready("b-a", a, "11111119", frozenset({"src/A.cs"})), tr.Ready("b-b", b, "22222229", frozenset({"src/B.cs"}))]
+
+    def released(tid: str, k: int, members) -> None:
+        name, text = tr.train_report(tid, f"train-{tid}", str(d / "wt"), "f" * 40, "e" * 40, 1, "PB1", k, members, {})
+        (d / name[:-len(tr.PENDING)]).write_text(text.replace(tr.GATE_PLACEHOLDER, "GREEN: run 3"), encoding="utf-8",
+                                                 newline="\n")
+
+    released("T8", 1, ms)
+    tips = {"b-a": "11111119", "b-b": "22222229", "train-T8": "e" * 40, "train-T9": "e" * 40}
+    expect.equal("a released, unlanded train carries its members at the tips it merged",
+                 tr.live_trains(d, tips.get, lambda br: False), {"b-a": "T8", "b-b": "T8"})
+    a2 = _report(d, 2, "a", "PB1", "READY", "b-a", "aaaa1111")   # A's agent went on: a newer READY report at a new head
+    tips["b-a"] = "aaaa1111f"
+    ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False, lambda br: ["src/x.cs"],
+                                       tr.live_trains(d, tips.get, lambda br: False))
+    expect.equal("a member whose tip is no longer the one the train merged is not carried: its newer READY rides the next "
+                 "train, and the member still at its merged tip stays carried",
+                 ([r.branch for r in ready], sorted(refused)), (["b-a"], ["b-b"]))
+    first = tr.refuse("train-T8", "code_read_landing.py: 25 stored code reads name code the move took away", d, tips.get)
+    expect.equal("a released train refused at enqueue is shelved with the refusal, carries nothing, and returns every "
+                 "member to the next train (a first refusal blames no member)",
+                 (first and first.shelved.name, first and first.ready, first and first.split,
+                  tr.live_trains(d, tips.get, lambda br: False),
+                  first and tr.REFUSED in first.shelved.read_text(encoding="utf-8")),
+                 ("w1t1-PB1-report.md.red", ["b-a", "b-b"], [], {}, True))
+    ready, _ = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False, lambda br: ["src/x.cs"],
+                                 tr.live_trains(d, tips.get, lambda br: False))
+    expect.equal("... so both are READY branches again", sorted(r.branch for r in ready), ["b-a", "b-b"])
+    released("T9", 2, [tr.Ready("b-a", a2, "aaaa1111f", frozenset({"src/A.cs"})), ms[1]])
+    second = tr.refuse("train-T9", "code_read_landing.py: the same 25 code reads", d, tips.get)
+    newest = tr.newest_by_branch(reports.load_reports(d))
+    expect.equal("a member refused twice AT THE SAME TIP turns SPLIT with the refusal (the planner plans its finisher); one "
+                 "at a new tip is READY again",
+                 (second and second.ready, second and second.split, newest["b-b"].status, newest["b-a"].status,
+                  tr.REFUSED in newest["b-b"].path.read_text(encoding="utf-8")),
+                 (["b-a"], ["b-b"], "SPLIT", "READY", True))
+    expect.equal("a branch with no released train report is refused nothing", tr.refuse("train-none", "x", d, tips.get), None)
 
 
 def case_110_a_train_s_gates_are_counted_from_its_gate_records(expect):
