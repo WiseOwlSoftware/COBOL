@@ -15,7 +15,8 @@ not a mapping from a mode.
 every named mode to `RuntimeSharing`. `RuntimeSharing` now lists all three named members and throws
 `InvalidOperationException` on anything else. No caller passes `None`: the OPEN phrase binds through
 `FileControlBinder.MapSharing`, and the SORT/MERGE implicit opens pass `ReadOnly` or `NoOther`. The emitted text is
-therefore unchanged, and the oracle run in the report confirms it.
+therefore unchanged. `python scripts/arch/compare_oracle.py --base dfbb5e33e2` printed
+`=== ARCH-ORACLE: IDENTICAL — 23858 cases (baseline dfbb5e33e2ab, new 48f04d1b527e) ===`.
 
 **The drift test.** `SharingModeRenderingDriftTests` (unit, tree sweep) checks three things. `"FileSharing.NoOther"` and
 `"FileSharing.ReadOnly"` appear in the compiler only in `SequentialIoEmitter.cs`. Each named mode renders to its own
@@ -24,4 +25,9 @@ member. `None` throws.
 **Rows.** None. This is a behavior-neutral restructuring (`closes_rows: []`, with a reason).
 
 **Targeted tests.** `dotnet test tests/WiseOwl.Cobol.Tests.Unit --filter "...SharingModeRenderingDriftTests|...TransactionControlTests|...Shar|...Lock"`:
-`Passed!  - Failed: 0, Passed: 2832`.
+`Passed!  - Failed: 0, Passed: 2832`, including the six new cases. `python scripts/semgrep/verify.py`: PASS, no
+rule count up. `python scripts/spec/work.py check`: 5523 work items, all well-formed.
+
+**Self-review.** One mechanism: the registration owns only the `None` arm, and `RuntimeSharing` owns every named mode.
+No C# text sits in a bound node. The change adds no allocation; it removes a switch. No second copy of the rule is
+left in `src/`.
