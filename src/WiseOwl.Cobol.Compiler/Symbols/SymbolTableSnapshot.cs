@@ -214,7 +214,7 @@ internal enum DataSection { File, WorkingStorage, LocalStorage, Linkage, Communi
 internal sealed record DataAttributes(int Level, int? Parent, DataSection Section, string? Usage, string? Picture, string Category,
     int? OccursMin, int? OccursMax, int? DependingOn, IReadOnlyList<int> Indexes, int? Redefines, int? RenamesFrom, int? RenamesThru,
     bool Global, bool External, bool Based, int? Offset, int? Length, int? Bytes, string? NativeField, string? NativeType,
-    bool TypeDeclaration, bool Implicit, DynamicCapacityAttributes? DynamicCapacity, int? CapacityOf = null) : SymbolAttributes;
+    bool TypeDeclaration, bool Implicit, DynamicCapacityAttributes? DynamicCapacity, int? CapacityOf) : SymbolAttributes;
 
 /// <summary>The phrases of a Format 4 OCCURS clause (ISO §2023:13.18.38), each as the entry writes it.</summary>
 /// <param name="From">integer-4, the minimum capacity of the table (§2023:13.18.38.4 GR16: "If integer-4 is absent, a value of zero is
