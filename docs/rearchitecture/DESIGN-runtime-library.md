@@ -816,7 +816,8 @@ keyed stores (2026-10-17, "Reading the entire file into memory as a design requi
 the sort-merge store as well: a SORT of a multi-gigabyte file is ordinary COBOL work. `CobolSort` keeps the statement
 API and the procedure phase (`SortStore`), and the records live in ONE engine, `SortWork` (`IO/SortWork.cs`), owned by
 the store for the statement's life:
-- **The limit** is `SortMemory` (`IO/SortMemory.cs`), read once per run unit when `RunUnit.SortFiles` is built:
+- **The limit** is `SortMemory` (`IO/SortMemory.cs`), read once per run unit at its first SORT or MERGE
+  (`SortFileTable.Memory`; a limit that is not a size stops the run, kb/Work PB5918):
   `WISEOWL_COBOL_SORT_MEMORY` (bytes, with an optional `K`/`M`/`G` suffix; default 128 MiB, GnuCOBOL's `COB_SORT_MEMORY`
   default; floor 64 KiB) and `WISEOWL_COBOL_SORT_TMPDIR` (else `Path.GetTempPath()`), both registered in `RuntimeConfig`.
 - **The release phase** appends to one in-memory chunk and charges each record its resident estimate (image,

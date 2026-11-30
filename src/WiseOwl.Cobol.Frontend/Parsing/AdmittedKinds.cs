@@ -173,10 +173,17 @@ internal static class AdmittedKinds
             // alternative of the operand due, named with the rest, and no sign that an element before the token is complete
             // (the symbol test below): `SET I TO.`, `COMPUTE N =.` and `IF N = .` admit it and were left the bare COBOL0001.
             bool aGroupingParenIsDue = aPeriodEndsAnOperandList && admitted.Contains(CobolLexer.LPAREN);
+            // ⛔ AN OPERAND OR A RELATIONAL OPERATOR IS DUE AFTER AND / OR (kb/Work PB6207). The abbreviated combined condition
+            // (§2023:8.8.4.12.1: `N > 1 AND < 5`) repeats the subject, so after the connective the position takes an operand
+            // AND a relational operator beside it; where the period stands there, the operator is one more alternative of what
+            // is due, no sign that an element before the token is complete. After a COMPLETED operand (`IF N.`) the operators
+            // are all the position takes and no word does (takesAWord is false), so the symbol test below still says nothing.
+            bool aRelationalOperatorIsDue = aPeriodEndsAnOperandList && takesAWord && !admitted.And(RelationalOperators).IsNil;
             var operandSet = aGroupingParenIsDue ? admitted.Subtract(GroupingParen) : admitted;
+            if (aRelationalOperatorIsDue) operandSet = operandSet.Subtract(RelationalOperators);
             var operand = takesAWord
                 ? Name(operandSet.Subtract(UserWordSpellings), [.. words.Where(w => !CobolKeywordTokens.TryTokenType(w, out int t)
-                                                                                  || !UserWordSpellings.Contains(t))],
+                                                                                  || !UserWordSpellings.Contains(t) && !RelationalOperators.Contains(t))],
                     aWordChangesNothing, statementStart, theEditionPrints)
                 : aGroupingParenIsDue ? Name(operandSet, words, aWordChangesNothing, statementStart, theEditionPrints) : named;
             if (operand.Symbols.Count > 0) return null;
@@ -191,7 +198,7 @@ internal static class AdmittedKinds
             if (aPeriodEndsAnOperandList)
                 return $"{written} ends the {statementOpenAtAPeriod} statement where an operand is still due: expected "
                        + $"{Join([.. takesAWord && aUserWordIsPrinted ? (string[])["a user-defined word"] : [], .. operand.Words, .. operand.Literals,
-                           .. aGroupingParenIsDue ? (string[])["'('"] : []])} "
+                           .. aGroupingParenIsDue ? (string[])["'('"] : [], .. aRelationalOperatorIsDue ? (string[])["a relational operator"] : []])} "
                        + $"({edition.CiteRule("§1985:IV.2.1.4", "§2023:5.2.6.2")}).";
             return $"{written} is not expected here: expected "
                    + $"{Join([.. takesAWord && aUserWordIsPrinted ? (string[])["a user-defined word"] : [], .. operand.Words, .. operand.Literals])} "
@@ -210,6 +217,21 @@ internal static class AdmittedKinds
     /// <summary>The token a parenthesized arithmetic expression opens with (<c>LPAREN</c>, never the subscript or function-argument twin;
     /// GROUPING-PAREN-ONLY, ParenTokenTwinDriftTests).</summary>
     private static readonly IntervalSet GroupingParen = IntervalSet.Of(CobolLexer.LPAREN);
+
+    /// <summary>Every token a relational operator opens with (FIRST(<c>comparisonOperator</c>): the symbols, <c>IS</c>, <c>NOT</c>,
+    /// <c>EQUAL</c>, <c>GREATER</c>, <c>LESS</c>, ISO §2023:8.8.4.5), the elements an abbreviated relation may begin with beside an operand.</summary>
+    private static IntervalSet RelationalOperators => _relationalOperators ??= BuildRelationalOperators();
+
+    private static IntervalSet? _relationalOperators;
+
+    private static IntervalSet BuildRelationalOperators()
+    {
+        var atn = CobolParserCore._ATN;
+        var set = new IntervalSet();
+        set.AddAll(atn.NextTokens(atn.ruleToStartState[CobolParserCore.RULE_comparisonOperator]));
+        set.SetReadonly(true);
+        return set;
+    }
 
     private static IntervalSet BuildUserWordSpellings()
     {
