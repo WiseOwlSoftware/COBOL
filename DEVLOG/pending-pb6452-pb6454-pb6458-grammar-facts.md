@@ -43,3 +43,5 @@ copies, now one. A latent oddity is kept, not changed (behavior-neutral wave): `
 through its stop state into every caller's follow, reported as a lead.
 
 **Tests.** Unit (whole project) and the conformance refusals; see the group's report for the verdict lines.
+
+**Replay (wave 20262219).** Train 20261130T002329Z's gate was RED on its audits: `drift_rules.py --check` named `ParserGrammarFactsDriftTests` a tree-wide sweep without `[Trait("Sweep", "tree")]`; the trait is added. The two commits were cherry-picked onto main d7fc6cf60f; main's PB6207 had meanwhile added a hand-rolled `RelationalOperators` cache to `AdmittedKinds` (the sibling the drift test now refuses), which became `ParserGrammarFacts.RelationalOperators`, FIRST of `comparisonOperator` read through `FirstOf` (the ATN memoizes it). `TwoArmCiteRatchetDriftTests`'s baseline drops 669 to 667. Verdicts: Unit `Passed!  - Failed: 0, Passed: 43619`; RepoDrift 269 passed plus the ratchet after its baseline; Conformance `Passed!  - Failed: 0, Passed: 29753`.
