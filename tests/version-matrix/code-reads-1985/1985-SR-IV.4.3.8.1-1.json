@@ -129,5 +129,11 @@
    "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData: counts the switch against an unqualified DATA reference (the other direction), which the reader listed"
   ],
   "corrected": "NON-CONFORMING (under-rejects, cause a: the 1985 arm of the one-disjoint-set rule covers level-88s but not SPECIAL-NAMES switch condition-names on the condition side). §1985:IV.4.2.2.1.1 puts switch condition-names (IV.4.2.2.1.1.1) in set 4 with data-names, so an explicitly referenced SW-ON spelled like a data item has another name of identical spelling in its set, is not unique by SR1, and cannot be made unique by qualification (a switch condition-name has no qualifier); the compiler accepts `IF SW-ON` and silently picks the switch. Repro x02swcond.cob; expected COBOL1639 at line 13 as for the level-88 pair; observed EXIT 0 'OFF'. Known note: PB5972 (landed) counts the switch only against an unqualified data reference; this residual is not filed."
- }
+ },
+ "adjudication": {
+  "verdict": "PARTIAL",
+  "reason": "An unqualified switch condition-name whose spelling a data item shares (IF SW-ON) is accepted and binds the switch; condition-names and data-names are one disjoint set (§1985:IV.4.2.2.1.1), so the reference is not unique by SR1. The level-88 pair is refused correctly.",
+  "ref": "kb/Work/PB5683/2026-11-29-rulings-symtab-a-rereads.md"
+ },
+ "work": "PB6497"
 }
