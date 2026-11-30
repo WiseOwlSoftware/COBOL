@@ -40,9 +40,9 @@ public sealed class RunUnit
         Exceptions = new ExceptionEngine(Modules);   // the staged-RAISING slot names its activation (kb/Work PB892)
         Programs = new ProgramTable(this);
         Transactions = new TransactionControl(Files, Modules, SortFiles, Exceptions);
-        // The text-processing subsystems' cheap, idempotent initialization (Control/CollationRuntime.cs): the key
-        // cache configuration from the environment; the derived tables stay lazy unless COBOL_COLLATION_WARMUP asks.
-        CollationRuntime.Initialize();
+        // ⛔ No setting is read here (kb/Work PB5918): an unreadable one stops the run, and no activation boundary encloses
+        // a constructor, so the stop would escape as a raw CLR exception. CollationRuntime.Initialize runs at the
+        // boundaries (ProgramTable.RunOnThisThread, CallFromHost); the other settings are read at their first use.
     }
 
     /// <summary>The run-unit program registry (name resolution, §2023:14.6.2.3 state model, CANCEL).</summary>
@@ -141,9 +141,8 @@ public sealed class RunUnit
         string value = (Environment.GetEnvironmentVariable(DebugSwitchVariable) ?? "").Trim();
         if (value.Length == 0 || value.Equals("ON", StringComparison.OrdinalIgnoreCase)) return true;   // not a COBOL word: an environment variable value
         if (value.Equals("OFF", StringComparison.OrdinalIgnoreCase)) return false;   // not a COBOL word: an environment variable value
-        throw new CobolImplementorFatalException(
-            $"{DebugSwitchVariable}='{value}' is neither ON nor OFF (the object-time debug switch, §1985:XV.1.3.4); "
-            + "unset it to leave the switch on");
+        throw EnvironmentSetting.Unreadable(DebugSwitchVariable, value, "ON or OFF (the object-time debug switch, §1985:XV.1.3.4)",
+            "leave the switch on");
     }
 
     /// <summary>The names of the members that are HOST CONFIGURATION rather than run-unit state: set by the host

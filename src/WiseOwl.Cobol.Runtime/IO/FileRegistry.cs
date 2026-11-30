@@ -106,20 +106,22 @@ public sealed class FileRegistry
     public const string KeyCheckVariable = "WISEOWL_COBOL_KEYCHECK";
 
     /// <summary>Whether this run unit validates an INDEXED file's key table on OPEN — see
-    /// <see cref="KeyCheckVariable"/>. Read ONCE per run unit: at construction and again in <see cref="Reset"/>,
-    /// which IS the run-unit boundary the runtime has (the emitted driver calls <c>CobolFile.Init()</c>), so an
-    /// OPEN never re-reads the environment and a run unit's answer cannot change under it mid-run.</summary>
-    public bool KeyCheck { get; private set; } = ReadKeyCheck();
+    /// <see cref="KeyCheckVariable"/>. Read ONCE per run unit, at its first use (the first keyed file's registration),
+    /// and forgotten by <see cref="Reset"/>, which IS the run-unit boundary the runtime has (the emitted driver calls
+    /// <c>CobolFile.Init()</c>), so an OPEN never re-reads the environment and a run unit's answer cannot change under it
+    /// mid-run. Lazy, not read at construction or in <see cref="Reset"/>: an unreadable value stops the run
+    /// (<see cref="EnvironmentSetting.Switch"/>, kb/Work PB5918), and only a statement runs inside the activation boundary
+    /// that reports the stop; the driver's <c>Init()</c> runs before it.</summary>
+    public bool KeyCheck => _keyCheck ??= ReadKeyCheck();
 
-    /// <summary>Off for <c>OFF</c>, <c>0</c>, <c>FALSE</c> or <c>NO</c> (case-insensitive, trimmed) — the same
-    /// vocabulary <see cref="CacheConfig"/> and <see cref="CollationRuntime"/> already accept; on for anything
-    /// else and for an unset variable, because the check is the default and only an explicit request removes
-    /// it.</summary>
-    private static bool ReadKeyCheck() =>
-        Environment.GetEnvironmentVariable(KeyCheckVariable)?.Trim() is not { } v
-        || !(v.Equals("OFF", StringComparison.OrdinalIgnoreCase) || v == "0"   // not a COBOL word: an environment variable value
-             || v.Equals("FALSE", StringComparison.OrdinalIgnoreCase)   // not a COBOL word: an environment variable value
-             || v.Equals("NO", StringComparison.OrdinalIgnoreCase));   // not a COBOL word: an environment variable value
+    /// <summary><see cref="KeyCheck"/>'s answer for this run unit; null until its first use.</summary>
+    private bool? _keyCheck;
+
+    /// <summary>On/off in <see cref="EnvironmentSetting.Switch"/>'s vocabulary; on when unset, because the check is the
+    /// default and only an explicit request removes it; any other value stops the run.</summary>
+    internal static bool ReadKeyCheck(string? value) => EnvironmentSetting.Switch(KeyCheckVariable, value, whenUnset: true);
+
+    private static bool ReadKeyCheck() => ReadKeyCheck(Environment.GetEnvironmentVariable(KeyCheckVariable));
 
     /// <summary>Reset the registry (run-unit start): a connector an earlier run unit left open gets that run unit's
     /// implicit CLOSE (<see cref="CloseAll"/>, every organization alike: the keyed connectors used to be dropped
@@ -128,7 +130,7 @@ public sealed class FileRegistry
     /// empty, whether or not a close failed.</summary>
     public void Reset()
     {
-        KeyCheck = ReadKeyCheck();   // a NEW run unit re-reads the environment (see KeyCheckVariable)
+        _keyCheck = null;   // a NEW run unit re-reads the environment at its first use (see KeyCheck)
         try { CloseAll(); }
         finally
         {

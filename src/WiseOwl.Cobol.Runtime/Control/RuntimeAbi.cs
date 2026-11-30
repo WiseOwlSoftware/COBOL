@@ -27,7 +27,7 @@ public static class RuntimeAbi
         ?? throw new InvalidOperationException("the WiseOwl COBOL runtime assembly carries no AssemblyVersion");
 
     /// <summary>The boundary layout this runtime adopts (§2023:15.4). Bumped whenever a compiler-side crossing decision
-    /// changes: <c>ActivationCrossing.Of</c> (the compiler's one crossing classifier), <c>ProgramEmitter.FormalCarrierType</c>, the
+    /// changes: <c>ActivationCrossing.Of</c> (the compiler's one crossing classifier), <c>ActivatedFormalEmitter.FormalCarrierType</c>, the
     /// profile and width <c>CallEmitter.RegisteredFormal</c> / <c>RegisteredReturning</c> register, the BY VALUE
     /// landing's arguments, or the text a description carries for the relations to compare (3: a restricted pointer's
     /// canonical signature identity and the DYNAMIC LENGTH structure's definition key, kb/Work PB2103; 4: a restricted

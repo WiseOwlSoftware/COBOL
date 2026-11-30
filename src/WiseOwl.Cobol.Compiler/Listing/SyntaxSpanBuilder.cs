@@ -162,26 +162,15 @@ internal static class SyntaxSpanBuilder
         pieces.Sort((x, y) => x.Start != y.Start ? x.Start.CompareTo(y.Start) : y.End.CompareTo(x.End));
         var spans = new List<ListingSpan>(pieces.Count);
         int covered = 0;
-        bool pairs = text.AsSpan().IndexOfAnyInRange('\uD800', '\uDBFF') >= 0;
         foreach (var (start, rawEnd, cls) in pieces)
         {
             int end = Math.Min(rawEnd, text.Length);
             if (start < covered || start >= end) continue;
-            int column = Position(start), past = Position(end);
+            int column = ListingPositions.PositionAt(text, start) + 1, past = ListingPositions.PositionAt(text, end) + 1;
             spans.Add(new ListingSpan(column, past - column, ListingSpanClasses.Of(cls)));
             covered = end;
         }
         return [.. spans];
-
-        // The 1-based character position of 0-based index `at`.
-        int Position(int at)
-        {
-            if (!pairs) return at + 1;
-            int surrogates = 0;
-            for (int i = 1; i < at; i++)
-                if (char.IsLowSurrogate(text[i]) && char.IsHighSurrogate(text[i - 1])) surrogates++;
-            return at - surrogates + 1;
-        }
     }
 
     private static List<int> LineStarts(string text)

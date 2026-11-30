@@ -16,16 +16,12 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// </summary>
 public sealed class ExceptionEngine
 {
-    /// <summary>An engine with no activation record (a unit test driving the engine directly): every staging is
-    /// taken by the next pickup, since there is no second activation to tell apart.</summary>
-    public ExceptionEngine() { }
-
     /// <summary>The run unit's engine, linked to the run unit's ONE activation record (<see cref="ModuleStack"/>)
     /// so a staged <c>GOBACK / EXIT … RAISING</c> condition can name the activation it was staged FOR
     /// (§2023:14.9.18.4 GR1b; kb/Work PB892 Arm B).</summary>
     public ExceptionEngine(IActivationIdentity activations) => _activations = activations;
 
-    private readonly IActivationIdentity? _activations;
+    private readonly IActivationIdentity _activations;
     /// <summary>The last raised level-3 exception-name (uppercase), or null when no exception condition exists.</summary>
     public string? LastName { get; private set; }
 
@@ -207,12 +203,12 @@ public sealed class ExceptionEngine
     // no pickup in its activator ever takes is simply never raised, which is GR1 b) for an unchecked activator.
 
     /// <summary>The activation a staging made NOW is for — the activator of the running (returning) element.</summary>
-    private long StagingFor => _activations?.ActivatingActivation ?? 0;
+    private long StagingFor => _activations.ActivatingActivation;
 
     /// <summary>A staging made for <paramref name="stagedFor"/> is this pickup's to take: the pickup runs in that
     /// activation. A staging for any other activation is left alone — never raised here, and never discarded
     /// here either, because its own activator's pickup may still be ahead of it.</summary>
-    private bool IsForThisActivation(long stagedFor) => stagedFor == (_activations?.CurrentActivation ?? 0);
+    private bool IsForThisActivation(long stagedFor) => stagedFor == _activations.CurrentActivation;
 
     /// <summary>STAGE an exception condition for the ACTIVATOR (GOBACK / EXIT PROGRAM / method-return … RAISING,
     /// §2023:14.9.18.4 GR1b / §2023:14.9.14.4 GR3). Staging is UNCONDITIONAL and raises nothing here: §2023:14.9.18.4 GR1b localises
@@ -358,7 +354,7 @@ public sealed class ExceptionEngine
     /// running now.</summary>
     public void ConvertObjectPropagationToNamed()
     {
-        _propagated = (OoException, OoExceptionFatal, null, null, _activations?.CurrentActivation ?? 0);
+        _propagated = (OoException, OoExceptionFatal, null, null, _activations.CurrentActivation);
         _propagatedObject = default;
     }
 
@@ -495,10 +491,10 @@ public sealed class ExceptionEngine
     /// emitted nonfatal-gate wrapper (the declarative's own <see cref="ResumeSignal"/> leg ended at
     /// <c>__RunUse</c>, which is where this result came from).</item>
     /// </list>
-    /// <para>⛔ The dispatcher is the ACTIVATION's, never a captured one: <see cref="NonfatalDispatcher"/> is set
-    /// by the activation boundary (<c>ProgramTable</c>) to the runtime element now executing, so a condition
-    /// raised inside a CALLed program selects THAT program's declaratives (§2023:14.9.49.4 GR4a) and never the
-    /// activator's.</para></summary>
+    /// <para>⛔ The dispatcher is the ACTIVATION's, never a captured one: <see cref="ActivationContext.Selector"/> is the
+    /// running activation's, pushed with its frame by the activation boundary (<c>ProgramTable</c>) and installed by a
+    /// method's prologue (kb/Work PB6294), so a condition raised inside a CALLed program selects THAT program's declaratives
+    /// (§2023:14.9.49.4 GR4a) and never the activator's.</para></summary>
     /// <param name="nextStatementContinues">True for a condition whose own rule names RESUME AT NEXT STATEMENT as
     /// a CONTINUATION of the interrupted operation rather than a transfer out of it — today only EC-BOUND-OVERFLOW,
     /// whose §2023:8.5.1.9.6 GR1 says a declarative "that executes a RESUME statement with the NEXT STATEMENT phrase"
@@ -510,7 +506,7 @@ public sealed class ExceptionEngine
     {
         if (!enabled) return;
         Set(ec, fatal: false);
-        int r = NonfatalDispatcher?.NonfatalDispatch(ec) ?? DispatchResult.NoHandler;
+        int r = _activations.Running.Selector?.NonfatalDispatch(ec) ?? DispatchResult.NoHandler;
         // Normal (#3, the declarative completed normally; NotNormal, it fell off its end after a fatal exception in its
         // scope — §2023:14.6.13.1.2 GR1, which no rule of THIS statement keys on) and NoHandler (#4, none qualified) all
         // leave the statement to finish under its own rules; only an explicit RESUME transfers control out of it.
@@ -518,23 +514,6 @@ public sealed class ExceptionEngine
         if (nextStatementContinues && r == DispatchResult.ResumeNext) return;
         throw new RaiseResumeSignal(r);   // §2023:14.9.33.4 GR2 (DispatchResult.ResumeNext) / GR3 (≥ 0)
     }
-
-    /// <summary>The runtime element whose declaratives §2023:14.6.13.1.4 #3 selects over — the ACTIVATION now
-    /// executing, installed and restored by the activation boundary (<c>ProgramTable.RunMain</c> /
-    /// <c>CallProgram</c>), null outside any COBOL activation. A generated program class overrides
-    /// <see cref="INonfatalSelector.NonfatalDispatch"/> only when it has Format-3 selection machinery; every other
-    /// element takes the interface's default and answers <see cref="DispatchResult.NoHandler"/>, which is why installing it
-    /// unconditionally is correct and why an element with no declaratives costs nothing.
-    /// <para>⛔ This is the channel a RUNTIME raise site reaches a declarative through, and it has to be the
-    /// ACTIVATION's: a declarative is selected by analyzing "the USE statements in the source element" (§2023:14.9.49.4
-    /// GR3) — the source element that contains the statement that caused the condition (GR4 a) — and a runtime
-    /// raise site (a CONVERT substitution, a dynamic table's growth) knows no statement of its own, only that it runs
-    /// inside the activation now executing. Any selector fixed elsewhere (the run unit's main program, the activating
-    /// statement's element) would let a callee's raise run the ACTIVATOR's declaratives — a wrong-program dispatch.
-    /// The activation boundary installs and restores it exactly as it saves and clears the ambient checking flags
-    /// (<see cref="PushAllCheckingOff"/> / <see cref="RestoreChecking"/>, kb/Work PB841), so the callee's own
-    /// (possibly default) selector answers.</para></summary>
-    public INonfatalSelector? NonfatalDispatcher { get; set; }
 
     // ── EC-ARGUMENT-FUNCTION ambient statement gate ───────────────────────────────────────────────────────────
 
@@ -550,15 +529,15 @@ public sealed class ExceptionEngine
         set => _checking.ArgumentFunction = value;
     }
 
-    /// <summary>True while the executing ACTIVATION is a COBOL-85 runtime element (kb/Work PB6019): installed and restored by
-    /// the activation boundary (<c>ProgramTable</c>) from <see cref="ICobolProgram.IsCobol85"/>, exactly as
-    /// <see cref="NonfatalDispatcher"/> is, so a CALLed element of another edition answers by its own text. It is a property of
+    /// <summary>True while the executing ACTIVATION is a COBOL-85 runtime element (kb/Work PB6019): the running activation's
+    /// <see cref="ActivationContext.IsCobol85"/>, pushed with its frame by the activation boundary (<c>ProgramTable</c>) from
+    /// <see cref="ICobolProgram.IsCobol85"/> (kb/Work PB6294), so a CALLed element of another edition answers by its own text. It is a property of
     /// the element's EDITION, never checking state: no PUSH ALL clears it and no TURN sets it (COBOL-85 has no exception
     /// conditions), which is why it is not a <see cref="CheckingFlags"/> field. Its readers are the run-time answers that differ by
     /// edition, and only those: <see cref="ArgumentError(string)"/> (what a broken argument rule does), <see cref="RefModViolation"/>
     /// (a reference modification out of range terminates without naming an exception condition) and <see cref="EditionRule"/>
     /// (which edition's rule a run-time message cites; kb/Work PB6023).</summary>
-    public bool IsCobol85 { get; set; }
+    public bool IsCobol85 => _activations.Running.IsCobol85;
 
     /// <summary>⛔ THE RULE A RUN-TIME MESSAGE CITES, IN THE EXECUTING ELEMENT'S EDITION (kb/Work PB6023): <paramref name="rule1985"/>
     /// — a rule of ANSI X3.23-1985 or of its 1989 intrinsic-function amendment, printed bare in its edition form
@@ -678,7 +657,7 @@ public sealed class ExceptionEngine
     /// and the argument-2-unspecified DISPLAY-OF/NATIONAL-OF forms (§2023:15.26.4 RV3 / §2023:15.66.4 RV3). Nonfatal
     /// (Table 13), so it never throws on its own account — the <see cref="NonfatalIfEnabled"/> contract
     /// <see cref="BoundSetError"/> shares: only while checking for the condition is enabled (§2023:14.6.13.1.1) it sets
-    /// the last exception status and runs the activation's declarative selection (<see cref="NonfatalDispatcher"/>),
+    /// the last exception status and runs the activation's declarative selection (<see cref="ActivationContext.Selector"/>),
     /// and a declarative that executes RESUME unwinds the rest of the statement through
     /// <see cref="RaiseResumeSignal"/>. When the raise returns, the caller applies the substitution character.</summary>
     public void DataConversionError(string detail) => NonfatalIfEnabled(DataConversionChecking, "EC-DATA-CONVERSION");
@@ -1159,10 +1138,11 @@ public sealed class ExceptionEngine
 
     /// <summary>The current activation's ACTIVATING-element EC-FLOW-APPLY-COMMIT checking (Table 13: "Invocation of a
     /// runtime element with an APPLY COMMIT clause in effect by a runtime element for which commit and rollback is not
-    /// permitted"): latched by the activation boundary from <see cref="FlowApplyCommitChecking"/> before the activated
-    /// element's checking scope opens, saved/restored around nested activations, false at the main program's
-    /// activation (no activating element). The clause's activation raises under it (<c>TransactionControl.Activate</c>).</summary>
-    internal bool ActivatorFlowApplyCommit { get; set; }
+    /// permitted"): the running activation's <see cref="ActivationContext.ActivatorApplyCommit"/>, latched by the activation
+    /// boundary from <see cref="FlowApplyCommitChecking"/> before the activated element's checking scope opens and pushed with
+    /// its frame (kb/Work PB6294), false at the main program's activation (no activating element). The clause's activation
+    /// raises under it (<c>TransactionControl.Activate</c>).</summary>
+    internal bool ActivatorFlowApplyCommit => _activations.Running.ActivatorApplyCommit;
 
     /// <summary>Raise EC-FLOW-COMMIT (§2023:14.9.7.4 GR2; Table 13 Fatal) when checking is enabled; otherwise return.</summary>
     public void FlowCommitError(string detail) => FatalIfEnabled(FlowCommitChecking, "EC-FLOW-COMMIT", detail);
@@ -1750,12 +1730,6 @@ public sealed class ExceptionEngine
         | (ExternalDataMismatchChecking ? (int)ExternalChecks.DataMismatch : 0)
         | (ExternalFileMismatchChecking ? (int)ExternalChecks.FileMismatch : 0);
 
-    /// <summary>The current activation's ACTIVATING-element EC-EXTERNAL mask (§2023:14.8.4.1's other half): latched by
-    /// the activation boundary from <see cref="ExternalActivatingMask"/>, saved/restored around nested
-    /// activations. The activated element's <c>ExternalStore.Describe</c> gate is this mask ANDed with its own
-    /// before-Environment-division mask. Zero at the main-program activation (no activating element).</summary>
-    public int ActivatorExternalMask { get; set; }
-
     // ── Format-3 (exception-checking) PERFORM frame stack (§2023:14.9.28.4 GR17–GR22) ──────────────────────────────
 
     /// <summary>The active Format-3 PERFORM interceptor frames (innermost on top). A List, not a
@@ -1784,7 +1758,7 @@ public sealed class ExceptionEngine
     /// stamping it with the running activation (<see cref="PerformFrame.Activation"/>).</summary>
     public void PushPerformFrame(PerformFrame f)
     {
-        f.Activation = _activations?.CurrentActivation ?? 0;
+        f.Activation = _activations.CurrentActivation;
         _perform.Add(f);
     }
 
@@ -1808,7 +1782,7 @@ public sealed class ExceptionEngine
     public int RunTopFrame(string ec, string? file)
     {
         var marked = new List<PerformFrame>(4);   // per-raise (the EC path is rare); re-entrancy-safe
-        long running = _activations?.CurrentActivation ?? 0;
+        long running = _activations.CurrentActivation;
         try
         {
             for (int i = _perform.Count - 1; i >= 0; i--)   // innermost → the running activation's outermost frame
@@ -2434,9 +2408,6 @@ public static class ExceptionState
         set => E.ArgumentFunctionChecking = value;
     }
 
-    /// <inheritdoc cref="ExceptionEngine.IsCobol85"/>
-    public static bool IsCobol85 => E.IsCobol85;
-
     /// <inheritdoc cref="ExceptionEngine.EditionRule"/>
     public static string EditionRule(string rule1985, string later) => E.EditionRule(rule1985, later);
 
@@ -2501,13 +2472,6 @@ public static class ExceptionState
 
     /// <inheritdoc cref="ExceptionEngine.StorageNotAvailError"/>
     public static void StorageNotAvailError(string detail) => E.StorageNotAvailError(detail);
-
-    /// <inheritdoc cref="ExceptionEngine.NonfatalDispatcher"/>
-    public static INonfatalSelector? NonfatalDispatcher
-    {
-        get => E.NonfatalDispatcher;
-        set => E.NonfatalDispatcher = value;
-    }
 
     /// <inheritdoc cref="ExceptionEngine.BoundRefModChecking"/>
     public static bool BoundRefModChecking
@@ -2585,13 +2549,6 @@ public static class ExceptionState
     {
         get => E.ExternalFileMismatchChecking;
         set => E.ExternalFileMismatchChecking = value;
-    }
-
-    /// <inheritdoc cref="ExceptionEngine.ActivatorExternalMask"/>
-    public static int ActivatorExternalMask
-    {
-        get => E.ActivatorExternalMask;
-        set => E.ActivatorExternalMask = value;
     }
 
     /// <inheritdoc cref="ExceptionEngine.PushPerformFrame"/>
