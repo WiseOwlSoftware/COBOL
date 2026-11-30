@@ -33,8 +33,9 @@ public sealed class CobolWordsDirectiveTests
         // Then the site stage, which records the directive sites and consumes PUSH/POP into the ops the state stages
         // replay (kb/Work PB1377) — and, after this stage has read the unit boundary with the group's own synonyms, the
         // ONE judge of §2023:7.3.10.3 SR1's placement from the row's directivePlacement data (kb/Work PB1373).
-        var (sited, sites, stackOps) = DirectiveSiteProcessor.Process(text, bag, "t.cob");
-        var (_, map, firstUnitLine) = CobolWordsDirectiveProcessor.Process(sited, bag, "t.cob", stackOps: stackOps);
+        var lines = DirectiveLines.Read(text);
+        var (sites, stackOps) = DirectiveSiteProcessor.Process(lines, bag, "t.cob");
+        var (map, firstUnitLine) = CobolWordsDirectiveProcessor.Process(lines, bag, "t.cob", stackOps: stackOps);
         DirectiveSiteProcessor.JudgeFirstUnitPlacement(sites, firstUnitLine, bag, "t.cob");
         return (map, bag);
     }
@@ -276,7 +277,9 @@ public sealed class CobolWordsDirectiveTests
     {
         const string src = ">>COBOL-WORDS RESERVE \"FOO\"\nIDENTIFICATION DIVISION.\n";
         var bag = new DiagnosticBag();
-        var (outText, _, _) = CobolWordsDirectiveProcessor.Process(src, bag, "t.cob");
+        var lines = DirectiveLines.Read(src);
+        CobolWordsDirectiveProcessor.Process(lines, bag, "t.cob");
+        string outText = lines.Text;
         Assert.Equal(src.Count(c => c == '\n'), outText.Count(c => c == '\n'));
         Assert.DoesNotContain("COBOL-WORDS", outText);
     }
