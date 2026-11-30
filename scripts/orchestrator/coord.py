@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import datetime
 import json
 import os
 import pathlib
@@ -387,6 +388,60 @@ def process_name(pid: int) -> str | None:
         return None
 
 
+def process_start_time(pid: int) -> datetime.datetime | None:
+    """When the live process `pid` started (UTC), or None when no process has that id or its start time cannot be read
+    (read-only). It tells a lock's writer from a REUSED process id (kb/Work PB6564): the writer started before it wrote
+    the lock; a process that started after the lock was written holds a recycled id."""
+    if process_name(pid) is None:
+        return None
+    if os.name == "nt":
+        import ctypes  # noqa: PLC0415
+        from ctypes import wintypes  # noqa: PLC0415
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.OpenProcess.restype = wintypes.HANDLE
+        h = k32.OpenProcess(0x1000, False, pid)   # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return None
+        try:
+            created, exited, kernel, user = (wintypes.FILETIME() for _ in range(4))
+            if not k32.GetProcessTimes(h, ctypes.byref(created), ctypes.byref(exited), ctypes.byref(kernel),
+                                       ctypes.byref(user)):
+                return None
+            ticks = (created.dwHighDateTime << 32) | created.dwLowDateTime   # 100 ns since 1601-01-01 UTC
+            return datetime.datetime(1601, 1, 1, tzinfo=datetime.timezone.utc) + datetime.timedelta(microseconds=ticks // 10)
+        finally:
+            k32.CloseHandle(h)
+    try:
+        jiffies = int(pathlib.Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19])   # field 22, starttime
+        btime = next(int(line.split()[1]) for line in pathlib.Path("/proc/stat").read_text().splitlines()
+                     if line.startswith("btime "))
+        return datetime.datetime.fromtimestamp(btime + jiffies / os.sysconf("SC_CLK_TCK"), datetime.timezone.utc)
+    except (OSError, ValueError, IndexError, StopIteration):
+        return None
+
+
+# Slack for a start time read coarsely: Linux derives it from the boot time in whole seconds (LoopLock.psm1 uses the same).
+LOCK_START_SLACK = datetime.timedelta(seconds=2)
+
+
+def lock_held(held: object) -> bool:
+    """Whether a lock {"pid", "started_at"} names a live process that can be its writer (kb/Work PB6564; LoopLock.psm1
+    is the PowerShell readers' copy of this rule). A live PID is not enough: Windows hands an exited supervisor's id to
+    the next process. The writer started no later than started_at; a lock whose started_at does not parse cannot
+    disprove its live PID and stays held."""
+    pid = held.get("pid") if isinstance(held, dict) else None
+    if not isinstance(pid, int) or process_name(pid) is None:
+        return False
+    try:
+        since = datetime.datetime.fromisoformat(str(held.get("started_at")))
+    except ValueError:
+        return True
+    started = process_start_time(pid)
+    if started is None or since.tzinfo is None:
+        return True
+    return started <= since + LOCK_START_SLACK
+
+
 def process_command(pid: int) -> str | None:
     """The command line of the live process `pid` ('' when it cannot be read), or None when no process has that id
     (read-only). With `process_name` it tells a process from a REUSED process id: an id Windows (or Linux) hands to
@@ -505,7 +560,7 @@ def process_table() -> list[dict[str, Any]]:
 
 
 # THE LOOP'S LOCK (orchestrate.ps1 Take-Lock): {"pid", "started_at", "host"}, held while the supervisor runs; a lock
-# whose PID is gone is stale, exactly as the supervisor itself judges it. While the loop runs, its enqueue unit is the ONE
+# whose PID is gone or reused (`lock_held`) is stale, exactly as the supervisor itself judges it. While the loop runs, its enqueue unit is the ONE
 # landing queue: the attended session dispatches no lander (MANDATORY-PRACTICES O11, kb/Work PB2602).
 LOOP_LOCK = "orchestrate.lock"
 
@@ -520,9 +575,9 @@ def loop_state(override: str | None = None) -> tuple[str, str]:
     except (OSError, ValueError) as exc:   # mid-write or damaged: assume the loop owns main rather than race it
         return "running", f"{LOOP_LOCK} unreadable ({exc}); assumed running"
     pid = held.get("pid") if isinstance(held, dict) else None
-    if isinstance(pid, int) and process_name(pid):
+    if lock_held(held):
         return "running", f"{LOOP_LOCK}: PID {pid} since {held.get('started_at', '?')}"
-    return "stopped", f"stale {LOOP_LOCK} (PID {pid} is gone)"
+    return "stopped", f"stale {LOOP_LOCK} (PID {pid} is gone, or now names a process that started after the lock)"
 
 
 
@@ -557,12 +612,16 @@ def _exited_but_listed_arm() -> list[str]:
 
 
 def _self_test() -> int:
-    """loop_state on each lock shape: absent, live PID, dead PID, unreadable; the process probes (`_exited_but_listed_arm`)."""
+    """loop_state on each lock shape: absent, live PID, reused PID, dead PID, unreadable; the process probes (`_exited_but_listed_arm`)."""
     import tempfile
     fails = []
     with tempfile.TemporaryDirectory() as d:
         lock = pathlib.Path(d) / LOOP_LOCK
+        now = datetime.datetime.now(datetime.timezone.utc)
         cases = [(None, "stopped"), ({"pid": os.getpid(), "started_at": "t"}, "running"),
+                 ({"pid": os.getpid(), "started_at": now.isoformat()}, "running"),
+                 # kb/Work PB6564: a live PID whose process started after the lock was written is a reused id
+                 ({"pid": os.getpid(), "started_at": (now - datetime.timedelta(days=30)).isoformat()}, "stopped"),
                  ({"pid": 2 ** 22 + 12345}, "stopped"), ("{not json", "running")]
         for content, want in cases:
             if content is None:

@@ -32,7 +32,7 @@ Check 'stop.ps1 -Clear -Global removes it' (Test-Path (Join-Path $sc 'scratch/ST
 
 # 6. a second instance is refused while the first one's PID is alive (this test's own PID stands in for it)
 $r = Run-Orch 'second' 'good' @('-Unit', 'wave') {
-    param($c) Set-Content -Path (Join-Path $c 'orchestrate.lock') -Value (@{ pid = $PID; started_at = 'now' } | ConvertTo-Json -Compress) }
+    param($c) Set-Content -Path (Join-Path $c 'orchestrate.lock') -Value (@{ pid = $PID; started_at = (Get-Date).ToString('o') } | ConvertTo-Json -Compress) }
 Check 'second instance exit' $r.code 3
 Check 'second instance started nothing' $r.runs 0
 Check 'live lock kept' (Test-Path (Join-Path $r.coord 'orchestrate.lock')) $true
@@ -43,6 +43,11 @@ Check 'live lock kept' (Test-Path (Join-Path $r.coord 'orchestrate.lock')) $true
 $r = Run-Orch 'stale' 'good' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0') {
     param($c) Set-Content -Path (Join-Path $c 'orchestrate.lock') -Value (@{ pid = [int]::MaxValue - 3; started_at = 'long ago' } | ConvertTo-Json -Compress) }
 Check 'stale lock taken over' $r.runs 1
+# ...and so is a lock whose PID is alive but now names a process that started AFTER the lock was written: Windows reuses
+# an exited supervisor's id (kb/Work PB6564; on 2026-11-30 a bash held the dead loop's PID 34788 and the restart refused)
+$r = Run-Orch 'reused' 'good' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0') {
+    param($c) Set-Content -Path (Join-Path $c 'orchestrate.lock') -Value (@{ pid = $PID; started_at = (Get-Process -Id $PID).StartTime.AddDays(-30).ToString('o') } | ConvertTo-Json -Compress) }
+Check 'reused-PID lock taken over' $r.runs 1
 
 # 7. the HARD context cap sends STOP-UNIT and the loop's fleet stop, and the unit hands off gracefully (no kill)
 $r = Run-Orch 'cap' 'bigcontext' @('-Unit', 'wave', '-MaxUnits', '1', '-FastFailSeconds', '0', '-MaxContextTokens', '1000')
