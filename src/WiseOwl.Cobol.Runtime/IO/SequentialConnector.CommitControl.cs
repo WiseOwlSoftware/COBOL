@@ -34,8 +34,9 @@ public sealed partial class SequentialConnector : IJournalData
     /// <summary>Whether the OPEN in progress adopted the kept handle (so an unsuccessful OPEN gives it back to the kept state).</summary>
     private bool _adoptedKept;
 
-    /// <summary>The Table 19 run-unit file lock a CLOSE under commit control kept.</summary>
-    private RunUnitFileLock? _keptFileLock;
+    /// <summary>The Table 19 run-unit file lock a CLOSE under commit control kept, while <see cref="_kept"/>.</summary>
+    private readonly KeptFileLockSlot _keptFileLock = new();
+
 
     /// <summary>A ROLLBACK REMOVED the file under this open connector (START <c>A</c>, 2.2.2.7): its next WRITE creates it
     /// again, beginning a new transaction; a READ reads AT END and a REWRITE answers '43'.</summary>
@@ -52,18 +53,8 @@ public sealed partial class SequentialConnector : IJournalData
     private protected override bool KeptHandleExcludesEveryOpen => HoldsKeptHandle && !FileLockPosture.AdmitsAnotherRunUnit(_heldShare);
 
     /// <inheritdoc/>
-    private protected override RunUnitFileLock? KeptFileLock => _kept ? _keptFileLock : null;
+    private protected override KeptFileLockSlot? KeptFileLockSlot => _kept ? _keptFileLock : null;
 
-    /// <inheritdoc/>
-    private protected override void TakeKeptFileLockOver() => _keptFileLock = null;
-
-    /// <inheritdoc/>
-    private protected override bool TryRestoreKeptFileLock(RunUnitFileLock held)
-    {
-        if (!_kept || !held.Revert()) return false;
-        _keptFileLock = held;
-        return true;
-    }
 
     /// <inheritdoc/>
     /// <remarks>A covered connector's one handle serves every mode of the transaction, so it is opened READ-WRITE whatever the
@@ -103,8 +94,8 @@ public sealed partial class SequentialConnector : IJournalData
     internal override RemovalGiveBack? GiveBackForRemoval()
     {
         if (!_kept) return null;
-        var givenBack = new HeldGivenBack(this, _held is { } held ? (held.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, _heldShare) : null,
-            _keptFileLock);
+        var givenBack = new HeldGivenBack(this, _held is { } held ? (held.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, _heldShare) : null);
+
         try { GiveBackHeld(); }
         catch
         {
@@ -114,27 +105,19 @@ public sealed partial class SequentialConnector : IJournalData
         return givenBack;
     }
 
-    /// <summary>What <see cref="GiveBackForRemoval"/> gave back: the kept handle's access and share mode (null: none was held) and
-    /// the kept Table 19 file lock.</summary>
-    private sealed class HeldGivenBack(SequentialConnector owner, (FileAccess Access, FileShare Share)? held, RunUnitFileLock? fileLock)
-        : RemovalGiveBack
+    /// <summary>What <see cref="GiveBackForRemoval"/> gave back: the kept handle's access and share mode (null: none was held); the
+    /// kept Table 19 file lock is the base's half (<see cref="RemovalGiveBack"/>).</summary>
+    private sealed class HeldGivenBack(SequentialConnector owner, (FileAccess Access, FileShare Share)? held)
+        : RemovalGiveBack(owner._keptFileLock)
     {
-        internal override void SuspendFileLock() => fileLock?.Suspend();
-
-        private protected override void TakeBack()
+        private protected override void TakeHandleBack()
         {
             if (held is { } h && owner._kept && owner._held is null)
                 try { owner.TakeHeld(FileMode.Open, h.Access, h.Share); }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the window: the kept state stays without its handle
-            if (fileLock is not null && !fileLock.Resume() && ReferenceEquals(owner._keptFileLock, fileLock)) owner._keptFileLock = null;
-        }
-
-        private protected override void Landed()
-        {
-            fileLock?.Dispose();
-            if (ReferenceEquals(owner._keptFileLock, fileLock)) owner._keptFileLock = null;
         }
     }
+
 
     /// <inheritdoc/>
     /// <remarks>The entry step itself is <see cref="FileConnector.EnterPhysicalFile"/>'s, the same for every organization.</remarks>
@@ -251,7 +234,8 @@ public sealed partial class SequentialConnector : IJournalData
     private void KeepHeld()
     {
         _kept = true;
-        _keptFileLock = KeepRunUnitFileLock();
+        _keptFileLock.Keep(KeepRunUnitFileLock());
+
     }
 
     /// <summary>The unsuccessful OPEN's handle: back to the kept state when this OPEN adopted it, otherwise given back.</summary>
@@ -289,11 +273,8 @@ public sealed partial class SequentialConnector : IJournalData
             if (Physical is { } physical && _regions is { } regions) PhysicalFileTable.ReleaseThrough(physical, regions);
             GiveBackHeld();
         }
-        finally
-        {
-            _keptFileLock?.Dispose();
-            _keptFileLock = null;
-        }
+        finally { _keptFileLock.Release(); }
+
     }
 
     // ── The changes ───────────────────────────────────────────────────────────────────────────────────────────────

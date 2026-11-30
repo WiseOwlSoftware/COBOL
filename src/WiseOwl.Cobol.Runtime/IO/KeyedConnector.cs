@@ -508,23 +508,16 @@ public abstract partial class KeyedConnector : FileConnector
     }
 
     /// <summary>What <see cref="GiveBackForRemoval"/> gave back of <paramref name="kept"/>, the kept state as the CLOSE left it.</summary>
-    private sealed class KeptGivenBack(KeyedConnector owner, KeptFile kept) : RemovalGiveBack
+    private sealed class KeptGivenBack(KeyedConnector owner, KeptFile kept) : RemovalGiveBack(kept.FileLock)
     {
-        internal override void SuspendFileLock() => kept.FileLock?.Suspend();
-
-        private protected override void TakeBack()
+        private protected override void TakeHandleBack()
         {
             if (kept.Handle is { } handle) owner.RetakeKeptHandle(handle, unpublished: null);   // no OPEN handle took the record locks: Attach moves them
-            if (kept.FileLock is { } fileLock && !fileLock.Resume() && owner._kept is { } now) owner._kept = now with { FileLock = null };
         }
 
-        private protected override void Landed()
-        {
-            kept.FileLock?.Dispose();
-            if (owner._kept is { } now) owner._kept = now with { FileLock = null };
-            kept.Store.ForgetTransaction();
-        }
+        private protected override void HandleLanded() => kept.Store.ForgetTransaction();
     }
+
 
     /// <summary>The file lock of an arm that has a physical file (<see cref="TakeFileLock"/>), taken only for a declaration
     /// the physical format can hold (<see cref="FormatHolds"/>): one it cannot is §2023:14.9.27.4 GR10's fixed file attribute
@@ -601,7 +594,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// handle that refuses the new one is a handle the new one cannot be beside. Another run unit that opened in that instant
     /// holds a handle the kept share mode refuses, so the retake is refused too and the kept state is left without its
     /// handle (the OPEN's own unsuccessful status stands). The Table 19 column lock has no such instant
-    /// (<see cref="TakeKeptFileLockOver"/>).</para></summary>
+    /// (<c>FileConnector.TakeKeptFileLockOver</c>).</para></summary>
     private void RetakeKeptHandle(KeptHandle gone, List<string>? unpublished)
     {
         if (_kept is null) return;   // the kept state ended meanwhile (ReleaseKept): there is nothing to put it into
@@ -867,7 +860,8 @@ public abstract partial class KeyedConnector : FileConnector
             if (CloseKeepsLocks)
             {
                 _kept = new KeptFile(new KeptHandle(_store!, _handle!, _regions!, _store!.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, HostShare),
-                    Adopted: false, KeepRunUnitFileLock(), _regions!, HostPath, HostFile.IdentityOf(_handle!), Physical, LockOwner, AttachedStore, SharedStores,
+                    Adopted: false, new KeptFileLockSlot(KeepRunUnitFileLock()), _regions!,
+ HostPath, HostFile.IdentityOf(_handle!), Physical, LockOwner, AttachedStore, SharedStores,
                     Restoring, HoldingsOrder) { OpenColumn = KeptOpenColumn };
                 (_store, _handle, _regions, _coherent) = (null, null, null, false);
             }
@@ -1052,7 +1046,8 @@ public abstract partial class KeyedConnector : FileConnector
             if (!kept.Adopted && Physical is { } physical) PhysicalFileTable.ReleaseThrough(physical, kept.Endpoint);
             if (kept.Handle is { } handle && !kept.Adopted) GiveBack(handle);
         }
-        finally { kept.FileLock?.Dispose(); }
+        finally { kept.FileLock.Release(); }
+
     }
 
     /// <summary>⛔ TAKE OVER what a connector this one replaced kept at its CLOSE under commit control (review finding R1-1;
@@ -1101,25 +1096,8 @@ public abstract partial class KeyedConnector : FileConnector
     }
 
     /// <inheritdoc/>
-    private protected sealed override RunUnitFileLock? KeptFileLock => _kept?.FileLock;
+    private protected sealed override KeptFileLockSlot? KeptFileLockSlot => _kept?.FileLock;
 
-    /// <inheritdoc/>
-    /// <remarks>⛔ THE KEPT COLUMN LOCK IS NEVER FREE WHILE ITS OWNER LIVES: the re-OPEN's own column REPLACES it on the same
-    /// hold (<see cref="RunUnitFileLock.Amend"/>, which publishes the new column before it gives the old one back), and an
-    /// unsuccessful OPEN puts the old one back (<see cref="TryRestoreKeptFileLock"/>), so no other run unit's OPEN against the
-    /// kept column is admitted in an instant between (kb/Work PB3483; the column-lock twin of the share-mode window that
-    /// <see cref="Lock"/> keeps as short as the host allows).</remarks>
-    private protected sealed override void TakeKeptFileLockOver() => _kept = _kept! with { FileLock = null };
-
-    /// <inheritdoc/>
-    private protected sealed override bool TryRestoreKeptFileLock(RunUnitFileLock held)
-    {
-        // Nothing to put it back into once the kept state ended: an OPEN OUTPUT whose creation LANDED (Recreate, ReleaseKept) — one
-        // that was refused leaves the kept state in place, and this puts the column back into it (kb/Work PB3493).
-        if (_kept is null || !held.Revert()) return false;
-        _kept = _kept with { FileLock = held };
-        return true;
-    }
 
     /// <summary>What this connector's record statement adds to its page statement under commit control (2.2.1.10), or null
     /// when no active APPLY COMMIT clause names it: the record's <paramref name="identity"/>, its
@@ -1181,6 +1159,30 @@ public abstract partial class KeyedConnector : FileConnector
         reevaluate = rolledBack || attempts > 1;
         return status == FileStatusCode.Success ? null : status;
     }
+
+    /// <summary>⛔ THE GATE CHAIN OF EVERY KEYED WRITE, REWRITE AND DELETE, IN ONE ORDER (kb/Work PB6434), asked once the
+    /// statement's own invalid key conditions have passed and before it touches the file: the transactions' holdings
+    /// (<see cref="HoldingsGate"/>, '51' or a RETRY's exhaustion status); a rollback or a RETRY wait during it makes the
+    /// statement evaluate its conditions again against the file as it is now (<paramref name="again"/>, the statement
+    /// itself, which returns the status it assigned); then, for a WRITE or REWRITE (<paramref name="requestsRecordLock"/>:
+    /// §2023:14.9.51.4 GR11 and §2023:14.9.35.4 GR12 set a record lock, a DELETE sets none), the lock request as the last
+    /// check ('54' / '53', <see cref="FileConnector.CommitGate"/>, kb/Work PB2848). Returns the status the statement ends
+    /// with, already assigned, or null when the statement goes on to its change.</summary>
+    private protected string? MutationGate(Func<IReadOnlyList<byte[]>> holdingKeys, Func<string> again, bool requestsRecordLock)
+    {
+        if (HoldingsGate(holdingKeys, out bool reevaluate) is { } locked) return Status = locked;
+        if (reevaluate) return again();
+        return requestsRecordLock && RefusedAtCommit() is { } lockRefused ? Status = lockRefused : null;
+    }
+
+    /// <summary>⛔ THE PREAMBLE OF EVERY KEYED REWRITE AND DELETE, WRITTEN ONCE (kb/Work PB6434): the open mode first ('49',
+    /// §2023:14.9.35.4 GR3 / §2023:14.9.10.4 GR1), then, under sequential access (the ACCESS MODE alone), a successful READ as
+    /// the previous input-output statement ('43', §2023:14.9.35.4 GR5 / §2023:14.9.10.4 GR2). <paramref name="wasRead"/> is
+    /// read by the caller before anything assigns <see cref="FileConnector.Status"/>, whose terminal assignment drops that
+    /// gate (kb/Work PB140). Returns the failing status, unassigned, or null.</summary>
+    private protected string? AccessedRecordRefusal(bool wasRead) =>
+        MutationOpenModeGuard()
+        ?? (Access == KeyedAccess.Sequential && !wasRead ? FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite : null);
 
     /// <summary>The holdings test of a READ not IGNORING LOCK (2.2.1.10): the record <paramref name="recordId"/> names, by its
     /// identity (<see cref="HoldingsGate"/>).</summary>

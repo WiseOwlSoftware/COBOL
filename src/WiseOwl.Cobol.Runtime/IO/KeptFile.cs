@@ -22,7 +22,7 @@ internal sealed record KeptHandle(FileStream Stream, SafeFileHandle Handle, Regi
 /// with the rest at the COMMIT, the ROLLBACK or the run unit's end.
 /// <para><see cref="Handle"/> is null once given back early (a re-OPEN whose share mode it refused and could not be taken
 /// again) and <see cref="Adopted"/> is true while a re-OPEN that would take the same handle uses it as its own; the Table 19
-/// run-unit <see cref="FileLock"/> is null where the host publishes none, or while a re-OPEN runs that has replaced it by its
+/// run-unit file lock in <see cref="FileLock"/> (one <see cref="KeptFileLockSlot"/> for the kept state's life, kb/Work PB6529) is empty where the host publishes none, or while a re-OPEN runs that has replaced it by its
 /// own (<c>FileConnector.TakeKeptFileLockOver</c>, put back by <c>TryRestoreKeptFileLock</c> when the re-OPEN is
 /// unsuccessful); and the <see cref="Endpoint"/> the record locks (§2023:14.9.6.4 GR9) are published through and are its to find:
 /// the CLOSE's, or the one a retake took, which stays named when the <see cref="Handle"/> is given back.</para>
@@ -30,7 +30,8 @@ internal sealed record KeptHandle(FileStream Stream, SafeFileHandle Handle, Regi
 /// CLOSE's handle: the path alone cannot tell that file from another one made at the same path once it is removed or renamed away
 /// outside the run unit (<see cref="IsOfTheFileAt"/>).</para>
 /// </summary>
-internal sealed record KeptFile(KeptHandle? Handle, bool Adopted, RunUnitFileLock? FileLock, RegionLocks Endpoint,
+internal sealed record KeptFile(KeptHandle? Handle, bool Adopted, KeptFileLockSlot FileLock, RegionLocks Endpoint,
+
     string HostPath, PhysicalFileIdentity? Identity, PhysicalFileTable.State? Physical, string LockOwner, KeyedStore Store,
     StoreTable? Table, RestoringTreesFactory Restoring, IKeyOrder HoldingsOrder)
 {
@@ -57,14 +58,16 @@ internal sealed record KeptFile(KeptHandle? Handle, bool Adopted, RunUnitFileLoc
         && (Identity is not { } kept || HostFile.IdentityAt(hostPath) is not { } now || now == kept);
 
     /// <summary>Whether the state still holds the file against another opener: its handle, or its published file lock.</summary>
-    internal bool HoldsTheFile => Handle is not null || FileLock?.Column is not null;
+    internal bool HoldsTheFile => Handle is not null || FileLock.Lock?.Column is not null;
+
 
     /// <summary>The Table 19 column of the OPEN whose CLOSE kept this state (<c>FileConnector.KeptOpenColumn</c>).</summary>
     internal ExistingSharingColumn? OpenColumn { get; init; }
 
     /// <summary>The Table 19 column the state holds the file in: its file lock's, or — the host publishing none (a NO OTHER
     /// handle's share mode is its lock) — its OPEN's, while its handle stands.</summary>
-    internal ExistingSharingColumn? Column => FileLock?.Column ?? (Handle is not null ? OpenColumn : null);
+    internal ExistingSharingColumn? Column => FileLock.Lock?.Column ?? (Handle is not null ? OpenColumn : null);
+
 
     /// <summary>The run unit's transaction on the physical file, 0 while none.</summary>
     internal ulong OpenTransaction => Store.Transaction;
@@ -115,7 +118,8 @@ internal sealed record KeptFile(KeptHandle? Handle, bool Adopted, RunUnitFileLoc
         }
         finally
         {
-            try { FileLock?.Dispose(); }
+            try { FileLock.Release(); }
+
             finally { Table?.Detach(HostPath, Store); }
         }
     }

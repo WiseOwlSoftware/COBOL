@@ -11,32 +11,39 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// both are taken back, so the file, and the run unit's transaction on it, stay as the CLOSE under commit control left them;
 /// <see cref="Removed"/> makes the give-back final. One instance per attempt; settled exactly once.
 /// </summary>
-internal abstract class RemovalGiveBack : IDisposable
+internal abstract class RemovalGiveBack(KeptFileLockSlot? slot) : IDisposable
 {
     private bool _settled;
 
+    /// <summary>The kept Table 19 file lock as the CLOSE left it, when the give-back began.</summary>
+    private readonly RunUnitFileLock? _fileLock = slot?.Lock;
+
     /// <summary>Give the kept Table 19 file lock back too, for the removal's instant (<c>RunUnitFileLock.Suspend</c>).</summary>
-    internal abstract void SuspendFileLock();
+    internal void SuspendFileLock() => _fileLock?.Suspend();
 
-    /// <summary>The removal did not land: the handle and the file lock taken back as the CLOSE kept them.</summary>
-    private protected abstract void TakeBack();
+    /// <summary>The removal did not land: the organization takes its handle back as the CLOSE kept it.</summary>
+    private protected abstract void TakeHandleBack();
 
-    /// <summary>The removal landed: what was given back is gone for good.</summary>
-    private protected abstract void Landed();
+    /// <summary>The removal landed: what the organization's handle carried is gone for good.</summary>
+    private protected virtual void HandleLanded() { }
 
     /// <summary>The file was removed: the give-back is final, and <see cref="Dispose"/> puts nothing back.</summary>
     internal void Removed()
     {
         if (_settled) return;
         _settled = true;
-        Landed();
+        _fileLock?.Dispose();
+        slot?.Forget(_fileLock);
+        HandleLanded();
     }
 
-    /// <summary>Put back what was given back, unless <see cref="Removed"/> made it final.</summary>
+    /// <summary>Put back what was given back, unless <see cref="Removed"/> made it final: the handle, then the file lock, which
+    /// leaves the kept state when the host will not publish its column again.</summary>
     public void Dispose()
     {
         if (_settled) return;
         _settled = true;
-        TakeBack();
+        TakeHandleBack();
+        if (_fileLock is not null && !_fileLock.Resume()) slot?.Forget(_fileLock);
     }
 }
