@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// own presence FIRST and then ask whether anybody else is there (<see cref="RunUnitFileLock"/>).</para>
 /// <para><b>Capability is measured, not assumed (kb/Work PB795).</b> Nothing here switches on the platform
 /// beyond the ABI constants below, which are a per-host fact asked in ONE place (the
-/// <see cref="HostFile.IsSharingRefusal"/> pattern). Whether the host actually carries the locks is what the
+/// <see cref="HostFaultClassifier.IsSharingRefusal"/> pattern). Whether the host actually carries the locks is what the
 /// first <c>F_OFD_GETLK</c> says: <c>EINVAL</c> (a kernel before 3.15, or a host whose <c>fcntl</c> number 36 is
 /// something else), <c>ENOLCK</c>/<c>EOPNOTSUPP</c> (a filesystem without byte-range locks) and a missing
 /// <c>libc</c> (Windows, where <see cref="FileShare"/> is mandatory and per-access already) all answer

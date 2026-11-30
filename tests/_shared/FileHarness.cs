@@ -218,7 +218,7 @@ public static partial class FileHarness
     /// a meta page. Returns the number of pages torn, and fails the test when it is none (the record was not found).</summary>
     public static int TearPagesCarrying(string host, ReadOnlySpan<byte> record)
     {
-        const int PageSize = HostFile.InputOutputAreaBytes;
+        const int PageSize = IoAreaSizing.InputOutputAreaBytes;
         byte[] file = File.ReadAllBytes(host);
         int torn = 0;
         for (int page = 0; page < file.Length / PageSize; page++)

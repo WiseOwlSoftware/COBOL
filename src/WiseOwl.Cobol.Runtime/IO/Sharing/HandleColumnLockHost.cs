@@ -74,7 +74,7 @@ internal sealed class HandleColumnLockHost : IColumnLockHost
             try { handle = HostFile.OpenColumnHolder(hostPath); }
             // A holder that excludes readers (SHARING WITH NO OTHER, or a foreign process that does): Table 19's first
             // column, which every request row refuses.
-            catch (IOException e) when (HostFile.IsSharingRefusal(e)) { return RunUnitFileLock.Outcome.Refused; }
+            catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { return RunUnitFileLock.Outcome.Refused; }
             // An OPEN has only I-O statuses as outcomes (SharedExtendOpenDriftTests): a file this host cannot reach for it
             // (absent, refused, a device name) is a lock it cannot hold here, never an escaping exception.
             catch (IOException) { return RunUnitFileLock.Outcome.Unavailable; }

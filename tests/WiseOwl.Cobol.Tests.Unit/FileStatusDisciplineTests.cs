@@ -192,10 +192,10 @@ public sealed class FileStatusDisciplineTests
     [Fact]
     public void DeleteFileFailure_MediumRefusalIs37_OtherIs30()
     {
-        Assert.Equal(FileStatusCode.PermissionDenied, FileStatusCode.ForDeleteFileFailure(new IOException("wp", unchecked((int)0x80070013))));
-        Assert.Equal(FileStatusCode.PermissionDenied, FileStatusCode.ForDeleteFileFailure(new IOException("erofs", 30)));
-        Assert.Equal(FileStatusCode.DeleteFileSharing, FileStatusCode.ForDeleteFileFailure(new IOException("sharing", unchecked((int)0x80070020))));
-        Assert.Equal(FileStatusCode.PermanentError, FileStatusCode.ForDeleteFileFailure(new IOException("disk full", unchecked((int)0x80070070))));
+        Assert.Equal(FileStatusCode.PermissionDenied, HostFaultClassifier.DeleteFileStatus(new IOException("wp", unchecked((int)0x80070013))));
+        Assert.Equal(FileStatusCode.PermissionDenied, HostFaultClassifier.DeleteFileStatus(new IOException("erofs", 30)));
+        Assert.Equal(FileStatusCode.DeleteFileSharing, HostFaultClassifier.DeleteFileStatus(new IOException("sharing", unchecked((int)0x80070020))));
+        Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.DeleteFileStatus(new IOException("disk full", unchecked((int)0x80070070))));
     }
 
     // §2023:14.9.10.4 GR14: DELETE FILE of a genuinely absent physical file is the SUCCESSFUL '05'.
