@@ -71,7 +71,7 @@ public sealed class DataBindStateBoundaryDriftTests
         int seeds = 0, produced = 0;
         foreach (var (file, text) in CompilerSources())
         {
-            if (file.EndsWith("/Binding/SymbolTable/SymbolTable.Configuration.cs", StringComparison.Ordinal)
+            if (file.EndsWith("/Binding/NameTables/SymbolTable.Configuration.cs", StringComparison.Ordinal)
                 || file.EndsWith("/Binding/ConfigurationSlice.cs", StringComparison.Ordinal)) continue;
             foreach (Match m in seeding.Matches(text))
             {
@@ -110,7 +110,7 @@ public sealed class DataBindStateBoundaryDriftTests
             foreach (Match m in writers.Matches(text))
             {
                 found++;
-                bool tableHalf = file.EndsWith("/Binding/SymbolTable/SymbolTable.Files.cs", StringComparison.Ordinal)
+                bool tableHalf = file.EndsWith("/Binding/NameTables/SymbolTable.Files.cs", StringComparison.Ordinal)
                                  && m.Value is ".AddContainerFiles(" or ".SetFileDepth(";
                 if (!file.EndsWith("/Binding/InheritStep.cs", StringComparison.Ordinal) && !tableHalf)
                     offenders.Add($"{file}: {m.Value}");
@@ -165,10 +165,10 @@ public sealed class DataBindStateBoundaryDriftTests
                 new(@"\.Forest\.(AddRoot|AddWorkingStorageRoots|AddLocalStorageRoots|DeclareName|DeclareCondition|AddOwnIndex|AddScreenNames|Inherit|AddTypeDeclaration)\("),
                 // The symbol table writes the declarations whose names it keys (listing step 6b, kb/Work PB5932).
                 ["/Binding/DataBinder*.cs", "/Binding/FileControlBinder.FileSection.cs", "/Binding/CommunicationSectionBinder.cs",
-                 "/Binding/SymbolTable/SymbolTable*.cs"]),
+                 "/Binding/NameTables/SymbolTable*.cs"]),
             ("CommunicationSlice (the communication description entries the unit declares)",
                 new(@"\.Communication\.Declare\("),
-                ["/Binding/SymbolTable/SymbolTable.Communication.cs"]),
+                ["/Binding/NameTables/SymbolTable.Communication.cs"]),
             // The LATE doors (design §8.3 (1)): the PROCEDURE binders mint compiler temporaries after every data phase, so a slice
             // that takes them is frozen only when those binders are done. Each door has the one caller that names its phase.
             ("ForestSlice's late door (a compiler temporary's root, procedure phase)",
@@ -185,7 +185,7 @@ public sealed class DataBindStateBoundaryDriftTests
                 ["/Binding/Passes/PtrBindBasedAndAddressablesPass.cs"]),
             ("FileSlice (the files the unit declares)",
                 new(@"\.Files\.Declare\("),
-                ["/Binding/SymbolTable/SymbolTable.Files.cs"]),
+                ["/Binding/NameTables/SymbolTable.Files.cs"]),
             ("StorageTierSlice (the static channels, cell backings and bridges)",
                 new(@"\.StorageTier\.(AddStatic\w+|AddBasedBridge|ClaimAddressableCell)\("),
                 ["/Binding/DataBinder.Ptr.cs", "/Binding/Passes/PtrBindBasedAndAddressablesPass.cs", "/Binding/Passes/RouteStaticUnitStoragePass.cs"]),
@@ -194,7 +194,7 @@ public sealed class DataBindStateBoundaryDriftTests
                 ["/Binding/DataBinder*.cs"]),
             ("ImplicitRegisters (the DEBUG-ITEM family)",
                 new(@"\.Implicit\.ActivateDebugRegisters\("),
-                ["/Binding/SymbolTable/SymbolTable.DebugRegisters.cs"]),
+                ["/Binding/NameTables/SymbolTable.DebugRegisters.cs"]),
         };
         var offenders = new List<string>();
         var found = new int[slices.Length];

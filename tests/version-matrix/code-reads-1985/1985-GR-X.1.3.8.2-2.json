@@ -2,116 +2,78 @@
  "rule-id": "1985-GR-X.1.3.8.2-2",
  "rule-digest": "948f709f3a0c",
  "read": {
-  "pin": "5be31a9ac58733517cba3f34eaea631b1396cf54",
-  "slice": "1985-f01",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa02",
   "sources": {
-   "reader": "b500843464897e5752f067943f9385ed1f109e039e870794dae28f673f0fa3d8",
-   "refuter": "159dbaa0fb5e65d4090966a8ab6cd1830ed71e8809c1a258c7a5c4a958a8837c"
+   "reader": "e08435b3f0a52fbb1804d18c12679bcb42d068baf814604cacd22b9039b1e3cf",
+   "refuter": "a60ff4b60116963a1f02513723dd6c23bf602c3aabd59791c4ae2983edb7d7ff"
   },
   "imported": {
-   "reader": "355353897df45e083b792a15a63355d46fe3a47785717734ab71296fbd2157a4",
-   "refuter": "a6bcda9c88d3335fffa3de70069071a8f26f15e3a115c868d8ce1d180a8b8dee"
+   "reader": "456e4ca58588065843fa6478e8bcf2a13cea08b7950bb37ca0c9a4d991cae411",
+   "refuter": "9f90fd67b60cd550ebbcd7ee264ae9945a3157a5b49faf0b8a3762b52657797c"
   }
  },
  "reader": {
+  "behaviour-differs-by-edition": "no",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "same code path",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "edition-search": "grep for EditionInfo / DialectBehavior / ConstructRegistry / Edition. on the resolution path (DataNameCandidates, QualifierWalk, UniqueOrReportAmbiguous, the clause binder)",
   "rule-id": "1985-GR-X.1.3.8.2-2",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85, when qualification over the GR1 set identifies exactly one object, that object (B's own or a container's global) is the referenced object.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.cs#TryResolve; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.cs#TryResolveCondition; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.IndexNames.cs#IndexCandidates; src/WiseOwl.Cobol.Compiler/Binding/ReportScope.cs#NearestInScope; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.NameSet.cs#NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+  "requirement": "At COBOL-85, when the GR1 candidate set after qualification identifies exactly one object, that object is the referenced one, even when the spelling is also declared nearer under another qualifier (for example B's own X when the reference is X OF a container's global group).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#NearestDeclaringData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#TryResolve; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#TryResolveCondition; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.NameSet.cs#NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.IndexNames.cs#IndexCandidates; src/WiseOwl.Cobol.Compiler/Binding/ReportScope.cs#NearestInScope; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Editions/EditionInfo.cs#ConditionNamesShareTheDataNameSet",
-    "switches": "Year < 2002: condition-names, data-names and record-names are one disjoint set, so a level-88 and a data item of one tier reached by the same reference are counted together (COBOL-85 only)",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData",
+    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at COBOL-85 a same-tier level-88 of the spelling counts as a rival of the data items in the candidate set",
     "same-arm-as-latest": false
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData",
-    "switches": "counts the rival condition-names beside data items at 85; returns 0 at 2002+",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.ConditionDataNameSet.cs#DataItemsRivalingCondition",
-    "switches": "counts the rival data items beside a level-88 at 85; returns 0 at 2002+",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.NameSet.cs#NearestInNameSet",
-    "switches": "nothing: the name-set resolver is edition-free; the tier rules are the same code at 85 and 2023",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+    "switches": "Edition.Cite: only the wording of the COBOL1639 verdict (§1985:IV.4.3.8.1 SR3 vs §2023:8.4.2.2.3 SR1); the decision is the same code",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep for Edition./Year/DialectLevel/1985 in SymbolTable.NameSet.cs, SymbolTable.Declarations.cs, InheritStep.cs, SymbolTable.Files/Configuration/Constants/IndexNames.cs, ReportScope.cs: only comments name 1985; the edition reaches these rules only through the 85 disjoint-set counting",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: witnesses cover single global objects of counters, files and data; not exercised there: a single object reached only by qualification past B's own qualifier spelling, a global condition-name reached beside B's data item of the same spelling",
+  "witnesses-cover": "part: no witness cases listed; the probes cover a single survivor that is a container's global while B declares the spelling, a single survivor from an indirect container, and a single global condition-name",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g1-sets.cob",
-    "printed": "X=A W=c V=v / Q=1 Q1=1 Q2=2 / TE=Z DT=PQ| / DT4=PQ  |",
-    "expected": "X is A's (GR3b1), W is C's because A's W is not global (GR3b2), V is C's; Q OF R2 is A's global; A's global index IX and ODO table DT work in B"
-   },
-   {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g1-local-qualifier-elem.cob",
-    "printed": "A A b",
-    "expected": "X OF G identifies A's global G.X past B's elementary G (qualification over the whole set); G is B's"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/ns1.cob",
+    "printed": "'1 XGA'; 'MOVE \"NEW\" TO X OF GA' then '9 NEW XRB'; '4 YGA' (Y declared only in MID's global GA)",
+    "expected": "the one identified object is the referenced one, and B's own X is untouched"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g1-cond-global-qualified-beside-own-data.cob",
-    "printed": "GLOBAL COND TRUE / b",
-    "expected": "X OF F identifies only A's global level-88; unqualified X is B's data item (GR3a; at 85 the two are one disjoint set)"
+    "class": "b,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/ns3.cob",
+    "printed": "'B KCC' and 'B FLAG TRUE' (MID's non-global K and FLAG are not in the set; OUTER's global is the one object)",
+    "expected": "the single identified object (the outer global) is referenced, not MID's non-global same-spelled one"
    },
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g3-three-level-qual.cob",
-    "printed": "C A C",
-    "expected": "X OF R reaches the outermost global R.X past A's global R without X; Y OF R is A's"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g3-own-index-vs-global-index2.cob",
-    "printed": "B: bbbbQ / KC: y / B after: Q / C IX: y",
-    "expected": "B's own IX is B's; in the program inside B, IX is the outermost global IX (B's IX is not global)"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g3-global-file-used.cob",
-    "printed": "FS=00 / B: loc / C: GGG",
-    "expected": "B opens and writes A's global file and FS; FR OF F is A's record, FR is B's"
-   },
-   {
-    "class": "c",
-    "file": "conformance-suite X.1.3.8@1985 pb5973/pb5975/pb5976 witnesses, g85_bf32_02, pb1047_nearest_declaring_element at 85",
-    "printed": "every .out case MATCH; every refusal case refused (COBOL1757/COBOL1639/COBOL0851)",
-    "expected": "as the witnesses record"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/ns5.cob",
+    "printed": "'X' alone: COBOL1639, 2 declarations; 'X OF G2' resolves",
+    "expected": "more than one object is not GR2's case; one after qualification is"
    }
   ],
   "citations": [
    {
-    "cite": "§1985:X.1.3.8.2 GR1",
-    "check": "OK  §1985:X.1.3.8.2 GR1  (1.3.8.2 Conventions for Condition-Names, Data-Names, File-Names, Record-Names, and Report-Names)  the text is in GR1"
-   },
-   {
     "cite": "§1985:X.1.3.8.2 GR2",
-    "check": "OK  §1985:X.1.3.8.2 GR2  (1.3.8.2 Conventions for Condition-Names, Data-Names, File-Names, Record-Names, and Report-Names)  the text is in GR2"
+    "check": "OK  §1985:X.1.3.8.2 GR2  the text is in GR2 (\"If only one object is identified, it is the referenced object\")"
    }
   ],
-  "notes": "Each single identified object bound correctly at run time, including A's global ODO table and index from B and the outermost global through an intermediate container. The same probes at --std 2023 (g1-sets, g1-local-qualifier-elem, g3-local-and-global-qualified, g3-two-globals-in-a, g1-cond-global-qualified-beside-own-data) print the same results.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "A single survivor of the qualified candidate set passes NearestDeclaring unchanged (it narrows only plural sets), and DeclaredNearerInNameSet is asked with the written qualifiers, so B's own X under another group does not hide 'X OF GA'. UniqueOrReportAmbiguous returns the single candidate."
  },
  "refuter": {
   "rule-id": "1985-GR-X.1.3.8.2-2",
   "refutation": "UPHELD",
-  "classes": "c,d,e",
-  "evidence": "Each single object identified over the GR1 set bound at run time at --std 85: g-file-qual-cross AAA, g-cond-qual-cross HI-A, g-global-cond-in-table N1 for YES OF E (1), g-redef-global-ok abc, g-global-fd-record-deep 'A: deq', g-outer-switch-visible OFF. No program in which one object is identified was refused or bound elsewhere. cite.py: OK §1985:X.1.3.8.2 GR2.",
+  "classes": "b,d,e",
+  "evidence": "cite.py: OK §1985:X.1.3.8.2 GR2 'If only one object is identified, it is the referenced object.'. Attack: one object identified through a qualifier that B also declares (a nearer-tier spelling of the QUALIFIER, not of the name). E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/q1.cob (runs/q1-001) at --std 85: 'X IN SF', with B's own non-global FD SF and the container's GLOBAL FD SF holding X, printed 'AXX' (the one object, the container's); 'Y OF G' with B's own elementary G printed 'AGY'; B's G alone 'BGG'. ty1 and ty4 confirm that when the local object is of another type it is two objects, not GR2's one (refused on the GR3a path). E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/nk2.cob: an unqualified key or RENAMES operand local to B and GLOBAL in the container is two objects, the local one referenced (the container's values unchanged).",
   "edition-sites-missed": [],
   "corrected": ""
  }

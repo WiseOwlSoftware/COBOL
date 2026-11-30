@@ -1,0 +1,142 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Preprocessor;
+using WiseOwl.Cobol.Compiler.Symbols;
+
+namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
+
+using Core = CobolParserCore;
+
+/// <summary>
+/// The set of object-class-names and interface-names ONE source element may reference (ISO §2023:8.4.6.4): its own REPOSITORY
+/// declarations plus every containing source element's (§2023:12.3.4 GR1), plus the name of the containing class or interface
+/// definition itself — §2023:12.3.8.3 SR5/SR8 say the self-naming specifier "is ignored", so the definition's own name is in
+/// scope whether or not it is declared. Built from the parse tree by an ancestor walk, because §2023:12.3.3 SR1 to SR3 confine
+/// a REPOSITORY paragraph to the outermost program, a function definition, a class definition and an interface definition:
+/// the walk IS the rule, with no state to thread. Keyed by <see cref="CobolName"/>; its questions answer a fact (whether a
+/// word is declared, and the externalized name a specifier's AS phrase gave it), never a symbol: <see cref="ObjectClassNames"/>
+/// resolves.
+/// </summary>
+internal sealed class RepositoryScope
+{
+    /// <summary>The scope of a reference outside every source element that can declare one. It admits nothing: §2023:8.4.6.4
+    /// offers no third source for a visible name.</summary>
+    internal static readonly RepositoryScope Empty = new([], [], []);
+
+    // Declared name → the EXTERNALIZED name the specifier's `AS literal-n` gives, or null when it wrote none (the containing
+    // definition's own name, too): null resolves by the declared word (kb/Work PB974).
+    private readonly Dictionary<CobolName, string?> _classes;
+    private readonly Dictionary<CobolName, string?> _interfaces;
+    // The parameter-names of a containing PARAMETERIZED class or interface definition (its USING clause).
+    private readonly Dictionary<CobolName, Core.OoParameterNameContext> _formals;
+
+    private RepositoryScope(Dictionary<CobolName, string?> classes, Dictionary<CobolName, string?> interfaces,
+        Dictionary<CobolName, Core.OoParameterNameContext> formals)
+    {
+        _classes = classes;
+        _interfaces = interfaces;
+        _formals = formals;
+    }
+
+    internal bool DeclaresClass(string name) => _classes.ContainsKey(NameKeys.Key(name));
+    internal bool DeclaresInterface(string name) => _interfaces.ContainsKey(NameKeys.Key(name));
+
+    /// <summary>Whether <paramref name="name"/> is a parameter-name of the parameterized class or interface definition this
+    /// scope lies in (§2023:11.3.2 / §2023:11.6.2 `USING parameter-name-1`). Only the written skeleton has one: an expansion's
+    /// re-parsed text has its USING clause dropped and every formal replaced (kb/Work PB759).</summary>
+    internal bool IsFormal(string name) => _formals.ContainsKey(NameKeys.Key(name));
+
+    /// <summary>The parameter-name of the definition this scope lies in that <paramref name="name"/> spells: its declaration, the
+    /// symbol of its entry (<see cref="ObjectClassNames.DeclareParameterNames"/>).</summary>
+    internal Core.OoParameterNameContext? FormalDeclaration(string name) => _formals.GetValueOrDefault(NameKeys.Key(name));
+
+    /// <summary>Whether <paramref name="name"/> is a class-name in this scope, and the externalized name its specifier's AS
+    /// phrase gave it (null: resolve by the declared word).</summary>
+    internal bool ClassTarget(string name, out string? externalized) => _classes.TryGetValue(NameKeys.Key(name), out externalized);
+
+    /// <summary>The interface twin of <see cref="ClassTarget"/>.</summary>
+    internal bool InterfaceTarget(string name, out string? externalized) => _interfaces.TryGetValue(NameKeys.Key(name), out externalized);
+
+    /// <summary>Build the scope visible at <paramref name="site"/> by walking its parse-tree ancestors: every REPOSITORY
+    /// paragraph on the way out contributes (the reference's own source element first, then each containing one —
+    /// §2023:12.3.4 GR1), and a class / interface definition contributes its own name. <paramref name="variables"/> is the
+    /// group's &gt;&gt;DEFINE timeline, for a FROM constant-name written as a specifier's AS operand. The AS literals are read
+    /// in the spelling of <paramref name="dialectLevel"/>, the edition's (kb/Work PB2840).</summary>
+    internal static RepositoryScope Build(RuleContext? site, DirectiveTimeline<CompilationVariableEvent> variables,
+        int dialectLevel)
+    {
+        var classes = new Dictionary<CobolName, string?>();
+        var interfaces = new Dictionary<CobolName, string?>();
+        var formals = new Dictionary<CobolName, Core.OoParameterNameContext>();
+        for (RuleContext? c = site; c is not null; c = c.Parent)
+        {
+            switch (c)
+            {
+                case Core.ClassDefinitionContext cd:
+                    // className()[0] is the class's OWN name; the rest are the INHERITS operands (§2023:11.3.2's
+                    // `[ INHERITS FROM { object-class-name-2 } … ]`), which are REFERENCES. §2023:12.3.8.3 SR5/SR8: a specifier
+                    // naming the containing definition "is ignored" — its own name resolves to it, whatever an inner entry wrote.
+                    if (cd.classIdParagraph()?.className().FirstOrDefault() is { } cn) classes[NameKeys.Key(cn.GetText())] = null;
+                    foreach (var p in cd.classIdParagraph()?.ooParameterName() ?? []) formals.TryAdd(NameKeys.Key(p.GetText()), p);
+                    break;
+                case Core.InterfaceDefinitionContext idf:
+                    if (idf.interfaceName().FirstOrDefault() is { } inm) interfaces[NameKeys.Key(inm.GetText())] = null;
+                    foreach (var p in idf.ooParameterName()) formals.TryAdd(NameKeys.Key(p.GetText()), p);
+                    break;
+            }
+            // The environment division of THIS context, when it directly carries one. Only a source-element context does; a
+            // statement or clause context has no such child, so the test is a cheap miss.
+            for (int i = 0; i < c.ChildCount; i++)
+                if (c.GetChild(i) is Core.EnvironmentDivisionContext env)
+                    Collect(env, classes, interfaces, variables, dialectLevel);
+        }
+        return classes.Count == 0 && interfaces.Count == 0 ? Empty : new RepositoryScope(classes, interfaces, formals);
+    }
+
+    private static void Collect(Core.EnvironmentDivisionContext env, Dictionary<CobolName, string?> classes,
+        Dictionary<CobolName, string?> interfaces, DirectiveTimeline<CompilationVariableEvent> variables, int dialectLevel)
+    {
+        // The source element's OWN specifiers are collected before a containing element's (the ancestor walk runs outward), so
+        // TryAdd keeps the innermost declaration — §2023:12.3.4 GR1 spreads a container's entries to contained units, and a
+        // contained unit's own specifier for the same name is the one in force there. The literal is read by the PURE
+        // ExternalizedName.Peek: DataBinder.BindSpecifierExternalizedName reports on it, once, and a rejected literal resolves
+        // by the declared word — its own fallback. A constant-name operand (§2023:13.10.3 SR2; kb/Work PB2588) is read off the
+        // parse tree, because no DATA DIVISION is bound yet.
+        foreach (var re in SpecifierEntries(env))
+        {
+            string? ext = re.externalizedNamePhrase() is { } asPhrase
+                ? ExternalizedName.Peek(asPhrase, k => SymbolTable.IdentifyConstantBeforeBind(k, variables), dialectLevel)
+                : null;
+            if (re.className() is { } cn) classes.TryAdd(NameKeys.Key(cn.GetText()), ext);
+            else if (re.interfaceName() is { } inm) interfaces.TryAdd(NameKeys.Key(inm.GetText()), ext);
+        }
+    }
+
+    /// <summary>The class-specifiers and interface-specifiers (§2023:12.3.8.2) of the REPOSITORY paragraph directly in
+    /// <paramref name="env"/> — with or without an EXPANDS phrase, whose object-class-name-1 / interface-name-2 is DECLARED
+    /// exactly as a plain specifier's is (kb/Work PB759). The one walk this scope and <see cref="OoExpansion"/> (a parameterized
+    /// definition's own formals, §2023:11.3.3 SR8 / §2023:11.6.3 SR4) share.</summary>
+    internal static IEnumerable<Core.RepositoryEntryContext> SpecifierEntries(Core.EnvironmentDivisionContext? env)
+        => RepositoryEntries(env).Where(r => r.CLASS() is not null || r.INTERFACE() is not null);
+
+    /// <summary>Every specifier of the REPOSITORY paragraph directly in <paramref name="env"/> — the scope a parameterized
+    /// definition's parameter-names are declared in (<c>DataBinder.DeclareParameterNames</c>, kb/Work PB1744), whose FUNCTION …
+    /// INTRINSIC specifiers are not class- or interface-specifiers.</summary>
+    internal static IEnumerable<Core.RepositoryEntryContext> RepositoryEntries(Core.EnvironmentDivisionContext? env)
+        => env?.configurationSection()?.configurationParagraph()
+               .Select(p => p.repositoryParagraph()).Where(r => r is not null)
+               .SelectMany(r => r!.repositoryEntry()) ?? [];
+
+    /// <summary>The class-specifier or interface-specifier of <paramref name="paragraph"/> that declares the written word
+    /// <paramref name="word"/> (an expansion's actual, ISO §2023:12.3.8.4 GR5 / GR8), or null.</summary>
+    internal static Core.RepositoryEntryContext? SpecifierDeclaring(IEnumerable<Core.RepositoryEntryContext> paragraph, string word)
+    {
+        var key = NameKeys.Key(word);
+        return paragraph.FirstOrDefault(r => (r.className()?.GetText() ?? r.interfaceName()?.GetText()) is { } d && NameKeys.Key(d) == key);
+    }
+}

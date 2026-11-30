@@ -2,183 +2,95 @@
  "rule-id": "1985-SR-VIII.2.4.3-1",
  "rule-digest": "8de075e4809d",
  "read": {
-  "pin": "eafbd52fe2cece56afb49d12f871c480c37c909a",
-  "slice": "1985-c04",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa02",
   "sources": {
-   "reader": "52e2f02eea375170de8b85e8a1a722560ee8e5ed7671243468740fcd2afce58a",
-   "refuter": "1acefb6230d1b39fb2ffa288e94bc4c90a32468bc31b573767db027635e57b90"
+   "reader": "e08435b3f0a52fbb1804d18c12679bcb42d068baf814604cacd22b9039b1e3cf",
+   "refuter": "a60ff4b60116963a1f02513723dd6c23bf602c3aabd59791c4ae2983edb7d7ff"
   },
   "imported": {
-   "reader": "71213d57a82573321652a362f30bfd4839701dd6012ebb63bb1e3efe7e732745",
-   "refuter": "96121730d21cebe18330d52faec269b7c15556c1372c9426daf2078170616e58"
+   "reader": "4247cb2f4ba5390bda76f3fd38ed90cf55f2898803c21192cb572c6c9f2bd250",
+   "refuter": "8bad4bdc96f28b7928ab1d76c15d2ab3f5bde08780384e1e435165056b08849b"
   }
  },
  "reader": {
+  "behaviour-differs-by-edition": "no",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "same code path; only the diagnostic wording cites §2023:8.4.2.2.3 SR1",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "edition-search": "grep for EditionInfo / DialectBehavior / ConstructRegistry / Edition. on the resolution path (DataNameCandidates, QualifierWalk, UniqueOrReportAmbiguous, the clause binder)",
   "rule-id": "1985-SR-VIII.2.4.3-1",
   "verdict": "CONFORMS",
-  "requirement": "At COBOL-85 the RELATIVE KEY phrase's data-name-1 may be written qualified by any Format 1 qualifier sequence of §1985:IV.4.3.8.1 (IN/OF group or record names in successively more inclusive order, gaps allowed, optionally ending in a file-name or cd-name; redundant qualification allowed); the qualified name must resolve to exactly the one item it names, which then is the relative key, and an unqualified nonunique name, a qualifier off the item's hierarchy or out of order, and a subscript on the name or a qualifier are refused.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#relativeKeyClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataNameSubscripted; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#KeyReference; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Files.cs#FileQualifies; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Communication.cs#CdQualifies; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+  "requirement": "At COBOL-85 the RELATIVE KEY data-name-1 of a relative file's ACCESS MODE clause may be qualified (by data-names, a record-name or a file-name), and the qualified reference resolves by the normal qualification rules; an unqualified nonunique one is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataNameSubscripted; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#KeyReference; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Files.cs#FileQualifies; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRelativeKeyClause",
-    "switches": "a RELATIVE KEY clause not immediately after the ACCESS MODE clause (RelativeKeyClauseAlone2002) is refused below 2002, since the 1985 format makes RELATIVE KEY a phrase of ACCESS MODE; not a qualification switch",
-    "same-arm-as-latest": false
-   },
-   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataNameSubscripted",
-    "switches": "EditionInfo.SubscriptedClauseOperands (Year == 2002 only) keeps an integer-literal subscript; 1985 takes the refuse-subscript arm, the same as 2023",
+    "switches": "EditionInfo.SubscriptedClauseOperands (Year == 2002 only): a 2002 integer-literal subscript is kept; 1985 refuses a subscript exactly as 2023 does",
     "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape",
-    "switches": "Edition.Cite chooses the rule quoted in COBOL2024 (§1985:III.2 p69 at 85); the refusal decision is the same",
+    "switches": "Edition.Cite wording of the shape refusal; the subscript arm only at 2002",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#OperandSubscriptRule",
-    "switches": "message sentence only (empty at 85)",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ResolveClauseOperand",
-    "switches": "Edition.CiteRule in the COBOL1639 wording; ReportSection.ReportItemOperandRefused treats a sum counter as a data-name at 85 (kb/Work PB5310), which only affects an operand naming a sum counter",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData",
-    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet: at 85 a same-spelled condition-name counts against uniqueness (kb/Work PB5972); qualification that reaches the data item alone resolves",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData",
+    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at COBOL-85 a same-tier level-88 of the spelling counts as a rival of the data items in the candidate set",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+    "switches": "Edition.Cite: only the wording of the COBOL1639 verdict (§1985:IV.4.3.8.1 SR3 vs §2023:8.4.2.2.3 SR1); the decision is the same code",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "Read every member on the path from relativeKeyClause to ResolveClauseOperand, DataNameCandidates and QualifierWalk; grepped Edition., SubscriptedClauseOperands, DialectBehaviors, ConditionNamesShareTheDataNameSet and RelativeKeyClause across src. The qualifier walk itself (QualifierWalk, QualifierChainMatchesFrom, FileQualifies, CdQualifies) consults no edition; ClauseOperandsTakeImplicitQualifiers is asked only for data description entry clauses, not file-control clauses.",
-  "behaviour-differs-by-edition": "no: qualification of the RELATIVE KEY operand resolves through the same code at 85 and 2023 (r1 and r5 refused identically at --std 2023 apart from the cited rule); the edition arms on the path govern the clause's placement (standalone clause from 2002), a 2002-only subscript, and the 85 condition-name/data-name disjoint set",
-  "witnesses-cover": "part: the witnesses exercise one level of qualification by a level-01 record name (IN in the SELECT, OF in the procedure) with RANDOM and SEQUENTIAL access; not exercised are qualification with a gap over several levels, a file-name or cd-name qualifier, DYNAMIC access, and the refusal half (ambiguous unqualified name, wrong or out-of-order qualifiers, subscripted qualifier)",
+  "witnesses-cover": "part: no witness cases listed; the probes cover a data-name qualifier, a file-name qualifier naming another file's record, and the nonunique refusal",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/p1_multilevel.cob",
-    "printed": "R5 00 FIVE / N1 00 TWO   002 002 / N2 00 FIVE  005 002",
-    "expected": "RK OF TOP-A (skipping MID-A) is the relative key under DYNAMIC access: random read of 5 finds FIVE; START and READ NEXT return TWO then FIVE and set RK OF TOP-A to 002, 005 while RK OF TOP-B stays 002 (§1985:VIII.2.4.4 GR7)"
+    "class": "e,f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/rel1b.cob",
+    "printed": "EXIT 0: 'START OK 00' / 'BBBB 0002' (RELATIVE KEY IS RK OF W1; a second RK in W2 set to 9)",
+    "expected": "the key is RK OF W1: writes go to records 1..3, and START >= 2 then READ NEXT returns BBBB"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/rel2.cob",
+    "printed": "COBOL1639 RELATIVE KEY 'RK' does not uniquely identify a data item — 2 declarations match (§1985:IV.4.3.8.1 SR3)",
+    "expected": "an unqualified nonunique data-name-1 is refused"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/p2_filequal.cob",
-    "printed": "W4 00 / W8 00 / R8 INVALID / R8 23 / R4 00 FOUR / T8 00 EIGHT",
-    "expected": "RK IN OTHER-FILE (file-name qualifier of another file's record) and RK OF WS-REC (record-name qualifier) each select their own item; the other RK is not used"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/p3_cdqual.cob",
-    "printed": "R5 00 FIVE / N1 00 TWO   002 002 / N2 00 FIVE  005 002",
-    "expected": "RK OF CDIN (Format 1 cd-name qualifier of a 1985 communication description record) resolves to the CD record's RK among three RKs"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/p4_cond88_qualified.cob",
-    "printed": "R5 00 FIVE / N1 00 TWO   002 / N2 00 FIVE  005",
-    "expected": "RK OF TOP-A resolves although a level-88 RK exists under TOP-B"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/r1_ambiguous.cob",
-    "printed": "error COBOL1639: RELATIVE KEY 'RK' does not uniquely identify a data item, 2 declarations match (§1985:IV.4.3.8.1 SR3)",
-    "expected": "refused: nonunique name not made unique by qualification (§1985:IV.4.3.8.1 SRL2.1)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/r2_wrongqual.cob",
-    "printed": "error COBOL1639: RELATIVE KEY 'RK OF NOPE': the clause's data-name references no data item, 'RK' is declared, but not under the given qualifier",
-    "expected": "refused: qualifier not on the item's hierarchy (SRL2.4)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/r3_outoforder.cob",
-    "printed": "error COBOL1639: RELATIVE KEY 'RK OF TOP-A OF MID-A': not under the given qualifiers",
-    "expected": "refused: qualifiers not in order of successively more inclusive levels (SRL2.4)"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/r4_otherhier.cob",
-    "printed": "error COBOL1639: RELATIVE KEY 'RK OF MID-B OF TOP-A': not under the given qualifiers",
-    "expected": "refused: qualifiers from two hierarchies"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/r5_subscriptqual.cob",
-    "printed": "error COBOL2024: RELATIVE KEY 'RK OF TOP-A (1)' is written with a subscript (§1985:III.2 p69)",
-    "expected": "refused at 85: data-name-1 may be qualified, not subscripted (2002's subscripted data-name-n is not 85's)"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/r6_alone.cob",
-    "printed": "error COBOL0900: a RELATIVE KEY clause that is not a phrase of the ACCESS MODE clause requires COBOL-2002",
-    "expected": "refused at 85: RELATIVE KEY is a phrase of ACCESS MODE in the 1985 format"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/r7_ownfile.cob",
-    "printed": "error COBOL0863: RELATIVE KEY 'RK' must not be defined within a record description of file 'REL-FILE' (§1985:VIII.2.4.3 SR3)",
-    "expected": "qualification by its own record and file resolves the name, and SR3 then refuses it"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/w20262131/coderead/out/work-1985-c04/r8_cond88_unqualified.cob",
-    "printed": "error COBOL1639: RELATIVE KEY 'RK' does not uniquely identify a data item, 2 declarations match",
-    "expected": "at 85 a same-named condition-name makes the unqualified name nonunique"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL/.claude/worktrees/train-1985-e/conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_f23_01.cob",
-    "printed": "W3 00 / R3 00 THREE / R7 INVALID / R7 23 (EXPECT: MATCH)",
-    "expected": "the witness's .out"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/idx1.cob",
+    "printed": "EXIT 0 with 'RELATIVE KEY IS RN IN XF2' (RN in another file's record, qualified by that file-name)",
+    "expected": "the file-name qualifier is accepted (Format 1 file-name-1); SR3 bars only this file's own records"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.2.4.3 SR1",
-    "check": "OK  §1985:VIII.2.4.3 SR1  (2.4.3 Syntax Rules)  the text is in SR1"
-   },
-   {
-    "cite": "§1985:VIII.2.4.4 GR7",
-    "check": "OK  §1985:VIII.2.4.4 GR7  (2.4.4 General Rules)  the text is in GR7"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.1 SRL2.1",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.1  (4.3.8.1 Qualification)  the text is in SRL2.1"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.1 SRL2.2",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.2  (4.3.8.1 Qualification)  the text is in SRL2.2"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.1 SRL2.4",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.4  (4.3.8.1 Qualification)  the text is in SRL2.4"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.1 SRL2.5",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.5  (4.3.8.1 Qualification)  the text is in SRL2.5"
+    "check": "OK  §1985:VIII.2.4.3 SR1  the text is in SR1 (\"Data-name-1 may be qualified\")"
    },
    {
     "cite": "§1985:IV.4.3.8.1 SR3",
-    "check": "OK  §1985:IV.4.3.8.1 SR3  (4.3.8.1 Qualification)  the text is in SR3"
+    "check": "OK  §1985:IV.4.3.8.1 SR3  the text is in SR3 (\"uniqueness must then be established through qualification for each user-defined name explicitly referenced\")"
    }
   ],
-  "notes": "The RELATIVE KEY operand is captured with its IN/OF qualifiers by DataBinder.KeyReference (through ClauseDataNameSubscripted's shape screen) in FileControlBinder.BindFileControl and resolved post-build by ResolveClauseOperand over the one qualifier walk, which now lives in SymbolTable.DataNameCandidates.cs; every Format 1 qualifier form probed (group gaps, record-name, file-name, cd-name, redundant) resolved to the right item at run time and every refusal form was refused. Side observation, not this rule: each refusal of the key also emits a cascade COBOL0862 on the START ('RELATIVE KEY item (none)'), a second verdict about an operand already refused.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "r1_ambiguous and r5_subscriptqual refused the same way at --std 2023 (COBOL1639, COBOL2024, citing 2023 rules); p1 and p2 do not compile at 2023 only because LABEL RECORDS is removed there (COBOL0902)",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "The RELATIVE KEY operand is captured with its qualifiers and resolved after the build by ResolveClauseOperand through the one qualification walk, whose outermost qualifier may be a file-name (FileQualifies). The qualified key drove the right item at run time."
  },
  "refuter": {
   "rule-id": "1985-SR-VIII.2.4.3-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d,e",
-  "evidence": "Read §1985:VIII.2.4.3 SR1 ('Data-name-1 may be qualified.') and §1985:IV.4.3.8.1 (Format 1 and SRL2.1 to SRL2.5, and the scope list item (4), contained programs). Read DataBinder.ResolveClauseOperand (one IdentifyDataName in Model.Scope.Program, survivors counted) and the qualifier walk in SymbolTable.DataNameCandidates.cs; the only edition switch there (ClauseOperandsTakeImplicitQualifiers) is asked only for data description entry clauses, as the reader said. Probes at --std 85 under E:/COBOL-coord/scratch/w20262131/coderead/out/refute-1985-c04/runs, each aimed at a form the reader did not try: (c) a_nested_global: SEQUENTIAL access in a nested program, RELATIVE KEY IS RK OF G-REC naming the containing program's GLOBAL record's RK beside a local RK -> 'W 00 G 002 L 777 / OUTER RK 002' (global item updated, local untouched); f_nested_unqualified: unqualified RK in the same shape -> 'W 00 G 000 L 002' (local one by the scope rules, not ambiguous); (e) b_sd_qual: RK IN SORT-FILE, a sort-file-name (level indicator SD) as file-name-1 qualifier -> 'W3 00 / R3 00 THREE / R9 INVALID / R9 23'; (d) d_external: RK OF X-REC, an EXTERNAL record, DYNAMIC access, START and READ NEXT -> 'W1 00 001 000 / W2 00 002 000 / R2 00 TWO / N1 00 ONE 001' (WS RK stays 000); g_record_as_key: data-name-1 itself a level-01 record-name RK in two FDs, RK OF F-TWO (SRL2.5) -> 'W6 00 / R6 00 SIX / R1 INVALID / R1 23'; (b) c_renames_qual: RK OF REN-RK (level-66 RENAMES, not a group RK is subordinate to) -> 'error COBOL1639: ... 'RK' is declared, but not under the given qualifier (§1985:IV.4.3.8.1 SR3 ...)'; e_condname_qual: RK OF IS-ON (a level-88 under RK used as qualifier) -> the same COBOL1639 refusal. A first d_external run printed W1 24 because the probe left the key zero under DYNAMIC access: the probe's fault, correct behaviour, rerun fixed. cite.py: 'OK  §1985:VIII.2.4.3 SR1  (2.4.3 Syntax Rules)  the text is in SR1'; 'OK  §1985:IV.4.3.8.1 SRL2.4  (4.3.8.1 Qualification)  the text is in SRL2.4'; 'OK  §1985:IV.4.3.8.1 SRL2.5  (4.3.8.1 Qualification)  the text is in SRL2.5'; 'OK  §1985:IV.4.3.8.1 SR3  (4.3.8.1 Qualification)  the text is in SR3' (the diagnostic's own citation is to the right list item); 'OK  §1985:VIII.2.4.4 GR8  (2.4.4 General Rules)  the text is in GR8'.",
-  "edition-sites-missed": [],
+  "classes": "b,c,e",
+  "evidence": "cite.py: OK §1985:VIII.2.4.3 SR1 'Data-name-1 may be qualified.'. Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/k1.cob (runs/k1-001) EXIT 0 'REL BBBB 0002 0009' and 'OUTER RK=0002' for 'RELATIVE KEY IS RK OF GW' in a contained program, GW a container's GLOBAL record and the program's own W also holding RK (the qualified key reaches the container's item and drives the I-O); E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/k2.cob (runs/k2-001) EXIT 0 'CCCC 0003 0009' for 'RELATIVE KEY IS RK OF CREC IN CDN' (1985-only cd-name qualifier, class c); E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/c88.cob COBOL1639 for unqualified 'RELATIVE KEY IS RK' beside a level-88 RK (1985 shared set), c88q.cob 'RK OF WR' accepted; nk2.cob 'REL RRR3 0003' with an unqualified RK the contained program declares and a container declares GLOBAL (the local one used; the container's stays 0007).",
+  "edition-sites-missed": [
+   "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ScreenClauseOperandOccurrence: Edition.SubscriptedClauseOperands, the 2002-only subscript arm; 1985 returns before it as 2023 does (no effect on the verdict)"
+  ],
   "corrected": ""
  }
 }

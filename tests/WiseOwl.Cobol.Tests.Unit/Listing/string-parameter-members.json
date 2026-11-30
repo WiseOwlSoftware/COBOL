@@ -414,7 +414,7 @@
       "reason": "its strings word a diagnostic (a feature, a message, a verb, a rule citation, a site): the operand, if any, is the parser context"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.ReportGroupResolution.Resolve(WiseOwl.Cobol.Compiler.Binding.DataBinder, Antlr4.Runtime.ParserRuleContext, string, out WiseOwl.Cobol.Compiler.Binding.ReportModel?, out WiseOwl.Cobol.Compiler.Binding.ReportGroupModel?, WiseOwl.Cobol.Compiler.Binding.NameReach, WiseOwl.Cobol.Compiler.Binding.ReportModel?)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.ReportGroupResolution.Resolve(WiseOwl.Cobol.Compiler.Binding.DataBinder, Antlr4.Runtime.ParserRuleContext, string, out WiseOwl.Cobol.Compiler.Binding.ReportModel?, out WiseOwl.Cobol.Compiler.Binding.ReportGroupModel?, WiseOwl.Cobol.Compiler.Binding.NameTables.NameReach, WiseOwl.Cobol.Compiler.Binding.ReportModel?)",
       "reason": "its name operand is the parser context, identified through SymbolTable.Identify (step 6b, slice 5 converted it from a string); its string words a diagnostic (the reference's site)"
     },
     {
@@ -446,31 +446,31 @@
       "reason": "its name operand is the parser context, identified through SymbolTable.Identify (step 6b, slice 4 converted it from a string); its strings word a diagnostic (a site, a rule citation)"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.SymbolTable.ClassNames.FindByExternalizedName(string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.ObjectClassNames.FindByExternalizedName(string)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.SymbolTable.ClassNames.FindInterfaceByExternalizedName(string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.ObjectClassNames.FindInterfaceByExternalizedName(string)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.SymbolTable.ClassNames.ImportClass(string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.ObjectClassNames.ImportClass(string)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.SymbolTable.ClassNames.ImportInterface(string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.ObjectClassNames.ImportInterface(string)",
       "reason": "its string is an externalized name or a class identity read from compiled repository metadata (another compilation's record), not a symbol of this program"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.SymbolTable.ClassNames.Resolve(WiseOwl.Cobol.Compiler.Binding.EditionContext, Antlr4.Runtime.RuleContext?, Antlr4.Runtime.ParserRuleContext, WiseOwl.Cobol.Compiler.Oo.OoNameWant, string, string, string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.ObjectClassNames.Resolve(WiseOwl.Cobol.Compiler.Binding.EditionContext, Antlr4.Runtime.RuleContext?, Antlr4.Runtime.ParserRuleContext, WiseOwl.Cobol.Compiler.Oo.OoNameWant, string, string, string)",
       "reason": "its name operand is the parser context, resolved through the symbol table's compilation-group tier (SymbolTable.ClassNames; step 6b, the OO names, converted it from a string); its strings word a diagnostic (a site, a code, a rule citation)"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.SymbolTable.SumCounterOperand85(WiseOwl.Cobol.Compiler.Binding.Model.WrittenDataName, string, out bool)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable.SumCounterOperand85(WiseOwl.Cobol.Compiler.Binding.Model.WrittenDataName, string, out bool)",
       "reason": "its strings word a diagnostic (the clause's face or the reference's subject): the operand is the clause's written data-name-n, a WrittenDataName the table resolves (listing step 6b, remainder slice 2)"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.SymbolTable.UnitNames.FunctionsNamed(string)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable.UnitNames.FunctionsNamed(string)",
       "reason": "its string is the user-function-name a REPOSITORY FUNCTION specifier writes (§2023:8.4.6.7), which reaches the compilation group's provider as text through IRepositoryProvider.FunctionsByWord: the group tier keys its function units by that word, and this is the tier's one keyed answer to which carry it (step 6b-r5 review round 1, lead R1-2: the provider's linear scan with a per-unit name equality is deleted)"
     },
     {

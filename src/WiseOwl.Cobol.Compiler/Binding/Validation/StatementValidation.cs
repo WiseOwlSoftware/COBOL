@@ -5,6 +5,7 @@ using Antlr4.Runtime.Tree;
 
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions;
@@ -636,13 +637,13 @@ internal sealed class StatementValidation(DataBinder data)
 
     /// <summary>The configuration-section name classes a Format-4 operand may be written as, each as the noun phrase a refusal says it IS
     /// (the SPECIAL-NAMES entry that declares it).</summary>
-    private static readonly (NameClass Class, string Phrase)[] ConfigurationCategories =
+    private static readonly (NameClassOf Class, string Phrase)[] ConfigurationCategories =
     [
-        (NameClass.Mnemonic, "a mnemonic-name (a SPECIAL-NAMES implementor-name entry)"),
-        (NameClass.ClassName, "a class-name (a CLASS clause of the SPECIAL-NAMES paragraph)"),
-        (NameClass.SymbolicCharacter, "a symbolic-character (a SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph)"),
-        (NameClass.Locale, "a locale-name (a LOCALE clause of the SPECIAL-NAMES paragraph)"),
-        (NameClass.OrderingName, "an ordering-name (an ORDER TABLE clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.Mnemonic, "a mnemonic-name (a SPECIAL-NAMES implementor-name entry)"),
+        (NameClasses.ClassName, "a class-name (a CLASS clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.SymbolicCharacter, "a symbolic-character (a SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.Locale, "a locale-name (a LOCALE clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.OrderingName, "an ordering-name (an ORDER TABLE clause of the SPECIAL-NAMES paragraph)"),
     ];
 
     /// <summary>The category a Format-4 operand IS when its word names a resource that is no condition-name (kb/Work PB6355), as a noun
@@ -2380,7 +2381,7 @@ internal sealed class StatementValidation(DataBinder data)
         {
             case RelationComparabilityBreach.IndexPair:
                 data.Edition.Error(DiagnosticCatalog.RelationIndexPair, "an index-name or index data item is compared "
-                    + "with an operand " + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.1.3", "§2023:8.8.4.2.13")
+                    + "with an operand " + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.1.3", "§2023:8.8.4.2.13", "§2002:8.8.4.1.1.10", "§2014:8.8.4.1.1.10")
                     + " does not pair it with — \"Relation tests may be made only "
                     + "between\" two index-names, an index-name and a numeric data item or numeric literal, or an index "
                     + "data item and an index-name or another index data item");
