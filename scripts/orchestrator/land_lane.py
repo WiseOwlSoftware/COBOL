@@ -1583,14 +1583,17 @@ def run_attempt(path: pathlib.Path) -> int:
 
 def refuse_train(cdir: pathlib.Path, a: dict[str, Any]) -> None:
     """A TRAIN refused exit 6 (a landing check its gate did not run) releases its members (kb/Work PB6501; train.refuse):
-    its report is shelved and each member rides the next train, or turns SPLIT when a refused train already carried it at
-    that tip. Without this the released train stayed live for ever (train.live_trains) and carried its members with it.
+    its report is shelved and each member rides the next train, or turns SPLIT when the refusal (its verdict line or its
+    log, the landing check's own output) names a path the member changes. Without this the released train stayed live for
+    ever (train.live_trains) and carried its members with it.
     A branch that is no released train is left as it is (a finisher's stop). A failure is recorded on the attempt
     (`refuse_error`), never raised: the outcome is already recorded."""
     import train  # noqa: PLC0415  (it imports enqueue: only a refused attempt needs it)
     why = (a.get("verdict") or "no verdict line") + f" (land-lane attempt {a.get('id')}, log {a.get('log')})"
     try:
-        done = train.refuse(str(a.get("branch")), why, coord.reports_dir(str(cdir)))
+        log = pathlib.Path(str(a.get("log"))) if a.get("log") else None
+        evidence = log.read_text(encoding="utf-8", errors="replace") if log is not None and log.is_file() else ""
+        done = train.refuse(str(a.get("branch")), why, coord.reports_dir(str(cdir)), evidence=evidence)
     except (OSError, ValueError, SystemExit, subprocess.SubprocessError) as e:
         update(a, {"refuse_error": f"{type(e).__name__}: {e}"[:300]})
         print(f"land lane: the refused train could not release its members ({type(e).__name__}: {e})", flush=True)
@@ -1598,7 +1601,7 @@ def refuse_train(cdir: pathlib.Path, a: dict[str, Any]) -> None:
     if done is not None:
         update(a, {"train_refused": {"shelved": str(done.shelved), "ready": done.ready, "split": done.split}})
         print(f"land lane: train {a.get('branch')} refused: shelved {done.shelved.name}; READY again: "
-              f"{', '.join(done.ready) or 'none'}; SPLIT (refused twice at one tip): {', '.join(done.split) or 'none'}",
+              f"{', '.join(done.ready) or 'none'}; SPLIT (the refusal names its path): {', '.join(done.split) or 'none'}",
               flush=True)
 
 

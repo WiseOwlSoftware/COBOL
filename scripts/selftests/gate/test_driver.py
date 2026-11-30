@@ -17,7 +17,7 @@ from standard_streams import ensure_utf8
 from scratch_repo import scratch_dir
 
 gate_mod = selftest_cases.subject(__file__)   # scripts/gate.py
-from gate_audits import CHANGE_SCOPED, SELF_TESTS_REUSE
+from gate_audits import BASE_SCOPED, CHANGE_SCOPED, SELF_TESTS_REUSE
 Gate = gate_mod.Gate
 from gate_host import Host, _no_slot
 from gate_runs import KEEP_RUNS, VERDICT_FILE, run_dirs
@@ -61,11 +61,14 @@ def case_00_shared_gate_settings_turn_malformed_while_gate(expect):
     whole = HungSelfTests()
     whole.audits(_no_slot, lambda _: None, False, None)
     expect("a CHANGE_SCOPED audit (LINE ENDINGS) reads only the change the gate hands it, `--base <base> --tree "
-        "<measured tree>`, and the whole tree when the gate has no change; no other audit is told (kb/Work PB5225)",
-        CHANGE_SCOPED == ("LINE ENDINGS",)
+        "<measured tree>`, and the whole tree when the gate has no change (kb/Work PB5225); a BASE_SCOPED one (CODE READ "
+        "LANDING) is handed the base alone (kb/Work PB6401); no other audit is told",
+        CHANGE_SCOPED == ("LINE ENDINGS",) and BASE_SCOPED == ("CODE READ LANDING",)
         and ["scripts/line_endings.py", "--check", "--base", "base-1", "--tree", "tree-1"] in hung.commands
+        and ["scripts/spec/code_read_landing.py", "--base", "base-1"] in hung.commands
         and ["scripts/line_endings.py", "--check"] in whole.commands
-        and sum("--base" in c for c in hung.commands) == 1 and not any("--base" in c for c in whole.commands),
+        and ["scripts/spec/code_read_landing.py"] in whole.commands
+        and sum("--base" in c for c in hung.commands) == 2 and not any("--base" in c for c in whole.commands),
         f"{hung.commands} {whole.commands}")
     class FirstRedStops(Host):  # the real Host.audits over REAL processes: a slow audit with a child, and a red one
         def __init__(self, mark: Path):
