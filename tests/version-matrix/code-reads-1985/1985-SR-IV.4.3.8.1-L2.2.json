@@ -83,5 +83,11 @@
   "evidence": "The compiler takes two opposite readings of whether a written QUALIFIER must itself be unique. Data side, y03qualnonuniq.cob (--std 85): 01 R1. 05 G. 10 A. / 01 R2. 05 G. 10 B.; `DISPLAY A OF G B OF G` runs, prints 12 (a nonunique qualifier G accepted because A OF G reaches one item). Procedure side, y05secdupqual.cob: P2 declared once, in the first of two sections named S1; `PERFORM P2 OF S1` is refused COBOL2121 \"PERFORM 'S1': the reference is not unique ... a duplicated SECTION-name takes no qualifier at all\" (SymbolTable.Procedures.cs#ProcedureNamed refuses any reference whose qualifier section is duplicated, lines 151-152). P2 needs no qualification, and P2 OF S1 identifies exactly one paragraph; SRL2.2 says a name 'can be qualified even though it does not need qualification' and any uniqueness-ensuring set 'can be used', which is the reader's own requirement ('any combination of qualifiers that ensures uniqueness must be accepted'). Under the reading that a qualifier is not itself an explicitly referenced name, y05 rejects legal source; under the reading that each written qualifier must be uniquely referenced (SR1 lead: 'Every user-defined name explicitly referenced ... must be uniquely referenced'), y03 under-rejects. The 1985 text does not say which, so one of the two arms is wrong under either reading. Held: y04gg.cob (A OF G OF G through two nested G) prints 1; z02sdqual.cob (K OF SF1 an SD, K OF SREC OF SF1) prints SF; z03bidxrec.cob (indexed and relative FD records, KY OF FREC OF F1, V IN F2) prints AA1; k02odofile.cob (DEPENDING ON CNT OF F2) prints 3777. cite.py: OK §1985:IV.4.3.8.1 SRL2.2 'A name can be qualified even though it does not need qualification; if there is more than one combination of qualifiers that ensures uniqueness, then any such set can be used.'; OK §1985:IV.4.3.8.1 SR3 'The name exists within a hierarchy of names such that reference to the name can be made unique by mentioning one or more of the higher level names'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "adjudication": {
+  "verdict": "PARTIAL",
+  "reason": "A nonunique qualifier is accepted on the data side (A OF G) but refused on the procedure side: PERFORM P2 OF S1, with S1 declared twice and P2 in one of them, is refused COBOL2121, though the reference is unique (SR3, SRL2.1, SRL2.2).",
+  "ref": "kb/Work/PB5683/2026-11-29-rulings-symtab-a-rereads.md"
+ },
+ "work": "PB6498"
 }
