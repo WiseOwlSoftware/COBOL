@@ -1,4 +1,4 @@
-# The CLDR locale loader — `Runtime/Collation/CLDR/`
+# The CLDR locale loader — `Runtime/Collation/Cldr/`
 
 WiseOwl COBOL's collation is CLDR from top to bottom: the **root order** is the derived table generated from CLDR's
 `allkeys_CLDR.txt` (`Collation/README.md`), and — since kb/Work PB105 — every **locale order** is derived from the
