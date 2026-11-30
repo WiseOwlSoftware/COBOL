@@ -57,9 +57,9 @@ internal static class CommentEntryResolver
     /// line (<see cref="EditionInfo.HasCompilerDirectives"/>).</param>
     /// <param name="gates">The compilation's reference-format diagnostics, which a candidate that is program text reports
     /// through as every ordinary line does.</param>
-    public static Resolution Resolve(MappedText text, CobolWordsMap words, EditionInfo edition, ReferenceFormatDiagnostics? gates)
+    public static Resolution Resolve(MappedText text, CobolWordsMap words, EditionInfo edition, ReferenceFormatDiagnostics gates)
     {
-        if (!text.Text.Contains(CommentEntryCarrier.Prefix, StringComparison.Ordinal)) return new Resolution(text, null);
+        if (!TextCarrier.CommentEntry.OccursIn(text.Text)) return new Resolution(text, null);
         string[] lines = text.Text.Split('\n');
         var origins = (LineOrigin[])text.Lines.Clone();
         var cursor = new DivisionCursor(startsInIdentificationDivision: true, edition.HasCompilerDirectives, words);   // a source text begins in an IDENTIFICATION DIVISION
@@ -95,7 +95,7 @@ internal static class CommentEntryResolver
         for (int i = 0; i < lines.Length; i++)
         {
             string line = lines[i];
-            if (CommentEntryCarrier.Is(line))
+            if (TextCarrier.CommentEntry.IsLine(line))
             {
                 var carried = CommentEntryCarrier.Decode(line);
                 // A header opens a candidate; so does a line of an entry whose header is gone (no stage drops one today).
@@ -119,5 +119,5 @@ internal static class CommentEntryResolver
     /// <summary>A line the division is not read from and that does not end a candidate: blank, or a fixed-form debugging
     /// line (source or commentary as the unit's WITH DEBUGGING MODE says, known only after the parse).</summary>
     private static bool Inert(string line)
-        => LogicalLineConverter.HoldsNoProgramText(line) || line.StartsWith(DebugLineCarrier.Text, StringComparison.Ordinal);
+        => LogicalLineConverter.HoldsNoProgramText(line) || TextCarrier.DebugLine.IsLine(line);
 }
