@@ -1,4 +1,4 @@
-## PB6233: the INITIALIZE and VALIDATE expansion steps are generated-visitor container roots
+## Entry 4172 — 2026-11-30 04:02 PST — PB6233: the INITIALIZE and VALIDATE expansion steps are generated-visitor container roots
 
 **Mechanism.** `InitializeAction` (seven leaves) and `ValidateStep` (two) were closed records the source generator did not
 know, so four hand switches dispatched the INITIALIZE steps (`InitializeEmitter.EmitAction`, `UsageCollectionPass.InitAct`
@@ -39,3 +39,4 @@ because `drift_rules.py --check` found `InitializeLaneDriftTests` a tree-wide sw
 compiler source) without `[Trait("Sweep", "tree")]`. The successor cherry-picked both commits onto main dbfc558a41 (clean),
 added the class trait, and re-ran: `drift_rules.py --check` "the Host and Sweep traits hold"; `rendered_views.py --check`
 OK; build 0/0; unit filter 116/116; conformance INITIALIZE/VALIDATE 28/28; RepoDrift architecture 19/19; semgrep verify PASS.
+
