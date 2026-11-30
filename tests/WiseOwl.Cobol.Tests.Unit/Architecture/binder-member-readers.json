@@ -408,11 +408,6 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::LeapSecond": [
       "WiseOwl.Cobol.Compiler.Binding.BindSession"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::LeavesOf": [
-      "WiseOwl.Cobol.Compiler.Binding.DependingAdmission",
-      "WiseOwl.Cobol.Compiler.Binding.Passes.ClassifyRedefinesClassesPass",
-      "WiseOwl.Cobol.Compiler.Binding.Passes.GateFileRecordByteSurfacePass"
-    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::Linkage": [
       "WiseOwl.Cobol.Compiler.Binding.BinderDriver",
       "WiseOwl.Cobol.Compiler.Binding.ElementBinders",

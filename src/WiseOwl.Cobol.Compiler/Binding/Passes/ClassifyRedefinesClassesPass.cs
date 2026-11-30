@@ -271,7 +271,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // A Tier-B (string-canonical) numeric-DISPLAY view reads/writes its window through the character pipeline
             // (CobolNum.ParseDisplay / FormatDisplay) — the same image path used for whole-group numeric leaves.
             if (cls.Tier == RedefinesTier.StringCanonical)
-                foreach (var leaf in cls.Members.SelectMany(DataBinder.LeavesOf))
+                foreach (var leaf in cls.Members.SelectMany(DataItem.LeavesOf))
                 {
                     if (leaf.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display })
                         binder.State.ImageForcedItems.Add(leaf);   // the collected image fact (a Ptr-FORCED StringCanonical class deliberately never records — its display leaves stay TierBWindow)
@@ -359,7 +359,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
     private static RedefinesTier ComputeTier(RedefinesClass cls, out string? reject)
     {
         reject = null;
-        var leaves = cls.Members.SelectMany(DataBinder.LeavesOf).ToList();
+        var leaves = cls.Members.SelectMany(DataItem.LeavesOf).ToList();
 
         // ⛔ THE TIER-C ARM IS GONE (the Step D arm-1 dissolution — DESIGN-data-model §2.3; kb/Work PB164's
         // LAST codegen half): every NUMERIC leaf kind carries a pinned byte form (NumericByteForm — waves
