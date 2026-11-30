@@ -2381,15 +2381,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // former COBOL1534 stage is lifted): GR2 — a data description containing an external type shall be
         // at level-number 1; GR3 — such a record is itself EXTERNAL (marked here; CallBindExternalAndGlobal
         // re-bases it onto the run-unit ExternalStore cell exactly like an explicitly-EXTERNAL record).
-        if (template.IsExternalTypedef)
-        {
-            if (item.Level != 1)
-                Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{subject}' references EXTERNAL type "
-                    + $"'{typeName}': a data description containing an external type declaration shall be at "
-                    + "level-number 1 (ISO §2023:13.18.22.4 GR2)");
-            else
-                item.ExternalFromType = true;   // §2023:13.18.22.4 GR3
-        }
+        if (template.IsExternalTypedef) AcquireExternalFromType(item, subject, $"references EXTERNAL type '{typeName}'");
         // §2023:13.18.22.3 SR5: "When a record description is an external item, any associated type declaration that is
         // strongly typed shall also be external." ⛔ The predicate is "the record IS an external item" — its own EXTERNAL
         // clause, OR the record of an EXTERNAL file (§2023:13.18.22.4 GR4b), which carries no clause and is exactly the
@@ -2413,39 +2405,19 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 + $"with the EXTERNAL clause requires a TYPE clause naming a STRONGLY typed definition — "
                 + $"'{typeName}' is a weak (non-STRONG) typedef (ISO §2023:13.16.3 SR13 ¶2; Annex E.2 item 10; ≥2023)");
 
-        // §2023:13.18.57.3 SR7 (review fix #1): a level-77 subject requires an ELEMENTARY type — a level-77 item is an
-        // independent elementary item (§2023:13.18.38). Version- AND strength-invariant (this applies to WEAK types too;
-        // the old SR6 branch caught only the STRONG case).
-        if (item.Level == 77 && template.HasSubordinates)
-            Edition.Error(DiagnosticCatalog.TypeLevel77NotElementary, $"'{subject}': a level-77 item referencing TYPE '{typeName}' requires an "
-                + "elementary type — a level-77 item is an independent elementary item (ISO §2023:13.18.57.3 SR7)");
-
-        // §2023:13.18.57.3 SR5: "No group item to which the subject of the entry is subordinate shall contain a
-        // GROUP-USAGE, SIGN, or USAGE clause" — any of the three would override the type declaration's fixed
-        // representation. The set is the ONE predicate SAME AS's SR9 twin reads (kb/Work PB889).
-        if (SuperordinateWithRepresentationClause(item) is { } tp)
-            Edition.Error(DiagnosticCatalog.TypeSuperordinateUsageClause, $"'{subject}': a group item to which a TYPE entry is subordinate shall "
-                + $"not contain a GROUP-USAGE, SIGN, or USAGE clause — '{tp.CobolName ?? "FILLER"}' does "
-                + "(ISO §2023:13.18.57.3 SR5)");
-
-        // §2023:13.18.57.3 SR6: a STRONG type may be referenced only at level 1 or by an item subordinate to a type
-        // declaration that includes the STRONG phrase (a strongly-typed group copies one) — strong typing always covers a WHOLE record, never a lone field in an ordinary group.
-        if (strong && !StrongPlacementAdmitted(item))
-            Edition.Error(DiagnosticCatalog.StrongTypeLevelRule, $"'{subject}' references STRONG type '{typeName}': a strongly-typed "
-                + "item shall be specified only with level-number 1 or be subordinate to a type declaration that includes the "
-                + "STRONG phrase (ISO §2023:13.18.57.3 SR6)");
-
-        // §2023:13.18.57.3 SR8: "When the TYPE clause is specified in the file section, the description of type-name-1,
-        // including its subordinate data items, shall not contain a data item described with a USAGE OBJECT
-        // REFERENCE clause." The TYPE arm of the one prohibition (kb/Work PB545): the copy this clause makes lands
+        // The restrictions TYPE shares with SAME AS, each through the one screen both clauses read (kb/Work PB6469). A TYPE
+        // subject that breaks one is still composed (its compile has already failed); SAME AS abandons its copy.
+        // §2023:13.18.57.3 SR7 (review fix #1) is version- AND strength-invariant: it applies to WEAK types too.
+        RefusesLevel77(item, subject, template, typeName, CompositionClause.Type);
+        ScreenSuperordinateRepresentation(item, subject, CompositionClause.Type);
+        // §2023:13.18.57.3 SR6: strong typing always covers a WHOLE record, never a lone field in an ordinary group.
+        if (strong) ScreenStrongPlacement(item, subject, $"references STRONG type '{typeName}'");
+        // §2023:13.18.57.3 SR8, the TYPE arm of the one prohibition (kb/Work PB545): the copy this clause makes lands
         // in the file section but is pruned from ConformanceForest, and the declaration it copies is a legal
         // working-storage entry, so §2023:13.18.60.3 SR15's direct-USAGE screen (COBOL1725) never meets it — the
-        // route is screened HERE, where it is expanded, exactly as ExpandSameAs screens its SR6 twin. The template
-        // is complete (ExpandTemplate above), so an object reference one TYPE level deeper is seen too.
-        if (item.IsInFileSectionRecord && HasObjectReferenceLeaf(template))
-            Edition.Error(DiagnosticCatalog.TypeObjectReferenceFileSection, $"'{subject}': a TYPE clause in the file "
-                + $"section shall not reference '{typeName}', whose description contains a USAGE OBJECT REFERENCE "
-                + "data item (ISO §2023:13.18.57.3 SR8)");
+        // route is screened HERE, where it is expanded. The template is complete (ExpandTemplate above), so an object
+        // reference one TYPE level deeper is seen too.
+        RefusesObjectReferenceInFileSection(item, subject, template, typeName, CompositionClause.Type);
 
         // Clone the template's structure in (children / the entry description / the type's root-level 88s)
         // AFTER the flags above. The entry-description copy (§2023:13.18.58.4 GR3 — "all other data description
@@ -2455,9 +2427,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (template.HasSubordinates)
             foreach (var child in template.Children)
                 item.AddMember(CloneItem(child, item));
-        bool wroteBased = item.IsBased;
-        CopyClauseDescription(template, item, DescriptionCopyScope.TypeSubject);
-        if (!wroteBased && item.IsBased) ScreenComposedBased(item, $"TYPE '{typeName}'");
+        CopyComposedDescription(template, item, DescriptionCopyScope.TypeSubject, $"TYPE '{typeName}'");
         if (screenExternalRecord) ScreenExternalRecordTypes(item);
         // §2023:13.18.57.4 GR3 — "If a VALUE clause is specified in the data description of the subject of the entry,
         // the content of the literal associated with that VALUE clause is used for the initial value associated
@@ -2492,6 +2462,88 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         for (var p = subject.Parent; p is not null; p = p.Parent)
             if (StrongTypeModel.DeclaredStrong(p)) return true;
         return false;
+    }
+
+    /// <summary>A clause that composes its subject from another description, "as though the data description identified by
+    /// type-name-1 [data-name-1] had been coded in place" (§2023:13.18.57.4 GR1 TYPE; §2023:13.18.49.4 GR1 SAME AS), with the
+    /// code and rule each restriction the two clauses share is reported under (kb/Work PB6469). Each clause states the
+    /// same restriction under its own number; one screen per restriction reads this row, so neither arm can omit one
+    /// (PB889 and PB1300 each had to be fixed twice).</summary>
+    private sealed record CompositionClause(string Keyword, string SourceNoun,
+        DiagnosticDescriptor SuperordinateCode, string SuperordinateRule,
+        DiagnosticDescriptor Level77Code, string Level77Rule,
+        DiagnosticDescriptor ObjectReferenceCode, string ObjectReferenceRule)
+    {
+        internal static readonly CompositionClause Type = new("TYPE", "type",
+            DiagnosticCatalog.TypeSuperordinateUsageClause, "§2023:13.18.57.3 SR5",
+            DiagnosticCatalog.TypeLevel77NotElementary, "§2023:13.18.57.3 SR7",
+            DiagnosticCatalog.TypeObjectReferenceFileSection, "§2023:13.18.57.3 SR8");
+
+        internal static readonly CompositionClause SameAs = new("SAME AS", "data-name-1",
+            DiagnosticCatalog.SameAsEntryRule, "§2023:13.18.49.3 SR9",
+            DiagnosticCatalog.SameAsEntryRule, "§2023:13.18.49.3 SR8",
+            DiagnosticCatalog.SameAsReferencedEntry, "§2023:13.18.49.3 SR6");
+    }
+
+    /// <summary>§2023:13.18.57.3 SR5 / §2023:13.18.49.3 SR9: "No group item to which the subject of the entry is subordinate
+    /// shall contain a GROUP-USAGE, SIGN, or USAGE clause" — any of the three would override the composed description's
+    /// representation. The set is the ONE predicate <see cref="SuperordinateWithRepresentationClause"/> (kb/Work PB889).</summary>
+    private void ScreenSuperordinateRepresentation(DataItem item, string subject, CompositionClause clause)
+    {
+        if (SuperordinateWithRepresentationClause(item) is { } group)
+            Edition.Error(clause.SuperordinateCode, $"'{subject}': a group item to which a {clause.Keyword} entry is subordinate "
+                + $"shall not contain a GROUP-USAGE, SIGN, or USAGE clause — '{group.CobolName ?? "FILLER"}' does (ISO {clause.SuperordinateRule})");
+    }
+
+    /// <summary>§2023:13.18.57.3 SR7 / §2023:13.18.49.3 SR8: a level-77 subject requires an ELEMENTARY source — a level-77 item is
+    /// an independent elementary item (§2023:13.18.38). True when it refused the entry.</summary>
+    private bool RefusesLevel77(DataItem item, string subject, DataItem source, string sourceName, CompositionClause clause)
+    {
+        if (item.Level != 77 || !source.HasSubordinates) return false;
+        Edition.Error(clause.Level77Code, $"'{subject}': a level-77 item referencing {clause.Keyword} '{sourceName}' requires an "
+            + $"elementary {clause.SourceNoun} — a level-77 item is an independent elementary item (ISO {clause.Level77Rule})");
+        return true;
+    }
+
+    /// <summary>§2023:13.18.57.3 SR8 / §2023:13.18.49.3 SR6: in the file section, the source's description (its subordinates
+    /// included) shall not contain a USAGE OBJECT REFERENCE data item (kb/Work PB545). True when it refused the entry.</summary>
+    private bool RefusesObjectReferenceInFileSection(DataItem item, string subject, DataItem source, string sourceName, CompositionClause clause)
+    {
+        if (!item.IsInFileSectionRecord || !HasObjectReferenceLeaf(source)) return false;
+        Edition.Error(clause.ObjectReferenceCode, $"'{subject}': a {clause.Keyword} clause in the file section shall not reference "
+            + $"'{sourceName}', whose description contains a USAGE OBJECT REFERENCE data item (ISO {clause.ObjectReferenceRule})");
+        return true;
+    }
+
+    /// <summary>§2023:13.18.22.4 GR2/GR3 for a subject whose composed description names an EXTERNAL type declaration (a TYPE
+    /// clause naming one, or a SAME AS copy of an item that took one): the subject shall be at level-number 1, and is then
+    /// itself external. <paramref name="how"/> says how the subject reached the external type.</summary>
+    private void AcquireExternalFromType(DataItem item, string subject, string how)
+    {
+        if (item.Level != 1)
+            Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{subject}' {how}: a data description containing an external "
+                + "type declaration shall be at level-number 1 (ISO §2023:13.18.22.4 GR2)");
+        else
+            item.ExternalFromType = true;   // §2023:13.18.22.4 GR3
+    }
+
+    /// <summary>§2023:13.18.57.3 SR6 for a subject composed with a STRONG type identity: "the subject of the entry shall be
+    /// specified only with level number 1 or be subordinate to a type declaration that includes the STRONG phrase",
+    /// through the ONE placement predicate <see cref="StrongPlacementAdmitted"/>.</summary>
+    private void ScreenStrongPlacement(DataItem item, string subject, string how)
+    {
+        if (!StrongPlacementAdmitted(item))
+            Edition.Error(DiagnosticCatalog.StrongTypeLevelRule, $"'{subject}' {how}: a strongly-typed item shall be specified only "
+                + "with level-number 1 or be subordinate to a type declaration that includes the STRONG phrase (ISO §2023:13.18.57.3 SR6)");
+    }
+
+    /// <summary>The composition's copy of the source's entry description (<see cref="CopyClauseDescription"/>) and the screen
+    /// a BASED clause the copy brought in owes (<see cref="ScreenComposedBased"/>); <paramref name="via"/> names the clause.</summary>
+    private void CopyComposedDescription(DataItem source, DataItem item, DescriptionCopyScope scope, string via)
+    {
+        bool wroteBased = item.IsBased;
+        CopyClauseDescription(source, item, scope);
+        if (!wroteBased && item.IsBased) ScreenComposedBased(item, via);
     }
 
     /// <summary>ISO §2023:13.18.22.3 SR5 over a composed subject in a record that is an external item: "When a record
@@ -2838,10 +2890,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // predicate both read (kb/Work PB889: both walks used to test SIGN and USAGE only, so
         // `01 OUTER GROUP-USAGE NATIONAL. 02 INNER SAME AS S.` compiled clean). Reported once; expansion
         // continues under the already-failed compile.
-        if (SuperordinateWithRepresentationClause(item) is { } sp)
-            Edition.Error(DiagnosticCatalog.SameAsEntryRule, $"'{subject}': a group item to which a SAME AS "
-                + "entry is subordinate shall not contain a GROUP-USAGE, SIGN, or USAGE clause — "
-                + $"'{sp.CobolName ?? "FILLER"}' does (ISO §2023:13.18.49.3 SR9)");
+        ScreenSuperordinateRepresentation(item, subject, CompositionClause.SameAs);
 
         // Resolve data-name-1: an ordinary data-name reference (qualification narrows by ancestor names);
         // never subscripted — SR1 makes a table-subordinate target illegal anyway. TYPEDEF template members
@@ -2951,23 +3000,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 + $"target '{targetName}' shall not contain a CONSTANT RECORD clause (ISO §2023:13.18.49.3 SR10)");
             return false;
         }
-        // §2023:13.18.49.3 SR8: a level-77 subject requires an elementary data-name-1 (a level-77 item is an
-        // independent ELEMENTARY item — the TYPE-clause SR7 twin, 1536).
-        if (item.Level == 77 && target.HasSubordinates)
-        {
-            Edition.Error(DiagnosticCatalog.SameAsEntryRule, $"'{subject}': a level-77 SAME AS subject requires "
-                + "an elementary data-name-1 (ISO §2023:13.18.49.3 SR8)");
+        // §2023:13.18.49.3 SR8 (the TYPE clause's SR7 twin) and SR6 (its SR8 twin), through the screens both read.
+        if (RefusesLevel77(item, subject, target, targetName, CompositionClause.SameAs)
+            || RefusesObjectReferenceInFileSection(item, subject, target, targetName, CompositionClause.SameAs))
             return false;
-        }
-        // §2023:13.18.49.3 SR6: in the FILE SECTION, data-name-1's description (subordinates included) shall not
-        // contain a USAGE OBJECT REFERENCE item.
-        if (item.IsInFileSectionRecord && HasObjectReferenceLeaf(target))
-        {
-            Edition.Error(DiagnosticCatalog.SameAsReferencedEntry, $"'{subject}': a SAME AS clause in the file "
-                + $"section shall not reference '{targetName}', whose description contains a USAGE OBJECT "
-                + "REFERENCE data item (ISO §2023:13.18.49.3 SR6)");
-            return false;
-        }
 
         // ── GR1/GR2: the copy. ──────────────────────────────────────────────────────────────────────────────
         // The entry description (PICTURE/USAGE/SIGN/VALUE/JUSTIFIED/BLANK WHEN ZERO/SYNCHRONIZED + the carried
@@ -2977,9 +3013,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // phrase (CompleteDescriptionAhead, kb/Work PB2465) may copy a source the pipeline has not reached.
         SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(this, target);
         foreach (var pending in DataItem.SelfAndDescendantsOf(target).Where(t => t.TypeRefName is not null).ToList()) ExpandType(pending);
-        bool wroteBased = item.IsBased;   // §2023:13.16.3 SR12 admits no BASED beside SAME AS; an error-recovery guard
-        CopyClauseDescription(target, item, DescriptionCopyScope.Entry);
-        if (!wroteBased && item.IsBased) ScreenComposedBased(item, $"SAME AS '{targetName}'");
+        // §2023:13.16.3 SR12 admits no BASED beside SAME AS; the copy's BASED screen is an error-recovery guard here.
+        CopyComposedDescription(target, item, DescriptionCopyScope.Entry, $"SAME AS '{targetName}'");
         // GR3/GR5: a USAGE / SIGN clause of a group containing data-name-1 takes effect as though specified
         // for the SUBJECT (nearest enclosing clause, the §2023:13.18.60.4 GR1 discipline; only an ELEMENTARY target
         // can have ancestors — SR7). The subject's chain cannot see data-name-1's ancestors, so the transform
@@ -3044,20 +3079,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // §2023:13.18.22.4 GR3 carried through SAME AS: when data-name-1's external-ness came FROM ITS TYPE (not from
         // an explicit EXTERNAL clause — that one GR1 excludes), the copied description still names the external
         // type, so the subject is external under the same GR2 level-1 constraint.
-        if (target.ExternalFromType)
-        {
-            if (item.Level != 1)
-                Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{subject}': a data description containing "
-                    + "an external type declaration shall be at level-number 1 (ISO §2023:13.18.22.4 GR2)");
-            else
-                item.ExternalFromType = true;
-        }
-        // A copied STRONG type identity re-checks placement (§2023:13.18.57.3 SR6 — level 1 or subordinate to a type
-        // declaration that includes the STRONG phrase; the ExpandType twin, through the ONE placement predicate).
-        if (item.StrongType && !StrongPlacementAdmitted(item))
-            Edition.Error(DiagnosticCatalog.StrongTypeLevelRule, $"'{subject}' copies strongly-typed '{targetName}' (type "
-                + $"'{item.TypeName}'): a strongly-typed item shall be specified only at level 1 or "
-                + "subordinate to a type declaration that includes the STRONG phrase (ISO §2023:13.18.57.3 SR6)");
+        if (target.ExternalFromType) AcquireExternalFromType(item, subject, $"copies '{targetName}', described with EXTERNAL type '{target.TypeName}'");
+        // A copied STRONG type identity re-checks placement (§2023:13.18.57.3 SR6; the ExpandType twin, through the ONE screen).
+        if (item.StrongType) ScreenStrongPlacement(item, subject, $"copies strongly-typed '{targetName}' (type '{item.TypeName}')");
         return true;
     }
 
@@ -6077,14 +6101,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 foreach (var x in Walk(c)) yield return x;
         }
         return State.Forest.Roots.SelectMany(Walk).Concat(AllTypeDecls().SelectMany(Walk));
-    }
-
-    /// <summary>The elementary leaves of an item (itself if elementary), in source order.</summary>
-    internal static IEnumerable<DataItem> LeavesOf(DataItem d)
-    {
-        if (d.IsElementary) { yield return d; yield break; }
-        foreach (var c in d.Children)
-            foreach (var l in LeavesOf(c)) yield return l;
     }
 
     /// <summary>Whether a candidate condition-name is a TYPE DECLARATION's own member — one that §2023:8.4.2.2.1 SR4

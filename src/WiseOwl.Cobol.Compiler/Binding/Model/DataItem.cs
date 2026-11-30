@@ -1092,6 +1092,22 @@ public sealed class DataItem
         _ => DescendantsOf(group),
     };
 
+    /// <summary>The elementary leaves of <paramref name="item"/> (itself when elementary), in source order: an elementary
+    /// item ends the walk down its branch. A static of the item, not of a binder (kb/Work PB6449), so a pass reads it
+    /// without a DataBinder.</summary>
+    public static IEnumerable<DataItem> LeavesOf(DataItem item)
+    {
+        // An explicit stack, never a recursive iterator, as in DescendantsOf (kb/Work PB4302).
+        var pending = new Stack<DataItem>();
+        pending.Push(item);
+        while (pending.Count > 0)
+        {
+            var next = pending.Pop();
+            if (next.IsElementary) yield return next;
+            else PushChildren(pending, next);
+        }
+    }
+
     /// <summary><paramref name="item"/> itself, then every item under it (<see cref="DescendantsOf"/>) — the pre-order of its tree.</summary>
     public static IEnumerable<DataItem> SelfAndDescendantsOf(DataItem item)
     {
