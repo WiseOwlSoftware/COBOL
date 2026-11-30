@@ -72,7 +72,8 @@ public sealed class AnalyzedProfileMembersDriftTests
         foreach (var name in stored)
             Assert.True(listed.ContainsKey(name) || NotEssential.Contains(name), $"PicInfo stores '{name}', which is in neither list");
         // A computed property is a function of the stored facts, so comparing it would be a second, hand-kept compare.
-        foreach (var (name, m) in listed.Where(e => !stored.Contains(e.Key)))
+        // DigitPositions is the resolved read of the stored WrittenDigitPositions and is the one compared (PB6415).
+        foreach (var (name, m) in listed.Where(e => !stored.Contains(e.Key) && e.Key != nameof(PicInfo.DigitPositions)))
             Assert.True(StrongTypeModel.ProfileMemberOf(Samples[0], m).Compare is Compare.Not,
                 $"'{name}' is computed, so the relation does not compare it");
     }
@@ -84,5 +85,20 @@ public sealed class AnalyzedProfileMembersDriftTests
         foreach (var p in Samples)
             foreach (var m in StrongTypeModel.AnalyzedProfile)
                 Assert.Equal(props[m.ToString()].GetValue(p), StrongTypeModel.ProfileMemberOf(p, m).Value);
+    }
+
+    [Fact]
+    public void ProfilesThatKeyAlike_CompareAlike_WhateverTheDigitPositionBacking()
+    {
+        var defaulted = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false);
+        var written = defaulted with { DigitPositions = 4 };
+        Assert.Null(defaulted.WrittenDigitPositions);
+        Assert.Equal(4, written.WrittenDigitPositions);
+        foreach (var m in StrongTypeModel.AnalyzedProfile)
+        {
+            var (compare, slot, value) = StrongTypeModel.ProfileMemberOf(defaulted, m);
+            if (compare is Compare.Value || slot is StrongTypeModel.ProfileKeySlot.Value)
+                Assert.True(Equals(value, StrongTypeModel.ProfileMemberOf(written, m).Value), m.ToString());
+        }
     }
 }
