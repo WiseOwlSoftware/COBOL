@@ -146,7 +146,7 @@ sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
-                     EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
+                     EXIT_REFUSED, EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
 from gate_slot import ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
 from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller, kb/Work PB3536)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line, kb/Work PB3714)
@@ -1576,7 +1576,30 @@ def run_attempt(path: pathlib.Path) -> int:
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
             update(current, {"brief_error": f"{type(e).__name__}: {e}"[:300]})
             print(f"land lane: the conflict brief could not be written ({type(e).__name__}: {e})", flush=True)
+    if rc == EXIT_REFUSED:
+        refuse_train(path.resolve().parents[2], current)
     return rc
+
+
+def refuse_train(cdir: pathlib.Path, a: dict[str, Any]) -> None:
+    """A TRAIN refused exit 6 (a landing check its gate did not run) releases its members (kb/Work PB6501; train.refuse):
+    its report is shelved and each member rides the next train, or turns SPLIT when a refused train already carried it at
+    that tip. Without this the released train stayed live for ever (train.live_trains) and carried its members with it.
+    A branch that is no released train is left as it is (a finisher's stop). A failure is recorded on the attempt
+    (`refuse_error`), never raised: the outcome is already recorded."""
+    import train  # noqa: PLC0415  (it imports enqueue: only a refused attempt needs it)
+    why = (a.get("verdict") or "no verdict line") + f" (land-lane attempt {a.get('id')}, log {a.get('log')})"
+    try:
+        done = train.refuse(str(a.get("branch")), why, coord.reports_dir(str(cdir)))
+    except (OSError, ValueError, SystemExit, subprocess.SubprocessError) as e:
+        update(a, {"refuse_error": f"{type(e).__name__}: {e}"[:300]})
+        print(f"land lane: the refused train could not release its members ({type(e).__name__}: {e})", flush=True)
+        return
+    if done is not None:
+        update(a, {"train_refused": {"shelved": str(done.shelved), "ready": done.ready, "split": done.split}})
+        print(f"land lane: train {a.get('branch')} refused: shelved {done.shelved.name}; READY again: "
+              f"{', '.join(done.ready) or 'none'}; SPLIT (refused twice at one tip): {', '.join(done.split) or 'none'}",
+              flush=True)
 
 
 # ── what the enqueue unit and next_unit.py read ────────────────────────────────────────────────────────────────────
