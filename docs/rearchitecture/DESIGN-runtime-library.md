@@ -964,8 +964,11 @@ after any later crash.)
    version 5 since kb/Work PB1099) is `StoreFormat.Foreign` and its OPEN answers '39' exactly as a format-3 file does today
    (CLAUDE.md rule 4; the paged format's meta pages carry the magic at offset 32 with version 6, so neither reader can
    take the other's file for its own, and `MetaPage.Describes` answers the existing `Foreign` arm).
-2. **The page size is 4 096 bytes**, the host's I/O block (Berkeley DB's default rule; `HostFile.InputOutputAreaBytes` is
-   already 4 096) and the size the measurements were taken at. It is a format constant, not a per-file choice: one size makes
+2. **The page size is 4 096 bytes**, the host's I/O block (Berkeley DB's default rule) and the size the measurements were taken
+   at. It is a WIRE value, written as the literal `PageHeader.PageSize = 4096`: the §2023:12.4.5.14.3 GR1 input-output area
+   (`HostFile.InputOutputAreaBytes`, DOC-A.1-164) is also 4 096 today, but it is an implementor tunable and the page size
+   once aliased it, so retuning the area would have moved every page of every store file (kb/Work PB6543;
+   `StorePageSizeDriftTests` pins both). It is a format constant, not a per-file choice: one size makes
    every page computation static, and a record larger than a page's payload goes to overflow pages (2.2.1.4), so no record
    size needs a bigger page. Page numbers are 32-bit, so the format addresses 2^32 × 4 KiB = 16 TiB (2.2.1.9).
 3. **Records live in B+ trees.** INDEXED: one PRIME tree (prime key → the record's frame) and one ALTERNATE tree per alternate
