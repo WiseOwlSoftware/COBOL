@@ -36,7 +36,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
     /// expands. A declaration whose description is still open is not complete and copies nothing yet.</summary>
     public void CompleteAhead(DataBinder binder, DataItem subtree)
     {
-        foreach (var declaration in binder.AllTypeDecls().Where(t => !binder.IsDescriptionOpen(t)).ToList())
+        foreach (var declaration in binder.AllTypeDecls().Where(t => !binder.Demand.IsDescriptionOpen(t)).ToList())
             SynthesizeImpliedPicturesUnder(binder, declaration);
         SynthesizeImpliedPicturesUnder(binder, subtree);
     }
@@ -48,7 +48,7 @@ internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
         foreach (var item in binder.ConformanceForest()) SynthesizeImpliedPicture(binder, item);
     }
 
-    /// <summary>The same synthesis over one subtree's WRITTEN entries — what <see cref="DataBinder.CompleteDescriptionAhead"/>
+    /// <summary>The same synthesis over one subtree's WRITTEN entries — what <see cref="DescriptionDemand.CompleteDescriptionAhead"/>
     /// runs for an operand a constant's length phrase measures before the pipeline reaches it (kb/Work PB2465). The
     /// pass is idempotent (an entry with a PICTURE fails <see cref="DataBinder.IsPictureLessLeaf"/>), so the pipeline's own run
     /// later passes over these entries.</summary>

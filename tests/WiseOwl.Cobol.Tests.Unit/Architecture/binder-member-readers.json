@@ -53,6 +53,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckStorageLimitsPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ExpandTypesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.InheritSignClausesPass",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.SynthesizeImpliedPicturesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.UsageInheritancePass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::AlreadyInACell": [
@@ -73,14 +74,17 @@
       "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
       "WiseOwl.Cobol.Compiler.Binding.OoDataBinder"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::BindLaterEntriesOfOpenRecord": [
-      "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand"
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::BindEntriesAheadOfWalk": [
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionDemand"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::BindLaterRecords": [
-      "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand"
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::BindRecordOutOfOrder": [
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionDemand"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::BindResolve": [
       "WiseOwl.Cobol.Compiler.Oo.OoDriver"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::BindSubordinatesOfOpenGroup": [
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionDemand"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::BlankWhenZeroViolation": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckClauseSubjectsPass",
@@ -151,16 +155,6 @@
       "WiseOwl.Cobol.Compiler.Binding.BindSession",
       "WiseOwl.Cobol.Compiler.Binding.ConstantOperandEvaluator"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::CompleteDescriptionAhead": [
-      "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand",
-      "WiseOwl.Cobol.Compiler.Binding.ProcedureHeaderBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::CompletePreboundGroup": [
-      "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ComposePendingSubjectsAhead": [
-      "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand"
-    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::CompositionForest": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckClauseSubjectsPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckConstantRecordSubtreesPass",
@@ -225,6 +219,11 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::DeclaredUsageOf": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.SynthesizeImpliedPicturesPass"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::Demand": [
+      "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.SynthesizeImpliedPicturesPass",
+      "WiseOwl.Cobol.Compiler.Binding.ProcedureHeaderBinder"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::DescribeReportItem": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
@@ -274,8 +273,12 @@
       "WiseOwl.Cobol.Compiler.Binding.Validation.SearchAllFormat2Rules",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::EndsRecord": [
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionDemand"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::EntryLevel": [
-      "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder"
+      "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionDemand"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ExpandSameAs": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.ExpandTypesPass"
@@ -313,6 +316,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckPictureRequiredPass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::InTypeDeclaration": [
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionDemand",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Passes.DynamicResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
@@ -324,7 +328,13 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::InheritSynchronized": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.ExpandTypesPass"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::InheritedSignAt": [
+      "WiseOwl.Cobol.Compiler.Binding.Passes.InheritSignClausesPass"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::InheritedUsage": [
+      "WiseOwl.Cobol.Compiler.Binding.Passes.UsageInheritancePass"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::InheritedUsageAt": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.UsageInheritancePass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::IntegerOperands": [
@@ -332,9 +342,6 @@
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsBeingDescribed": [
-      "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsConstantRecordItem": [
       "WiseOwl.Cobol.Compiler.Binding.OoDataBinder",
@@ -346,12 +353,6 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsDescribedInContainer": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsDescribedLater": [
-      "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsDescriptionOpen": [
-      "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::IsPictureLessLeaf": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckPictureRequiredPass",
@@ -453,6 +454,9 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::OoRole": [
       "WiseOwl.Cobol.Compiler.Binding.BindSession"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::OpensRecord": [
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionDemand"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::OperandSubscriptRule": [
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
@@ -710,6 +714,7 @@
       "WiseOwl.Cobol.Compiler.Binding.ConstantLengthOperand",
       "WiseOwl.Cobol.Compiler.Binding.ConstantOperandEvaluator",
       "WiseOwl.Cobol.Compiler.Binding.CounterResolver",
+      "WiseOwl.Cobol.Compiler.Binding.DescriptionDemand",
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.InheritStep",
       "WiseOwl.Cobol.Compiler.Binding.LiteralEnvironment",

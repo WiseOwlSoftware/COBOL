@@ -200,7 +200,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // §2023:13.10.4 GR5/GR6 measure the item AS DESCRIBED — its implied PICTURE, TYPE / SAME AS composition, group USAGE
         // and group SIGN applied — and the pipeline that applies them has not run yet (kb/Work PB2465): the operand's
         // description is completed now, by the same passes, before anything below reads it.
-        owner.CompleteDescriptionAhead(item);
+        owner.Demand.CompleteDescriptionAhead(item);
         if (item.IsAnyLength)
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the {phrase} operand shall not be "
@@ -262,13 +262,13 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// the operand may be described later:
     /// <list type="bullet">
     /// <item>already bound and COMPLETE → it. An item whose description is still open (a group whose subordinates are
-    /// being described, <see cref="DataBinder.IsDescriptionOpen"/>) is measured only through its own description, which is what
+    /// being described, <see cref="DescriptionDemand.IsDescriptionOpen"/>) is measured only through its own description, which is what
     /// referenced this constant: the SR4 cycle.</item>
     /// <item>described later, entry reached in order → <paramref name="waits"/>: nothing needs the value yet.</item>
     /// <item>described later, value demanded now → its record is bound now, out of source order
-    /// (<see cref="DataBinder.BindLaterRecords"/>; the records keep their source order in the forest), then measured; or, when
+    /// (<see cref="DescriptionDemand.BindLaterRecords"/>; the records keep their source order in the forest), then measured; or, when
     /// its record is the one being described, its own entry and subordinates are
-    /// (<see cref="DataBinder.BindLaterEntriesOfOpenRecord"/>, kb/Work PB1941; the walk attaches them at their position).</item>
+    /// (<see cref="DescriptionDemand.BindLaterEntriesOfOpenRecord"/>, kb/Work PB1941; the walk attaches them at their position).</item>
     /// <item>being described by the entry whose own description demanded the constant → the SR4 cycle.</item>
     /// </list></summary>
     private DataItem? LengthOperandItem(
@@ -280,7 +280,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // `M OF V` with `01 V TYPE T.` names T's M, copied under V only when V's clause is expanded.
         var reference = WrittenQualifiedName.Of(dref);
         DataItem? FindComposed() => reference is not { } named ? null
-            : resolver.Names.DataItemNamed(named) ?? (owner.ComposePendingSubjectsAhead() ? resolver.Names.DataItemNamed(named) : null);
+            : resolver.Names.DataItemNamed(named) ?? (owner.Demand.ComposePendingSubjectsAhead() ? resolver.Names.DataItemNamed(named) : null);
         DataItem? item = FindComposed();
         if (item is null && owner.Symbols.Identify(dref, NameClasses.ReportEntry, report: true)?.Symbol
                 is { } reportEntries)
@@ -288,21 +288,21 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // Any word of the reference may be described later: the data-name, or a qualifier whose TYPE or SAME AS clause
         // supplies a data-name its type declaration already declared (`M OF V` with `01 V TYPE T.` after the constant).
         string[] words = [baseName, .. qualifiers];
-        string? laterWord = item is null ? words.FirstOrDefault(owner.IsDescribedLater) : null;
+        string? laterWord = item is null ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
         if (laterWord is not null)
         {
             if (!demanded) { waits = true; return null; }
             // Both orders are asked (`|`, not `||`): a word may be declared in a record not yet begun AND later in the
             // record being described, and qualification picks among them once all are bound.
             bool bound = false;
-            foreach (var word in words.Where(owner.IsDescribedLater))
-                bound |= owner.BindLaterRecords(word) | owner.BindLaterEntriesOfOpenRecord(word);
+            foreach (var word in words.Where(owner.Demand.IsDescribedLater))
+                bound |= owner.Demand.BindLaterRecords(word) | owner.Demand.BindLaterEntriesOfOpenRecord(word);
             if (bound) item = FindComposed();
-            laterWord = item is null ? words.FirstOrDefault(owner.IsDescribedLater) : null;
+            laterWord = item is null ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
         }
         // A group an earlier constant bound ahead ALONE is completed before it is measured (kb/Work PB1941).
-        if (item is not null) owner.CompletePreboundGroup(item);
-        if ((item is not null && owner.IsDescriptionOpen(item)) || (item is null && owner.IsBeingDescribed(baseName)))
+        if (item is not null) owner.Demand.CompletePreboundGroup(item);
+        if ((item is not null && owner.Demand.IsDescriptionOpen(item)) || (item is null && owner.Demand.IsBeingDescribed(baseName)))
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — the description of "
                 + $"'{baseName}' is not complete where it references '{constantName}', so the length of the operand "
