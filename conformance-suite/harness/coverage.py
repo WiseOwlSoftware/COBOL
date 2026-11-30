@@ -550,7 +550,7 @@ def unmet(edition: str) -> int:
     tests = accepted(edition)
     record = read_record(edition)
     if (missing := sorted({c.test_id for c in tests} - set(record))):
-        raise RuntimeError(f"{len(missing)} test(s) accepted at {edition} have no points record (coverage.py --record): {missing[:3]}")
+        raise RuntimeError(f"{len(missing)} test(s) accepted at {edition} have no points record (coverage.py --record): {missing}")
     if not INPUTS.is_file():
         raise RuntimeError("wiseowl/points-inputs.json is missing (coverage.py --record)")
     want = inputs_of(Catalog(data), points.digest(data), tests)
@@ -624,6 +624,18 @@ def record(edition: str, dll: Path) -> int:
     return 0
 
 
+def check(edition: str) -> int:
+    """The landing check and gate audit (kb/Work PB6563): a record that `unmet` refuses is exit 1, so a test accepted at
+    `edition` cannot land without its points (the `points` term of `suite_status.py` reads ERROR otherwise, unseen)."""
+    try:
+        unmet(edition)
+    except RuntimeError as e:
+        print(f"=== POINTS {edition}: STALE — {e} ===")
+        return 1
+    print(f"=== POINTS {edition}: CURRENT ===")
+    return 0
+
+
 def report(edition: str) -> int:
     unmet(edition)                                         # a missing or stale record fails here, as the status line's does
     data = points.load()
@@ -647,11 +659,16 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--edition", required=True, choices=["85"])
     ap.add_argument("--record", action="store_true", help="parse every test accepted at the edition and write wiseowl/points/")
+    ap.add_argument("--check", action="store_true",
+                    help="exit 1 when the record is not a measure of the tests as they stand (a test with no record, a changed "
+                         "test, another catalog or reading), naming every test; the landing's check and a gate audit (kb/Work PB6563)")
     ap.add_argument("--cobol", help="the built cobol.dll (default: src/WiseOwl.Cobol.Cli/bin/Debug/*/cobol.dll)")
     args = ap.parse_args(argv)
     try:
         if args.record:
             return record(args.edition, cobol_dll(args.cobol))
+        if args.check:
+            return check(args.edition)
         return report(args.edition)
     except (RuntimeError, points.CatalogError) as e:
         print(f"=== POINTS {args.edition}: ERROR — {e} ===")
