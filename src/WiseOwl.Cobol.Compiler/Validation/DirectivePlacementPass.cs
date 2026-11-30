@@ -198,26 +198,35 @@ internal static class DirectivePlacementPass
             if (IsContainer(a) && a.Stop?.TokenIndex == p) return null;
         }
         for (var a = lca; a is not null; a = a.Parent as ParserRuleContext)
+        {
             if (IsContainer(a)) return a;
+            // The procedure division header (PROCEDURE DIVISION, its USING, RETURNING and RAISING phrases, its period) is in
+            // the procedure division and is no statement, so a gap inside it is between no two statements (kb/Work PB6387
+            // review R1-4). The gap after its period is the boundary before the first statement, admitted.
+            if (a is CobolParserCore.ProcedureDivisionContext pd && n <= pd.DOT().Symbol.TokenIndex) return pd;
+        }
         return null;
     }
 
     /// <summary>The ONE boundary predicate for both walks of <see cref="InnermostContainer"/> (kb/Work PB6387). A statement
-    /// is a container everywhere; a <c>…Clause</c> rule is a container only OUTSIDE a statement: in the procedure
-    /// division the rule admits the directive only between STATEMENTS (§2023:7.3.22.3 SR3, §2023:7.3.15.3 SR1), so a
-    /// statement's own phrase (evaluateWhenClause, searchWhenClause, searchAllWhenClause, openClause) is part of the
-    /// enclosing statement, not a clause boundary. Elsewhere (data, environment, identification) a clause is the unit.</summary>
+    /// is a container everywhere; a <c>…Clause</c> rule is a container only OUTSIDE the procedure division: there the rule
+    /// admits the directive only between STATEMENTS (§2023:7.3.22.3 SR3, §2023:7.3.15.3 SR1), so neither a statement's own
+    /// phrase (evaluateWhenClause, searchWhenClause, searchAllWhenClause, openClause) nor a phrase of the procedure division
+    /// header (usingClause, returningClause, raisingClause) is a clause boundary. Elsewhere (data, environment,
+    /// identification) a clause is the unit.</summary>
     private static bool IsContainer(ParserRuleContext c)
     {
         if (c is CobolParserCore.StatementContext) return true;
         if (!CobolParserCore.ruleNames[c.RuleIndex].EndsWith("Clause", StringComparison.Ordinal)) return false;
         for (var a = c.Parent as ParserRuleContext; a is not null; a = a.Parent as ParserRuleContext)
-            if (a is CobolParserCore.StatementContext) return false;
+            if (a is CobolParserCore.StatementContext or CobolParserCore.ProcedureDivisionContext) return false;
         return true;
     }
 
-    private static string DescribeContainer(ParserRuleContext c) =>
-        c is CobolParserCore.StatementContext s
-            ? $"the {s.Start.Text.ToUpperInvariant()} statement starting on line {s.Start.Line}"
-            : $"a clause ({CobolParserCore.ruleNames[c.RuleIndex]}) starting on line {c.Start.Line}";
+    private static string DescribeContainer(ParserRuleContext c) => c switch
+    {
+        CobolParserCore.StatementContext s => $"the {s.Start.Text.ToUpperInvariant()} statement starting on line {s.Start.Line}",
+        CobolParserCore.ProcedureDivisionContext => $"the procedure division header starting on line {c.Start.Line}",
+        _ => $"a clause ({CobolParserCore.ruleNames[c.RuleIndex]}) starting on line {c.Start.Line}",
+    };
 }

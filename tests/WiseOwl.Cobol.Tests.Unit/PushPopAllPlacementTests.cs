@@ -184,6 +184,36 @@ public sealed class PushPopAllPlacementTests
         Assert.DoesNotContain(Warnings(Program(between)), x => x.Contains(Code));
     }
 
+    /// <summary>kb/Work PB6387 review R1-4: the procedure division header is in the procedure division and is no statement, so
+    /// a directive between its USING, RETURNING and RAISING phrases is between no two statements (§2023:7.3.22.3 SR3,
+    /// §2023:7.3.15.3 SR1); after the header's period, before the first statement, it is admitted.</summary>
+    [Theory]
+    [InlineData("USING L1\n>>PUSH ALL\nRETURNING L2.", true)]
+    [InlineData("USING L1\n>>FLAG-14 ALL ON\nRETURNING L2.", true)]
+    [InlineData("USING L1 RETURNING L2.\n>>PUSH ALL", false)]
+    public void ProcedureDivisionHeader_IsNoStatementBoundary(string header, bool inside)
+    {
+        var w = Warnings($"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PB6387H.
+                   DATA DIVISION.
+                   LINKAGE SECTION.
+                   01 L1 PIC 9.
+                   01 L2 PIC 9.
+                   PROCEDURE DIVISION
+                   {header}
+                       DISPLAY L1
+                       GOBACK.
+                   END PROGRAM PB6387H.
+            """).Where(x => x.Contains(Code)).ToList();
+        if (inside)
+        {
+            Assert.Single(w);
+            Assert.Contains("inside the procedure division header", w[0]);
+        }
+        else Assert.Empty(w);
+    }
+
     [Fact]
     public void NamedForm_HasNoPositionRule()
     {
