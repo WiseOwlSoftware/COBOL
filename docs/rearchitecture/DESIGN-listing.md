@@ -570,6 +570,12 @@ whether a page starts before it. Renderers never re-decide it.
   at the last line), so the comment lines before an IDENTIFICATION DIVISION header are on the page of the program they
   introduce (`ProgramRangeBuilder`).
 - At `--std 85` no directive exists, so every line is listed and only '/' and program starts break pages.
+- (kb/Work PB6324:) whether the source section PRINTS a line is one answer, `ListingLine.Printing` (`ListingLinePrinting`:
+  `Printed`, `NotListed`, `ReplacedWithDateCompiled`), derived in the model from the two facts the builder records, `Listed`
+  (this pass) and `Replacement` (a further comment-entry line of a replaced DATE-COMPILED paragraph,
+  `SourceSectionBuilder.ReplaceDateCompiled`). The text renderer's source rows, the HTML renderer's `HiddenReason` and the
+  statistics' `Unlisted` count read it and nothing else; it is not written to the JSON listing (`[JsonIgnore]`), so a reader of a
+  JSON listing derives the same answer from the same two written facts. `Unlisted` counts `NotListed` only, as it always has.
 
 ### 4.6 The builder
 
@@ -750,7 +756,11 @@ positions natively. A backend diagnostic with no COBOL position goes to the summ
   physical line; a location in no listed file (a generated `.g.cs`, an expansion's throw-away text) is placed on no line and
   names no file, so no listing names generated source. The column is a 1-based CHARACTER position of the line's listed text
   (`ReferenceFormatMap.CharacterPositionAt`, tabs expanded, a supplementary-plane character counted once), the one column every
-  listing record names (the data map's and the object-code map's too). (Correction, listing step 3 review lead R1-1, fixed in step
+  listing record names (the data map's and the object-code map's too). (kb/Work PB6227:) the Listing assembly references no
+  project, so it carries the rule's listing-side definition, `ListingPositions` (`Count`, `IndexAt`, `PositionAt`, `UnitsAt`),
+  public so a tool reading a JSON column can use it; every renderer site and the compiler's `SyntaxSpanBuilder` ask it, the front
+  end asks `CharacterPositions`, `PhysicalLinesDriftTests.TheListingPositions_AreTheFrontEndsPositions` holds the two to one
+  answer and `NoListingSite_ReDerivesACharacterPosition` holds every other front-end and listing site to asking one of them. (Correction, listing step 3 review lead R1-1, fixed in step
   6b slice 7:) it was the UTF-16 index of `ExpandedIndexAt` plus 1, one greater per supplementary-plane character before it than the
   schema's "character position" and the caret row. Listing order: placed diagnostics by line and column, then the
   rest in report order; ids are 1-based in that order; `ListingLine.Diagnostics` names the ids on each line.
@@ -1021,9 +1031,9 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     parameter-name), into the same occurrence store `Identify` appends to; a site that asks the funnel twice for one written
     word (`RaisingPhrase.Partition` re-asks a formal under FACTORY OF with `OoNameWant.Class`) records one occurrence, keyed
     by the written token, as `Identify`'s probe flag keeps a probe and its resolution one occurrence. What the tier answers
-    WITHOUT recording is no reference: `GroupClassNamed` and `GroupInterfaceNamed` (a REPOSITORY specifier's own question
-    of the group, §2023:12.3.8.3 SR6, SR9 and SR16, adjudicated by `OoNameResolutionDriftTests`), `ResolveSpecifier` (what
-    a specifier, a declaration, stands for) and the carrier readers (`ClassOf`, `InterfaceOf`, `SkeletonOf`: a read of a
+    WITHOUT recording is no reference: `ResolveSpecifier` (what a specifier, a declaration, stands for, by the one
+    word-to-symbol rule `Lookup` also asks, kb/Work PB6293; the §2023:12.3.8.3 SR6, SR9 and SR16 questions and the expansion
+    placement ask it, adjudicated by `OoNameResolutionDriftTests`), and the carrier readers (`ClassOf`, `InterfaceOf`, `SkeletonOf`: a read of a
     name resolved, and recorded, where it was written).
   - **(a) Every name table is private to the store (`SymbolTable` and the other types of its namespace, `Binding.NameTables`).** `src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs`
     and its partial files OWN every table keyed by a COBOL name whose value is a symbol, of every name class: data,
@@ -1478,7 +1488,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       element hold the class's table key as text, resolved where it was written; their readers hand the tier the carrier
       (`ClassOf(ObjectRefDescriptor)`, `InterfaceOf`, `ClassOf(RaisingTarget)`, `SkeletonOf`), and `OoClassTable.Find` and
       `FindInterface` are deleted. A REPOSITORY specifier's own question of the group (§2023:12.3.8.3 SR6, SR9, SR16) reads the group
-      whatever the scope (`GroupClassNamed`, `GroupInterfaceNamed`, by the written word); `OoNameResolutionDriftTests` adjudicates
+      in the specifier's own scope (`ResolveSpecifier`, the one word-to-symbol rule, kb/Work PB6293); `OoNameResolutionDriftTests` adjudicates
       those callers, as it adjudicated the direct `Find` callers before.
     - *An interface's method SURFACE is keyed by method-name (correction).* `AllPrototypes` presents one prototype per method-name
       and the SR5 choice is keyed by method-name, both user words, so both are the tier's; `MethodRoster`'s interface arm holds the
@@ -2560,7 +2570,8 @@ layer of `architecture-edges.json`), `--listing-format html`, `BASE.lst.html`. W
   a `PageBreakBefore` line carries a rule on screen and `break-before: page` in print. Each inclusion that has lines is a `<details>`
   block (`id="I<n>"`) opened by the text listing's banner (`TextListingRenderer.Banner`), nested as the inclusions nest, collapsed
   when its COPY statement wrote SUPPRESS. Each run of consecutive lines of one inclusion that the text listing does not print
-  (`ListingLine.Listed` false; a further DATE-COMPILED comment-entry line; an omitted line) is a collapsed block whose summary says
+  (`ListingLine.Printing` not `Printed`, section 4.5: not listed, or a further DATE-COMPILED comment-entry line; or an omitted
+  line) is a collapsed block whose summary says
   how many lines, why, and which (`HtmlListingRenderer.HiddenReason`), its lines greyed: section 7.2's "present but collapsed and
   greyed" read for all three, since an omitted line, which the text listing prints marked 'X' (open question 5), is the kind 7.2
   names. Inside a SUPPRESS block no run is made, the block itself being the collapse. A DISPLAY transfer stands outside any

@@ -169,23 +169,34 @@ public sealed class OoClassSymbol
         return true;
     }
 
+    /// <summary>⛔ THE ONE WALK OF A CLASS'S INHERITS CHAIN (kb/Work PB6249): this class, then the class it inherits from,
+    /// then that class's superclass, nearest first (§2023:11.3.3: one object-class-name-2 per INHERITS clause, so the
+    /// lineage is a chain). Cycle-safe: each class is yielded once, so a cyclic chain ends (§2023:11.3.3 SR4 reports the
+    /// cycle and <c>OoClassTable.Build</c> cuts it). Every reader of the lineage (method resolution, §2023:9.3.6; the
+    /// IMPLEMENTS closure, §2023:11.8.4 GR2; conformance, the RAISING rules) iterates this, never <c>.Base</c> in a loop of
+    /// its own (pinned by <c>InheritanceClosureDriftTests</c>).</summary>
+    public IEnumerable<OoClassSymbol> Lineage()
+    {
+        var seen = new HashSet<OoClassSymbol>();
+        for (OoClassSymbol? c = this; c is not null && seen.Add(c); c = c.Base)
+            yield return c;
+    }
+
     /// <summary>Resolve a FACTORY method by name over THIS class and its base chain (§2023:9.3.6 — factory
     /// resolution walks INHERITS exactly like instance resolution, over the factory interface).</summary>
     public OoMethodSymbol? FindFactoryMethod(ExternalizedMethodName name)
     {
-        var seen = new HashSet<OoClassSymbol>();
-        for (OoClassSymbol? c = this; c is not null && seen.Add(c); c = c.Base)
+        foreach (var c in Lineage())
             if (c._factoryMethods.TryGetValue(name, out var m))
                 return m;
         return null;
     }
 
-    /// <summary>Resolve a method by name over THIS class and its base chain (§2023:9.3.6 method resolution; the
-    /// walk is cycle-safe — pass-1 rejects unknown bases, and a cycle cannot outlast the seen-set).</summary>
+    /// <summary>Resolve a method by name over THIS class and its base chain (§2023:9.3.6 method resolution, over
+    /// <see cref="Lineage"/>).</summary>
     public OoMethodSymbol? FindMethod(ExternalizedMethodName name)
     {
-        var seen = new HashSet<OoClassSymbol>();
-        for (OoClassSymbol? c = this; c is not null && seen.Add(c); c = c.Base)
+        foreach (var c in Lineage())
             if (c._methods.TryGetValue(name, out var m))
                 return m;
         return null;
@@ -194,26 +205,9 @@ public sealed class OoClassSymbol
     /// <summary>True when the standard class BASE is this class or one of its superclasses — i.e. the class has
     /// BASE's life-cycle methods, New in its factory interface and FactoryObject in its object interface (ISO §2023:16.2;
     /// §2023:9.3.9). The emitter derives the class's two C# halves from the runtime BASE pair exactly when this holds.</summary>
-    public bool InheritsStandardBase
-    {
-        get
-        {
-            var seen = new HashSet<OoClassSymbol>();
-            for (OoClassSymbol? c = this; c is not null && seen.Add(c); c = c.Base)
-                if (c.Origin is OoSymbolOrigin.Standard)
-                    return true;
-            return false;
-        }
-    }
+    public bool InheritsStandardBase => Lineage().Any(c => c.Origin is OoSymbolOrigin.Standard);
 
     /// <summary>True when <paramref name="other"/> is this class or one of its superclasses — the object-view /
     /// RETURNING-receiver conformance direction (§2023:14.8: a subclass object conforms to its superclass).</summary>
-    public bool ConformsTo(OoClassSymbol other)
-    {
-        var seen = new HashSet<OoClassSymbol>();
-        for (OoClassSymbol? c = this; c is not null && seen.Add(c); c = c.Base)
-            if (ReferenceEquals(c, other))
-                return true;
-        return false;
-    }
+    public bool ConformsTo(OoClassSymbol other) => Lineage().Any(c => ReferenceEquals(c, other));
 }

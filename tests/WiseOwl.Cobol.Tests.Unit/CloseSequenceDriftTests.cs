@@ -93,7 +93,7 @@ public sealed class CloseSequenceDriftTests
         Assert.Equal("null", reach.ArgumentList.Arguments.Last().Expression.ToString());
 
         var program = CSharpSyntaxTree.ParseText(File.ReadAllText(
-            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "ProgramEmitter.cs"))).GetCompilationUnitRoot();
+            TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "ProgramClassEmitter.cs"))).GetCompilationUnitRoot();
         var emitProgramClass = program.DescendantNodes().OfType<MethodDeclarationSyntax>()
             .Single(m => m.Identifier.ValueText == "EmitProgramClass");
         Assert.Contains("EmitImplicitClose", Called(emitProgramClass));

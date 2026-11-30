@@ -13,7 +13,7 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// FILE-NAME scope) followed by GR3 b)/GR6 b)–e) (the OPEN-MODE scope, "for any file open in the input mode or
 /// in the process of being opened in the input mode" and its three siblings).
 /// <para><b>Why it exists.</b> That switch pair was written THREE times — <c>DispatchEmitter.__IoCheck</c>,
-/// <c>EcEmitter.__IoCheckEc</c> and <c>ProgramEmitter.__RunGlobalUse</c> — differing only in the per-case
+/// <c>EcEmitter.__IoCheckEc</c> and <c>ProgramClassEmitter.__RunGlobalUse</c> — differing only in the per-case
 /// action text (<c>return X;</c> / <c>__sel = X; break;</c> / <c>X; return true;</c>) and in the precondition
 /// carried into the mode tier. Three copies of one rule is this repo's most reproducible defect shape. The
 /// callers now hand in their action text; the RULE is written once.</para>

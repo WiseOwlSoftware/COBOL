@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cache;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Unicode;
 using WiseOwl.Cobol.Runtime.Unicode.Segmentation;
 
@@ -32,10 +33,13 @@ public sealed record CollationRuntimeStatus(bool Initialized, string UcaVersion,
 /// initialization" of the integration plan). Two levels:
 /// <list type="bullet">
 /// <item><see cref="Initialize"/> — CHEAP, idempotent and safe to race (a concurrent caller waits for the winner's
-/// configuration and returns only once <see cref="IsInitialized"/> is true, kb/Work PB380); every run unit calls it
-/// when it is created (<see cref="RunUnit"/>): reads the environment's cache configuration (<see cref="CacheConfig.FromEnvironment"/>)
+/// configuration and returns only once <see cref="IsInitialized"/> is true, kb/Work PB380); every run-unit activation
+/// boundary calls it first (<c>ProgramTable.RunOnThisThread</c> for a COBOL main, <c>ProgramTable.CallFromHost</c> for a
+/// .NET host), INSIDE the boundary, so a setting it cannot read ends the run unit through the abnormal-termination surface
+/// (kb/Work PB5918) instead of escaping a <see cref="RunUnit"/> constructor that no boundary encloses: reads the
+/// environment's cache configuration (<see cref="CacheConfig.FromEnvironment"/>)
 /// into <see cref="CollationKeyCache.DefaultConfig"/> unless a host already set one, and — only when
-/// <c>COBOL_COLLATION_WARMUP</c> is set — warms up. Nothing else is loaded eagerly: the derived tables decode
+/// <c>COBOL_COLLATION_WARMUP</c> is on — warms up. Nothing else is loaded eagerly: the derived tables decode
 /// lazily on first use (a program that never collates under a locale never pays for them), which is the same
 /// behaviour every table had before this class existed.</item>
 /// <item><see cref="Warmup"/> — EAGER: decodes the root collation table, the grapheme table and the CLDR pack,
@@ -52,7 +56,8 @@ public sealed record CollationRuntimeStatus(bool Initialized, string UcaVersion,
 /// </summary>
 public static class CollationRuntime
 {
-    /// <summary>Set (to anything but 0/false/off) to warm the subsystems up when the first run unit is created.</summary>
+    /// <summary>Set on (<see cref="EnvironmentSetting.Switch"/>'s vocabulary) to warm the subsystems up at the first run-unit
+    /// activation boundary; unset or off, they load lazily; any other value stops the run.</summary>
     public const string WarmupVariable = "COBOL_COLLATION_WARMUP";
 
     // Guards the one-shot's WORK (kb/Work PB380): the latch s_initialized is published only after the cache
@@ -77,21 +82,32 @@ public static class CollationRuntime
         }
     }
 
-    /// <summary>The cheap, idempotent initialization every run unit performs (see the class summary).</summary>
+    /// <summary>The cheap, idempotent initialization every run-unit activation boundary performs (see the class summary).
+    /// ⛔ A setting it cannot read (<see cref="CacheConfig.SizeVariable"/>, <see cref="CacheConfig.EvictionVariable"/>,
+    /// <see cref="WarmupVariable"/>) STOPS THE RUN (<see cref="EnvironmentSetting"/>, kb/Work PB5918) and leaves the latch
+    /// unpublished, so every later boundary of the process stops the same way rather than running under a default.</summary>
     public static void Initialize()
     {
         if (IsInitialized) return;                                  // the common case: the latch is published after the work
+        bool warm;
         lock (s_initLock)
         {
             if (IsInitialized) return;                              // a racing caller finished while this one waited
-            if (!s_hostConfigured) CollationKeyCache.DefaultConfig = CacheConfig.FromEnvironment();
+            if (!s_hostConfigured) CollationKeyCache.DefaultConfig = CacheConfigurationFromEnvironment();
+            warm = EnvironmentSetting.Switch(WarmupVariable, Environment.GetEnvironmentVariable(WarmupVariable), whenUnset: false);
             Volatile.Write(ref s_initialized, 1);                   // publish AFTER the work (release): see s_initLock
         }
-        // The warm-up is an optimization, not configuration, and Warmup itself re-enters Initialize (and creates a
-        // run unit, whose constructor does too), so it runs by the winner alone, outside the lock and past the latch.
-        string? warm = Environment.GetEnvironmentVariable(WarmupVariable)?.Trim();
-        if (!string.IsNullOrEmpty(warm) && warm is not ("0" or "false" or "off" or "no"))
-            s_lastWarmup = Warmup();
+        // The warm-up is an optimization, not configuration, and Warmup itself re-enters Initialize (and may create a
+        // run unit), so it runs by the winner alone, outside the lock and past the latch.
+        if (warm) s_lastWarmup = Warmup();
+    }
+
+    /// <summary>The environment's cache configuration. An unreadable value (<see cref="CacheConfig.FromEnvironment"/>'s
+    /// <see cref="FormatException"/>, whose message has <see cref="EnvironmentSetting.Unreadable"/>'s shape) stops the run.</summary>
+    private static CacheConfig CacheConfigurationFromEnvironment()
+    {
+        try { return CacheConfig.FromEnvironment(); }
+        catch (FormatException unreadable) { throw new CobolImplementorFatalException(unreadable.Message); }
     }
 
     /// <summary>The eager load (see the class summary). <paramref name="localeTag"/> null = the ambient run unit's

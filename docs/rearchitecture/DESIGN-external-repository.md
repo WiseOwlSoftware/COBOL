@@ -367,7 +367,7 @@ other reasons costs that backend's slices, not these.
 
 ### 4.1 The boundary (unchanged)
 A PROGRAM-ID becomes `internal sealed class {ClassName} : ICobolProgram` whose CALL entry is `void Call(CobolArg[]
-args, CobolArg? returning)` (`ProgramEmitter.EmitCallMethod`), adopting each positional carrier into a `__lnk{Uid}`
+args, CobolArg? returning)` (`ActivatedFormalEmitter.EmitCallMethod`), adopting each positional carrier into a `__lnk{Uid}`
 field (`FormalAdopt`; `ManagedPointer<T>`, the accessor carrier of `INTERPROGRAM_DESIGN` D1). Activation is
 `ProgramRegistry.CallProgram(name, callerPath, args, returning, notFoundEc, siteArgMismatchChecking)` →
 `ProgramTable.CallProgram`, which performs the whole §2023:14.9.4.4 GR3 boundary around `inst.Call`: locate b) (the §2023:8.4.6.3
@@ -419,7 +419,7 @@ program-specifier test answered rule 1 for every function, never reached until a
 Witnesses: `conformance:wiseowl/cases/14.9.4-CALL/pb2103_prototype_callee_compiled_elsewhere` (the CALL and RETURNING
 arms) and `FunctionCompiledElsewhereTests` (the fatal function arm).
 The DEFAULT is the lenient adoption: the activated program registers its formals' descriptions only when its own
-source enables EC-PROGRAM-ARG-MISMATCH checking (`>>TURN`, §2023:7.3.25; `ProgramEmitter.EmitEntryWrapper`), so without
+source enables EC-PROGRAM-ARG-MISMATCH checking (`>>TURN`, §2023:7.3.25; `ModuleRegistrarEmitter.EmitEntryWrapper`), so without
 that directive nothing is compared at run time and each argument is read through the callee's description. REPO-9
 at the callee's compile is then the only signal; the manual says so (`docs/manual/dotnet-interop.md`).
 
@@ -1686,7 +1686,7 @@ until step 2 imports them.
 `BackendOptions` gains `RepositoryReferences` (every assembly a class, interface, skeleton or expansion was taken from;
 not `ReferenceAssemblies`, which is `RoslynBackend`'s private framework-reference set) and `RoslynBackend.Compile` appends
 their `MetadataReference`s to that set. `OutputKind` landed in slice 3 differently from this design's first text, and
-the design adopts it: it is a parameter of `RoslynBackend.Compile(…, OutputKind)` chosen from `ProgramEmitter.MainUnit`
+the design adopts it: it is a parameter of `RoslynBackend.Compile(…, OutputKind)` chosen from `ModuleRegistrarEmitter.MainUnit`
 (a group with no main unit is a library), reported back as `BackendArtifact.Library`, so `BackendOptions` carries no
 `OutputKind`. Imported types are named by full name
 under `global::`, so a source `ACCOUNT` and an imported `ACCOUNT` never meet and two imports of one ClrName are
@@ -2099,7 +2099,7 @@ still changes (the planner holds a group only where running work edits the same 
 
 | Today | Change | Callers updated in the same change |
 |---|---|---|
-| `ProgramEmitter.EmitEntryWrapper` (`public static class __CobolModule` in the global namespace with a public `Register()`; always `Main`) | **landed, slice 1 (the library form slice 3):** the one-segment `namespace Cobol.<S>` (§4.5); `[assembly: CobolRepository(schema, runtimeVersion, callAbi, Registrar)]` (`RuntimeApi.ModuleRecordAttribute`); `Register` private, `EnsureRegistered()` the one public member (through `RegisterModule`; the emitted `Main` calls it, so no path registers a module twice); `Main` only with a main unit (`ProgramEmitter.MainUnit`), a library otherwise; `global::` on every foreign name | `ProgramTable.ProbeSiblingModule`, `RoslynBackend.Compile`, `AssemblyPackager.Package` |
+| `ModuleRegistrarEmitter.EmitEntryWrapper` (`public static class __CobolModule` in the global namespace with a public `Register()`; always `Main`) | **landed, slice 1 (the library form slice 3):** the one-segment `namespace Cobol.<S>` (§4.5); `[assembly: CobolRepository(schema, runtimeVersion, callAbi, Registrar)]` (`RuntimeApi.ModuleRecordAttribute`); `Register` private, `EnsureRegistered()` the one public member (through `RegisterModule`; the emitted `Main` calls it, so no path registers a module twice); `Main` only with a main unit (`ModuleRegistrarEmitter.MainUnit`), a library otherwise; `global::` on every foreign name | `ProgramTable.ProbeSiblingModule`, `RoslynBackend.Compile`, `AssemblyPackager.Package` |
 | `RuntimeApi.ModuleRecordAttribute` (slice 1: the assembly record's C# text) | **landed, slice 4 (kb/Work PB2100):** MOVED into `RepositoryAttributeRenderer.ModuleRecord`, the one place attribute syntax is written (§3.9), and deleted from `RuntimeApi`; the record gained `Units` (`HostEntryEmitter.EntryUnits` through `RepositoryAttributeRenderer.IndexOf`), `CompilerVersion` and `Edition` (`BoundCompilation.Edition`), and every host entry its `[CobolUnit]` (`RepositoryAttributeRenderer.UnitRecord`); then (the fourth part) `HasSignatures` with `--repository-update`, and the signature attributes of every host entry: `UnitRecord` with the unit facts, `TableRecords` (type declarations, structures, referenced prototypes) on the class, `FormalRecord` on each `Call` parameter and `ReturningRecord` on its return value, each a transcription of `RepositoryCodec.Of`; then the OO arm: `[CobolUnit]` on every class and interface (and their rows in `Units`, `IndexOf`), and with signatures `UnitRecord`'s class facts, `MethodRecord` on each method, accessor and interface prototype (`OoEmitter.EmitMethodRecord`; the formals on the carriers through `OoEmitter.OoSignatureOf`) and `PropertyRecords` on the type of the accessors | `ProgramEmitter` (its one caller), `HostEntryEmitter`, `OoEmitter` |
 | `CobolRepositoryAttribute` (`CurrentSchemaVersion = 1`, `Registrar` only) | slice 8: `CobolSkeletonAttribute` and `CobolUnitAttribute`'s expansion properties. **Landed, slice 4 (kb/Work PB2100):** `CurrentSchemaVersion = 2` and the named properties `Units`, `HasSignatures`, `CompilerVersion`, `Edition` (§6.6); the schema enums of §6.2 rule 1 (`RepositoryEnums.cs`); `CobolUnitAttribute`; `RepositoryIndex` (§7.4: the header, the `Units` rows and the `AssemblyRef` names read without loading the assembly, the 65,536-unit cap as a typed `RepositoryReadFailure`). Then (the fourth part) the signature attributes of programs, functions and prototypes (`CobolSignatureAttributes.cs`: `CobolFormalAttribute`, `CobolReturningAttribute`, `CobolDescriptionAttribute`, `CobolTypeDeclarationAttribute`, `CobolStructureAttribute`, `CobolPrototypeAttribute`, `CobolPrototypeFormalAttribute`, `CobolPrototypeDescriptionAttribute`, over the two never-applied field bases `CobolDescriptionFieldsAttribute` and `CobolFormalFieldsAttribute`), `CobolUnitAttribute`'s signature properties, `RepositoryReadFailure.NoSignatures` / `OtherSchemaVersion`, and `RepositoryIndex.SchemaAttributeName` / `DecodeSchemaAttribute` (the one decoding provider the compiler's `RepositoryReader` shares); then the OO arm: `CobolMethodAttribute`, `CobolPropertyAttribute`, `CobolUnitAttribute`'s `Final`, `BaseIdentity`, `Implements`, `FactoryImplements` and `FactoryType`, and `RepositoryAccessor` | `PublicAPI.Unshipped.txt` |
 | `ProgramTable` (`_probedModules` keyed by name; `ProbeSiblingModule` loads `<name>.dll` and calls a global `__CobolModule.Register`; a linear `_order` scan for rule 4; `CallProgram`/`Cancel` take a non-null `callerPath`) | **landed, slice 5 (kb/Work PB2101):** `ProbeSiblingModule` over `RepositoryLocator` / `RepositoryIndex` (§11.2: no case-insensitive scan, no reflection read of the record); the per-kind `CallName` dictionaries (`_programs`, `_functions`, filled where `RegisterModule` commits; `_order` deleted); `RuntimeFeatures.DynamicProbe`; the §11.2 classification (`RegisterModule` makes every registrar fault EC-PROGRAM-NOT-FOUND and commits a module's static resets before its nodes; `Create` classifies a registered program whose class or a dependency cannot be loaded or initialized as EC-PROGRAM-NOT-FOUND with the loader's message, as DOC-A.1-14 / -89 classify a module that cannot be loaded). Slice 1: `RegisterModule(registrar, runtimeVersion, callAbi, register)` (one registration set per run unit, the version refusal, staged commit refusing a duplicate outermost name, §11.2); `_probedNames` / `_probeFailure` keyed by `ProbeKey` (the kind letter and the name, kb/Work PB2847); the probe reads `Registrar` from the record. Slice 3: `callerPath` is `string?` in `CallProgram` and `Cancel`, and the null arm (`CallFromHost`) is the outermost boundary that turns a STOP RUN or a run-unit-terminating fatal condition into R48's `RunUnitEndedException(ExitStatus, Abnormal)` after the §2023:14.6.11 actions | `ProgramRegistry`, `RuntimeFeatures` (new), `RunUnit` |
@@ -2216,7 +2216,7 @@ guarded on both sides of the boundary, each by a recorded version and a fixture 
   branch's own bump and lets the test measure the merged tree (`abi_pin.py bump`, `repin` or `settle`) — a hash is a property
   of the merged tree no branch measured, and `RuntimeAbiPinDriftTests` is red on a wrong resolution.
 - **The compiler side — the call ABI.** The crossing of each boundary item is a COMPILER decision: its crossing arm
-  and carrier type (`ActivationCrossing.Of`, `ProgramEmitter.FormalCarrierType`), the
+  and carrier type (`ActivationCrossing.Of`, `ActivatedFormalEmitter.FormalCarrierType`), the
   `NumProfile`/width it registers (`CallEmitter.RegisteredFormal`, `RegisteredReturning`) and the BY VALUE landing
   (`LandForFormal`'s arguments). A compiler-only change there keeps the runtime's hash and major and still makes a new
   caller and an old callee disagree. So the runtime declares `RuntimeAbi.CallAbi`, an integer naming the boundary
@@ -2686,7 +2686,7 @@ needs 4, 5 and 6; 8 needs 7. Landed: 1, 2, 3, 4, 5, 6 and 7. Each open slice's l
 currency pass; a slice that finds it is not makes the restructuring and corrects this list (CLAUDE.md rule 5).
 
 1. **Namespace, registration and the version guard — LANDED (kb/Work PB2097).** `CsNames.ModuleNamespaceOf`;
-   `RuntimeApi.ModuleRecordAttribute` / `RegisterModule`; `ProgramEmitter.EmitModuleRegistrar`; `RuntimeAbi`
+   `RuntimeApi.ModuleRecordAttribute` / `RegisterModule`; `ModuleRegistrarEmitter.EmitModuleRegistrar`; `RuntimeAbi`
    (`Version`, `CallAbi`, `Skew`); `WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute`; `ProgramTable.RegisterModule`
    and the attribute-reading `ProbeSiblingModule` (the named-file probe; slice 5 moved it onto the locator), whose failure
    reasons the not-found messages carry; the tests `EmittedGlobalNameDriftTests`, `ModuleRegistrationTests`,
@@ -2726,7 +2726,7 @@ currency pass; a slice that finds it is not makes the restructuring and corrects
    and a reference included (the description's own cell area, kb/Work PB3273: the restriction this item once stated is
    gone, and `HostEntryShapeDriftTests.AGroupHoldingAComponentAndAReference_PublishesItsEntry_…` pins it); and a group
    with no main program
-   is a library (`ProgramEmitter.MainUnit` null: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no
+   is a library (`ModuleRegistrarEmitter.MainUnit` null: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no
    `runtimeconfig.json`, §7.2; witnessed in `HostEntryTests`); and the untyped host route is retired — every host test
    calls the generated entries, DOC-A.1-65/-116/-141/-167 describe the entry, and `OneHostSurfaceDriftTests`,
    `HostEntryShapeDriftTests`' one-renderer and names Facts are §17.3's remaining drift tests. Settled

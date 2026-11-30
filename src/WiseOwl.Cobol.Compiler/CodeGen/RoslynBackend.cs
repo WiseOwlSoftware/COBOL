@@ -38,9 +38,9 @@ internal sealed class RoslynBackend : ICodeGenBackend
         written.Add(Path.GetFullPath(csPath));
 
         // A group with a main program is an executable; one without is a LIBRARY (DESIGN-external-repository §7.2): no
-        // Main, no runtimeconfig.json, reached through its host entries and the sibling probe. ProgramEmitter.MainUnit is
+        // Main, no runtimeconfig.json, reached through its host entries and the sibling probe. ModuleRegistrarEmitter.MainUnit is
         // the one answer, which EmitMain read too.
-        bool library = ProgramEmitter.MainUnit(program.Units) is null;
+        bool library = ModuleRegistrarEmitter.MainUnit(program.Units) is null;
         // DESIGN-listing.md section 6.9: the portable PDB beside the assembly holds each COBOL statement's sequence point.
         string? pdbPath = options.EmitPdb ? Path.ChangeExtension(options.OutputPath, ".pdb") : null;
         var result = Compile(csharp, options.OutputPath, pdbPath, options.AssemblyName,

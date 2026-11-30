@@ -25,9 +25,10 @@ count), `CacheConfig.cs` (size, eviction strategy, enable flag, text-length cap,
   clock seam).
 - **Bounds**: `MaxEntries` (default 8,192 per collator), `MaxTextLength` (default 512 UTF-16 units — a longer text is
   keyed but not stored, so one huge key never displaces thousands of useful ones), `Enabled` (a disabled cache is a
-  pass-through). Environment: `COBOL_COLLATION_CACHE` = `off` | `<max entries>`; `COBOL_COLLATION_CACHE_EVICTION` =
-  `lru` | `fifo`. `CollationRuntime.Initialize()` (every run unit) reads them into `CollationKeyCache.DefaultConfig`
-  unless a host called `CollationRuntime.ConfigureCache(...)` first.
+  pass-through). Environment: `COBOL_COLLATION_CACHE` = `off` | `false` | `0` | `<max entries>`;
+  `COBOL_COLLATION_CACHE_EVICTION` = `lru` | `fifo` | `size`; unset or blank is the default, and any other value stops
+  the run naming the variable (kb/Work PB5918). `CollationRuntime.Initialize()` (every run-unit activation boundary)
+  reads them into `CollationKeyCache.DefaultConfig` unless a host called `CollationRuntime.ConfigureCache(...)` first.
 
 ## 2. Performance — where a cache pays and where it does not
 

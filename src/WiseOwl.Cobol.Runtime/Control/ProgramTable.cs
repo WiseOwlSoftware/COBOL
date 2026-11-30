@@ -355,6 +355,9 @@ public sealed class ProgramTable
     {
         try
         {
+            // The text subsystems' start-up (Control/CollationRuntime.cs) inside the boundary: a setting it cannot read
+            // ends the run unit through the catches below (kb/Work PB5918), never as a raw CLR exception.
+            CollationRuntime.Initialize();
             // The module's own registration is a statement of the run unit like any other (kb/Work PB2846): a refusal
             // is a CobolCallException (EC-PROGRAM-NOT-FOUND, §2023:14.9.4.4 GR3b), and the catches below end the run unit.
             RegisterEntryModule(ensureRegistered);
@@ -409,25 +412,20 @@ public sealed class ProgramTable
         // leaves CalledSinceCancel alone. From 2002 a CANCEL of the main is refused as ACTIVE before GR7 is asked; at 85
         // it is GR8's "has not been called in this run unit", no action (kb/Work PB5241).
         n.MainActive = true;
-        _owner.Modules.PushMain(n.Name, n.Recursive);   // TOP-LEVEL / the run-unit main (§2023:15.65.4 RV5/r10)
-        // The §2023:14.6.13.1.4 #3 selector for a NONFATAL condition raised at a RUNTIME site is the ACTIVATION's
-        // (kb/Work PB367b) — same scope, same boundary, as the ModuleStack frame and the §2023:14.9.28.4 PERFORM
-        // depth above it. The main program's activator is the run-unit boundary, so the prior value is null.
-        var mainExc = _owner.Exceptions;
-        var savedNonfatalDispatcher = mainExc.NonfatalDispatcher;
-        mainExc.NonfatalDispatcher = inst;
-        // The activation's edition answer to a broken intrinsic argument rule (kb/Work PB6019): same scope, same boundary.
-        bool savedCobol85 = mainExc.IsCobol85;
-        mainExc.IsCobol85 = inst.IsCobol85;
+        // TOP-LEVEL / the run-unit main (§2023:15.65.4 RV5/r10), with the activation's own facts (kb/Work PB6294): the
+        // §2023:14.6.13.1.4 #3 selector for a NONFATAL condition raised at a RUNTIME site is the ACTIVATION's (kb/Work PB367b),
+        // and so is its edition answer to a broken intrinsic argument rule (kb/Work PB6019). The main program has no
+        // activating element, so its two activator facts stand as they are (the root's, zero and false, at a run unit's start).
+        // The frame's pop restores them all.
+        var modules = _owner.Modules;
+        modules.PushMain(n.Name, n.Recursive, modules.Running with { Selector = inst, IsCobol85 = inst.IsCobol85 });
         // A GOBACK … RAISING in the MAIN program stages for no activation at all (ModuleStack.ActivatingActivation
         // is −1 for the main frame), so nothing can ever take it — §2023:14.9.18.4 GR3: "A RAISING phrase, if
         // specified, is ignored" (kb/Work PB892 Arm B).
         try { inst.Activate(); }
         finally
         {
-            n.Active--; n.MainActive = false; _owner.Modules.Pop();
-            mainExc.NonfatalDispatcher = savedNonfatalDispatcher;
-            mainExc.IsCobol85 = savedCobol85;
+            n.Active--; n.MainActive = false; modules.Pop();
         }
     }
 
@@ -531,6 +529,7 @@ public sealed class ProgramTable
         Exception? ending = null;
         try
         {
+            CollationRuntime.Initialize();   // inside the boundary, as RunOnThisThread does (kb/Work PB5918)
             Activate(name, callerPath: null, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers,
                 siteSizeTruncationChecking, asFunction);
             // §2023:14.9.40.4 GR17 at the host boundary, the one activating site that emits no pickup of its own (kb/Work PB1177,
@@ -665,27 +664,22 @@ public sealed class ProgramTable
         n.CalledSinceCancel = true;   // §2023:14.9.5.4 GR7 — called in this run unit (cleared again by CANCEL)
         // §2023:15.65.4 RV7/r8 frame; a RECURSIVE program or a function is a recursive runtime element (§2023:8.6.6: "Functions and
         // methods are always recursive"), which the frame records for §2023:9.1.18.7's "under the control of" (ModuleStack.AnyRecursive).
-        _owner.Modules.Push(n.Name, OutermostName(n), n.ParentPath is not null, n.Recursive || n.IsFunction);
-        // Latch the activating half (§2023:14.8.4.1 / §2023:14.9.4.4 GR3e) as the activated element's ACTIVATOR mask for its
-        // ExternalStore.Describe gate; restored on return, so a nested activation never sees its activator's.
-        var exc = excState;
-        int savedActivator = exc.ActivatorExternalMask;
-        exc.ActivatorExternalMask = activatingExternalMask;   // captured before resolution (GR3e)
-        bool savedActivatorApplyCommit = exc.ActivatorFlowApplyCommit;
-        exc.ActivatorFlowApplyCommit = activatingApplyCommit;
-        // The exception-checking PERFORM's WHEN frames need nothing here: the Modules.Push above IS their boundary
+        // The frame carries the activation's own facts (kb/Work PB6294), and its pop restores the activator's:
+        // - the ACTIVATED element's selector for a NONFATAL condition raised at a RUNTIME site (§2023:14.6.13.1.4 #3; kb/Work
+        //   PB367b): the declaratives that qualify are the activated element's (§2023:14.9.49.4 GR3 analyzes "the USE statements
+        //   in the source element", GR4 a) "the source element that contains the statement that caused the condition"), so the
+        //   callee's own selector — the interface default's "no qualifying declarative" when it has none — displaces the
+        //   activator's for the duration of the activation;
+        // - its edition, which answers a broken intrinsic argument rule by its own text (kb/Work PB6019): a COBOL-85 callee
+        //   terminates, a later-edition one raises EC-ARGUMENT-FUNCTION, whoever activated it;
+        // - the activating half of §2023:14.8.4.1 / §2023:14.9.4.4 GR3e, captured before resolution, as the activated element's
+        //   ACTIVATOR mask for its ExternalStore.Describe gate, so a nested activation never sees its activator's;
+        // - the activating element's EC-FLOW-APPLY-COMMIT checking (§2023:12.4.6.3.4 GR3/GR4; kb/Work PB3338).
+        // The exception-checking PERFORM's WHEN frames need nothing here: this push IS their boundary
         // (ExceptionEngine.RunTopFrame stops at a frame another activation pushed; kb/Work PB442).
-        // Per-activation scope for the §2023:14.6.13.1.4 #3 selector of a NONFATAL condition raised at a RUNTIME site
-        // (kb/Work PB367b): the declaratives that qualify are the ACTIVATED element's (§2023:14.9.49.4 GR3 analyzes
-        // "the USE statements in the source element", GR4 a) "the source element that contains the statement that
-        // caused the condition"), so the callee's own selector — the interface default's "no qualifying
-        // declarative" when it has none — displaces the activator's for the duration of the activation.
-        var savedNonfatalDispatcher = exc.NonfatalDispatcher;
-        exc.NonfatalDispatcher = inst;
-        // The activated element's edition answers a broken intrinsic argument rule by its own text (kb/Work PB6019): a COBOL-85
-        // callee terminates, a later-edition one raises EC-ARGUMENT-FUNCTION, whoever activated it.
-        bool savedCobol85 = exc.IsCobol85;
-        exc.IsCobol85 = inst.IsCobol85;
+        _owner.Modules.Push(n.Name, OutermostName(n), n.ParentPath is not null, n.Recursive || n.IsFunction,
+            new ActivationContext(inst, inst.IsCobol85, activatingExternalMask, activatingApplyCommit));
+        var exc = excState;
         // The AMBIENT checking flags are per SOURCE TEXT, not per run unit (kb/Work PB841): §2023:7.3.25.4 GR6 enables
         // checking "for the procedure division statements and procedure division headers that follow in the
         // compilation group", so the activated element's statements start from all-off and each sets only what
@@ -737,10 +731,6 @@ public sealed class ProgramTable
         finally
         {
             n.Active--; _owner.Modules.Pop();
-            exc.ActivatorExternalMask = savedActivator;
-            exc.ActivatorFlowApplyCommit = savedActivatorApplyCommit;
-            exc.NonfatalDispatcher = savedNonfatalDispatcher;
-            exc.IsCobol85 = savedCobol85;
             exc.RestoreChecking(savedChecking);
             if (freshInstance)
             {
@@ -901,7 +891,7 @@ public sealed class ProgramTable
     /// (<c>BinderDriver.CheckPrototypeSignaturePairs</c>, the full <c>PrototypeSignatures.Same</c> comparison since
     /// kb/Work PB894) and the §2023:14.9.39.3 SR20 compare in <c>SetBinder</c>. This site exists for the one case SR20
     /// cannot reach — a sender resolved from a run-time NAME (§2023:8.4.3.12.4 GR1a, the identifier-1 form).</para>
-    /// <para><c>Math.Max(FormalCount, 0)</c> is LOAD-BEARING, not defensive: <c>ProgramEmitter.EmitEntryWrapper</c>
+    /// <para><c>Math.Max(FormalCount, 0)</c> is LOAD-BEARING, not defensive: <c>ModuleRegistrarEmitter.EmitEntryWrapper</c>
     /// omits the <c>formalCount:</c> argument entirely when the unit has no formals, so a ZERO-formal function
     /// registers with the "not registered" sentinel −1.</para></summary>
     public bool FunctionSignatureMatches(FunctionPointer p, int expectedFormals)

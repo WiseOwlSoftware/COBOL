@@ -84,9 +84,17 @@ public sealed class SortFileTable
     private string? _exitTerminated;
 
     /// <summary>The run unit's sort memory limit and work directory (kb/Work PB3339; docs/CONFORMANCE.md §3 D-SWK) —
-    /// read from the environment ONCE, when the run unit is built, so an executing statement's limit cannot change
-    /// under it. A host (or a test) may set it before the run unit's first SORT or MERGE.</summary>
-    internal SortMemory Memory { get; set; } = SortMemory.FromEnvironment();
+    /// read from the environment ONCE, at the run unit's first SORT or MERGE, so an executing statement's limit cannot
+    /// change under it. Lazy, not read when the run unit is built: an unreadable limit stops the run (kb/Work PB5918), and
+    /// only a statement runs inside the activation boundary that reports the stop. A host (or a test) may set it before
+    /// the run unit's first SORT or MERGE.</summary>
+    internal SortMemory Memory
+    {
+        get => _memory ??= SortMemory.FromEnvironment();
+        set => _memory = value;
+    }
+
+    private SortMemory? _memory;
 
     /// <summary>The store of <paramref name="name"/>, created empty when no statement has begun on it.</summary>
     internal SortStore Get(string name)

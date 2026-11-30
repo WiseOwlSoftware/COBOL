@@ -33,7 +33,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// </summary>
 public sealed class ModuleStack : IActivationIdentity
 {
-    private readonly record struct Frame(string Name, string Outermost, bool IsNested, bool IsMain, bool Recursive, long Activation);
+    private readonly record struct Frame(string Name, string Outermost, bool IsNested, bool IsMain, bool Recursive, long Activation,
+        ActivationContext Context);
 
     private readonly List<Frame> _stack = [];
 
@@ -48,15 +49,18 @@ public sealed class ModuleStack : IActivationIdentity
     private long _lastActivation;
 
     /// <summary>Push the run-unit main program (TOP-LEVEL, §2023:15.65.4 RV10; ACTIVATING → single space, r5).
-    /// <paramref name="recursive"/>: it carries the RECURSIVE attribute (§2023:8.6.6).</summary>
-    public void PushMain(string name, bool recursive)
-        => Add(new(name, name, IsNested: false, IsMain: true, recursive, ++_lastActivation));
+    /// <paramref name="recursive"/>: it carries the RECURSIVE attribute (§2023:8.6.6). <paramref name="context"/>: the
+    /// activation's own facts (kb/Work PB6294); null inherits the running context.</summary>
+    public void PushMain(string name, bool recursive, ActivationContext? context = null)
+        => Add(new(name, name, IsNested: false, IsMain: true, recursive, ++_lastActivation, context ?? Running));
 
     /// <summary>Push a CALLed / referenced / INVOKEd element (its name, its compilation unit's outermost program-id, and
     /// whether it is a contained/nested program). <paramref name="recursive"/>: the element is a RECURSIVE runtime
-    /// element — a program with the RECURSIVE attribute, a function or a method (§2023:8.6.6).</summary>
-    public void Push(string name, string outermost, bool isNested, bool recursive)
-        => Add(new(name, outermost, isNested, IsMain: false, recursive, ++_lastActivation));
+    /// element — a program with the RECURSIVE attribute, a function or a method (§2023:8.6.6). <paramref name="context"/>:
+    /// the activation's own facts (kb/Work PB6294); null inherits the running context, as a method's frame does (its
+    /// prologue installs its own selector with <see cref="InstallSelector"/> where its selection is in scope).</summary>
+    public void Push(string name, string outermost, bool isNested, bool recursive, ActivationContext? context = null)
+        => Add(new(name, outermost, isNested, IsMain: false, recursive, ++_lastActivation, context ?? Running));
 
     private void Add(Frame f)
     {
@@ -89,6 +93,29 @@ public sealed class ModuleStack : IActivationIdentity
     /// −1 when the running element was activated by the operating environment or a non-COBOL host — an
     /// identity no activation ever has, so nothing staged for it can be taken.</summary>
     public long ActivatingActivation => _stack.Count >= 2 ? _stack[^2].Activation : -1;
+
+    // ── ACTIVATION CONTEXT (kb/Work PB6294) ───────────────────────────────────────────────────────────────────────
+    // The facts that belong to one activation (ActivationContext) ride on its frame, so the pop that ends the activation
+    // restores the activator's with nothing saved by hand at any boundary.
+
+    /// <summary>The context outside every activation (no frame): null selector, not COBOL-85, no activator half.</summary>
+    private ActivationContext _root;
+
+    /// <inheritdoc/>
+    public ActivationContext Running
+    {
+        get => _stack.Count > 0 ? _stack[^1].Context : _root;
+        set
+        {
+            if (_stack.Count > 0) _stack[^1] = _stack[^1] with { Context = value };
+            else _root = value;
+        }
+    }
+
+    /// <summary>Install <paramref name="selector"/> as the running activation's nonfatal selector (§2023:14.6.13.1.4 #3,
+    /// §2023:14.9.49.4 GR4a): a method's prologue, where its own USE selection is in scope (kb/Work PB1010). The method's
+    /// frame pop restores its invoker's.</summary>
+    public void InstallSelector(INonfatalSelector selector) => Running = Running with { Selector = selector };
 
     /// <summary>Pop the current element on activation return (paired with every push in a finally).</summary>
     public void Pop()
