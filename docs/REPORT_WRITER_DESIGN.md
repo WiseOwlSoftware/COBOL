@@ -486,12 +486,13 @@ off-by-one through every later counter check.
   the symbol table's `EntriesNamed` (answered as facts, `SymbolTable.Declarations.ReportEntriesNamed`) — the visible reports
   (own and GLOBAL containers', nearest source element, §2023:8.4.6.2.1 GR3) under the ONE §2023:8.4.2.2.3 SR4 `QualifierChains.QualifierWalk`,
   report-name last — and `ReportSectionBinder.ReportEntryReferenceRefused`
-  reports **COBOL5092**. Five arms ask it before they say "not defined" (or "nothing described"):
-  `NameResolution.ReportUnidentified` (every procedure division identifier), `DataBinder.ResolveClauseOperand`
-  (FILE STATUS, RELATIVE KEY, LINAGE, APPLY COMMIT), the data-division OCCURS … DEPENDING ON lookup,
-  `FileControlBinder.ResolveAssignUsing` (ASSIGN … USING, kb/Work PB3768) and the record-key resolver `ResolveKeyOperand` inside
-  `ResolveFiles` (RECORD KEY / ALTERNATE RECORD KEY, which would otherwise draw SR2's COBOL0863 "references nothing
-  described"); `ReportItemReferenceTests.EveryUndefinedNameArm_AsksTheOneRefusal` names each arm by member. A report
+  reports **COBOL5092**. Three arms ask it before they say "not defined" (or "nothing described"):
+  `NameResolution.ReportUnidentified` (every procedure division identifier), the data-division OCCURS … DEPENDING ON lookup,
+  and `DataBinder.ResolveClauseOperand`, the one resolver of every file clause's data-name operand (FILE STATUS, RELATIVE KEY,
+  LINAGE, APPLY COMMIT, VALUE OF, PADDING CHARACTER, RECORD … DEPENDING ON, and, since kb/Work PB6473, ASSIGN … USING (kb/Work
+  PB3768) and RECORD KEY / ALTERNATE RECORD KEY with their SOURCE operands, which would otherwise draw SR7's COBOL1810 or SR2's
+  COBOL0863 "references nothing described"); `ReportItemReferenceTests.EveryUndefinedNameArm_AsksTheOneRefusal` names each arm
+  by member, and `ClauseOperandCaptureDriftTests` holds the file binder's post-build half to that one resolver. A report
   section clause whose operand names an entry breaks §2023:13.15.3 SR7 ("The data-name shall not be referenced in any other
   way"), not §2023:13.8.6.2.3: an RD's OCCURS … DEPENDING ON (`ResolveClauseOperand`'s `inReportSection` arm) and the RD CODE
   clause (`ResolveReportCode`) ask the same refusal with `inReportSection`, which words the position by SR7 alone (kb/Work
