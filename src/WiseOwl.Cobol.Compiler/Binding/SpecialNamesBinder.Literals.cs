@@ -284,7 +284,7 @@ public sealed partial class SpecialNamesBinder
                     + $"({r.CiteRule(Edition.Edition, r.OrdinalItem)})");
                 return null;
             }
-            int ordinal = IntegerOperandRules.HostValue(digits);
+            int ordinal = WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.HostValue(digits);
             if (r.InSet is { } inSet)
             {
                 // GR12 a — the ordinal names every character at that position of the IN set (an ALSO group's
