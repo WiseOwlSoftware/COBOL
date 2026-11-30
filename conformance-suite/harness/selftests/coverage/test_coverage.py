@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Which coverage points a parse credits (DESIGN-conformance-suite.md section 3.4, decision 8; kb/Work PB6050): the matcher on
 planted formats and token streams, the operand kinds, the frames of a row, the record's encoding and the loud failures of `unmet`."""
+import contextlib
+import io
 import sys
 
 import selftest_cases
@@ -183,6 +185,25 @@ def case_18_the_per_row_report_fails_loudly_on_a_stale_record(expect):
         expect("the report refuses a test with no record", "no points record" in str(e), str(e))
     finally:
         T.accepted, T.read_record = saved
+
+
+def case_19_the_check_refuses_a_missing_record_naming_every_test(expect):
+    """kb/Work PB6563: the landing check and the gate audit are `check`: exit 1, and the message names every test, not a prefix."""
+    class Case:
+        def __init__(self, n):
+            self.test_id = f"t{n}"
+            self.path = "none"
+    saved = (T.accepted, T.read_record)
+    T.accepted = lambda edition: [Case(n) for n in range(6)]
+    T.read_record = lambda edition: {}
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            rc = T.check("85")
+    finally:
+        T.accepted, T.read_record = saved
+    expect("a test with no record is exit 1", rc == 1, f"{rc}")
+    expect("every one of six unrecorded tests is named", all(f"t{n}" in out.getvalue() for n in range(6)), out.getvalue())
 
 
 if __name__ == "__main__":
