@@ -182,6 +182,87 @@ public sealed class SocketTransportTests : IDisposable
         Assert.Throws<ObjectDisposedException>(() => server.EnumerateServers("KILL")); // a killed transport takes no further call
     }
 
+    /// <summary>The next event, issuing the transport's pending reads again whenever <see cref="MessagingPeer.RearmInterval"/> passes with none, as
+    /// <see cref="MessagingPeer"/>'s wait does; the failure of a hang, never a measurement.</summary>
+    private static TransportEvent NextRearming(SocketTransport transport, ManualResetEventSlim wake)
+    {
+        for (long waits = Guard.Ticks / MessagingPeer.RearmInterval.Ticks + 1; waits > 0; waits--)
+        {
+            wake.Reset();
+            if (transport.TryTake(out var taken)) return taken;
+            if (!wake.Wait(MessagingPeer.RearmInterval)) transport.RearmReads();
+        }
+        Assert.True(transport.TryTake(out var last), "no event arrived");
+        return last;
+    }
+
+    /// <summary>The connection <paramref name="listener"/> accepts; one that never arrives is the failure of the guard, not a hang.</summary>
+    internal static Socket Accepted(Socket listener) => listener.AcceptAsync().WaitAsync(Guard).GetAwaiter().GetResult();
+
+    /// <summary>A read the OS leaves pending, as a gate's dump showed one (kb/Work PB6486): it never completes, and only its cancellation ends it.</summary>
+    internal static async ValueTask<int> LeftPending(CancellationToken token)
+    {
+        await Task.Delay(Timeout.Infinite, token).ConfigureAwait(false);
+        throw new InvalidOperationException("an infinite delay ended without its cancellation");
+    }
+
+    [Fact]
+    public void AnEndTheOsLeavesPendingIsSeenOnceTheReadIsRearmed()
+    {
+        // kb/Work PB6486: a gate's dump showed a requestor's receive left STATUS_PENDING for good after its server was killed, the socket polling readable
+        // with nothing available. The seam leaves the link's first read pending the same way: only a cancellation ends it.
+        var (server, serverWake, serverRun) = Run();
+        var (requestor, requestorWake, _) = Run();
+        using var lost = new ManualResetEventSlim(false);
+        int reads = 0;
+        requestor.ReadStreamAsync = (stream, buffer, token) =>
+        {
+            if (Interlocked.Increment(ref reads) > 1) return stream.ReadAsync(buffer, token);
+            lost.Set();
+            return LeftPending(token);
+        };
+        server.Publish(Server("LOST", serverRun));
+        var link = requestor.Connect(Server("LOST", serverRun)).Link;
+        Assert.IsType<LinkAccepted>(Next(server, serverWake));
+        Assert.True(lost.Wait(Guard), "the link's first read was never issued");
+        server.Abort();
+        Assert.False(requestor.TryTake(out _));                                      // the read that should report the end is pending: nothing can post it
+        Assert.Equal(link, Assert.IsType<LinkLost>(NextRearming(requestor, requestorWake)).Link);
+        Assert.True(reads >= 2);                                                      // the end came from the read issued again
+    }
+
+    [Fact]
+    public void ARearmedReadLosesNoByteOfAFrameItWasHalfWayThrough()
+    {
+        // The re-arm cancels a read that transferred nothing and issues the same read again, so a frame split across it arrives whole: here the read is
+        // re-armed once part of the header's five bytes has been taken, then the rest arrives.
+        string path = FileOf("s", "RAW", "0123456789abcdef");
+        SocketTransport.CreateDirectory(Path.GetDirectoryName(path)!);
+        using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        listener.Bind(new UnixDomainSocketEndPoint(path));
+        listener.Listen(1);
+        var (requestor, requestorWake, _) = Run();
+        using var issued = new SemaphoreSlim(0);
+        requestor.ReadStreamAsync = (stream, buffer, token) =>
+        {
+            issued.Release();
+            return stream.ReadAsync(buffer, token);
+        };
+        var link = requestor.Connect(Server("RAW", "0123456789abcdef")).Link;
+        using var raw = Accepted(listener);
+        byte[] frame = McsFrame.Encode(McsFrameKind.Offer, [7, 8, 9]);
+        Assert.True(issued.Wait(Guard));                                              // the first read is pending
+        raw.Send(frame.AsSpan(0, 3));
+        Assert.True(issued.Wait(Guard));                                              // it took the three bytes; the read for the rest is pending
+        requestor.RearmReads();
+        Assert.True(issued.Wait(Guard));                                              // ... and was issued again
+        raw.Send(frame.AsSpan(3));
+        var arrived = Assert.IsType<FrameReceived>(NextRearming(requestor, requestorWake));
+        Assert.Equal(link, arrived.Link);
+        Assert.Equal(McsFrameKind.Offer, arrived.Kind);
+        Assert.Equal(new byte[] { 7, 8, 9 }, arrived.Payload);
+    }
+
     [Fact]
     public void AGracefulCloseEndsTheOtherEndAndPostsNothingToTheCloser()
     {
@@ -423,7 +504,7 @@ public sealed class SocketTransportTests : IDisposable
         listener.Listen(1);
         var (notifier, _, _) = Run();
         notifier.Notify(path);
-        using var accepted = listener.Accept();                                       // the connection arrived
+        using var accepted = Accepted(listener);                                      // the connection arrived
         listener.Dispose();
         File.Delete(path);
         Assert.Throws<IOException>(() => notifier.Notify(path));
@@ -486,7 +567,8 @@ public sealed class SocketTransportTests : IDisposable
         Exception? syncFailure = null, awaitedFailure = null;
         try { sync = McsFrame.Read(new MemoryStream(bytes)); }
         catch (InvalidDataException e) { syncFailure = e; }
-        try { awaited = await McsFrame.ReadAsync(new MemoryStream(bytes), CancellationToken.None); }
+        var stream = new MemoryStream(bytes);
+        try { awaited = await McsFrame.ReadAsync(buffer => stream.ReadAsync(buffer)); }
         catch (InvalidDataException e) { awaitedFailure = e; }
         Assert.Equal(syncFailure is null, awaitedFailure is null);
         Assert.Equal(sync?.Kind, awaited?.Kind);
