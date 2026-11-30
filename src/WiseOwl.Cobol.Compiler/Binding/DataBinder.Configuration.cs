@@ -169,7 +169,7 @@ public sealed partial class DataBinder
     /// PB2588): the AS phrase of a REPOSITORY specifier or of an EXTERNAL clause, read by <see cref="ExternalizedName.Screen"/>,
     /// ASSIGN's operand and the PADDING CHARACTER clause's. The same lookup as <see cref="SpecialNamesConstant"/>
     /// (<c>SymbolTable.Identify</c> binds the entry on demand and sees a container's GLOBAL constant), answered as a
-    /// <see cref="ConstantReading"/>, the shape the pre-bind reader (<c>SymbolTable.IdentifyConstantBeforeBind</c>) gives the
+    /// <see cref="ConstantReading"/>, the shape the pre-bind reader (<c>PreBindConstants.Identify</c>) gives the
     /// AS phrases read before this bind. Only one word is a name: a reference of several tokens is no constant.</summary>
     internal ConstantReading ReadConstant(Antlr4.Runtime.ParserRuleContext written) =>
         Symbols.Identify(written, NameClasses.Constant, report: true)?.Symbol is { } k

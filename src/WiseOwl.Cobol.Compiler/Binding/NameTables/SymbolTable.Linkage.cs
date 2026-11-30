@@ -22,42 +22,4 @@ public sealed partial class SymbolTable
         if (item is not null) RecordData(item, written, report: true);
         return item;
     }
-
-    /// <summary>The names the ADDRESS OF operands <paramref name="targets"/> write (their data-names, qualifiers aside): the formals
-    /// so named are AREA formals, never carrier-resident (<c>LinkageBinder.FormalIsCarrierResident</c>, kb/Work PB1019).</summary>
-    internal static AddressedNames AddressedBy(IEnumerable<AddressTarget> targets) =>
-        new([.. targets.Select(t => NameKeys.Key(t.Written.Name))]);
-
-    /// <summary>The data-names an element's ADDRESS OF operands write (<see cref="AddressedBy"/>).</summary>
-    internal sealed class AddressedNames(HashSet<CobolName> names)
-    {
-        /// <summary>None: a header with no formal to classify asks nothing (kb/Work PB4302).</summary>
-        public static readonly AddressedNames None = new([]);
-
-        /// <summary>Does an ADDRESS OF operand write the data-name of <paramref name="item"/>?</summary>
-        public bool Names(DataItem item) => item.CobolName is { } n && names.Contains(NameKeys.Key(n));
-    }
-
-    /// <summary>The record among <paramref name="roots"/>, other than <paramref name="redefiner"/>, that its REDEFINES clause's
-    /// data-name-2 names: an element's LINKAGE records, read while the header binds, before <c>LinkRedefinitionsPass</c> links
-    /// the redefinition. The search is among the level-01 and level-77 roots alone because "the level-numbers of data-name-2 and the
-    /// subject of the entry shall be identical" (§2023:13.18.44.3 SR2), and it compares the written word alone because
-    /// "Data-name-2 shall not be qualified" (SR6). Null when the item redefines nothing among them.</summary>
-    internal static DataItem? RedefinedAmong(DataItem redefiner, IEnumerable<DataItem> roots)
-    {
-        if (redefiner.RedefinesTargetName is not { } target) return null;
-        var key = NameKeys.Key(target);
-        return roots.FirstOrDefault(o => !ReferenceEquals(o, redefiner) && o.CobolName is { } n && NameKeys.Key(n) == key);
-    }
-
-    /// <summary>Does a record among <paramref name="roots"/>, other than <paramref name="item"/>, redefine it (its REDEFINES clause's
-    /// data-name-2 names <paramref name="item"/>)? Read while the header binds, as <see cref="RedefinedAmong"/> is.</summary>
-    internal static bool IsRedefinedAmong(DataItem item, IEnumerable<DataItem> roots) =>
-        item.CobolName is { } name && roots.Any(r => !ReferenceEquals(r, item) && r.RedefinesTargetName is { } t && NameKeys.Key(t) == NameKeys.Key(name));
-
-    /// <summary>Does the data-name of <paramref name="subject"/> require qualification for uniqueness among the object (or factory)
-    /// data <paramref name="objectItems"/>? A PROPERTY clause may be specified only for an item whose name does not (§2023:13.18.42.3
-    /// SR3): a declaration question of the class's own data.</summary>
-    internal static bool NeedsQualificationAmong(DataItem subject, IEnumerable<DataItem> objectItems) =>
-        subject.CobolName is { } name && objectItems.Count(i => i.CobolName is { } n && NameKeys.Key(n) == NameKeys.Key(name)) > 1;
 }

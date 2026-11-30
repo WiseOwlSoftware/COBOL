@@ -1818,7 +1818,7 @@ into it after R1 was approved (`DESIGN-listing.md` section 6.7.1), and the R2 re
 PB6275, PB6278, PB6368; the R2 pin's census names it R0-0003, a different record's id from (3)'s). **Designed 2026-11-29 (kb/Work
 PB6476, the decision record); built: PB6278, step 1 (PB6258, the namespace and the call-site rule), step 2 (PB6291,
 `NameKeys`, `ObjectClassNames`, `RepositoryScope`, the key half's call arm and the ratchet), step 3 (PB6274, typed
-identification), step 4 (PB6275, the method tier) and step 5 (PB6477, the rest of the group tier); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
+identification), step 4 (PB6275, the method tier), step 5 (PB6477, the rest of the group tier) and step 6 (PB6478, the comparisons); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
 does not own them.
 *Responsibilities, from the partials and the members.* One `partial class` in the files of `Binding/NameTables/`, which declare
 `namespace WiseOwl.Cobol.Compiler.Binding.NameTables` (step 1). Seven things live in it:
@@ -1828,11 +1828,11 @@ does not own them.
   parameterized-definition tier (`ExpansionNames`, `FormalSubstitution`), the entries and the occurrence
   ledger (`EntryStore`, `NameEntry`), and the per-source-element census of "Within a source element, a given
   user-defined word may be used as only one type of user-defined word" (§2023:8.3.2.2; `UserWordCensus`).
-- **Comparisons of written names that read no table**: CORRESPONDING pairing (`SymbolTable.CorrespondingMembers`,
-  `SymbolTable.NamesakeCounts`), the LINKAGE helpers (`SymbolTable.AddressedNames`, `SymbolTable.AddressedBy`,
-  `SymbolTable.RedefinedAmong`, `SymbolTable.IsRedefinedAmong`, `SymbolTable.NeedsQualificationAmong`), the END-marker checks
-  (`SymbolTable.EndMarkerAgrees`, `SymbolTable.EndMarkerNamesAny`) and the constant reader that walks the parse tree before any
-  table exists (`SymbolTable.IdentifyConstantBeforeBind`). They are members only because the ownership rule admits a name
+- **Comparisons of written names that read no table**: CORRESPONDING pairing (`CorrespondingMembers`,
+  `NamesakeCounts`), the LINKAGE helpers (`AddressedNames`, `LinkageNames.AddressedBy`,
+  `LinkageNames.RedefinedAmong`, `LinkageNames.IsRedefinedAmong`, `LinkageNames.NeedsQualificationAmong`), the END-marker checks
+  (`EndMarkerNames.Agrees`, `EndMarkerNames.NamesAny`) and the constant reader that walks the parse tree before any
+  table exists (`PreBindConstants.Identify`). They were members only because the ownership rule admitted a name
   comparison nowhere else.
 - **A pass that reports**: `SymbolTable.ResolveProgramPrototypes` and `SymbolTable.ResolveFunctionPrototypes` take the unit, the
   `RepositoryResolver` and the `ElementBinders`, resolve every specifier and report REPO-1 and COBOL2969;
@@ -2028,6 +2028,12 @@ and its sites are re-read there.
    declaration class of the model, which no reader would switch over; `IdentificationAnswerDriftTests.Unanswering` names it with that
    reason. The ratchet: nested types 18 to 10, name-keyed fields 36 to 34.
 6. **PB6478** — the comparisons (`CorrespondingMembers<T>`, `NamesakeCounts`, `LinkageNames`, `EndMarkerNames`, `PreBindConstants`).
+   Built: `CorrespondingMembers.cs`, `NamesakeCounts.cs`, `LinkageNames.cs` (static `AddressedBy`, `RedefinedAmong`,
+   `IsRedefinedAmong`, `NeedsQualificationAmong`, with `AddressedNames` beside it), `EndMarkerNames.cs` (static `Agrees`, `NamesAny`)
+   and `PreBindConstants.cs` (static `Identify`, was `SymbolTable.IdentifyConstantBeforeBind`, with its private walk). The two
+   files that kept their members' indentation (`PreBindConstants.cs`, `EndMarkerNames.cs`) keep git's rename record, so the two rows
+   citing `PreBindConstants.cs#ValueOf` are re-spelled, not re-sited. `SymbolTable.IdentifyHeaderOperand` stays in
+   `SymbolTable.Linkage.cs` until step 12. The ratchet: nested types 10 to 7, static members 28 to 16.
 7. **PB6479** — every report leaves the namespace: `RepositoryPrototypeBinder`, `OoNameResolution.Resolve`, the sum-counter
    ambiguity and the constant cycle. Pinned by the new `NameTablesReportNothingDriftTests`: no member of a type of the namespace
    calls a diagnostic sink or hands an `EditionContext` to a callee, with no classification file.

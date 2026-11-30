@@ -1263,7 +1263,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *Before the data bind there is no table (correction, slice 3).* The AS phrase of PROGRAM-ID, FUNCTION-ID, CLASS-ID,
       INTERFACE-ID, METHOD-ID and a REPOSITORY class or interface specifier is read before the unit's binder exists, and its word may
       be a constant-name (§2023:13.10.3 SR2; kb/Work PB2588). That reading (`PreBindConstants`, deleted) is a resolution, so it is
-      the table's: the static `SymbolTable.IdentifyConstantBeforeBind(CobolWordContext written, ...)`, which reads the entries off
+      the table's: the static `PreBindConstants.Identify(CobolWordContext written, ...)`, which reads the entries off
       the parse tree and compares with the table's one equality. It records nothing (there is no table to record in); kb/Work
       PB5925's dated file `2026-11-19-as-phrase-constant-slot` carries what step 7b must decide for that word, which step 7a
       labelled `nn`.
@@ -1567,7 +1567,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       LOCAL-STORAGE or LINKAGE record resolves through the method tier first, §2023:11.7.4 GR5; kb/Work PB6276).
     - *An end marker's name is the table's question at every kind of unit (correction).* The OO lane made `ObjectClassNames.EndMarkerAgrees`
       for END CLASS, END INTERFACE and END METHOD, while END PROGRAM and END FUNCTION still compared text in `EndMarkerPass`.
-      `SymbolTable.EndMarkerAgrees` and `EndMarkerNamesAny` (the test that the markers of nested programs are out of order) answer all five, before any
+      `EndMarkerNames.Agrees` and `EndMarkerNamesAny` (the test that the markers of nested programs are out of order) answer all five, before any
       element's table exists, from the written contexts. The identity rules are §2023:10.7.3 SR2 and SR4 to SR9 (END PROGRAM for a
       program SR2 and a program prototype SR8, END CLASS SR4, END METHOD SR5, END INTERFACE SR6, END FUNCTION for a user function SR7
       and a function prototype SR9); the order rule is SR3; SR1 is the end marker's presence, which neither member answers (review
@@ -1764,7 +1764,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       `LinkRedefinitionsPass` links it; a DATA RECORDS data-name is identified among its file description's level-01 records
       (`IdentifyDataRecord`, §1985:VII.3.5.3 SR1). Step 7b records each reference's occurrence there.
     - *CORRESPONDING pairs by the table's key.* Two identified groups' subordinates are paired by their declared names
-      (`SymbolTable.CorrespondingMembers<T>`, `NamesakeCounts`, §2023:14.7.6); no written name is resolved.
+      (`CorrespondingMembers<T>`, `NamesakeCounts`, §2023:14.7.6); no written name is resolved.
     - *The externalized-name uniqueness is EXTERNAL (classified, not moved).* `LinkageBinder.CheckExternalizedNameUniqueness` compares
       the externalized names of EXTERNAL subjects as the run-unit store keys them (§2023:13.18.22.3 SR2): identity across the run unit.
     - *What remains: 24 sites.* The compilation group's units (`BinderDriver.CheckFunctionUnits` (2), `CheckDefinitionNameUniqueness`,

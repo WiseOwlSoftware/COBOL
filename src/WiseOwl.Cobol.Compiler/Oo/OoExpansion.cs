@@ -314,7 +314,7 @@ internal static class OoExpansion
         // specifier, §2023:11.3.4 GR1 for a CLASS-ID; the literal is screened by §2023:11.3.3 SR1). Read by the pure peek the identity scope uses, so a rejected literal resolves by the word it falls back to.
         string SkeletonIdentity(Core.ExternalizedNamePhraseContext? asPhrase, string word) =>
             asPhrase is null ? word
-            : ExternalizedName.Peek(asPhrase, k => SymbolTable.IdentifyConstantBeforeBind(k, inputs.Variables), edition.DialectLevel) ?? word;
+            : ExternalizedName.Peek(asPhrase, k => PreBindConstants.Identify(k, inputs.Variables), edition.DialectLevel) ?? word;
 
         Expansion? Validate(Core.RepositoryEntryContext e)
         {
@@ -650,8 +650,8 @@ internal static class OoExpansion
 
         IToken headerName = headerWord.Start, endName = endWord.Start;
         // The end marker is renamed with the header only when it repeats the header's name (§2023:10.7.3 SR4, SR6), the table's one
-        // name equality (SymbolTable.EndMarkerAgrees).
-        bool endRepeatsHeader = SymbolTable.EndMarkerAgrees(endWord, headerWord);
+        // name equality (EndMarkerNames.Agrees).
+        bool endRepeatsHeader = EndMarkerNames.Agrees(endWord, headerWord);
         var result = new List<IToken>();
         Walk(skel.Ctx);
         return result;

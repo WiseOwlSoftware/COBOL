@@ -18,10 +18,11 @@ using Core = CobolParserCore;
 /// entry from the parse tree here; the readers inside the data bind ask <c>DataBinder.ReadConstant</c>, which binds the
 /// same entry. Both decode through the same two functions (<see cref="ConstantEntryBinder.LiteralTokenValue"/>,
 /// <see cref="ConstantEntryBinder.VariableStringValue"/>), so they agree on every constant they both can see.
-/// <para>It is the SYMBOL TABLE's (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 3"): a constant-name
-/// written in an AS phrase is a reference, and the table holds the binder's only comparison of names. It is static because
-/// no table exists yet: the unit's binder is made after these readers run. It takes the word as the parser read it, and,
-/// like <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, keys that one token.</para>
+/// <para>It is a type of the name tables' namespace (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 3";
+/// DESIGN-architecture-review section 8.3 (10) step 6): a constant-name written in an AS phrase is a reference, and the namespace
+/// holds the binder's only comparison of names. It is static because no table exists yet: the unit's binder is made after these
+/// readers run. It takes the word as the parser read it, and, like
+/// <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, keys that one token.</para>
 /// <para>The SCOPE is the source element whose paragraph carries the word (§2023:13.10.3 SR2 names the constant-name the
 /// element declares): its own DATA DIVISION, and for a method definition the containing factory or object definition's
 /// too — §2023:11.7.4 GR5, "If a given user-defined word is defined in the data division of this method definition and in
@@ -34,11 +35,11 @@ using Core = CobolParserCore;
 /// never a constant.</para>
 /// <para>It REPORTS NOTHING: a constant entry's own faults are the data bind's to report, once, at the entry
 /// (<see cref="ConstantReadingKind.Refused"/>).</para></summary>
-public sealed partial class SymbolTable
+internal static class PreBindConstants
 {
     /// <summary>The constant the word <paramref name="written"/> names where it is written, before any data division binds.</summary>
     /// <param name="variables">The compilation group's &gt;&gt;DEFINE timeline, for a FROM constant (§2023:13.10.2).</param>
-    internal static ConstantReading IdentifyConstantBeforeBind(Core.CobolWordContext written,
+    internal static ConstantReading Identify(Core.CobolWordContext written,
         DirectiveTimeline<CompilationVariableEvent> variables) => ConstantBeforeBind(written, variables, hops: 0);
 
     /// <summary>The longest chain of constant entries, each written AS the next one's name, that is read through; a
