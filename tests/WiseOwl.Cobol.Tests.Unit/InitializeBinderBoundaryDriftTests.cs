@@ -50,4 +50,17 @@ public sealed class InitializeBinderBoundaryDriftTests
         Assert.Contains("private readonly ReplacingPhraseBinder _replacing = new(ctx, host);", statement, StringComparison.Ordinal);
         Assert.Contains("_replacing.Bind(replacing)", statement, StringComparison.Ordinal);
     }
+
+    /// <summary>⛔ identifier-1 IS IDENTIFIED ONCE, AT THE ONE RECEIVING CHOKEPOINT, A WHOLE DYNAMIC-CAPACITY TABLE INCLUDED (kb/Work
+    /// PB6229). The whole-table arm used to probe the name, identify it a second time and copy the LINKAGE screen by hand
+    /// (kb/Work PB5846, PB5966), and none of the receiving bars ran on it; now <c>ResolveReceiving(dref, admitsWholeDynamicTable:
+    /// true)</c> answers it, and the statement binder neither looks a name up nor screens or builds a whole table itself.</summary>
+    [Fact]
+    public void Identifier1_IsIdentifiedOnlyThroughTheReceivingChokepoint()
+    {
+        string statement = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "Verbs", "InitializeBinder.cs"));
+        Assert.Contains("ResolveReceiving(dref, admitsWholeDynamicTable: true)", statement, StringComparison.Ordinal);
+        foreach (string bypass in new[] { "IdentifyDataName(", "ScreenLinkageReference(", ".WholeTable(" })
+            Assert.False(statement.Contains(bypass, StringComparison.Ordinal), $"InitializeBinder.cs calls {bypass} beside the receiving chokepoint");
+    }
 }
