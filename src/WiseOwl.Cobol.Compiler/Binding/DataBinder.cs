@@ -1411,20 +1411,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The numeric-literal FORM test (§2023:8.3.3.3.2 fixed-point: an optional sign, digits, at most one decimal
     /// point, at least one digit) — the shape a permissive digits-only alphanumeric VALUE must have to be stored as a
-    /// number (kb/Work PB94).</summary>
-    private static bool IsNumericLiteralForm(string text)
-    {
-        string t = text.Trim();
-        if (t.StartsWith('+') || t.StartsWith('-')) t = t[1..];
-        bool digit = false, dot = false;
-        foreach (char c in t)
-        {
-            if (c == '.') { if (dot) return false; dot = true; continue; }
-            if (!char.IsAsciiDigit(c)) return false;
-            digit = true;
-        }
-        return digit;
-    }
+    /// number (kb/Work PB94), read through the one numeric-literal split (kb/Work PB6459).</summary>
+    private static bool IsNumericLiteralForm(string text) => NumericLiteral.TryParse(text, out var parts) && !parts.IsFloating;
 
     /// <summary>⛔ THE ONE DIGIT-CAPACITY SCREEN OF A PICTURE (ISO §2023:13.18.40.3 SR14, kb/Work PB1687): "For data items of
     /// category numeric, and for fixed-point data items of category numeric-edited, the number of digit positions
