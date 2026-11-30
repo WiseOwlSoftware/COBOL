@@ -124,5 +124,11 @@
    "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf: the switch-status operand arm asks no 1985 data-item rivalry"
   ],
   "corrected": "NON-CONFORMING (under-rejects, cause a): an unqualified switch-status condition-name reference whose spelling also names a data item of the same program is accepted at --std 85 and resolved to the switch; SRL2.1 requires the nonunique reference be refused. Repro x02swcond.cob; at --std 2023 the declaration is refused COBOL2692. Residual of PB5972 (landed), not filed."
- }
+ },
+ "adjudication": {
+  "verdict": "PARTIAL",
+  "reason": "SRL2.1 is enforced for level-88 versus data item but not for a SPECIAL-NAMES switch condition-name versus data item: IF SW-ON is accepted with no qualifier, and none can be written for the switch.",
+  "ref": "kb/Work/PB5683/2026-11-29-rulings-symtab-a-rereads.md"
+ },
+ "work": "PB6497"
 }
