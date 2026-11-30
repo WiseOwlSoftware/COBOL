@@ -2345,7 +2345,9 @@ grammar change; PB2292 (the duplicate `className`, landed) precedes the regroup.
 `WiseOwl.Cobol.Compiler.SourceGen`): `BoundExpr` 13 leaves, `BoundOperand` 11, `BoundBoolExpr` 8, `BoundCondition` 14,
 `BoundStatement` 97, `BoundPerformControl` 5, `BoundSetTarget` 2. Nine visitor implementations over five roots
 (`BoundStatement` ×3, `BoundOperand` ×3, `BoundBoolExpr`, `BoundCondition`, `BoundExpr`), none over
-`BoundPerformControl` or `BoundSetTarget`. Hand dispatch still in place (*text scan, provisional*, and regex-dependent:
+`BoundPerformControl` or `BoundSetTarget`. Since kb/Work PB6233 two more roots carry `[BoundNode]`, the expansion steps
+`InitializeAction` (7 leaves) and `ValidateStep` (2), dispatched by three visitors (`InitializeEmitter`,
+`UsageCollectionPass.Visitor`, `ValidateEmitter.FormatStage`) in place of four hand switches with silent defaults. Hand dispatch still in place (*text scan, provisional*, and regex-dependent:
 two scans give 469 arms in 60 files and 519 in 65): `case Bound…`, `is Bound…` and `Bound… =>` arms, densest in
 `EcBinder` (76 by both scans), `IntrinsicBinder`, `ConditionBinder`, `IntrinsicArgumentRules`, `ConditionRenderer` and
 `VersionConformancePass`; and between 48 and 74 `_ => throw` or `default: throw` arms by the same two scans
@@ -2365,8 +2367,15 @@ Approximate, int Digits)` (`EmitCore.cs:178-183`), and the enum's totality is al
 (`BoundVisitorGenerator.cs:96-120`). (b) The **structural walk**,
 `BoundStatementTree`: `StatementChildren` (the statements nested in a statement) and `OwnValueParts` (every
 `BoundExpr`, `BoundCondition`, `BoundOperand` and `BoundBoolExpr` a statement holds directly, read from EVERY property
-of every case through the semantic model, `:126-244`), which walks THROUGH the two container roots
-`BoundPerformControl` and `BoundSetTarget` by the generated `Parts_<root>` helpers, and `ValueChildren` (the value nodes a
+of every case through the semantic model, `:126-244`), which walks THROUGH the container roots
+`BoundPerformControl`, `BoundSetTarget`, `InitializeAction` and `ValidateStep` by the generated `Parts_<root>` helpers,
+a single one, a list of them or a helper record holding one (kb/Work PB6233). A container root holds no nested
+statement, by decision: the one that holds a `BoundStatement`, `InitializeStore`'s implicit `BoundMove`, is the meaning of
+the one INITIALIZE statement (§2023:14.9.20.4 GR4), whose validity is asked of its REPLACING phrase (§2023:14.9.20.3
+SR4), so `StatementChildren` does not enter it and no walker gates an expanded receiver as a written MOVE
+(`EcArgumentFunctionGateDriftTests.StatementChildren_DoesNotEnterTheInitializeExpansion`). A derived answer over an
+expansion is an abstract method every leaf overrides (`InitializeAction.Receivers`, `ValidateStep.Elements`), a method
+so that no walk reads it as state. Beside them is `ValueChildren` (the value nodes a
 value node holds directly, the same read of every property, through lists, helper records and value tuples), which
 `BoundValueWalk.SelfAndDescendants` recurses over: the ONE walk the EC operand declarations ask (kb/Work PB6223, PB6328). The report
 description a GENERATE or TERMINATE holds by reference is a cyclic model the generator does not enter; `ReportValueWalk` walks it once per node
