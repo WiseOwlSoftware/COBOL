@@ -4162,7 +4162,7 @@ def case_233_pb6495_a_release_tells_every_lane_no_report_comes(expect):
     # PB6495 item 2: account 1 waited an hour on w20262203a's report after the wave unit released it; a release mails every
     # mailbox lane, once, naming each released group, so no lane waits on a report that will never come
     import mailbox  # noqa: PLC0415
-    d = pathlib.Path(tempfile.mkdtemp(prefix="release-mail-"))
+    d = scratch_dir("release-mail-")
     coord.write_json(d / coord.DISPATCH_LEDGER, {"groups": [
         {"wave": "5", "letter": "A", "slug": "w5a", "notes": ["PB1", "PB2"], "files": [], "at": 1.0},
         {"wave": "5", "letter": "B", "slug": "w5b", "notes": ["PB3"], "files": [], "at": 1.0},
