@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -158,7 +159,7 @@ public sealed partial class DataBinder
     internal ConstantDef? SpecialNamesConstant(Core.CobolWordContext word, Action<string> report, string what, string operand)
     {
         string name = word.GetText();
-        if (Symbols.Identify(word, NameClass.Constant, report: true)?.Symbol is ConstantDef constant) return constant;
+        if (Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } constant) return constant;
         if (!Symbols.IsFailedConstant(word))
             report($"{what}: {ConstantReading.NotAConstantMessage(operand, name)}");
         return null;
@@ -171,7 +172,7 @@ public sealed partial class DataBinder
     /// <see cref="ConstantReading"/>, the shape the pre-bind reader (<c>SymbolTable.IdentifyConstantBeforeBind</c>) gives the
     /// AS phrases read before this bind. Only one word is a name: a reference of several tokens is no constant.</summary>
     internal ConstantReading ReadConstant(Antlr4.Runtime.ParserRuleContext written) =>
-        Symbols.Identify(written, NameClass.Constant, report: true)?.Symbol is ConstantDef k
+        Symbols.Identify(written, NameClasses.Constant, report: true)?.Symbol is { } k
             ? ConstantReading.Of(new ConcatFolder.Folded(k.Category, k.Text))
         : Symbols.IsFailedConstant(written) ? ConstantReading.Refused
         : ConstantReading.NotAConstant;

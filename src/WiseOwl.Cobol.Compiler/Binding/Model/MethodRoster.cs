@@ -19,7 +19,7 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<O
     public static MethodRoster Of(OoClassSymbol cls, bool factory) => new(cls, null, factory);
 
     /// <summary>An interface's prototype closure (§2023:9.3.8.2.2), which has no factory half: the surface the symbol table's name
-    /// tier presents for it, one prototype per method-name (<c>SymbolTable.ClassNames.AllPrototypes</c>).</summary>
+    /// tier presents for it, one prototype per method-name (<c>ObjectClassNames.AllPrototypes</c>).</summary>
     public static MethodRoster Of(IReadOnlyList<OoMethodSymbol> prototypes) => new(null, prototypes, false);
 
     /// <summary>The method this roster holds under the externalized name <paramref name="key"/>, or null.</summary>

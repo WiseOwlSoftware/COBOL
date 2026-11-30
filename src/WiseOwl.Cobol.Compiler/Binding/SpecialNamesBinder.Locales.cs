@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
@@ -102,12 +103,11 @@ public sealed partial class SpecialNamesBinder
     /// <summary>Resolve a locale-name reference (ISO §2023:12.3.7.3 SR24 for the ALPHABET clause; §2023:14.9.39.3 SR26 for SET
     /// LOCALE; the later increments' sites) to its symbol, or null after COBOL1664 — the ONE undeclared-locale-name
     /// diagnostic, with the citing site named (DESIGN-locale-facility §7 rule a).</summary>
-    /// <param name="written">The reference as written, identified through <see cref="SymbolTable.Identify(Antlr4.Runtime.ParserRuleContext,
-    /// NameClass, bool, NameReach, ProcedureSite?)"/>, whose source element's §2023:8.3.2.2 census records the use (kb/Work PB3153).</param>
+    /// <param name="written">The reference as written, identified through <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, whose source element's §2023:8.3.2.2 census records the use (kb/Work PB3153).</param>
     /// <param name="name">The name as the diagnostic prints it.</param>
     internal LocaleSymbol? ResolveLocaleName(Antlr4.Runtime.ParserRuleContext written, string name, string site, string rule)
     {
-        if (_host.Symbols.Identify(written, NameClass.Locale, report: true)?.Symbol is LocaleSymbol sym) return sym;
+        if (_host.Symbols.Identify(written, NameClasses.Locale, report: true)?.Symbol is { } sym) return sym;
         var (count, names) = _host.Symbols.LocaleNames;
         Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"{site}: '{name}' is not a locale-name declared by a SPECIAL-NAMES LOCALE clause ({rule})"
             + (count == 0 ? "; no LOCALE clause is in scope" : $"; declared: {string.Join(", ", names)}"));

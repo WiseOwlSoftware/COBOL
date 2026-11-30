@@ -2,76 +2,69 @@
  "rule-id": "1985-GR-X.4.6.4-2",
  "rule-digest": "5d1c8aec1f32",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m03",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa03",
   "sources": {
-   "reader": "50301e8c2c28f44e33bbedb50d51e6fb23077f024502d63116148dae1b74f56e",
-   "refuter": "85756383dc96cad17f5ef5a81cd1be1d0e43ad5574f8ba91649d778bd3bb79c3"
+   "reader": "812f67f5b0b399fa79762a0da52e5c619e5e9218bda980fc0133d020e967216e",
+   "refuter": "b9834fc7aa87ab4c169a6a3a173a8cc3011282b74d2fec72a50fc7edf0031ad5"
   },
   "imported": {
-   "reader": "52efb8e0d4336783b0270ecea7b6cc8524e6a5a8fc9e27134f70ff469b62c9b5",
-   "refuter": "38151dfd566337f3f1b6cb898b3bdfa9cf35ca1c7e9c132d07e5691ff8bc7966"
+   "reader": "5cc9df99b170700c27003feedbc81e8b1c238970411a3aadf9ea2c8cee6a1fef",
+   "refuter": "6b114eb82b71632183cb58b4607ea0322cbb3957caf448328ebeaa1884a0dd7a"
   }
  },
  "reader": {
   "rule-id": "1985-GR-X.4.6.4-2",
   "verdict": "CONFORMS",
-  "requirement": "A statement in a program directly or indirectly contained in the program that declares a global data-name, file-name or report-name may reference it without describing it again, under the X.1.3.8 scope rules.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#Seed; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#InheritContainerReports; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.cs#NearestDeclaring",
+  "requirement": "A statement in a program directly or indirectly contained in the program that declares a global data-name, file-name or report-name (with the data-names, condition-names and index-names subordinate to it) may reference that name without describing it again, and the reference is to the container's object.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#Seed; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#InheritGlobalItem; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#NearestDeclaring; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#InheritContainerReports",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData",
-    "switches": "hands session.Edition to the unit's DataBinder (EditionContext): diagnostics wording and edition-gated clause checks; the inheritance seed (InheritStep.Seed) and InheritContainerGlobalData take no edition",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#ClauseOperandsTakeImplicitQualifiers",
-    "switches": "below 2002 a data-description clause operand (ODO, KEY, RENAMES) takes no implicit qualifiers; not on the procedure-division reference path these rules govern",
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitGlobalClause",
+    "switches": "GLOBAL in the linkage section refused below 2002 (ConstructRegistry linkage-global-2002, COBOL0900): which items can be global, not how a global name resolves",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep -n 'Edition|CobolVersion|Cobol1985|Cobol85|IsAtLeast|DialectBehavior' over InheritStep.cs, SymbolTable/SymbolTable.cs, SymbolTable.Reports.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.Declarations.cs, SymbolTable.Files.cs, SymbolTable.IndexNames.cs, SymbolTable.ConditionNames.cs, ReportScope.cs and DataBinder.cs: TryResolve, TryResolveUnqualified, NearestDeclaring, NearestDeclaringData, NearestDeclaringConditions, NearerConditionNameHides, InheritGlobalSubtree and InheritReport consult no edition; the only hits are message citations (Edition.Edition.Cite), SumCounterOperand85 and ClauseOperandsTakeImplicitQualifiers",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb1047 covers data items; the probes add a global FD and its record, a global report, an ODO record, two-level indirect containment and the refusals",
+  "edition-search": "grep -n 'Edition|DialectLevel|CobolVersion|Dialect|Has(20' over src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs, SymbolTable.NameSet.cs, SymbolTable.Declarations.cs, SymbolTable.ConditionNames.cs, src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs, src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs, src/WiseOwl.Cobol.Compiler/Binding/Model/ForestSlice.cs, src/WiseOwl.Cobol.Compiler/Binding/ReportScope.cs: no edition test on the resolution path; the only edition reads near it are diagnostic wording (EditionContext.Edition.Cite) and the 2002 gate on GLOBAL in the linkage section.",
+  "behaviour-differs-by-edition": "yes: only which items can be global (1985 refuses GLOBAL in the linkage section and at level 77); the reference path is one",
+  "witnesses-cover": "part: no witness at the edition; probed with a global data item, a subordinate table with its index-name and condition-name, a global sequential file, a global report with its groups and counters, at two and four nesting levels",
   "probes": [
    {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r3a.cob",
+    "printed": "inner GENERATE DL of the global report; TE-AA(1) TRUE; TE(TX)=BB after SET TX UP BY 1; inner OPEN OUTPUT / WRITE SREC / CLOSE of the global SEQF, read back by the outer as 'OUTER READ HELLO'; inner MOVE 7 TO AMT shows in report line '007'",
+    "expected": "each global name and its subordinates, referenced from the inner program, is the container's object"
+   },
+   {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/scope1.cob",
-    "printed": "I X=MID / I Y=INY / I YG=OUY / I XG=OUX / I Z=OUZ / I C=FALSE / I CCV=TRUE / J X=MID Z=OUZ / J C=FALSE / 3 X=OUX / 3 C=TRUE / O REC=IREC1 / O Y=NEW N=4 V=4AB**",
-    "expected": "B's own Y (GR3a); unqualified X and C in SCOPEI/SCOPEJ the middle program's (GR3b1), in SCOPE3 the outer's; Y OF G, X OF G, C OF CV and Z the one object qualification identifies (GR1, GR2); the global FD and its record written from the contained program; the ODO record and reference modification of a global group altered from the contained program"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/g3b.cob",
+    "printed": "V OF R1=P1V from a program three levels down",
+    "expected": "indirect containment reaches the global name"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/scoperef.cob",
-    "printed": "COBOL1639 at 12 'IG' not defined (outer naming a contained program's GLOBAL item); 22 'NG' not defined (non-global item of the container); 23 'X' does not uniquely identify (two GLOBAL X in the container); 30 'IG' not defined (sibling's GLOBAL item)",
-    "expected": "all four refused: the set is B's names plus the containers' GLOBAL names only (GR1); two objects in A with none in B is not unique (GR3b1); a program cannot reference names declared in a program it contains (X.1.3.8.2)"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/rpt1.cob",
-    "printed": "O T1=03 / O T2=01 / O LC1=03 / O LC2=01 / I LC=04 / I PC=01 / I T1=07 / I T2=03 / O LC1B=04 / O PC1B=09 / O T1B=50",
-    "expected": "contained program reads unqualified LINE-COUNTER and PAGE-COUNTER OF R1 of the container's GLOBAL report (its only visible report), alters PAGE-COUNTER and sum counter T OF LN1, and the container sees the same registers"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r5x.cob",
+    "printed": "COBOL1639 'AMT', 'TX', 'TE-AA', 'TE', 'SREC', 'SFLD' not defined; 'SEQF' not defined as a file",
+    "expected": "without GLOBAL the inner program may not reference them"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/globalarm.cob",
-    "printed": "COBOL2404 on 77 W77 GLOBAL and 05 SUBG GLOBAL (cites §1985:X.4.3.3 SR4); COBOL0900 on LINKAGE 01 LK GLOBAL: 'requires COBOL-2002 (targeting COBOL-85)'",
-    "expected": "§1985:X.4.6.3 SR1: GLOBAL only on 01 entries of the File or Working-Storage Section, FDs and RDs; the later editions' LINKAGE GLOBAL refused at 85"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/scope3.cob",
-    "printed": "I TOT=55 / I TOTCFG=04",
-    "expected": "middle program's GLOBAL TOT is nearer for unqualified TOT (GR3b1); TOT OF CFG OF R1 the outer's sum counter (GR1/GR2)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/g3f.cob",
+    "printed": "77 X GLOBAL refused (COBOL2404), so the inner DISPLAY X is unresolved; 01 LK GLOBAL in the linkage section refused (COBOL0900)",
+    "expected": "§1985:X.4.6.3 SR1 limits what may be global at 1985"
    }
   ],
   "citations": [
    {
     "cite": "§1985:X.4.6.4 GR2",
-    "check": "OK  §1985:X.4.6.4 GR2  (python scripts/spec/cite.py --check \"§1985:X.4.6.4 GR2\" \"may reference that name without describing it again\")"
+    "check": "OK  §1985:X.4.6.4 GR2  (║4.6.4 General Rules║)  the text is in GR2"
+   },
+   {
+    "cite": "§1985:X.4.6.4 GR1",
+    "check": "OK  §1985:X.4.6.4 GR1  (║4.6.4 General Rules║)  the text is in GR1"
    }
   ],
-  "notes": "Directly (SCOPE3, RPTI) and indirectly (SCOPEI, SCOPEJ, SC3I) contained programs reference, write and read the container's GLOBAL items, FD record and report without describing them; a non-global item, a contained program's global item and a sibling's global item are refused. At 85 GLOBAL on 77, on a subordinate entry and in LINKAGE is refused. The qualified-sum-counter gap is recorded on 1985-GR-X.1.3.8.2-1.",
+  "notes": "InheritGlobalSubtree walks each container GLOBAL root's subtree and InheritGlobalItem declares its data-name, level-88s and index-names at the container's depth. Global files and reports are inherited through the file and report scopes, and every reference in the probe used the container's object.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -84,8 +77,8 @@
  "refuter": {
   "rule-id": "1985-GR-X.4.6.4-2",
   "refutation": "UPHELD",
-  "classes": "b,c,d,e",
-  "evidence": "Attacked the 1985 operand classes of 'global name' the reader did not try. glb1.cob (container: non-GLOBAL FD F with 01 FR GLOBAL. 05 FR1; WORKING-STORAGE 01 A2 and 01 B2 REDEFINES A2 GLOBAL with subordinates B21, B22 and level-88 B22-ZZ; contained GB1I moves 'QQQ' TO FR1, 'ZZ' TO B22, tests B22-ZZ, displays B2): --std 85 EXIT 0, 'I ZZ / I B2=AAZZ / O A2=AAZZ' and gb1.dat 'QQQ': a GLOBAL 01 record of a non-GLOBAL FD (§1985:X.4.6.3 SR1 admits GLOBAL on a File Section 01 entry), the subject of a GLOBAL REDEFINES entry, its subordinate data-names and its condition-name are all referenced from the contained program without being described again. glb2.cob (container: 01 A1 GLOBAL with 01 B1 REDEFINES A1 not GLOBAL; 01 A2 not GLOBAL with 01 B2 REDEFINES A2 GLOBAL; contained program references B1 and A2): EXIT 65, COBOL1639 at (17,28) 'B1' and (18,28) 'A2' not defined: neither is a global name (§1985:X.4.6.4 GR3: only the subject of the REDEFINES has the attribute), so neither is admitted. The cross-class hiding failure found on 1985-GR-X.1.3.8.2-3 (an own data-name or report-name not hiding the container's GLOBAL report-name or data-name) is the scope rule that GR2's '(See page X-4, Scope of Names.)' defers to, booked there. No probe overturned. Citations: OK §1985:X.4.6.4 GR2 ('may reference that name without describing it again'); OK §1985:X.4.6.4 GR3 ('it is only the subject of that REDEFINES clause which possesses the global attribute'); OK §1985:X.4.6.3 SR1 ('data description entries whose level-number is 01 in the File Section or the Working-Storage Section').",
+  "classes": "a,b,c,d,e",
+  "evidence": "g1: a 01 GLOBAL record under a non-global FD: the inner program references SFLD, its 88 SOK and SREC ('SOK TRUE', 'SREC=HELLO'; §1985:X.1.3.3 record-name global by its own GLOBAL); g1b: the same file's name from the inner program refused (COBOL1639); g2: '01 B REDEFINES A GLOBAL': B2 resolves, A refused (§1985:X.4.6.4 GR3); g5: '01 G GLOBAL' then '01 H REDEFINES G': HA refused; g3 (class a): the inner program's OCCURS 1 TO 5 DEPENDING ON the container's global NN: 'T=[QQQ]' then 'T=[QQ]' after MOVE 2 TO NN; c1 (1985-only Communication Section): GLOBAL on a CD record refused (COBOL2404 X.4.6.3 SR1) and the inner reference unresolved. cite.py: 'OK  §1985:X.4.6.4 GR2', 'OK  §1985:X.4.6.4 GR3', 'OK  §1985:X.1.3.3 ... p4'.",
   "edition-sites-missed": [],
   "corrected": ""
  }
