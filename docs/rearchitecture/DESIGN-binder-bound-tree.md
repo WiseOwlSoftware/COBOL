@@ -1111,7 +1111,7 @@ the bit-alignment proof and the string hoist deleted, and `PositionCarrierDriftT
 | move | binder half of `CSharpEmitter.CallEmitRunUnit` (`CSharpEmitter.Call.cs:88-147`) | `ProcedureBindPass` + `StorageFormPass` + `ExternalGlobalPass` in `BindPipeline` | Extract the hidden second pipeline out of CodeGen into the real Binder phase |
 | create | — | `Binding/Model/BoundCompilation.cs`, `BoundUnit.cs`, `DataModel.cs` | Immutable result the emitter consumes; ends the mutable-blackboard API |
 | create | — | `Binding/Model/SymbolTable.cs` + `SymbolTableBuilder.cs` | One scoped resolver; write only via builder inside passes |
-| merge/delete | `LookupData`, `LookupDataInScopeOf`, `TryGetVisibleIndexField`, `IndexFieldFor` | `SymbolTable.TryResolve*` (scope-aware) | Collapse the lookup quadruple; scoped lookup is the ONLY lookup |
+| merge/delete | `LookupData`, `LookupDataInScopeOf`, `TryGetVisibleIndexField`, `IndexFieldFor` | `DataNames.TryResolve*` (scope-aware) | Collapse the lookup quadruple; scoped lookup is the ONLY lookup |
 | refactor | `DataBinder` ~30 public mutable dictionaries (`DataBinder.cs:26-77`) | private builder state → sealed into `BoundCompilation`/`SymbolTable` | Close every open write channel; no cross-phase mutation |
 | split | `DataBinder` (7 partials, 3.9k LOC) | `FileControlBinder`, `SpecialNamesBinder`, `ReportSectionBinder`, `RedefinesClassifier`, `TypedefExpander`, `LinkageBinder`, `PointerBinder`, `OoMethodDataBinder` | God-class → focused pass collaborators over the model |
 | split | `StatementBinder` (23 partials, 9.4k LOC) | `ProcedureTableBuilder`, `ExpressionBinder`, `ConditionBinder`, + per-verb `*Binder` classes | Real class boundaries over `BinderContext`; kill shared-private-state coupling |
@@ -1143,7 +1143,7 @@ guard stays green at every commit. Order chosen so each step is independently sh
    into the pipeline; `CSharpEmitter` calls `BindPipeline.Run` and then only emits. The driver's Phase 2 splits
    into Bind + Emit. Battery green (pure move).
 3. **Wrap the mutable collections behind `SymbolTableBuilder`/read-only views WITHOUT changing lookup semantics.**
-   Keep `LookupData` etc. as thin shims over `SymbolTable.TryResolve` initially; delete the shims once all callers
+   Keep `LookupData` etc. as thin shims over `DataNames.TryResolve` initially; delete the shims once all callers
    pass a `Scope`. This is the riskiest step for OO shadowing — land it behind the OO conformance goldens and the
    method-scope unit tests; do OO last.
 4. **StorageForm pass.** Introduce `StorageFormPass` computing the discriminator; have the emitter READ the new

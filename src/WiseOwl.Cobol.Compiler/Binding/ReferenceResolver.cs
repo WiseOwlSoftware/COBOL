@@ -824,7 +824,7 @@ public sealed class ReferenceResolver
     /// every table with a table ancestor. Because the register is off <c>ByName</c>, failing either conjunct was
     /// not a fallback but the END of resolution, and the general resolver then said COBOL1639 "is not defined"
     /// — false about a name the OCCURS clause declares.</para>
-    /// <para>The qualifier test is the ONE §2023:8.4.2.2 matcher (<see cref="SymbolTable.QualifierChainMatches"/>), read
+    /// <para>The qualifier test is the ONE §2023:8.4.2.2 matcher (<see cref="QualifierChains.QualifierChainMatches"/>), read
     /// off the register's real <see cref="DataItem.Parent"/> — SR30's "treated as though implicitly defined at the
     /// same level as the entry containing the OCCURS clause", set where the register is minted
     /// (<c>DataBinder.Odo.cs</c>). Within ONE source element two registers share a spelling only when they are the
@@ -850,7 +850,7 @@ public sealed class ReferenceResolver
         string name = word.GetText();
         var written = ReadWritten(dref);
         var reached = tables.Where(t => t.OccursSpec?.CapacityRegister is { } cand
-                                        && _data.Symbols.QualifierChainMatches(cand, written.Qualifiers)).ToList();
+                                        && _data.Symbols.QualifierChains.QualifierChainMatches(cand, written.Qualifiers)).ToList();
         // The nearest declaring element's reached registers (the list is in nearest-element order, §2023:8.4.6.2.1 GR3), or
         // the nearest register at all when the qualifiers reach none, so the qualifier fault is stated about it.
         DataItem table = reached.Count > 0 ? reached[0] : tables[0];

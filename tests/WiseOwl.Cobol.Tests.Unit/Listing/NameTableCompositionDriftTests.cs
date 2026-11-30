@@ -3,6 +3,7 @@
 
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Tests.Shared;
@@ -42,10 +43,12 @@ public sealed class NameTableCompositionDriftTests
     /// static members 11 to 6. Step 10 (kb/Work PB6482: the report-names and the constant-names as <c>ReportNames</c> with
     /// <c>VaryingCounterNames</c>, and <c>ConstantNames</c>): nested types 4 to 2, name-keyed fields 14 to 8, static members 6 to 5.
     /// Step 11 (kb/Work PB6483: the type-names, index-names and CAPACITY registers as <c>TypeNames</c>, <c>IndexNames</c> with
-    /// <c>IndexNameTable</c>, and <c>CapacityRegisterNames</c>): nested types 2 to 1, name-keyed fields 8 to 4, static members 5 to 2.</summary>
+    /// <c>IndexNameTable</c>, and <c>CapacityRegisterNames</c>): nested types 2 to 1, name-keyed fields 8 to 4, static members 5 to 2.
+    /// Step 12 (kb/Work PB6484: the data-names, condition-names and the qualification walk as <c>DataNames</c>, <c>ConditionNames</c>
+    /// and <c>QualifierChains</c>): name-keyed fields 4 to 0, static members 2 to 1.</summary>
     private const int NestedTypes = 1;
-    private const int NameKeyedFields = 4;
-    private const int StaticMembers = 2;
+    private const int NameKeyedFields = 0;
+    private const int StaticMembers = 1;
 
     private const BindingFlags Declared = BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic
         | BindingFlags.Instance | BindingFlags.Static;
@@ -110,6 +113,43 @@ public sealed class NameTableCompositionDriftTests
             .Select(Path.GetFileName).OfType<string>()];
         Assert.True(askers.Length == 0, "a file of the store asks MethodTiers.Declares itself, beside TieredNames<T>: " + string.Join(", ", askers));
         Assert.Contains("tiers.Declares(method, key)", File.ReadAllText(Path.Combine(folder, "TieredNames.cs")), StringComparison.Ordinal);
+    }
+
+    /// <summary>A read or a write of a METHOD's table: the tiers' <c>Of</c> or <c>Find</c>, or a <c>TieredNames&lt;T&gt;</c> built over
+    /// them.</summary>
+    private static readonly Regex ReachesAMethodTier =
+        new(@"\b(?:MethodTiers|tiers)\s*\.\s*(?:Of|Find)\s*\(|new\s+TieredNames<|new\((?:MethodTiers|tiers),", RegexOptions.Compiled);
+
+    /// <summary>The class tables that hold a class's method tier (DESIGN-architecture-review section 8.3 (10), "The method tier"), and
+    /// the tier's own three files.</summary>
+    private static readonly string[] MethodTierReaders =
+    [
+        "ConstantNames.cs", "TypeNames.cs", "IndexNames.cs", "CapacityRegisterNames.cs", "DataNames.cs", "ConditionNames.cs",
+        "MethodTier.cs", "MethodTiers.cs", "TieredNames.cs",
+    ];
+
+    /// <summary>⛔ A METHOD'S TABLE OF A CLASS IS READ AND WRITTEN ONLY BY THAT CLASS'S TABLE (step 4's pin, kb/Work PB6275, widened as
+    /// DESIGN-architecture-review section 8.3 (10) says once steps 10 to 12 moved the tier's tables into their class tables, kb/Work
+    /// PB6484): no file of the compiler but the class tables and the tier's own reaches <c>MethodTiers.Of</c>, <c>MethodTiers.Find</c>
+    /// or builds a <c>TieredNames&lt;T&gt;</c>, so a method's declaration of a class is written once, by its class, and every lookup of
+    /// it takes the one precedence. The element's table (<c>SymbolTable</c>) only constructs the tiers it hands each table. The
+    /// predicate is shown able to fire, and every class table is shown to reach its tier (a rename would empty the population).</summary>
+    [Fact]
+    public void OnlyTheClassTables_ReachAMethodsTables()
+    {
+        Assert.Matches(ReachesAMethodTier, "        var table = method is null ? _dataNames : MethodTiers.Of(method).DataNames;");
+        Assert.Matches(ReachesAMethodTier, "        bool declared = Nearest(key, scope, new(MethodTiers, static (own, k) => own.DataNames.TryGetValue(k, out var l) ? l : null));");
+        string src = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        var reaching = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                && File.ReadLines(f).Any(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal) && ReachesAMethodTier.IsMatch(l)))
+            .Select(f => Path.GetRelativePath(src, f).Replace('\\', '/')).ToList();
+        string[] outside = [.. reaching.Where(f => !(f.StartsWith("Binding/NameTables/", StringComparison.Ordinal)
+            && MethodTierReaders.Contains(Path.GetFileName(f))))];
+        Assert.True(outside.Length == 0, "a file other than the class tables reads or writes a method's table: " + string.Join(", ", outside));
+        string[] silent = [.. MethodTierReaders.Where(r => r is not ("MethodTier.cs" or "MethodTiers.cs"))
+            .Where(r => !reaching.Contains("Binding/NameTables/" + r))];
+        Assert.True(silent.Length == 0, "a class table no longer reaches its method tier (renamed? the pin reads nothing): " + string.Join(", ", silent));
     }
 
     private sealed class PlantedDeclarer

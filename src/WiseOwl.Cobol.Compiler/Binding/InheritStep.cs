@@ -122,7 +122,7 @@ internal static class InheritStep
     /// elements that directly or indirectly contain source element A" in the set, and §2023:8.4.6.2.2 makes every data-name
     /// subordinate to a global name a global name in its own right — so a local 01 G hides the container's G, never its
     /// subordinate Y. WHICH candidate a reference names is §2023:8.4.6.2.1 GR3's nearest-declaring-element rule, applied after
-    /// qualification (SymbolTable.NearestDeclaring); the depth is what it reads. The names are inherited from it by
+    /// qualification (DataNames.NearestDeclaring); the depth is what it reads. The names are inherited from it by
     /// <c>DataBinder.InheritContainerGlobalData</c>, the C# bridges are built from it by <see cref="Merge"/>.</summary>
     private static List<(BoundUnit Container, DataItem Root, int Depth)> ContainerGlobalRootsOf(BoundUnit unit, ElementBinders binders)
     {

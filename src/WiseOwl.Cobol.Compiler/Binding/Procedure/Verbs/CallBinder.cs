@@ -1556,7 +1556,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// whose chokepoint (<see cref="ExpressionBinder.ResolveReceiving"/>) reports every null it returns.</param>
     private BoundStatement OperandUnresolved(Core.DataReferenceContext dref, string role, RefResolution? answer = null)
     {
-        if (dref.cobolWord() is { } screenWord && ctx.Data.Symbols.DeclaresScreenName(screenWord.GetText()))
+        if (dref.cobolWord() is { } screenWord && ctx.Data.Symbols.DataNames.DeclaresScreenName(screenWord.GetText()))
         {
             string text = WrittenSource.Of(dref);
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallOperandSection,

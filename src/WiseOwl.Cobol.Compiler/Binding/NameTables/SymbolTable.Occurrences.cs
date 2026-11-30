@@ -15,11 +15,11 @@ public sealed partial class SymbolTable
     /// <c>Record(DataEntryOf(...))</c>, so a compilation that asked for no listing does no entry lookup and cannot fail on one
     /// (<c>ListingOffDoesNoWorkDriftTests</c>).</summary>
     private OccurrenceId RecordData(object candidate, ParserRuleContext written, bool report) =>
-        report && Entries.RecordsReferences ? Entries.Record(DataEntryOf(candidate), written, report) : default;
+        report && Entries.RecordsReferences ? Entries.Record(DataNames.DataEntryOf(candidate), written, report) : default;
 
     /// <summary><see cref="RecordData(object, ParserRuleContext, bool)"/> for a qualified reference.</summary>
     private OccurrenceId RecordData(object candidate, WrittenQualifiedName written, bool report) =>
-        report && Entries.RecordsReferences ? Entries.Record(DataEntryOf(candidate), written, report) : default;
+        report && Entries.RecordsReferences ? Entries.Record(DataNames.DataEntryOf(candidate), written, report) : default;
 
     // Each written REDEFINES clause's data-name-2, by its redefiner, while the forest is built: the clause is resolved by its placement
     // after the forest is composed (LinkRedefinitionsPass, §2023:13.18.44.3 SR4), and only then is its occurrence's entry known.

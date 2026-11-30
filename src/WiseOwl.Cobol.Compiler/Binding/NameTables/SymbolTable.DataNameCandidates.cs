@@ -65,7 +65,7 @@ public sealed partial class SymbolTable
     private NameCandidates<DataItem> Recorded(NameCandidates<DataItem> candidates, WrittenDataName operand)
     {
         if (Entries.RecordsReferences && operand.Line > 0 && candidates.Single is { } one)
-            Entries.Record(DataEntryOf(one), new SymbolPosition(operand.Line, operand.Column), operand.Length);
+            Entries.Record(DataNames.DataEntryOf(one), new SymbolPosition(operand.Line, operand.Column), operand.Length);
         return candidates;
     }
 
@@ -83,16 +83,16 @@ public sealed partial class SymbolTable
     /// applied: the procedure division's word-class probes (is the word a data-name here before it is read as an alphabet-name, a
     /// keyword, a type-name, a function or a file), and the diagnostic hint that a procedure-name is a data-name. A declaration
     /// question: no symbol answers, and a probe records no occurrence.</summary>
-    internal bool DeclaresDataName(string word, Scope scope) => TryResolve(word, scope, out _);
+    internal bool DeclaresDataName(string word, Scope scope) => DataNames.TryResolve(NameKeys.Key(word), scope, out _);
 
     /// <summary>How many data items of <paramref name="name"/> are visible in <paramref name="scope"/> (<c>Declared</c>, 0 when the
     /// spelling names none) and how many of them the written <paramref name="qualifiers"/> reach (<c>Reached</c>), before the
     /// §2023:8.4.6.2.1 GR3 narrowing: the counts the unidentified-reference wording quotes (<c>NameResolution.ReportUnidentified</c>).</summary>
     internal (int Declared, int Reached) DataNameDeclarationCounts(string name, IReadOnlyList<string> qualifiers, Scope scope)
     {
-        if (!TryResolve(name, scope, out var candidates)) return (0, 0);
+        if (!DataNames.TryResolve(NameKeys.Key(name), scope, out var candidates)) return (0, 0);
         int reached = 0;
-        foreach (var c in candidates) if (QualifierChainMatches(c, qualifiers)) reached++;
+        foreach (var c in candidates) if (QualifierChains.QualifierChainMatches(c, qualifiers)) reached++;
         return (candidates.Count, reached);
     }
 
@@ -138,7 +138,7 @@ public sealed partial class SymbolTable
     /// </summary>
     private NameCandidates<DataItem> DataNameCandidates(string name, IReadOnlyList<string> quals, Scope scope)
     {
-        if (!TryResolve(name, scope, out var candidates)) return new([]);
+        if (!DataNames.TryResolve(NameKeys.Key(name), scope, out var candidates)) return new([]);
         List<DataItem> survivors;
         if (quals.Count == 0)
             survivors = candidates;
@@ -146,7 +146,7 @@ public sealed partial class SymbolTable
         {
             survivors = [];
             foreach (var cand in candidates)
-                if (QualifierChainMatches(cand, quals) && !survivors.Contains(cand))
+                if (QualifierChains.QualifierChainMatches(cand, quals) && !survivors.Contains(cand))
                     survivors.Add(cand);
             // A lapsed type-declaration member (WithLapsedTypeMembers) only ever COUNTS against a storage item the qualifiers also
             // reach; alone it identifies nothing: a type declaration has no storage (§2023:13.18.58.4 GR2), and its members are
@@ -182,7 +182,7 @@ public sealed partial class SymbolTable
         List<DataItem> hits = [];
         void Walk(DataItem n)
         {
-            if (CobolNames.Same(n.CobolName, name) && QualifierChainMatches(n, quals))
+            if (CobolNames.Same(n.CobolName, name) && QualifierChains.QualifierChainMatches(n, quals))
                 hits.Add(n);
             foreach (var c in n.Children) Walk(c);
         }
@@ -199,74 +199,56 @@ public sealed partial class SymbolTable
     /// candidates are counted (§1985:VI.5.8.3 SR2 and §1985:VI.5.11.3 SR5 give these clauses the qualifier to say it with).</summary>
     private bool ClauseOperandsTakeImplicitQualifiers => DialectBehaviors.IsActive(DialectBehavior.EntryClauseImplicitQualifiers, _data.Edition.DialectLevel);
 
-    /// <summary>True when every qualifier names strictly-superordinate context of <paramref name="cand"/>, consumed inner -> outer with
-    /// gaps allowed (ISO §2023:8.4.2.2.3 SR4: "Qualifiers shall be specified in the order of successively more inclusive levels in the
-    /// hierarchy"); when the data ancestors are exhausted, the OUTERMOST remaining qualifier may instead name the file whose FD/SD owns
-    /// the candidate's record (§2023:8.4.2.2.2 Format 1's <i>file-report-qualifier</i>). A question over a candidate already in hand: it
-    /// answers no symbol.</summary>
-    internal bool QualifierChainMatches(DataItem cand, IReadOnlyList<string> qualifiers) =>
-        QualifierChainMatchesFrom(cand.Parent, cand, qualifiers);
+    /// <summary>
+    /// ⭐ THE LOOKUP OF A WRITTEN DATA-NAME (§2023:8.4.2.2.2 Format 1; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
+    /// remainder slice 1"): its §2023:8.4.2.2 candidate set in the active scope, whose count is the caller's uniqueness verdict
+    /// (<c>NameResolution.DataItemNamed</c>, the procedure division's; the data division's clause operands meet
+    /// <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>). Every written qualifier is applied over the whole visible set, then the
+    /// nearest declaring source element's survivors are kept (§2023:8.4.6.2.1 GR3), counted with the REPORT SECTION entries of that
+    /// element (kb/Work PB5775); an unqualified name is the same walk with no qualifier to apply (<see cref="DataNameCandidates"/>,
+    /// one rule for both arms since remainder slice 3). A qualifiable name's identification IS its candidate set, typed and unboxed
+    /// (the index-name's <see cref="IdentifyIndexName"/>, the condition-name's <see cref="IdentifyConditionName"/>).
+    /// <paramref name="report"/> is <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
+    /// listing step 7b records the occurrence here when it is true and the set has one member. Pure: it reports nothing.
+    /// </summary>
+    internal NameCandidates<DataItem> IdentifyDataName(WrittenQualifiedName written, bool report) =>
+        IdentifyDataName(written, _data.ActiveScope, report);
 
-    /// <summary>The §2023:8.4.2.2.2 Format 3 (qualified-index-name) twin of <see cref="QualifierChainMatches"/>: <c>index-name-1 [
-    /// data-qualifier ] ... [ file-report-qualifier ]</c>, whose hierarchy §2023:8.4.2.2.3 SR6 gives: "The qualification of an
-    /// index-name may include the name of the table with which the index-name is associated, as well as any name by which that table
-    /// may be qualified." So the chain starts AT the table, not above it; the matching itself is the same one walk (kb/Work
-    /// PB919).</summary>
-    private bool IndexQualifierChainMatches(IndexDeclaration decl, IReadOnlyList<string> qualifiers) =>
-        QualifierChainMatchesFrom(decl.Table, decl.Table, qualifiers);
+    /// <summary>
+    /// ⭐ THE LOOKUP OF A DATA DIVISION CLAUSE'S WRITTEN DATA-NAME (§2023:8.4.2.2.2 Format 1; docs/rearchitecture/DESIGN-listing.md
+    /// section 6.7.1, "Step 6b, remainder slice 2"): the §2023:8.4.2.2 candidate set of <paramref name="operand"/>, the clause's
+    /// data-name-n as the model keeps it (<see cref="WrittenDataName"/>), in <paramref name="scope"/>. Every written qualifier is
+    /// applied over the whole visible set, then the nearest declaring source element's survivors are kept (§2023:8.4.6.2.1 GR3),
+    /// counted with the REPORT SECTION entries of that element (kb/Work PB5775), so the count is the caller's uniqueness verdict
+    /// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, <c>DataBinder.ResolveClauseOperand</c>). A clause operand is resolved
+    /// after the data division is declared, from the model, which holds no parse tree: the written words are the operand's.
+    /// Pure: it reports nothing.
+    /// </summary>
+    internal NameCandidates<DataItem> IdentifyDataName(WrittenDataName operand, Scope scope) =>
+        Recorded(DataNameCandidates(operand.Name, operand.Qualifiers, scope), operand);
 
-    /// <summary>The §2023:8.4.2.2.2 Format 2 (qualified-condition-name) twin of <see cref="QualifierChainMatches"/>: §2023:8.4.2.2.3
-    /// SR4, "For purposes of item qualification, the hierarchy of an item declared at level 88 includes the conditional variable with
-    /// which it is associated", and SR5, "The qualification of a condition-name may include the conditional variable ... as well as by
-    /// any name by which that conditional variable may be qualified". So the chain starts AT the conditional variable (kb/Work PB567:
-    /// a private fourth copy of this walk without the file-name arm could never resolve a condition-name qualified through its
-    /// record's FILE).</summary>
-    private bool ConditionQualifierChainMatches(Condition88 cond, IReadOnlyList<string> qualifiers) =>
-        QualifierChainMatchesFrom(cond.Parent, cond.Parent, qualifiers);
+    /// <summary>Whether a data item of <paramref name="operand"/>'s spelling is visible in <paramref name="scope"/> at all, its
+    /// qualifiers not applied: the question a clause's unidentified-operand diagnostic asks to say "declared, but not under the
+    /// given qualifiers" rather than "no declaration" (a declaration question: no symbol answers).</summary>
+    internal bool DeclaresDataNameSpelled(WrittenDataName operand, Scope scope) => DeclaresDataName(operand.Name, scope);
 
-    /// <summary>The one qualifier walk of a data item: <paramref name="firstQualifiable"/> is the innermost entry a qualifier may
-    /// name; <paramref name="member"/> locates the record for the file-name qualifier.</summary>
-    private bool QualifierChainMatchesFrom(DataItem? firstQualifiable, DataItem member, IReadOnlyList<string> qualifiers)
+    /// <summary>The presence fact of the formal parameter <paramref name="written"/> spells (§2023:8.8.4.8.3 SR1: data-name-1 of an
+    /// omitted-argument condition "shall be a formal parameter defined in the source element in which this condition is
+    /// specified"), or null when it spells none: inside a METHOD the method's own formals (<paramref name="methodFormals"/>,
+    /// §2023:14.9.23.4 GR9), elsewhere the program's or function's (<c>LinkageBinder.Formals</c>). The formals are the source
+    /// element's USING operands, so the condition's word is matched against their data-names here, where every comparison of
+    /// names is the table's (section 6.7.1, rule (5)); kb/Work PB133, PB757.</summary>
+    internal OmittedProbe? FormalSpelled(Antlr4.Runtime.ParserRuleContext written, IReadOnlyList<OoFormal>? methodFormals)
     {
-        if (qualifiers.Count == 0) return true;
-        return QualifierWalk(NamesFrom(firstQualifiable), qualifiers, q =>
+        var key = NameKeys.Key(written.GetText().Trim());
+        if (methodFormals is not null)
         {
-            // Data ancestors exhausted: the OUTERMOST remaining qualifier may be the file name: any file-name visible here, a
-            // container's GLOBAL one included (VisibleFiles; kb/Work PB3557 review R2-1).
-            DataItem root = member;
-            while (root.Parent is { } p) root = p;
-            // A record of a communication description entry is qualified by its cd-name (ISO/IEC 1989:2002 8.4.1.1.1's
-            // file-cd-report-qualifier).
-            if (Communication.CdQualifies(q, root) is { } describes) return describes;
-            return Files.FileQualifies(q, root);
-        });
-
-        static IEnumerable<string?> NamesFrom(DataItem? anc)
-        {
-            for (; anc is not null; anc = anc.Parent) yield return anc.CobolName;
+            foreach (var f in methodFormals)
+                if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) return f.Probe;
+            return null;
         }
-    }
-
-    /// <summary>⛔ THE ONE §2023:8.4.2.2.3 SR4 QUALIFIER WALK: the written qualifiers are consumed INNER -> OUTER against
-    /// <paramref name="ancestorNames"/> (the names of the successively more inclusive levels above the item, innermost first; a level
-    /// with no name is a null), with gaps allowed, and when the ancestors are exhausted the OUTERMOST remaining qualifier may instead be
-    /// the container <paramref name="isOutermostContainer"/> accepts (§2023:8.4.2.2.2 Format 1's <i>file-report-qualifier</i>: the
-    /// owning FILE of a data record, the owning REPORT of a report-section sum counter or entry, kb/Work PB1454). The hierarchy differs
-    /// by item kind; the rule does not, so it is written once and each kind supplies its own ancestors and its own outermost
-    /// container.</summary>
-    internal static bool QualifierWalk(
-        IEnumerable<string?> ancestorNames, IReadOnlyList<string> qualifiers, Func<string, bool> isOutermostContainer)
-    {
-        using var ancestors = ancestorNames.GetEnumerator();
-        for (int qi = 0; qi < qualifiers.Count; qi++)
-        {
-            string q = qualifiers[qi];
-            bool found = false;
-            while (!found && ancestors.MoveNext())
-                found = CobolNames.Same(ancestors.Current, q);
-            if (found) continue;
-            return qi == qualifiers.Count - 1 && isOutermostContainer(q);
-        }
-        return true;
+        foreach (var f in _data.Linkage.Formals)
+            if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) return f.Probe;
+        return null;
     }
 }

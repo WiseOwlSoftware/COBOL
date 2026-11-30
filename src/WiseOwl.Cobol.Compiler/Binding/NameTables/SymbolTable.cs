@@ -54,7 +54,10 @@ public sealed partial class SymbolTable
         Constants = new ConstantNames(Entries, MethodTiers, () => data.Oo.CurrentMethodScope,
             d => data.Constants.BindDeclaredConstant(d, demanded: true));
         Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope);
-        Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, IndexQualifierChainMatches, NearerNameOfAnotherClassHides);
+        QualifierChains = new QualifierChains(Communication, Files);
+        DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types);
+        ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains, data.ScopeOf);
+        Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains.IndexQualifierChainMatches, NearerNameOfAnotherClassHides);
         CapacityRegisters = new CapacityRegisterNames(Entries, MethodTiers, data.State.Forest, () => data.ActiveScope, data.State.Require,
             () => data.Oo.BoundMethods.Select(static m => m.DataScope));
         Declared = new Declarations(this);
@@ -95,6 +98,15 @@ public sealed partial class SymbolTable
     /// <summary>The type-names of this element and its methods, and the containers' GLOBAL ones (<see cref="TypeNames"/>).</summary>
     internal TypeNames Types { get; }
 
+    /// <summary>The one qualification walk the data-name, condition-name and index-name candidates share (<see cref="NameTables.QualifierChains"/>).</summary>
+    internal QualifierChains QualifierChains { get; }
+
+    /// <summary>The data-names, screen-names and data entries of this element and its methods (<see cref="NameTables.DataNames"/>).</summary>
+    internal DataNames DataNames { get; }
+
+    /// <summary>The condition-names of this element and its methods (<see cref="NameTables.ConditionNames"/>).</summary>
+    internal ConditionNames ConditionNames { get; }
+
     /// <summary>The index-names of this element and its methods, and the containers' GLOBAL ones (<see cref="IndexNames"/>).</summary>
     internal IndexNames Indexes { get; }
 
@@ -125,78 +137,6 @@ public sealed partial class SymbolTable
     /// <summary>The declaration funnel's report-once sets of this element (<see cref="DeclarationRefusals"/>).</summary>
     internal DeclarationRefusals Refusals { get; } = new();
 
-    /// <summary>Resolve a DATA-name in <paramref name="scope"/>: the method overlay first (§2023:8.4.6.2.1 rule 3a),
-    /// else the unit's global multimap. False when the name is unknown in both. (← <c>LookupData</c> /
-    /// <c>LookupDataInScopeOf</c> — the anchor-root-vs-active-method decision is now the caller's explicit
-    /// <see cref="Scope"/>.) A method that declares the spelling in ANOTHER name class (a condition-name, an
-    /// index-name, a CAPACITY register, a constant-name — <see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>) makes the object's data-name of it
-    /// inaccessible (§2023:11.7.4 GR5 "the use of that word in this method refers to the declaration in this method"), so
-    /// the lookup is false rather than the object's item (kb/Work PB3165 review R2-1's sibling arm).</summary>
-    private bool TryResolve(string name, Scope scope, out List<DataItem> items)
-    {
-        var key = NameKeys.Key(name);
-        bool declared = Nearest(key, scope, new(MethodTiers, static (own, k) => own.DataNames.TryGetValue(k, out var l) && l.Count > 0 ? l : null), _dataNames, out var found, out var tier);
-        items = declared ? Types.WithLapsedTypeMembers(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
-        return declared;
-    }
-
-    /// <summary>A multimap class's answer by <see cref="TieredNames{T}"/>'s one precedence (kb/Work PB6275, PB2157): the method's
-    /// own entry of <paramref name="key"/>, nothing when the method declares the spelling in another class, else the element's
-    /// <paramref name="elementTable"/> entry. <paramref name="tier"/> is the method whose table answered, or null for the
-    /// element's, so the caller adds that tier's lapsed type members. False, with an empty <paramref name="found"/>, when neither
-    /// tier holds the name.</summary>
-    private bool Nearest<T>(CobolName key, Scope scope, TieredNames<List<T>> names, Dictionary<CobolName, List<T>> elementTable,
-        out List<T> found, out OoMethodDataScope? tier)
-    {
-        switch (names.Find(scope.Method, key))
-        {
-            case (NameTier.Method, { } own):
-                (found, tier) = (own, scope.Method);
-                return true;
-            case (NameTier.Hidden, _):
-                (found, tier) = ([], null);
-                return false;
-        }
-        tier = null;
-        if (elementTable.TryGetValue(key, out var list) && list.Count > 0)
-        {
-            found = list;
-            return true;
-        }
-        found = [];
-        return false;
-    }
-
-    /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3 — THE NEAREST-DECLARING-ELEMENT RULE for data-names and condition-names
-    /// (kb/Work PB1047 / PB1243), the data-name twin of the index-name table's depth tiers (<c>IndexNameTable.Candidates</c>). A
-    /// contained program's name set holds its own names AND every container's global names (rule 1), so after the
-    /// reference's qualifiers have been applied over that WHOLE set (rule 1: "the normal rules for qualification …
-    /// are applied until one or more items is identified"), a plural survivor set is narrowed to the survivors
-    /// declared in the NEAREST source element: "a) If the name is declared in source element B, the item in source
-    /// element B is the referenced item. b) Otherwise … 1. The item in source element A if the name is declared in
-    /// source element A. 2. The item in the containing source element …". Two survivors in that one element are still
-    /// ambiguous — the count stays the caller's verdict. <paramref name="declarationOf"/> maps a candidate to the data
-    /// item that places it (a condition-name is placed by its conditional variable). Returns
-    /// <paramref name="candidates"/> itself when there is nothing to narrow — one survivor, or a unit that inherits
-    /// no global data — so the common reference allocates nothing.</summary>
-    public List<T> NearestDeclaring<T>(List<T> candidates, Func<T, DataItem> declarationOf)
-    {
-        if (candidates.Count < 2 || !_data.State.Forest.InheritsGlobalData) return candidates;
-        int nearest = int.MaxValue;
-        bool mixed = false;
-        foreach (var c in candidates)
-        {
-            int depth = _data.State.Forest.DeclaringDepth(declarationOf(c));
-            if (nearest != int.MaxValue && depth != nearest) mixed = true;
-            if (depth < nearest) nearest = depth;
-        }
-        if (!mixed) return candidates;
-        List<T> tier = [];
-        foreach (var c in candidates)
-            if (_data.State.Forest.DeclaringDepth(declarationOf(c)) == nearest) tier.Add(c);
-        return tier;
-    }
-
     /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3 FOR A DATA-NAME REFERENCE — THE ONE NARROWING OF A QUALIFIED SET, in every lookup that has one
     /// (<see cref="TryResolveUnqualified"/>; <see cref="DataNameCandidates"/>, which applies the qualifier walk and passes the
     /// survivors): <see cref="NearestDeclaring{T}"/> keeps the survivors of the nearest declaring source element, and that tier
@@ -209,7 +149,7 @@ public sealed partial class SymbolTable
     /// §2023:13.8.6.2.3), instead of using a container's GLOBAL item the nearer declaration hides.</summary>
     private List<DataItem> NearestDeclaringData(List<DataItem> candidates, string name, IReadOnlyList<string> qualifiers)
     {
-        var tier = NearestDeclaring(candidates, static i => i);
+        var tier = DataNames.NearestDeclaring(candidates, static i => i);
         if (tier.Count == 0) return tier;
         return DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0]), NameSetClass.All & ~NameSetClass.DataItem)
             ? []
@@ -224,7 +164,7 @@ public sealed partial class SymbolTable
     /// declared as.</summary>
     private List<Condition88> NearestDeclaringConditions(List<Condition88> candidates, string name, IReadOnlyList<string> qualifiers)
     {
-        var tier = NearestDeclaring(candidates, static c => c.Parent);
+        var tier = DataNames.NearestDeclaring(candidates, static c => c.Parent);
         if (tier.Count == 0) return tier;
         return DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0].Parent),
                 NameSetClass.All & ~(NameSetClass.ConditionName | NameSetClass.CapacityRegister))
@@ -239,7 +179,7 @@ public sealed partial class SymbolTable
     /// R1-1).</summary>
     private bool NearerDataItemHidesConditions(List<Condition88> candidates, string name, IReadOnlyList<string> qualifiers)
     {
-        var tier = NearestDeclaring(candidates, static c => c.Parent);
+        var tier = DataNames.NearestDeclaring(candidates, static c => c.Parent);
         return tier.Count != 0
             && DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0].Parent), NameSetClass.DataItem);
     }
@@ -254,21 +194,9 @@ public sealed partial class SymbolTable
     /// found by the train-68b review on <c>IntrinsicBinder.FunctionPointerNamed</c>).</summary>
     private bool TryResolveUnqualified(string name, Scope scope, out List<DataItem> items)
     {
-        if (!TryResolve(name, scope, out items)) return false;
+        if (!DataNames.TryResolve(NameKeys.Key(name), scope, out items)) return false;
         items = NearestDeclaringData(items, name, []);
         return items.Count != 0;
-    }
-
-    /// <summary>Resolve a level-88 CONDITION-name in <paramref name="scope"/>: the method overlay first, else the
-    /// unit's global multimap (the same §2023:8.4.6.2.1 rule-3a precedence the data-name lookup applies). A method-local
-    /// name of the spelling in any other class hides the object's condition-name (§2023:11.7.4 GR5, as in
-    /// <see cref="TryResolve"/>).</summary>
-    private bool TryResolveCondition(string name, Scope scope, out List<Condition88> conds)
-    {
-        var key = NameKeys.Key(name);
-        bool declared = Nearest(key, scope, new(MethodTiers, static (own, k) => own.ConditionNames.TryGetValue(k, out var l) && l.Count > 0 ? l : null), _conditionNames, out var found, out var tier);
-        conds = declared ? Types.WithLapsedTypeConditions(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
-        return declared;
     }
 
     /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3 FOR A NAME CLASS THAT THE ORDINARY LOOKUPS DO NOT RANK — an index-name
@@ -289,8 +217,8 @@ public sealed partial class SymbolTable
     internal void InheritGlobalItem(DataItem item, int depth)
     {
         _data.State.Forest.Inherit(item, depth);
-        if (item.CobolName is { } name) DeclareDataName(item, name, null);
-        foreach (var cond in item.Own88s) DeclareConditionName(cond, null);
+        if (item.CobolName is { } name) DataNames.DeclareDataName(item, name, null);
+        foreach (var cond in item.Own88s) ConditionNames.DeclareConditionName(cond, null);
         foreach (var index in item.Indexes) Indexes.Inherit(index, depth);
         if (item.OccursSpec is { CapacityName: { } cap, CapacityRegister: not null }) CapacityRegisters.DeclareCapacityRegister(null, cap, item);
     }
@@ -305,7 +233,7 @@ public sealed partial class SymbolTable
     {
         var names = new List<string>();
         foreach (var entry in model.NamedEntries)
-            if (!DeclaresOwnDataName(entry.Name) && !names.Contains(entry.Name, CobolNames.Comparer))
+            if (!DataNames.DeclaresOwnDataName(entry.Name) && !names.Contains(entry.Name, CobolNames.Comparer))
                 names.Add(entry.Name);
         return names;
     }
@@ -331,6 +259,5 @@ public sealed partial class SymbolTable
     /// this element's declaration hides (§2023:8.4.6.2.1 GR3; kb/Work PB3766 review R2-1). A question across two classes, so the
     /// element's table asks it.</summary>
     internal bool DuplicatesCapacityRegister(OoMethodDataScope? method, string name, DataItem table) =>
-        (method is null ? DeclaresOwnDataName(name) : MethodTiers.Find(method) is { } own && own.DataNames.ContainsKey(NameKeys.Key(name)))
-        || CapacityRegisters.DuplicatesRegister(method, name, table);
+        DataNames.DeclaresInElement(name, method) || CapacityRegisters.DuplicatesRegister(method, name, table);
 }

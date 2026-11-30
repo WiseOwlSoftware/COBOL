@@ -398,20 +398,20 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var entries = bind.Table("ENTRIES");
         var n = entries.IdentifyDataName(WrittenOf(bind, 59, "N"), report: false).Single;
         Assert.NotNull(n);
-        AssertEntryIs(bind, entries.DataEntryOf(n), NameClass.Data, "N", 50, "01");
+        AssertEntryIs(bind, entries.DataNames.DataEntryOf(n), NameClass.Data, "N", 50, "01");
         var record = entries.IdentifyDataName(WrittenOf(bind, 57, "IN-REC"), report: false).Single;
         Assert.NotNull(record);
-        AssertEntryIs(bind, entries.DataEntryOf(record), NameClass.Data, "IN-REC", 40, "01");
+        AssertEntryIs(bind, entries.DataNames.DataEntryOf(record), NameClass.Data, "IN-REC", 40, "01");
         var condition = Assert.Single(entries.IdentifyConditionName(WrittenOf(bind, 55, "N-ZERO"), report: false));
-        AssertEntryIs(bind, entries.DataEntryOf(condition), NameClass.Condition, "N-ZERO", 51, "88");
+        AssertEntryIs(bind, entries.DataNames.DataEntryOf(condition), NameClass.Condition, "N-ZERO", 51, "88");
 
         var copy = entries.IdentifyDataName(new WrittenQualifiedName(new CommonToken(1, "T-A"), []), report: false).Single;
         Assert.NotNull(copy);
         Assert.NotNull(copy.ClonedFrom);   // the copy under T-USE, not the type declaration's member
-        AssertEntryIs(bind, entries.DataEntryOf(copy), NameClass.Data, "T-A", 45, "01");
-        AssertEntryIs(bind, entries.DataEntryOf(copy.ClonedFrom!), NameClass.Data, "T-A", 44, "05");
+        AssertEntryIs(bind, entries.DataNames.DataEntryOf(copy), NameClass.Data, "T-A", 45, "01");
+        AssertEntryIs(bind, entries.DataNames.DataEntryOf(copy.ClonedFrom!), NameClass.Data, "T-A", 44, "05");
 
-        var refused = Assert.Throws<InvalidOperationException>(() => entries.DataEntryOf(new DataItem { Level = 1, CobolName = "X", ClrName = "X" }));
+        var refused = Assert.Throws<InvalidOperationException>(() => entries.DataNames.DataEntryOf(new DataItem { Level = 1, CobolName = "X", ClrName = "X" }));
         Assert.Contains("entered no entry", refused.Message, StringComparison.Ordinal);
     }
 

@@ -484,7 +484,7 @@ off-by-one through every later counter check.
   to one fell to the "not defined" verdict, false about a name the report section declares. `ReportModel.NamedEntries`
   (every written entry with a data-name, its qualification innermost first, whether it holds a SUM clause) feeds
   the symbol table's `EntriesNamed` (answered as facts, `SymbolTable.Declarations.ReportEntriesNamed`) — the visible reports
-  (own and GLOBAL containers', nearest source element, §2023:8.4.6.2.1 GR3) under the ONE §2023:8.4.2.2.3 SR4 `SymbolTable.QualifierWalk`,
+  (own and GLOBAL containers', nearest source element, §2023:8.4.6.2.1 GR3) under the ONE §2023:8.4.2.2.3 SR4 `QualifierChains.QualifierWalk`,
   report-name last — and `ReportSectionBinder.ReportEntryReferenceRefused`
   reports **COBOL5092**. Five arms ask it before they say "not defined" (or "nothing described"):
   `NameResolution.ReportUnidentified` (every procedure division identifier), `DataBinder.ResolveClauseOperand`

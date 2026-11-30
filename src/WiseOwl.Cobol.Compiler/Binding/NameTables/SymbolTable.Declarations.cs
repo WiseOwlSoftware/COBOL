@@ -44,14 +44,14 @@ public sealed partial class SymbolTable
         /// rank (APPLY COMMIT's GLOBAL file, <see cref="FileControlBinder.ScreenEnclosingFileOperand"/>) compares like with like.</para></summary>
         public DeclarationFact? OtherThanData(string name, IReadOnlyList<string> qualifiers, Scope scope)
         {
-            if (_table.DeclaresScreenName(name)) return new(DeclarationKind.ScreenEntry);
+            if (_table.DataNames.DeclaresScreenName(name)) return new(DeclarationKind.ScreenEntry);
             if (_data.SpecialNames.IsAlphabetName(name)) return new(DeclarationKind.AlphabetName);
             // An unqualified reference's data-name answer is the RANKED one (§2023:8.4.6.2.1 GR3): a container's GLOBAL data item that
             // a nearer condition-name hides is no answer here, so the condition-name below is (kb/Work PB4219). A qualified
             // one keeps the raw answer, which the callers word as "declared, but not under the given qualifiers".
             bool dataName = qualifiers.Count == 0
                 ? _table.TryResolveUnqualified(name, scope, out _)
-                : _table.TryResolve(name, scope, out _);
+                : _table.DataNames.TryResolve(NameKeys.Key(name), scope, out _);
             // ⛔ THE NON-DATA DECLARATIONS OF THE SPELLING ARE RANKED TOGETHER, by the depth of the element that declares each
             // (§2023:8.4.6.2.1 GR3; kb/Work PB4219, PB4432), by the one resolver of the name set in the reference's scope (kb/Work
             // PB6278): the nearest wins; at EQUAL depth one element declares both, a §2023:8.3.2.2 conflict reported at the
@@ -108,7 +108,7 @@ public sealed partial class SymbolTable
         public DeclarationFact? ConditionNameHiddenByNearerNonDataName(
             string name, IReadOnlyList<string> qualifiers, Scope scope)
         {
-            var tier = _table.ConditionTier(name, qualifiers, scope);
+            var tier = _table.ConditionNames.ConditionTier(NameKeys.Key(name), qualifiers, scope);
             if (tier.Count == 0) return null;
             int depth = _data.State.Forest.DeclaringDepth(tier[0].Parent);
             return depth > 0 && _table.NearestInNameSet(name, qualifiers, NameSetClass.ConstantName | NameSetClass.IndexName
@@ -194,7 +194,7 @@ public sealed partial class SymbolTable
         public bool IsReportSubscriptCounter(string word) =>
             CobolNames.Same(word, "LINE-COUNTER")
             || CobolNames.Same(word, "PAGE-COUNTER")
-            || (!_table.DeclaresOwnDataName(word) && _data.State.Reports.Declared.Any(r => r.NamedEntries.Any(e =>
+            || (!_table.DataNames.DeclaresOwnDataName(word) && _data.State.Reports.Declared.Any(r => r.NamedEntries.Any(e =>
                 e.IsSumCounter && CobolNames.Same(e.Name, word))));
 
         /// <summary>Whether <paramref name="word"/> is the name of a sum counter of <paramref name="report"/>: §2023:13.18.53.3 SR4's

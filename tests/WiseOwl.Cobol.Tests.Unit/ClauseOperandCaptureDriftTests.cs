@@ -149,7 +149,7 @@ public sealed class ClauseOperandCaptureDriftTests
                     definitions.Add($"{Path.GetFileName(path)}: {line.Trim()}");
         }
         Assert.Single(definitions);
-        Assert.StartsWith("SymbolTable.DataNameCandidates.cs:", definitions[0], StringComparison.Ordinal);
+        Assert.StartsWith("QualifierChains.cs:", definitions[0], StringComparison.Ordinal);   // the one walk's type since kb/Work PB6484
     }
 
     /// <summary>The first-word reduction, as it was written at every one of the sites this change collapsed:
