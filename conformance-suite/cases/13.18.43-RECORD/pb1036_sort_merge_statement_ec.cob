@@ -53,11 +53,12 @@
       *>                               EC-FLOW-RELEASE is not enabled, 3 is in range.
       *>   RS=EC-SORT-MERGE-RELEASE    F: VLEN 9 is outside 2 TO 5.
       *>   F
-      *>   G MAS=00                    G: the MERGE terminated in C left its USING file
-      *>                               M-A open, so the program's CLOSE succeeds
-      *>                               (CONFORMANCE 3, the implicit-transfer
-      *>                               determination (d): a terminated statement
-      *>                               performs none of its remaining implicit CLOSEs).
+      *>   IO=EC-I-O-LOGIC-ERROR       G: the MERGE terminated in C closed its USING
+      *>   G MAS=42                    file M-A (14.9.24.4 GR6 "all files associated
+      *>                               with the MERGE statement are closed"; GR7c had
+      *>                               deferred that CLOSE past the output procedure),
+      *>                               so the program's CLOSE of a connector not in an
+      *>                               open mode is unsuccessful, '42' (14.9.6.4 GR1).
       *>   IO=EC-I-O-PERMANENT-ERROR   H: the implicit OPEN of the missing file '35'.
       *>   H US=35
       >>TURN EC-SORT-MERGE EC-I-O CHECKING ON
@@ -118,6 +119,7 @@
            USE AFTER EXCEPTION CONDITION EC-I-O.
        D-IO-P.
            DISPLAY "IO=" FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -159,7 +161,7 @@
            MOVE 9 TO VLEN.
            RELEASE VF-REC.
            DISPLAY "F".
-      *> G -- the MERGE of C was terminated: its USING file M-A is still open.
+      *> G -- the MERGE of C was terminated by GR6: its USING file M-A is closed.
            CLOSE M-A.
            DISPLAY "G MAS=" MAS.
       *> H -- EC-I-O on the implicit OPEN of a USING file.
