@@ -906,6 +906,10 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
     notes = scan_r2(notes_dir)
     pin9 = rep["pin"][:9]
     filed = {i: nid for nid, n in notes.items() for (p, i) in n["pinned"] if p == pin9}
+    # a note that names no pin (its title carries no `(R2 <pair> at <pin>)`: PB6139-PB6141) may hold this pin's finding:
+    # it is read as filed, never filed twice, and named in its own skip reason so a person confirms it is this finding
+    unpinned = {i: nid for nid, n in notes.items() for (p, i) in n["pinned"] if not p}
+    filed = {**{i: nid for i, nid in unpinned.items() if i not in filed}, **filed}
     skipped = {}
     for b in ("refuted", "unverified", "leads", "invalid", "already_tracked"):
         if rep.get(b):
@@ -923,7 +927,12 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
         named = set(rec["files"]) | {x.strip().split(" ")[0].split(":")[0] for x in rec["sites"]}
         missing = sorted(p for p in named if p not in tracked and not work.is_build_output(p))
         if not new_ids:
-            skipped.setdefault("already-filed", []).extend(mech["ids"])
+            for i in mech["ids"]:
+                if unpinned.get(i) == filed[i]:
+                    skipped.setdefault("filed in a note that names no pin (confirm it is this finding)", []).append(
+                        "%s -> %s" % (i, filed[i]))
+                else:
+                    skipped.setdefault("already-filed", []).append(i)
         elif into:
             if notes[into]["status"] in work.TERMINAL_STATUSES:
                 # a finding of the same mechanism as a closed note is named with that note, never dropped unseen (PB3259):
@@ -1049,6 +1058,13 @@ def self_test_r2():
                            refuted=[], leads=[]), fh)
         w_rp, s_rp, _ = file_r2(cp, ["PB9199"], nd, True, tmp, areas)   # dry run: the note is not written
         assert [x[0] for x in w_rp] == ["PB9199"] and "already-filed" not in s_rp, (w_rp, s_rp)
+        # a note whose title names no pin holds the id as filed at EVERY pin, under its own skip reason (review R2-3)
+        with open(os.path.join(nd, "PB9198.md"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write('---\ntitle: "PB9198 — Unify: an old note"\nid: PB9198\nstatus: open\n---\n\nr2_ids: %s\n' % repinned["id"])
+        w_up, s_up, _ = file_r2(cp, ["PB9197"], nd, True, tmp, areas)
+        assert not w_up and s_up.get("filed in a note that names no pin (confirm it is this finding)") == [
+            "%s -> PB9198" % repinned["id"]], (w_up, s_up)
+        os.remove(os.path.join(nd, "PB9198.md"))
         with open(cp, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(batch, fh)
         # a LATER batch finds the same mechanism: its id joins the existing note, no second note
