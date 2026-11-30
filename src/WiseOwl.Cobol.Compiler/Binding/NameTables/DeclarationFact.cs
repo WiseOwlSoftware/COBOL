@@ -123,7 +123,7 @@ internal readonly record struct DeclarationFact(
         DeclarationKind.DataItem => "a data item",
         // OCCURS DYNAMIC begins in COBOL-2014; its edition gate refuses it before, so the earlier arms are never printed.
         DeclarationKind.CapacityRegister => "the CAPACITY register of an OCCURS DYNAMIC table (a CAPACITY IN phrase, "
-            + edition.CiteRule("§2023:13.18.38.3 SR30", "§2023:13.18.38.3 SR30", y2014: "§2014:13.18.38.2 SR30") + ")",
+            + edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30") + ")",
         _ => throw new System.Diagnostics.UnreachableException(Kind.ToString()),
     };
 
@@ -131,8 +131,7 @@ internal readonly record struct DeclarationFact(
     /// <paramref name="edition"/>, as a message prints it (kb/Work PB5978). COBOL-85 has no TYPEDEF clause and its edition gate
     /// refuses one, so its arm is never printed.</summary>
     private static string TypedefRule(EditionInfo edition, int rule) =>
-        edition.CiteRule($"§2023:13.18.58.4 GR{rule}", $"§2023:13.18.58.4 GR{rule}",
-            y2002: $"§2002:13.16.56.3 GR{rule}", y2014: $"§2014:13.18.58.3 GR{rule}");
+        edition.CiteRuleFrom2002($"§2002:13.16.56.3 GR{rule}", $"§2023:13.18.58.4 GR{rule}", $"§2014:13.18.58.3 GR{rule}");
 
     /// <summary>The declaration as the subject of a hiding (kb/Work PB5976): <see cref="ClassPhrase"/>, the line of its entry when
     /// known, and the program that declares it, "this program" (depth 0) or a containing one.</summary>
