@@ -192,6 +192,20 @@ public sealed class RepositorySchemaDriftTests
         Assert.Equal(halves, readers.Select(Path.GetFileName).Order(StringComparer.Ordinal));
     }
 
+    /// <summary>⛔ THE LOCATED BUILD IS THE READ BUILD (kb/Work PB6296; DESIGN-external-repository §7.4, §7.5). The provider opens
+    /// a located entry a second time to decode its signatures (the locator keeps no handle), so that read compares the reopened
+    /// module version id with the located one and locates the file again on a difference; the hit's origin is the build that was
+    /// read (<c>Loaded.Entry</c>), never the entry the search first met.</summary>
+    [Fact]
+    public void TheProvider_ReadsTheBuildTheLocatorJudged()
+    {
+        string provider = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "MetadataRepositoryProvider.cs"));
+        Assert.Contains("else if (index.Mvid != entry.Mvid)", provider, StringComparison.Ordinal);
+        Assert.Contains("RepositoryLocator.FindInFile(entry.Path, entry.Unit.Kind, entry.Unit.ExternalizedName)", provider, StringComparison.Ordinal);
+        Assert.Contains("new RepositoryEntryOrigin(read.Path, read.Mvid,", provider, StringComparison.Ordinal);
+        Assert.Equal(1, provider.Split("RepositoryIndex.Open(entry.Path)").Length - 1);
+    }
+
     /// <summary>⛔ WHETHER AN ENTRY IS USABLE BY THIS BUILD IS JUDGED IN ONE PLACE (kb/Work PB6297; DESIGN-external-repository §6.6,
     /// §15.4): <c>RepositoryCompatibility</c>. The schema test used to be written in the locator, the compiler's reader and the
     /// previous-build check, each with its own sentence, and the runtime and call-ABI test beside two of them; no other source
