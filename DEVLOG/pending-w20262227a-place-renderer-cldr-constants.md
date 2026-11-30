@@ -50,8 +50,11 @@ already the image for an image-stored leaf. Guard: `NumericCarrierStoreDriftTest
 literal-1, AS arithmetic-expression-1, FROM), `ConstantLengthOperand` (LENGTH OF and BYTE-LENGTH OF with their screens) and
 `IntegerOperandConstants` (`DataBinder.IntegerOperands`: the integer-n readers and the PICTURE repetition, both §2023:13.10.3
 SR2's integer substitution). The VALUE operand's raw text moved beside its symbolic twin as `DataBinder.ConstantValueRawText`.
-There is no forwarding facade: every caller of a moved member calls its new owner. 69 inventory code-location anchors follow
-their member; `binder-member-readers.json`, `string-parameter-members.json` (its ceiling 129 to 133, four members the
+There is no forwarding facade: every caller of a moved member calls its new owner. The inventory rows that cite a moved
+member cite it in its new file through three `record_verdicts.py` batches (each old anchor retired with its reason; 2023: 24
+rows, 2002: 19, 1985: 3, PB6447's included; witness loss 0 unexcused, 80 retired; GAP unchanged), the three 1985 code reads
+that name the integer-n readers are re-read at the branch (`code_reads.py import --replace`, 3 confirmed), and five
+known-failing citations the code carried are re-keyed in the RESOLVE baseline; `binder-member-readers.json`, `string-parameter-members.json` (its ceiling 129 to 133, four members the
 extract made internal, each a constant entry being defined, not a lookup), the reference-identification closed list and the
 two tolerated `Binding -> Validation` pairs of `architecture-edges.json` follow too.
 
@@ -62,7 +65,7 @@ iterates that subset, so the pass order exists once. `DescriptionDemand` (`DataB
 binds and the ahead completion share (the entries begun, the open descriptions, the records and entries bound ahead, the
 prebound groups, the pending table bounds, the subtrees completed ahead, the profiles as written). The section walk reports to
 it, and `ConstantLengthOperand`, `ProcedureHeaderBinder` and `SynthesizeImpliedPicturesPass` ask it.
-`DataBinder.DescriptionCompletion.cs` is gone; 7 inventory rows follow.
+`DataBinder.DescriptionCompletion.cs` is gone.
 
 **Oracle.** `python scripts/arch/compare_oracle.py --no-build` against f78e916275 reports `=== ARCH-ORACLE: DIFFERENT — 9266 of
 24042 cases differ`. Every difference but four is the runtime ABI version string (36.0.0.0 to 37.0.0.0, PB6428's
