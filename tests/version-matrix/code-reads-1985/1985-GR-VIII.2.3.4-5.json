@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VIII.2.3.4-5",
   "verdict": "CONFORMS",
   "requirement": "A relative file's control entry admits the Sequential I-O module's RESERVE clause, RESERVE integer-1 [AREA | AREAS] with integer-1 an unsigned nonzero integer literal (§1985:III.2), allocating integer-1 input-output areas when written and the implementor's number otherwise, in every access mode.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#EntryClauses; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Classify; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs#IntegerOperandValue; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#EntryClauses; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Classify; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#IntegerOperandValue; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Classify",

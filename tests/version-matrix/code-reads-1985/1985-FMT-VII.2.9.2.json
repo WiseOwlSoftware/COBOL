@@ -17,7 +17,7 @@
   "rule-id": "1985-FMT-VII.2.9.2",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 the compiler must accept RESERVE integer-1 [AREA | AREAS] in the file control entry, integer-1 being an unsigned nonzero integer LITERAL (§1985:III.2: no data item, no sign, no zero, and no constant-name exists in 1985), and refuse a missing integer, a zero, signed, decimal, nonnumeric or figurative operand, a data-name, and the 1974 NO/ALTERNATE forms; the witness covers the accepted forms only.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#integerOperand; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Slots; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs#IntegerOperandValue; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs#ConstantIntegerOperand",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#integerOperand; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Slots; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#IntegerOperandValue; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#ConstantIntegerOperand",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#ConstantNamesExist",
