@@ -15,6 +15,8 @@ changes overlap will work be needed."
 - The dispatch ledger refuses only a shared note or member. `make_dispatch_specs.py` now passes the group's members.
 - A train is the first N READY branches. `build`'s merge already drops a member that really conflicts.
 - `inflight.file_hold`, `Ready.files`, `train.work_files`, `train.REGISTER` and `train.changed` are deleted.
+- A shared PROSE unit (a Markdown section: a whole table or chapter) never holds either (`source_units.is_prose`).
+  Without this rule, Table 7 of VERSION_CHANGE_REFERENCE.md alone held about a hundred notes.
 - The waiting text says "same-member collision".
 - One wave still bundles notes that share a file (item 2's grouping stays).
 

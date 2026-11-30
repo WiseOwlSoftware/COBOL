@@ -1060,6 +1060,7 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    decided rather than planned over. RUNNING work HOLDS a group only on a shared MEMBER (`inflight.hold`, kb/Work PB4452,
    PB5109, PB6517; the owner 2026-11-30: "the merge process should handle multiple independent changes to the same file.
    Only if the changes overlap will work be needed"): a shared FILE never holds, nor does a file either side claims whole,
+   nor a shared PROSE unit (`source_units.is_prose`: a Markdown section is a whole table or chapter whose rows merge),
    and `make_dispatch_specs.py` refuses the same overlap (a shared note or member) against the dispatch ledger, section 17.
    The same rule governs the groups of ONE wave and the landing check. (PB6357 item 2 had made any shared file a hold for
    running work; on 2026-11-30 that held 113 notes behind two branches through `Directory.Build.props`, and PB6517

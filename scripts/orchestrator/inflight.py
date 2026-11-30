@@ -415,8 +415,12 @@ def hold(mine: Claim, theirs: Claim) -> str | None:
     a group the planner plans is a group that renders. kb/Work PB6517 deleted the file-level hold PB6357 item 2 had
     put back for running work: it held 113 notes behind two branches through Directory.Build.props, the owner's
     standing rule (2026-11-02, PB4452, PB5109; again 2026-11-30: "the merge process should handle multiple
-    independent changes to the same file. Only if the changes overlap will work be needed") is the member rule."""
+    independent changes to the same file. Only if the changes overlap will work be needed") is the member rule. A
+    PROSE unit (source_units.is_prose: a Markdown section, a whole table or chapter) never holds: two edits in one
+    section are mostly independent rows or paragraphs, and a real conflict is the landing's finisher's."""
     for f in sorted(mine.files & theirs.files):
+        if source_units.is_prose(f):
+            continue
         if f in mine.members and f in theirs.members and (hit := unit_meet(f, mine, theirs)):
             return hit
     return None

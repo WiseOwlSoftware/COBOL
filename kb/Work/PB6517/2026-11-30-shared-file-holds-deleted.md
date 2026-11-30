@@ -17,6 +17,10 @@ changes overlap will work be needed."
 - Docs: DESIGN-orchestrator-loop (the partition paragraph, 17.1, 17.3) and MANDATORY-PRACTICES O2 and T1. PB6357's
   addendum `2026-11-30-no-file-hold.md` covers item 2.
 
+- A shared PROSE unit never holds (`source_units.PROSE`/`is_prose`, read by `inflight.hold`). A Markdown section is
+  a whole table or chapter; after the file rule was gone, Table 7 of VERSION_CHANGE_REFERENCE.md, DESIGN-architecture-review
+  §8.3 and a note's body still held about a hundred notes. `test_overlap` case 040 pins it.
+
 **Still open:** fix direction items 1 and 3. Item 1: a DECISION or STOPPED branch's claim is foreign only while an
 agent works on it, and otherwise it is absorbed (PB3528). Item 3: the survey prints the planner's hold reason instead
 of "the next wave plans it". Also open: the drift test that no DECISION row older than one wave is held only by idle

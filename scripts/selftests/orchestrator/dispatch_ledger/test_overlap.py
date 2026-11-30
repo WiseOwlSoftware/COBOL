@@ -84,6 +84,9 @@ def case_040_only_a_shared_member_holds_and_no_file_level_hold_exists(expect):
     a, b, c = C({"x.cs"}, {"x.cs": ["T.M"]}), C({"x.cs"}, {"x.cs": ["T.N"]}), C({"x.cs"}, {"x.cs": ["T.M"]})
     expect.equal("hold: another member of one file is no hold, a whole-file claim is no hold, the same member holds",
                  (inflight.hold(a, b), inflight.hold(a, C({"x.cs"})), inflight.hold(a, c)), (None, None, "x.cs#T.M"))
+    md, md2 = C({"docs/X.md"}, {"docs/X.md": ["Table 7"]}), C({"docs/X.md"}, {"docs/X.md": ["Table 7"]})
+    expect.equal("hold: one Markdown section (a whole table or chapter) is PROSE and holds nothing; the code member still does",
+                 (inflight.hold(md, md2), inflight.hold(md | a, md2 | c)), (None, "x.cs#T.M"))
     expect.equal("no file-level hold exists to come back (PB6517 deleted inflight.file_hold, which PB6357 item 2 had added)",
                  hasattr(inflight, "file_hold"), False)
 
