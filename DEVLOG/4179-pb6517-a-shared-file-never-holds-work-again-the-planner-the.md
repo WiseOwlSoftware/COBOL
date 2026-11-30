@@ -1,4 +1,4 @@
-## PB6517: a shared file never holds work again: the planner, the dispatch ledger and the train hold only on a shared member
+## Entry 4179 — 2026-11-30 08:36 PST — PB6517: a shared file never holds work again: the planner, the dispatch ledger and the train hold only on a shared member
 
 **Why.** On 2026-11-30 `plan_wave.py --drain` planned three finishers for 21 DECISION branches. 113 waiting notes were
 held as a "same-file collision with in-flight work", mostly through `Directory.Build.props` (the ABI bump many branches
@@ -24,3 +24,4 @@ changes overlap will work be needed."
 `train/test_train.py`, `train_lane/test_train_lane.py` and `land_lane/test_detached_runner.py`. `test_overlap` case 040
 pins that `file_hold` is absent, and `test_train` case 020 pins that `Ready` carries no file set. PB6517 is `half`:
 its survey message and its DECISION-absorbs-DECISION items remain. PB6357 gains addendum `2026-11-30-no-file-hold.md`.
+
