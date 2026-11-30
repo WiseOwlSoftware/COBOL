@@ -598,14 +598,18 @@ class Host:
             return "", f"{STACK_TOOL} is not on PATH (`dotnet tool install -g {STACK_TOOL}`)"
         parts: list[str] = []
         for pid in pids:
-            with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as fh:
-                with process_job.ProcessJob.start([tool, "report", "-p", str(pid)], stdout=fh,
-                                                  stderr=subprocess.STDOUT) as sample:
-                    try:
-                        sample.wait(STACK_SAMPLE_S)
-                    except subprocess.TimeoutExpired:
-                        parts.append(f"=== pid {pid}: {STACK_TOOL} did not answer in {STACK_SAMPLE_S} s ===")
-                        continue
+            with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
+                try:
+                    with process_job.ProcessJob.start([tool, "report", "-p", str(pid)], stdout=fh,
+                                                      stderr=subprocess.STDOUT) as sample:
+                        try:
+                            sample.wait(STACK_SAMPLE_S)
+                        except subprocess.TimeoutExpired:
+                            parts.append(f"=== pid {pid}: {STACK_TOOL} did not answer in {STACK_SAMPLE_S} s ===")
+                            continue
+                except OSError as e:   # the sample could not start or be stopped: said in the file, the hang still stands
+                    parts.append(f"=== pid {pid}: {STACK_TOOL} failed ({type(e).__name__}: {e}) ===")
+                    continue
                 fh.seek(0)
                 parts.append(f"=== pid {pid} ===\n{fh.read()}")
         text = "\n".join(parts)
