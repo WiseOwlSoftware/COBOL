@@ -364,16 +364,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // it (§2023:8.8.4.12.3 SR1; kb/Work PB1391). The carry holds no subject — the relation is not one an
             // abbreviation may insert from — and says why, so the refusal names the rule.
             carry.BooleanRelation = true;
-            // A boolean relation (§2023:8.8.4.2.2 Format 2): equality-only, both operands boolean-valued.
-            if (left is BoundBoolOperand || right is BoundBoolOperand)
-            {
-                if (op is not ("==" or "!="))
-                    ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "a boolean relation admits only [NOT] EQUAL / '=' / '<>' "
-                        + "(ISO §2023:8.8.4.2.2 Format 2 — no ordering is defined for boolean values)");
-                else if (!BoolValued(left) || !BoolValued(right))
-                    ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "both operands of a boolean relation shall be "
-                        + "boolean-valued (ISO §2023:8.8.4.2.2)");
-            }
+            // ⛔ The Format 2 rules themselves (equality only; a boolean operand against a boolean operand or ZERO) are the ONE
+            // relation checkpoint's, StatementValidation.CheckRelationalOperands (COBOL5995), which WrittenRelational reaches:
+            // written here too they drew a second diagnostic for one fault (kb/Work PB6330).
             return WrittenRelational(left, op, right);
         }
         // A bare boolean expression ⇒ a simple boolean condition (§2023:8.8.4.3).
@@ -390,29 +383,14 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     private BoundOperand BindBoolOrValueOperand(Core.BooleanExpressionContext ctx) =>
         HasBoolOp(ctx) ? new BoundBoolOperand(BindBoolExpr(ctx)) : ComparisonOperandOf(UnwrapBareBool(ctx));
 
-    /// <summary>True when a bound relation operand is of CLASS boolean — <see cref="BoolValued"/> without figurative
-    /// ZERO, which is boolean only BY CONTEXT (§2023:8.3.3.6.4 GR4: <c>N = ZERO</c> over a numeric item is a general
-    /// relation, <c>B = ZERO</c> a boolean one). §2023:8.8.4.2.1 calls a relation "involving operands of class boolean" a
-    /// boolean relation condition, so this is the question that seeds <see cref="AbbrevCarry.BooleanRelation"/>.</summary>
-    private static bool IsBooleanClassOperand(BoundOperand o) => BoolValued(o) && o is not BoundFigurative;
-
-    /// <summary>True when a bound relation operand is BOOLEAN-VALUED (a boolean expression, a category-boolean
-    /// item incl. ref-mod, a boolean literal, or figurative ZERO — boolean by context, §2023:8.3.3.6.4 GR4).</summary>
-    private static bool BoolValued(BoundOperand o) => o switch
-    {
-        BoundBoolOperand => true,
-        BoundStringLiteral { Category: PicCategory.Boolean } => true,
-        BoundFigurative { Kind: 'Z' } => true,
-        // OperandPic / rm.Category — THE ONE category reader (kb/Work PB157): a GROUP-USAGE BIT item is
-        // boolean-valued in a relation too (§2023:13.18.29.4 GR1a/b). kb/Work PB173 REMOVED the
-        // `is not { IsGroup: true }` exclusion (the twin of the one in the bind-path predicate above): the
-        // "both sides byte-image, consistent" justification described the CHANNEL, not the ANSWER — the
-        // general channel sliced the PACKED image at bit offsets and compared the wrong characters. With the
-        // slice in boolean positions (BitImagePlace, §2023:8.4.3.3.4 GR5a) the boolean channel is simply correct.
-        BoundFieldOperand { Place: RefModPlace rm } => rm.Category is PicCategory.Boolean,
-        BoundFieldOperand f => f.Place.Item.OperandPic?.Category is PicCategory.Boolean,
-        _ => false,
-    };
+    /// <summary>True when a bound relation operand is of CLASS boolean. §2023:8.8.4.2.1 calls a relation "involving operands of
+    /// class boolean" a boolean relation condition, so this is the question that seeds <see cref="AbbrevCarry.BooleanRelation"/>.
+    /// Asked of THE ONE category reader (<see cref="IntrinsicResultType.OperandCategory"/>, total over boolean expressions,
+    /// boolean literals, boolean items and their reference-modified views, bit groups (§2023:13.18.29.4 GR1a) and boolean-result
+    /// functions), never re-derived here (kb/Work PB6330). Figurative ZERO answers no category there, which is right: it is boolean
+    /// only BY CONTEXT (§2023:8.3.3.6.4 GR4: <c>N = ZERO</c> over a numeric item is a general relation, <c>B = ZERO</c> a boolean
+    /// one), so it does not make a relation boolean by itself.</summary>
+    private static bool IsBooleanClassOperand(BoundOperand o) => IntrinsicResultType.OperandCategory(o) is PicCategory.Boolean;
 
     /// <summary>True when a boolean-expression subtree contains any boolean-operator token — the discriminator
     /// between a genuine boolean expression and a bare operand parsed through the booleanExpression rule. The
@@ -1340,9 +1318,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             // pair's objects "valid operands for comparison … in accordance with 8.8.4.2", and
             // written here the bands screened `IF P >= Q` and said nothing about `EVALUATE P WHEN Q THRU R` or
             // `EVALUATE P WHEN X` — the second of which reached the BACKEND and failed as a raw C# CS1503.
-            // SEARCH WHEN, PERFORM UNTIL and the abbreviated-relation path had the same hole.
-            // (A boolean-EXPRESSION relation — `IF (a B-AND b) = c` — is staged residue this increment; the
-            // item↔item boolean compares of the data increment ride CheckedRelational's 0844 guard below.)
+            // SEARCH WHEN, PERFORM UNTIL and the abbreviated-relation path had the same hole. The class-boolean band
+            // (COBOL5995) is the checkpoint's too, for a boolean-expression relation as for this one (kb/Work PB6330).
             return WrittenRelational(subject, op, right);
         }
 
@@ -1700,8 +1677,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The ONE <see cref="BoundRelational"/> construction checkpoint — the §2023:8.8.4.2.2 boolean
     /// relation rules ride every site (IF / EVALUATE pairing + ranges / PERFORM UNTIL / SEARCH): a boolean
     /// operand compares only with another boolean operand (§2023:8.8.4.2.3 SR2/SR3, Format 1, exclude class boolean from
-    /// the general relation — a class mix is 0844) and only for [in]equality (Format 2 — an ordering operator
-    /// on boolean operands is 0844; an EVALUATE THRU range over a boolean subject trips the same check,
+    /// the general relation — a class mix is COBOL5995) and only for [in]equality (Format 2 — an ordering operator
+    /// on boolean operands is COBOL5995; an EVALUATE THRU range over a boolean subject trips the same check,
     /// §2023:14.9.13.3 SR4). Figurative ZERO is boolean zeros by context (§2023:8.3.3.6.4 GR4); every other figurative
     /// against a boolean operand is non-boolean.</summary>
     public BoundCondition CheckedRelational(BoundOperand left, string op, BoundOperand right)

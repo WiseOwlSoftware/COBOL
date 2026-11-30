@@ -286,26 +286,6 @@ public static class BoundStores
         /// whole and reading none of them.</summary>
         private StoreKind WriteIfAny(IEnumerable<Place> targets) => targets.Any(Hit) ? StoreKind.Write : StoreKind.None;
 
-        private bool InitStores(IReadOnlyList<InitializeAction> actions)
-        {
-            foreach (var a in actions)
-                switch (a)
-                {
-                    case InitializeStore st when matches(st.Target): return true;
-                    case InitializeStoreValue sv when matches(sv.Target): return true;
-                    case InitializeSetNull sn when matches(sn.Target): return true;
-                    // §2023:14.9.20.4 GR4/GR6b's implicit SET stores into its TARGET (identifier-2 is the sender).
-                    case InitializeSetFrom sf when matches(sf.Target): return true;
-                    case InitializeLoop lp when InitStores(lp.Body): return true;
-                    // A Format-2 (table) VALUE select stores into the receiver on EVERY arm it has (ISO
-                    // §2023:14.9.20.4 GR5c.1.c) — the arms differ only in which literal reaches it, so any one of them
-                    // answering yes is a store into this item.
-                    case InitializeOccurrenceSelect sel when InitStores(
-                        [.. sel.Arms.Select(x => x.Do), .. sel.Otherwise is { } o ? new[] { o } : []]): return true;
-                }
-            return false;
-        }
-
         // ── Pure control / read-only / model-routed statements (survey "pure" list) ─────────────────────
         public StoreKind Visit(BoundUnsupported n) => StoreKind.None;
         public StoreKind Visit(BoundDeferredToExpansion n) => StoreKind.None;   // the expansion's statement stores, not this
@@ -411,7 +391,7 @@ public static class BoundStores
         // view asks the expansion's stores, which are the items the statement initializes after its category selection, its exclusions and its
         // default (§1985:VI.6.17.4 GR2 to GR5), so an item of another category than REPLACING names keeps its value (kb/Work PB5890).
         public StoreKind Visit(BoundInitialize n) =>
-            (view is StoreView.Operands ? Hit(n.Written) : InitStores(n.Actions)) ? StoreKind.Write : StoreKind.None;
+            (view is StoreView.Operands ? Hit(n.Written) : n.Receivers().Any(matches)) ? StoreKind.Write : StoreKind.None;
 
         // VALIDATE reads its operand and stores nothing in stage one (§2023:14.9.50.4 GR5: the content of an invalid item does not change); DEFAULT and DESTINATION (stages S2) will.
         public StoreKind Visit(BoundValidate n) => StoreKind.None;

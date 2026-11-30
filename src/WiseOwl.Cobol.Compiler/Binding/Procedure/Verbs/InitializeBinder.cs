@@ -642,8 +642,8 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             // literal-1 for these categories, and SR4's category agreement (COBOL1983) refuses every sender
             // that is neither a data item of the named category nor the predefined NULL (identifier-2 by
             // §2023:8.4.3.1.2 Format 8, kb/Work PB1427) — a function-identifier among them, since no SET
-            // format admits one (§2023:14.9.39). It stays because `EmitAction`'s switch has no default arm, so a
-            // non-place operand reaching the emitter would be dropped in silence rather than diagnosed.
+            // format admits one (§2023:14.9.39). It stays so that a non-place operand reaching the expansion is a
+            // loud run-time guard (InitializeErrorAction) rather than a step that does nothing.
             return q is InitializeQualification.ViaReplacing
                 ? ReplacementFor(cat, spec) switch
                 {
