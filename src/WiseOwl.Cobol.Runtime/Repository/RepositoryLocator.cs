@@ -120,8 +120,9 @@ public static class RepositoryLocator
         RepositoryReadFailure Failure, Guid Mvid, int SchemaVersion, string RuntimeVersion, int CallAbi, string? Registrar,
         IReadOnlyList<RepositoryUnitRow> Units, string AssemblyName, IReadOnlyList<string> AssemblyReferences)
     {
-        /// <summary>Does the file publish units this runtime reads (a managed assembly of the current schema)?</summary>
-        public bool IsEntry => Problem is null && SchemaVersion == CobolRepositoryAttribute.CurrentSchemaVersion;
+        /// <summary>Does the file publish units this runtime reads (a managed assembly of the current schema,
+        /// <see cref="RepositoryCompatibility.SchemaSkew"/>)?</summary>
+        public bool IsEntry => Problem is null && RepositoryCompatibility.SchemaSkew(SchemaVersion) is null;
     }
 
     private static readonly ConcurrentDictionary<string, FileFacts> Cache = new(StringComparer.Ordinal);
@@ -210,9 +211,8 @@ public static class RepositoryLocator
     /// entry that does not carry <paramref name="what"/> (no failure).</summary>
     private static (string Reason, RepositoryReadFailure Failure) WhyNot(FileFacts file, string what) =>
         file.Problem is { } problem ? (problem, file.Failure)
-        : !file.IsEntry
-            ? ($"'{file.Path}': schema v{file.SchemaVersion}, this runtime reads v{CobolRepositoryAttribute.CurrentSchemaVersion}; recompile it",
-               RepositoryReadFailure.OtherSchemaVersion)
+        : RepositoryCompatibility.SchemaSkew(file.SchemaVersion) is { } skew
+            ? ($"'{file.Path}': {skew}; recompile it", RepositoryReadFailure.OtherSchemaVersion)
         : ($"'{file.Path}' does not carry {what}", RepositoryReadFailure.None);
 
     private static RepositoryFind Answer(string directory, Func<FileFacts, RepositoryUnitRow?> carries, string? reason,

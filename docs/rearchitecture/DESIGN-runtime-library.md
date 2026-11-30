@@ -2102,7 +2102,9 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   hold (`FileConnector.TakeRunUnitFileLock` → `RunUnitFileLock.Amend` → `IColumnLockHost.Establish`'s `supersedes`: the new
   column is published while the old stays published, the test ignores both as the asker's own, and the old goes only when the
   request is admitted; a refusal changes nothing), and an unsuccessful OPEN puts the kept column back, untested, on the same
-  hold (`RunUnitFileLock.Revert`, `KeyedConnector.TryRestoreKeptFileLock`; review lead R2-2). A holder the new column admitted
+  hold (`RunUnitFileLock.Revert`, `FileConnector.TryRestoreKeptFileLock`; review lead R2-2). Every organization keeps that lock in one
+  `KeptFileLockSlot` (the sequential connector beside its kept handle, the keyed one in its `KeptFile`), the one place its take-over,
+  restore, suspend, resume and release are written (kb/Work PB6529). A holder the new column admitted
   meanwhile was admitted by an OPEN in progress, the OPEN's own instant, not a window. **The record locks are kept too** (kb/Work PB3480; §2023:14.9.6.4 GR9: *"Except when the file
   is specified in an APPLY COMMIT clause, the file lock and any record locks associated with the file connector referenced by
   file-name-1 are released by the execution of the CLOSE statement"*; §2023:9.1.16 releases them at a COMMIT or ROLLBACK): the
@@ -3402,7 +3404,8 @@ file a later settle would otherwise bring back. **The removal gives the Table 19
 (`GiveBackForRemoval`, both organizations): where the host publishes the column through a handle on the file
 (`HandleColumnLockHost`, a covered connector under `SHARING WITH READ ONLY` or `ALL OTHER`, or a keyed INPUT re-OPEN's READ ONLY
 default) that handle refused the removal, and from the removal on the journal's (ALL) holding is the lock. **What the DELETE
-FILE gives back it TAKES BACK unless the removal lands** (`FileConnector.GiveBackForRemoval` returns a `RemovalGiveBack`; branch
+FILE gives back it TAKES BACK unless the removal lands** (`FileConnector.GiveBackForRemoval` returns a `RemovalGiveBack`, whose base owns the file-lock half over the
+`KeptFileLockSlot` and whose organization's subclass only the handle half, kb/Work PB6529; branch
 review R1-1): the kept handle goes for each attempt's probe of GR15's conflict and the file lock is suspended
 (`RunUnitFileLock.Suspend`) just before the capture, and an attempt answered '62', GR14's '05', or a capture or removal the
 medium refuses ('30', '37') retakes the handle — for a keyed file the transaction's liveness byte with it — and resumes the

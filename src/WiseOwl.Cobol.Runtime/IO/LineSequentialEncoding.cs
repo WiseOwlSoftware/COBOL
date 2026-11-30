@@ -83,9 +83,11 @@ public static class LineSequentialEncoding
             : text[i];
 
     /// <summary>The native record image of a line just read (channel characters, one per byte, the delimiter and any
-    /// byte-order mark already removed).</summary>
+    /// byte-order mark already removed). A line of ASCII bytes alone decodes to itself, one character per byte, so it is
+    /// returned as it came (kb/Work PB6530: the common READ then pays no second record-sized copy).</summary>
     public static string FromChannel(string channel, bool nationalArea)
     {
+        if (System.Text.Ascii.IsValid(channel)) return nationalArea ? NationalImage.Bytes(channel) : channel;
         var sb = new System.Text.StringBuilder(channel.Length);
         for (int i = 0; i < channel.Length;)
         {
