@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 
-namespace WiseOwl.Cobol.Frontend;
+namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
 /// ⛔ THE ONE GATEWAY for every AMBIENT input a compilation reads — the files it opens, the paths it probes, the

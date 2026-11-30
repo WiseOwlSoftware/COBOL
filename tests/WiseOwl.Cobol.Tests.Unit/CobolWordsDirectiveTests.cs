@@ -29,7 +29,7 @@ public sealed class CobolWordsDirectiveTests
         // recognized); this stage then parses the >>COBOL-WORDS lines the driver left in the text. Running the
         // stage alone would test a path the compiler does not have.
         string text = ConditionalCompilationProcessor.Process(
-            src, WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, bag, "t.cob", std);
+            src, WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob", std);
         // Then the site stage, which records the directive sites and consumes PUSH/POP into the ops the state stages
         // replay (kb/Work PB1377) — and, after this stage has read the unit boundary with the group's own synonyms, the
         // ONE judge of §2023:7.3.10.3 SR1's placement from the row's directivePlacement data (kb/Work PB1373).

@@ -358,24 +358,22 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         switch (receiver.Pic?.Category)
         {
             case PicCategory.ProgramPointer:
-                string? targetProto = receiver.Pic.RestrictedPrototypeName;
-                if (targetProto is null) return null;   // an UNRESTRICTED receiver — SR22's condition is not met
-                // An UNRESTRICTED sender is a violation in its own right, not a vacuous pass: SR22 requires the
-                // prototypes "associated with identifier-7 and identifier-8" to have the same signature, and an
-                // unrestricted program-pointer is associated with none. (§2023:14.8.2.3.2 says the same thing in the
-                // argument-passing direction and says it explicitly — "if either is a restricted pointer, both
-                // shall be restricted and of the same type".) A prototype name the unit's tables do not hold was
-                // refused where it was declared, and raises no second fault here (StatementBinder.SignaturesDiffer).
-                string? senderProto = sender.Pic?.RestrictedPrototypeName;
-                return senderProto is null
-                       || StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.ProgramSignatureOf(receiver), ctx.Symbols.Prototypes.ProgramSignatureOf(sender))
-                    ? $"the receiving program-pointer is restricted to program-prototype '{targetProto}' and the sender "
+                // SR22 over the pair, asked of the ONE predicate every program-pointer store asks (kb/Work PB6342). An
+                // UNRESTRICTED sender is a violation in its own right when the receiver is restricted, not a vacuous pass:
+                // an unrestricted program-pointer is associated with no program-prototype (§2023:14.8.2.3.2 says the same in
+                // the argument-passing direction). A prototype name the unit's tables do not hold was refused where it was
+                // declared, and raises no second fault here (PrototypeSignatures.Differ).
+                string? targetProto = receiver.Pic.RestrictedPrototypeName, senderProto = sender.Pic?.RestrictedPrototypeName;
+                return PrototypeSignatures.ProgramPointerStore(PrototypeSignatures.ProgramPointerRegime.Set,
+                        targetProto, ctx.Symbols.Prototypes.ProgramSignatureOf(receiver), senderProto, ctx.Symbols.Prototypes.ProgramSignatureOf(sender))
+                    is PrototypeSignatures.ProgramPointerStoreFault.None
+                    ? null
+                    : $"the receiving program-pointer is restricted to program-prototype '{targetProto}' and the sender "
                       + $"{(senderProto is null ? "is unrestricted" : $"to '{senderProto}'")}, so the associated "
-                      + "program-prototypes do not have the same signature (ISO §2023:14.9.39.3 SR22; §2023:13.18.60.4 GR25)"
-                    : null;
+                      + "program-prototypes do not have the same signature (ISO §2023:14.9.39.3 SR22; §2023:13.18.60.4 GR25)";
             case PicCategory.FunctionPointer:
                 string? rp = receiver.Pic.RestrictedPrototypeName, sp = sender.Pic?.RestrictedPrototypeName;
-                return !StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.FunctionSignatureOf(receiver), ctx.Symbols.Prototypes.FunctionSignatureOf(sender)) ? null
+                return !PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(receiver), ctx.Symbols.Prototypes.FunctionSignatureOf(sender)) ? null
                     : $"the receiving function-pointer is restricted to function-prototype '{rp}' and the sender to "
                       + $"'{sp}', which do not have the same signature — the function-prototypes associated with "
                       + "identifier-12 and identifier-13 shall have the same signature (ISO §2023:14.9.39.3 SR20; §2023:13.18.60.4 GR26)";

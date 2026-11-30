@@ -12,6 +12,7 @@ using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Compiler.Listing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 

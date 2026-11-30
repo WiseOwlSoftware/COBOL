@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
-namespace WiseOwl.Cobol.Frontend;
+namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
 /// The WiseOwl COBOL front-end: source text → preprocessed free-form text → ANTLR parse tree.
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Frontend;
 /// rewrite) bit-for-bit.
 /// </para>
 /// </remarks>
-public sealed class Frontend
+public sealed class FrontendDriver
 {
     /// <summary>Directories searched for COPY copybooks, in order.</summary>
     private readonly List<string> _copySearchPaths = [];
