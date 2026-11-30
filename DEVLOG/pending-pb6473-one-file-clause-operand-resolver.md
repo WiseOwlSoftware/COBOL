@@ -68,3 +68,12 @@ so that red does not hold PB6473 back. `kb/Work/PB6470/2026-11-30-step-1-held-on
   BinderMemberReaders): Passed 47/47.
 - The oracle was run over this change together with step 1: `=== ARCH-ORACLE: IDENTICAL — 23899 cases (baseline
   c0edc06529f7, new f0f23ce2ae1d-dirty) ===`.
+
+**The train red, and its replay (wave 20262219 D).** Train 20261130T141841Z went RED on one Unit case,
+`NameTableOwnershipDriftTests.EveryStringTakingMember_ThatGivesASymbol_IsClassified`: rule (3)'s classification file
+`tests/WiseOwl.Cobol.Tests.Unit/Listing/string-parameter-members.json` still named `ResolveClauseOperand`'s old signature
+`(WrittenDataName, string, DiagnosticCursor, bool)`, so the new one `(…, out bool, bool, bool)` was an unclassified site and the
+old entry was STALE. The member's strings still only word a diagnostic, so the entry's reason stands; its signature now names the
+new parameters. The two commits were replayed by cherry-pick onto main d7fc6cf60f. Verdicts on the replay: the drift test
+`outcome="Passed"`; the Unit filter above plus NameTableOwnershipDrift, ConfigurationBindersBoundary, ReferenceIdentification and
+DataBinderNameReference: Passed 69/69; Conformance `RefusedFileClauseOperand`: Passed 50/50.
