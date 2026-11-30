@@ -427,7 +427,7 @@ public class CollationBenchmarks
         int acc = 0;
         var pairs = ShortPairs;
         for (int i = 0; i < pairs.Length; i++)
-            acc += CollationKey.Build(pairs[i].A).LevelCount;
+            acc += CollationKey.Build(pairs[i].A).Primary.Count;
         return acc;
     }
 
@@ -449,7 +449,7 @@ public class CollationBenchmarks
     /// wrong tool for a one-shot comparison and the right one for an index.
     /// </summary>
     [Benchmark, BenchmarkCategory(BuildKeyLong)]
-    public int BuildKey_LongStrings() => CollationKey.Build(_longA).LevelCount;
+    public int BuildKey_LongStrings() => CollationKey.Build(_longA).Primary.Count;
 
     /// <summary>ICU's sort key for the same 1.5 KB operand — this category's baseline.</summary>
     [Benchmark(Baseline = true), BenchmarkCategory(BuildKeyLong)]

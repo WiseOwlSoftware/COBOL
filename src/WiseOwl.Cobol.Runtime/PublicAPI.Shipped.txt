@@ -456,12 +456,9 @@ WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleData.Types.get -> System.Collecti
 WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleData.Variant.get -> string?
 WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleData.Version.get -> string?
 WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader
-WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleNotFoundException
-WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleNotFoundException.CldrLocaleNotFoundException(string! message) -> void
 WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleTag
 WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleTag.BaseTag.get -> string!
 WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleTag.CollationType.get -> string?
-WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleTag.FileNameStem.get -> string!
 WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleTag.Original.get -> string!
 WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleTag.Settings.get -> WiseOwl.Cobol.Runtime.Collation.Cldr.CldrSettings!
 WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleTag.Unsupported.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -568,12 +565,7 @@ WiseOwl.Cobol.Runtime.Collation.CollationKey.Collator.get -> WiseOwl.Cobol.Runti
 WiseOwl.Cobol.Runtime.Collation.CollationKey.CompareTo(WiseOwl.Cobol.Runtime.Collation.CollationKey? other) -> int
 WiseOwl.Cobol.Runtime.Collation.CollationKey.Equals(WiseOwl.Cobol.Runtime.Collation.CollationKey? other) -> bool
 WiseOwl.Cobol.Runtime.Collation.CollationKey.Level(int level) -> System.ReadOnlySpan<int>
-WiseOwl.Cobol.Runtime.Collation.CollationKey.LevelCount.get -> int
 WiseOwl.Cobol.Runtime.Collation.CollationKey.Primary.get -> System.Collections.Generic.IReadOnlyList<int>!
-WiseOwl.Cobol.Runtime.Collation.CollationKey.Quaternary.get -> System.Collections.Generic.IReadOnlyList<int>!
-WiseOwl.Cobol.Runtime.Collation.CollationKey.Secondary.get -> System.Collections.Generic.IReadOnlyList<int>!
-WiseOwl.Cobol.Runtime.Collation.CollationKey.Tertiary.get -> System.Collections.Generic.IReadOnlyList<int>!
-WiseOwl.Cobol.Runtime.Collation.CollationKey.ToByteArray() -> byte[]!
 WiseOwl.Cobol.Runtime.Collation.CollationOptions
 WiseOwl.Cobol.Runtime.Collation.CollationOptions.<Clone>$() -> WiseOwl.Cobol.Runtime.Collation.CollationOptions!
 WiseOwl.Cobol.Runtime.Collation.CollationOptions.Alternate.get -> WiseOwl.Cobol.Runtime.Collation.AlternateHandling
@@ -2929,18 +2921,15 @@ static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrImportRule.operator !=(WiseOwl.C
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrImportRule.operator ==(WiseOwl.Cobol.Runtime.Collation.Cldr.CldrImportRule? left, WiseOwl.Cobol.Runtime.Collation.Cldr.CldrImportRule? right) -> bool
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.AvailableLocales() -> System.Collections.Generic.IReadOnlyList<string!>!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.Chain(string? localeName) -> System.Collections.Generic.IEnumerable<string!>!
-static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.ClearCache() -> void
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.DescribeSearch() -> string!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.FindCollation(string! localeName, string! type) -> (WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleData! Found, WiseOwl.Cobol.Runtime.Collation.Cldr.CldrCollation! Collation)?
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.IsCollationType(string! type) -> bool
-static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.Load(string! localeName) -> WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleData!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.LoadExact(string! localeName) -> WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleData?
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.PackLocales.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.PackRelease.get -> string!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.ParentOf(string! localeFileName) -> string!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.ReadPackEntry(string! entryName) -> byte[]?
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.ResolveCollation(string? localeName) -> WiseOwl.Cobol.Runtime.Collation.Cldr.CldrCollationSelection!
-static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.Root.get -> WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleData!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleLoader.SearchDirectories() -> System.Collections.Generic.IEnumerable<string!>!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleTag.FileName(string? localeName) -> string!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleTag.Parse(string? localeName) -> WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleTag!
@@ -2948,7 +2937,6 @@ static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrParser.ParseJson(string! json, s
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrParser.ParseRules(string! text, out WiseOwl.Cobol.Runtime.Collation.Cldr.CldrSettings! settings, out System.Collections.Generic.IReadOnlyList<WiseOwl.Cobol.Runtime.Collation.Cldr.CldrImport!>! imports, out System.Collections.Generic.IReadOnlyList<string!>! unsupported) -> System.Collections.Generic.IReadOnlyList<WiseOwl.Cobol.Runtime.Collation.Cldr.CldrRule!>!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrParser.ParseUnicodeSet(string! set) -> System.Collections.Generic.IReadOnlyList<int>!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrParser.ParseXml(System.IO.Stream! stream, string! source) -> WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleData!
-static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrParser.ParseXml(string! xml, string! source) -> WiseOwl.Cobol.Runtime.Collation.Cldr.CldrLocaleData!
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrRelation.operator !=(WiseOwl.Cobol.Runtime.Collation.Cldr.CldrRelation? left, WiseOwl.Cobol.Runtime.Collation.Cldr.CldrRelation? right) -> bool
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrRelation.operator ==(WiseOwl.Cobol.Runtime.Collation.Cldr.CldrRelation? left, WiseOwl.Cobol.Runtime.Collation.Cldr.CldrRelation? right) -> bool
 static WiseOwl.Cobol.Runtime.Collation.Cldr.CldrReset.operator !=(WiseOwl.Cobol.Runtime.Collation.Cldr.CldrReset? left, WiseOwl.Cobol.Runtime.Collation.Cldr.CldrReset? right) -> bool
@@ -2969,11 +2957,9 @@ static WiseOwl.Cobol.Runtime.Collation.CollationEngine.ForLocale(string? localeT
 static WiseOwl.Cobol.Runtime.Collation.CollationEngine.GetKey(string? text, string? localeTag = null) -> WiseOwl.Cobol.Runtime.Collation.CollationKey!
 static WiseOwl.Cobol.Runtime.Collation.CollationEngine.IsDefaultOrderingTableName(string! name) -> bool
 static WiseOwl.Cobol.Runtime.Collation.CollationEngine.IsKnownLocale(string? localeTag) -> bool
-static WiseOwl.Cobol.Runtime.Collation.CollationEngine.IsWellFormed(System.ReadOnlySpan<char> text) -> bool
 static WiseOwl.Cobol.Runtime.Collation.CollationEngine.ResolveLocale(string? localeTag) -> WiseOwl.Cobol.Runtime.Collation.ResolvedLocaleCollation!
 static WiseOwl.Cobol.Runtime.Collation.CollationEngine.Root.get -> WiseOwl.Cobol.Runtime.Collation.Collator!
 static WiseOwl.Cobol.Runtime.Collation.CollationEngine.Standard.get -> WiseOwl.Cobol.Runtime.Collation.Collator!
-static WiseOwl.Cobol.Runtime.Collation.CollationEngine.TableForLocale(string? localeTag) -> WiseOwl.Cobol.Runtime.Collation.CollationTable!
 static WiseOwl.Cobol.Runtime.Collation.CollationEngine.TryGetOrderingTable(string? name, out WiseOwl.Cobol.Runtime.Collation.CollationTable! table) -> bool
 static WiseOwl.Cobol.Runtime.Collation.CollationKey.Build(string? text) -> WiseOwl.Cobol.Runtime.Collation.CollationKey!
 static WiseOwl.Cobol.Runtime.Collation.CollationKey.Build(string? text, WiseOwl.Cobol.Runtime.Collation.Collator! collator) -> WiseOwl.Cobol.Runtime.Collation.CollationKey!

@@ -1256,7 +1256,8 @@ internal static class PlaceRenderer
 
     private static string ElementaryStore(Place group, string value, GroupValueChannel channel) =>
         group is RedefViewPlace ? Write(group, value)
-        : $"{GroupTarget(group)}.{(channel == GroupValueChannel.Bits ? "FromBits" : "FromNat")}({value});";
+        : channel == GroupValueChannel.Bits ? $"{GroupTarget(group)}.FromBits({value});"
+        : $"{GroupTarget(group)}.FromNat({value});";
 
     /// <summary>⛔ <b>THE ONE WRITER OF A GROUP OPERAND'S VALUE</b> — the receiving twin of
     /// <see cref="SendingGroupValue"/>, over the same three kinds of group (ISO §2023:13.18.29.4): a BIT group takes its

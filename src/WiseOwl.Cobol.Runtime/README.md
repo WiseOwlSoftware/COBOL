@@ -35,7 +35,7 @@ verbatim): *"Implements collation behavior consistent with ISO/IEC 14651 through
         │
         ├──► Compare: level 1 for both texts (identical prefix skipped at a context-safe boundary),
         │              level 2 only on a tie, then 3, then 4 (shifted), then the NFD code points (Identical)
-        └──► GetKey: the same weights materialized level by level → CollationKey (CompareTo, ToByteArray)
+        └──► GetKey: the same weights materialized level by level → CollationKey (CompareTo, Level)
                         └──► CollationKeyCache.For(collator).GetKey(text): build once, compare many
 ```
 
@@ -83,7 +83,7 @@ keys whole texts.
         ▼
    ResolvedLocaleCollation (table · options · what came from where · Unsupported · Notes · IsAvailable · Collator) — cached per canonical tag (LocaleTag)
         │
-        ├──► CollationEngine.ForLocale / TableForLocale / GetKey / TryGetOrderingTable
+        ├──► CollationEngine.ForLocale / ResolveLocale / GetKey / TryGetOrderingTable
         ├──► LocaleManager.GetLocale / SetLocale (writes RunUnit.Current.Locale — the ONE LocaleState)
         └──► LocaleCollation.Current (the IS LOCALE phrase: resolves the run unit's LC_COLLATE locale at each use)
 ```

@@ -62,7 +62,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
     [Fact]
     public void Root_HasStandardSearchEmoji_AndDefaultType()
     {
-        var root = CldrLocaleLoader.Root;
+        var root = CldrLocaleLoader.LoadExact("root")!;
         Assert.Equal("root", root.Tag);
         Assert.Equal("standard", root.EffectiveDefaultType);
         Assert.NotNull(root.Find("standard"));
@@ -77,25 +77,25 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
     [Fact]
     public void Parser_ReadsTheRuleSyntax()
     {
-        var es = CldrLocaleLoader.Load("es").Find("standard")!;
+        var es = CldrLocaleLoader.LoadExact("es")!.Find("standard")!;
         Assert.Equal(3, es.RuleCount);
         Assert.Equal("&N", es.Rules[0].ToString());
         Assert.Equal("<n\U00000303", es.Rules[1].ToString());     // es.xml spells ñ DECOMPOSED (n + COMBINING TILDE)
         Assert.Equal("<<<N\U00000303", es.Rules[2].ToString());
 
-        var da = CldrLocaleLoader.Load("da").Find("standard")!;
+        var da = CldrLocaleLoader.LoadExact("da")!.Find("standard")!;
         Assert.Equal(CaseFirst.Upper, da.Settings.CaseFirst);
         Assert.Contains(da.Rules, r => r is CldrReset { BeforeLevel: 1, Text: "ǀ" });
         Assert.Contains(da.Rules, r => r is CldrRelation { Strength: CldrRelationStrength.Tertiary, Text: "aa" });
 
-        Assert.True(CldrLocaleLoader.Load("fr-CA").Find("standard")!.Settings.BackwardsSecondary);
-        Assert.Equal(new[] { "Latn", "Cyrl" }, CldrLocaleLoader.Load("hr").Find("standard")!.Settings.Reorder);
-        Assert.Equal(new[] { "others", "digit" }, CldrLocaleLoader.Load("cs").Find("digits-after")!.Settings.Reorder);
+        Assert.True(CldrLocaleLoader.LoadExact("fr-CA")!.Find("standard")!.Settings.BackwardsSecondary);
+        Assert.Equal(new[] { "Latn", "Cyrl" }, CldrLocaleLoader.LoadExact("hr")!.Find("standard")!.Settings.Reorder);
+        Assert.Equal(new[] { "others", "digit" }, CldrLocaleLoader.LoadExact("cs")!.Find("digits-after")!.Settings.Reorder);
 
-        var sv = CldrLocaleLoader.Load("sv").Find("standard")!;
+        var sv = CldrLocaleLoader.LoadExact("sv")!.Find("standard")!;
         Assert.Contains(sv.Rules, r => r is CldrRelation { Strength: CldrRelationStrength.Tertiary, Text: "þ", Extension: "h" });
 
-        var de = CldrLocaleLoader.Load("de");
+        var de = CldrLocaleLoader.LoadExact("de")!;
         Assert.Null(de.Find("standard"));                       // "standard is the same as in root"
         Assert.NotNull(de.Find("phonebook"));
         Assert.NotNull(de.Find("phonebk"));                     // the -u-co- alias
@@ -105,13 +105,13 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Assert.Equal(new CldrImport("de", "phonebook"), search.Imports[1]);
 
         // Starred relations with ranges: the POSIX order.
-        var posix = CldrLocaleLoader.Load("en-US-POSIX").Find("standard")!;
+        var posix = CldrLocaleLoader.LoadExact("en-US-POSIX")!.Find("standard")!;
         Assert.True(posix.RuleCount > 90, $"POSIX rules: {posix.RuleCount}");
         Assert.Contains(posix.Rules, r => r is CldrRelation { Text: " " });
         Assert.Contains(posix.Rules, r => r is CldrRelation { Text: "/" });
 
         // Prefix contexts and quaternary relations: Japanese (in the private-kana collation its standard imports).
-        var ja = CldrLocaleLoader.Load("ja");
+        var ja = CldrLocaleLoader.LoadExact("ja")!;
         Assert.Contains(ja.Find("standard")!.Imports, i => i.Type == "private-kana");
         var kana = ja.Find("private-kana")!;
         Assert.Contains(kana.Rules, r => r is CldrRelation { Prefix: not null });
@@ -368,7 +368,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
     {
         string xml = "<ldml><identity><language type=\"zz\"/></identity><collations><collation type=\"standard\"><cr><![CDATA["
             + rules + "]]></cr></collation></collations></ldml>";
-        var data = CldrParser.ParseXml(xml, "test rules");
+        var data = CldrParser.ParseXml(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml)), "test rules");
         var selection = new CldrCollationSelection(CldrLocaleTag.Parse("zz"), data, data, data.Find("standard"), "standard", []);
         return CldrTailoringBuilder.Build(selection, "zz");
     }

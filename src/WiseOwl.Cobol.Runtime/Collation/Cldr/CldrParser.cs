@@ -33,15 +33,6 @@ public static class CldrParser
         return ParseXml(reader, source);
     }
 
-    /// <summary>Parse an LDML collation file from text.</summary>
-    public static CldrLocaleData ParseXml(string xml, string source)
-    {
-        ArgumentNullException.ThrowIfNull(xml);
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, IgnoreComments = true, IgnoreWhitespace = true, XmlResolver = null };
-        using var reader = XmlReader.Create(new StringReader(xml), settings);
-        return ParseXml(reader, source);
-    }
-
     private static CldrLocaleData ParseXml(XmlReader reader, string source)
     {
         var doc = XDocument.Load(reader, LoadOptions.None);

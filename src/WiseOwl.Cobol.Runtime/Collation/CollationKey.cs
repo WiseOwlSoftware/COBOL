@@ -38,34 +38,6 @@ public sealed class CollationKey : IComparable<CollationKey>, IEquatable<Collati
     /// <summary>Level-1 weights (base letters).</summary>
     public IReadOnlyList<int> Primary => Weights(1);
 
-    /// <summary>Level-2 weights (accents); empty when the collator's strength is primary.</summary>
-    public IReadOnlyList<int> Secondary => Weights(2);
-
-    /// <summary>The case level's weights (one per element that has a level-2 weight, one per element with a primary at
-    /// primary strength: lowercase, then mixed, then uppercase — reversed under <see cref="CaseFirst.Upper"/>); empty
-    /// unless the collator has <see cref="CollationOptions.CaseLevel"/> on.</summary>
-    public IReadOnlyList<int> CaseLevel => Weights(Collator.CaseLevelNumber);
-
-    /// <summary>Level-3 weights (case/width/variant); empty below tertiary strength.</summary>
-    public IReadOnlyList<int> Tertiary => Weights(3);
-
-    /// <summary>Level-4 weights (the shifted variable positions, and the tailored quaternary weights); empty unless the
-    /// collator is at quaternary strength or above and is <see cref="AlternateHandling.Shifted"/> or tailored with
-    /// quaternary relations.</summary>
-    public IReadOnlyList<int> Quaternary => Weights(4);
-
-    /// <summary>The number of weight levels this key carries (1–4; the case level is not counted).</summary>
-    public int LevelCount
-    {
-        get
-        {
-            int n = 0;
-            for (int level = 1; level <= 4; level++)
-                if (_byLevel[level] is not null) n++;
-            return n;
-        }
-    }
-
     /// <summary>The weights of a level (1-based) — a small, allocation-free view.</summary>
     public ReadOnlySpan<int> Level(int level) => (uint)level < (uint)_byLevel.Length && _byLevel[level] is { } weights ? weights : [];
 
@@ -99,31 +71,6 @@ public sealed class CollationKey : IComparable<CollationKey>, IEquatable<Collati
             foreach (int w in Level(level)) h.Add(w);
         h.Add(_identical);
         return h.ToHashCode();
-    }
-
-    /// <summary>A byte image of the key — the levels' weights big-endian, each level terminated by a 0x00 0x00 0x00
-    /// pair no weight can produce (weights are ≥ 1) — so byte-wise ordinal comparison of two images from the same
-    /// collator equals <see cref="CompareTo"/> through the last weight level (the identical tie-break is not encoded).
-    /// Suitable as an opaque key for external index structures.</summary>
-    public byte[] ToByteArray()
-    {
-        int size = 0;
-        foreach (int level in s_order)
-            if (_byLevel[level] is { } weights) size += weights.Length * 3 + 3;
-        var bytes = new byte[size];
-        int p = 0;
-        foreach (int level in s_order)
-        {
-            if (_byLevel[level] is not { } weights) continue;
-            foreach (int w in weights)
-            {
-                bytes[p++] = (byte)(w >> 16);
-                bytes[p++] = (byte)(w >> 8);
-                bytes[p++] = (byte)w;
-            }
-            p += 3;   // level terminator: 00 00 00
-        }
-        return bytes;
     }
 
     public override string ToString()

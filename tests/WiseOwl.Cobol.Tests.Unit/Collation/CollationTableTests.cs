@@ -119,7 +119,7 @@ public sealed class CollationTableTests
         var plainKey = CollationKey.Build("a");
         var acuteKey = CollationKey.Build("\U000000E1");
         Assert.Equal(plainKey.Primary, acuteKey.Primary);
-        Assert.NotEqual(plainKey.Secondary, acuteKey.Secondary);
+        Assert.NotEqual(plainKey.Level(2).ToArray(), acuteKey.Level(2).ToArray());
     }
 
     /// <summary>ASCII + Latin-1 are fully and EXPLICITLY tabulated (no code point below U+0100 falls to an implicit weight).</summary>

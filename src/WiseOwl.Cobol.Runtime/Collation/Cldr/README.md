@@ -164,7 +164,7 @@ one key, kb/Work PB2763) = `CldrLocaleLoader.ResolveCollation(tag)` → `CldrTai
 → then `TailoringRules.ForLocale(baseTag)` (a `.tailor` for the tag or its language — site override) layered on top
 via `CollationTable.WithTailoring` → a `ResolvedLocaleCollation` (table, options, the CLDR selection, the tailoring,
 `Unsupported`, `Notes`, whether the locale is available, and its collator, each decided once). `CollationEngine.ForLocale`,
-`TableForLocale`, `IsKnownLocale`, `TryGetOrderingTable` (an `ORDER TABLE` literal may name a locale) and
+`IsKnownLocale`, `TryGetOrderingTable` (an `ORDER TABLE` literal may name a locale) and
 `LocaleManager.GetLocale` / `SetLocale` all read that one resolution; `LocaleManager.CldrLocales` / `TailoredLocales` /
 `SupportedLocales` derive from what exists. Every `ALPHABET … IS LOCALE` comparison, SORT/MERGE, indexed key and
 STANDARD-COMPARE over a locale ordering table therefore collates by the locale's CLDR rules.

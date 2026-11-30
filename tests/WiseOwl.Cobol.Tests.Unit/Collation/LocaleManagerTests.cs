@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 /// warm-up report what they did.
 /// </summary>
 [Collection("process-globals")]   // was "site-tailoring-directory"; widened (kb/Work PB126) — clears the
-                                  // process-global locale/collation caches and identity-asserts TableForLocale.
+                                  // process-global locale/collation caches and identity-asserts ResolveLocale(...).Table.
 public sealed class LocaleManagerTests
 {
     [Fact]
@@ -100,14 +100,13 @@ public sealed class LocaleManagerTests
         Assert.Equal("es-ES", es.Tag);                        // the canonical tag (LocaleTag)
         Assert.True(es.IsTailored);
         Assert.StartsWith("resource:Collation/Tailoring/", es.Tailoring!.Source);
-        Assert.Same(CollationEngine.TableForLocale("es-ES"), es.Table);
+        Assert.Same(CollationEngine.ResolveLocale("es-ES").Table, es.Table);
         Assert.NotSame(CollationTable.Root, es.Table);
         Assert.True(es.Collator.Compare("ñu", "nz") > 0);
         var de = LocaleManager.GetLocale("de-DE");
         Assert.False(de.IsTailored);
         Assert.Null(de.Tailoring);
         Assert.Same(CollationTable.Root, de.Table);
-        Assert.True(de.IsRecognizedCulture);
         var root = LocaleManager.GetLocale("root");
         Assert.Equal("", root.Tag);
         Assert.Same(CollationTable.Root, root.Table);

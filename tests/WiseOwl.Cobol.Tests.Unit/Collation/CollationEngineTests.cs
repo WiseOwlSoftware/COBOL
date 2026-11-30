@@ -253,25 +253,22 @@ public sealed class CollationEngineTests
         var q = Root.With(strength: CollationStrength.Quaternary);
         Same(q, "a\0", "a");                              // completely ignorable stays ignorable
         Less(q, "a", "A");
-        Assert.Equal(3, q.GetKey("a").LevelCount);
-        Assert.Equal(4, Standard.GetKey("a").LevelCount);
+        Assert.True(q.GetKey("a").Level(4).IsEmpty);          // three weight levels
+        Assert.False(Standard.GetKey("a").Level(4).IsEmpty);  // four
     }
 
     [Fact]
-    public void Keys_LevelsAndByteImage()
+    public void Keys_Levels()
     {
         var k = Root.GetKey("Ab");
         var t = CollationTable.Root;
         Assert.Equal(new[] { t.Lookup('a').Primary, t.Lookup('b').Primary }, k.Primary);
-        Assert.Equal(new[] { 0x20, 0x20 }, k.Secondary);
-        Assert.Equal(new[] { 0x08, 0x02 }, k.Tertiary);
-        Assert.Empty(k.Quaternary);
+        Assert.Equal(new[] { 0x20, 0x20 }, k.Level(2).ToArray());
+        Assert.Equal(new[] { 0x08, 0x02 }, k.Level(3).ToArray());
+        Assert.True(k.Level(4).IsEmpty);
         Assert.Equal(k.Primary, k.Level(1).ToArray());
-        // The byte image orders like CompareTo through the last weight level.
         var words = new[] { "b", "a", "ab", "A", "aa", "" };
         var byKey = words.OrderBy(w => Root.GetKey(w)).ToArray();
-        var byBytes = words.OrderBy(w => Root.GetKey(w).ToByteArray(), Comparer<byte[]>.Create((x, y) => x.AsSpan().SequenceCompareTo(y))).ToArray();
-        Assert.Equal(byKey, byBytes);
         Assert.Equal(new[] { "", "a", "A", "aa", "ab", "b" }, byKey);
         // Keys from different collators refuse to compare.
         Assert.Throws<ArgumentException>(() => Root.GetKey("a").CompareTo(Standard.GetKey("a")));
@@ -281,9 +278,9 @@ public sealed class CollationEngineTests
     [Fact]
     public void IllFormedInput_OrdersDeterministically()
     {
-        Assert.False(CollationEngine.IsWellFormed("\uD800"));
-        Assert.False(CollationEngine.IsWellFormed("a\uDC00b"));
-        Assert.True(CollationEngine.IsWellFormed("a\U0001F600b"));
+        Assert.False(Collator.IsWellFormed("\uD800"));
+        Assert.False(Collator.IsWellFormed("a\uDC00b"));
+        Assert.True(Collator.IsWellFormed("a\U0001F600b"));
         // No exception, antisymmetric, and the same answer twice.
         int c1 = Root.Compare("\uD800", "a"), c2 = Root.Compare("a", "\uD800");
         Assert.True(c1 > 0 && c2 < 0);                        // an unpaired surrogate takes an implicit weight above letters

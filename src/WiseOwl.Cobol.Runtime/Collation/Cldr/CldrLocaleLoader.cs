@@ -7,12 +7,6 @@ using WiseOwl.Cobol.Runtime.Globalization;
 namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 
 /// <summary>
-/// The exception <see cref="CldrLocaleLoader.Load"/> throws when no CLDR collation file exists for a locale or any of
-/// its parents.
-/// </summary>
-public sealed class CldrLocaleNotFoundException(string message) : Exception(message);
-
-/// <summary>
 /// The CLDR LOCALE LOADER: finds and parses the CLDR collation data of a locale — from a site directory
 /// (<c>COBOL_CLDR_DIR</c>, then <c>Collation/CLDR/</c> beside the application; <c>.xml</c> LDML or the <c>.json</c>
 /// mirror), else from the pack of CLDR release files embedded in this assembly
@@ -79,22 +73,6 @@ public static class CldrLocaleLoader
         }
         return set;
     }
-
-    /// <summary>Load the collation data of exactly <paramref name="localeName"/> or, when no file exists for it, of
-    /// the nearest parent in its chain (README §"Fallback chain"). "root" / "" / "und" load the root file.</summary>
-    /// <exception cref="CldrLocaleNotFoundException">No file exists for the locale or any parent (the root file is
-    /// always in the pack, so this means the tag is malformed or the pack is missing).</exception>
-    public static CldrLocaleData Load(string localeName)
-    {
-        foreach (string candidate in Chain(localeName))
-        {
-            if (LoadExact(candidate) is { } data) return data;
-        }
-        throw new CldrLocaleNotFoundException($"no CLDR collation data for '{localeName}' or its parents ({DescribeSearch()})");
-    }
-
-    /// <summary>The root file's data.</summary>
-    public static CldrLocaleData Root => Load("root");
 
     /// <summary>The data of EXACTLY this locale (no parent fallback), or null when no file exists for it.</summary>
     /// <exception cref="LocaleCollationException">The file exists and cannot be read or parsed (kb/Work PB2773).</exception>
@@ -204,9 +182,10 @@ public static class CldrLocaleLoader
         return (dirs.Count == 0 ? "no site directory" : "site directories " + string.Join(", ", dirs)) + $"; embedded CLDR {PackRelease} pack ({PackLocales.Count} files)";
     }
 
-    /// <summary>Forget every parsed file (a test that writes a site file at run time; a host that changed
-    /// <c>COBOL_CLDR_DIR</c>). The engine's table cache is separate (<see cref="CollationEngine.ClearLocaleCache"/>).</summary>
-    public static void ClearCache() => s_cache.Clear();
+    /// <summary>Forget every parsed file. Reached only through <see cref="CollationEngine.ClearLocaleCache"/>, the one
+    /// public reset, which also forgets the tables built from them (kb/Work PB6428: a second public reset forgot the files
+    /// and kept the tables).</summary>
+    internal static void ClearCache() => s_cache.Clear();
 
     /// <summary>Find and parse one locale file — a site directory's first, else the pack's. ⛔ THE ONE BOUNDARY where a
     /// CLDR file's data problem becomes the <see cref="LocaleCollationException"/> the resolution path raises (kb/Work
@@ -413,9 +392,6 @@ public sealed class CldrLocaleTag
 
     /// <summary>Keys or values that are not collation keys of the BCP 47 <c>-u-</c> extension.</summary>
     public IReadOnlyList<string> Unsupported { get; }
-
-    /// <summary>The CLDR file name of the base tag ("de_AT", "root").</summary>
-    public string FileNameStem => FileNameOf(BaseTag);
 
     /// <summary>The CLDR file name stem of any tag ("de_AT", "root"): its canonical base (<see cref="LocaleTag"/>), '_'-joined.</summary>
     public static string FileName(string? localeName) => FileNameOf(LocaleTag.Parse(localeName).Base);

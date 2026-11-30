@@ -36,7 +36,7 @@ public sealed class ProcessGlobalCollectionDriftTests
     /// listing, the binder). <see cref="EveryRuntimeTypeNamingAResolver_IsClassified"/> requires every other one to be a resolver.</summary>
     private static readonly string[] NonResolvingTypes =
     [
-        "CldrLocaleData", "CobolIntrinsics", "CodePointKey", "CollationElement", "CollationTable", "Collator",
+        "CldrLocaleData", "CldrParser", "CobolIntrinsics", "CodePointKey", "CollationElement", "CollationTable", "Collator",
         "LocaleCollationException", "LocaleFacts", "LocaleTag", "RuntimeConfig", "SpecialNamesBinder", "UnicodeNormalizer",
     ];
 
