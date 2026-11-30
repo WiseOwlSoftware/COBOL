@@ -201,16 +201,7 @@ internal sealed class PhysicalFileTable
             return CobolNames.Same(owner, name)
                 ? FileStatusCode.Success                     // self re-lock (§2023:9.1.16) — idempotent
                 : FileStatusCode.RecordLocked;               // 51 — another connector holds it
-        // The commit posture's READ locks have no ceiling but the host's (DOC-A.1-154/155; DESIGN-runtime-library.md
-        // 2.2.1.10): §2023:12.4.5.9.4 GR7 lets the implementor set the maximum, and D.2.5's deferred commits make it unbounded.
-        if (holder is not KeyedConnector { CommitControlled: true })
-        {
-            int mine = 0;
-            foreach (var o in st.RecordLocks.Values)
-                if (CobolNames.Same(o, name)) mine++;
-            if (mine >= ConnectorLockMax) return FileStatusCode.ConnectorLockLimit;   // 54 (§2023:12.4.5.9.4 GR7)
-            if (TotalRunUnitLocks() >= RunUnitLockMax) return FileStatusCode.RunUnitLockLimit;   // 53 (§2023:12.4.5.9.4 GR7)
-        }
+        if (PreflightNewLock(st, name, holder) is var ceiling && ceiling != FileStatusCode.Success) return ceiling;
         if (holder?.RecordLocks is { } regions)
         {
             switch (Publish(regions, HostRegionLocks.RecordLockByte(recId)))
@@ -238,14 +229,27 @@ internal sealed class PhysicalFileTable
         return RegionLockResult.Held;
     }
 
-    /// <summary>Record a published lock, and announce the first one of an endpoint on the presence byte.</summary>
+    /// <summary>Record a lock whose record byte <see cref="Publish"/> took through <paramref name="regions"/>, announcing the first
+    /// one of an endpoint on the presence byte.
+    /// <para>⛔ AN ENDPOINT NEVER HOLDS A PUBLISHED RECORD BYTE WITHOUT ITS PRESENCE BYTE (kb/Work PB6549). Every other run unit asks
+    /// the presence byte first and skips the per-record question when it is not held (<see cref="AnotherRunUnitHoldsLocks"/>), so
+    /// a record byte published under an absent presence byte reads as free to them, with no diagnostic: §2023:9.1.16's
+    /// <i>"While locked by a given file connector, a record is not accessible to another file connector"</i> broken in silence.
+    /// A presence byte the host refuses (a full volume, descriptor exhaustion, a lock directory removed under it: every
+    /// <see cref="RegionLockResult"/> but <see cref="RegionLockResult.Ok"/>) is therefore a failed publication of the record: its byte
+    /// is given back and the lock is this run unit's table alone, exactly as a record byte the host cannot take
+    /// (<see cref="RegionLockResult.Unavailable"/> from <see cref="Publish"/>) already leaves it. The count is not raised, so the
+    /// endpoint's next lock asks for the presence byte again. Its result used to be discarded.</para></summary>
     private static void Published(State st, string recId, RegionLocks regions)
     {
-        st.Published[recId] = regions;
         int held = st.PublishedPerEndpoint.GetValueOrDefault(regions);
+        if (held == 0 && regions.Hold(HostRegionLocks.LockPresenceByte, exclusive: false, wait: false) != RegionLockResult.Ok)
+        {
+            regions.Release(HostRegionLocks.RecordLockByte(recId));
+            return;
+        }
+        st.Published[recId] = regions;
         st.PublishedPerEndpoint[regions] = held + 1;
-        if (held == 0)
-            _ = regions.Hold(HostRegionLocks.LockPresenceByte, exclusive: false, wait: false);
     }
 
     /// <summary>Whether a file connector of ANOTHER run unit holds any record lock on the physical file
@@ -387,9 +391,14 @@ internal sealed class PhysicalFileTable
     /// <summary>Would acquiring one NEW lock (a record <paramref name="name"/> does not already hold) exceed a
     /// §2023:12.4.5.9.4 GR7 ceiling? Returns 54/53/00 WITHOUT acquiring — the pre-flight for the mutating verbs, whose
     /// statement must be unsuccessful with the operation NOT performed (§2023:14.9.51.4 GR15 / §2023:14.9.35.4 GR14) rather
-    /// than lock-fail after the record already changed.</summary>
-    public string PreflightNewLock(State st, string name)
+    /// than lock-fail after the record already changed — and the ceiling <see cref="LockRecord"/> applies at the grant.
+    /// <para>⛔ THE ONE STATEMENT OF THE COMMIT POSTURE'S EXEMPTION (kb/Work PB6547): the record locks of a keyed connector under
+    /// commit control (<paramref name="holder"/>) have no ceiling but the host's (DOC-A.1-154/155; DESIGN-runtime-library.md
+    /// 2.2.1.10): §2023:12.4.5.9.4 GR7 lets the implementor set the maximum, and D.2.5's deferred commits make it unbounded.
+    /// READ, WRITE and REWRITE WITH LOCK ask it here, so no verb refuses a lock the grant would give (REWRITE used to).</para></summary>
+    public string PreflightNewLock(State st, string name, FileConnector? holder)
     {
+        if (holder is KeyedConnector { CommitControlled: true }) return FileStatusCode.Success;
         int mine = 0;
         foreach (var o in st.RecordLocks.Values)
             if (CobolNames.Same(o, name)) mine++;

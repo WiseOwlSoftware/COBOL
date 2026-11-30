@@ -142,6 +142,8 @@ public sealed class FileRegistry
             _instSeq = 0;
             while (_pendingObjectClose.TryDequeue(out _)) { }   // a new run unit starts with a clean queue
             _connectorShares.Clear();
+            _shareBeforeCommitControl.Clear();   // the set ForgetConnectorState forgets, for every connector at once (PB6522)
+            _alternateKeysDescribed = null;
             _physical.Clear();
             _stores.Clear();   // kb/Work PB143 — a new run unit re-reads every physical file
         }
@@ -174,8 +176,22 @@ public sealed class FileRegistry
         Close(key);                     // deregisters from the physical-file table (SharedClose) while _files still holds it
         Retire(key);                    // what a CLOSE under commit control kept stays the COMMIT's and the ROLLBACK's (PB3484)
         _files.Remove(key);
-        _locked.Remove(key);
-        _connectorShares.Remove(key);   // the posture belonged to the dropped connector, not to its key
+        ForgetConnectorState(key);
+    }
+
+    /// <summary>⛔ WHAT THE REGISTRY KNOWS OF ONE FILE CONNECTOR BY ITS NAME, FORGOTTEN WITH IT (kb/Work PB6522): its CLOSE WITH LOCK
+    /// (<see cref="_locked"/>), its declared posture (<see cref="_connectorShares"/>) and the posture commit control displaced
+    /// (<see cref="_shareBeforeCommitControl"/>). Every way a connector leaves the registry — dropped with its object
+    /// (<see cref="CloseAndDrop"/>) or displaced by a registration (<see cref="CloseDisplaced"/>) — forgets all three here, and
+    /// <see cref="Reset"/> clears the same set: a replacement is a NEW file connector in its initial state (§2023:8.6.4: <i>"The
+    /// initial state of a file connector is that it is not in an open mode"</i>; a CANCELed program called again is in its initial
+    /// state, §2023:14.9.5.4 GR3), so it inherits no lock and no posture its own SELECT did not write (the PB321 shape). Before PB6522 a displaced connector kept its CLOSE WITH LOCK, so the
+    /// program CANCELed and called again answered '38' to its first OPEN.</summary>
+    private void ForgetConnectorState(string name)
+    {
+        _locked.Remove(name);
+        _connectorShares.Remove(name);
+        _shareBeforeCommitControl.Remove(name);
     }
 
     // ── Registration ─────────────────────────────────────────────────────────────────────────────────────────
@@ -232,7 +248,7 @@ public sealed class FileRegistry
     /// leaking both. It is the CLOSE dispatch's own close (<see cref="CloseIfOpen"/>, kb/Work PB603), so the
     /// displaced connector also leaves the physical-file table and gives back its file and record locks exactly
     /// as a CLOSE would; the status it records dies with the connector, because there is no statement to report to.
-    /// <para>The displaced connector's declared posture goes too: a replacement is a NEW file connector (possibly
+    /// <para>The displaced connector's declared posture and its CLOSE WITH LOCK go too (<see cref="ForgetConnectorState"/>): a replacement is a NEW file connector (possibly
     /// on another host path and with other clauses), so leaving the old one arbitrating (§2023:9.1.15) or its LOCK MODE
     /// in force would make the replacement inherit a posture no SELECT wrote — the same "the table outlived the
     /// connector" shape as kb/Work PB321.</para></summary>
@@ -240,8 +256,7 @@ public sealed class FileRegistry
     {
         CloseIfOpen(cobolName);
         Retire(cobolName);   // what a CLOSE under commit control kept stays the COMMIT's and the ROLLBACK's (PB3484)
-        _connectorShares.Remove(cobolName);
-        _shareBeforeCommitControl.Remove(cobolName);
+        ForgetConnectorState(cobolName);
     }
 
     /// <summary>A connector is about to leave <see cref="_files"/> (displaced, or dropped with its object) after its CLOSE, or to
@@ -610,9 +625,12 @@ public sealed class FileRegistry
         // §2023:9.1.18.5's first sentence: a run unit that reaches its implicit CLOSE without an abnormal ending commits (the
         // abnormal ending ran its file-only ROLLBACK first, RunUnit.Terminate, so nothing is left to commit then — and a
         // transaction whose ROLLBACK the medium refused there is owed a rollback, which this COMMIT refuses and retries:
-        // KeyedStore.Commit, review finding R1-4).
-        EndTransactions(abnormal: false);
+        // KeyedStore.Commit, review finding R1-4). A failure no status describes (a refused release of what a CLOSE under
+        // commit control kept, ReleaseCommitLocks) is collected like every close's below: it must not skip a single implicit
+        // CLOSE (kb/Work PB6521).
         List<Exception>? failures = null;
+        try { EndTransactions(abnormal: false); }
+        catch (Exception failure) { (failures ??= []).Add(failure); }
         // §2023:9.1.4's deletion-time closes the GC requested and the mutator has not yet performed: each object's file is
         // closed and dropped as at its deletion. One that fails stays registered, out of its open mode.
         while (_pendingObjectClose.TryDequeue(out var key))
@@ -2371,9 +2389,6 @@ public sealed class FileRegistry
     {
         if (recId.Length == 0 || !ReadSetsRecordLock(meta, phrase) || !LocksEffective(meta, st, name)) return null;
         if (st.RecordLocks.ContainsKey(recId)) return null;
-        // The commit posture's READ locks have no ceiling but the host's (DOC-A.1-154/155; 2.2.1.10): D.2.5's deferred
-        // commits make them unbounded by design, and §2023:12.4.5.9.4 GR7 lets the implementor set the maximum.
-        if (Require(name) is KeyedConnector { CommitControlled: true }) return null;
         string pf = RecordLockCeiling(st, name, retryKind, retryAmount);
         if (pf == FileStatusCode.Success) return null;
         SetStatusOf(name, pf);   // the status assignment drops the '43' gate (PB140)
@@ -2763,9 +2778,10 @@ public sealed class FileRegistry
     /// The attempt is <see cref="RetryAttempt.InRunUnit"/>: the count is this connector's and this run unit's own,
     /// which no re-attempt inside the executing statement can lower, so every form exhausts to the ceiling's own
     /// status (<see cref="ExhaustionStatus"/> turns only a '51' under FOREVER into the deadlock '52') — the loop
-    /// is the rule's one home, not a way to a different answer.</summary>
+    /// is the rule's one home, not a way to a different answer. The connector goes with its name: the commit posture's
+    /// exemption from the ceiling is <see cref="PhysicalFileTable.PreflightNewLock"/>'s, stated once (kb/Work PB6547).</summary>
     private string RecordLockCeiling(PhysicalFileTable.State st, string name, FileRetryKind retryKind, long retryAmount) =>
-        RetryLoop(() => RetryAttempt.InRunUnit(_physical.PreflightNewLock(st, name)), retryKind, retryAmount);
+        RetryLoop(() => RetryAttempt.InRunUnit(_physical.PreflightNewLock(st, name, Require(name))), retryKind, retryAmount);
 
     /// <summary>Governed REWRITE for a sharing-active connector, any organization (§2023:14.9.35.4 GR11/GR12 + §2023:14.7.9):
     /// the pre-operation conflict check against the record identified for rewriting (locked by another connector

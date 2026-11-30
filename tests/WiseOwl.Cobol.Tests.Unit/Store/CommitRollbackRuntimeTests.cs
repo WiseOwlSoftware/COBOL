@@ -3643,6 +3643,29 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
+    /// <summary>The same ceilings for REWRITE WITH LOCK (kb/Work PB6547): the exemption of the commit posture is stated once
+    /// (<see cref="PhysicalFileTable.PreflightNewLock"/>), so a REWRITE WITH LOCK of a record the connector had not locked asks
+    /// it as READ WITH LOCK and the grant do. Before PB6547 the REWRITE's ceiling gate carried no exemption, and the 16th such
+    /// REWRITE answered '54' (§2023:12.4.5.9.4 GR7's connector maximum) where the grant at its completion would have locked it.</summary>
+    [Fact]
+    public void A_transaction_of_rewrites_with_lock_meets_no_lock_ceiling()
+    {
+        string host = Tmp("pb6547-ceiling");
+        try
+        {
+            Seed(host, FileOrg.Relative, records: 40);
+            var a = Open(host, FileOrg.Relative, commit: true);
+            for (int n = 1; n <= 40; n++)
+            {
+                Position(a, FileOrg.Relative, n, "F");
+                Assert.Equal("00", a.RewriteShared("F", Rec(n, "L000"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
+            }
+            Assert.Null(a.Commit());
+            a.CloseAll();
+        }
+        finally { TryDelete(host); }
+    }
+
     /// <summary>2.2.1.12's R4-2 row: a first change under commit control refused at its first page write answers '30';
     /// the run unit holds no liveness byte and no transaction afterwards, and another run unit's first change draws an id
     /// with no wait and no refusal.</summary>
