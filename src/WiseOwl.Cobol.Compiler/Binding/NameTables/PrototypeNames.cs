@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
@@ -17,8 +18,16 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// <see cref="NameClass.ProgramPrototype"/>, and a prototype-name a SYMBOL carries as text (a restricted program-pointer's USAGE
 /// TO phrase, a program-address-identifier's prototype) is resolved here from the symbol, so no caller turns a name into a
 /// prototype.
+/// <para>The element's table composes it (<see cref="SymbolTable.Prototypes"/>, docs/rearchitecture/DESIGN-architecture-review.md
+/// section 8.3 (10) step 9), with the FUNCTION-PROTOTYPE-NAMES (section 6.7.1, "Step 6b, slice 7"): the user-defined-function
+/// specifiers as written, the ones whose <c>AS literal-5</c> was refused, and the user-defined functions the element may name,
+/// resolved through §2023:12.3.8.4 GR11 with §2023:8.4.6.6's containing function definition
+/// (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>); a function-prototype-name a statement writes is <c>Identify</c> of
+/// <see cref="NameClass.FunctionPrototype"/>, keyed by the word the &gt;&gt;COBOL-WORDS directive made of its token
+/// (<see cref="FunctionWord"/>, §2023:7.3.10.4 GR2 to GR4). It enters each declaration through the element's
+/// <see cref="ElementEntries"/>, and the store's pass <see cref="RepositoryPrototypeBinder"/> writes its prototypes.</para>
 /// </summary>
-public sealed partial class SymbolTable
+internal sealed class PrototypeNames(ElementEntries entries)
 {
     /// <summary>The program-specifiers in scope, in the order written (the container's first: units bind container-first and a
     /// contained unit inherits before its own REPOSITORY binds, §2023:12.3.8.4 GR10's "scope of the containing environment
@@ -66,8 +75,8 @@ public sealed partial class SymbolTable
     internal void DeclareProgram(BoundUnit unit, Antlr4.Runtime.ParserRuleContext? endMarker)
     {
         _ownUnitName = NameKeys.Key(unit.Name);
-        var id = Entries.Enter(NameClass.Program, unit.Name, NameKeys.PositionOf(unit.DeclaredAt), unit);
-        if (endMarker is not null && NameKeys.WordOf(endMarker) == _ownUnitName) Entries.Record(id, endMarker, report: true);
+        var id = entries.Enter(NameClass.Program, unit.Name, NameKeys.PositionOf(unit.DeclaredAt), unit);
+        if (endMarker is not null && NameKeys.WordOf(endMarker) == _ownUnitName) entries.Record(id, endMarker, report: true);
     }
 
     /// <summary>⛔ THE OCCURRENCE OF A PROGRAM A CALL OR CANCEL LITERAL NAMES (DESIGN-listing.md sections 6.7 and 6.7.1, "The program-name
@@ -77,9 +86,9 @@ public sealed partial class SymbolTable
     /// records references.</summary>
     internal OccurrenceId RecordProgramName(Antlr4.Runtime.ParserRuleContext written, ExternalizedProgramName name, BoundUnit? target)
     {
-        if (!Entries.RecordsReferences) return default;
-        var entry = target is not null ? Entries.EntryOf(target) : Entries.ExternalProgram(name);
-        return Entries.Record(entry, written, report: true);
+        if (!entries.RecordsReferences) return default;
+        var entry = target is not null ? entries.EntryOf(target) : entries.ExternalProgram(name);
+        return entries.Record(entry, written, report: true);
     }
 
     /// <summary>The program-name or user-function-name <see cref="DeclareProgram"/> declared; none for a class, interface or method,
@@ -95,7 +104,7 @@ public sealed partial class SymbolTable
     /// entry stands at the program-prototype-name the specifier writes (§2023:12.3.8.2).</summary>
     internal void DeclareProgramSpecifier(ProgramSpecifier specifier)
     {
-        Entries.Enter(NameClass.ProgramPrototype, specifier.Name,
+        entries.Enter(NameClass.ProgramPrototype, specifier.Name,
             NameKeys.PositionOf(((Frontend.Parsing.CobolParserCore.RepositoryEntryContext)specifier.At).programPrototypeName().Start), specifier);
         _programSpecifiers.TryAdd(NameKeys.Key(specifier.Name), specifier);
     }
@@ -105,7 +114,13 @@ public sealed partial class SymbolTable
 
     /// <summary>A contained unit's, or a class half's, inheritance of its container's program-specifiers (§2023:12.3.8.4 GR10;
     /// §2023:12.3.4 GR1), before its own bind; the container's order is kept.</summary>
-    private void InheritProgramSpecifiers(SymbolTable container)
+    internal void InheritFrom(PrototypeNames container)
+    {
+        InheritProgramSpecifiers(container);
+        InheritFunctionSpecifiers(container);
+    }
+
+    private void InheritProgramSpecifiers(PrototypeNames container)
     {
         foreach (var (key, specifier) in container._programSpecifiers) _programSpecifiers.TryAdd(key, specifier);
         foreach (var (key, refusal) in container._refusedProgramSpecifiers) _refusedProgramSpecifiers.TryAdd(key, refusal);
@@ -153,7 +168,7 @@ public sealed partial class SymbolTable
     {
         var map = new Dictionary<CobolName, ProgramPrototype>();
         foreach (var (word, prototype, declaration) in resolved)
-            Entries.Answer(map[NameKeys.Key(word)] = prototype, Entries.EntryOf(declaration));
+            entries.Answer(map[NameKeys.Key(word)] = prototype, entries.EntryOf(declaration));
         _programPrototypes = map;
     }
 
@@ -262,6 +277,128 @@ public sealed partial class SymbolTable
         return "it is neither declared by a PROGRAM specifier in the REPOSITORY paragraph (ISO §2023:12.3.8.2) nor the "
                + "program-name of a containing program definition (§2023:8.4.6.8)";
     }
+
+    /// <summary>The function-prototype-names the REPOSITORY paragraph in scope DECLARES (every user-defined-function specifier,
+    /// a refused one included), the container's first.</summary>
+    private readonly Dictionary<CobolName, SymbolId> _functionWords = [];
+
+    /// <summary>The user-defined-function specifiers in scope, in the order written: the container's first, and this element's own
+    /// specifier of a name replacing the container's in its place (§2023:12.3.8.3 SR15's shape for a contained element).</summary>
+    private readonly Dictionary<CobolName, FunctionSpecifier> _functionSpecifiers = [];
+
+    /// <summary>The function-prototype-names whose <c>AS literal-5</c> was refused where it is written (§2023:12.3.8.3 SR2): declared
+    /// (<see cref="_functionWords"/>), but no <see cref="_functionSpecifiers"/> row (kb/Work PB4822).</summary>
+    private readonly HashSet<CobolName> _refusedFunctionSpecifiers = [];
+
+    /// <summary>The user-defined functions this element may name, by function-prototype-name, made by
+    /// <see cref="RepositoryPrototypeBinder.ResolveFunctions"/> once the group's REPOSITORY can be searched; empty before.</summary>
+    private Dictionary<CobolName, UserFunctionSignature> _userFunctions = [];
+
+    // ---- declaration -----------------------------------------------------------------------------------------------------
+
+    /// <summary>Declare a user-defined-function specifier's word (<c>DataBinder</c>'s REPOSITORY loop). <paramref name="specifier"/>
+    /// is the specifier, or null when its <c>AS literal-5</c> was refused (§2023:12.3.8.3 SR2): the word is still declared, but it
+    /// registers no specifier, so a reference resolves to no prototype and is that refusal's cascade (kb/Work PB4773, PB4822).</summary>
+    internal void DeclareFunctionSpecifier(ParserRuleContext word, FunctionSpecifier? specifier)
+    {
+        var key = NameKeys.Key(word.GetText());
+        // The specifier's word is the declaration, refused literal or not (its entry, at the word, is what each reference answers).
+        var id = entries.Enter(NameClass.FunctionPrototype, word.GetText(), NameKeys.PositionOf(word.Start), word);
+        _functionWords.TryAdd(key, id);
+        if (specifier is not null) _functionSpecifiers[key] = specifier;
+        else _refusedFunctionSpecifiers.Add(key);
+    }
+
+    /// <summary>A contained unit's, or a class half's, inheritance of its container's function specifiers (§2023:12.3.4 GR1), before
+    /// its own bind; the container's order is kept.</summary>
+    private void InheritFunctionSpecifiers(PrototypeNames container)
+    {
+        foreach (var (key, id) in container._functionWords) _functionWords.TryAdd(key, id);
+        foreach (var (key, specifier) in container._functionSpecifiers) _functionSpecifiers.TryAdd(key, specifier);
+        _refusedFunctionSpecifiers.UnionWith(container._refusedFunctionSpecifiers);
+    }
+
+    // ---- the prototypes ------------------------------------------------------------------------------------------------------
+
+    /// <summary>The user-defined-function specifiers in scope, in the order written (the container's first, this element's own of a
+    /// name in its place), each with the word that keys it: what <see cref="RepositoryPrototypeBinder.ResolveFunctions"/> resolves.</summary>
+    internal IEnumerable<(string Word, FunctionSpecifier Specifier)> FunctionSpecifiersInScope()
+    {
+        foreach (var (key, specifier) in _functionSpecifiers) yield return (key.Word, specifier);
+    }
+
+    /// <summary>The ONE write of a user-defined-function resolution (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>): the
+    /// table starts from <paramref name="groupFunctions"/> (the group's functions visible at the element, each word's first), then
+    /// applies each of <paramref name="resolved"/> in the order given, keyed by its word: a signature replaces the word's, and a null
+    /// one (a specifier no provider answers) removes the word (§2023:12.3.8.4 GR11). It replaces the element's user-defined
+    /// functions.</summary>
+    internal void FunctionPrototypesResolved(IEnumerable<UserFunctionSignature> groupFunctions,
+        IEnumerable<(string Word, UserFunctionSignature? Signature)> resolved)
+    {
+        var map = new Dictionary<CobolName, UserFunctionSignature>();
+        foreach (var signature in groupFunctions) map.TryAdd(NameKeys.Key(signature.Name), signature);
+        foreach (var (word, signature) in resolved)
+            if (signature is null) map.Remove(NameKeys.Key(word));
+            else map[NameKeys.Key(word)] = signature;
+        _userFunctions = map;
+    }
+
+    /// <summary>The function-prototype-name one word names here (<see cref="NameClass.FunctionPrototype"/>), or null: a word the
+    /// REPOSITORY paragraph declares or the containing function definition's own name (§2023:8.4.6.6), with the function it
+    /// resolved to (none when no definition, prototype or repository entry answers it, or before the table is resolved) and whether
+    /// its specifier's <c>AS literal-5</c> was refused.</summary>
+    internal (FunctionPrototypeReference? Symbol, SymbolId Id) FunctionPrototypeNamed(CobolName key) =>
+        DeclaresFunction(key)
+            ? (new FunctionPrototypeReference(key.Word, _userFunctions.GetValueOrDefault(key), _refusedFunctionSpecifiers.Contains(key)),
+                FunctionEntryOf(key))
+            : default;
+
+    /// <summary>Whether <paramref name="key"/> is a function-prototype-name in this element's scope (§2023:8.4.6.6): declared by a
+    /// REPOSITORY function-specifier, or the user-function-name of the containing function definition.</summary>
+    private bool DeclaresFunction(CobolName key) => _functionWords.ContainsKey(key) || (_containingAreFunctions && _containingDefinitions.ContainsKey(key));
+
+    /// <summary>The entry of the function-prototype-name <paramref name="key"/>: the containing function definition's name, to which a
+    /// reference goes even when a specifier writes the name (§2023:12.3.8.3 SR11), else the specifier's word.</summary>
+    private SymbolId FunctionEntryOf(CobolName key) =>
+        _containingAreFunctions && _containingDefinitions.TryGetValue(key, out var definition) ? entries.EntryOf(definition)
+        : _functionWords.GetValueOrDefault(key);
+
+    /// <summary>The function prototype a restricted FUNCTION-pointer's USAGE TO phrase names (ISO §2023:13.18.60.4 GR26), resolved in
+    /// THIS element (<c>DataBinder.ResolveRestrictedPrototypes</c>, kb/Work PB2495); null for any other item and for a name this
+    /// element's table does not hold.</summary>
+    internal RestrictedPrototype? RestrictedFunctionPrototypeOf(DataItem pointer) =>
+        pointer.Pic is { Category: PicCategory.FunctionPointer, RestrictedPrototypeName: { } name }
+        && _userFunctions.GetValueOrDefault(NameKeys.Key(name)) is { } function
+            ? RestrictedPrototype.Of(function)
+            : null;
+
+    /// <summary>The function-prototype-name a function-pointer <paramref name="pointer"/> is restricted to by its USAGE TO phrase
+    /// (§2023:8.4.3.2.4 GR4: "the function prototype specified in the TO phrase of the USAGE clause in the definition of
+    /// function-pointer-name-1 is used to determine the characteristics of the activated element"), read in THIS element's table;
+    /// null for an unrestricted pointer. The TO phrase was screened against §2023:8.4.6.6 where it is declared, so the reference
+    /// answers whether or not the word is still declared here, as the activation always asked.</summary>
+    internal FunctionPrototypeReference? FunctionPrototypeOf(DataItem pointer) =>
+        pointer.Pic?.RestrictedPrototypeName is { } name
+            ? new FunctionPrototypeReference(name, _userFunctions.GetValueOrDefault(NameKeys.Key(name)), _refusedFunctionSpecifiers.Contains(NameKeys.Key(name)))
+            : null;
+
+    /// <summary>The signature of the function-prototype a restricted function-pointer <paramref name="pointer"/> names in its USAGE TO
+    /// phrase, read in THIS element's table (§2023:8.4.6.6): THE ONE reader every signature comparison of a restricted
+    /// function-pointer asks (the SET function-pointer pairs, §2023:14.9.39.3 SR20, and GR14's run-time granularity). Null for an
+    /// unrestricted item and for a name the table does not hold, which was refused where it was declared; a comparison with such a
+    /// side has no second fault to report (<see cref="StatementBinder.SignaturesDiffer"/>).</summary>
+    internal CalleeSignature? FunctionSignatureOf(DataItem pointer) => FunctionPrototypeOf(pointer)?.CalleeSignature;
+
+    // ---- questions that answer no symbol -----------------------------------------------------------------------------------
+
+    /// <summary>Whether <paramref name="word"/> is a function-prototype-name in this element's scope (§2023:8.4.6.6), for the readers
+    /// that classify a word no token carries (a SUBSCRIPT-mode capture, <c>SubscriptBinder</c>) or that screen a declaration
+    /// (<c>PtrBindBasedAndAddressablesPass</c>'s ADDRESS OF FUNCTION screen). A written function-prototype-name is <c>Identify</c>d.</summary>
+    internal bool DeclaresFunctionPrototype(string word) => DeclaresFunction(NameKeys.Key(word));
+
+    /// <summary>Whether the table holds a function of the group under <paramref name="word"/> that the element did not declare: the
+    /// hint a refused <c>FUNCTION word</c> adds ("the compilation group defines FUNCTION-ID ..., declare it", §2023:12.3.8.4 GR12).</summary>
+    internal bool GroupDefinesFunction(string word) => _userFunctions.ContainsKey(NameKeys.Key(word));
 
     /// <summary>The program-specifiers' externalized names, in the order they were written, for the backend's
     /// <see cref="ConfigurationFacts"/> (kb/Work PB2361).</summary>

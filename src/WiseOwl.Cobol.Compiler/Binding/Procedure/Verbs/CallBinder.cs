@@ -203,7 +203,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // called, according to the rules specified in 12.3.8, REPOSITORY paragraph."
                 prototype = bareProto;
             else if (spellingB && BarePrototypeWord(dref) is { } declaredWord
-                     && ctx.Symbols.DeclaresProgramSpecifier(declaredWord.GetText()))
+                     && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(declaredWord.GetText()))
                 // The word is a declared PROGRAM specifier that registered no prototype — no provider answered it (REPO-1 at
                 // the specifier, DESIGN-external-repository §8.2 step 4) or its literal-3 was refused (kb/Work PB4708, silent: reported at the
                 // specifier, kb/Work PB4936) — so this is SR16's undeclared prototype, never a data name.
@@ -898,7 +898,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>).</summary>
     internal static BoundCallArg Described(StatementBinder host, SymbolTable symbols, BoundCallArg arg) => arg with
     {
-        Description = ActivationDescriptions.OfCallArgument(arg, symbols.ProgramRestrictionOf(arg.ProgramAddress), host.OoClasses),
+        Description = ActivationDescriptions.OfCallArgument(arg, symbols.Prototypes.ProgramRestrictionOf(arg.ProgramAddress), host.OoClasses),
     };
 
     /// <summary>Bind ONE address-identifier argument (ISO §2023:8.4.3.1.2 identifier Format 9; §2023:14.9.4.3 SR3/SR4 —
@@ -1094,7 +1094,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // (kb/Work PB5714; DialectBehavior.CallRestrictedPointerSignatureSame).
             if (prototype is { } named && pointerPic.RestrictedPrototypeName is { } held
                 && DialectBehaviors.IsActive(DialectBehavior.CallRestrictedPointerSignatureSame, ctx.Edition.DialectLevel)
-                && StatementBinder.SignaturesDiffer(ctx.Symbols.ProgramSignatureOf(pointer), named.Signature))
+                && StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.ProgramSignatureOf(pointer), named.Signature))
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallRestrictedProgramPointerSignature,
                     $"CALL {written} AS {named.Name}: '{written}' is a "
@@ -1189,7 +1189,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     {
         if (written is null) return;
         var program = new ExternalizedProgramName(name);
-        ctx.Symbols.RecordProgramName(written, program,
+        ctx.Symbols.Prototypes.RecordProgramName(written, program,
             host.ProgramsInScope is { } scope && scope.TryGetValue(program, out var reached) ? reached : null);
     }
 
@@ -1201,15 +1201,15 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>) carries all of it, so both verbs ask this one question:
     /// <c>SymbolTable.Identify</c> of the written
     /// <paramref name="word"/>. Reports COBOL1760 and returns null when the name is not a program prototype here; the sentence says
-    /// WHY (<see cref="SymbolTable.WhyNoPrototype"/>).</summary>
+    /// WHY (<see cref="PrototypeNames.WhyNoPrototype"/>).</summary>
     private ProgramPrototype? ResolvePrototype(Antlr4.Runtime.ParserRuleContext word, string verb, string alsoNot = "")
     {
         if (ctx.Symbols.Identify(word, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto) return proto;
         string name = word.GetText();
         string nameWritten = WrittenSource.Of(word);
-        if (ctx.Symbols.ProgramSpecifierLiteralRefused(name) && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, name)) return null;   // reported at the specifier (kb/Work PB4936)
+        if (ctx.Symbols.Prototypes.ProgramSpecifierLiteralRefused(name) && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, name)) return null;   // reported at the specifier (kb/Work PB4936)
         ctx.Edition.Error(DiagnosticCatalog.ProgramPrototypeUndeclared,
-            $"{verb} {nameWritten}: '{nameWritten}' is not a program prototype — {ctx.Symbols.WhyNoPrototype(name)}{alsoNot}");
+            $"{verb} {nameWritten}: '{nameWritten}' is not a program prototype — {ctx.Symbols.Prototypes.WhyNoPrototype(name)}{alsoNot}");
         return null;
     }
 

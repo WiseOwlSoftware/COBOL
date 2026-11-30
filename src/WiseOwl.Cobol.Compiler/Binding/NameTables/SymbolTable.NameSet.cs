@@ -112,7 +112,7 @@ public sealed partial class SymbolTable
         // A file-name: this element's own SELECT, else a containing element's GLOBAL file (§2023:13.18.27.4 GR1), as declared hidden
         // or not (the qualifier reach), as named only when no nearer declaration hides it.
         if ((classes & NameSetClass.FileName) != 0 && unqualified
-            && FileNamed(key, referencedIn is null ? NameReach.Qualifier : NameReach.Visible) is { } file)
+            && Files.FileNamed(key, referencedIn is null ? NameReach.Qualifier : NameReach.Visible) is { } file)
             Offer(new(DeclarationKind.FileName, Depth: _data.State.Inherited.FileDepth(file), Line: file.EntryAt.Line));
         // A report-name: this element's own RD, or a containing element's GLOBAL one, as named only when no nearer declaration hides it
         // (§1985:X.1.3.8.2 GR3a; kb/Work PB5973).

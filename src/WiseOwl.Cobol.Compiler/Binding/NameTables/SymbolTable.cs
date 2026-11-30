@@ -46,6 +46,9 @@ public sealed partial class SymbolTable
         Configuration = new ConfigurationNames(Entries);
         Communication = new CommunicationNames(Entries, data.State.Communication);
         DebugRegisters = new DebugRegisterNames(Entries, data.State.Implicit, data.TakeUid);
+        Procedures = new ProcedureNames(Entries);
+        Prototypes = new PrototypeNames(Entries);
+        Files = new FileNames(Entries, data.State.Files, data.State.Inherited);
         Declared = new Declarations(this);
     }
 
@@ -65,6 +68,16 @@ public sealed partial class SymbolTable
     /// <summary>The DEBUG-ITEM register names of this element (<see cref="DebugRegisterNames"/>).</summary>
     internal DebugRegisterNames DebugRegisters { get; }
 
+    /// <summary>The paragraph-names and section-names of this element and its methods (<see cref="ProcedureNames"/>).</summary>
+    internal ProcedureNames Procedures { get; }
+
+    /// <summary>The REPOSITORY paragraph's program and function specifiers in scope, their prototypes and the containing
+    /// definitions (<see cref="PrototypeNames"/>).</summary>
+    internal PrototypeNames Prototypes { get; }
+
+    /// <summary>The file-names and record-key-names of this element (<see cref="FileNames"/>).</summary>
+    internal FileNames Files { get; }
+
     /// <summary>Is <paramref name="name"/> declared as a name of the configuration-section class <paramref name="class"/> (this
     /// element's own or inherited)? Records nothing: the question a disambiguation or a declaration asks, never a reference's
     /// resolution.</summary>
@@ -75,9 +88,8 @@ public sealed partial class SymbolTable
     internal void InheritConfigurationNames(SymbolTable container)
     {
         Configuration.InheritFrom(container.Configuration);
-        InheritProgramSpecifiers(container);         // §2023:12.3.8.4 GR10 — the REPOSITORY's program-specifiers too
+        Prototypes.InheritFrom(container.Prototypes); // §2023:12.3.8.4 GR10, §2023:12.3.4 GR1 — the REPOSITORY's program and function specifiers
         Properties.InheritFrom(container.Properties); // §2023:12.3.4 GR1 — and its PROPERTY specifiers
-        InheritFunctionSpecifiers(container);        // §2023:12.3.4 GR1 — and its user-defined-function specifiers
     }
 
     /// <summary>Each METHOD's own tables of every name class, by its name scope, and the one answer to whether a method declares

@@ -1818,7 +1818,7 @@ into it after R1 was approved (`DESIGN-listing.md` section 6.7.1), and the R2 re
 PB6275, PB6278, PB6368; the R2 pin's census names it R0-0003, a different record's id from (3)'s). **Designed 2026-11-29 (kb/Work
 PB6476, the decision record); built: PB6278, step 1 (PB6258, the namespace and the call-site rule), step 2 (PB6291,
 `NameKeys`, `ObjectClassNames`, `RepositoryScope`, the key half's call arm and the ratchet), step 3 (PB6274, typed
-identification), step 4 (PB6275, the method tier), step 5 (PB6477, the rest of the group tier), step 6 (PB6478, the comparisons), step 7 (PB6479, every report leaves the namespace) and step 8 (PB6480, `ElementEntries` and the leaf tables); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
+identification), step 4 (PB6275, the method tier), step 5 (PB6477, the rest of the group tier), step 6 (PB6478, the comparisons), step 7 (PB6479, every report leaves the namespace), step 8 (PB6480, `ElementEntries` and the leaf tables) and step 9 (PB6481, `ProcedureNames`, `PrototypeNames`, `FileNames`); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
 does not own them.
 *Responsibilities, from the partials and the members.* One `partial class` in the files of `Binding/NameTables/`, which declare
 `namespace WiseOwl.Cobol.Compiler.Binding.NameTables` (step 1). Seven things live in it:
@@ -2071,7 +2071,21 @@ and its sites are re-read there.
    files kept their members' indentation, so git keeps the cd-name, PROPERTY and DEBUG-ITEM files' rename records against main; the
    configuration file's does not hold (its generic table moved out), and its 16 rows (8 at 2023, 5 at 2002, 3 at 1985) were re-sited
    with `record_verdicts`. The ratchet: nested types 7 to 6, name-keyed fields 34 to 28, static members 15 to 11.
-9. **PB6481** — `ProcedureNames`, `PrototypeNames`, `FileNames`.
+9. **PB6481** — `ProcedureNames`, `PrototypeNames`, `FileNames`. Built: `ProcedureNames` (over `ElementEntries`: the program's, each
+   method's and each section's definitions, `DeclareParagraph`, `DeclareSection` and the one resolution `ProcedureNamed`, which keeps
+   its name and its rule order), `ProcedureDefinitions<T>` (was the nested generic `ProcedureNames<T>`), `ProcedureSite`,
+   `ParagraphDefinition` and `ProcedureCandidates`, each in its own file; `PrototypeNames` (the program and function specifiers, the
+   prototypes `RepositoryPrototypeBinder` writes, the containing definitions, the unit's own name and the §2023:12.3.8.3 SR1 memory,
+   `RepeatOfRepositorySpecification`), with `FunctionPrototypeReference` in its own file; `FileNames` (over `ElementEntries`, the
+   `FileSlice` and the `InheritedGlobals` slice: own, inherited, container and SELECTed files, the first-description index, the hide
+   sweep and the record-key-names of `SymbolTable.RecordKeys.cs`, folded in). The element's table composes them as `Procedures`,
+   `Prototypes` and `Files`; `InheritConfigurationNames` asks `PrototypeNames.InheritFrom` for both specifier kinds. *Correction:*
+   three members stay on the element's table because they are its recording funnel, not a table: `IdentifyFile` and
+   `IdentifyDataRecord` (each records an occurrence; `IdentifyDataRecord` asks `RecordData`, which step 12 moves) and the private
+   `FunctionKey`, which reads the binder's `>>COBOL-WORDS` state for `Identify`. Members keep their names, so the inventory rows'
+   prose still names what they cite; `SymbolTable.Files.cs` keeps git's rename record (9 rows re-spelled), and the rows citing the
+   other four files (7 at 2023, 1 at 2002, 3 at 1985) were re-sited with `record_verdicts`. The ratchet: nested types 6 to 4,
+   name-keyed fields 28 to 14, static members 11 to 6.
 10. **PB6482** — `ReportNames`, `ConstantNames`.
 11. **PB6483** — `TypeNames`, `IndexNames`, `CapacityRegisterNames`.
 12. **PB6484** — `DataNames`, `ConditionNames`, `QualifierChains`.

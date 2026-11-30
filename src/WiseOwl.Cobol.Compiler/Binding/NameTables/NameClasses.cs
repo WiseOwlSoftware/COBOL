@@ -26,13 +26,13 @@ internal static class NameClasses
         NameReading.Word, static (t, _, key, _, _) => t.Entries.Entered(t.Communication.Named(key)));
 
     public static readonly NameClassOf<FileModel> File = new(NameClass.File,
-        NameReading.Word, static (t, _, key, reach, _) => t.Entries.Entered(t.FileNamed(key, reach)));
+        NameReading.Word, static (t, _, key, reach, _) => t.Entries.Entered(t.Files.FileNamed(key, reach)));
 
     public static readonly NameClassOf<ConstantDef> Constant = new(NameClass.Constant,
         NameReading.Word, static (t, _, key, _, _) => t.Entries.Entered(t.ConstantNamed(key)));
 
     public static readonly NameClassOf<Binding.ProgramPrototype> ProgramPrototype = new(NameClass.ProgramPrototype,
-        NameReading.Word, static (t, _, key, _, _) => t.Entries.Entered(t.ProgramPrototypeNamed(key)));
+        NameReading.Word, static (t, _, key, _, _) => t.Entries.Entered(t.Prototypes.ProgramPrototypeNamed(key)));
 
     /// <summary>A DEBUG-ITEM register or member, answered as the place a reference reads.</summary>
     public static readonly NameClassOf<DebugRegisterPlace> DebugRegister = new(NameClass.DebugRegister,
@@ -48,7 +48,7 @@ internal static class NameClasses
 
     /// <summary>A function-prototype-name, keyed by the word the &gt;&gt;COBOL-WORDS directive made of its token.</summary>
     public static readonly NameClassOf<FunctionPrototypeReference> FunctionPrototype = new(NameClass.FunctionPrototype,
-        NameReading.FunctionWord, static (t, _, key, _, _) => t.FunctionPrototypeNamed(key));
+        NameReading.FunctionWord, static (t, _, key, _, _) => t.Prototypes.FunctionPrototypeNamed(key));
 
     // ---- the configuration section's nine classes (a reference is a §2023:8.3.2.2 use of the word) ------------------------
 

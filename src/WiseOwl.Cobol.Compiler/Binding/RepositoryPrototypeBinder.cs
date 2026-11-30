@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// ⛔ THE PASS THAT RESOLVES ONE SOURCE ELEMENT'S REPOSITORY SPECIFIERS TO THEIR PROTOTYPES, AND REPORTS (docs/rearchitecture/
 /// DESIGN-architecture-review.md section 8.3 (10) step 7: the store answers and a pass reports). The element's table declares the
-/// specifiers in the order written and keeps the prototypes they resolve to (<see cref="SymbolTable.ProgramSpecifiersInScope"/>,
-/// <see cref="SymbolTable.FunctionSpecifiersInScope"/>, <see cref="SymbolTable.NamesContainingDefinition"/>, and the one write per
-/// resolution, <see cref="SymbolTable.ProgramPrototypesResolved"/> and <see cref="SymbolTable.FunctionPrototypesResolved"/>); this
+/// specifiers in the order written and keeps the prototypes they resolve to (<see cref="PrototypeNames.ProgramSpecifiersInScope"/>,
+/// <see cref="PrototypeNames.FunctionSpecifiersInScope"/>, <see cref="PrototypeNames.NamesContainingDefinition"/>, and the one write per
+/// resolution, <see cref="PrototypeNames.ProgramPrototypesResolved"/> and <see cref="PrototypeNames.FunctionPrototypesResolved"/>); this
 /// pass searches the compilation group's REPOSITORY through <see cref="RepositoryResolver"/> and reports REPO-1 (§2023:12.3.8.3 SR10,
 /// SR14) and COBOL2969 at the specifier. Asked by <c>BinderDriver.ResolvePointerRestrictions</c> and again where the element's
 /// procedure division binds (<c>BinderDriver.BindUnitProcedure</c>, <c>OoDriver.BindClassBody</c>), with the same inputs; each call
@@ -41,12 +41,12 @@ internal static class RepositoryPrototypeBinder
     {
         var table = data.Symbols;
         var resolved = new List<(string Word, ProgramPrototype Prototype, object Declaration)>();
-        foreach (var (word, spec) in table.ProgramSpecifiersInScope())
+        foreach (var (word, spec) in table.Prototypes.ProgramSpecifiersInScope())
         {
             // §2023:12.3.8.3 SR15: a specifier naming the element's own or a containing program definition "is ignored" -- never
             // resolved (it would take c) and draw REPO-1: a definition does not precede itself); the self entry below is the
             // reference's target.
-            if (table.NamesContainingDefinition(word, function: false)) continue;
+            if (table.Prototypes.NamesContainingDefinition(word, function: false)) continue;
             // GR10 a) / b): the in-group definition SPECIFIED PREVIOUSLY, else the in-group program PROTOTYPE definition
             // (kb/Work PB894), supplies the details; c) the external repository entry that publishes the externalized name. None
             // is REPO-1 (SR14), at the specifier, and registers no prototype: a CALL through it is COBOL1760.
@@ -59,7 +59,7 @@ internal static class RepositoryPrototypeBinder
                 // The refusal's route, for the CALL / CANCEL sentence (kb/Work PB4708): the external repository's finding
                 // suppresses REPO-1, so no SR14 refusal exists to cite. The fact is position-independent.
                 if (repository.External.Refused(RepositoryFamily.Program, spec.Name, spec.ExternalizedName))
-                    table.RefuseProgramSpecifier(word, ProgramSpecifierRefusal.RepositoryFinding);
+                    table.Prototypes.RefuseProgramSpecifier(word, ProgramSpecifierRefusal.RepositoryFinding);
             }
         }
         // §2023:8.4.6.8's other spelling, registered LAST (it also realizes SR15's "ignored", kb/Work PB3121). The prototype NAME
@@ -69,7 +69,7 @@ internal static class RepositoryPrototypeBinder
             if (!u.IsFunction)
                 resolved.Add((u.Name, new ProgramPrototype(u.Name, u.ExternalizedName,
                     new ProgramAnswer(binders.SignatureOf(u), new GroupUnitOrigin(u))), u));
-        table.ProgramPrototypesResolved(resolved);
+        table.Prototypes.ProgramPrototypesResolved(resolved);
     }
 
     /// <summary>Make the user-defined functions ONE source element may reference, by the function-prototype-name it WRITES -- the
@@ -94,13 +94,13 @@ internal static class RepositoryPrototypeBinder
         var table = data.Symbols;
         var groupFunctions = repository.Group.FunctionsVisibleAt(position).Select(static a => a.Signature).ToList();
         var resolved = new List<(string Word, UserFunctionSignature? Signature)>();
-        foreach (var (name, specifier) in table.FunctionSpecifiersInScope())
+        foreach (var (name, specifier) in table.Prototypes.FunctionSpecifiersInScope())
         {
             // §2023:12.3.8.3 SR11: "If the specified function-prototype-name-1 is the name of the function definition in which this
             // REPOSITORY paragraph is specified, references to function-prototype-name-1 are to that function definition and this
             // function-specifier is ignored" -- whatever its AS literal says, so it is never resolved (a remap there bound the
             // recursive self-call against another function's signature, kb/Work PB1084); the self entry below is the target.
-            if (table.NamesContainingDefinition(name, function: true)) continue;
+            if (table.Prototypes.NamesContainingDefinition(name, function: true)) continue;
             using var _ = data.Edition.At(specifier.At);
             if (repository.ResolveFunction(name, specifier.ExternalizedName, position) is not { } found)
             {
@@ -125,6 +125,6 @@ internal static class RepositoryPrototypeBinder
             resolved.Add((u.Name, new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
                 DefinitionCompiledHere: true)));   // §2023:8.4.6.6: the element's own definition
         }
-        table.FunctionPrototypesResolved(groupFunctions, resolved);
+        table.Prototypes.FunctionPrototypesResolved(groupFunctions, resolved);
     }
 }

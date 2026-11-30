@@ -41,7 +41,7 @@ internal static class SymbolTableFinish
             var u = unit;
             var table = binders.Of(u).Data.Symbols;
             var program = entries.IdOf(u);
-            if (!program.IsSet) throw new InvalidOperationException($"the program '{u.Name}' entered no entry (SymbolTable.DeclareProgram)");
+            if (!program.IsSet) throw new InvalidOperationException($"the program '{u.Name}' entered no entry (PrototypeNames.DeclareProgram)");
             elements.Add([(entries[program].At, () => into.Declare(program,
                     _ => new ProgramAttributes(u.IsFunction, u.Common, u.Initial, u.Recursive, u.IsPrototype, u.ExternalizedName, u.ClassName))),
                 .. names ? Declarations(into, entries, table, u.Data, methods: []) : []]);

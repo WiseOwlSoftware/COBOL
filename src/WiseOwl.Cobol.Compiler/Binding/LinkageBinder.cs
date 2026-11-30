@@ -490,7 +490,7 @@ internal sealed class LinkageBinder(DataBinder data)
             // A global name (§2023:8.4.6.2.2): the record's own GLOBAL clause, or its GLOBAL FD's — the record-names of a GLOBAL FD
             // are global names (§2023:13.18.27.4 GR1), so contained programs reach the OWNER's record area through the standard
             // containment bridges (GR2: container storage, contained visibility). The file-NAME half of the rule is the contained
-            // unit's file lookup (SymbolTable.InheritFiles).
+            // unit's file lookup (FileNames.InheritFiles).
             if (item.IsGlobalName && !_globalRoots.Contains(item)) _globalRoots.Add(item);
             if (!item.HasExternalClause) continue;
             // §2023:13.16.3 SR5 makes this unreachable (the screen refuses EXTERNAL beside REDEFINES), and it must STAY

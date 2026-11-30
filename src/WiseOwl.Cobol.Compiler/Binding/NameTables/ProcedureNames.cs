@@ -9,76 +9,18 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 using Core = CobolParserCore;
 
-/// <summary>Where a procedure-name reference is written: the METHOD whose body holds it (null outside every method) and the SECTION
-/// that contains it (null for a reference in no section). The two scope the §2023:8.4.2.2 resolution: a method's procedure-names are
-/// its own (§2023:8.4.6.1 over the method's own source element), and the containing section is what §2023:8.4.2.2.1 SR6 is
-/// measured against. The caller states it because the debug subjects of USE FOR DEBUGGING are resolved after collection, when no
-/// ambient cursor stands where the reference was written.</summary>
-internal readonly record struct ProcedureSite(OoMethodScope? Method, SectionInfo? Section);
-
-/// <summary>A paragraph a procedure-name identified: its pc, the paragraph's identity in the procedure table. The table makes one per
-/// paragraph-name it declares, which is the symbol of the name's entry (section 6.7.1, "Step 6b, the entry ids").</summary>
-internal sealed record ParagraphDefinition(int Pc);
-
-/// <summary>What a procedure-name identified when it identified MORE THAN ONE procedure (kb/Work PB466): the rule the reference
-/// broke, the spelling it broke it with (the head, or the qualifier when the qualifier is what is duplicated), every candidate in
-/// declaration order (paragraphs by pc, then sections), and, for §2023:8.4.2.2.3 SR7, the section that declares the paragraph twice.
-/// It names candidates, not one symbol, so it is no identification: the procedure table describes the candidates for the message
-/// (<c>ProcedureTableBuilder</c>) and listing step 7b records no occurrence for it. <see cref="Ids"/> are the candidates' entries,
-/// the paragraphs' then the sections'.</summary>
-internal sealed record ProcedureCandidates(
-    ProcedureAmbiguityRule Rule, string Name, IReadOnlyList<int> Paragraphs, IReadOnlyList<SectionInfo> Sections, SectionInfo? Section,
-    IReadOnlyList<SymbolId> Ids) : ICandidateEntries;
-
-public sealed partial class SymbolTable
+/// <summary>The procedure-names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 9):
+/// the paragraph-names and section-names of the program (or function) and of each of its methods, and each section's own
+/// paragraph-names, with THE ONE §2023:8.4.2.2 procedure-name resolution. The element's table composes it
+/// (<see cref="SymbolTable.Procedures"/>) and its typed funnel <see cref="SymbolTable.IdentifyProcedure"/> asks
+/// <see cref="ProcedureNamed"/>; it enters each declaration through the element's <see cref="ElementEntries"/>.</summary>
+internal sealed class ProcedureNames(ElementEntries entries)
 {
-    /// <summary>⛔ THE procedure-name declaration map: a name → definition map that REMEMBERS THAT A NAME WAS DECLARED MORE THAN ONCE
-    /// (kb/Work PB466). A bare <c>Dictionary.TryAdd</c> keeps the first and discards the rest, so it cannot even represent the
-    /// question §2023:8.4.2.2.1 makes the whole of resolution ("uniqueness shall be established through qualification for each
-    /// user-defined name explicitly referenced", excused by rule 1, "No other name has the identical spelling", or for a paragraph
-    /// by rule 6, "the section containing the reference also contains the named paragraph"). The first declaration lives in
-    /// <see cref="_first"/>; a repeated spelling also lands in <see cref="_duplicated"/>, which is empty for every well-formed source
-    /// unit, so the ordinary path costs one probe and <see cref="Definitions"/> allocates nothing until a program collides.</summary>
-    /// <typeparam name="T">What a declaration denotes: a <see cref="ParagraphDefinition"/> for a paragraph, a <see cref="SectionInfo"/>
-    /// for a section; each is its entry's symbol.</typeparam>
-    private sealed class ProcedureNames<T> where T : class
-    {
-        private readonly Dictionary<CobolName, T> _first = [];
-
-        /// <summary>Every definition of a spelling declared more than once, in declaration order, the first included.</summary>
-        private readonly Dictionary<CobolName, List<T>> _duplicated = [];
-
-        /// <summary>Records one declaration. A repeat is KEPT: the first stays the one <see cref="TryResolve"/> answers.</summary>
-        public void Declare(CobolName name, T definition)
-        {
-            if (_first.TryAdd(name, definition)) return;
-            if (!_duplicated.TryGetValue(name, out var all)) _duplicated[name] = all = [_first[name]];
-            all.Add(definition);
-        }
-
-        /// <summary>The FIRST declaration of <paramref name="name"/>; says nothing about uniqueness (ask <see cref="IsDuplicated"/>).</summary>
-        public bool TryResolve(CobolName name, out T definition) => _first.TryGetValue(name, out definition!);
-
-        /// <summary>Whether this scope declares <paramref name="name"/> more than once (§2023:8.4.2.2.1 SR1 is then false for it).</summary>
-        public bool IsDuplicated(CobolName name) => _duplicated.Count != 0 && _duplicated.ContainsKey(name);
-
-        /// <summary>How many times this scope declares <paramref name="name"/>: rule 1's candidate count is a SUM over the scopes a
-        /// reference reaches (paragraphs and sections).</summary>
-        public int CountOf(CobolName name) =>
-            _duplicated.TryGetValue(name, out var all) ? all.Count : _first.ContainsKey(name) ? 1 : 0;
-
-        /// <summary>Every definition of <paramref name="name"/>, in declaration order.</summary>
-        public IReadOnlyList<T> Definitions(CobolName name) =>
-            _duplicated.TryGetValue(name, out var all) ? all
-            : _first.TryGetValue(name, out var one) ? [one]
-            : [];
-    }
-
     /// <summary>One source element's procedure-names: the program's (or function's), or one method's.</summary>
     private sealed class ProcedureScope
     {
-        public ProcedureNames<ParagraphDefinition> Paragraphs { get; } = new();
-        public ProcedureNames<SectionInfo> Sections { get; } = new();
+        public ProcedureDefinitions<ParagraphDefinition> Paragraphs { get; } = new();
+        public ProcedureDefinitions<SectionInfo> Sections { get; } = new();
     }
 
     /// <summary>The procedure-names of the program (or function) outside every method.</summary>
@@ -91,7 +33,7 @@ public sealed partial class SymbolTable
 
     /// <summary>Each section's own paragraph-names, for a reference qualified by the section (§2023:8.4.2.2.2 format 4) and for
     /// rule 6's in-section answer.</summary>
-    private readonly Dictionary<SectionInfo, ProcedureNames<ParagraphDefinition>> _sectionParagraphs = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<SectionInfo, ProcedureDefinitions<ParagraphDefinition>> _sectionParagraphs = new(ReferenceEqualityComparer.Instance);
 
     private ProcedureScope ProceduresOf(OoMethodScope? method)
     {
@@ -100,7 +42,7 @@ public sealed partial class SymbolTable
         return scope;
     }
 
-    private ProcedureNames<ParagraphDefinition>? ParagraphsIn(SectionInfo section) => _sectionParagraphs.GetValueOrDefault(section);
+    private ProcedureDefinitions<ParagraphDefinition>? ParagraphsIn(SectionInfo section) => _sectionParagraphs.GetValueOrDefault(section);
 
     /// <summary>Declares the paragraph-name <paramref name="name"/> at <paramref name="pc"/>: in its method's scope when it is in a
     /// method body (else the program's), and in its section's own map when it is in one. A repeated spelling is kept (kb/Work PB466).
@@ -109,7 +51,7 @@ public sealed partial class SymbolTable
     {
         CobolName key = NameKeys.Key(name);
         var paragraph = new ParagraphDefinition(pc);
-        Entries.Enter(NameClass.Procedure, name, NameKeys.PositionOf(header.Start), paragraph);
+        entries.Enter(NameClass.Procedure, name, NameKeys.PositionOf(header.Start), paragraph);
         ProceduresOf(method).Paragraphs.Declare(key, paragraph);
         if (section is null) return;
         if (!_sectionParagraphs.TryGetValue(section, out var paragraphs)) _sectionParagraphs[section] = paragraphs = new();
@@ -120,7 +62,7 @@ public sealed partial class SymbolTable
     /// it is in a method body.</summary>
     internal void DeclareSection(SectionInfo section, Core.ProcedureNameContext header, OoMethodScope? method)
     {
-        Entries.Enter(NameClass.Procedure, section.Name, NameKeys.PositionOf(header.Start), section);
+        entries.Enter(NameClass.Procedure, section.Name, NameKeys.PositionOf(header.Start), section);
         ProceduresOf(method).Sections.Declare(NameKeys.Key(section.Name), section);
     }
 
@@ -128,7 +70,7 @@ public sealed partial class SymbolTable
     private ProcedureCandidates Candidates(ProcedureAmbiguityRule rule, string name, IReadOnlyList<ParagraphDefinition> paragraphs,
         IReadOnlyList<SectionInfo> sections, SectionInfo? section) =>
         new(rule, name, [.. paragraphs.Select(static p => p.Pc)], sections, section,
-            [.. paragraphs.Select(p => Entries.EntryOf(p)), .. sections.Select(s => Entries.EntryOf(s))]);
+            [.. paragraphs.Select(p => entries.EntryOf(p)), .. sections.Select(s => entries.EntryOf(s))]);
 
     /// <summary>The procedure-name <paramref name="written"/> denotes from <paramref name="site"/>: a <see cref="ParagraphDefinition"/>
     /// or a <see cref="SectionInfo"/>, the <see cref="ProcedureCandidates"/> when it denotes several, or null when it denotes none.
@@ -139,7 +81,7 @@ public sealed partial class SymbolTable
     /// "If explicitly referenced, a paragraph-name shall not be duplicated within a section", tested here at the reference because
     /// an unreferenced duplicate is legal), then the whole source element, where rule 1 decides over paragraphs and sections
     /// together, because §2023:14.4.1 makes a procedure-name "a word used to refer to a paragraph or section".</summary>
-    private ProcedureIdentification? ProcedureNamed(ParserRuleContext written, ProcedureSite site)
+    internal ProcedureIdentification? ProcedureNamed(ParserRuleContext written, ProcedureSite site)
     {
         if (ProcedureWords(written) is not var (head, qualifier)) return null;
         var scope = ProceduresOf(site.Method);
@@ -167,11 +109,11 @@ public sealed partial class SymbolTable
             return new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.Qualification, head,
                 scope.Paragraphs.Definitions(name), scope.Sections.Definitions(name), null));
         if (scope.Paragraphs.TryResolve(name, out var paragraph)) return Paragraph(paragraph);
-        return scope.Sections.TryResolve(name, out var named) ? new IdentifiedSection(named, Entries.EntryOf(named)) : null;
+        return scope.Sections.TryResolve(name, out var named) ? new IdentifiedSection(named, entries.EntryOf(named)) : null;
     }
 
     /// <summary>The one paragraph a procedure-name identifies, with the entry its definition made.</summary>
-    private IdentifiedParagraph Paragraph(ParagraphDefinition paragraph) => new(paragraph, Entries.EntryOf(paragraph));
+    private IdentifiedParagraph Paragraph(ParagraphDefinition paragraph) => new(paragraph, entries.EntryOf(paragraph));
 
     /// <summary>The head and the qualifier of a written procedure-name, read from the context's CHILDREN, never its glued text
     /// (<c>PAR-1A OF SEC-1</c> would read as one unmatchable word). A <c>procedureName</c> is <c>word</c> or <c>word OF section</c>; a

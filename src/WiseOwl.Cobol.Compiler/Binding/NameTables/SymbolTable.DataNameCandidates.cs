@@ -238,7 +238,7 @@ public sealed partial class SymbolTable
             // A record of a communication description entry is qualified by its cd-name (ISO/IEC 1989:2002 8.4.1.1.1's
             // file-cd-report-qualifier).
             if (Communication.CdQualifies(q, root) is { } describes) return describes;
-            return FileQualifies(q, root);
+            return Files.FileQualifies(q, root);
         });
 
         static IEnumerable<string?> NamesFrom(DataItem? anc)
