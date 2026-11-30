@@ -11,3 +11,5 @@
 **Rows.** `GR-14.9.24.4-6` (2023) restated through a `record_verdicts` batch: its record rested on "every USING file was closed", which is false with an output procedure. `2002-GR-14.8.23.3-6` stays open: it also waits on PB5612's normally-completing declarative.
 
 **Verdicts.** Conformance suite cases (4 tests, 2002/2014/2023 g2mrgs6 and pb1036): Passed 4. Unit sort/merge filter: Passed 51. RepoDrift traceability and doc-shape filter: Passed 22. EmittedCSharpSnapshot: Passed 14. `semgrep/verify.py`: PASS. `work.py check`: well-formed.
+
+The train gate (20261130T011315Z) went RED on the golden's header citations 14.5.12.1.2 / 14.5.12.1.1 (RESOLVE: designator-not-canonical; those clauses' rules are unnumbered list items). Respelled as ', item 2)' / ', item 1)'; audit_code_citations.py --check: 0 findings.

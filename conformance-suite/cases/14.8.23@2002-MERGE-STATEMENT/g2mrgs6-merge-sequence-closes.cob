@@ -10,9 +10,9 @@
       *> all files associated with the MERGE statement are closed, and
       *> the results of the merge operation are undefined."
       *> Checking is enabled (§2002:7.2.19.3 GR4), so the fatal
-      *> condition runs the USE procedure (§2002:14.5.12.1.2 2)); the
+      *> condition runs the USE procedure (§2002:14.5.12.1.2, item 2); the
       *> procedure ends with RESUME AT NEXT STATEMENT, so it does not
-      *> complete normally (§2002:14.5.12.1.1 1)) and control goes to
+      *> complete normally (§2002:14.5.12.1.1, item 1) and control goes to
       *> the end of the MERGE (§2002:14.8.31.3 GR2). The MERGE has
       *> GIVING, so the statement that raised the condition is the
       *> MERGE itself. Every file associated with the MERGE (M-A, M-B,
