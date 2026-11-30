@@ -1559,7 +1559,7 @@ code:
   (`DirectiveResults.CompilationVariables`, claimed by the `DefineDirective2002` registry entry; GR14's implicit ops
   join through `WithStackOps`). The ONE fold is `CompilationVariableTimeline.DefinitionAt(name, line)` — the per-name
   `TryLastInEffectBefore`. Readers: `CobolWordsDirectiveProcessor` (a word in a literal slot is a variable defined
-  before the directive, screened by SR2 as the literal its DEFINE wrote) and `ConstantEntryBinder.BindConstantFrom`
+  before the directive, screened by SR2 as the literal its DEFINE wrote) and `ConstantOperandEvaluator.BindConstantFrom`
   (§2023:13.10.3 SR8 / §2023:13.10.4 GR1–GR2).
 * **`DirectiveStateRegistry`** accounts for every pushable row: carried (naming the stage types and the
   `DirectiveResults` members) or, with its rule, why this compiler holds no state (LISTING — no listing is produced,

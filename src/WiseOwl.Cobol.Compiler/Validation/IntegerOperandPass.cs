@@ -260,7 +260,7 @@ internal static class IntegerOperandRules
 
     private const string DataNameOrInteger =
         "the format prints 'data-name-1 or integer-1': a constant-name parses as the dataReference arm and the binder reads "
-        + "the constant's integer there (LINAGE: ConstantEntryBinder.ConstantOperandValue; PERFORM TIMES and WRITE ADVANCING: "
+        + "the constant's integer there (LINAGE: IntegerOperandConstants.ConstantOperandValue; PERFORM TIMES and WRITE ADVANCING: "
         + "ExpressionBinder's constant substitution)";
 
     /// <summary>The largest <c>integer-n</c> value the compiler binds into its own model — an <see cref="int"/>,

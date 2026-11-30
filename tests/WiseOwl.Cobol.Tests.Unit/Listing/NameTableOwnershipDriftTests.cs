@@ -64,8 +64,12 @@ public sealed class NameTableOwnershipDriftTests
     /// <c>OoBinder.OoApplyObjectView</c> takes identifier-1's written reference, not its text. kb/Work PB2341 and PB2345: 127 -> 129,
     /// <c>SortMergePhraseBinder.SortRange</c> and <c>UseStatementBinder.DeclBindUse</c>, private members of <c>SortBinder</c> and
     /// <c>ProcedureTableBuilder</c> that the extracts made internal so their old owner can call them; their strings word the
-    /// diagnostic (the phrase, the format clause, the declarative section), as <c>ResolveProcedureOperand</c>'s do.)</summary>
-    private const int StringMembersCeiling = 129;
+    /// diagnostic (the phrase, the format clause, the declarative section), as <c>ResolveProcedureOperand</c>'s do. kb/Work PB6446:
+    /// 129 -> 133, the constant-entry binder's extract: <c>ConstantLengthOperand.BindConstantLength</c> and
+    /// <c>ConstantOperandEvaluator.BindConstantFrom</c>, <c>BindConstantStringLiteral</c> and <c>BindConstantArithmetic</c>, private
+    /// members the extract made internal so the binder can call them; their strings are the entry being defined and the
+    /// diagnostic's words, and their operand is the parser context.)</summary>
+    private const int StringMembersCeiling = 133;
     private const int ComparisonsCeiling = 92;
 
     /// <summary>Where every run writes its findings, one per line.</summary>

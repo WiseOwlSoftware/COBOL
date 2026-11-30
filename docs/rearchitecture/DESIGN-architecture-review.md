@@ -1376,8 +1376,12 @@ inherited constant-names are the symbol table's (`SymbolTable.InheritConstants`,
 the seed half from the container's table and read by `SymbolTable.Identify`'s constant arm after the unit's own entries, a
 declared local entry hiding them structurally; listing step 6b slice 3, kb/Work PB5932), and `InheritStep.DropShadowed` (the merge half, and
 `OoDriver` for a class half) drops those a nearer name hides and hides the inherited symbolic-characters; the inherited
-subtrees join its own name indexes with their depth. `ConstantEntryBinder` (`DataBinder.Constants`, PB2358) owns the unit's
-constant tables and every reader of a constant-name; the CONSTANT RECORD predicates stay with the data binder
+subtrees join its own name indexes with their depth. `ConstantEntryBinder` (`DataBinder.Constants`, PB2358) declares the unit's
+constant entries, binds each in order or on demand and reports a cycle; one job per type since PB6446: it constructs the
+operand evaluators `ConstantOperandEvaluator` (AS literal-1, AS arithmetic-expression-1, FROM) and `ConstantLengthOperand`
+(LENGTH OF, BYTE-LENGTH OF), `IntegerOperandConstants` (`DataBinder.IntegerOperands`) reads an integer constant-name in an
+`integer-n` position and a PICTURE repetition, and the VALUE operand's raw text is `DataBinder.ConstantValueRawText`, beside
+its symbolic-character twin; the CONSTANT RECORD predicates stay with the data binder
 (`DataBinder.ConstantRecord.cs`) and `DeclaredNearerThan` lives with the name classes (`DataBinder.NonDataNames.cs`).
 A pass declares its views on its `IBindPass` class, and `ValidateDag` checks
 the declarations against the phase order at startup: a value slice is written only in its phase and read only after

@@ -228,7 +228,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
             else
             {
                 // integer-1: IntegerOperandValue and IntegerOperandPass refuse a zero and a value past the host's limit.
-                if (host.Constants.IntegerOperandValue(clause.integerOperand(), $"CD '{cdName}' DESTINATION TABLE OCCURS") is { } size and >= 1) destinationTable = size;
+                if (host.IntegerOperands.IntegerOperandValue(clause.integerOperand(), $"CD '{cdName}' DESTINATION TABLE OCCURS") is { } size and >= 1) destinationTable = size;
                 if (clause.indexNameList() is { } list)
                     foreach (var word in list.cobolWord())
                     {

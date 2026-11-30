@@ -398,12 +398,12 @@ public sealed partial class FileControlBinder
             // A constant-name stands for integer-1 (§2023:13.10.3 SR2) and is read by the ONE integer-n reader; a refused
             // one is reported there and leaves the width unset, so it cascades into no size diagnostic.
             if (rc.integerOperand() is { Length: > 0 } fixedOps)
-                file.RecordContains = _host.Constants.IntegerOperandValue(fixedOps[0], recWhere);
+                file.RecordContains = _host.IntegerOperands.IntegerOperandValue(fixedOps[0], recWhere);
             return;
         }
         var lits = rc.integerOperand();
-        int? lo = lits.Length > 0 ? _host.Constants.IntegerOperandValue(lits[0], recWhere) : null;
-        int? hi = lits.Length > 1 ? _host.Constants.IntegerOperandValue(lits[1], recWhere) : null;
+        int? lo = lits.Length > 0 ? _host.IntegerOperands.IntegerOperandValue(lits[0], recWhere) : null;
+        int? hi = lits.Length > 1 ? _host.IntegerOperands.IntegerOperandValue(lits[1], recWhere) : null;
         if (rc.TO() is not null && lits.Length == 1) { hi = lo; lo = null; }
         WrittenDataName? dep = null;
         Editions.DiagnosticCursor depAt = default;
@@ -437,7 +437,7 @@ public sealed partial class FileControlBinder
         using var _ = Edition.At(bc);
         var values = new List<long?>();
         foreach (var operand in bc.integerOperand())
-            values.Add(_host.Constants.IntegerOperandValue(operand, $"file '{fileName}' BLOCK CONTAINS clause"));
+            values.Add(_host.IntegerOperands.IntegerOperandValue(operand, $"file '{fileName}' BLOCK CONTAINS clause"));
         // ⛔ §2023:13.18.10.3 SR1 — "If integer-1 is specified, integer-2 shall be greater than integer-1." The ORDERED-PAIR
         // rule RECORD CONTAINS / RECORD IS VARYING already states for their pairs (RecordClauseRules, SR5 / SR9), under
         // the same code: equal bounds break it as surely as inverted ones (kb/Work PB1217). An operand whose reading was
@@ -488,7 +488,7 @@ public sealed partial class FileControlBinder
             {
                 using var cst = Edition.At(d!);
                 return new LinageOperand(
-                    _host.Constants.ConstantOperandValue(d!, "LINAGE clause operand") ?? ConstantEntryBinder.RecoveredIntegerOperand, null) { At = Edition.Cursor };
+                    _host.IntegerOperands.ConstantOperandValue(d!, "LINAGE clause operand") ?? IntegerOperandConstants.RecoveredIntegerOperand, null) { At = Edition.Cursor };
             }
             var name = _host.ClauseDataName(d!, "LINAGE clause operand", _host.OperandSubscriptRule("", "\"Data-name-1, data-name-2, data-name-3, and data-name-4 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.34.3 SR1)"));
             using var _ = Edition.At(d!);

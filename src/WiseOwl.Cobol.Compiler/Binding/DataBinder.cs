@@ -234,6 +234,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// repetition and the VALUE operand.</summary>
     internal ConstantEntryBinder Constants => field ??= new ConstantEntryBinder(this);
 
+    /// <summary>The readers of an INTEGER constant-name where a format specifies an integer (<see cref="IntegerOperandConstants"/>;
+    /// ISO §2023:13.10.3 SR2, kb/Work PB6446): every <c>integer-n</c> position, the LINAGE operand and the PICTURE repetition.</summary>
+    internal IntegerOperandConstants IntegerOperands => field ??= new IntegerOperandConstants(Edition, Symbols);
+
     /// <summary><see cref="IPlaceFacts"/>: the BIND-TIME image-storage query (kb/Work PB2375): true when
     /// <paramref name="item"/> is already known - at THIS point of binding - to store its character image. It reads the
     /// ONE fact set, <see cref="DataBindState.ImageForcedItems"/>, through its mid-bind view (<see cref="IReadsEarly{T}"/>),
@@ -3899,8 +3903,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         // asks the value the §2023:5.5 SR1 questions: a ZERO or over-limit literal was reported pre-bind by
                         // the one integer-n screen (Validation/IntegerOperandPass, COBOL2386 — kb/Work PB859), a
                         // constant is judged here (kb/Work PB1948).
-                        int size = Constants.IntegerOperandValue(lp.integerOperand(),
-                            $"data item '{cobolName ?? "FILLER"}' PICTURE … LOCALE SIZE") ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                        int size = IntegerOperands.IntegerOperandValue(lp.integerOperand(),
+                            $"data item '{cobolName ?? "FILLER"}' PICTURE … LOCALE SIZE") ?? IntegerOperandConstants.RecoveredIntegerOperand;
                         pictureLocale = new LocaleEditSpec(locale, Math.Max(1, size), "");
                     }
                 }
@@ -3936,7 +3940,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // is not also judged against an invented bound.
                     if (dl.integerOperand() is { } lim)
                     {
-                        string? limText = Constants.IntegerOperandText(lim, $"data item '{cobolName ?? "FILLER"}' DYNAMIC LENGTH LIMIT");
+                        string? limText = IntegerOperands.IntegerOperandText(lim, $"data item '{cobolName ?? "FILLER"}' DYNAMIC LENGTH LIMIT");
                         if (limText is not null)
                         {
                             dynLengthLimitText = limText;
@@ -4155,7 +4159,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // sentence → §2023:13.18.40): expand `PIC X(K)` to `PIC X(5)` BEFORE Analyze reads the string. Guarded on the
         // unit actually defining constants, so a constant-free program's PICTURE pipeline is untouched.
         if (pictureText is not null && Symbols.Constants.UnitHasConstants)
-            pictureText = Constants.ExpandPicConstants(pictureToken!, entryWhere);
+            pictureText = IntegerOperands.ExpandPicConstants(pictureToken!, entryWhere);
         // The WRITTEN character-string, kept for the screens that cannot run until the forest is complete
         // (§2023:13.18.60.4 GR1's inherited usage — DataItem.PictureText). Captured HERE, before the §2023:13.16.3 SR8
         // recovery below clears `pictureText`.
@@ -4912,7 +4916,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // ExpressionBinder.LiteralAliasOf): a symbolic-character a CONTAINING element declares yields to the
             // element's own constant-name of the spelling (§2023:8.4.6.1; kb/Work PB3153), and its resolution records
             // a §2023:8.3.2.2 use. In one element the two cannot coexist (COBOL2692), so the order decides nothing there.
-            : Constants.ConstantValueRawText(op) is { } constantRaw ? SpecialNames.NormalizeIfNumericLiteral(constantRaw)
+            : ConstantValueRawText(op) is { } constantRaw ? SpecialNames.NormalizeIfNumericLiteral(constantRaw)
             : SymbolicValueRawText(op) is { } rawBare ? rawBare
             : SpecialNames.NormalizeIfNumericLiteral(op.GetText());
     }
@@ -4973,7 +4977,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <para>An operand whose trailing <c>IN alphabet-name-1</c> the parser took as a qualifier answers with the
     /// reference WITHOUT that suffix (<see cref="_alphabetPeeledOperands"/>, kb/Work PB983), so every reader sees
     /// the word the symbol decided.</para></summary>
-    internal Core.DataReferenceContext? BareValueOperandWord(Core.ValueClauseOperandContext op) =>
+    private Core.DataReferenceContext? BareValueOperandWord(Core.ValueClauseOperandContext op) =>
         _alphabetPeeledOperands.TryGetValue(op, out var peeled) ? peeled : WrittenValueOperandWord(op);
 
     /// <summary>The sole-child walk <see cref="BareValueOperandWord"/> answers with when no phrase was peeled.</summary>
@@ -5072,8 +5076,20 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + "reference-modified reference do not.");
     }
 
+    /// <summary>The RAW literal text a VALUE-clause constant-name operand substitutes (§2023:13.10.3 SR2 — a VALUE
+    /// operand is a literal position; §2023:13.10.4 GR1 — "as if [the] literal were written"), or null when the
+    /// operand is not a bare constant-name reference. The raw-text form feeds the existing VALUE data path
+    /// (ValidateValueCategory → FieldEmitter → ValueInitializer), which stores raw literal text and decodes at
+    /// emit time — the ConcatFolder RawText precedent.</summary>
+    private string? ConstantValueRawText(Core.ValueClauseOperandContext op) =>
+        // A word operand parses through the unaryExpression spine to a bare dataReference —
+        // BareValueOperandWord is the ONE walk (any operator or suffix makes the operand a
+        // non-constant shape, and returns null); it is the SAME accessor IsLiteralValueOperand's word arm
+        // consults, so the screen and this substitution cannot disagree (kb/Work PB732).
+        BareValueOperandWord(op) is { } dref ? Constants.ConstantOf(dref)?.RawText : null;
+
     /// <summary>The raw <c>ALL"c"</c> text a symbolic-character VALUE operand substitutes (bare-word form), or
-    /// null when the operand names no symbolic character (kb/Work PB110; the ConstantValueRawText shape).</summary>
+    /// null when the operand names no symbolic character (kb/Work PB110; the <see cref="ConstantValueRawText"/> shape).</summary>
     private string? SymbolicValueRawText(Core.ValueClauseOperandContext op) =>
         BareValueOperandWord(op) is { } dref ? SymbolicRaw(dref) : null;
 

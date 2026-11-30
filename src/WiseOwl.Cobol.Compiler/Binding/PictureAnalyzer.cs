@@ -135,7 +135,7 @@ public static class PictureAnalyzer
         // The count is over character-string-1 AS WRITTEN — SR6's second sentence ("the length of the integer,
         // not the length of the constant-name, is counted toward the maximum number of characters in
         // character-string-1") fixes that reading, and it is already the form that reaches here:
-        // DataBinder.Constants.ExpandPicConstants has rewritten every `(constant-name)` to `(integer)` in the
+        // DataBinder.IntegerOperands.ExpandPicConstants has rewritten every `(constant-name)` to `(integer)` in the
         // SOURCE string before Analyze sees it. Measured on the WRITTEN string, not the expansion, because the
         // expanded reading would outlaw `PIC X(30000)` — four characters long (kb/Work PB532). A space is not a
         // picture symbol (SR2), so the spaces ExpandRepeats skips are not characters OF character-string-1.
@@ -858,7 +858,7 @@ public static class PictureAnalyzer
     /// the constant-name, is counted toward the maximum number of characters in character-string-1."
     /// <para>⛔ THIS IS THE ONE PLACE A REPETITION FACTOR IS READ, and it is why it validates rather than
     /// parses. Both spellings of the factor arrive here: the literal one, and the constant-name one that
-    /// <c>DataBinder.Constants.ExpandPicConstants</c> rewrites to <c>(integer)</c> in the SOURCE string before
+    /// <c>DataBinder.IntegerOperands.ExpandPicConstants</c> rewrites to <c>(integer)</c> in the SOURCE string before
     /// calling <see cref="Analyze"/> — the two-arm shape (kb/Work PB531), where the constant arm was added
     /// without re-deriving the factor's own syntax rule, so both arms inherited the hole. The factor used to be
     /// read with a bare <c>int.TryParse</c> (which accepts a LEADING SIGN and zero, and whose FAILURE on an
@@ -988,7 +988,7 @@ public static class PictureAnalyzer
     /// whose value is 1 — SR6 of §2023:13.18.40.3: the parenthesized integer "indicates the number of consecutive
     /// occurrences of the symbol", so <c>X</c>, <c>X(1)</c>, <c>X(01)</c> and <c>N(001)</c> all denote one. The
     /// factor is read by <see cref="TryRepetitionFactor"/>, the ONE reader of a factor, so a constant-name factor
-    /// (rewritten to its integer by <c>ConstantEntryBinder.ExpandPicConstants</c> before any caller asks) is covered too.
+    /// (rewritten to its integer by <c>IntegerOperandConstants.ExpandPicConstants</c> before any caller asks) is covered too.
     /// The two clauses used to carry two different spellings of this test — a closed list of six strings for ANY
     /// LENGTH, a count-1 regex for DYNAMIC LENGTH — so <c>PIC X(01) ANY LENGTH</c> was refused while its DYNAMIC
     /// LENGTH twin compiled.</summary>

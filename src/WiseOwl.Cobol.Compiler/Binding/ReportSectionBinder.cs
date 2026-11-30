@@ -212,12 +212,12 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 if (page.integerOperand() is { } limit)
                 {
                     model.Paged = true;
-                    writtenLimit = _d.Constants.IntegerOperandValue(limit, rdWhere);
-                    model.PageLimit = writtenLimit ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    writtenLimit = _d.IntegerOperands.IntegerOperandValue(limit, rdWhere);
+                    model.PageLimit = writtenLimit ?? IntegerOperandConstants.RecoveredIntegerOperand;
                 }
                 if (page.reportPageWidth() is { } width)
                 {
-                    model.PageWidth = _d.Constants.IntegerOperandValue(width.integerOperand(), rdWhere) ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    model.PageWidth = _d.IntegerOperands.IntegerOperandValue(width.integerOperand(), rdWhere) ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     model.PageWidthWritten = true;
                 }
                 // §2023:13.18.39.2 prints each phrase in its own bracket with no ellipsis; SR4 licenses any ORDER,
@@ -240,8 +240,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 var writtenPhrases = new List<(PagePhrase Phrase, int Value, Core.ReportPageSubclauseContext Ctx)>();
                 foreach (var sub in subs)
                 {
-                    int? written = _d.Constants.IntegerOperandValue(sub.integerOperand(), rdWhere);
-                    int v = written ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    int? written = _d.IntegerOperands.IntegerOperandValue(sub.integerOperand(), rdWhere);
+                    int v = written ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     if (written is { } w) writtenPhrases.Add((PagePhraseOf(sub), w, sub));
                     switch (PagePhraseOf(sub))
                     {
@@ -919,7 +919,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 ? new ReportNextGroup(ReportNextGroupKind.NextPage, 0, ngc.RESET() is not null)
                 : new ReportNextGroup(ngc.reportRelativeSign() is not null
                     ? ReportNextGroupKind.Relative : ReportNextGroupKind.Absolute,
-                    _d.Constants.IntegerOperandValue(ngc.integerOperand(), $"RD '{model.Name}' group '{g.Name ?? "FILLER"}'") ?? ConstantEntryBinder.RecoveredIntegerOperand);
+                    _d.IntegerOperands.IntegerOperandValue(ngc.integerOperand(), $"RD '{model.Name}' group '{g.Name ?? "FILLER"}'") ?? IntegerOperandConstants.RecoveredIntegerOperand);
             g.NextGroup = ng;
             string where = $"RD '{model.Name}' group '{g.Name ?? "FILLER"}' ({ReportGroupTypeWords(g.Kind)})";
             void Violation(string rule) =>
@@ -1476,7 +1476,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     bool absolute = op.integerOperand() is not null && op.reportRelativeSign() is null;
                     if (op.integerOperand() is { } lit)
                     {
-                        int value = _d.Constants.IntegerOperandValue(lit, $"RD '{model.Name}' entry") ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                        int value = _d.IntegerOperands.IntegerOperandValue(lit, $"RD '{model.Name}' entry") ?? IntegerOperandConstants.RecoveredIntegerOperand;
                         if (value > model.VerticalLimit)
                             Violation($"{(absolute ? "integer-1" : "integer-2")} {WrittenSource.Of(lit)} exceeds {model.VerticalLimitWords}"
                                 + "; neither integer-1 nor integer-2 shall exceed the page limit, or 9999 if the report "
@@ -1543,7 +1543,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 foreach (var op in cc.reportColumnOperand())
                 {
                     if (op.reportRelativeSign() is not null || op.integerOperand() is not { } lit) continue;
-                    if (_d.Constants.IntegerOperandValue(lit, where) is not { } v) continue;
+                    if (_d.IntegerOperands.IntegerOperandValue(lit, where) is not { } v) continue;
                     if (last is { } previous && v <= previous)
                         Edition.Error(DiagnosticCatalog.ReportColumnClauseRule, $"{where}: in a multiple COLUMN clause all the "
                             + $"occurrences of integer-1 shall be in increasing order of magnitude — {v} follows {previous} "
@@ -2140,7 +2140,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 continue;
             }
             // c) "The occurrences of integer-1, if present, shall be in ascending numerical order."
-            int v = _d.Constants.IntegerOperandValue(lit, $"RD '{model.Name}' entry") ?? ConstantEntryBinder.RecoveredIntegerOperand;
+            int v = _d.IntegerOperands.IntegerOperandValue(lit, $"RD '{model.Name}' entry") ?? IntegerOperandConstants.RecoveredIntegerOperand;
             if (lastAbsolute > int.MinValue && v <= lastAbsolute)
                 Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.Name}': in a multiple LINE clause the "
                     + $"occurrences of integer-1 shall be in ascending numerical order — {v} follows "
@@ -2191,9 +2191,9 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         var bounds = oc.integerOperand();
         bool hasTo = oc.TO() is not null;
         var depending = oc.dataReference();
-        int? step = oc.occursStepPhrase() is { } sp ? _d.Constants.IntegerOperandValue(sp.integerOperand(), where) ?? ConstantEntryBinder.RecoveredIntegerOperand : null;
-        int max = _d.Constants.IntegerOperandValue(bounds[^1], where) ?? 0;
-        int min = hasTo ? _d.Constants.IntegerOperandValue(bounds[0], where) ?? 0 : 0;
+        int? step = oc.occursStepPhrase() is { } sp ? _d.IntegerOperands.IntegerOperandValue(sp.integerOperand(), where) ?? IntegerOperandConstants.RecoveredIntegerOperand : null;
+        int max = _d.IntegerOperands.IntegerOperandValue(bounds[^1], where) ?? 0;
+        int min = hasTo ? _d.IntegerOperands.IntegerOperandValue(bounds[0], where) ?? 0 : 0;
 
         // SR24 — "The TO and DEPENDING phrases shall either be both absent or both present."
         if (hasTo != (depending is not null))
@@ -2359,7 +2359,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             if (clause.pictureClause()?.PIC_STRING() is { } pic)
                 // The SAME character-position count the print columns use (§2023:13.18.14.4 GR9), through the ONE rule.
                 return PictureAnalyzer.Analyze(
-                    _d.Symbols.Constants.UnitHasConstants ? _d.Constants.ExpandPicConstants(pic.Symbol, "", diagnose: false) : pic.GetText(),
+                    _d.Symbols.Constants.UnitHasConstants ? _d.IntegerOperands.ExpandPicConstants(pic.Symbol, "", diagnose: false) : pic.GetText(),
                     Usage.Display, Edition,
                     $"RD '{model.Name}' repeating entry", null, currencies: _d.State.Configuration.CurrencySigns,
                     decimalPointIsComma: _d.State.Configuration.DecimalPointIsComma) is { } p ? DataItem.DisplayTextWidthOf(p) : null;
@@ -2493,8 +2493,8 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     foreach (var op in cc.reportColumnOperand())
                     {
                         bool relative = op.reportRelativeSign() is not null;
-                        int column = _d.Constants.IntegerOperandValue(op.integerOperand(), $"RD '{model.Name}' entry '{entryName ?? "FILLER"}'")
-                            ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                        int column = _d.IntegerOperands.IntegerOperandValue(op.integerOperand(), $"RD '{model.Name}' entry '{entryName ?? "FILLER"}'")
+                            ?? IntegerOperandConstants.RecoveredIntegerOperand;
                         // §2023:13.18.14.3 SR6 — "Neither integer-1 nor integer-2 shall exceed the page width": the
                         // absolute column and the relative offset are both written integers, so the rule is
                         // decidable here against ReportModel.PageWidth (the PAGE clause's integer-2, else GR5's 999). A
@@ -2936,7 +2936,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     {
         bool nextPage = groupFirstLine && op.NEXT() is not null;
         bool relative = op.reportRelativeSign() is not null || op.integerOperand() is null;
-        int value = op.integerOperand() is { } lit ? _d.Constants.IntegerOperandValue(lit, "a report group description entry") ?? ConstantEntryBinder.RecoveredIntegerOperand : BareNextPageInterval;
+        int value = op.integerOperand() is { } lit ? _d.IntegerOperands.IntegerOperandValue(lit, "a report group description entry") ?? IntegerOperandConstants.RecoveredIntegerOperand : BareNextPageInterval;
         int shift = st.Shift(ReportRepetitionAxis.Vertical);
         bool anchored = st.Repetitions.Exists(
             r => r.Spec.Axis == ReportRepetitionAxis.Vertical && r.Spec.Step is not null);
@@ -3036,7 +3036,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 foreach (var op in lc.reportLineOperand())
                 {
                     if (op.integerOperand() is not { } lit) continue;
-                    int v = _d.Constants.IntegerOperandValue(lit, "a report group description entry") ?? ConstantEntryBinder.RecoveredIntegerOperand;
+                    int v = _d.IntegerOperands.IntegerOperandValue(lit, "a report group description entry") ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     if (op.reportRelativeSign() is not null)
                     {
                         anyRelative = true;
