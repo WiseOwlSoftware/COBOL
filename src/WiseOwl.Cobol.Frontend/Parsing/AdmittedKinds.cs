@@ -139,7 +139,7 @@ internal static class AdmittedKinds
         // completed condition and its own admitted set holds the statements and not the operator, so a list of "what is
         // expected" would be a false one (`IF W-N = 1 5 CONTINUE END-IF`). That a statement may begin here is true wherever
         // this arm fires, and so is that the token cannot begin one.
-        bool literal = IsLiteral(token.Type) || FigurativeStarts.Contains(token.Type);
+        bool literal = IsLiteral(token.Type) || ParserGrammarFacts.FigurativeStarts.Contains(token.Type);
         if (named.Statement && (literal || token.Type == CobolLexer.IDENTIFIER))
             return $"{written} is not expected here: a statement may begin at this position, and a statement begins with the "
                    + $"first word of its statement name, which {(literal ? "a literal" : "a user-defined word")} is not "
@@ -178,12 +178,12 @@ internal static class AdmittedKinds
             // AND a relational operator beside it; where the period stands there, the operator is one more alternative of what
             // is due, no sign that an element before the token is complete. After a COMPLETED operand (`IF N.`) the operators
             // are all the position takes and no word does (takesAWord is false), so the symbol test below still says nothing.
-            bool aRelationalOperatorIsDue = aPeriodEndsAnOperandList && takesAWord && !admitted.And(RelationalOperators).IsNil;
+            bool aRelationalOperatorIsDue = aPeriodEndsAnOperandList && takesAWord && !admitted.And(ParserGrammarFacts.RelationalOperators).IsNil;
             var operandSet = aGroupingParenIsDue ? admitted.Subtract(GroupingParen) : admitted;
-            if (aRelationalOperatorIsDue) operandSet = operandSet.Subtract(RelationalOperators);
+            if (aRelationalOperatorIsDue) operandSet = operandSet.Subtract(ParserGrammarFacts.RelationalOperators);
             var operand = takesAWord
-                ? Name(operandSet.Subtract(UserWordSpellings), [.. words.Where(w => !CobolKeywordTokens.TryTokenType(w, out int t)
-                                                                                  || !UserWordSpellings.Contains(t) && !RelationalOperators.Contains(t))],
+                ? Name(operandSet.Subtract(ParserGrammarFacts.UserWordSpellings), [.. words.Where(w => !CobolKeywordTokens.TryTokenType(w, out int t)
+                                                                                  || !ParserGrammarFacts.UserWordSpellings.Contains(t) && !ParserGrammarFacts.RelationalOperators.Contains(t))],
                     aWordChangesNothing, statementStart, theEditionPrints)
                 : aGroupingParenIsDue ? Name(operandSet, words, aWordChangesNothing, statementStart, theEditionPrints) : named;
             if (operand.Symbols.Count > 0) return null;
@@ -192,7 +192,7 @@ internal static class AdmittedKinds
             // would lengthen X (OF, IN, a subscript): "expected" would name an incomplete set. The construct completed just
             // before the token says what it could still take; a token it takes that the set lacks (the user-defined word's
             // own spellings are no difference) leaves the position unsaid.
-            if (whatTheConstructBeforeCouldTake() is { } more && !more.Subtract(admitted).Subtract(UserWordSpellings).IsNil)
+            if (whatTheConstructBeforeCouldTake() is { } more && !more.Subtract(admitted).Subtract(ParserGrammarFacts.UserWordSpellings).IsNil)
                 return null;
             anOperandIsDue = true;
             if (aPeriodEndsAnOperandList)
@@ -207,43 +207,11 @@ internal static class AdmittedKinds
         return null;
     }
 
-    /// <summary>The context-sensitive words the <c>cobolWord</c> rule takes as user-defined words besides
-    /// <c>IDENTIFIER</c> (ISO §2023:8.10, §2023:8.3.2.1): FIRST(<c>cobolWord</c>) without it. Where a position admits a user-defined
-    /// word they are that element, never an alternative of their own.</summary>
-    private static IntervalSet UserWordSpellings => _userWordSpellings ??= BuildUserWordSpellings();
-
-    private static IntervalSet? _userWordSpellings;
-
     /// <summary>The token a parenthesized arithmetic expression opens with (<c>LPAREN</c>, never the subscript or function-argument twin;
     /// GROUPING-PAREN-ONLY, ParenTokenTwinDriftTests).</summary>
     private static readonly IntervalSet GroupingParen = IntervalSet.Of(CobolLexer.LPAREN);
 
-    /// <summary>Every token a relational operator opens with (FIRST(<c>comparisonOperator</c>): the symbols, <c>IS</c>, <c>NOT</c>,
-    /// <c>EQUAL</c>, <c>GREATER</c>, <c>LESS</c>, ISO §2023:8.7.5), the elements an abbreviated relation may begin with beside an operand.</summary>
-    private static IntervalSet RelationalOperators => _relationalOperators ??= BuildRelationalOperators();
-
-    private static IntervalSet? _relationalOperators;
-
-    private static IntervalSet BuildRelationalOperators()
-    {
-        var atn = CobolParserCore._ATN;
-        var set = new IntervalSet();
-        set.AddAll(atn.NextTokens(atn.ruleToStartState[CobolParserCore.RULE_comparisonOperator]));
-        set.SetReadonly(true);
-        return set;
-    }
-
-    private static IntervalSet BuildUserWordSpellings()
-    {
-        var atn = CobolParserCore._ATN;
-        var set = new IntervalSet();
-        set.AddAll(atn.NextTokens(atn.ruleToStartState[CobolParserCore.RULE_cobolWord]));
-        set.Remove(CobolLexer.IDENTIFIER);
-        set.SetReadonly(true);
-        return set;
-    }
-
-    private static bool IsLiteral(int type) => LiteralTokens.Whole.Contains(type);
+    private static bool IsLiteral(int type) => ParserGrammarFacts.WholeLiterals.Contains(type);
 
     /// <summary>The literal families a position may admit WHOLE, named as one element, largest first. A position
     /// admits a family when it takes every token the family's rule opens with on a path no predicate guards; the
@@ -257,48 +225,10 @@ internal static class AdmittedKinds
         (CobolParserCore.RULE_figurativeConstant, "a figurative constant"),
     ];
 
-    private static (IntervalSet Unguarded, IntervalSet All)[]? _familyFirsts;
-
-    private static (IntervalSet Unguarded, IntervalSet All)[] FamilyFirsts()
-        => _familyFirsts ??= [.. Families.Select(f => (UnguardedFirst(CobolParserCore._ATN, f.Rule),
-               CobolParserCore._ATN.NextTokens(CobolParserCore._ATN.ruleToStartState[f.Rule])))];
-
-    /// <summary>The figurative-constant words, each a literal (ISO §2023:8.3.3.1: "A literal is defined by a reserved word
-    /// that references a figurative constant or is a character-string …"): FIRST(<c>figurativeConstant</c>) but its ALL
-    /// prefix, and ZERO_ARITH, the ZERO the token rewriter marks arithmetic (§2023:8.8.1.1: an arithmetic expression may be
-    /// "the figurative constant ZERO (ZEROS, ZEROES)"), which a ZERO written at the refused token becomes
-    /// (<see cref="Refusal"/>). A position that takes some of them, not the whole family,
-    /// names each as a figurative constant among its literals.</summary>
-    private static IntervalSet FigurativeWords => _figurativeWords ??= BuildFigurativeWords();
-
-    private static IntervalSet? _figurativeWords;
-
-    /// <summary>Every token a figurative constant opens with: <see cref="FigurativeWords"/> and ALL, the required word of
-    /// Format 6, <c>ALL literal-1</c> (ISO §2023:8.3.3.6.2). ALL is no figurative word to NAME (a position that takes it names
-    /// the literal), but a figurative constant to RECOGNISE in the token written.</summary>
-    private static IntervalSet FigurativeStarts => _figurativeStarts ??= BuildFigurativeStarts();
-
-    private static IntervalSet? _figurativeStarts;
-
-    private static IntervalSet BuildFigurativeStarts()
-    {
-        var set = new IntervalSet();
-        set.AddAll(FigurativeWords);
-        set.Add(CobolLexer.ALL);
-        set.SetReadonly(true);
-        return set;
-    }
-
-    private static IntervalSet BuildFigurativeWords()
-    {
-        var atn = CobolParserCore._ATN;
-        var set = new IntervalSet();
-        set.AddAll(atn.NextTokens(atn.ruleToStartState[CobolParserCore.RULE_figurativeConstant]));
-        set.Remove(CobolLexer.ALL);
-        set.Add(CobolParserCore.ZERO_ARITH);
-        set.SetReadonly(true);
-        return set;
-    }
+    /// <summary>Each family's FIRST set over the unguarded paths and over every path, in <see cref="Families"/>' order,
+    /// read from the grammar's facts (<see cref="ParserGrammarFacts.UnguardedFirst"/>, <see cref="ParserGrammarFacts.FirstOf"/>).</summary>
+    private static readonly (IntervalSet Unguarded, IntervalSet All)[] FamilyFirsts =
+        [.. Families.Select(f => (ParserGrammarFacts.UnguardedFirst(f.Rule), ParserGrammarFacts.FirstOf(f.Rule)))];
 
     /// <summary>What a position expects, named. <paramref name="Statement"/>: a statement may begin here
     /// (<see cref="BeginsAStatement"/>), so the statement names are left out of <paramref name="Words"/> (kb/Work
@@ -322,7 +252,7 @@ internal static class AdmittedKinds
         var symbols = new List<string>();
         var rest = new IntervalSet();
         rest.AddAll(admitted);
-        var firsts = FamilyFirsts();
+        var firsts = FamilyFirsts;
         for (int f = 0; f < Families.Length; f++)
         {
             var (unguarded, all) = firsts[f];
@@ -340,7 +270,7 @@ internal static class AdmittedKinds
             else if (type == CobolLexer.PIC_STRING) Add(symbols, "a picture character-string");
             else if (Spelling(type) is not { } spelling) open = true;   // a token with no name cannot be listed
             else if (char.IsAsciiLetter(spelling[0]) && !theEditionPrints(spelling)) continue;   // a word the edition lacks
-            else if (FigurativeWords.Contains(type)) Add(literals, $"the figurative constant {spelling}");
+            else if (ParserGrammarFacts.FigurativeWords.Contains(type)) Add(literals, $"the figurative constant {spelling}");
             else if (char.IsAsciiLetter(spelling[0])) wordNames.Add(spelling);
             else Add(symbols, $"'{spelling}'");
         }
@@ -409,36 +339,4 @@ internal static class AdmittedKinds
         1 => names[0],
         _ => $"{string.Join(", ", names.Take(names.Count - 1))} or {names[^1]}",
     };
-
-    /// <summary>FIRST(<paramref name="rule"/>) over the paths no semantic predicate guards: the tokens the rule opens
-    /// with whatever the token written is.</summary>
-    private static IntervalSet UnguardedFirst(ATN atn, int rule)
-    {
-        var set = new IntervalSet();
-        var visited = new HashSet<int>();
-        var work = new Stack<ATNState>();
-        work.Push(atn.ruleToStartState[rule]);
-        while (work.TryPop(out var state))
-        {
-            if (!visited.Add(state.stateNumber) || state is RuleStopState) continue;
-            for (int i = 0; i < state.NumberOfTransitions; i++)
-                switch (state.Transition(i))
-                {
-                    case PredicateTransition or PrecedencePredicateTransition or NotSetTransition:
-                        break;
-                    case RuleTransition call:
-                        work.Push(call.target);
-                        if (atn.NextTokens(call.target).Contains(TokenConstants.EPSILON)) work.Push(call.followState);
-                        break;
-                    case { IsEpsilon: true } epsilon:
-                        work.Push(epsilon.target);
-                        break;
-                    case { Label: { } label }:
-                        set.AddAll(label);
-                        break;
-                }
-        }
-        set.SetReadonly(true);
-        return set;
-    }
 }
