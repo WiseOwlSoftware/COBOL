@@ -627,6 +627,32 @@
           "agents": 58,
           "measured": "2026-11-30",
           "source": "r2_cost.py --measure batch-4d over its one Workflow run wf_221f5e05-959 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-4d/cost-record.json, 2026-11-30)"
+        },
+        {
+          "batch": "4e",
+          "pin": "9e65164eb3a9",
+          "tokens_by_model": {
+            "sonnet": 6433597,
+            "opus": 549517
+          },
+          "upheld": 5,
+          "tokens_per_upheld_by_model": {
+            "opus": 109903,
+            "sonnet": 1286719
+          },
+          "refuter_tokens": 549517,
+          "line_dimensions": 56355,
+          "findings": 88,
+          "verdicts": 294,
+          "nulls": 0,
+          "finder_tokens": 3514791,
+          "skeptic_tokens": 2918806,
+          "null_tokens": 0,
+          "duplication_pass_tokens": null,
+          "workflow_runs": 1,
+          "agents": 110,
+          "measured": "2026-11-30",
+          "source": "r2_cost.py --measure batch-4e over its one Workflow run wf_b2abe376-8d2 (E:/COBOL-coord/scratch/r2-9e65164eb/batch-4e/cost-record.json, 2026-11-30)"
         }
       ]
     },
