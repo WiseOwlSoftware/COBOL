@@ -189,7 +189,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any, Callable, Mapping
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -205,7 +205,7 @@ import work  # noqa: E402  (cluster_order: the ONE reader of cluster: and blocke
 from standard_streams import ensure_utf8  # noqa: E402
 # The planner's modules, one job each (DESIGN-orchestrator-loop.md section 16.3; their import DAG is section 16.10's,
 # held by scripts/script_layering.py):
-from reports import FINISH_STATUSES, Report, load_reports, parse_report  # noqa: E402  (THE fleet-report reader)
+from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report  # noqa: E402  (THE fleet-report reader)
 from inflight import (LANDED_CLASSES, Claim, InFlight, IndexPolicy, branch_carrier,  # noqa: E402
                       branch_replays, classify_inflight, collision, collision_hits, declared_sets, git_branch_classifier,
                       file_hold, hold, inflight_file_sets, inflight_units, local_branches, survey_states, unlanded_branch_notes)
@@ -251,7 +251,7 @@ class PlanState:
     drain: bool
     carrier: Callable[[str], str | None]
     owned: set[str]
-    locked: set[str]
+    locked: Mapping[str, str]   # {branch: its live lock's reason} (prune_worktrees.locked; kb/Work PB6496)
     review_covers: Callable[[Report], bool]
     report_covers: Callable[[Report], bool]
     replay: "Callable[[str], Replay | None]"
@@ -494,7 +494,7 @@ def plan_held(s: PlanState) -> None:
         return f"branch {branch}"
 
     units: dict[str, list[str]] = {}         # "branch X" (a report with no branch: "report <file>") -> its notes
-    locked_units = {unit_of(b) for b in s.locked}
+    locked_units = {unit_of(b): reason for b, reason in s.locked.items()}
     for path, ids in finisher_by_rep.items():
         rep_branch = rep_by_path[path].branch
         units.setdefault(unit_of(rep_branch) if rep_branch else f"report {path.name}", []).extend(ids)
@@ -502,8 +502,9 @@ def plan_held(s: PlanState) -> None:
         units.setdefault(unit_of(b), []).extend(i for i in ids if i not in s.newest)
     for unit, ids in sorted(units.items()):
         # THE TWO SIGNALS OF A LIVE OWNER, ONE LOOP (kb/Work PB3653): an unanswered dispatch that holds a note of the unit
-        # (the record a planned wave leaves), else a live agent's LOCK on the branch's worktree (prune_worktrees.locked:
-        # an agent started by hand, which leaves no ledger entry). A touch inside --min-age alone is no owner: it is how
+        # (the record a planned wave leaves), else a live LOCK on the branch's worktree (prune_worktrees.locked: an agent
+        # started by hand, which leaves no ledger entry, or an operator's HOLD, which is no agent and is named as one with
+        # its setter, age and reason, kb/Work PB6496). A touch inside --min-age alone is no owner: it is how
         # a branch reads for three hours after its agent has just returned, and holding on it would stall every finisher.
         holder = next(((i, s.held[i]) for i in sorted(set(ids), key=work.id_order) if i in s.held), None)
         if holder or unit in locked_units:
@@ -511,9 +512,7 @@ def plan_held(s: PlanState) -> None:
                 waiting[nid] = (f"{holder[0]} of {unit} is held by {holder[1]}, which has no report yet: that dispatch "
                                 f"is finishing the branch, and a finisher for {nid} would cherry-pick the same commits "
                                 f"again (plan_wave.py --release that dispatch if it was aborted)" if holder else
-                                f"the worktree of {unit} is locked by a live agent that no dispatch record names (one "
-                                f"started by hand): it is finishing the branch, and a finisher for {nid} would "
-                                f"cherry-pick the same commits again; it is planned again once the lock is gone")
+                                lock_wait(unit, nid, locked_units[unit]))
                 taken.add(nid)
     # A note whose work runs on a frontier model (its `frontier_model:` field) is never planned (MANDATORY-PRACTICES P1):
     # that approval is per dispatch, an unattended wave cannot ask, and routing it to Opus would pre-empt the owner's
@@ -524,6 +523,40 @@ def plan_held(s: PlanState) -> None:
             waiting[nid] = (f"its work runs on {model} (frontier_model), which needs the owner's approval for this "
                             f"dispatch (P1): ask in the attended session")
             taken.add(nid)
+
+
+def announce_release(cdir: pathlib.Path, gone: list[dict], selector: str) -> list[str]:
+    """Tell EVERY lane that the released dispatch-ledger groups will never report (kb/Work PB6495 item 2) and return the
+    lanes told. A lane waiting on a group's report (account 1 waited an hour on w20262203a, released by the 14:06 wave
+    unit) keeps no record the ledger could read, so every mailbox party is told, once per release."""
+    import mailbox  # noqa: PLC0415  (THE writer of a message)
+    if not gone:
+        return []
+    names = ", ".join(f"{ledger_slug(g)} ({', '.join(g.get('notes', []))})" for g in gone)
+    subject = f"RELEASED {', '.join(ledger_slug(g) for g in gone)}"
+    subject = subject if len(subject) <= 120 else subject[:117] + "..."
+    body = (f"plan_wave.py --release {selector} dropped the dispatch-ledger entries of {names}: no report will come for "
+            f"them, and their notes return to the planner. Stop waiting on them (kb/Work PB6495).")
+    ref = str(cdir / coord.DISPATCH_LEDGER)
+    told = []
+    for lane in mailbox.PARTIES:
+        if mailbox.send(cdir, to=lane, kind="info", subject=subject, body=body[:mailbox.BODY_MAX], refs=[ref],
+                        sender="loop", session="plan_wave.py --release"):
+            told.append(lane)
+    return told
+
+
+def lock_wait(unit: str, nid: str, reason: str) -> str:
+    """Why a note of a branch unit whose worktree is LOCKED waits (kb/Work PB3653), naming who holds the lock (kb/Work
+    PB6496): an operator's hold is a freeze, never "a live agent", and it is released by its setter or the owner."""
+    import prune_worktrees  # noqa: PLC0415  (THE lock classification; heavy, so only when a lock holds a unit)
+    if prune_worktrees.hold_of(reason):
+        return (f"the worktree of {unit} is frozen by {prune_worktrees.lock_owner(reason)}: no finisher for {nid} is planned "
+                f"while it holds; `git worktree unlock <its path>` releases it once its setter or the owner says so "
+                f"(session_probe.py asks the owner at its re-ask date)")
+    return (f"the worktree of {unit} is locked by {prune_worktrees.lock_owner(reason)}, which no dispatch record names (one "
+            f"started by hand): it is finishing the branch, and a finisher for {nid} would cherry-pick the same commits "
+            f"again; it is planned again once the lock is gone")
 
 
 def plan_finishers(s: PlanState) -> None:
@@ -902,7 +935,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
          deps: dict[str, list[str]] | None = None, busy: dict[str, InFlight] | None = None,
          held: dict[str, str] | None = None, drain: bool = False,
          carrier: Callable[[str], str | None] | None = None,
-         owned: set[str] | None = None, locked: set[str] | None = None,
+         owned: set[str] | None = None, locked: Mapping[str, str] | None = None,
          review_covers: Callable[[Report], bool] | None = None,
          report_covers: Callable[[Report], bool] | None = None,
          replay: "Callable[[str], Replay | None] | None" = None,
@@ -968,7 +1001,7 @@ def plan(notes: dict[str, Note], clusters: list[dict[str, Any]], half_clusters: 
     dispatched for it, so the arm says that instead. Without a survey the report's own HEAD stands for the tip."""
 
     s = PlanState(notes, clusters, half_clusters, reports, classify, unlanded, rules, budget_points, max_groups,
-                  deps, busy, held or {}, drain, carrier or (lambda _b: None), owned or set(), locked or set(),
+                  deps, busy, held or {}, drain, carrier or (lambda _b: None), owned or set(), locked or {},
                   review_covers or (lambda r: bool(r.review) and r.review.covers(r.head)),
                   report_covers or (lambda _r: True), replay or (lambda _b: None), abandoned or set(), tiers,
                   answered, group_size)
@@ -1066,6 +1099,8 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         for g in gone:
             print(f"released w{g.get('wave')}{g.get('letter', '')} ({', '.join(g.get('notes', []))}): "
                   f"{len(g.get('files', []))} files")
+        for lane in announce_release(coord.coord_dir(a.coord), gone, a.release):
+            print(f"told the {lane} lane that no report will come for the released groups")
         print(f"=== DISPATCH LEDGER: released {len(gone)} entr{'y' if len(gone) == 1 else 'ies'} ({a.release}) ===")
         return 0 if gone else 1
     if a.budget_points is None and not a.from_budget:
@@ -1174,7 +1209,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
     raw = inflight_file_sets(coord_dir=cdir, terminal=terminal, with_git=not a.no_branches, meta=meta, reports=reports)
     states: dict[str, str] = {}
     owned: set[str] = set()
-    locked: set[str] = set()
+    locked: dict[str, str] = {}
     review_covers = report_covers = None
     if not a.no_branches:   # the branch survey's lifecycle state of every branch: THE lifecycle rule (O10), pull
         # requests included (ENQUEUED and BOUNCED are read from them), exactly as the landing lane reads it
