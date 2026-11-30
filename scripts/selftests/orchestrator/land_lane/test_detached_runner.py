@@ -114,7 +114,7 @@ def case_003_a_train_refused_exit_6_releases_its_members(expect):
     member = rdir / "w1a-PB1-report.md"
     member.write_text("READY\n# PB1\n**Status:** READY · **branch:** `b-a` · **HEAD:** `1111111`\n", encoding="utf-8",
                       newline="\n")
-    ready = train.Ready("b-a", reports.parse_report(member), "11111119", frozenset({"src/A.cs"}))
+    ready = train.Ready("b-a", reports.parse_report(member), "11111119")
     name, text = train.train_report("T5", "train-T5", str(wt), "f" * 40, "e" * 40, 1, "PB1", 1, [ready], {})
     released = rdir / name[:-len(train.PENDING)]
     released.write_text(text.replace(train.GATE_PLACEHOLDER, "GREEN: run 1"), encoding="utf-8", newline="\n")

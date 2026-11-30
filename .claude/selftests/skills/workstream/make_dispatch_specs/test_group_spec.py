@@ -99,12 +99,19 @@ def _ledger(entries):
     return d
 
 
-def case_040_a_group_whose_notes_or_files_are_in_flight_is_refused(expect):
+def case_040_a_group_whose_notes_or_members_are_in_flight_is_refused(expect):
     now = time.time()
-    d = _ledger([{"wave": "5", "letter": "a", "slug": "w5a", "notes": ["PB9990007"], "files": ["src/A.cs"], "members": {}, "at": now}])
-    cfg = {**CFG, "groups": [{**G, "notes": "PB9990001", "file_set": ["src/A.cs"]}]}
+    d = _ledger([{"wave": "5", "letter": "a", "slug": "w5a", "notes": ["PB9990007"], "files": ["src/A.cs"],
+                  "members": {"src/A.cs": ["A.Run"]}, "at": now}])
+    cfg = {**CFG, "groups": [{**G, "notes": "PB9990001", "file_set": ["src/A.cs"], "member_set": {"src/A.cs": ["A.Run"]}}]}
     refusals = mds.refused_overlaps(cfg, d, lambda ids: None)
-    expect.equal("a group on a file a running dispatch holds is refused, the dispatch named", (len(refusals), "w5a" in refusals[0]), (1, True))
+    expect.equal("a group on the MEMBER a running dispatch edits is refused, the dispatch named (the renderer passes the "
+                 "group's members)", (len(refusals), bool(refusals) and "w5a" in refusals[0]), (1, True))
+    cfg1 = {**CFG, "groups": [{**G, "notes": "PB9990001", "file_set": ["src/A.cs"], "member_set": {"src/A.cs": ["A.Other"]}}]}
+    expect.equal("a group on another member of that file is not (kb/Work PB6517: a shared file never holds)",
+                 mds.refused_overlaps(cfg1, d, lambda ids: None), [])
+    cfg_note = {**CFG, "groups": [{**G, "notes": "PB9990007", "file_set": ["src/Z.cs"]}]}
+    expect.equal("a group on a running dispatch's NOTE is refused", len(mds.refused_overlaps(cfg_note, d, lambda ids: None)), 1)
     cfg2 = {**CFG, "groups": [{**G, "notes": "PB9990001", "file_set": ["src/Other.cs"]}]}
     expect.equal("a disjoint group is not", mds.refused_overlaps(cfg2, d, lambda ids: None), [])
     cfg3 = {**CFG, "wave": "5", "groups": [{**G, "letter": "A", "notes": "PB9990007", "file_set": ["src/A.cs"]}]}
