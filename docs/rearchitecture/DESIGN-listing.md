@@ -1442,8 +1442,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       (§2023:8.4.6.7's search of the group by user-function-name), `BinderDriver.CheckFunctionUnits` (the same-word duplicate, COBOL1508)
       and `CheckDefinitionNameUniqueness`. They wait in the baseline for the run-unit tier the OO class names need, which is the same
       tier; `DataBinder._repositoryNameReported` (the once-per-word report of §2023:12.3.8.3 SR12 and SR13 in the user-word
-      declaration funnel) moves with the data-name class's declarations (since step 6b's remainder slice 4, `SymbolTable.FirstRefusal`).
-      (Step 6b, remainder slice 5:) the first two moved into the group tier, `SymbolTable.UnitNames`; the third's comparison could
+      declaration funnel) moves with the data-name class's declarations (since step 6b's remainder slice 4, `DeclarationRefusals.FirstRefusal`).
+      (Step 6b, remainder slice 5:) the first two moved into the group tier, `FunctionUnitNames`; the third's comparison could
       not be reached and was deleted (section "Step 6b, remainder slice 5" below).
   - *(Step 6b, the OO names, branch `listing-step-6b-oo`, a lane beside the data-name lane.)* The object-class-names,
     interface-names and method rosters moved, and the PROPERTY specifiers; the lane lowers the baseline by 46 (rule (1) 8 tables,
@@ -1492,7 +1492,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       group tier's, but the tier is made with the table the expansion produces; whether the tier is made first (before the
       expansion) or the expansion's names get a tier of their own is the next sub-slice's design question, and the 18 sites stay
       in the baseline until it is answered. (Decided by step 6b's remainder slice 5: a tier of their own, the group's,
-      `SymbolTable.ExpansionNames`; section "Step 6b, remainder slice 5" below.)
+      `ExpansionNames`; section "Step 6b, remainder slice 5" below.)
   - *(Step 6b, data-name lane, first slice, branch `listing-step-6b-data`.)* The DEBUG-ITEM register names, the type-names, the named
     CAPACITY registers and the index-names moved, each with its resolution, and the baseline fell by 33 (rule (1) 13 tables, rule (3)
     9 lookups, rule (5) 11 sites): 122 with slice 7's and the OO lane's. `SymbolTable.DebugRegisters.cs` keys the X3.23-1985 DEBUG-ITEM family (§1985:XV.3.2.4 GR10)
@@ -1747,9 +1747,9 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       data description entry of every compilation paid both, and IX113A's 1544 entries put its front end and bind 0.15 to 0.26 MB over
       its parent, over section 9's `None` budget, so the table keeps the place itself and the name is read once. "Is this name's
       description open" is the declaration question `Declarations.EntryDeclares(entry, word)`.
-    - *The §2023:8.3.2.2 census is a table of the element's names, so it is nested in the table.* `SymbolTable.UserWordCensus`, keyed by
+    - *The §2023:8.3.2.2 census is a table of the element's names, so it is a type of the table's namespace.* `UserWordCensus` (a top-level type of `Binding.NameTables` since DESIGN-architecture-review section 8.3 (10) step 5), keyed by
       `CobolName`, made per element as before (`OoClassTable.CensusOf`); the declaration funnel's once-per-word refusals (a letterless
-      word, a REPOSITORY intrinsic, §2023:8.3.2.1 SR5) are `SymbolTable.FirstRefusal`, one per binder as before; a specifier that
+      word, a REPOSITORY intrinsic, §2023:8.3.2.1 SR5) are `DeclarationRefusals.FirstRefusal`, one per binder as before; a specifier that
       names this unit is `SymbolTable.NamesOwnUnit`, read off the program entry `DeclareProgram` makes (§2023:12.3.8.3 SR11, SR15).
     - *A declaration question of the data division's own entries is the table's.* The screen-names' distinct first spellings
       (`DeclareScreenNames` answers them), the 1985 index-name uniqueness (`SymbolTable.RepeatedIndexNames`, §1985:VI.5.8.3 SR14), a
@@ -1775,7 +1775,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     The rest of part C and part D: the baseline is empty, so the slice deleted it (the file, `BaselineCeiling` and the code that read
     it), and `NameTableOwnershipDriftTests` is the five rules again, green with no exceptions. As built, with the corrections the code
     proved:
-    - *The group's FUNCTION-ID units by word are the group tier's, `SymbolTable.UnitNames`.* A REPOSITORY `FUNCTION word` entry of
+    - *The group's FUNCTION-ID units by word are the group tier's, `FunctionUnitNames`.* A REPOSITORY `FUNCTION word` entry of
       any element that follows a function definition names it by its user-function-name (§2023:8.4.6.7), so the words are the
       group's. `UnitNames` keys the group's function units by word and answers the same-word screen
       (`EarlierOfSameWord`: COBOL1508, a definition compared only with definitions and a prototype with prototypes, §2023:10.6.2 SR3)
@@ -1797,7 +1797,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       parameterized definition and each expansion a REPOSITORY specifier asks for are class and interface definitions of the GROUP:
       they share the group's one namespace of object-class-names and interface-names (§2023:8.4.6.4), and an expansion's name is its
       identity in the group (§2023:9.3.12). The tier cannot be made first: `ObjectClassNames` is built from the definitions the expansion
-      produces. So the expansion's names are `SymbolTable.ExpansionNames`, made by `OoExpansion.Expand`, handed to `OoClassTable` in
+      produces. So the expansion's names are `ExpansionNames`, made by `OoExpansion.Expand`, handed to `OoClassTable` in
       the expansion's result (`OoExpansion.Result.Names`; `ParameterizedNames` and `ExpandedNames`, two string sets under the name
       comparer, are deleted) and asked thereafter only whether a word names a parameterized definition (§2023:12.3.8.4 GR1) or one
       some expansion re-binds. A skeleton is looked up by the written word's context (an EXPANDS target, a specifier's declared
@@ -1854,7 +1854,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     and every identification hands the entry back, so step 7b joins an occurrence to its entry by id for every class, never by the
     answer (kb/Work PB5925's dated file `2026-11-19-step-7b-not-buildable-yet`, finding 2). The baseline is unchanged (this lane moves
     no table, lookup or comparison). As built, with the corrections the code proved:
-    - *One store of entries per compilation group, `SymbolTable.EntryStore`.* `Enter(element, NameClass, name, at, symbol)` returns a
+    - *One store of entries per compilation group, `EntryStore`.* `Enter(element, NameClass, name, at, symbol)` returns a
       `SymbolId` (an opaque 1-based number, `default` none) and records the entry: the table that made it (null for the group tier),
       its class, its name as written, where it stands and the declaration's symbol. Every element's table and the group tier enter
       into the one store the group's `OoClassTable.Entries` holds (the one object every binder of the group reaches, through
@@ -1895,7 +1895,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       candidate: a type declaration's tables register no index-names (`DataBinder` declares no name of a TYPEDEF template), so it has
       no entry to answer, and it joins a set only beside a declared survivor, so it is never a set of one (review round 1 R1-1
       corrected an earlier sentence here that had it answer its table's index-name entry, which no table holds).
-    - *The finish reads the entries the bind made (`SymbolTableFinish.Of(..., SymbolTable.EntryStore, ...)`).* Each element's entries are
+    - *The finish reads the entries the bind made (`SymbolTableFinish.Of(..., EntryStore, ...)`).* Each element's entries are
       written with the bind's class, name and position (`SymbolTableWriter.Declare(SymbolId, ...)`); the constant entries are read off
       the bind (`ConstantEntryBinder.DeclaredConstants` is deleted), the procedure-names, configuration-section names, prototype-names,
       DEBUG-ITEM registers, VARYING counters and the group tier's names are entries of the finished table for the first time (with
@@ -2028,7 +2028,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     (fails the day a binder rebuilds a linked place by value); `ADD WS-A` / `TO WS-B` on two lines and
     `MOVE WS-X (WS-X) TO WS-X` give the lines, columns and uses written from the source.
 - **Step 7b, as built (branch `listing-step-7b-2`), with the corrections the code proved.**
-  - *The store.* The occurrences are the group's `SymbolTable.EntryStore`'s (`SymbolTable.Occurrences.cs`), beside the entries they
+  - *The store.* The occurrences are the group's `EntryStore`'s (`EntryStore.cs`), beside the entries they
     join by `SymbolId`: one list in the global append order, an index by written position, the place links. They exist only when
     the listing asks for the cross-reference (`EditionContext.RecordsReferences`, `ListingFacts.ReadsReferences`), turned on in
     `OoClassTable.Build` before the group's first identification; `ReadsNames` and so `RecordsNames` follow it, since the
@@ -3294,8 +3294,8 @@ CORRESPONDING pairing by the table's key), the externalized-name uniqueness clas
 slice 4"), `compare_oracle.py` IDENTICAL; the baseline is 24 (0 tables, 0 lookups, 24 sites), and kb/Work PB5932's dated file
 `2026-11-20-step-6b-r4` holds what remains: the group tier's units, the parameterized expansion, the TURN file operand, the refused
 record-key set, then D. (Step 6b, remainder slice 5, branch `listing-step-6b-r5`, the last slice:) the rest of C and D: the group's
-FUNCTION-ID units by word in the group tier (`SymbolTable.UnitNames`), the parameterized expansion's names in the group tier, a table
-of their own (`SymbolTable.ExpansionNames`: the open tier question, decided), a `>>TURN` file-name matched against the statement's
+FUNCTION-ID units by word in the group tier (`FunctionUnitNames`), the parameterized expansion's names in the group tier, a table
+of their own (`ExpansionNames`: the open tier question, decided), a `>>TURN` file-name matched against the statement's
 identified file, a refused record-key operand marked on itself, and every data-name's and condition-name's entry made where it is
 declared (section 6.7.1, "Step 6b, remainder slice 5"); `compare_oracle.py` IDENTICAL, also with the table finished for every
 compilation. The baseline is empty, so the slice deleted it with the code that read it: `NameTableOwnershipDriftTests` is the five

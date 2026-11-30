@@ -903,7 +903,7 @@ missing edition in its COBOL1543 text; both read the row through `ConstructRegis
 
 **The same funnel is the one-type-per-word census (kb/Work PB990, §2023:8.3.2.2).** "*Within a source element, a given
 user-defined word may be used as only one type of user-defined word*" is asked at `DeclareUserWord` too
-(`CheckOneTypePerWord`): ONE `SymbolTable.UserWordCensus` (a table of the element's names, so the symbol table's, keyed by
+(`CheckOneTypePerWord`): ONE `UserWordCensus` (a table of the element's names, so a type of the name tables' namespace `Binding.NameTables`, keyed by
 `CobolName`) per source element keeps `word → the type it was first declared as`
 (a name a containing element passes down is inherited, not declared, and a contained element may re-declare it,
 §2023:8.4.6.1). A program's `DataBinder` is one element and owns one census (`OwnWords`); a class binder also hosts its

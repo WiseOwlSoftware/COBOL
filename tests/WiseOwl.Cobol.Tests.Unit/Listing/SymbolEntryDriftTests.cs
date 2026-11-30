@@ -605,7 +605,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         BoundCompilation Compilation, BinderDriver Binder)
     {
         /// <summary>The compilation group's entries (one store, <c>OoClassTable.Entries</c>).</summary>
-        public SymbolTable.EntryStore Entries => Binder.Session.OoClasses.Entries;
+        public EntryStore Entries => Binder.Session.OoClasses.Entries;
 
         /// <summary>The symbol table of the program or function named <paramref name="unit"/>.</summary>
         public SymbolTable Table(string unit) =>

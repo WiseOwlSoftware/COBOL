@@ -990,7 +990,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (!store.RecordsReferences) return;
         string verbText = verb.Text.ToUpperInvariant();
         if (store.VerifiesPairing)
-            store.VerifyPairing(mark.Occurrences, at, verbText, Bound.BoundStores.StorePositionsOf(bound, store.LinkedSince(mark.Links)));
+            store.VerifyPairing(mark.Occurrences, mark.Links, at, verbText, bound);
         // Nothing to classify when every occurrence since the mark is a nested statement's: its own funnel classified them.
         if (!store.AnyToClassify(mark.Occurrences)) return;
         store.Classify(mark.Occurrences, at, verbText,
@@ -2000,7 +2000,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (UserWordKinds.DeclaredUnqualifiable.Contains(kind)) CheckUnqualifiableDeclaration(word, kind);
         if (RepositoryIntrinsicSpecifier(FunctionWord.OfWrittenWord(word, CobolWords)) is not { } specifier) return false;
         bool named = specifier != AllIntrinsics;   // SR12 (a named specifier) or SR13 (ALL)
-        if (Symbols.FirstRefusal(SymbolTable.DeclarationRefusal.RepositoryIntrinsic, word))
+        if (Symbols.Refusals.FirstRefusal(DeclarationRefusal.RepositoryIntrinsic, word))
             Edition.Error(DiagnosticCatalog.RepositoryIntrinsicNameAsUserWord,
                 $"{kind.Spelling()} '{word}': the intrinsic-function-name is identified in a function-specifier of the "
                 + $"REPOSITORY paragraph (FUNCTION {specifier} INTRINSIC), so it shall not be used as a user-defined "
@@ -2049,12 +2049,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// element's census from
     /// <see cref="Compiler.Oo.OoClassTable.CensusOf"/>, the object the element's class-name references record into too
     /// (kb/Work PB3132); the default serves a binder no driver made (a TYPE expansion's, a unit test's).</summary>
-    internal SymbolTable.UserWordCensus OwnWords { get; init; } = new();
+    internal UserWordCensus OwnWords { get; init; } = new();
 
     /// <summary>The census a declaration lands in: the METHOD whose words are being declared
     /// (<see cref="OoDataBinder.EnterMethodDeclarations"/> — its data entries, its METHOD-ID and its procedure-names), which is a
     /// source element of its own, else this binder's own (kb/Work PB2921).</summary>
-    internal SymbolTable.UserWordCensus WordCensus => Oo.BindingMethodWords ?? OwnWords;
+    internal UserWordCensus WordCensus => Oo.BindingMethodWords ?? OwnWords;
 
     /// <summary>The text-names and library-names of the COPY statements this program unit stands around, which are its
     /// user-defined words below COBOL-2002 (<see cref="CopyNameCensus"/>; kb/Work PB5482). Empty from 2002, and for a binder no driver
@@ -2085,7 +2085,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void CheckOneTypePerWord(string word, UserWordKind kind)
     {
         if (WordCensus.Record(word, kind, Edition.Edition) is not { } first) return;
-        Edition.Error(DiagnosticCatalog.UserWordTypeConflict, SymbolTable.UserWordCensus.ConflictMessage(word, first, kind, Edition.Edition));
+        Edition.Error(DiagnosticCatalog.UserWordTypeConflict, UserWordCensus.ConflictMessage(word, first, kind, Edition.Edition));
     }
 
     /// <summary>⛔ THE ONE REFUSAL OF A SECOND UNQUALIFIABLE DECLARATION (ISO §2023:8.4.2.1; kb/Work PB3216): "In order to use a
@@ -2132,7 +2132,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// such a character is not).</summary>
     private void CheckLetter(string word, UserWordKind kind)
     {
-        if (UserWordKinds.MayBeLetterless.Contains(kind) || word.Any(CobolCharacterRepertoire.IsLetter) || !Symbols.FirstRefusal(SymbolTable.DeclarationRefusal.Letterless, word)) return;
+        if (UserWordKinds.MayBeLetterless.Contains(kind) || word.Any(CobolCharacterRepertoire.IsLetter) || !Symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, word)) return;
         Edition.Error(DiagnosticCatalog.UserWordWithoutLetter,
             $"the {kind.Spelling()} '{word}' contains no letter — with the exception of section-names, paragraph-names "
             + "and level-numbers, each user-defined word shall contain at least one basic letter or extended letter "
