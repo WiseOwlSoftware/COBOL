@@ -28,7 +28,7 @@ IsRecognizedCulture, FileNameStem, CodePointKey.CodePoints). `CldrLocaleLoader.C
 public reset.
 
 **PB6269, PB6272, PB6271: PlaceRenderer.** Freeze, EvaluatesBesidesItsAddress and RootGuard now name every Place kind, so a
-new kind is CS8509 (proved by removing one arm). Design §8.5 wave 2 now names silent defaults. `ComposeVarGroup` is the one
+new kind is CS8509 (proved by removing one arm). DESIGN-architecture-review §8.5 wave 2 now names silent defaults. `ComposeVarGroup` is the one
 var-group composition decision for five renderers; the extent table's window arm now asks the same `transfer` question as its
 image twin. `ChannelOf` and `GroupValueChannel` choose a group's value channel once, and `ElementaryAs`, `ElementaryWrite` and
 `Positions` replace seven bit/national twin pairs. Oracle: `compare_oracle.py --base eca17105c403` gives
