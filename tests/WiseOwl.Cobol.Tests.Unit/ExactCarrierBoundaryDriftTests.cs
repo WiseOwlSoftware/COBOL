@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 /// <remarks>
 /// <para><b>1. Never wrap.</b> D1 evaluates the exact intrinsic family as unscaled <see cref="Int128"/> values, and
-/// §2023:14.7.5 rule 5 makes an arithmetic operation that takes the intermediate outside the implementor's checked range
+/// §2023:14.7.5 GR5 makes an arithmetic operation that takes the intermediate outside the implementor's checked range
 /// the SIZE ERROR condition — not a modular wrap. PB32 wrote that policy but implemented it only for MEDIAN and
 /// MIDRANGE, naming the helpers after MEDIAN's halving; SUM's <c>s += x</c> and RANGE's <c>max - min</c> then sat
 /// unguarded for eight months and returned a SIGN-FLIPPED value through an <c>ON SIZE ERROR</c> phrase that was not
@@ -74,7 +74,7 @@ public sealed class ExactCarrierBoundaryDriftTests
 
     /// <summary>The date intrinsics' <see cref="Int128"/> entries (kb/Work PB6560). Each takes a date, a scale, a
     /// format or a flag beside its carrier value, so <see cref="ExactCarrierEntries"/>' filter does not match them; but
-    /// they return the SAME D1 carrier, and a product formed inside one is the same §2023:14.7.5 rule 5 hazard:
+    /// they return the SAME D1 carrier, and a product formed inside one is the same §2023:14.7.5 GR5 hazard:
     /// COMBINED-DATETIME multiplied the integer date by 10^(scale + 5) raw and wrapped modulo 2^128 through an
     /// ON SIZE ERROR phrase that was never taken. Every public <see cref="Int128"/> return of
     /// <see cref="CobolDate"/> is in the set, whatever it takes.</summary>
@@ -128,7 +128,7 @@ public sealed class ExactCarrierBoundaryDriftTests
         foreach (string name in entries)
             Assert.True(guarded.Contains(name) || exempt.ContainsKey(name),
                 $"{owner}.{name} returns a value on the D1 Int128 intermediate but is neither boundary-pinned in "
-                + "this file nor listed with the reason it cannot overflow. §2023:14.7.5 rule 5 makes an operation "
+                + "this file nor listed with the reason it cannot overflow. §2023:14.7.5 GR5 makes an operation "
                 + "past the checked range a SIZE ERROR — never a wrap (kb/Work PB252: SUM returned a sign-flipped "
                 + "value through an untaken ON SIZE ERROR phrase).");
 
@@ -137,7 +137,7 @@ public sealed class ExactCarrierBoundaryDriftTests
                 $"{owner}.{stale} is claimed here but is no longer a carrier entry — this guard is stale");
     }
 
-    /// <summary>At the boundary every guarded entry raises the §2023:14.7.5 r5 size error, carrying the Table 13
+    /// <summary>At the boundary every guarded entry raises the §2023:14.7.5 GR5 size error, carrying the Table 13
     /// level-3 name that <c>EcEmitter</c>'s ON SIZE ERROR arm filters on.</summary>
     [Theory]
     [InlineData("SUM")]
