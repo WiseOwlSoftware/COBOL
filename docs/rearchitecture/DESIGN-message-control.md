@@ -716,6 +716,16 @@ or if no more bytes are available because the peer socket performed a graceful s
 process's sockets so its peer reads end-of-stream or a reset is unverified from documentation, for Windows AF_UNIX above
 all, and S0 decides it first. Exactly once, as programs see it, follows from `ACK` preceding the server's return.
 
+**A read the OS leaves pending (kb/Work PB6486).** The end can reach the socket and not the read waiting on it. Under a full
+Unit host's load a requestor's receive on Windows AF_UNIX stayed `STATUS_PENDING` for good after its server was killed, while
+`Poll` reported the socket readable with nothing available (its peer gone), so no `LinkLost` was posted and a RECEIVE with no
+CONTINUE AFTER waited for ever. So a statement's wait is bounded by `MessagingPeer.RearmInterval` (one second, on the wake's own
+wait, since it is no COBOL deadline): each interval that passes with nothing taken calls `SocketTransport.RearmReads`, which
+cancels every link's pending read (`PeerLink.Rearm`), and the pump issues the same read again into the same buffer. A read
+that did not complete transferred nothing, so no byte of a frame is lost (`McsFrame.ReadAsync` takes the pump's read as a
+function and keeps what it has filled); a stream that has ended answers the read issued again with its end at once, and a live
+one waits as before. The cost is one cancelled and reissued read per link per second of a waiting statement.
+
 ### 5.6 Run-unit end
 
 `RunUnit.Terminate` calls `Messaging?.End(EndedAbnormally)` in its `finally`, so a failed close cannot skip it. On an

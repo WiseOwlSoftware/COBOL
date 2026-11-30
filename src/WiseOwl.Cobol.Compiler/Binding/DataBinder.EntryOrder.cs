@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -92,7 +93,7 @@ public sealed partial class DataBinder
             var e = run[i];
             if (e.dataDescriptionBody()?.constantEntryBody() is not null || EntryLevel(e) == 88) continue;
             if (e.dataName()?.GetText() is not { } name || CobolNames.Same(name, "FILLER")) continue;
-            Symbols.DeclareDataEntry(name, new DataEntryPlace(run, i, section));
+            Symbols.DataNames.DeclareDataEntry(name, new DataEntryPlace(run, i, section));
         }
     }
 
@@ -110,7 +111,7 @@ public sealed partial class DataBinder
 
     /// <summary>Is <paramref name="name"/> declared by a data description entry whose bind has not begun?</summary>
     internal bool IsDescribedLater(string name) =>
-        Symbols.DataEntriesDeclaring(name).Any(p => !_entriesBound.Contains(p.Entry));
+        Symbols.DataNames.DataEntriesDeclaring(name).Any(p => !_entriesBound.Contains(p.Entry));
 
     /// <summary>Is <paramref name="name"/> declared by an entry whose own description is being bound right now?</summary>
     internal bool IsBeingDescribed(string name) =>
@@ -160,7 +161,7 @@ public sealed partial class DataBinder
     internal bool BindLaterRecords(string name)
     {
         bool any = false;
-        foreach (var (run, index, section) in Symbols.DataEntriesDeclaring(name).ToList())   // a copy: a bind may declare more
+        foreach (var (run, index, section) in Symbols.DataNames.DataEntriesDeclaring(name).ToList())   // a copy: a bind may declare more
         {
             int start = index;
             while (start > 0 && !EndsRecord(run[start])) start--;
@@ -199,7 +200,7 @@ public sealed partial class DataBinder
     internal bool BindLaterEntriesOfOpenRecord(string name)
     {
         bool any = false;
-        foreach (var (run, index, section) in Symbols.DataEntriesDeclaring(name).ToList())   // a copy: a bind may declare more
+        foreach (var (run, index, section) in Symbols.DataNames.DataEntriesDeclaring(name).ToList())   // a copy: a bind may declare more
         {
             if (_entriesBound.Contains(run[index])) continue;
             int start = index;
@@ -289,7 +290,7 @@ public sealed partial class DataBinder
 
     /// <summary>Where one report group description entry stands: its RD's entry list, its index there and the
     /// report-name. A report entry is no <see cref="DataItem"/> that <see cref="NameResolution.DataItemNamed"/> sees, so
-    /// a constant's length phrase finds it through the symbol table (<see cref="SymbolTable.DeclareReportEntries"/>,
+    /// a constant's length phrase finds it through the symbol table (<see cref="ReportNames.DeclareReportEntries"/>,
     /// <see cref="WiseOwl.Cobol.Compiler.Symbols.NameClass.ReportEntry"/>), and its description is read from here
     /// (<see cref="DescribeReportItem"/>) by the report walk and the length phrase alike.</summary>
     internal sealed record ReportEntryLocation(Core.ReportGroupEntryContext[] Entries, int Index, string ReportName)

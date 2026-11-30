@@ -233,13 +233,13 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             + (landsAtRunTime && ecState.SizeTruncationChecking ? ", siteSizeTruncationChecking: true" : "");
         if (c.IsPointerTarget && c.DynamicName is BoundFieldOperand pf)
             return c.IsFunction
-                ? $"ProgramRegistry.CallFunctionPointer({PlaceRenderer.Read(pf.Place)}, {head}{site});"
-                : $"ProgramRegistry.CallPointer({PlaceRenderer.Read(pf.Place)}, {head}{site});";
+                ? $"{RuntimeApi.Access.ProgramRegistryCallFunctionPointer}({PlaceRenderer.Read(pf.Place)}, {head}{site});"
+                : $"{RuntimeApi.Access.ProgramRegistryCallPointer}({PlaceRenderer.Read(pf.Place)}, {head}{site});";
         string nameExpr = c.LiteralName is { } literal
             ? CsLiteral(literal)
             : RuntimeApi.ExternalizedNameInEdition(OperandText.AsString(c.DynamicName!, num),
                 ctx.Data.DialectLevel);   // GR3b — the identifier's value at CALL time (GR3a: read once), formed in the edition's spelling (PB2991)
-        return $"ProgramRegistry.CallProgram({nameExpr}, {head}"
+        return $"{RuntimeApi.Access.ProgramRegistryCallProgram}({nameExpr}, {head}"
             + $"{(c.IsFunction ? $", notFoundEc: \"{Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", ctx.Data.DialectLevel)}\", asFunction: true" : "")}"   // §2023:8.4.3.2.4 GR6b; §2002:8.4.2.2.3 GR5 names EC-PROGRAM-NOT-FOUND
             + $"{site});";
     }
@@ -292,7 +292,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         {
             // The §2023:15.32.3 RV2 pair rides the CALL statement's ambient context (kb/Work R14) — the callee's own
             // contexts were restored on unwind, so this Set attributes the CALL, not the callee's last statement.
-            w.Line($"ExceptionState.Set(__ce{id}.EcName, true);   // §2023:14.6.13.1.1 — every name reachable here is fatal (Table 13)");
+            w.Line($"{RuntimeApi.Access.ExceptionStateSet}(__ce{id}.EcName, true);   // §2023:14.6.13.1.1 — every name reachable here is fatal (Table 13)");
             if (phraseFlag is not null)
                 w.Line($"{phraseFlag} = true;   // the activation failed — GR3i's NOT ON phrase shall not run");
             if (byPhrase)
@@ -367,9 +367,9 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         int id = ctx.Names.NextEc();
         string? raised = reportRaised ? $"__praised{id}" : null;
         if (raised is not null) w.Line($"bool {raised} = false;");
-        using (w.Block($"if (ExceptionState.TakePropagatedObject(out var __po{id}))   // §2023:14.6.13.1.5 — an exception OBJECT propagated"))
+        using (w.Block($"if ({RuntimeApi.Access.ExceptionStateTakePropagatedObject}(out var __po{id}))   // §2023:14.6.13.1.5 — an exception OBJECT propagated"))
         {
-            w.Line($"ExceptionState.SetObject(__po{id});   // GR1b2 — the current exception object HERE (the activator)");
+            w.Line($"{RuntimeApi.Access.ExceptionStateSetObject}(__po{id});   // GR1b2 — the current exception object HERE (the activator)");
             w.Line($"int __or{id} = {ec.ObjDispatchExpr($"__po{id}")};   // rule 2 — USE AFTER EXCEPTION OBJECT (GR14)");
             w.Line(dispatch.ResumeTransfer($"__or{id}", "   // RESUME AT procedure-name"));
             // The object was RAISED here iff a USE AFTER EXCEPTION OBJECT declarative took it. One that no declarative
@@ -377,8 +377,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // activator-checking gate (§2023:14.9.4.4 GR3i: the NOT ON EXCEPTION phrase keys on a condition "propagated"
             // and raised, the reading the named arm already follows — kb/Work PB606, PB1121).
             if (raised is not null)
-                w.Line($"if (__or{id} != DispatchResult.NoHandler) {raised} = true;");
-            using (w.Block($"if (__or{id} == DispatchResult.NoHandler)   // no declarative took it: item 3 (PROPAGATE ON), else item 4"))
+                w.Line($"if (__or{id} != {RuntimeApi.Access.DispatchResultNoHandler}) {raised} = true;");
+            using (w.Block($"if (__or{id} == {RuntimeApi.Access.DispatchResultNoHandler})   // no declarative took it: item 3 (PROPAGATE ON), else item 4"))
             {
                 // Item 3 — under >>PROPAGATE ON the activator re-propagates it (kb/Work PB1119); it returns, so what
                 // follows is item 4 for an element without the directive (or a main program, which has no activator).
@@ -389,11 +389,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                 // §2023:14.9.18.4 GR1b — raised HERE only if EC-OO-EXCEPTION checking is enabled HERE, then the F3
                 // selection and Table 13's fatal default. With checking off nothing is raised and the activation
                 // completes (§2023:14.6.13.1.1: "By default, checking is not enabled for any exception condition").
-                w.Line("ExceptionState.ConvertObjectPropagationToNamed();   // §2023:14.6.13.1.5 item 4");
+                w.Line($"{RuntimeApi.Access.ExceptionStateConvertObjectPropagationToNamed}();   // §2023:14.6.13.1.5 item 4");
             }
             w.Line("// Normal/ResumeNext: declarative completed / RESUME NEXT — normal continuation (:24604)");
         }
-        using (w.Block($"if (ExceptionState.TakeRaisedPropagation({CsLiteral(site.CheckingProfile.Encoded)}, "
+        using (w.Block($"if ({RuntimeApi.Access.ExceptionStateTakeRaisedPropagation}({CsLiteral(site.CheckingProfile.Encoded)}, "
             + $"out var __pn{id}, out var __pf{id}))   // §2023:14.9.18.4 GR1b — raised HERE iff checking is enabled HERE"))
         {
             if (raised is not null) w.Line($"{raised} = true;");
@@ -840,7 +840,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // CobolArgAdapt.Present answers false, the formal's adapters hand out the GR12 checked-raise carrier,
         // and a forwarded omitted formal stays omitted (GR1c) because IsNull rides the carrier itself.
         if (a.Omitted)
-            return $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, ManagedPointer.Null, null)";
+            return $"new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, {RuntimeApi.Access.ManagedPointerNull}, null)";
         // §2023:14.9.4.2 Format 2's boolean-expression-1 (kb/Work PB238) — FIRST, because a boolean value is
         // string-CARRIED like an alphanumeric one and the Place/Value arms below read a place or an operand
         // this argument does not have. §2023:8.8.2 rule 10 fixes the value's length at the largest boolean ITEM
@@ -1253,7 +1253,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// nothing and the present case allocates exactly what it allocated before — a <c>Func&lt;T&gt;</c> closure
     /// per argument per CALL would be a new allocation on the hot path for a rule that needs none.</para></summary>
     private static string Forwarded(OmittedProbe? formal, string built) =>
-        formal is null ? built : $"({OmittedTest(formal)} ? ManagedPointer.Null : {built})";
+        formal is null ? built : $"({OmittedTest(formal)} ? {RuntimeApi.Access.ManagedPointerNull} : {built})";
 
     // ⛔ WHETHER AN ARGUMENT IS A NUMERIC LITERAL IS THE BINDER'S STATEMENT, NEVER A RECOVERY FROM A BOUND EXPRESSION (kb/Work
     // PB165, PB3760): the emitted carrier and the §2023:14.8.2.3.3 conformance verdict must agree about what §2023:14.9.4.4 GR8 says an
@@ -1301,8 +1301,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// literal's sign to a formal that reads the argument as characters.</summary>
     private static string ValueMeta(SignEncoding signEncoding, int digits, int scale, bool signed) =>
         $"new NumProfile {{ Digits = {digits}, FractionDigits = {scale}, Signed = {(signed ? "true" : "false")}, "
-        + "SignKind = NumericSign.TrailingOverpunch, Truncation = NumericTruncation.DigitCount, "
-        + "ByteForm = NumericByteForm.Zoned"
+        + $"SignKind = {RuntimeApi.Access.NumericSignTrailingOverpunch}, Truncation = {RuntimeApi.Access.NumericTruncationDigitCount}, "
+        + $"ByteForm = {RuntimeApi.Access.NumericByteFormZoned}"
         + $"{(signEncoding is SignEncoding.Ibm ? "" : $", SignEncoding = SignEncoding.{signEncoding}")} }}";
 
     /// <summary>An accessor carrier over a caller place — the BY REFERENCE / RETURNING aliasing form (design D1:
@@ -1535,7 +1535,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         {
             string nameExpr = literal is { } l ? CsLiteral(l)
                 : RuntimeApi.ExternalizedNameInEdition(OperandText.AsString(dynamic!, num), ctx.Data.DialectLevel);
-            string call = $"ProgramRegistry.Cancel({nameExpr}, {CsLiteral(callState.SelfPath)}, "
+            string call = $"{RuntimeApi.Access.ProgramRegistryCancel}({nameExpr}, {CsLiteral(callState.SelfPath)}, "
                 + $"refusesEveryActiveProgram: {CallBool(c.RefusesEveryActiveProgram)});";
             if (ecProg.Count == 0)
             {
@@ -1572,7 +1572,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // keeps byte-identical generated source — which also keeps the raise out of an EC-FREE group, whose
         // generated file carries no ExceptionState using.
         if (dispatch.InGlobalDeclarativeRangeTest is { } inGlobalRange && ec.EnabledHere("EC-FLOW-GLOBAL-GOBACK"))
-            w.Line($"if ({inGlobalRange}) ExceptionState.FlowGlobalGobackError(\"a GOBACK statement executed "
+            w.Line($"if ({inGlobalRange}) {RuntimeApi.Access.ExceptionStateFlowGlobalGobackError}(\"a GOBACK statement executed "
                 + "within the range of a USE ... GLOBAL declarative procedure of the same program "
                 + "(ISO 14.9.18.4 GR6)\");");
         // §2002:14.8.17.3 GR1/GR3 (kb/Work PB5715): a GOBACK in a function, or in a program under a calling element, "operates as if
@@ -1612,7 +1612,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         if (dispatch.InGlobalDeclarativeRangeTest is not { } inGlobalRange || !ec.EnabledHere("EC-FLOW-GLOBAL-EXIT"))
             return;
         string called = calledOnly ? "__asCalled && " : "";
-        ctx.Writer.Line($"if ({called}({inGlobalRange})) ExceptionState.FlowGlobalExitError(\"{statement} executed within the range of a "
+        ctx.Writer.Line($"if ({called}({inGlobalRange})) {RuntimeApi.Access.ExceptionStateFlowGlobalExitError}(\"{statement} executed within the range of a "
             + "USE ... GLOBAL declarative procedure of the same element (ISO §2002:14.8.13.3 GR2, §2014:14.9.13.3 GR2)\");");
     }
 
@@ -1666,7 +1666,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         {
             // The exception-OBJECT leg (§2023:14.9.18.4 GR1b.2; the EC-OO wave): objects are not TURN-gated
             // (§2023:7.3.25 takes names only); the activator's §2023:14.6.13.1.5 rules decide.
-            w.Line($"ExceptionState.SetPropagatingObject({RuntimeApi.AsExceptionObject(PlaceRenderer.Read(os))});   // {verb} RAISING identifier-1 — staged for the activator");
+            w.Line($"{RuntimeApi.Access.ExceptionStateSetPropagatingObject}({RuntimeApi.AsExceptionObject(PlaceRenderer.Read(os))});   // {verb} RAISING identifier-1 — staged for the activator");
             return;
         }
         if (r.IsLast)
@@ -1685,7 +1685,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // An OBJECT status is admitted only when the header's RAISING phrase names its class or an interface it
             // implements (§2023:14.6.13.1.5 item 1 — the one census, EcState.PdRaisingObjectCsTypes); otherwise the GOBACK
             // is "as if EXCEPTION EC-OO-EXCEPTION were specified" (kb/Work PB1121).
-            w.Line($"ExceptionState.SetPropagatingLast({ec.ObjectApplicableTest("ExceptionState.ExceptionObject")}, {names}{loc});"
+            w.Line($"{RuntimeApi.Access.ExceptionStateSetPropagatingLast}({ec.ObjectApplicableTest($"{RuntimeApi.Access.ExceptionStateExceptionObject}")}, {names}{loc});"
                 + "   // RAISING LAST EXCEPTION (§2023:14.9.18.4 GR1b.3.a — the PD-header RAISING list is GR1b3a's operand; §2023:14.6.13.1.5 item 1 for an object)");
             return;
         }
@@ -1698,8 +1698,8 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // which is the §2023:14.6.13.1.3 #6 reading: the condition is raised as if by a RAISE at the end of the
         // activating statement.
         w.Line(r.WithLocation
-            ? $"ExceptionState.SetPropagating({CsLiteral(r.EcName!)}, {(r.Fatal ? "true" : "false")}, "
+            ? $"{RuntimeApi.Access.ExceptionStateSetPropagating}({CsLiteral(r.EcName!)}, {(r.Fatal ? "true" : "false")}, "
               + $"{CsLiteral(r.StatementName!)}, {CsLiteral(r.Location!)});   // staged for the activator (§2023:14.9.18.4 GR1b)"
-            : $"ExceptionState.SetPropagating({CsLiteral(r.EcName!)}, {(r.Fatal ? "true" : "false")});   // staged for the activator (§2023:14.9.18.4 GR1b)");
+            : $"{RuntimeApi.Access.ExceptionStateSetPropagating}({CsLiteral(r.EcName!)}, {(r.Fatal ? "true" : "false")});   // staged for the activator (§2023:14.9.18.4 GR1b)");
     }
 }

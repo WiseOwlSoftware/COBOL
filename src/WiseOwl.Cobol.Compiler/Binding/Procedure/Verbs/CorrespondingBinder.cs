@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -154,7 +155,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         CorrAccess srcAcc, CorrAccess dstAcc, List<DataItem> sChain, List<DataItem> dChain,
         List<CorrespondingPair> pairs, CobolRounding rounding)
     {
-        var dstByName = new SymbolTable.CorrespondingMembers<CorrMember>(CorrMembers(dst), d => d.Item);
+        var dstByName = new CorrespondingMembers<CorrMember>(CorrMembers(dst), d => d.Item);
         // Rule 6 is SYMMETRIC ("the name … is unique after application of the implied qualifiers"): a duplicated
         // name on EITHER side makes the implied qualified reference ambiguous — excluded, not an error. The count is
         // over EVERY namesake the qualified reference could identify (kb/Work PB1111), not over the rule-1/4/5
@@ -312,9 +313,9 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// named group is a qualifier of its own subordinates, which therefore stand one level down. A THROUGH alias
     /// counts its included elementary items, the same universe <see cref="CorrMembers"/> filters. ONE reader for both
     /// operands, so the two sides of the rule answer alike.</summary>
-    private static SymbolTable.NamesakeCounts NamesakeCounts(DataItem group)
+    private static NamesakeCounts NamesakeCounts(DataItem group)
     {
-        var counts = new SymbolTable.NamesakeCounts();
+        var counts = new NamesakeCounts();
         void Count(IEnumerable<DataItem> items)
         {
             foreach (var item in items)

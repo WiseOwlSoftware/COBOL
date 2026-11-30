@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -358,16 +359,16 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         if (FunctionPrototypeWritten(written, report: false) is { } function) return function.Signature;
         return FunctionPointerItemNamed(written, report: false) is { } pointer
-            ? ctx.Symbols.FunctionPrototypeOf(pointer)?.Signature
+            ? ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer)?.Signature
             : null;
     }
 
     /// <summary>The function-prototype-name <paramref name="written"/> names in this element (ISO §2023:8.4.6.6), through the ONE
-    /// lookup (<see cref="SymbolTable.Identify(WrittenWord, NameClass, bool, NameReach)"/>, keyed by the word the
+    /// lookup (<see cref="SymbolTable.Identify{T}(WrittenWord, NameClassOf{T}, bool, NameReach)"/>, keyed by the word the
     /// &gt;&gt;COBOL-WORDS directive made of the token), or null. <paramref name="report"/> is false for a probe that only
     /// classifies the word and true for the reference itself (docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
     private FunctionPrototypeReference? FunctionPrototypeWritten(IToken written, bool report) =>
-        ctx.Symbols.Identify(WrittenWord.Of(written), NameClass.FunctionPrototype, report)?.Symbol as FunctionPrototypeReference;
+        ctx.Symbols.Identify(WrittenWord.Of(written), NameClasses.FunctionPrototype, report)?.Symbol;
 
     /// <summary>The §2023:8.4.3.2.3 SR2 FUNCTION-keyword-OMITTED reference form (M2-UDF-4): a data reference whose head
     /// is a REPOSITORY-declared user-function / function-prototype-name (or the containing function's own name),
@@ -739,7 +740,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             string hint = $"; the compilation group defines FUNCTION-ID {upper} — declare FUNCTION {upper} in this unit's "
                 + "REPOSITORY paragraph to reference it as a user-defined function ("
                 + ctx.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR12", "§2023:12.3.8.4 GR12", y2014: "§2014:12.3.7.3 GR12") + ")";
-            string declareHint = ctx.Symbols.GroupDefinesFunction(name) ? ctx.Edition.Edition.Cite("", hint) : "";
+            string declareHint = ctx.Symbols.Prototypes.GroupDefinesFunction(name) ? ctx.Edition.Edition.Cite("", hint) : "";
             // ⛔ The directive's SR3 lets it name a RESERVED word that never named a function (UNDEFINE "ACCEPT"); it
             // withdrew nothing the FUNCTION keyword could reach, so COBOL1501 is the true answer there. The cause is
             // told only for a word the catalog holds (review r1 R1-1).
@@ -1153,7 +1154,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // An argument-4 position: the element's own item of the word's spelling is the referent (§2023:8.4.6.1).
             bool ownItem = !mustBeName && SoleDataReference(a) is { } own && ctx.Refs.DescribesOwnItem(own);
             if (at == 2 && !ownItem && KeywordWordOf(a) is not null && KeywordWordContext(a) is { } written
-                && ctx.Symbols.Identify(written, NameClass.OrderingName, report: true)?.Symbol is string literal9)
+                && ctx.Symbols.Identify(written, NameClasses.OrderingName, report: true)?.Symbol is { } literal9)
             {
                 orderingTable = literal9;
                 continue;
@@ -1163,12 +1164,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     + "ORDER TABLE clause of the SPECIAL-NAMES paragraph — with four arguments written, the "
                     + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.85.2") + " general format's third position IS ordering-name-1 (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.85.3 AR5") + "; " + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.3") + " "
                     + "argument type 12)"
-                    + (ctx.Symbols.OrderingNames is not { Count: > 0 } declared
+                    + (ctx.Symbols.Configuration.OrderingNames is not { Count: > 0 } declared
                         ? "; this compilation unit declares no ORDER TABLE clause"
                         : $"; declared: {string.Join(", ", declared.Names)}"));
             // A SECOND ordering-name where argument-4 belongs. Reachable, and worth its own message: the operand
             // path would otherwise report it as an unresolved data-name, which is true and useless.
-            if (!ownItem && KeywordWordOf(a) is { } second && ctx.Symbols.DeclaresConfigurationName(NameClass.OrderingName, second))
+            if (!ownItem && KeywordWordOf(a) is { } second && ctx.Symbols.DeclaresConfigurationName(NameClasses.OrderingName, second))
                 return Malformed($"is given the ordering-name '{second}' in the argument-4 position — the "
                     + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.85.2") + " general format admits ONE [ ordering-name-1 ], and the fourth position is "
                     + "argument-4, the ordering level (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.85.3 AR6") + ")");
@@ -2541,7 +2542,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// scope, so inside a METHOD its own declarations of either kind come first (§2023:11.7.4 GR5; kb/Work PB3192).</summary>
     private DataItem? TypeNameArgument(Core.FunctionArgumentContext a) =>
         KeywordWordOf(a) is { } w && a.fnArgPhraseWord() is null && !ctx.Symbols.DeclaresDataName(w, ctx.ActiveScope)
-            && ctx.Symbols.Identify(KeywordWordContext(a)!, NameClass.TypeName, report: true) is { Symbol: DataItem t } ? t : null;
+            && ctx.Symbols.Identify(KeywordWordContext(a)!, NameClasses.TypeName, report: true) is { Symbol: var t } ? t : null;
 
     /// <summary>
     /// FUNCTION LENGTH (§2023:15.50.2) — argument-1 plus the optional PHYSICAL keyword.

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -49,7 +50,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // ⛔ SR20 IS ASKED OF EVERY RECEIVER, NEVER OF A REPRESENTATIVE ONE (kb/Work PB3224) — see the program twin.
         // SR20 applies to the receivers among themselves too — identifier-13 is ONE sender, so two receivers
         // restricted to differently-signed prototypes cannot both conform to it.
-        if (ReceiversDisagreeing(targets, ctx.Symbols.FunctionSignatureOf) is { } clash)
+        if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.FunctionSignatureOf) is { } clash)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                 $"SET '{clash.A.Item.CobolName}' '{clash.B.Item.CobolName}' TO ADDRESS OF FUNCTION: the receiving "
@@ -60,7 +61,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // §2023:14.9.39.4 GR14's run-time screen compares the stored address with ONE signature. The receivers agree
         // (the pair test above), so any RESTRICTED receiver states it; with none (every receiver unrestricted), the screen
         // is suppressed (ExpectedFormalsOf).
-        int expectedFormals = ExpectedFormalsOf(targets.Select(t => ctx.Symbols.FunctionSignatureOf(t.Item)).FirstOrDefault(s => s is not null));
+        int expectedFormals = ExpectedFormalsOf(targets.Select(t => ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item)).FirstOrDefault(s => s is not null));
 
         // The receiving operands AS WRITTEN — every echo of the statement below names them (kb/Work PB388).
         string written = SetFormatSelection.Written(drefs);
@@ -81,14 +82,14 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // The PROTOTYPE arm (§2023:8.4.3.12.3 SR2 + §2023:8.4.6.6): a REPOSITORY function-specifier, or the containing
         // function definition's own user-function-name. The SAME two legs the USAGE clause's TO phrase resolves, through the
         // symbol table's one lookup (a function-prototype-name is one word: a qualified or subscripted operand is no such name).
-        if (ctx.Symbols.Identify(operand, NameClass.FunctionPrototype, report: true)?.Symbol is FunctionPrototypeReference prototype)
+        if (ctx.Symbols.Identify(operand, NameClasses.FunctionPrototype, report: true)?.Symbol is { } prototype)
         {
             // GR3 makes the sender a function-pointer restricted to this prototype, so SR20's compare is the
             // same one the pointer-to-pointer arm runs — one rule, one helper, asked of EVERY receiver.
             foreach (var t in targets)
             {
                 string? receiverProto = t.Item.Pic?.RestrictedPrototypeName;
-                if (!StatementBinder.SignaturesDiffer(ctx.Symbols.FunctionSignatureOf(t.Item), prototype.CalleeSignature)) continue;
+                if (!StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item), prototype.CalleeSignature)) continue;
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                     $"SET '{t.Item.CobolName}' TO ADDRESS OF FUNCTION {wordWritten}: the receiving function-pointer "
                     + $"is restricted to function-prototype '{receiverProto}' and the function-address-identifier has "
@@ -171,7 +172,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>The run-time signature granularity of §2023:14.9.39.4 GR14 for a receiver restricted to a prototype of
-    /// <paramref name="signature"/> (the symbol table's <see cref="SymbolTable.FunctionSignatureOf"/>, the ONE reader every
+    /// <paramref name="signature"/> (the symbol table's <see cref="PrototypeNames.FunctionSignatureOf"/>, the ONE reader every
     /// function-pointer signature comparison asks, §2023:14.9.39.3 SR20) — the prototype's formal count, or −1 when no receiver is
     /// restricted or the name has no table entry (refused where it was declared; null either way). ⛔ −1 SUPPRESSES the emitted GR14 screen rather
     /// than defaulting it to zero: with no prototype there is nothing for "the same signature as the function referenced
@@ -314,7 +315,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // `SET UPP RP TO ADDRESS OF PROGRAM OTHER` compiled while `SET RP UPP TO ...` drew COBOL1959.)
         // SR22 also binds the receivers to ONE sender, so two receivers restricted to differently-signed
         // prototypes cannot both conform to it — the SR20 argument on the function twin, verbatim.
-        if (ReceiversDisagreeing(targets, ctx.Symbols.ProgramSignatureOf) is { } clash)
+        if (ReceiversDisagreeing(targets, ctx.Symbols.Prototypes.ProgramSignatureOf) is { } clash)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                 $"SET '{clash.A.Item.CobolName}' '{clash.B.Item.CobolName}' TO ADDRESS OF PROGRAM: the receiving "
@@ -331,7 +332,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             foreach (var t in targets)
             {
                 if (t.Item.Pic?.RestrictedPrototypeName is not { } receiverProto
-                    || !StatementBinder.SignaturesDiffer(ctx.Symbols.ProgramSignatureOf(t.Item), ctx.Symbols.ProgramSignatureOf(operand)))
+                    || !StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.ProgramSignatureOf(t.Item), ctx.Symbols.Prototypes.ProgramSignatureOf(operand)))
                     continue;
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                     $"SET '{t.Item.CobolName}' TO ADDRESS OF PROGRAM {word}: the receiving "
@@ -387,18 +388,18 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         string wordWritten = WrittenSource.Of(operandRef);
         // ── ARM 3: program-prototype-name-1 (§2023:8.4.3.13.3 SR3) — GR2's EXTERNALIZED program-name, never the
         //    source word (kb/Work PB303). ──
-        if (ctx.Symbols.Identify(operandRef, NameClass.ProgramPrototype, report: true)?.Symbol is ProgramPrototype proto)
+        if (ctx.Symbols.Identify(operandRef, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto)
             return new BoundProgramAddress(proto.ExternalizedName, null, word);
 
         // ── A word a PROGRAM specifier declares that names no data item has no prototype: the sentence names the route
         //    (the one CALL and CANCEL give, kb/Work PB4708), and the resolver, which would add its own COBOL1639 "no
         //    declaration gives the name" to a word that IS declared, is not asked. ──
-        if (ctx.Refs.Probe(operandRef) is null && ctx.Symbols.DeclaresProgramSpecifier(word))
+        if (ctx.Refs.Probe(operandRef) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
         {
-            if (ctx.Symbols.IsRefusedProgramReference(word, ctx.Edition)) return null;   // reported at the specifier (kb/Work PB4936)
+            if (ctx.Symbols.Prototypes.ProgramSpecifierLiteralRefused(word) && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, word)) return null;   // reported at the specifier (kb/Work PB4936)
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is no program-prototype-name here — "
-                + $"{ctx.Symbols.WhyNoPrototype(word)} (ISO §2023:8.4.3.13.3 SR3) — and no resolvable identifier (SR1)");
+                + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word)} (ISO §2023:8.4.3.13.3 SR3) — and no resolvable identifier (SR1)");
             return null;
         }
         // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a) ───────────────────────────────────────

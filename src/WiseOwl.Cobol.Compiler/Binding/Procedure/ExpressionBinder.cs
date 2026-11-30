@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -539,7 +540,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// of the data-reference overload does not arise. The same two tables in the same order: a constant-name, then a
     /// symbolic-character.</summary>
     internal LiteralAlias? LiteralAliasOf(Core.CobolWordContext word) =>
-        word.GetText() is var w && ctx.Symbols.Identify(word, NameClass.Constant, report: true)?.Symbol is ConstantDef k ? new(w, k, null)
+        word.GetText() is var w && ctx.Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } k ? new(w, k, null)
         : ctx.Data.SpecialNames.NamesSymbolic(w) && ctx.Data.SpecialNames.SymbolicOf(word) is { } s ? new(w, null, s)
         : null;
 
@@ -626,7 +627,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     $"the index-name '{written}' is used as an arithmetic operand; {ctx.Edition.Edition.AdmitsIndexNameOnly()} "
                     + "in a subscript, PERFORM/SEARCH VARYING, SET, or as an operand OF a "
                     + "relation condition, never inside an arithmetic expression"
-                    + ctx.Edition.Edition.Cite("", " (§2023:8.8.4.2.13)") + " — accepted under "
+                    + ctx.Edition.Edition.Cite("", " (§2023:8.8.4.2.13)", " (§2002:8.8.4.1.1.10)", " (§2014:8.8.4.1.1.10)") + " — accepted under "
                     + "--permissive, computing the occurrence number");
             else
             {
@@ -634,7 +635,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     $"the index-name '{written}' is not an arithmetic operand ({EditionInfo.Designated(ctx.Edition.Edition.NotArithmetic())}; "
                     + $"{ctx.Edition.Edition.AdmitsIndexNameOnly()} in a subscript, PERFORM/SEARCH "
                     + "VARYING, SET, or as an operand OF a relation condition, never inside an arithmetic "
-                    + "expression" + ctx.Edition.Edition.Cite("", ", §2023:8.8.4.2.13") + "). SET a data item to the index first "
+                    + "expression" + ctx.Edition.Edition.Cite("", ", §2023:8.8.4.2.13", ", §2002:8.8.4.1.1.10", ", §2014:8.8.4.1.1.10") + "). SET a data item to the index first "
                     + $"(SET data-item TO {written}) — or --permissive accepts it as the occurrence "
                     + "number");
                 return BoundExprError.Refused(ctx.Edition, $"index-name '{written}' in an arithmetic expression");

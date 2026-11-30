@@ -3,6 +3,8 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.CodeGen.Emit;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Compiler.CodeGen.DataDivision;
 using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
@@ -3788,4 +3790,177 @@ internal static class RuntimeApi
     /// <summary>The ALPHABETIC-LOWER class test (<c>CobolClass.IsAlphabeticLower</c>; ISO §2023:8.8.4.4.4 GR3).</summary>
     public static string ClassIsAlphabeticLower(string operand, string classification) =>
         $"{nameof(CobolClass)}.{nameof(CobolClass.IsAlphabeticLower)}({operand}{classification})";
+    /// <summary>⛔ THE MEMBER ANCHORS OF EMITTED TEXT (kb/Work PB6373; DESIGN-architecture-review §8.3 (9)): one constant per
+    /// runtime member an emitter spells into the C# it writes, <c>Type.Member</c>, built from <c>nameof</c> so that a runtime
+    /// rename breaks THIS file at compile time instead of every compiled program at Roslyn time. An emitter writes
+    /// <c>{RuntimeApi.Access.ExceptionStateSet}(…)</c> where it once wrote <c>ExceptionState.Set(…)</c>, and the text it
+    /// emits is the same. <c>RuntimeApiGuardTests</c> counts every runtime type name (read from the runtime assembly, not
+    /// by a <c>Cobol</c> prefix) in a CodeGen file's string literals, so a new bare one fails there.</summary>
+    public static class Access
+    {
+        public const string AcceptSourceDate = $"{nameof(AcceptSource)}.{nameof(AcceptSource.Date)}";
+        public const string AcceptSourceDateYYYYMMDD = $"{nameof(AcceptSource)}.{nameof(AcceptSource.DateYYYYMMDD)}";
+        public const string AcceptSourceDay = $"{nameof(AcceptSource)}.{nameof(AcceptSource.Day)}";
+        public const string AcceptSourceDayOfWeek = $"{nameof(AcceptSource)}.{nameof(AcceptSource.DayOfWeek)}";
+        public const string AcceptSourceDayYYYYDDD = $"{nameof(AcceptSource)}.{nameof(AcceptSource.DayYYYYDDD)}";
+        public const string AcceptSourceDevice = $"{nameof(AcceptSource)}.{nameof(AcceptSource.Device)}";
+        public const string AcceptSourceDeviceBoolean = $"{nameof(AcceptSource)}.{nameof(AcceptSource.DeviceBoolean)}";
+        public const string AcceptSourceDeviceFloat = $"{nameof(AcceptSource)}.{nameof(AcceptSource.DeviceFloat)}";
+        public const string AcceptSourceTime = $"{nameof(AcceptSource)}.{nameof(AcceptSource.Time)}";
+
+        public const string CharacterClassificationNone = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.None)}";
+        public const string CharacterClassificationResolve = $"{nameof(CharacterClassification)}.{nameof(CharacterClassification.Resolve)}";
+
+        public const string DebugCauseStartProgram = $"{nameof(DebugCause)}.{nameof(DebugCause.StartProgram)}";
+        public const string DebugCauseTransfer = $"{nameof(DebugCause)}.{nameof(DebugCause.Transfer)}";
+        public const string DebugCauseUseProcedure = $"{nameof(DebugCause)}.{nameof(DebugCause.UseProcedure)}";
+
+        public const string DispatchResultForHandledWarning = $"{nameof(DispatchResult)}.{nameof(DispatchResult.ForHandledWarning)}";
+        public const string DispatchResultHandledNonfatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.HandledNonfatal)}";
+        public const string DispatchResultIsTransfer = $"{nameof(DispatchResult)}.{nameof(DispatchResult.IsTransfer)}";
+        public const string DispatchResultNoHandler = $"{nameof(DispatchResult)}.{nameof(DispatchResult.NoHandler)}";
+        public const string DispatchResultNormal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.Normal)}";
+        public const string DispatchResultNotNormal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.NotNormal)}";
+        public const string DispatchResultRanAHandler = $"{nameof(DispatchResult)}.{nameof(DispatchResult.RanAHandler)}";
+        public const string DispatchResultResumeNext = $"{nameof(DispatchResult)}.{nameof(DispatchResult.ResumeNext)}";
+        public const string DispatchResultSuppressesFatal = $"{nameof(DispatchResult)}.{nameof(DispatchResult.SuppressesFatal)}";
+        public const string DispatchResultTerminatesSortMerge = $"{nameof(DispatchResult)}.{nameof(DispatchResult.TerminatesSortMerge)}";
+
+        public const string ElementReturnReturned = $"{nameof(ElementReturn)}.{nameof(ElementReturn.Returned)}";
+
+        public const string ExceptionCatalogIoBit = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IoBit)}";
+        public const string ExceptionCatalogIsEndOfPage = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IsEndOfPage)}";
+        public const string ExceptionCatalogIsFatalIoStatus = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IsFatalIoStatus)}";
+        public const string ExceptionCatalogIsIoName = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.IsIoName)}";
+        public const string ExceptionCatalogUnderLevel2 = $"{nameof(ExceptionCatalog)}.{nameof(ExceptionCatalog.UnderLevel2)}";
+
+        public const string ExceptionStateClear = $"{nameof(ExceptionState)}.{nameof(ExceptionState.Clear)}";
+        public const string ExceptionStateConvertObjectPropagationToNamed = $"{nameof(ExceptionState)}.{nameof(ExceptionState.ConvertObjectPropagationToNamed)}";
+        public const string ExceptionStateDataIncompatibleDeferBegin = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DataIncompatibleDeferBegin)}";
+        public const string ExceptionStateDataIncompatibleDeferEnd = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DataIncompatibleDeferEnd)}";
+        public const string ExceptionStateDataIncompatibleError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DataIncompatibleError)}";
+        public const string ExceptionStateDeclarativeNotNormal = $"{nameof(ExceptionState)}.{nameof(ExceptionState.DeclarativeNotNormal)}";
+        public const string ExceptionStateEnterDeclarative = $"{nameof(ExceptionState)}.{nameof(ExceptionState.EnterDeclarative)}";
+        public const string ExceptionStateEnterStatement = $"{nameof(ExceptionState)}.{nameof(ExceptionState.EnterStatement)}";
+        public const string ExceptionStateExceptionObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.ExceptionObject)}";
+        public const string ExceptionStateExitStatement = $"{nameof(ExceptionState)}.{nameof(ExceptionState.ExitStatement)}";
+        public const string ExceptionStateFlowGlobalExitError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.FlowGlobalExitError)}";
+        public const string ExceptionStateFlowGlobalGobackError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.FlowGlobalGobackError)}";
+        public const string ExceptionStateFlowUseError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.FlowUseError)}";
+        public const string ExceptionStateLastStatement = $"{nameof(ExceptionState)}.{nameof(ExceptionState.LastStatement)}";
+        public const string ExceptionStateLeaveDeclarative = $"{nameof(ExceptionState)}.{nameof(ExceptionState.LeaveDeclarative)}";
+        public const string ExceptionStateMarkDeclarativesNotNormal = $"{nameof(ExceptionState)}.{nameof(ExceptionState.MarkDeclarativesNotNormal)}";
+        public const string ExceptionStateNonfatalDispatcher = $"{nameof(ExceptionState)}.{nameof(ExceptionState.NonfatalDispatcher)}";
+        public const string ExceptionStateOoUniversalChecking = $"{nameof(ExceptionState)}.{nameof(ExceptionState.OoUniversalChecking)}";
+        public const string ExceptionStatePerformVaryingIndexError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.PerformVaryingIndexError)}";
+        public const string ExceptionStatePopPerformFrame = $"{nameof(ExceptionState)}.{nameof(ExceptionState.PopPerformFrame)}";
+        public const string ExceptionStatePushAllCheckingOff = $"{nameof(ExceptionState)}.{nameof(ExceptionState.PushAllCheckingOff)}";
+        public const string ExceptionStatePushPerformFrame = $"{nameof(ExceptionState)}.{nameof(ExceptionState.PushPerformFrame)}";
+        public const string ExceptionStateRaiseNotEnabled = $"{nameof(ExceptionState)}.{nameof(ExceptionState.RaiseNotEnabled)}";
+        public const string ExceptionStateRestoreChecking = $"{nameof(ExceptionState)}.{nameof(ExceptionState.RestoreChecking)}";
+        public const string ExceptionStateRunTopFrame = $"{nameof(ExceptionState)}.{nameof(ExceptionState.RunTopFrame)}";
+        public const string ExceptionStateSaveChecking = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SaveChecking)}";
+        public const string ExceptionStateSet = $"{nameof(ExceptionState)}.{nameof(ExceptionState.Set)}";
+        public const string ExceptionStateSetIo = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetIo)}";
+        public const string ExceptionStateSetObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetObject)}";
+        public const string ExceptionStateSetPropagating = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetPropagating)}";
+        public const string ExceptionStateSetPropagatingLast = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetPropagatingLast)}";
+        public const string ExceptionStateSetPropagatingObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.SetPropagatingObject)}";
+        public const string ExceptionStateStageAutomaticPropagation = $"{nameof(ExceptionState)}.{nameof(ExceptionState.StageAutomaticPropagation)}";
+        public const string ExceptionStateTakePropagatedObject = $"{nameof(ExceptionState)}.{nameof(ExceptionState.TakePropagatedObject)}";
+        public const string ExceptionStateTakeRaisedPropagation = $"{nameof(ExceptionState)}.{nameof(ExceptionState.TakeRaisedPropagation)}";
+
+        public const string ExternalStoreCell = $"{nameof(ExternalStore)}.{nameof(ExternalStore.Cell)}";
+        public const string ExternalStoreDescribe = $"{nameof(ExternalStore)}.{nameof(ExternalStore.Describe)}";
+        public const string ExternalStoreDescribeAtMethodActivation = $"{nameof(ExternalStore)}.{nameof(ExternalStore.DescribeAtMethodActivation)}";
+
+        public const string ExternalSwitchesGet = $"{nameof(ExternalSwitches)}.{nameof(ExternalSwitches.Get)}";
+        public const string ExternalSwitchesSet = $"{nameof(ExternalSwitches)}.{nameof(ExternalSwitches.Set)}";
+
+        public const string FileLockModeAutomatic = $"{nameof(FileLockMode)}.{nameof(FileLockMode.Automatic)}";
+        public const string FileLockModeManual = $"{nameof(FileLockMode)}.{nameof(FileLockMode.Manual)}";
+        public const string FileLockModeNone = $"{nameof(FileLockMode)}.{nameof(FileLockMode.None)}";
+
+        public const string FileRecordLockNone = $"{nameof(FileRecordLock)}.{nameof(FileRecordLock.None)}";
+        public const string FileRecordLockWithLock = $"{nameof(FileRecordLock)}.{nameof(FileRecordLock.WithLock)}";
+        public const string FileRecordLockWithNoLock = $"{nameof(FileRecordLock)}.{nameof(FileRecordLock.WithNoLock)}";
+
+        public const string FileRetryKindForever = $"{nameof(FileRetryKind)}.{nameof(FileRetryKind.Forever)}";
+        public const string FileRetryKindNone = $"{nameof(FileRetryKind)}.{nameof(FileRetryKind.None)}";
+        public const string FileRetryKindSeconds = $"{nameof(FileRetryKind)}.{nameof(FileRetryKind.Seconds)}";
+        public const string FileRetryKindTimes = $"{nameof(FileRetryKind)}.{nameof(FileRetryKind.Times)}";
+
+        public const string FileSharingAllOther = $"{nameof(FileSharing)}.{nameof(FileSharing.AllOther)}";
+        public const string FileSharingNoOther = $"{nameof(FileSharing)}.{nameof(FileSharing.NoOther)}";
+        public const string FileSharingReadOnly = $"{nameof(FileSharing)}.{nameof(FileSharing.ReadOnly)}";
+
+        public const string FunctionPointerNull = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.Null)}";
+        public const string FunctionPointerSameTarget = $"{nameof(FunctionPointer)}.{nameof(FunctionPointer.SameTarget)}";
+
+        public const string HostLandingDec = $"{nameof(HostLanding)}.{nameof(HostLanding.Dec)}";
+        public const string HostLandingDecimal = $"{nameof(HostLanding)}.{nameof(HostLanding.Decimal)}";
+        public const string HostLandingInteger = $"{nameof(HostLanding)}.{nameof(HostLanding.Integer)}";
+        public const string HostLandingLand = $"{nameof(HostLanding)}.{nameof(HostLanding.Land)}";
+        public const string HostLandingLandText = $"{nameof(HostLanding)}.{nameof(HostLanding.LandText)}";
+        public const string HostLandingLandVariable = $"{nameof(HostLanding)}.{nameof(HostLanding.LandVariable)}";
+        public const string HostLandingLandedOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.LandedOccurrences)}";
+        public const string HostLandingRequireCapacity = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireCapacity)}";
+        public const string HostLandingRequireDistinct = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireDistinct)}";
+        public const string HostLandingRequireImage = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireImage)}";
+        public const string HostLandingRequireOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.RequireOccurrences)}";
+        public const string HostLandingTryDec = $"{nameof(HostLanding)}.{nameof(HostLanding.TryDec)}";
+        public const string HostLandingTryDecode = $"{nameof(HostLanding)}.{nameof(HostLanding.TryDecode)}";
+        public const string HostLandingTryOccurrences = $"{nameof(HostLanding)}.{nameof(HostLanding.TryOccurrences)}";
+
+        public const string ICobolProgramActivate = $"{nameof(ICobolProgram)}.{nameof(ICobolProgram.Activate)}";
+        public const string ICobolProgramIsCobol85 = $"{nameof(ICobolProgram)}.{nameof(ICobolProgram.IsCobol85)}";
+
+        public const string INonfatalSelectorNonfatalDispatch = $"{nameof(INonfatalSelector)}.{nameof(INonfatalSelector.NonfatalDispatch)}";
+
+        public const string LocaleCategorySetAll = $"{nameof(LocaleCategorySet)}.{nameof(LocaleCategorySet.All)}";
+
+        public const string LocalePhraseKindNone = $"{nameof(LocalePhraseKind)}.{nameof(LocalePhraseKind.None)}";
+
+        public const string ManagedPointerAt = $"{nameof(ManagedPointer)}.{nameof(ManagedPointer.At)}";
+        public const string ManagedPointerNull = $"{nameof(ManagedPointer)}.{nameof(ManagedPointer.Null)}";
+        public const string ManagedPointerSameTarget = $"{nameof(ManagedPointer)}.{nameof(ManagedPointer.SameTarget)}";
+
+        public const string MessageTagNull = $"{nameof(MessageTag)}.{nameof(MessageTag.Null)}";
+        public const string MessageTagSameParty = $"{nameof(MessageTag)}.{nameof(MessageTag.SameParty)}";
+
+        public const string NonfatalSelectorFnNone = $"{nameof(NonfatalSelectorFn)}.{nameof(NonfatalSelectorFn.None)}";
+
+        public const string NotImplementedRun = $"{nameof(NotImplemented)}.{nameof(NotImplemented.Run)}";
+        public const string NotImplementedValue = $"{nameof(NotImplemented)}.{nameof(NotImplemented.Value)}";
+
+        public const string NumericByteFormZoned = $"{nameof(NumericByteForm)}.{nameof(NumericByteForm.Zoned)}";
+
+        public const string NumericSignTrailingOverpunch = $"{nameof(NumericSign)}.{nameof(NumericSign.TrailingOverpunch)}";
+
+        public const string NumericTruncationDigitCount = $"{nameof(NumericTruncation)}.{nameof(NumericTruncation.DigitCount)}";
+
+        public const string OpenTapePhraseNone = $"{nameof(OpenTapePhrase)}.{nameof(OpenTapePhrase.None)}";
+
+        public const string ProgramPointerNull = $"{nameof(ProgramPointer)}.{nameof(ProgramPointer.Null)}";
+        public const string ProgramPointerSameTarget = $"{nameof(ProgramPointer)}.{nameof(ProgramPointer.SameTarget)}";
+
+        public const string ProgramRegistryAddressNotLocated = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.AddressNotLocated)}";
+        public const string ProgramRegistryCallFunctionPointer = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.CallFunctionPointer)}";
+        public const string ProgramRegistryCallPointer = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.CallPointer)}";
+        public const string ProgramRegistryCallProgram = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.CallProgram)}";
+        public const string ProgramRegistryCancel = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.Cancel)}";
+        public const string ProgramRegistryEntryOf = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.EntryOf)}";
+        public const string ProgramRegistryFunctionAddressOf = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.FunctionAddressOf)}";
+        public const string ProgramRegistryFunctionSignatureMatches = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.FunctionSignatureMatches)}";
+        public const string ProgramRegistryRegister = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.Register)}";
+        public const string ProgramRegistryReset = $"{nameof(ProgramRegistry)}.{nameof(ProgramRegistry.Reset)}";
+
+        public const string RecordFormatKindsNone = $"{nameof(RecordFormatKinds)}.{nameof(RecordFormatKinds.None)}";
+
+        public const string RunUnitCurrent = $"{nameof(RunUnit)}.{nameof(RunUnit.Current)}";
+
+        public const string StorageEndActivationEnded = $"{nameof(StorageEnd)}.{nameof(StorageEnd.ActivationEnded)}";
+
+        public const string WriteAdvanceNone = $"{nameof(WriteAdvance)}.{nameof(WriteAdvance.None)}";
+    }
 }

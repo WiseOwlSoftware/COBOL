@@ -46,7 +46,7 @@ internal static class ObjectComputerEmit
             // kb/Work PB64 T5): resolved at EVERY activation (GR8; §2023:14.6.6 GR2), in __Activate's prologue, so the word
             // LOCALE binds the locale current when the program is entered. Read by UPPER-CASE / LOWER-CASE without a
             // LOCALE phrase and by the ALPHABETIC class tests.
-            w.Line("private CharacterClassification __CLASSIFY = CharacterClassification.None;   // CHARACTER CLASSIFICATION (ISO §2023:12.3.6) — resolved at activation");
+            w.Line($"private CharacterClassification __CLASSIFY = {RuntimeApi.Access.CharacterClassificationNone};   // CHARACTER CLASSIFICATION (ISO §2023:12.3.6) — resolved at activation");
         if (data.Configuration.NationalCollating is { } nat)
             // The NON-native NATIONAL program collating sequence (ISO §2023:12.3.6.4 GR9/GR11): a SPARSE NationalCollation
             // for an ALPHABET … FOR NATIONAL literal phrase (the runtime computes every unspecified character's
@@ -83,7 +83,7 @@ internal static class ObjectComputerEmit
 
     /// <summary>The activation-time resolution expression of a classification (§2023:12.3.6.4 GR5 a–j; GR8; §2023:14.6.6 GR2).</summary>
     public static string ClassificationResolve(ClassificationSpec cls)
-        => $"CharacterClassification.Resolve({Kind(cls.Alphanumeric)}, {Tag(cls.Alphanumeric)}, {Kind(cls.National)}, {Tag(cls.National)})";
+        => $"{RuntimeApi.Access.CharacterClassificationResolve}({Kind(cls.Alphanumeric)}, {Tag(cls.Alphanumeric)}, {Kind(cls.National)}, {Tag(cls.National)})";
 
     /// <summary>The program prologue statement — assigns the type's <c>__CLASSIFY</c> field.</summary>
     public static string ClassificationPrologue(ClassificationSpec cls)
@@ -114,6 +114,6 @@ internal static class ObjectComputerEmit
     public static string ClassificationExpr(WiseOwl.Cobol.Compiler.Binding.Bound.BoundOperand op)
         => $"__CLASSIFY.For({(IntrinsicResultType.OperandCategory(op) is PicCategory.National ? "true" : "false")})";
 
-    private static string Kind(LocalePhrase? p) => p is null ? "LocalePhraseKind.None" : $"LocalePhraseKind.{p.Kind}";
+    private static string Kind(LocalePhrase? p) => p is null ? $"{RuntimeApi.Access.LocalePhraseKindNone}" : $"LocalePhraseKind.{p.Kind}";
     private static string Tag(LocalePhrase? p) => p?.Tag is { } t ? EmitText.CsLiteral(t) : "null";
 }

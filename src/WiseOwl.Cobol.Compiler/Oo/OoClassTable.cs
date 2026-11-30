@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -23,17 +24,17 @@ using WiseOwl.Cobol.Runtime;
 /// </summary>
 public sealed class OoClassTable
 {
-    private OoClassTable() => Names = new SymbolTable.ClassNames(this);
+    private OoClassTable() => Names = new ObjectClassNames(this);
 
-    /// <summary>The compilation group's symbol-table entries (<see cref="SymbolTable.EntryStore"/>; docs/rearchitecture/DESIGN-listing.md
+    /// <summary>The compilation group's symbol-table entries (<see cref="EntryStore"/>; docs/rearchitecture/DESIGN-listing.md
     /// section 6.7.1, "Step 6b, the entry ids"): every element's table and the group tier enter the names they declare here, so an
     /// entry id is unique in the group. This table is the one object every binder of the group reaches (<c>DataBinder.OoClasses</c>).</summary>
-    internal SymbolTable.EntryStore Entries { get; } = new();
+    internal EntryStore Entries { get; } = new();
 
     /// <summary>The group's object-class-names and interface-names: the symbol table's compilation-group tier
-    /// (<see cref="SymbolTable.ClassNames"/>; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the OO names"), where
+    /// (<see cref="ObjectClassNames"/>; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the OO names"), where
     /// every class and interface this table builds is declared and every written or carried name of one resolves.</summary>
-    internal SymbolTable.ClassNames Names { get; }
+    internal ObjectClassNames Names { get; }
 
     /// <summary>All classes in source order (the emitter's deterministic emission order).</summary>
     public IReadOnlyList<OoClassSymbol> Classes => _classes;
@@ -41,7 +42,7 @@ public sealed class OoClassTable
 
     /// <summary>All interfaces in source order (§2023:11.6 — emitted as C# interfaces BEFORE the classes, purely
     /// for readability; Roslyn needs no ordering). Interfaces and classes share ONE name namespace
-    /// (<see cref="SymbolTable.ClassNames"/> is asked for both at Build — a collision is COBOL0820, §2023:8.3.2.2).</summary>
+    /// (<see cref="ObjectClassNames"/> is asked for both at Build — a collision is COBOL0820, §2023:8.3.2.2).</summary>
     public IReadOnlyList<OoInterfaceSymbol> Interfaces => _interfaces;
     private readonly List<OoInterfaceSymbol> _interfaces = [];
 
@@ -76,20 +77,20 @@ public sealed class OoClassTable
 
     /// <summary>The classes this compilation IMPORTED from the external repository (DESIGN-external-repository §10.1), in
     /// the order they were first asked for. They are in no other list: nothing emits one, binds its data or walks its
-    /// source, and a lookup reaches one by identity (<see cref="SymbolTable.ClassNames.ImportClass"/>) or by its table key
+    /// source, and a lookup reaches one by identity (<see cref="ObjectClassNames.ImportClass"/>) or by its table key
     /// (<see cref="ImportedKey"/>).</summary>
     public IReadOnlyList<OoClassSymbol> ImportedClasses => _importedList;
     private readonly List<OoClassSymbol> _importedList = [];
 
     /// <summary>The interfaces this compilation IMPORTED from the external repository (the twin of <see cref="ImportedClasses"/>),
-    /// in the order they were first asked for: in no emission list, reached by identity (<see cref="SymbolTable.ClassNames.ImportInterface"/>)
+    /// in the order they were first asked for: in no emission list, reached by identity (<see cref="ObjectClassNames.ImportInterface"/>)
     /// or by their table key (<see cref="ImportedInterfaceKey"/>).</summary>
     public IReadOnlyList<OoInterfaceSymbol> ImportedInterfaces => _importedInterfaceList;
     private readonly List<OoInterfaceSymbol> _importedInterfaceList = [];
     private IOoImporter? _importer;
 
     /// <summary>The external repository's importer (null: the compilation names none), which the name tier asks
-    /// (<see cref="SymbolTable.ClassNames.ImportClass"/>).</summary>
+    /// (<see cref="ObjectClassNames.ImportClass"/>).</summary>
     internal IOoImporter? Importer => _importer;
 
     /// <summary>Append a class the name tier imported to <see cref="ImportedClasses"/>.</summary>
@@ -166,7 +167,7 @@ public sealed class OoClassTable
                     found = true;
                 else if (other.interfaceName() is { } inm && other.INTERFACE() is not null && scope.InterfaceTarget(inm.GetText(), out var ifcExt)
                     && (ifcExt is null ? Names.GroupInterfaceNamed(inm) ?? Names.FindInterfaceByExternalizedName(inm.GetText()) : Names.FindInterfaceByExternalizedName(ifcExt)) is { } ifc
-                    && SymbolTable.ClassNames.AccessorAmong(Names.AllPrototypes(ifc), identity) != '\0')
+                    && ObjectClassNames.AccessorAmong(Names.AllPrototypes(ifc), identity) != '\0')
                     found = true;
             }
             if (!found) report(entry, word, externalized);
@@ -176,9 +177,9 @@ public sealed class OoClassTable
     private bool ClassHasProperty(OoClassSymbol cls, string property)
     {
         foreach (var c in ClassLineage(cls))
-            if (SymbolTable.ClassNames.AccessorAmong(c.Methods.Concat(c.FactoryMethods), property) != '\0') return true;
+            if (ObjectClassNames.AccessorAmong(c.Methods.Concat(c.FactoryMethods), property) != '\0') return true;
         return ImplementsClosure(cls, factory: false).Concat(ImplementsClosure(cls, factory: true))
-            .Any(i => SymbolTable.ClassNames.AccessorAmong(Names.AllPrototypes(i), property) != '\0');
+            .Any(i => ObjectClassNames.AccessorAmong(Names.AllPrototypes(i), property) != '\0');
     }
 
     /// <summary>ISO §2023:12.3.8.3 SR9 for one interface-specifier without EXPANDS (the twin of
@@ -204,36 +205,36 @@ public sealed class OoClassTable
     /// <summary>True when <paramref name="name"/> names a PARAMETERIZED class or interface definition of the group
     /// (kb/Work PB759). Such a definition is a skeleton (§2023:9.3.12 / §2023:9.3.13) and is deliberately NOT in this table
     /// — <see cref="OoExpansion"/> puts its EXPANSIONS here instead — so a lookup of its name misses; this is what
-    /// lets <see cref="SymbolTable.ClassNames.Resolve"/> say WHY (ISO §2023:12.3.8.4 GR1: "If object-class-name-1 is a class
+    /// lets <see cref="OoNameResolution.Resolve"/> say WHY (ISO §2023:12.3.8.4 GR1: "If object-class-name-1 is a class
     /// described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY
     /// paragraph").</summary>
     public bool IsParameterized(string name) => _expansionNames.IsParameterized(name);
-    private SymbolTable.ExpansionNames _expansionNames = SymbolTable.ExpansionNames.None;
+    private ExpansionNames _expansionNames = ExpansionNames.None;
     private int _dialectLevel;   // the edition's year: the spelling the repository AS literals are read in (kb/Work PB2840)
 
     /// <summary>The §2023:8.4.6.4 name scope visible at <paramref name="site"/> — memoized per SOURCE ELEMENT so the
     /// ancestor walk runs once per program / class / interface / method definition rather than once per
     /// reference. ⛔ This table is the GROUP's set and is deliberately NOT the answer to "may this source
-    /// element reference that name": go through <see cref="SymbolTable.ClassNames.Resolve"/>, which composes the two.</summary>
-    internal SymbolTable.RepositoryScope RepositoryScopeFor(Antlr4.Runtime.RuleContext? site)
+    /// element reference that name": go through <see cref="OoNameResolution.Resolve"/>, which composes the two.</summary>
+    internal RepositoryScope RepositoryScopeFor(Antlr4.Runtime.RuleContext? site)
     {
         var key = SourceElementOf(site);
-        if (key is null) return SymbolTable.RepositoryScope.Empty;
+        if (key is null) return RepositoryScope.Empty;
         // Built from the SOURCE ELEMENT, not from `site`: the two walks are identical (nothing between a
         // reference and its source element carries a REPOSITORY paragraph or names a class), and starting at
         // the memo key makes that identity a property of the code rather than an argument about it.
         if (!_scopes.TryGetValue(key, out var scope))
-            _scopes[key] = scope = SymbolTable.RepositoryScope.Build(key, _variables, _dialectLevel);
+            _scopes[key] = scope = RepositoryScope.Build(key, _variables, _dialectLevel);
         return scope;
     }
 
     /// <summary>The compilation group's &gt;&gt;DEFINE timeline — what a FROM constant-name written as an AS phrase's
-    /// operand stands for before any DATA DIVISION binds (<c>SymbolTable.IdentifyConstantBeforeBind</c>; kb/Work PB2588).</summary>
+    /// operand stands for before any DATA DIVISION binds (<c>PreBindConstants.Identify</c>; kb/Work PB2588).</summary>
     private DirectiveTimeline<CompilationVariableEvent> _variables = null!;
 
     // Keyed by parse-tree node IDENTITY: a ParserRuleContext does not override Equals, so the default
     // comparer already IS reference equality.
-    private readonly Dictionary<Antlr4.Runtime.RuleContext, SymbolTable.RepositoryScope> _scopes = [];
+    private readonly Dictionary<Antlr4.Runtime.RuleContext, RepositoryScope> _scopes = [];
 
     /// <summary>The compilation's diagnostics, for the one rule this table reports at a reference
     /// (<see cref="RecordReferenceUse"/>). Null only for a table no <see cref="Build"/> made.</summary>
@@ -249,7 +250,7 @@ public sealed class OoClassTable
     /// class's REPOSITORY, its USING clause), a contained program's, a factory definition's or an instance definition's
     /// by a CONTAINING element's REPOSITORY (§2023:12.3.4 GR1), none of which is the referring element (§2023:10.5: "A source element is a source unit
     /// excluding any contained source units"). So the referring element's census (<see cref="CensusOf"/>) learns each one
-    /// here, from the one funnel every such reference resolves through (<see cref="SymbolTable.ClassNames.Lookup"/>),
+    /// here, from the one funnel every such reference resolves through (<see cref="ObjectClassNames.Lookup"/>),
     /// whatever kind of element refers. A word the element declares itself as the same type is recorded twice, which
     /// is no conflict. A METHOD-ID spelled like its CLASS-ID, or a contained program's paragraph spelled like a class
     /// its container's REPOSITORY declares, is therefore legal until the element references that class-name, and then
@@ -263,7 +264,7 @@ public sealed class OoClassTable
         if (_edition is null || CensusOf(site) is not { } elementWords) return false;
         if (elementWords.Record(name, kind, _edition.Edition) is not { } first) return true;
         using (_edition.At(site as Antlr4.Runtime.ParserRuleContext))
-            _edition.Error(DiagnosticCatalog.UserWordTypeConflict, SymbolTable.UserWordCensus.ConflictMessage(name, first, kind, _edition.Edition));
+            _edition.Error(DiagnosticCatalog.UserWordTypeConflict, UserWordCensus.ConflictMessage(name, first, kind, _edition.Edition));
         return true;
     }
 
@@ -277,13 +278,13 @@ public sealed class OoClassTable
     /// environment division and CLASS-ID declare their words in the class's census alone, and the factory and
     /// instance binders inherit those names, never re-declare them (<c>OoDriver.BindClassData</c>; kb/Work PB3154).
     /// Null for a site in no source element, or in a method that has no symbol (one refused as a duplicate).</summary>
-    internal SymbolTable.UserWordCensus? CensusOf(Antlr4.Runtime.RuleContext? site)
+    internal UserWordCensus? CensusOf(Antlr4.Runtime.RuleContext? site)
     {
         var element = SourceElementOf(site);
         if (element is null) return null;
         if (element is Core.MethodDefinitionContext) return MethodAt(site) is { } method ? CensusOf(method) : null;
         if (!_elementWords.TryGetValue(element, out var words))
-            _elementWords[element] = words = new SymbolTable.UserWordCensus();
+            _elementWords[element] = words = new UserWordCensus();
         return words;
     }
 
@@ -292,17 +293,17 @@ public sealed class OoClassTable
     /// whole compilation: the binder declaring the method's words (<c>OoDataBinder.EnterMethodDeclarations</c>) and every
     /// reference made inside it (<see cref="CensusOf(Antlr4.Runtime.RuleContext)"/>) record into this object. Binder working
     /// state, so it is kept here and not on the method's model scope (kb/Work PB2402).</summary>
-    internal SymbolTable.UserWordCensus CensusOf(OoMethodSymbol method)
+    internal UserWordCensus CensusOf(OoMethodSymbol method)
     {
-        if (!_methodWords.TryGetValue(method, out var words)) _methodWords[method] = words = new SymbolTable.UserWordCensus();
+        if (!_methodWords.TryGetValue(method, out var words)) _methodWords[method] = words = new UserWordCensus();
         return words;
     }
 
     // Keyed by parse-tree node IDENTITY, like _scopes.
-    private readonly Dictionary<Antlr4.Runtime.RuleContext, SymbolTable.UserWordCensus> _elementWords = [];
+    private readonly Dictionary<Antlr4.Runtime.RuleContext, UserWordCensus> _elementWords = [];
 
     // Keyed by symbol IDENTITY (a method symbol is a record), like every other per-method map of the bind.
-    private readonly Dictionary<OoMethodSymbol, SymbolTable.UserWordCensus> _methodWords = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<OoMethodSymbol, UserWordCensus> _methodWords = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The method definition <paramref name="site"/> lies in, when its innermost source element is one: a
     /// class's instance or factory method, or an interface's method prototype, of this table's definitions or of a
@@ -515,7 +516,7 @@ public sealed class OoClassTable
             using var _ = edition.At(phrase);
             // No DATA DIVISION is bound yet, so a constant-name operand (§2023:13.10.3 SR2) is read off the parse tree
             // (kb/Work PB2588): a METHOD-ID's from its own and its object's or factory's entries (§2023:11.7.4 GR5).
-            return ExternalizedName.Screen(phrase, k => SymbolTable.IdentifyConstantBeforeBind(k, variables), edition,
+            return ExternalizedName.Screen(phrase, k => PreBindConstants.Identify(k, variables), edition,
                        DiagnosticCatalog.ExternalizedNameLiteral,
                        $"{kind} '{declared}' AS {ExternalizedName.Written(phrase)}", "literal-1", rule,
                        LiteralEnvironment.Unscoped, rejectZeroLength)
@@ -547,7 +548,7 @@ public sealed class OoClassTable
         // The PARAMETERIZED interface definitions (kb/Work PB2051): out of the table and every lookup, but interface
         // definitions all the same — their INTERFACE-ID and prototype rules are asked here, their formals bound later.
         // A definition some expansion re-binds is asked through that expansion only (one fact, one diagnostic:
-        // SymbolTable.ExpansionNames.IsExpanded).
+        // ExpansionNames.IsExpanded).
         foreach (var ictx in parameterizedInterfaces ?? [])
         {
             if (expansionNames.IsExpanded(ictx.interfaceName(0).GetText())) continue;
@@ -634,7 +635,7 @@ public sealed class OoClassTable
             // INTERFACE R6Y AS "E") are two interface-names, which no sentence of the standard forbids, so both are
             // legal and name ONE base (docs/CONFORMANCE.md D-INH1; kb/Work PB1502, following the PB946 determination).
             var inherits = sources.Of(isym).interfaceName().Skip(1).Take(sources.Of(isym).interfaceName().Length - 2).ToList();
-            var repeated = SymbolTable.ClassNames.RepeatsAnEarlierWord(inherits);
+            var repeated = ObjectClassNames.RepeatsAnEarlierWord(inherits);
             for (int k = 0; k < inherits.Count; k++)
             {
                 var inhCtx = inherits[k];
@@ -651,7 +652,7 @@ public sealed class OoClassTable
                 }
                 // §2023:11.6.3 SR2: "Interface-name-2 shall be the name of an interface specified in the REPOSITORY
                 // paragraph of this source element" — the class-INHERITS rule's twin, same funnel (PB365).
-                if (table.Names.Resolve(edition, sources.Of(isym), inhCtx, OoNameWant.Interface,
+                if (OoNameResolution.Resolve(table.Names, edition, sources.Of(isym), inhCtx, OoNameWant.Interface,
                         $"interface '{isym.Name}': INHERITS FROM", DiagnosticCatalog.InterfaceNameNotInScope.Code,
                         "ISO §2023:11.6.3 SR2").Interface is { } b
                     && !isym.Inherits.Contains(b))
@@ -842,7 +843,7 @@ public sealed class OoClassTable
             // §2023:11.3.3 SR2: "Object-class-name-2 shall be the name of a class specified in the REPOSITORY
             // paragraph of this source element" — an INSTANCE of §2023:8.4.6.4, so it resolves through the ONE
             // funnel and NOT through this table's group-wide Find (kb/Work PB365).
-            if (table.Names.Resolve(edition, sources.Of(sym), sources.Of(sym).classIdParagraph().className(1), OoNameWant.Class,
+            if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), sources.Of(sym).classIdParagraph().className(1), OoNameWant.Class,
                     $"class '{sym.Name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
                     "ISO §2023:11.3.3 SR2").Class
                 is { } baseSym)
@@ -897,7 +898,7 @@ public sealed class OoClassTable
             var id = skeleton.classIdParagraph();
             string name = id.className(0).GetText();
             // The definition binds as itself (PB2051) only when nothing expands it; an expanded one is asked through
-            // its expansions, which re-bind every line of it (one fact, one diagnostic: SymbolTable.ExpansionNames.IsExpanded).
+            // its expansions, which re-bind every line of it (one fact, one diagnostic: ExpansionNames.IsExpanded).
             OoClassSymbol? sym = null;
             if (!expansionNames.IsExpanded(name))
                 using (edition.At(id.className(0)))
@@ -911,7 +912,7 @@ public sealed class OoClassTable
             if (id.className().Length < 2) continue;
             var baseCtx = id.className(1);
             string baseName = baseCtx.GetText();
-            if (SymbolTable.ClassNames.NamesOneOf(baseCtx, id.ooParameterName()))
+            if (ObjectClassNames.NamesOneOf(baseCtx, id.ooParameterName()))
             {
                 // The base is a formal: the method search SUPER starts (§2023:8.4.3.8.4 GR3) and SELF continues through is
                 // the actual's, known only in an expansion (kb/Work PB2937).
@@ -919,14 +920,14 @@ public sealed class OoClassTable
                 continue;
             }
             using var atBase = edition.At(baseCtx);
-            if (SymbolTable.ClassNames.NamesOneOf(baseCtx, [id.className(0)]))
+            if (ObjectClassNames.NamesOneOf(baseCtx, [id.className(0)]))
             {
                 edition.Error(DiagnosticCatalog.InheritsClauseRule,
                     $"parameterized class '{name}': INHERITS FROM '{baseName}' names the class itself; object-class-name-2 "
                     + "shall not be the name of the class declared by this class definition (ISO §2023:11.3.3 SR3)");
                 continue;
             }
-            var resolvedBase = table.Names.Resolve(edition, skeleton, baseCtx, OoNameWant.Class,
+            var resolvedBase = OoNameResolution.Resolve(table.Names, edition, skeleton, baseCtx, OoNameWant.Class,
                 $"parameterized class '{name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
                 "ISO §2023:11.3.3 SR2").Class;
             // A written class is the skeleton's superclass exactly as it is an ordinary class's (§2023:9.3.9): the search
@@ -966,7 +967,7 @@ public sealed class OoClassTable
                     // The site is the CLASS definition (§2023:11.8.3 SR1 says "of the containing class
                     // definition"), which is also where the OBJECT/FACTORY paragraph's own scope comes from:
                     // §2023:12.3.3 SR3 forbids a REPOSITORY inside either paragraph.
-                    if (table.Names.Resolve(edition, sources.Of(sym), iref,
+                    if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), iref,
                             OoNameWant.Interface, $"class '{sym.Name}' ({where}): IMPLEMENTS",
                             DiagnosticCatalog.InterfaceNameNotInScope.Code, citation).Interface is { } isym)
                     {
@@ -993,7 +994,7 @@ public sealed class OoClassTable
     private static void ScreenInheritsNames(Core.ClassIdParagraphContext id, string name, EditionContext edition)
     {
         var inherits = id.className().Skip(1).ToList();
-        var repeated = SymbolTable.ClassNames.RepeatsAnEarlierWord(inherits);
+        var repeated = ObjectClassNames.RepeatsAnEarlierWord(inherits);
         var distinct = new List<string>();
         for (int k = 0; k < inherits.Count; k++)
         {

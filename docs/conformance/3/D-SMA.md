@@ -32,8 +32,13 @@
   each verb rule says the statement terminates (MERGE GR6/GR7/GR12, SORT GR12 b)) or its results are undefined (SORT
   GR9, GR10, GR13). The applicable declarative runs, the statement is terminated, and the run unit continues — the
   reading the implicit-transfer determination above applies to I-O statuses. A terminated statement performs none of
-  its remaining implicit functions (that determination's (d)), so the USING file of a MERGE terminated by -SEQUENCE is
-  still open afterwards (the program's own CLOSE succeeds, golden leg G). The implicit USING release's size test (GR12
+  its remaining implicit functions (that determination's (d)), with one rule that names its own closing: §2023:14.9.24.4 GR6 sets
+  EC-SORT-MERGE-SEQUENCE to exist and says "all files associated with the MERGE statement are closed". With an OUTPUT
+  PROCEDURE the USING files' as-if CLOSE is GR7c's, after the procedure, so the emitted MERGE closes each USING file still open
+  when the -SEQUENCE raise unwinds (no USE procedure for that CLOSE, the I-O status stored, kb/Work PB5763): the program's own
+  CLOSE of a USING file afterwards is a CLOSE of a file not open, status '42' (golden `2002/pb1036_sort_merge_statement_ec` leg G;
+  `g2mrgs6-merge-sequence-closes` at 2002 and its 2023 twin, both legs). Any other termination leaves the USING file as the
+  paragraph above says. The implicit USING release's size test (GR12
   b)) cannot fire from source: §2023:14.9.40.3 SR5 refuses, at compile time, a USING file that describes a record larger
   than the sort file's (kb/Work PB995), so that test is pinned at the unit level
   (`SortMergeStatementEcTests.ImplicitRelease_TestsTheReadSize`). The same names raised by a RELEASE or RETURN statement keep the general fatal

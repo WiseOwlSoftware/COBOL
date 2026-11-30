@@ -6,39 +6,46 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>What the five rules of <see cref="NameTableOwnership"/> read from a compilation: which namespaces hold the
-/// binder's symbol types, and the full names of the one store (<c>SymbolTable</c>), its name key (<c>CobolName</c>), the
-/// declaration answer (<c>DeclarationFact</c>), the name-equality helper (<c>CobolNames</c>) and the binder types that carry
-/// no symbol (<see cref="Opaque"/>: an entry's opaque number, a clause operand's written words, a data description entry's place in
-/// the source). The product's shape is
-/// <see cref="Product"/>; the planted self-test names its own.</summary>
+/// binder's symbol types, the one store's NAMESPACE (<see cref="Store"/>: every type of it is inside the store,
+/// DESIGN-architecture-review section 8.3 (10), kb/Work PB6476), and the full names of the element's table
+/// (<c>SymbolTable</c>, beside the top-level <c>Declarations</c> rule (4) reads), its name key (<c>CobolName</c>), the declaration answer
+/// (<c>DeclarationFact</c>), the name-equality helper (<c>CobolNames</c>) and the binder types that carry no symbol
+/// (<see cref="Opaque"/>: an entry's opaque number, a clause operand's written words, a data description entry's place in the
+/// source). Every name must resolve in the compilation the rules read (<see cref="NameTableOwnership.UnresolvedNames"/>): a
+/// name that no longer resolves would silently drop its check. The product's shape is <see cref="Product"/>; the planted
+/// self-test names its own.</summary>
 internal sealed record NameTableShape(
     IReadOnlyList<string> BinderNamespaces,
+    string Store,
     string SymbolTable,
     string CobolName,
     string DeclarationFact,
     string CobolNames,
     IReadOnlyList<string> Opaque)
 {
-    /// <summary>The types only <c>SymbolTable</c> makes: the name key and the answer of each recording point (an element's
-    /// <c>Identify</c> and the compilation group tier's <c>ClassNames.Lookup</c>), so a symbol reached from a written name has
+    /// <summary>The types only the store makes: the name key and the answer of each recording point (an element's
+    /// <c>Identify</c> and the compilation group tier's <c>ObjectClassNames.Lookup</c>), so a symbol reached from a written name has
     /// come through one of them.</summary>
     public IReadOnlyList<string> MadeOnlyByTable { get; init; } = [CobolName];
 
     public static NameTableShape Product { get; } = new(
         ["WiseOwl.Cobol.Compiler.Binding", "WiseOwl.Cobol.Compiler.Oo"],
-        "WiseOwl.Cobol.Compiler.Binding.SymbolTable",
-        "WiseOwl.Cobol.Compiler.Binding.CobolName",
-        "WiseOwl.Cobol.Compiler.Binding.DeclarationFact",
+        "WiseOwl.Cobol.Compiler.Binding.NameTables",
+        "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
+        "WiseOwl.Cobol.Compiler.Binding.NameTables.CobolName",
+        "WiseOwl.Cobol.Compiler.Binding.NameTables.DeclarationFact",
         "WiseOwl.Cobol.Runtime.CobolNames",
-        ["WiseOwl.Cobol.Compiler.Binding.SymbolId", "WiseOwl.Cobol.Compiler.Binding.Model.WrittenDataName", "WiseOwl.Cobol.Compiler.Binding.DataEntryPlace"])
+        ["WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolId", "WiseOwl.Cobol.Compiler.Binding.Model.WrittenDataName", "WiseOwl.Cobol.Compiler.Binding.NameTables.DataEntryPlace"])
     {
-        MadeOnlyByTable = ["WiseOwl.Cobol.Compiler.Binding.CobolName", "WiseOwl.Cobol.Compiler.Binding.IdentifiedName", "WiseOwl.Cobol.Compiler.Oo.OoNameResult"],
+        MadeOnlyByTable = ["WiseOwl.Cobol.Compiler.Binding.NameTables.CobolName", "WiseOwl.Cobol.Compiler.Binding.NameTables.IdentifiedName`1",
+            "WiseOwl.Cobol.Compiler.Binding.NameTables.ProcedureIdentification", "WiseOwl.Cobol.Compiler.Oo.OoNameResult"],
     };
 }
 
@@ -56,24 +63,30 @@ internal sealed record NameFinding(int Rule, string Key, string Where, string Wh
 /// lookup or a comparison: each rule is a property of a type or a call that the semantic model sees, so a new table, a new
 /// lookup or a new name comparison anywhere is caught by what it IS.
 /// <list type="number">
-/// <item>No field or property outside <c>SymbolTable</c> is a dictionary or lookup keyed by <c>CobolName</c> or
+/// <item>No field or property outside the store's namespace is a dictionary or lookup keyed by <c>CobolName</c> or
 /// <c>string</c> whose value holds a binder type (or an open type parameter).</item>
-/// <item>No non-private member takes a <c>CobolName</c> and returns, or gives through an <c>out</c> parameter, a binder
-/// type.</item>
+/// <item>No code outside the store's namespace uses a member that takes a <c>CobolName</c> and returns, or gives through an
+/// <c>out</c> parameter, a binder type (an invocation, an indexer access or a method-group conversion, wherever the member is
+/// declared), and no such member that is not private is declared outside it: the store's recording points are the only door
+/// from a written name to its symbol, whatever accessibility C# lets a table's lookup have (DESIGN-architecture-review section
+/// 8.3 (10), "the lookup half becomes a CALL-SITE rule"). Inside the namespace such a member is admitted. And the key half: no
+/// <c>CobolName</c> is made outside it (<see cref="CobolNameCreations"/>) and no member that takes a <c>string</c> and gives a
+/// <c>CobolName</c> (<c>NameKeys.Key</c>) is used there.</item>
 /// <item>No non-private member takes a <c>string</c> and returns a binder type, unless the committed classification names
 /// it with the reason its string is no COBOL name.</item>
-/// <item>Every non-private member of <c>SymbolTable.Declarations</c> answers a <c>DeclarationFact</c>, a <c>bool</c> or a
+/// <item>Every non-private member of <c>Declarations</c> answers a <c>DeclarationFact</c>, a <c>bool</c> or a
 /// collection of <c>DeclarationFact</c>, and has no <c>out</c> parameter of another type.</item>
 /// <item>No <c>CobolNames.Same</c> call, no <c>CobolNames.Comparer</c> use and no <c>==</c>, <c>!=</c> or
 /// <c>string.Equals</c> of a binder symbol's name property (or a <c>CobolNames.Fold</c> / <c>UpperFold</c> result)
-/// outside <c>SymbolTable</c>, and no call there of one of the table's static <c>bool</c> equalities over a <c>string</c> that makes
+/// outside the store's namespace, and no call there of one of the store's static <c>bool</c> equalities over a <c>string</c> that makes
 /// the comparison the caller's (<see cref="TableCallKind"/>), unless the committed classification names the site with a
 /// non-resolution class.</item>
 /// </list>
-/// "Inside <c>SymbolTable</c>" is a member of <c>SymbolTable</c> or of a type nested in it. Rules (2) and (3) ask about
-/// every member whose EFFECTIVE accessibility is not private, the table's own included: its one lookup is
-/// <c>Identify</c>, which takes the parser's context, so a second public lookup on the table is as red as one outside it.
-/// A <c>CobolName</c> is made only inside <c>SymbolTable</c> (rule (2)'s companion, <see cref="CobolNameCreations"/>).
+/// "Inside the store" is a symbol of a type declared in the store's namespace (<see cref="NameTableShape.Store"/>,
+/// <c>WiseOwl.Cobol.Compiler.Binding.NameTables</c>), nested types included: C# has no namespace-private access, so the rules
+/// enforce it by symbol (kb/Work PB6476 decision 3). Rule (3) asks about every member whose EFFECTIVE accessibility is not
+/// private, the store's own included: its one lookup is <c>Identify</c>, which takes the parser's context, so a second lookup
+/// by string on the table is as red as one outside it.
 /// </summary>
 internal static class NameTableOwnership
 {
@@ -151,7 +164,7 @@ internal static class NameTableOwnership
     public static IReadOnlyList<NameFinding> Findings(Compilation compilation, NameTableShape shape)
     {
         var context = new Context(compilation, shape);
-        return [.. Tables(context), .. Lookups(context), .. CobolNameCreations(context), .. Declarations(context), .. Comparisons(context)];
+        return [.. Tables(context), .. Lookups(context), .. LookupCalls(context), .. CobolNameCreations(context), .. Declarations(context), .. Comparisons(context)];
     }
 
     private sealed class Context(Compilation compilation, NameTableShape shape)
@@ -162,6 +175,7 @@ internal static class NameTableOwnership
         public INamedTypeSymbol? CobolName { get; } = compilation.GetTypeByMetadataName(shape.CobolName);
         public INamedTypeSymbol? DeclarationFact { get; } = compilation.GetTypeByMetadataName(shape.DeclarationFact);
         public INamedTypeSymbol? CobolNames { get; } = compilation.GetTypeByMetadataName(shape.CobolNames);
+        public INamespaceSymbol? Store { get; } = NamespaceNamed(compilation, shape.Store);
 
         public IEnumerable<INamedTypeSymbol> SourceTypes()
         {
@@ -212,17 +226,69 @@ internal static class NameTableOwnership
         public bool IsNameKey(ITypeSymbol type) =>
             type.SpecialType == SpecialType.System_String || SymbolEqualityComparer.Default.Equals(type, CobolName);
 
-        public bool InsideSymbolTable(ISymbol? symbol)
+        /// <summary>The symbol is, or is a member of, a type declared in the store's namespace (exactly that namespace: a
+        /// namespace nested in it is another folder, DESIGN-architecture-review section 8.2 rule 1).</summary>
+        public bool InsideStore(ISymbol? symbol) =>
+            Store is not null && symbol is not null and not INamespaceSymbol
+            && SymbolEqualityComparer.Default.Equals(symbol.ContainingNamespace, Store);
+
+        /// <summary>The member takes a <c>CobolName</c> (not as an <c>out</c>) and returns, or gives through an <c>out</c>
+        /// parameter, a binder type: a lookup by name.</summary>
+        public bool IsNameLookup(ISymbol member)
         {
-            if (SymbolTable is null)
-                return false;
-            for (INamedTypeSymbol? t = symbol as INamedTypeSymbol ?? symbol?.ContainingType; t is not null; t = t.ContainingType)
-            {
-                if (SymbolEqualityComparer.Default.Equals(t.OriginalDefinition, SymbolTable))
-                    return true;
-            }
-            return false;
+            (IReadOnlyList<IParameterSymbol> parameters, ITypeSymbol? returns) = Signature(member);
+            return parameters.Any(p => p.RefKind != RefKind.Out && SymbolEqualityComparer.Default.Equals(p.Type, CobolName))
+                && GivesSymbol(parameters, returns);
         }
+
+        /// <summary>The member takes a <c>string</c> (not as an <c>out</c>) and returns a <c>CobolName</c> (or a nullable one):
+        /// a maker of a name key from text, which only the store calls (rule (2)'s key half; <c>NameKeys.Key</c> is the one
+        /// such member).</summary>
+        public bool IsKeyMaker(ISymbol member)
+        {
+            (IReadOnlyList<IParameterSymbol> parameters, ITypeSymbol? returns) = Signature(member);
+            ITypeSymbol? key = returns is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
+                ? nullable.TypeArguments[0] : returns;
+            return CobolName is not null && SymbolEqualityComparer.Default.Equals(key, CobolName)
+                && parameters.Any(p => p.RefKind != RefKind.Out && p.Type.SpecialType == SpecialType.System_String);
+        }
+
+        /// <summary>The answer, or an <c>out</c> parameter, holds a binder type.</summary>
+        public bool GivesSymbol(IReadOnlyList<IParameterSymbol> parameters, ITypeSymbol? returns) =>
+            (returns is not null && HoldsBinderType(returns)) || parameters.Any(p => p.RefKind == RefKind.Out && HoldsBinderType(p.Type));
+    }
+
+    /// <summary>The parameters and the answer of a method, operator, conversion or indexer (an extension method's as
+    /// declared, its receiver included); none for any other member.</summary>
+    private static (IReadOnlyList<IParameterSymbol> Parameters, ITypeSymbol? Returns) Signature(ISymbol member) => member switch
+    {
+        IMethodSymbol m when (m.ReducedFrom ?? m) is { MethodKind: MethodKind.Ordinary or MethodKind.UserDefinedOperator or MethodKind.Conversion } d
+            => (d.Parameters, d.ReturnsVoid ? null : d.ReturnType),
+        IPropertySymbol { IsIndexer: true } p => (p.Parameters, p.Type),
+        _ => ([], null),
+    };
+
+    /// <summary>The namespace of the compilation named <paramref name="name"/> (dotted, from the global namespace), or null.</summary>
+    private static INamespaceSymbol? NamespaceNamed(Compilation compilation, string name)
+    {
+        INamespaceSymbol? ns = compilation.GlobalNamespace;
+        foreach (string segment in name.Split('.'))
+            ns = ns?.GetNamespaceMembers().FirstOrDefault(n => n.Name == segment);
+        return ns;
+    }
+
+    /// <summary>Every name of <paramref name="shape"/> that does not resolve in <paramref name="compilation"/>: the binder
+    /// namespaces, the store's namespace, and each type name (the table, the name key, the declaration answer, the equality
+    /// helper, each <see cref="NameTableShape.Opaque"/> and each <see cref="NameTableShape.MadeOnlyByTable"/> name). A rule that
+    /// resolves a name drops it when it is missing (<see cref="CobolNameCreations"/> reads <c>MadeOnlyByTable</c> so), so a
+    /// moved type would lose its check with nothing red; the drift test asserts this is empty (DESIGN-architecture-review
+    /// section 8.3 (10) step 1, review finding 6 of kb/Work PB6476).</summary>
+    public static IReadOnlyList<string> UnresolvedNames(Compilation compilation, NameTableShape shape)
+    {
+        string[] namespaces = [.. shape.BinderNamespaces, shape.Store];
+        string[] types = [shape.SymbolTable, shape.CobolName, shape.DeclarationFact, shape.CobolNames, .. shape.Opaque, .. shape.MadeOnlyByTable];
+        return [.. namespaces.Where(n => NamespaceNamed(compilation, n) is null).Select(n => $"namespace {n}"),
+            .. types.Where(t => compilation.GetTypeByMetadataName(t) is null).Select(t => $"type {t}")];
     }
 
     private static string NamespaceOf(INamedTypeSymbol type) => type.ContainingNamespace?.ToDisplayString() ?? "";
@@ -249,13 +315,13 @@ internal static class NameTableOwnership
         return false;
     }
 
-    // ---- rule (1): no name table outside SymbolTable ------------------------------------------------------------------
+    // ---- rule (1): no name table outside the store --------------------------------------------------------------------
 
     private static IEnumerable<NameFinding> Tables(Context c)
     {
         foreach (INamedTypeSymbol type in c.SourceTypes())
         {
-            if (c.InsideSymbolTable(type))
+            if (c.InsideStore(type))
                 continue;
             foreach (ISymbol member in type.GetMembers())
             {
@@ -270,7 +336,7 @@ internal static class NameTableOwnership
                 if (memberType is not null && NameTableValue(c, memberType) is { } value)
                 {
                     yield return new NameFinding(1, member.ToDisplayString(), Where(member),
-                        $"{member.ToDisplayString()} is a table keyed by a name whose value holds {value.ToDisplayString()}: it belongs in SymbolTable");
+                        $"{member.ToDisplayString()} is a table keyed by a name whose value holds {value.ToDisplayString()}: it belongs in the store's namespace ({c.Shape.Store})");
                 }
             }
         }
@@ -294,7 +360,7 @@ internal static class NameTableOwnership
         return null;
     }
 
-    // ---- rules (2) and (3): no lookup by name but Identify -----------------------------------------------------------
+    // ---- rules (2) and (3): no lookup by name but the store's -----------------------------------------------------
 
     private static IEnumerable<NameFinding> Lookups(Context c)
     {
@@ -304,24 +370,19 @@ internal static class NameTableOwnership
             {
                 if (member.IsImplicitlyDeclared || IsEffectivelyPrivate(member))
                     continue;
-                (IReadOnlyList<IParameterSymbol> parameters, ITypeSymbol? returns) = member switch
-                {
-                    IMethodSymbol m when m.MethodKind is MethodKind.Ordinary or MethodKind.UserDefinedOperator or MethodKind.Conversion
-                        => ((IReadOnlyList<IParameterSymbol>)m.Parameters, m.ReturnsVoid ? null : m.ReturnType),
-                    IPropertySymbol { IsIndexer: true } p => (p.Parameters, p.Type),
-                    _ => ([], null),
-                };
-                if (parameters.Count == 0)
-                    continue;
-                bool givesSymbol = (returns is not null && c.HoldsBinderType(returns))
-                    || parameters.Any(p => p.RefKind == RefKind.Out && c.HoldsBinderType(p.Type));
-                if (!givesSymbol)
+                (IReadOnlyList<IParameterSymbol> parameters, ITypeSymbol? returns) = Signature(member);
+                if (parameters.Count == 0 || !c.GivesSymbol(parameters, returns))
                     continue;
                 string key = member.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat);
-                if (parameters.Any(p => p.RefKind != RefKind.Out && SymbolEqualityComparer.Default.Equals(p.Type, c.CobolName)))
+                if (c.IsNameLookup(member))
                 {
-                    yield return new NameFinding(2, key, Where(member),
-                        $"{key} takes a CobolName and gives a binder symbol: a lookup by name, which only SymbolTable.Identify is");
+                    // A lookup by name is the store's: declared inside its namespace it is admitted, and the call-site half
+                    // (LookupCalls) keeps every use of it inside too.
+                    if (!c.InsideStore(member))
+                    {
+                        yield return new NameFinding(2, key, Where(member),
+                            $"{key} takes a CobolName and gives a binder symbol: a lookup by name, which only the store ({c.Shape.Store}) declares");
+                    }
                 }
                 else if (parameters.Any(p => p.RefKind != RefKind.Out && p.Type.SpecialType == SpecialType.System_String))
                 {
@@ -333,7 +394,52 @@ internal static class NameTableOwnership
         }
     }
 
-    /// <summary>A <c>CobolName</c> is made only by <c>SymbolTable</c> (section 6.7.1, "The name key is a type"), and so is each
+    /// <summary>Rule (2)'s call-site half: outside the store's namespace, every use of a lookup by name
+    /// (<see cref="Context.IsNameLookup"/>) as an invocation, an indexer access or a method-group conversion, wherever the
+    /// member is declared. Outside code can hold a <c>CobolName</c> (<c>NameKeys.WordOf</c> answers one), so a declaration
+    /// rule alone would let it call a table's <c>internal</c> lookup past the recording funnel, and the cross-reference listing
+    /// would lose that reference with nothing red (kb/Work PB6476 decision 3). And the key half's call arm: every use there of a
+    /// member that takes a <c>string</c> and gives a <c>CobolName</c> (<see cref="Context.IsKeyMaker"/>, KEY), so a name key is
+    /// made from text only inside the store (kb/Work PB6291; a construction of one is <see cref="CobolNameCreations"/>'s).</summary>
+    private static IEnumerable<NameFinding> LookupCalls(Context c)
+    {
+        if (c.CobolName is null)
+            yield break;
+        foreach (SyntaxTree tree in c.Compilation.SyntaxTrees)
+        {
+            SemanticModel model = c.Compilation.GetSemanticModel(tree);
+            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (SyntaxNode node in tree.GetRoot().DescendantNodes())
+            {
+                // A method's use is its simple name (invoked or converted to a delegate), keyed by the member access that
+                // holds it; an indexer's is the element access.
+                SyntaxNode? use = node switch
+                {
+                    SimpleNameSyntax name when name.Parent is MemberAccessExpressionSyntax access && access.Name == name => access,
+                    SimpleNameSyntax => node,
+                    ElementAccessExpressionSyntax or ElementBindingExpressionSyntax => node,
+                    _ => null,
+                };
+                if (use is null || model.GetSymbolInfo(node).Symbol is not { } member || member is not (IMethodSymbol or IPropertySymbol))
+                    continue;
+                string? kind = c.IsNameLookup(member) ? "CALL" : c.IsKeyMaker(member) ? "KEY" : null;
+                if (kind is null)
+                    continue;
+                ISymbol? enclosing = Outermost(model.GetEnclosingSymbol(node.SpanStart));
+                if (c.InsideStore(enclosing))
+                    continue;
+                string owner = enclosing is null ? "" : $"{enclosing.ContainingType?.ToDisplayString() ?? ""}.{enclosing.Name}";
+                string baseKey = $"{kind} {tree.FilePath} {owner} {Normalize(use.ToString())}";
+                int ordinal = seen[baseKey] = seen.GetValueOrDefault(baseKey) + 1;
+                string key = ordinal == 1 ? baseKey : $"{baseKey} #{ordinal}";
+                yield return new NameFinding(2, key, Where(node.GetLocation()), kind == "CALL"
+                    ? $"a use of the lookup by name {member.ToDisplayString()} outside the store: a written name reaches its symbol only through a recording point"
+                    : $"a use of {member.ToDisplayString()}, which makes a name key from a string, outside the store: only the store keys text (NameKeys.Key)");
+            }
+        }
+    }
+
+    /// <summary>A <c>CobolName</c> is made only by the store (section 6.7.1, "The name key is a type"), and so is each
     /// lookup's answer (<c>IdentifiedName</c>, <c>OoNameResult</c>): an object creation, an implicit <c>new(...)</c>, a
     /// <c>with</c> expression (a copy with members replaced is a new answer, step 6b OO lane review lead R2-1) anywhere else is a
     /// key or an answer made without the table, and so is a <c>default</c> of the name key (a key with no word). A <c>default</c>
@@ -354,15 +460,27 @@ internal static class NameTableOwnership
             {
                 TypeInfo info = model.GetTypeInfo(node);
                 bool isDefault = node is DefaultExpressionSyntax || node.IsKind(SyntaxKind.DefaultLiteralExpression);
-                if ((info.ConvertedType ?? info.Type) is INamedTypeSymbol made && (!isDefault || SymbolEqualityComparer.Default.Equals(made, c.CobolName))
-                    && tableMade.FirstOrDefault(t => SymbolEqualityComparer.Default.Equals(made, t)) is { } kind
-                    && !c.InsideSymbolTable(model.GetEnclosingSymbol(node.SpanStart)) && !InsideType(model, node, kind))
+                if ((info.Type ?? info.ConvertedType) is INamedTypeSymbol made && (!isDefault || SymbolEqualityComparer.Default.Equals(made, c.CobolName))
+                    && tableMade.FirstOrDefault(t => IsOrDerives(made, t)) is { } kind
+                    && !c.InsideStore(model.GetEnclosingSymbol(node.SpanStart)) && !InsideType(model, node, kind))
                 {
                     yield return new NameFinding(2, Normalize(node.ToString()), Where(node.GetLocation()),
-                        $"a {kind.Name} is made outside SymbolTable: only the table makes a name key or a lookup's answer");
+                        $"a {kind.Name} is made outside the store: only the store makes a name key or a lookup's answer");
                 }
             }
         }
+    }
+
+    /// <summary><paramref name="made"/> is <paramref name="kind"/> (any construction of a generic answer, such as an
+    /// <c>IdentifiedName&lt;T&gt;</c>), or derives from it (a case of a closed answer, such as <c>ProcedureIdentification</c>'s).</summary>
+    private static bool IsOrDerives(INamedTypeSymbol made, INamedTypeSymbol kind)
+    {
+        for (INamedTypeSymbol? t = made; t is not null; t = t.BaseType)
+        {
+            if (SymbolEqualityComparer.Default.Equals(t.OriginalDefinition, kind))
+                return true;
+        }
+        return false;
     }
 
     private static bool InsideType(SemanticModel model, SyntaxNode node, INamedTypeSymbol type)
@@ -379,11 +497,11 @@ internal static class NameTableOwnership
 
     private static IEnumerable<NameFinding> Declarations(Context c)
     {
-        INamedTypeSymbol? declarations = c.SymbolTable?.GetTypeMembers("Declarations").FirstOrDefault();
+        INamedTypeSymbol? declarations = c.Store?.GetTypeMembers("Declarations").FirstOrDefault();   // a top-level type of the store since kb/Work PB6485
         if (declarations is null || c.DeclarationFact is null)
         {
-            yield return new NameFinding(4, c.Shape.SymbolTable + ".Declarations", c.Shape.SymbolTable,
-                $"{c.Shape.SymbolTable}.Declarations or {c.Shape.DeclarationFact} does not exist: the data division's declaration questions have no fact-only home");
+            yield return new NameFinding(4, c.Shape.Store + ".Declarations", c.Shape.Store,
+                $"{c.Shape.Store}.Declarations or {c.Shape.DeclarationFact} does not exist: the data division's declaration questions have no fact-only home");
             yield break;
         }
         foreach (ISymbol member in declarations.GetMembers())
@@ -435,14 +553,14 @@ internal static class NameTableOwnership
                     continue;
                 ISymbol? enclosing = Outermost(model.GetEnclosingSymbol(node.SpanStart));
                 // The name key's own equality is the one definition of name equality the table's keys use.
-                if (c.InsideSymbolTable(enclosing) || SymbolEqualityComparer.Default.Equals(enclosing?.ContainingType, c.CobolName))
+                if (c.InsideStore(enclosing) || SymbolEqualityComparer.Default.Equals(enclosing?.ContainingType, c.CobolName))
                     continue;
                 string owner = enclosing is null ? "" : $"{enclosing.ContainingType?.ToDisplayString() ?? ""}.{enclosing.Name}";
                 string baseKey = $"{kind} {tree.FilePath} {owner} {Normalize(node.ToString())}";
                 int ordinal = seen[baseKey] = seen.GetValueOrDefault(baseKey) + 1;
                 string key = ordinal == 1 ? baseKey : $"{baseKey} #{ordinal}";
                 yield return new NameFinding(5, key, Where(node.GetLocation()),
-                    $"{kind}: a comparison of COBOL names outside SymbolTable (move it into Identify or Declarations, or classify it)");
+                    $"{kind}: a comparison of COBOL names outside the store (move it into Identify or Declarations, or classify it)");
             }
         }
     }
@@ -464,7 +582,7 @@ internal static class NameTableOwnership
                     if (operands.Any(o => IsNameOperand(c, model, o)))
                         return "NAMEEQ";
                 }
-                return c.InsideSymbolTable(m) ? TableCallKind(c, model, call, m) : null;
+                return c.InsideStore(m) ? TableCallKind(c, model, call, m) : null;
             case IdentifierNameSyntax id when id.Identifier.ValueText == "Comparer"
                     && model.GetSymbolInfo(id).Symbol is IPropertySymbol p && IsCobolNamesMember(c, p, "Comparer"):
                 return "CMP";
@@ -475,7 +593,7 @@ internal static class NameTableOwnership
         }
     }
 
-    /// <summary>A call, from outside <c>SymbolTable</c> (the caller skips the table's own), of one of the table's FREE-STANDING name
+    /// <summary>A call, from outside the store (the caller skips the store's own), of one of the store's FREE-STANDING name
     /// equalities, a static member that answers <c>bool</c> and takes a <c>string</c>, used so that the comparison is the caller's:
     /// TABLEARG when a binder symbol's name property (<see cref="IsNameOperand"/>) is passed for a <c>string</c> parameter (the
     /// equality then compares two names the caller chose, as <c>CobolNames.Same</c> would); TABLESEARCH when a lambda's parameter or a

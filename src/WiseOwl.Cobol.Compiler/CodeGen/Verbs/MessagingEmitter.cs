@@ -147,7 +147,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
                     string r = ec.EmitSelection($"{m}name",
                         EcEmitter.FatalTermination($"{m}name", $"{m}.Detail ?? ({m}name + \" was set to exist by a message control statement and not resumed (ISO 14.6.13.1.3 5)/7))\")"),
                         fatalWhen: $"{m}.RaisedFatal");
-                    if (gated) w.Line($"{handled} = DispatchResult.RanAHandler({r});");
+                    if (gated) w.Line($"{handled} = {RuntimeApi.Access.DispatchResultRanAHandler}({r});");
                 }
                 else w.Line("// the statement's ON EXCEPTION phrase takes the condition (§2023:14.6.13.1.3 1); §2023:14.6.13.1.4 1))");
             }

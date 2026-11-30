@@ -971,7 +971,7 @@ public abstract class ReportEntryFamily
     /// entry without a data-name (FILLER). ISO §2023:8.4.2.2.3 SR4 — "Each data-name-2 shall be the name associated with a
     /// level number to which the item being qualified is subordinate" — so an entry is qualifiable by every named
     /// level above it, and by its REPORT as the outermost container (§2023:8.4.2.2.2 Format 1's file-report-qualifier).
-    /// Read by <c>SymbolTable.QualifierWalk</c>, the ONE qualifier walk a data item's own ancestors go through.</summary>
+    /// Read by <c>QualifierChains.QualifierWalk</c>, the ONE qualifier walk a data item's own ancestors go through.</summary>
     public IReadOnlyList<string?> Qualification { get; init; } = [];
 
     /// <summary>The entry's occurrences, one per replay of it and per operand of its own multiple COLUMN clause, in

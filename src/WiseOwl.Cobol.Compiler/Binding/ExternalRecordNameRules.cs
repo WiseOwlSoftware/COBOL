@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
@@ -46,7 +47,7 @@ internal static class ExternalRecordNameRules
 
         bool runUnit = edition.DialectLevel >= 2002;
         foreach (var e in elements)
-            foreach (var (name, items) in e.Symbols.DataNameDeclarations())
+            foreach (var (name, items) in e.Symbols.DataNames.DataNameDeclarations())
             {
                 if (!records.TryGetValue(name, out var owners)) continue;
                 foreach (var item in items)

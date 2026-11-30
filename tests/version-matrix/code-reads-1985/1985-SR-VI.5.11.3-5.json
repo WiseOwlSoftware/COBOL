@@ -2,69 +2,81 @@
  "rule-id": "1985-SR-VI.5.11.3-5",
  "rule-digest": "6cefc6a8bb69",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m02",
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa02",
   "sources": {
-   "reader": "efbf4963ccaa70131f8f8bd96cc5574940d470d98b4586024b70a14899215724",
-   "refuter": "9628720596d1587ba881cafe02b94091f98cef25959c1b296af5e372e4c3d705"
+   "reader": "d1b87a2ec94b32605d1f1b0d12dbe16b83e51ccee444af97016bc3d1a2840801",
+   "refuter": "5a9d2dde935b8c6bf9b46e1c5bcde10c1a4f687c0a179731f9e276e70a33343c"
   },
   "imported": {
-   "reader": "2c4aa2625d93e24ec8ba6286aebcb52f243fe6fad7ed02b6d49abeed392012df",
-   "refuter": "122b531d339be3aebdc83765a54bfd1bb89efb94939ef8ca98cbc8f1644ae707"
+   "reader": "93843e0798102de3d2c18c45e31f4c3a4a3bd09a5745d1c23b7f6a5c979e9ed0",
+   "refuter": "93d56e801cf949c46554a275ec02c3711a9071c823c0ac9731b932aadee7bafa"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.5.11.3-5",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 data-name-2 and data-name-3 may be written qualified (format 1 of §1985:IV.4.3.8.1: group, record and file-name qualifiers, in successively more inclusive order, any sufficient subset), and a name that is not unique must be qualified to be referenced.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindRenames; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#IdentifyRegionOperand; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+  "requirement": "Data-name-2 and data-name-3 of a level-66 RENAMES entry may be written with IN/OF qualifiers (data-names, the 01 record-name, and the FD/SD/CD name per §1985:IV.4.3.8.1 Format 1), the qualifiers are applied by the normal qualification rules, and at 1985 an unqualified operand whose name is not unique in the program is refused (no implicit qualification by the record exists before 2002).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindRenames; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#KeyReference; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#IdentifyRegionOperand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#FileQualifies; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#IsWithinRegion; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#ClauseOperandsTakeImplicitQualifiers",
-    "switches": "DialectLevel >= 2002: record subtree with implicit superordinate qualifiers; below 2002 the whole scope's candidates, so an unqualified name also declared in another record is ambiguous (§1985:IV.4.3.8.1)",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ClauseOperandsTakeImplicitQualifiers",
+    "switches": "DialectBehavior.EntryClauseImplicitQualifiers (active from 2002): from 2002 the record's subtree is the candidate set; at 85 the whole scope's candidates are counted, then IsWithinRegion confines the survivor to the record",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+    "switches": "the quoted uniqueness rule of the COBOL1639 message (§1985:IV.4.3.8.1 SR3 at 85); the count verdict itself is edition-free",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#Run",
+    "switches": "CiteRule of the COBOL1655 operand-not-in-record message (§1985:VI.5.11.3 SR4 at 85)",
+    "same-arm-as-latest": true
    }
   ],
   "edition-search": "",
-  "behaviour-differs-by-edition": "yes: at 1985 an unqualified operand whose name is also declared in another record is refused as ambiguous (COBOL1639) and needs a qualifier; from 2002 the record's own subtree is the candidate set (§2002 F.2 item 67)",
-  "witnesses-cover": "part: group and record qualifiers in WS; not exercised are the file-name qualifier, a qualifier over an FD record, a name ambiguous across records, and wrong or misordered qualifiers",
+  "behaviour-differs-by-edition": "yes: at 85 an unqualified RENAMES operand also declared in another record is ambiguous (COBOL1639) and must be qualified; at 2023 the record's groups implicitly qualify it (§2023:8.4.2.2.1 SR5) and it resolves. Qualified operands resolve the same way at both.",
+  "witnesses-cover": "part: the slice lists no witnesses; the probes cover qualification by group, by the 01 record-name, by the FD file-name, THRU with both operands qualified, and the refusals",
   "probes": [
    {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/ren1.cob",
+    "printed": "CCC / BBBCCC / AAABBB / EEE (exit 0)",
+    "expected": "F1 OF G2 = CCC; F2 IN G1 THRU F1 OF G2 IN REC-A = BBBCCC; G1 OF REC-A = AAABBB; F1 OF G1 OF REC-B = EEE"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/ren2.cob",
+    "printed": "COBOL1639: 'R-ONE' RENAMES 'F1' does not uniquely identify a data item - 2 declarations match",
+    "expected": "unqualified non-unique operand refused (§1985:IV.4.3.8.1)"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/ren3.cob",
+    "printed": "COBOL1655: 'R-ONE' RENAMES F1: 'F1' does not name an item of the record (§1985:VI.5.11.3 SR4)",
+    "expected": "F1 OF G2 where G2 holds no F1 identifies nothing: refused"
+   },
+   {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/sr5_qual.cob",
-    "printed": "WR1=W1W2 WR2=W3 WR3=W1W2W3 / FRN1=BBCC FRN2=CCDD (exit 0)",
-    "expected": "qualifiers by record (OF W), by group, record and file-name (FB OF FS1 OF FREC OF F1 THRU FA IN FS2 IN F1) and FS2 OF F1 accepted, ranges as GR1/GR2"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/ren4.cob",
+    "printed": "ABCDEF / JKL (exit 0)",
+    "expected": "K1 OF RA IN FA THRU K2 IN FA = ABCDEF; K2 OF FB = JKL (file-name as the outermost qualifier)"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/sr5_ambig.cob",
-    "printed": "error COBOL1639: 'WR1' RENAMES 'X' does not uniquely identify a data item — 2 declarations match (ISO §1985:IV.4.3.8.1 SR3 ...)",
-    "expected": "X is declared in V and W: uniqueness must be established through qualification"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/sr5_badqual.cob",
-    "printed": "error COBOL1655: 'WR1' RENAMES X THRU Y: 'X' does not name an item of the record",
-    "expected": "X OF G2: G2 is no superordinate of X, refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/sr5_order.cob",
-    "printed": "error COBOL1655: 'WR1' RENAMES X THRU Y: 'X' does not name an item of the record",
-    "expected": "X OF W OF G1: qualifiers not in successively more inclusive order (§1985:IV.4.3.8.1 rule 4), refused"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/ren5.cob",
+    "printed": "--std 85: COBOL1639 on unqualified F1 (also in REC-B) and COBOL1655 on F1 OF REC-A written in REC-B's RENAMES; --std 2023: only the COBOL1655",
+    "expected": "at 85 no implicit qualification: the unqualified non-unique operand is refused; an operand qualified into another record is refused by SR4"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.5.11.3 SR5",
-    "check": "OK  §1985:VI.5.11.3 SR5  (║5.11.3 Syntax Rules║)  the text is in SR5"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.1",
-    "check": "OK  §1985:IV.4.3.8.1  (4.3.8.1 Qualification)  the text is in the clause; it lies in SR3"
+    "check": "OK  §1985:VI.5.11.3 SR5  the text is in SR5: \"Data-name-2 and data-name-3 may be qualified\""
    }
   ],
-  "notes": "The operand capture keeps the IN/OF chain and the one qualifier walk matches group, record and file-name qualifiers; the 1985 arm (whole-scope candidates) is the one the 1985 uniqueness rule asks for. The unresolved-qualifier diagnostic says 'does not name an item of the record' rather than naming the qualifier, a wording matter, not a verdict one.",
+  "notes": "The operand capture keeps the IN/OF words (KeyReference) and the post-build RENAMES pass resolves them through the one qualifier walk; at 85 the edition switch makes the candidate set program-wide, the 1985 reading (qualification is the only way to make a non-unique name unique). Minor: when the written qualifier reaches no item (ren3) the COBOL1655 message names only the base word 'F1', not 'F1 OF G2'.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -77,8 +89,8 @@
  "refuter": {
   "rule-id": "1985-SR-VI.5.11.3-5",
   "refutation": "UPHELD",
-  "classes": "b,d,e",
-  "evidence": "Probed qualifier kinds the reader did not: an SD file-name qualifier (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/rn_sd.cob: '66 SR2-Q RENAMES SV2 OF SR2 OF SF' binds, Q=AAA/BBB from the sorted records), a cd-name and record qualifier (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/rn_cd.cob: 'CS1 OF CREC OF CIN THRU CS2 IN CIN' binds), a linkage record (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/rn_link.cob), and a qualifier pair that picks two same-word items of one record (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/rn_sameword.cob: 'X OF G1 THRU X OF G2' and 'Y THRU X IN G2' bind to the right items: R1=AABBCC R2=BBCC). The reader's probes cover the ambiguous unqualified name (COBOL1639), a qualifier that is no superordinate and a misordered chain (COBOL1655). cite.py: 'OK  §1985:VI.5.11.3 SR5 ... the text is in SR5'. Qualification itself works for every 1985 record kind; the doubt about the same word is SR4's (see that case), not SR5's.",
+  "classes": "b,c,d",
+  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa02: rn1 (F1 OF R1, R1 a level-66: qualifier that is no group of the item) -> COBOL1655 refused; rn2 (F1 OF REC-A OF G2, qualifiers out of hierarchy order) -> COBOL1655 refused; rn3 (F2 OF G1R THRU F3 and F1 IN G1R, G1R a REDEFINES group qualifier) -> ABBBDDD / AA, correct offsets; rn4 (Communication Section CD record: QN IN CDIN by cd-name, QN OF CREC by record-name, QN also in WORKING-STORAGE) -> INQUEUE / INQUEUE, the CD qualifier of Format 1 works. Reader's ren5 already covers the 2002+ implicit record qualification refused at 85. cite.py: OK §1985:VI.5.11.3 SR5 'Data-name-2 and data-name-3 may be qualified'; OK §1985:VI.5.11.3 SR3 'Data-name-1 cannot be used as a qualifier'; OK §1985:IV.4.3.8.1 '(4) In format 1, each qualifier must be the name associated with a level indicator'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

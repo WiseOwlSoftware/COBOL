@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Editions;
@@ -422,8 +423,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     public BoundExpr? VaryingExpr(Core.DataReferenceContext dref) =>
         ctx.Refs.VaryingScope is not null && dref.dataReferenceSuffix().Length == 0
             && dref.cobolWord() is { } w
-            && ctx.Data.Symbols.Identify(w, NameClass.ReportVarying, report: true, reportSite: ctx.Refs.ReportSite)?.Symbol
-                is ReportVaryingModel counter
+            && ctx.Data.Symbols.Identify(w, NameClasses.ReportVarying, report: true, reportSite: ctx.Refs.ReportSite)?.Symbol
+                is { } counter
             ? new BoundReportVaryingRef(counter.Local) : null;
 
     /// <summary><c>INITIATE report-name…</c> (ISO §2023:14.9.21): each name shall be an RD entry (SR1); a multi-name
@@ -521,7 +522,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
 
     /// <summary>⛔ §1985:X.1.3.8.2 GR3a IN A REPORT VERB'S REFUSAL (kb/Work PB5976): when the word a report-name position names is a
     /// containing program's GLOBAL report-name that a nearer declaration of the spelling hides
-    /// (<see cref="SymbolTable.Declarations.ReportNameHiddenBy"/>), the refusal says what the word names here, with its line, so a
+    /// (<see cref="Declarations.ReportNameHiddenBy"/>), the refusal says what the word names here, with its line, so a
     /// programmer looking at the container's RD does not read it as wrong; empty otherwise. One wording for INITIATE, GENERATE and
     /// TERMINATE, whose report-name positions are resolved by the one report-name lookup.</summary>
     private string HidingOfReportName(string written) =>

@@ -2,7 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Compiler.Binding;              // IntrinsicCatalog
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;              // IntrinsicCatalog
 using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / PicInfo / Usage / OdoModel
 using WiseOwl.Cobol.Frontend.Common;               // LiteralClass
 using WiseOwl.Cobol.Editions;             // CobolKeywords
@@ -98,7 +99,7 @@ internal sealed partial class FlagConformancePass
     {
         foreach (var part in Descendants<CobolParserCore.SubscriptPartContext>(dref))
             foreach (var item in part.subscriptList()?.subscriptItem() ?? [])
-                if (!IsIntegerLiteralText(item.GetText()) && _currentData?.Symbols.NamesConstant(item) != true)
+                if (!IsIntegerLiteralText(item.GetText()) && _currentData?.Symbols.Constants.NamesConstant(item) != true)
                     return true;   // ALL, a data-name, an index-name, an expression
         return false;
     }
