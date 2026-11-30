@@ -775,7 +775,7 @@ internal static class OperandText
         // return used to sit above it and steal every bit group with an occurs-depending table into the CHARACTER
         // reader — two different alphabets on one operand (`IF G = B"1100"` compared packed bytes against a boolean
         // literal), and the character-unit extent it then computed was NEGATIVE for a sub-byte element, so the
-        // operand rendered as the EMPTY string. `SendingBits` is the ONE bit reader and carries the GR8a
+        // operand rendered as the EMPTY string. `PlaceRenderer.ElementaryAs` is the ONE bit reader and carries the GR8a
         // current-extent arm itself, so the ODO shape is served here rather than routed past.
         // ⛔ THE NATIONAL TWIN, AND IT IS THE SAME DEFECT SHAPE ONE CATEGORY OVER (kb/Work PB327). A national
         // group operates as an elementary NATIONAL item of PICTURE N(m) (§2023:13.18.29.4 GR2b), so its operand value

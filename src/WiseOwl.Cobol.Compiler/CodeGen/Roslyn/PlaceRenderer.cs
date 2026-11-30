@@ -77,11 +77,11 @@ internal static class PlaceRenderer
         // above does — the capability guard the image twin also carries is UNREACHABLE here and deliberately
         // absent: §2023:13.18.29.3 SR1 bars a variable-length group from GROUP-USAGE and SR2 forces every subordinate
         // elementary item to be usage bit / category boolean, so a bit group is always image-capable.
-        BitImagePlace b => SendingBits(b.Inner),
+        BitImagePlace b => ElementaryAs(b.Inner, GroupValueChannel.Bits, AccessDir.Sending),
         // A NATIONAL GROUP reference-modified in NATIONAL POSITIONS (§2023:8.4.3.3.4 GR5a's "otherwise … character
         // positions" — the item's OWN characters; §2023:13.18.29.4 GR2b's as-if PICTURE N(m)) — kb/Work PB327. The
         // national twin of the bit arm above, through THE ONE national reader.
-        NatImagePlace n => SendingNat(n.Inner),
+        NatImagePlace n => ElementaryAs(n.Inner, GroupValueChannel.National, AccessDir.Sending),
         // A level-66 RENAMES alias (ISO §2023:13.18.45): concatenate the spanned leaves' STORAGE images — each leaf is its
         // cell's bytes or a byte slice of them (PlaceBuilder.SpanLeafPlace), the alias being "an alphanumeric
         // group item" over the record's storage (§2023:13.18.45.4 GR2).
@@ -228,18 +228,16 @@ internal static class PlaceRenderer
         // same distribution the `MemberPlace { Item.IsAsIfElementary: true }` bit arm below performs for a whole
         // bit-group receiver, now reached through the ref-mod slice as well). ⛔ THROUGH THE ONE BIT WRITER,
         // which carries §2023:13.18.38.4 GR8's DependingInside direction split exactly as WriteGroupImage does.
-        BitImagePlace b => WriteBits(b.Inner, rhs),
+        BitImagePlace b => ElementaryWrite(b.Inner, rhs, GroupValueChannel.Bits, AccessDir.Receiving),
         // The spliced NATIONAL string goes back through the generated FromNat (kb/Work PB327 — the receiving twin
         // of the NatImagePlace read arm, and the national twin of the bit arm above).
-        NatImagePlace n => WriteNat(n.Inner, rhs),
+        NatImagePlace n => ElementaryWrite(n.Inner, rhs, GroupValueChannel.National, AccessDir.Receiving),
         RenamesPlace n => WriteRenames(n, rhs),
-        // A WHOLE bit-group receiver that also carries an occurs-depending table takes GR8's direction split
-        // through the ONE bit writer — this arm must precede the plain ODO unwrap below, which would otherwise
-        // hand the MemberPlace arm the MAXIMUM length for a GR8a (depending-outside) receiver (kb/Work PB173).
-        OdoGroupPlace { Item: { IsAsIfElementary: true, GroupUsage: GroupUsage.Bit } } o => WriteBits(o, rhs),
-        // The national twin, same reason: the ODO direction split belongs to the NATIONAL writer, not to the
-        // byte-image one (kb/Work PB327).
-        OdoGroupPlace { Item: { IsAsIfElementary: true, GroupUsage: GroupUsage.National } } o => WriteNat(o, rhs),
+        // A WHOLE bit or national group receiver that also carries an occurs-depending table takes GR8's direction
+        // split through the ONE writer of its channel — this arm must precede the plain ODO unwrap below, which would
+        // otherwise hand the MemberPlace arm the MAXIMUM length for a GR8a (depending-outside) receiver (kb/Work PB173,
+        // PB327: the split belongs to the bit or national writer, not to the byte-image one).
+        OdoGroupPlace { Item.IsAsIfElementary: true } o => ElementaryWrite(o, rhs, ChannelOf(o.Item), AccessDir.Receiving),
         OdoGroupPlace o => Write(o.Inner, rhs),
         // A bit / national GROUP receiving as an ELEMENTARY item (§2023:13.18.29.4 GR1b/GR2b; D20/PB79): the value is
         // its as-if picture's string — the bit string for a bit group (the ONE bit writer's FromBits distributes
@@ -248,11 +246,10 @@ internal static class PlaceRenderer
         // table that is a bit / national group is a DynTablePlace, and it used to fall to the plain dynamic-table
         // assignment below — `RefReceiving(i) = "<bits>"`, CS0029 on legal source. The writers reach it through
         // GroupTarget's RefReceiving, so the element is created (§2023:8.5.1.9.3) and then distributed.
-        Place { Item.IsAsIfElementary: true } m when m is MemberPlace or DynTablePlace => m.Item.GroupUsage is GroupUsage.Bit
-            ? WriteBits(m, rhs)
-            // ⛔ THE NATIONAL WRITER, not the byte-image one (kb/Work PB327): a national group's as-if PICTURE
-            // N(m) value is m NATIONAL POSITIONS, and its image is the 2m BYTES they occupy.
-            : WriteNat(m, rhs),
+        // ⛔ THE NATIONAL WRITER, not the byte-image one (kb/Work PB327): a national group's as-if PICTURE N(m) value is
+        // m NATIONAL POSITIONS, and its image is the 2m BYTES they occupy.
+        Place { Item.IsAsIfElementary: true } m when m is MemberPlace or DynTablePlace =>
+            ElementaryWrite(m, rhs, ChannelOf(m.Item), AccessDir.Receiving),
         // A member/fixed-table store — the structural path as an assignment target.
         MemberPlace m => $"{RenderPath(m.Path, AccessDir.Sending)} = {rhs};",
         // A dynamic-table store uses RefReceiving, which grows-and-seeds past the current capacity (§2023:8.5.1.9.3).
@@ -577,8 +574,8 @@ internal static class PlaceRenderer
     private static string SpliceBase(Place inner) => inner switch
     {
         GroupImagePlace g => GroupImageAs(g.Inner, AccessDir.Receiving, "reference modification into group"),
-        BitImagePlace b => BitsAs(b.Inner, AccessDir.Receiving),
-        NatImagePlace n => NatAs(n.Inner, AccessDir.Receiving),
+        BitImagePlace b => ElementaryAs(b.Inner, GroupValueChannel.Bits, AccessDir.Receiving),
+        NatImagePlace n => ElementaryAs(n.Inner, GroupValueChannel.National, AccessDir.Receiving),
         _ => Read(inner),
     };
 
@@ -809,7 +806,7 @@ internal static class PlaceRenderer
     /// and the store is silently discarded. Every group writer used to spell its target as <c>Read(group)</c> and
     /// only <see cref="WriteGroupImage"/> carried a dynamic-table arm (the two-arm dispatch shape): a
     /// variable-length group element (<see cref="WriteVarGroupImage"/>) and a bit / national group element
-    /// (<see cref="WriteBits"/> / <see cref="WriteNat"/>) never grew the table. <c>GroupStoreTargetDriftTests</c>
+    /// (<see cref="ElementaryWrite"/>) never grew the table. <c>GroupStoreTargetDriftTests</c>
     /// holds every group writer to this one target.</summary>
     private static string GroupTarget(Place group) =>
         group is DynTablePlace dyn ? RenderPath(dyn.Path, AccessDir.Receiving) : Read(group);
@@ -876,23 +873,20 @@ internal static class PlaceRenderer
     public static string VarGroupBoundaryImage(Place group, string context = "activation-boundary image of", bool byReference = false) =>
         VarGroupImageAt(group, context, maximum: true, byReference);
 
-    private static string VarGroupImageAt(Place group, string context, bool maximum, bool byReference = false)
-    {
-        var (inner, odo) = PeelOdo(group, maximum);
-        return inner.Undecorated switch
+    private static string VarGroupImageAt(Place group, string context, bool maximum, bool byReference = false) =>
+        ComposeVarGroup(group, maximum ? VarGroupUse.Boundary : VarGroupUse.Operand) switch
         {
             // The cell's window holds the OCCURS DEPENDING table at its MAXIMUM, as the trailing storage of the run
             // (SR22); the operand's count cuts the carrier's fixed run to the current extent (kb/Work PB244).
-            RedefViewPlace { Coding: VarGroupWindow g } v when WindowComposes(v, odo) =>
+            VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } =>
                 RuntimeApi.CellVarCarrier(RenderPath(g.Cell, AccessDir.Sending),
-                    $"(int)({PositionRenderer.Render(v.Offset)})", v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt, g.DynTable, g.Odo, CellOdoCount(odo), g.DynElem, byReference),   // kb/Work PB1026, PB1042, PB2496, PB2690
-            _ when odo is null || inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow } || !inner.Item.CurrentExtentImageCapable =>
-                EmitText.LoudValue(RuntimeApi.VarGroupType, TierCIsland.Reason(inner.Item, context)),
+                    $"(int)({PositionRenderer.Render(v.Offset)})", v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt, g.DynTable, g.Odo, count, g.DynElem, byReference),   // kb/Work PB1026, PB1042, PB2496, PB2690
+            VarGroupComposition.Loud { Item: var item } => EmitText.LoudValue(RuntimeApi.VarGroupType, TierCIsland.Reason(item, context)),
             // A STATEMENT's read asks a LINKAGE dynamic-length member to agree with its clause (§2023:14.6.13.2 GR5,
             // kb/Work PB1937); the boundary's own copy-out references nothing, so it passes no flag.
-            _ => $"{Read(inner)}.AsVarImage({string.Join(", ", new[] { odo, maximum ? "" : "true", byReference ? "__byReference: true" : "" }.Where(a => a.Length > 0))})",
+            VarGroupComposition.Struct { Inner: var inner, Odo: var odo } =>
+                $"{Read(inner)}.AsVarImage({string.Join(", ", new[] { odo, maximum ? "" : "true", byReference ? "__byReference: true" : "" }.Where(a => a.Length > 0))})",
         };
-    }
 
     /// <summary>⛔ THE ONE SOURCE OF A VARIABLE-LENGTH GROUP'S OCCURS DEPENDING COUNT ARGUMENT (kb/Work PB244): the
     /// generated <c>CurrentImage</c> / <c>AsVarImage</c> / <c>CurrentExtents</c> of a group that holds the table take
@@ -915,14 +909,52 @@ internal static class PlaceRenderer
             ? (group, maximum ? RecordLayout.Occurrences(table).ToString() : null)
             : (group, "");
 
-    /// <summary>Can a CELL-BACKED variable-length group window compose the operand's image (kb/Work PB244)? Its
-    /// OCCURS DEPENDING count (<paramref name="odo"/>, from <see cref="PeelOdo"/>) must be known — empty when the group
-    /// holds no such table — and a group that holds the table must be one the current-extent composer admits
-    /// (<see cref="DataItem.CurrentExtentImageCapable"/>: the window cuts its fixed run, so the table has to be its
-    /// trailing storage and nothing with a run-time multiplicity of components).</summary>
-    private static bool WindowComposes(RedefViewPlace v, string? odo, bool transfer = false) =>
-        odo is "" || (odo is not null
-            && (transfer ? v.Item.CurrentExtentTransferImageCapable : v.Item.CurrentExtentImageCapable));
+    /// <summary>What a variable-length group operand is composed for: the statement operand's carrier at its current
+    /// extent, the activation boundary's carrier at its maximum, the record image (and its extent table) that is read back,
+    /// the one-way transfer image, and the record store that decomposes a record read back.</summary>
+    private enum VarGroupUse { Operand, Boundary, Image, TransferImage, Store }
+
+    /// <summary>How a variable-length group operand is composed: from its CELL's window (with the OCCURS DEPENDING count
+    /// argument of the cell's helpers), by its record struct's generated method (with the count argument that method
+    /// takes, <see cref="PeelOdo"/>), or not at all (the Tier-C loud naming the item).</summary>
+    private closed record VarGroupComposition
+    {
+        public sealed record Cell(RedefViewPlace View, VarGroupWindow Window, string Count) : VarGroupComposition;
+        public sealed record Struct(Place Inner, string Odo) : VarGroupComposition;
+        public sealed record Loud(DataItem Item) : VarGroupComposition;
+    }
+
+    /// <summary>⛔ THE ONE DECISION OF WHICH STORAGE SHAPE COMPOSES A VARIABLE-LENGTH GROUP OPERAND (kb/Work PB6272):
+    /// peel the occurs-depending wrapper, then a cell-backed window composes when its count is known (empty when the
+    /// group holds no OCCURS DEPENDING table) and the current-extent composer admits it (kb/Work PB244: the window cuts
+    /// its fixed run, so the table has to be its trailing storage), else the loud when the count has no source, the
+    /// window did not compose or the struct lacks the method, else the struct's method. The image, its extent table, the
+    /// carriers and the record store read it, so a record is never sent with a table computed from another shape than
+    /// its image. A store takes its count from the record it decomposes (kb/Work PB2497), so it needs none from the
+    /// operand.</summary>
+    private static VarGroupComposition ComposeVarGroup(Place group, VarGroupUse use)
+    {
+        var (inner, odo) = PeelOdo(group, maximum: use == VarGroupUse.Boundary);
+        bool countKnown = use == VarGroupUse.Store || odo is not null;
+        bool holdsNoTable = use != VarGroupUse.Store && odo is "";
+        return inner.Undecorated switch
+        {
+            RedefViewPlace { Coding: VarGroupWindow g } v when holdsNoTable || (countKnown && Composes(v.Item, use, window: true)) =>
+                new VarGroupComposition.Cell(v, g, CellOdoCount(odo)),
+            _ when !countKnown || inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow } || !Composes(inner.Item, use, window: false) =>
+                new VarGroupComposition.Loud(inner.Item),
+            _ => new VarGroupComposition.Struct(inner, odo ?? ""),
+        };
+    }
+
+    /// <summary>The capability a use asks of the group: the one-way transfer admits a class pointer/object leaf
+    /// (<see cref="DataItem.CurrentExtentTransferImageCapable"/>, kb/Work PB3358); a record read back through the struct may
+    /// also hold a message-tag leaf its <c>FromContiguousImage</c> decodes, which a cell's slots never hold; every other use
+    /// asks <see cref="DataItem.CurrentExtentImageCapable"/>.</summary>
+    private static bool Composes(DataItem item, VarGroupUse use, bool window) =>
+        use == VarGroupUse.TransferImage ? item.CurrentExtentTransferImageCapable
+        : use == VarGroupUse.Store ? item.CurrentExtentImageCapable || (!window && item.CurrentExtentMessageImageCapable)
+        : item.CurrentExtentImageCapable;
 
     /// <summary>The OCCURS DEPENDING count argument of the cell's group helpers: the operand's count, or zero for a
     /// group without the table (the helpers ignore it then — <c>OdoTail.Present</c> is false).</summary>
@@ -976,19 +1008,14 @@ internal static class PlaceRenderer
     /// then asks <see cref="DataItem.CurrentExtentTransferImageCapable"/>, which also admits a group with a class
     /// pointer/object leaf (its pointer image or reserved placeholder), the twin of <see cref="GroupImage"/>'s flag. A
     /// record sent to a file and read back keeps it false.</param>
-    public static string VarGroupCurrentImage(Place group, string context, bool transfer = false)
-    {
-        var (inner, odo) = PeelOdo(group, maximum: false);
-        return inner.Undecorated switch
+    public static string VarGroupCurrentImage(Place group, string context, bool transfer = false) =>
+        ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) switch
         {
             // the cell composition (kb/Work PB1026), cut to the OCCURS DEPENDING count when it holds the table (kb/Work PB244)
-            RedefViewPlace { Coding: VarGroupWindow g } v when WindowComposes(v, odo, transfer) => CellVarContiguous(v, g, CellOdoCount(odo), transfer),
-            _ when odo is null || inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow }
-                   || !(transfer ? inner.Item.CurrentExtentTransferImageCapable : inner.Item.CurrentExtentImageCapable) =>
-                EmitText.LoudValue("string", TierCIsland.Reason(inner.Item, context)),
-            _ => $"{Read(inner)}.CurrentImage({odo})",
+            VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => CellVarContiguous(v, g, count, transfer),
+            VarGroupComposition.Loud { Item: var item } => EmitText.LoudValue("string", TierCIsland.Reason(item, context)),
+            VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => $"{Read(inner)}.CurrentImage({odo})",
         };
-    }
 
     /// <summary>⛔ THE ONE-WAY CHARACTER IMAGE OF A VARIABLE-LENGTH GROUP OPERAND, or null when <paramref name="p"/> is not
     /// one (kb/Work PB3424): the current-extent image DISPLAY shows (CONFORMANCE.md A.1 item 57), gated by
@@ -1039,20 +1066,19 @@ internal static class PlaceRenderer
     /// kb/Work PB1053): where each variable-length component of the group ends in that image — the generated
     /// <c>CurrentExtents()</c>, or the cell's composition of the same table. Arm for arm the twin of
     /// <see cref="VarGroupCurrentImage"/>, so a record is never sent with a table computed from another shape than
-    /// its image; a group whose image is the loud Tier-C island sends none (the statement is already loud).</summary>
-    public static string VarGroupCurrentExtents(Place group, bool transfer = false)
-    {
-        var (inner, odo) = PeelOdo(group, maximum: false);
-        return inner.Undecorated switch
+    /// its image; a group whose image is the loud Tier-C island sends none (the statement is already loud). ⛔ Both read
+    /// <see cref="ComposeVarGroup"/> with the SAME use (kb/Work PB6272: this twin's window arm used to drop
+    /// <paramref name="transfer"/>, so a transfer-capable cell group composed its image from the cell and sent a null
+    /// table).</summary>
+    public static string VarGroupCurrentExtents(Place group, bool transfer = false) =>
+        ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) switch
         {
-            RedefViewPlace { Coding: VarGroupWindow g } v when WindowComposes(v, odo) => RuntimeApi.CellVarContiguousExtents(
+            VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => RuntimeApi.CellVarContiguousExtents(
                 RenderPath(g.Cell, AccessDir.Sending), v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt, g.DynMax, g.DynStructure, g.DynTable,
-                g.Odo, CellOdoCount(odo)),
-            _ when odo is null || inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow }
-                   || !(transfer ? inner.Item.CurrentExtentTransferImageCapable : inner.Item.CurrentExtentImageCapable) => "null",
-            _ => $"{Read(inner)}.CurrentExtents({odo})",
+                g.Odo, count),
+            VarGroupComposition.Loud => "null",
+            VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => $"{Read(inner)}.CurrentExtents({odo})",
         };
-    }
 
     /// <summary>The inverse of <see cref="VarGroupCurrentImage"/> — a record read into a variable-length
     /// record, decomposed by the generated <c>FromContiguousImage</c> (the ONE decomposition,
@@ -1077,21 +1103,21 @@ internal static class PlaceRenderer
         // data-name-1's value, clamped, for a group whose OCCURS DEPENDING table has variable-length elements
         string? count = group is OdoGroupPlace o && DataItem.HasOdoTableOfVariableLengthElements(o.Inner.Item)
             ? OdoCountArgument(o, maximum: false) : null;
-        var inner = group;
-        while (inner is OdoGroupPlace w) inner = w.Inner;
-        string? Store(string ext, string? n) => inner.Undecorated switch
+        var composition = ComposeVarGroup(group, VarGroupUse.Store);
+        string? Store(string ext, string? n) => composition switch
         {
             // the cell decomposition (kb/Work PB1026) — the same rule, over the cell's dynamic slots
             // (a window holding an OCCURS DEPENDING table takes it at the count the record holds — kb/Work PB244, PB2497)
-            RedefViewPlace { Coding: VarGroupWindow g } v when v.Item.CurrentExtentImageCapable =>
+            VarGroupComposition.Cell { View: var v, Window: var g } =>
                 RuntimeApi.CellVarStoreContiguous(RenderPath(g.Cell, AccessDir.Receiving),
                     $"(int)({PositionRenderer.Render(v.Offset)})", v.Width, PositionRenderer.Render(g.DynBase), g.DynFixedAt,
                     g.DynMax, g.DynStructure, g.DynTable, g.Odo, record, ext, fixedForm, n),
-            _ when inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow }
-                   || !(inner.Item.CurrentExtentImageCapable || inner.Item.CurrentExtentMessageImageCapable) => null,
-            _ => $"{GroupTarget(inner)}.FromContiguousImage({record}, {ext}{(fixedForm ? ", true" : "")}{(n is null ? "" : $", __odo: {n}")})",
+            VarGroupComposition.Loud => null,
+            VarGroupComposition.Struct { Inner: var inner } =>
+                $"{GroupTarget(inner)}.FromContiguousImage({record}, {ext}{(fixedForm ? ", true" : "")}{(n is null ? "" : $", __odo: {n}")})",
         };
-        if (Store(extents, null) is not { } store) return EmitText.LoudStmt(TierCIsland.Reason(inner.Item, context));
+        if (Store(extents, null) is not { } store)
+            return EmitText.LoudStmt(TierCIsland.Reason(((VarGroupComposition.Loud)composition).Item, context));
         if (count is null) return $"{store};";
         // The count data-name-1 gives after the first decomposition is right when nothing variable-length precedes it.
         // When something does, the first decomposition (at the maximum, whose fixed run is longest) leaves that member
@@ -1139,8 +1165,8 @@ internal static class PlaceRenderer
     /// <summary>⛔ <b>THE ONE READER OF A GROUP OPERAND'S SENDING VALUE</b> — the dispatch over ISO §2023:13.18.29.4's
     /// three kinds of group, written once. A BIT group is "treated as though it were an elementary data item of
     /// usage bit … described with PICTURE 1(m)" (GR1b), so its value is its boolean positions
-    /// (<see cref="SendingBits"/>); a NATIONAL group is the same with PICTURE N(m) (GR2b), so its value is its
-    /// national positions (<see cref="SendingNat"/>); an ALPHANUMERIC group (GR3) sends its storage image
+    /// (<see cref="ElementaryAs"/>); a NATIONAL group is the same with PICTURE N(m) (GR2b), so its value is its
+    /// national positions (the same reader); an ALPHANUMERIC group (GR3) sends its storage image
     /// (<see cref="SendingGroupImage"/>). Each arm carries §2023:13.18.38.4 GR8's current-extent slice itself.
     /// <para>Three readers used to spell this dispatch, and one of them did not (kb/Work PB944's sibling sweep):
     /// <c>OperandText.FieldAsString</c> had the bit and national arms, while <c>NumericRenderer.FieldNumCore</c>
@@ -1151,9 +1177,8 @@ internal static class PlaceRenderer
     /// <param name="transfer">True for a ONE-WAY consumer of the alphanumeric arm (the digit decode of a group in a numeric
     /// position, kb/Work PB3424) - see <see cref="GroupImage"/>; the bit and national arms have no pointer-leaf shape.</param>
     public static string SendingGroupValue(Place group, string context = "whole-group image of", bool transfer = false) =>
-        !group.Item.IsAsIfElementary ? SendingGroupImage(group, context, transfer)
-        : group.Item.GroupUsage is GroupUsage.Bit ? SendingBits(group)
-        : SendingNat(group);
+        ChannelOf(group.Item) is var channel && channel == GroupValueChannel.Image ? SendingGroupImage(group, context, transfer)
+        : ElementaryAs(group, channel, AccessDir.Sending);
 
     /// <summary>⛔ THE READ TWIN OF <see cref="WriteGroupValue"/>: the value of a group operand that a verb reads, rewrites and
     /// stores back through <see cref="WriteGroupValue"/> in the RECEIVING direction (STRING's identifier-3, ISO §2023:14.9.43.4
@@ -1163,66 +1188,80 @@ internal static class PlaceRenderer
     /// group is read as <see cref="SendingGroupValue"/> reads it. Reading the current extent and storing at the maximum
     /// left the stored image short (kb/Work PB5776).</summary>
     public static string ReceivingGroupValue(Place group, string context = "whole-group image of") =>
-        !group.Item.IsAsIfElementary ? GroupImageAs(group, AccessDir.Receiving, context)
-        : group.Item.GroupUsage is GroupUsage.Bit ? BitsAs(group, AccessDir.Receiving)
-        : NatAs(group, AccessDir.Receiving);
+        ChannelOf(group.Item) is var channel && channel == GroupValueChannel.Image ? GroupImageAs(group, AccessDir.Receiving, context)
+        : ElementaryAs(group, channel, AccessDir.Receiving);
 
     /// <summary>The SENDING character image of an occurs-depending GROUP operand (ISO §2023:13.18.38.4 GR8 — only the
     /// current-count part: the maximum image truncated to the current extent, a prefix by SR22).</summary>
     public static string SendingImage(OdoGroupPlace p, string context = "whole-group image of", bool transfer = false) =>
         $"{GroupImage(p.Inner, context, transfer)}.Substring(0, {CharLengthExpr(p)})";
 
-    /// <summary>⛔ THE ONE READER OF A BIT GROUP'S OPERAND VALUE (ISO §2023:13.18.29.4 GR1b — "a bit group is treated as
-    /// though it were an elementary data item of usage bit and class and category boolean described with PICTURE
-    /// 1(m), where m is the bit length of the group"): the generated <c>AsBits()</c> boolean-position string, with
-    /// §2023:13.18.38.4 GR8a's CURRENT-extent truncation when an occurs-depending table lies beneath it. The bit twin of
-    /// <see cref="SendingGroupImage"/>, and the reason the two must exist side by side is that they speak DIFFERENT
-    /// ALPHABETS — <c>AsImage()</c> is ceil(m/8) PACKED characters, <c>AsBits()</c> is m boolean positions — so a
-    /// consumer that reaches for the image reader on a bit group compares packed bytes against boolean literals
-    /// (kb/Work PB173: <c>OperandText.FieldAsString</c>'s ODO early return did exactly that, and the character-unit
-    /// extent it then computed was NEGATIVE, so the whole operand rendered as the empty string).
-    /// <para>A Tier-B <c>RedefViewPlace</c> over a bit group has no struct to ask <c>AsBits()</c> of: its
-    /// <see cref="BitWindow"/> read already IS the boolean-position string, so <see cref="BitValue"/> serves the
-    /// view with its own read (kb/Work PB1653 — a national group's window is the same shape, and both reach every
-    /// verb through <see cref="SendingGroupValue"/> now). §2023:13.18.44.3 SR5 bars an occurs-depending table on either
-    /// side of a REDEFINES, so an <c>OdoGroupPlace</c> over a view cannot carry one beyond a BASED record's.</para></summary>
-    public static string SendingBits(Place group) => BitsAs(group, AccessDir.Sending);
+    /// <summary>The three channels of a group's value (ISO §2023:13.18.29.4): an ALPHANUMERIC group (GR3) is its storage
+    /// image; a BIT group "is treated as though it were an elementary data item of usage bit and class and category boolean
+    /// described with PICTURE 1(m), where m is the bit length of the group" (GR1b), so its value is its boolean positions;
+    /// a NATIONAL group is the same with PICTURE N(m) (GR2b), so its value is its national positions. The channels speak
+    /// DIFFERENT ALPHABETS: <c>AsImage()</c> is the storage characters (ceil(m/8) packed characters for a bit group, two
+    /// bytes per national position since kb/Work PB327), <c>AsBits()</c> is m boolean positions and <c>AsNat()</c> m
+    /// national positions, so a consumer that reaches for the image reader on a bit or national group compares packed
+    /// bytes or UTF-16BE bytes against boolean or national literals (kb/Work PB173, PB1128).</summary>
+    private enum GroupValueChannel { Image, Bits, National }
 
-    /// <summary>A bit group's boolean-position string as seen in direction <paramref name="dir"/> (the GR8 law
-    /// is <see cref="UsesCurrentExtent"/>).</summary>
-    private static string BitsAs(Place group, AccessDir dir) =>
+    /// <summary>⛔ THE ONE CHOICE OF A GROUP'S VALUE CHANNEL (kb/Work PB6271): every reader, writer and extent of a group's
+    /// value asks it, so a fourth channel or a change to the choice is made here once.</summary>
+    private static GroupValueChannel ChannelOf(DataItem group) =>
+        !group.IsAsIfElementary ? GroupValueChannel.Image
+        : group.GroupUsage is GroupUsage.Bit ? GroupValueChannel.Bits
+        : GroupValueChannel.National;
+
+    /// <summary>An occurs-depending group's CURRENT extent (§2023:13.18.38.4 GR8) in the positions of
+    /// <paramref name="channel"/>: character positions of the storage image (<see cref="CharLengthExpr"/>), bit positions
+    /// (<see cref="LengthExpr"/>), or national positions — the byte extent the image slices at over the pinned
+    /// bytes-per-national-position (§2023:13.18.60.4 GR8 leaves it to the implementor; D-N1 pins two), never a literal 2
+    /// written here.</summary>
+    private static string Positions(OdoGroupPlace p, GroupValueChannel channel) =>
+        channel == GroupValueChannel.Image ? CharLengthExpr(p)
+        : channel == GroupValueChannel.Bits ? LengthExpr(p)
+        : $"({CharLengthExpr(p)}) / {RuntimeApi.BytesPerNational}";
+
+    /// <summary>⛔ THE ONE READER OF A BIT OR NATIONAL GROUP'S VALUE (kb/Work PB6271): the generated <c>AsBits()</c> or
+    /// <c>AsNat()</c> position string, cut to §2023:13.18.38.4 GR8's CURRENT extent in direction <paramref name="dir"/>
+    /// (<see cref="UsesCurrentExtent"/>) when an occurs-depending table lies beneath it. A Tier-B <c>RedefViewPlace</c> has no
+    /// struct to ask: its <see cref="BitWindow"/> or <see cref="NationalWindow"/> read already IS the position string
+    /// (kb/Work PB1653). §2023:13.18.44.3 SR5 bars an occurs-depending table on either side of a REDEFINES, so an
+    /// <c>OdoGroupPlace</c> over a view cannot carry one beyond a BASED record's.</summary>
+    private static string ElementaryAs(Place group, GroupValueChannel channel, AccessDir dir) =>
         group is OdoGroupPlace o && UsesCurrentExtent(o, dir)
-            ? $"{BitValue(o.Inner)}.Substring(0, {LengthExpr(o)})"
-            : BitValue(group);
+            ? $"{ElementaryValue(o.Inner, channel, Read(o.Inner))}.Substring(0, {Positions(o, channel)})"
+            : ElementaryValue(group, channel, Read(group));
 
-    /// <summary>A bit group's boolean-position string: the generated <c>AsBits()</c> of its record struct — or, for a
-    /// Tier-B REDEFINES VIEW, the window's own read, which already IS that string (<see cref="BitWindow"/>; a view has
-    /// no struct to ask).</summary>
-    private static string BitValue(Place group) => group is RedefViewPlace ? Read(group) : $"{Read(group)}.AsBits()";
+    /// <summary>The position string of a bit or national group, read through <paramref name="struct"/> (the place's
+    /// <see cref="Read"/>, or its <see cref="GroupTarget"/> when the value is spliced and stored back): the generated
+    /// <c>AsBits()</c> / <c>AsNat()</c>, or a Tier-B view's own window read.</summary>
+    private static string ElementaryValue(Place group, GroupValueChannel channel, string @struct) =>
+        group is RedefViewPlace ? Read(group)
+        : $"{@struct}.{(channel == GroupValueChannel.Bits ? "AsBits" : "AsNat")}()";
 
-    /// <summary>⛔ THE ONE WRITER of a bit group's boolean-position string — <c>FromBits</c> distributes the
-    /// positions to the subordinates. GR8a (data-name-1 OUTSIDE an occurs-depending table beneath the group)
-    /// modifies only the current extent: the stored prefix is spliced over the live bit string, positions past the
-    /// count untouched. GR8b (data-name-1 inside) keeps the maximum length, which is the plain arm.</summary>
-    public static string WriteBits(Place group, string bits) => BitsWrite(group, bits, AccessDir.Receiving);
-
-    /// <summary>The bit writer with the GR8 extent law of direction <paramref name="dir"/> (<see cref="UsesCurrentExtent"/>).</summary>
-    private static string BitsWrite(Place group, string bits, AccessDir dir) =>
+    /// <summary>⛔ THE ONE WRITER OF A BIT OR NATIONAL GROUP'S VALUE (kb/Work PB6271): the generated <c>FromBits</c> /
+    /// <c>FromNat</c> distributes the positions to the subordinates (re-serializing national positions to the group's
+    /// byte image), or a Tier-B view's window write splices them into the class's backing. GR8a (data-name-1 OUTSIDE an
+    /// occurs-depending table beneath the group) modifies only the current extent: the stored prefix is spliced over the
+    /// live position string, the positions past the count untouched (a bit splice pads boolean zero). GR8b (data-name-1
+    /// inside) keeps the maximum length, the plain arm. <paramref name="dir"/> is the extent law
+    /// (<see cref="UsesCurrentExtent"/>).</summary>
+    private static string ElementaryWrite(Place group, string value, GroupValueChannel channel, AccessDir dir) =>
         group is OdoGroupPlace o && UsesCurrentExtent(o, dir)
-            ? BitStore(o.Inner, RuntimeApi.StrWindowInto(BitTargetValue(o.Inner), "1", LengthExpr(o), bits, "'0'"))
-            : BitStore(group, bits);
+            ? ElementaryStore(o.Inner, RuntimeApi.StrWindowInto(ElementaryValue(o.Inner, channel, GroupTarget(o.Inner)), "1",
+                Positions(o, channel), value, channel == GroupValueChannel.Bits ? "'0'" : null), channel)
+            : ElementaryStore(group, value, channel);
 
-    /// <summary>Distribute a boolean-position string into a bit group: the struct's generated <c>FromBits</c>, or a
-    /// Tier-B VIEW's window write (its <see cref="BitWindow"/> splices the positions into the class's backing).</summary>
-    private static string BitStore(Place group, string bits) =>
-        group is RedefViewPlace ? Write(group, bits) : $"{GroupTarget(group)}.FromBits({bits});";
-
-    private static string BitTargetValue(Place group) => group is RedefViewPlace ? Read(group) : $"{GroupTarget(group)}.AsBits()";
+    private static string ElementaryStore(Place group, string value, GroupValueChannel channel) =>
+        group is RedefViewPlace ? Write(group, value)
+        : $"{GroupTarget(group)}.{(channel == GroupValueChannel.Bits ? "FromBits" : "FromNat")}({value});";
 
     /// <summary>⛔ <b>THE ONE WRITER OF A GROUP OPERAND'S VALUE</b> — the receiving twin of
     /// <see cref="SendingGroupValue"/>, over the same three kinds of group (ISO §2023:13.18.29.4): a BIT group takes its
-    /// boolean-position string (<see cref="WriteBits"/>, GR1b), a NATIONAL group its national-position string
-    /// (<see cref="WriteNat"/>, GR2b), an ALPHANUMERIC group its character image (<see cref="WriteGroupImage"/>, GR3).
+    /// boolean-position string (<see cref="ElementaryWrite"/>, GR1b), a NATIONAL group its national-position string
+    /// (the same writer, GR2b), an ALPHANUMERIC group its character image (<see cref="WriteGroupImage"/>, GR3).
     /// A verb that READS a group operand's value through <see cref="SendingGroupValue"/>, rewrites it and stores it
     /// back (INSPECT REPLACING/CONVERTING, STRING's receiver) must store through THIS, in the SAME alphabet it read:
     /// kb/Work PB1128 — both verbs stored a national group's national-position string through the BYTE-image writer,
@@ -1243,71 +1282,17 @@ internal static class PlaceRenderer
         group is RedefViewPlace ? Write(group, value)
         : !group.Item.IsAsIfElementary
             ? (group is OdoGroupPlace o && UsesCurrentExtent(o, dir) ? ReceiveInto(o, value) : WriteGroupImage(group, value, context))
-        : group.Item.GroupUsage is GroupUsage.Bit ? BitsWrite(group, value, dir)
-        : NatWrite(group, value, dir);
-
-    /// <summary>⛔ THE ONE READER OF A NATIONAL GROUP'S OPERAND VALUE (ISO §2023:13.18.29.4 GR2b — "a national group is
-    /// treated as though it were an elementary data item of usage national … described with PICTURE N(m), where m
-    /// is the length of the group"): the generated <c>AsNat()</c> national-position string, with §2023:13.18.38.4 GR8a's
-    /// CURRENT-extent truncation when an occurs-depending table lies beneath it. The national twin of
-    /// <see cref="SendingBits"/>, and it exists for the same reason: <c>AsImage()</c> speaks BYTES (two per
-    /// national position since kb/Work PB327 admitted a national leaf to the byte-addressed record codec) while
-    /// this face speaks national positions, so a consumer reaching for the image reader on a national group would
-    /// compare UTF-16BE bytes against national literals.
-    /// <para>The ODO extent arrives in BYTES (<see cref="CharLengthExpr"/> slices the AsImage channel), so the
-    /// national-position count is that extent over <c>NationalImage.BytesPerNational</c> — the ONE pinned size
-    /// (§2023:13.18.60.4 GR8 leaves it to the implementor; D-N1 pins two), never a literal 2 written here.</para></summary>
-    public static string SendingNat(Place group) => NatAs(group, AccessDir.Sending);
-
-    /// <summary>A national group's national-position string as seen in direction <paramref name="dir"/> (the GR8
-    /// law is <see cref="UsesCurrentExtent"/>).</summary>
-    private static string NatAs(Place group, AccessDir dir) =>
-        group is OdoGroupPlace o && UsesCurrentExtent(o, dir)
-            ? $"{NatValue(o.Inner)}.Substring(0, {NatLengthExpr(o)})"
-            : NatValue(group);
-
-    /// <summary>A national group's national-position string: the generated <c>AsNat()</c> of its record struct — or,
-    /// for a Tier-B REDEFINES VIEW, the window's own read, which already IS that string (<see cref="NationalWindow"/>
-    /// transcodes the 2m UTF-16BE bytes to m positions, kb/Work PB1653; a view has no struct to ask).</summary>
-    private static string NatValue(Place group) => group is RedefViewPlace ? Read(group) : $"{Read(group)}.AsNat()";
-
-    /// <summary>⛔ THE ONE WRITER of a national group's national-position string — <c>FromNat</c> re-serializes it
-    /// to the group's byte image and distributes it. GR8a (data-name-1 OUTSIDE an occurs-depending table beneath
-    /// the group) modifies only the current extent; GR8b keeps the maximum length, the plain arm — exactly
-    /// <see cref="WriteBits"/>'s split.</summary>
-    public static string WriteNat(Place group, string value) => NatWrite(group, value, AccessDir.Receiving);
-
-    /// <summary>The national writer with the GR8 extent law of direction <paramref name="dir"/> (<see cref="UsesCurrentExtent"/>).</summary>
-    private static string NatWrite(Place group, string value, AccessDir dir) =>
-        group is OdoGroupPlace o && UsesCurrentExtent(o, dir)
-            ? NatStore(o.Inner, RuntimeApi.StrWindowInto(NatTargetValue(o.Inner), "1", NatLengthExpr(o), value))
-            : NatStore(group, value);
-
-    /// <summary>Distribute a national-position string into a national group: the struct's generated <c>FromNat</c>,
-    /// or a Tier-B VIEW's window write (<see cref="NationalWindow"/> re-serializes the positions as UTF-16BE into the
-    /// class's backing).</summary>
-    private static string NatStore(Place group, string value) =>
-        group is RedefViewPlace ? Write(group, value) : $"{GroupTarget(group)}.FromNat({value});";
-
-    private static string NatTargetValue(Place group) => group is RedefViewPlace ? Read(group) : $"{GroupTarget(group)}.AsNat()";
-
-    /// <summary>An occurs-depending NATIONAL group's current extent in NATIONAL POSITIONS: the byte extent the
-    /// AsImage channel slices at, divided by the pinned bytes-per-national-position (kb/Work PB327).</summary>
-    private static string NatLengthExpr(OdoGroupPlace p) =>
-        $"({CharLengthExpr(p)}) / {RuntimeApi.BytesPerNational}";
+        : ElementaryWrite(group, value, ChannelOf(group.Item), dir);
 
     /// <summary>⛔ THE CURRENT SIZE, IN REFERENCE-MODIFICATION POSITIONS, OF AN OCCURS-DEPENDING GROUP OPERAND — the
     /// quantity a read of <c>G (n:m)</c> measures its leftmost position against, because the read slices the SENDING
     /// string (<see cref="SendingGroupValue"/>), whose length is exactly this: bit positions for a bit group
-    /// (<see cref="LengthExpr"/>), national positions for a national group (<see cref="NatLengthExpr"/>), character
+    /// (<see cref="LengthExpr"/>), national positions for a national group, character
     /// positions of the storage image otherwise (<see cref="CharLengthExpr"/>). §2023:8.4.3.3.4 GR5 tests a position against
     /// "the area of identifier-1", and §2023:13.18.38.4 GR8 makes that area the group's current extent (kb/Work PB1969).
     /// The three arms are the three channels <see cref="SendingGroupValue"/> chooses between, so an operand that needs
     /// the SIZE and not the string — ADDRESS OF — cannot disagree with the read.</summary>
-    public static string CurrentPositionsExpr(OdoGroupPlace p) =>
-        !p.Item.IsAsIfElementary ? CharLengthExpr(p)
-        : p.Item.GroupUsage is GroupUsage.Bit ? LengthExpr(p)
-        : NatLengthExpr(p);
+    public static string CurrentPositionsExpr(OdoGroupPlace p) => Positions(p, ChannelOf(p.Item));
 
     /// <summary>⛔ THE C# <c>int</c> EXPRESSION OF A SLICE'S EVALUATED LENGTH — §2023:8.4.3.3.4 GR5c: the specified length,
     /// through the ONE saturating narrowing of a reference modifier's length (kb/Work PB1033), or for the omitted form
