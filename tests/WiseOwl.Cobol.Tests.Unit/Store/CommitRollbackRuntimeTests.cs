@@ -185,7 +185,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", Delete(a, org, 3));
             AssertHoldingsAreTheUndoKeys(a);
             Assert.NotEqual(0ul, a.TransactionOf("F"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             Assert.Equal(0ul, a.TransactionOf("F"));
             AssertNoTransactionLeft(a);
             Assert.Equal("00", Read(a, org, 2, out var two));
@@ -216,10 +216,10 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             var b = Open(host, org, commit: false);
             Assert.Equal("00", Write(a, org, 7, "A007"));
             Assert.Equal("51", Rewrite(b, org, 7, "Z007"));   // A's WRITE holds K7 (§2023:14.9.51.4 GR11's implied lock)
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             AssertNoTransactionLeft(a);
             Assert.Equal("00", Rewrite(a, org, 7, "B007"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             Assert.Equal("00", Read(b, org, 7, out var seven));
             Assert.Equal(Rec(7, "A007"), seven);
             Assert.Equal("00", Rewrite(b, org, 7, "Z007"));   // the COMMIT and the ROLLBACK released everything
@@ -227,7 +227,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             // GR4) until the next COMMIT or ROLLBACK, in the region like any automatic lock.
             Assert.Equal("00", Read(a, org, 7, out _));
             Assert.Equal("51", Rewrite(b, org, 7, "Y007"));
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             Assert.Equal("00", Rewrite(b, org, 7, "Y007"));
             a.CloseAll();
             b.CloseAll();
@@ -272,7 +272,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
                 Assert.Equal("51", Rewrite(reg, org, 8, "Z008", name));
             }
             AssertHoldingsAreTheUndoKeys(a);
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             Assert.Equal("22", Write(b, org, 5, "Z005"));
             Assert.Equal("23", Rewrite(b, org, 8, "Z008"));
             Assert.Equal("00", Read(b, org, 5, out var five));
@@ -307,7 +307,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("51", Write(b, FileOrg.Indexed, 9, "X001"));
             Assert.Equal("51", Write(b, FileOrg.Indexed, 9, "W008"));
             Assert.Equal("22", Write(b, FileOrg.Indexed, 9, "Y001"));   // invalid key first: K1 holds Y001 (GR42 ignores locks)
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             AssertNoTransactionLeft(a);
             Assert.Equal("00", Write(b, FileOrg.Indexed, 9, "X001"));
             Assert.Equal("00", Write(b, FileOrg.Indexed, 6, "W008"));
@@ -422,8 +422,8 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", Write(a, org, 7, "A007"));
             Assert.Equal("00", Delete(b, org, 4));
             Assert.NotEqual(a.TransactionOf("F"), b.TransactionOf("F"));
-            Assert.Null(a.Rollback());
-            Assert.Null(b.Commit());
+            Assert.Null(a.Transactions.Rollback());
+            Assert.Null(b.Transactions.Commit());
             a.CloseAll();
             b.CloseAll();
             plain.CloseAll();
@@ -451,7 +451,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", Write(a, org, 7, "A007"));
             a.Close("F");
             Assert.Equal("00", a.Status("F"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.OpenStatic("F", FileOpenMode.Input);
             Assert.Equal("23", Read(a, org, 7, out _));
             a.CloseAll();
@@ -492,7 +492,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             if (org == FileOrg.Indexed) b.AddAlternateKey("B", [new(4, 4)], duplicates: false);   // GR10: the same attributes
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("61", b.Status("B"));
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("00", b.Status("B"));
             b.Close("B");
@@ -566,7 +566,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
                 Assert.Equal("51", Rewrite(b, org, 7, "B007", name: "B"));
                 b.CloseAll();
             }
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             Assert.Equal(0ul, a.TransactionOf("F"));
             a.CloseAll();
             var expected = Seeded();
@@ -612,7 +612,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", Read(b, org, 2, out var image, name: "B"));
             Assert.Equal(Rec(2, "A002"), image);
             b.CloseAll();
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             a.CloseAll();
             Assert.Equal(Seeded(), Settled(host, org));
         }
@@ -668,7 +668,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             c.OpenStatic("C", FileOpenMode.Output);
             Assert.Equal("61", c.Status("C"));
 
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             Assert.Equal(0ul, a.TransactionOf("F"));
             b.CloseAll();
             a.CloseAll();
@@ -711,7 +711,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal(Rec(1, "A001"), image);
             b.CloseAll();
 
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             Assert.Equal(Seeded(), Settled(host, org));
         }
@@ -757,7 +757,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Declare(b, host, org, commit: false, name: "B", sharing: FileSharing.ReadOnly);
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("61", b.Status("B"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("00", b.Status("B"));
             b.CloseAll();
@@ -862,7 +862,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
                 b.Close("B");
                 Assert.Equal("00", b.Status("B"));
             }
-            Assert.Null(b.Rollback());
+            Assert.Null(b.Transactions.Rollback());
             Assert.Equal(RunUnitFileLock.Outcome.Held, Ask(host, FileSharing.AllOther, FileOpenMode.IO));
             using (new FileStream(host, FileMode.Open, FileAccess.Write, FileShare.ReadWrite)) { }
             owingOpener.Dispose();
@@ -951,13 +951,13 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", Read(c, org, 1, out var untouched, name: "C"));
             Assert.Equal(Rec(1, "A001"), untouched);
 
-            Assert.Null(b.Commit());
+            Assert.Null(b.Transactions.Commit());
             Assert.Equal("00", Read(c, org, 2, out _, name: "C"));
             Assert.Equal("00", Read(c, org, 3, out var changed, name: "C"));
             Assert.Equal(Rec(3, "B003"), changed);
             c.CloseAll();
             b.CloseAll();
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             var expected = Seeded();
             expected[3] = Rec(3, "B003");
@@ -1015,7 +1015,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal(id, a.TransactionOf("F"));
             Assert.Equal("00", Read(a, org, 7, out var own));
             Assert.Equal(Rec(7, "A007"), own);
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             Assert.Equal(Seeded(), Settled(host, org));
         }
@@ -1066,7 +1066,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Declare(d, host, org, commit: false, name: "D", sharing: FileSharing.NoOther);
             d.OpenStatic("D", FileOpenMode.IO);
             Assert.Equal("61", d.Status("D"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             d.OpenStatic("D", FileOpenMode.IO);
             Assert.Equal("00", d.Status("D"));
             d.CloseAll();
@@ -1178,7 +1178,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("51", Rewrite(c, org, 7, "C007", name: "C"));
             c.CloseAll();
             b.CloseAll();
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             Assert.Equal(Seeded(), Settled(host, org));
         }
@@ -1224,7 +1224,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             a.OpenStatic("F", FileOpenMode.IO);
             Assert.Equal("00", a.Status("F"));
             Assert.Equal(id, a.TransactionOf("F"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             Assert.Equal(Seeded(), Settled(host, org));
         }
@@ -1275,7 +1275,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Declare(d, host, org, commit: false, name: "D", sharing: FileSharing.NoOther);
             d.OpenStatic("D", FileOpenMode.IO);
             Assert.Equal("61", d.Status("D"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             Assert.Equal(Seeded(), Settled(host, org));
         }
@@ -1310,7 +1310,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Declare(d, host, org, commit: false, name: "D", sharing: FileSharing.NoOther);
             d.OpenStatic("D", FileOpenMode.IO);
             Assert.Equal("61", d.Status("D"));   // the capture holds the whole file until A's COMMIT or ROLLBACK
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             d.OpenStatic("D", FileOpenMode.IO);
             Assert.Equal("00", d.Status("D"));
@@ -1361,8 +1361,8 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Declare(d, host, org, commit: false, name: "D", sharing: FileSharing.NoOther);
             d.OpenStatic("D", FileOpenMode.IO);
             Assert.Equal("61", d.Status("D"));   // the capture holds the whole file until A's COMMIT or ROLLBACK
-            Assert.Null(a.Commit());
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Commit());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             d.OpenStatic("D", FileOpenMode.IO);
             Assert.Equal("00", d.Status("D"));   // the kept file lock went with the previous file, the capture with the COMMIT
@@ -1399,7 +1399,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("61", refused.Status("B"));
             Assert.Equal("00", Write(a, org, 2, "A002"));
             Assert.NotEqual(0ul, a.TransactionOf("F"));
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             var b = Open(host, org, commit: false, name: "B", sharing: FileSharing.AllOther);
             Assert.Equal("23", Read(b, org, 1, out _, name: "B"));
             b.CloseAll();
@@ -1476,7 +1476,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             a.Close("F");
             if (!Fine(a.Status("F"))) return false;
         }
-        return a.Commit() is null;
+        return a.Transactions.Commit() is null;
     }
 
     /// <summary>⛔ THE KEYED CAPTURE AND CREATION, FAULT-FREE AND REFUSED AT EVERY OPERATION OF THE JOURNAL'S MEDIUM (kb/Work PB3492;
@@ -1522,8 +1522,8 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
                 var a = new FileRegistry { Medium = medium };
                 Declare(a, host, org, commit: true, sharing: FileSharing.NoOther);
                 bool told = CaptureRow(a, org, verb);
-                if (!told) _ = a.Rollback();   // item 8's unconditional ROLLBACK; the program ends
-                a.EndTransactions(abnormal: !told);
+                if (!told) _ = a.Transactions.Rollback();   // item 8's unconditional ROLLBACK; the program ends
+                a.Transactions.EndTransactions(abnormal: !told);
                 a.CloseAll();
                 NextEntry(host, org);
                 string where = $"refused at operation {n} of {total} ({medium.Log.ElementAtOrDefault(n - 1)})";
@@ -1569,7 +1569,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("61", b.Status("B"));
             Assert.Equal("62", b.DeleteFile("B"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             Assert.Equal(Seeded(), Settled(host, org));
             AssertNoJournalLeft(host);
@@ -1617,7 +1617,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
                     : entry == $"delete {Path.GetFileName(dry)}");
                 Assert.True(at >= 0, $"the DELETE FILE reaches no '{refused}' of the file: {string.Join(", ", medium.Log.Skip(from))}");
                 target = at + 1;
-                _ = a.Rollback();
+                _ = a.Transactions.Rollback();
                 a.CloseAll();
             }
             finally
@@ -1647,7 +1647,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             // OPEN's dead-owner step finds A's transaction alive, its liveness byte taken back with the handle.
             Assert.Equal(sharing == FileSharing.NoOther || refused == "delete" ? "61" : "00", b.Status("B"));
             b.CloseAll();
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             a.CloseAll();
             var expected = Seeded();
             expected[7] = Rec(7, "A007");
@@ -1738,7 +1738,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             Assert.Equal(mode == FileOpenMode.IO ? "05" : "00", a.Status("F"));   // GR17: an absent OPTIONAL file created
             Assert.Equal("00", Write(a, org, 2, "B002"));
             if (then == "closed") a.Close("F");
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             Assert.False(File.Exists(host));   // GR3: the state at the start of the run unit had no file
             AssertNoJournalLeft(host);
             string?[]? expected = null;
@@ -1748,11 +1748,11 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
                     Assert.Equal("00", Write(a, org, 2, "C002"));   // the WRITE creates the file again
                     Assert.True(File.Exists(host));
                     a.Close("F");
-                    Assert.Null(a.Rollback());
+                    Assert.Null(a.Transactions.Rollback());
                     break;
                 case "write-then-commit":
                     Assert.Equal("00", Write(a, org, 3, "C003"));
-                    Assert.Null(a.Commit());
+                    Assert.Null(a.Transactions.Commit());
                     expected = new string?[10];
                     expected[3] = Rec(3, "C003");
                     break;
@@ -1787,14 +1787,14 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             a.OpenStatic("F", FileOpenMode.Output);
             Assert.Equal("00", a.Status("F"));
             Assert.Equal("00", Write(a, org, 2, "A002"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             Assert.False(File.Exists(host));   // GR3: the state at the start of the run unit had no file
             var b = Open(host, org, commit: false, FileOpenMode.Output, name: "B");
             Assert.Equal("00", Write(b, org, 3, "B003", name: "B"));
             b.Close("B");
             Assert.Equal("00", b.Status("B"));
             Assert.Equal("30", Write(a, org, 4, "A004"));
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             a.CloseAll();
             var expected = new string?[10];
             expected[3] = Rec(3, "B003");
@@ -1846,7 +1846,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             Assert.True(made);
             Assert.Equal("00", a.Status("F"));   // the file that stands is opened or replaced; '05' is the OPEN of an absent OPTIONAL file
             if (mode is FileOpenMode.Output) Assert.Equal("00", Write(a, org, 4, "A004"));
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             a.CloseAll();
             var expected = new string?[10];
             if (commit) expected[4] = Rec(4, "A004"); else expected[3] = Rec(3, "B003");
@@ -1922,7 +1922,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             try { File.Delete(host); }
             catch (IOException) when (OperatingSystem.IsWindows())
             {
-                Assert.Null(a.Rollback());   // the host kept the file with the handle: there is no vanished file to re-OPEN
+                Assert.Null(a.Transactions.Rollback());   // the host kept the file with the handle: there is no vanished file to re-OPEN
                 a.CloseAll();
                 return;
             }
@@ -1939,7 +1939,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
                 Declare(refused, host, org, commit: false, name: "S");
                 refused.OpenStatic("S", FileOpenMode.Output);
                 Assert.Equal("61", refused.Status("S"));
-                Assert.Null(a.Commit());
+                Assert.Null(a.Transactions.Commit());
             }
             var maker = Open(host, org, commit: false, FileOpenMode.Output, name: "S");
             Assert.Equal("00", Write(maker, org, 2, "B002", name: "S"));
@@ -1994,7 +1994,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             }
             catch (IOException) when (OperatingSystem.IsWindows())
             {
-                Assert.Null(a.Rollback());   // the host kept the file with the handle: there is no vanished file to re-OPEN
+                Assert.Null(a.Transactions.Rollback());   // the host kept the file with the handle: there is no vanished file to re-OPEN
                 a.CloseAll();
                 return;
             }
@@ -2004,9 +2004,9 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             finally { PageMediumObserver.Value = null; }
             Assert.Equal("30", a.Status("F"));
             Assert.Equal(0ul, a.TransactionOf("F"));
-            Assert.Equal(id, a.RetiredTransactionOf("F"));
-            Assert.Null(a.Rollback());
-            Assert.Equal(0ul, a.RetiredTransactionOf("F"));
+            Assert.Equal(id, a.Transactions.RetiredTransactionOf("F"));
+            Assert.Null(a.Transactions.Rollback());
+            Assert.Equal(0ul, a.Transactions.RetiredTransactionOf("F"));
             a.CloseAll();
         }
         finally
@@ -2049,7 +2049,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             Assert.Equal("00", a.Status("F"));
             if (!ReplaceOutsideTheRunUnit(host, moved, how, org))
             {
-                Assert.Null(a.Rollback());
+                Assert.Null(a.Transactions.Rollback());
                 a.CloseAll();
                 return;
             }
@@ -2061,7 +2061,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             Assert.Equal("23", Read(a, org, 7, out _));
             Assert.Equal("23", Read(a, org, 1, out _));
             if (mode == FileOpenMode.IO) Assert.Equal("00", Write(a, org, 8, "B008"));
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             Assert.Equal(0ul, a.TransactionOf("F"));
             a.CloseAll();
             var expected = new string?[10];
@@ -2109,7 +2109,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             try { File.Delete(host); }
             catch (IOException) when (OperatingSystem.IsWindows())
             {
-                Assert.Null(a.Rollback());   // the host kept the file with the handle: nothing was made in its place
+                Assert.Null(a.Transactions.Rollback());   // the host kept the file with the handle: nothing was made in its place
                 a.CloseAll();
                 return;
             }
@@ -2122,7 +2122,7 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             a.OpenStatic("F", FileOpenMode.IO);
             Assert.Equal(refusal, a.Status("F"));
             Assert.Equal(0ul, a.TransactionOf("F"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             if (holder is null)
                 Assert.Equal("not a keyed file\n", File.ReadAllText(host));
@@ -2169,7 +2169,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Assert.Equal("00", Write(a, org, 7, "A007", name: "F"));
             if (!ReplaceOutsideTheRunUnit(host, host + ".old", "removed", org))
             {
-                Assert.Null(a.Rollback());
+                Assert.Null(a.Transactions.Rollback());
                 a.CloseAll();
                 return;
             }
@@ -2184,7 +2184,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Assert.Equal("00", Write(a, org, 8, "B008", name: "G"));
             Assert.NotEqual(0ul, a.TransactionOf("F"));
             Assert.NotEqual(0ul, a.TransactionOf("G"));
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             Assert.Equal(0ul, a.TransactionOf("F"));
             Assert.Equal(0ul, a.TransactionOf("G"));
             a.CloseAll();
@@ -2348,7 +2348,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Assert.Equal(1, a.RecordLocksHeldBy("F"));
             if (!ReplaceOutsideTheRunUnit(host, moved, "renamed", org))
             {
-                Assert.Null(a.Rollback());   // Windows: the kept handle's share mode admits no rename
+                Assert.Null(a.Transactions.Rollback());   // Windows: the kept handle's share mode admits no rename
                 a.CloseAll();
                 return;
             }
@@ -2362,7 +2362,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             a.OpenStatic("M", FileOpenMode.IO);
             Assert.Equal("00", a.Status("M"));
             Assert.Equal("51", Read(a, org, 2, out _, name: "M"));   // the retired state still holds F's lock on the renamed file
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             Assert.Equal("00", Read(a, org, 2, out image, name: "M"));
             Assert.Equal(Rec(2, "A002"), image);
             a.CloseAll();
@@ -2449,10 +2449,10 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
                 Assert.Equal(id, a.TransactionOf("F"));
                 Assert.Equal("00", Read(a, org, 7, out var own));
                 Assert.Equal(Rec(7, "A007"), own);
-                Assert.Null(a.Rollback());
+                Assert.Null(a.Transactions.Rollback());
             }
             else if (ending == "end") a.CloseAll();   // the run unit's normal end (§2023:9.1.18.5): the implicit COMMIT, then the locks go
-            else Assert.Null(ending == "commit" ? a.Commit() : a.Rollback());
+            else Assert.Null(ending == "commit" ? a.Transactions.Commit() : a.Transactions.Rollback());
             if (ending != "back")
             {
                 d.OpenStatic("D", FileOpenMode.IO);
@@ -2494,7 +2494,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             OpenAssigned(a, host2);
             Assert.Equal("00", a.Status("F"));
             refuse = true;
-            Assert.Equal("F", a.Rollback());
+            Assert.Equal("F", a.Transactions.Rollback());
             Assert.Equal("30", a.Status("F"));
             refuse = false;
             a.CloseAll();
@@ -2540,10 +2540,10 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             OpenAssigned(a, host2);
             Assert.Equal("00", a.Status("F"));
             refuse = true;
-            Assert.Equal("F", a.Commit());
+            Assert.Equal("F", a.Transactions.Commit());
             Assert.Equal("30", a.Status("F"));
             refuse = false;
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             var committed = Seeded();
             committed[7] = Rec(7, "G007");
@@ -2599,7 +2599,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             var b = Open(host, org, commit: false, name: "B");
             Assert.Equal("51", Read(b, org, 1, out _, name: "B"));
             Assert.Equal("00", Read(b, org, 2, out _, name: "B"));
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             Assert.Equal("00", Read(b, org, 1, out var image, name: "B"));
             Assert.Equal(Rec(1, "A001"), image);
             b.CloseAll();
@@ -2642,7 +2642,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             armed = false;
             var b = Open(host, org, commit: false, name: "B");
             Assert.Equal("51", Read(b, org, 1, out _, name: "B"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             Assert.Equal("00", Read(b, org, 1, out _, name: "B"));
             b.CloseAll();
             a.CloseAll();
@@ -2697,7 +2697,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             a.OpenStatic("F", FileOpenMode.IO);
             Assert.Equal("00", a.Status("F"));
             Assert.Equal("51", Read(b, org, 1, out _, name: "B"));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             Assert.Equal("00", Read(a, org, 1, out _, name: "G"));
             Assert.Equal("00", Read(b, org, 1, out _, name: "B"));
             b.CloseAll();
@@ -2766,7 +2766,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Assert.Equal(id, a.TransactionOf("F"));
             Assert.Equal("00", Read(a, org, 7, out var own));
             Assert.Equal(Rec(7, "A007"), own);
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             d.OpenStatic("D", FileOpenMode.IO);
             Assert.Equal("00", d.Status("D"));
@@ -2854,7 +2854,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
                 OpenTapePhrase.None, assign: "", assignDynamic: false, page: null);
             Assert.Equal("00", a.Status("F"));
             Assert.Equal("23", Read(a, org, 7, out _));
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
             Assert.Equal(Seeded(), Settled(host, org));
         }
@@ -2933,7 +2933,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
                 Assert.Equal("51", Read(b, org, 1, out _, name: "B"));
                 Assert.Equal("00", Read(b, org, 2, out _, name: "B"));
             }
-            Assert.Null(a.Rollback());
+            Assert.Null(a.Transactions.Rollback());
             if (gOpen) Assert.Equal("00", Read(a, org, 1, out _, name: "G"));
             if (b is not null)
             {
@@ -2959,7 +2959,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     /// the change, each answering no status on a healthy medium (before the fix both answered '30'). While the medium still refuses,
     /// the statement is refused as any statement is (§2023:9.1.13.6 GR1: '30', its file named): a refused COMMIT leaves the kept state
     /// for the ROLLBACK that follows it (§2023:14.6.13.1.3 GR8), and a refused ROLLBACK ends the kept state all the same
-    /// (<c>FileRegistry.ReleaseKeptOf</c>), the transaction it leaves standing being the dead-owner step's, which the next writable
+    /// (<c>TransactionCoordinator.ReleaseKeptOf</c>), the transaction it leaves standing being the dead-owner step's, which the next writable
     /// OPEN of another run unit runs.</summary>
     [Theory]
     [InlineData(FileOrg.Relative, true, false)]
@@ -2993,7 +2993,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             ulong id = a.TransactionOf("F");
             Assert.NotEqual(0ul, id);
             armed = mediumStillRefuses;
-            string? told = commit ? a.Commit() : a.Rollback();
+            string? told = commit ? a.Transactions.Commit() : a.Transactions.Rollback();
             armed = false;
             if (mediumStillRefuses)
             {
@@ -3001,7 +3001,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
                 Assert.Equal("30", a.Status("F"));
                 // A refused COMMIT leaves the kept state standing for the ROLLBACK §2023:14.6.13.1.3 GR8 executes next; a refused
                 // ROLLBACK has ended it (ReleaseCommitLocks) and left the transaction to the dead-owner step.
-                if (commit) Assert.Null(a.Rollback());
+                if (commit) Assert.Null(a.Transactions.Rollback());
             }
             else
             {
@@ -3068,7 +3068,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             if (org == FileOrg.Indexed) b.AddAlternateKey("B", [new(4, 4)], duplicates: false);
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("61", b.Status("B"));
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("00", b.Status("B"));
             b.CloseAll();
@@ -3108,7 +3108,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Assert.Equal("00", Read(a, org, 7, out var own));
             Assert.Equal(Rec(7, "A007"), own);
             Assert.Equal("00", Write(a, org, 8, "A008"));
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             Assert.Equal(0ul, a.TransactionOf("F"));
             a.CloseAll();
             var expected = Seeded();
@@ -3159,7 +3159,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             if (org == FileOrg.Indexed) other.AddAlternateKey("B", [new(4, 4)], duplicates: false);
             other.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("61", other.Status("B"));   // the file lock stands against the other run unit until the COMMIT
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             Assert.Equal(0ul, a.TransactionOf("F"));
             a.CloseAll();
             other.OpenStatic("B", FileOpenMode.IO);
@@ -3204,7 +3204,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
                 a.CloseAndDrop(key);
                 b.OpenStatic("B", FileOpenMode.IO);
                 Assert.Equal("61", b.Status("B"));
-                Assert.Null(commit ? a.Commit() : a.Rollback());
+                Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             }
             else
             {
@@ -3285,15 +3285,15 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             refusals = 1;
             if (path == "commit-after-refused-rollback")
             {
-                Assert.Equal("F", a.Rollback());
+                Assert.Equal("F", a.Transactions.Rollback());
                 Assert.Equal("30", a.Status("F"));
-                Assert.Equal("F", a.Commit());
+                Assert.Equal("F", a.Transactions.Commit());
                 Assert.NotEqual(0ul, a.TransactionOf("F"));
-                Assert.Null(a.Rollback());
+                Assert.Null(a.Transactions.Rollback());
             }
             else
             {
-                a.EndTransactions(abnormal: true);
+                a.Transactions.EndTransactions(abnormal: true);
                 Assert.Equal("30", a.Status("F"));
                 Assert.NotEqual(0ul, a.TransactionOf("F"));
             }
@@ -3324,7 +3324,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         Assert.Equal("00", Write(a, org, 7, "A007"));
         Assert.Equal("00", Rewrite(a, org, 1, "X001"));
         refusals = 1;
-        a.EndTransactions(abnormal: true);
+        a.Transactions.EndTransactions(abnormal: true);
         Assert.Equal("30", a.Status("F"));
         Assert.NotEqual(0ul, a.TransactionOf("F"));
         a.CloseAll();
@@ -3613,7 +3613,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Seed(host, FileOrg.Indexed);
             var a = Open(host, FileOrg.Indexed, commit: true);
             Assert.Equal("00", Write(a, FileOrg.Indexed, 7, "A007"));
-            if (abnormal) a.EndTransactions(abnormal: true);
+            if (abnormal) a.Transactions.EndTransactions(abnormal: true);
             a.CloseAll();
             var expected = Seeded();
             if (!abnormal) expected[7] = Rec(7, "A007");
@@ -3637,7 +3637,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
                 Assert.Equal("00", Read(a, FileOrg.Relative, n, out _));
                 Assert.Equal("00", Rewrite(a, FileOrg.Relative, n, "B000"));
             }
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             a.CloseAll();
         }
         finally { TryDelete(host); }
@@ -3660,7 +3660,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
                 Position(a, FileOrg.Relative, n, "F");
                 Assert.Equal("00", a.RewriteShared("F", Rec(n, "L000"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
             }
-            Assert.Null(a.Commit());
+            Assert.Null(a.Transactions.Commit());
             a.CloseAll();
         }
         finally { TryDelete(host); }
@@ -3688,7 +3688,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             var b = Open(host, FileOrg.Relative, commit: true);
             Assert.Equal("00", Write(b, FileOrg.Relative, 8, "A008"));
             Assert.NotEqual(0ul, b.TransactionOf("F"));
-            Assert.Null(b.Commit());
+            Assert.Null(b.Transactions.Commit());
             a.CloseAll();
             b.CloseAll();
         }
@@ -3719,10 +3719,10 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Assert.Equal("00", Write(a, FileOrg.Indexed, 7, "A007"));
             Assert.Equal("00", Rewrite(a, FileOrg.Indexed, 1, "X001"));
             armed = true;
-            Assert.Equal("F", a.Commit());
+            Assert.Equal("F", a.Transactions.Commit());
             Assert.Equal("30", a.Status("F"));
             armed = false;
-            Assert.Null(a.Rollback());   // item 8's unconditional ROLLBACK
+            Assert.Null(a.Transactions.Rollback());   // item 8's unconditional ROLLBACK
             Assert.Equal(0ul, a.TransactionOf("F"));
             a.CloseAll();
             Assert.Equal(Seeded(), Contents(host, FileOrg.Indexed));
@@ -3762,7 +3762,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Assert.Equal("00", a.Status("B"));
             Assert.Equal("51", Read(a, org, 1, out _, name: "B"));
             Assert.Equal("00", Read(a, org, 2, out _, name: "B"));
-            Assert.Null(commit ? a.Commit() : a.Rollback());
+            Assert.Null(commit ? a.Transactions.Commit() : a.Transactions.Rollback());
             Assert.Equal("00", Read(a, org, 1, out _, name: "B"));
             a.CloseAll();
             Assert.Equal(Seeded(), Settled(host, org));

@@ -227,7 +227,7 @@ internal abstract class KeyedStore
     /// <summary>⛔ THE STORE'S PLACE IN THE RUN UNIT'S ORDER OF OPEN STORES (<see cref="StoreTable"/>, which stamps it when the
     /// store becomes the run unit's for its physical file; 0 for a store no table holds): the order COMMIT and ROLLBACK take
     /// the run unit's transactions in (2.2.1.10, <i>"Files are committed one at a time, in the order of the run unit's open
-    /// stores"</i>; <c>FileRegistry.TransactionHolders</c>). A transaction's store stays in the table from its first change
+    /// stores"</i>; <c>TransactionCoordinator.TransactionHolders</c>). A transaction's store stays in the table from its first change
     /// to its COMMIT or ROLLBACK (a CLOSE under commit control keeps the attachment), so the place is stable for as long as
     /// a transaction stands, whoever holds it: a live connector, or what a CLOSE kept (<see cref="KeptFile"/>).</summary>
     internal long OpenOrder { get; set; }
@@ -476,7 +476,7 @@ internal abstract class KeyedStore
         if (Transaction == 0) return CommitOutcome.Committed;
         if (AdoptAgainForTransaction(holdingsOrder) != StoreStatus.Ok) return CommitOutcome.Refused;
         // ⛔ A transaction a ROLLBACK is owed (one refused, or its COMMIT left the file UNACKNOWLEDGED) never reaches this
-        // promotion: the registry refuses its COMMIT for every storage engine in one place (FileRegistry.CommitHolder, review
+        // promotion: the registry refuses its COMMIT for every storage engine in one place (TransactionCoordinator.CommitHolder, review
         // finding R1-4). Nor is a transaction whose file the run unit no longer holds a writable handle on committed (a
         // re-OPEN refused in its share-mode window): only the dead-owner step can settle it.
         if (File is not { Writable: true } file) return CommitOutcome.Refused;
@@ -492,7 +492,7 @@ internal abstract class KeyedStore
     /// promotion answered by its sync (<see cref="PagedFile.RollBackUnacknowledged"/>). Success ends the transaction and
     /// gives the byte back; a refusal ('30') — the statement's entry (which unwinds a COMMIT's unlanded claim, R5's restart
     /// rule), the rollback itself, or a store with no handle left — leaves it standing for the next attempt or the
-    /// dead-owner step, and never committed (<c>FileRegistry.CommitHolder</c>). The caller holds the mutex.</summary>
+    /// dead-owner step, and never committed (<c>TransactionCoordinator.CommitHolder</c>). The caller holds the mutex.</summary>
     internal StoreStatus Rollback(RestoringTreesFactory restoring, IKeyOrder holdingsOrder)
     {
         if (Transaction == 0) return StoreStatus.Ok;

@@ -343,7 +343,7 @@ public abstract partial class KeyedConnector : FileConnector
         return null;
     }
 
-    /// <summary>The ROLLBACK is about to remove the file this OPEN connector stands on (<c>FileRegistry.KeyedJournalData</c>), its run
+    /// <summary>The ROLLBACK is about to remove the file this OPEN connector stands on (<c>TransactionCoordinator.KeyedJournalData</c>), its run
     /// unit's transaction in it rolled back already: the store is left and the handle given back (a Windows handle not opened
     /// for deletion refuses the removal), the removal noted and the Table 19 column suspended
     /// (<see cref="FileConnector.NoteFileRemovedByRollback"/>), and the connector, still open, holds the absent file's placeholder store
@@ -448,7 +448,7 @@ public abstract partial class KeyedConnector : FileConnector
         return null;
     }
 
-    /// <summary>The handle a ROLLBACK of the file's journal restores it through (<c>FileRegistry.RollbackKeyed</c>): this connector's
+    /// <summary>The handle a ROLLBACK of the file's journal restores it through (<c>TransactionCoordinator.RollbackKeyed</c>): this connector's
     /// own when it is open and writable, else the one its CLOSE kept, if writable; null when it holds none.</summary>
     internal FileStream? WritableHandle => _storeHandle?.Stream is { CanWrite: true } own ? own : _kept?.WritableStream;
 
@@ -966,7 +966,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// <summary>⛔ HAND THE KEPT STATE OVER TO THE REGISTRY (kb/Work PB3494, PB3576): the connector is displaced by its element's next
     /// activation, or its next OPEN associates it with another physical file (§2023:12.4.5.3 GR3b), or the path of its OPEN no longer
     /// names the file it was kept on, and what its CLOSE kept belongs to the file it was kept on, not to the connector — the
-    /// COMMIT, the ROLLBACK and the run unit's end still reach it there (<c>FileRegistry.Retire</c>), and the connector holds
+    /// COMMIT, the ROLLBACK and the run unit's end still reach it there (<c>TransactionCoordinator.Retire</c>), and the connector holds
     /// nothing of it any more. Nothing when it kept nothing. The ONE hand-over: every path that parts a connector from its kept
     /// state without ending it comes here.</summary>
     internal void RetireKept()
@@ -979,7 +979,7 @@ public abstract partial class KeyedConnector : FileConnector
     }
 
     /// <summary>Where <see cref="RetireKept"/> hands the kept state: the registry that registered this connector, which keeps it for
-    /// the COMMIT, the ROLLBACK and the run unit's end (<c>FileRegistry._retired</c>). Set at registration; a connector no registry
+    /// the COMMIT, the ROLLBACK and the run unit's end (<c>TransactionCoordinator._retired</c>). Set at registration; a connector no registry
     /// holds is never under commit control and keeps nothing.</summary>
     internal Action<KeptFile>? KeptSink { get; set; }
 
@@ -1026,7 +1026,7 @@ public abstract partial class KeyedConnector : FileConnector
     }
 
     /// <summary>⛔ TAKE OVER what a connector this one replaced kept at its CLOSE under commit control (review finding R1-1;
-    /// <c>FileRegistry.ReclaimRetired</c>): the replacement is the same SELECT's next activation (§2023:12.4.6.3.4 GR5 keeps the
+    /// <c>TransactionCoordinator.Reclaim</c>): the replacement is the same SELECT's next activation (§2023:12.4.6.3.4 GR5 keeps the
     /// APPLY COMMIT clause active across the CANCEL), so its OPEN is a re-OPEN of the file the kept state belongs to - the
     /// attachment and the transaction in it, the handle, the Table 19 file lock and the record locks published through the
     /// endpoint - and every rule written for that re-OPEN (<see cref="TakeFileLock"/>, <see cref="Attach"/>,
@@ -1153,7 +1153,7 @@ public abstract partial class KeyedConnector : FileConnector
 
     /// <summary>The run unit's store of the physical file this connector is attached to (its transaction, and its place in the
     /// run unit's order of open stores, <see cref="KeyedStore.OpenOrder"/>, which COMMIT and ROLLBACK follow), or null while it is
-    /// not attached: what <c>FileRegistry.TransactionHolders</c> tells one file's transaction from another's by (kb/Work PB3533).</summary>
+    /// not attached: what <c>TransactionCoordinator.TransactionHolders</c> tells one file's transaction from another's by (kb/Work PB3533).</summary>
     internal KeyedStore? TransactionStore => _attached ? AttachedStore : null;
 
     /// <summary>The witnesses' seam (<see cref="KeyedStore.ReleaseLivenessForWitness"/>).</summary>
