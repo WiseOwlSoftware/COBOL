@@ -1,4 +1,4 @@
-## COMBINED-DATETIME exact lane: the Int128 product never wraps (PB6560)
+## Entry 4198 — 2026-11-30 15:46 PST — COMBINED-DATETIME exact lane: the Int128 product never wraps (PB6560)
 
 `CobolDate.CombinedDatetime` computed `(Int128)integerDate * 10^(scale+5) + secUnscaled` unchecked, so
 `FUNCTION COMBINED-DATETIME(150000, S)` with `S PIC V9(31)` wrapped modulo 2^128 and returned a plausible wrong value,
@@ -19,3 +19,4 @@ blind spot the drift test's remarks name (PB252). `ExactCarrierBoundaryDriftTest
 (`AssertClosed`). The per-function file `CobolDateCombinedDatetimeBoundaryTests` folded into the drift test. A mutant
 that restores the raw product fails both new boundary cases (2 failed, 17 passed); on the fix, the targeted filter
 (`ExactCarrierBoundaryDriftTests`, `IntrinsicCarrierAgreementDriftTests`, `CobolDate*`) passed 94 of 94.
+
