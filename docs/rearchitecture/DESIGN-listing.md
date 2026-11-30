@@ -1147,7 +1147,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     `WiseOwl.Cobol.Compiler.Binding.NameTables` (`compiler.binding`). The one store owns tables of binder types (`FileModel`, `ReportModel`,
     `ConstantDef`, the OO symbols) and resolves through the binder, so it cannot be backend input; the move ended the three
     tolerated `compiler.model` -> `compiler.binding` pairs it held. `Scope` stays in the model (`Binding/Model/Scope.cs`).
-    `SymbolTable` is ONE type written as a partial class, one file per name class (`SymbolTable.Communication.cs`,
+    `SymbolTable` is ONE type written as a partial class, one file per name class (`CommunicationNames.cs`,
     `SymbolTable.Files.cs`, ...), with `SymbolTable.Identify.cs` and `SymbolTable.Declarations.cs` beside them: one store
     without one file of every class's code. The rules below read "inside the one store" as inside the NAMESPACE
     `WiseOwl.Cobol.Compiler.Binding.NameTables` (a symbol of any type declared there, `NameTableShape.Store`; kb/Work PB6258,
@@ -1272,7 +1272,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       counts a table keyed by `CobolName` as well as by `string`, so a class moved into the table stays under the test (shown red on a
       planted `Dictionary<CobolName, DataItem>` in the table).
   - *(Step 6b, slice 4, branch `listing-step-6b-4`.)* The CONFIGURATION SECTION names moved, and the baseline holds 279 (40 tables,
-    51 lookups, 188 sites). `SymbolTable.Configuration.cs` owns what the binding layer's `ConfigurationNames<T>` (deleted) and `ConfigurationSlice` held:
+    51 lookups, 188 sites). `ConfigurationNames.cs` owns what the binding layer's `ConfigurationNames<T>` (deleted) and `ConfigurationSlice` held:
     the switch-status condition-names, class-names, alphanumeric and national alphabet-names, symbolic-characters, ordering-names,
     dynamic-length-structure-names and locale-names (§2023:8.4.6.1's list), each a private `ConfigurationNames<T>` keyed by `CobolName`
     with its containment depths, the mnemonic-names, the symbolic-characters a SPECIAL-NAMES paragraph declares ahead of its
@@ -1452,7 +1452,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     imported ones by identity and the identities asked of the importer, the §2023:8.4.6.4 funnel (`Resolve`, and `Lookup`, its
     non-diagnosing half), each source element's REPOSITORY scope (`RepositoryScope`, which was `IdentityScope`), an
     interface's method surface (`AllPrototypes`) with the §2023:11.6.3 SR5 conforming choice, and the questions that answer no symbol.
-    `SymbolTable.Properties.cs` owns the PROPERTY specifiers (`ConfigurationSlice.OoRepositoryProperties`, deleted), inherited with the
+    `PropertyNames.cs` owns the PROPERTY specifiers (`ConfigurationSlice.OoRepositoryProperties`, deleted), inherited with the
     configuration-section names. The corrections the code proved:
     - *The class names are the COMPILATION GROUP's tier, not an element's table (correction).* The progress table said "run-unit
       wide: the table needs a run-unit tier". A class or interface definition is a source unit of the group, built before any element
@@ -1495,7 +1495,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       `ExpansionNames`; section "Step 6b, remainder slice 5" below.)
   - *(Step 6b, data-name lane, first slice, branch `listing-step-6b-data`.)* The DEBUG-ITEM register names, the type-names, the named
     CAPACITY registers and the index-names moved, each with its resolution, and the baseline fell by 33 (rule (1) 13 tables, rule (3)
-    9 lookups, rule (5) 11 sites): 122 with slice 7's and the OO lane's. `SymbolTable.DebugRegisters.cs` keys the X3.23-1985 DEBUG-ITEM family (§1985:XV.3.2.4 GR10)
+    9 lookups, rule (5) 11 sites): 122 with slice 7's and the OO lane's. `DebugRegisterNames.cs` keys the X3.23-1985 DEBUG-ITEM family (§1985:XV.3.2.4 GR10)
     where `ActivateDebugRegisters` makes it; `SymbolTable.Types.cs` owns the element's, the containers' GLOBAL and each method's
     type-names with the §2023:8.4.2.2.1 SR4 lapsed members (`WithLapsedTypeMembers`, `WithLapsedTypeConditions`,
     `WithLapsedTypeIndexes`, private now); `SymbolTable.CapacityRegisters.cs` owns the registers (§2023:13.18.38.3 SR30), their one
@@ -2146,9 +2146,9 @@ superset: many take a C# identifier or a message, and step 7 classifies each). I
 | Procedure | `ProcedureNameMap<T>._first`, `_duplicated` (since step 6b slice 2, `SymbolTable`'s private `ProcedureNames<T>`) |
 | File | `FileSlice._filesByName` (`FilesByName`); `FileNameScope._own`, `_inherited` (and its public `TryGetValue`, reached as `DataBindState.VisibleFiles`); `InheritedGlobals._files` (`Files`); `FileControlBinder.SelectedFiles` (all now `SymbolTable`'s, in `SymbolTable.Files.cs`: `_ownFiles`, `_inheritedFiles`, `_hiddenFileNames`, `_selectedFiles` and, since step 6b's remainder slice 4, `_firstFileDescriptions`; `FileSlice._filesByName` and `FileNameScope` are deleted) |
 | Report, report group, VARYING, sum counter | `ReportScope.Named(string)` (a search, not a table: caught by rule (3)); `DataBinder._reportEntryLocations`; `ReferenceResolver.VaryingScope`; `ReportScope._sumCounters` (`SumCounters`), `DataBindState.SumCounters` (now `SymbolTable`'s, in `SymbolTable.Reports.cs`: `_ownReports`, `_visibleReports`, `_sumCounters` and `_reportEntryLocations`; `ReportScope.Named` is deleted, and `ReferenceResolver.VaryingScope` is a list of the VARYING models in scope, handed to `SymbolTable.Identify` in its `ReportSite`) |
-| CD | `CommunicationSlice._byName` (`ByName`) (now `SymbolTable._cds` in `SymbolTable.Communication.cs`) |
+| CD | `CommunicationSlice._byName` (`ByName`) (now `CommunicationNames._cds` in `CommunicationNames.cs`) |
 | Constant | `ConstantEntryBinder.ConstantScope.Bound`, `Declared`; `InheritedGlobals._constants` (`Constants`) (now `SymbolTable`'s, in `SymbolTable.Constants.cs`: the private `ConstantNames`, one per element and one per method, and `_inheritedConstants`; `ConstantScope` is deleted) |
-| CONFIGURATION SECTION names (alphabet, class, symbolic character, mnemonic, locale) | `ConfigurationNames<T>._entries`; `DataBindState.RangeCollations` (a fact set, kb/Work PB3214), `DataBindResult.RangeCollations` (now `SymbolTable`'s private `ConfigurationNames<T>` and `_mnemonics`, in `SymbolTable.Configuration.cs`; `RangeCollations` is an unkeyed list of carriers) |
+| CONFIGURATION SECTION names (alphabet, class, symbolic character, mnemonic, locale) | `ConfigurationNames<T>._entries`; `DataBindState.RangeCollations` (a fact set, kb/Work PB3214), `DataBindResult.RangeCollations` (now `SymbolTable`'s private `ConfigurationNames<T>` and `_mnemonics`, in `ConfigurationNames.cs`; `RangeCollations` is an unkeyed list of carriers) |
 | Implicit registers | `ImplicitRegisters._debugRegisters` (`DebugRegisters`) (since step 6b's data-name lane, first slice, the DEBUG-ITEM names are keyed by `SymbolTable.DebugRegisters.cs`; `ImplicitRegisters` keeps an unkeyed list of the registers it makes) |
 | Program, function, prototype, repository | `StatementBinder.ProgramPrototypes`, `NestedCallables`, `UserFunctions`; `ConfigurationSlice.ProgramSpecifiers`, `FunctionSpecifiers`; `DataBinder._repositorySpecified`; `GroupRepositoryProvider.NoFunctions` (since step 6b slice 6 the program-prototype tables are `SymbolTable`'s and `NestedCallables` is keyed by `ExternalizedProgramName`; since slice 7 the function tables are `SymbolTable`'s and `NoFunctions` is deleted) |
 | OO class, interface, method | `OoClassTable._byName`, `_ifaceByName`, `_imported`, `_importedInterfaces`; `OoClassSymbol._methods`, `_factoryMethods`; `OoInterfaceSymbol._protos`, `_conformingChoice` (since step 6b's OO lane the class and interface tables and the SR5 choice are `ObjectClassNames`', and the rosters are keyed by `ExternalizedMethodName`) |

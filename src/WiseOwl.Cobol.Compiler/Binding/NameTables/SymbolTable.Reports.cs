@@ -81,7 +81,7 @@ public sealed partial class SymbolTable
     /// the report the scope, in the order written.</summary>
     internal void Declare(ReportModel model)
     {
-        Enter(NameClass.Report, model.Name, NameKeys.PositionOf(model.At), model);
+        Entries.Enter(NameClass.Report, model.Name, NameKeys.PositionOf(model.At), model);
         EnterReportEntries(model.WrittenEntries);
         _data.State.Reports.Declare(model);
         _ownReports.TryAdd(NameKeys.Key(model.Name), model);
@@ -158,8 +158,8 @@ public sealed partial class SymbolTable
     private void EnterReportEntries(IReadOnlyList<Core.ReportGroupEntryContext> entries)
     {
         foreach (var entry in entries)
-            if (!_entries.IdOf(entry).IsSet)
-                Enter(NameClass.Data, entry.dataName().NameOrNull() ?? "FILLER", NameKeys.PositionOf(entry.Start), entry);
+            if (!Entries.EntryOf(entry).IsSet)
+                Entries.Enter(NameClass.Data, entry.dataName().NameOrNull() ?? "FILLER", NameKeys.PositionOf(entry.Start), entry);
     }
 
     /// <summary>The report the written report-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the report-name class, its occurrence recorded when
@@ -179,7 +179,7 @@ public sealed partial class SymbolTable
 
     /// <summary>The candidates <paramref name="hits"/>, each with the entry of the written entry it is a view of.</summary>
     private ReportCandidates<T>? CandidatesOf<T>(IReadOnlyList<T> hits, Func<T, Core.ReportGroupEntryContext> written) =>
-        hits.Count == 0 ? null : new(hits, [.. hits.Select(h => _entries.IdOf(written(h)))]);
+        hits.Count == 0 ? null : new(hits, [.. hits.Select(h => Entries.EntryOf(written(h)))]);
 
     /// <summary>The entry of a VARYING counter: its declaring word, data-name-1 of the VARYING clause of the entry that declares it
     /// (<see cref="VaryingCounterNames.Declare"/>). A counter is made per enclosing occurrence, so the declaration is its word.</summary>
@@ -190,7 +190,7 @@ public sealed partial class SymbolTable
             if (clause.reportVaryingClause() is { } varying)
                 foreach (var spec in varying.reportVaryingSpec())
                     if (spec.cobolWord() is { } word && NameKeys.Key(word.GetText()) == key)
-                        return _entries.IdOf(word);
+                        return Entries.EntryOf(word);
         return default;
     }
 
@@ -386,7 +386,7 @@ public sealed partial class SymbolTable
         public VaryingCounterDeclaration Declare(Core.CobolWordContext word)
         {
             string name = word.GetText();
-            table.Enter(NameClass.ReportVarying, name, NameKeys.PositionOf(word.Start), word);
+            table.Entries.Enter(NameClass.ReportVarying, name, NameKeys.PositionOf(word.Start), word);
             var key = NameKeys.Key(name);
             var verdict = _own.Contains(key) ? VaryingCounterDeclaration.TwiceInEntry
                 : _enclosing.Any(c => c.Name == key) ? VaryingCounterDeclaration.DeclaredAbove

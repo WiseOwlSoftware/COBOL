@@ -53,14 +53,14 @@ public sealed partial class SymbolTable
     /// </summary>
     internal void EnterDataItem(DataItem item)
     {
-        if (item.IsTypedef && _entries.IdOf(item).IsSet) return;
-        Enter(NameClass.Data, item.CobolName ?? "FILLER", NameKeys.PositionOf(item.ReferenceSite.DeclaredAt), item);
+        if (item.IsTypedef && Entries.EntryOf(item).IsSet) return;
+        Entries.Enter(NameClass.Data, item.CobolName ?? "FILLER", NameKeys.PositionOf(item.ReferenceSite.DeclaredAt), item);
     }
 
     /// <summary>The entry of a level-88 condition-name, made where the binder declares it (<see cref="EnterDataItem"/>): at its own
     /// level-number, or, for a copy a TYPE or SAME AS clause made, on the line of the entry that wrote the clause.</summary>
     internal void EnterConditionName(Condition88 cond) =>
-        Enter(NameClass.Condition, cond.Name,
+        Entries.Enter(NameClass.Condition, cond.Name,
             NameKeys.PositionOf(cond.ClonedFrom is null ? cond.DeclaredAt : cond.Parent.ReferenceSite.DeclaredAt), cond);
 
     /// <summary>The entry of the data-name or the condition-name a reference identified, the ONE candidate of its set
@@ -70,7 +70,7 @@ public sealed partial class SymbolTable
     /// whose entries are its own. Asked when an occurrence is recorded (a set of one), never by the lookup itself, as
     /// <see cref="IndexEntryOf"/> is (section 9); a candidate whose declaration entered nothing fails loudly.</summary>
     internal SymbolId DataEntryOf(object candidate) =>
-        candidate is DataItem or Condition88 && _entries.IdOf(candidate) is { IsSet: true } id ? id
+        candidate is DataItem or Condition88 && Entries.EntryOf(candidate) is { IsSet: true } id ? id
         : throw new InvalidOperationException($"SymbolTable identified a data-name or condition-name candidate ({candidate}) whose "
             + "declaration entered no entry (DESIGN-listing.md section 6.7.1, \"Step 6b, remainder slice 5\")");
 

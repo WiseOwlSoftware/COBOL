@@ -191,7 +191,7 @@ public sealed partial class SymbolTable
         // A configuration-section name's reference is a §2023:8.3.2.2 USE of the word in the element it is written in
         // (kb/Work PB3153); a probe uses nothing, and records no occurrence (below).
         if (wanted.Use is { } use && report) _data.RecordConfigurationNameUse(written, key.Word, use);
-        Record(OneEntry(answer.Symbol, answer.Id), written, report);
+        Entries.Record(ElementEntries.OneEntry(answer.Symbol, answer.Id), written, report);
         return new IdentifiedName<T>(wanted.Class, answer.Symbol, answer.Id);
     }
 
@@ -206,14 +206,9 @@ public sealed partial class SymbolTable
     {
         var answer = ProcedureNamed(written, site);
         if (answer is null) return null;
-        Record(answer.Entry, written, report);
+        Entries.Record(answer.Entry, written, report);
         return answer;
     }
-
-    /// <summary>The entry an identification's occurrence joins: its own, or a candidate set's when the set has exactly one member
-    /// (a set of several, or of none, identifies nothing and records no occurrence: DESIGN-listing.md section 6.7.1).</summary>
-    private static SymbolId OneEntry(object symbol, SymbolId id) =>
-        id.IsSet ? id : symbol is ICandidateEntries { Ids: [var only] } ? only : default;
 
     /// <summary>
     /// The same lookup for a name no parse rule holds alone (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice
@@ -235,7 +230,7 @@ public sealed partial class SymbolTable
         };
         var (symbol, id) = wanted.Resolve(this, null, key, reach, default);
         if (symbol is null) return null;
-        Record(OneEntry(symbol, id), written, report);
+        Entries.Record(ElementEntries.OneEntry(symbol, id), written, report);
         return new IdentifiedName<T>(wanted.Class, symbol, id);
     }
 
@@ -252,11 +247,7 @@ public sealed partial class SymbolTable
     internal NameCandidates<IndexDeclaration>? IdentifyIndexName(WrittenQualifiedName written, bool report)
     {
         var candidates = IndexCandidates(written.Name, written.QualifierWords, _data.ActiveScope);
-        if (report && candidates is { Single: { } one } && _entries.RecordsReferences) Record(IndexEntryOf(one), written, report);
+        if (report && candidates is { Single: { } one } && Entries.RecordsReferences) Entries.Record(IndexEntryOf(one), written, report);
         return candidates;
     }
-
-    /// <summary>A symbol that is its declaration's own object, with the entry the declaration made (a token's resolver,
-    /// <see cref="NameClasses"/>).</summary>
-    internal (T? Symbol, SymbolId Id) Entered<T>(T? symbol) where T : class => symbol is null ? default : (symbol, _entries.IdOf(symbol));
 }

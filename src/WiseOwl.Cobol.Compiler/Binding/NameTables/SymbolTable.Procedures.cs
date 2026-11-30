@@ -109,7 +109,7 @@ public sealed partial class SymbolTable
     {
         CobolName key = NameKeys.Key(name);
         var paragraph = new ParagraphDefinition(pc);
-        Enter(NameClass.Procedure, name, NameKeys.PositionOf(header.Start), paragraph);
+        Entries.Enter(NameClass.Procedure, name, NameKeys.PositionOf(header.Start), paragraph);
         ProceduresOf(method).Paragraphs.Declare(key, paragraph);
         if (section is null) return;
         if (!_sectionParagraphs.TryGetValue(section, out var paragraphs)) _sectionParagraphs[section] = paragraphs = new();
@@ -120,7 +120,7 @@ public sealed partial class SymbolTable
     /// it is in a method body.</summary>
     internal void DeclareSection(SectionInfo section, Core.ProcedureNameContext header, OoMethodScope? method)
     {
-        Enter(NameClass.Procedure, section.Name, NameKeys.PositionOf(header.Start), section);
+        Entries.Enter(NameClass.Procedure, section.Name, NameKeys.PositionOf(header.Start), section);
         ProceduresOf(method).Sections.Declare(NameKeys.Key(section.Name), section);
     }
 
@@ -128,7 +128,7 @@ public sealed partial class SymbolTable
     private ProcedureCandidates Candidates(ProcedureAmbiguityRule rule, string name, IReadOnlyList<ParagraphDefinition> paragraphs,
         IReadOnlyList<SectionInfo> sections, SectionInfo? section) =>
         new(rule, name, [.. paragraphs.Select(static p => p.Pc)], sections, section,
-            [.. paragraphs.Select(p => _entries.IdOf(p)), .. sections.Select(s => _entries.IdOf(s))]);
+            [.. paragraphs.Select(p => Entries.EntryOf(p)), .. sections.Select(s => Entries.EntryOf(s))]);
 
     /// <summary>The procedure-name <paramref name="written"/> denotes from <paramref name="site"/>: a <see cref="ParagraphDefinition"/>
     /// or a <see cref="SectionInfo"/>, the <see cref="ProcedureCandidates"/> when it denotes several, or null when it denotes none.
@@ -167,11 +167,11 @@ public sealed partial class SymbolTable
             return new AmbiguousProcedure(Candidates(ProcedureAmbiguityRule.Qualification, head,
                 scope.Paragraphs.Definitions(name), scope.Sections.Definitions(name), null));
         if (scope.Paragraphs.TryResolve(name, out var paragraph)) return Paragraph(paragraph);
-        return scope.Sections.TryResolve(name, out var named) ? new IdentifiedSection(named, _entries.IdOf(named)) : null;
+        return scope.Sections.TryResolve(name, out var named) ? new IdentifiedSection(named, Entries.EntryOf(named)) : null;
     }
 
     /// <summary>The one paragraph a procedure-name identifies, with the entry its definition made.</summary>
-    private IdentifiedParagraph Paragraph(ParagraphDefinition paragraph) => new(paragraph, _entries.IdOf(paragraph));
+    private IdentifiedParagraph Paragraph(ParagraphDefinition paragraph) => new(paragraph, Entries.EntryOf(paragraph));
 
     /// <summary>The head and the qualifier of a written procedure-name, read from the context's CHILDREN, never its glued text
     /// (<c>PAR-1A OF SEC-1</c> would read as one unmatchable word). A <c>procedureName</c> is <c>word</c> or <c>word OF section</c>; a

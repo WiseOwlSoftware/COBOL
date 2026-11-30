@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// winning. Keyed by <see cref="CobolName"/>; its questions answer a fact (whether the word is specified, §2023:8.4.3.9.3 SR1, and
 /// what the classes call it), never a symbol: the accessor is found on the receiver's roster by the name it answers.
 /// </summary>
-public sealed partial class SymbolTable
+internal sealed class PropertyNames
 {
     private readonly Dictionary<CobolName, string> _propertySpecifiers = [];
 
@@ -27,7 +27,7 @@ public sealed partial class SymbolTable
     internal string PropertyKnownAs(string name) => _propertySpecifiers.GetValueOrDefault(NameKeys.Key(name)) ?? name;
 
     /// <summary>The container's PROPERTY specifiers, each one this unit does not specify itself (§2023:12.3.4 GR1).</summary>
-    private void InheritPropertySpecifiers(SymbolTable container)
+    internal void InheritFrom(PropertyNames container)
     {
         foreach (var (name, knownAs) in container._propertySpecifiers) _propertySpecifiers.TryAdd(name, knownAs);
     }

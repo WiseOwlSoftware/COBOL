@@ -148,7 +148,7 @@ public sealed partial class SymbolTable
     /// (§2023:8.4.6; kb/Work PB1009), whether or not its own bind succeeds.</summary>
     internal void Declare(DeclaredConstant constant, bool named)
     {
-        Enter(NameClass.Constant, constant.Name, NameKeys.PositionOf(constant.Level.Start), constant);
+        Entries.Enter(NameClass.Constant, constant.Name, NameKeys.PositionOf(constant.Level.Start), constant);
         if (!named) return;
         var names = ConstantNamesOf(constant.Method);
         var key = NameKeys.Key(constant.Name);
@@ -166,7 +166,7 @@ public sealed partial class SymbolTable
     /// the entry's declaration made (an identification of the name hands back the value, and with it that entry).</summary>
     internal ConstantDef? BindConstant(DeclaredConstant constant, ConstantDef def)
     {
-        _entries.Answer(def, _entries.IdOf(constant));
+        Entries.Answer(def, Entries.EntryOf(constant));
         var names = ConstantNamesOf(constant.Method);
         var key = NameKeys.Key(constant.Name);
         if (names.Bound.TryGetValue(key, out var prior)) return prior;

@@ -186,7 +186,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         foreach (var record in inLine.Skip(1))
             if (record.RedefinesTarget is null)
                 record.SetRedefinition(anchor, RedefinitionKind.ImplicitCommunicationRecord);
-        host.Symbols.Declare(new CommunicationDescription(name, format, mode.INITIAL_() is not null, area, written));
+        host.Symbols.Communication.Declare(new CommunicationDescription(name, format, mode.INITIAL_() is not null, area, written));
     }
 
     /// <summary>Read the clauses or the series of data-names into the field they name, refusing what the entry's format does not print (A.1.2.1): the
@@ -262,7 +262,7 @@ internal sealed class CommunicationSectionBinder(DataBinder host)
         // THE OCCURRENCE that repeats it (kb/Work PB5090): the clause or the series member the cursor stands on.
         void Record(CommunicationField field, string name)
         {
-            if (SymbolTable.CdEntryNamesElsewhere(names, field, name))
+            if (CommunicationNames.CdEntryNamesElsewhere(names, field, name))
                 Edition.Error(DiagnosticCatalog.CommunicationEntryRule, $"CD '{cdName}' names the data-name '{name}' more than once; "
                     + Edition.Edition.Cite("§1985:XIV.2.2.3 ", "ISO/IEC 1989:2002 A.1.2.2 ")
                     + (format switch

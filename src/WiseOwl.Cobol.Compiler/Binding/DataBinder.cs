@@ -451,7 +451,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 specifierWords.Add((re, pn.GetText(), UserWordKind.PropertyName));
                 string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText(), "literal-4");
-                Symbols.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
+                Symbols.Properties.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
                 // §2023:12.3.8.3 SR16: checked once every class's roster is complete (OoClassTable.CheckPropertySpecifiers, run by BinderDriver).
                 // A refused literal-4 (reported by SR2) leaves nothing to search for: the word is not the name the source gave,
                 // so a REPO-1 sentence over it would say what the source never said (kb/Work PB4773).
@@ -978,7 +978,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The statement funnel's MARK in the symbol table's occurrences and place links (docs/rearchitecture/DESIGN-listing.md
     /// section 6.7.1, "Store kind"): <c>StatementBinder.BindStatement</c> holds it on entry and classifies what was recorded since.</summary>
-    internal (int Occurrences, int Links) OccurrenceMark => (Symbols.GroupEntries.OccurrenceMark, Symbols.GroupEntries.LinkMark);
+    internal (int Occurrences, int Links) OccurrenceMark => (Symbols.Entries.Group.OccurrenceMark, Symbols.Entries.Group.LinkMark);
 
     /// <summary>Classify the occurrences recorded since <paramref name="mark"/> as the statement <paramref name="bound"/>'s, written at
     /// <paramref name="at"/> with the verb its first token <paramref name="verb"/> writes: each at the store position its linked place
@@ -986,7 +986,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal void ClassifyOccurrences((int Occurrences, int Links) mark, DiagnosticCursor at, Antlr4.Runtime.IToken verb,
         Bound.BoundStatement bound)
     {
-        var store = Symbols.GroupEntries;
+        var store = Symbols.Entries.Group;
         if (!store.RecordsReferences) return;
         string verbText = verb.Text.ToUpperInvariant();
         if (store.VerifiesPairing)
@@ -6145,7 +6145,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// reference counts it as one more candidate beside the level-88s (§2023:8.4.2.2.3 SR1).
     /// <para>"Same source element" is a TIER comparison (§2023:8.4.6.2.1 GR3): <see cref="ForestSlice.DeclaringDepth"/> places the 88
     /// (this element's own, or a container's GLOBAL one n levels out) and
-    /// <see cref="SymbolTable.SwitchConditionDepth"/> places the switch, so a container's switch beside a
+    /// <see cref="ConfigurationNames.SwitchConditionDepth"/> places the switch, so a container's switch beside a
     /// container's GLOBAL 88 is the same pair, and an 88 NEARER than the switch is the item the reference names
     /// (§2023:8.4.6.1 "to the item which that source element describes", kb/Work PB3153). The switch is never the nearer
     /// one: only the outermost program of a unit declares a configuration section (COBOL1643, §2023:12.3.3 SR1) and every
@@ -6153,5 +6153,5 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal bool SwitchConditionCompetes(Core.DataReferenceContext dref, IReadOnlyList<Condition88> matches) =>
         matches.Count != 0 && dref.dataReferenceSuffix().Length == 0
         && dref.cobolWord()?.GetText() is { } name
-        && Symbols.SwitchConditionDepth(name) == State.Forest.DeclaringDepth(matches[0].Parent);   // matches is one tier (NearestDeclaring)
+        && Symbols.Configuration.SwitchConditionDepth(name) == State.Forest.DeclaringDepth(matches[0].Parent);   // matches is one tier (NearestDeclaring)
 }

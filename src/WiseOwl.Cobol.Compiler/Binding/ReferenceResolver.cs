@@ -666,14 +666,14 @@ public sealed class ReferenceResolver
     /// recorded there, so the statement funnel classifies the occurrence by the store position the place stands at. Nothing is linked
     /// when no listing records references, and a place nobody wrote (a temporary, an implicit operand) is never handed here.</summary>
     internal T? Linked<T>(T? place, Antlr4.Runtime.IToken head) where T : Place =>
-        place is null || !_data.Symbols.GroupEntries.RecordsReferences ? place
-            : _data.Symbols.GroupEntries.Link(place, _data.Symbols.OccurrenceOf(head));
+        place is null || !_data.Symbols.Entries.Group.RecordsReferences ? place
+            : _data.Symbols.Entries.Group.Link(place, _data.Symbols.Entries.OccurrenceOf(head));
 
     /// <summary>The same link for an index-name receiver (an index-name's cell is held as a field name, so the receiver node is the
     /// reference: <see cref="SetIndexBinder.SetTargetOf"/>, SEARCH's VARYING phrase).</summary>
     internal Bound.SetIndexTarget Linked(Bound.SetIndexTarget target, Antlr4.Runtime.IToken head) =>
-        !_data.Symbols.GroupEntries.RecordsReferences ? target
-            : _data.Symbols.GroupEntries.Link(target, _data.Symbols.OccurrenceOf(head));
+        !_data.Symbols.Entries.Group.RecordsReferences ? target
+            : _data.Symbols.Entries.Group.Link(target, _data.Symbols.Entries.OccurrenceOf(head));
 
     /// <summary>⛔ THE ONE BUILDER OF A WHOLE TABLE THE PROGRAM WROTE (<see cref="PlaceBuilder.WholeTable"/>, linked): SEARCH's identifier-1,
     /// a table SORT's data-name-2 and each key data-name, INITIALIZE of a whole dynamic table. The place is the written reference's, so it is

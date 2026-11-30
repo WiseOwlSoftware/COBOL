@@ -55,7 +55,7 @@ public sealed partial class SymbolTable
     internal void Declare(FileModel file, string name, bool selected)
     {
         // The entry stands at the file control entry (FileModel.EntryAt; none for the model an FD or SD with no SELECT synthesizes).
-        Enter(NameClass.File, file.SelectName, NameKeys.PositionOf(file.EntryAt), file);
+        Entries.Enter(NameClass.File, file.SelectName, NameKeys.PositionOf(file.EntryAt), file);
         _data.State.Files.Declare(file);
         _ownFiles[NameKeys.Key(name)] = file;
         if (selected) _selectedFiles[NameKeys.Key(name)] = file;

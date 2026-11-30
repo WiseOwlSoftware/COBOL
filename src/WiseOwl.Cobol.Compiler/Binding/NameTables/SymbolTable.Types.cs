@@ -49,7 +49,7 @@ public sealed partial class SymbolTable
         if (!table.TryAdd(NameKeys.Key(name), template)) return false;
         // The type declaration's entry is its type-name's (§2023:8.3.2.2 lists type-name as a word of its own): the data map lists it
         // where it is written, as the data description entry it is.
-        Enter(NameClass.TypeName, name, NameKeys.PositionOf(template.ReferenceSite.DeclaredAt), template);
+        Entries.Enter(NameClass.TypeName, name, NameKeys.PositionOf(template.ReferenceSite.DeclaredAt), template);
         if (method is null) _data.State.Forest.AddTypeDeclaration(template);
         else method.AddTypeDeclaration(template);
         return true;

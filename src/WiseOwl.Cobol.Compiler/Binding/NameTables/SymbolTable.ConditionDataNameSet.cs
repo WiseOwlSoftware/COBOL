@@ -34,7 +34,7 @@ public sealed partial class SymbolTable
         int rivals = 0;
         foreach (var c in ConditionsUnderQualifiers(name, quals, scope))
             if (!DataBinder.IsTypeDeclarationCondition(c) && _data.State.Forest.DeclaringDepth(c.Parent) == depth) rivals++;
-        if (quals.Count == 0 && SwitchConditionDepth(name) == depth) rivals++;
+        if (quals.Count == 0 && Configuration.SwitchConditionDepth(name) == depth) rivals++;
         return rivals;
     }
 

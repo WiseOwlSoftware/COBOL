@@ -5,7 +5,9 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-public sealed partial class SymbolTable
+/// <summary>The DEBUG-ITEM register names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3
+/// (10) step 8), over the element's <see cref="ElementEntries"/> and the implicit registers it activates.</summary>
+internal sealed class DebugRegisterNames(ElementEntries entries, ImplicitRegisters registers, Func<int> takeUid)
 {
     /// <summary>The X3.23-1985 DEBUG-ITEM special register and its members by name (§1985:XV.1.3.2: "The names of the subordinate
     /// data items in DEBUG-ITEM are also reserved words"), empty until a debugging section activates the family. The registers
@@ -20,22 +22,22 @@ public sealed partial class SymbolTable
     /// <summary>Activates the DEBUG-ITEM register family, or widens DEBUG-CONTENTS to <paramref name="contentsWidth"/>
     /// (<see cref="ImplicitRegisters.ActivateDebugRegisters"/>), and keys its names here, where a reference finds them
     /// (§1985:XV.3.2.4 GR10: "DEBUG-ITEM has the following implicit description").</summary>
-    internal void ActivateDebugRegisters(int contentsWidth = Runtime.DebugItem.MinContentsWidth)
+    internal void Activate(int contentsWidth = Runtime.DebugItem.MinContentsWidth)
     {
-        _data.State.Implicit.ActivateDebugRegisters(_data.TakeUid, contentsWidth);
+        registers.ActivateDebugRegisters(takeUid, contentsWidth);
         _debugRegisters.Clear();
-        foreach (var register in _data.State.Implicit.DebugRegisters)
+        foreach (var register in registers.DebugRegisters)
         {
             _debugRegisters[NameKeys.Key(register.Item.CobolName!)] = register;
             if (!_debugEntries.ContainsKey(register.Member))
-                _debugEntries[register.Member] = Enter(NameClass.DebugRegister, register.Item.CobolName!, default,
+                _debugEntries[register.Member] = entries.Enter(NameClass.DebugRegister, register.Item.CobolName!, default,
                     new NameDeclaration<DebugRegisterMember>(register.Member));
         }
     }
 
     /// <summary>The DEBUG-ITEM register or member one word names, as the <see cref="DebugRegisterPlace"/> a reference reads, or
     /// null.</summary>
-    internal (DebugRegisterPlace? Symbol, SymbolId Id) DebugRegisterNamed(CobolName key) =>
+    internal (DebugRegisterPlace? Symbol, SymbolId Id) Named(CobolName key) =>
         _debugRegisters.TryGetValue(key, out var register)
             ? (new DebugRegisterPlace(register.Item, register.Member), _debugEntries[register.Member])
             : default;

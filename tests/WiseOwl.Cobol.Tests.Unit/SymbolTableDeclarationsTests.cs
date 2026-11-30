@@ -105,9 +105,9 @@ public sealed class SymbolTableDeclarationsTests
     public void CdEntryNamesElsewhere_SeesAnotherFieldOnly()
     {
         var names = new Dictionary<CommunicationField, string> { [CommunicationField.Queue] = "Q-NAME" };
-        Assert.True(SymbolTable.CdEntryNamesElsewhere(names, CommunicationField.SubQueue1, "q-name"));
-        Assert.False(SymbolTable.CdEntryNamesElsewhere(names, CommunicationField.Queue, "Q-NAME"));
-        Assert.False(SymbolTable.CdEntryNamesElsewhere(names, CommunicationField.SubQueue1, "Q-OTHER"));
+        Assert.True(CommunicationNames.CdEntryNamesElsewhere(names, CommunicationField.SubQueue1, "q-name"));
+        Assert.False(CommunicationNames.CdEntryNamesElsewhere(names, CommunicationField.Queue, "Q-NAME"));
+        Assert.False(CommunicationNames.CdEntryNamesElsewhere(names, CommunicationField.SubQueue1, "Q-OTHER"));
     }
 
     private static string Program(string id, string workingStorage) => $"""

@@ -66,8 +66,8 @@ public sealed partial class SymbolTable
     internal void DeclareProgram(BoundUnit unit, Antlr4.Runtime.ParserRuleContext? endMarker)
     {
         _ownUnitName = NameKeys.Key(unit.Name);
-        var id = Enter(NameClass.Program, unit.Name, NameKeys.PositionOf(unit.DeclaredAt), unit);
-        if (endMarker is not null && NameKeys.WordOf(endMarker) == _ownUnitName) Record(id, endMarker, report: true);
+        var id = Entries.Enter(NameClass.Program, unit.Name, NameKeys.PositionOf(unit.DeclaredAt), unit);
+        if (endMarker is not null && NameKeys.WordOf(endMarker) == _ownUnitName) Entries.Record(id, endMarker, report: true);
     }
 
     /// <summary>⛔ THE OCCURRENCE OF A PROGRAM A CALL OR CANCEL LITERAL NAMES (DESIGN-listing.md sections 6.7 and 6.7.1, "The program-name
@@ -77,9 +77,9 @@ public sealed partial class SymbolTable
     /// records references.</summary>
     internal OccurrenceId RecordProgramName(Antlr4.Runtime.ParserRuleContext written, ExternalizedProgramName name, BoundUnit? target)
     {
-        if (!_entries.RecordsReferences) return default;
-        var entry = target is not null ? _entries.IdOf(target) : _entries.ExternalProgram(this, name);
-        return Record(entry, written, report: true);
+        if (!Entries.RecordsReferences) return default;
+        var entry = target is not null ? Entries.EntryOf(target) : Entries.ExternalProgram(name);
+        return Entries.Record(entry, written, report: true);
     }
 
     /// <summary>The program-name or user-function-name <see cref="DeclareProgram"/> declared; none for a class, interface or method,
@@ -95,7 +95,7 @@ public sealed partial class SymbolTable
     /// entry stands at the program-prototype-name the specifier writes (§2023:12.3.8.2).</summary>
     internal void DeclareProgramSpecifier(ProgramSpecifier specifier)
     {
-        Enter(NameClass.ProgramPrototype, specifier.Name,
+        Entries.Enter(NameClass.ProgramPrototype, specifier.Name,
             NameKeys.PositionOf(((Frontend.Parsing.CobolParserCore.RepositoryEntryContext)specifier.At).programPrototypeName().Start), specifier);
         _programSpecifiers.TryAdd(NameKeys.Key(specifier.Name), specifier);
     }
@@ -153,7 +153,7 @@ public sealed partial class SymbolTable
     {
         var map = new Dictionary<CobolName, ProgramPrototype>();
         foreach (var (word, prototype, declaration) in resolved)
-            _entries.Answer(map[NameKeys.Key(word)] = prototype, _entries.IdOf(declaration));
+            Entries.Answer(map[NameKeys.Key(word)] = prototype, Entries.EntryOf(declaration));
         _programPrototypes = map;
     }
 

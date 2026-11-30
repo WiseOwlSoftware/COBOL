@@ -119,7 +119,7 @@ public sealed partial class SymbolTable
         if ((classes & NameSetClass.ReportName) != 0 && unqualified && _visibleReports.TryGetValue(key, out var report)
             && (referencedIn is null || !_hiddenReportNames.Contains(key)))
             Offer(new(DeclarationKind.ReportName, Depth: _data.State.Reports.Depth(report), Line: report.At.Line));
-        if ((classes & NameSetClass.CdName) != 0 && unqualified && _cds.ContainsKey(key))
+        if ((classes & NameSetClass.CdName) != 0 && unqualified && Communication.Declares(key))
             Offer(new(DeclarationKind.CdName));   // a cd-name is this element's own (§1985:X.1.3.8), never inherited
         if ((classes & NameSetClass.ConditionName) != 0)
         {

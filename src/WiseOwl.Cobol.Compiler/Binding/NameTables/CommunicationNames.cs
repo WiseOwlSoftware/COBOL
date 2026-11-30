@@ -5,7 +5,10 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-public sealed partial class SymbolTable
+/// <summary>The cd-names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 8): the
+/// element's table composes it (<see cref="SymbolTable.Communication"/>), and it enters each declaration through the element's
+/// <see cref="ElementEntries"/>.</summary>
+internal sealed class CommunicationNames(ElementEntries entries, CommunicationSlice slice)
 {
     /// <summary>The cd-names of this source element (a cd-name is the element's alone, ISO/IEC 1989:2002 8.4.5), keyed by
     /// name; the first declaration of a spelling stands, the second being refused COBOL4250 at its declaration (kb/Work
@@ -13,14 +16,17 @@ public sealed partial class SymbolTable
     private readonly Dictionary<CobolName, CommunicationDescription> _cds = [];
 
     /// <summary>The cd-name one word names here, or null (<see cref="NameClasses.CommunicationDescription"/>).</summary>
-    internal CommunicationDescription? CommunicationDescriptionNamed(CobolName key) => _cds.GetValueOrDefault(key);
+    internal CommunicationDescription? Named(CobolName key) => _cds.GetValueOrDefault(key);
+
+    /// <summary>Whether a cd-name of <paramref name="key"/>'s spelling is declared here (the name set's cd-name row).</summary>
+    internal bool Declares(CobolName key) => _cds.ContainsKey(key);
 
     /// <summary>Declares a communication description entry: its cd-name joins the table and the entry the slice.</summary>
     internal void Declare(CommunicationDescription description)
     {
         // The entry stands where the data map places the CD: the start of its entry, which its record area's description carries.
-        Enter(NameClass.CommunicationDescription, description.Name, NameKeys.PositionOf(description.Area.DeclaredAt), description);
-        _data.State.Communication.Declare(description);
+        entries.Enter(NameClass.CommunicationDescription, description.Name, NameKeys.PositionOf(description.Area.DeclaredAt), description);
+        slice.Declare(description);
         _cds.TryAdd(NameKeys.Key(description.Name), description);
     }
 
