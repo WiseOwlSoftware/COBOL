@@ -4337,14 +4337,16 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         IReadOnlyList<ReportEntryFamily> candidates = addend.Reference is { } written
             && _d.Symbols.Identify(written, NameClasses.ReportSumOperand, report: true)?.Symbol is { } named
             ? named.Hits : [];
-        if (candidates.Count > 1)
-        {
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} is ambiguous — {candidates.Count} entries of the report "
-                + "section carry that name. A reference shall uniquely identify one resource (ISO §2023:8.4.2.2.1); qualify it "
-                + "by report group entry or report-name (§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1).");
-            return null;
-        }
-        if (candidates.Count == 0)
+        // §2023:8.4.2.2.3 SR1 — the ONE verdict counts the entries and owns the disposition and the edition's rule (kb/Work PB6302):
+        // an error, or under --permissive a warning and the first-declared entry, screened by the rules below like a unique one.
+        var entries = new NameCandidates<ReportEntryFamily>([.. candidates]);
+        var data = _d.UniqueOrReportAmbiguous(entries, $"RD '{model.Name}': SUM addend", addend.Written, out bool ambiguous,
+            wording: entries.Count > 1
+                ? new AmbiguityWording(DiagnosticCatalog.ReportSumDataNameRule, "an entry of the report section",
+                    $"{entries.Count} entries of the report section carry that name", "qualify it by report group entry or report-name")
+                : null);
+        if (data is null && ambiguous) return null;
+        if (data is null)
         {
             // (A report GROUP, an entry with no SUM, SOURCE or VALUE clause and a name no entry carries are one answer
             // here: none is an elementary entry with a value, and telling them apart would search the groups by name
@@ -4359,7 +4361,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                     + "VALUE clause — an entry with none of them has no value to add."));
             return null;
         }
-        var data = candidates[0];
         // SR4 — "a numeric data item". A SUM entry's counter is one by definition (§2023:13.18.54.4 GR1: "a conceptual data
         // item that behaves as a data item of the category numeric"); a SOURCE / VALUE entry's PICTURE says.
         if (data is ReportSourceFamily { Category: not PicCategory.Numeric } source)
@@ -4822,20 +4823,21 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         return counter is null && ReportEntryReferenceRefused(survivors, subject, operand.Name, operand.Qualifiers, inReportSection);
     }
 
-    /// <summary>⛔ THE ONE REPORTER OF THE COBOL-85 SUM-COUNTER OPERAND (kb/Work PB5310, PB5627): the counter's register the table
-    /// answers (<see cref="ReportNames.SumCounterOperand85"/>, §1985:XIII.3.9.3 SR10d), or null; when the operand names several
-    /// counters its qualifiers do not tell apart, the ambiguity is reported here and <paramref name="ambiguityReported"/> is set,
-    /// the ONE verdict of the reference: the caller returns without asking the section rule, which would name the same operand a
-    /// second time under a 2023 clause. Asked by <see cref="ReportItemOperandRefused"/> and <c>OdoResolvePass</c>.</summary>
+    /// <summary>⛔ THE ONE REPORTER OF THE COBOL-85 SUM-COUNTER OPERAND (kb/Work PB5310, PB5627, PB6302): the register of the one counter
+    /// the table answers (<see cref="ReportNames.SumCounterOperand85"/>, §1985:XIII.3.9.3 SR10d), or null. The counters are the candidate
+    /// set of the ONE §2023:8.4.2.2.3 SR1 verdict (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>; §1985:IV.4.3.8.1 SR3 at the
+    /// edition this asks): when the operand names several its qualifiers do not tell apart, the verdict reports the ambiguity and
+    /// <paramref name="ambiguityReported"/> is set, and the caller returns without asking the section rule, which would name the same
+    /// operand a second time under a 2023 clause; under <c>--permissive</c> it warns and takes the first-declared counter. Asked by
+    /// <see cref="ReportItemOperandRefused"/> and <c>OdoResolvePass</c>.</summary>
     internal DataItem? SumCounterOperand85(WrittenDataName operand, string subject, out bool ambiguityReported)
     {
-        var found = _d.Symbols.Reports.SumCounterOperand85(operand);
-        ambiguityReported = found.IsAmbiguous;
-        if (ambiguityReported)
-            _d.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"{subject}: the reference is ambiguous — {found.Ambiguous} "
-                + $"entries establish a sum counter named '{operand.Name}'. A reference shall uniquely identify one resource ("
-                + "§1985:IV.4.3.8.1 SR3); qualify it by report group entry or report-name.");
-        return found.Register;
+        var families = _d.Symbols.Reports.SumCounterOperand85(operand);
+        var counters = new NameCandidates<ReportSumFamily>(families);
+        var family = _d.UniqueOrReportAmbiguous(counters, $"{subject}:", operand.Written, out ambiguityReported,
+            wording: counters.Count > 1 ? AmbiguityWording.SumCounters(_d.Edition.Edition, families) : null);
+        // A COBOL-85 report entry has no OCCURS clause, so a counter is never a table there; the guard keeps the 2002 shapes out.
+        return family is { Register.SubscriptArity: 0 } ? family.Register : null;
     }
 
     /// <summary>⛔ THE ONE REFUSAL OF A REFERENCE TO A REPORT SECTION ENTRY WHERE NONE IS ADMITTED (kb/Work PB1046) — a

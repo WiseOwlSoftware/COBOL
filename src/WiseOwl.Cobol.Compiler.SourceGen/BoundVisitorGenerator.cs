@@ -287,7 +287,15 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
                 sources.Add($"Vz({access})");
                 return;
             }
-            if (IsStatementBearing(elem, boundStatement, roots) || IsValueBearing(elem, valueRoots, roots))
+            // A list of a CONTAINER root's nodes (an INITIALIZE loop's body, a VALIDATE loop's steps): each element is walked
+            // THROUGH, as a single one is above (kb/Work PB6233).
+            if (containerRoots.FirstOrDefault(r => IsDerivedFrom(elem, r) || SymbolEqualityComparer.Default.Equals(elem, r))
+                is { } listRoot)
+            {
+                sources.Add($"({access} ?? Array.Empty<{elem.ToDisplayString()}>()).SelectMany(Parts_{listRoot.Name})");
+                return;
+            }
+            if (IsStatementBearing(elem, boundStatement, roots) || IsValueBearing(elem, valueRoots, containerRoots, roots))
             {
                 var inner = new List<string>();
                 string v = "__v" + depth;
@@ -298,7 +306,7 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
             }
             return;
         }
-        if (IsStatementBearing(type, boundStatement, roots) || IsValueBearing(type, valueRoots, roots))
+        if (IsStatementBearing(type, boundStatement, roots) || IsValueBearing(type, valueRoots, containerRoots, roots))
         {
             // A tuple is a struct: `.` reaches its element, `?.` is the null-conditional of a reference record or of a
             // Nullable<tuple>. A tuple that is not nullable takes `.` (`x?.T.Item1` is already conditional upstream).
@@ -550,11 +558,14 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
     }
 
     /// <summary>A non-Bound helper record in our assembly that transitively holds a value node — the value-side twin
-    /// of <see cref="IsStatementBearing"/> (e.g. a Receiver holding a Place, a phrase record holding a condition).</summary>
-    private static bool IsValueBearing(ITypeSymbol type, List<INamedTypeSymbol> valueRoots, List<INamedTypeSymbol> roots) =>
-        IsValueBearing(type, valueRoots, roots, new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default));
+    /// of <see cref="IsStatementBearing"/> (e.g. a Receiver holding a Place, a phrase record holding a condition). A member
+    /// that holds a CONTAINER root's node (an <c>InitializeOccurrenceArm</c>'s action) bears what that container's walk
+    /// yields, so the record is walked too (kb/Work PB6233).</summary>
+    private static bool IsValueBearing(ITypeSymbol type, List<INamedTypeSymbol> valueRoots, List<INamedTypeSymbol> containerRoots,
+        List<INamedTypeSymbol> roots) =>
+        IsValueBearing(type, valueRoots, containerRoots, roots, new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default));
 
-    private static bool IsValueBearing(ITypeSymbol type, List<INamedTypeSymbol> valueRoots,
+    private static bool IsValueBearing(ITypeSymbol type, List<INamedTypeSymbol> valueRoots, List<INamedTypeSymbol> containerRoots,
         List<INamedTypeSymbol> roots, HashSet<INamedTypeSymbol> visited)
     {
         if (Unwrap(type) is not INamedTypeSymbol nt || !visited.Add(nt)) return false;
@@ -565,7 +576,8 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
             var t = p.Type;
             if (TryListElement(t, out var e)) t = e;
             if (valueRoots.Any(r => IsDerivedFrom(t, r) || SymbolEqualityComparer.Default.Equals(t, r))) return true;
-            if (IsValueBearing(t, valueRoots, roots, visited)) return true;
+            if (containerRoots.Any(r => IsDerivedFrom(t, r) || SymbolEqualityComparer.Default.Equals(t, r))) return true;
+            if (IsValueBearing(t, valueRoots, containerRoots, roots, visited)) return true;
         }
         return false;
     }
@@ -638,7 +650,13 @@ public sealed class BoundVisitorGenerator : IIncrementalGenerator
 
     /// <summary>A non-Bound helper record (in our assembly) that transitively holds statements — e.g. SizeErrorPhrase.
     /// Bound roots (Expr/Condition/Operand/…) are pruned (those hierarchies never contain statements); a visited set
-    /// bounds the walk through cyclic data-model types (DataItem.Children → DataItem).</summary>
+    /// bounds the walk through cyclic data-model types (DataItem.Children → DataItem).
+    /// <para>⛔ A CONTAINER ROOT HOLDS NO NESTED STATEMENT, BY DECISION (kb/Work PB6233). The one container that holds a bound
+    /// statement is <c>InitializeAction</c>: an <c>InitializeStore</c>'s <c>BoundMove</c> is the implicit MOVE that IS the
+    /// meaning of the one INITIALIZE statement (§2023:14.9.20.4 GR4), not a statement written inside it. Its validity is asked
+    /// of the statement (§2023:14.9.20.3 SR4; <c>ImplicitMovePhrase.ValidityAskedByStatement</c>), and a walker recursing into
+    /// it would gate every expanded receiver as if the program had written a MOVE to it. The consumers that read the
+    /// expansion dispatch on the generated <c>IInitializeActionVisitor</c>.</para></summary>
     private static bool IsStatementBearing(ITypeSymbol type, INamedTypeSymbol boundStatement, List<INamedTypeSymbol> roots) =>
         IsStatementBearing(type, boundStatement, roots, new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default));
 

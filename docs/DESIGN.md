@@ -342,7 +342,10 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6 — `IX OF T`), resolves through ONE resolution
   (`NameResolution.ResolveIndexName` over `SymbolTable.Identify(WrittenQualifiedName, NameClass.Index, report)`) whose candidate count meets the same
   §2023:8.4.2.2.3 SR1 verdict as a data-name (`DataBinder.UniqueOrReportAmbiguous<T>` over `NameCandidates<T>`,
-  COBOL1639). A table's OWN index (SEARCH's first index-name) is read off `DataItem.Indexes` — a declaration,
+  COBOL1639). The report section's names meet the same verdict: a report group, a sum counter and a SUM clause's
+  data-name-1 each build their set and pass only their words (`AmbiguityWording`: their own code, noun, homonyms and
+  qualifier), so the `--permissive` disposition and the edition's citation are the verdict's for every class
+  (`QualifiedNameClasses`' verdict sites, kb/Work PB6302). A table's OWN index (SEARCH's first index-name) is read off `DataItem.Indexes` — a declaration,
   not a reference. *(Rejected: a `name → cell` map de-duplicated on insert — two tables' `INDEXED BY IX` silently
   shared one cell and the qualified form was "not defined", kb/Work PB919.)*
 - **Level-88 → C# `bool` properties** over the parent Place (`Ok => St == 1`); SET cond TO TRUE moves the 88's first

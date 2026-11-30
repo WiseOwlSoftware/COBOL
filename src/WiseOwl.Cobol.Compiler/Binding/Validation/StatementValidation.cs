@@ -2097,7 +2097,7 @@ internal sealed class StatementValidation(DataBinder data)
             {
                 data.Edition.Error(DiagnosticCatalog.OpenMultipleFileReelNotSequential,
                     $"OPEN {OpenModeFace(mode)} '{file.CobolName}' — the file resides on a multiple file reel with "
-                    + $"'{member.CobolName}', whose organization is {member.OrganizationFace}; each of the files of a multiple "
+                    + $"'{member.CobolName}', whose organization is {member.OrganizationFace(data.Edition.Edition)}; each of the files of a multiple "
                     + "file reel must be a sequential file (§1985:VII.4.3.4 GR20d)");
                 ok = false;
             }
@@ -2272,7 +2272,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// by every relation (IF, EVALUATE pairings/ranges, PERFORM UNTIL, SEARCH WHEN, sole-operand conditions).
     /// A PURE emission check (no verdict — the caller always builds the node; the checks are side-effect
     /// diagnostics): class-boolean comparability (§2023:8.8.4.2.2 Format 2 — boolean operands compare only with a
-    /// boolean or the figurative ZERO, equality only — COBOL0844), and the strongly-typed-group rules
+    /// boolean or the figurative ZERO, equality only — COBOL5995, written nowhere else: kb/Work PB6330), and the strongly-typed-group rules
     /// (§2023:8.8.4.2.3 SR1: same type both sides — COBOL1533; SR4: a strong group with a boolean/object/pointer
     /// leaf is equality-only — COBOL1535 <c>strong-compare-ordering</c>), and the
     /// §2023:8.8.4.2.2 FORMAT 3 band (<see cref="CheckFormat3Relation"/>) — "a relation condition involving operands
