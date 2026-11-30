@@ -6,6 +6,7 @@ the shape of enqueue.py's refusal and of the survey's READY state.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train/test_train.py"""
 from __future__ import annotations
 
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -31,10 +32,10 @@ def _report(d: Path, wave: int, letter: str, lead: str, status: str, branch: str
     return rep
 
 
-def _ready(branch: str, files: set[str], tip: str = "a" * 12, wave: int = 1) -> "tr.Ready":
+def _ready(branch: str, tip: str = "a" * 12, wave: int = 1) -> "tr.Ready":
     d = scratch_dir("train-ready-")
     rep = _report(d, wave, branch[-1], "PB1", "READY", branch, tip)
-    return tr.Ready(branch, rep, tip, tr.work_files(files))
+    return tr.Ready(branch, rep, tip)
 
 
 def case_010_a_ready_report_is_ready_never_finished(expect):
@@ -45,20 +46,17 @@ def case_010_a_ready_report_is_ready_never_finished(expect):
                  (rep.status, rep.ready, rep.finished, done.ready, done.finished), ("READY", True, False, False, True))
 
 
-def case_020_the_train_is_the_first_n_file_disjoint_branches(expect):
-    a = _ready("b-a", {"src/A.cs", "DEVLOG/pending-a.md", "kb/Work/PB1.md"})
-    b = _ready("b-b", {"src/B.cs", "DEVLOG/pending-b.md", "kb/Work/PB2.md"})
-    c = _ready("b-c", {"src/A.cs", "docs/X.md"})          # shares src/A.cs with a
-    d = _ready("b-d", {"src/D.cs"})
-    e = _ready("b-e", {"src/E.cs"})
+def case_020_the_train_is_the_first_n_ready_branches_whatever_files_they_share(expect):
+    a, b, c, d, e = (_ready(x) for x in ("b-a", "b-b", "b-c", "b-d", "b-e"))
     chosen, waits = tr.select_train([a, b, c, d, e], 3)
-    expect.equal("the train takes the first branches whose WORK files are disjoint, up to N; the register (DEVLOG, kb/Work) "
-                 "is no shared file", [x.branch for x in chosen], ["b-a", "b-b", "b-d"])
-    expect.equal("a branch sharing a file waits, naming the file and the branch; one past N waits for room",
-                 waits, {"b-c": "shares src/A.cs with b-a: the next train", "b-e": "past the train size 3: the next train"})
+    expect.equal("the train takes the first N READY branches; a shared file holds none (kb/Work PB6517: build's merge is the "
+                 "test of a real overlap)", [x.branch for x in chosen], ["b-a", "b-b", "b-c"])
+    expect.equal("one past N waits for room, and nothing else waits",
+                 waits, {"b-d": "past the train size 3: the next train", "b-e": "past the train size 3: the next train"})
     chosen, waits = tr.select_train([a, b, c, d, e], 20)
-    expect.equal("N is a ceiling, never a quota: with room, only the file clash waits",
-                 ([x.branch for x in chosen], sorted(waits)), (["b-a", "b-b", "b-d", "b-e"], ["b-c"]))
+    expect.equal("N is a ceiling, never a quota", ([x.branch for x in chosen], waits), (["b-a", "b-b", "b-c", "b-d", "b-e"], {}))
+    expect.equal("a READY branch carries no file set for a selection rule to read (the file-disjoint rule is gone)",
+                 [f.name for f in dataclasses.fields(tr.Ready)], ["branch", "report", "tip"])
     expect.equal("a train of none is none", tr.select_train([], 5), ([], {}))
 
 
@@ -96,7 +94,7 @@ def case_040_ready_branches_are_the_newest_report_covering_the_tip(expect):
     redone_after = _report(d, 2, "f", "PB6", "DONE", "b-redone", "6666666")    # a later DONE report supersedes the READY one
     tips = {"b-old": "11111119", "b-resumed": "9999999", "b-landed": "44444449", "b-done": "55555559", "b-redone": "66666669"}
     ready, refused = tr.ready_branches([old, resumed, gone, landed_, done, redone, redone_after], tips.get,
-                                       lambda b: b == "b-landed", lambda b: ["src/" + b + ".cs"])
+                                       lambda b: b == "b-landed")
     expect.equal("READY: the newest report says READY, the tip is its HEAD (a prefix match: reports write 9 or 12 characters), "
                  "the branch is not on main", [r.branch for r in ready], ["b-old"])
     expect.equal("a READY report whose branch moved on or is gone is named with its reason, never silently dropped; a landed "
@@ -146,7 +144,7 @@ def case_050_a_solo_landing_is_refused_while_ready_branches_wait(expect):
     d = scratch_dir("train-waiting-")
     rep = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
     inner = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
-    waiting = tr.waiting_ready([rep, inner], {"b-a": "11111119", "b-b": "22222229"}.get, lambda b: False, lambda b: ["x"],
+    waiting = tr.waiting_ready([rep, inner], {"b-a": "11111119", "b-b": "22222229"}.get, lambda b: False,
                                inside=lambda b: b == "b-b", excluding=["b-z"])
     expect.equal("a READY branch the landing branch contains is not waiting", waiting, ["b-a"])
     train_rep = _report(d, 3, "t1", "PB1", "DONE", "worktree-q", "9999999", extra=" · **Train:** `20261128T000000Z`")
@@ -172,8 +170,7 @@ def case_060_build_merges_the_train_drops_a_conflict_and_writes_its_report(expec
     branch("b-clash", "src/A.cs", "a2\n")        # edits the same lines of A as b-a: its merge conflicts after b-a
     rdir = d / "reports"
     rdir.mkdir()
-    ms = [tr.Ready(b, _report(rdir, 1, b[-1], f"PB{i}", "READY", b, repo.git("rev-parse", b)), repo.git("rev-parse", b),
-                   tr.work_files(repo.git("diff", "--name-only", f"main...{b}").splitlines()))
+    ms = [tr.Ready(b, _report(rdir, 1, b[-1], f"PB{i}", "READY", b, repo.git("rev-parse", b)), repo.git("rev-parse", b))
           for i, b in enumerate(["b-a", "b-b", "b-clash"], 1)]
     saved = tr.REPO
     tr.REPO = repo.path
@@ -290,12 +287,12 @@ def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_t
     a = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
     b = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
     _report(d, 1, "c", "PB3", "READY", "b-c", "3333333")
-    ms = [tr.Ready("b-a", a, "11111119", frozenset({"src/A.cs"})), tr.Ready("b-b", b, "22222229", frozenset({"src/B.cs"}))]
+    ms = [tr.Ready("b-a", a, "11111119"), tr.Ready("b-b", b, "22222229")]
     name, text = tr.train_report("T7", "train-T7", str(d / "wt"), "f" * 40, "e" * 40, 1, "PB1", 1, ms, {})
     (d / name[:-len(tr.PENDING)]).write_text(text.replace(tr.GATE_PLACEHOLDER, "GREEN: run 3"), encoding="utf-8", newline="\n")
     tips = {"b-a": "11111119", "b-b": "22222229", "b-c": "33333339", "train-T7": "e" * 40}
     carried = tr.live_trains(d, tips.get, lambda br: False)
-    ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False, lambda br: ["src/x.cs"], carried)
+    ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False, carried)
     expect.equal("a RELEASED (DONE) train whose branch is not landed carries its members: plan offers only the rest",
                  ([r.branch for r in ready], sorted(refused)), (["b-c"], ["b-a", "b-b"]))
     expect.equal("once the train branch lands, it carries nothing (its members are on main)",
@@ -303,7 +300,7 @@ def case_100_a_released_unlanded_train_carries_its_members_so_plan_never_picks_t
     src = (SCRIPTS / "orchestrator" / "train.py").read_text(encoding="utf-8")
     body = src[src.index("\ndef main("):]
     expect("`train.py plan`, `build` and `waiting` read the live trains",
-           "carried = live_trains(coord.reports_dir()" in body and "ready_branches(reps, tip_of, landed, changed, carried)" in body)
+           "carried = live_trains(coord.reports_dir()" in body and "ready_branches(reps, tip_of, landed, carried)" in body)
 
 
 def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_wins(expect):
@@ -312,7 +309,7 @@ def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_w
     d = scratch_dir("train-refused-")
     a = _report(d, 1, "a", "PB1", "READY", "b-a", "1111111")
     b = _report(d, 1, "b", "PB2", "READY", "b-b", "2222222")
-    ms = [tr.Ready("b-a", a, "11111119", frozenset({"src/A.cs"})), tr.Ready("b-b", b, "22222229", frozenset({"src/B.cs"}))]
+    ms = [tr.Ready("b-a", a, "11111119"), tr.Ready("b-b", b, "22222229")]
 
     def released(tid: str, k: int, members) -> None:
         name, text = tr.train_report(tid, f"train-{tid}", str(d / "wt"), "f" * 40, "e" * 40, 1, "PB1", k, members, {})
@@ -325,7 +322,7 @@ def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_w
                  tr.live_trains(d, tips.get, lambda br: False), {"b-a": "T8", "b-b": "T8"})
     a2 = _report(d, 2, "a", "PB1", "READY", "b-a", "aaaa1111")   # A's agent went on: a newer READY report at a new head
     tips["b-a"] = "aaaa1111f"
-    ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False, lambda br: ["src/x.cs"],
+    ready, refused = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
                                        tr.live_trains(d, tips.get, lambda br: False))
     expect.equal("a member whose tip is no longer the one the train merged is not carried: its newer READY rides the next "
                  "train, and the member still at its merged tip stays carried",
@@ -344,12 +341,12 @@ def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_w
                   tr.live_trains(d, tips.get, lambda br: False),
                   first and tr.REFUSED in first.shelved.read_text(encoding="utf-8")),
                  ("w1t1-PB1-report.md.red", ["b-a", "b-b"], [], {}, True))
-    ready, _ = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False, lambda br: ["src/x.cs"],
+    ready, _ = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False,
                                  tr.live_trains(d, tips.get, lambda br: False))
     expect.equal("... so both are READY branches again", sorted(r.branch for r in ready), ["b-a", "b-b"])
     expect.equal("the members' paths are measured from the train's base at the tips it merged, only for a member still there",
                  sorted(asked), [("ffffffffffff", "22222229")])
-    released("T9", 2, [tr.Ready("b-a", a2, "aaaa1111f", frozenset({"src/A.cs"})), ms[1]])
+    released("T9", 2, [tr.Ready("b-a", a2, "aaaa1111f"), ms[1]])
     second = tr.refuse("train-T9", "code_read_landing.py: the same 25 code reads", d, tips.get, changed_since=changed_since)
     newest = tr.newest_by_branch(reports.load_reports(d))
     expect.equal("a SECOND refusal at the same tips that names no member's path still blames nobody (branch review R1-1 of "
@@ -357,7 +354,7 @@ def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_w
                  "run the same checks and attribute a repeat",
                  (second and second.ready, second and second.split, newest["b-b"].status, newest["b-a"].status),
                  (["b-a", "b-b"], [], "READY", "READY"))
-    released("T10", 3, [tr.Ready("b-a", a2, "aaaa1111f", frozenset({"src/A.cs"})), ms[1]])
+    released("T10", 3, [tr.Ready("b-a", a2, "aaaa1111f"), ms[1]])
     # The log as `enqueue.py land` writes it (branch review R1-1 of PB6401's train, the refused train log of land-lane
     # attempt 001320): a PASSING landing_check.py prints an in-flight overlap warning naming src/A.cs, then the refusing
     # code_read_landing.py names src\B.cs. Only the refusing check's lines are evidence (`enqueue.refusing_output`).
@@ -409,7 +406,7 @@ def case_110_a_train_s_gates_are_counted_from_its_gate_records(expect):
                  (tr.counted_gates(wt), tr.counted_gates(d / "none")), (3, 1))
     rdir = d / "reports"
     rdir.mkdir()
-    ms = [tr.Ready("b-a", _report(rdir, 1, "a", "PB1", "READY", "b-a", "1111111"), "1111111", frozenset())]
+    ms = [tr.Ready("b-a", _report(rdir, 1, "a", "PB1", "READY", "b-a", "1111111"), "1111111")]
     name, text = tr.train_report("T8", "train-T8", str(wt), "f" * 40, "e" * 40, 1, "PB1", 1, ms, {})
     (rdir / name[:-len(tr.PENDING)]).write_text(text, encoding="utf-8", newline="\n")
     cdir = d / "coord"
@@ -436,7 +433,7 @@ def _scratch_train(d: Path, branches: dict[str, dict[str, str]]):
     rdir = d / "reports"
     rdir.mkdir()
     ms = [tr.Ready(b, _report(rdir, 1, chr(ord("a") + i), f"PB{i + 1}", "READY", b, repo.git("rev-parse", b)),
-                   repo.git("rev-parse", b), tr.work_files(repo.git("diff", "--name-only", f"main...{b}").splitlines()))
+                   repo.git("rev-parse", b))
           for i, b in enumerate(branches)]
     return repo, rdir, ms
 
@@ -529,7 +526,7 @@ def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
                  "SPLIT with a `## Train audits RED` section, so no later plan retakes it; the member that rode keeps READY",
                  (bad.status, bad.ready, "## Train audits RED\nAUDIT RED" in bad.path.read_text(encoding="utf-8"),
                   good.ready, [r.branch for r in tr.ready_branches([bad, good], lambda b: repo.git("rev-parse", b),
-                                                                    lambda b: False, lambda b: [])[0]]),
+                                                                    lambda b: False)[0]]),
                  ("SPLIT", False, True, True, ["b-a"]))
     import inspect  # noqa: PLC0415
     lane_src = (SCRIPTS / "orchestrator" / "train_lane.py").read_text(encoding="utf-8")

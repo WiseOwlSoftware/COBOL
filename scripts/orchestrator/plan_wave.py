@@ -118,11 +118,12 @@ was planned on a file another session's running group held). A group's DECLARED 
 declared sets plus its primary file, the fix lane's and a campaign's alike, kb/Work PB3242) is the files it changes and,
 per file, the MEMBERS it changes there (a C# member, a Python function, a Markdown section: scripts/arch/source_units.py);
 a file with no members named is claimed whole. It is checked against the in-flight work below by two rules of one
-shape. RUNNING work HOLDS a group by `file_hold` (kb/Work PB6357 item 2, the owner 2026-11-28: never two in-flight groups
-on one file; it superseded kb/Work PB4452's member rule for running work): any shared FILE, whatever the members, and
-make_dispatch_specs.py refuses the same overlap against the dispatch ledger, so a group the planner plans is a group that
-renders. `hold` (a member of one matches a member of the other, source_units.meet) remains the rule of two groups of ONE
-wave (check_practices.py), where an oversize union is split BY MEMBER, and of the landing check; git's merge at landing is
+shape. RUNNING work HOLDS a group only by `hold` (a member of one matches a member of the other, source_units.meet; the
+owner's rule, kb/Work PB4452, PB5109, PB6517: "the merge process should handle multiple independent changes to the same
+file. Only if the changes overlap will work be needed"), and make_dispatch_specs.py refuses the same overlap against the
+dispatch ledger, so a group the planner plans is a group that renders. A shared FILE never holds, and neither does a
+file either side claims whole. The same rule governs two groups of ONE
+wave (check_practices.py), where an oversize union is split BY MEMBER, and the landing check; git's merge at landing is
 the authority on a conflict, and a finisher repairs a real one. Two claims MEET by `collision`
 (a file either claims whole, or a member of one that matches a member of the other) to GROUP: within a wave and against a FINISHED branch, where meeting on a file is
 what makes one step (kb/Work PB4396). Two groups on DIFFERENT MEMBERS of one file run side by side, and git's three-way
@@ -208,7 +209,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 from reports import FINISH_STATUSES, Report, ledger_slug, load_reports, parse_report  # noqa: E402  (THE fleet-report reader)
 from inflight import (LANDED_CLASSES, Claim, InFlight, IndexPolicy, branch_carrier,  # noqa: E402
                       branch_replays, classify_inflight, collision, collision_hits, declared_sets, git_branch_classifier,
-                      file_hold, hold, inflight_file_sets, inflight_units, local_branches, survey_states, unlanded_branch_notes)
+                      hold, inflight_file_sets, inflight_units, local_branches, survey_states, unlanded_branch_notes)
 from clusters import (Note, add_closed_notes, branch_lead_notes, campaign_clusters, cluster_claim,  # noqa: E402
                       declare_fix_lane, fold_unsited, harm_weights, lift_tiers, load_fix_clusters, load_notes, notes_cap, pack_by_cost,
                       predicted_turns, run_fix_clusters, turn_budget)
@@ -720,7 +721,7 @@ def plan_partition(s: PlanState) -> None:
             met = {o: x for o, x in busy.items()                            # never the group's own work: the branch
                    if lands_through(x) not in g.continues                     # its pred continues (or one it carries,
                    and not x.notes & set(g.notes)                             # PB4352), or a dispatch of its own notes
-                   and (collision(mine, x.claim) or file_hold(mine, x.claim))}   # (the hold decided those)
+                   and collision(mine, x.claim)}                              # (the hold decided those)
             # a branch another group of this wave finishes, or one that lands through it (PB4352): that group's work
             # (PB3528, PB4396, above)
             planned = {o: finisher_of[b] for o, x in met.items() if (b := lands_through(x)) in finisher_of}
@@ -729,10 +730,10 @@ def plan_partition(s: PlanState) -> None:
                 if not decided(f):      # not placed yet: it joins this group's work when placed (one-sided, R1-1)
                     must_join.setdefault(id(f), []).append(g)
             met = {o: x for o, x in met.items() if o not in planned}
-            # RUNNING work HOLDS the group on any shared FILE (file_hold, owner 2026-11-28, kb/Work PB6357 item 2: never two
-            # in-flight groups on one file; the member rule of kb/Work PB4452 governs only the split of an oversize union)
-            if held_by := {f"{o} [{x.state}]": x for o, x in met.items() if x.finished is None and file_hold(mine, x.claim)}:
-                hits = collision_hits(mine, {o: x.claim for o, x in held_by.items()}, file_hold)
+            # RUNNING work HOLDS the group only on a shared MEMBER (hold; kb/Work PB4452, PB6517): independent edits to one
+            # file are git's to merge, and a real conflict at landing is the conflict finisher's
+            if held_by := {f"{o} [{x.state}]": x for o, x in met.items() if x.finished is None and hold(mine, x.claim)}:
+                hits = collision_hits(mine, {o: x.claim for o, x in held_by.items()}, hold)
                 for i in g.notes:
                     waiting[i] = (COLLISION_WAIT + "; ".join(f"{o} ({hit})" for o, hit in hits)
                                   + ": it waits until that work finishes (then continues it) or is decided")
@@ -1228,7 +1229,7 @@ def plan_main(argv: list[str] | None, stack: contextlib.ExitStack) -> int:
         inflight_units(busy, meta, [cluster_claim(c) for c in clusters + half_clusters], prune_worktrees.git, REPO)
     if not a.cluster:   # the fix lane (the campaign lane builds its own groups): pack what running work does not hold
         clusters = pack_by_cost(clusters, pack, rules["wave"]["pack_files_cap"],
-                                held=lambda c: any(x.finished is None and file_hold(c, x.claim) for x in busy.values()))
+                                held=lambda c: any(x.finished is None and hold(c, x.claim) for x in busy.values()))
         print(f"  group pack cap {pack} notes, {rules['wave']['pack_files_cap']} files: {pack_why}")
     p = plan(notes, clusters, half_clusters, reports, classify, unlanded, rules, budget_points,
              a.max_groups or rules["wave"]["max_groups"], deps=deps, busy=busy,

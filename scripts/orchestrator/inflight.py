@@ -411,21 +411,15 @@ def hold(mine: Claim, theirs: Claim) -> str | None:
     the same member do. Running work holds a group by this rule, and so does check_practices.py O2 (two groups of
     one wave may not edit one member); `collision` stays the rule of ABSORBING a group into one with room and of JOINING
     a finished branch (PB4396), where meeting on the file is what makes one step. Git's merge at landing is the authority on a conflict this rule cannot foresee (a finisher
-    repairs a real one)."""
+    repairs a real one). The dispatch ledger's render check (dispatch_ledger.in_flight_overlaps) reads the same rule, so
+    a group the planner plans is a group that renders. kb/Work PB6517 deleted the file-level hold PB6357 item 2 had
+    put back for running work: it held 113 notes behind two branches through Directory.Build.props, the owner's
+    standing rule (2026-11-02, PB4452, PB5109; again 2026-11-30: "the merge process should handle multiple
+    independent changes to the same file. Only if the changes overlap will work be needed") is the member rule."""
     for f in sorted(mine.files & theirs.files):
         if f in mine.members and f in theirs.members and (hit := unit_meet(f, mine, theirs)):
             return hit
     return None
-
-
-def file_hold(mine: Claim, theirs: Claim) -> str | None:
-    """THE rule by which RUNNING work holds a group (owner 2026-11-28, kb/Work PB6357 item 2, superseding the member
-    rule of `hold` for running work): the first shared FILE, whatever the members, because two in-flight groups are
-    never on one file. An empty claim shares nothing. `make_dispatch_specs.py` refuses the same overlap against the
-    dispatch ledger (dispatch_ledger.in_flight_overlaps), so a group the planner plans is a group that renders. `hold`
-    stays the rule of the member split of one oversize union within a wave (check_practices.py) and of the landing check."""
-    shared = sorted(mine.files & theirs.files)
-    return shared[0] if shared else None
 
 
 def collision_hits(mine: Claim, busy: Mapping[str, Claim],
