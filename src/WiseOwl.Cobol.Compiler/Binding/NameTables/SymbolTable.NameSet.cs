@@ -83,14 +83,13 @@ public sealed partial class SymbolTable
                 if (QualifierChainMatches(item, qualifiers))
                     Offer(new(DeclarationKind.DataItem, Depth: _data.State.Forest.DeclaringDepth(item), Line: item.ReferenceSite.DeclaredAt.Line));
         if ((classes & NameSetClass.ReportEntry) != 0 && _data.State.Reports.Visible.Count != 0
-            && EntriesNamed(name, qualifiers) is [var (entryReport, entry), ..])
-            Offer(new(entry.IsSumCounter ? DeclarationKind.ReportSumCounter : DeclarationKind.ReportEntry,
-                Depth: _data.State.Reports.Depth(entryReport)));
-        if ((classes & NameSetClass.ReportSumCounter) != 0 && unqualified && _sumCounters.TryGetValue(key, out var counters))
+            && Reports.NearestEntryDeclaration(name, qualifiers) is var (sumCounter, entryDepth))
+            Offer(new(sumCounter ? DeclarationKind.ReportSumCounter : DeclarationKind.ReportEntry, Depth: entryDepth));
+        if ((classes & NameSetClass.ReportSumCounter) != 0 && unqualified && Reports.SumCountersOf(key) is { } counters)
             foreach (var (counterReport, _) in counters)
                 Offer(new(DeclarationKind.ReportSumCounter, Depth: _data.State.Reports.Depth(counterReport)));
-        if ((classes & NameSetClass.ConstantName) != 0 && unqualified && IsConstantName(name))
-            Offer(new(DeclarationKind.ConstantName, DeclarationRefused: IsRefusedConstantName(name), Depth: InheritedConstantDepthOf(name)));
+        if ((classes & NameSetClass.ConstantName) != 0 && unqualified && Constants.IsConstantName(name))
+            Offer(new(DeclarationKind.ConstantName, DeclarationRefused: Constants.IsRefusedConstantName(name), Depth: Constants.InheritedConstantDepthOf(name)));
         if ((classes & NameSetClass.IndexName) != 0)
         {
             if (referencedIn is { } scope)
@@ -116,8 +115,8 @@ public sealed partial class SymbolTable
             Offer(new(DeclarationKind.FileName, Depth: _data.State.Inherited.FileDepth(file), Line: file.EntryAt.Line));
         // A report-name: this element's own RD, or a containing element's GLOBAL one, as named only when no nearer declaration hides it
         // (§1985:X.1.3.8.2 GR3a; kb/Work PB5973).
-        if ((classes & NameSetClass.ReportName) != 0 && unqualified && _visibleReports.TryGetValue(key, out var report)
-            && (referencedIn is null || !_hiddenReportNames.Contains(key)))
+        if ((classes & NameSetClass.ReportName) != 0 && unqualified
+            && Reports.ReportNamed(key, referencedIn is null ? NameReach.Qualifier : NameReach.Visible) is { } report)
             Offer(new(DeclarationKind.ReportName, Depth: _data.State.Reports.Depth(report), Line: report.At.Line));
         if ((classes & NameSetClass.CdName) != 0 && unqualified && Communication.Declares(key))
             Offer(new(DeclarationKind.CdName));   // a cd-name is this element's own (§1985:X.1.3.8), never inherited

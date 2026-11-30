@@ -254,7 +254,7 @@ public sealed partial class SymbolTable
     /// owning FILE of a data record, the owning REPORT of a report-section sum counter or entry, kb/Work PB1454). The hierarchy differs
     /// by item kind; the rule does not, so it is written once and each kind supplies its own ancestors and its own outermost
     /// container.</summary>
-    private static bool QualifierWalk(
+    internal static bool QualifierWalk(
         IEnumerable<string?> ancestorNames, IReadOnlyList<string> qualifiers, Func<string, bool> isOutermostContainer)
     {
         using var ancestors = ancestorNames.GetEnumerator();

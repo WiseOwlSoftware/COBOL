@@ -315,7 +315,7 @@ internal static class SymbolTableFinish
     /// in the order written (ISO §2023:13.15): an entry's owner is the nearest entry before it of a lower level-number, a level-1
     /// entry's the report. Each entry is described by the item its data-name names (<see cref="ReportModel.ItemOf"/>): a SUM
     /// entry's sum counter (ISO §2023:13.18.54.4 GR5), another entry's printable or unprintable item, and a group entry by none.
-    /// Each entry is the bind's (<c>SymbolTable.EnterReportEntries</c>, keyed by the written entry), and the item it describes answers the
+    /// Each entry is the bind's (<c>ReportNames.EnterReportEntries</c>, keyed by the written entry), and the item it describes answers the
     /// same entry, so an attribute naming the item (a COBOL-85 DEPENDING ON a sum counter) names the entry.</summary>
     private static void DeclareReport(SymbolTableWriter into, EntryStore entries, SymbolId id, ReportModel report)
     {

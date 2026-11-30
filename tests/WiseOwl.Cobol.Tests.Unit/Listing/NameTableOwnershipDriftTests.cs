@@ -51,7 +51,7 @@ public sealed class NameTableOwnershipDriftTests
     /// keep the diagnostic's strings (+2). The comparisons: 86 -> 81, the five the tier now makes. The closing slice: 81 -> 91, ten sites the first measurement left in
     /// the baseline that resolve no written name: five words of the standard or the implementor (KEYWORD) and five externalized or
     /// compilation-variable names (EXTERNAL). Remainder slice 2: 125 -> 128. <c>DataBinder.ResolveClauseOperand</c>,
-    /// <c>ReportSectionBinder.ReportItemOperandRefused</c> and <c>SymbolTable.SumCounterOperand85</c> take the clause's written operand
+    /// <c>ReportSectionBinder.ReportItemOperandRefused</c> and <c>ReportNames.SumCounterOperand85</c> take the clause's written operand
     /// (<c>WrittenDataName</c>) and keep the diagnostic's words (the clause face, the reference's subject): each left the baseline.
     /// The comparisons, remainder slice 4: 91 -> 92, <c>LinkageBinder.CheckExternalizedNameUniqueness</c>'s comparer, which compares
     /// the externalized names of EXTERNAL subjects as the run-unit store keys them (EXTERNAL), left the baseline. Remainder slice 5,

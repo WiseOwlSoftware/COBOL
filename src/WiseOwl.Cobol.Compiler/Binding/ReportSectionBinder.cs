@@ -56,7 +56,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     internal void InheritContainerReports()
     {
         foreach (var (report, depth) in _d.State.Inherited.Reports)
-            _d.Symbols.InheritReport(report, depth);
+            _d.Symbols.Reports.InheritReport(report, depth);
     }
 
     /// <summary>Bind the REPORT SECTION's RD entries into <see cref="ReportScope.Declared"/> (ISO §2023:13.14/§2023:13.15). Runs after
@@ -97,7 +97,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             };
             BindReportDescriptionClauses(rd, model);
             BindReportGroups(rd, model);
-            _d.Symbols.Declare(model);
+            _d.Symbols.Reports.Declare(model);
         }
     }
 
@@ -777,7 +777,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     /// </list></summary>
     private void ScreenReportVaryingClauses(Core.ReportGroupEntryContext[] entries, ReportModel model)
     {
-        var counters = _d.Symbols.VaryingCountersOf(model);
+        var counters = _d.Symbols.Reports.VaryingCountersOf(model);
         foreach (var ge in entries)
         {
             int.TryParse(ge.levelNumber().GetText(), out int level);
@@ -2359,7 +2359,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             if (clause.pictureClause()?.PIC_STRING() is { } pic)
                 // The SAME character-position count the print columns use (§2023:13.18.14.4 GR9), through the ONE rule.
                 return PictureAnalyzer.Analyze(
-                    _d.Symbols.UnitHasConstants ? _d.Constants.ExpandPicConstants(pic.Symbol, "", diagnose: false) : pic.GetText(),
+                    _d.Symbols.Constants.UnitHasConstants ? _d.Constants.ExpandPicConstants(pic.Symbol, "", diagnose: false) : pic.GetText(),
                     Usage.Display, Edition,
                     $"RD '{model.Name}' repeating entry", null, currencies: _d.State.Configuration.CurrencySigns,
                     decimalPointIsComma: _d.State.Configuration.DecimalPointIsComma) is { } p ? DataItem.DisplayTextWidthOf(p) : null;
@@ -3417,7 +3417,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         // keeps its own counter whether or not another entry spells its name the same way (GR1, kb/Work PB882).
         if (entryName is not null)
         {
-            _d.Symbols.DeclareSumCounter(entryName, model, family);
+            _d.Symbols.Reports.DeclareSumCounter(entryName, model, family);
         }
         return family;
     }
@@ -4823,13 +4823,13 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     }
 
     /// <summary>⛔ THE ONE REPORTER OF THE COBOL-85 SUM-COUNTER OPERAND (kb/Work PB5310, PB5627): the counter's register the table
-    /// answers (<see cref="SymbolTable.SumCounterOperand85"/>, §1985:XIII.3.9.3 SR10d), or null; when the operand names several
+    /// answers (<see cref="ReportNames.SumCounterOperand85"/>, §1985:XIII.3.9.3 SR10d), or null; when the operand names several
     /// counters its qualifiers do not tell apart, the ambiguity is reported here and <paramref name="ambiguityReported"/> is set,
     /// the ONE verdict of the reference: the caller returns without asking the section rule, which would name the same operand a
     /// second time under a 2023 clause. Asked by <see cref="ReportItemOperandRefused"/> and <c>OdoResolvePass</c>.</summary>
     internal DataItem? SumCounterOperand85(WrittenDataName operand, string subject, out bool ambiguityReported)
     {
-        var found = _d.Symbols.SumCounterOperand85(operand);
+        var found = _d.Symbols.Reports.SumCounterOperand85(operand);
         ambiguityReported = found.IsAmbiguous;
         if (ambiguityReported)
             _d.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"{subject}: the reference is ambiguous — {found.Ambiguous} "

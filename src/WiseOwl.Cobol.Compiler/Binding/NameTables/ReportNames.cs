@@ -13,33 +13,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 using Core = CobolParserCore;
 using ReportEntryLocation = DataBinder.ReportEntryLocation;
 
-/// <summary>Where a name is written when it is written in a REPORT SECTION clause: the report description the clause belongs to
-/// (<see cref="Report"/>, null in the procedure division and everywhere else) and the VARYING counters of the entry being bound
-/// (<see cref="Varyings"/>, null outside a report entry's clause). The two scope the report-section names: a SOURCE operand's
-/// sum counters are those "defined in the current report" (ISO §2023:13.18.53.3 SR4), and a VARYING counter "may be referenced
-/// only within the current entry or a subordinate entry" (§2023:13.18.64.3 SR2). The caller states it, as a procedure-name's
-/// caller states its <see cref="ProcedureSite"/>: the cursor is the report clause binder's, not the table's.</summary>
-internal readonly record struct ReportSite(ReportModel? Report, IReadOnlyList<ReportVaryingModel>? Varyings);
-
-/// <summary>What a report-section name identified when the name, as written, may reach several entries (docs/rearchitecture/
-/// DESIGN-listing.md section 6.7.1, "Step 6b, slice 5"): every candidate the written qualifiers reach, in declaration order, narrowed
-/// to the nearest declaring source element where the class is ranked so (§2023:8.4.6.2.1 GR3). The class's own funnel decides what
-/// two or more candidates mean (§2023:8.4.2.2.3 SR1's ambiguity, worded at the reference), so it is no identification until the funnel
-/// has one, and listing step 7b records an occurrence only for a single candidate (as for <see cref="ProcedureCandidates"/>).</summary>
-internal sealed record ReportCandidates<T>(IReadOnlyList<T> Hits, IReadOnlyList<SymbolId> Ids) : ICandidateEntries;
-
-/// <summary>What a VARYING clause's data-name-1 is, declared in one report group description entry (ISO §2023:13.18.64.3 SR2).</summary>
-internal enum VaryingCounterDeclaration
-{
-    /// <summary>Declared: no other counter of the entry, and none of an entry above it, carries the name.</summary>
-    Declared,
-    /// <summary>A second counter of the same name in the same entry.</summary>
-    TwiceInEntry,
-    /// <summary>A counter of an entry this one is subordinate to carries the name.</summary>
-    DeclaredAbove,
-}
-
-public sealed partial class SymbolTable
+/// <summary>The REPORT SECTION's names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10)
+/// step 10): its own and the visible report-names with their hiding, the sum counters, the report group description entries
+/// and the VARYING counters (<see cref="VaryingCounterNames"/>). The element's table composes it
+/// (<see cref="SymbolTable.Reports"/>); it enters each declaration through the element's <see cref="ElementEntries"/> and
+/// writes the report scope it was made over (<see cref="ReportScope"/>), never the <c>DataBinder</c>. <paramref name="require"/>
+/// is the binder's watermark gate and <paramref name="dialectLevel"/> the edition's dialect level, the two facts its
+/// questions read.</summary>
+internal sealed class ReportNames(ElementEntries entries, ReportScope reports, Action<PassPhase, string> require, int dialectLevel)
 {
     // ── The report-names, the sum counters and the report group description entries (docs/rearchitecture/DESIGN-listing.md
     //    section 6.7.1, "Step 6b, slice 5"): the REPORT SECTION's names, private to the table; every reference is
@@ -81,9 +62,9 @@ public sealed partial class SymbolTable
     /// the report the scope, in the order written.</summary>
     internal void Declare(ReportModel model)
     {
-        Entries.Enter(NameClass.Report, model.Name, NameKeys.PositionOf(model.At), model);
+        entries.Enter(NameClass.Report, model.Name, NameKeys.PositionOf(model.At), model);
         EnterReportEntries(model.WrittenEntries);
-        _data.State.Reports.Declare(model);
+        reports.Declare(model);
         _ownReports.TryAdd(NameKeys.Key(model.Name), model);
         _visibleReports.TryAdd(NameKeys.Key(model.Name), model);
     }
@@ -104,7 +85,7 @@ public sealed partial class SymbolTable
     internal void InheritReport(ReportModel report, int depth)
     {
         _visibleReports.TryAdd(NameKeys.Key(report.Name), report);
-        _data.State.Reports.Inherit(report, depth);
+        reports.Inherit(report, depth);
         foreach (var family in report.SumFamilies)
             if (family.Name is { } sn) DeclareSumCounter(sn, report, family);
     }
@@ -116,15 +97,19 @@ public sealed partial class SymbolTable
     internal void HideShadowedReports(Func<string, int, bool> declaredNearerThan)
     {
         foreach (var (name, report) in _visibleReports)
-            if (_data.State.Reports.Depth(report) is > 0 and var depth && declaredNearerThan(name.Word, depth))
+            if (reports.Depth(report) is > 0 and var depth && declaredNearerThan(name.Word, depth))
                 _hiddenReportNames.Add(name);
     }
 
     /// <summary>The depth of the containing program's GLOBAL report <paramref name="name"/> names when a nearer declaration of the spelling
     /// hides its report-name here (<see cref="HideShadowedReports"/>), or null when no such report is hidden: the question
     /// <see cref="Declarations.ReportNameHiddenBy"/> asks before it names the hiding declaration (kb/Work PB5976).</summary>
-    private int? HiddenReportDepth(string name) =>
-        _hiddenReportNames.Contains(NameKeys.Key(name)) && _visibleReports.TryGetValue(NameKeys.Key(name), out var report) ? _data.State.Reports.Depth(report) : null;
+    internal int? HiddenReportDepth(string name) =>
+        _hiddenReportNames.Contains(NameKeys.Key(name)) && _visibleReports.TryGetValue(NameKeys.Key(name), out var report) ? reports.Depth(report) : null;
+
+    /// <summary>The sum counters declared under <paramref name="key"/>, each with its report, or null (the name set's sum-counter
+    /// row).</summary>
+    internal IReadOnlyList<(ReportModel Report, ReportSumFamily Family)>? SumCountersOf(CobolName key) => _sumCounters.GetValueOrDefault(key);
 
     /// <summary>Record <paramref name="family"/>'s sum counter under <paramref name="name"/>: a list per name, a duplicated name
     /// being legal to declare (kb/Work PB882).</summary>
@@ -140,13 +125,13 @@ public sealed partial class SymbolTable
     {
         EnterReportEntries(rd.reportGroupEntry());
         if (rd.reportName()?.GetText() is not { } report) return;
-        var entries = rd.reportGroupEntry();
-        for (int i = 0; i < entries.Length; i++)
+        var groups = rd.reportGroupEntry();
+        for (int i = 0; i < groups.Length; i++)
         {
-            if (entries[i].dataName().NameOrNull() is not { } name) continue;
+            if (groups[i].dataName().NameOrNull() is not { } name) continue;
             if (!_reportEntryLocations.TryGetValue(NameKeys.Key(name), out var list)) _reportEntryLocations[NameKeys.Key(name)] = list = [];
-            if (!list.Any(l => ReferenceEquals(l.Entry, entries[i])))
-                list.Add(new ReportEntryLocation(entries, i, report));
+            if (!list.Any(l => ReferenceEquals(l.Entry, groups[i])))
+                list.Add(new ReportEntryLocation(groups, i, report));
         }
     }
 
@@ -155,17 +140,12 @@ public sealed partial class SymbolTable
     /// A reference to a report group description entry's data-name competes with the ordinary data-names for uniqueness
     /// (§2023:8.4.2.2.3 SR1, kb/Work PB5775), so its class is <see cref="NameClass.Data"/>; the entry's symbol is the written entry, of which the report
     /// group, a sum counter's family, a report entry's location and a SUM operand's family are each a view.</summary>
-    private void EnterReportEntries(IReadOnlyList<Core.ReportGroupEntryContext> entries)
+    private void EnterReportEntries(IReadOnlyList<Core.ReportGroupEntryContext> groups)
     {
-        foreach (var entry in entries)
-            if (!Entries.EntryOf(entry).IsSet)
-                Entries.Enter(NameClass.Data, entry.dataName().NameOrNull() ?? "FILLER", NameKeys.PositionOf(entry.Start), entry);
+        foreach (var entry in groups)
+            if (!entries.EntryOf(entry).IsSet)
+                entries.Enter(NameClass.Data, entry.dataName().NameOrNull() ?? "FILLER", NameKeys.PositionOf(entry.Start), entry);
     }
-
-    /// <summary>The report the written report-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the report-name class, its occurrence recorded when
-    /// <paramref name="report"/> is true. The typed report-name question, the twin of <see cref="IdentifyFile"/> (kb/Work PB6173).</summary>
-    internal ReportModel? IdentifyReport(ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
-        => Identify(written, NameClasses.Report, report, reach)?.Symbol;
 
     /// <summary>The report a report-name denotes here: this element's own (<see cref="NameReach.Own"/>), else every visible one
     /// unless a nearer declaration of the spelling hides it, which a qualifier position (<see cref="NameReach.Qualifier"/>, the
@@ -179,7 +159,7 @@ public sealed partial class SymbolTable
 
     /// <summary>The candidates <paramref name="hits"/>, each with the entry of the written entry it is a view of.</summary>
     private ReportCandidates<T>? CandidatesOf<T>(IReadOnlyList<T> hits, Func<T, Core.ReportGroupEntryContext> written) =>
-        hits.Count == 0 ? null : new(hits, [.. hits.Select(h => Entries.EntryOf(written(h)))]);
+        hits.Count == 0 ? null : new(hits, [.. hits.Select(h => entries.EntryOf(written(h)))]);
 
     /// <summary>The entry of a VARYING counter: its declaring word, data-name-1 of the VARYING clause of the entry that declares it
     /// (<see cref="VaryingCounterNames.Declare"/>). A counter is made per enclosing occurrence, so the declaration is its word.</summary>
@@ -190,7 +170,7 @@ public sealed partial class SymbolTable
             if (clause.reportVaryingClause() is { } varying)
                 foreach (var spec in varying.reportVaryingSpec())
                     if (spec.cobolWord() is { } word && NameKeys.Key(word.GetText()) == key)
-                        return Entries.EntryOf(word);
+                        return entries.EntryOf(word);
         return default;
     }
 
@@ -205,16 +185,16 @@ public sealed partial class SymbolTable
     internal ReportCandidates<(ReportModel Report, ReportGroupModel Group)>? ReportGroupsNamed(ParserRuleContext written, NameReach reach)
     {
         if (ReportGroupResolution.Words(written) is not (var head, var qualifier)) return null;
-        var reports = reach == NameReach.Own ? _data.State.Reports.Declared : _data.State.Reports.Visible;
+        var named = reach == NameReach.Own ? reports.Declared : reports.Visible;
         var found = new List<(ReportModel Report, ReportGroupModel Group)>();
-        foreach (var r in reports)
+        foreach (var r in named)
         {
             if (qualifier is not null && !CobolNames.Same(r.Name, qualifier)) continue;
             foreach (var g in r.Groups)
                 if (g.Name is not null && CobolNames.Same(head, g.Name))
                     found.Add((r, g));
         }
-        if (reach == NameReach.Visible) found = _data.State.Reports.NearestInScope(found, f => f.Report);
+        if (reach == NameReach.Visible) found = reports.NearestInScope(found, f => f.Report);
         return CandidatesOf(found, static f => f.Group.Entry!);
     }
 
@@ -222,7 +202,7 @@ public sealed partial class SymbolTable
     /// watermark gate (the counters exist once <see cref="PassPhase.FilesResolved"/> has run): the SUM entries carrying the written
     /// name — only those of <paramref name="within"/> when a report's own clause writes the reference (§2023:13.18.53.3 SR4,
     /// "defined in the current report") — that the written qualifiers reach through the ONE §2023:8.4.2.2.3 SR4 walk
-    /// (<see cref="QualifierWalk"/>, the report-name last), narrowed to the nearest declaring source element
+    /// (<see cref="SymbolTable.QualifierWalk"/>, the report-name last), narrowed to the nearest declaring source element
     /// (§2023:8.4.6.2.1 GR3; §1985:X.1.3.8.2 GR3a at COBOL-85), so a counter of this element's own report hides a same-named counter
     /// of a container's GLOBAL report. Null when the name is no eligible counter's at all; empty when it is, but the qualifiers reach
     /// none (<c>CounterResolver.SumCounterFamilyFor</c> words each). The register alternatives (LINAGE-COUNTER, LINE-COUNTER,
@@ -232,7 +212,7 @@ public sealed partial class SymbolTable
     /// row, measured by step 6b slice 5).</para></summary>
     internal ReportCandidates<(ReportModel Report, ReportSumFamily Family)>? SumCountersReached(Core.DataReferenceContext dref, ReportModel? within)
     {
-        _data.State.Require(PassPhase.FilesResolved, "SumCounters");
+        require(PassPhase.FilesResolved, "SumCounters");
         if (_sumCounters.Count == 0 || ReferenceResolver.WrittenWordOf(dref) is not { } name || !_sumCounters.ContainsKey(NameKeys.Key(name))) return null;
         return SumCountersNamed(name, ReferenceResolver.ReadWritten(dref).Qualifiers, within) is { } hits
             ? CandidatesOf(hits, static h => h.Family.Entry) ?? new([], [])
@@ -246,7 +226,7 @@ public sealed partial class SymbolTable
         IEnumerable<(ReportModel Report, ReportSumFamily Family)> eligible =
             within is null ? homonyms : homonyms.Where(h => ReferenceEquals(h.Report, within));
         if (!eligible.Any()) return null;
-        return _data.State.Reports.NearestInScope(eligible.Where(h => QualifierWalk(h.Family.Qualification, qualifiers,
+        return reports.NearestInScope(eligible.Where(h => SymbolTable.QualifierWalk(h.Family.Qualification, qualifiers,
             q => CobolNames.Same(q, h.Report.Name))), h => h.Report);
     }
 
@@ -266,7 +246,7 @@ public sealed partial class SymbolTable
     internal SumCounter85 SumCounterOperand85(WrittenDataName operand)
     {
         var (name, qualifiers) = operand;
-        if (_data.Edition.DialectLevel >= 2002 || SumCountersNamed(name, qualifiers, null) is not { } matches) return default;
+        if (dialectLevel >= 2002 || SumCountersNamed(name, qualifiers, null) is not { } matches) return default;
         if (matches.Count > 1) return new SumCounter85(null, matches.Count);
         // A COBOL-85 report entry has no OCCURS clause, so a counter is never a table there; the guard keeps the 2002 shapes out.
         return new SumCounter85(matches is [var (_, family)] && family.Register.SubscriptArity == 0 ? family.Register : null, 0);
@@ -309,105 +289,50 @@ public sealed partial class SymbolTable
     {
         if (dref.cobolWord()?.GetText() is not { } name) return null;
         var qualifiers = ReferenceResolver.ReadWritten(dref).Qualifiers;
-        List<ReportEntryFamily> hits = [.. _data.State.Reports.Declared.SelectMany(r => r.EntryFamilies)
+        List<ReportEntryFamily> hits = [.. reports.Declared.SelectMany(r => r.EntryFamilies)
             .Where(f => CobolNames.Same(f.Name, name)
-                && QualifierWalk(f.Qualification, qualifiers, q => CobolNames.Same(q, f.Report.Name)))];
+                && SymbolTable.QualifierWalk(f.Qualification, qualifiers, q => CobolNames.Same(q, f.Report.Name)))];
         return CandidatesOf(hits, static f => f.Entry);
     }
+
+    /// <summary>The report entries a written reference reaches (<see cref="EntriesNamed"/>), each as a fact: its kind, its depth, its
+    /// data-name, its report-name and its format (<see cref="Declarations.ReportEntriesNamed"/>).</summary>
+    internal List<DeclarationFact> EntryDeclarations(string name, IReadOnlyList<string> qualifiers) =>
+        [.. EntriesNamed(name, qualifiers).Select(h => new DeclarationFact(
+            h.Entry.IsSumCounter ? DeclarationKind.ReportSumCounter : DeclarationKind.ReportEntry,
+            Depth: reports.Depth(h.Report), Spelling: h.Entry.Name, Report: h.Report.Name,
+            ReportFormat: h.Entry.Format))];
+
+    /// <summary>The name set's report-entry row (<see cref="SymbolTable.NearestInNameSet"/>): of the first report entry a written
+    /// reference reaches, whether it is a sum counter's and the depth of its report; null when it reaches none.</summary>
+    internal (bool SumCounter, int Depth)? NearestEntryDeclaration(string name, IReadOnlyList<string> qualifiers) =>
+        EntriesNamed(name, qualifiers) is [var (entryReport, entry), ..] ? (entry.IsSumCounter, reports.Depth(entryReport)) : null;
 
     /// <summary>⛔ THE ONE LOOKUP OF A WRITTEN NAME AMONG THE REPORT SECTION'S ENTRIES, for the references §2023:13.8.6.2.3 bars
     /// (kb/Work PB1046): every named entry of every report this source element can name — its own and the GLOBAL ones of its
     /// containers (<see cref="ReportScope.Visible"/>, ISO §2023:13.18.27.4 GR1/GR2) — that the written <paramref name="qualifiers"/>
-    /// reach through the ONE §2023:8.4.2.2.3 SR4 qualifier walk (<see cref="QualifierWalk"/>, the report-name last,
+    /// reach through the ONE §2023:8.4.2.2.3 SR4 qualifier walk (<see cref="SymbolTable.QualifierWalk"/>, the report-name last,
     /// §2023:8.4.2.2.2 Format 1's file-report-qualifier), narrowed to the nearest declaring source element (§2023:8.4.6.2.1 GR3).
     /// The data division's lookups ask it with the written text they hold; its answers leave the table as facts
-    /// (<see cref="Declarations.ReportEntriesNamed"/>, <see cref="NearestInNameSet"/>), never as entries.</summary>
+    /// (<see cref="EntryDeclarations"/>, <see cref="NearestEntryDeclaration"/>), never as entries.</summary>
     private List<(ReportModel Report, ReportNamedEntry Entry)> EntriesNamed(string name, IReadOnlyList<string> qualifiers)
     {
         var hits = new List<(ReportModel Report, ReportNamedEntry Entry)>();
-        foreach (var report in _data.State.Reports.Visible)
+        foreach (var report in reports.Visible)
             foreach (var entry in report.NamedEntries)
                 if (CobolNames.Same(entry.Name, name)
-                    && QualifierWalk(entry.Qualification, qualifiers, q => CobolNames.Same(q, report.Name)))
+                    && SymbolTable.QualifierWalk(entry.Qualification, qualifiers, q => CobolNames.Same(q, report.Name)))
                     hits.Add((report, entry));
-        return _data.State.Reports.NearestInScope(hits, h => h.Report);
-    }
-
-    /// <summary>The report-section-exclusive names of one report: the data-name of EVERY report group description entry it writes
-    /// (the group's own, an intermediate group entry's, a printable entry's, a sum counter's, an unprintable SOURCE entry's), each
-    /// only when no data description entry of this element also declares it: a name also declared in ordinary storage resolves THERE
-    /// (§2023:8.4.2.1), so it is no report-section reference. Read off the WRITTEN entries (<see cref="ReportModel.NamedEntries"/>):
-    /// the set is about NAMES the programmer declared (kb/Work PB1289). The set §2023:13.18.16.3 SR2 asks of a CONTROL operand and
-    /// §2023:13.15.3 SR16 of a PRESENT WHEN condition (kb/Work PB205).</summary>
-    internal List<string> ReportSectionOnlyNames(ReportModel model)
-    {
-        var names = new List<string>();
-        foreach (var entry in model.NamedEntries)
-            if (!DeclaresOwnDataName(entry.Name) && !names.Contains(entry.Name, CobolNames.Comparer))
-                names.Add(entry.Name);
-        return names;
-    }
-
-    /// <summary>The report-section-exclusive names of every report this element declares, each spelling once (the first written).</summary>
-    internal List<string> ReportSectionOnlyNames() =>
-        [.. _data.State.Reports.Declared.SelectMany(ReportSectionOnlyNames).Distinct(CobolNames.Comparer)];
-
-    /// <summary>The words of <paramref name="words"/> that are ISO §2023:8.4.2.3.3 SR8's report section counters
-    /// (<see cref="Declarations.IsReportSubscriptCounter"/>), each spelling once, in the order first written.</summary>
-    internal IEnumerable<string> ReportSubscriptCountersIn(IEnumerable<string> words)
-    {
-        var seen = new HashSet<CobolName>();
-        foreach (var word in words)
-            if (Declared.IsReportSubscriptCounter(word) && seen.Add(NameKeys.Key(word)))
-                yield return word;
+        return reports.NearestInScope(hits, h => h.Report);
     }
 
     /// <summary>The VARYING counters one report's entries declare, walked in entry order (ISO §2023:13.18.64.3 SR2): each counter's
     /// data-name-1 "shall not be defined elsewhere in the source element, except as data-name-1 in another VARYING clause of an entry
     /// not subordinate to the subject of the current entry".</summary>
-    internal VaryingCounterNames VaryingCountersOf(ReportModel model) => new(this, model);
-
-    /// <summary>The walk of <see cref="VaryingCountersOf"/>: the counters of the entries above the current one, and of the current
-    /// one, by name. A counter declared without conflict joins <see cref="ReportModel.VaryingNames"/> once.</summary>
-    internal sealed class VaryingCounterNames(SymbolTable table, ReportModel model)
-    {
-        private readonly List<(int Level, CobolName Name)> _enclosing = [];
-        private readonly List<CobolName> _own = [];
-
-        /// <summary>The walk reaches an entry of <paramref name="level"/>: the entries at that level or deeper are no longer above it.</summary>
-        public void BeginEntry(int level)
-        {
-            _enclosing.RemoveAll(c => c.Level >= level);
-            _own.Clear();
-        }
-
-        /// <summary>Declare one data-name-1 of the current entry's VARYING clause, <paramref name="word"/>: the counter's entry stands at
-        /// it (a refused second declaration is a declaration too, and is entered).</summary>
-        public VaryingCounterDeclaration Declare(Core.CobolWordContext word)
-        {
-            string name = word.GetText();
-            table.Entries.Enter(NameClass.ReportVarying, name, NameKeys.PositionOf(word.Start), word);
-            var key = NameKeys.Key(name);
-            var verdict = _own.Contains(key) ? VaryingCounterDeclaration.TwiceInEntry
-                : _enclosing.Any(c => c.Name == key) ? VaryingCounterDeclaration.DeclaredAbove
-                : VaryingCounterDeclaration.Declared;
-            if (verdict == VaryingCounterDeclaration.Declared && !model.VaryingNames.Contains(name, CobolNames.Comparer))
-                model.VaryingNames.Add(name);
-            _own.Add(key);
-            return verdict;
-        }
-
-        /// <summary>The first counter of the current entry, as declared, that <paramref name="referenced"/> finds written (§2023:13.18.64.3
-        /// SR3: "Data-name-1 shall not be referenced in arithmetic-expression-1 of the same VARYING clause").</summary>
-        public string? OwnCounterWhere(Func<string, bool> referenced) =>
-            _own.Select(static n => n.Word).FirstOrDefault(referenced);
-
-        /// <summary>The current entry, of <paramref name="level"/>, is done: its counters are above the entries subordinate to it.</summary>
-        public void EndEntry(int level) => _enclosing.AddRange(_own.Select(n => (level, n)));
-    }
+    internal VaryingCounterNames VaryingCountersOf(ReportModel model) => new(entries, model);
 }
 
-/// <summary>What a COBOL-85 clause operand names among the sum counters (<see cref="SymbolTable.SumCounterOperand85"/>): the counter's
+/// <summary>What a COBOL-85 clause operand names among the sum counters (<see cref="ReportNames.SumCounterOperand85"/>): the counter's
 /// register when it names exactly one, nothing, or, when it names several the qualifiers do not tell apart, their count
 /// (§1985:IV.4.3.8.1 SR3's ambiguity, worded by <c>ReportSectionBinder.SumCounterOperand85</c>).</summary>
 internal readonly record struct SumCounter85(DataItem? Register, int Ambiguous)

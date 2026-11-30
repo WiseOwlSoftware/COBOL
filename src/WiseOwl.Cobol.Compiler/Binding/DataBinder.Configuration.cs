@@ -136,7 +136,7 @@ public sealed partial class DataBinder
         // hidden by the constant, and one nearer has already removed an inherited constant (InheritStep.DropShadowed). The tier is
         // 0 for a constant of this element (or of the method being bound), else the container's distance (kb/Work PB5301,
         // reviews R1-1 of w20262006b and of its finisher).
-        int constantTier = Symbols.IsDeclaredConstant(name) ? 0 : Symbols.InheritedConstantDepthOf(name);
+        int constantTier = Symbols.Constants.IsDeclaredConstant(name) ? 0 : Symbols.Constants.InheritedConstantDepthOf(name);
         int dataItems = Symbols.IdentifyDataName(written, report: false)
             .Where(d => State.Forest.DeclaringDepth(d) == constantTier).Count;
         if (dataItems > 0 && _sharedSpellingReported.Add(dref))
@@ -174,7 +174,7 @@ public sealed partial class DataBinder
     {
         string name = word.GetText();
         if (Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } constant) return constant;
-        if (!Symbols.IsFailedConstant(word))
+        if (!Symbols.Constants.IsFailedConstant(word))
             report($"{what}: {ConstantReading.NotAConstantMessage(operand, name)}");
         return null;
     }
@@ -188,6 +188,6 @@ public sealed partial class DataBinder
     internal ConstantReading ReadConstant(Antlr4.Runtime.ParserRuleContext written) =>
         Symbols.Identify(written, NameClasses.Constant, report: true)?.Symbol is { } k
             ? ConstantReading.Of(new ConcatFolder.Folded(k.Category, k.Text))
-        : Symbols.IsFailedConstant(written) ? ConstantReading.Refused
+        : Symbols.Constants.IsFailedConstant(written) ? ConstantReading.Refused
         : ConstantReading.NotAConstant;
 }

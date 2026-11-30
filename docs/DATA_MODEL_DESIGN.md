@@ -246,7 +246,7 @@ No clause of §2023:13.10 or §2023:8.4 makes a reference follow the constant en
 length or value that depends "directly or indirectly" on constant-name-1 — a rule that could not be broken if every
 reference had to follow its entry. So `ConstantEntryBinder.DeclareDataEntries` collects every constant entry (both hosts, the
 data description entry and the REPORT SECTION's `constantEntry`) and every data description entry's place in its
-section run BEFORE anything binds; the constant arm of `SymbolTable.Identify` (`SymbolTable.Constants.cs`, listing step 6b slice 3) is the one lookup and binds a declared entry on demand; a re-entry
+section run BEFORE anything binds; the constant arm of `SymbolTable.Identify` (`ConstantNames.cs`, listing step 6b slice 3) is the one lookup and binds a declared entry on demand; a re-entry
 while it evaluates is the reported cycle (`ReportConstantCycle`, SR4 when a length phrase is on it, else SR5). A
 length phrase whose operand is described later waits when reached in order; when its value is DEMANDED, the operand's
 whole record (its 01/77 entry up to the next 01/77/constant entry, 66 and 88 entries included) is bound then through

@@ -53,8 +53,8 @@ public sealed class GlobalNameClassDriftTests
             + "rule 4 and never resolve (kb/Work PB1476) — a derived view of the type declarations, declaring no name of its own",
         ["DebugRegisterNames._debugRegisters"] = "the X3.23-1985 DEBUG-ITEM special register of the element's own debugging declaratives, "
             + "never declared by a data description entry",
-        ["SymbolTable._ownConstants"] = "a constant entry occupies no storage, so a GLOBAL constant is inherited BEFORE Bind by "
-            + "InheritStep.Seed (SymbolTable.InheritConstants; §2023:13.18.27.4 GR1-GR2; kb/Work PB1009), not bridged by InheritGlobalSubtree",
+        ["ConstantNames._ownConstants"] = "a constant entry occupies no storage, so a GLOBAL constant is inherited BEFORE Bind by "
+            + "InheritStep.Seed (ConstantNames.InheritConstants; §2023:13.18.27.4 GR1-GR2; kb/Work PB1009), not bridged by InheritGlobalSubtree",
     };
 
     /// <summary>The types whose instances hold a source element's name indexes: the binder, the one store of names it owns
@@ -66,8 +66,10 @@ public sealed class GlobalNameClassDriftTests
         yield return (typeof(DataBinder), "");
         yield return (typeof(DataBindState), $"{nameof(DataBindState)}.");
         yield return (typeof(SymbolTable), $"{nameof(SymbolTable)}.");   // the one store of names: the constant entries since step 6b slice 3
-        // The class tables the store composes, each its own type since the decomposition's step 8 (kb/Work PB6480).
-        foreach (var table in new[] { typeof(ConfigurationNames), typeof(CommunicationNames), typeof(PropertyNames), typeof(DebugRegisterNames) })
+        // The class tables the store composes, each its own type since the decomposition's steps 8 to 10 (kb/Work PB6480, PB6481,
+        // PB6482).
+        foreach (var table in new[] { typeof(ConfigurationNames), typeof(CommunicationNames), typeof(PropertyNames), typeof(DebugRegisterNames),
+                     typeof(ProcedureNames), typeof(PrototypeNames), typeof(FileNames), typeof(ReportNames), typeof(ConstantNames) })
             yield return (table, $"{table.Name}.");
         foreach (var p in typeof(DataBindState).GetProperties())
             if (p.PropertyType.IsClass && p.PropertyType.Assembly == typeof(DataBinder).Assembly)
@@ -185,12 +187,13 @@ public sealed class GlobalNameClassDriftTests
         // The REPORT SECTION sum counters are a name index too, kept off ByName, and they hold a container's GLOBAL
         // report's counters beside this element's own: asked by spelling alone, a FARTHER container's counter hid a
         // NEARER container's constant (kb/Work PB3154 review R3-1). The resolver places each counter by its report.
-        Assert.True(resolver.Contains("_sumCounters.TryGetValue(", StringComparison.Ordinal)
+        Assert.True(resolver.Contains("Reports.SumCountersOf(key)", StringComparison.Ordinal)
                     && resolver.Contains("State.Reports.Depth(counterReport)", StringComparison.Ordinal),
             "SymbolTable.NearestInNameSet no longer places a sum counter by its report's depth (ReportScope.Depth).");
         // The file-names and the report-names are classes of §1985:X.1.3.8.2's set too, held off the name indexes in the table's
-        // own file and report tables (kb/Work PB5973): the file through the one file lookup (FileNamed), own or inherited.
-        foreach (var ask in new[] { "FileNamed(", "_visibleReports.TryGetValue(", "EntriesNamed(" })
+        // own file and report tables (kb/Work PB5973): the file through the one file lookup (FileNamed), own or inherited, and the
+        // report-name through the one report lookup (ReportNamed), hidden or not as the view asks (kb/Work PB6482).
+        foreach (var ask in new[] { "FileNamed(", "Reports.ReportNamed(key, referencedIn is null ? NameReach.Qualifier : NameReach.Visible)", "NearestEntryDeclaration(" })
             Assert.True(resolver.Contains(ask, StringComparison.Ordinal),
                 $"SymbolTable.NearestInNameSet no longer reads the file-name, report-name or report entry tier (expected '{ask}').");
         string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Declarations.cs"));
@@ -369,7 +372,7 @@ public sealed class GlobalNameClassDriftTests
         Assert.DoesNotContain("Offer(", declarations);
         // The referenceable view reads each class through the lookup a reference takes in its scope (the method tier, §2023:11.7.4 GR5).
         string nameSet = NameSetResolver();
-        foreach (var ask in new[] { "IndexCandidates(name, qualifiers, scope)", "TryResolveCondition(name, scope,", "NameReach.Visible", "_hiddenReportNames.Contains(" })
+        foreach (var ask in new[] { "IndexCandidates(name, qualifiers, scope)", "TryResolveCondition(name, scope,", "NameReach.Visible", "referencedIn is null ? NameReach.Qualifier : NameReach.Visible" })
             Assert.True(nameSet.Contains(ask, StringComparison.Ordinal),
                 $"SymbolTable.NearestInNameSet's referenceable view no longer reads '{ask}' (Declarations.OtherThanData's question).");
         // ... and the REVERSE arm (kb/Work PB4432 review R1-1) names the hider from the same resolver. The CAPACITY register has its

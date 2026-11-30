@@ -275,4 +275,9 @@ public sealed partial class SymbolTable
         if (item is not null) RecordData(item, written, report: true);
         return item;
     }
+
+    /// <summary>The report the written report-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the report-name class, its occurrence recorded when
+    /// <paramref name="report"/> is true. The typed report-name question, the twin of <see cref="IdentifyFile"/> (kb/Work PB6173).</summary>
+    internal ReportModel? IdentifyReport(ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
+        => Identify(written, NameClasses.Report, report, reach)?.Symbol;
 }

@@ -1233,13 +1233,13 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     is no identification, so step 7b records no occurrence for it. The paragraph a name identified is `ParagraphDefinition(Pc)`,
     and its owning section is read where the pc space is (`ProcedureTableBuilder.ParaSections`), never stored a second time.
   - *(Step 6b, slice 3, branch `listing-step-6b-3`.)* The constant-names moved, and the baseline holds 294 (43 tables, 56 lookups,
-    195 sites). `SymbolTable.Constants.cs` owns what `ConstantEntryBinder.ConstantScope` and `InheritedGlobals` held: each source
+    195 sites). `ConstantNames.cs` owns what `ConstantEntryBinder.ConstantScope` and `InheritedGlobals` held: each source
     element's declared and bound constant entries (the binder's own element and each METHOD's, §2023:11.7.4 GR5), the words a
     method's data division defines before its entries bind, and the containers' GLOBAL constants with their depths
     (`InheritConstants`, `DropShadowedConstants`), all keyed by `CobolName`. Every constant-name reference is
     `Identify(written, NameClass.Constant, report)`, whose arm binds a declared entry on demand (§2023:13.10.3 SR4 and SR5 forbid
     only a circular dependence); `ConstantEntryBinder` declares the entries (`SymbolTable.Declare`, `DeclareMethodWord`), binds them
-    in order or on the table's demand (`BindDeclaredConstant`) and joins each bound value through `SymbolTable.BindConstant`, which
+    in order or on the table's demand (`BindDeclaredConstant`) and joins each bound value through `ConstantNames.BindConstant`, which
     answers §2023:13.10.3 SR9's earlier duplicate. The questions that answer no symbol (`IsDeclaredConstant`, `IsConstantName`,
     `IsRefusedConstantName`, `IsFailedConstant`, `NamesConstant`, `InheritedConstantDepthOf`, `MethodTiers.Declares`,
     `ClosesConstantCycle`, `UnitHasConstants`) are the table's too, so no caller compares a constant's name. The corrections the code
@@ -1315,7 +1315,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       `string-parameter-members.json` with that reason, and its ceiling rose 122 -> 123 (+3, less the two entries whose string was a
       name now carried as its context), in review's sight as the test's ceiling comment asks.
   - *(Step 6b, slice 5, branch `listing-step-6b-5`.)* The REPORT SECTION names moved, and the baseline holds 234 (35 tables, 42
-    lookups, 157 sites). `SymbolTable.Reports.cs` owns what `ReportScope`, `DataBindState`, `DataBinder` and `ReferenceResolver`
+    lookups, 157 sites). `ReportNames.cs` owns what `ReportScope`, `DataBindState`, `DataBinder` and `ReferenceResolver`
     held: the report-names (this element's own RDs, and the visible set its containers' GLOBAL reports join nearest first, a name
     already there hiding a farther one, §2023:8.4.6.2), the sum counters (a list per name, kb/Work PB882), the report group
     description entries as the RD entries write them, and the walks over them (the report group candidates, the sum counter
@@ -1356,7 +1356,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       the name a report entry's, nearer than the data items, a sum counter, of which report), so `Declarations.ReportEntriesNamed`
       answers `DeclarationFact`s (`DeclarationKind.ReportEntry` and `ReportSumCounter`, with the report-name) and the one name-set resolver (`SymbolTable.NearestInNameSet`, kb/Work PB5975)
       a fact or a `bool`. The one exception answers a symbol: at COBOL-85 a sum counter IS such an operand (§1985:XIII.3.9.3 SR10d), so
-      `SymbolTable.SumCounterOperand85` (worded by `ReportSectionBinder.SumCounterOperand85`) returns its register; it moved into the table with the counters it reads, and its baseline
+      `ReportNames.SumCounterOperand85` (worded by `ReportSectionBinder.SumCounterOperand85`) returns its register; it moved into the table with the counters it reads, and its baseline
       entry moved with it, to leave the baseline when the data-name class carries the written word.
     - *A declaration agreement stays a comparison, in `Declarations` (correction, slice 5).* An FD's REPORT clause names a report
       (§2023:13.18.46.3 SR1), which is a reference, identified once where the clauses are screened (`NameReach.Own`; the written word
@@ -1666,7 +1666,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       key-level COLLATING SEQUENCE operands, ASSIGN USING, PADDING CHARACTER, each LINAGE operand, RECORD VARYING DEPENDING ON, APPLY
       COMMIT identifier-1, VALUE OF, and OCCURS DEPENDING ON (the data division's `OccursSpec` and the report section's
       `ReportOccursSpec`) keep a `WrittenDataName`; `DataBinder.ResolveClauseOperand`, `ReportSectionBinder.ReportItemOperandRefused`
-      and `SymbolTable.SumCounterOperand85` (worded by `ReportSectionBinder.SumCounterOperand85`) take it (each keeps the diagnostic's words as a string, classified in
+      and `ReportNames.SumCounterOperand85` (worded by `ReportSectionBinder.SumCounterOperand85`) take it (each keeps the diagnostic's words as a string, classified in
       `string-parameter-members.json` with that reason). The record-key-names (§2023:8.3.2.2.24, scoped by the file control entry,
       §2023:8.4.6.2.4) are read off the file that declares them: `FileNames.RecordKeyNamesOf(FileModel, WrittenDataName)` and
       `DeclaresUnresolvedKeyNamed(FileModel, WrittenDataName)` replace `FileModel.RecordKeyNameCandidates` and its four comparisons;
@@ -2145,9 +2145,9 @@ superset: many take a C# identifier or a message, and step 7 classifies each). I
 | Index | `IndexNameRegistry._byName` (since step 6b's data-name lane, first slice, `SymbolTable`'s private `IndexNameTable`, one per element and one per method; `IndexNameRegistry` is deleted) |
 | Procedure | `ProcedureNameMap<T>._first`, `_duplicated` (since step 6b slice 2, `SymbolTable`'s private `ProcedureNames<T>`) |
 | File | `FileSlice._filesByName` (`FilesByName`); `FileNameScope._own`, `_inherited` (and its public `TryGetValue`, reached as `DataBindState.VisibleFiles`); `InheritedGlobals._files` (`Files`); `FileControlBinder.SelectedFiles` (all now `SymbolTable`'s, in `FileNames.cs`: `_ownFiles`, `_inheritedFiles`, `_hiddenFileNames`, `_selectedFiles` and, since step 6b's remainder slice 4, `_firstFileDescriptions`; `FileSlice._filesByName` and `FileNameScope` are deleted) |
-| Report, report group, VARYING, sum counter | `ReportScope.Named(string)` (a search, not a table: caught by rule (3)); `DataBinder._reportEntryLocations`; `ReferenceResolver.VaryingScope`; `ReportScope._sumCounters` (`SumCounters`), `DataBindState.SumCounters` (now `SymbolTable`'s, in `SymbolTable.Reports.cs`: `_ownReports`, `_visibleReports`, `_sumCounters` and `_reportEntryLocations`; `ReportScope.Named` is deleted, and `ReferenceResolver.VaryingScope` is a list of the VARYING models in scope, handed to `SymbolTable.Identify` in its `ReportSite`) |
+| Report, report group, VARYING, sum counter | `ReportScope.Named(string)` (a search, not a table: caught by rule (3)); `DataBinder._reportEntryLocations`; `ReferenceResolver.VaryingScope`; `ReportScope._sumCounters` (`SumCounters`), `DataBindState.SumCounters` (now `SymbolTable`'s, in `ReportNames.cs`: `_ownReports`, `_visibleReports`, `_sumCounters` and `_reportEntryLocations`; `ReportScope.Named` is deleted, and `ReferenceResolver.VaryingScope` is a list of the VARYING models in scope, handed to `SymbolTable.Identify` in its `ReportSite`) |
 | CD | `CommunicationSlice._byName` (`ByName`) (now `CommunicationNames._cds` in `CommunicationNames.cs`) |
-| Constant | `ConstantEntryBinder.ConstantScope.Bound`, `Declared`; `InheritedGlobals._constants` (`Constants`) (now `SymbolTable`'s, in `SymbolTable.Constants.cs`: the private `ConstantNames`, one per element and one per method, and `_inheritedConstants`; `ConstantScope` is deleted) |
+| Constant | `ConstantEntryBinder.ConstantScope.Bound`, `Declared`; `InheritedGlobals._constants` (`Constants`) (now `SymbolTable`'s, in `ConstantNames.cs`: the private `ConstantNames`, one per element and one per method, and `_inheritedConstants`; `ConstantScope` is deleted) |
 | CONFIGURATION SECTION names (alphabet, class, symbolic character, mnemonic, locale) | `ConfigurationNames<T>._entries`; `DataBindState.RangeCollations` (a fact set, kb/Work PB3214), `DataBindResult.RangeCollations` (now `SymbolTable`'s private `ConfigurationNames<T>` and `_mnemonics`, in `ConfigurationNames.cs`; `RangeCollations` is an unkeyed list of carriers) |
 | Implicit registers | `ImplicitRegisters._debugRegisters` (`DebugRegisters`) (since step 6b's data-name lane, first slice, the DEBUG-ITEM names are keyed by `SymbolTable.DebugRegisters.cs`; `ImplicitRegisters` keeps an unkeyed list of the registers it makes) |
 | Program, function, prototype, repository | `StatementBinder.ProgramPrototypes`, `NestedCallables`, `UserFunctions`; `ConfigurationSlice.ProgramSpecifiers`, `FunctionSpecifiers`; `DataBinder._repositorySpecified`; `GroupRepositoryProvider.NoFunctions` (since step 6b slice 6 the program-prototype tables are `SymbolTable`'s and `NestedCallables` is keyed by `ExternalizedProgramName`; since slice 7 the function tables are `SymbolTable`'s and `NoFunctions` is deleted) |

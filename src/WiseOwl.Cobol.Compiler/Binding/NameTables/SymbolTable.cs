@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -49,6 +50,9 @@ public sealed partial class SymbolTable
         Procedures = new ProcedureNames(Entries);
         Prototypes = new PrototypeNames(Entries);
         Files = new FileNames(Entries, data.State.Files, data.State.Inherited);
+        Reports = new ReportNames(Entries, data.State.Reports, data.State.Require, data.Edition.DialectLevel);
+        Constants = new ConstantNames(Entries, MethodTiers, () => data.Oo.CurrentMethodScope,
+            d => data.Constants.BindDeclaredConstant(d, demanded: true));
         Declared = new Declarations(this);
     }
 
@@ -77,6 +81,12 @@ public sealed partial class SymbolTable
 
     /// <summary>The file-names and record-key-names of this element (<see cref="FileNames"/>).</summary>
     internal FileNames Files { get; }
+
+    /// <summary>The REPORT SECTION's names of this element (<see cref="ReportNames"/>).</summary>
+    internal ReportNames Reports { get; }
+
+    /// <summary>The constant-names of this element and its methods, and the containers' GLOBAL ones (<see cref="ConstantNames"/>).</summary>
+    internal ConstantNames Constants { get; }
 
     /// <summary>Is <paramref name="name"/> declared as a name of the configuration-section class <paramref name="class"/> (this
     /// element's own or inherited)? Records nothing: the question a disambiguation or a declaration asks, never a reference's
@@ -270,5 +280,34 @@ public sealed partial class SymbolTable
         foreach (var cond in item.Own88s) DeclareConditionName(cond, null);
         foreach (var index in item.Indexes) _indexNames.Add(NameKeys.Key(index.Name), index, depth);
         if (item.OccursSpec is { CapacityName: { } cap, CapacityRegister: not null }) DeclareCapacityRegister(null, cap, item);
+    }
+
+    /// <summary>The report-section-exclusive names of one report: the data-name of EVERY report group description entry it writes
+    /// (the group's own, an intermediate group entry's, a printable entry's, a sum counter's, an unprintable SOURCE entry's), each
+    /// only when no data description entry of this element also declares it: a name also declared in ordinary storage resolves THERE
+    /// (§2023:8.4.2.1), so it is no report-section reference. Read off the WRITTEN entries (<see cref="ReportModel.NamedEntries"/>):
+    /// the set is about NAMES the programmer declared (kb/Work PB1289). The set §2023:13.18.16.3 SR2 asks of a CONTROL operand and
+    /// §2023:13.15.3 SR16 of a PRESENT WHEN condition (kb/Work PB205).</summary>
+    internal List<string> ReportSectionOnlyNames(ReportModel model)
+    {
+        var names = new List<string>();
+        foreach (var entry in model.NamedEntries)
+            if (!DeclaresOwnDataName(entry.Name) && !names.Contains(entry.Name, CobolNames.Comparer))
+                names.Add(entry.Name);
+        return names;
+    }
+
+    /// <summary>The report-section-exclusive names of every report this element declares, each spelling once (the first written).</summary>
+    internal List<string> ReportSectionOnlyNames() =>
+        [.. _data.State.Reports.Declared.SelectMany(ReportSectionOnlyNames).Distinct(CobolNames.Comparer)];
+
+    /// <summary>The words of <paramref name="words"/> that are ISO §2023:8.4.2.3.3 SR8's report section counters
+    /// (<see cref="Declarations.IsReportSubscriptCounter"/>), each spelling once, in the order first written.</summary>
+    internal IEnumerable<string> ReportSubscriptCountersIn(IEnumerable<string> words)
+    {
+        var seen = new HashSet<CobolName>();
+        foreach (var word in words)
+            if (Declared.IsReportSubscriptCounter(word) && seen.Add(NameKeys.Key(word)))
+                yield return word;
     }
 }

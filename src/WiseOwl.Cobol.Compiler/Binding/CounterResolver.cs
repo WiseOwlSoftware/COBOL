@@ -138,7 +138,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // report-name — is the referenced item, and ordinary resolution takes it. A qualified reference is hidden only by a
         // nearer data item its qualifiers reach: qualification is applied over the whole set first (§1985:X.1.3.8.2 GR1, GR2),
         // so `TOT OF CFG` in a program that declares its own TOT names the container's counter (kb/Work PB5973, which made
-        // SymbolTable.InheritReport keep every counter and this the one place a nearer declaration hides one). Every candidate
+        // ReportNames.InheritReport keep every counter and this the one place a nearer declaration hides one). Every candidate
         // left shares one report depth.
         int counterDepth = data.State.Reports.Depth(matches[0].Report);
         if (counterDepth > 0
