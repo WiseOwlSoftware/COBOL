@@ -303,7 +303,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
             Depth: reports.Depth(h.Report), Spelling: h.Entry.Name, Report: h.Report.Name,
             ReportFormat: h.Entry.Format))];
 
-    /// <summary>The name set's report-entry row (<see cref="SymbolTable.NearestInNameSet"/>): of the first report entry a written
+    /// <summary>The name set's report-entry row (<see cref="NameSet.NearestInNameSet"/>): of the first report entry a written
     /// reference reaches, whether it is a sum counter's and the depth of its report; null when it reaches none.</summary>
     internal (bool SumCounter, int Depth)? NearestEntryDeclaration(string name, IReadOnlyList<string> qualifiers) =>
         EntriesNamed(name, qualifiers) is [var (entryReport, entry), ..] ? (entry.IsSumCounter, reports.Depth(entryReport)) : null;

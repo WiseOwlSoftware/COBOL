@@ -647,7 +647,7 @@ internal sealed class StatementValidation(DataBinder data)
     ];
 
     /// <summary>The category a Format-4 operand IS when its word names a resource that is no condition-name (kb/Work PB6355), as a noun
-    /// phrase: a procedure-name, what <paramref name="declared"/> or <see cref="SymbolTable.Declarations.NearestDeclaration"/> says it is
+    /// phrase: a procedure-name, what <paramref name="declared"/> or <see cref="Declarations.NearestDeclaration"/> says it is
     /// declared as (a data item, an index-name, an alphabet-name, a file-name ...), or a SPECIAL-NAMES name of another class. Null when
     /// the word names nothing, so the caller's COBOL1639 stands. A type declaration's member is no resource until a group is defined
     /// using the type (§2023:13.18.58.4 GR1), so it is the caller's earlier arm, never a category here.</summary>

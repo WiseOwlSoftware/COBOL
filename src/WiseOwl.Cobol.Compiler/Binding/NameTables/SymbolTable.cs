@@ -1,10 +1,15 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
+
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 /// <summary>
 /// THE ONE scope-aware name resolver (P6 Step 7 — collapses the <c>LookupData</c> / <c>LookupDataInScopeOf</c> /
@@ -34,7 +39,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// PHASE-06 doc's single <c>BoundCompilation.Symbols</c> sketch, which presumed a merged namespace that does
 /// not exist.</para>
 /// </summary>
-public sealed partial class SymbolTable
+public sealed class SymbolTable
 {
     private readonly DataBinder _data;
 
@@ -60,7 +65,8 @@ public sealed partial class SymbolTable
         Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains.IndexQualifierChainMatches, NearerNameOfAnotherClassHides);
         CapacityRegisters = new CapacityRegisterNames(Entries, MethodTiers, data.State.Forest, () => data.ActiveScope, data.State.Require,
             () => data.Oo.BoundMethods.Select(static m => m.DataScope));
-        Declared = new Declarations(this);
+        NameSet = new NameSet(this, data.State.Forest, data.State.Reports, data.State.Inherited);
+        Declared = new Declarations(this, data);
     }
 
     /// <summary>This element's handle on the group's entries (<see cref="ElementEntries"/>): every class table enters and records
@@ -131,6 +137,9 @@ public sealed partial class SymbolTable
     /// a word (<see cref="NameTables.MethodTiers"/>; kb/Work PB6275).</summary>
     internal MethodTiers MethodTiers { get; } = new();
 
+    /// <summary>The one enumeration of the name set's classes and its resolver (<see cref="NameTables.NameSet"/>).</summary>
+    internal NameSet NameSet { get; }
+
     /// <summary>The data division's declaration questions, answered as facts (<see cref="Declarations"/>).</summary>
     internal Declarations Declared { get; }
 
@@ -151,7 +160,7 @@ public sealed partial class SymbolTable
     {
         var tier = DataNames.NearestDeclaring(candidates, static i => i);
         if (tier.Count == 0) return tier;
-        return DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0]), NameSetClass.All & ~NameSetClass.DataItem)
+        return NameSet.DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0]), NameSetClass.All & ~NameSetClass.DataItem)
             ? []
             : tier;
     }
@@ -166,7 +175,7 @@ public sealed partial class SymbolTable
     {
         var tier = DataNames.NearestDeclaring(candidates, static c => c.Parent);
         if (tier.Count == 0) return tier;
-        return DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0].Parent),
+        return NameSet.DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0].Parent),
                 NameSetClass.All & ~(NameSetClass.ConditionName | NameSetClass.CapacityRegister))
             ? []
             : tier;
@@ -181,10 +190,10 @@ public sealed partial class SymbolTable
     {
         var tier = DataNames.NearestDeclaring(candidates, static c => c.Parent);
         return tier.Count != 0
-            && DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0].Parent), NameSetClass.DataItem);
+            && NameSet.DeclaredNearerInNameSet(name, qualifiers, _data.State.Forest.DeclaringDepth(tier[0].Parent), NameSetClass.DataItem);
     }
 
-    /// <summary>The candidates an UNQUALIFIED data-name reference can name: <see cref="TryResolve"/>'s set narrowed
+    /// <summary>Whether an UNQUALIFIED data-name reference names any data item: <see cref="NameTables.DataNames.TryResolve"/>'s set narrowed
     /// by <see cref="NearestDeclaringData"/> (ISO §2023:8.4.6.2.1 GR3) — with no qualifier to apply, the nearest declaring
     /// source element's items are the whole set, and a report entry of a nearer one hides them all). False when the
     /// word names no data item here, or only items a nearer report entry hides. ⛔ A caller that picks among the
@@ -192,11 +201,10 @@ public sealed partial class SymbolTable
     /// raw one: filtering first skips a nearer declaration of another kind — or counts a container's hidden global of
     /// the same kind as a rival — and so resolves the name to an item §2023:8.4.6.2.1 GR3a) makes inaccessible (wave 69 Z,
     /// found by the train-68b review on <c>IntrinsicBinder.FunctionPointerNamed</c>).</summary>
-    private bool TryResolveUnqualified(string name, Scope scope, out List<DataItem> items)
+    internal bool TryResolveUnqualified(string name, Scope scope)
     {
-        if (!DataNames.TryResolve(NameKeys.Key(name), scope, out items)) return false;
-        items = NearestDeclaringData(items, name, []);
-        return items.Count != 0;
+        if (!DataNames.TryResolve(NameKeys.Key(name), scope, out var items)) return false;
+        return NearestDeclaringData(items, name, []).Count != 0;
     }
 
     /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3 FOR A NAME CLASS THAT THE ORDINARY LOOKUPS DO NOT RANK — an index-name
@@ -208,7 +216,7 @@ public sealed partial class SymbolTable
     /// container's GLOBAL index-name exactly as its own data item does (kb/Work PB1047, PB4432, PB5973, PB5975). At EQUAL depth the
     /// asking class keeps the reference.</summary>
     internal bool NearerNameOfAnotherClassHides(string name, IReadOnlyList<string> qualifiers, int depth, NameSetClass own) =>
-        DeclaredNearerInNameSet(name, qualifiers, depth, NameSetClass.All & ~own);
+        NameSet.DeclaredNearerInNameSet(name, qualifiers, depth, NameSetClass.All & ~own);
 
     /// <summary>Makes ONE container GLOBAL item (no recursion: <c>DataBinder.InheritGlobalSubtree</c> walks the subtree) visible here,
     /// <paramref name="depth"/> containment levels out (ISO §2023:13.18.27.4 GR2, "may reference that name without describing it
@@ -260,4 +268,523 @@ public sealed partial class SymbolTable
     /// element's table asks it.</summary>
     internal bool DuplicatesCapacityRegister(OoMethodDataScope? method, string name, DataItem table) =>
         DataNames.DeclaresInElement(name, method) || CapacityRegisters.DuplicatesRegister(method, name, table);
+
+    /// <summary>
+    /// THE lookup from a written name to a symbol of an element's tables (docs/rearchitecture/DESIGN-listing.md section 6.7.1; an
+    /// object-class-name or interface-name is the compilation group's, identified by its twin <see cref="ObjectClassNames.Lookup"/>):
+    /// <paramref name="written"/>
+    /// is the name as the parser read it, <paramref name="wanted"/> the class its position admits, whose token fixes the type of
+    /// the answer (<see cref="NameClasses"/>). Null when the name denotes no symbol of that class here. <paramref name="report"/>
+    /// says whether this is the reference itself (true) or a probe that classifies a word before the reference is resolved
+    /// (false); listing step 7b records an occurrence for a reference and none for a probe, so a probe followed by its resolution
+    /// is one occurrence. <paramref name="reach"/> narrows a file-name position that names only this element's own entries
+    /// (<see cref="NameReach.Own"/>). <paramref name="reportSite"/> is where a REPORT SECTION clause's name is written (its report
+    /// and the VARYING counters in scope, <see cref="ReportSite"/>), read only by the sum-counter and VARYING classes. A
+    /// report-section reference that may reach several entries (a report group, a sum counter, a report entry) answers every
+    /// candidate (<see cref="ReportCandidates{T}"/>), and the class's own funnel words two or more. A procedure-name is
+    /// <see cref="IdentifyProcedure"/>'s.
+    /// <para>A function-prototype-name (<see cref="NameClasses.FunctionPrototype"/>) is keyed by the word the &gt;&gt;COBOL-WORDS
+    /// directive made of its token (<see cref="FunctionWord"/>, §2023:7.3.10.4 GR2 to GR4), the name every function-name lookup
+    /// reads, never the token's text a second time (kb/Work PB1372).</para>
+    /// <para>A name is ONE word, and a COBOL word is one token (<c>cobolWord</c> in CobolWords.g4), so the key is that token's
+    /// text. A context of several tokens is no name and denotes nothing: its <c>GetText()</c> glues the tokens, so
+    /// <c>A - B</c> would read as the file-name <c>A-B</c> and <c>F OF G</c> as <c>FOFG</c> (kb/Work PB2040, PB5932 review
+    /// round 1). The rule lives here, once, so no caller can hand the table a glued text. A REFERENCE RULE's context is the
+    /// exception, and its class reads the words from its children: a REPORT SECTION name (<see cref="NameReading.Context"/>), and
+    /// a procedure-name (<c>ProcedureNames.ProcedureWords</c>).</para>
+    /// </summary>
+    internal IdentifiedName<T>? Identify<T>(ParserRuleContext written, NameClassOf<T> wanted, bool report,
+        NameReach reach = NameReach.Visible, ReportSite reportSite = default) where T : class
+    {
+        CobolName key = default;
+        (T? Symbol, SymbolId Id) answer = wanted.Reading switch
+        {
+            NameReading.Context => wanted.Resolve(this, written, key, reach, reportSite),
+            NameReading.FunctionWord => written.Start is { } only && written.Stop is { } last && only.TokenIndex == last.TokenIndex
+                ? wanted.Resolve(this, written, key = FunctionKey(WrittenWord.Of(only)), reach, reportSite)
+                : default,
+            _ => NameKeys.WordOf(written) is { } word ? wanted.Resolve(this, written, key = word, reach, reportSite) : default,
+        };
+        if (answer.Symbol is null) return null;
+        // A configuration-section name's reference is a §2023:8.3.2.2 USE of the word in the element it is written in
+        // (kb/Work PB3153); a probe uses nothing, and records no occurrence (below).
+        if (wanted.Use is { } use && report) _data.RecordConfigurationNameUse(written, key.Word, use);
+        Entries.Record(ElementEntries.OneEntry(answer.Symbol, answer.Id), written, report);
+        return new IdentifiedName<T>(wanted.Class, answer.Symbol, answer.Id);
+    }
+
+    /// <summary>
+    /// THE lookup of a written PROCEDURE-NAME from <paramref name="site"/>, where it is written (its method and its containing
+    /// section), which scopes its resolution (<see cref="ProcedureNames.ProcedureNamed"/>): a paragraph, a section, or, when the name denotes
+    /// several, their candidates (the reference reports them, kb/Work PB466, and records no occurrence), as the closed answer
+    /// <see cref="ProcedureIdentification"/> (DESIGN-architecture-review.md section 8.5). <paramref name="report"/> is
+    /// <see cref="Identify{T}(ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s.
+    /// </summary>
+    internal ProcedureIdentification? IdentifyProcedure(ParserRuleContext written, bool report, ProcedureSite site)
+    {
+        var answer = Procedures.ProcedureNamed(written, site);
+        if (answer is null) return null;
+        Entries.Record(answer.Entry, written, report);
+        return answer;
+    }
+
+    /// <summary>The key of a function-prototype-name written as <paramref name="written"/>: the word the &gt;&gt;COBOL-WORDS directive
+    /// made of the token (<see cref="FunctionWord.Name"/>; kb/Work PB1372: resolved once, from the token, never from its text a second
+    /// time), or of the text for a word inside a token.</summary>
+    private CobolName FunctionKey(WrittenWord written) =>
+        NameKeys.Key((written.Start == 0 && written.Length == written.Token.Text.Length
+            ? FunctionWord.OfToken(written.Token, _data.CobolWords)
+            : FunctionWord.OfWrittenWord(written.Text, _data.CobolWords)).Name);
+
+    /// <summary>
+    /// The same lookup for a name no parse rule holds alone (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice
+    /// 3"): a whole token the binder reads from a token list (a constant-name subscript of a LENGTH OF operand, §2023:13.10.3
+    /// SR3), or a word INSIDE one token (an integer constant-name in a PICTURE character-string's repetition, §2023:13.10.3 SR2,
+    /// which the scanner reads as part of the PICTURE string). <see cref="WrittenWord"/> carries the token and the word's span
+    /// in it, so the position listing step 7b records is exact. A function-name the binder reads off a token (the reserved
+    /// intrinsic-function words, a keyword-omitted reference's head) is identified so too. A procedure-name is a reference rule and
+    /// is never written so, and neither is a configuration-section name or a REPORT SECTION name (each is written in a context).
+    /// </summary>
+    internal IdentifiedName<T>? Identify<T>(WrittenWord written, NameClassOf<T> wanted, bool report, NameReach reach = NameReach.Visible)
+        where T : class
+    {
+        CobolName key = wanted.Reading switch
+        {
+            NameReading.Word => NameKeys.Key(written.Text),
+            NameReading.FunctionWord => FunctionKey(written),
+            _ => throw new ArgumentOutOfRangeException(nameof(wanted), wanted, "a configuration-section or report-section name is written in a context: identify it"),
+        };
+        var (symbol, id) = wanted.Resolve(this, null, key, reach, default);
+        if (symbol is null) return null;
+        Entries.Record(ElementEntries.OneEntry(symbol, id), written, report);
+        return new IdentifiedName<T>(wanted.Class, symbol, id);
+    }
+
+    /// <summary>
+    /// THE lookup of a written INDEX-NAME (§2023:8.4.2.2.2 Format 3), a qualified name no parse rule holds with its qualifiers (a
+    /// token of a subscript's token list, or read off a <c>dataReference</c>): its §2023:8.4.2.2 candidate set, whose count is the
+    /// caller's verdict (<c>NameResolution.ResolveIndexName</c>), or null when the spelling names no index-name visible here (the
+    /// reference is then a data-name one). A qualifiable name's identification IS its candidate set, typed and unboxed: an
+    /// index-name is read at every subscript name, several times per reference, so it answers no <see cref="IdentifiedName"/>
+    /// around a boxed set (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, data-name lane, first slice"; the
+    /// section 9 budget). <paramref name="report"/> is <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
+    /// listing step 7b records the occurrence here when it is true and the set has one member.
+    /// </summary>
+    internal NameCandidates<IndexDeclaration>? IdentifyIndexName(WrittenQualifiedName written, bool report)
+    {
+        var candidates = Indexes.IndexCandidates(NameKeys.Key(written.Name), written.QualifierWords, _data.ActiveScope);
+        if (report && candidates is { Single: { } one } && Entries.RecordsReferences) Entries.Record(Indexes.IndexEntryOf(one), written, report);
+        return candidates;
+    }
+
+    /// <summary>The file the written file-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the file-name class, its occurrence recorded when
+    /// <paramref name="report"/> is true. The typed file-name question, so a caller outside the binding layer (the flag pass of
+    /// compiler.validation) names no compiler.symbols type (kb/Work PB6173; docs/rearchitecture/architecture-edges.json).</summary>
+    internal FileModel? IdentifyFile(Antlr4.Runtime.ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
+        => Identify(written, NameClasses.File, report, reach)?.Symbol;
+
+    /// <summary>The level-01 record among <paramref name="records"/> (one file description entry's) that the DATA RECORDS clause's
+    /// data-name-1 <paramref name="written"/> names (§1985:VII.3.5.3 SR1); null when none does. The clause is the reference itself,
+    /// so its occurrence is recorded.</summary>
+    internal DataItem? IdentifyDataRecord(IReadOnlyList<DataItem> records, Frontend.Parsing.CobolParserCore.CobolWordContext written)
+    {
+        var key = NameKeys.Key(written.GetText());
+        var item = records.FirstOrDefault(r => r.Level == 1 && r.CobolName is { } n && NameKeys.Key(n) == key);
+        if (item is not null) RecordData(item, written, report: true);
+        return item;
+    }
+
+    /// <summary>The report the written report-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the report-name class, its occurrence recorded when
+    /// <paramref name="report"/> is true. The typed report-name question, the twin of <see cref="IdentifyFile"/> (kb/Work PB6173).</summary>
+    internal ReportModel? IdentifyReport(ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
+        => Identify(written, NameClasses.Report, report, reach)?.Symbol;
+
+    // <summary>
+    // THE §2023:8.4.2.2 CANDIDATE SETS OF A WRITTEN DATA-NAME, private to the table (docs/rearchitecture/DESIGN-listing.md section 6.7.1,
+    // "Step 6b, remainder slice 3"; kb/Work PB5932). The qualification walk (§2023:8.4.2.2.3 SR4), the one candidate set of a spelling in a
+    // scope, the set within one record or region, and the data description entry clause's implicit qualification (§2023:8.4.2.2.1 SR5)
+    // were <c>DataBinder</c>'s, reached with the name as text; they are the table's now, and a caller hands the written words: the
+    // procedure division a <see cref="WrittenQualifiedName"/>, a data division clause the <see cref="WrittenDataName"/> its model keeps.
+    // The questions that answer no symbol (whether a spelling is declared, how many declarations the qualifiers reach, whether a
+    // candidate's chain carries the written qualifiers) take the words as text: a <c>bool</c> or a count names nothing a caller could
+    // use as an operand.
+    // </summary>
+
+    /// <summary>The written data-name's candidate set in <paramref name="scope"/> (the procedure division's
+    /// <see cref="IdentifyDataName(WrittenQualifiedName, bool)"/> asks it in the active scope; the storage-claim scan in the scope of
+    /// the method whose procedure division it reads).</summary>
+    internal NameCandidates<DataItem> IdentifyDataName(WrittenQualifiedName written, Scope scope, bool report)
+    {
+        var candidates = DataNameCandidates(written.Name, written.QualifierWords, scope);
+        if (report && candidates.Single is { } one) RecordData(one, written, report);
+        return candidates;
+    }
+
+    /// <summary>
+    /// The candidate set of a data-name referenced in a DATA DESCRIPTION ENTRY CLAUSE of <paramref name="subject"/> (OCCURS ...
+    /// DEPENDING ON, SAME AS), with §2023:8.4.2.2.1 SR5's implicit qualification applied (from 2002,
+    /// <see cref="ClauseOperandsTakeImplicitQualifiers"/>): "The name is a data-name referenced in a data description entry clause whose
+    /// subject is subordinate to the same group item as that data-name. In this case, the names of any group items superordinate to
+    /// both the data-name and the subject of the data description entry clause are used as implicit qualifiers for the reference, in
+    /// addition to any explicit qualifiers needed to establish uniqueness within that group." So the set is the one under the
+    /// INNERMOST group superordinate to the subject that holds any candidate (every candidate there shares exactly the same implicit
+    /// qualifiers, so two of them are still ambiguous), and the scope-wide set only when no group of the subject's holds one. This is
+    /// also the rule behind a TYPEDEF clone's own DEPENDING ON counter (a tree walk, so a clone's members off the name index are
+    /// found). Counted like every candidate set (kb/Work PB978).
+    /// </summary>
+    internal NameCandidates<DataItem> IdentifyEntryClauseOperand(DataItem subject, WrittenDataName operand, Scope scope)
+    {
+        if (ClauseOperandsTakeImplicitQualifiers)
+            for (DataItem? group = subject.Parent; group is not null; group = group.Parent)
+                if (SubtreeCandidates(group, operand.Name, operand.Qualifiers) is { Count: > 0 } within) return Recorded(within, operand);
+        return Recorded(DataNameCandidates(operand.Name, operand.Qualifiers, scope), operand);
+    }
+
+    /// <summary>The candidate set of a data-name an entry clause confines to ONE region (OCCURS KEY's data-name-2 to the table,
+    /// §2023:13.18.38.3 SR3; RENAMES' data-name-2 and data-name-3 to the record, §2023:13.18.45.3 SR4), with the same edition step as
+    /// <see cref="IdentifyEntryClauseOperand"/> (kb/Work PB5165). From 2002 the region's own subtree is the set, the superordinate
+    /// groups acting as implicit qualifiers; below 2002 nothing narrows, the whole scope's candidates are counted, and the caller asks
+    /// <see cref="DataBinder.IsWithinRegion"/> of the one that survives. One name declared in the region and in another record is then
+    /// §2023:8.4.2.2.3 SR1's ambiguity (COBOL1639), as in the procedure division.</summary>
+    internal NameCandidates<DataItem> IdentifyRegionOperand(DataItem region, WrittenDataName operand) =>
+        Recorded(ClauseOperandsTakeImplicitQualifiers
+            ? SubtreeCandidates(region, operand.Name, operand.Qualifiers)
+            : DataNameCandidates(operand.Name, operand.Qualifiers, _data.ScopeOf(region.Root)), operand);
+
+    /// <summary>A data division clause operand's candidate set, its occurrence recorded when the set has one member: a clause operand
+    /// is the reference itself (the clause binders ask no probe of it), and the position it is written at is the operand's
+    /// (<see cref="WrittenDataName.Line"/>), none for an operand no source wrote.</summary>
+    private NameCandidates<DataItem> Recorded(NameCandidates<DataItem> candidates, WrittenDataName operand)
+    {
+        if (Entries.RecordsReferences && operand.Line > 0 && candidates.Single is { } one)
+            Entries.Record(DataNames.DataEntryOf(one), new SymbolPosition(operand.Line, operand.Column), operand.Length);
+        return candidates;
+    }
+
+    /// <summary>The candidate set of a written data-name WITHIN the record or table <paramref name="root"/> (itself included): a SORT
+    /// table key, §2023:14.9.40.3 SR14a) ("The data item identified by a key data-name shall be the same as, or subordinate to, the data
+    /// item referenced by data-name-2"), narrowed by the written qualifiers and counted (kb/Work PB1018).</summary>
+    internal NameCandidates<DataItem> IdentifyWithin(DataItem root, WrittenQualifiedName written, bool report)
+    {
+        var candidates = SubtreeCandidates(root, written.Name, written.QualifierWords);
+        if (report && candidates.Single is { } one) RecordData(one, written, report);
+        return candidates;
+    }
+
+    /// <summary>Whether a data item of <paramref name="word"/> is visible in <paramref name="scope"/> at all, its qualifiers not
+    /// applied: the procedure division's word-class probes (is the word a data-name here before it is read as an alphabet-name, a
+    /// keyword, a type-name, a function or a file), and the diagnostic hint that a procedure-name is a data-name. A declaration
+    /// question: no symbol answers, and a probe records no occurrence.</summary>
+    internal bool DeclaresDataName(string word, Scope scope) => DataNames.TryResolve(NameKeys.Key(word), scope, out _);
+
+    /// <summary>How many data items of <paramref name="name"/> are visible in <paramref name="scope"/> (<c>Declared</c>, 0 when the
+    /// spelling names none) and how many of them the written <paramref name="qualifiers"/> reach (<c>Reached</c>), before the
+    /// §2023:8.4.6.2.1 GR3 narrowing: the counts the unidentified-reference wording quotes (<c>NameResolution.ReportUnidentified</c>).</summary>
+    internal (int Declared, int Reached) DataNameDeclarationCounts(string name, IReadOnlyList<string> qualifiers, Scope scope)
+    {
+        if (!DataNames.TryResolve(NameKeys.Key(name), scope, out var candidates)) return (0, 0);
+        int reached = 0;
+        foreach (var c in candidates) if (QualifierChains.QualifierChainMatches(c, qualifiers)) reached++;
+        return (candidates.Count, reached);
+    }
+
+    /// <summary>The entries a REDEFINES clause of <paramref name="redefiner"/> may name, read off the redefiner, which carries its
+    /// data-name-2 as written (<see cref="DataItem.RedefinesTargetName"/>): every entry of <paramref name="scope"/> (the redefiner's
+    /// siblings, or for a level-01 or level-77 entry the roots of its own section's records) that PRECEDES it and is so named, in
+    /// declaration order. Data-name-2 is an entry of the subject's level-number (§2023:13.18.44.3 SR2) that the subject follows
+    /// (SR10), and "Data-name-2 shall not be qualified" (SR6), whose NOTE 1 says that when the name is not unique "no ambiguity of
+    /// reference exists because of the required placement", so the caller picks among these by placement
+    /// (<see cref="DataItem.RedefinedEntry"/>), never by a qualifier. A name a symbol carries is resolved by the table from the symbol
+    /// (section 6.7.1), so no caller compares it.</summary>
+    internal List<DataItem> RedefinitionCandidatesOf(DataItem redefiner, IReadOnlyList<DataItem> scope)
+    {
+        List<DataItem> preceding = [];
+        if (redefiner.RedefinesTargetName is not { } written) return preceding;
+        foreach (var s in scope)
+        {
+            if (ReferenceEquals(s, redefiner)) break;
+            if (CobolNames.Same(s.CobolName, written) && (redefiner.Parent is not null || s.Section == redefiner.Section))
+                preceding.Add(s);
+        }
+        return preceding;
+    }
+
+    /// <summary>
+    /// ⭐ THE ONE ISO §2023:8.4.2.2 QUALIFICATION RESOLVER (kb/Work PB489). Every in-scope declaration of <paramref name="name"/> whose
+    /// ancestor chain carries each written qualifier in order (inner -> outer, §2023:8.4.2.2.2 Format 1: qualifiers need not name
+    /// consecutive levels), with the OUTERMOST qualifier optionally naming the owning FILE instead: Format 1 is <c>data-name-1 [
+    /// data-qualifier ] ... [ file-report-qualifier ]</c>, so the FD/SD is the highest permissible qualifier (SQ207M's <c>WRITE
+    /// PRINT-REC IN PRINT-FILE</c>).
+    /// <para>⛔ IT RETURNS THE CANDIDATE SET, NOT A WINNER, because §2023:8.4.2.2.1 makes the number of survivors the whole answer:
+    /// "uniqueness shall be established through qualification for each user-defined name explicitly referenced". One survivor
+    /// resolves; zero or several is a resolution FAILURE the caller reports. A caller that took the first survivor would be
+    /// substituting declaration order for the standard's uniqueness requirement, which is exactly what the file-clause lookups did (a
+    /// bare <c>ByName[n][0]</c>) until PB489.</para>
+    /// <para>⛔ ONE RULE FOR THE UNQUALIFIED AND THE QUALIFIED REFERENCE (kb/Work PB5932's dated file <c>2026-11-19-step-6b-r1</c>, its
+    /// lead, decided here). An unqualified name used to be <c>TryResolveUnqualified</c>'s set and a qualified one this walk's, which
+    /// also drops a set of lapsed type-declaration members alone and drops a repeated candidate. The two answers are one: with no
+    /// qualifier the walk keeps every candidate, a candidate list is never a lapsed member alone (<see cref="TryResolve"/>'s list is the
+    /// spelling's storage definitions, never empty, with the members that lapse beside them, <see cref="WithLapsedTypeMembers"/>), and
+    /// the multimap holds each item once. So an unqualified reference reads the table's list as it stands (no copy: section 9's
+    /// budget, every data reference is identified here) and both arms are this method.</para>
+    /// </summary>
+    private NameCandidates<DataItem> DataNameCandidates(string name, IReadOnlyList<string> quals, Scope scope)
+    {
+        if (!DataNames.TryResolve(NameKeys.Key(name), scope, out var candidates)) return new([]);
+        List<DataItem> survivors;
+        if (quals.Count == 0)
+            survivors = candidates;
+        else
+        {
+            survivors = [];
+            foreach (var cand in candidates)
+                if (QualifierChains.QualifierChainMatches(cand, quals) && !survivors.Contains(cand))
+                    survivors.Add(cand);
+            // A lapsed type-declaration member (WithLapsedTypeMembers) only ever COUNTS against a storage item the qualifiers also
+            // reach; alone it identifies nothing: a type declaration has no storage (§2023:13.18.58.4 GR2), and its members are
+            // referenced "only as subordinate items of groups defined using the type-name" (GR1), so `X OF T` naming the type itself
+            // stays an invalid reference.
+            if (survivors.TrueForAll(DataBinder.InTypeDeclaration)) return new([]);
+        }
+        // §2023:8.4.6.2.1 GR3 AFTER qualification (§2023:8.4.6.2.1 GR1 applies "the normal rules for qualification" over the whole set first): the
+        // survivors of the nearest declaring source element (kb/Work PB1047 / PB1243), and none when a report entry of a nearer source
+        // element is the referenced item (kb/Work PB4196).
+        var tier = NearestDeclaringData(survivors, name, quals);
+        // ⛔ A REPORT SECTION ENTRY OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER DECLARATION OF THE NAME (kb/Work PB5775): its
+        // data-name is a user-defined name, so "uniqueness must then be established through qualification for each user-defined name
+        // explicitly referenced" (§1985:IV.4.3.8.1 SRL2.1; §2023:8.4.2.2.3 SR1) counts it, and `MOVE "Z" TO DA` over a Working-Storage
+        // DA and a report group DA is nonunique, never the storage item (the report entry is named by DA OF the-report). It counts
+        // WITH the items and resolves to none, and only beside one: a name the report section alone declares is the report-item
+        // refusal's (ReportSectionBinder.ReportEntryReferenceRefused).
+        int reportEntries = tier.Count == 0 ? 0 : _data.ReportSection.ReportEntriesInTierOf(new NameCandidates<DataItem>(tier), name, quals);
+        // ⛔ AT COBOL-85 A CONDITION-NAME OF THE SAME SPELLING AND SOURCE ELEMENT IS ANOTHER NAME OF THE SAME DISJOINT SET (kb/Work
+        // PB5972, §1985:IV.4.2.2.1.1): counted with the items as the report entries are, so `DISPLAY X` over a data item X and a
+        // level-88 X is nonunique (SRL2.1); `X OF R2` that reaches the data item alone is not.
+        int conditionNames = tier.Count == 0 ? 0 : ConditionNamesRivalingData(name, quals, scope, _data.State.Forest.DeclaringDepth(tier[0]));
+        return new NameCandidates<DataItem>(tier, reportEntries, conditionNames);
+    }
+
+    /// <summary>The §2023:8.4.2.2 candidate set of <paramref name="name"/> WITHIN one record: every entry of <paramref name="root"/>'s
+    /// subtree (itself included) so named whose ancestor chain carries the written qualifiers (<see cref="QualifierChainMatches"/>).
+    /// For the operands confined to one record: RENAMES data-name-2 / data-name-3 (§2023:13.18.45.3 SR4, "in the same record"), a
+    /// TYPEDEF clone's own OCCURS DEPENDING ON counter and a SORT table key. The tree walk, not the name index, because a TYPEDEF
+    /// template's members are off the name index (§2023:13.18.58.4 GR1). Counted like every other candidate set (kb/Work PB978).</summary>
+    private NameCandidates<DataItem> SubtreeCandidates(DataItem root, string name, IReadOnlyList<string> quals)
+    {
+        List<DataItem> hits = [];
+        void Walk(DataItem n)
+        {
+            if (CobolNames.Same(n.CobolName, name) && QualifierChains.QualifierChainMatches(n, quals))
+                hits.Add(n);
+            foreach (var c in n.Children) Walk(c);
+        }
+        Walk(root);
+        return new NameCandidates<DataItem>(hits);
+    }
+
+    /// <summary>⛔ WHETHER A NAME REFERENCED IN A DATA DESCRIPTION ENTRY CLAUSE TAKES THE GROUPS ABOVE ITS SUBJECT AS IMPLICIT
+    /// QUALIFIERS (kb/Work PB5165): the ONE edition test of that rule, asked by <see cref="IdentifyEntryClauseOperand"/> (OCCURS ...
+    /// DEPENDING ON, SAME AS) and <see cref="IdentifyRegionOperand"/> (OCCURS KEY, RENAMES). It is ISO/IEC 1989:2002's change
+    /// (§2002:F.2, item 67: "Data-names referenced in a data description entry need not be qualified when they are defined in the same
+    /// group as the subject of the entry"), carried on by §2023:8.4.2.2.1 SR5. §1985:IV.4.3.8.1 SR3 has only the exception "in the case
+    /// of redefinition": every other explicitly referenced name must be made unique by qualification, so below 2002 the whole scope's
+    /// candidates are counted (§1985:VI.5.8.3 SR2 and §1985:VI.5.11.3 SR5 give these clauses the qualifier to say it with).</summary>
+    private bool ClauseOperandsTakeImplicitQualifiers => DialectBehaviors.IsActive(DialectBehavior.EntryClauseImplicitQualifiers, _data.Edition.DialectLevel);
+
+    /// <summary>
+    /// ⭐ THE LOOKUP OF A WRITTEN DATA-NAME (§2023:8.4.2.2.2 Format 1; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b,
+    /// remainder slice 1"): its §2023:8.4.2.2 candidate set in the active scope, whose count is the caller's uniqueness verdict
+    /// (<c>NameResolution.DataItemNamed</c>, the procedure division's; the data division's clause operands meet
+    /// <see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>). Every written qualifier is applied over the whole visible set, then the
+    /// nearest declaring source element's survivors are kept (§2023:8.4.6.2.1 GR3), counted with the REPORT SECTION entries of that
+    /// element (kb/Work PB5775); an unqualified name is the same walk with no qualifier to apply (<see cref="DataNameCandidates"/>,
+    /// one rule for both arms since remainder slice 3). A qualifiable name's identification IS its candidate set, typed and unboxed
+    /// (the index-name's <see cref="IdentifyIndexName"/>, the condition-name's <see cref="IdentifyConditionName"/>).
+    /// <paramref name="report"/> is <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
+    /// listing step 7b records the occurrence here when it is true and the set has one member. Pure: it reports nothing.
+    /// </summary>
+    internal NameCandidates<DataItem> IdentifyDataName(WrittenQualifiedName written, bool report) =>
+        IdentifyDataName(written, _data.ActiveScope, report);
+
+    /// <summary>
+    /// ⭐ THE LOOKUP OF A DATA DIVISION CLAUSE'S WRITTEN DATA-NAME (§2023:8.4.2.2.2 Format 1; docs/rearchitecture/DESIGN-listing.md
+    /// section 6.7.1, "Step 6b, remainder slice 2"): the §2023:8.4.2.2 candidate set of <paramref name="operand"/>, the clause's
+    /// data-name-n as the model keeps it (<see cref="WrittenDataName"/>), in <paramref name="scope"/>. Every written qualifier is
+    /// applied over the whole visible set, then the nearest declaring source element's survivors are kept (§2023:8.4.6.2.1 GR3),
+    /// counted with the REPORT SECTION entries of that element (kb/Work PB5775), so the count is the caller's uniqueness verdict
+    /// (<see cref="DataBinder.UniqueOrReportAmbiguous{T}"/>, <c>DataBinder.ResolveClauseOperand</c>). A clause operand is resolved
+    /// after the data division is declared, from the model, which holds no parse tree: the written words are the operand's.
+    /// Pure: it reports nothing.
+    /// </summary>
+    internal NameCandidates<DataItem> IdentifyDataName(WrittenDataName operand, Scope scope) =>
+        Recorded(DataNameCandidates(operand.Name, operand.Qualifiers, scope), operand);
+
+    /// <summary>Whether a data item of <paramref name="operand"/>'s spelling is visible in <paramref name="scope"/> at all, its
+    /// qualifiers not applied: the question a clause's unidentified-operand diagnostic asks to say "declared, but not under the
+    /// given qualifiers" rather than "no declaration" (a declaration question: no symbol answers).</summary>
+    internal bool DeclaresDataNameSpelled(WrittenDataName operand, Scope scope) => DeclaresDataName(operand.Name, scope);
+
+    /// <summary>The presence fact of the formal parameter <paramref name="written"/> spells (§2023:8.8.4.8.3 SR1: data-name-1 of an
+    /// omitted-argument condition "shall be a formal parameter defined in the source element in which this condition is
+    /// specified"), or null when it spells none: inside a METHOD the method's own formals (<paramref name="methodFormals"/>,
+    /// §2023:14.9.23.4 GR9), elsewhere the program's or function's (<c>LinkageBinder.Formals</c>). The formals are the source
+    /// element's USING operands, so the condition's word is matched against their data-names here, where every comparison of
+    /// names is the table's (section 6.7.1, rule (5)); kb/Work PB133, PB757.</summary>
+    internal OmittedProbe? FormalSpelled(Antlr4.Runtime.ParserRuleContext written, IReadOnlyList<OoFormal>? methodFormals)
+    {
+        var key = NameKeys.Key(written.GetText().Trim());
+        if (methodFormals is not null)
+        {
+            foreach (var f in methodFormals)
+                if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) return f.Probe;
+            return null;
+        }
+        foreach (var f in _data.Linkage.Formals)
+            if (f.Item.CobolName is { } name && NameKeys.Key(name) == key) return f.Probe;
+        return null;
+    }
+
+    /// <summary>
+    /// ⭐ THE LOOKUP OF A WRITTEN CONDITION-NAME (§2023:8.4.2.2.2 Format 2; docs/rearchitecture/DESIGN-listing.md section 6.7.1,
+    /// "Step 6b, remainder slice 1"): its §2023:8.4.2.2 candidate set, whose count is the caller's uniqueness verdict
+    /// (<c>ConditionBinder.ConditionOf</c> reports it; a pass that only reads which condition a bare operand names,
+    /// <c>FlagConformancePass</c>, ignores it, kb/Work PB3288). Every level-88 of the spelling visible in the active scope (the
+    /// method's own first, §2023:11.7.4 GR5) whose conditional-variable chain carries each written qualifier (§2023:8.4.2.2.3 SR4
+    /// and SR5), narrowed to the nearest declaring source element (§2023:8.4.6.2.1 GR3, kb/Work PB1047), and none when a declaration of
+    /// the spelling in another class of the name set is declared nearer (<see cref="NearestInNameSet"/>, kb/Work PB4196, PB4219,
+    /// PB4432, PB5975),
+    /// or when every survivor is a lapsed type-declaration condition (§2023:8.4.2.2.1 SR4: alone it names nothing to test).
+    /// <para>A qualifiable name's identification IS its candidate set, typed and unboxed, as the index-name's is
+    /// (<see cref="IdentifyIndexName"/>): the data-names' twin is <see cref="IdentifyDataName"/>. <paramref name="report"/> is
+    /// <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s:
+    /// listing step 7b records the occurrence here when it is true and the set has one member. Pure: it reports nothing.</para>
+    /// </summary>
+    internal List<Condition88> IdentifyConditionName(WrittenQualifiedName written, bool report)
+    {
+        var scope = _data.ActiveScope;
+        var matches = NearestDeclaringConditions(ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(written.Name), written.QualifierWords, scope), written.Name,
+            written.QualifierWords);   // kb/Work PB4196, PB4219, PB4432, PB5975
+        if (matches.TrueForAll(DataBinder.IsTypeDeclarationCondition)) return [];
+        if (report && matches is [var one]) RecordData(one, written, report);
+        return matches;
+    }
+
+    /// <summary>Whether a level-88 condition-name of <paramref name="written"/>'s spelling is visible in the active scope at all,
+    /// whatever its qualifiers reach: the question that chooses between two MESSAGES (a misqualified condition-name, a word that
+    /// is no condition-name), never which declaration a reference names. A declaration question: no symbol answers.</summary>
+    internal bool DeclaresConditionName(WrittenQualifiedName written) =>
+        ConditionNames.TryResolveCondition(NameKeys.Key(written.Name), _data.ActiveScope, out var conditions) && conditions.Count > 0;
+
+    /// <summary>The nearest declaring source element's level-88s that <paramref name="written"/>'s qualifiers reach, BEFORE a nearer
+    /// declaration of another name class hides them: the tier the §2023:8.4.6.2.1 GR3a question "is a nearer element's declaration
+    /// the referenced item?" is asked of (<c>ConditionBinder</c>'s CAPACITY register arm).</summary>
+    internal List<Condition88> ConditionTier(WrittenQualifiedName written) =>
+        ConditionNames.ConditionTier(NameKeys.Key(written.Name), written.QualifierWords, _data.ActiveScope);
+
+    /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3a SEEN FROM A CONDITION-ONLY POSITION (kb/Work PB4219 review R1-1): the written qualifiers
+    /// reach a level-88 of the spelling, but an ordinary data item of the spelling declared in a NEARER source element hides it, and
+    /// that data item is what the reference names (it survives <see cref="DataNameCandidates"/>, so no report entry or
+    /// condition-name nearer still takes the reference from it). "If the name is declared in source element B, the item in source
+    /// element B is the referenced item." Pure: it reports nothing.</summary>
+    internal bool ConditionNameHiddenByNearerDataItem(WrittenQualifiedName written)
+    {
+        var scope = _data.ActiveScope;
+        return NearerDataItemHidesConditions(ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(written.Name), written.QualifierWords, scope), written.Name,
+                   written.QualifierWords)
+               && DataNameCandidates(written.Name, written.QualifierWords, scope).Count != 0;
+    }
+
+    // <summary>
+    // ⛔ COBOL-85'S FOURTH DISJOINT SET: CONDITION-NAMES, DATA-NAMES AND RECORD-NAMES ARE ONE SET OF NAMES (kb/Work PB5972).
+    // §1985:IV.4.2.2.1.1 groups the user-defined words of a source program into disjoint sets, the fourth "condition-names, data-names,
+    // and record-names", and "all user-defined words within a given disjoint set must be unique, except as specified in the rules for
+    // uniqueness of reference"; §1985:IV.4.3.8.1 SRL2.1: "For each nonunique user-defined name that is explicitly referenced, uniqueness
+    // must be established through a sequence of qualifiers which precludes any ambiguity of reference." So at COBOL-85 a level-88
+    // <c>X</c> and a data item <c>X</c> of one source program may both be declared (<see cref="UserWordKinds.MayBeOneWord"/>), and a
+    // reference to <c>X</c> is unique only when its qualifiers reach ONE of them, counted over both classes. From COBOL-2002 the two are
+    // different types of user-defined word that one source element shall not share (§2023:8.3.2.2, COBOL2692), so no pair of one tier
+    // exists to count and these questions answer nothing.
+    // <para>The data-name lookup counts the condition-names (<see cref="ConditionNamesRivalingData"/>, in <see cref="DataNameCandidates"/>)
+    // and the condition-name lookup the data items (<see cref="DataItemsRivalingCondition"/>, asked by <c>ConditionBinder.ConditionOf</c>),
+    // each in the tier its own survivors stand in: across tiers the nearer declaration is the referenced one (§1985:X.1.3.8.2 GR3a), which
+    // <see cref="NearestDeclaringData"/> and <see cref="NearestDeclaringConditions"/> already decide.</para>
+    // </summary>
+
+    /// <summary>Whether the edition puts condition-names in the data-names' disjoint set (COBOL-85 only).</summary>
+    private bool ConditionNamesShareTheDataNameSet => _data.Edition.Edition.ConditionNamesShareTheDataNameSet;
+
+    /// <summary>How many condition-names of <paramref name="name"/> the written <paramref name="quals"/> also reach in the source element
+    /// <paramref name="depth"/> containment levels out, at COBOL-85: the level-88s (a type declaration's identify nothing alone,
+    /// §2023:13.18.58.4 GR1) and, for an unqualified reference, a SPECIAL-NAMES switch's condition-name of that tier, which takes no
+    /// qualifier. Zero at every later edition.</summary>
+    private int ConditionNamesRivalingData(string name, IReadOnlyList<string> quals, Scope scope, int depth)
+    {
+        if (!ConditionNamesShareTheDataNameSet) return 0;
+        int rivals = 0;
+        foreach (var c in ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(name), quals, scope))
+            if (!DataBinder.IsTypeDeclarationCondition(c) && _data.State.Forest.DeclaringDepth(c.Parent) == depth) rivals++;
+        if (quals.Count == 0 && Configuration.SwitchConditionDepth(name) == depth) rivals++;
+        return rivals;
+    }
+
+    /// <summary>How many data items of <paramref name="written"/>'s spelling its qualifiers also reach in the tier of the level-88s
+    /// <paramref name="matches"/> it names (one tier: <see cref="IdentifyConditionName"/> narrowed them), at COBOL-85. Zero at every
+    /// later edition. Pure: it reports nothing.</summary>
+    internal int DataItemsRivalingCondition(WrittenQualifiedName written, IReadOnlyList<Condition88> matches)
+    {
+        if (!ConditionNamesShareTheDataNameSet || matches.Count == 0
+            || !DataNames.TryResolve(NameKeys.Key(written.Name), _data.ActiveScope, out var items)) return 0;
+        int depth = _data.State.Forest.DeclaringDepth(matches[0].Parent);
+        int rivals = 0;
+        foreach (var item in items)
+            if (!DataBinder.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth
+                && QualifierChains.QualifierChainMatches(item, written.QualifierWords))
+                rivals++;
+        return rivals;
+    }
+
+    /// <summary>⛔ NO LISTING ASKED, NO LISTING WORK (section 9): record the reference <paramref name="written"/> to the data-name or condition-name
+    /// <paramref name="candidate"/>, which asks for its entry (<see cref="DataEntryOf"/>, a lookup that fails loudly for a candidate with none)
+    /// ONLY when the group records references. Every funnel that identifies a data item or condition-name records through here, never by
+    /// <c>Record(DataEntryOf(...))</c>, so a compilation that asked for no listing does no entry lookup and cannot fail on one
+    /// (<c>ListingOffDoesNoWorkDriftTests</c>).</summary>
+    private OccurrenceId RecordData(object candidate, ParserRuleContext written, bool report) =>
+        report && Entries.RecordsReferences ? Entries.Record(DataNames.DataEntryOf(candidate), written, report) : default;
+
+    /// <summary><see cref="RecordData(object, ParserRuleContext, bool)"/> for a qualified reference.</summary>
+    private OccurrenceId RecordData(object candidate, WrittenQualifiedName written, bool report) =>
+        report && Entries.RecordsReferences ? Entries.Record(DataNames.DataEntryOf(candidate), written, report) : default;
+
+    // Each written REDEFINES clause's data-name-2, by its redefiner, while the forest is built: the clause is resolved by its placement
+    // after the forest is composed (LinkRedefinitionsPass, §2023:13.18.44.3 SR4), and only then is its occurrence's entry known.
+    private Dictionary<DataItem, Frontend.Parsing.CobolParserCore.DataReferenceContext>? _redefinesWritten;
+
+    /// <summary>Note where <paramref name="redefiner"/>'s REDEFINES clause writes data-name-2, for its occurrence once it is linked.</summary>
+    internal void NoteRedefinesWritten(DataItem redefiner, Frontend.Parsing.CobolParserCore.DataReferenceContext written)
+    {
+        if (Entries.RecordsReferences) (_redefinesWritten ??= new(ReferenceEqualityComparer.Instance))[redefiner] = written;
+    }
+
+    /// <summary>Record the occurrence of <paramref name="redefiner"/>'s data-name-2 at the entry the link made its target.</summary>
+    internal void RecordRedefinition(DataItem redefiner)
+    {
+        if (_redefinesWritten is not null && _redefinesWritten.TryGetValue(redefiner, out var written) && redefiner.RedefinesTarget is { } target)
+            RecordData(target, written, report: true);
+    }
+
+    // <summary>The names the procedure division header and the LINKAGE SECTION's entry rules ask of an element's linkage records,
+    // before the bind's name tables are complete: the header runs inside the data division's bind (<c>LinkageBinder.CallBindLinkage</c>,
+    // <c>OoDataBinder.BindMethodData</c>), so each answer reads the records it is handed, by the table's one name equality
+    // (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Equality of COBOL names is private too").</summary>
+
+    /// <summary>The level-01 or level-77 LINKAGE SECTION record among <paramref name="linkageRoots"/> that a procedure division
+    /// header's USING operand or RETURNING item <paramref name="written"/> names (§2023:14.2.2 SR1: each shall be such an entry);
+    /// null when none does, which the header reports. The header is the reference itself, so its occurrence is recorded.</summary>
+    internal DataItem? IdentifyHeaderOperand(IEnumerable<DataItem> linkageRoots, Core.DataReferenceContext written)
+    {
+        var key = NameKeys.Key(written.GetText());
+        var item = linkageRoots.FirstOrDefault(r => r.CobolName is { } n && NameKeys.Key(n) == key);
+        if (item is not null) RecordData(item, written, report: true);
+        return item;
+    }
 }

@@ -30,8 +30,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class GlobalNameClassDriftTests
 {
-    /// <summary>A member of <c>SymbolTable.Declarations</c>, a nested class, ends at this indent.</summary>
-    private const string Nested = "        ";
+    /// <summary>A member of <c>Declarations</c>, a top-level class of the store since the decomposition's step 13 (kb/Work PB6485), ends
+    /// at this indent.</summary>
+    private const string Nested = "    ";
 
     /// <summary>Name index → the text <c>SymbolTable.InheritGlobalItem</c> (which <c>DataBinder.InheritGlobalSubtree</c> calls for
     /// every item of a GLOBAL subtree) reaches it by.</summary>
@@ -149,7 +150,7 @@ public sealed class GlobalNameClassDriftTests
                 $"SymbolTable.InheritGlobalItem no longer reaches the name index '{index}' (expected '{reach}').");
     }
 
-    /// <summary>Inherited name index → the text the ONE resolver of §1985:X.1.3.8.2 GR1's set, <c>SymbolTable.NearestInNameSet</c>,
+    /// <summary>Inherited name index → the text the ONE resolver of §1985:X.1.3.8.2 GR1's set, <c>NameSet.NearestInNameSet</c>,
     /// reads it by (kb/Work PB5975).</summary>
     private static readonly Dictionary<string, string> AskedByShadowing = new()
     {
@@ -159,12 +160,14 @@ public sealed class GlobalNameClassDriftTests
         ["CapacityRegisterNames._capacityRegisters"] = "CapacityRegisters.NearestCapacityRegisterTable(",   // the register tables are read only in CapacityRegisterNames.cs
     };
 
-    /// <summary>The body of <c>SymbolTable.NearestInNameSet</c>, the one resolver every cross-class question asks.</summary>
+    /// <summary>The rows of <c>NameSet</c>, the one enumeration of the classes the one resolver every cross-class question asks
+    /// (<c>NameSet.NearestInNameSet</c>) walks in their order (kb/Work PB6485).</summary>
     private static string NameSetResolver()
     {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.NameSet.cs"));
-        var m = Regex.Match(text, @"private DeclarationFact\? NearestInNameSet\(.*?\n    \}", RegexOptions.Singleline);
-        Assert.True(m.Success, "SymbolTable.NearestInNameSet not found in SymbolTable.NameSet.cs");
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "NameSet.cs"));
+        var m = Regex.Match(text, @"private static readonly Row\[\] Rows =.*?\n    \];", RegexOptions.Singleline);
+        Assert.True(m.Success, "NameSet.Rows not found in NameSet.cs");
+        Assert.Contains("foreach (var row in Rows)", text, StringComparison.Ordinal);
         return m.Value;
     }
 
@@ -182,20 +185,20 @@ public sealed class GlobalNameClassDriftTests
         string resolver = NameSetResolver();
         foreach (var (index, ask) in AskedByShadowing)
             Assert.True(resolver.Contains(ask, StringComparison.Ordinal),
-                $"SymbolTable.NearestInNameSet no longer reads the name index '{index}' (expected '{ask}').");
+                $"NameSet.NearestInNameSet no longer reads the name index '{index}' (expected '{ask}').");
         // The REPORT SECTION sum counters are a name index too, kept off ByName, and they hold a container's GLOBAL
         // report's counters beside this element's own: asked by spelling alone, a FARTHER container's counter hid a
         // NEARER container's constant (kb/Work PB3154 review R3-1). The resolver places each counter by its report.
         Assert.True(resolver.Contains("Reports.SumCountersOf(key)", StringComparison.Ordinal)
-                    && resolver.Contains("State.Reports.Depth(counterReport)", StringComparison.Ordinal),
-            "SymbolTable.NearestInNameSet no longer places a sum counter by its report's depth (ReportScope.Depth).");
+                    && resolver.Contains("Reports.Depth(counterReport)", StringComparison.Ordinal),
+            "NameSet.NearestInNameSet no longer places a sum counter by its report's depth (ReportScope.Depth).");
         // The file-names and the report-names are classes of §1985:X.1.3.8.2's set too, held off the name indexes in the table's
         // own file and report tables (kb/Work PB5973): the file through the one file lookup (FileNamed), own or inherited, and the
         // report-name through the one report lookup (ReportNamed), hidden or not as the view asks (kb/Work PB6482).
         foreach (var ask in new[] { "FileNamed(", "Reports.ReportNamed(key, referencedIn is null ? NameReach.Qualifier : NameReach.Visible)", "NearestEntryDeclaration(" })
             Assert.True(resolver.Contains(ask, StringComparison.Ordinal),
-                $"SymbolTable.NearestInNameSet no longer reads the file-name, report-name or report entry tier (expected '{ask}').");
-        string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Declarations.cs"));
+                $"NameSet.NearestInNameSet no longer reads the file-name, report-name or report entry tier (expected '{ask}').");
+        string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "Declarations.cs"));
         var m = Regex.Match(declarations, @"public bool DeclaredNearerThan\(string name, int depth\) =>(?<body>.*?);", RegexOptions.Singleline);
         Assert.True(m.Success && m.Groups["body"].Value.Contains("DeclaredNearerInNameSet(name, [], depth, NameSetClass.All)", StringComparison.Ordinal),
             "DeclaredNearerThan no longer asks the one resolver over every class (DeclaredNearerInNameSet ... NameSetClass.All).");
@@ -224,12 +227,13 @@ public sealed class GlobalNameClassDriftTests
         var kinds = Enum.GetNames<DeclarationKind>().Except(NotInNameSet).ToList();
         Assert.Equal(kinds.Order(StringComparer.Ordinal), classes.Order(StringComparer.Ordinal));
         string resolver = NameSetResolver();
+        Assert.Equal(classes.Order(StringComparer.Ordinal), NameSet.RowClasses.Select(static r => r.ToString()).Order(StringComparer.Ordinal));
         foreach (string c in classes)
         {
-            Assert.True(resolver.Contains($"NameSetClass.{c}) != 0", StringComparison.Ordinal),
-                $"SymbolTable.NearestInNameSet has no arm for NameSetClass.{c}");
+            Assert.True(Regex.Matches(resolver, $@"new\(NameSetClass\.{c},").Count == 1,
+                $"NameSet has not exactly one row for NameSetClass.{c}");
             Assert.True(resolver.Contains($"DeclarationKind.{c}", StringComparison.Ordinal),
-                $"SymbolTable.NearestInNameSet never answers DeclarationKind.{c}");
+                $"NameSet's rows never answer DeclarationKind.{c}");
         }
     }
 
@@ -327,7 +331,7 @@ public sealed class GlobalNameClassDriftTests
     /// GLOBAL data item without asking, so <c>MOVE PV TO W</c> and <c>FILE STATUS IS PV</c> used another program's data.
     /// <c>SymbolTable.NearestDeclaringData</c> and <c>NearestDeclaringConditions</c> are the narrowings every data-name and
     /// condition-name set goes through (each asks the one resolver of every OTHER class's nearer declaration,
-    /// <c>SymbolTable.NearestInNameSet</c>, kb/Work PB4219, PB5975), so no lookup outside <c>SymbolTable</c> may call the bare
+    /// <c>NameSet.NearestInNameSet</c>, kb/Work PB4219, PB5975), so no lookup outside <c>SymbolTable</c> may call the bare
     /// <c>NearestDeclaring</c> (it would skip the entries), and the other-class predicates (<c>NearerNameOfAnotherClassHides</c>
     /// for index-names and capacity registers, <c>DeclaredNearerThan</c> for constants) ask the same resolver. The behavioural
     /// half is the <c>pb4196-*</c> cases of <c>conformance-suite/cases/13.8.6.2.3-Report-Items</c>.</summary>
@@ -362,20 +366,20 @@ public sealed class GlobalNameClassDriftTests
         Assert.Contains("new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains.IndexQualifierChainMatches, NearerNameOfAnotherClassHides)", table, StringComparison.Ordinal);
         string resolver = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "ReferenceResolver.cs"));
         AssertBodyAsks(resolver, @"internal CapacityRef\? CapacityRegisterFor\(", "NearerNameOfAnotherClassHides(");
-        // ... and the non-data declarations of one spelling are RANKED by depth (SymbolTable.Declarations.OtherThanData), never returned from
+        // ... and the non-data declarations of one spelling are RANKED by depth (Declarations.OtherThanData), never returned from
         // the first class asked: a farther constant-name, index-name or file-name would beat a nearer condition-name. They are ranked
         // by the SAME resolver in its referenceable view (kb/Work PB6278): one enumeration of the classes and one tie rule, so
         // Declarations keeps no ranking of its own and no second list of the classes to hold in the resolver's arm order.
-        string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Declarations.cs"));
-        var ranked = Regex.Match(declarations, @"public DeclarationFact\? OtherThanData\(.*?\n        \}", RegexOptions.Singleline).Value;
-        Assert.Contains("NearestInNameSet(name, qualifiers, dataName ? NameSetClass.IndexName : ReferenceableOtherThanData, scope)", ranked);
+        string declarations = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "Declarations.cs"));
+        var ranked = Regex.Match(declarations, @"public DeclarationFact\? OtherThanData\(.*?\n    \}", RegexOptions.Singleline).Value;
+        Assert.Contains("NearestInNameSet(name, qualifiers, dataName ? NameSetClass.IndexName : NameSet.ReferenceableOtherThanData, scope)", ranked);
         Assert.DoesNotMatch(@"return new\(DeclarationKind\.(ConstantName|IndexName|FileName|ConditionName|ReportName|CdName)", ranked);
         Assert.DoesNotContain("Offer(", declarations);
         // The referenceable view reads each class through the lookup a reference takes in its scope (the method tier, §2023:11.7.4 GR5).
         string nameSet = NameSetResolver();
         foreach (var ask in new[] { "IndexCandidates(key, qualifiers, scope)", "ConditionNames.TryResolveCondition(key, scope,", "NameReach.Visible", "referencedIn is null ? NameReach.Qualifier : NameReach.Visible" })
             Assert.True(nameSet.Contains(ask, StringComparison.Ordinal),
-                $"SymbolTable.NearestInNameSet's referenceable view no longer reads '{ask}' (Declarations.OtherThanData's question).");
+                $"NameSet.NearestInNameSet's referenceable view no longer reads '{ask}' (Declarations.OtherThanData's question).");
         // ... and the REVERSE arm (kb/Work PB4432 review R1-1) names the hider from the same resolver. The CAPACITY register has its
         // own one lookup (CapacityRegisterReferenceDriftTests), so the condition lookup asks CapacityRegisterFor of it.
         AssertBodyAsks(declarations, @"public DeclarationFact\? ConditionNameHiddenByNearerNonDataName\(", "NearestInNameSet(", Nested);

@@ -131,7 +131,7 @@ internal sealed class ConstantNames(ElementEntries entries, MethodTiers tiers, F
 
     /// <summary>The containment distance of the container whose GLOBAL constant <paramref name="name"/> names here (1 = the
     /// direct container), 0 when the name is not an inherited constant: this element's own declaration hides it (ISO
-    /// §2023:8.4.6.2.1 GR3; kb/Work PB4432: the depth <see cref="SymbolTable.NearestInNameSet"/> ranks it at).</summary>
+    /// §2023:8.4.6.2.1 GR3; kb/Work PB4432: the depth <see cref="NameSet.NearestInNameSet"/> ranks it at).</summary>
     internal int InheritedConstantDepthOf(string name) =>
         NameKeys.Key(name) is var key && !_ownConstants.Declared.ContainsKey(key) && _inheritedConstants.TryGetValue(key, out var inherited)
             ? inherited.Depth : 0;

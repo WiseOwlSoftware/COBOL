@@ -22,6 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// same change (the test is red until it does, so the record is never stale), and no change may raise one. Step 13 (kb/Work
 /// PB6485) brings all three to zero.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class NameTableCompositionDriftTests
 {
     /// <summary>The counts as the last step that lowered one left them. Step 2 (kb/Work PB6291: <c>ClassNames</c> and
@@ -45,10 +46,13 @@ public sealed class NameTableCompositionDriftTests
     /// Step 11 (kb/Work PB6483: the type-names, index-names and CAPACITY registers as <c>TypeNames</c>, <c>IndexNames</c> with
     /// <c>IndexNameTable</c>, and <c>CapacityRegisterNames</c>): nested types 2 to 1, name-keyed fields 8 to 4, static members 5 to 2.
     /// Step 12 (kb/Work PB6484: the data-names, condition-names and the qualification walk as <c>DataNames</c>, <c>ConditionNames</c>
-    /// and <c>QualifierChains</c>): name-keyed fields 4 to 0, static members 2 to 1.</summary>
-    private const int NestedTypes = 1;
+    /// and <c>QualifierChains</c>): name-keyed fields 4 to 0, static members 2 to 1. Step 13 (kb/Work PB6485: <c>Declarations</c> and the
+    /// name set's rows as top-level <c>Declarations</c> and <c>NameSet</c>): nested types 1 to 0, static members 1 to 0. At zero the
+    /// ratchet is the FINAL PIN the design names: the three stay zero, and <see cref="SymbolTable_IsOneFile_TheComposition"/> holds the
+    /// type to one file.</summary>
+    private const int NestedTypes = 0;
     private const int NameKeyedFields = 0;
-    private const int StaticMembers = 1;
+    private const int StaticMembers = 0;
 
     private const BindingFlags Declared = BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic
         | BindingFlags.Instance | BindingFlags.Static;
@@ -152,6 +156,24 @@ public sealed class NameTableCompositionDriftTests
         Assert.True(silent.Length == 0, "a class table no longer reaches its method tier (renamed? the pin reads nothing): " + string.Join(", ", silent));
     }
 
+    /// <summary>⛔ <c>SymbolTable</c> IS ONE FILE (DESIGN-architecture-review section 8.3 (10), "What <c>SymbolTable</c> keeps"; kb/Work
+    /// PB6485): the composition of one element's tables, the recording funnel and the sweeps over several tables, declared once and
+    /// not <c>partial</c>, so a concern that would come back as a <c>SymbolTable.*.cs</c> partial is a new type of the namespace
+    /// instead. The predicate is shown able to fire.</summary>
+    [Fact]
+    public void SymbolTable_IsOneFile_TheComposition()
+    {
+        var declares = new Regex(@"^\s*(?:public|internal)\s+(?:sealed\s+)?(?<partial>partial\s+)?class\s+SymbolTable\b", RegexOptions.Multiline);
+        Assert.Matches(declares, "public sealed partial class SymbolTable");
+        string src = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        var files = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .Select(f => (File: Path.GetRelativePath(src, f).Replace('\\', '/'), Match: declares.Match(File.ReadAllText(f))))
+            .Where(x => x.Match.Success).ToList();
+        Assert.True(files.Count == 1 && files[0].File == "Binding/NameTables/SymbolTable.cs" && !files[0].Match.Groups["partial"].Success,
+            "SymbolTable is declared in more than one file, or as partial: " + string.Join(", ", files.Select(f => f.File)));
+    }
+
     private sealed class PlantedDeclarer
     {
         public static bool Declares(OoMethodDataScope method, string word) => method is not null && word.Length > 0;
@@ -167,7 +189,7 @@ public sealed class NameTableCompositionDriftTests
             ("static members", Statics(), StaticMembers),
         ];
         // Population: the reflection read sees the type (a rename must fail loudly, not by measuring nothing).
-        Assert.True(typeof(SymbolTable).GetMembers(Declared).Length > 100, "SymbolTable declares almost nothing: the ratchet reads the wrong type");
+        Assert.True(typeof(SymbolTable).GetMembers(Declared).Length > 40,"SymbolTable declares almost nothing: the ratchet reads the wrong type");
         string[] wrong = [.. axes.Where(a => a.Measured.Count != a.Recorded).Select(a => (a.Measured.Count > a.Recorded
             ? $"{a.What}: {a.Measured.Count}, above the ratchet's {a.Recorded} — SymbolTable only shrinks (DESIGN-architecture-review section 8.3 (10)); put the new member in a type of Binding.NameTables"
             : $"{a.What}: {a.Measured.Count}, below the ratchet's {a.Recorded} — lower the constant to {a.Measured.Count} in this change")
