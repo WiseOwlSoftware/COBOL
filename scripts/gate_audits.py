@@ -57,6 +57,12 @@ AUDITS = (
     # code at the rule's own edition) parses to its shape, names a rule of the edition, cites its own text in citations that
     # check, holds its parts as imported, and, contradicted, names its mechanism's note. Stale, undecided and owed are printed.
     ("CODE READS", ["scripts/spec/code_reads.py", "--check"]),
+    # kb/Work PB6401 (its addendum of 2026-11-29, from PB6501 item 4): the LANDING's code-read check (`enqueue.CHECKS`'
+    # code_read_landing.py) refuses a change that moves the code a stored code read names or changes the rule text it
+    # covers, which CODE READS above only prints. Two GREEN, reviewed trains were refused at `enqueue.py land` by it on
+    # 2026-11-29, each a full gate spent; here it is red in the implementer's audits-only run and in a train's pre-check,
+    # where its red names the member's path. BASE_SCOPED: measured from the gate's base.
+    ("CODE READ LANDING", ["scripts/spec/code_read_landing.py"]),
     # kb/Work PB689, PB5256: the independent count critic, every held ISO edition: each rule block holds exactly the
     # ordinals its transcription prints, but where the catalog records a finding that explains the difference.
     ("CATALOG COVERAGE", ["scripts/spec/audit_catalog_coverage.py", "--held", "--check"]),
@@ -124,6 +130,11 @@ AUDITS = (
 )
 
 
+#: The audits-only run's verdict line (scripts/gate.py `audits_only`, kb/Work PB6401): what an implementer quotes before
+#: READY and what the train's pre-check reads (scripts/orchestrator/train.py `parse_audits`), one spelling for both.
+AUDITS_VERDICT = "=== GATE AUDITS: "
+
+
 #: ⛔ THE AUDITS THAT RUN ONLY WHEN THE CHANGE TOUCHES A SCRIPT (kb/Work PB4326, PB4409; scripts/lane_classification.py
 #: `Lane.tooling`): a script, a workflow, a tool, an agent definition, a root manifest the self-tests read or any
 #: .py/.ps1/.sh file. A compiler data file a self-test reads (lane_classification.py's TOOLING_READS) starts none here (owner
@@ -141,6 +152,18 @@ TOOLING_ONLY = ("SELF-TESTS",)
 #: Linux `audits` job's, once per merge group, the backstop for a commit made outside git's attributes. A gate that has
 #: no base or no measured tree (the full lane's fallback, `Host.lane`) runs them over everything.
 CHANGE_SCOPED = ("LINE ENDINGS",)
+
+
+#: THE AUDITS THAT JUDGE THE CHANGE FROM THE GATE'S BASE (kb/Work PB6401): each is handed `--base <base>` (it reads the
+#: committed revisions, never the measured tree). Without a base the script's own default (origin/main) stands.
+BASE_SCOPED = ("CODE READ LANDING",)
+
+
+#: ⛔ THE AUDITS WHOSE RED IS A TEST THAT FAILED, NOT A FINDING THAT NAMES ITS CAUSE (kb/Work PB6401 branch review R1-1):
+#: a red self-test's lines name the test, the inputs changed since its newest PASS (`self_tests.py` `_report`) and the
+#: files its traceback passed through, and none of them says which change broke it. A train's pre-check
+#: (scripts/orchestrator/train.py `audit_offenders`) blames no member from such a red; the gate and its bisection decide it.
+TEST_RUNS = ("SELF-TESTS",)
 
 
 #: ⛔ WHAT AN AUDIT NEEDS IN THE TREE, made ready before any audit runs, exactly as CI's `audits` job makes it ready:

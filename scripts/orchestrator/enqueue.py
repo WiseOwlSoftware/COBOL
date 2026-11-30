@@ -24,7 +24,10 @@ cannot decide (a conflict, an untested tip, a red gate, a queue bounce).
      `train-<id>` branch, or one whose report carries a `Train:` header) is refused, exit 18 (a wait the lane retries once none waits), nothing touched, while READY
      branches that it does not contain wait for a train (`train.solo_refusal`): a fix landing alone pays a whole gate,
      review and queue run that a train shares between N fixes. A `--lane` (the registrar, the golden lane, the clerk), a
-     `--fix-first` landing, and a landing the owner exempts with `--solo "<the owner's words>"` pass.
+     `--fix-first` landing, a landing the owner exempts with `--solo "<the owner's words>"`, and an INERT change (notes and
+     the DEVLOG only: its gate is the audits alone and shares nothing, `train.inert_change`, kb/Work PB6500) pass. The
+     refusal names who retries it: the landing lane, for a branch a fix-lane report names; for any other, nothing, and it
+     gives the command (`train.lane_retries`).
   1. The worktree must be clean (the paths coord.NEVER_WORK names aside: dirty_paths): a landing carries only commits.
      THE QUEUE GUARD, before anything is merged or gated: `ruleset.py check` must report the merge queue ACTIVE, or the
      exit is 8 with the branch unchanged. Main accepts only queued pull requests (the ruleset binds administrators too),
@@ -227,6 +230,7 @@ EXIT_LAND_BUSY = 13   # another `land` of this branch holds the worktree's land 
 EXIT_UNTESTED = 14    # no recorded GREEN local gate covers the branch's tip: nobody tested it (kb/Work PB3612)
 EXIT_PREDECESSOR_QUEUED = 15   # the branch carries a stamped DEVLOG entry of a still-open pull request: nothing is wrong, main will have it (kb/Work PB3145)
 EXIT_STORE_UNPUBLISHED = 16   # the branch is pushed but this host's passes could not be published to the store ref: no pull request is opened (kb/Work PB5235)
+EXIT_REFUSED = 6   # a landing check refused the branch (DEVLOG, register, diagnostic prefix, retired names, code reads; NO ENTRY): a finisher's stop; a refused TRAIN releases its members (train.refuse, kb/Work PB6501)
 EXIT_TRAIN_WAITING = 18   # step 0b: READY branches wait for a train and the branch is no train: nothing ran, nothing is red; landed once none waits (kb/Work PB6357 review R1-1)
 EXIT_NOT_JUMPED = 17   # --fix-first: GitHub refused the jump to the queue's front; the pull request is queued at the BACK with auto-merge, as any landing (kb/Work PB5483)
 #: THE LAND LOCK (kb/Work PB3310): `<worktree git dir>/cobol-land.lock`, an exclusive OS lock (gate_slot.ExclusiveLock,
@@ -274,14 +278,14 @@ class Check(NamedTuple):
 # The code-read check is the same shape for a different reason (kb/Work PB6056): the gate's CODE READS audit calls a read
 # whose code moved information, never red, while `edition_status.py` counts it, so it needs main to be refused; it reads
 # the merged head against `--base` with that head's own script. Its refusal is exit 6 (the finisher re-reads the rows).
-CHECKS = (Check("devlog.py check", ("devlog.py", "check"), 6),
+CHECKS = (Check("devlog.py check", ("devlog.py", "check"), EXIT_REFUSED),
           Check("landing_check.py", ("orchestrator/landing_check.py",), 3, every_nonzero_refuses=True),
-          Check("work.py check", ("spec/work.py", "check"), 6, takes_base=False, takes_range=False, in_tree=True),
-          Check("rename_diagnostic_prefix.py --check", ("rename_diagnostic_prefix.py", "--check"), 6, takes_base=False,
+          Check("work.py check", ("spec/work.py", "check"), EXIT_REFUSED, takes_base=False, takes_range=False, in_tree=True),
+          Check("rename_diagnostic_prefix.py --check", ("rename_diagnostic_prefix.py", "--check"), EXIT_REFUSED, takes_base=False,
                 takes_range=False, in_tree=True),
-          Check("rename_retired_names.py --check", ("rename_retired_names.py", "--check"), 6, takes_base=False,
+          Check("rename_retired_names.py --check", ("rename_retired_names.py", "--check"), EXIT_REFUSED, takes_base=False,
                 takes_range=False, in_tree=True),
-          Check("code_read_landing.py", ("spec/code_read_landing.py",), 6, in_tree=True))
+          Check("code_read_landing.py", ("spec/code_read_landing.py",), EXIT_REFUSED, in_tree=True))
 
 Say = Callable[[str], None]
 Gh = Callable[[list[str]], tuple[int, str, str]]
@@ -933,10 +937,14 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
          measure: Callable[[pathlib.Path, str, int, dict | None], None] | None = None,
          lane: str | None = None, dry_run: bool = False, fix_first: str | None = None, say: Say = print,
          solo: str | None = None,
-         waiting: Callable[[str, pathlib.Path], tuple[list[str], bool]] | None = None) -> int:
+         waiting: Callable[[str, pathlib.Path], tuple[list[str], bool]] | None = None,
+         inert: Callable[[pathlib.Path, str, str], bool] | None = None,
+         retried: Callable[[str], bool] | None = None) -> int:
     """THE landing step (module doc); the collaborators are parameters so the self-test drives every exit arm.
     `waiting(branch, worktree)` is the READY branches waiting for a train that `branch` does not contain, and whether
-    `branch` is itself a train (`train.waiting_for`); `solo` is the owner's stated exemption of a solo landing (step 0b).
+    `branch` is itself a train (`train.waiting_for`); `solo` is the owner's stated exemption of a solo landing (step 0b);
+    `inert(worktree, base, head)` whether the branch's change is inert, which lands alone (`train.inert_change`, kb/Work
+    PB6500), and `retried(branch)` whether the landing lane retries an exit 18 (`train.lane_retries`).
     `measure(worktree, branch, pr, fix_first)` writes the queued pull request's landing record (kb/Work PB3028; `queue`
     step 5). `fix_first`: the stated cause of a FIX FIRST landing (kb/Work PB5483), checked before anything is touched;
     every other guard and step is the same, and only the queueing jumps.
@@ -1032,7 +1040,10 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
         return end(0, "NOTHING TO LAND — the branch's tip is already on origin/main (its pull request merged)")
     # 0b. NO SOLO LANDING WHILE A TRAIN WAITS (kb/Work PB6357 item 3): refused before anything is merged or queued
     ready, is_train = (waiting or train.waiting_for)(branch, wt)
-    if why := train.solo_refusal(branch, ready, is_train, solo, bool(lane or first)):
+    refusable = bool(ready) and not (is_train or solo or lane or first)   # the inert and retry reads only when they decide
+    if why := train.solo_refusal(branch, ready, is_train, solo, bool(lane or first),
+                                 inert=refusable and (inert or train.inert_change)(wt, base, here.head),
+                                 retried=not refusable or (retried or train.lane_retries)(branch)):
         return end(EXIT_TRAIN_WAITING, f"REFUSED — {why}")   # a wait, no report line: it clears once no READY branch waits
     # 1. THE QUEUE GUARD, before anything is merged: the queue is the only way onto main (module doc).
     st, detail = state()
@@ -1109,7 +1120,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
             return end(2, "DEVLOG STAMP FAILED — a git call of the stamp failed (its stderr is above) and was rolled "
                           "back, the pending entry as it was; nothing is stamped or queued, and the lane retries it once")
         if stamp_rc != 0:
-            return end(6, "DEVLOG STAMP FAILED (above): the branch needs one `DEVLOG/pending-<slug>.md` "
+            return end(EXIT_REFUSED, "DEVLOG STAMP FAILED (above): the branch needs one `DEVLOG/pending-<slug>.md` "
                           "(first line `## <Title>`) that the stamp can number")
         title, body = pull_request_text(wt, base, branch)
         if not title:
@@ -1125,7 +1136,7 @@ def land(repo: pathlib.Path, branch: str, worktree: pathlib.Path | None, *, gh: 
                            f"PREDECESSOR QUEUED — the branch carries the stamped DEVLOG entries of the open pull "
                            f"request(s) {', '.join('#' + str(n) for n in waiting)} beside its own: nothing queued; landed "
                            "again once they merge")
-            return end(6, "NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request")
+            return end(EXIT_REFUSED, "NO ENTRY — the branch adds no single stamped DEVLOG entry to title its pull request")
         body_file = pathlib.Path(_git(wt, "rev-parse", "--absolute-git-dir").stdout.strip()) / "enqueue-pr-body.md"
         if first is not None:
             body += f"\nFix first (kb/Work PB5483): {first.cause}\n"
@@ -1614,6 +1625,26 @@ def self_test() -> int:
         expect("land: a dirty worktree is refused (exit 2) before anything is fetched, merged or gated",
                rc_dirty == 2 and fix.git("rev-parse", "HEAD") == fix_tip
                and lines[-1].startswith(verdict_line.PREFIX + "REFUSED"), f"{rc_dirty} {lines[-1:]}")
+
+        # kb/Work PB6500: step 0b refuses a branch while READY branches wait, names who retries it, and lets an INERT
+        # change (notes only, its gate the audits alone) land alone: `notes-pb6486-hang` was refused twice with no report,
+        # and nothing retried it
+        waits = lambda b, w: (["b-ready"], False)   # noqa: E731
+        rc_wait = run_land(waiting=waits, inert=lambda w, b, h: False, retried=lambda b: False)
+        wait_line = lines[-1]
+        rc_reported = run_land(waiting=waits, inert=lambda w, b, h: False, retried=lambda b: True)
+        reported_line = lines[-1]
+        seen_inert: list[str] = []
+        rc_inert = run_land(state=absent, waiting=waits, inert=lambda w, b, h: seen_inert.append(h) or True,
+                            retried=lambda b: False)   # the queue guard after 0b stops it: nothing merged or queued
+        expect("land: step 0b refuses a branch no report names while READY branches wait (exit 18), says NOTHING retries "
+               "it and gives the command; one a report names is retried by the landing lane; an INERT change passes 0b",
+               rc_wait == EXIT_TRAIN_WAITING and "NOTHING retries this landing" in wait_line
+               and "enqueue.py land fix" in wait_line and rc_reported == EXIT_TRAIN_WAITING
+               and "retried by the landing lane once none waits" in reported_line and rc_inert == EXIT_QUEUE_NOT_ACTIVE
+               and seen_inert == [fix_tip] and "wait for a train" not in lines[-1],
+               f"{rc_wait} {wait_line} / {rc_reported} {reported_line} / {rc_inert} {lines[-1]} {seen_inert}")
+        fix.git("reset", "--quiet", "--hard", fix_tip)
 
         (lw / "d.txt").write_text("the branch's own d", encoding="utf-8", newline="\n")       # main added d.txt too: a conflict
         fix.git("add", "d.txt")

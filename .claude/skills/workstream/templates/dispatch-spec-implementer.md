@@ -27,7 +27,9 @@ line ranges it points you to, and use `python scripts/spec/where.py <clause>` fo
 {body}
 
 THE GATE IS A TRAIN'S, NOT YOURS (kb/Work PB6357): you do NOT run the whole-population gate. Run the targeted tests that cover
-what you changed and the cheap audits your agent definition lists, then report `READY` (your report's first line and Status): the
+what you changed and the cheap audits your agent definition lists, then, on your committed head, `python scripts/gate.py --audits-only`
+(the gate's own audit set, kb/Work PB6401): only when it prints `=== GATE AUDITS: GREEN` do you report `READY` (your report's first
+line and Status), quoting that line in its Gate section; a member an audit red names is dropped from its train. The
 train step merges the READY branches of this wave into one train, gates it once, has it reviewed once and lands it once. A group
 whose pred above tells you to re-gate a branch (a review finding on a train) gates exactly as that pred says.
 
