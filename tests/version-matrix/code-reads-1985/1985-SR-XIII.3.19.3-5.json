@@ -2,68 +2,71 @@
  "rule-id": "1985-SR-XIII.3.19.3-5",
  "rule-digest": "799b65514588",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m03",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa03",
   "sources": {
-   "reader": "50301e8c2c28f44e33bbedb50d51e6fb23077f024502d63116148dae1b74f56e",
-   "refuter": "85756383dc96cad17f5ef5a81cd1be1d0e43ad5574f8ba91649d778bd3bb79c3"
+   "reader": "812f67f5b0b399fa79762a0da52e5c619e5e9218bda980fc0133d020e967216e",
+   "refuter": "b9834fc7aa87ab4c169a6a3a173a8cc3011282b74d2fec72a50fc7edf0031ad5"
   },
   "imported": {
-   "reader": "50db28db0facba986c289e8f56be2d79083088e87a365b65da4ae9ba61b015c6",
-   "refuter": "8dc511b1fb721e92f093f2231c192fc761ee91b0e77849f417e2f81091ab1efb"
+   "reader": "956aff2420d2f47b8896a30c2e07101dd9f2313202b168da18f3adc7600dbb98",
+   "refuter": "40fac9bf37243af0c37581dcbdbe0d957349c25ba3d11fc94ab66b9056062a86"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XIII.3.19.3-5",
   "verdict": "CONFORMS",
-  "requirement": "A sum counter may be qualified by the data-names of the report group entries above it and by the report-name, and by nothing above the report-name (a file-name whose REPORT clause names the report is refused as a qualifier).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Reports.cs#SumCountersNamed; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierWalk",
+  "requirement": "A sum counter may be qualified by the data-names of the report group entries above it and by its report-name, and the report-name is the outermost qualifier; a qualifier past it (the file-name) or in its place is refused, in procedure statements and in Report Section SUM operands.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Reports.cs#SumCountersNamed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#QualifierWalk",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor",
-    "switches": "the cited rule (§1985:XIII.3.19.3 SR5 vs §2023:8.4.2.2.3 SR4) in the no-match diagnostic; the walk is the same",
+    "switches": "citation text only (EditionContext.Edition.CiteRule: §1985:XIII.3.19.3 SR5 vs §2023:8.4.2.2.3 SR4)",
     "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Reports.cs#SumCounterOperand85",
-    "switches": "below 2002 a sum counter named by a data-division clause operand, by the same walk; not the procedure-division path",
-    "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectLevel in SymbolTable.DataNameCandidates.cs (QualifierWalk has none) and SymbolTable.Reports.cs",
+  "edition-search": "grep -n 'Edition|DialectLevel' src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs and src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Reports.cs; QualifierWalk is static and edition-free",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witnesses cover qualification in general and a report-group qualifier; the probes add the report-name as the last qualifier, from a contained program, and the refusal of a file-name above it",
+  "witnesses-cover": "part: no witness at the edition; probed by every legal qualifier chain and by the file-name past or instead of the report-name",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/rptref.cob",
-    "printed": "COBOL2145 on T OF R1 OF RPF, T OF LN1 OF RPF, T OF RPF (cites §1985:XIII.3.19.3 SR5); COBOL5092 on DISPLAY LN1 and MOVE LN1 (cites §1985:XIII.3.9.3 SR10d); COBOL2729 on unqualified LINE-COUNTER with two reports; COBOL2729 on LINE-COUNTER OF R2 and PAGE-COUNTER OF R2 in the contained program (R2 not GLOBAL); COBOL1757 GENERATE D2",
-    "expected": "a qualifier above the report-name refused (SUM SR5); a format 2 data-name used other than to qualify a sum counter refused (SR7); a non-GLOBAL report's counters unknown in a contained program (X.4.4.4 GR1)"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/rpt1.cob",
-    "printed": "O T1=03 / O T2=01 / O LC1=03 / O LC2=01 / I LC=04 / I PC=01 / I T1=07 / I T2=03 / O LC1B=04 / O PC1B=09 / O T1B=50",
-    "expected": "contained program reads unqualified LINE-COUNTER and PAGE-COUNTER OF R1 of the container's GLOBAL report (its only visible report), alters PAGE-COUNTER and sum counter T OF LN1, and the container sees the same registers"
-   },
-   {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/scope3.cob",
-    "printed": "I TOT=55 / I TOTCFG=04",
-    "expected": "middle program's GLOBAL TOT is nearer for unqualified TOT (GR3b1); TOT OF CFG OF R1 the outer's sum counter (GR1/GR2)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r6a.cob",
+    "printed": "SC OF RPT=+00010; SC IN CFK IN RPT=+00010; SC OF LN2 OF CFK OF RPT=+00010",
+    "expected": "the report-name as the last qualifier is admitted"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r5a.cob",
+    "printed": "COBOL2145 'SC OF RPT OF OUTF': 'SC' is a sum counter ..., but none is subordinate to the qualifiers written ... and by the report-name last (§1985:XIII.3.19.3 SR5)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r5b.cob",
+    "printed": "COBOL2145 'SC OF OUTF' ... (§1985:XIII.3.19.3 SR5)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r5c.cob",
+    "printed": "COBOL2145 'SC OF LN2 OF CFK OF RPT OF OUTF' ... (§1985:XIII.3.19.3 SR5)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r5e.cob",
+    "printed": "COBOL2730 RD 'RPT': SUM addend 'SC OF RPT OF OUTF' names no entry of the report section that carries a value ... (§1985:XIII.3.19.3 SR1)",
+    "expected": "refused in a Report Section SUM operand"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.19.3 SR5",
-    "check": "OK  §1985:XIII.3.19.3 SR5  (python scripts/spec/cite.py --check \"§1985:XIII.3.19.3 SR5\" \"The highest permissible qualifier of a sum counter is the report-name\")"
-   },
-   {
-    "cite": "§1985:XIII.3.5.3 SR3",
-    "check": "OK  §1985:XIII.3.5.3 SR3  (python scripts/spec/cite.py --check \"§1985:XIII.3.5.3 SR3\" \"Report-name-1 is the highest permissible qualifier\")"
+    "check": "OK  §1985:XIII.3.19.3 SR5  (3.19.3 Syntax Rules)  the text is in SR5"
    }
   ],
-  "notes": "T OF LN1 OF CFG OF R1 and T IN LN2 OF R1 resolve (also from a contained program); T OF R1 OF RPF, T OF LN1 OF RPF and T OF RPF are refused with COBOL2145 citing this rule. QualifierWalk lets only the report-name stand as the outermost qualifier for a counter.",
+  "notes": "QualifierWalk lets only the LAST written qualifier be the outermost container, and for a sum counter that container test is the report-name, so nothing may follow it. The SUM-operand refusal cites SR1 instead of SR5; the refusal is right and only the wording is off.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -76,8 +79,8 @@
  "refuter": {
   "rule-id": "1985-SR-XIII.3.19.3-5",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "Attacked the 1985-only path the reader listed but did not probe: at COBOL-85 a sum counter may be named by a Data Division clause of another section (SymbolTable.Reports.cs#SumCounterOperand85, gated on DialectLevel < 2002, reached from Passes/OdoResolvePass.cs). sr5a.cob (01 TB. 05 E PIC X OCCURS 1 TO 9 DEPENDING ON T OF CFG OF R1, T a sum counter of CF FINAL): --std 85 EXIT 0, 'TB=ZZZ|' (sum 2+1 = 3 occurrences): qualification up to the report-name accepted. sr5b.cob (the same with DEPENDING ON T OF R1 OF RPF, a file-name above the report-name): EXIT 65, 'sr5b.cob(13,11): error COBOL0851: OCCURS DEPENDING ON 'T OF R1 OF RPF' on 'E': data-name-1 is not defined under the given qualifiers': refused, as SR5 requires; SumCounterOperand85 uses the same QualifierWalk whose outermost qualifier must equal the report-name. Diagnostic lead (misleads-diagnosis, minor): at --std 85 COBOL0851 cites §2023:8.4.2.2.1, not §1985:XIII.3.19.3 SR5 as the Procedure Division path's COBOL2145 does. The reader's rptref covers the Procedure Division refusals. No probe overturned. Citation: OK §1985:XIII.3.19.3 SR5 ('The highest permissible qualifier of a sum counter is the report-name').",
+  "classes": "b,c,d",
+  "evidence": "t1: SC OF LN2 OF RPU (another report) refused (COBOL2145 SR5); t3: SC OF DL (a group not above it) refused; t5: SC OF RPU refused; t6: SC OF CFK OF RPT and SC OF LN2 IN RPT admitted (+00010); n1: SC OF RPT / SC OF LN2 / SC of a GLOBAL report from a contained program admitted (+00010); n2: SC OF RPT OF OUTF from the contained program refused (COBOL2145); n5: the contained program's own 01 SC: 'SC OF RPT=+00010', unqualified 'SC=L' (GR3a). cite.py: 'OK  §1985:XIII.3.19.3 SR5  (3.19.3 Syntax Rules)  the text is in SR5'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

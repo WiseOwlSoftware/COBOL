@@ -2,76 +2,82 @@
  "rule-id": "1985-SR-VI.5.8.3-3",
  "rule-digest": "2d67e577d0b5",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m01",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa01",
   "sources": {
-   "reader": "7dca8738df1eef999039af91f9e658b8f88eab2f9cb9b139e01adbdc4f6035f3",
-   "refuter": "0afe07775dfc140e2155ea435ec895ea8284ad18ecc3a53a279bb67c78e15ef2"
+   "reader": "0d810eb33c50a3ac52f994412c8a952c549815929f7b11cd9ebecf0e0427f565",
+   "refuter": "75d153ab2fa4a038c3af70c08592257341edb814e8184e34943ee0fc741238ea"
   },
   "imported": {
-   "reader": "a537c81e3889dba379847e73212ad2011490001d81d551f8e6c1a246eb14f3b3",
-   "refuter": "4320f8ba3a6da4cfab24caea43fe2eab9d304e5bdb7dae4da7ea1f79e4c60141"
+   "reader": "aa8ddb7a8e8f70dd73494d725216acf12137199b8c3b400309a67bc43401064c",
+   "refuter": "8f4a4b2d830a5397c535a009ff7923e9049c1f03d69c752b103e6d22bde05de2"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.5.8.3-3",
   "verdict": "CONFORMS",
-  "requirement": "The first KEY data-name-2 must name the OCCURS entry itself or an entry subordinate to it; each later data-name-2 must be subordinate to it (not the entry itself).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#IdentifyRegionOperand; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#IsWithinRegion",
+  "requirement": "At 1985 the first KEY data-name-2 of an OCCURS clause must name the table entry itself or an entry subordinate to it, and every later data-name-2 (in the same or a later KEY phrase) must be subordinate to it; any other is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#IdentifyRegionOperand; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#IsWithinRegion",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#ClauseOperandsTakeImplicitQualifiers",
-    "switches": "DialectLevel >= 2002: from 2002 a data description entry clause operand (ODO data-name-1, SAME AS, OCCURS KEY, RENAMES) takes the groups above its subject as implicit qualifiers; below 2002 the whole scope's candidates are counted, so a name declared beside the subject and in another record must be qualified",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#ClauseOperandsTakeImplicitQualifiers",
+    "switches": "DialectBehavior.EntryClauseImplicitQualifiers (from 2002): at 1985 an entry-clause operand's candidates are the whole scope's, narrowed only by the written qualifiers; at 2002+ the innermost group or region subtree acts as implicit qualifiers",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#Run",
-    "switches": "Edition.Cite: only the SR3 message text of COBOL2353 (the candidate set's edition step is IdentifyRegionOperand's, via ClauseOperandsTakeImplicitQualifiers); OccursKeyItemFault's Year<2002 arm is SR12's, not these rules'",
+    "switches": "Edition.Cite chooses the cited rule text (§1985:VI.5.8.3 SR3 vs §2023:13.18.38.3 SR3); wording only",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep for DialectLevel, Edition.Year, EditionContext, CobolVersion, Permissive and ConstructRegistry in NameResolution.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.IndexNames.cs, SymbolTable.Procedures.cs, SymbolTable.ConditionNames.cs, QualifiedNameClasses.cs, OccursKeyResolvePass.cs, OdoResolvePass.cs, StatementValidation.cs, DataBinder.cs#UniqueOrReportAmbiguous; the grammar rules qualification, dataReference, procedureName and reportGroupReference carry no version predicate",
-  "behaviour-differs-by-edition": "yes: at 85 the candidate set is the whole scope's and the survivor is then asked to lie in the table; from 2002 the table's subtree is the set (an unqualified key also declared outside the table is ambiguous at 85, accepted at 2002)",
-  "witnesses-cover": "part: pb1018 covers a qualified key; the subject as first key, the subject as a later key and a key outside the table are not exercised",
+  "edition-search": "grep of Edition|DialectBehavior|ConstructRegistry over OccursKeyResolvePass.cs and SymbolTable.DataNameCandidates.cs",
+  "behaviour-differs-by-edition": "yes: at 1985 the candidate set is the whole scope's and the survivor is tested with IsWithinRegion; at 2002 and later the table's subtree is the set. A key outside the table draws the same refusal (COBOL2353).",
+  "witnesses-cover": "part: no witnesses at the edition",
   "probes": [
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/opos.cob",
-    "printed": "exit 0: FOUND BBB / NOT FOUND 30 / ENT FOUND",
-    "expected": "ODO counter CNT OF GC OF CTLS (value 3, then 2) bounds the SEARCH ALL; KEY IS K OF ROW, K2 IN KG OF ROW and KEY IS ENT (the subject) resolve"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o05keyout.cob",
+    "printed": "COBOL2353 KEY 'CNT OF R1' on 'T1': no data item so named under the written qualifiers is 'T1' itself or subordinate to it",
+    "expected": "refused: key outside the table"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/ONEG3.cob",
-    "printed": "exit 65: COBOL2353 ... 'OUTK' ... no data item so named is 'T' itself or subordinate to it (1985 VI.5.8.3 SR3)",
-    "expected": "a key outside the table is refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o09keyother.cob",
+    "printed": "COBOL2353 KEY 'K OF R2' on 'T1'",
+    "expected": "refused: the qualifier reaches another record's K"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o06keyself.cob",
+    "printed": "2 (ASCENDING KEY IS T1 as the first key)",
+    "expected": "accepted"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/ONEG4.cob",
-    "printed": "exit 65: COBOL2353 ... only the FIRST key data-name may name the table entry itself (1985 VI.5.8.3 SR3)",
-    "expected": "a subsequent key naming the subject is refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o07keyselfsub.cob",
+    "printed": "COBOL2353 KEY 'T1' on 'T1': only the FIRST key data-name may name the table entry itself",
+    "expected": "refused: subsequent key is the entry"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/ONEG5.cob",
-    "printed": "exit 65: COBOL2353 'K OF R1 OF T' ... no data item so named under the written qualifiers",
-    "expected": "a key with qualifiers out of hierarchy order names nothing"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o08keyself2.cob",
+    "printed": "COBOL2353 DESCENDING KEY IS 'T1' (second KEY phrase)",
+    "expected": "refused"
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/ONEG2.cob",
-    "printed": "85: exit 65 COBOL1639 OCCURS ASCENDING KEY IS data-name-2 of 'T' 'K' ... 2 declarations; --std 2002: exit 0",
-    "expected": "an unqualified key also declared in another record must be qualified at 85"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o04keyq.cob",
+    "printed": "2 (K OF T1, K2 IN R1 subordinate)",
+    "expected": "accepted"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.5.8.3 SR3",
-    "check": "OK  §1985:VI.5.8.3 SR3  the text is in SR3 (quoted: Subsequent specification of data-name-2 must be subordinate)"
+    "check": "OK  §1985:VI.5.8.3 SR3  (5.8.3 Syntax Rules)  the text is in SR3"
    }
   ],
-  "notes": "OccursKeyResolvePass refuses a key outside the table and a non-first key naming the subject with COBOL2353 citing 1985 VI.5.8.3 SR3, and accepts KEY IS ENT on ENT itself (SEARCH ALL then finds the element).",
+  "notes": "OccursKeyResolvePass resolves every key once: index 0 may be the entry, any later key equal to the table is refused, and at 1985 a survivor outside the table is refused through IsWithinRegion.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -84,8 +90,8 @@
  "refuter": {
   "rule-id": "1985-SR-VI.5.8.3-3",
   "refutation": "UPHELD",
-  "classes": "a,b",
-  "evidence": "ok1.cob: ASCENDING KEY IS K DESCENDING KEY IS T (the subject in a later KEY phrase) -> COBOL2353 only the FIRST key data-name may name the table entry itself. ok3.cob: KEY IS C88 (a level-88 under the entry) and KEY IS K OF R1 (a key in another record) -> COBOL2353. ok2.cob: a first KEY naming the subject, qualified (U OF R1), accepted and SEARCH ALL finds it. cite: OK  §1985:VI.5.8.3 SR3  the text is in SR3.",
+  "classes": "b,d",
+  "evidence": "m04nestkey.cob (--std 85): an inner table T2's KEY J that is subordinate to the outer entry T1 but not to T2, refused COBOL2353 citing SR3. k01key88.cob: KEY IS a level-88 KC under the entry, refused COBOL2353. k03keyredef.cob: KEY IS KR, a REDEFINES subordinate to the entry, accepted and SEARCH ALL works. k04keydupself.cob (ASCENDING KEY IS K K) accepted: SR3 forbids nothing there (K is subordinate) and no 1985 OCCURS rule bars the repeat. cite.py: OK §1985:VI.5.8.3 SR3 'Subsequent specification of data-name-2 must be subordinate to the entry containing the OCCURS clause.'",
   "edition-sites-missed": [],
   "corrected": ""
  }
