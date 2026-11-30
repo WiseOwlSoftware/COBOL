@@ -3388,7 +3388,7 @@ def case_187_pb3746_a_fix_lane_plan_beside_a_campaign(expect):
     cb_busy = classify_inflight(cb_raw, cb_meta, cb_reports, {CB_BRANCH: "DECISION"}, {})
     cb_plan = pw.plan(cb_notes, [cl(F_CAMP, "PB91"), on_members(F_HELD, ["Held.Run"], "PB93", "PB95"), cl(F_FREE, "PB92")], [], cb_reports,
                       lambda b: "UNLANDED", {}, RULES, budget_points=100, busy=cb_busy,
-                      held=held_by_dispatch(CB, cb_reports, lambda i: False), locked={"worktree-cb-2"})
+                      held=held_by_dispatch(CB, cb_reports, lambda i: False), locked={"worktree-cb-2": "claude agent wf_cb-2 (pid 4242)"})
     cb_groups = {n: g for g in cb_plan["groups"] for n in g.notes}
     expect.equal("PB3746: a fix-lane plan beside a campaign's directory finishes the campaign's SPLIT branch once (never in a cluster "
           "group), and its notes held by a live worktree or an unanswered campaign dispatch wait",
@@ -3976,12 +3976,23 @@ def case_224_block(expect):
     for drain in (False, True):
         mode = "drain" if drain else "normal"
         lk = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
-                     budget_points=100, drain=drain, locked={LK})
+                     budget_points=100, drain=drain, locked={LK: "claude agent wf_un-1 (pid 4242)"})
         expect.equal(f"PB3653 {mode}: a SPLIT branch whose worktree a live agent LOCKS gets no finisher for any of its notes",
               [g.notes for g in lk["groups"] if {"PB301", "PB303"} & set(g.notes)], [])
         expect.equal(f"PB3653 {mode}: ... each note waits naming the branch and the lock",
-              [("locked by a live agent" in lk["waiting"].get(i, "") and LK in lk["waiting"].get(i, ""))
-               for i in ("PB301", "PB303")], [True, True])
+              [("locked by a live agent (claude agent wf_un-1 (pid 4242))" in lk["waiting"].get(i, "")
+                and LK in lk["waiting"].get(i, "")) for i in ("PB301", "PB303")], [True, True])
+        # PB6496: an operator's HOLD (a lock reason beginning HELD) holds the unit too, but is named as a hold with its
+        # setter, age and reason, never as a live agent
+        hd = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES, budget_points=100,
+                     drain=drain, locked={LK: "HELD by the operator 2026-11-16: 2002 work is frozen by the owner's order"})
+        expect.equal(f"PB6496 {mode}: a HELD branch gets no finisher, and each note waits naming the hold, its setter and its "
+                     f"reason, never a live agent",
+              ([g.notes for g in hd["groups"] if {"PB301", "PB303"} & set(g.notes)],
+               [("frozen by an operator's hold, not an agent (HELD by the operator, set " in hd["waiting"].get(i, "")
+                 and "2002 work is frozen by the owner's order" in hd["waiting"].get(i, "")
+                 and "live agent" not in hd["waiting"].get(i, "")) for i in ("PB301", "PB303")]),
+              ([], [True, True]))
         own = pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
                       budget_points=100, drain=drain, owned={LK})
         expect.equal(f"PB3653 {mode}: a branch merely OWNED (a touch inside --min-age, the state of one whose agent just returned) "
@@ -3990,12 +4001,12 @@ def case_224_block(expect):
               [(["PB301", "PB303", "PB302"], [LK, "worktree-wf_un-2"])])
     expect.equal("PB3653: another branch's lock holds nothing here",
           [g.notes for g in pw.plan(UN_NOTES, UN_CL, [], load_reports(UN_REPORTS, UN), lambda b: "UNLANDED", {}, RULES,
-                                    budget_points=100, locked={"worktree-wf_other-1"})["groups"] if "PB301" in g.notes],
+                                    budget_points=100, locked={"worktree-wf_other-1": ""})["groups"] if "PB301" in g.notes],
           [["PB301", "PB303", "PB302"]])
 
 
 def case_225_pb3653_and_an_unlanded_branch_with_no_re(expect):
-    lk_ub = pw.plan(UN_NOTES, UN_CL, [], [], lambda b: "UNLANDED", UB, RULES, budget_points=100, locked={"worktree-wf_ub-1"})
+    lk_ub = pw.plan(UN_NOTES, UN_CL, [], [], lambda b: "UNLANDED", UB, RULES, budget_points=100, locked={"worktree-wf_ub-1": "claude agent wf_ub-1 (pid 4242)"})
     expect.equal("PB3653: ... and an unlanded branch with no report is held by its lock too (one hold loop for every arm)",
           ([g.notes for g in lk_ub["groups"] if {"PB311", "PB312", "PB313"} & set(g.notes)],
            ["locked by a live agent" in lk_ub["waiting"].get(i, "") for i in ("PB311", "PB312", "PB313")]),
@@ -4144,6 +4155,32 @@ def case_232_pb5100_plan_main_reads_the_gate_pool_bef(expect):
     expect.equal("PB5100: plan_main reads the gate pool before the recording render",
           _pm.index("GateSlots.for_repo") < _pm.index("rc := render(gjson)") if "rc := render(gjson)" in _pm
           else _pm.index("GateSlots.for_repo") < _pm.index("rc = render(gjson)"), True)
+
+
+
+def case_233_pb6495_a_release_tells_every_lane_no_report_comes(expect):
+    # PB6495 item 2: account 1 waited an hour on w20262203a's report after the wave unit released it; a release mails every
+    # mailbox lane, once, naming each released group, so no lane waits on a report that will never come
+    import mailbox  # noqa: PLC0415
+    d = scratch_dir("release-mail-")
+    coord.write_json(d / coord.DISPATCH_LEDGER, {"groups": [
+        {"wave": "5", "letter": "A", "slug": "w5a", "notes": ["PB1", "PB2"], "files": [], "at": 1.0},
+        {"wave": "5", "letter": "B", "slug": "w5b", "notes": ["PB3"], "files": [], "at": 1.0},
+        {"wave": "6", "letter": "A", "slug": "w6a", "notes": ["PB4"], "files": [], "at": 1.0}]})
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = pw.main(["--coord", str(d), "--release", "5"])
+    told = {lane: [(m["subject"], m["body"]) for m in mailbox.listing(d, lane)] for lane in mailbox.PARTIES}
+    expect.equal("PB6495: a release drops its groups and mails every lane once, naming each group and its notes, that no "
+                 "report will come",
+          (rc, [g["slug"] for g in coord.ledger_groups(d)],
+           {lane: [(s, "w5a (PB1, PB2)" in b and "w5b (PB3)" in b and "no report will come" in b) for s, b in msgs]
+            for lane, msgs in told.items()}),
+          (0, ["w6a"], {lane: [("RELEASED w5a, w5b", True)] for lane in mailbox.PARTIES}))
+    with contextlib.redirect_stdout(io.StringIO()):
+        rc_none = pw.main(["--coord", str(d), "--release", "7"])
+    expect.equal("PB6495: a release that drops nothing mails nobody",
+          (rc_none, sum(len(mailbox.listing(d, lane)) for lane in mailbox.PARTIES)), (1, len(mailbox.PARTIES)))
 
 
 if __name__ == "__main__":
