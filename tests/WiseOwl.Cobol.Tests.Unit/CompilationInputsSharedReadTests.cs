@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 

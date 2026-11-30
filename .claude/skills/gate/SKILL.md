@@ -183,8 +183,8 @@ re-run). Here, additionally:
   refuses itself).
 - `scripts/build-local.{ps1,sh}` prints ONE `=== BUILD-LOCAL GATE: ` verdict line — `GREEN`, `RED`, `BUILD
   FAILED`, `HUNG` (exit 1: the hang watchdog killed a test host that made no progress over its weights' window and named
-  the test its stacks show, `<run>/<host>.hang-stacks.txt`; no green, and no red of the change unless your diff touches
-  the code on those stacks: DESIGN-test-build-ci.md §3.14.16, kb/Work PB6487), `BUSY` (exit 3: another gate holds
+  the test its stacks show, `<run>/<host>.hang-stacks.txt`; no green, and a member is blamed only when a gate holding
+  it hangs or reds again, whatever code the stacks name: DESIGN-test-build-ci.md §3.14.16, kb/Work PB6487), `BUSY` (exit 3: another gate holds
   this worktree's gate lock; nothing ran and nothing is red: wait for it, then re-run) or `NOT RUN [<cause>]` (exit
   2: it measured nothing; the cause's class is `gate_verdict.NOT_RUN_CAUSES`' — ENVIRONMENT `[settings]`
   `[interpreter]` `[toolchain]` `[toolchain-unread]` is no defect of yours (`[toolchain-unread]`: a tool's version

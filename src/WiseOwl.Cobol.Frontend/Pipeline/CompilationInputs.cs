@@ -106,8 +106,10 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// "being used by another process" — the handle a <c>File.Move</c> that has just placed the file still holds after its name
     /// is visible (a writer's write-then-rename, an editor's atomic save, the test harness's staged source): measured
     /// 2026-11-29, 1,498 of 3,000 reads right after a move refused, none with this share. The repository reader takes the same
-    /// share (<c>RepositoryIndex.Open</c>).</summary>
-    private static byte[] ReadShared(string path)
+    /// share (<c>RepositoryIndex.Open</c>). ONE mechanism: every other read of a file another process may place by a move (the
+    /// compiled-program cache's key, verify and store reads of a staged source, a test medium's snapshot of a file) calls
+    /// this one, so a reader that hashes what the compiler reads reads it as the compiler does.</summary>
+    public static byte[] ReadShared(string path)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
         using var bytes = new MemoryStream(stream.CanSeek ? (int)Math.Min(stream.Length, int.MaxValue) : 0);
