@@ -383,7 +383,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
 
     def ready() -> list[train.Ready]:
         reps = reports_mod.load_reports(rdir, cdir)
-        return train.ready_branches(reps, train.tip_of, train.landed, train.changed,
+        return train.ready_branches(reps, train.tip_of, train.landed,
                                     train.live_trains(rdir, train.tip_of, train.landed))[0]
 
     def slot_free() -> tuple[bool, str]:

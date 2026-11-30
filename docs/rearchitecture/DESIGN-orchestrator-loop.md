@@ -1057,10 +1057,13 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    planned as its CONTINUATION, its `pred` telling it to merge each such branch first (no `after:`: the branch is not
    in this wave); a group HOLDING against RUNNING work (a ledger group with no report yet, a branch IN FLIGHT, STOPPED,
    BOUNCED or undecided as DECISION) waits, the hold and the owner's state named, so an undecided branch is
-   decided rather than planned over. RUNNING work HOLDS a group on any shared FILE (`inflight.file_hold`, kb/Work PB6357
-   item 2, the owner 2026-11-28: never two in-flight groups on one file; it replaced the member rule of kb/Work PB4452 for
-   running work, and `make_dispatch_specs.py` refuses the same overlap against the dispatch ledger, section 17). The member
-   rule (`inflight.hold`) governs the groups of ONE wave and the landing check. A group's own work never collides: the branch its `pred` already continues
+   decided rather than planned over. RUNNING work HOLDS a group only on a shared MEMBER (`inflight.hold`, kb/Work PB4452,
+   PB5109, PB6517; the owner 2026-11-30: "the merge process should handle multiple independent changes to the same file.
+   Only if the changes overlap will work be needed"): a shared FILE never holds, nor does a file either side claims whole,
+   and `make_dispatch_specs.py` refuses the same overlap (a shared note or member) against the dispatch ledger, section 17.
+   The same rule governs the groups of ONE wave and the landing check. (PB6357 item 2 had made any shared file a hold for
+   running work; on 2026-11-30 that held 113 notes behind two branches through `Directory.Build.props`, and PB6517
+   deleted it.) A group's own work never collides: the branch its `pred` already continues
    (`Group.continues`), a dispatch of its own notes, a branch whose report or commit subjects name its notes (an
    earlier attempt). A ledger group a report answers (its slug) is read through its branch, never its declared set; a
    LANDED branch is gone. No open note reserves a file: a slice holds a group only through the members its work edits. The
@@ -2591,9 +2594,9 @@ reports `READY` (`reports.Report.ready`: never `finished`, so no review, finishe
 survey names it `READY`, carried by a train branch that contains it). `train.py plan` lists the READY branches (the newest
 report of a branch says READY and its HEAD is the tip, the tip is not on main, and no LIVE train carries it: `train.live_trains`,
 a train whose report, pending or released, names it and whose branch exists unlanded) and the train they make: the first N, oldest
-report first, whose WORK files (everything but `DEVLOG/` and `kb/Work/`, one file per entry) are pairwise disjoint. `build`
-makes `train-<id>` from origin/main, merges each member with a merge commit, drops a member whose merge conflicts to the next
-train, and writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` (a `Train:` header, every member named; no reader
+report first, whatever files they share (kb/Work PB6517: git merges independent edits to one file, so the merge is the
+one test of a real overlap). `build` makes `train-<id>` from origin/main, merges each member with a merge commit, drops a
+member whose merge conflicts to the next train, and writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` (a `Train:` header, every member named; no reader
 of reports sees a `.pending` file, so nothing reviews or lands a train the gate has not measured, review R1-2). The build-local
 gate runs ONCE in the train's worktree (the train lane starts it, 17.6); `train.py release <id>` publishes the DONE report only when `enqueue.tested_locally`
 finds a GREEN record covering the train's tip (a RED train, and a bisection's subset, stay unreleased until their own gate is GREEN).
@@ -2641,7 +2644,7 @@ union of whole-file claims is one group the planner's own overflow (`notes_cap`)
 `clusters.notes_cap`: the turn prediction is the diff estimate). The cap is measured like N: `landing_measure.py group`
 records each returned group's tokens by size (`group-fixes.jsonl`), and `measured_params.pack_cap` follows the size with
 the lowest median tokens per fix (one more tried when the cap in force is the best). The packing runs after the in-flight work is read, and a union running work holds is never packed beside a free one (`pack_by_cost(held=)`, review R1-3). Running work holds a group by
-`inflight.file_hold`, and `make_dispatch_specs.py` refuses a group whose notes or files are in a running ledger entry
+`inflight.hold` (a shared member, never a shared file: kb/Work PB6517), and `make_dispatch_specs.py` refuses a group whose notes or members are in a running ledger entry
 (`dispatch_ledger.in_flight_overlaps`; an entry a report answered is finished work the group continues; an entry older than
 `dispatch_ledger.STALE_DAYS` = 7 is pruned first).
 
