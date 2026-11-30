@@ -59,18 +59,6 @@ public static partial class FileHarness
         }
     }
 
-    /// <summary>The bytes of <paramref name="path"/>, read through a handle that shares read, write and delete, as the compiler
-    /// reads a source (<c>CompilationInputs.ReadShared</c>, kb/Work PB6076): a file just placed by a <c>File.Move</c> (the
-    /// compiled-program cache's staged source) is still held with delete access for a moment after its name is visible, and
-    /// <c>File.ReadAllBytes</c> (read sharing only) is refused in that moment.</summary>
-    public static byte[] ReadAllBytesShared(string path)
-    {
-        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        using var bytes = new MemoryStream();
-        stream.CopyTo(bytes);
-        return bytes.ToArray();
-    }
-
     /// <summary>The LOCK MODE a declaration of <paramref name="sharing"/> needs and no more: §2023:14.9.27.3 SR8 requires the
     /// LOCK MODE clause where the ALL phrase is specified in the SHARING clause (SHARING WITH ALL OTHER), and the other
     /// sharing modes need none.</summary>

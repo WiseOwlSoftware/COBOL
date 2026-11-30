@@ -13,9 +13,8 @@ process blocked in `WaitOne` used 0.0 s of CPU in 20 s; the real `Host.watched` 
 
 **HUNG is its own verdict.** `gate_verdict.HUNG` (exit 1) when every other red is the hung host's own; a test red beside it is
 RED naming the hang; a hung preflight host ends the gate HUNG at the preflight. `read_verdict` reads it, `train.counted_gates`
-counts it, and `train_lane.on_hung` decides: a member whose changed files lie under the hang's `paths` makes it a red to bisect;
-none makes it a main defect (nobody marked red, the report shelved, the account told to file it, the lane held an hour, the
-members re-gated in the next train). Its witnesses: `scripts/selftests/gate/test_hang.py` (a planted host that blocks for ever
+counts it, and `train_lane.on_hung` bisects it as a red train from an UNCONFIRMED start: the train's own hang is a sample, so a
+member is named only when a gate holding it hangs or reds again (a train of one is gated again alone). Its witnesses: `scripts/selftests/gate/test_hang.py` (a planted host that blocks for ever
 under the REAL watchdog, the RED-beside-a-hang arm, the preflight arm, the window, the idle rule over planted readings, the
 naming over a real dotnet-stack shape), train lane cases 077-079 and `process_job.py --self-test`'s `cpu_seconds` cases.
 Design: DESIGN-test-build-ci.md section 3.14.16, DESIGN-orchestrator-loop.md sections 16.5 and 17.6; the gate skill names the
@@ -26,7 +25,7 @@ the exact shape (write a temp file, `File.Move` it into place, a second thread r
 3,000 `File.ReadAllBytes` reads refused with "being used by another process", 0 of 3,000 with `FileShare.ReadWrite |
 FileShare.Delete`: the move's handle still holds the file with delete access after its name is visible. The compiler now reads
 every source and library text through that share (`CompilationInputs.ReadShared`, the share `RepositoryIndex.Open` already
-took), and the compiled-program cache's reads of staged inputs do too (`FileHarness.ReadAllBytesShared`; a refusal there was a
+took), and the compiled-program cache's reads of staged inputs do too (the same `CompilationInputs.ReadShared`; a refusal there was a
 silent cold compile). `CompilationInputsSharedReadTests` holds the file with write and with delete access and requires the read.
 
 **PB6076, the holder's silent 120 s.** Not reproduced: RunUnitProcessBoundaryTests is 18/18 in 10 s alone, and with a 400 ms
@@ -39,3 +38,17 @@ attempts), and every live non-observation now names the process's processor time
 **Rows:** none; both notes are process-only (`closes_rows: []` with the reason). **Tests:** the gate's 11 self-test files
 GREEN, train lane and train GREEN, `process_job.py --self-test` GREEN, `script_layering.py --check` PASS; Unit targeted 89/89,
 Conformance targeted 29/29, RepoDrift targeted 11/11.
+
+**The review of train 20261130T054705Z, answered.** R1-1: the first landing let `on_hung` CLEAR every member whose changed files
+missed the hang's stack `paths` and hold the lane an hour as a "main defect". A stack sample shows only the frames on a test
+thread, never the code that made the wait: a compiler change that emits a program blocking in the runtime shows
+`src/WiseOwl.Cobol.Runtime/` and the test assembly, so the guilty member was cleared and the same train re-gated, and hung, every
+hour. Merging main also broke that arm outright: `train.Ready` lost its `files` (PB6517), so `reaching` raised AttributeError
+(cases 077-078 red after the merge). The rule now: paths are evidence, never a clearance; a hang is bisected from an
+unconfirmed start (`train.bisect_next`'s `confirmed`). The same rule closes the PB6487 addendum of 2026-11-29: a member the
+search left by ELIMINATION is gated alone before it is named, and GREEN there ends NOT REPRODUCED, naming nobody (a five-member
+train's flake had been blamed on a notes-only branch). Witnesses: `test_train.py` case 030 (the extra gate exactly when
+elimination named the member, the not-reproduced end, the unconfirmed train of one), `test_train_lane.py` cases 076-079.
+R1-2: the shared read was written five times (the compiler's, `FileHarness`, `FaultHostMedium`, `KeyedFenceBoundaryTests`,
+`SequentialCommitControlTests`); `CompilationInputs.ReadShared` is public and the only one. The merge also left
+`CompilationInputsSharedReadTests` without the `Frontend.Pipeline` namespace main moved `CompilationInputs` to (a build error).

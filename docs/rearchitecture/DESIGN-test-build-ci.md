@@ -781,7 +781,7 @@ before, so a cold run keeps the historical layout.
 parallel worktrees never share one, and a removed worktree takes its store with it (`WISEOWL_COBOL_COMPILE_CACHE_DIR`
 relocates it). Entries (`entries/<key>.json`) name content-addressed, Brotli-compressed blobs (`blobs/<sha>`) — the
 1.8 MB runtime every program deploys is stored once. Every write is temp-file-then-rename, so parallel test
-collections and parallel test hosts only ever see whole files, and every READ of a placed file shares write and delete (the compiler's `CompilationInputs.ReadShared`, the store's `FileHarness.ReadAllBytesShared`): a rename's handle still holds the file with delete access for a moment after its name is visible, and a read sharing read alone was refused then (kb/Work PB6076: 1,498 of 3,000 reads right after a move); a torn or evicted entry is a MISS, never an error —
+collections and parallel test hosts only ever see whole files, and every READ of a placed file shares write and delete (`CompilationInputs.ReadShared`, the ONE such read: the compiler's, and the store's key, verify and store reads call it): a rename's handle still holds the file with delete access for a moment after its name is visible, and a read sharing read alone was refused then (kb/Work PB6076: 1,498 of 3,000 reads right after a move); a torn or evicted entry is a MISS, never an error —
 correctness never depends on the cache. Once per test process, under an exclusive lock file, a store over its cap
 (`WISEOWL_COBOL_COMPILE_CACHE_MAX_MB`, default 4096) drops its least-recently-used half and every blob no survivor
 names (blobs younger than ten minutes are spared for a concurrent writer), and staged sources untouched for a week
@@ -2096,8 +2096,8 @@ directories they are built from, `paths`), records it in the record's `hung`, an
 and are measured. The verdict is `HUNG` (`gate_verdict.HUNG`, exit 1) when every other red is the hung host's own (its kill, its
 unmeasured population); a test red beside it makes the gate RED, naming the hang too. A preflight host that hangs ends the gate HUNG
 at the preflight, as a preflight red ends it RED. HUNG is no GREEN, so nothing lands on it, and no RED: a hang may be in code the
-change never touched, and the train lane decides from `hung[].paths` and the members' diffs whether to bisect it or report a main
-defect (DESIGN-orchestrator-loop.md section 17.6, `train_lane.on_hung`).
+change never touched, so the train lane bisects it from an unconfirmed start and names a member only when a gate holding it fails
+again; `hung[].paths` is the finisher's evidence, never a clearance (DESIGN-orchestrator-loop.md section 17.6, `train_lane.on_hung`).
 
 **Its witnesses.** scripts/selftests/gate/test_hang.py plants a host that blocks for ever (a real process at no CPU) under the REAL
 watchdog and requires the gate HUNG, the planted stacks' test named, the record's `hung` complete and the other hosts measured; a hang
@@ -2105,7 +2105,7 @@ beside a test red (RED, the hang named); a preflight host that hangs (HUNG at th
 weights, and a refusal for an unmeasured assembly; the idle rule over planted readings (no CPU and no write: HUNG; CPU, or a growing
 log: never; an unreadable CPU: never); and the naming over the shape a real `dotnet-stack report` printed. `process_job.py
 --self-test` holds `cpu_seconds` to a busy grandchild's CPU and a sleeping tree's next to none; the train lane's cases hold
-`on_hung`'s two arms.
+`on_hung`: a hang reproduced by one member alone, a hang that does not come back, and one whose stacks name no code.
 
 ### 3.15 THE LINUX REPRODUCTION TOOL — CI's Linux legs under WSL, run by hand (kb/Work PB1732, PB4327)
 

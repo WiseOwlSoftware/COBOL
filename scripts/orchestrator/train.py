@@ -172,20 +172,33 @@ def select_train(ready: Sequence[Ready], n: int) -> tuple[list[Ready], dict[str,
 
 
 def bisect_next(state: dict, green: bool | None) -> dict:
-    """The bisection of a red train over its members, one gate at a time (`state`: {"members": [...], "lo": i, "hi": j},
-    the members[lo:hi] known red; a fresh one is lo=0, hi=len). `green` is the result of the gate `bisect_next` asked for
-    last (None on the first call). Returns the new state with `ask`: the members to gate next (the first half of the
-    range), or `red`: the ONE branch the search ended on. GREEN first half: the red is in the second half; RED: in the
-    first (the second half stays in the train and is re-gated with it). About log2(N) gates for one red branch."""
+    """The bisection of a red train over its members, one gate at a time (`state`: {"members": [...], "lo": i, "hi": j,
+    "confirmed": bool}, members[lo:hi] holding the red; a fresh one is lo=0, hi=len). `green` is the result of the gate
+    `bisect_next` asked for last (None on the first call). Returns the new state with `ask`: the members to gate next,
+    `red`: the ONE branch the search ended on, or `unreproduced`: True, a red no gate of the search reproduced. GREEN
+    first half: the red is in the second half; RED: in the first (the second half stays in the train and is re-gated with
+    it). About log2(N) gates for one red branch.
+
+    `confirmed` says whether a gate of exactly members[lo:hi] was red (absent: True, the train's own red gate). A RED half
+    is confirmed; the half a GREEN one leaves is red only by ELIMINATION, never gated alone. A member is named only from a
+    confirmed range: one left by elimination is gated alone first, and GREEN there ends the search `unreproduced`, naming
+    nobody (kb/Work PB6487 addendum 2026-11-29: a red every subset passed is no member's). A bisection may start
+    unconfirmed (`train_lane.on_hung`: a hang is a sample, not a test's verdict), so even a train of one is gated again."""
     members, lo, hi = state["members"], state["lo"], state["hi"]
+    confirmed = state.get("confirmed", True)
     if not 0 <= lo < hi <= len(members):
         raise ValueError(f"the range [{lo}, {hi}) is not inside the {len(members)} members")
     if green is not None:
-        mid = lo + (hi - lo + 1) // 2
-        lo, hi = (mid, hi) if green else (lo, mid)
-    out = {"members": members, "lo": lo, "hi": hi}
+        if hi - lo == 1:                       # the gate of the one member elimination left, alone
+            if green:
+                return {"members": members, "lo": lo, "hi": hi, "confirmed": False, "unreproduced": True}
+            confirmed = True
+        else:
+            mid = lo + (hi - lo + 1) // 2
+            lo, hi, confirmed = (mid, hi, False) if green else (lo, mid, True)
+    out = {"members": members, "lo": lo, "hi": hi, "confirmed": confirmed}
     if hi - lo == 1:
-        return {**out, "red": members[lo]}
+        return {**out, "red": members[lo]} if confirmed else {**out, "ask": [members[lo]]}
     return {**out, "ask": members[lo:lo + (hi - lo + 1) // 2]}
 
 
@@ -761,7 +774,8 @@ def main(argv: list[str] | None = None) -> int:
             ap.error("a first bisect call needs --members")
         out = bisect_next(state, True if a.green else False if a.red else None)
         path.write_text(json.dumps(out), encoding="utf-8", newline="\n")
-        print(f"RED BRANCH: {out['red']}" if "red" in out else "GATE THESE: " + ",".join(out["ask"]))
+        print(f"RED BRANCH: {out['red']}" if "red" in out else "NOT REPRODUCED: no member is the red one"
+              if out.get("unreproduced") else "GATE THESE: " + ",".join(out["ask"]))
         return 0
     if a.action == "release":
         out = release_train(a.train, coord.reports_dir())

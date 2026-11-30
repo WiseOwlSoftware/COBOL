@@ -34,18 +34,20 @@ THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in fl
            land; its gate is what the design allows a subset: its own GREEN), a RED one is shelved, and the search goes
            on until it ends on ONE branch: `train.mark_red` turns that member's report SPLIT with the evidence (the wave
            planner plans its finisher; it is no READY branch until a new report covers a new tip), `record --outcome red
-           --bisect-gates K`, and the cycle ends: every other member is READY again and rides the next train. A subset
+           --bisect-gates K`, and the cycle ends: every other member is READY again and rides the next train. A member is
+           named only by a gate that holds it and failed: one left by ELIMINATION (every half gated beside it GREEN) is
+           gated alone first, and GREEN there ends the search NOT REPRODUCED (kb/Work PB6487 addendum 2026-11-29):
+           nobody is marked, the account is told to file the failure as a defect, and it is recorded red. A subset
            member that is no longer READY (its branch moved) or a subset whose merge dropped a member ends the
            bisection the same way, with no red branch named, said and recorded red.
   6. HUNG the gate's hang watchdog killed a test host that stopped making progress (kb/Work PB6487; scripts/gate_watchdog.py)
-           and nothing else was red: a hang is no test red, so it is never blamed by default (`on_hung`). Its record
-           names the code on the hung host's stacks (`hung[].paths`, the directories of the repository assemblies its
-           threads were in); a member whose diff touches one of them can reach it, and the train is bisected as a RED
-           train is. When no member's diff can reach it, the hang is in main: nobody is marked red, the train's report is
-           shelved, the account's lane is told to file the main defect with the named test and its stacks, and the
-           lane HOLDS for HOLD_MIN; the members stay READY and ride the next train, re-gated after the fix (a train
-           whose first gate hung keeps an outcome-less record: no sample of N). A hang whose stacks name no code (no
-           stack tool, an awaited test that holds no thread) cannot be attributed, and only a bisection can search it.
+           and nothing else was red. A hang is a sample, not a test's verdict, so the train's own hang names nobody: it
+           is bisected as a RED train is, but from an UNCONFIRMED start (`on_hung`, `train.bisect_next`), so a member is
+           named only when a gate holding it hangs or reds again; a train of one is gated again alone. A hang that does
+           not come back (a main defect that hangs now and then, PB6486) ends NOT REPRODUCED and blames nobody, and a
+           GREEN subset meanwhile lands its members. The code on the hung stacks (`hung[].paths`) goes to the history
+           and the finisher as evidence and clears nobody: a stack sample holds only the frames on a test thread, never
+           the code that made the wait (the compiler that emitted a blocking program, a child process).
   A gate that gives no verdict (it died, NOT RUN, BUSY, or the release refused its record) is relaunched once
   (GATE_TRIES); a second time the train's report is shelved, the account's lane is told (the mailbox), and the lane
   HOLDS for HOLD_MIN before it plans again (`hold.json`): an environment that kills gates is not retried every tick,
@@ -276,60 +278,46 @@ def on_red(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, say:
     bisect_red(cdir, c, fx, say)
 
 
-def bisect_red(cdir: pathlib.Path, c: dict[str, Any], fx: Effects, say: Say) -> None:
-    """The bisection's next step after a red gate (the train's own, which starts it, or a subset's)."""
-    state = (train.bisect_next({"members": c["members"], "lo": 0, "hi": len(c["members"])}, None) if c["bisect"] is None
-             else train.bisect_next(c["bisect"], False))
+def bisect_red(cdir: pathlib.Path, c: dict[str, Any], fx: Effects, say: Say, confirmed: bool = True) -> None:
+    """The bisection's next step after a red gate (the train's own, which starts it, or a subset's). `confirmed` False
+    starts it from a train gate whose failure is a sample, not a verdict (`on_hung`, `train.bisect_next`)."""
+    state = (train.bisect_next({"members": c["members"], "lo": 0, "hi": len(c["members"]), "confirmed": confirmed}, None)
+             if c["bisect"] is None else train.bisect_next(c["bisect"], False))
     continue_bisect(cdir, c, state, fx, say)
 
 
 def on_hung(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, say: Say) -> None:
-    """Step 6: a HUNG gate (module doc; kb/Work PB6487). Its report is shelved; the members whose diffs touch the code on
-    the hung stacks (`reaching`) make it a red to bisect; none makes it a main defect: told, held, nobody marked."""
+    """Step 6: a HUNG gate (module doc; kb/Work PB6487). Its report is shelved and the train bisected as a RED one is, but
+    the train's own hang starts the search UNCONFIRMED: no member is named until a gate holding it fails again. The code
+    on the hung stacks (`hung[].paths`) is the finisher's evidence, never a clearance (review R1-1 of train
+    20261130T054705Z): a sample holds only the frames on a test thread, not the code that made the wait (the compiler that
+    emitted a blocking program, a child process)."""
     g = c["gate"]
     hangs = fx.hang(g)
     fx.shelve(g["id"], detail)
     paths = sorted({p for h in hangs for p in h.get("paths") or []})
     tests = sorted({t for h in hangs for t in h.get("tests") or []}) or ["(no test frame on its stacks)"]
-    reach = reaching(g["members"], paths, fx)
-    t = fx.now()
-    if reach:
-        why = (f"member(s) {', '.join(reach)} touch the code on its stacks ({', '.join(paths)})" if paths
-               else "its stacks name no code, so no member can be cleared")
-        history(cdir, t, "hung", train=g["id"], gate=detail, tests=tests, paths=paths, reaching=reach)
-        say(f"train lane: {g['id']} HUNG ({detail}): {why}; shelved; bisecting as a red")
-        bisect_red(cdir, c, fx, say)
-        return
-    if c.get("bisect") is not None:
-        fx.record(c["train"], outcome="red", bisect_gates=c["bisect_gates"])   # the train's own RED stands (no_verdict's rule)
-    hold(cdir, t, f"{g['id']}'s gate HUNG in code no member touches: {', '.join(tests)}")
-    history(cdir, t, "hung-main", train=g["id"], gate=detail, tests=tests, paths=paths)
-    fx.notify(f"Train lane: {g['id']}'s gate HUNG in code no member touches",
-              f"The hang watchdog killed a test host of {g['worktree']} ({detail}). Its stacks show {', '.join(tests)} in "
-              f"{', '.join(paths)}, which no member's diff ({', '.join(g['members'])}) touches: a hang in main. File it as a "
-              f"kb/Work defect with the run's .hang-stacks.txt and fix it at its root; nobody is marked red, the members stay "
-              f"READY, and the lane holds {HOLD_MIN} min, then re-gates them in the next train (kb/Work PB6487).")
-    say(f"train lane: {g['id']} HUNG ({detail}) in code no member touches ({', '.join(paths)}): a main defect; shelved, "
-        f"nobody marked red, holding {HOLD_MIN} min")
-    write_cycle(cdir, None)
-
-
-def reaching(members: list[str], paths: list[str], fx: Effects) -> list[str]:
-    """The `members` whose diffs (`train.Ready.files`, their changed work files) touch a path under one of `paths`, the
-    directories of the code on a hung host's stacks; every member when `paths` is empty (nothing clears one). A member
-    no longer READY (it moved or landed) is no member to blame."""
-    if not paths:
-        return list(members)
-    by = {r.branch: r for r in fx.ready()}
-    return [m for m in members if m in by and any(f.startswith(tuple(paths)) for f in by[m].files)]
+    history(cdir, fx.now(), "hung", train=g["id"], gate=detail, tests=tests, paths=paths)
+    say(f"train lane: {g['id']} HUNG ({detail}) in {', '.join(tests)}: shelved; bisecting until a gate reproduces it")
+    bisect_red(cdir, c, fx, say, confirmed=False)
 
 
 def continue_bisect(cdir: pathlib.Path, c: dict[str, Any], state: dict[str, Any], fx: Effects, say: Say) -> None:
-    """The bisection's next gate (`train.bisect_next`'s `ask`, built and gated as subset `<train>-b<k>`), or its end on
-    the red branch (`red`), which drops to the next train."""
+    """The bisection's next gate (`train.bisect_next`'s `ask`, built and gated as subset `<train>-b<k>`), or its end: on
+    the red branch (`red`), which drops to the next train, or NOT REPRODUCED (`unreproduced`), which names nobody."""
+    if state.get("unreproduced"):
+        why = (f"train {c['train']}'s gate failed, but no gate of its bisection ({c['bisect_gates']} subset gate(s)) "
+               f"reproduced it, the last a member alone ({c['gate']['id']}: {c['gate']['log']}): no member is the red one "
+               "(kb/Work PB6487). File the failure the train's gate named (train-lane/history.jsonl) as a kb/Work defect "
+               "with its run's evidence and fix it at its root (a flake is a defect, PB6076); the members ride the next train.")
+        fx.notify(f"Train lane: train {c['train']}'s failure did not reproduce", why)
+        say(f"train lane: train {c['train']}: no subset gate reproduced its failure; nobody is marked red, the rest ride "
+            "the next train")
+        finish(cdir, c, "red", fx, say)
+        return
     if "red" in state:
         red = state["red"]
-        why = (f"train {c['train']}'s gate was RED and its bisection ({c['bisect_gates']} subset gate(s)) ended on this "
+        why = (f"train {c['train']}'s gate failed (RED or HUNG) and its bisection ({c['bisect_gates']} subset gate(s)) ended on this "
                f"branch (the gate of {c['gate']['id']}: {c['gate']['log']}). Fix it at its root and report again; it rides "
                "the next train (kb/Work PB6398).")
         fx.mark_red(red, why)
@@ -356,7 +344,7 @@ def continue_bisect(cdir: pathlib.Path, c: dict[str, Any], state: dict[str, Any]
         fx.shelve(sub, "the bisection's subset dropped a member at its merge: never gated")
         finish(cdir, c, "red", fx, say)
         return
-    c["bisect"] = {k: state[k] for k in ("members", "lo", "hi")}
+    c["bisect"] = {k: state[k] for k in ("members", "lo", "hi", "confirmed")}
     c["bisect_gates"] += 1
     c["gate"] = launch_gate(cdir, fx, say, sub, built, tries=1)
     write_cycle(cdir, c)

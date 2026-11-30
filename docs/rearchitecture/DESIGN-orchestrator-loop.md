@@ -2683,16 +2683,20 @@ entry, and `record --outcome green` with the bisection's gates; **RED**: `train.
 reader reads it, it carries nothing) and the bisection by halves (`train.bisect_next`), each half built and gated as a subset train
 `<id>-b<k>`; a GREEN subset is released as a train of its own, a RED one shelved, and the search ends on ONE branch, whose newest
 report `train.mark_red` turns SPLIT with the gate's evidence (the wave planner plans its finisher; it is no READY branch until a new
-report covers a new tip), `record --outcome red --bisect-gates K`; every other member is READY again and rides the next train. A gate
+report covers a new tip), `record --outcome red --bisect-gates K`; every other member is READY again and rides the next train. A
+member is named only by a gate that holds it and failed: one the search left by ELIMINATION (every half gated beside it GREEN) is
+gated alone first, and GREEN there ends the search NOT REPRODUCED, naming nobody, the account told to file the failure as a defect
+(kb/Work PB6487 addendum 2026-11-29: a five-member train's flake was blamed on a notes-only branch that way). A gate
 with no verdict is relaunched once; the second time its report is shelved, the account's lane is told (the mailbox) and the lane
 holds an hour before it plans again (`hold.json`), so a host that kills gates is not retried every tick and no operator step is
 needed to resume. **HUNG** (kb/Work PB6487; DESIGN-test-build-ci.md section 3.14.16): the gate's hang watchdog killed a test host and
-nothing else was red. A hang is no test red, so it is not bisected by default (`on_hung`): the record's `hung[].paths` name the
-directories of the repository assemblies on the hung threads' stacks, and only a member whose changed files lie under one of them
-can reach it; such a train is bisected as a RED one. When no member can, the hang is in main: nobody is marked red, the report is
-shelved, the account's lane is told to file the main defect with the named test and its stacks, and the lane holds an hour; the
-members stay READY and are re-gated in the next train (a first gate that hung leaves an outcome-less record: no sample of N). A hang
-whose stacks name no code cannot clear any member and is bisected. Outcomes go to `history.jsonl`; `train_lane.py status` prints the train in flight. A train the operator builds by
+nothing else was red. A hang is a sample, not a test's verdict, so the train's own hang names nobody: `on_hung` bisects it as a
+RED train from an UNCONFIRMED start (`train.bisect_next`'s `confirmed`), so a member is named only when a gate holding it hangs or
+reds again, and a train of one is gated again alone. A hang in main that comes and goes (PB6486) ends NOT REPRODUCED, and a GREEN
+subset meanwhile lands its members. The record's `hung[].paths` (the directories of the repository assemblies on the hung threads'
+stacks) go to the history and the finisher as evidence and clear nobody: a stack sample holds only the frames on a test thread, never
+the code that made the wait (the compiler that emitted a program blocking in the runtime, a child process), so a path rule cleared
+the guilty member and re-gated the same hanging train every hour (review R1-1 of train 20261130T054705Z). Outcomes go to `history.jsonl`; `train_lane.py status` prints the train in flight. A train the operator builds by
 hand is respected (`live_trains` carries its members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every
 command the solo refusal, the landing lane's waits and a train report tell an operator to run and requires each in
 `train_lane.STARTED_BY`, its starter reached from `step`, and `step` reached from the landing lane's tick.
