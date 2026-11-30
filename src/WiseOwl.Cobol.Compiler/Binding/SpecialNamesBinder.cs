@@ -106,12 +106,12 @@ public sealed partial class SpecialNamesBinder
             {
                 Frontend.Common.NumericLiteral.FloatingLiteralIssue.SignificandDigits => $"the significand shall be from 1 to "
                     + $"{(wideLimits ? Frontend.Common.NumericLiteral.WideSignificandDigits : Frontend.Common.NumericLiteral.NarrowSignificandDigits)} digits in length "
-                    + $"({Edition.Edition.CiteRule("", "§2023:8.3.3.3.3 SR2", "§2002:8.3.1.2.2.2, item 2", "§2014:8.3.1.2.2.2, item 2")})",
+                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.2.2, item 2", "§2023:8.3.3.3.3 SR2", "§2014:8.3.1.2.2.2, item 2")})",
                 Frontend.Common.NumericLiteral.FloatingLiteralIssue.ExponentDigits => $"the exponent shall have a maximum of "
-                    + $"{Edition.Edition.Cite("", "four", "three", "four")} digits "
-                    + $"({Edition.Edition.CiteRule("", "§2023:8.3.3.3.3 SR3", "§2002:8.3.1.2.2.2, item 3", "§2014:8.3.1.2.2.2, item 3")})",
+                    + $"{Edition.Edition.CiteFrom2002("three", "four", "four")} digits "
+                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.2.2, item 3", "§2023:8.3.3.3.3 SR3", "§2014:8.3.1.2.2.2, item 3")})",
                 _ => "when all the digits of the significand are zero, all the digits of the exponent shall be zero and neither part shall have a negative sign "
-                    + $"({Edition.Edition.CiteRule("", "§2023:8.3.3.3.3 SR4", "§2002:8.3.1.2.2.2, item 4", "§2014:8.3.1.2.2.2, item 4")})",
+                    + $"({Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.2.2.2, item 4", "§2023:8.3.3.3.3 SR4", "§2014:8.3.1.2.2.2, item 4")})",
             });
         return norm;   // canonical dot-decimal; a diagnosed literal is normalized too so downstream decode stays well-formed
     }
