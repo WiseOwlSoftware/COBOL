@@ -49,6 +49,15 @@ A red train's or subset's report is shelved (`shelve`: `.pending` becomes `.red`
 train counts). About log2(N) gates for one red branch. `record` writes the train and its gates into landing_measure's train file, the figures
 N is moved by.
 
+THE LANDING REFUSED (kb/Work PB6501). A released train that `enqueue.py land` refuses exit 6 (a landing check its gate
+did not run: code reads, DEVLOG, register, prefix) is neither landed nor red, and `live_trains` read its released report as
+live for ever, so its members, re-reported READY at new heads, could ride no train (2026-11-29: SymbolTable train A, two
+trains refused in turn, both retired by hand). The landing lane calls `refuse` when such an attempt ends: the train's
+report is shelved (`.red`, a `## Refused at enqueue` section with the refusal), so it carries nothing, and each member is
+READY again for the next train; a member a refused train already carried AT THE SAME TIP turns SPLIT with the refusal
+(retrying it unchanged would be refused again), so the wave planner plans its finisher. And a member whose tip is no longer
+the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
+
 THE SOLO REFUSAL. `enqueue.py land <branch>` refuses a branch that is no train while READY branches (not inside it) wait
 (`solo_refusal`; the owner exempts one with `--solo "<reason>"`): a fix that lands alone pays a whole gate, review and
 queue run beside branches that could share them.
@@ -86,6 +95,10 @@ SHELVED = ".red"
 TRAIN_FIELD = re.compile(r"\*\*Train:\*\* `([^`]+)`")
 TRAIN_BRANCH = re.compile(r"\*\*branch:\*\* `([^`]+)`")
 MEMBER_LINE = re.compile(r"^- `([^`]+)` \(", re.M)
+#: A member line's branch and the tip the train merged (train_report writes `tip `<12 hex>``).
+MEMBER_TIP = re.compile(r"^- `([^`]+)` \(.*\btip `([0-9a-f]+)`\)", re.M)
+#: The section a train refused at enqueue carries in its shelved report (kb/Work PB6501, `refuse`).
+REFUSED = "## Refused at enqueue"
 GATE_PLACEHOLDER = ("NOT GATED YET: gate the train's worktree ONCE (`pwsh scripts/build-local.ps1 -Priority BelowNormal`), then "
                     "`python scripts/orchestrator/train.py release <train id>` publishes this report as DONE when the gate is GREEN.")
 
@@ -200,16 +213,46 @@ def is_train(branch: str, reports: Sequence[Report]) -> bool:
     return bool(rep and "train:" in rep.path.read_text(encoding="utf-8", errors="replace")[:2000].lower())
 
 
-def solo_refusal(branch: str, waiting: Sequence[str], train: bool, exempt: str | None, exempt_lane: bool) -> str | None:
+def solo_refusal(branch: str, waiting: Sequence[str], train: bool, exempt: str | None, exempt_lane: bool,
+                 inert: bool = False, retried: bool = True) -> str | None:
     """Why `enqueue.py land <branch>` is refused, or None (PB6357 item 3): the branch is no train and no exempt lane
-    (`--lane`, `--fix-first`), READY branches wait, and the owner exempted nothing (`--solo "<reason>"`)."""
-    if train or exempt_lane or exempt or not waiting:
+    (`--lane`, `--fix-first`), its change is not INERT, READY branches wait, and the owner exempted nothing (`--solo
+    "<reason>"`). An inert change (`inert`: every path it changes is one no test reads, `inert_change`: notes, the DEVLOG)
+    lands alone, since its gate is the audits alone and shares nothing a train would (kb/Work PB6500: the notes branch
+    `notes-pb6486-hang` was refused twice and nothing retried it). The refusal names who retries it (`retried`: the landing
+    lane retries a branch a fix-lane report names, `lane_retries`); when nothing will, it says so and gives the command."""
+    if train or exempt_lane or exempt or inert or not waiting:
         return None
+    retry = ("this landing is retried by the landing lane once none waits" if retried else
+             f"NOTHING retries this landing (the landing lane steps only a branch a fix-lane report names, and none names "
+             f"{branch}): run `python scripts/orchestrator/enqueue.py land {branch}` again once none waits, or give it a READY "
+             f"report so a train carries it")
     return (f"{len(waiting)} READY branch(es) wait for a train ({', '.join(sorted(waiting)[:5])}"
             f"{' ...' if len(waiting) > 5 else ''}) and {branch} is no train: a fix landing alone pays a whole gate, review and "
             f"queue run the train shares (kb/Work PB6357). The train lane (train_lane.py, stepped by every landing-lane tick) "
-            f"builds and gates their train, and this landing is retried once none waits; when the owner says this one lands "
-            f"alone, pass {SOLO_EXEMPT} \"<the owner's words>\".")
+            f"builds and gates their train, and {retry}; when the owner says this one lands alone, pass {SOLO_EXEMPT} "
+            f"\"<the owner's words>\".")
+
+
+def inert_change(worktree: pathlib.Path, base: str, head: str) -> bool:
+    """Whether the change `head` makes against its merge base with `base` is INERT (lane_classification: every path is one
+    no test reads), the one change step 0b lets land alone (`solo_refusal`, kb/Work PB6500). A diff that cannot be read
+    is not inert: the refusal stands on a failed read."""
+    import lane_classification  # noqa: PLC0415  (scripts/: THE lane rule the gate picks its lane by)
+    rc, mb = git("merge-base", base, head, cwd=worktree)
+    if rc:
+        return False
+    try:
+        paths = lane_classification.changed(worktree, mb, head)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return lane_classification.CLASSIFICATION.classify(paths).inert
+
+
+def lane_retries(branch: str, reports_dir: pathlib.Path | None = None) -> bool:
+    """Whether the landing lane retries `branch` after an exit 18: it steps only the branches the survey binds to a
+    fix-lane report, so a branch no report names is retried by nobody (kb/Work PB6500)."""
+    return branch in newest_by_branch(reports_mod.load_reports(reports_dir or coord.reports_dir(), None))
 
 
 # ── git ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -331,36 +374,116 @@ def live_trains(reports_dir: pathlib.Path, tip_of: Callable[[str], str | None],
                 landed: Callable[[str], bool]) -> dict[str, str]:
     """{member branch: train id} of every LIVE train: its report is pending (being gated) or released (being reviewed and
     landed), and its train branch exists and is not on main. A member such a train carries waits for no train: the
-    planner leaves it out and the solo refusal does not count it (kb/Work PB6398). A shelved (RED) train carries nothing,
-    and neither does one whose branch is gone or landed."""
+    planner leaves it out and the solo refusal does not count it (kb/Work PB6398). A shelved train (RED, or refused at
+    enqueue: `refuse`) carries nothing, and neither does one whose branch is gone or landed. A member whose tip is no
+    longer the tip the train merged (its agent went on and re-reported READY at a new head, kb/Work PB6501) is not carried
+    either: the train does not contain its new commits, and its newer READY report rides the next train."""
     out: dict[str, str] = {}
     for p in train_reports(reports_dir):
         text = p.read_text(encoding="utf-8", errors="replace")
         tid, br = TRAIN_FIELD.search(text), TRAIN_BRANCH.search(text)
         if not tid or not br or tip_of(br.group(1)) is None or landed(br.group(1)):
             continue
-        members = text.split("## Members", 1)[1].split("\n## ", 1)[0] if "## Members" in text else ""
-        out.update({m: tid.group(1) for m in MEMBER_LINE.findall(members)})
+        for m, merged in train_members(text):
+            now = tip_of(m)
+            if merged is None or now is None or same_commit(merged, now):
+                out[m] = tid.group(1)
     return out
 
 
-def shelve(pending: pathlib.Path, why: str) -> pathlib.Path:
-    """A RED train's (or bisection subset's) pending report, renamed `<name>.red` with the gate's evidence in its Gate
-    section: the train is never reviewed or landed, and it carries none of its members any more (`live_trains`)."""
-    if not pending.name.endswith(PENDING):
-        raise SystemExit(f"{pending}: not an unreleased train report")
-    out = pending.with_name(pending.name[:-len(PENDING)] + SHELVED)
-    out.write_text(pending.read_text(encoding="utf-8").replace(GATE_PLACEHOLDER, f"RED: {why}"), encoding="utf-8",
-                   newline="\n")
-    pending.unlink()
+def train_members(text: str) -> list[tuple[str, str | None]]:
+    """[(member branch, the tip the train merged, None when its line names none)] of a train report's `## Members`."""
+    members = text.split("## Members", 1)[1].split("\n## ", 1)[0] if "## Members" in text else ""
+    tips = dict(MEMBER_TIP.findall(members))
+    return [(m, tips.get(m)) for m in MEMBER_LINE.findall(members)]
+
+
+def released_report(train_branch: str, reports_dir: pathlib.Path) -> pathlib.Path | None:
+    """The RELEASED report (`*-report.md`, never a pending one) of the train on `train_branch`, or None."""
+    for p in train_reports(reports_dir):
+        if p.name.endswith(PENDING):
+            continue
+        m = TRAIN_BRANCH.search(p.read_text(encoding="utf-8", errors="replace")[:2000])
+        if m and m.group(1) == train_branch:
+            return p
+    return None
+
+
+def refused_tips(reports_dir: pathlib.Path) -> set[tuple[str, str]]:
+    """{(member, the tip a train merged)} of every train shelved as REFUSED at enqueue (`refuse`)."""
+    out: set[tuple[str, str]] = set()
+    for p in reports_dir.glob(f"w*-report.md{SHELVED}") if reports_dir.is_dir() else []:
+        text = p.read_text(encoding="utf-8", errors="replace")
+        if REFUSED in text:
+            out |= {(m, t) for m, t in train_members(text) if t}
+    return out
+
+
+@dataclasses.dataclass(frozen=True)
+class Refusal:
+    """What `refuse` did: the shelved report, the members READY again, and the members turned SPLIT."""
+    shelved: pathlib.Path
+    ready: list[str]
+    split: list[str]
+
+
+def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
+           tips: Callable[[str], str | None] | None = None) -> Refusal | None:
+    """A released train that `enqueue.py land` REFUSED exit 6 (a landing check its gate did not run, kb/Work PB6501):
+    shelve its report (`shelve`, with a `## Refused at enqueue` section quoting `why`), so it carries no member, and
+    return each member to the next train. A member a refused train already carried at the SAME tip (`refused_tips`, read
+    before this one is shelved) would be refused again unchanged: its own newest report turns SPLIT with the refusal
+    (`turn_split`), and the wave planner plans its finisher. None when `train_branch` has no released train report."""
+    report = released_report(train_branch, reports_dir)
+    if report is None:
+        return None
+    before = refused_tips(reports_dir)
+    members = train_members(report.read_text(encoding="utf-8"))
+    shelved = shelve(report, f"REFUSED at enqueue (exit 6): {why}")
+    newest = newest_by_branch(reports_mod.load_reports(reports_dir, None))
+    ready, split = [], []
+    for m, merged in members:
+        own = newest.get(m)
+        now = (tips or tip_of)(m)
+        if merged and now and same_commit(merged, now) and (m, merged) in before and own is not None and own.ready:
+            turn_split(own, REFUSED, f"A train carried this branch at `{merged}` and `enqueue.py land` refused it twice "
+                                     f"at this tip (exit 6, a landing check), the second time as {train_branch}: "
+                                     f"{why}\nFix the cause on this branch and report READY at the new head.")
+            split.append(m)
+        else:
+            ready.append(m)
+    return Refusal(shelved, ready, split)
+
+
+def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
+    """Shelve a train's report as `<report name>.red`: a RED train's (or bisection subset's) PENDING report with the gate's
+    evidence in its Gate section, or a RELEASED report the landing refused (`refuse`, kb/Work PB6501) with a `## Refused
+    at enqueue` section. The train is never reviewed or landed, and it carries none of its members any more
+    (`live_trains`)."""
+    text = report.read_text(encoding="utf-8")
+    if report.name.endswith(PENDING):
+        out = report.with_name(report.name[:-len(PENDING)] + SHELVED)
+        text = text.replace(GATE_PLACEHOLDER, f"RED: {why}")
+    elif report.name.endswith("-report.md") and TRAIN_FIELD.search(text):
+        out = report.with_name(report.name + SHELVED)
+        text = text.rstrip("\n") + f"\n\n{REFUSED}\n{why}\n"
+    else:
+        raise SystemExit(f"{report}: not a train report")
+    out.write_text(text, encoding="utf-8", newline="\n")
+    report.unlink()
     return out
 
 
 def mark_red(report: Report, why: str) -> None:
-    """The member a red train's bisection ended on drops to the next train (kb/Work PB6398): the status READY of its own
-    newest report becomes SPLIT, and a `## Train gate RED` section names the gate, so the branch is no READY branch any
-    more (it rides no train until a new report covers a new tip) and the wave planner plans its finisher, as for any
-    SPLIT report whose branch holds unlanded work. SystemExit when the report no longer says READY."""
+    """The member a red train's bisection ended on drops to the next train (kb/Work PB6398): its own newest report turns
+    SPLIT with a `## Train gate RED` section naming the gate (`turn_split`)."""
+    turn_split(report, "## Train gate RED", why)
+
+
+def turn_split(report: Report, heading: str, why: str) -> None:
+    """The status READY of a member's own newest report becomes SPLIT, and a `heading` section says why, so the branch is
+    no READY branch any more (it rides no train until a new report covers a new tip) and the wave planner plans its
+    finisher, as for any SPLIT report whose branch holds unlanded work. SystemExit when the report no longer says READY."""
     lines = report.path.read_text(encoding="utf-8").split("\n")
     header = reports_mod.header_lines(lines)
     found = reports_mod.status_line(header)
@@ -368,7 +491,7 @@ def mark_red(report: Report, why: str) -> None:
         raise SystemExit(f"{report.path}: its status is {found[1] if found else 'unreadable'}, not READY")
     out = [re.sub(r"\bREADY\b", "SPLIT", ln, count=1) if i < len(header) and reports_mod.STATUS_WORD.match(ln.strip()) else ln
            for i, ln in enumerate(lines)]
-    report.path.write_text("\n".join(out).rstrip("\n") + "\n\n## Train gate RED\n" + why + "\n", encoding="utf-8",
+    report.path.write_text("\n".join(out).rstrip("\n") + f"\n\n{heading}\n" + why + "\n", encoding="utf-8",
                            newline="\n")
 
 
