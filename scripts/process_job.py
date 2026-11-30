@@ -484,8 +484,8 @@ def _self_test() -> int:
         def tree(work: str) -> list[str]:
             child = [sys.executable, "-c", f"import os, time\nwhile os.path.exists({os.path.join(d, 'go')!r}): {work}"]
             return [sys.executable, "-c", f"import subprocess; subprocess.Popen({child!r}).wait()"]
-        open(os.path.join(d, "go"), "w").close()
-        with open(os.path.join(d, "o.txt"), "w") as out, ProcessJob.start(tree("sum(range(10000))"), stdout=out,
+        open(os.path.join(d, "go"), "w", encoding="utf-8", newline="\n").close()
+        with open(os.path.join(d, "o.txt"), "w", encoding="utf-8", newline="\n") as out, ProcessJob.start(tree("sum(range(10000))"), stdout=out,
                                                                               stderr=out) as busy, \
                 ProcessJob.start(tree("time.sleep(0.05)"), stdout=out, stderr=out) as idle:
             first = busy.cpu_seconds() or 0.0
