@@ -119,7 +119,7 @@ public sealed class ReferenceStoreKindDriftTests : WiseOwlCobolTestBase
                 if (!line.TrimStart().StartsWith("//", StringComparison.Ordinal) && line.Contains("DataEntryOf(", StringComparison.Ordinal)
                     && !line.Contains("internal SymbolId DataEntryOf(", StringComparison.Ordinal)
                     && !(name == "SymbolTable.Occurrences.cs" && line.Contains("Record(DataEntryOf(candidate)", StringComparison.Ordinal))
-                    && !(name == "SymbolTable.DataNameCandidates.cs" && line.Contains("_entries.Record(DataEntryOf(one)", StringComparison.Ordinal)))
+                    && !(name == "SymbolTable.DataNameCandidates.cs" && line.Contains("Entries.Record(DataEntryOf(one)", StringComparison.Ordinal)))
                     offenders.Add($"{name}:{number}");
         }
         Assert.True(offenders.Count == 0, "DataEntryOf asked outside SymbolTable.RecordData: " + string.Join(", ", offenders));

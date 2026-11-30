@@ -44,7 +44,7 @@ public sealed partial class SymbolTable
     {
         var key = NameKeys.Key(word.GetText());
         // The specifier's word is the declaration, refused literal or not (its entry, at the word, is what each reference answers).
-        var id = Enter(NameClass.FunctionPrototype, word.GetText(), NameKeys.PositionOf(word.Start), word);
+        var id = Entries.Enter(NameClass.FunctionPrototype, word.GetText(), NameKeys.PositionOf(word.Start), word);
         _functionWords.TryAdd(key, id);
         if (specifier is not null) _functionSpecifiers[key] = specifier;
         else _refusedFunctionSpecifiers.Add(key);
@@ -101,7 +101,7 @@ public sealed partial class SymbolTable
     /// <summary>The entry of the function-prototype-name <paramref name="key"/>: the containing function definition's name, to which a
     /// reference goes even when a specifier writes the name (§2023:12.3.8.3 SR11), else the specifier's word.</summary>
     private SymbolId FunctionEntryOf(CobolName key) =>
-        _containingAreFunctions && _containingDefinitions.TryGetValue(key, out var definition) ? _entries.IdOf(definition)
+        _containingAreFunctions && _containingDefinitions.TryGetValue(key, out var definition) ? Entries.EntryOf(definition)
         : _functionWords.GetValueOrDefault(key);
 
     /// <summary>The key of a function-prototype-name written as <paramref name="written"/>: the word the &gt;&gt;COBOL-WORDS directive

@@ -64,8 +64,8 @@ public sealed partial class SymbolTable
     /// (<see cref="WrittenDataName.Line"/>), none for an operand no source wrote.</summary>
     private NameCandidates<DataItem> Recorded(NameCandidates<DataItem> candidates, WrittenDataName operand)
     {
-        if (_entries.RecordsReferences && operand.Line > 0 && candidates.Single is { } one)
-            _entries.Record(DataEntryOf(one), new SymbolPosition(operand.Line, operand.Column), operand.Length);
+        if (Entries.RecordsReferences && operand.Line > 0 && candidates.Single is { } one)
+            Entries.Record(DataEntryOf(one), new SymbolPosition(operand.Line, operand.Column), operand.Length);
         return candidates;
     }
 
@@ -237,7 +237,7 @@ public sealed partial class SymbolTable
             while (root.Parent is { } p) root = p;
             // A record of a communication description entry is qualified by its cd-name (ISO/IEC 1989:2002 8.4.1.1.1's
             // file-cd-report-qualifier).
-            if (CdQualifies(q, root) is { } describes) return describes;
+            if (Communication.CdQualifies(q, root) is { } describes) return describes;
             return FileQualifies(q, root);
         });
 

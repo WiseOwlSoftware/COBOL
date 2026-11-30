@@ -33,10 +33,13 @@ public sealed class NameTableCompositionDriftTests
     /// report-once sets with them as <c>DeclarationRefusals</c>): nested types 18 to 10, name-keyed fields 36 to 34. Step 6 (kb/Work
     /// PB6478: <c>CorrespondingMembers&lt;T&gt;</c>, <c>NamesakeCounts</c> and <c>AddressedNames</c> left, and the static comparisons
     /// as <c>LinkageNames</c>, <c>EndMarkerNames</c> and <c>PreBindConstants</c>): nested types 10 to 7, static members 28 to 16. Step 7
-    /// (kb/Work PB6479: <c>IsRefusedFunctionReference</c>'s cascade report left with its binder): static members 16 to 15.</summary>
-    private const int NestedTypes = 7;
-    private const int NameKeyedFields = 34;
-    private const int StaticMembers = 15;
+    /// (kb/Work PB6479: <c>IsRefusedFunctionReference</c>'s cascade report left with its binder): static members 16 to 15. Step 8 (kb/Work PB6480: the entry
+    /// and occurrence plumbing left as <c>ElementEntries</c>, the configuration-section, cd-name, PROPERTY and DEBUG-ITEM tables as
+    /// <c>ConfigurationNames</c> with <c>ConfigurationClassNames&lt;T&gt;</c>, <c>CommunicationNames</c>, <c>PropertyNames</c> and
+    /// <c>DebugRegisterNames</c>): nested types 7 to 6, name-keyed fields 34 to 28, static members 15 to 11.</summary>
+    private const int NestedTypes = 6;
+    private const int NameKeyedFields = 28;
+    private const int StaticMembers = 11;
 
     private const BindingFlags Declared = BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic
         | BindingFlags.Instance | BindingFlags.Static;

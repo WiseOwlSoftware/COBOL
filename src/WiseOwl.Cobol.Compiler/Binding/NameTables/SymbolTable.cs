@@ -42,8 +42,42 @@ public sealed partial class SymbolTable
         _data = data;
         // The group's entries (DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids"); a binder outside every compilation
         // group (a unit test's, the parameter-name screen of OoExpansion) is a group of its own.
-        _entries = data.OoClasses?.Entries ?? new EntryStore();
+        Entries = new ElementEntries(data.OoClasses?.Entries ?? new EntryStore(), this);
+        Configuration = new ConfigurationNames(Entries);
+        Communication = new CommunicationNames(Entries, data.State.Communication);
+        DebugRegisters = new DebugRegisterNames(Entries, data.State.Implicit, data.TakeUid);
         Declared = new Declarations(this);
+    }
+
+    /// <summary>This element's handle on the group's entries (<see cref="ElementEntries"/>): every class table enters and records
+    /// through it.</summary>
+    internal ElementEntries Entries { get; }
+
+    /// <summary>The CONFIGURATION SECTION names of this element (<see cref="ConfigurationNames"/>).</summary>
+    internal ConfigurationNames Configuration { get; }
+
+    /// <summary>The cd-names of this element (<see cref="CommunicationNames"/>).</summary>
+    internal CommunicationNames Communication { get; }
+
+    /// <summary>The REPOSITORY paragraph's PROPERTY specifiers in scope (<see cref="PropertyNames"/>).</summary>
+    internal PropertyNames Properties { get; } = new();
+
+    /// <summary>The DEBUG-ITEM register names of this element (<see cref="DebugRegisterNames"/>).</summary>
+    internal DebugRegisterNames DebugRegisters { get; }
+
+    /// <summary>Is <paramref name="name"/> declared as a name of the configuration-section class <paramref name="class"/> (this
+    /// element's own or inherited)? Records nothing: the question a disambiguation or a declaration asks, never a reference's
+    /// resolution.</summary>
+    internal bool DeclaresConfigurationName(NameClassOf @class, string name) => @class.Declares(this, NameKeys.Key(name));
+
+    /// <summary>Takes the containing element's configuration-section names and REPOSITORY specifiers (§2023:12.3.4 GR1;
+    /// <see cref="ConfigurationNames.InheritFrom"/>), each table in turn. <see cref="ConfigurationStep"/> only.</summary>
+    internal void InheritConfigurationNames(SymbolTable container)
+    {
+        Configuration.InheritFrom(container.Configuration);
+        InheritProgramSpecifiers(container);         // §2023:12.3.8.4 GR10 — the REPOSITORY's program-specifiers too
+        Properties.InheritFrom(container.Properties); // §2023:12.3.4 GR1 — and its PROPERTY specifiers
+        InheritFunctionSpecifiers(container);        // §2023:12.3.4 GR1 — and its user-defined-function specifiers
     }
 
     /// <summary>Each METHOD's own tables of every name class, by its name scope, and the one answer to whether a method declares

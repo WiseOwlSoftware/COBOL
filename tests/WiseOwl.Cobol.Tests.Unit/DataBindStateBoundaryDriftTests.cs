@@ -71,7 +71,10 @@ public sealed class DataBindStateBoundaryDriftTests
         int seeds = 0, produced = 0;
         foreach (var (file, text) in CompilerSources())
         {
-            if (file.EndsWith("/Binding/NameTables/SymbolTable.Configuration.cs", StringComparison.Ordinal)
+            // The name tables' own halves of the inheritance: the element's sweep (SymbolTable.InheritConfigurationNames, in
+            // SymbolTable.cs) and the configuration-section table's per-class copies (ConfigurationNames.InheritFrom).
+            if (file.EndsWith("/Binding/NameTables/SymbolTable.cs", StringComparison.Ordinal)
+                || file.EndsWith("/Binding/NameTables/ConfigurationNames.cs", StringComparison.Ordinal)
                 || file.EndsWith("/Binding/ConfigurationSlice.cs", StringComparison.Ordinal)) continue;
             foreach (Match m in seeding.Matches(text))
             {
@@ -166,9 +169,11 @@ public sealed class DataBindStateBoundaryDriftTests
                 // The symbol table writes the declarations whose names it keys (listing step 6b, kb/Work PB5932).
                 ["/Binding/DataBinder*.cs", "/Binding/FileControlBinder.FileSection.cs", "/Binding/CommunicationSectionBinder.cs",
                  "/Binding/NameTables/SymbolTable*.cs"]),
+            // The cd-name table writes the slice as it declares the name (DESIGN-architecture-review section 8.3 (10) step 8: it holds
+            // the slice it was made over, as `slice`); `Symbols.Communication.Declare(` is a call of the TABLE, not of the slice.
             ("CommunicationSlice (the communication description entries the unit declares)",
-                new(@"\.Communication\.Declare\("),
-                ["/Binding/NameTables/SymbolTable.Communication.cs"]),
+                new(@"(?<!Symbols)\.Communication\.Declare\(|\bslice\.Declare\("),
+                ["/Binding/NameTables/CommunicationNames.cs"]),
             // The LATE doors (design §8.3 (1)): the PROCEDURE binders mint compiler temporaries after every data phase, so a slice
             // that takes them is frozen only when those binders are done. Each door has the one caller that names its phase.
             ("ForestSlice's late door (a compiler temporary's root, procedure phase)",
@@ -193,8 +198,9 @@ public sealed class DataBindStateBoundaryDriftTests
                 new(@"\.Clauses\.Record\w+\("),
                 ["/Binding/DataBinder*.cs"]),
             ("ImplicitRegisters (the DEBUG-ITEM family)",
-                new(@"\.Implicit\.ActivateDebugRegisters\("),
-                ["/Binding/NameTables/SymbolTable.DebugRegisters.cs"]),
+                // The DEBUG-ITEM register table holds the element's registers it was made over, as `registers` (step 8).
+                new(@"\.Implicit\.ActivateDebugRegisters\(|\bregisters\.ActivateDebugRegisters\("),
+                ["/Binding/NameTables/DebugRegisterNames.cs"]),
         };
         var offenders = new List<string>();
         var found = new int[slices.Length];

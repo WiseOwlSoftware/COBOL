@@ -51,7 +51,7 @@ public sealed class GlobalNameClassDriftTests
         ["SymbolTable._inheritedTypeNames"] = "the inherited half of the type-name index itself (InheritStep.Seed; kb/Work PB2296)",
         ["SymbolTable._lapsedTypeMembers"] = "the members of THIS element's referenced type declarations, which COUNT for §2023:8.4.2.2.1 "
             + "rule 4 and never resolve (kb/Work PB1476) — a derived view of the type declarations, declaring no name of its own",
-        ["SymbolTable._debugRegisters"] = "the X3.23-1985 DEBUG-ITEM special register of the element's own debugging declaratives, "
+        ["DebugRegisterNames._debugRegisters"] = "the X3.23-1985 DEBUG-ITEM special register of the element's own debugging declaratives, "
             + "never declared by a data description entry",
         ["SymbolTable._ownConstants"] = "a constant entry occupies no storage, so a GLOBAL constant is inherited BEFORE Bind by "
             + "InheritStep.Seed (SymbolTable.InheritConstants; §2023:13.18.27.4 GR1-GR2; kb/Work PB1009), not bridged by InheritGlobalSubtree",
@@ -66,6 +66,9 @@ public sealed class GlobalNameClassDriftTests
         yield return (typeof(DataBinder), "");
         yield return (typeof(DataBindState), $"{nameof(DataBindState)}.");
         yield return (typeof(SymbolTable), $"{nameof(SymbolTable)}.");   // the one store of names: the constant entries since step 6b slice 3
+        // The class tables the store composes, each its own type since the decomposition's step 8 (kb/Work PB6480).
+        foreach (var table in new[] { typeof(ConfigurationNames), typeof(CommunicationNames), typeof(PropertyNames), typeof(DebugRegisterNames) })
+            yield return (table, $"{table.Name}.");
         foreach (var p in typeof(DataBindState).GetProperties())
             if (p.PropertyType.IsClass && p.PropertyType.Assembly == typeof(DataBinder).Assembly)
                 yield return (p.PropertyType, $"{p.PropertyType.Name}.");

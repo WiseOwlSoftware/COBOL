@@ -116,7 +116,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                     foreach (var entry in alter.alterEntry())
                         if (entry.procedureName() is { Length: >= 2 } names)
                             _debugContentsWidth = Math.Max(_debugContentsWidth, ProcedureNameShape.AsWritten(names[1]).Length);
-        ctx.Data.Symbols.ActivateDebugRegisters(_debugContentsWidth);
+        ctx.Data.Symbols.DebugRegisters.Activate(_debugContentsWidth);
         return _debugContentsWidth;
     }
 

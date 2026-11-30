@@ -35,8 +35,8 @@ public sealed partial class SymbolTable
         if (!registers.TryGetValue(NameKeys.Key(name), out var tables)) registers[NameKeys.Key(name)] = tables = [];
         // The register's entry, made by the element that defines it, on its table's line (SR30: "as though implicitly defined at the
         // same level as the entry containing the OCCURS clause"); a container's GLOBAL register, inherited here, is the container's.
-        if (table.OccursSpec?.CapacityRegister is { } register && !_entries.IdOf(register).IsSet)
-            Enter(NameClass.CapacityRegister, name, NameKeys.PositionOf(table.ReferenceSite.DeclaredAt), register);
+        if (table.OccursSpec?.CapacityRegister is { } register && !Entries.EntryOf(register).IsSet)
+            Entries.Enter(NameClass.CapacityRegister, name, NameKeys.PositionOf(table.ReferenceSite.DeclaredAt), register);
         int depth = _data.State.Forest.DeclaringDepth(table);
         int at = tables.Count;
         while (at > 0 && _data.State.Forest.DeclaringDepth(tables[at - 1]) > depth) at--;
@@ -103,5 +103,5 @@ public sealed partial class SymbolTable
 
     /// <summary>The registers of <paramref name="tables"/>, each with its entry.</summary>
     private CapacityRegisterCandidates RegistersOf(List<DataItem> tables) =>
-        new(tables, [.. tables.Select(t => _entries.IdOf(t.OccursSpec!.CapacityRegister!))]);
+        new(tables, [.. tables.Select(t => Entries.EntryOf(t.OccursSpec!.CapacityRegister!))]);
 }

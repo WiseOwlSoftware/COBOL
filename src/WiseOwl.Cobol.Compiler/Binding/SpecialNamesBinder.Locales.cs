@@ -97,7 +97,7 @@ public sealed partial class SpecialNamesBinder
         else external = words[1].GetText();
         // A second LOCALE of one name was refused by the declaration funnel (DeclareUserWord, ISO §2023:8.4.2.1; kb/Work
         // PB3216); the first stands, as every registry keeps it.
-        _host.Symbols.Declare(words[0].Start, new LocaleSymbol(name, external, fromLiteral));
+        _host.Symbols.Configuration.Declare(words[0].Start, new LocaleSymbol(name, external, fromLiteral));
     }
 
     /// <summary>Resolve a locale-name reference (ISO §2023:12.3.7.3 SR24 for the ALPHABET clause; §2023:14.9.39.3 SR26 for SET
@@ -108,7 +108,7 @@ public sealed partial class SpecialNamesBinder
     internal LocaleSymbol? ResolveLocaleName(Antlr4.Runtime.ParserRuleContext written, string name, string site, string rule)
     {
         if (_host.Symbols.Identify(written, NameClasses.Locale, report: true)?.Symbol is { } sym) return sym;
-        var (count, names) = _host.Symbols.LocaleNames;
+        var (count, names) = _host.Symbols.Configuration.LocaleNames;
         Edition.Error(DiagnosticCatalog.LocaleNameUndeclared, $"{site}: '{name}' is not a locale-name declared by a SPECIAL-NAMES LOCALE clause ({rule})"
             + (count == 0 ? "; no LOCALE clause is in scope" : $"; declared: {string.Join(", ", names)}"));
         return null;

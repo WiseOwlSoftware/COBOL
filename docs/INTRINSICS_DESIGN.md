@@ -921,7 +921,7 @@ class-name the same element also references is refused. A parameter-name is reco
 specifier declares it, as the skeleton's binder declares it. The names a CONFIGURATION SECTION declares reach a
 contained element the same way (§2023:8.4.6.1's list: alphabet-name, class-name, a SPECIAL-NAMES condition-name,
 dynamic-length-structure-name, locale-name, mnemonic-name, ordering-name, symbolic-character; kb/Work PB3153): each
-type's names are a table of the symbol table (`SymbolTable.Configuration.cs`, since listing step 6b slice 4,
+type's names are a table of the symbol table (`ConfigurationNames.cs`, since listing step 6b slice 4,
 docs/rearchitecture/DESIGN-listing.md section 6.7.1), and a reference the binder commits to is identified from the word as written,
 `SymbolTable.Identify(written, class, report: true)`, which records the use through the ONE recorder
 `DataBinder.RecordConfigurationNameUse` (into `OoClassTable.RecordReferenceUse`); a predicate, a declaration's duplicate

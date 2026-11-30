@@ -76,7 +76,7 @@ public sealed partial class SymbolTable
     internal void DeclareIndex(IndexDeclaration decl, OoMethodDataScope? method)
     {
         // The index-name's entry stands on its table's line ("an index-name stands on its table's entry", section 6.6).
-        Enter(NameClass.Index, decl.Name, NameKeys.PositionOf(decl.Table.ReferenceSite.DeclaredAt), decl);
+        Entries.Enter(NameClass.Index, decl.Name, NameKeys.PositionOf(decl.Table.ReferenceSite.DeclaredAt), decl);
         if (method is null)
         {
             _data.State.Forest.AddOwnIndex(decl);
@@ -136,7 +136,7 @@ public sealed partial class SymbolTable
     /// asked of one, or of any candidate whose declaration entered nothing, this is an internal error that fails loudly. Asked when
     /// an occurrence is recorded (a set of one), never by the lookup itself, so a subscript's many asks allocate nothing (section 9).</summary>
     internal SymbolId IndexEntryOf(IndexDeclaration candidate) =>
-        _entries.IdOf(candidate) is { IsSet: true } id ? id
+        Entries.EntryOf(candidate) is { IsSet: true } id ? id
         : throw new InvalidOperationException($"SymbolTable identified the index-name '{candidate.Name}', whose declaration entered no "
             + "entry: a lapsed type member is never a set of one (DESIGN-listing.md section 6.7.1, \"Step 6b, the entry ids\")");
 }
