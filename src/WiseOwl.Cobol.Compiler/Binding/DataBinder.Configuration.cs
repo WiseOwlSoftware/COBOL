@@ -42,8 +42,8 @@ public sealed partial class DataBinder
     /// <para>What the specifier RESOLVES to — §2023:12.3.8.4 GR10's a)/b)/c) search of the compilation group, and
     /// §2023:12.3.8.3 SR15's "this specifier is ignored" for the unit's own or a containing program's name — needs the
     /// unit's identity and its siblings, which this binder does not have. Those run in
-    /// <see cref="SymbolTable.ResolveProgramPrototypes"/>, exactly where the function twin's GR11 search runs
-    /// (<c>SymbolTable.ResolveFunctionPrototypes</c>, through <c>RepositoryResolver</c>). Collecting the SYNTAX here and resolving
+    /// <see cref="RepositoryPrototypeBinder.ResolvePrograms"/>, exactly where the function twin's GR11 search runs
+    /// (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, through <c>RepositoryResolver</c>). Collecting the SYNTAX here and resolving
     /// it there is the same split. The specifier is the symbol table's (<see cref="SymbolTable.DeclareProgramSpecifier"/>).</para></summary>
     private void BindProgramSpecifier(Core.RepositoryEntryContext re, string name)
     {
@@ -67,7 +67,7 @@ public sealed partial class DataBinder
     /// <para>§2023:12.3.8.3 SR2: "Literal-1, literal-2, literal-3, literal-4, and literal-5 shall be alphanumeric literals
     /// or national literals and shall be neither figurative constants nor zero-length literals" — the SAME sentence
     /// the identification paragraphs restate, so the ONE <c>ExternalizedName.Screen</c> (kb/Work PB303). SR1 is asked
-    /// of the WHOLE specification by <see cref="SymbolTable.RepeatedRepositorySpecification"/> (kb/Work PB1017).</para></summary>
+    /// of the WHOLE specification by <see cref="RepeatedRepositorySpecification"/> (kb/Work PB1017).</para></summary>
     private string? BindSpecifierExternalizedName(Core.RepositoryEntryContext re, string kind, string name, string tag)
     {
         using var _ = Edition.At(re);   // the sink stamps every report below with THIS entry's position (PB82)
@@ -81,7 +81,21 @@ public sealed partial class DataBinder
         }
         var spec = new RepositorySpecification(kind, re.externalizedNamePhrase() is null ? null : externalized,
             ExpandsText(re.expandsPhrase()));
-        return Symbols.RepeatedRepositorySpecification(name, spec, externalized) ?? externalized;
+        return RepeatedRepositorySpecification(name, spec, externalized) ?? externalized;
+    }
+
+    /// <summary>⛔ THE ONE REPORTER OF THE §2023:12.3.8.3 SR1 DIFFERENCE (kb/Work PB1017): the table compares the whole specification
+    /// with the name's first (<see cref="SymbolTable.RepeatOfRepositorySpecification"/>), and this reports a difference. Returns the
+    /// FIRST specification's externalized name when <paramref name="name"/> repeats; null when the name is new.</summary>
+    private string? RepeatedRepositorySpecification(string name, RepositorySpecification specification, string externalized)
+    {
+        if (Symbols.RepeatOfRepositorySpecification(name, specification, externalized) is not { } repeat) return null;
+        if (repeat.DifferentFirst is { } prior)
+            Edition.Error(DiagnosticCatalog.RepositoryProgramSpecifier,
+                $"REPOSITORY '{name}' is specified more than once with different specifications ('{prior}' then "
+                + $"'{specification}'); {Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.2 SR1", "§2023:12.3.8.3 SR1", y2014: "§2014:12.3.7.2 SR1")} "
+                + "requires all the specifications for one name to be identical");
+        return repeat.Externalized;
     }
 
     /// <summary>The kind an intrinsic-function-name-1 of <c>FUNCTION { intrinsic-function-name-1 } … INTRINSIC</c>

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// The FUNCTION-PROTOTYPE-NAMES (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 7"; kb/Work PB5932): the
 /// REPOSITORY paragraph's user-defined-function specifiers as written (ISO §2023:12.3.8.2), the ones whose <c>AS literal-5</c> was
 /// refused, and the user-defined functions the element may name, resolved through §2023:12.3.8.4 GR11 with §2023:8.4.6.6's
-/// containing function definition (<see cref="ResolveFunctionPrototypes"/>). Each table is keyed by <see cref="CobolName"/> and
+/// containing function definition (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>). Each table is keyed by <see cref="CobolName"/> and
 /// private: a function-prototype-name a statement writes is <c>Identify</c> of <see cref="NameClass.FunctionPrototype"/>, keyed by
 /// the word the &gt;&gt;COBOL-WORDS directive made of its token (<see cref="FunctionWord"/>, §2023:7.3.10.4 GR2 to GR4), and a
 /// prototype-name a SYMBOL carries as text (a restricted function-pointer's USAGE TO phrase) is resolved here from the symbol.
@@ -32,7 +32,7 @@ public sealed partial class SymbolTable
     private readonly HashSet<CobolName> _refusedFunctionSpecifiers = [];
 
     /// <summary>The user-defined functions this element may name, by function-prototype-name, made by
-    /// <see cref="ResolveFunctionPrototypes"/> once the group's REPOSITORY can be searched; empty before.</summary>
+    /// <see cref="RepositoryPrototypeBinder.ResolveFunctions"/> once the group's REPOSITORY can be searched; empty before.</summary>
     private Dictionary<CobolName, UserFunctionSignature> _userFunctions = [];
 
     // ---- declaration -----------------------------------------------------------------------------------------------------
@@ -61,63 +61,26 @@ public sealed partial class SymbolTable
 
     // ---- the prototypes ------------------------------------------------------------------------------------------------------
 
-    /// <summary>Make the user-defined functions ONE source element may reference, by the function-prototype-name it WRITES -- the
-    /// function twin of <see cref="ResolveProgramPrototypes"/> (kb/Work PB974, PB989), resolved by
-    /// <see cref="RepositoryResolver.ResolveFunction"/> as of <paramref name="position"/> (determination D-R3,
-    /// DESIGN-external-repository §8.3): §2023:12.3.8.4 GR11 a) / b) keyed by the EXTERNALIZED name -- literal-5 when the specifier
-    /// writes <c>AS literal-5</c>, else the name itself (NOTE 2) -- over the definitions specified BEFORE this element and then the
-    /// prototypes, then c) the external repository's entry of that externalized name; when all miss, the function the WORD names
-    /// (§2023:8.4.6.7), in the group and then in the repository. No hit is REPO-1 at the specifier (SR10) and leaves the name
-    /// unmapped; a definition that FOLLOWS the element and has no prototype is such a name. A hit that is NOT the function the word
-    /// names, while a different function does carry the word, warns (COBOL2969): the externalized name wins, as GnuCOBOL's does.
-    /// <para>The table starts from the group's functions by word as of <paramref name="position"/>
-    /// (<see cref="GroupRepositoryProvider.FunctionsVisibleAt"/>: each word's first answer), which lets a reference to a function the
-    /// element did not declare say which function it could have meant. A specifier naming the function definition it is written in
-    /// is IGNORED (§2023:12.3.8.3 SR11; the definition is <see cref="BinderDriver.ContainingDefinitions"/>' function member) and the
-    /// name resolves to its own signature, registered LAST, as <see cref="ResolveProgramPrototypes"/> registers its self entry: a
-    /// function definition's own name is ALWAYS referable inside it (§2023:8.4.6.6), and a definition does not start strictly before
-    /// itself. A class forest (<paramref name="unit"/> null) has the class REPOSITORY's specifiers (§2023:12.3.4 GR1, kb/Work PB1100)
-    /// and no self entry. Asked by <c>BinderDriver.ResolvePointerRestrictions</c> and again where the element's procedure division
-    /// binds, with the same inputs; each call makes the table anew.</para></summary>
-    internal void ResolveFunctionPrototypes(BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
+    /// <summary>The user-defined-function specifiers in scope, in the order written (the container's first, this element's own of a
+    /// name in its place), each with the word that keys it: what <see cref="RepositoryPrototypeBinder.ResolveFunctions"/> resolves.</summary>
+    internal IEnumerable<(string Word, FunctionSpecifier Specifier)> FunctionSpecifiersInScope()
+    {
+        foreach (var (key, specifier) in _functionSpecifiers) yield return (key.Word, specifier);
+    }
+
+    /// <summary>The ONE write of a user-defined-function resolution (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>): the
+    /// table starts from <paramref name="groupFunctions"/> (the group's functions visible at the element, each word's first), then
+    /// applies each of <paramref name="resolved"/> in the order given, keyed by its word: a signature replaces the word's, and a null
+    /// one (a specifier no provider answers) removes the word (§2023:12.3.8.4 GR11). It replaces the element's user-defined
+    /// functions.</summary>
+    internal void FunctionPrototypesResolved(IEnumerable<UserFunctionSignature> groupFunctions,
+        IEnumerable<(string Word, UserFunctionSignature? Signature)> resolved)
     {
         var map = new Dictionary<CobolName, UserFunctionSignature>();
-        foreach (var answer in repository.Group.FunctionsVisibleAt(position))
-            map.TryAdd(NameKeys.Key(answer.Signature.Name), answer.Signature);
-        // §2023:8.4.6.6's no-specifier leg: the containing function definition, i.e. the element's own when it is one.
-        var selves = BinderDriver.ContainingDefinitions(unit).Where(u => u.IsFunction).ToList();
-        var selfKeys = selves.Select(u => NameKeys.Key(u.Name)).ToHashSet();
-        foreach (var (key, specifier) in _functionSpecifiers)
-        {
-            // §2023:12.3.8.3 SR11: "If the specified function-prototype-name-1 is the name of the function definition in which this
-            // REPOSITORY paragraph is specified, references to function-prototype-name-1 are to that function definition and this
-            // function-specifier is ignored" -- whatever its AS literal says, so it is never resolved (a remap there bound the
-            // recursive self-call against another function's signature, kb/Work PB1084); the self entry below is the target.
-            if (selfKeys.Contains(key)) continue;
-            string name = key.Word;
-            using var _ = _data.Edition.At(specifier.At);
-            if (repository.ResolveFunction(name, specifier.ExternalizedName, position) is not { } resolved)
-            {
-                // None of SR10's three alternatives, nor §2023:8.4.6.7's word, holds: REPO-1 at the specifier
-                // (DESIGN-external-repository §8.3), and the name is no function of the element.
-                map.Remove(key);
-                repository.ReportUnanswered(specifier, function: true, name, specifier.ExternalizedName, _data.Edition);
-                continue;
-            }
-            map[key] = resolved.Signature;
-            if (resolved.Shadowed is { } shadowed)
-                _data.Edition.Warning(DiagnosticCatalog.FunctionWordNamesAnotherFunction,
-                    $"FUNCTION {name} activates the function externalized \"{resolved.Signature.Externalized}\" "
-                    + $"(§2023:12.3.8.4 GR11 a) / b) take the details by externalized name), but {shadowed.Origin.Describe("function")} "
-                    + $"also has the user-function-name {name}: it is reachable only through a REPOSITORY entry "
-                    + $"FUNCTION {name} AS \"{shadowed.Signature.Externalized}\" (§2023:8.4.6.7)");
-        }
-        foreach (var u in selves)
-        {
-            var signature = binders.SignatureOf(u);
-            map[NameKeys.Key(u.Name)] = new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
-                DefinitionCompiledHere: true);   // §2023:8.4.6.6: the element's own definition
-        }
+        foreach (var signature in groupFunctions) map.TryAdd(NameKeys.Key(signature.Name), signature);
+        foreach (var (word, signature) in resolved)
+            if (signature is null) map.Remove(NameKeys.Key(word));
+            else map[NameKeys.Key(word)] = signature;
         _userFunctions = map;
     }
 
@@ -186,13 +149,6 @@ public sealed partial class SymbolTable
     /// hint a refused <c>FUNCTION word</c> adds ("the compilation group defines FUNCTION-ID ..., declare it", §2023:12.3.8.4 GR12).</summary>
     internal bool GroupDefinesFunction(string word) => _userFunctions.ContainsKey(NameKeys.Key(word));
 
-    /// <summary>Whether a reference to <paramref name="reference"/> is the cascade of a FUNCTION specifier whose <c>AS literal-5</c> was
-    /// refused (§2023:12.3.8.3 SR2) and reported where it is written (kb/Work PB4822, PB4936): then the reference adds no diagnostic and
-    /// <see cref="EditionContext.NoteCauseReportedEarlier"/> answers for the refusal it builds. The twin of
-    /// <see cref="IsRefusedProgramReference"/>. Asked BEFORE the prototype: a refused specifier must not let the bare word resolve to a
-    /// same-named function of the group.</summary>
-    internal static bool IsRefusedFunctionReference(FunctionPrototypeReference reference, EditionContext edition) =>
-        reference.LiteralRefused && edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, reference.Word);
 }
 
 /// <summary>What a function-prototype-name identifies (<see cref="NameClass.FunctionPrototype"/>): the word as the reference names it

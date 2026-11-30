@@ -261,8 +261,10 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // REPOSITORY rule of its own, so §2023:8.4.6.4 IS the rule). Resolving the name HERE, through the one
         // funnel, is what makes that scope travel with the descriptor: `oru` is the reference site the
         // ancestor walk starts from.
-        var resolved = OoClasses?.Names.Resolve(Edition, site, written,
-            OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable.Code, resolveRule) ?? default;
+        var resolved = OoClasses is { } classes
+            ? OoNameResolution.Resolve(classes.Names, Edition, site, written,
+                OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable.Code, resolveRule)
+            : default;
         // A PARAMETER-NAME of the parameterized definition being bound as itself (kb/Work PB2051, PB2937): it stands where
         // an object-class-name or an interface-name is permitted (§2023:11.3.4 GR6), so the description takes the alternative
         // its own REPOSITORY specifier declares — an interface formal is the bare-name alternative — marked FORMAL: what it

@@ -757,8 +757,8 @@ internal sealed class BinderDriver
         foreach (var (iface, data) in interfaces) forests.Add((data, null, session.Sources.Of(iface).Start.StartIndex));
         foreach (var (data, unit, position) in forests)
         {
-            data.Symbols.ResolveProgramPrototypes(unit, repository, position, session.Binders);
-            data.Symbols.ResolveFunctionPrototypes(unit, repository, position, session.Binders);
+            RepositoryPrototypeBinder.ResolvePrograms(data, unit, repository, position, session.Binders);
+            RepositoryPrototypeBinder.ResolveFunctions(data, unit, repository, position, session.Binders);
             data.ResolveRestrictedPrototypes();
         }
         PrototypeSignatures.StampContentRestrictions(forests.SelectMany(f => f.Data.RestrictedPrototypePointers()));
@@ -774,7 +774,7 @@ internal sealed class BinderDriver
         // The unit's user-defined functions (§2023:12.3.8.4 GR11, plus §2023:8.4.6.6's containing function definition: inside a
         // function definition its OWN name is a referable function-prototype-name, and §2023:12.3.8.3 SR11 makes a present
         // self-entry a no-op), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 7).
-        data.Symbols.ResolveFunctionPrototypes(unit, session.Repository, unit.SourcePosition, session.Binders);
+        RepositoryPrototypeBinder.ResolveFunctions(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         var binder = new StatementBinder(data)
         {
             OoClasses = session.OoClasses,
@@ -796,7 +796,7 @@ internal sealed class BinderDriver
         };
         // kb/Work PB237 — the unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through §2023:12.3.8.4 GR10, plus
         // §2023:8.4.6.8's containing-program spelling), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 6).
-        data.Symbols.ResolveProgramPrototypes(unit, session.Repository, unit.SourcePosition, session.Binders);
+        RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         binder.ConfigureEc(session.Turn, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
         unit.Bound = binder.Bind(session.Sources.Of(unit));
         // The boundary-copied GROUP formals + RETURNING item are registered whole-group-referenced (so StorageFormPass
@@ -1082,8 +1082,8 @@ internal sealed class BinderDriver
     /// outermost program" alone), so "containing" names the definition the reference is written in and every one
     /// enclosing it: <paramref name="unit"/> itself, then each program that contains it. All of them are of
     /// <paramref name="unit"/>'s own kind. A class forest (<paramref name="unit"/> null) has none: a class is
-    /// neither definition kind. The program registry (<see cref="SymbolTable.ResolveProgramPrototypes"/>), the function registry's
-    /// self entry (<see cref="SymbolTable.ResolveFunctionPrototypes"/>) and the DATA-phase TO-phrase screen
+    /// neither definition kind. The program registry (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>), the function registry's
+    /// self entry (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>) and the DATA-phase TO-phrase screen
     /// (<see cref="SymbolTable.DeclaresPrototypeName"/>, declared from here) all read THIS set, so "is this name in
     /// scope" has one answer in every phase — they used to disagree in both directions: the screen admitted the
     /// element's own program-name, which the registry registered only under a written specifier, and refused a

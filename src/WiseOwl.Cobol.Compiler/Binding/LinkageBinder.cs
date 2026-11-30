@@ -141,7 +141,7 @@ public sealed record CalleeSignature(IReadOnlyList<LinkageFormal> Formals, DataI
 /// prototype name itself otherwise; §2023:12.3.8.4 GR10 NOTE 1 states that identity outright ("Literal-3, if specified,
 /// is the externalized name of the program prototype; otherwise, the externalized name is
 /// program-prototype-name-1"). Collected by <c>DataBinder.BindProgramSpecifier</c>; RESOLVED by
-/// <c>SymbolTable.ResolveProgramPrototypes</c>. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
+/// <c>RepositoryPrototypeBinder.ResolvePrograms</c>. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
 /// resolution (REPO-1 and the external repository's, DESIGN-external-repository §14) is reported.</summary>
 public sealed record ProgramSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
 
@@ -174,7 +174,7 @@ internal enum ProgramSpecifierRefusal
 /// <summary>One §2023:12.3.8.2 user-defined-function-specifier as WRITTEN — <c>FUNCTION function-prototype-name-1 [AS
 /// literal-5]</c>. <paramref name="ExternalizedName"/> is literal-5 when the AS phrase is present and the name itself
 /// otherwise (§2023:12.3.8.4 GR11 NOTE 2). <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
-/// resolution (<c>SymbolTable.ResolveFunctionPrototypes</c>, COBOL2969) is reported. Declared by
+/// resolution (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, COBOL2969) is reported. Declared by
 /// <c>DataBinder</c>'s REPOSITORY loop into the symbol table; RESOLVED by <c>RepositoryResolver.ResolveFunction</c>.</summary>
 internal sealed record FunctionSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
 

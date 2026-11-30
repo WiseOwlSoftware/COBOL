@@ -94,7 +94,7 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
     /// <summary>The user-defined functions a source element at <paramref name="position"/> can see by WORD, without a
     /// REPOSITORY entry resolving them: every function unit that may supply details as of the element, in D-R3 step 2's order
     /// (each definition specified before the element, then each prototype, in source order), so each word's FIRST answer is its
-    /// function. The symbol table keys them by word (<see cref="SymbolTable.ResolveFunctionPrototypes"/>), and the entries of the
+    /// function. The symbol table keys them by word (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>), and the entries of the
     /// element's own specifiers replace them; the rest is what lets a reference to a function the element did not declare say
     /// which function it could have meant. The group's alone: a later-compiled unit reaches a repository function only through a
     /// REPOSITORY specifier (§2023:8.4.6.7), so no other provider has a counterpart.</summary>
