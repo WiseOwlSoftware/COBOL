@@ -199,19 +199,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
         // data-name lookup's. Reported once per reference (ConditionName rule); the bound switch is still answered, the compile has failed.
         if (cond is not null && ctx.Symbols.DataItemsRivalingSwitch(dref.cobolWord()!.GetText()) is var rivals and > 0
             && ctx.Refs.ReportOnce(dref, ReferenceReportRule.ConditionName))
-        {
-            string written = WrittenSource.Of(dref);
-            string others = $"{rivals} data item{(rivals == 1 ? "" : "s")}";
-            if (ctx.Edition.Permissive)
-                ctx.Edition.Warning(DiagnosticCatalog.UndefinedReference,
-                    $"the condition-name '{written}' names a SPECIAL-NAMES switch condition-name and {others} "
-                    + "(§1985:IV.4.3.8.1 SRL2.1 — qualification shall establish uniqueness); --permissive resolves to the switch");
-            else
-                ctx.Edition.Error(DiagnosticCatalog.UndefinedReference,
-                    $"the condition-name '{written}' does not uniquely identify a name — a SPECIAL-NAMES switch condition-name, which takes "
-                    + $"no qualifier, and {others}: condition-names, data-names and record-names are one disjoint set, §1985:IV.4.2.2.1.1 "
-                    + "(§1985:IV.4.3.8.1 SRL2.1 — qualification shall establish uniqueness)");
-        }
+            ctx.Data.ReportSwitchConditionRivalry(WrittenSource.Of(dref), rivals);
         return cond;
     }
 

@@ -705,7 +705,7 @@ public sealed class SymbolTable
     // different types of user-defined word that one source element shall not share (§2023:8.3.2.2, COBOL2692), so no pair of one tier
     // exists to count and these questions answer nothing.
     // <para>The data-name lookup counts the condition-names (<see cref="ConditionNamesRivalingData"/>, in <see cref="DataNameCandidates"/>)
-    // and the condition-name lookup the data items (<see cref="DataItemsRivalingCondition"/>, asked by <c>ConditionBinder.ConditionOf</c>; <see cref="DataItemsRivalingSwitch"/>, asked by <c>SetAlterBinder.SwitchCondOf</c>, for a switch's),
+    // and the condition-name lookup the data items (<see cref="DataItemsRivalingCondition"/>, asked by <c>ConditionBinder.ConditionOf</c>; <see cref="DataItemsRivalingSwitch"/>, asked by <c>SetAlterBinder.SwitchCondOf</c> and <c>FileControlBinder.ResolveRerunConditions</c>, for a switch's),
     // each in the tier its own survivors stand in: across tiers the nearer declaration is the referenced one (§1985:X.1.3.8.2 GR3a), which
     // <see cref="NearestDeclaringData"/> and <see cref="NearestDeclaringConditions"/> already decide.</para>
     // </summary>
