@@ -54,7 +54,8 @@ def _wiring(root: Path) -> list[str]:
         for want in wants:
             need(want in source, f"{module} no longer says `{want}`")
     for want in ("return self._inert(out, run, lane)",
-                 "return self._tooling(out, run, lane)", "self.host.audits(_no_slot, lines.append, tooling, change)",
+                 "return self._tooling(out, run, lane)", "self.host.audits(_no_slot, lines.append, tooling, audit_change(out.base, out.tree))",
+                 "host.audits(_no_slot, lines.append, lane.tooling, audit_change(base, tree))",
                  'self._beside(out, "audits", lambda: self._audits(out, lane.tooling))',
                  'if out.tooling:\n            self._beside(out, "post_build_self_tests"'):
         need(want in driver, f"scripts/gate.py no longer says `{want}`")
