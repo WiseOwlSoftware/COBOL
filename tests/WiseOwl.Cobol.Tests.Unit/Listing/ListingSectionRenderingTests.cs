@@ -19,9 +19,9 @@ public sealed class ListingSectionRenderingTests
     private static readonly DateTimeOffset Instant = new(2026, 11, 18, 9, 30, 15, TimeSpan.FromHours(-8));
 
     private static ListingLine Line(int number, ListingLineKind kind, int? inclusion = null, bool omitted = false, bool listed = true,
-        int file = 1) =>
+        int file = 1, ListingReplacement replacement = ListingReplacement.None) =>
         new(number, file, number, inclusion, inclusion is null ? 0 : 1, ListingLineForm.Fixed, kind, "       LINE " + number, omitted,
-            listed, false, 0, ListingReplacement.None, null, [], null, [], []);
+            listed, false, 0, replacement, null, [], null, [], []);
 
     /// <summary>Six lines: three of program text (one omitted), a comment, a blank line, and two lines of a library text, one
     /// of them not listed.</summary>
@@ -34,6 +34,24 @@ public sealed class ListingSectionRenderingTests
         Line(5, ListingLineKind.Blank, inclusion: 1, listed: false, file: 2),
         Line(6, ListingLineKind.Source),
     ];
+
+    /// <summary>kb/Work PB6404: "not listed" counts each line the source section does not print
+    /// (<see cref="ListingLine.Printing"/> not <see cref="ListingLinePrinting.Printed"/>), so a further comment-entry line of a
+    /// replaced DATE-COMPILED paragraph, listed but printed as part of its replacement, counts with the suppressed lines.</summary>
+    [Fact]
+    public void TheNotListedCount_IsEveryLineTheSourceSectionDoesNotPrint()
+    {
+        ListingLine[] lines =
+        [
+            Line(1, ListingLineKind.Source, replacement: ListingReplacement.DateCompiled),
+            Line(2, ListingLineKind.Source, replacement: ListingReplacement.DateCompiledEntry),
+            Line(3, ListingLineKind.Source, listed: false),
+            Line(4, ListingLineKind.Source),
+        ];
+        Assert.Equal([ListingLinePrinting.Printed, ListingLinePrinting.ReplacedWithDateCompiled, ListingLinePrinting.NotListed,
+            ListingLinePrinting.Printed], lines.Select(l => l.Printing));
+        Assert.Equal(2, StatisticsSectionBuilder.Count(lines).Unlisted);
+    }
 
     [Fact]
     public void TheLineCounts_CountEachKindOnce_AndTheOmittedCopiedAndUnlistedLines()
