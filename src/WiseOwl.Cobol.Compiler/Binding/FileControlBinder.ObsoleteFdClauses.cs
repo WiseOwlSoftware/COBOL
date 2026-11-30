@@ -129,7 +129,7 @@ public sealed partial class FileControlBinder
     {
         foreach (var (operand, at) in _valueOfDataNames)
         {
-            if (_host.ResolveClauseOperand(operand, "VALUE OF", at) is not { } item) continue;
+            if (_host.ResolveClauseOperand(operand, "VALUE OF", at, out bool _) is not { } item) continue;
             string? fault = item.Pic is { Usage: Usage.Index } || item.OwnUsage is Usage.Index
                 ? "is described with the USAGE IS INDEX clause (§1985:VII.3.9.3 SR1: \"nor can data-name-1 be an item "
                   + "described with the USAGE IS INDEX clause\")"
