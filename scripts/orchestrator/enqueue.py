@@ -1574,7 +1574,7 @@ def self_test() -> int:
                 (tree / "scripts" / in_tree.command[0]).parent.mkdir(parents=True, exist_ok=True)
                 (tree / "scripts" / in_tree.command[0]).write_text(f"import sys; sys.exit({code})", encoding="utf-8",
                                                                    newline=chr(10))
-            expect(f"the register check, the two rename audits and the code-read and points-record checks run the worktree's own scripts (exit {code})",
+            expect(f"the register check, the two rename audits and the code-read check run the worktree's own scripts (exit {code})",
                    all(_script_runner(tree)(c, []) == code and c.in_tree for c in CHECKS[2:])
                    and not CHECKS[0].in_tree and not CHECKS[1].in_tree,
                    f"code {code}")
