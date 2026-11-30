@@ -678,7 +678,10 @@ def scan_r2(notes_dir):
         if "\nr2_ids:" not in text.replace("\r\n", "\n"):
             continue
         note = {"ids": [], "members": [], "sites": [], "wave_kind": None, "rule": "", "target": "",
-                "status": note_status(text)}
+                "status": note_status(text), "pinned": set()}
+        own = re.search(r"\(R2 \S+ at ([0-9a-f]{7,40})\)", text)       # the title's pin: the note's own findings
+        also = {m.group(1): m.group(2) for m in re.finditer(
+            r"^\*\*Also found as\*\* `([^`]+)` \(pair [^,]+, R2 at ([0-9a-f]{7,40});", text, re.M)}  # merge_into_note's
         for line in text.splitlines():
             if line.startswith("**Rule it breaks:** "):   # the statements that say WHICH mechanism (PB3259)
                 note["rule"] = line[len("**Rule it breaks:** "):]
@@ -692,6 +695,9 @@ def scan_r2(notes_dir):
                 note["wave_kind"] = line[len("**Wave kind:** "):].split(".")[0].strip()
             elif line.startswith("- `") and "`" in line[3:]:
                 note["sites"].append(line[3:line.index("`", 3)])
+        # (pin, id): a finding's id is numbered within its shard, so the next pin's review reuses it for another
+        # finding (the notes branch's review R1-1: batch 4c's ten ids met cd85e4901 notes and were dropped unfiled)
+        note["pinned"] = {(also.get(i, own.group(1) if own else "")[:9], i) for i in note["ids"]}
         out[name[:-3]] = note
     return out
 
@@ -756,7 +762,11 @@ def site_line(span: str, path: str, sym: str | None, repo: pathlib.Path | None =
 #: The design document an R2 finding's bare `§N` names (DESIGN-architecture-review §3 R2: a finder cites the target
 #: architecture's sections, `§8.3`, not the standard's clauses, which r2_collect carries as `spec_refs`).
 R2_DESIGN_DOC = "DESIGN-architecture-review"
-_BARE_SECTION = re.compile(r"(?<![\w:./-])§(\d+(?:\.\d+)*)(?![\w:])")
+_BARE_SECTION = re.compile(r"(?<![\w:./-])§(\d+(?:\.\d+)*+)(?![\w:]|\.\w)")
+#: What may stand just left of a bare `§N` this filer qualifies: nothing, punctuation, or a plain lower-case word
+#: ("row of §8.3"). A document's name there (`R69 §4`, `PROMPT.md §4`, `DESIGN-architecture-review §8.3`) owns the  # citation-audit: example
+#: number, and the number is left as written (the notes branch's review R1-2).
+_PLAIN_LEFT = re.compile(r"(?:(?:^|[\s(\[])[A-Za-z][a-z]*|^|[(\[,;:\"'`—–.*_])\s*$")
 
 
 def design_sections():
@@ -772,8 +782,8 @@ def qualify_design_refs(text, sections):
     branch: batch 4c's eight notes carried 13 bare `§8.x`, which the CITATIONS audit reads as the standard's clauses).
     A bare number that is no section of that document is left as written, so the audit still judges it."""
     def one(m):
-        left = text[max(0, m.start() - len(R2_DESIGN_DOC) - 1):m.start()]
-        if m.group(1) not in sections or left.rstrip().endswith(R2_DESIGN_DOC):
+        left = text[max(0, m.start() - 40):m.start()]
+        if m.group(1) not in sections or not _PLAIN_LEFT.search(left):
             return m.group(0)
         return R2_DESIGN_DOC + " " + m.group(0)
     return _BARE_SECTION.sub(one, text)
@@ -894,7 +904,8 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
         import r2_subsystems
         areas = {s["key"]: s["area"] for s in r2_subsystems.TABLE}
     notes = scan_r2(notes_dir)
-    filed = {i: nid for nid, n in notes.items() for i in n["ids"]}
+    pin9 = rep["pin"][:9]
+    filed = {i: nid for nid, n in notes.items() for (p, i) in n["pinned"] if p == pin9}
     skipped = {}
     for b in ("refuted", "unverified", "leads", "invalid", "already_tracked"):
         if rep.get(b):
@@ -950,9 +961,21 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
 def self_test_r2():
     secs = design_sections()
     assert {"8", "8.3"} <= secs, sorted(secs)
-    got = qualify_design_refs("row of §8.3; §2023:8.3; DESIGN-architecture-review §8.2; §14.9.1", secs)  # citation-audit: example
-    assert got == ("row of DESIGN-architecture-review §8.3; §2023:8.3; DESIGN-architecture-review §8.2; "  # citation-audit: example
-                   "§14.9.1"), got  # citation-audit: example
+    cases = {  # citation-audit: example
+        "row of §8.3; §2023:8.3; §14.9.1": "row of DESIGN-architecture-review §8.3; §2023:8.3; §14.9.1",  # citation-audit: example
+        "(§8.3)": "(DESIGN-architecture-review §8.3)",  # citation-audit: example
+        "Amend §8.3's row. §8.2 next": "Amend DESIGN-architecture-review §8.3's row. DESIGN-architecture-review §8.2 next",  # citation-audit: example
+        "PROMPT §4": "PROMPT §4",  # citation-audit: example
+        "**Design reference:** §8.3.": "**Design reference:** DESIGN-architecture-review §8.3.",  # citation-audit: example
+        "DESIGN-architecture-review §8.2": "DESIGN-architecture-review §8.2",  # citation-audit: example
+        "DESIGN-architecture-review.md §8.3": "DESIGN-architecture-review.md §8.3",  # citation-audit: example
+        "kb/Work R69 §4": "kb/Work R69 §4",  # citation-audit: example
+        "PROMPT.md §4": "PROMPT.md §4",  # citation-audit: example
+        "§8.3.1a and §8.3.": "§8.3.1a and DESIGN-architecture-review §8.3.",  # citation-audit: example
+    }
+    for src, want in cases.items():
+        got = qualify_design_refs(src, secs)
+        assert got == want, (src, got, want)
 
     def rec(i, **kw):
         r = {"id": "s1--architecture--f1#%d" % i, "pair": "s1--architecture", "shard": "s1", "dimension": "architecture",
@@ -1017,6 +1040,17 @@ def self_test_r2():
         assert back["wave_kind"] == "extract" and back["members"] == ["N.T.F"] and "src/T.cs:10-90" in back["sites"], back
         w2, s2, _ = file_r2(cp, ["PB9104", "PB9105"], nd, False, tmp, areas)
         assert not w2 and sorted(s2["already-filed"]) == sorted([rec(1)["id"], dup["id"], d["id"]]), (w2, s2)
+        # the notes branch's review R1-1: an id is numbered within its shard, so a review at ANOTHER pin reuses it for
+        # another finding; the id filed at the first pin never hides it (the filed key is (pin, id))
+        repinned = rec(1, sites=["src/T.cs:200-210 (N.T.Other)"], members=["N.T.Other"], rule="another rule",
+                       target="another target", title="another mechanism")
+        with open(cp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(dict(batch, pin="0123456789abcdef", upheld=[repinned], mechanisms=[mech(repinned["id"])],
+                           refuted=[], leads=[]), fh)
+        w_rp, s_rp, _ = file_r2(cp, ["PB9199"], nd, True, tmp, areas)   # dry run: the note is not written
+        assert [x[0] for x in w_rp] == ["PB9199"] and "already-filed" not in s_rp, (w_rp, s_rp)
+        with open(cp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(batch, fh)
         # a LATER batch finds the same mechanism: its id joins the existing note, no second note
         later = rec(7, id="s9--duplication--f1#7", pair="s9--duplication", sites=["src/T.cs:50-60 (N.T.F)"])
         with open(cp, "w", encoding="utf-8", newline="\n") as fh:
