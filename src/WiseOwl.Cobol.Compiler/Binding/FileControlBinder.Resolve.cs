@@ -22,15 +22,15 @@ public sealed partial class FileControlBinder
     /// <summary>Post-build (once the forest is indexed), resolve every file's data-name clause operands — FILE
     /// STATUS, the keys, ASSIGN … USING, RECORD … DEPENDING ON and the LINAGE operands — and run the syntax
     /// rules of the file control entry and of the LINAGE clause that need a RESOLVED data item (design D19/D25).
-    /// Every operand goes through <see cref="DataBinder.ResolveClauseOperand"/> or <c>SymbolTable.IdentifyDataName</c>: ONE
-    /// ISO §2023:8.4.2.2 resolution, never a per-clause first-match lookup (kb/Work PB489).</summary>
+    /// Every operand goes through <see cref="DataBinder.ResolveClauseOperand"/>: ONE ISO §2023:8.4.2.2 resolution, never a
+    /// per-clause first-match lookup (kb/Work PB489) nor a per-clause copy of the resolution's sequence (kb/Work PB6473).</summary>
     internal void ResolveFiles()
     {
         foreach (var file in _host.State.Files.Declared)
         {
             if (file.FileStatusOperand is { } sn)
             {
-                file.FileStatusItem = _host.ResolveClauseOperand(sn, "FILE STATUS", file.FileStatusAt);
+                file.FileStatusItem = _host.ResolveClauseOperand(sn, "FILE STATUS", file.FileStatusAt, out _);
                 if (!ScreenClauseOperandOccurrence(file.FileStatusItem, file.FileStatusSubscripts, "FILE STATUS", sn, file.FileStatusAt))
                     file.FileStatusItem = null;
                 ScreenFileStatusItem(file);   // §2023:12.4.5.8.3 — the clause's own syntax rules over the resolved item
@@ -44,52 +44,18 @@ public sealed partial class FileControlBinder
             // constraint on the referenced item, never a disambiguation: a name declared twice in the program is
             // refused unqualified (§2023:8.4.2.2.3 SR1; §1985:IV.4.3.8.1 SR3, whose qualification the RECORD KEY clause
             // allows: §1985:IX.2.7.3 SR1 "Data-name-1 may be qualified"), whether or not one of the two lies in this
-            // file's records. The candidates come from the one resolver (kb/Work PB489), so the file-name qualifier
-            // (§2023:8.4.2.2.2 Format 1's file-report-qualifier) works here too, and an operand that resolves
-            // outside the file's records is the case SR2's own FileControlKeyRules row reports.
-            // An operand refused and reported here is marked on its own carrier (`refused`), never collected by name: two key
+            // file's records. The resolver is the one every file clause operand takes (DataBinder.ResolveClauseOperand,
+            // kb/Work PB489, PB6473), so the file-name qualifier (§2023:8.4.2.2.2 Format 1's file-report-qualifier) works here
+            // too, an operand refused at capture stays silent (kb/Work PB481), a report entry's name draws the one
+            // §2023:13.8.6.2.3 refusal (kb/Work PB3768; at COBOL-85 a sum counter is the key's own operand, §1985:XIII.3.9.3
+            // SR10d, kb/Work PB5361), and a name nothing describes is left to SR2's own FileControlKeyRules row
+            // (clauseRuleReportsAbsence), which reports it outside this file's records.
+            // An operand refused and reported is marked on its own carrier (`refused`), never collected by name: two key
             // operands may share a spelling and only one of them be refused, and the key screen's rows stay silent about that one
             // alone (kb/Work PB5932, step 6b's remainder slice 5).
-            DataItem? ResolveKeyOperand(WrittenDataName key, string face, Editions.DiagnosticCursor at, out bool refused)
-            {
-                refused = false;
-                string keyName = key.Name;
-                // ⛔ ALREADY REFUSED AT CAPTURE — one fault, one verdict (kb/Work PB481). ClauseDataName records a
-                // refused operand AS WRITTEN (`IX-KEY(1:3)`), which no data item is named, so the key screen's SR2
-                // row then added "references nothing described in this program" under COBOL0863 — a false
-                // second verdict about an operand whose only fault is its shape. The RELATIVE KEY arm below never
-                // had the cascade because ResolveClauseOperand already asks this set; the two record-key arms
-                // resolve through this function and ask it too (feedback_two_arm_dispatch).
-                if (_host.State.Clauses.RefusedClauseOperands.Contains(keyName)) { refused = true; return null; }
-                var cands = _host.Symbols.IdentifyDataName(key, Model.Scope.Program);
-                bool inFile = cands.Any(i => RecordLayout.IsInRecordOfFile(file, i));
-                using var __ = Edition.At(at);
-                string written = key.Written;
-                // A name the REPORT SECTION declares is not "nothing described" either (kb/Work PB3768's sibling arm):
-                // §2023:13.8.6.2.3 bars the key clause from referring to a report item, the ONE refusal says so, and
-                // SR2's row stays silent about an operand already refused. It is asked before the ambiguity, which it
-                // leaves standing unless a report entry of a NEARER source element hides the data items (kb/Work
-                // PB3767's order, kept by the lookup itself since PB4196, ISO §2023:8.4.6.2.1 GR3a); a key item of the file's own
-                // record is never hidden.
-                // At COBOL-85 a sum counter is not refused here: §1985:XIII.3.9.3 SR10d makes it a data-name wherever it is written, so
-                // it is the key's operand and SR2's own row ("within a record description entry associated with the file-name",
-                // §1985:IX.2.7.3 SR2 / §1985:IX.2.5.3 SR2) reports it outside this file's records (kb/Work PB5361).
-                if (!inFile && cands.Count != 1)
-                {
-                    if (_host.ReportSection.ReportItemOperandRefused(cands, $"{face} '{written}'", key, out var counter))
-                    {
-                        refused = true;
-                        return null;
-                    }
-                    if (counter is not null) return counter;
-                }
-                var hit = _host.UniqueOrReportAmbiguous(cands, face, written, out bool ambiguous);
-                refused = ambiguous && hit is null;
-                return hit;
-            }
             // ⛔ ONE RESOLUTION FOR BOTH KEY FORMS (kb/Work PB1099 Q1): data-name-1 is the key's one segment, and
             // each data-name-2 of a SOURCE phrase is one segment of the concatenation (§2023:12.4.5.12.4 GR2 /
-            // §2023:12.4.5.6.4 GR2), resolved by the same ResolveKeyOperand; whether the item lies in the file's records is
+            // §2023:12.4.5.6.4 GR2), resolved by the same resolution; whether the item lies in the file's records is
             // SR2's question, which FileControlKeyRules asks of the resolved item (kb/Work PB5566). A key any of whose
             // operands references nothing describable has no value to build, and that operand's SR2 row reports it.
             RecordKey? KeyOf(WrittenDataName key, IReadOnlyList<int> subscripts, RecordKeySource? source, string face,
@@ -97,7 +63,7 @@ public sealed partial class FileControlBinder
             {
                 if (source is null)
                 {
-                    var item = ResolveKeyOperand(key, face, at, out bool refused);
+                    var item = _host.ResolveClauseOperand(key, face, at, out bool refused, clauseRuleReportsAbsence: true);
                     // COBOL-2002's key names the occurrence its integer-literal subscripts select (§2002:5.1.3), judged once the
                     // item is known (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2); a refusal makes it no key, with no cascade (kb/Work PB5602).
                     if (!ScreenClauseOperandOccurrence(item, subscripts, face, key, at))
@@ -110,7 +76,8 @@ public sealed partial class FileControlBinder
                 }
                 foreach (var op in source.Operands)
                 {
-                    op.Item = ResolveKeyOperand(op.Operand, $"{face} SOURCE", op.At, out bool refused);
+                    op.Item = _host.ResolveClauseOperand(op.Operand, $"{face} SOURCE", op.At, out bool refused,
+                        clauseRuleReportsAbsence: true);
                     if (!ScreenClauseOperandOccurrence(op.Item, op.Subscripts, $"{face} SOURCE", op.Operand, op.At))
                     {
                         refused = true;
@@ -135,7 +102,7 @@ public sealed partial class FileControlBinder
             ResolveFileCollating(file);   // §2023:12.4.5.7 — per-key collating weights (needs the resolved keys)
             if (file.RelativeKeyOperand is { } rl)
             {
-                file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt);
+                file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _);
                 if (!ScreenClauseOperandOccurrence(file.RelativeKeyItem, file.RelativeKeySubscripts, "RELATIVE KEY", rl, file.RelativeKeyAt))
                     file.RelativeKeyItem = null;
                 // A written operand left with no item was reported by its resolution (kb/Work PB6041); FileControlKeyRules.Screen
@@ -144,7 +111,7 @@ public sealed partial class FileControlBinder
             }
             if (file.Padding is { DataName: { } pn } pad)
             {
-                pad.Item = _host.ResolveClauseOperand(pn, "PADDING CHARACTER", pad.At);
+                pad.Item = _host.ResolveClauseOperand(pn, "PADDING CHARACTER", pad.At, out _);
                 ScreenPaddingDataName(pad);
             }
             ResolveAssignUsing(file);   // §2023:12.4.5.3 GR3 b + §2023:12.4.5.2 SR7
@@ -163,7 +130,7 @@ public sealed partial class FileControlBinder
             // working-storage, local-storage or linkage section) is one of the screen's rows (kb/Work PB858).
             if (file.Varying?.DependingOperand is { } vn)
             {
-                file.VaryingDependingItem = _host.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt);
+                file.VaryingDependingItem = _host.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt, out _);
                 if (file.VaryingDependingItem is { } depending && !ScreenRecordDependingOccurs(file, depending, vn.Name))
                     file.VaryingDependingItem = null;
             }
@@ -387,7 +354,7 @@ public sealed partial class FileControlBinder
         {
             if (op.DataName is not { } operand) continue;   // GR6 a) — a literal operand has no data item
             string name = operand.Name;
-            op.Item = _host.ResolveClauseOperand(operand, "LINAGE clause operand", op.At);
+            op.Item = _host.ResolveClauseOperand(operand, "LINAGE clause operand", op.At, out bool _);
             if (op.Item is not { } item) continue;   // unresolved — reported by the resolution, one verdict
             using var _ = Edition.At(op.At);
             if (RecordLayout.IsSubjectToOccurs(item))
@@ -449,26 +416,13 @@ public sealed partial class FileControlBinder
     {
         if (file.AssignUsingOperand is not { } operand) return;
         string dynName = operand.Name;
+        // The one clause-operand resolution (kb/Work PB489, PB6473): an operand refused at capture, a report entry's name
+        // (§2023:13.8.6.2.3, kb/Work PB3768) and §2023:8.4.2.2.3 SR1's ambiguity are each reported once there; a name nothing
+        // describes is left to SR7's own verdict below, which speaks for it in the clause's words.
+        var item = _host.ResolveClauseOperand(operand, "ASSIGN USING", file.AssignUsingAt, out bool refused,
+            clauseRuleReportsAbsence: true);
+        if (refused) return;
         using var _ = Edition.At(file.AssignUsingAt);
-        // The §2023:8.4.2.2 candidate set (kb/Work PB489 — one resolver); SR7's own verdict below speaks for a
-        // reference that survives nothing, so this site reports the category sentence rather than a second
-        // uniqueness one.
-        // Counted (kb/Work PB978): two survivors are §2023:8.4.2.2.3 SR1's ambiguity, reported once by the ONE verdict.
-        var candidates = _host.Symbols.IdentifyDataName(operand, Model.Scope.Program);
-        string written = operand.Written;
-        // A name the REPORT SECTION declares is not undescribed (kb/Work PB3768): §2023:13.8.6.2.3 bars every clause of a
-        // data division section other than the report section from referring to a report item, so the ONE refusal
-        // speaks (as ResolveClauseOperand does for the other file clauses) before "no such data item is described",
-        // and before the ambiguity, which it leaves standing unless a report entry of a NEARER source element hides the
-        // data items (kb/Work PB3767's order, kept by the lookup itself since PB4196, ISO §2023:8.4.6.2.1 GR3a). The subject is the head of the refusal, so it
-        // names the phrase as written, never `ASSIGN … USING` (kb/Work PB4160: a head that elides the statement renders
-        // `ASSIGN . USING` on the console).
-        DataItem? counter = null;
-        if (candidates.Count != 1
-            && _host.ReportSection.ReportItemOperandRefused(candidates, $"ASSIGN USING '{written}'", operand, out counter)) return;
-        bool ambiguous = false;
-        DataItem? item = counter ?? _host.UniqueOrReportAmbiguous(candidates, "ASSIGN USING", written, out ambiguous);
-        if (ambiguous && item is null) return;
         if (item is null || !ItemCategory.IsAlphanumeric(item, Edition.Edition))
         {
             Edition.Error(DiagnosticCatalog.AssignUsingNotAlphanumeric,

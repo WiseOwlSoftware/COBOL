@@ -207,9 +207,7 @@ public sealed class ReportItemReferenceTests
     }
 
     /// <summary>The text of a member in a source file: from its <paramref name="declaration"/> to the next closing brace
-    /// at class-member indentation (four spaces). A member of the class is sliced exactly; a LOCAL function (the record-key
-    /// resolver <c>ResolveKeyOperand</c>) is sliced to the end of the method that holds it, which is wider than the function but
-    /// still the one method that must ask the question.</summary>
+    /// at class-member indentation (four spaces), so a member of the class is sliced exactly.</summary>
     private static string MethodText(string file, string declaration)
     {
         string text = File.ReadAllText(file);
@@ -235,15 +233,17 @@ public sealed class ReportItemReferenceTests
             Assert.Contains("ReportEntryReferenceRefused(", File.ReadAllText(Path.Combine(root, rel)));
 
         string dataBinder = Path.Combine(root, "Binding", "DataBinder.cs");
+        // FILE STATUS / RELATIVE KEY / LINAGE / APPLY COMMIT and the file clauses' other data-name operands; the one ask that
+        // carries the COBOL-85 edge (kb/Work PB5361).
         Assert.Contains("ReportItemOperandRefused(",
-            MethodText(dataBinder, "internal DataItem? ResolveClauseOperand("));   // FILE STATUS / RELATIVE KEY / LINAGE / APPLY COMMIT
+            MethodText(dataBinder, "internal DataItem? ResolveClauseOperand("));
         string fileResolve = Path.Combine(root, "Binding", "FileControlBinder.Resolve.cs");   // the file binder's post-build half (kb/Work PB2296 M7)
         foreach (string arm in new[]
                  {
                      "private void ResolveAssignUsing(",          // ASSIGN … USING (kb/Work PB3768)
-                     "DataItem? ResolveKeyOperand(",              // RECORD KEY / ALTERNATE RECORD KEY (kb/Work PB3768's sibling)
+                     "internal void ResolveFiles(",               // RECORD KEY / ALTERNATE RECORD KEY (kb/Work PB3768's sibling)
                  })
-            Assert.Contains("ReportItemOperandRefused(", MethodText(fileResolve, arm));   // the one ask that carries the COBOL-85 edge (kb/Work PB5361)
+            Assert.Contains("_host.ResolveClauseOperand(", MethodText(fileResolve, arm));   // through the one resolver (kb/Work PB6473)
 
         var reporters = Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains("Generated", StringComparison.Ordinal) && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))

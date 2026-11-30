@@ -129,6 +129,24 @@ public sealed class ClauseOperandCaptureDriftTests
         Assert.DoesNotContain("ByName[", body, StringComparison.Ordinal);
     }
 
+    /// <summary>⛔ THE FILE BINDER'S POST-BUILD HALF RESOLVES EVERY data-name OPERAND THROUGH THE ONE RESOLVER (kb/Work PB6473).
+    /// The record keys (a local <c>ResolveKeyOperand</c>) and ASSIGN USING (<c>ResolveAssignUsing</c>) used to repeat
+    /// <c>DataBinder.ResolveClauseOperand</c>'s sequence by hand (candidate set, capture refusal, report-item refusal, ambiguity
+    /// verdict), and the ASSIGN USING copy had already lost the capture-refusal ask, so an operand refused at capture drew a
+    /// second verdict. A step of that sequence written in this file is a copy again: the file calls the resolver and asks none
+    /// of its parts. The resolver's own body is asserted to hold them, so the absence is a measurement.</summary>
+    [Fact]
+    public void FileResolve_AsksTheOneClauseOperandResolver()
+    {
+        string resolver = MethodBody(DataBinderSource(), "internal DataItem? ResolveClauseOperand(");
+        string[] steps = ["Symbols.IdentifyDataName(", "RefusedClauseOperands", "ReportItemOperandRefused(", "UniqueOrReportAmbiguous("];
+        foreach (string step in steps)
+            Assert.Contains(step, resolver, StringComparison.Ordinal);
+        string file = FileResolveSource();
+        Assert.Contains("_host.ResolveClauseOperand(", file, StringComparison.Ordinal);
+        Assert.All(steps, step => Assert.DoesNotContain(step, file, StringComparison.Ordinal));
+    }
+
     /// <summary>⭐ ONE §2023:8.4.2.2 QUALIFICATION MATCHER IN THE WHOLE BINDER. There were two: the complete one in
     /// <c>ReferenceResolver</c> (candidate set, exactly one survivor, the file-name as the outermost qualifier)
     /// and a weaker private twin in <c>DataBinder</c> that knew neither the file-name qualifier nor uniqueness —
