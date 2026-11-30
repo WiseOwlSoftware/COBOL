@@ -182,7 +182,9 @@ re-run). Here, additionally:
   after a verdict command is therefore not refused (kb/Work PB5234: 1 true refusal of 127, and that one the landing
   refuses itself).
 - `scripts/build-local.{ps1,sh}` prints ONE `=== BUILD-LOCAL GATE: ` verdict line — `GREEN`, `RED`, `BUILD
-  FAILED`, `BUSY` (exit 3: another gate holds
+  FAILED`, `HUNG` (exit 1: the hang watchdog killed a test host that made no progress over its weights' window and named
+  the test its stacks show, `<run>/<host>.hang-stacks.txt`; no green, and no red of the change unless your diff touches
+  the code on those stacks: DESIGN-test-build-ci.md §3.14.16, kb/Work PB6487), `BUSY` (exit 3: another gate holds
   this worktree's gate lock; nothing ran and nothing is red: wait for it, then re-run) or `NOT RUN [<cause>]` (exit
   2: it measured nothing; the cause's class is `gate_verdict.NOT_RUN_CAUSES`' — ENVIRONMENT `[settings]`
   `[interpreter]` `[toolchain]` `[toolchain-unread]` is no defect of yours (`[toolchain-unread]`: a tool's version

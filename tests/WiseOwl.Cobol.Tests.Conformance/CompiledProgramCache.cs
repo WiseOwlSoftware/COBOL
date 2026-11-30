@@ -262,7 +262,7 @@ internal static class CompiledProgramCache
         sb.Append("tool ").Append(ToolFingerprint).Append('\n');
         foreach (var property in OptionProperties)
             sb.Append(property.Name).Append(' ').Append(KeyValue(property.Name, property.GetValue(options))).Append('\n');
-        sb.Append("source ").Append(Sha256Hex(File.ReadAllBytes(options.SourcePath))).Append('\n');
+        sb.Append("source ").Append(Sha256Hex(FileHarness.ReadAllBytesShared(options.SourcePath))).Append('\n');
         return Sha256Hex(Encoding.UTF8.GetBytes(sb.ToString()));
     }
 
@@ -403,7 +403,7 @@ internal static class CompiledProgramCache
             // Re-verify every ambient input the compiler recorded: a copybook edited, a shadowing copybook that
             // appeared earlier in the search order, a directive's environment variable that changed — each a miss.
             foreach (var read in entry.Reads)
-                if (!File.Exists(read.Path) || Sha256Hex(File.ReadAllBytes(read.Path)) != read.Sha256) return null;
+                if (!File.Exists(read.Path) || Sha256Hex(FileHarness.ReadAllBytesShared(read.Path)) != read.Sha256) return null;
             foreach (var probe in entry.Probes)
                 if ((probe.IsDirectory ? Directory.Exists(probe.Path) : File.Exists(probe.Path)) != probe.Exists) return null;
             foreach (var env in entry.Environment)
@@ -487,7 +487,7 @@ internal static class CompiledProgramCache
             var entry = new Entry(FormatVersion, result.Status.ToString(), [.. result.Errors], [.. result.Warnings],
                 result.GeneratedCsPath is { } cs ? Path.GetFileName(cs) : null, files,
                 [.. result.Inputs.FilesRead.Distinct(StringComparer.OrdinalIgnoreCase)
-                    .Select(p => new ReadInput(p, Sha256Hex(File.ReadAllBytes(p))))],
+                    .Select(p => new ReadInput(p, Sha256Hex(FileHarness.ReadAllBytesShared(p))))],
                 [.. result.Inputs.Probes.Distinct()],
                 [.. result.Inputs.EnvironmentReads.Distinct()],
                 [.. result.CompileOutput], result.Library, [.. result.Diagnostics.Select(StoredDiagnostic.Of)]);
