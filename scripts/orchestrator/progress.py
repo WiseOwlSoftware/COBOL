@@ -73,6 +73,7 @@ import work  # noqa: E402  (a campaign's running limit: work.campaign_running_li
 import group_sizes  # noqa: E402  (THE history of the groups' run times, kb/Work PB4944)
 import landing_measure  # noqa: E402
 import reports  # noqa: E402  (THE fleet-report reader: a report, a ledger group's slug, "answered")
+import agent_evidence  # noqa: E402  (THE reader of a group's start evidence: its agent's transcript, kb/Work PB6495)
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
@@ -80,6 +81,8 @@ RUNNING_LIMIT_MIN = 60   # the owner, 2026-10-23: "no wave may take hours; one c
 REVIEW_LIMIT_MIN = 15    # half the owner's 30-minute dispatch-to-queue bar (kb/Work PB3638, landing_measure.BUDGETS)
 STALL_IDLE_MIN = 20      # no act this long is a stall (kb/Work PB4944): at least two gate heartbeats (gate_slot.HEARTBEAT_S, PB5097)
 ORPHAN_IDLE_MIN = 120    # a begun wave with no running group and no act this long has lost its runner (above the reviewer's 90-minute ceiling)
+LAUNCH_WINDOW_MIN = 30  # a group with no start evidence this long after its dispatch, in a wave with nothing running, is NOT STARTED (PB6495)
+ENDED_GRACE_MIN = 10    # an agent ended this long with no report and no newer agent (the rolling wave retries at once) has left its group (PB6495)
 QUEUE_OPEN_MAX_MIN = 60  # an unmerged landing record counts as in the merge queue this long (queue_empty_minutes)
 ACTIVITY_SCAN_MAX = 5000  # files of one group's scratch directory read for the newest mtime
 REVIEW_ROUND = re.compile(r"-r(?P<n>[0-9]+)$")   # a reviewer id's round: `w7c-review-r2` is round 2
@@ -187,12 +190,18 @@ def queue_empty_minutes(recs: list[dict], since: float, now: float) -> float:
 
 
 def progress(cdir: pathlib.Path, since: float, now: float | None = None,
-             work_dir: pathlib.Path | None = None) -> dict:
+             work_dir: pathlib.Path | None = None, agent_dirs: list[pathlib.Path] | None = None) -> dict:
     """The progress figures, the stalls and the over-size groups, as a dict (render prints the line). `work_dir` is the
-    register a campaign's `running_limit_min:` is read from (default kb/Work)."""
+    register a campaign's `running_limit_min:` is read from (default kb/Work); `agent_dirs` the transcript directories
+    the groups' agents are read from (default agent_evidence.project_dirs(), every account's)."""
     now = time.time() if now is None else now
     reps = reports.load_reports(coord.reports_dir(str(cdir)))
-    groups: dict[str, int] = {"running": 0, "queued": 0, "clean": 0, "findings": 0, "unreviewed": 0, "other": 0}
+    ledger = coord.ledger_groups(cdir)
+    ats = [g["at"] for g in ledger if isinstance(g.get("at"), (int, float))]
+    agents = agent_evidence.group_agents(min(ats), agent_dirs) if ats else {}
+    groups: dict[str, int] = {"running": 0, "queued": 0, "not_started": 0, "ended": 0, "clean": 0, "findings": 0,
+                              "unreviewed": 0, "other": 0}
+    ended: list[dict] = []     # {slug, wave, letter, notes, lane, agent, how, worktree, gone, minutes}: no report will come (PB6495)
     queued: list[dict] = []    # {slug, wave, notes, minutes, lane}: dispatched, not begun (PB5097)
     wave_act: dict[str, float] = {}      # a wave's newest act or report: the runner's last sign of life
     wave_running: set[str] = set()       # the waves with a group running or gating
@@ -216,16 +225,28 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
             item["limit"] = work.campaign_running_limit(register, notes) or RUNNING_LIMIT_MIN
         return item
 
-    for g in coord.ledger_groups(cdir):
+    for g in ledger:
         slug = reports.ledger_slug(g)
         mine = [r for r in reps if reports.answers(r, g)]
         acts = group_activity(cdir, g)
         wave = str(g["wave"])
+        agent = agents.get((wave, str(g["letter"]).lower()))
+        if agent is not None:
+            acts = max(acts, agent.last_act)   # a model call appends to the transcript: it is an act of the group
+        if not mine and agent is not None and agent.ended and (now - agent.last_act) / 60 > ENDED_GRACE_MIN:
+            # its agent returned or died and wrote no report, and no newer agent took the group: no report will come (PB6495)
+            groups["ended"] += 1
+            wave_act[wave] = max(wave_act.get(wave, 0.0), acts)
+            ended.append({"slug": slug, "wave": wave, "letter": str(g["letter"]), "notes": list(g.get("notes", [])),
+                          "lane": stall_lane(g), "agent": agent.agent_id, "how": agent.ended, "worktree": agent.worktree,
+                          "gone": agent.worktree_gone(), "minutes": (now - agent.last_act) / 60})
+            continue
         if acts or mine:
             wave_act[wave] = max(wave_act.get(wave, 0.0), acts, *(r.path.stat().st_mtime for r in mine if r.path.exists()))
         if not mine and not acts:
             groups["queued"] += 1
-            queued.append({"slug": slug, "wave": wave, "notes": list(g.get("notes", [])), "lane": stall_lane(g),
+            queued.append({"slug": slug, "wave": wave, "letter": str(g["letter"]), "notes": list(g.get("notes", [])),
+                           "lane": stall_lane(g), "dispatched": g["at"] if isinstance(g.get("at"), (int, float)) else now,
                            "minutes": (now - g["at"]) / 60 if isinstance(g.get("at"), (int, float)) else 0.0})
             continue
         if not mine:
@@ -273,14 +294,22 @@ def progress(cdir: pathlib.Path, since: float, now: float | None = None,
     # a queued group of a begun wave that has stopped moving: its runner is gone (PB5097; `answer_orphans`)
     orphans = [q for q in queued if q["wave"] in wave_act and q["wave"] not in wave_running
                and (now - wave_act[q["wave"]]) / 60 > ORPHAN_IDLE_MIN]
-    return {"groups": groups, "queued": queued, "orphans": orphans, "landings": landings,
+    # NOT STARTED (kb/Work PB6495): no start evidence (no agent transcript, no act, no report) LAUNCH_WINDOW_MIN after its
+    # dispatch, in a wave where nothing runs and nothing has moved for that long: no runner holds it. A queued group of a
+    # wave whose runner is still working (a group running, or an act within the window) stays queued.
+    not_started = [q for q in queued if (now - q["dispatched"]) / 60 > LAUNCH_WINDOW_MIN and q["wave"] not in wave_running
+                   and (now - wave_act.get(q["wave"], 0.0)) / 60 > LAUNCH_WINDOW_MIN]
+    queued = [q for q in queued if q not in not_started]
+    groups["queued"], groups["not_started"] = len(queued), len(not_started)
+    return {"groups": groups, "queued": queued, "not_started": not_started, "ended": ended, "orphans": orphans, "landings": landings,
             "oldest": waiting[0] if waiting else None, "stalls": stalls, "oversize": oversize, "oversize_by_wave": by_wave, "running": running, "reviewed": reviewed,
             "queue_empty_min": queue_empty_minutes(recs, since, now), "unit_minutes": (now - since) / 60}
 
 
 def render(unit: str, p: dict) -> str:
     g, la, o, rv = p["groups"], p["landings"], p["oldest"], p["reviewed"]
-    line = (f"PROGRESS {unit} at {p['unit_minutes']:.0f} min: groups running {g['running']}, queued {g['queued']}, DONE reviewed CLEAN "
+    line = (f"PROGRESS {unit} at {p['unit_minutes']:.0f} min: groups running {g['running']}, queued {g['queued']}, "
+            f"NOT STARTED {g['not_started']}, agent ended with no report {g['ended']}, DONE reviewed CLEAN "
             f"{g['clean']}, FINDINGS {g['findings']}, unreviewed {g['unreviewed']}, other {g['other']}; landings since "
             f"the unit started: enqueued {la['enqueued']}, merged {la['merged']}; round-1 FINDINGS "
             f"{rv['round1_findings']} of {rv['total']} reviewed; merge queue empty {p['queue_empty_min']:.0f} of "
@@ -362,6 +391,56 @@ def post_stalls(cdir: pathlib.Path, p: dict, unit_line: str, ref: str, now: floa
     return sent
 
 
+UNSTARTED_POSTED = "progress-unstarted.json"   # {subject: when it was posted}, in the coordination directory (PB6495)
+
+
+def release_command(item: dict) -> str:
+    """The command that drops a group's dispatch-ledger entry, so its notes return to the planner (plan_wave --release)."""
+    return f"python scripts/orchestrator/plan_wave.py --release {item['wave']}{item['letter'].lower()}"
+
+
+def unstarted_line(item: dict) -> str:
+    """One NOT STARTED or ENDED group's line, its subject (the text before the first colon) stable for the item."""
+    head = f"{item['slug']} ({', '.join(item['notes'])})"
+    if "agent" not in item:
+        return (f"NOT STARTED {head}: dispatched in wave {item['wave']} {item['dispatched_min']:.0f} min ago and no agent "
+                f"holds it (no transcript names its spec, no act, no report) while nothing of its wave runs: no report "
+                f"will come. Release it with `{release_command(item)}`, or start it")
+    left = ("its worktree is gone, so it left nothing to finish" if item["gone"] else
+            f"its worktree {item['worktree']} remains: a finisher may take it from there" if item["worktree"] else
+            "no worktree is recorded for it")
+    return (f"ENDED {head}: its agent {item['agent']} ended ({item['how']}) {item['minutes']:.0f} min ago with no report, "
+            f"and no agent took the group since: no report will come; {left}. Release it with `{release_command(item)}`")
+
+
+def unstarted_items(p: dict, now: float) -> list[dict]:
+    """The groups no report will answer (kb/Work PB6495): NOT STARTED, then ENDED."""
+    return ([{**q, "dispatched_min": (now - q["dispatched"]) / 60} for q in p.get("not_started", [])]
+            + list(p.get("ended", [])))
+
+
+def post_unstarted(cdir: pathlib.Path, p: dict, ref: str, now: float | None = None) -> list[str]:
+    """Post each NOT STARTED or ENDED group ONCE to the inbox of the lane that dispatched it (`stall_lane`; kb/Work PB6495)
+    with its release command, and return the subjects posted. Unlike a stall, the item never moves again, so it is
+    never posted twice while it stays; its record goes when the group does (released, answered or started)."""
+    import mailbox  # noqa: PLC0415  (THE writer of a message)
+    now = time.time() if now is None else now
+    posted = coord.read_json(cdir / UNSTARTED_POSTED, {})
+    sent, live = [], set()
+    for item in unstarted_items(p, now):
+        line = unstarted_line(item)
+        subject = line.split(":", 1)[0]
+        live.add(subject)
+        if subject in posted:
+            continue
+        if mailbox.send(cdir, to=item["lane"], kind="info", subject=subject, body=line[:mailbox.BODY_MAX], refs=[ref],
+                        sender="loop", session="orchestrate.ps1 progress", unless_pending=True):
+            sent.append(subject)
+        posted[subject] = now
+    coord.write_json(cdir / UNSTARTED_POSTED, {s: t for s, t in posted.items() if s in live})
+    return sent
+
+
 def self_test() -> int:
     from scratch_repo import scratch_dir  # noqa: PLC0415  (scripts/, on the path through coord)
     fails: list[str] = []
@@ -394,9 +473,36 @@ def self_test() -> int:
         {"wave": "7", "letter": "Q", "notes": ["PB716"], "files": [], "at": now - 200 * 60},   # queued 200 min: the wave has not started it
         {"wave": "9", "letter": "A", "notes": ["PB901"], "files": [], "at": now - 300 * 60},   # SPLIT 150 min ago, the wave's last act
         {"wave": "9", "letter": "B", "notes": ["PB902"], "files": [], "at": now - 300 * 60},   # queued: its wave's runner is gone (orphaned)
-        {"wave": "10", "letter": "A", "notes": ["PB1001"], "files": [], "at": now - 1362 * 60}]})   # a planned wave never launched
+        {"wave": "10", "letter": "A", "notes": ["PB1001"], "files": [], "at": now - 1362 * 60},    # a planned wave never launched
+        # wave 11 (kb/Work PB6495): the groups' agents read from their transcripts
+        {"wave": "11", "letter": "A", "notes": ["PB1101"], "files": [], "at": now - 50 * 60},   # made its scratch, agent died, worktree gone
+        {"wave": "11", "letter": "B", "notes": ["PB1102"], "files": [], "at": now - 50 * 60},   # its agent died 3 min ago (a retry may follow)
+        {"wave": "11", "letter": "C", "notes": ["PB1103"], "files": [], "at": now - 50 * 60},   # its agent works: no scratch yet
+        {"wave": "11", "letter": "D", "notes": ["PB1104"], "files": [], "at": now - 50 * 60},   # queued behind C's live runner
+        {"wave": "11", "letter": "E", "notes": ["PB1105"], "files": [], "at": now - 50 * 60,
+         "lane": "mythos"}]})                                                                    # its agent died, its worktree remains
     register = cdir / "register"
     register.mkdir()
+    agents_dir = cdir / "projects" / "E--COBOL"   # an account's transcripts (agent_evidence.project_dirs), PB6495
+    run_dir = agents_dir / "s1" / "subagents" / "workflows" / "wf_11"
+    run_dir.mkdir(parents=True)
+    kept_wt = cdir / "worktrees" / "wt-11e"
+    kept_wt.mkdir(parents=True)
+    for aid, letter, age, wt in (("a11a", "a", 45, cdir / "worktrees" / "gone-11a"), ("a11b", "b", 3, None),
+                                 ("a11c", "c", 2, None), ("a11e", "e", 40, kept_wt)):
+        t = run_dir / f"agent-{aid}.jsonl"
+        t.write_text(json.dumps({"type": "user", "message": {"content": rf"spec E:\s\msg-w11-{letter}.txt"}}) + chr(10),
+                     encoding="utf-8", newline=chr(10))
+        os.utime(t, (now - age * 60, now - age * 60))
+        if wt is not None:
+            (run_dir / f"agent-{aid}.meta.json").write_text(json.dumps({"worktreePath": str(wt)}), encoding="utf-8")
+    (run_dir / "journal.jsonl").write_text("".join(json.dumps(o) + chr(10) for o in (
+        {"type": "started", "agentId": "a11a"}, {"type": "failed", "agentId": "a11a"}, {"type": "started", "agentId": "a11b"},
+        {"type": "failed", "agentId": "a11b"}, {"type": "started", "agentId": "a11c"}, {"type": "started", "agentId": "a11e"},
+        {"type": "failed", "agentId": "a11e"})), encoding="utf-8", newline=chr(10))
+    scratch_11a = cdir / "scratch" / "w11a"   # the sighting's group: its scratch directory, then nothing
+    scratch_11a.mkdir(parents=True)
+    os.utime(scratch_11a, (now - 48 * 60, now - 48 * 60))
     nl = chr(10)
     for name, body in (("PB710", "cluster: [PB710]" + nl + "running_limit_min: 150"), ("PB711", "cluster: [PB710]")):
         (register / f"{name}.md").write_text(f"---{nl}id: {name}{nl}title: t{nl}{body}{nl}---{nl}", encoding="utf-8", newline=nl)
@@ -456,15 +562,30 @@ def self_test() -> int:
     import gate_slot  # noqa: PLC0415
     held = gate_slot.ExclusiveLock.try_take(wt_gating / ".git" / gate_host.LOCK_NAME, "gate (self-test)")
     try:
-        p = progress(cdir, since, now, register)
+        p = progress(cdir, since, now, register, [agents_dir])
     finally:
         if held:
             held.release()
     check(held is not None, "the self-test took the gate lock of the gating worktree")
-    check(p["groups"] == {"running": 8, "queued": 4, "clean": 1, "findings": 1, "unreviewed": 2, "other": 2},
-          f"each ledger group by its state, a group with no report and no act QUEUED, never running (PB5097): {p['groups']}")
-    check(sorted(q["slug"] for q in p["queued"]) == ["w10a", "w7b", "w7q", "w9b"]
-          and not any(w["slug"] in ("w7b", "w7q", "w9b", "w10a") for w in p["stalls"] + p["oversize"] + p["running"])
+    check(p["groups"] == {"running": 10, "queued": 3, "not_started": 2, "ended": 2, "clean": 1, "findings": 1,
+                          "unreviewed": 2, "other": 2},
+          f"each ledger group by its state, a group with no report and no act QUEUED, never running (PB5097), one with no "
+          f"start evidence and no runner NOT STARTED, one whose agent ended with no report ENDED (PB6495): {p['groups']}")
+    check(sorted(q["slug"] for q in p["not_started"]) == ["w10a", "w9b"],
+          f"a group with no transcript, act or report {LAUNCH_WINDOW_MIN} minutes after its dispatch, in a wave with "
+          f"nothing running, is NOT STARTED (w9b, w10a); one queued behind a live runner (w7b, w7q, w11d) is not (PB6495): "
+          f"{p['not_started']}")
+    ends = {e["slug"]: e for e in p["ended"]}
+    check(sorted(ends) == ["w11a", "w11e"] and ends["w11a"]["gone"] and ends["w11a"]["how"] == "failed"
+          and not ends["w11e"]["gone"] and ends["w11e"]["worktree"] == str(kept_wt)
+          and not any(w["slug"] in ("w11a", "w11e") for w in p["stalls"] + p["running"])
+          and {w["slug"] for w in p["running"]} >= {"w11b", "w11c"},
+          f"a group whose agent died with no report and no newer agent is ENDED, never a running STALL (the 2026-11-29 "
+          f"sighting: w11a made its scratch, then its agent died); one that died {ENDED_GRACE_MIN} minutes ago or less "
+          f"(w11b, a retry may follow) and one whose agent works with no scratch yet (w11c) run (PB6495): {p['ended']} "
+          f"{[w['slug'] for w in p['running']]}")
+    check(sorted(q["slug"] for q in p["queued"]) == ["w11d", "w7b", "w7q"]
+          and not any(w["slug"] in ("w7b", "w7q", "w9b", "w10a", "w11d") for w in p["stalls"] + p["oversize"] + p["running"])
           and p["oldest"]["slug"] == "w7j",
           f"a group the rolling wave has not started (no report, no act) is queued: never a stall, never over-size, never "
           f"in the running list, however long ago its wave was planned (PB5097): {p['queued']} {p['stalls']}")
@@ -482,7 +603,7 @@ def self_test() -> int:
           f"a group still writing past its limit is OVER-SIZE, never a stall, and a campaign's own limit (150) lifts "
           f"group K above its 100 minutes (PB4944): {p['oversize']}")
     run = {w["slug"]: w for w in p["running"]}
-    check(sorted(run) == ["w7a", "w7g", "w7h", "w7j", "w7k", "w7l", "w7n", "w7o"] and run["w7j"]["over"] and not run["w7k"]["over"]
+    check(sorted(run) == ["w11b", "w11c", "w7a", "w7g", "w7h", "w7j", "w7k", "w7l", "w7n", "w7o"] and run["w7j"]["over"] and not run["w7k"]["over"]
           and not run["w7a"]["over"] and run["w7k"]["campaigns"] == ["PB710"] and run["w7k"]["limit"] == 150
           and run["w7j"]["campaigns"] == [],
           f"the running groups carry their campaigns, their limit and whether a tick counted them over-size, a stalled one "
@@ -521,7 +642,7 @@ def self_test() -> int:
           f"a started group or a DONE report with no act for {STALL_IDLE_MIN} minutes is a stall, a quiet one 25 minutes into "
           f"its run included, and a busy one is not (PB4944): {p['stalls']}")
     line = render("wave", p)
-    check(line.startswith("PROGRESS wave at 100 min: groups running 8, queued 4") and "oldest waiting: w7j (PB712) 120 min" in line
+    check(line.startswith("PROGRESS wave at 100 min: groups running 10, queued 3, NOT STARTED 2, agent ended with no report 2,") and "oldest waiting: w7j (PB712) 120 min" in line
           and "round-1 FINDINGS 1 of 2 reviewed; merge queue empty 70 of 100 min; over-size 1 (wave 7: 1)" in line,
           f"the line: {line}")
     check(stall_lines(p)[0] == "STALL w7a (PB701): no progress for 90 min on running (90 min since it began)",
@@ -537,20 +658,36 @@ def self_test() -> int:
     check(sorted(inbox) == ["STALL w7a (PB701)", "STALL w7d (PB704)", "STALL w7l (PB713)"] and mythos == ["STALL w7g (PB707)"],
           f"a stall goes to the lane that dispatched its group, a group with no recorded lane to the operator "
           f"(PB4190): operator {inbox}, mythos {mythos}")
+    told = post_unstarted(cdir, p, str(ref), now)
+    told_again = post_unstarted(cdir, p, str(ref), now + 90 * 60)
+    inbox = {m["subject"]: m for m in mailbox.listing(cdir, "operator")}
+    mythos = {m["subject"]: m for m in mailbox.listing(cdir, "mythos")}
+    check(told == ["NOT STARTED w9b (PB902)", "NOT STARTED w10a (PB1001)", "ENDED w11a (PB1101)", "ENDED w11e (PB1105)"]
+          and told_again == [] and "ENDED w11e (PB1105)" in mythos and "ENDED w11a (PB1101)" in inbox
+          and "plan_wave.py --release 11a" in inbox["ENDED w11a (PB1101)"]["body"]
+          and "plan_wave.py --release 10a" in inbox["NOT STARTED w10a (PB1001)"]["body"]
+          and "no report will come" in inbox["NOT STARTED w10a (PB1001)"]["body"]
+          and str(kept_wt) in mythos["ENDED w11e (PB1105)"]["body"],
+          f"each NOT STARTED or ENDED group is mailed ONCE to its dispatching lane with its release command, never again "
+          f"while it stays (PB6495): {told} / {told_again} / {sorted(inbox)} / {sorted(mythos)}")
     answered = answer_orphans(cdir, p, now)
     written = rd / "w9b-PB902-report.md"
     if written.exists():
         os.utime(written, (now, now))   # the self-test's clock is the future of the file system's: report written "now"
-    again_p = progress(cdir, since, now, register)
+    again_p = progress(cdir, since, now, register, [agents_dir])
     check(answered == ["w9b"] and answer_orphans(cdir, p, now) == [] and written.is_file()
           and reports.parse_report(written).status == "NOT STARTED"
-          and again_p["groups"]["queued"] == 3 and again_p["groups"]["other"] == 3 and again_p["orphans"] == [],
+          and again_p["groups"]["not_started"] == 1 and again_p["groups"]["other"] == 3 and again_p["orphans"] == [],
           f"an orphaned dispatch is answered by a NOT STARTED report (once, never over a report that exists), so its "
           f"notes are no longer held and the group is no longer queued (PB5097): {answered} {again_p['groups']}")
     cleared = post_stalls(cdir, {**p, "stalls": []}, line, str(ref), now + 20 * 60)
     check(cleared == [] and coord.read_json(cdir / STALLS_POSTED, None) == {},
           "a stall that ended leaves no record behind, so its next episode is posted")
-    empty = progress(cdir / "nowhere", since, now)
+    post_unstarted(cdir, again_p, str(ref), now + 20 * 60)
+    check(sorted(coord.read_json(cdir / UNSTARTED_POSTED, {})) == ["ENDED w11a (PB1101)", "ENDED w11e (PB1105)",
+                                                                    "NOT STARTED w10a (PB1001)"],
+          f"an answered group's NOT STARTED record goes with it: {coord.read_json(cdir / UNSTARTED_POSTED, {})}")
+    empty = progress(cdir / "nowhere", since, now, agent_dirs=[])
     check(empty["oldest"] is None and empty["stalls"] == [] and sum(empty["groups"].values()) == 0,
           f"an empty coordination directory reads nothing running: {empty}")
     for x in fails:
@@ -588,8 +725,10 @@ def main(argv: list[str] | None = None) -> int:
     print(line)
     for s in stall_lines(p):
         print(s)
+    for item in unstarted_items(p, time.time()):
+        print(unstarted_line(item))
     if a.post:
-        for subject in post_stalls(cdir, p, line, a.post):
+        for subject in post_stalls(cdir, p, line, a.post) + post_unstarted(cdir, p, a.post):
             print(f"posted to the dispatching lane's mailbox: {subject}")
     return 0
 
