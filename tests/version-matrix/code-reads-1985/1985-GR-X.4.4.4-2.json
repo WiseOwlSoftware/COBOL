@@ -2,87 +2,94 @@
  "rule-id": "1985-GR-X.4.4.4-2",
  "rule-digest": "58b1e4d9e756",
  "read": {
-  "pin": "9a7e82ffe95aecb891f91a0aa5cad4ce62359636",
-  "slice": "1985-c10-pb2724",
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa03",
   "sources": {
-   "reader": "13a900a12f22eeac3be606ce660bec6a45997cd4b313208c88d771ede67953ed",
-   "refuter": "b5455dcfc9ed63946206cf2d28f5d3d59c2bf124b4d496a298418b193b864306"
+   "reader": "b332fdaf7bb85bf07d63ace43dd0910be749f3bd6ed1468f72ccfa46eb3e8b7a",
+   "refuter": "21657d04a8cd61ea099221e595bdddddc95bdfb8e923f6cd80e4e9196ea8fd97"
   },
   "imported": {
-   "reader": "260d033128dc74202fde5df9b251cefe8d6aaca23138d151e94b7eea495f7d31",
-   "refuter": "3e9fbec7e232a70e21e77dd9ab2e720c6e6d123e7a73d8d9add8f46e1be73bbb"
+   "reader": "777e97a72d67a7d7798d6d34ae4028565daa3ad6d3e7c47e15882655ffe7fc41",
+   "refuter": "4a5e9b90721d4fb4cf4443f67b2b4ab4fad0a81215cc3f077c9d3b6af5937c41"
   }
  },
  "reader": {
-  "seeded": true,
   "harm": "",
   "cause": "",
+  "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
   "known_note": "",
-  "at-2023": "",
+  "seeded": true,
   "rule-id": "1985-GR-X.4.4.4-2",
   "verdict": "CONFORMS",
-  "requirement": "In the Inter-Program Communication module the report description entry admits the GLOBAL clause with the X.4.6 semantics (the report-name is a global name, usable from a contained program), and every other RD clause keeps its Report Writer module definition, in any order.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#globalClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Reports.cs#InheritReport",
+  "requirement": "The RD entry admits [IS] GLOBAL (governed by the GLOBAL clause rules of X.4.6) alongside the Report Writer's CODE, CONTROL and PAGE clauses in any order, each at most once, the Report Writer module's 1985 rules governing those other clauses (so their 2002 forms are refused at --std 85).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#globalClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportDescriptionClauses; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportPageClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportPageSubclause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportCodeClause",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportPageClause",
+    "switches": "Constructs.ReportPageForms2002: the page width (COLS/COLUMNS) and the omitted page limit refused below 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportPageSubclause",
+    "switches": "LAST CONTROL HEADING, DE and IS before the integer refused below 2002",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportCodeClause",
+    "switches": "the word IS of CODE refused below 2002",
+    "same-arm-as-latest": false
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportDescriptionClauses",
-    "switches": "only the rule a diagnostic cites (CiteRule §1985:XIII.3.5.2 / §2023:13.14.2 in the COBOL2423 at-most-once message); the decision is the same",
+    "switches": "citation text only for the at-most-once screen (§1985:XIII.3.5.2 vs §2023:13.14.2); GLOBAL handled the same",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of ReportSectionBinder.cs and SymbolTable.Reports.cs for Edition|DialectLevel: the RD clause walk reads Edition only for cited rules (the 2002 PAGE and CODE IS forms are VersionConformancePass constructs, not the GLOBAL clause); InheritReport consults no edition.",
-  "behaviour-differs-by-edition": "no for the RD's GLOBAL clause. (r3_rd_global at --std 2023 is refused COBOL2392 by §2023:14.9.16.3 SR3, a later rule that a contained GENERATE's report file be GLOBAL; COBOL-85's GENERATE (§1985:XIII.4.3) has no such rule, and it is not this rule.)",
-  "witnesses-cover": "part: the witnesses write GLOBAL first; the probes add GLOBAL after PAGE, GLOBAL between CODE and PAGE, GENERATE, INITIATE and TERMINATE from a contained program, the non-global refusal and the repeated-GLOBAL refusal.",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "yes: the 2002 forms of the PAGE and CODE clauses are refused at --std 85; GLOBAL on an RD is the same at every edition",
+  "witnesses-cover": "part: no witnesses at the edition",
   "probes": [
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_38508f28-551-1/probes/r3_rd_global.cob",
-    "printed": "report lines 'AMT= 007' (line 3) and 'AMT= 042' (line 4, generated by the contained RPNEST); NEST LINE-COUNTER 0000000004 (RD written 'PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3 IS GLOBAL')",
-    "expected": "the global report-name and its group usable in the contained program (X.4.6.4 GR1, GR2); GLOBAL after PAGE"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_38508f28-551-1/refute/x2_rd_code.cob",
-    "printed": "ABOK (RD 'CODE \"AB\" IS GLOBAL PAGE 10 LINES'; INITIATE, GENERATE and TERMINATE in the contained program)",
-    "expected": "the CODE clause keeps its Report Writer meaning with GLOBAL between CODE and PAGE"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdc1.cob",
+    "printed": "OK; report line 'XYAAA'",
+    "expected": "RD R CONTROLS ARE FINAL K IS GLOBAL CODE \"XY\" PAGE ... accepted in any order (XIII.3.5.3 SR2), CODE prefixing each line"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_38508f28-551-1/refute/x3_rd_local.cob",
-    "printed": "COBOL1757 INITIATE 'RLOC': report-name-1 shall be defined by a report description entry (§1985:XIII.4.4.3 SR1)",
-    "expected": "refused: a report without GLOBAL is local to its program"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdc2.cob",
+    "printed": "COBOL2423 RD 'R': the GLOBAL clause is written 2 times",
+    "expected": "GLOBAL at most once"
    },
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_38508f28-551-1/probes/r4_rd_bad.cob",
-    "printed": "COBOL2423 RD 'RPT': the GLOBAL clause is written 2 times (§1985:XIII.3.5.2)",
-    "expected": "refused: one GLOBAL bracket"
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdc3.cob",
+    "printed": "COBOL0900 the page width (COLS or COLUMNS) of the PAGE clause requires COBOL-2002",
+    "expected": "2002 PAGE form refused at 1985"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdc4.cob",
+    "printed": "COBOL0900 the LAST CONTROL HEADING phrase of the PAGE clause requires COBOL-2002",
+    "expected": "2002 PAGE phrase refused at 1985"
    }
   ],
   "citations": [
    {
     "cite": "§1985:X.4.4.4 GR2",
     "check": "OK  §1985:X.4.4.4 GR2  (4.4.4 General Rules)  the text is in GR2"
-   },
-   {
-    "cite": "§1985:X.4.6.3 SR1",
-    "check": "OK  §1985:X.4.6.3 SR1  (║4.6.3 Syntax Rules║)  the text is in SR1"
-   },
-   {
-    "cite": "§1985:X.4.6.4 GR1",
-    "check": "OK  §1985:X.4.6.4 GR1  (║4.6.4 General Rules║)  the text is in GR1"
    }
   ],
-  "notes": "Re-read on this branch (kb/Work PB2724): the RD rule reportGlobalClause is deleted and reportDescriptionClause's first alternative is the ONE globalClause rule; BindReportDescriptionClauses counts globalClause for the at-most-once screen and sets ReportModel.IsGlobal from it; InheritReport (unchanged) makes a global report visible to contained programs. VersionConformancePass.VisitGlobalClause, which every globalClause host now reaches, gates only a dataDescriptionClause parent in the Linkage Section, so an RD's GLOBAL is never refused by it."
+  "notes": "A cross-reference rule: GLOBAL is the IPC addition to the Report Writer RD and the other clauses follow Section XIII. The grammar takes reportDescriptionClause* in any order; the binder screens repeats and the conformance pass refuses the 2002 clause forms."
  },
  "refuter": {
   "rule-id": "1985-GR-X.4.4.4-2",
   "refutation": "UPHELD",
-  "classes": "b,e",
-  "evidence": "Code read independently at the pin, starting from the grammar: `git grep -i globalexternalclause\\|reportglobalclause -- src` finds only a historical comment in DiagnosticCatalog.cs, so no reader of the deleted rules survives; fileDescriptionClause, reportDescriptionClause, dataDescriptionClause and constantEntryBody reference the one globalClause, and fileDescriptionClause and dataDescriptionClause the one externalClause. Every consumer of the FD's attributes reads FileModel.IsExternal/IsGlobal (set only in BindFileSection's two arms) or ReportModel.IsGlobal (set only in BindReportDescriptionClauses); OoDefinitionRules.GlobalClauseSites lists the five hosts. The only edition reads on the path are VisitExternalizedNamePhrase (AS, 2002) and VisitGlobalClause, now restricted to a dataDescriptionClause parent in the Linkage Section, which no FD or RD can be. Attacks past the reader's probes at --std 85: x2_rd_code.cob, an RD written 'CODE \"AB\" IS GLOBAL PAGE 10 LINES' whose report is INITIATEd, GENERATEd and TERMINATEd only in a contained program, wrote 'ABOK' (the CODE prefix kept, GLOBAL accepted between two Report Writer clauses); x3_rd_local.cob, the same INITIATE of an RD without GLOBAL, is refused COBOL1757, so the global attribute comes from the clause and not from the report section. Cite: OK  §1985:X.4.4.4 GR2  (4.4.4 General Rules)  the text is in GR2",
+  "classes": "b,c",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/c1.cob: RD RB IS EXTERNAL refused COBOL5506 ('expected GLOBAL'): EXTERNAL is no RD clause at 1985. E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/c2.cob: RD RA PAGE LIMIT IS 20 LINES GLOBAL CODE \"X\" parses with GLOBAL after PAGE (order immaterial, cite.py 'OK  §1985:XIII.3.5.3 SR2'), and the Report Writer rules still govern the other clauses: CODE \"X\" refused COBOL2713 (§1985:XIII.3.6.3 SR1, a two-character literal), CODE on RA but not RB of one file refused COBOL2713 (SR2). E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/c3.cob: with CODE \"XY\" only the SR2 refusal remains. cite.py: 'OK  §1985:X.4.4.4 GR2 (4.4.4 General Rules) the text is in GR2'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

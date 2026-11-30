@@ -1,0 +1,78 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Parsing;
+
+namespace WiseOwl.Cobol.Compiler.Oo;
+
+/// <summary>
+/// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN object-class-name OR interface-name (kb/Work PB365), and the one REPORTER of its
+/// refusal: the compilation group's name table answers (<see cref="ObjectClassNames.Lookup"/>, then
+/// <see cref="ObjectClassNames.ParameterizedGround"/> and <see cref="ObjectClassNames.WhyUnresolved"/>) and this words the
+/// refusal with the caller's site, code and rule (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7: the
+/// store answers and a pass reports).
+/// </summary>
+internal static class OoNameResolution
+{
+    /// <summary>
+    /// Resolve <paramref name="written"/>, one word, in the scope of the source element <paramref name="site"/> lies in, reporting
+    /// through <paramref name="code"/> when it is not. The rule is ISO §2023:8.4.6.4: "The object-class-name of an object class
+    /// referenced within a source element shall be either the name of the containing object class definition or declared in
+    /// the REPOSITORY paragraph of that or a containing source element", and the same sentence for interface-names. Every
+    /// per-statement rule that says "shall be the name of a class specified in the REPOSITORY paragraph" (§2023:11.3.3 SR2,
+    /// §2023:11.4.3 SR1, §2023:11.6.3 SR2, §2023:11.8.3 SR1, §2023:14.2.2 SR8 and SR9, §2023:14.9.49.3 SR16 and SR17) is an
+    /// instance of it. The message distinguishes the failures, because their fixes differ: a name DEFINED in the group but
+    /// not declared in scope needs a REPOSITORY entry; a name defined nowhere needs a definition. The census of the element
+    /// is the site's (<see cref="OoClassTable.RecordReferenceUse"/>), so <paramref name="site"/> may enclose the word (an
+    /// INHERITS or IMPLEMENTS operand is asked at its class definition).
+    /// </summary>
+    /// <param name="where">The reference site, e.g. <c>"declarative section 'EO-SEC': USE AFTER EXCEPTION OBJECT"</c>.</param>
+    /// <param name="code">The REFERENCING construct's own diagnostic code: each site keeps the code its goldens pin.</param>
+    /// <param name="ruleCitation">The referencing construct's own syntax rule, e.g. <c>"ISO §2023:14.9.49.3 SR16/SR17"</c>.</param>
+    internal static OoNameResult Resolve(ObjectClassNames names, EditionContext edition, RuleContext? site, ParserRuleContext written,
+        OoNameWant want, string where, string code, string ruleCitation)
+    {
+        var found = names.Lookup(site, written, want);
+        if (found.Ok || found.IsFormal) return found;
+        string name = written.GetText();
+        string nameWritten = WrittenSource.Of(written);
+
+        // A PARAMETERIZED definition is a skeleton, not a class or interface, so it is never in the table and a reference to
+        // it can never resolve (kb/Work PB759). Say which rule, rather than "not defined": the definition IS in the source.
+        // ISO §2023:12.3.8.4 GR1 (class) and GR7 (interface) confine the name to the REPOSITORY paragraph, where its only use is
+        // as an EXPANDS operand.
+        if (names.ParameterizedGround(edition.Edition, name, nameWritten, ruleCitation) is { } ground)
+        {
+            edition.Error(code, $"{where} '{nameWritten}': {ground}");
+            return default;
+        }
+
+        string kind = want switch
+        {
+            OoNameWant.Class => "a class",
+            OoNameWant.Interface => "an interface",
+            _ => "a class or interface",
+        };
+        string notDeclared = "it is not the name of the containing class or interface definition and is not "
+            + "declared in the REPOSITORY paragraph of this source element or a containing one "
+            + $"({ruleCitation}; {EditionInfo.Designated(edition.Edition.Cite("§2002:8.4.5.3", "§2023:8.4.6.4", y2002: "§2002:8.4.5.3", y2014: "§2014:8.4.5.3"))})";
+        edition.Error(code, names.WhyUnresolved(name, want) switch
+        {
+            // The standard class is reached exactly like a written one — through a REPOSITORY class-specifier
+            // (§2023:12.3.8.3 SR6: name the missing entry, which is the whole fix.
+            OoNameUnresolved.StandardClassNotDeclared =>
+                $"{where} '{nameWritten}': '{nameWritten}' is the standard class BASE (ISO §2023:16.1), but {notDeclared} — "
+                + $"add `CLASS {nameWritten}` to the REPOSITORY paragraph",
+            OoNameUnresolved.DefinedNotDeclared =>
+                $"{where} '{nameWritten}': {kind} of that name is defined in this compilation group, but {notDeclared}",
+            OoNameUnresolved.NotDefined =>
+                $"{where} '{nameWritten}': no {kind[(kind.IndexOf(' ') + 1)..]} of that name is defined in this compilation "
+                + $"group ({ruleCitation})",
+            var other => throw new System.Diagnostics.UnreachableException(other.ToString()),
+        });
+        return default;
+    }
+}

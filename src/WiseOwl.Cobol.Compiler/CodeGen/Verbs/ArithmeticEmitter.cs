@@ -248,7 +248,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// The two floating forms carry the item's <see cref="Pic"/> and nothing else: their shape is the item's own.</para></summary>
     private readonly record struct SubsidiaryShape(SubsidiaryForm Form, PicInfo? Pic, int Scale = 0);
 
-    private SubsidiaryShape SubsidiaryShapeOf(Place p) => p.Item.Pic switch
+    private static SubsidiaryShape SubsidiaryShapeOf(Place p) => p.Item.Pic switch
     {
         { IsFloatEdited: true } pic => new(SubsidiaryForm.FloatEdited, pic),
         { IsFloat: true } pic => new(SubsidiaryForm.BinaryFloat, pic),
@@ -944,7 +944,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
     /// <summary>The receiver's working scale: a masked edited receiver's is its MASK's fraction scale (a `.`-pointed
     /// mask has PicInfo.Scale 0 — the point lives in the mask, not in V); a LOCALE-edited or numeric item's is its PIC
     /// scale. The edited landing of StoreArith aligns at it (kb/Work PB2163).</summary>
-    private int ScaleOf(Place p) =>
+    private static int ScaleOf(Place p) =>
         // The ONE receiver-scale rule (PicInfo.ReceiverScale; PB64 T6 — this copy and MoveEmitter's
         // SenderContext were the same rule written twice, and both fell to pic.Scale = 0 for a LOCALE item).
         p.Item.Pic is { } pic ? pic.ReceiverScale() : 0;

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using Antlr4.Runtime;
@@ -55,7 +56,7 @@ internal static class ReportGroupResolution
     /// <summary>⛔ THE ONE DECOMPOSITION OF A WRITTEN REPORT-GROUP REFERENCE into its head and its IN/OF report-name qualifier: a
     /// <c>reportGroupReference</c> (<see cref="Parts"/>), or the <c>dataReference</c> of a SUM clause's UPON operand, which
     /// <c>ReportSectionBinder.UponDetailRef</c> has screened to one qualifier at most (read through the one decomposition of a written
-    /// reference, <see cref="ReferenceResolver.ReadWritten"/>). The symbol table's lookup (<c>SymbolTable.ReportGroupsNamed</c>) and
+    /// reference, <see cref="ReferenceResolver.ReadWritten"/>). The symbol table's lookup (<c>ReportNames.ReportGroupsNamed</c>) and
     /// this funnel's diagnostic and data-item count read the SAME words from here, so the candidates a qualifier restricts and the
     /// reference the funnel treats as qualified cannot drift apart. Null for any other context, or a <c>dataReference</c> with no word.</summary>
     internal static (string Head, string? Qualifier)? Words(ParserRuleContext written)
@@ -83,7 +84,7 @@ internal static class ReportGroupResolution
     }, []);
 
     /// <summary>Resolve a possibly-qualified report-group reference: the symbol table answers EVERY candidate
-    /// (<see cref="SymbolTable.Identify(ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?, ReportSite)"/>,
+    /// (<see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>,
     /// <c>NameClass.ReportGroup</c>: a qualified reference restricts the candidate reports to the named one), and this funnel reports
     /// COBOL1920 when more than one survives — §2023:8.4.2.2.1 / §2023:8.4.2.2.3 SR1.</summary>
     /// <param name="written">The reference as written: a <c>reportGroupReference</c> or an UPON operand's <c>dataReference</c>.</param>
@@ -104,8 +105,8 @@ internal static class ReportGroupResolution
         group = null;
         var edition = binder.Edition;
         IReadOnlyList<(ReportModel Report, ReportGroupModel Group)> found =
-            binder.Symbols.Identify(written, NameClass.ReportGroup, report: true, reach)?.Symbol
-                is ReportCandidates<(ReportModel Report, ReportGroupModel Group)> { Hits: var hits } ? hits : [];
+            binder.Symbols.Identify(written, NameClasses.ReportGroup, report: true, reach)?.Symbol
+                is { Hits: var hits } ? hits : [];
         if (found.Count == 0) return Match.None;
         var (head, qualifier) = Words(written)!.Value;   // the table answered, so the reference has words
         // ⛔ A DATA ITEM OF THE SAME SPELLING IS ANOTHER DECLARATION OF THE NAME (kb/Work PB5775). A report group's name and a

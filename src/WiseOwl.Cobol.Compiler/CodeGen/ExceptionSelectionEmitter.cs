@@ -29,11 +29,11 @@ internal static class ExceptionSelectionEmitter
     /// condition; c) and d) also require the paired file.</summary>
     public static string Test(BoundExceptionSelector s) => s.Tier switch
     {
-        ExceptionSelectionTier.FileName => $"ExceptionCatalog.IsIoName(__ec) && __f == {FileKeyExpr(s.File!)}",
+        ExceptionSelectionTier.FileName => $"{RuntimeApi.Access.ExceptionCatalogIsIoName}(__ec) && __f == {FileKeyExpr(s.File!)}",
         ExceptionSelectionTier.FileLevel3 => $"__f == {FileKeyExpr(s.File!)} && __ec == {CsLiteral(s.Ec!)}",
-        ExceptionSelectionTier.FileLevel2 => $"__f == {FileKeyExpr(s.File!)} && ExceptionCatalog.UnderLevel2(__ec, {CsLiteral(s.Ec!)})",
+        ExceptionSelectionTier.FileLevel2 => $"__f == {FileKeyExpr(s.File!)} && {RuntimeApi.Access.ExceptionCatalogUnderLevel2}(__ec, {CsLiteral(s.Ec!)})",
         ExceptionSelectionTier.Level3 => $"__ec == {CsLiteral(s.Ec!)}",
-        ExceptionSelectionTier.Level2 => $"ExceptionCatalog.UnderLevel2(__ec, {CsLiteral(s.Ec!)})",
+        ExceptionSelectionTier.Level2 => $"{RuntimeApi.Access.ExceptionCatalogUnderLevel2}(__ec, {CsLiteral(s.Ec!)})",
         ExceptionSelectionTier.EcAll => "true",
         _ => throw new InvalidOperationException($"a {s.Tier} selector has no exception-name test (§2023:14.9.49.4 GR3)"),
     };
@@ -58,7 +58,7 @@ internal static class ExceptionSelectionEmitter
     /// condition of a file whose selected mode (<see cref="OpenModeSelected"/>) is that mode. <c>__f</c> is null for a
     /// non-I-O condition or a file-less EC-I-O RAISE.</summary>
     public static string OpenModeTest(int modeIndex, int declaredModes) =>
-        $"ExceptionCatalog.IsIoName(__ec) && __f is not null && {OpenModeSelected(declaredModes)} == {modeIndex}";
+        $"{RuntimeApi.Access.ExceptionCatalogIsIoName}(__ec) && __f is not null && {OpenModeSelected(declaredModes)} == {modeIndex}";
 
     /// <summary>The generated-source banner of a tier in <c>__EcDispatch</c>.</summary>
     public static string Banner(ExceptionSelectionTier tier) => tier switch

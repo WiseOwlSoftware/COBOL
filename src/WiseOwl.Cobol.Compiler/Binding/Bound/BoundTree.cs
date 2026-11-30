@@ -1840,7 +1840,7 @@ public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) 
 /// and checking enabled for one of them reaches the statement's exception processing (kb/Work PB3338, review finding
 /// w1154a R1-3: with no entry there the mask was always 0, PB1036's shape).
 /// <para><paramref name="ForeignFiles"/>: the files of ANOTHER element's clause that this element can name — the
-/// GLOBAL file-names of its containers (§2023:13.18.27.4 GR1, <c>SymbolTable.VisibleFiles</c>) under commit control there. Their refusal
+/// GLOBAL file-names of its containers (§2023:13.18.27.4 GR1, <c>FileNames.VisibleFiles</c>) under commit control there. Their refusal
 /// is told by the describing element, but a TURN directive of THIS element that names one enables checking "only for
 /// exception conditions associated with that file-name" (§2023:7.3.25.4 GR6, GR8), so each is an I-O file of the statement
 /// for <c>EcBinder.IoFilesOf</c> too (kb/Work PB3554, review finding w20261712a R1-1).</para></summary>
@@ -2631,6 +2631,7 @@ public sealed record BoundRaising(string? EcName, bool IsLast, bool Fatal,
 // <see cref="WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile"/>; staging here is unconditional.
 
 /// <summary>RAISE identifier-1 (ISO §2023:14.9.29; §2023:14.6.13.1.5 — the EC-OO wave): raise an exception OBJECT.
-/// <paramref name="Source"/> null ⇔ SELF (renders <c>this</c>). NEVER fatal by itself (GR2): the F4
-/// declarative runs if one matches, else execution continues with the next statement.</summary>
-public sealed record BoundRaiseObject(Place? Source) : BoundStatement;
+/// <paramref name="Source"/> is the object reference raised: a data item, or the temporary a computed identifier or SELF
+/// fills (SELF through the one OO identifier door, kb/Work PB6332). NEVER fatal by itself (GR2): the F4 declarative runs if
+/// one matches, else execution continues with the next statement.</summary>
+public sealed record BoundRaiseObject(Place Source) : BoundStatement;

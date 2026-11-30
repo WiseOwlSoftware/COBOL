@@ -60,7 +60,7 @@ The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering
 
 **Rejected alternatives.** Per-call-site if/else chains (the legacy ad-hoc approach) — violates the refactor-first/canonical-dispatch doctrine and drifts out of sync; PB15 is the measured proof, since that is what the two name lists were. A class-per-function hierarchy — over-engineered for a static catalog. Keying the drift test on the clauses' PROSE rather than on the table — the wordings differ ("depends on the argument type" §2023:15.38.1, "depends on the type of argument-1" §2023:15.39.1, "depends upon the argument types" §2023:15.18.1) and a prose key found ten of twenty, a dead guard inside the guard against a dead lookup.
 
-### D3. Model every special register as a synthesized DataItem registered in the symbol table's data-name table (SymbolTable.DataNames.cs) (with type, storage class, read-only/fold flags).
+### D3. Model every special register as a synthesized DataItem registered in the symbol table's data-name table (DataNames.cs) (with type, storage class, read-only/fold flags).
 
 **Rationale.** A register read/store then reuses the EXACT CobolNum/CobolString paths every data item uses — zero special-case in the verb emitters. RETURN-CODE/TALLY are static long fields; WHEN-COMPILED/LENGTH OF fold to constants; ADDRESS OF→ManagedPointer.
 
@@ -903,7 +903,7 @@ missing edition in its COBOL1543 text; both read the row through `ConstructRegis
 
 **The same funnel is the one-type-per-word census (kb/Work PB990, §2023:8.3.2.2).** "*Within a source element, a given
 user-defined word may be used as only one type of user-defined word*" is asked at `DeclareUserWord` too
-(`CheckOneTypePerWord`): ONE `SymbolTable.UserWordCensus` (a table of the element's names, so the symbol table's, keyed by
+(`CheckOneTypePerWord`): ONE `UserWordCensus` (a table of the element's names, so a type of the name tables' namespace `Binding.NameTables`, keyed by
 `CobolName`) per source element keeps `word → the type it was first declared as`
 (a name a containing element passes down is inherited, not declared, and a contained element may re-declare it,
 §2023:8.4.6.1). A program's `DataBinder` is one element and owns one census (`OwnWords`); a class binder also hosts its
@@ -915,13 +915,13 @@ declaration site inside a method runs under `OoDataBinder.EnterMethodDeclaration
 a program's, a class's, a factory's and an interface's are kept by parse node and passed to their binder as
 `DataBinder.OwnWords`), and it also records each object-class-name, interface-name and parameter-name the element
 REFERENCES, since another element often declares them (a method's class, a contained program's container, §2023:12.3.4 GR1):
-the one class-name resolver, `SymbolTable.ClassNames.Lookup`, calls `OoClassTable.RecordReferenceUse` for every name it
+the one class-name resolver, `ObjectClassNames.Lookup`, calls `OoClassTable.RecordReferenceUse` for every name it
 resolves (kb/Work PB3132), so a METHOD-ID, a method paragraph or a contained program's paragraph spelled like a
 class-name the same element also references is refused. A parameter-name is recorded as the type its own REPOSITORY
 specifier declares it, as the skeleton's binder declares it. The names a CONFIGURATION SECTION declares reach a
 contained element the same way (§2023:8.4.6.1's list: alphabet-name, class-name, a SPECIAL-NAMES condition-name,
 dynamic-length-structure-name, locale-name, mnemonic-name, ordering-name, symbolic-character; kb/Work PB3153): each
-type's names are a table of the symbol table (`SymbolTable.Configuration.cs`, since listing step 6b slice 4,
+type's names are a table of the symbol table (`ConfigurationNames.cs`, since listing step 6b slice 4,
 docs/rearchitecture/DESIGN-listing.md section 6.7.1), and a reference the binder commits to is identified from the word as written,
 `SymbolTable.Identify(written, class, report: true)`, which records the use through the ONE recorder
 `DataBinder.RecordConfigurationNameUse` (into `OoClassTable.RecordReferenceUse`); a predicate, a declaration's duplicate

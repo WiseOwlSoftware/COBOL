@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -55,7 +56,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     internal void InheritContainerReports()
     {
         foreach (var (report, depth) in _d.State.Inherited.Reports)
-            _d.Symbols.InheritReport(report, depth);
+            _d.Symbols.Reports.InheritReport(report, depth);
     }
 
     /// <summary>Bind the REPORT SECTION's RD entries into <see cref="ReportScope.Declared"/> (ISO §2023:13.14/§2023:13.15). Runs after
@@ -96,7 +97,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             };
             BindReportDescriptionClauses(rd, model);
             BindReportGroups(rd, model);
-            _d.Symbols.Declare(model);
+            _d.Symbols.Reports.Declare(model);
         }
     }
 
@@ -776,7 +777,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     /// </list></summary>
     private void ScreenReportVaryingClauses(Core.ReportGroupEntryContext[] entries, ReportModel model)
     {
-        var counters = _d.Symbols.VaryingCountersOf(model);
+        var counters = _d.Symbols.Reports.VaryingCountersOf(model);
         foreach (var ge in entries)
         {
             int.TryParse(ge.levelNumber().GetText(), out int level);
@@ -2358,7 +2359,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             if (clause.pictureClause()?.PIC_STRING() is { } pic)
                 // The SAME character-position count the print columns use (§2023:13.18.14.4 GR9), through the ONE rule.
                 return PictureAnalyzer.Analyze(
-                    _d.Symbols.UnitHasConstants ? _d.Constants.ExpandPicConstants(pic.Symbol, "", diagnose: false) : pic.GetText(),
+                    _d.Symbols.Constants.UnitHasConstants ? _d.Constants.ExpandPicConstants(pic.Symbol, "", diagnose: false) : pic.GetText(),
                     Usage.Display, Edition,
                     $"RD '{model.Name}' repeating entry", null, currencies: _d.State.Configuration.CurrencySigns,
                     decimalPointIsComma: _d.State.Configuration.DecimalPointIsComma) is { } p ? DataItem.DisplayTextWidthOf(p) : null;
@@ -3416,7 +3417,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         // keeps its own counter whether or not another entry spells its name the same way (GR1, kb/Work PB882).
         if (entryName is not null)
         {
-            _d.Symbols.DeclareSumCounter(entryName, model, family);
+            _d.Symbols.Reports.DeclareSumCounter(entryName, model, family);
         }
         return family;
     }
@@ -3929,7 +3930,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
             // item or constant is in ByName; a report group entry, printable item or sum counter is a report section
             // name of some report of the source element, all of which are described by now.
             foreach (var name in model.VaryingNames)
-                if (_d.Symbols.DeclaresOwnDataName(name) || IsReportSectionOnlyName(name))
+                if (_d.Symbols.DataNames.DeclaresOwnDataName(name) || IsReportSectionOnlyName(name))
                     Edition.Error(DiagnosticCatalog.ReportGroupClauseRule, $"RD '{model.Name}' VARYING '{name}': the counter "
                         + $"data-name shall not be defined elsewhere in the source element (ISO §2023:13.18.64.3 SR2{Since2002})");
 
@@ -4334,7 +4335,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         // The entry the word names — the qualifiers are consumed against each entry's own hierarchy, the REPORT-name
         // last (§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1), exactly as a sum counter's reference is (kb/Work PB1454).
         IReadOnlyList<ReportEntryFamily> candidates = addend.Reference is { } written
-            && _d.Symbols.Identify(written, NameClass.ReportSumOperand, report: true)?.Symbol is ReportCandidates<ReportEntryFamily> named
+            && _d.Symbols.Identify(written, NameClasses.ReportSumOperand, report: true)?.Symbol is { } named
             ? named.Hits : [];
         if (candidates.Count > 1)
         {
@@ -4736,7 +4737,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     /// are not subscripts (§2023:8.4.3.2.3 SR2) — and a reference modification (<c>refModPart</c>) has none.</summary>
     private IEnumerable<string> SubscriptWordsOfReference(Core.DataReferenceContext dref)
     {
-        if (dref.cobolWord()?.GetText() is not { } baseWord || !(_d.Symbols.DeclaresOwnDataName(baseWord) || IsReportSectionOnlyName(baseWord)))
+        if (dref.cobolWord()?.GetText() is not { } baseWord || !(_d.Symbols.DataNames.DeclaresOwnDataName(baseWord) || IsReportSectionOnlyName(baseWord)))
             yield break;
         foreach (var suffix in dref.dataReferenceSuffix())
         {
@@ -4786,7 +4787,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         ParseTreeWalk.SelfAndDescendants(node).OfType<Core.DataReferenceContext>().SelectMany(SubscriptWordsOfReference);
 
     /// <summary>How many report entries the written reference also reaches in the SAME source element as
-    /// <paramref name="dataItems"/> (the tier the data-name lookup leaves standing, <c>SymbolTable.NearestInNameSet</c>): a
+    /// <paramref name="dataItems"/> (the tier the data-name lookup leaves standing, <c>NameSet.NearestInNameSet</c>): a
     /// report entry is a data-name §2023:8.4.2.2.3 SR1 counts with the ordinary ones (kb/Work PB3232, PB3767 review R1-2), so the
     /// ambiguity's wording counts it too.</summary>
     internal int ReportEntriesInTierOf(NameCandidates<DataItem> dataItems, string name, IReadOnlyList<string> qualifiers)
@@ -4801,7 +4802,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
 
     /// <summary>⛔ THE ONE ASK OF A DATA DIVISION CLAUSE'S OPERAND THAT NO DATA ITEM ANSWERS BUT A REPORT ENTRY MAY (kb/Work PB5361):
     /// the edition's two verdicts in one place, so a clause arm cannot take the 2002 section rule at COBOL-85 or forget the 85 reading.
-    /// At COBOL-85 a sum counter is the clause's own data-name (<see cref="SymbolTable.SumCounterOperand85"/>), returned in
+    /// At COBOL-85 a sum counter is the clause's own data-name (<see cref="SumCounterOperand85"/>), returned in
     /// <paramref name="counter"/> for the clause's own rules to judge (a record key outside the file's records, a LINAGE operand
     /// that is signed); from COBOL-2002 on, and for a name that is no counter, <see cref="ReportEntryReferenceRefused"/> speaks and
     /// the method returns true. Every clause arm that resolves a data-name operand in a section other than the report section asks
@@ -4815,10 +4816,26 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         counter = null;
         if (survivors.Count == 0 && !inReportSection)
         {
-            counter = _d.Symbols.SumCounterOperand85(operand, subject, out bool ambiguityReported);
+            counter = SumCounterOperand85(operand, subject, out bool ambiguityReported);
             if (ambiguityReported) return true;
         }
         return counter is null && ReportEntryReferenceRefused(survivors, subject, operand.Name, operand.Qualifiers, inReportSection);
+    }
+
+    /// <summary>⛔ THE ONE REPORTER OF THE COBOL-85 SUM-COUNTER OPERAND (kb/Work PB5310, PB5627): the counter's register the table
+    /// answers (<see cref="ReportNames.SumCounterOperand85"/>, §1985:XIII.3.9.3 SR10d), or null; when the operand names several
+    /// counters its qualifiers do not tell apart, the ambiguity is reported here and <paramref name="ambiguityReported"/> is set,
+    /// the ONE verdict of the reference: the caller returns without asking the section rule, which would name the same operand a
+    /// second time under a 2023 clause. Asked by <see cref="ReportItemOperandRefused"/> and <c>OdoResolvePass</c>.</summary>
+    internal DataItem? SumCounterOperand85(WrittenDataName operand, string subject, out bool ambiguityReported)
+    {
+        var found = _d.Symbols.Reports.SumCounterOperand85(operand);
+        ambiguityReported = found.IsAmbiguous;
+        if (ambiguityReported)
+            _d.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"{subject}: the reference is ambiguous — {found.Ambiguous} "
+                + $"entries establish a sum counter named '{operand.Name}'. A reference shall uniquely identify one resource ("
+                + "§1985:IV.4.3.8.1 SR3); qualify it by report group entry or report-name.");
+        return found.Register;
     }
 
     /// <summary>⛔ THE ONE REFUSAL OF A REFERENCE TO A REPORT SECTION ENTRY WHERE NONE IS ADMITTED (kb/Work PB1046) — a
@@ -4836,7 +4853,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     /// reported; false when the written reference names no report entry, or when it reaches several
     /// <paramref name="dataItems"/> (kb/Work PB3767: §2023:8.4.2.2.3 SR1's ambiguity is then the verdict), leaving the caller's
     /// own verdict. ⛔ THE ORDER IS THE LOOKUP'S, NOT THIS METHOD'S (kb/Work PB4196): <c>SymbolTable.IdentifyDataName</c> leaves
-    /// no data item that a NEARER report entry hides (<c>SymbolTable.NearestInNameSet</c>, ISO §2023:8.4.6.2.1 GR3a), so the data
+    /// no data item that a NEARER report entry hides (<c>NameSet.NearestInNameSet</c>, ISO §2023:8.4.6.2.1 GR3a), so the data
     /// items an arm passes are already the ones that rank with the report entries, and several of them are the ambiguity
     /// whichever report entries spell the same.</summary>
     /// <param name="dataItems">The data items the written reference reaches (<c>SymbolTable.IdentifyDataName</c>, the

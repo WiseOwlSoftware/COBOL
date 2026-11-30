@@ -30,37 +30,35 @@ public sealed record TurnEvent(int Line, IReadOnlyList<(string Ec, string? File)
 /// </summary>
 public static class TurnDirectiveProcessor
 {
-    /// <summary>Process <paramref name="text"/>: collect the TURN events, blank the directive lines. At
+    /// <summary>Process <paramref name="lines"/>: collect the TURN events, blank the directive lines. At
     /// <paramref name="dialectLevel"/> &lt; 2002 a <c>&gt;&gt;TURN</c> is the four-compilers diagnostic (the EC
     /// model is 2002+ — CONDITIONS_EXCEPTIONS_DESIGN per-edition gating), never silently ignored.</summary>
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text (§2023:7.3.20 / §2023:7.3.22), replayed
     /// over this stage's events so a POP revokes the toggles written since its PUSH (kb/Work PB941).</para>
-    public static (string Text, DirectiveTimeline<TurnEvent> Events) Process(
-        string text, int dialectLevel, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
+    public static DirectiveTimeline<TurnEvent> Process(
+        DirectiveLines lines, int dialectLevel, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
         IReadOnlyList<DirectiveStackOp>? stackOps = null)
     {
-        if (!text.Contains(">>", StringComparison.Ordinal)) return (text, DirectiveTimeline<TurnEvent>.Empty);
-        var lines = text.Split('\n');
+        if (!lines.Any) return DirectiveTimeline<TurnEvent>.Empty;
         var events = new DirectiveEventLog<TurnEvent>();
-        for (int i = 0; i < lines.Length; i++)
+        // The ONE compiler-directive line parse (kb/Work PB794), done once by DirectiveLines: the indicator's optional
+        // space (§2023:7.3.3 SR5) and the trailing inline comment (SR3/SR4) are its rules, not this stage's.
+        foreach (var line in lines.Of("TURN"))
         {
-            // The ONE compiler-directive line parse (kb/Work PB794): the indicator's optional space (§2023:7.3.3 SR5)
-            // and the trailing inline comment (SR3/SR4) are its rules, not this stage's.
-            if (!CompilerDirectiveLine.TryParse(lines[i], "TURN", out string operand)) continue;
-
-            int at = CompilerDirectiveLine.IndicatorIndex(lines[i]);
-            var loc = lineMap?.Locate(i + 1, at, sourcePath) ?? new SourceLocation(sourcePath, 0, i, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
+            string operand = line.Parsed.Operand;
+            int at = line.Column;
+            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
             // The introduction gate fired at the ONE directive-recognition point (CompilerDirectiveCatalog,
             // from the turn-directive-2002 row) — this stage ran its own `if (dialectLevel < 2002)` with a
             // BESPOKE COBOL0875 until kb/Work PB725 reconciled the three mechanisms onto the registry's
             // COBOL0900. COBOL0875 is RETIRED; never reallocate it. dialectLevel survives here because
             // ParseTurn passes it to the §2023:8.3.2.1 word-length rule and to the exception-name edition window
             // (§2023:14.6.13.1, ExceptionNameRule.Window), different rules.
-            if (ParseTurn(operand, i + 1, dialectLevel, diagnostics, loc) is { } ev)
-                events.Add(Constructs.TurnDirective2002, i + 1, ev);
-            lines[i] = "";   // blank, never delete — line-count preserving (H3)
+            if (ParseTurn(operand, line.Line, dialectLevel, diagnostics, loc) is { } ev)
+                events.Add(Constructs.TurnDirective2002, line.Line, ev);
+            lines.Consume(line);   // blank, never delete — line-count preserving (H3)
         }
-        return (string.Join('\n', lines), events.ToTimeline(stackOps ?? []));
+        return events.ToTimeline(stackOps ?? []);
     }
 
     /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;TURN</c> operand — what ISO §2023:7.2.1 asks of a directive line in an

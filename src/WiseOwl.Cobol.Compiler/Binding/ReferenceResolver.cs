@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -237,7 +238,7 @@ public sealed class ReferenceResolver
         set => _committer._varyingScope = value;
     }
 
-    /// <summary>Where a report-section name being bound is written (<see cref="Binding.ReportSite"/>): the enclosing report and the
+    /// <summary>Where a report-section name being bound is written (<see cref="NameTables.ReportSite"/>): the enclosing report and the
     /// VARYING counters in scope, both null outside a report section clause.</summary>
     internal ReportSite ReportSite => new(EnclosingReport, VaryingScope);
 
@@ -454,7 +455,7 @@ public sealed class ReferenceResolver
         // tail below. A qualified DEBUG-* falls through to loud.
         // Only a program whose debugging section activated the family asks (the suffix list is an allocation per reference).
         if (_data.State.Implicit.DebugRegisters.Count > 0 && dref.dataReferenceSuffix().All(suffix => suffix.refModPart() is not null)
-            && _data.Symbols.Identify(dref.cobolWord(), NameClass.DebugRegister, report) is { Symbol: DebugRegisterPlace dbg })
+            && _data.Symbols.Identify(dref.cobolWord(), NameClasses.DebugRegister, report) is { Symbol: var dbg })
         {
             if (!RefMods.ScreenRefModCount(written.RefModCount, dref, name)) return Ends(Refused());
             return new Identified(null, dbg.RegisterItem, written, [], dbg);
@@ -665,14 +666,14 @@ public sealed class ReferenceResolver
     /// recorded there, so the statement funnel classifies the occurrence by the store position the place stands at. Nothing is linked
     /// when no listing records references, and a place nobody wrote (a temporary, an implicit operand) is never handed here.</summary>
     internal T? Linked<T>(T? place, Antlr4.Runtime.IToken head) where T : Place =>
-        place is null || !_data.Symbols.GroupEntries.RecordsReferences ? place
-            : _data.Symbols.GroupEntries.Link(place, _data.Symbols.OccurrenceOf(head));
+        place is null || !_data.Symbols.Entries.Group.RecordsReferences ? place
+            : _data.Symbols.Entries.Group.Link(place, _data.Symbols.Entries.OccurrenceOf(head));
 
     /// <summary>The same link for an index-name receiver (an index-name's cell is held as a field name, so the receiver node is the
     /// reference: <see cref="SetIndexBinder.SetTargetOf"/>, SEARCH's VARYING phrase).</summary>
     internal Bound.SetIndexTarget Linked(Bound.SetIndexTarget target, Antlr4.Runtime.IToken head) =>
-        !_data.Symbols.GroupEntries.RecordsReferences ? target
-            : _data.Symbols.GroupEntries.Link(target, _data.Symbols.OccurrenceOf(head));
+        !_data.Symbols.Entries.Group.RecordsReferences ? target
+            : _data.Symbols.Entries.Group.Link(target, _data.Symbols.Entries.OccurrenceOf(head));
 
     /// <summary>⛔ THE ONE BUILDER OF A WHOLE TABLE THE PROGRAM WROTE (<see cref="PlaceBuilder.WholeTable"/>, linked): SEARCH's identifier-1,
     /// a table SORT's data-name-2 and each key data-name, INITIALIZE of a whole dynamic table. The place is the written reference's, so it is
@@ -823,7 +824,7 @@ public sealed class ReferenceResolver
     /// every table with a table ancestor. Because the register is off <c>ByName</c>, failing either conjunct was
     /// not a fallback but the END of resolution, and the general resolver then said COBOL1639 "is not defined"
     /// — false about a name the OCCURS clause declares.</para>
-    /// <para>The qualifier test is the ONE §2023:8.4.2.2 matcher (<see cref="SymbolTable.QualifierChainMatches"/>), read
+    /// <para>The qualifier test is the ONE §2023:8.4.2.2 matcher (<see cref="QualifierChains.QualifierChainMatches"/>), read
     /// off the register's real <see cref="DataItem.Parent"/> — SR30's "treated as though implicitly defined at the
     /// same level as the entry containing the OCCURS clause", set where the register is minted
     /// (<c>DataBinder.Odo.cs</c>). Within ONE source element two registers share a spelling only when they are the
@@ -844,12 +845,12 @@ public sealed class ReferenceResolver
         // The word is identified before its text is read: a token's text is a new string at each read, and every data reference
         // asks this arm first (section 9's budget, PB5932 review round 1).
         if (dref.cobolWord() is not { } word
-            || _data.Symbols.Identify(word, NameClass.CapacityRegister, report) is not { Symbol: CapacityRegisterCandidates { Tables: var tables } })
+            || _data.Symbols.Identify(word, NameClasses.CapacityRegister, report) is not { Symbol: { Tables: var tables } })
             return null;
         string name = word.GetText();
         var written = ReadWritten(dref);
         var reached = tables.Where(t => t.OccursSpec?.CapacityRegister is { } cand
-                                        && _data.Symbols.QualifierChainMatches(cand, written.Qualifiers)).ToList();
+                                        && _data.Symbols.QualifierChains.QualifierChainMatches(cand, written.Qualifiers)).ToList();
         // The nearest declaring element's reached registers (the list is in nearest-element order, §2023:8.4.6.2.1 GR3), or
         // the nearest register at all when the qualifiers reach none, so the qualifier fault is stated about it.
         DataItem table = reached.Count > 0 ? reached[0] : tables[0];

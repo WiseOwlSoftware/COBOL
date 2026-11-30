@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing; // IntegerLiteralParts.Digits
@@ -264,7 +265,7 @@ public sealed partial class FileControlBinder
                         $"the RERUN clause's condition-name-1 phrase '{condition.GetText()}' has no ON phrase: the two forms of "
                         + "the clause that write condition-name-1 name implementor-name-1 or file-name-1 in the ON phrase "
                         + "(§1985:VII.2.12.4 GR2 f, g)");
-                if (_host.Symbols.Identify(condition, NameClass.SwitchCondition, report: true) is null)
+                if (_host.Symbols.Identify(condition, NameClasses.SwitchCondition, report: true) is null)
                     using (Edition.At(condition))
                         Edition.Error(DiagnosticCatalog.UndefinedReference,
                             $"the RERUN clause names '{condition.GetText()}', which is not a condition-name of a switch status: "
@@ -279,9 +280,9 @@ public sealed partial class FileControlBinder
     public ApplyCommitModel? ApplyCommit { get; private set; }
 
     /// <summary>The files a CONTAINER's APPLY COMMIT clause puts under commit control that this element names: its GLOBAL
-    /// file-names, visible here (<see cref="SymbolTable.VisibleFiles"/>) and never in its own files.</summary>
+    /// file-names, visible here (<see cref="FileNames.VisibleFiles"/>) and never in its own files.</summary>
     internal List<FileModel> ForeignCommitFiles() =>
-        [.. _host.Symbols.VisibleFiles.Where(f => f.SubjectToApplyCommit && !_host.State.Files.Declared.Contains(f)).Distinct()];
+        [.. _host.Symbols.Files.VisibleFiles.Where(f => f.SubjectToApplyCommit && !_host.State.Files.Declared.Contains(f)).Distinct()];
 
     /// <summary>Bind one APPLY COMMIT clause (ISO §2023:12.4.6.3.2: <c>APPLY COMMIT ON [ [ file-name-1 ] [ identifier-1 ] ] …</c>)
     /// and the syntax rules that need no data division: SR1/SR2 (the files), SR4 (an operand at all), SR5 (a recursive
@@ -487,7 +488,7 @@ public sealed partial class FileControlBinder
                 + "containing source element", "SR11", Sr11Text);
             return true;
         }
-        if (dataItems.Count == 0 && _host.Symbols.ContainerLocalFileSpelled(operand) is { } local)
+        if (dataItems.Count == 0 && _host.Symbols.Files.ContainerLocalFileSpelled(operand) is { } local)
         {
             ApplyCommitRule($"'{local.CobolName}' is a file of a containing source element, not specified in the "
                 + "FILE-CONTROL paragraph of this one (it has no GLOBAL clause, so it is not visible here)", "SR1",
@@ -635,7 +636,7 @@ public sealed partial class FileControlBinder
             }
             if (!members.Contains(file)) members.Add(file);
         }
-        if (SymbolTable.DistinctFileNamesWritten(same) is var distinct && distinct < 2)
+        if (FileNames.DistinctFileNamesWritten(same) is var distinct && distinct < 2)
         {
             using var _ = Edition.At(same);
             Edition.Error(DiagnosticCatalog.SameClauseRule,

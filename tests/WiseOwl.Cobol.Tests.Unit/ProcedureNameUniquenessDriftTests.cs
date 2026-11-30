@@ -30,12 +30,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class ProcedureNameUniquenessDriftTests
 {
     /// <summary>The files that own or fill a procedure-name SCOPE: the scopes are the one store of names'
-    /// (<c>SymbolTable.Procedures.cs</c>: the program's, each method's and each section's, kb/Work PB5932), filled by the procedure
+    /// (<c>ProcedureNames.cs</c> over <c>ProcedureDefinitions.cs</c>: the program's, each method's and each section's, kb/Work
+    /// PB5932, PB6481), filled by the procedure
     /// table as it collects the headers. A new one belongs in this list — the point is that adding a scope is a deliberate act, not
     /// a silent one (and <c>NameTableOwnershipDriftTests</c> refuses a name table anywhere outside <c>SymbolTable</c>).</summary>
     private static readonly string[] ScopeSources =
     [
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Procedures.cs"),
+        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "ProcedureNames.cs"),
+        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "ProcedureDefinitions.cs"),
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Procedure", "ProcedureTableBuilder.cs"),
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "Bound", "StatementBinder.cs"),
     ];
@@ -44,13 +46,13 @@ public sealed class ProcedureNameUniquenessDriftTests
     /// receiver, so it fires for any of the maps and for one a later scope invents with the same
     /// names — <c>…Paragraphs.TryAdd(…)</c>, <c>…Sections.TryAdd(…)</c>, the earlier <c>…Paras</c>, <c>_paraIndex</c> and
     /// <c>_sections</c>, and the indexer form, which overwrites instead. (<c>Paragraphs</c> takes the TryAdd form alone: the
-    /// procedure table's <c>Paragraphs</c> is the pc list, read by index, and the store's <c>ProcedureNames</c> has no indexer.)</summary>
+    /// procedure table's <c>Paragraphs</c> is the pc list, read by index, and the store's <c>ProcedureDefinitions</c> has no indexer.)</summary>
     private static readonly Regex Swallowing = new(
         @"(?<!\w)(_paraIndex|_sections|\w*\.\s*Paras|\w*\.\s*Sections)\s*(\.\s*TryAdd\s*\(|\[)|\w*\.\s*Paragraphs\s*\.\s*TryAdd\s*\(",
         RegexOptions.Compiled);
 
     /// <summary>⛔ NO PROCEDURE-NAME DECLARATION IS RECORDED WITH <c>TryAdd</c> (or an overwriting indexer).
-    /// Every one goes through <c>SymbolTable.ProcedureNames.Declare</c>, which KEEPS the repeat.</summary>
+    /// Every one goes through <c>ProcedureDefinitions.Declare</c>, which KEEPS the repeat.</summary>
     [Fact]
     public void NoProcedureNameScopeSwallowsARedeclaration()
     {
@@ -69,7 +71,7 @@ public sealed class ProcedureNameUniquenessDriftTests
         Assert.True(found.Count == 0,
             "a procedure-name scope registers a declaration with TryAdd or an overwriting indexer, so a repeated "
             + "spelling is discarded and ISO §2023:8.4.2.2.1 can no longer be answered at the reference. Use "
-            + "SymbolTable.DeclareParagraph / DeclareSection, whose ProcedureNames.Declare keeps it (kb/Work PB466, PB5932):\n"
+            + "ProcedureNames.DeclareParagraph / DeclareSection, whose ProcedureDefinitions.Declare keeps it (kb/Work PB466, PB5932):\n"
             + string.Join("\n", found));
     }
 
@@ -97,7 +99,7 @@ public sealed class ProcedureNameUniquenessDriftTests
         {
             "        ProceduresOf(method).Paragraphs.Declare(key, pc);",
             "        paragraphs.Declare(key, pc);",
-            "        ctx.Symbols.DeclareParagraph(name, _paras.Count, section, ctx.CurrentMethodScope);",
+            "        ctx.Symbols.Procedures.DeclareParagraph(name, _paras.Count, section, ctx.CurrentMethodScope);",
             "            if (scope.Sections.IsDuplicated(q))",
         })
         {

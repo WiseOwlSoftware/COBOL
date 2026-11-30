@@ -271,11 +271,11 @@ internal enum NumXCarrier { Scaled, UnsignedWide, Sdidi, Binary64 }
 internal static class EmitText
 {
     /// <summary>A C# statement that fails loud at run time for an unsupported construct (DESIGN §1.4).</summary>
-    public static string LoudStmt(string feature) => $"NotImplemented.Run({CsLiteral(feature)});";
+    public static string LoudStmt(string feature) => $"{RuntimeApi.Access.NotImplementedRun}({CsLiteral(feature)});";
 
     /// <summary>A C# expression (typed <paramref name="csType"/>) that fails loud at run time when reached.</summary>
     public static string LoudValue(string csType, string feature) =>
-        $"NotImplemented.Value<{csType}>({CsLiteral(feature)})";
+        $"{RuntimeApi.Access.NotImplementedValue}<{csType}>({CsLiteral(feature)})";
 
     /// <summary>Render a .NET string as a safely-escaped C# string literal.</summary>
     public static string CsLiteral(string value) => SymbolDisplay.FormatLiteral(value, quote: true);

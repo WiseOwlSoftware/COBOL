@@ -2,74 +2,63 @@
  "rule-id": "1985-SR-IX.2.5.3-1",
  "rule-digest": "7fd21581dbe8",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m02",
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa02",
   "sources": {
-   "reader": "efbf4963ccaa70131f8f8bd96cc5574940d470d98b4586024b70a14899215724",
-   "refuter": "9628720596d1587ba881cafe02b94091f98cef25959c1b296af5e372e4c3d705"
+   "reader": "d1b87a2ec94b32605d1f1b0d12dbe16b83e51ccee444af97016bc3d1a2840801",
+   "refuter": "5a9d2dde935b8c6bf9b46e1c5bcde10c1a4f687c0a179731f9e276e70a33343c"
   },
   "imported": {
-   "reader": "339a71e28413a0aa2ba5ada020efe20969c3897362e62eb05fe7533eeecabfdf",
-   "refuter": "2b0ebbef42ce42b7d417bf45ad14544b107cc8e863c30fb204535de9ecbfbdc5"
+   "reader": "c86c5dbce72f14a3784cbd4bcb464a3e26f93ff74f5f4f4d937ebc9a7b67890c",
+   "refuter": "704d6d222fb16f166dbd1752bfe44115bdc277cfbb4effcc487ef48b9b9573ff"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IX.2.5.3-1",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 the ALTERNATE RECORD KEY clause's data-name-1 may be written qualified by group, record and file-name qualifiers (§1985:IV.4.3.8.1 format 1), must then identify one item uniquely, and must lie in a record of the file (SR2).",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#IdentifyDataName; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+  "requirement": "The ALTERNATE RECORD KEY data-name-1 may be written qualified (group names, the record-name and the file-name as outermost qualifier), the qualifiers identify one item by the normal qualification rules, and an unqualified non-unique name is refused; the identified item is then judged by SR2.",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#alternateKeyClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataNameSubscripted; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#KeyReference; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#IdentifyDataName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#FileQualifies; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Editions/EditionInfo.cs#SubscriptedClauseOperands",
-    "switches": "Year == 2002 admits subscripted file-clause operands (FileControlBinder.Resolve ScreenClauseOperandOccurrence); false at 85 and 2023",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ClauseDataNameSubscripted",
+    "switches": "EditionInfo.SubscriptedClauseOperands (Year == 2002): keeps integer subscripts only at 2002; at 85 a subscript is refused as at 2023",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordKeySourcePhrase",
-    "switches": "the SOURCE phrase (record-key-name) is a 2002+ construct, refused at 85 with COBOL0900",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+    "switches": "the quoted uniqueness rule of the COBOL1639 message (§1985:IV.4.3.8.1 SR3 at 85); the count verdict itself is edition-free",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportItemOperandRefused",
+    "switches": "at 85 a sum counter is the clause's data-name (§1985:XIII.3.9.3 SR10d) instead of a refused report item; not reached by these operands",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectLevel|CobolVersion|Edition. in FileControlBinder.Resolve.cs: only SubscriptedClauseOperands and Edition.Cite (message text); the 85 sum-counter arm (kb/Work PB5361) applies only to a report sum counter",
+  "edition-search": "",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness qualifies the alternate key in a passing program; not exercised are the file-name qualifier, an unqualified name declared twice, and a qualifier that reaches an item outside the file's records",
+  "witnesses-cover": "part: the slice lists no witnesses; probes cover a qualified alternate key (group and record-name qualifiers) used by START and the refusals",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/key_qual_ix.cob",
-    "printed": "ALT1 0002BRAVO rest2 FS=00 / ALT2 0003CHARLYrest3 FS=00 / PRI1 0003CHARLYrest3 FS=00 / START3 INVALID FS=23 / DONE",
-    "expected": "ALTERNATE RECORD KEY IS K-NAME IN K-AREA OF IX-REC (two levels) and K-NAME OF IGF (file-name qualifier) accepted; the alternate key orders START/READ NEXT"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/idx1.cob",
+    "printed": "002MMMbbbb / 002MMMbbbb (exit 0)",
+    "expected": "RECORD KEY IS KY OF A1 IN IFL and ALTERNATE RECORD KEY IS KY IN A2 OF IREC: START > 'BBB' on the alternate key (values ZZZ, MMM, AAA) gives MMM = record 002; START = '002' on the prime key gives record 002"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/kq_ak_ambig.cob",
-    "printed": "error COBOL1639: ALTERNATE RECORD KEY 'K-NAME' does not uniquely identify a data item — 2 declarations match",
-    "expected": "K-NAME declared in IX-REC and WS-K: must be qualified"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/kq_ak_ws.cob",
-    "printed": "error COBOL0863: ALTERNATE RECORD KEY 'K-NAME' references an item outside this file's record descriptions ... (ANSI §1985:IX.2.5.3 SR2)",
-    "expected": "K-NAME IN WS-K qualifies to a WS item: refused by SR2"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/kq_c_source.cob",
-    "printed": "error COBOL0900: the SOURCE phrase of the RECORD KEY or ALTERNATE RECORD KEY clause requires COBOL-2002 (targeting COBOL-85)",
-    "expected": "a later edition's key form refused at 85"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/idx2.cob",
+    "printed": "COBOL1639: RECORD KEY 'KY' does not uniquely identify a data item - 3 declarations match; COBOL0863: ALTERNATE RECORD KEY 'KY' (KY OF A3) references an item outside this file's record descriptions (§1985:IX.2.5.3 SR2)",
+    "expected": "unqualified non-unique key refused; a qualified key that identifies a working-storage item is judged by SR2"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IX.2.5.3 SR1",
-    "check": "OK  §1985:IX.2.5.3 SR1  (║2.5.3 Syntax Rules║)  the text is in SR1"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.1 SRL2.1",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.1  (4.3.8.1 Qualification)  the text is in SRL2.1"
+    "check": "OK  §1985:IX.2.5.3 SR1  the text is in SR1: \"Data-name-1 may be qualified\""
    }
   ],
-  "notes": "Both key clauses capture the IN/OF chain through ClauseDataNameSubscripted and resolve it with IdentifyDataName over the program scope, then SR2 judges the item; group, record and file-name qualifiers resolve, and an ambiguous or out-of-file operand is refused at --std 85.",
+  "notes": "ResolveFiles resolves the alternate key through its local ResolveKeyOperand, which reads the one candidate set (IdentifyDataName in program scope) and the one ambiguity verdict; the file-name qualifier is FileQualifies. The run shows the alternate index is built on the qualified item.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -82,8 +71,8 @@
  "refuter": {
   "rule-id": "1985-SR-IX.2.5.3-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d,e",
-  "evidence": "At --std 85: 'ALTERNATE RECORD KEY IS AK OF AG OF REC2 IN IXF WITH DUPLICATES', with AK also in REC1 and in WS, the key in the FD's second record (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/ks_ix.cob, runs/ks_ix-001: START KEY >= AK IN AG IN IXF 'YYY' then READ NEXT gives 0002YYYbbb, FS=00); a qualifier that names another file is refused by SR2 (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/ks_ix_wrongfile.cob: COBOL0863 'ALTERNATE RECORD KEY AX references an item outside this file's record descriptions ... (ANSI §1985:IX.2.5.3 SR2)' for 'AX OF IX1' under IX2); a subscripted key, which the 1985 format (data-name-1, not identifier) does not admit, is refused (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/ks_sub.cob: COBOL2024 'KA OF R1 (1)' is written with a subscript). cite.py: 'OK  §1985:IX.2.5.3 SR1', 'OK  §1985:IX.2.5.3 SR2'.",
+  "classes": "b,e",
+  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa02: ix1 ALTERNATE RECORD KEY IS AK OF REC2 (AK declared in two records of IFL and in a second indexed file IFB, qualified by the SECOND record-name of the file) -> START > 'B00' then READ NEXT gives A001xxxB22 (alt-key values B22, A11, C33): the index is on REC2's AK (positions 8-10), not REC1's; ix2 ALTERNATE RECORD KEY IS AK OF REC1 IN IFB on IFL -> COBOL0863 (§1985:IX.2.5.3 SR2). cite.py: OK §1985:IX.2.5.3 SR1 'Data-name-1 may be qualified'; OK §1985:IX.2.5.3 SR2 'within a record description entry associated with the file-name'.",
   "edition-sites-missed": [],
   "corrected": ""
  }
