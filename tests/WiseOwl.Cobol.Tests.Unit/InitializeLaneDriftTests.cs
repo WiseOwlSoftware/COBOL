@@ -29,6 +29,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// steps are a <c>[BoundNode]</c> container root dispatched by the generated visitor, and no type switch over them may come back
 /// (kb/Work PB6233).</para>
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class InitializeLaneDriftTests
 {
     private static readonly string BinderPath =
