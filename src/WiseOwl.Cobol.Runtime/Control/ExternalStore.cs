@@ -39,7 +39,7 @@ public static class ExternalStore
     /// the condition leaves as a <see cref="Exceptions.CobolFatalException"/> carrying its Table 13 name, which the
     /// INVOKE statement's guard selects on exactly as it does EC-OO-METHOD and EC-OO-UNIVERSAL (an INVOKE has no
     /// ON EXCEPTION phrase, so the CALL boundary's <see cref="CobolCallException"/> partition does not apply).
-    /// <para>⛔ The one activation fact set without a frame of its own (kb/Work PB6294): GR7 d) precedes e), so the check runs
+    /// <para>⛔ The one activation fact set without a frame of its own (kb/Work PB6294): GR7d precedes GR7e, so the check runs
     /// BEFORE the method's frame is pushed (no module-stack frame exists for an activation that is not successful), and the
     /// activating half rides on the running context for the registrations alone and is handed back after them.</para></summary>
     public static void DescribeAtMethodActivation(Action<int> describe, int selfMask)

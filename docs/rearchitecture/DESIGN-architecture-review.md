@@ -1780,7 +1780,7 @@ activator's EC-EXTERNAL mask and its EC-FLOW-APPLY-COMMIT checking) rides on the
 engine reads through `IActivationIdentity.Running`. `ProgramTable.RunMain` and `CallProgram` push it with the frame, a method's
 frame inherits it and its prologue installs its own selector (`ModuleStack.InstallSelector`), and the frame's pop restores
 the activator's, so no boundary saves or restores a fact by hand. The one frameless writer is
-`ExternalStore.DescribeAtMethodActivation` (§2023:14.9.23.4 GR7 d) precedes e): the check runs before the method's frame
+`ExternalStore.DescribeAtMethodActivation` (§2023:14.9.23.4 GR7d precedes GR7e: the check runs before the method's frame
 exists); `ActivationContextTests` adjudicates it and refuses any other writer. PB2309's split leaves the context where it is.
 *The values layer's raise contract (decided by kb/Work PB6247; built with PB2349).* Deleting the facade leaves the value
 kernels with no route to the engine: 16 files of `Values/` (54 uses at 2026-11-30) raise through `ExceptionState.…`, and

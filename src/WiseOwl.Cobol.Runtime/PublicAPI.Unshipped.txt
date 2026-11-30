@@ -325,6 +325,19 @@ WiseOwl.Cobol.Runtime.DialectBehavior.UnstringZeroLengthSenderTerminates = 24 ->
 WiseOwl.Cobol.Runtime.EditionDerivedAttribute
 WiseOwl.Cobol.Runtime.EditionDerivedAttribute.EditionDerivedAttribute() -> void
 WiseOwl.Cobol.Runtime.ElementReturn
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivationContext() -> void
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivationContext(WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector? Selector, bool IsCobol85, int ActivatorExternalMask, bool ActivatorApplyCommit) -> void
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivatorApplyCommit.get -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivatorApplyCommit.init -> void
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivatorExternalMask.get -> int
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivatorExternalMask.init -> void
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Deconstruct(out WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector? Selector, out bool IsCobol85, out int ActivatorExternalMask, out bool ActivatorApplyCommit) -> void
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Equals(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext other) -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.IsCobol85.get -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.IsCobol85.init -> void
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Selector.get -> WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector?
+WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Selector.init -> void
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowApplyCommit -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowCommit -> bool
 WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.FlowGlobalExit -> bool
@@ -360,6 +373,8 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeUnderflowChecking.set -> vo
 WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity
 WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity.ActivatingActivation.get -> long
 WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity.CurrentActivation.get -> long
+WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity.Running.get -> WiseOwl.Cobol.Runtime.Exceptions.ActivationContext
+WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity.Running.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.SortTerminationSignal
 WiseOwl.Cobol.Runtime.Exceptions.SortTerminationSignal.Action.get -> int
 WiseOwl.Cobol.Runtime.Exceptions.SortTerminationSignal.File.get -> string!
@@ -549,7 +564,12 @@ WiseOwl.Cobol.Runtime.ModuleNameKeyword.Current = 0 -> WiseOwl.Cobol.Runtime.Mod
 WiseOwl.Cobol.Runtime.ModuleNameKeyword.Nested = 2 -> WiseOwl.Cobol.Runtime.ModuleNameKeyword
 WiseOwl.Cobol.Runtime.ModuleNameKeyword.Stack = 3 -> WiseOwl.Cobol.Runtime.ModuleNameKeyword
 WiseOwl.Cobol.Runtime.ModuleNameKeyword.TopLevel = 4 -> WiseOwl.Cobol.Runtime.ModuleNameKeyword
+WiseOwl.Cobol.Runtime.ModuleStack.InstallSelector(WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector! selector) -> void
 WiseOwl.Cobol.Runtime.ModuleStack.Name(WiseOwl.Cobol.Runtime.ModuleNameKeyword keyword) -> string!
+WiseOwl.Cobol.Runtime.ModuleStack.Push(string! name, string! outermost, bool isNested, bool recursive, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext? context = null) -> void
+WiseOwl.Cobol.Runtime.ModuleStack.PushMain(string! name, bool recursive, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext? context = null) -> void
+WiseOwl.Cobol.Runtime.ModuleStack.Running.get -> WiseOwl.Cobol.Runtime.Exceptions.ActivationContext
+WiseOwl.Cobol.Runtime.ModuleStack.Running.set -> void
 WiseOwl.Cobol.Runtime.ModuleStack.RunningIsMain.get -> bool
 WiseOwl.Cobol.Runtime.MoveCitations
 WiseOwl.Cobol.Runtime.MoveCitations.<Clone>$() -> WiseOwl.Cobol.Runtime.MoveCitations!
@@ -1111,6 +1131,7 @@ const WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.MaxFileBytes = 26843545
 const WiseOwl.Cobol.Runtime.RunUnit.DebugSwitchVariable = "WISEOWL_COBOL_DEBUG" -> string!
 override WiseOwl.Cobol.Runtime.CobolDecWithPrecision.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Globalization.LocaleTag.ToString() -> string!
 override WiseOwl.Cobol.Runtime.IO.KeySegment.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.IO.RecordStep.GetHashCode() -> int
@@ -1411,6 +1432,8 @@ static WiseOwl.Cobol.Runtime.DecArithmetic.Sdidi(WiseOwl.Cobol.Runtime.CobolRoun
 static WiseOwl.Cobol.Runtime.DecArithmetic.Standard(WiseOwl.Cobol.Runtime.CobolRounding mode) -> WiseOwl.Cobol.Runtime.DecArithmetic
 static WiseOwl.Cobol.Runtime.EcFunctions.Statement(int length) -> string!
 static WiseOwl.Cobol.Runtime.EcFunctions.StatementLength(int editionYear) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator !=(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator ==(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.CompletedNotNormally(int result) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentFunctionViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundPtrViolation(string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
@@ -1591,6 +1614,8 @@ static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Run
 ~override WiseOwl.Cobol.Runtime.CobolDecWithPrecision.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.ToString() -> string
+~override WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Equals(object obj) -> bool
+~override WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.IO.KeySegment.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.IO.KeySegment.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.IO.RecordStep.Equals(object obj) -> bool
@@ -1605,28 +1630,3 @@ static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2023 -> WiseOwl.Cobol.Run
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivationContext() -> void
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivationContext(WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector? Selector, bool IsCobol85, int ActivatorExternalMask, bool ActivatorApplyCommit) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivatorApplyCommit.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivatorApplyCommit.init -> void
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivatorExternalMask.get -> int
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ActivatorExternalMask.init -> void
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Deconstruct(out WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector? Selector, out bool IsCobol85, out int ActivatorExternalMask, out bool ActivatorApplyCommit) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Equals(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext other) -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.IsCobol85.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.IsCobol85.init -> void
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Selector.get -> WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector?
-WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Selector.init -> void
-WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity.Running.get -> WiseOwl.Cobol.Runtime.Exceptions.ActivationContext
-WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity.Running.set -> void
-WiseOwl.Cobol.Runtime.ModuleStack.InstallSelector(WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector! selector) -> void
-WiseOwl.Cobol.Runtime.ModuleStack.Push(string! name, string! outermost, bool isNested, bool recursive, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext? context = null) -> void
-WiseOwl.Cobol.Runtime.ModuleStack.PushMain(string! name, bool recursive, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext? context = null) -> void
-WiseOwl.Cobol.Runtime.ModuleStack.Running.get -> WiseOwl.Cobol.Runtime.Exceptions.ActivationContext
-WiseOwl.Cobol.Runtime.ModuleStack.Running.set -> void
-override WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.GetHashCode() -> int
-static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator !=(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator ==(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
-~override WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.Equals(object obj) -> bool
-~override WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.ToString() -> string
