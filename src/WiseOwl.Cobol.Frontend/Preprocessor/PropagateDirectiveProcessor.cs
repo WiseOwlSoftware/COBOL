@@ -36,15 +36,14 @@ public sealed record PropagateEvent(int Line, bool On);
 /// </summary>
 public static class PropagateDirectiveProcessor
 {
-    /// <summary>Process <paramref name="text"/>: collect the toggle events and blank the directive lines.
+    /// <summary>Process <paramref name="lines"/>: collect the toggle events and blank the directive lines.
     /// ⛔ It takes NO diagnostic channel: the EDITION question was answered once at the directive-recognition point
     /// by the <c>propagate-directive-2002</c> registry row (kb/Work PB725) and the OPERAND question by that row's
     /// <c>directiveOperand</c> column (kb/Work PB794), so this stage needs neither a dialect nor a bag.
     /// <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles
     /// (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941). Line-count preserving.</summary>
-    public static (string Text, DirectiveTimeline<PropagateEvent> Events) Process(
-        string text, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
-        OnOffDirectiveStage.Collect(text, Keyword, Constructs.PropagateDirective2002, (line, on) => new PropagateEvent(line, on), stackOps);
+    public static DirectiveTimeline<PropagateEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
+        OnOffDirectiveStage.Collect(lines, Keyword, Constructs.PropagateDirective2002, (line, on) => new PropagateEvent(line, on), stackOps);
 
     /// <summary>The compiler-directive word this stage owns (ISO §2023:7.3.21; the <c>propagate-directive-2002</c>
     /// row's single <c>directiveWords</c> entry).</summary>

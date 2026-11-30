@@ -52,49 +52,26 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
         // raise-statement-2002: the pass owns the edition gate (Exec Step E).
         if (r.cobolWord() is not { } ecWord)
         {
-            // RAISE identifier-1 — an exception OBJECT (§2023:14.9.29.3 SR2/SR3; §2023:14.6.13.1.5). NOT TURN-gated
+            // RAISE identifier-1 — an exception OBJECT (§2023:14.9.29.3 SR2; §2023:14.6.13.1.5). NOT TURN-gated
             // (§2023:7.3.25 takes exception-NAMES only) and never fatal by itself (GR2).
             var oref = r.objectReference();
-            // The plain term — null for an inline invocation or an object-view, which the computed arm below binds.
+            // The plain term — null for an inline invocation or an object-view, which the operand door binds.
             var atom = oref.objectReferenceAtom()?.objectReferenceTerm();
-            // SELF / SUPER are predefined only where §2023:8.9 reserves them; elsewhere an undeclared name (kb/Work PB4153).
-            if (atom?.selfAndSuper() is { } selfOrSuper && host.Oo.UnreservedPredefinedObjectRefusal(selfOrSuper) is not null)
+            // RAISE's OWN rule, the one the shared door does not ask: SR2 refuses NULL and SUPER as the raised object.
+            // SUPER is predefined only where §2023:8.9 reserves it; elsewhere an undeclared name (kb/Work PB4153).
+            if (atom?.selfAndSuper() is { } super && super.SUPER() is not null
+                && host.Oo.UnreservedPredefinedObjectRefusal(super) is not null)
                 return BoundRejected.Reported(ctx.Edition);
             if (atom?.predefinedNull() is not null || atom?.selfAndSuper()?.SUPER() is not null)
             {
                 using var atWord = ctx.Edition.At(atom);   // SR2 is about the NULL / SUPER word (kb/Work PB4652)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.RaiseOperandRule,
                     $"RAISE {(atom.predefinedNull() is not null ? "NULL" : "SUPER")}: NULL and SUPER shall not be "
-                    + "specified as the raised object (ISO §2023:14.9.29.3 SR2)");
+                    + $"specified as the raised object ({EcRaiseSite.Raise.Cite(ctx.Edition.Edition, EcRaiseRule.Object)})");
             }
             ctx.EcState.Raise = true;   // the machinery gate — the object channel is live once used
-            // identifier-1 written as an inline invocation or a function-identifier (kb/Work PB1197, PB1425): SR2 asks
-            // the CLASS of the item it references, so the temporary is the raised object when it is one.
-            if (host.Oo.OoBindComputedObjectReference(oref) is { } computed)
-                return host.Oo.OoObjectReferenceTemporary(computed, oref, DiagnosticCatalog.RaiseOperandRule.Code,
-                        "identifier-1 shall be an object reference (ISO §2023:14.9.29.3 SR2)") is { } raised
-                    ? new BoundRaiseObject(raised) : BoundRejected.Reported(ctx.Edition);
-            if (atom!.selfAndSuper()?.SELF() is not null)
-            {
-                if (!host.InMethod)
-                {
-                    using var atWord = ctx.Edition.At(atom);   // SR1 is about the SELF word (kb/Work PB4652)
-                    return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.RaiseOperandRule,
-                        "RAISE SELF may be specified only within a method definition (ISO §2023:8.4.3.8.3 SR1)");
-                }
-                return new BoundRaiseObject(null);
-            }
-            // kb/Work PB1030: a reference that did not resolve is the resolver's diagnostic, never SR2's.
-            if (host.Expr.ResolveSending(atom.dataReference()!).PlaceOrReported(ctx.Edition) is not { } op)
-                return BoundRejected.Reported(ctx.Edition);
-            if (op.Item.Pic?.Category is not PicCategory.ObjectReference)
-            {
-                using var atOperand = ctx.Edition.At(oref);   // SR2 is about identifier-1 (kb/Work PB4722, as EcBindRaising)
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.RaiseOperandRule,
-                    $"RAISE '{WrittenSource.Of(oref)}': identifier-1 shall be a USAGE OBJECT REFERENCE data item "
-                    + "(ISO §2023:14.9.29.3 SR2)");
-            }
-            return new BoundRaiseObject(op);
+            return ObjectReferenceOperand(oref, EcRaiseSite.Raise, DiagnosticCatalog.RaiseOperandRule) is { } raised
+                ? new BoundRaiseObject(raised) : BoundRejected.Reported(ctx.Edition);
         }
 
         EcInfo? level3;
@@ -244,21 +221,19 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
             // Every refusal below is about identifier-1 (or the NULL / SUPER word standing in its place), so the
             // diagnostic cursor sits ON it, not on the GOBACK / EXIT keyword (kb/Work PB4722, the PB4652 habit).
             using var atOperand = ctx.Edition.At(oref);
-            bool isNull = oref.objectReferenceAtom()?.objectReferenceTerm()?.predefinedNull() is not null;
-            Place? op = isNull ? null : RaisingObjectOperand(oref, site);
-            if (!isNull && op is null) return null;   // reported
-            if (op?.Item.Pic is not { Category: PicCategory.ObjectReference } opic)
+            if (oref.objectReferenceAtom()?.objectReferenceTerm()?.predefinedNull() is not null)
             {
                 // NULL references no object, and §2023:14.9.18.4 GR1b.2 makes "the object referenced by identifier-1"
                 // the exception object — there is nothing to propagate (kb/Work PB1425's determination).
-                ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule, isNull
-                    ? $"{site.Context} NULL: the predefined NULL references no object, and the object referenced by "
-                      + $"identifier-1 is what becomes the exception object in the activating runtime element "
-                      + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object)}; GR1 b) 2.)"
-                    : $"{site.Context} '{WrittenSource.Of(oref)}': identifier-1 shall be a USAGE OBJECT REFERENCE "
-                      + $"data item ({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object)})");
+                ctx.Edition.Error(DiagnosticCatalog.RaisingObjectOperandRule,
+                    $"{site.Context} NULL: the predefined NULL references no object, and the object referenced by "
+                    + $"identifier-1 is what becomes the exception object in the activating runtime element "
+                    + $"({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object)}; GR1 b) 2.)");
                 return null;
             }
+            if (ObjectReferenceOperand(oref, site, DiagnosticCatalog.RaisingObjectOperandRule) is not { } op)
+                return null;   // reported
+            var opic = op.Item.Pic!;   // the door admitted it: a USAGE OBJECT REFERENCE item
             // ⛔ SR5d (EXIT) / SR4d (GOBACK) ask ONE thing — is this reference UNIVERSAL — and before kb/Work PB389 it was
             // spelled "no class name recorded", which is equally true of a factory, an interface and an
             // ACTIVE-CLASS reference: the moment those became declarable, legal operands would have been
@@ -302,23 +277,33 @@ internal sealed partial class EcBinder(BinderContext ctx, StatementBinder host)
             StatementName: site.Verb.Split(' ')[0], Location: EcLocation(line));
     }
 
-    /// <summary>⛔ THE RAISING PHRASE'S identifier-1 IS ANY IDENTIFIER THAT IS AN OBJECT REFERENCE (kb/Work PB1425):
-    /// GOBACK §2023:14.9.18.3 SR4 / EXIT §2023:14.9.14.3 SR5, "Identifier-1 shall be an object reference", ask its class, and
-    /// §2023:8.4.3.1.3 SR1 lets any identifier format answer — so it is bound through the same doors RAISE's identifier-1
-    /// takes: a computed identifier (an inline invocation, a function-identifier, an object-view) to the temporary it
-    /// references, SELF to its ACTIVE-CLASS temporary (§2023:8.4.3.8.4 GR1 — whose description c) then asks), a data
-    /// reference through the sending resolver. SUPER is refused by §2023:8.4.3.8.3 SR3 inside the OO door. NULL is the
-    /// caller's (it references no object). Null after reporting.</summary>
-    private Place? RaisingObjectOperand(Core.ObjectReferenceContext oref, EcRaiseSite site)
+    /// <summary>⛔ THE OBJECT-REFERENCE OPERAND OF RAISE AND OF A RAISING PHRASE IS BOUND THROUGH ONE DOOR (kb/Work PB6332,
+    /// PB1425). RAISE §2023:14.9.29.3 SR2, GOBACK §2023:14.9.18.3 SR4 and EXIT §2023:14.9.14.3 SR5 each say "Identifier-1 shall be
+    /// an object reference", and §2023:8.4.3.1.3 SR1 lets any identifier format answer: a computed identifier (an inline
+    /// invocation, a function-identifier, an object-view) binds to the temporary it references; SELF and SUPER bind through
+    /// the OO identifier door (<see cref="OoBinder.OoBindOoIdentifier"/>), which asks §2023:8.4.3.8.3 SR1 (SELF only in a
+    /// method definition) and SR3 (SUPER never an operand) once for every position, and binds SELF to its temporary
+    /// (§2023:8.4.3.8.4 GR1); a data reference binds through the sending resolver. The operand that results shall be a USAGE
+    /// OBJECT REFERENCE item, which this door asks under <paramref name="rule"/>, the site's own descriptor, citing the
+    /// site's rule as the edition compiled at states it. NULL is the caller's (each site has its own rule for it).
+    /// Null after reporting.</summary>
+    private Place? ObjectReferenceOperand(Core.ObjectReferenceContext oref, EcRaiseSite site, DiagnosticDescriptor rule)
     {
+        string cite = site.Cite(ctx.Edition.Edition, EcRaiseRule.Object);
         if (host.Oo.OoBindComputedObjectReference(oref) is { } computed)
-            return host.Oo.OoObjectReferenceTemporary(computed, oref, DiagnosticCatalog.RaisingObjectOperandRule.Code,
-                $"identifier-1 shall be an object reference ({site.Cite(ctx.Edition.Edition, EcRaiseRule.Object)})");
+            return host.Oo.OoObjectReferenceTemporary(computed, oref, rule.Code,
+                $"identifier-1 shall be an object reference ({cite})");
         var term = oref.objectReferenceAtom()!.objectReferenceTerm()!;
-        if (term.selfAndSuper() is { } selfOrSuper)
-            return host.Oo.OoBindOoIdentifier(selfOrSuper) is BoundNumRef self ? self.Place : null;
         // kb/Work PB1030: a reference that did not resolve is the resolver's diagnostic (null = reported).
-        return host.Expr.ResolveSending(term.dataReference()!).PlaceOrReported(ctx.Edition);
+        Place? op = term.selfAndSuper() is { } selfOrSuper
+            ? host.Oo.OoBindOoIdentifier(selfOrSuper) is BoundNumRef self ? self.Place : null
+            : host.Expr.ResolveSending(term.dataReference()!).PlaceOrReported(ctx.Edition);
+        if (op is null) return null;
+        if (op.Item.Pic?.Category is PicCategory.ObjectReference) return op;
+        using var atOperand = ctx.Edition.At(oref);   // the rule is about identifier-1 (kb/Work PB4722)
+        ctx.Edition.Error(rule, $"{site.Context} '{WrittenSource.Of(oref)}': identifier-1 shall be a USAGE OBJECT REFERENCE "
+            + $"data item ({cite})");
+        return null;
     }
 
     /// <summary>Capture the PROCEDURE DIVISION header RAISING phrase of a program / function unit (§2023:14.2.1) through

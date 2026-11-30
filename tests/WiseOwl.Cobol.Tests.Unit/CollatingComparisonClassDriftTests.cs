@@ -122,7 +122,7 @@ public sealed class CollatingComparisonClassDriftTests : WiseOwlCobolTestBase
             .Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
         int classify = src.IndexOf("CollatingSelection.ForComparison", StringComparison.Ordinal);
         Assert.True(classify > 0, "the relation renderer no longer calls the comparison-class rule");
-        foreach (var identity in new[] { "object.ReferenceEquals(", "ManagedPointer.SameTarget(", "ProgramPointer.SameTarget(" })
+        foreach (var identity in new[] { "object.ReferenceEquals(", "{RuntimeApi.Access.ManagedPointerSameTarget}(", "{RuntimeApi.Access.ProgramPointerSameTarget}(" })
         {
             int at = src.IndexOf(identity, StringComparison.Ordinal);
             Assert.True(at > 0, $"the identity relation '{identity}' is gone from the relation renderer");
