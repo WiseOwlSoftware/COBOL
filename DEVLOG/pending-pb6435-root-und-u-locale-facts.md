@@ -1,3 +1,0 @@
-## Root locale with a -u- extension has the root's culture data (PB6435)
-
-LocaleFacts.Resolve looped over the tag's base, which is empty for `und-u-co-phonebk`, so the facts came out as invariant with hasCultureData false and every LOCALE operation raised a spurious EC-LOCALE-INVALID (§2023:8.2.1). Resolve now treats an empty base exactly like the empty tag (root facts, hasCultureData true), before the invariant-mode check, the same rule as ResolvedLocaleCollation.IsRecognizedCulture. Golden-level test: CobolLocaleTests.RootWithUExtension_HasTheRootFacts_AndRaisesNoLocaleInvalid. Targeted run (CobolLocaleTests, LocaleTextNormalizationDriftTests, MonetaryFactsTests): Passed 41, Failed 0.
