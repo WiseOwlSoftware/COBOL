@@ -627,7 +627,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     $"the index-name '{written}' is used as an arithmetic operand; {ctx.Edition.Edition.AdmitsIndexNameOnly()} "
                     + "in a subscript, PERFORM/SEARCH VARYING, SET, or as an operand OF a "
                     + "relation condition, never inside an arithmetic expression"
-                    + ctx.Edition.Edition.Cite("", " (§2023:8.8.4.2.13)") + " — accepted under "
+                    + ctx.Edition.Edition.Cite("", " (§2023:8.8.4.2.13)", " (§2002:8.8.4.1.1.10)", " (§2014:8.8.4.1.1.10)") + " — accepted under "
                     + "--permissive, computing the occurrence number");
             else
             {
@@ -635,7 +635,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                     $"the index-name '{written}' is not an arithmetic operand ({EditionInfo.Designated(ctx.Edition.Edition.NotArithmetic())}; "
                     + $"{ctx.Edition.Edition.AdmitsIndexNameOnly()} in a subscript, PERFORM/SEARCH "
                     + "VARYING, SET, or as an operand OF a relation condition, never inside an arithmetic "
-                    + "expression" + ctx.Edition.Edition.Cite("", ", §2023:8.8.4.2.13") + "). SET a data item to the index first "
+                    + "expression" + ctx.Edition.Edition.Cite("", ", §2023:8.8.4.2.13", ", §2002:8.8.4.1.1.10", ", §2014:8.8.4.1.1.10") + "). SET a data item to the index first "
                     + $"(SET data-item TO {written}) — or --permissive accepts it as the occurrence "
                     + "number");
                 return BoundExprError.Refused(ctx.Edition, $"index-name '{written}' in an arithmetic expression");
