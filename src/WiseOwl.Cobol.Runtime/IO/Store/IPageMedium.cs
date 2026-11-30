@@ -38,7 +38,7 @@ internal interface IPageMedium
 }
 
 /// <summary>The host refused a page write because the file has reached the largest size the host allows
-/// (<c>EFBIG</c>, <c>ERROR_FILE_TOO_LARGE</c>: <see cref="HostFaultClassifier.IsFileSizeLimit"/>) — the boundary of a relative or
+/// (<c>EFBIG</c>, <c>ERROR_FILE_TOO_LARGE</c>: <see cref="HostFile.IsFileSizeLimit"/>) — the boundary of a relative or
 /// indexed file (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.9; §9.1.13.5 item 4's '24'), which a full medium is
 /// not. An <see cref="IOException"/>, so every refusal arm still sees it as a refusal.</summary>
 internal sealed class MediumSizeLimitException(string message, Exception? inner = null) : IOException(message, inner);

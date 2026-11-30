@@ -329,7 +329,7 @@ public sealed class SharedExtendOpenDriftTests
             RegexOptions.Compiled);
 
     /// <summary>The one file allowed to open a host path.</summary>
-    private const string StreamHome = "HostFile.cs";
+    private const string StreamHome = "FileSupport.cs";
 
     /// <summary>Does this line state the share mode of the stream it constructs — a <c>FileShare</c> literal, or
     /// the <c>share</c> parameter the caller derived through <c>FileLockPosture</c> (kb/Work PB740)?</summary>

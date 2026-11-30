@@ -116,7 +116,7 @@ public sealed class SharingRefusalStatusTests
                 catch (IOException e) { refusal = e; }
             Assert.True(refusal is not null, "precondition: this host refused an outside reader of an exclusive handle. "
                 + HostCapability.Sharing.Because);
-            Assert.True(HostFaultClassifier.IsSharingRefusal(refusal!), $"HResult 0x{refusal!.HResult:X8}: {refusal.Message}");
+            Assert.True(HostFile.IsSharingRefusal(refusal!), $"HResult 0x{refusal!.HResult:X8}: {refusal.Message}");
 
             IOException? other = null;
             try
@@ -126,7 +126,7 @@ public sealed class SharingRefusalStatusTests
             }
             catch (IOException e) { other = e; }
             Assert.NotNull(other);
-            Assert.False(HostFaultClassifier.IsSharingRefusal(other!), $"HResult 0x{other!.HResult:X8}: {other.Message}");
+            Assert.False(HostFile.IsSharingRefusal(other!), $"HResult 0x{other!.HResult:X8}: {other.Message}");
         }
         finally { File.Delete(host); }
     }

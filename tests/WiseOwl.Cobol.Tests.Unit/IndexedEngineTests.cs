@@ -727,7 +727,7 @@ public sealed class IndexedEngineTests
             byte[] before = File.ReadAllBytes(host);
             Assert.True(TearPagesCarrying(host, Encoding.ASCII.GetBytes(new string('Y', 64))) > 0);
             byte[] after = File.ReadAllBytes(host);
-            int page = IoAreaSizing.InputOutputAreaBytes;
+            int page = HostFile.InputOutputAreaBytes;
             Assert.All(Enumerable.Range(0, before.Length / page).Where(p => before.AsSpan(p * page, page)
                     .IndexOf(Encoding.ASCII.GetBytes(new string('X', 64))) >= 0),
                 p => Assert.True(before.AsSpan(p * page, page).SequenceEqual(after.AsSpan(p * page, page)),

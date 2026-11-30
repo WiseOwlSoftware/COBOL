@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <item>The externally-defined boundaries of ISO §2023:9.1.13.5 GR4 ('24', a relative or indexed file — Annex A.1
 /// item 107: the host's maximum file size and the keyed store engine's 2^32 pages, met at the statement whose pages the
 /// host refuses to grow the file for) and §2023:9.1.13.6 GR3 ('34', a sequential file — Annex A.1 item 108, the host
-/// medium's capacity, <see cref="HostFaultClassifier.IsMediumBoundary"/>).</item>
+/// medium's capacity, <see cref="HostFile.IsMediumBoundary"/>).</item>
 /// <item>The file coded character set of Annex A.1 item 31 (owner decision kb/Work R47): ISO/IEC 8859-1, with a
 /// strict encoding so an unrepresentable character can never become a silent <c>?</c>.</item>
 /// </list>
@@ -47,13 +47,13 @@ public sealed class FileBoundaryTests : IDisposable
     public void WriteFailure_MediumExhaustionIs34_AnyOtherFailureIs30()
     {
         foreach (int hr in new[] { unchecked((int)0x80070027), unchecked((int)0x80070070), unchecked((int)0x800700DF), unchecked((int)0x8007050F) })
-            Assert.Equal(FileStatusCode.PermanentBoundary, HostFaultClassifier.WriteStatus(new IOException("full", hr)));
+            Assert.Equal(FileStatusCode.PermanentBoundary, FileStatusCode.ForWriteFailure(new IOException("full", hr)));
         string unixExpected = OperatingSystem.IsWindows() ? FileStatusCode.PermanentError : FileStatusCode.PermanentBoundary;
         int quota = OperatingSystem.IsLinux() ? 122 : 69;
         foreach (int errno in new[] { 27, 28, quota })
-            Assert.Equal(unixExpected, HostFaultClassifier.WriteStatus(new IOException("errno", errno)));
-        Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.WriteStatus(new IOException("io", unchecked((int)0x80131620))));
-        Assert.Equal(FileStatusCode.PermanentError, HostFaultClassifier.WriteStatus(new IOException("sharing", unchecked((int)0x80070020))));
+            Assert.Equal(unixExpected, FileStatusCode.ForWriteFailure(new IOException("errno", errno)));
+        Assert.Equal(FileStatusCode.PermanentError, FileStatusCode.ForWriteFailure(new IOException("io", unchecked((int)0x80131620))));
+        Assert.Equal(FileStatusCode.PermanentError, FileStatusCode.ForWriteFailure(new IOException("sharing", unchecked((int)0x80070020))));
     }
 
     /// <summary>§2023:14.9.51.4 GR20 end to end, on the one host medium that is full by construction: Linux's

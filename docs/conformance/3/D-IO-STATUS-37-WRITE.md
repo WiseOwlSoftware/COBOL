@@ -3,7 +3,7 @@
   read-only file is `FilePresence.Present` and fully observable, yet GR16 requires '37' when *"the file does not
   support"* the statements the I-O mode permits, and §2023:9.1.13.6 item 6 a) 1. requires the same for EXTEND and
   OUTPUT. **The question is asked once, in the OPEN contract, above the organizations**: `FileConnector.Open`
-  calls `HostFile.PermitsWrite` (`Runtime/IO/HostFile.cs`) for I-O, EXTEND and OUTPUT on a file that is
+  calls `HostFile.PermitsWrite` (`Runtime/IO/FileSupport.cs`) for I-O, EXTEND and OUTPUT on a file that is
   Present, before `OpenCore`. The probe is a real write open (`FileMode.Open`, `FileAccess.Write`,
   `FileShare.ReadWrite`, nothing written), because a read-only attribute, a mode bit and a deny-write ACE are
   three mechanisms with one consequence, and GR25 (*"the file is not affected"*) leaves content and timestamp

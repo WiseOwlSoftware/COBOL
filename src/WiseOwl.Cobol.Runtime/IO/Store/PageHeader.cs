@@ -60,8 +60,8 @@ internal readonly record struct PageHeader(PageKind Kind, byte Flags, ushort Ent
     TreeMarks Marks = default)
 {
     /// <summary>The page size, a format constant (2.2.1.3 decision 2): the host's I/O block, the size the costs of
-    /// 2.2.1.2 were measured at, and <c>IoAreaSizing.InputOutputAreaBytes</c>.</summary>
-    public const int PageSize = IoAreaSizing.InputOutputAreaBytes;
+    /// 2.2.1.2 were measured at, and <c>HostFile.InputOutputAreaBytes</c>.</summary>
+    public const int PageSize = HostFile.InputOutputAreaBytes;
 
     /// <summary>The header's size; the body starts here.</summary>
     public const int Bytes = 32;
