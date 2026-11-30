@@ -393,7 +393,7 @@ one chain link per wave, hand off at ~60 min". Three mechanisms carry it:
   implementer's work is not thrown away for the clock.
 - **The progress line** (`-ProgressSeconds`, default 600): `progress.py`, started in the background like the lane tick
   (never on the event loop, never fatal), prints `PROGRESS <unit> at <n> min:` with the dispatch-ledger groups by state
-  (running, QUEUED, DONE reviewed CLEAN, FINDINGS, unreviewed, other), the landings enqueued and merged since the unit started
+  (running, QUEUED, NOT STARTED, agent ended with no report, DONE reviewed CLEAN, FINDINGS, unreviewed, other), the landings enqueued and merged since the unit started
   the oldest waiting item, the round-1 FINDINGS rate (reviewed groups whose round 1 drew findings, a CLEAN stamp at round 2 or
   later included), the minutes the merge queue sat empty in the unit's window (a landing record with no merged stamp counts
   as in the queue for at most 60 minutes after its enqueue, so a closed, never-merged record, kb/Work PB3725, cannot fill the
@@ -407,6 +407,17 @@ one chain link per wave, hand off at ~60 min". Three mechanisms carry it:
   directory): counted apart from running, never a stall, never over-size. A queued group of a wave that began and has shown no act
   for 120 minutes with no group running is ORPHANED (its runner is gone), and `progress.py --record` answers its dispatch with a
   `NOT STARTED` report so its notes return to the planner (`progress.answer_orphans`; kb/Work PB5097).
+  A GROUP'S STATE COMES FROM EVIDENCE THAT AN AGENT HOLDS IT (kb/Work PB6495), never from the ledger record alone: the
+  agent's TRANSCRIPT (`agent_evidence.group_agents`: every account's `projects/<main checkout key>/*/subagents/` transcripts
+  modified since the oldest dispatch, bound to a group by the dispatch spec `msg-w<wave>-<letter>.txt` its prompt names; a
+  Workflow run's `journal.jsonl` says whether the agent returned or died; its `meta.json` names its worktree). A transcript's
+  mtime is an act of its group. A group whose newest agent ENDED (`result` or `failed`) more than 10 minutes ago with no
+  report is ENDED, never a running STALL (wave 20262203's agents died at their first call and their groups read `running`
+  for two hours); a group with no transcript, act or report 30 minutes after its dispatch, in a wave where nothing runs or
+  moved for that long, is NOT STARTED. Each NOT STARTED or ENDED group is mailed ONCE to its dispatching lane with its
+  release command, `plan_wave.py --release <wave><letter>` (`progress.post_unstarted`; ENDED names the worktree when one
+  remains, for a finisher). A release (`plan_wave.py --release`) mails EVERY lane that the released groups will never
+  report (`plan_wave.announce_release`): a lane waiting on a report keeps no record the ledger could read.
   OVER-SIZE is a different finding, about the size of the work, counted and never mailed: a still-moving group past 60
   minutes (the owner's hand-off), or past the `running_limit_min:` of its campaign's lead note
   (`work.campaign_running_limit`, the owner's decision of 2026-11-07; validated by `work.py check`), or a DONE report awaiting
@@ -1023,7 +1034,9 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    holder named (`plan()` after the held loop; the unit is keyed by the BRANCH, so a half note, a report's notes and
    the unreported notes its branch carries hold together; and two DIFFERENT unfinished reports about one branch are
    one group, the newest UNFINISHED report's, never a newer DONE report about another lead: kb/Work PB3653). A live agent's LOCK on the branch's worktree holds the unit
-   exactly as a dispatch does (`prune_worktrees.locked`, the lock-only half of `owned`; a hand-started agent leaves no
+   exactly as a dispatch does (`prune_worktrees.locked`, the lock-only half of `owned`, {branch: lock reason}; an operator's HOLD, a
+   reason beginning `HELD`, holds it too and is named as a hold with its setter, age and reason, never as an agent,
+   `plan_wave.lock_wait`, `prune_worktrees.lock_kind`: hold, agent, dead agent, hand, kb/Work PB6496; a hand-started agent leaves no
    ledger entry), while a touch inside `--min-age` alone holds nothing, because it is how a branch reads for three
    hours after its agent has just returned. Wave 1056's first plan, with a dispatch recorded for only some of each
    wave-1053 branch's notes, made three more finishers that cherry-picked the branches wave 1055's finishers were
@@ -1952,7 +1965,7 @@ oracle, unchanged (416 `check(` calls, 460 run), with their imports re-pointed i
 files is the next step (§16.10).
 
 Importers re-pointed: `landing_check.py` (`inflight_file_sets`, `changed_files`, `work_names` →
-`inflight`; the report reads → `reports`), `progress.py` and `landing_measure.py` (→ `reports`), `review_findings.py`
+`inflight`; the report reads → `reports`), `progress.py` (→ `reports`, and `agent_evidence`, THE reader of a group's agent transcripts, kb/Work PB6495) and `landing_measure.py` (→ `reports`), `review_findings.py`
 (the stamp → `reports`), `.claude/skills/workstream/make_dispatch_specs.py` (`record_dispatch` → `dispatch_ledger`;
 `Claim`, `computed_file_set`, `IndexPolicy` → `inflight`), `check_practices.py` (`Claim`, `collision` → `inflight`),
 `prune_worktrees.py`, `land_lane.py` and `enqueue.py` (report reads → `reports`; the in-flight slugs → `inflight`, the
@@ -2589,8 +2602,27 @@ is bisected by halves (`train.py bisect`: gate the first half as its own train; 
 in the first; about log2 N gates), the red branch drops to the next train, and the rest is re-gated as that train.
 **The solo refusal:** `enqueue.py land <branch>` is refused (exit 18, a wait the landing lane retries once none waits; nothing ran, no report line) when the branch is no train and READY
 branches it does not contain wait (`train.solo_refusal`; a branch a live train carries is not waiting: it waits on a gate or a
-landing the loop runs); `--lane`, `--fix-first` and the owner's `--solo "<his words>"` pass. Every command that ends the wait is
-the loop's own (17.6), so exit 18 waits at most one train cycle.
+landing the loop runs); `--lane`, `--fix-first`, the owner's `--solo "<his words>"` and an INERT change (`train.inert_change`:
+every changed path is one no test reads, so its gate is the audits alone and shares nothing; kb/Work PB6500) pass. The refusal
+names who retries it: the landing lane steps only a branch a fix-lane report names (`train.lane_retries`), so for any other it
+says NOTHING retries it and gives the command (the report-less notes branch `notes-pb6486-hang` waited with no retrier until an
+operator wrote it a report). Every command that ends the wait is the loop's own (17.6), so exit 18 waits at most one train cycle.
+**A train refused at enqueue** (exit 6, `enqueue.EXIT_REFUSED`: a landing check its gate did not run, such as the code reads)
+releases its members (kb/Work PB6501): the landing lane's runner calls `train.refuse` when the attempt ends
+(`land_lane.refuse_train`), which shelves the released report (`.red`, a `## Refused at enqueue` section), so `live_trains`
+carries none of its members, and each member rides the next train; a member the refusal NAMES (its verdict line or the
+REFUSING check's own lines of the attempt's log spell a path the member changes against the train's base,
+`train.path_offenders`, the attribution of the audit pre-check, section 17.7) and still at the tip the train merged turns SPLIT with the refusal (`train.turn_split`),
+since a landing check is deterministic and an unchanged retry is refused again. A refusal that names no member blames none
+(branch review R1-1 of PB6501: the earlier rule, SPLIT for every member a second refusal found at the same tip, sent
+finishers to members with nothing to fix): every landing check that reads the branch alone (`work.py check`, the two rename
+audits, `code_read_landing.py`) is also a gate audit, so the next train's pre-check or gate meets a repeat and attributes it
+by path or by bisection; `devlog.py check` alone is not, since it refuses the pending entry an unstamped branch carries.
+The refusing check's lines are those after the last `enqueue.CHECK_MARK` line (`run_checks` announces each check, and
+stops at the first refusal) up to enqueue's own refusal line (`enqueue.refusing_output`): a PASSING check's lines never
+count, since landing_check.py's in-flight overlap warnings name paths the refusal does not concern (branch review R1-1 of
+PB6401's train, wave 20262216). A member whose tip is no longer
+the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
 log2 N) / N, which at p = 5 % is 0.22 at N = 12, 0.19 at 20, 0.16 at 30. N starts at `model_rules.json` `train.n_start`
@@ -2629,7 +2661,6 @@ adjudicates a finding the lens skeptics SPLIT on (`adjudicate-<pair>--c<j>.jsonl
 split, the majority decides the rest). `r2_collect.py --launch --mix new|old|ab` selects the mix (`ab`: even pairs new, odd pairs
 old, batch 2a's A/B), and `r2_cost.py --measure` records tokens per upheld finding per model family.
 
-
 **17.6 The train lane: the loop runs the whole cycle (`scripts/orchestrator/train_lane.py`, kb/Work PB6398).** PB6357 shipped the
 train's commands with no starter: no unit, lane or supervisor step ran `train.py build` or `release`, so a READY branch waited for a
 train nothing built, and every non-train landing was refused exit 18 behind it (2026-11-28: land-lane attempt 001286 on
@@ -2654,3 +2685,27 @@ needed to resume. Outcomes go to `history.jsonl`; `train_lane.py status` prints 
 hand is respected (`live_trains` carries its members). The drift test (scripts/selftests/orchestrator/train_lane) extracts every
 command the solo refusal, the landing lane's waits and a train report tell an operator to run and requires each in
 `train_lane.STARTED_BY`, its starter reached from `step`, and `step` reached from the landing lane's tick.
+
+**17.7 The gate's audits before READY and before the train's gate (kb/Work PB6401).** A train gates the merged tree, so one
+member's audit slip reds every member, and until PB6401 an implementer's cheap audits were a hand-copied subset of the gate's
+(work.py check, the semgrep verify, check_practices): on 2026-11-28 two trains went RED six times on audits (RETIRED NAMES,
+LINE ENDINGS, CODE CITATIONS, BUILD TARGETS) before any test ran, each a slip its member could have seen in seconds, each fixed
+on the train branch by hand. Three parts, one list. (1) `python scripts/gate.py --audits-only [--base <sha>]` (`gate.audits_only`)
+is the gate's audit phase alone: the same base, measured tree and lane (`Host.lane`), the same change scope (`gate.audit_change`,
+shared with `Gate._audits`) and the same `Host.audits` over `gate_audits.AUDITS`, with no lock, run directory, slot, build, test
+host or record; it prints the gate's audit blocks and one verdict line, `=== GATE AUDITS: GREEN|RED — … ===`
+(`gate_audits.AUDITS_VERDICT`). The drift test (`scripts/selftests/gate/test_audits_only.py`) plants the gate and the run over
+one world and requires the same tooling flag and change scope at `Host.audits`, a body that names no audit, and the three READY
+texts naming the command. (2) READY requires it GREEN at the committed head (`cobol-implementer.md` step 8, the dispatch-spec
+template, the report template's Gate section). (3) `train.build` runs it on the merged train from the train's own tree
+(`train.gate_audits`) before the gate: `train.parse_audits` reads the blocks as `Host.audits` prints them, and
+`train.audit_offenders` names each member whose changed path (the register's included) a red audit's finding line spells; those
+members are dropped with the audit, the path and the line through `train.mark_red` (their reports turn SPLIT under `## Train audits RED`, the drop a red bisection makes, section 17.6, so no plan retakes them and the planner schedules their finisher), the train is reset to its base and rebuilt without
+them, and the audits run again. A red no member's path explains (main's own, a prerequisite) drops nobody and is the gate's and
+its bisection's, and so is a red of a `gate_audits.TEST_RUNS` audit (SELF-TESTS): a red self-test's lines name the test, the
+inputs changed since its newest PASS and its traceback, none of which says which member broke it (branch review R1-1 of the
+PB6401 train). The landing's code-read check is a gate audit too (`CODE READ LANDING`, `gate_audits.BASE_SCOPED`: handed the
+gate's base; PB6401's addendum from PB6501 item 4), so READY and the pre-check see what `enqueue.py land` would refuse. The train's report carries the pre-check's verdict line. `train.release` writes the gated tip as the report's
+HEAD (the build's head stays as `built`) and lists the commits made on the train after its build: a report whose HEAD is the
+build's while fixes sit on the train describes no commit of the tip, and the survey held such trains IN FLIGHT, unseen by the
+review lane (trains 20261129T010941Z and 20261129T013226Z).
