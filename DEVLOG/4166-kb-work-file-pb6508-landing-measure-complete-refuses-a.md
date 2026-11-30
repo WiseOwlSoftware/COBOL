@@ -1,3 +1,4 @@
-## kb/Work: file PB6508 (landing_measure complete refuses a foreseen-conflict removal's bounce cause)
+## Entry 4166 — 2026-11-30 01:05 PST — kb/Work: file PB6508 (landing_measure complete refuses a foreseen-conflict removal's bounce cause)
 
 PR #2183 left `landing_measure.py complete` refusing its record ("1 bounce cause(s) name more than the 0 bounce(s)"): the PB3723 foreseen-conflict removal is a queue removal with no failed merge-group run, so the recount gives 0 bounces against the finisher's hand-named `conflict` cause. kb/Work PB4418 already covers this mechanism (open), so the id PB6508 was folded into a dated addendum, `kb/Work/PB4418/2026-11-30-foreseen-conflict-removal-pr2183.md`, which adds the PR #2183 evidence, the fix direction (count removals or keep them in their own field; `complete` never refuses a hand-named cause) and the siblings to sweep (summary reader, `land_lane` bounce handling, module doc lines 32-48). Notes only; no code changed.
+
