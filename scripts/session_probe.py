@@ -242,6 +242,17 @@ def branches() -> list[str]:
     return [f"branch : {l}" for l in py("scripts/prune_worktrees.py", "--brief").lines]
 
 
+def holds() -> list[str]:
+    """Every operator's HOLD on a worktree (a lock reason beginning `HELD`, kb/Work PB6496), each past its re-ask date a ⛔
+    question for the owner, so no hold waits without an owner: on 2026-11-29 eight frozen branches held about 30 notes
+    for days, read as live agents. The rule (what a hold is, its setter, its re-ask date) lives once, in
+    prune_worktrees.py; the probe prints its --holds lines."""
+    r = py("scripts/prune_worktrees.py", "--holds")
+    if r.rc != 0:
+        return [f"holds  : prune_worktrees.py --holds failed (exit {r.rc}) - holds UNREAD: {r.lines[0] if r.lines else ''}"]
+    return [f"holds  : {l}" for l in r.lines]
+
+
 # ── ⛔ A GATE SLOT HELD FAR PAST ITS KIND'S MEDIAN IS NAMED, NOT DISCOVERED (kb/Work PB3310) ──────────────────────────────
 def slots() -> list[str]:
     """On 2026-10-16 a hung Linux gate held one of the three slots for 6 h 40 min and the operator's peer session noticed
@@ -376,6 +387,7 @@ SECTIONS: list[tuple[str, Section]] = [
     ("rendered views", rendered_views),
     ("fuzz", fuzz),
     ("branches", branches),
+    ("holds", holds),
     ("slots", slots),
     ("growth", growth),
     ("ci disabled", ci_disabled),

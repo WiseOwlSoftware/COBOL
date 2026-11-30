@@ -1,0 +1,1 @@
+{"refuse-at": ["85"], "expect": "COBOL6816: OPEN INPUT 'SEQ-F' — the file resides on a multiple file reel with 'REL-F', whose organization is RELATIVE; each of the files"}

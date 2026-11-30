@@ -102,6 +102,43 @@ def case_002_a_runner_that_died_after_committing_is_retried_f(expect):
            f"{f11.started} {attempts(c11)[0]}")
 
 
+def case_003_a_train_refused_exit_6_releases_its_members(expect):
+    # kb/Work PB6501: a released train that `enqueue.py land` refuses exit 6 (a landing check) is shelved by the runner
+    # that recorded the refusal, so it carries its members no longer; a non-train branch refused exit 6 is left alone.
+    import json  # noqa: PLC0415
+    import train  # noqa: PLC0415
+    import reports  # noqa: PLC0415
+    c = fresh("refused-train")
+    rdir = c / "scratch" / "reports"
+    rdir.mkdir(parents=True)
+    member = rdir / "w1a-PB1-report.md"
+    member.write_text("READY\n# PB1\n**Status:** READY · **branch:** `b-a` · **HEAD:** `1111111`\n", encoding="utf-8",
+                      newline="\n")
+    ready = train.Ready("b-a", reports.parse_report(member), "11111119", frozenset({"src/A.cs"}))
+    name, text = train.train_report("T5", "train-T5", str(wt), "f" * 40, "e" * 40, 1, "PB1", 1, [ready], {})
+    released = rdir / name[:-len(train.PENDING)]
+    released.write_text(text.replace(train.GATE_PLACEHOLDER, "GREEN: run 1"), encoding="utf-8", newline="\n")
+    refusal = [sys.executable, "-c",
+               f"print({verdict_line.render('CODE READS STALE (above)', 'train-T5')!r}); raise SystemExit(6)"]
+    adir = ll.lane_dir(c) / ll.ATTEMPTS
+    adir.mkdir(parents=True)
+    out = {}
+    for branch in ("train-T5", "w9c"):
+        p = adir / f"00000{len(out) + 1}-{branch}.json"
+        p.write_text(json.dumps({"id": p.stem, "branch": branch, "head": head, "worktree": str(wt), "argv": refusal,
+                                 "log": str(adir / f"{p.stem}.log")}), encoding="utf-8", newline="\n")
+        out[branch] = (ll.run_attempt(p), coord.read_json(p, {}))
+    t_rc, t_rec = out["train-T5"]
+    n_rc, n_rec = out["w9c"]
+    expect("a train refused exit 6 is shelved with the refusal and its member is READY again; a non-train branch refused "
+           "exit 6 is left as it is",
+           t_rc == 6 and not released.exists() and (rdir / (released.name + train.SHELVED)).is_file()
+           and t_rec.get("train_refused", {}).get("ready") == ["b-a"] and "CODE READS STALE" in
+           (rdir / (released.name + train.SHELVED)).read_text(encoding="utf-8")
+           and n_rc == 6 and "train_refused" not in n_rec and "refuse_error" not in n_rec,
+           f"{t_rec} {n_rec}")
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

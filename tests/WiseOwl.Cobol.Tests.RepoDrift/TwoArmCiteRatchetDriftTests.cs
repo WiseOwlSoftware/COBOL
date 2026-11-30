@@ -21,7 +21,7 @@ public sealed class TwoArmCiteRatchetDriftTests
     private static readonly Regex Call = new(@"\.Cite(?:Rule)?\(", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>The two-arm calls on the tree; only ever lowered (671 when PB6488 landed).</summary>
-    private const int Baseline = 667;
+    private const int Baseline = 665;
 
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)
