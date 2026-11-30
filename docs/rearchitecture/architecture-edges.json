@@ -55,7 +55,7 @@
     {
       "id": "frontend.pipeline",
       "namespaces": [
-        "WiseOwl.Cobol.Frontend"
+        "WiseOwl.Cobol.Frontend.Pipeline"
       ]
     },
     {
@@ -2240,7 +2240,7 @@
     },
     {
       "from": "WiseOwl.Cobol.Compiler.CodeGen",
-      "to": "WiseOwl.Cobol.Frontend",
+      "to": "WiseOwl.Cobol.Frontend.Pipeline",
       "uses": 3,
       "walkUses": 3,
       "removedBy": [
@@ -2250,21 +2250,21 @@
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.BackendOptions",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]
         },
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.CSharpEmitter",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]
         },
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.ProgramEmitter",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]
@@ -2446,7 +2446,7 @@
     },
     {
       "from": "WiseOwl.Cobol.Frontend.Preprocessor",
-      "to": "WiseOwl.Cobol.Frontend",
+      "to": "WiseOwl.Cobol.Frontend.Pipeline",
       "uses": 3,
       "walkUses": 2,
       "removedBy": [
@@ -2456,14 +2456,14 @@
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Frontend.Preprocessor.ConditionalCompilationProcessor",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]
         },
         {
           "from": "WiseOwl.Cobol.Frontend.Preprocessor.CopyProcessor",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]

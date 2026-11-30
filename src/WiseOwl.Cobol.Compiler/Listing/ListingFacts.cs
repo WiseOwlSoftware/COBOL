@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Listing;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Compiler.Listing;
 
@@ -101,7 +102,7 @@ internal sealed class ListingFacts(ListingRequest request, CompilationInputs inp
 
     /// <summary>Deposit the front end's listed pass, once <c>Frontend.Parse</c> has returned: nothing when the source text was
     /// never read (no reference-format map of the source exists).</summary>
-    public void DepositFrontend(Frontend.Frontend frontend)
+    public void DepositFrontend(Frontend.Pipeline.FrontendDriver frontend)
     {
         if (!frontend.ReferenceFormats.ContainsKey(SourcePath)) return;
         Frontend = new FrontendFacts(SourcePath, frontend.ReferenceFormats, frontend.ListingTrace, frontend.UnitFacts,

@@ -13,6 +13,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.CodeGen;
 using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Tests.Shared;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 

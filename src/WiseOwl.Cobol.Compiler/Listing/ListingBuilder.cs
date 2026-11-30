@@ -122,7 +122,7 @@ internal static class ListingBuilder
     /// options and statistics stand on the source text, which a listing always has; the program map stands on the parse, and the
     /// data map on the finished symbol table, which only a bind that accepted the program makes; the object-code map and the object
     /// code on the assembly and its PDB, which only a compilation that wrote them has.</summary>
-    private static ListingSectionStatus StatusOf(ListingSection section, Frontend.SourceUnitFacts? units,
+    private static ListingSectionStatus StatusOf(ListingSection section, Frontend.Pipeline.SourceUnitFacts? units,
         Symbols.SymbolTableSnapshot? symbols, (string Assembly, string? Pdb)? objectCode, ListingOutcome outcome) => section switch
     {
         ListingSection.ObjectMap or ListingSection.ObjectCode when objectCode is null => new(section, false, outcome switch
@@ -156,7 +156,7 @@ internal static class ListingBuilder
 
     /// <summary>The listing line and the index into its text of each DATE-COMPILED paragraph word: the word's resultant
     /// position, placed through the index, and its physical column converted to an index of the expanded text.</summary>
-    private static IEnumerable<(int Line, int Index)> DateCompiledWords(Frontend.SourceUnitFacts units, ListingLineIndex index,
+    private static IEnumerable<(int Line, int Index)> DateCompiledWords(Frontend.Pipeline.SourceUnitFacts units, ListingLineIndex index,
         FrontendFacts frontend)
     {
         foreach (var word in units.DateCompiled)
@@ -177,7 +177,7 @@ internal static class ListingBuilder
         ?? assembly.GetName().Version?.ToString()
         ?? throw new InvalidOperationException($"the assembly {assembly.GetName().Name} carries no version");
 
-    /// <summary>What the parse made of the source: the front end's own verdict, carried on <see cref="Frontend.SourceUnitFacts"/>.</summary>
-    private static ListingParse ParseOf(Frontend.SourceUnitFacts? units) =>
+    /// <summary>What the parse made of the source: the front end's own verdict, carried on <see cref="Frontend.Pipeline.SourceUnitFacts"/>.</summary>
+    private static ListingParse ParseOf(Frontend.Pipeline.SourceUnitFacts? units) =>
         units is null ? ListingParse.NotParsed : units.Recovered ? ListingParse.Recovered : ListingParse.Parsed;
 }

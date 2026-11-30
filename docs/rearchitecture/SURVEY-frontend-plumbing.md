@@ -12,7 +12,7 @@
 
 The frontend is the **source → preprocessed free-form text → ANTLR parse tree** stage. It is the
 compiler's first phase and its only ANTLR-facing surface; downstream, `WiseOwl.Cobol.Compiler`'s binder
-consumes the raw generated parse contexts. The orchestrator is `Pipeline/Frontend.cs` (147 loc),
+consumes the raw generated parse contexts. The orchestrator is `Pipeline/FrontendDriver.cs` (147 loc),
 which runs two phases:
 
 - **Phase 0 — `Preprocess`** (`Frontend.cs:75-108`): a fixed 6-stage text pipeline
@@ -32,7 +32,7 @@ The `Common/` and `Diagnostics/` folders provide the shared value types (`Source
 
 | Type / file | Role | LOC | Assessment |
 |---|---|---|---|
-| `Pipeline/Frontend.cs` | Pipeline orchestrator; owns `DialectLevel`, `Permissive`, `NistTestName`, `TurnEvents` | 147 | **Good.** Small, linear, well-documented. Two defects: `catch (Exception)` on the SLL bail (`:135`) and a raw `throw` for the TURN line-count invariant (`:103-105`). Namespace is the only frontend file already at `WiseOwl.Cobol.Frontend`. |
+| `Pipeline/FrontendDriver.cs` | Pipeline orchestrator; owns `DialectLevel`, `Permissive`, `NistTestName`, `TurnEvents` | 147 | **Good.** Small, linear, well-documented. Two defects: `catch (Exception)` on the SLL bail (`:135`) and a raw `throw` for the TURN line-count invariant (`:103-105`). Namespace is the only frontend file already at `WiseOwl.Cobol.Frontend`. |
 | `Preprocessor/CopyProcessor.cs` | COPY + REPLACE expansion, text-word tokenization, REPLACING-operand mini-parser, copybook resolution, fixed/free copybook normalization | **737** | **Largest surface / mild god-object.** Cohesive around COPY/REPLACE but bundles 4 sub-responsibilities: a hand-rolled text-word tokenizer (`TokenizeTextWords :219`), a REPLACING-operand parser (`ReadReplaceOperand :609`), file resolution (`FindCopybook :705`), and a fixed-form detector (`NormalizeCopybook :443`). Carries its own edition-severity gate (`OnNonPseudoTextOperand :29`). |
 | `Preprocessor/ReferenceFormatProcessor.cs` | Fixed↔free reference-format normalization, `>>SOURCE FORMAT`, continuation/literal state machine, comment-entry handling, NIST marker strip | 578 | **Dense but cohesive.** A cross-line literal state machine (correct, subtle). Hosts nested `EditionGates` class (`:120-149`) that re-implements the strict/permissive severity policy. Static class with static entry points — no per-file state, edition passed positionally. |
 | `Preprocessor/ConditionalCompilationProcessor.cs` | `>>DEFINE/IF/ELSE/EVALUATE/WHEN` conditional compilation + a constant-conditional-expression parser | 403 | **Good, self-contained.** Its own tokenizer (`Tokenize :341`) + recursive-descent `CondParser`. No edition awareness (CC is 2002+ but ungated here — see §5). Byte-neutral on directive-free source. |
@@ -94,7 +94,7 @@ message text is inlined at the call site. Meanwhile the same files use the descr
 CBL36xx COPY codes (`CopyProcessor.cs:60,318,372`). So the frontend inconsistently mixes
 descriptor-based and stringly-typed emission. The registry exists but is only ~half adopted.
 
-### S5 — `Frontend.cs:135 catch (Exception)` masks predicate/lexer-action bugs · **MEDIUM** · `Pipeline/Frontend.cs:135`
+### S5 — `Frontend.cs:135 catch (Exception)` masks predicate/lexer-action bugs · **MEDIUM** · `Pipeline/FrontendDriver.cs:135`
 The SLL→LL fallback catches **all** exceptions, so a `NullReferenceException` or
 `InvalidOperationException` thrown from a buggy semantic predicate (`boolExprAhead`) or lexer action
 is silently swallowed and retried under LL, hiding a real defect behind a second parse. Should be
