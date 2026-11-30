@@ -33,7 +33,7 @@ public sealed class CommentEntryResolverTests
     private static string[] Finished(string source, CobolWordsMap? words = null, DiagnosticBag? bag = null)
         => Resolved(source, words, bag).Text.Text.Split('\n');
 
-    private static readonly IReadOnlySet<string> LeftDirectives = WiseOwl.Cobol.Frontend.Frontend.LeftDirectives;
+    private static readonly IReadOnlySet<string> LeftDirectives = WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives;
 
     private static string[] Converted(string source, bool fixedForm = false)
         => LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", initialFixed: fixedForm, out _).Text.Split('\n');

@@ -89,7 +89,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             foreach (var t in targets)
             {
                 string? receiverProto = t.Item.Pic?.RestrictedPrototypeName;
-                if (!StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item), prototype.CalleeSignature)) continue;
+                if (!PrototypeSignatures.Differ(ctx.Symbols.Prototypes.FunctionSignatureOf(t.Item), prototype.CalleeSignature)) continue;
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                     $"SET '{t.Item.CobolName}' TO ADDRESS OF FUNCTION {wordWritten}: the receiving function-pointer "
                     + $"is restricted to function-prototype '{receiverProto}' and the function-address-identifier has "
@@ -328,11 +328,14 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         if (operand.Prototype is { } word)
         {
             // GR3: this identifier is a program-pointer RESTRICTED to `word`. SR22 then requires each restricted
-            // receiver's prototype to have the same signature — an unrestricted receiver meets no condition.
+            // receiver's prototype to have the same signature — an unrestricted receiver meets no condition. The pair
+            // is asked of the ONE program-pointer store predicate (kb/Work PB6342).
             foreach (var t in targets)
             {
                 if (t.Item.Pic?.RestrictedPrototypeName is not { } receiverProto
-                    || !StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.ProgramSignatureOf(t.Item), ctx.Symbols.Prototypes.ProgramSignatureOf(operand)))
+                    || PrototypeSignatures.ProgramPointerStore(PrototypeSignatures.ProgramPointerRegime.Set,
+                            receiverProto, ctx.Symbols.Prototypes.ProgramSignatureOf(t.Item), word, ctx.Symbols.Prototypes.ProgramSignatureOf(operand))
+                        is PrototypeSignatures.ProgramPointerStoreFault.None)
                     continue;
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                     $"SET '{t.Item.CobolName}' TO ADDRESS OF PROGRAM {word}: the receiving "
@@ -456,7 +459,10 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     {
         // The FIRST restricted receiver is named; one is enough to refuse, and which one is named is the only thing
         // the order of the list decides (kb/Work PB3224).
-        if (receivers.Select(r => r.Item.Pic?.RestrictedPrototypeName).FirstOrDefault(n => n is not null) is not { } receiverProto)
+        // The receiver is asked against an UNRESTRICTED sender through the ONE program-pointer store predicate (kb/Work PB6342).
+        if (receivers.Select(r => r.Item.Pic?.RestrictedPrototypeName).FirstOrDefault(n => n is not null
+                && PrototypeSignatures.ProgramPointerStore(PrototypeSignatures.ProgramPointerRegime.Set, n, null, null, null)
+                    is PrototypeSignatures.ProgramPointerStoreFault.ReceiverRestricted) is not { } receiverProto)
             return false;
         ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature,
             $"{statement}: the receiving program-pointer is restricted to program-prototype '{receiverProto}', and {why}");
@@ -466,7 +472,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     /// <summary>⛔ SR20 / SR22 AMONG THE RECEIVERS OF ONE ADDRESS SENDER, ORDER-FREE (kb/Work PB3224). The standard
     /// binds every receiver to the ONE sender's signature, so two receivers restricted to prototypes of different
     /// signatures cannot both conform to it, whatever the sender. Every PAIR is compared (not each receiver against
-    /// the first): <see cref="StatementBinder.SignaturesDiffer"/> raises nothing for an unrestricted receiver (or one
+    /// the first): <see cref="PrototypeSignatures.Differ"/> raises nothing for an unrestricted receiver (or one
     /// whose prototype name was refused where it was declared), so a representative of that kind would hide a clash
     /// between the rest. Returns the first disagreeing pair in source order, or null.</summary>
     /// <param name="signatureOf">The restricted pointer → compile-time signature of the prototype its USAGE TO phrase names
@@ -476,7 +482,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
     {
         for (int i = 0; i < receivers.Count; i++)
             for (int j = i + 1; j < receivers.Count; j++)
-                if (StatementBinder.SignaturesDiffer(signatureOf(receivers[i].Item), signatureOf(receivers[j].Item)))
+                if (PrototypeSignatures.Differ(signatureOf(receivers[i].Item), signatureOf(receivers[j].Item)))
                     return (receivers[i], receivers[j]);
         return null;
     }

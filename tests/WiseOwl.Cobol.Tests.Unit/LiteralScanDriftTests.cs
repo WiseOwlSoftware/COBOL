@@ -25,7 +25,7 @@ public sealed class LiteralScanDriftTests
     {
         foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Frontend", "Preprocessor"), "*.cs"))
             yield return f;
-        yield return TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "Frontend.cs");
+        yield return TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "FrontendDriver.cs");
         yield return TestRepo.Src("WiseOwl.Cobol.Editions", "CompilerDirectiveLine.cs");
     }
 
@@ -51,7 +51,7 @@ public sealed class LiteralScanDriftTests
     {
         ["CobolWordsDirectiveProcessor.cs"] = "Tokenize / ReadQuoted read the quotation symbols and the doubled one",
         ["ConditionalCompilationProcessor.cs"] = "FindRangeWord skips literals with its own quotation-symbol test",
-        ["Frontend.cs"] = "the END-PERFORM locator spells the comment indicator",
+        ["FrontendDriver.cs"] = "the END-PERFORM locator spells the comment indicator",
     };
 
     private static List<(string File, int Line, string Text)> Spellings()

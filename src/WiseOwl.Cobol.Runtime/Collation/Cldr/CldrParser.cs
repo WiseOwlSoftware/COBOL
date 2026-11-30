@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 /// <summary>
 /// The parser of CLDR collation data: the LDML XML file (<c>common/collation/&lt;locale&gt;.xml</c> — the
 /// <c>&lt;identity&gt;</c>, <c>&lt;defaultCollation&gt;</c> and every <c>&lt;collation type="…"&gt;&lt;cr&gt;</c>), its
-/// JSON mirror (<see cref="ParseJson"/>; the shape is documented in Collation/CLDR/README.md — CLDR itself publishes
+/// JSON mirror (<see cref="ParseJson"/>; the shape is documented in Collation/Cldr/README.md — CLDR itself publishes
 /// no JSON for collation), and the RULE SYNTAX inside them (<see cref="ParseRules"/>: UTS #35 Part 5 "Collation
 /// Tailorings" / the ICU rule syntax — resets, the five relation operators, starred relations with ranges, prefix
 /// contexts, extensions, quoting and escapes, comments, the <c>[setting …]</c> options, logical reset positions,

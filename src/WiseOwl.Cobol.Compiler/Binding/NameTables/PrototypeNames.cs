@@ -188,7 +188,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// signature comparison of a restricted program-pointer asks (the SET program-pointer pairs, the address-identifier argument, a
     /// restricted program-pointer's CALL, kb/Work PB609). Null for an unrestricted item and for a name the table does not hold,
     /// which was refused where it was declared; a comparison with such a side has no second fault to report
-    /// (<see cref="StatementBinder.SignaturesDiffer"/>).</summary>
+    /// (<see cref="PrototypeSignatures.Differ"/>).</summary>
     internal CalleeSignature? ProgramSignatureOf(DataItem pointer) =>
         pointer.Pic?.RestrictedPrototypeName is { } name ? ProgramPrototypeNamed(NameKeys.Key(name))?.Signature : null;
 
@@ -386,7 +386,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// phrase, read in THIS element's table (§2023:8.4.6.6): THE ONE reader every signature comparison of a restricted
     /// function-pointer asks (the SET function-pointer pairs, §2023:14.9.39.3 SR20, and GR14's run-time granularity). Null for an
     /// unrestricted item and for a name the table does not hold, which was refused where it was declared; a comparison with such a
-    /// side has no second fault to report (<see cref="StatementBinder.SignaturesDiffer"/>).</summary>
+    /// side has no second fault to report (<see cref="PrototypeSignatures.Differ"/>).</summary>
     internal CalleeSignature? FunctionSignatureOf(DataItem pointer) => FunctionPrototypeOf(pointer)?.CalleeSignature;
 
     // ---- questions that answer no symbol -----------------------------------------------------------------------------------

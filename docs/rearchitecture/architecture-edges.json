@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "rule": "DESIGN-architecture-review.md §8.1: a cross-layer dependency is allowed iff its (from, to) layer pair is listed; intra-layer edges are free; every product namespace is placed; a tolerated row lists every type pair it holds, each with the kb/Work notes that remove it (removedBy, the row's is their union); uses (the census record named by census) and walkUses (the drift test's metadata walk) only ever fall; plan is R1's account of the removal",
-  "census": "ea506a02d2dedbc580a3fab85b1a6eee211ac680",
+  "census": "6b83d2126e03a86d36a7f735384876fb35f17961",
   "layers": [
     {
       "id": "listing",
@@ -55,7 +55,7 @@
     {
       "id": "frontend.pipeline",
       "namespaces": [
-        "WiseOwl.Cobol.Frontend"
+        "WiseOwl.Cobol.Frontend.Pipeline"
       ]
     },
     {
@@ -464,7 +464,7 @@
     {
       "from": "WiseOwl.Cobol.Compiler.Binding",
       "to": "WiseOwl.Cobol.Compiler.CodeGen.Roslyn",
-      "uses": 4,
+      "uses": 5,
       "walkUses": 3,
       "removedBy": [
         "PB2395"
@@ -677,8 +677,8 @@
     {
       "from": "WiseOwl.Cobol.Compiler.Binding.Bound",
       "to": "WiseOwl.Cobol.Compiler.Binding",
-      "uses": 43,
-      "walkUses": 42,
+      "uses": 42,
+      "walkUses": 41,
       "removedBy": [
         "PB2347",
         "PB2420"
@@ -880,13 +880,6 @@
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.Bound.StatementBinder",
           "to": "WiseOwl.Cobol.Compiler.Binding.PropertyReceiver",
-          "removedBy": [
-            "PB2347"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.Bound.StatementBinder",
-          "to": "WiseOwl.Cobol.Compiler.Binding.PrototypeSignatures",
           "removedBy": [
             "PB2347"
           ]
@@ -2247,7 +2240,7 @@
     },
     {
       "from": "WiseOwl.Cobol.Compiler.CodeGen",
-      "to": "WiseOwl.Cobol.Frontend",
+      "to": "WiseOwl.Cobol.Frontend.Pipeline",
       "uses": 3,
       "walkUses": 3,
       "removedBy": [
@@ -2257,21 +2250,21 @@
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.BackendOptions",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]
         },
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.CSharpEmitter",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]
         },
         {
           "from": "WiseOwl.Cobol.Compiler.CodeGen.ProgramEmitter",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]
@@ -2453,7 +2446,7 @@
     },
     {
       "from": "WiseOwl.Cobol.Frontend.Preprocessor",
-      "to": "WiseOwl.Cobol.Frontend",
+      "to": "WiseOwl.Cobol.Frontend.Pipeline",
       "uses": 3,
       "walkUses": 2,
       "removedBy": [
@@ -2463,14 +2456,14 @@
       "pairs": [
         {
           "from": "WiseOwl.Cobol.Frontend.Preprocessor.ConditionalCompilationProcessor",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]
         },
         {
           "from": "WiseOwl.Cobol.Frontend.Preprocessor.CopyProcessor",
-          "to": "WiseOwl.Cobol.Frontend.CompilationInputs",
+          "to": "WiseOwl.Cobol.Frontend.Pipeline.CompilationInputs",
           "removedBy": [
             "PB2407"
           ]

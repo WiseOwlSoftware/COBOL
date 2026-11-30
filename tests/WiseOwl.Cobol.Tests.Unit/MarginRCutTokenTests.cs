@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -49,7 +49,7 @@ public sealed class MarginRCutTokenTests : IDisposable
     {
         string path = Path.Combine(_dir, "main.cob");
         File.WriteAllText(path, source);
-        var frontend = new CnFrontend { InitialFormat = format };
+        var frontend = new FrontendDriver { InitialFormat = format };
         frontend.AddCopySearchPath(_dir);
         var bag = new DiagnosticBag();
         frontend.Parse(path, bag);

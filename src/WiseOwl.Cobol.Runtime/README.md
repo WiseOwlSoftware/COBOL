@@ -8,7 +8,7 @@ this one shows how they fit and what a program pays. (kb/Work PB101, PB104, PB10
 | Subsystem | Folder | One line |
 |---|---|---|
 | **Collation engine** | `Collation/` | the derived CLDR/UCA table (`CollationTable`), the streaming comparison and keys (`Collator`, `CollationKey`), the façade (`CollationEngine`); `.tailor` site overrides (`TailoringRules`) |
-| **CLDR locale loader** | `Collation/CLDR/` | every CLDR collation file (135 locales), the rule-syntax parser, the builder that turns rules into a locale's table + settings |
+| **CLDR locale loader** | `Collation/Cldr/` | every CLDR collation file (135 locales), the rule-syntax parser, the builder that turns rules into a locale's table + settings |
 | **Locale selection** | `Collation/Locale/` | `LocaleManager` (select for the run unit; reports the engine's `ResolvedLocaleCollation`) — over the run unit's ONE `LocaleState`; every locale spelling is canonicalized by `Globalization/LocaleTag` |
 | **Key cache** | `Collation/Cache/` | `CollationKeyCache` per collator — SORT/MERGE and INDEXED keys through it |
 | **Normalization** | `Unicode/` | `UnicodeNormalizer`: NFD (the engine's own) and NFC (the host's), `CompareNormalized` |
@@ -94,7 +94,7 @@ category (the shape `SET LOCALE LC_ALL` will take in design increment T1); nothi
 
 ## 5. CLDR integration
 
-`Collation/CLDR/README.md`. All 135 collation files of CLDR release-48-2 are embedded (with `bcp47/collation.xml`
+`Collation/Cldr/README.md`. All 135 collation files of CLDR release-48-2 are embedded (with `bcp47/collation.xml`
 and `supplementalData.xml`'s parent locales), a site directory (`COBOL_CLDR_DIR`, `Collation/CLDR/`) may add or
 override files (`.xml` LDML or the documented `.json` mirror), every construct of the pinned release's rule syntax is
 applied except `hiraganaQ` (reported, never dropped — kb/Work PB107), and 29
