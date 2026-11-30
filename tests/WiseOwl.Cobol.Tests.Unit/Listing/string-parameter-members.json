@@ -122,7 +122,7 @@
       "reason": "its strings name the report item in a diagnostic (the RD's report-name and the entry's data-name, as the PICTURE screens word their site); it resolves no name: the item is the description it is given"
     },
     {
-      "member": "WiseOwl.Cobol.Compiler.Binding.DataBinder.ResolveClauseOperand(WiseOwl.Cobol.Compiler.Binding.Model.WrittenDataName, string, WiseOwl.Cobol.Editions.DiagnosticCursor, bool)",
+      "member": "WiseOwl.Cobol.Compiler.Binding.DataBinder.ResolveClauseOperand(WiseOwl.Cobol.Compiler.Binding.Model.WrittenDataName, string, WiseOwl.Cobol.Editions.DiagnosticCursor, out bool, bool, bool)",
       "reason": "its strings word a diagnostic (the clause's face or the reference's subject): the operand is the clause's written data-name-n, a WrittenDataName the table resolves (listing step 6b, remainder slice 2)"
     },
     {
