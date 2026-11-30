@@ -301,11 +301,19 @@ def publish_passes(cwd: pathlib.Path, say: Say) -> None:
     buildgraph.publish(cwd, buildgraph.Store.for_repo(cwd), "origin", say=say)
 
 
+#: The line `run_checks` says before each landing check runs, then the check's name: the boundary of each check's own
+#: output in a landing's log, so `refusing_output` reads the refusing check's lines alone (branch review R1-1 of
+#: PB6401's train: a PASSING check's warnings, such as landing_check.py's in-flight overlap lines, name paths too).
+CHECK_MARK = "-- enqueue: landing check "
+
+
 def run_checks(rev: str, base: str, run: Callable[[Check, list[str]], int], say: Say = print) -> int:
-    """The landing checks in order; the first refusal's code, else 0. `run(check, args)` returns the exit of the
-    script `check.command[0]` (a path under scripts/) run with `check.command[1:]` and then `args`."""
+    """The landing checks in order, each announced by a `CHECK_MARK` line; the first refusal's code, else 0.
+    `run(check, args)` returns the exit of the script `check.command[0]` (a path under scripts/) run with
+    `check.command[1:]` and then `args`; its output follows the mark (the real runner flushes what was said first)."""
     for check in CHECKS:
         range_args = ["--rev", rev, *(["--base", base] if check.takes_base else [])] if check.takes_range else []
+        say(f"{CHECK_MARK}{check.name}")
         rc = run(check, range_args)
         if rc == 0:
             continue
@@ -317,9 +325,27 @@ def run_checks(rev: str, base: str, run: Callable[[Check, list[str]], int], say:
     return 0
 
 
+def refusing_output(log: str) -> list[str]:
+    """The lines of a landing's log that the REFUSING check printed: those after the last `CHECK_MARK` line (`run_checks`
+    stops at the first refusal, so the last check announced is the one that refused) up to enqueue's own `⛔ enqueue:`
+    line. Never a line of a check that passed (its warnings name paths a refusal does not concern). A log with no mark
+    (written before the mark existed) yields none: a refusal then blames by its verdict line alone (`train.refuse`)."""
+    lines = log.splitlines()
+    marks = [i for i, ln in enumerate(lines) if ln.startswith(CHECK_MARK)]
+    if not marks:
+        return []
+    out = []
+    for ln in lines[marks[-1] + 1:]:
+        if ln.startswith("⛔ enqueue:"):
+            break
+        out.append(ln)
+    return out
+
+
 def _script_runner(cwd: pathlib.Path) -> Callable[[Check, list[str]], int]:
     def run(check: Check, args: list[str]) -> int:
         root = cwd / "scripts" if check.in_tree else HERE.parent
+        sys.stdout.flush()   # the check's mark (and all said before it) precede the check's own output in the log
         return subprocess.run([sys.executable, str(root / check.command[0]), *check.command[1:], *args],
                               cwd=cwd).returncode
     return run
@@ -1517,7 +1543,11 @@ def self_test() -> int:
             seen: list[tuple[tuple[str, ...], list[str]]] = []
             mapped.append(run_checks("S", "B", runner(results, seen), say=lines.append))
         seen = []
+        lines.clear()
         run_checks("S", "B", runner({}, seen), say=lines.append)
+        expect("each landing check is announced by its CHECK_MARK line before it runs (the boundary `refusing_output` "
+               "reads, branch review R1-1 of PB6401's train)",
+               lines == [f"{CHECK_MARK}{c.name}" for c in CHECKS], f"{lines}")
         missing = [c.command[0] for c in CHECKS if not (HERE.parent / c.command[0]).is_file()]
         expect("checks runs the six landing scripts in order, the range only to the three that read one, and maps each "
                "refusal to its own code: DEVLOG 6, landing check 3, register 6, diagnostic prefix 6, retired names 6, "

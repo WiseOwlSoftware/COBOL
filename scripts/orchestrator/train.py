@@ -538,7 +538,8 @@ def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
     """A released train that `enqueue.py land` REFUSED exit 6 (a landing check its gate did not run, kb/Work PB6501):
     shelve its report (`shelve`, with a `## Refused at enqueue` section quoting `why`), so it carries no member, and
     return each member to the next train — but a member the refusal NAMES: a line of `why` or of `evidence` (the
-    landing's log) names a path the member changes against the train's base (`path_offenders`, the attribution the
+    refusing check's own lines of the landing's log, `enqueue.refusing_output`; never a passing check's, whose warnings
+    name paths the refusal does not concern: branch review R1-1 of PB6401's train) names a path the member changes against the train's base (`path_offenders`, the attribution the
     train's audit pre-check uses), and the member is still at the tip the train merged. A landing check is
     deterministic, so that member would be refused again unchanged: its own newest report turns SPLIT with the refusal
     (`turn_split`) and the wave planner plans its finisher. A refusal that names no member blames none (branch review
