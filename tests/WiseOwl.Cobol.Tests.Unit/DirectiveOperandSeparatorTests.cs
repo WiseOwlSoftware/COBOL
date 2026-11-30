@@ -41,7 +41,7 @@ public sealed class DirectiveOperandSeparatorTests
     public void Turn_TakesSeparatorCommaAndSemicolon()
     {
         var bag = new DiagnosticBag();
-        var (_, events) = TurnDirectiveProcessor.Process(">>TURN EC-SIZE; EC-BOUND, CHECKING OFF\n", 2023, bag, "t.cob");
+        var events = TurnDirectiveProcessor.Process(DirectiveLines.Read(">>TURN EC-SIZE; EC-BOUND, CHECKING OFF\n"), 2023, bag, "t.cob");
         Assert.False(bag.HasErrors);
         Assert.Equal(["EC-SIZE", "EC-BOUND"], events.Single().Names.Select(n => n.Ec));
     }
@@ -50,7 +50,7 @@ public sealed class DirectiveOperandSeparatorTests
     public void Flag_TakesSeparatorCommaAndSemicolon()
     {
         var bag = new DiagnosticBag();
-        var (_, events) = FlagDirectiveProcessor.Process(">>FLAG-14 ALL; ON\n", bag, "t.cob");
+        var events = FlagDirectiveProcessor.Process(DirectiveLines.Read(">>FLAG-14 ALL; ON\n"), bag, "t.cob");
         Assert.False(bag.HasErrors);
         Assert.Single(events);
     }

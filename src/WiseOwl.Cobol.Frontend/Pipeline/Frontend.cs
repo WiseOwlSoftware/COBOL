@@ -370,11 +370,11 @@ public sealed class Frontend
         // changes columns (kb/Work PB2986): the line map below is built from ITS output.
         var mapped = NistTestName is { } nist ? NistPreprocessor.Process(manipulated.Text, nist) : manipulated.Text;
 
-        // From here on the text is in its FINAL line frame: every stage below is line-count preserving (asserted),
-        // so `mapped.Lines` stays the origin of each resultant line and the directive stages' event lines are the
-        // parser's token lines. A stage that changed the count would break both at once — the one throw covers both.
-        string text = mapped.Text;
-        int linesBefore = CountLines(text);
+        // From here on the text is in its FINAL line frame: the directive stages below read it through ONE directive-line
+        // pass (DirectiveLines, kb/Work PB6438), which parses each line once and only BLANKS a line a stage consumes, so
+        // `mapped.Lines` stays the origin of each resultant line and the directive stages' event lines are the parser's
+        // token lines (hazard H3) by construction; the MappedText built at the end re-asserts the count.
+        var directiveLines = DirectiveLines.Read(mapped.Text);
         var lineMap = new SourceLineMap(mapped.Lines);   // the directive stages' diagnostics name SOURCE lines through it
 
         // The POSITION-RULED directive sites (ISO §2023:7.3.20.3 SR4 / §2023:7.3.22.3 SR4 / §2023:7.3.25.3 SR5) — recorded
@@ -385,10 +385,7 @@ public sealed class Frontend
         // the line frame and cannot name the resultant line a directive ended on — recording each as a
         // DirectiveStackOp every stage below replays over the state it holds, and warning (COBOL2297) for an
         // unsuccessful named POP (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941). Line-count preserving.
-        (text, var directiveSites, var stackOps) = DirectiveSiteProcessor.Process(text, diagnostics, sourcePath, lineMap);
-        if (CountLines(text) != linesBefore)
-            throw new InvalidOperationException(
-                "DirectiveSiteProcessor changed the line count — every directive site would misanchor (hazard H3)");
+        var (directiveSites, stackOps) = DirectiveSiteProcessor.Process(directiveLines, diagnostics, sourcePath, lineMap);
 
         // The compilation-variable TIMELINE (ISO §2023:7.3.11.4 GR1; kb/Work PB1368): the DEFINE events the driver recorded,
         // already in this resultant frame, with the PUSH/POP program of the same text replayed over them (§2023:7.3.20.4
@@ -402,43 +399,27 @@ public sealed class Frontend
         // >>TURN directive collection runs LAST — after COPY (so copybook TURNs are seen) and after the
         // line-count-neutral NIST substitution — on the FINAL text, so each TurnEvent.Line is directly
         // comparable to the parser tokens' Start.Line (the TurnState anchor, deep-dive D10 / hazard H3).
-        (text, var turnEvents) = TurnDirectiveProcessor.Process(text, DialectLevel, diagnostics, sourcePath, lineMap, stackOps);
-        if (CountLines(text) != linesBefore)
-            throw new InvalidOperationException(
-                "TurnDirectiveProcessor changed the line count — TURN scoping would silently misanchor (hazard H3)");
+        var turnEvents = TurnDirectiveProcessor.Process(directiveLines, DialectLevel, diagnostics, sourcePath, lineMap, stackOps);
 
         // >>PROPAGATE (ISO §2023:7.3.21): collect the ON/OFF toggles the binder folds per source element (§2023:7.3.21.4
         // GR1/GR3 — automatic propagation for the functions, methods and programs that follow; kb/Work PB1119).
-        // Line-count preserving like the >>TURN stage.
-        (text, var propagateEvents) = PropagateDirectiveProcessor.Process(text, stackOps);
-        if (CountLines(text) != linesBefore)
-            throw new InvalidOperationException(
-                "PropagateDirectiveProcessor changed the line count (hazard H3)");
+        var propagateEvents = PropagateDirectiveProcessor.Process(directiveLines, stackOps);
 
         // >>REF-MOD-ZERO-LENGTH (ISO §2023:7.3.23): recognize + edition-gate + collect the per-line zero-length toggle
         // events on the FINAL text (each event line is directly comparable to a ref-mod token's Start.Line — the
-        // >>TURN anchoring discipline). Line-count preserving like the two stages above.
-        (text, var refModZeroLengthEvents) = RefModZeroLengthDirectiveProcessor.Process(text, stackOps);
-        if (CountLines(text) != linesBefore)
-            throw new InvalidOperationException(
-                "RefModZeroLengthDirectiveProcessor changed the line count (hazard H3)");
+        // >>TURN anchoring discipline).
+        var refModZeroLengthEvents = RefModZeroLengthDirectiveProcessor.Process(directiveLines, stackOps);
 
         // >>FLAG-02 / >>FLAG-14 / >>FLAG-85 / >>FLAG-NATIVE-ARITHMETIC (ISO §2023:7.3.14 / §2023:7.3.15; §2002:7.2.11 / §2002:7.2.12): collect the per-option ON/OFF toggle events on the FINAL
         // text (each event line is directly comparable to a flagged construct's token Start.Line — the >>TURN
-        // anchoring discipline). Line-count preserving like the stages above.
-        (text, var flagEvents) = FlagDirectiveProcessor.Process(text, diagnostics, sourcePath, lineMap, stackOps);
-        if (CountLines(text) != linesBefore)
-            throw new InvalidOperationException(
-                "FlagDirectiveProcessor changed the line count (hazard H3)");
+        // anchoring discipline).
+        var flagEvents = FlagDirectiveProcessor.Process(directiveLines, diagnostics, sourcePath, lineMap, stackOps);
 
         // >>COBOL-WORDS (ISO §2023:7.3.10): parse the per-group reserved/context/intrinsic word-table modification into
         // the CobolWordsMap (the lexer retype + composed ReservedWordSet consume it), edition-gate the
-        // directive word, and enforce SR1/SR2/SR5. Line-count preserving like the stages above.
-        (text, var cobolWordsMap, int firstUnitLine) = CobolWordsDirectiveProcessor.Process(text, diagnostics, sourcePath, lineMap,
+        // directive word, and enforce SR1/SR2/SR5.
+        var (cobolWordsMap, firstUnitLine) = CobolWordsDirectiveProcessor.Process(directiveLines, diagnostics, sourcePath, lineMap,
             stackOps, compilationVariables);
-        if (CountLines(text) != linesBefore)
-            throw new InvalidOperationException(
-                "CobolWordsDirectiveProcessor changed the line count (hazard H3)");
         // §2023:7.3.10.3 SR1's placement rule, judged against the boundary that stage reads with the group's own synonyms
         // (kb/Work PB1373) — for the COBOL-WORDS directive itself and for a PUSH / POP naming it.
         DirectiveSiteProcessor.JudgeFirstUnitPlacement(directiveSites, firstUnitLine, diagnostics, sourcePath, lineMap);
@@ -448,9 +429,8 @@ public sealed class Frontend
         // >>COBOL-WORDS respelling — was carried through every stage above as an inert slot, and is decided HERE, on the text
         // those stages have finished with, reading its division words through the group's word map. After conditional
         // compilation, COPY, REPLACE and the COBOL-WORDS stage, and before anything lexes the text:
-        // CommentEntryResolutionOrderDriftTests keeps the order. Line-count preserving like the stages above.
-        var resolved = CommentEntryResolver.Resolve(new MappedText(text, mapped.Lines), cobolWordsMap, EditionInfo.Of(DialectLevel, Permissive), referenceFormatGates);
-        text = resolved.Text.Text;
+        // CommentEntryResolutionOrderDriftTests keeps the order. Line-count preserving (the MappedText asserts it).
+        var resolved = CommentEntryResolver.Resolve(new MappedText(directiveLines.Text, mapped.Lines), cobolWordsMap, EditionInfo.Of(DialectLevel, Permissive), referenceFormatGates);
         var lineOrigins = resolved.Text.Lines;
         // ⛔ COBOL-85 HAS NO FLOATING COMMENT INDICATOR (kb/Work PB5470): its fixed-form conversion left `*>` in the text as an
         // ordinary text-word for COPY and REPLACE to read, so what survives to here is the 2002 introduction. It is NOTED here and
@@ -460,14 +440,12 @@ public sealed class Frontend
 
         // >>LEAP-SECOND (ISO §2023:7.3.17): the ON/OFF toggles the binder folds at each compilation unit's first line — the
         // §2023:15.3 date/time consumers' fact (kb/Work PB65 — it used to be consumed and discarded; kb/Work PB1378 — it is
-        // per UNIT, §2023:7.3.4 GR5: a directive between two sibling units governs the units that follow). Line-count
-        // preserving like the stages above.
-        (text, var leapSecondEvents) = LeapSecondDirectiveProcessor.Process(text, stackOps);
-        if (CountLines(text) != linesBefore)
-            throw new InvalidOperationException(
-                "LeapSecondDirectiveProcessor changed the line count (hazard H3)");
+        // per UNIT, §2023:7.3.4 GR5: a directive between two sibling units governs the units that follow). The comment-entry
+        // decision rewrote the carried lines, so its text is read anew (DirectiveLines, kb/Work PB6438).
+        var finalLines = DirectiveLines.Read(resolved.Text.Text);
+        var leapSecondEvents = LeapSecondDirectiveProcessor.Process(finalLines, stackOps);
 
-        return (new MappedText(text, lineOrigins),   // the constructor re-asserts the line-count invariant
+        return (new MappedText(finalLines.Text, lineOrigins),   // the constructor re-asserts the line-count invariant
             new DirectiveResults(turnEvents, refModZeroLengthEvents, flagEvents, propagateEvents, cobolWordsMap, leapSecondEvents,
                 compilationVariables, directiveSites),
             manipulated, copy.ReferenceFormats, resolved.ProgramText, copy.CopyNames);
@@ -492,8 +470,6 @@ public sealed class Frontend
         "TURN", "PUSH", "POP", "PROPAGATE", "REF-MOD-ZERO-LENGTH", "FLAG-02", "FLAG-14", "FLAG-85", "FLAG-NATIVE-ARITHMETIC",
         "COBOL-WORDS", "LEAP-SECOND",
     };
-
-    private static int CountLines(string s) => s.Count(c => c == '\n');
 
     /// <summary>
     /// Phase 1 — lex + parse. Each parse is the one whole-group pass (<see cref="CobolTokenStream.ParsePass"/>: fast SLL

@@ -147,7 +147,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // ⛔ THE CELL FIRST, THE BACKING OVER IT (kb/Work PB231): the byte image and the area's MANAGED SLOTS
             // are two halves of ONE StorageCell, so naming the cell once and defining the backing as `ref
             // {cell}.Ref` makes that an identity rather than two expressions that happen to agree.
-            w.Line($"private StorageCell {ext.CellClrName} => ExternalStore.Cell({CsLiteral(ext.ExternalName)}, "
+            w.Line($"private StorageCell {ext.CellClrName} => {RuntimeApi.Access.ExternalStoreCell}({CsLiteral(ext.ExternalName)}, "
                 + $"{init});   // EXTERNAL — ONE storage copy per run unit (ISO §2023:8.6.7); survives CANCEL (§2023:14.9.5.4 GR8)");
             w.Line($"private ref string {ext.BackingClrName} => ref {ext.CellClrName}.Ref;");
         }
@@ -184,7 +184,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // STATIC (§2023:13.5.4 GR1 / §2023:8.6.4 static items — one copy on the class); the RECURSIVE one is reset to NULL by
             // __ResetStatics (§2023:14.6.2.3.2 action 5; kb/Work PB154).
             string mod = data.StorageTier.StaticBasedBridgeAddrs.Contains(addrField) ? "private static" : "private";
-            w.Line($"{mod} ManagedPointer {addrField} = ManagedPointer.Null;   // implicit data-address pointer (ISO §2023:13.18.5.4 GR2 — initially NULL)");
+            w.Line($"{mod} ManagedPointer {addrField} = {RuntimeApi.Access.ManagedPointerNull};   // implicit data-address pointer (ISO §2023:13.18.5.4 GR2 — initially NULL)");
             // ⛔ THE CELL FIRST, THE BACKING OVER IT (kb/Work PB231): the byte image and the addressed area's
             // MANAGED SLOTS are two halves of ONE StorageCell, and the GR3/GR4 loud deref happens once, on
             // the cell, so both halves see the same null/bounds verdict.
@@ -214,12 +214,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         {
             if (root.Class is not { IsCellBacked: true } cls || !ReferenceEquals(cls.Canonical, root)) continue;
             if (cls.BasedPointerField is { } addr)
-                yield return (addr, "ManagedPointer", "ManagedPointer.Null", null);
+                yield return (addr, "ManagedPointer", $"{RuntimeApi.Access.ManagedPointerNull}", null);
             else if (data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell))
                 // End = the statement that ends THIS activation's life of the cell at its exit (§2023:8.6.4: LOCAL-STORAGE "persists
                 // while that instance of the runtime element is in active state"; kb/Work PB1216). A BASED pointer owns no
                 // storage, so it has none.
-                yield return (cell, "StorageCell", AddressableCellInit(root, cls.Width), $"{cell}.End(StorageEnd.ActivationEnded);");
+                yield return (cell, "StorageCell", AddressableCellInit(root, cls.Width), $"{cell}.End({RuntimeApi.Access.StorageEndActivationEnded});");
         }
     }
 
@@ -262,7 +262,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 var d = ext.Descriptor;
                 string valueSpec = d.ValueImage is { } vs ? CsLiteral(vs) : "null";
                 string strongKey = d.StrongTypeKey is { } tn ? CsLiteral(tn) : "null";
-                w.Line($"ExternalStore.Describe({CsLiteral(unitPath)}, {CsLiteral(ext.ExternalName)}, "
+                w.Line($"{RuntimeApi.Access.ExternalStoreDescribe}({CsLiteral(unitPath)}, {CsLiteral(ext.ExternalName)}, "
                     + $"new ExternalDescriptor(\"record\", ByteCount: {(d.ByteCount is { } bc ? bc.ToString(System.Globalization.CultureInfo.InvariantCulture) : "null")}, ValueImage: {valueSpec}, "
                     + $"StrongTypeKey: {strongKey}, ConstantRecord: {(d.ConstantRecord ? "true" : "false")}), "
                     + $"{selfMask});   // §2023:14.8.4.3 / §2023:13.18.22.4 GR6");
@@ -283,7 +283,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                     : CsLiteral(string.Concat(f.Linage.Operands.Select(op => op.DataName is null
                         ? $"={op.Literal}"
                         : op.Item?.ExternalItemIdentity()?.Key ?? "!").Select(tok => $"{tok.Length}:{tok};")));
-                w.Line($"ExternalStore.Describe({CsLiteral(unitPath)}, {CsLiteral(f.ExternalName!)}, "
+                w.Line($"{RuntimeApi.Access.ExternalStoreDescribe}({CsLiteral(unitPath)}, {CsLiteral(f.ExternalName!)}, "
                     + $"new ExternalDescriptor(\"file\", FileStatusRef: {ItemRef(f.FileStatusOperand?.Name, fsId)}, "
                     + $"RelativeKeyRef: {ItemRef(f.RelativeKeyOperand?.Name, rkId)}, LinageRef: {linage}, "
                     + $"SelectFingerprint: {CsLiteral(f.SelectFingerprint ?? throw new InvalidOperationException($"OoEmitter: the EXTERNAL file '{f.ExternalName}' has no bound entry identity (BackendAnswers writes one for every EXTERNAL file)"))}, "
@@ -530,7 +530,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// the arguments (an ANY LENGTH formal or returning item, §2023:14.9.23.4 GR7c).</summary>
     private static string OoUnivThrow(OoMethodSymbol m, string detailExpr)
     {
-        string both = m.Checking.OoUniversalChecking ? "ExceptionState.OoUniversalChecking" : "false";
+        string both = m.Checking.OoUniversalChecking ? $"{RuntimeApi.Access.ExceptionStateOoUniversalChecking}" : "false";
         return $"if ({both}) throw new CobolFatalException(\"EC-OO-UNIVERSAL\", {detailExpr}); "
             + $"throw new CobolImplementorFatalException({detailExpr});";
     }
@@ -869,7 +869,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 }
                 string clr = tp.Item.Pic!.ClrType.TrimEnd('?');
                 int id = Ctx.Names.NextStoreTmp();
-                w.Line($"var __xo{id} = ExceptionState.ExceptionObject;");
+                w.Line($"var __xo{id} = {RuntimeApi.Access.ExceptionStateExceptionObject};");
                 w.Line($"if (__xo{id} is not null && __xo{id} is not {clr}) throw new CobolFatalException(\"EC-OO-UNIVERSAL\", "
                     + $"\"SET {tp.Item.CobolName} TO EXCEPTION-OBJECT: the current exception object is not a "
                     + $"{td.Spelled} (ISO 9.3.8.2 runtime conformance; Table 13)\");");
@@ -1101,7 +1101,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // scope (below), restored in the activation's finally. Only an EC-model group raises through it.
             bool nfInstall = ecState.Active && (m.Binding!.EntryPc <= m.Binding!.EndPc || boundMethod.Declaratives.Count > 0);
             if (nfInstall)
-                w.Line("var __nfM = ExceptionState.NonfatalDispatcher;   // the invoker's selector (ISO §2023:14.6.13.1.4 #3)");
+                w.Line($"var __nfM = {RuntimeApi.Access.ExceptionStateNonfatalDispatcher};   // the invoker's selector (ISO §2023:14.6.13.1.4 #3)");
             w.Line("try");
             w.Line("{");
             if (Ctx.Data.Configuration.Classification is { } cls)
@@ -1330,12 +1330,12 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 // the method's statements are its own source text (§2023:7.3.25.4 GR6), so they start from all-off whatever
                 // guard the INVOKE ran under, and the activator's flags come back on return. Taken HERE, after
                 // __CobolInvoke's §2023:14.9.23.4 GR7c check has read the activator's EC-OO-UNIVERSAL half.
-                string restore = "ExceptionState.RestoreChecking(__ckM);";
-                w.Line("var __ckM = ExceptionState.PushAllCheckingOff();   // the method's checking baseline (§2023:7.3.25.4 GR6)");
+                string restore = $"{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckM);";
+                w.Line($"var __ckM = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();   // the method's checking baseline (§2023:7.3.25.4 GR6)");
                 if (nfInstall)
-                    w.Line("ExceptionState.NonfatalDispatcher = " + (U.Ec.UnitHasDispatchFunnel
+                    w.Line($"{RuntimeApi.Access.ExceptionStateNonfatalDispatcher} = " + (U.Ec.UnitHasDispatchFunnel
                         ? $"new NonfatalSelectorFn(__ec => {U.Ec.EcDispatchExpr("__ec", "\"\"")});"
-                        : "NonfatalSelectorFn.None;")
+                        : $"{RuntimeApi.Access.NonfatalSelectorFnNone};")
                         + "   // this method's USE selection for a runtime-site nonfatal raise (§2023:14.9.49.4 GR4 a))");
                 // No frame-stack floor here: the method's ModuleStack push is the boundary the exception-checking
                 // PERFORM's WHEN frames stop at, for EVERY method (ExceptionEngine.RunTopFrame; kb/Work PB442).
@@ -1388,7 +1388,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // This activation's cells end BEFORE the activator's are restored (§2023:8.6.4 / §2023:8.6.5; kb/Work PB1216): a pointer
             // taken into the method's LOCAL-STORAGE is not a valid address once the method returns.
             string ptrRestore = string.Concat(ptrSeeds.Select((p, i) => $"{(p.End is null ? "" : p.End + " ")}{p.Member} = __ptrSv{i}; "));
-            string nfRestore = nfInstall ? "ExceptionState.NonfatalDispatcher = __nfM; " : "";
+            string nfRestore = nfInstall ? $"{RuntimeApi.Access.ExceptionStateNonfatalDispatcher} = __nfM; " : "";
             w.Line($"finally {{ {ptrRestore}{nfRestore}__ms.Pop(); }}   // §2023:15.65.4 — the activation ends with the method");
             callState.MethodFormals = [];
         }
@@ -1400,7 +1400,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <see cref="WantsExternalDescribes"/> test) run by the activation boundary with THIS method's §2023:14.8.4.1 mask. Null
     /// when the half describes nothing — a group with no EC-EXTERNAL TURN, or a half with no external items.</summary>
     private string? MethodExternalCheck(OoMethodSymbol m) => WantsExternalDescribes(Ctx.Data)
-        ? $"ExternalStore.DescribeAtMethodActivation(__DescribeExternals, {m.Checking.ExternalCheckMask});"
+        ? $"{RuntimeApi.Access.ExternalStoreDescribeAtMethodActivation}(__DescribeExternals, {m.Checking.ExternalCheckMask});"
         : null;
 
     /// <summary>The C# (return-type, parameter-list) of a method or prototype — ONE builder shared by class

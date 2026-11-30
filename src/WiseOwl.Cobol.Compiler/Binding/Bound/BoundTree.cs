@@ -2631,6 +2631,7 @@ public sealed record BoundRaising(string? EcName, bool IsLast, bool Fatal,
 // <see cref="WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile"/>; staging here is unconditional.
 
 /// <summary>RAISE identifier-1 (ISO §2023:14.9.29; §2023:14.6.13.1.5 — the EC-OO wave): raise an exception OBJECT.
-/// <paramref name="Source"/> null ⇔ SELF (renders <c>this</c>). NEVER fatal by itself (GR2): the F4
-/// declarative runs if one matches, else execution continues with the next statement.</summary>
-public sealed record BoundRaiseObject(Place? Source) : BoundStatement;
+/// <paramref name="Source"/> is the object reference raised: a data item, or the temporary a computed identifier or SELF
+/// fills (SELF through the one OO identifier door, kb/Work PB6332). NEVER fatal by itself (GR2): the F4 declarative runs if
+/// one matches, else execution continues with the next statement.</summary>
+public sealed record BoundRaiseObject(Place Source) : BoundStatement;

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <para>The COBOL-85 debug module compiles an indicator-<c>D</c> line only when the program's SOURCE-COMPUTER paragraph
 /// says <c>WITH DEBUGGING MODE</c>; otherwise it is a comment line. The reference-format stage that reads the
 /// indicator runs before any clause is bound — and before the clause is even in the text it has read — so it cannot
-/// decide: it CARRIES the line (<see cref="DebugLineCarrier.Text"/>),
+/// decide: it CARRIES the line (<see cref="TextCarrier.DebugLine.Text"/>),
 /// the lexer turns the carrier into a hidden <c>DEBUG_LINE</c> marker and lexes the line's text as ordinary tokens, and
 /// this pass — which sees the whole token stream, the clause included — keeps those tokens (the line is source) or moves
 /// them to the <see cref="CobolLexer.ABSENT_DEBUG_LINE"/> channel the parser, the §2023:8.3.5 separator rules and every
@@ -141,14 +141,14 @@ public static class DebuggingLineRewriter
     /// has already worked on.</summary>
     public static string WithCarriersBlanked(string text, IEnumerable<IToken> lines)
     {
-        string carrier = DebugLineCarrier.Text;
+        string carrier = TextCarrier.DebugLine.Text;
         char[]? blanked = null;
         foreach (var line in lines)
         {
             int at = line.StartIndex;
             if (line.Type is not (CobolLexer.DEBUG_LINE_IN_REGION or CobolLexer.DEBUG_LINE))
                 throw new InvalidOperationException($"DebuggingLineRewriter.WithCarriersBlanked: line {line.Line} is not a debugging line marker");
-            if (string.CompareOrdinal(text, at, carrier, 0, carrier.Length) != 0)
+            if (!TextCarrier.DebugLine.IsAt(text, at))
             {
                 if (CobolSpace.IsBlank(text.AsSpan(at, carrier.Length))) continue;
                 throw new InvalidOperationException(
