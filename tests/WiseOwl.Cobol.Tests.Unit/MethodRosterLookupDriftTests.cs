@@ -33,7 +33,15 @@ public sealed class MethodRosterLookupDriftTests
     private static readonly Regex PrototypeSearch = new(@"[Pp]rototypes(?:\([^()]*\))?\s*\.\s*(?:FirstOrDefault|First|SingleOrDefault|Single)\(",
         RegexOptions.Compiled);
 
+    /// <summary>Any use of a class's one-half lookup outside the roster (kb/Work PB6240): a call, or the method passed as a delegate
+    /// or method group (<c>Check(cls, cls.Methods, cls.FindMethod)</c>, <c>n => sym.Base!.FindFactoryMethod(n)</c>), which the
+    /// conditional pattern above cannot see. Comment lines are skipped: a cref names the member without selecting a method.</summary>
+    private static readonly Regex HalfLookup = new(@"\.Find(?:Factory)?Method\b", RegexOptions.Compiled);
+
     private static readonly string Home = Path.Combine("Binding", "Model", "MethodRoster.cs");
+
+    /// <summary>The type that declares the two one-half lookups; its own walks are their definitions.</summary>
+    private static readonly string Declarer = Path.Combine("Binding", "Model", "OoClassSymbol.cs");
 
     [Fact]
     public void EveryRosterLookup_IsMethodRosterFind()
@@ -53,6 +61,9 @@ public sealed class MethodRosterLookupDriftTests
                 continue;
             }
             int n = FactoryOrInstance.Matches(text).Count + PrototypeSearch.Matches(text).Count;
+            if (rel != Declarer)
+                n += text.Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal))
+                    .Sum(l => HalfLookup.Matches(l).Count);
             if (n > 0) offenders.Add($"{rel} ({n})");
         }
         // The population: the home still writes both selections, so a rename fails here instead of passing vacuously.

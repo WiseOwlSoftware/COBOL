@@ -2,51 +2,18 @@
  "rule-id": "1985-GR-X.5.1-3",
  "rule-digest": "7d7eda754ed3",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-033",
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe2",
   "sources": {
-   "reader": "13cc6799f88b464f1d7f9af78e1b13de577101149a37847b7088ad9a74c77d45",
-   "refuter": "455f82c1e6756a1de7d09787d8625dccbb72271f5f57eeb9af65a282f18bd6ae"
+   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
+   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
   },
   "imported": {
-   "reader": "8df10c249aa087c3cea099857d3c82e31731039b58d4740958268f3fe6c7bf82",
-   "refuter": "4c6000d137eaa3884d2c714721706205b951fdbee5c635243a43a7436aba714c"
+   "reader": "93644846aeba692462fcfc4aee6e39b47254f53913fb71c1dde4f8b951b4d9c9",
+   "refuter": "101678ae26acdbbbee3605ee9b280133ceed6f7985cce27d9bd0c0aa49a6a1ea"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-X.5.1-3",
-  "verdict": "CONFORMS",
-  "requirement": "At --std 85, every reference in a called program to a USING operand (and its subordinates and redefiners) is resolved by the called program's own Linkage Section description - category, scale, sign, editing, subordinate layout and OCCURS DEPENDING ON - over the argument's storage (BY REFERENCE) or a copy of it (BY CONTENT), whatever description the caller gave the argument.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#FormalAdopt; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#LandForFormal; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Num; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Text; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#TextValue",
-  "edition-consulted": [],
-  "edition-search": "grep -n 'Edition|CobolVersion|Dialect' over ProgramEmitter.cs (only line 101, the module registrar record stamping comp.Edition), CodeGen/Verbs/CallEmitter.cs (only ExternalizedNameInEdition, the program-name spelling of GR1, not formal resolution) and Runtime/Control/CallAbi.cs (none). The formal adoption is one edition-free switch over CallCrossing; the formal carrier is typed from the callee's own DataItem.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: pb873 covers a signed numeric argument seen through a numeric and an alphanumeric formal; it does not exercise an alphanumeric argument seen as numeric, a group formal of another subordinate layout, an ODO formal, reference modification of a formal, or an edited formal.",
-  "probes": [
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-033/src/l1res.cob",
-    "printed": "LG [03ABC]; LG-E3 C LG(3:3) ABC; LG5 [05ABCDE]; CALLER-CG 05ABCDQXYZ",
-    "expected": "the formal's ODO (LG-N in the argument's storage) governs LG's length (3 then 5), LG(3:3) at its bound is ABC, and LG-E(5) is the caller's 7th character (GR2/GR3)"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-033/src/l1res.cob",
-    "printed": "LN 0012.34; CALLER-CA 001384; LE [  13.84]; CALLER-CE [       ]",
-    "expected": "PIC X(6) '001234' read through PIC 9(4)V99 is 12.34, ADD 1.5 leaves 001384 in the caller's storage; the edited formal PIC ZZZ9.99 edits '  13.84'; a BY CONTENT formal's store never reaches the caller"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:X.5.1 GR3",
-    "check": "OK  §1985:X.5.1 GR3  (5.1 THE PROCEDURE DIVISION HEADER)  the text is in GR3"
-   },
-   {
-    "cite": "§1985:X.5.1 GR2",
-    "check": "OK  §1985:X.5.1 GR2  (5.1 THE PROCEDURE DIVISION HEADER)  the text is in GR2"
-   }
-  ],
-  "notes": "The formal's carrier is built from the callee's Linkage description and adopted over the argument's image, so numeric, edited, group and ODO formals all read the caller's storage through their own description. The probe's BY CONTENT pair is of different descriptions, which GR1 forbids the user, so only its BY REFERENCE halves and the caller-side invariance are evidence.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -54,16 +21,66 @@
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "rule-id": "1985-GR-X.5.1-3",
+  "verdict": "CONFORMS",
+  "requirement": "In the called program every reference to a USING data-name-1 (and its subordinates, redefinitions, ODO and reference modification) is interpreted by the called program's own Linkage Section description over the caller's storage (BY REFERENCE) or the passed copy (BY CONTENT), whatever the caller's description.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/ActivatedFormalEmitter.cs#EmitCallMethod; src/WiseOwl.Cobol.Compiler/CodeGen/ActivatedFormalEmitter.cs#FormalAdopt; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindLinkage; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Num; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#Text; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#TextValue; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#LandForFormal",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#ProcedureHeaderScreen",
+    "switches": "the edition's citation text in the header's syntax diagnostics only",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUsingByValue",
+    "switches": "PdHeaderByValue2002: the BY VALUE header phrase refused at 85; the formal adoption path is unswitched",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel|DialectBehavior in ActivatedFormalEmitter.cs and CallAbi.cs (none on the adoption path); LinkageBinder passes data.Edition only to ProcedureHeaderScreen",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb873 covers a signed numeric image; not exercised: an alphanumeric argument read as numeric, a group read as elementary with REDEFINES, ODO under the callee's own object, reference modification, the 18-digit item",
+  "probes": [
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/lk3.cob",
+    "printed": "caller X(4) '1234' as callee 9(4): ADD 1 gives N4 1235, REDEFINES NR1 12 NR2 35; caller group 12AB as X(4): GX(2:2) 2A, store GX(3:2) gives caller G=12XY; caller S9(3) -12 as X(3): 01K",
+    "expected": "the callee's descriptions govern every reference; stores reach the caller's storage"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/lk3.cob",
+    "printed": "caller T with TN=3 through callee LT/LN: LN 3 LT 3AABBCC LE(LN) CC; callee MOVE 5 TO LN: LT5 5AABBCCDDEE, LT(1:11) 5AABBCCDDEE",
+    "expected": "the callee's ODO object governs the record length; reference modification at the bound"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/lk3.cob",
+    "printed": "caller 9(18) all nines seen as X(18): ZX 999999999999999999; callee MOVE zeros: caller Z 000000000000000000",
+    "expected": "largest numeric item read through the callee's description"
+   },
+   {
+    "class": "c",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/lk4.cob",
+    "printed": "compile-only at 85: COBOL0900 the PROCEDURE DIVISION USING BY VALUE phrase requires COBOL-2002",
+    "expected": "later header phrase refused"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.5.1 GR3",
+    "check": "OK  §1985:X.5.1 GR3  the text is in GR3: \"references to data-name-1 are resolved in accordance with the description of the item given in the Linkage Section of the called program\""
+   }
+  ],
+  "notes": "Formals are bound from the callee's own Linkage entries (CallBindLinkage) and adopted over the caller's carrier or storage area in the emitted Call method (FormalAdopt, ArgAdaptArea), so every reference uses the callee's description. Group and redefined formals are area formals laid over the argument cell, which is why stores through a different description reach the caller."
  },
  "refuter": {
   "rule-id": "1985-GR-X.5.1-3",
   "refutation": "UPHELD",
-  "classes": "a,b,c,d,f",
-  "evidence": "r2res.cob at --std 85 (refute-1985-033/r2res-001): binary 77-level formal LB S9(4) COMP over caller's PIC XX (REDEFINES of COMP 300) printed 'LB +0300', ADD reached caller 'CALLER-CB +0301'; COMP-3 formal over PIC X(3) 'LP -12345' / 'CALLER-CP -12346'; signed DISPLAY formal over PIC X(3) 'LS -123'; a Linkage REDEFINES of the formal (GR4c) LY PIC 9(4) over LX resolved on each of two calls with different arguments ('RD1 LX 1111 LY 1111', 'RD2 LX 2222 LY 2222', 'W1 1112 W2 2224': 'at all times' re-resolves to the current argument); 66 RENAMES of a formal 'LR2 BC LRR BCD'. All resolve through the callee's description. cite.py: OK §1985:X.5.1 GR3 the text is in GR3; OK §1985:X.5.1 GR4c. SIDE FINDING (not GR3, the X.5.1 general format; under-rejects): 'PROCEDURE DIVISION USING BY REFERENCE LX.' and 'PROCEDURE DIVISION USING REFERENCE LX.' compile at --std 85 with exit 0 and no diagnostic (r2by-001, r2byr-001), though the 1985 header format is 'PROCEDURE DIVISION [ USING { data-name-1 } … ]' (cite.py: OK §1985:X.5.1 the text is in the clause; same in VI at line 5494). BY VALUE (COBOL0900 pd-header-by-value-2002) and RETURNING (COBOL0900) are refused. No kb/Work note found (grep 'DIVISION USING BY' over kb/Work: only 2002+ method notes).",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitUsingByValue: gates only the header BY VALUE phrase (pd-header-by-value-2002); no construct gates the header BY REFERENCE phrase, so it is admitted at 85 (format of X.5.1, not GR3)"
-  ],
+  "classes": "d",
+  "evidence": "lkc-001 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/lkc-001): the caller's S9(4) COMP 258 described by the callee as X(2): saved, LOW-VALUES, restored, so the caller sees +0258. The caller's S9(5) COMP-3 -12345 described as X(3) REDEFINED by S9(5) COMP-3: PR -12345, MOVE 999 gives +00999, restored, caller -12345. The caller's group (COMP item plus X(2)) described as two X(2): LB ZZ, a store into LB reaches the caller's G2 = QQ, and G1 stays +0007 after the LA round trip. cite: OK §1985:X.5.1 GR3 \"resolved in accordance with the description of the item given in the Linkage Section of the called program\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
+  "edition-sites-missed": [],
   "corrected": ""
  }
 }

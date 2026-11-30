@@ -743,7 +743,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     /// interface of exactly the classes that inherit BASE (§2023:16.2; §2023:9.3.9), and in no other (kb/Work PB1548).</summary>
     private BoundStatement OoBindClassInvoke(InvocationSite site, OoClassSymbol cls, string method)
     {
-        if (cls.FindFactoryMethod(new ExternalizedMethodName(method)) is { } fm)
+        if (MethodRoster.Of(cls, factory: true).Find(new ExternalizedMethodName(method)) is { } fm)
         {
             // §2023:14.8.3.3 rule 2 b) 1.: a method invoked with an object-class-name is invoked through "that same
             // object-class-name and an ONLY phrase" — and §2023:16.2.1.2 GR1 agrees for New: invoked on the factory object

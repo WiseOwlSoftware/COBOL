@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Listing.Html;
 /// <list type="bullet">
 /// <item>the page has no pages: a line the visibility pass starts a page before (<see cref="ListingLine.PageBreakBefore"/>) carries
 /// a rule on screen and a page break when printed;</item>
-/// <item>every line is present: a line the text listing does not print (<see cref="ListingLine.Listed"/> false, omitted by a false
-/// conditional-compilation branch, or a comment-entry line replaced with DATE-COMPILED) stands greyed in a collapsed block that
+/// <item>every line is present: a line the text listing does not print (<see cref="ListingLine.Printing"/>: not listed, or a
+/// comment-entry line replaced with DATE-COMPILED) or a line omitted by a false conditional-compilation branch stands greyed in a collapsed block that
 /// says why, and an inclusion is a collapsible block opened by its banner, collapsed when COPY SUPPRESS wrote it;</item>
 /// <item>each diagnostic is anchored under its line, its column marked in the line's text, and listed in the diagnostic summary,
 /// which links to it; each statement's object code (its method, IL range and, when asked for, its instructions) opens under its
@@ -113,12 +113,12 @@ public static class HtmlListingRenderer
 
     /// <summary>Why a line stands in a collapsed block, or null for a line the text listing prints: not listed (a LISTING
     /// directive or COPY SUPPRESS), replaced with the DATE-COMPILED paragraph, or omitted by conditional compilation.</summary>
-    public static string? HiddenReason(ListingLine line) => line switch
+    public static string? HiddenReason(ListingLine line) => line.Printing switch
     {
-        { Listed: false } => "not listed",
-        { Replacement: ListingReplacement.DateCompiledEntry } => "replaced with the DATE-COMPILED paragraph",
-        { Omitted: true } => "omitted by conditional compilation",
-        _ => null,
+        ListingLinePrinting.NotListed => "not listed",
+        ListingLinePrinting.ReplacedWithDateCompiled => "replaced with the DATE-COMPILED paragraph",
+        ListingLinePrinting.Printed => line.Omitted ? "omitted by conditional compilation" : null,
+        _ => throw new InvalidOperationException($"no hidden reason for {line.Printing}"),
     };
 
     private static void Identification(TextWriter page, ListingDocument document)
@@ -829,7 +829,7 @@ public static class HtmlListingRenderer
                     closeAt = position + spans[next].Length;
                     next++;
                 }
-                int width = char.IsHighSurrogate(text[at]) && at + 1 < text.Length && char.IsLowSurrogate(text[at + 1]) ? 2 : 1;
+                int width = ListingPositions.UnitsAt(text, at);
                 if (mark)
                 {
                     page.Write("<mark>");

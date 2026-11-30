@@ -126,7 +126,7 @@ Packaging (runtimeconfig + runtime-dll deploy) is split out of the compile path 
 emitted assembly itself and the failed-emit cleanup of that partial output.
 
 **Output kind (DESIGN-external-repository §7.2, kb/Work PB2099):** a compilation group with a main program — its first
-top-level PROGRAM definition, `ProgramEmitter.MainUnit`, the one answer the entry wrapper's `Main` reads too — is
+top-level PROGRAM definition, `ModuleRegistrarEmitter.MainUnit`, the one answer the entry wrapper's `Main` reads too — is
 `OutputKind.ConsoleApplication` with a `runtimeconfig.json`; a group with none (functions, prototypes, classes only) is
 a LIBRARY: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no `runtimeconfig.json` (`AssemblyPackager.Package`'s
 `library`), reached through its host entries and, from a COBOL CALL, through the sibling probe's `EnsureRegistered()`.

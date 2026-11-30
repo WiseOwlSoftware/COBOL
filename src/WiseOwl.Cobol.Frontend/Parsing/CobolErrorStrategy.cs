@@ -1866,8 +1866,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                     + "CORRESPONDING phrase after a sending operand (ISO §2023:14.9.25.2).")]));
         // ⛔ 0c'. A SECOND RECEIVER OF A CORRESPONDING STATEMENT (kb/Work PB6096). Read from the statement the parser
         // COMPLETED immediately before the token, never from the token's spelling; the reference format's area-A
-        // opening is the missing period's (hint 14), so it is not claimed here.
-        if (!at.PeriodIsMissingBeforeAnAreaAOpening
+        // opening is the missing period's (hint 14), and so is a section or division header (OffendingPosition.WritesAHeader,
+        // kb/Work PB6114), so neither is claimed here.
+        if (!at.PeriodIsMissingBeforeAnAreaAOpening && !at.WritesAHeader
             && CorrespondingReceiverMessage(recognizer, token, stream) is { } receiverMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, 0, [receiverMsg]));
 

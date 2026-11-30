@@ -72,11 +72,18 @@ public sealed class OoInterfaceSymbol
     /// or null — the question §2023:11.7.3 SR4b asks of every interface in the INHERITS closure.</summary>
     internal OoMethodSymbol? FindOwnPrototype(ExternalizedMethodName key) => _protos.GetValueOrDefault(key);
 
-    /// <summary>Every interface this one inherits from, directly or indirectly (§2023:9.3.10 — "the inheriting interface has
-    /// all the method specifications defined for the inherited interface definition or definitions"), each once and never
-    /// this interface itself, in discovery order. Terminates over a cyclic graph (§2023:11.6.3 SR3 reports the cycle).</summary>
-    public IEnumerable<OoInterfaceSymbol> InheritedClosure()
+    /// <summary>⛔ THE ONE WALK OF AN INTERFACE'S INHERITS GRAPH (kb/Work PB6249): every interface this one inherits from,
+    /// directly or indirectly (§2023:9.3.10 — "the inheriting interface has all the method specifications defined for the
+    /// inherited interface definition or definitions"), each once, preceded by this interface itself when
+    /// <paramref name="includeSelf"/>. The ONE order is nearest first: breadth-first over each INHERITS clause in the order it
+    /// names its interfaces, so an interface comes before every interface it inherits from unless a nearer path reaches that
+    /// one first. This interface is never yielded as its own ancestor, even over a cyclic graph, which the walk terminates
+    /// (§2023:11.6.3 SR3 reports the cycle). Every reader of the closure (the method surface, the IMPLEMENTS closure, the
+    /// SR3 cycle and §2023:11.7.3 SR4b checks, the RAISING rules) iterates this, never <c>.Inherits</c> in a loop of its own
+    /// (pinned by <c>InheritanceClosureDriftTests</c>).</summary>
+    public IEnumerable<OoInterfaceSymbol> InheritedClosure(bool includeSelf)
     {
+        if (includeSelf) yield return this;
         var visited = new HashSet<OoInterfaceSymbol> { this };
         var queue = new Queue<OoInterfaceSymbol>(Inherits);
         while (queue.Count > 0)

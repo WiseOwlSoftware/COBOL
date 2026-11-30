@@ -2,38 +2,49 @@
  "rule-id": "1985-GR-VII.4.6.4-5",
  "rule-digest": "f516f6d02c75",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-026",
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe1",
   "sources": {
-   "reader": "a5dafe8cbf6657655f0147d0fac639f370dc4e2a76f6d0aaf2d89580888b6086",
-   "refuter": "c530e3e3d49cbc1fad9c047f19614425ee8fc3e797bca7ec429af4e4c7e9c7cc"
+   "reader": "80ac9e85261f3ac7ea3539dd25e57b141e9381b71ae6e4723a6303113abeabac",
+   "refuter": "6619cf2b17fe7ade66410978d8c5d4988b063d511ff744493328fd78859b17ab"
   },
   "imported": {
-   "reader": "3e0d21511efccbfbabbb5f0d189d3a5b28e15bb47aba8a33942b35873032f9d3",
-   "refuter": "b20434821079bc2d45dbe5dad8cfc09e35e48439d0393999b1573c7797155a2b"
+   "reader": "ba1b540439bb5b029576a974f94ae85746c09328c93c6559533af213e374339c",
+   "refuter": "7303dfb206375fea901c82ab191729f45607d4e0e01d54f13285877f5296b894"
   }
  },
  "reader": {
   "rule-id": "1985-GR-VII.4.6.4-5",
   "verdict": "CONFORMS",
-  "requirement": "After an unsuccessful I-O operation (not covered by an AT END phrase) the compiler must run exactly one USE procedure: the one naming the file explicitly if any, otherwise the INPUT/OUTPUT/I-O/EXTEND procedure matching the mode the file is open in or is being opened in, excluding files named explicitly in another USE for the same condition.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#EmitRunGlobalUse; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenModeView",
-  "edition-consulted": [],
-  "edition-search": "Grep 'Edition|CobolVersion|DialectBehavior|IsCobol85' over UseTierEmitter.cs, DispatchEmitter.cs, EcEmitter.cs: only a doc-comment cref in UseTierEmitter (line 35) naming an unrelated READ PREVIOUS behaviour. Grep of src/WiseOwl.Cobol.Runtime/IO for the same: FileConnector.Edition feeds sharing, CLOSE LOCK, relative/indexed status choices, none on the declarative selection path (OpenModeView, the file-name/mode switch). The selection tiers are edition-invariant by a recorded determination on UseTierEmitter (kb/Work PB344).",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness covers INPUT and OUTPUT tiers only (indexed READ 47/10/46 and a failed OPEN INPUT); the explicit file-name tier, its exclusion from the mode tiers, I-O, EXTEND, failed OPEN I-O/EXTEND and the AT END precedence are not exercised",
-  "probes": [
+  "requirement": "At 85, after an unsuccessful I-O operation (unless an AT END phrase takes precedence) the file-name procedure runs for its file, and the INPUT/OUTPUT/I-O/EXTEND procedure runs for a file open in, or being opened in, that mode, except files named in another USE.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/CodeGen/ExceptionSelectionEmitter.cs#OpenModeSelected; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#OpenModeView; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#BeginOpen; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#BeginClose",
+  "edition-consulted": [
    {
-    "class": "b,e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-026/use5-001 (use5.cob)",
-    "printed": "T1 READ on OUTPUT file: DECL-OUT 47; T2 FA (explicit USE) at end, no phrase: DECL-FA 10 (not DECL-IN); T3 AT END phrase: 'T3 AT END 10', no declarative; T4 READ after at end: DECL-IN 46; T5 REWRITE without READ in I-O: DECL-IO 43; T6 READ on EXTEND file: DECL-EX 47; T7/T8/T9 failed OPEN INPUT/I-O/EXTEND of an absent file: DECL-IN/DECL-IO/DECL-EX with 35; T10 CLOSE of a file not open: 42, no declarative; T11 FA open OUTPUT, READ: DECL-FA 47 (not DECL-OUT); control returns to the next statement each time",
-    "expected": "GR5 a)-e): file-name procedure for FA; mode procedure by open or being-opened mode for others, excluding FA; AT END phrase takes precedence; GR6 return to next statement"
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
+    "switches": "DialectLevel >= 2002 adds the SORT GR17 ProgramReturn exit filter to the EC-free __RunUse; a 1985 group takes the plain try/finally arm. It does not change which declarative is selected",
+    "same-arm-as-latest": false
    },
    {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-026/use5-001 (use5.cob)",
-    "printed": "USE ... ON EXTEND (the 1985 level-2 boxed item e) compiles and runs at --std 85 (DECL-EX lines above)",
-    "expected": "GR5 e) EXTEND procedure for a file open or being opened in extend mode"
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "only the edition citation text of the duplicate-open-mode diagnostic (EditionCite §1985:VII.4.6.3 SR6 / §2023:14.9.49.3 SR7); binding of file-name, mode and GLOBAL is edition-free",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel|CobolVersion|DialectBehavior over UseTierEmitter.cs, DispatchEmitter.cs, ProgramClassEmitter.cs (ChainHasGlobalUse, EmitRunGlobalUse), UseStatementBinder.cs, ProcedureTableBuilder.cs and the FileConnector mode views: the selection tiers are edition-invariant by a recorded determination on UseTierEmitter (kb/Work PB344); the two hits listed do not change selection",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: pb344 covers a READ exception reaching the INPUT procedure and pb5878 the both-modes OPEN 41; the probes add EXTEND, I-O, AT END precedence and the not-open CLOSE and WRITE",
+  "probes": [
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u1.cob",
+    "printed": "T1 OPEN INPUT missing F1: USE-F1 35 only; T2 READ F1 not open: USE-F1 47; T4 READ with AT END: AT-END 10, no USE; T5 READ at end without phrase: USE-INPUT (46); T6 OPEN OUTPUT on file open INPUT: USE-INPUT (41); T7 READ of file open OUTPUT: USE-OUTPUT (47); T8 OPEN EXTEND missing: USE-EXTEND (35); T9 OPEN I-O missing: USE-IO (35); T10 CLOSE not open: no USE (42); T11 WRITE not open: no USE",
+    "expected": "the file-name procedure alone for F1; the mode procedure for a file open or being opened in that mode; AT END takes precedence; a file in no mode reaches no mode procedure"
+   },
+   {
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u2.cob",
+    "printed": "OUTER: O1 OUTER-GF 35; O2 OUTER-GLOBAL-INPUT; MID: M1 MID-IO-NONGLOBAL; INNER (no USE): I1 OUTER-GLOBAL-INPUT, I2 MID-GLOBAL-OUTPUT (41), I3 none (35; MID's I-O procedure is not GLOBAL), I4 none (35; GF is named in OUTER's non-GLOBAL USE), I5 OUTER-GLOBAL-EXTEND; INNER2 J1 INNER2-INPUT; separately compiled SEP: S1 35 and S2 35, no declarative",
+    "expected": "only declaratives of the separately compiled program containing the failing statement; none of OUTER's for SEP; the nearest qualifying GLOBAL one for contained programs"
    }
   ],
   "citations": [
@@ -42,7 +53,7 @@
     "check": "OK  §1985:VII.4.6.4 GR5  (4.6.4 General Rules)  the text is in GR5"
    }
   ],
-  "notes": "All five lettered items and the AT END precedence behave as the 1985 text says at --std 85 on sequential files; the witness adds indexed coverage. The selection is generated once by UseTierEmitter and consults no edition.",
+  "notes": "The mode switch keys on FileConnector.UseModeView: the open mode, else the mode the executing OPEN attempts (BeginOpen), else -1 for a file in no mode, which matches 'open in ... or in the process of being opened in'. When a file open INPUT fails OPEN OUTPUT (41) and both modes have procedures, the open mode's runs (documented choice, kb/Work PB5878); the 1985 text names no order, so this is not a nonconformance.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -55,11 +66,9 @@
  "refuter": {
   "rule-id": "1985-GR-VII.4.6.4-5",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "ruse1-002 (--std 85): USE ON FA FB (multi-name list, second name) at end -> DECL-AB 10 only; READ AT END then READ AT END at status 46 -> AT END phrase skipped, DECL-IN 46 (phrase takes precedence only for at-end); failed OPEN OUTPUT to a missing directory -> DECL-OUT 30 (being-opened output tier, not exercised by reader); OPEN INPUT of a file open OUTPUT -> DECL-IN 41 (being-opened mode chosen; text lets both b and c read on it, a defensible choice); reopen I-O after close -> DECL-IO 10/46; READ/WRITE on never-opened or closed file -> 47/48 and no declarative (no mode applies). ruse2-002: nested program with USE ON FH and containing GLOBAL USE ON INPUT -> FG fails in inner: OUTER-GLOBAL-IN; FH: INNER-FH only. cite.py: OK §1985:VII.4.6.4 GR5 'in the process of being opened in the input mode'; OK §1985:X.5.5.4 GR1.",
-  "edition-sites-missed": [
-   "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody (line 523, ctx.Data.DialectLevel >= 2002): below 2002 the declarative call omits the SORT-termination exit filter (GR17 of the later EC model); invocation wrapper only, not the GR5 selection"
-  ],
+  "classes": "e",
+  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q1.cob (run q1-001): READ with AT END on a not-open file (47) runs the USE, not AT END; READ after AT END already reached (46) with an AT END phrase runs USE-INPUT, AT END not taken; OPEN INPUT of a missing OPTIONAL file (05, successful in 1985) runs no USE, then AT END 10 takes precedence; OPEN INPUT FA FB with FB missing runs USE-INPUT once for FB (35, FA 00); indexed WRITE/READ with duplicate alternate key (02, successful) runs no USE in OUTPUT or I-O mode. cite: OK  §1985:VII.4.6.4 GR5.",
+  "edition-sites-missed": [],
   "corrected": ""
  }
 }

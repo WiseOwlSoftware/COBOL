@@ -22,26 +22,31 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// private and keyed by <c>CobolName</c>, and no member takes a name as a string and answers a class
 /// (<c>NameTableOwnershipDriftTests</c>): a name a SYMBOL carries resolves from the carrier (<c>ClassOf</c>, <c>InterfaceOf</c>,
 /// re-lookups of names scope-checked where they were written), and a written word reaches a class either through the funnel or
-/// through the two GROUP-WIDE readers, <c>GroupClassNamed</c> and <c>GroupInterfaceNamed</c>, which ignore the scope. This guard
-/// adjudicates those two: each caller with its reason and its call count. A new group-wide reading of a written name fails here
-/// until it goes through the funnel or is adjudicated.</para>
+/// through <c>ResolveSpecifier</c>, which answers what a REPOSITORY specifier ITSELF stands for (a declaration, not a reference:
+/// it records no use) by the one word-to-symbol rule the funnel also asks (kb/Work PB6293). The group-wide readers
+/// <c>GroupClassNamed</c> and <c>GroupInterfaceNamed</c>, which ignored the scope and the import, are deleted. This guard
+/// adjudicates the specifier readers: each caller with its reason and its call count. A new reading of a written name outside the
+/// funnel fails here until it goes through the funnel or is adjudicated.</para>
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class OoNameResolutionDriftTests
 {
-    /// <summary>Adjudicated group-wide readers: file → (expected call count, reason). Adding or moving a call is an adjudication.</summary>
+    /// <summary>Adjudicated specifier readers: file → (expected call count, reason). Adding or moving a call is an adjudication.</summary>
     private static readonly Dictionary<string, (int Count, string Reason)> Adjudicated =
         new(StringComparer.Ordinal)
     {
         [Path.Combine("Oo", "OoClassTable.cs")] =
-            (4, "a REPOSITORY specifier's own question of the external repository's information, which is the group's whatever "
-                + "scope the specifier is written in: §2023:12.3.8.3 SR6 (UnansweredClassSpecifier) and SR9 (UnansweredInterfaceSpecifier) "
-                + "ask whether a class or interface of the group answers the word, and SR16 (CheckPropertySpecifiers) whether a class "
-                + "or interface of the paragraph has the property — each word a specifier, never a reference"),
+            (3, "a REPOSITORY specifier's own question of the external repository's information: §2023:12.3.8.3 SR6 "
+                + "(UnansweredClassSpecifier) and SR9 (UnansweredInterfaceSpecifier) ask whether a class or interface answers the "
+                + "specifier, and SR16 (CheckPropertySpecifiers) whether a class or interface a specifier of the paragraph names has the "
+                + "property — each word a specifier, never a reference"),
+        [Path.Combine("Binding", "Repository", "ExpansionPlacementPass.cs")] =
+            (4, "the expansion key of a parameterized definition reads what each specifier and each actual it names stands for "
+                + "(its identity and its record), a declaration, never a reference"),
     };
 
-    /// <summary>A group-wide reading of a written word.</summary>
-    private static readonly Regex GroupReader = new(@"\.\s*Group(?:Class|Interface)Named\(", RegexOptions.Compiled);
+    /// <summary>A reading of a specifier's written word outside the funnel.</summary>
+    private static readonly Regex GroupReader = new(@"\.\s*(?:ResolveSpecifier|Group(?:Class|Interface)Named)\(", RegexOptions.Compiled);
 
     /// <summary>A call of the funnel: the reporter <c>OoNameResolution.Resolve</c>, or the table's non-diagnosing half
     /// <c>ObjectClassNames.Lookup</c>.</summary>
@@ -69,14 +74,14 @@ public sealed class OoNameResolutionDriftTests
 
         // Population: the readers exist and this scan saw their callers. A rename must fail loudly, not vacuously.
         Assert.True(found.ContainsKey(Path.Combine("Oo", "OoClassTable.cs")),
-            "OoClassTable.cs no longer calls GroupClassNamed / GroupInterfaceNamed — this guard must follow the group-wide readers");
+            "OoClassTable.cs no longer calls ResolveSpecifier — this guard must follow the specifier readers");
 
         var unadjudicated = found.Where(kv =>
             !Adjudicated.TryGetValue(kv.Key, out var a) || a.Count != kv.Value).ToList();
         Assert.True(unadjudicated.Count == 0,
-            "ObjectClassNames.GroupClassNamed / GroupInterfaceNamed call site(s) outside the adjudicated set (or an adjudicated "
+            "ObjectClassNames.ResolveSpecifier call site(s) outside the adjudicated set (or an adjudicated "
             + "file whose call count changed) — resolve a WRITTEN class-name / interface-name through OoNameResolution.Resolve "
-            + "or Lookup so the ISO §2023:8.4.6.4 REPOSITORY scope applies, or adjudicate the group-wide reading here WITH its reason "
+            + "or Lookup so the ISO §2023:8.4.6.4 REPOSITORY scope applies, or adjudicate the specifier reading here WITH its reason "
             + "(kb/Work PB365):\n  "
             + string.Join("\n  ", unadjudicated.Select(kv => $"{kv.Key} ({kv.Value} call(s))")));
     }
