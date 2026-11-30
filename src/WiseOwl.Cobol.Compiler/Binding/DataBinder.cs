@@ -1324,13 +1324,27 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// page model on the first), and on the other three it was never probed at all.</para>
     /// <para>It reports under the SAME descriptor as the procedure division's own unidentified reference
     /// (COBOL1639): the rule broken is §2023:8.4.2.1/§2023:8.4.2.2, not a rule of the clause, and a user who mis-qualifies
-    /// a name in a WRITE and in a LINAGE clause has broken one rule and should read one verdict.</para></summary>
-    internal DataItem? ResolveClauseOperand(WrittenDataName operand, string clauseFace,
-                                           Editions.DiagnosticCursor at, bool inReportSection = false)
+    /// a name in a WRITE and in a LINAGE clause has broken one rule and should read one verdict.</para>
+    /// <para>⛔ IT IS THE ONE RESOLVER OF EVERY FILE CLAUSE'S data-name OPERAND (kb/Work PB6473): the record keys' and their SOURCE
+    /// operands' (<c>FileControlBinder.ResolveFiles</c>) and ASSIGN USING's (<c>FileControlBinder.ResolveAssignUsing</c>) used to
+    /// repeat this sequence by hand, and the ASSIGN USING copy had dropped the capture-refusal ask, so an operand refused at capture
+    /// (<c>ASSIGN USING WS-NAME (1:4)</c>, COBOL2024) drew a second verdict from SR7's row (COBOL1810, "no such data item is
+    /// described"), the double verdict kb/Work PB6041 forbids. Those clauses state the absence themselves, in their own rule's words
+    /// (the key's §2023:12.4.5.12.3 SR2 row, ASSIGN USING's §2023:12.4.5.2 SR7), so they pass
+    /// <paramref name="clauseRuleReportsAbsence"/> and read <paramref name="refused"/>.</para></summary>
+    /// <param name="refused">True when the null returned was REPORTED: refused at capture, a report item the section rule refuses,
+    /// an ambiguity, or (unless <paramref name="clauseRuleReportsAbsence"/>) a name no data item answers. False with an item, and
+    /// false with a null the caller's clause rule is to report.</param>
+    /// <param name="clauseRuleReportsAbsence">A name that no data item (and no COBOL-85 sum counter) answers is left to the caller's
+    /// own clause rule, unreported here; otherwise it is reported here as the §2023:8.4.2.2 unidentified reference.</param>
+    internal DataItem? ResolveClauseOperand(WrittenDataName operand, string clauseFace, Editions.DiagnosticCursor at,
+                                           out bool refused, bool clauseRuleReportsAbsence = false, bool inReportSection = false)
     {
+        refused = false;
         var survivors = Symbols.IdentifyDataName(operand, Model.Scope.Program);
         if (survivors.Single is { } one) return one;
         var (name, quals) = operand;
+        refused = true;
         if (State.Clauses.RefusedClauseOperands.Contains(name)) return null;   // already refused at capture — one fault, one verdict
         using var __ = Edition.At(at);
         string written = operand.Written;
@@ -1343,8 +1357,25 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // At COBOL-85 that section rule is not the edition's: §1985:XIII.3.9.3 SR10d lets a sum counter be referenced wherever the
         // reference is written, so it is the clause's data-name, and the clause's own rules judge it (kb/Work PB5310).
         if (ReportSection.ReportItemOperandRefused(survivors, $"{clauseFace} '{written}'", operand, out var counter, inReportSection)) return null;
-        if (counter is not null) return counter;
-        if (survivors.Count > 1) return UniqueOrReportAmbiguous(survivors, clauseFace, written, out _);
+        if (counter is not null)
+        {
+            refused = false;
+            return counter;
+        }
+        // Several survivors are §2023:8.4.2.2.3 SR1's ambiguity, whether or not one of them lies where the clause's own rule wants it
+        // (a record key inside the file's records): the rule constrains the referenced item and never disambiguates (kb/Work PB5566),
+        // and ReportItemOperandRefused leaves several data items to this verdict (kb/Work PB3767).
+        if (survivors.Count > 1)
+        {
+            var hit = UniqueOrReportAmbiguous(survivors, clauseFace, written, out _);
+            refused = hit is null;
+            return hit;
+        }
+        if (clauseRuleReportsAbsence)
+        {
+            refused = false;
+            return null;
+        }
         // A name declared as something other than a data item is not undefined (kb/Work PB1906): the one query of what
         // it is, the same the procedure division's unidentified reference asks. A refused declaration was reported.
         var nonData = Symbols.Declared.OtherThanData(name, quals, Model.Scope.Program);
