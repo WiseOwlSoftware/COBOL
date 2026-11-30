@@ -126,7 +126,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <summary>Emit the EXTERNAL record-area backings for a data forest (ISO §2023:13.18.22.4 GR4b / §2023:8.6.7): each
     /// <c>FD … IS EXTERNAL</c> record 01 re-bases onto a run-unit <c>ExternalStore</c> cell keyed by the FD name, so
     /// every describer (a program AND an object/factory) sees ONE shared record area. Shared by the program emit path
-    /// (<c>ProgramEmitter.EmitProgramClass</c>) and the OO type-half (M2-OO-1i inc 5) — a class EXTERNAL FD needs the same
+    /// (<c>ProgramClassEmitter.EmitProgramClass</c>) and the OO type-half (M2-OO-1i inc 5) — a class EXTERNAL FD needs the same
     /// backing property, and <c>LinkageBinder.CallBindExternalAndGlobal</c> already populates <c>Linkage.ExternalBackings</c> on the
     /// class binder (it runs in <c>BindResolve</c>).</summary>
     public void EmitExternalBackings(DataBindResult data, CodeWriter w)
@@ -199,7 +199,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     private string AddressableCellInit(DataItem canonical, int cellWidth) => new DataEmitter(Ctx).NewCell(canonical, cellWidth);
 
     /// <summary>⛔ THE PER-ACTIVATION DATA-POINTER SEEDS — ONE function for the method arm (kb/Work PB956) AND the
-    /// cached-singleton program arm (kb/Work PB1132, <c>ProgramEmitter.EmitCallMethod</c>): for each cell-backed root of
+    /// cached-singleton program arm (kb/Work PB1132, <c>ActivatedFormalEmitter.EmitCallMethod</c>): for each cell-backed root of
     /// <paramref name="roots"/> — the activation's LOCAL-STORAGE roots and its non-formal LINKAGE roots — the member and
     /// the fresh value an activation starts from. A BASED root's implicit pointer starts NULL (§2023:13.18.5.4 GR2 "The implicit
     /// data-address pointer has an initial value of NULL"; §2023:14.6.2.3.2 action 5 for local storage, and §2023:8.6.5 ends a
@@ -329,7 +329,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// order), one <c>public virtual</c> method per METHOD-ID whose body runs its exit-bounded pc range, and
     /// ONE <c>__Dispatch</c> over the class's whole method-paragraph space (the same dispatcher body a program
     /// class gets — the emit-into-a-type reuse). Runs on the SAME per-unit emitter-state switch as
-    /// <c>ProgramEmitter.EmitProgramClass</c>.
+    /// <c>ProgramClassEmitter.EmitProgramClass</c>.
     /// </summary>
     public void EmitClassUnit(OoClassUnit cls, CodeWriter w)
     {

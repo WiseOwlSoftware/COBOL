@@ -20,25 +20,26 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ValuesLayerRaiseDriftTests
 {
-    /// <summary>The measured uses at 2026-11-30, per file under <c>src/WiseOwl.Cobol.Runtime/Values</c>.</summary>
+    /// <summary>The measured uses at 2026-11-30, per file under <c>src/WiseOwl.Cobol.Runtime/Values</c>, keyed by its relative path
+    /// without the <c>.cs</c> extension.</summary>
     private static readonly Dictionary<string, int> Measured = new(StringComparer.Ordinal)
     {
-        ["CobolPosition.cs"] = 3,
-        [Path.Combine("Numeric", "CobolEdit.Float.cs")] = 3,
-        [Path.Combine("Numeric", "CobolEdit.cs")] = 2,
-        [Path.Combine("Numeric", "CobolFloat.cs")] = 5,
-        [Path.Combine("Numeric", "CobolLocaleEdit.cs")] = 3,
-        [Path.Combine("Numeric", "CobolNum.Image.cs")] = 6,
-        [Path.Combine("Numeric", "CobolNum.cs")] = 2,
-        [Path.Combine("Tables", "CobolDynTable.cs")] = 4,
-        [Path.Combine("Tables", "CobolIndex.cs")] = 5,
-        [Path.Combine("Tables", "CobolTable.cs")] = 4,
-        [Path.Combine("Text", "CobolBool.cs")] = 2,
-        [Path.Combine("Text", "CobolCollation.cs")] = 1,
-        [Path.Combine("Text", "CobolDynString.cs")] = 5,
-        [Path.Combine("Text", "CobolString.cs")] = 3,
-        [Path.Combine("Text", "LocaleCollation.cs")] = 5,
-        [Path.Combine("Text", "StorageByte.cs")] = 1,
+        ["CobolPosition"] = 3,
+        [Path.Combine("Numeric", "CobolEdit.Float")] = 3,
+        [Path.Combine("Numeric", "CobolEdit")] = 2,
+        [Path.Combine("Numeric", "CobolFloat")] = 5,
+        [Path.Combine("Numeric", "CobolLocaleEdit")] = 3,
+        [Path.Combine("Numeric", "CobolNum.Image")] = 6,
+        [Path.Combine("Numeric", "CobolNum")] = 2,
+        [Path.Combine("Tables", "CobolDynTable")] = 4,
+        [Path.Combine("Tables", "CobolIndex")] = 5,
+        [Path.Combine("Tables", "CobolTable")] = 4,
+        [Path.Combine("Text", "CobolBool")] = 2,
+        [Path.Combine("Text", "CobolCollation")] = 1,
+        [Path.Combine("Text", "CobolDynString")] = 5,
+        [Path.Combine("Text", "CobolString")] = 3,
+        [Path.Combine("Text", "LocaleCollation")] = 5,
+        [Path.Combine("Text", "StorageByte")] = 1,
     };
 
     private static readonly Regex Ambient = new(@"\b(?:ExceptionState|RunUnit)\.", RegexOptions.Compiled);
@@ -53,7 +54,7 @@ public sealed class ValuesLayerRaiseDriftTests
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
         {
             files++;
-            string rel = Path.GetRelativePath(root, file);
+            string rel = Path.ChangeExtension(Path.GetRelativePath(root, file), null);
             int n = File.ReadAllLines(file).Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal))
                 .Sum(l => Ambient.Matches(l).Count);
             int allowed = Measured.GetValueOrDefault(rel);
