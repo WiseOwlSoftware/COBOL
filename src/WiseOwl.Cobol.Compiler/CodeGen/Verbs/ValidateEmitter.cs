@@ -36,7 +36,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
             return;
         }
 
-        if (!v.Elements.Any())
+        if (!v.Elements().Any())
         {
             w.Line("// VALIDATE: no element of the operand has a stage-one check, so no stage applies and none is raised (ISO §2023:14.9.50.4 GR4)");
             return;
@@ -44,7 +44,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
 
         int id = ctx.Names.NextEc();
         var indicators = new Dictionary<ValidateElement, string>(ReferenceEqualityComparer.Instance);
-        foreach (var element in v.Elements)
+        foreach (var element in v.Elements())
         {
             string indicator = $"__vi{id}_{indicators.Count}";
             indicators[element] = indicator;
@@ -64,19 +64,28 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, E
 
     private void EmitFormat(IReadOnlyList<ValidateStep> steps, Dictionary<ValidateElement, string> indicators)
     {
-        var w = ctx.Writer;
-        foreach (var step in steps)
-            switch (step)
-            {
-                case ValidateElement e:
-                    // "An indicator is set to indicate an error only if it is in its initial valid state" (GR5 NOTE).
-                    w.Line($"if (!({cond.Render(e.FormatValid)}) && {indicators[e]} == {Valid}) {indicators[e]} = {InvalidOnFormat};   // invalid on format; the content is unchanged (GR5)");
-                    break;
-                case ValidateLoop l:
-                    string i = LocalNames.Of(l.Var);
-                    using (w.Block($"for (long {i} = 1; {i} <= {PlaceRenderer.OccurrenceCount(l.Count)}; {i}++)"))
-                        EmitFormat(l.Body, indicators);
-                    break;
-            }
+        var stage = new FormatStage(ctx, cond, indicators);
+        foreach (var step in steps) step.Accept(stage);
+    }
+
+    /// <summary>Stage one over the steps, through the generated exhaustive step visitor (kb/Work PB6233): a new kind of step is a compile
+    /// error here, never a step whose test is left out.</summary>
+    private sealed class FormatStage(EmitContext ctx, ConditionRenderer cond, Dictionary<ValidateElement, string> indicators) : IValidateStepVisitor<bool>
+    {
+        public bool Visit(ValidateElement e)
+        {
+            // "An indicator is set to indicate an error only if it is in its initial valid state" (GR5 NOTE).
+            ctx.Writer.Line($"if (!({cond.Render(e.FormatValid)}) && {indicators[e]} == {Valid}) {indicators[e]} = {InvalidOnFormat};   // invalid on format; the content is unchanged (GR5)");
+            return false;
+        }
+
+        public bool Visit(ValidateLoop l)
+        {
+            var w = ctx.Writer;
+            string i = LocalNames.Of(l.Var);
+            using (w.Block($"for (long {i} = 1; {i} <= {PlaceRenderer.OccurrenceCount(l.Count)}; {i}++)"))
+                foreach (var step in l.Body) step.Accept(this);
+            return false;
+        }
     }
 }
