@@ -230,7 +230,7 @@ public sealed class DirectiveStateStackTests
             + "       >>SOURCE FREE\n"
             + "FREE-LINE\n"
             + "       >>POP SOURCE\n"
-            + "000100     FIXED-LINE\n");
+            + "000100     FIXED-LINE\n", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob");
         Assert.Contains("FREE-LINE", text);
         Assert.Contains("FIXED-LINE", text);
         Assert.DoesNotContain("000100", text);

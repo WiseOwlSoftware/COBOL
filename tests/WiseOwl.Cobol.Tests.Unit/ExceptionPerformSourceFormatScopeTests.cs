@@ -262,7 +262,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             "       >>SOURCE FORMAT IS FREE",
             "DISPLAY \"B\"",
             "000100     DISPLAY \"D\".", "");
-        var withOps = LogicalLineConverter.NormalizeToFreeFormMapped(source, null, "t.cob",
+        var withOps = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob",
             initialFixed: true, out var formats,
             implicitOps: [new(1, DirectiveStackKind.Push, null), new(4, DirectiveStackKind.Pop, null)]);
         string[] lines = withOps.Text.Split('\n');
@@ -272,7 +272,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.True(formats.LibraryTextDefaultAt(4) == true);
 
         // …without the ops the same line is read in free form, sequence area and all — the unfixed behavior.
-        var without = LogicalLineConverter.NormalizeToFreeFormMapped(source, null, "t.cob",
+        var without = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob",
             initialFixed: true, out _);
         Assert.Contains("000100", without.Text.Split('\n')[3], StringComparison.Ordinal);
     }
@@ -286,7 +286,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             "           DISPLAY \"A\".",
             "       >>SOURCE FORMAT IS FREE",
             "DISPLAY \"B\"", "");
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped(source, null, "t.cob",
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob",
             initialFixed: true, out var formats,
             implicitOps: [new(3, DirectiveStackKind.Push, null), new(3, DirectiveStackKind.Pop, null)]);
         Assert.Equal("DISPLAY \"B\"", m.Text.Split('\n')[2].Trim());
@@ -344,7 +344,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.Throws<InvalidOperationException>(() => ExceptionPerformDirectiveScope.Pairs([Pop(1)]));
         Assert.Throws<InvalidOperationException>(() => ExceptionPerformDirectiveScope.Pairs([Push(1), Push(2), Pop(3)]));
         Assert.Throws<InvalidOperationException>(() => LogicalLineConverter.NormalizeToFreeFormMapped(
-            "           DISPLAY \"A\".\n", null, "t.cob", initialFixed: true, out _, implicitOps: [Pop(1)]));
+            "           DISPLAY \"A\".\n", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", initialFixed: true, out _, implicitOps: [Pop(1)]));
     }
 
     // ── fixture ───────────────────────────────────────────────────────────────────────────────────────────────

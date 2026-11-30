@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// to margin R — §2023:6.3.5: "any spaces at the end of the fixed-form continued line are part of the literal".</item>
 /// </list>
 /// </summary>
-internal sealed class FixedFormConverter(ReferenceFormatDiagnostics? gates, string file, bool ccvsIndicators,
+internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, string file, bool ccvsIndicators,
     bool? startsInIdentificationDivision, CommentEntryPins? pins, int inclusion, Func<string, string>? asReplaced,
     PhysicalLineRecord? kinds)
 {
@@ -127,9 +127,9 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics? gates, stri
                 // text than any stage that has read this line, so the line is CARRIED: DebuggingLineRewriter decides
                 // per source unit after lexing (kb/Work PB1705, owner decision R56). Its tokens stay matchable by COPY
                 // REPLACING / REPLACE as if the D were absent (TextWordScanner skips the carrier).
-                gates?.OnDebuggingLine(file, lineNo);
+                gates.OnDebuggingLine(file, lineNo);
                 _builder.CheckNoFloatingDebuggingOnFixedIndicator(area, site);   // 2002 clause 6.1.2.1 SR8
-                _builder.EmitDebugging(DebugLineCarrier.Text, area, site, FixedFormLine.IndicatorColumn);
+                _builder.EmitDebugging(TextCarrier.DebugLine.Text, area, site, FixedFormLine.IndicatorColumn);
                 break;
 
             // 'S' and 'Y' (the CCVS debug-suite letters, §2023:6.2.2 lists neither) are excluded the same way: they are the
@@ -178,7 +178,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics? gates, stri
                 break;
 
             case PhysicalLineKind.NotAnIndicator:
-                gates?.OnInvalidIndicator(file, lineNo, indicator);   // COBOL2616, then read as a source line
+                gates.OnInvalidIndicator(file, lineNo, indicator);   // COBOL2616, then read as a source line
                 AddSourceLine(area, site);
                 break;
 
@@ -206,7 +206,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics? gates, stri
             if (!_inCommentEntry) return CommentEntryText.None;
             // A candidate's body is decided later, by CommentEntryResolver, which reports this where the candidate proves
             // to be a comment-entry (a continuation line of program text is legal): only a certain one is reported here.
-            if (!_carryingCommentEntry) gates?.OnCommentEntryContinued(file, lineNumber);
+            if (!_carryingCommentEntry) gates.OnCommentEntryContinued(file, lineNumber);
             return BodyOfParagraph();
         }
         if (kind is not (PhysicalLineKind.Source or PhysicalLineKind.NotAnIndicator)) return CommentEntryText.None;

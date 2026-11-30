@@ -103,7 +103,7 @@ public sealed class UnterminatedLiteralTokenTests
     public void ReportUnterminated_SkipsADebuggingLineThatIsAComment(string paragraph, int expected)
     {
         string text = string.Join("\n",
-            "PROGRAM-ID. P.", paragraph, DebugLineCarrier.Text + "DISPLAY \"OPEN", "STOP RUN.") + "\n";
+            "PROGRAM-ID. P.", paragraph, TextCarrier.DebugLine.Text + "DISPLAY \"OPEN", "STOP RUN.") + "\n";
         var stream = new CommonTokenStream(new CobolLexer(new AntlrInputStream(text)));
         DebuggingLineRewriter.Rewrite(stream);
         int count = 0;
