@@ -2450,7 +2450,7 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.OperandText",
+          "from": "WiseOwl.Cobol.Compiler.CodeGen.Emit.StorageImage",
           "to": "WiseOwl.Cobol.Compiler.Binding.IntrinsicArgumentRules",
           "removedBy": [
             "PB2399",
