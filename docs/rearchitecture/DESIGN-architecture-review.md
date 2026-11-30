@@ -766,7 +766,7 @@ walk found too: LANDED, kb/Work PB2401, into the bind session's `SourceMap`); PB
 types) to `Binding/Model` (LANDED: `Binding.Model → Compiler.Oo` 5 → 2, `Binding.Bound → Compiler.Oo` 6 → 1, no row grew),
 after an Extract gave `OoMethodDataScope`'s binder working state a binder-side home: its §2023:8.3.2.2 census is the class
 table's per method symbol (`OoClassTable.CensusOf(OoMethodSymbol)`), its constant tables the class half's
-`ConstantEntryBinder` keeps per method, and "does the method declare this word" is `SymbolTable.MethodDeclaresWord` over the
+`ConstantEntryBinder` keeps per method, and "does the method declare this word" is `MethodTiers.Declares` over the
 method's tables in the symbol table (listing step 6b, kb/Work PB5932), since moved with the scope they would have added
 `Binding.Model → Binding` pairs (kb/Work PB2402's what-if). Five members the backend contract (DESIGN-backend-abstraction
 §6) would read as C# by name were renamed for what they carry: `FactoryOrInstanceClrNames`, `ImplementedClrNames`,
@@ -1816,9 +1816,9 @@ and the binding and code-generation files that call it (the note carries the cou
 **(10) `WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable`** — no candidate of the R0 record: listing step 6b gathered every name table
 into it after R1 was approved (`DESIGN-listing.md` section 6.7.1), and the R2 review found it (kb/Work PB6258, PB6291, PB6274,
 PB6275, PB6278, PB6368; the R2 pin's census names it R0-0003, a different record's id from (3)'s). **Designed 2026-11-29 (kb/Work
-PB6476, the decision record); built: PB6278, step 1 (PB6258, the namespace and the call-site rule) and step 2 (PB6291,
-`NameKeys`, `ObjectClassNames`, `RepositoryScope`, the key half's call arm and the ratchet) and step 3 (PB6274, typed
-identification); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
+PB6476, the decision record); built: PB6278, step 1 (PB6258, the namespace and the call-site rule), step 2 (PB6291,
+`NameKeys`, `ObjectClassNames`, `RepositoryScope`, the key half's call arm and the ratchet), step 3 (PB6274, typed
+identification) and step 4 (PB6275, the method tier); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
 does not own them.
 *Responsibilities, from the partials and the members.* One `partial class` in the files of `Binding/NameTables/`, which declare
 `namespace WiseOwl.Cobol.Compiler.Binding.NameTables` (step 1). Seven things live in it:
@@ -1845,7 +1845,7 @@ does not own them.
   function specifiers with their prototypes, file-names with the record keys, report-names with the report section's entries, sum
   counters and VARYING counters, constant-names (own, per method, inherited), type-names with the lapsed members, index-names,
   CAPACITY registers, and the data-names, condition-names, screen-names and data entries with the qualification walk.
-- **The rules across classes**: the method tier's precedence (`SymbolTable.TryNearestTable` with `SymbolTable.MethodDeclaresWord`,
+- **The rules across classes**: the method tier's precedence (`TieredNames<T>` with `MethodTiers.Declares`,
   "the use of that word in this method refers to the declaration in this method", §2023:11.7.4 GR5; written again per class, PB6275),
   the nearest-declaring narrowing (`SymbolTable.NearestDeclaring`), the one enumeration of the name set
   (`SymbolTable.NearestInNameSet`, as built by PB6278) and the inherit and hide sweeps a contained element runs.
@@ -1928,10 +1928,9 @@ suffix is the house form the nested tables already use, and each name is the nam
   condition-name and index-name candidates share). A table takes the binder's facts it reads as the value slices of (1)
   (`ForestSlice`, the report, file and inherited slices) and the `Scope` as an argument; none takes the `DataBinder`.
 - *The method tier.* The GR5 hide is a question ACROSS classes: a method's declaration of a word in any class hides the object's
-  name of it in every class, so no one class table can answer it. Today `SymbolTable.MethodDeclaresWord` answers it from two
-  places, the method's tables (`SymbolTable.MethodNames`, whose `Declares` asks each) and the constant table's per-method tier
-  (`SymbolTable._methodConstants`, its declared names and its other words), and `OoDataBinder.ActiveMethodDeclares` asks it from
-  outside. Its owner becomes `MethodTier`, one method's own tables of EVERY class, the constant tier included, with the one
+  name of it in every class, so no one class table can answer it. Before step 4 `SymbolTable.MethodDeclaresWord` answered it
+  from two places, the method's tables (the nested `MethodNames`) and the constant table's per-method tier, and
+  `OoDataBinder.ActiveMethodDeclares` asked it from outside. Its owner is `MethodTier`, one method's own tables of EVERY class, the constant tier included, with the one
   `Declares(CobolName)`; `MethodTiers` holds an element's tiers by method scope and answers `Declares(method, word)`, which is
   what `OoDataBinder.ActiveMethodDeclares` asks. `TieredNames<T>` (PB6275) is the one lookup over them: a class's table in the
   method's `MethodTier` first, then `MethodTiers.Declares` (the hide), then the element's table. The data-name, condition-name,
@@ -2007,7 +2006,15 @@ and its sites are re-read there.
 4. **PB6275** — `MethodTier`, `MethodTiers` and `TieredNames<T>`. Pinned by `GlobalNameClassDriftTests` (its reflection read moves
    to `MethodTier`: `Declares` asks every table the tier holds, the constant tier among them) and by
    `NameTableCompositionDriftTests`: `MethodTiers.Declares` is the only member that answers whether a method declares a word, and
-   no type of the namespace but `TieredNames<T>` reads or writes a table of a `MethodTier`.
+   no type of the namespace but `TieredNames<T>` reads or writes a table of a `MethodTier`. Built: `MethodTier` (was the nested
+   `MethodNames`, now holding the method's `ConstantTier`, was the nested `ConstantNames`), `MethodTiers` (`Of`, `Find`, the two
+   `Declares` overloads) and `TieredNames<T>` with `NameTier`; the six lookups (data-names and condition-names through
+   `SymbolTable.Nearest`, which replaces `TryNearestTable`, type-names, index-names, CAPACITY registers and the constant-name
+   tier choice) each build one. *Correction, as built:* the second half of the composition pin is narrowed to the HIDE: no file of
+   the namespace but `TieredNames`'s (and `MethodTiers`') asks `MethodTiers.Declares`. The declaring members still write a
+   method's tables through `MethodTiers.Of`, and the sweeps (the visible type declarations, the CAPACITY register lists, a register's
+   duplicate) read them through `MethodTiers.Find`, because neither is a precedence question; each moves into its class's table in
+   the step that extracts the class (10 to 12), and the pin can then grow to the whole table.
 5. **PB6477** — the rest of the group tier (`EntryStore`, `FunctionUnitNames`, `ExpansionNames`, `UserWordCensus`,
    `DeclarationRefusals`).
 6. **PB6478** — the comparisons (`CorrespondingMembers<T>`, `NamesakeCounts`, `LinkageNames`, `EndMarkerNames`, `PreBindConstants`).

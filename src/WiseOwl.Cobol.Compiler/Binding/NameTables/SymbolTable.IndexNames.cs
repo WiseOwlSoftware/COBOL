@@ -12,7 +12,7 @@ public sealed partial class SymbolTable
     /// containing program, whose GLOBAL tables §2023:8.4.6.2.3 makes visible: "the scope of an index-name is identical to that of
     /// the data-name that names the table"). Keyed by the declaration (the pair name and table, <see cref="IndexDeclaration"/>),
     /// never by spelling alone: two tables that each declare <c>INDEXED BY IX</c> are two declarations (kb/Work PB919).</summary>
-    private sealed class IndexNameTable
+    internal sealed class IndexNameTable
     {
         private readonly Dictionary<CobolName, List<(IndexDeclaration Decl, int Depth)>> _byName = [];
 
@@ -51,7 +51,7 @@ public sealed partial class SymbolTable
 
     /// <summary>This element's index-names: its own INDEXED BY declarations and the GLOBAL tables' declarations of every containing
     /// program (§2023:8.4.6.2.3), inherited beside their tables' data-names (<see cref="InheritGlobalItem"/>). A METHOD's own are its
-    /// <see cref="MethodNames.IndexNames"/> (§2023:11.7.4 GR5 privacy: a method index has its own cell).</summary>
+    /// <see cref="MethodTier.IndexNames"/> (§2023:11.7.4 GR5 privacy: a method index has its own cell).</summary>
     private readonly IndexNameTable _indexNames = new();
 
     /// <summary>The second and later declaration of each index-name spelling among <paramref name="declarations"/> (an element's own
@@ -82,7 +82,7 @@ public sealed partial class SymbolTable
             _data.State.Forest.AddOwnIndex(decl);
             _indexNames.Add(NameKeys.Key(decl.Name), decl, 0);
         }
-        else MethodNamesOf(method).IndexNames.Add(NameKeys.Key(decl.Name), decl, 0);
+        else MethodTiers.Of(method).IndexNames.Add(NameKeys.Key(decl.Name), decl, 0);
     }
 
     /// <summary>⛔ THE ONE INDEX-NAME RESOLUTION (kb/Work PB919): the §2023:8.4.2.2 candidate set of a WRITTEN index-name reference
@@ -100,17 +100,19 @@ public sealed partial class SymbolTable
         var key = NameKeys.Key(name);
         if (scope.Method is { } m)
         {
-            _methodNames.TryGetValue(m, out var own);
-            if (own is not null && own.DataNames.TryGetValue(key, out var mlist) && mlist.Count > 0) return null;   // the method data-name wins
-            if (own is not null && own.IndexNames.Declares(key))
+            if (new TieredNames<List<DataItem>>(MethodTiers, static (own, k) => own.DataNames.TryGetValue(k, out var l) && l.Count > 0 ? l : null)
+                    .Find(m, key).Tier == NameTier.Method)
+                return null;   // the method data-name wins
+            var (tier, own) = new TieredNames<IndexNameTable>(MethodTiers, static (t, k) => t.IndexNames.Declares(k) ? t.IndexNames : null).Find(m, key);
+            if (tier == NameTier.Method)
                 // A word the method declares names the method's declaration only (§2023:11.7.4 GR5 replaces, it does not rank), so
                 // an empty set here stands for the refusal even when the object declares the spelling in another class.
                 return WithLapsedTypeIndexes(key,
-                    own.IndexNames.Candidates(key, d => IndexQualifierChainMatches(d, qualifiers), out _),
+                    own!.Candidates(key, d => IndexQualifierChainMatches(d, qualifiers), out _),
                     d => IndexQualifierChainMatches(d, qualifiers), m);   // the method's own type declarations (kb/Work PB3192)
             // A method condition-name, CAPACITY register or constant-name of the spelling hides the object's
             // index-name too (GR5 covers every name class; kb/Work PB3165 review R2-1, PB3153 review round 3).
-            if (MethodDeclaresWord(m, name)) return null;
+            if (tier == NameTier.Hidden) return null;
         }
         if (!_indexNames.Declares(key)) return null;
         var indexes = _indexNames.Candidates(key, d => IndexQualifierChainMatches(d, qualifiers), out int indexDepth);

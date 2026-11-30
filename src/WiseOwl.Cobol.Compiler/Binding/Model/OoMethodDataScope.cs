@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The method-local NAME SCOPE of one METHOD's data (ISO §2023:11.7.4 GR5 — a method-local name SHADOWS the
 /// same name in object data; and it is INVISIBLE to sibling methods, the legacy trap-#6 cross-wiring guard made
-/// structural): the identity the symbol table keys the method's own name tables by (<c>SymbolTable.MethodNames</c>, its
+/// structural): the identity the symbol table keys the method's own name tables by (<c>MethodTier</c>, its
 /// data-names, condition-names, type-names, CAPACITY registers and index-names), which a lookup consults FIRST while binding
 /// this method's statements. It holds the method's type declarations in source order, and no name table. Built by <see cref="OoDataBinder.BindMethodData"/>, activated
 /// per-pc by <c>StatementBinder.BindClassBody</c> through <see cref="ProcedureBindState.ActiveMethodScope"/>.</summary>

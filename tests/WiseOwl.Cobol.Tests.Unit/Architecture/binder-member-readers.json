@@ -947,8 +947,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::ActiveMethodDeclares": [
-      "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
-      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder::BindMethodData": [
       "WiseOwl.Cobol.Compiler.Oo.OoDriver"

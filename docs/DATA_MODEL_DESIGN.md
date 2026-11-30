@@ -1561,7 +1561,7 @@ the symbol table's register table (`SymbolTable.DeclareCapacityRegister`), resol
 `ReferenceResolver.TablePath` whole-table-path helper); an unsigned-integer native-binary `PicInfo` so numeric reads
 hit the plain scale-0 branch, its `NumProfile` emitted (not a field) for the DISPLAY/`FormatDisplay` path. **Scope (kb/Work
 PB3165):** the register is a name of its entry's source element (§2023:13.18.38.3 SR30), so a METHOD's registers live in
-the method's own table (`SymbolTable.MethodNames.CapacityRegisters`), not the unit's — method-private, shadowing an object-level
+the method's own table (`MethodTier.CapacityRegisters`), not the unit's — method-private, shadowing an object-level
 register or data-name (§2023:11.7.4 GR5), invisible to a sibling method, and the SR30 duplicate check
 (`SymbolTable.DuplicatesCapacityRegister`) is made against the method's own names. `SymbolTable.CapacityRegisterNamed`, behind
 `Identify(word, NameClass.CapacityRegister, report)`, is the one scope-aware lookup `ReferenceResolver.CapacityRegisterFor` reads. SET Format

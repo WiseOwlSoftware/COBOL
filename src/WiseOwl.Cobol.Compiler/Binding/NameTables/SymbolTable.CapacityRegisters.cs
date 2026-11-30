@@ -20,7 +20,7 @@ public sealed partial class SymbolTable
     /// OCCURS entry (§2023:13.18.38.3 SR30) and is no data item of the forest; it is reached only through this table. The register of
     /// a dynamic table in a GLOBAL record is subordinate to a global name, so it is a global name too (§2023:8.4.6.2.2), and a
     /// contained program inherits it with the rest of the record (<see cref="InheritGlobalItem"/>). This element's own registers are
-    /// the tables at depth 0. A METHOD's own registers are its <see cref="MethodNames.CapacityRegisters"/> (kb/Work PB3165).</summary>
+    /// the tables at depth 0. A METHOD's own registers are its <see cref="MethodTier.CapacityRegisters"/> (kb/Work PB3165).</summary>
     private readonly Dictionary<CobolName, List<DataItem>> _capacityRegisters = [];
 
     /// <summary>⛔ THE ONE INSERT OF A CAPACITY REGISTER NAME: this element's own register (from <c>DynamicResolvePass</c>) and each
@@ -31,7 +31,7 @@ public sealed partial class SymbolTable
     /// funnel reads (its first table is the nearest).</summary>
     internal void DeclareCapacityRegister(OoMethodDataScope? method, string name, DataItem table)
     {
-        var registers = method is null ? _capacityRegisters : MethodNamesOf(method).CapacityRegisters;
+        var registers = method is null ? _capacityRegisters : MethodTiers.Of(method).CapacityRegisters;
         if (!registers.TryGetValue(NameKeys.Key(name), out var tables)) registers[NameKeys.Key(name)] = tables = [];
         // The register's entry, made by the element that defines it, on its table's line (SR30: "as though implicitly defined at the
         // same level as the entry containing the OCCURS clause"); a container's GLOBAL register, inherited here, is the container's.
@@ -51,8 +51,8 @@ public sealed partial class SymbolTable
     /// registers are still being minted, so it reads them with no watermark gate.</summary>
     internal bool DuplicatesCapacityRegister(OoMethodDataScope? method, string name, DataItem table)
     {
-        var registers = method is null ? _capacityRegisters : _methodNames.GetValueOrDefault(method)?.CapacityRegisters;
-        return (method is null ? DeclaresOwnDataName(name) : _methodNames.TryGetValue(method, out var own) && own.DataNames.ContainsKey(NameKeys.Key(name)))
+        var registers = method is null ? _capacityRegisters : MethodTiers.Find(method)?.CapacityRegisters;
+        return (method is null ? DeclaresOwnDataName(name) : MethodTiers.Find(method) is { } own && own.DataNames.ContainsKey(NameKeys.Key(name)))
             || (registers is not null && registers.TryGetValue(NameKeys.Key(name), out var sameName)
                 && !sameName.TrueForAll(t => _data.State.Forest.DeclaringDepth(t) != 0
                                              || ReferenceEquals(t.WrittenDefinition, table.WrittenDefinition)));
@@ -62,14 +62,14 @@ public sealed partial class SymbolTable
     /// method's): the registers the record emitter declares.</summary>
     internal IEnumerable<DataItem> DeclaredCapacityRegisterTables =>
         _capacityRegisters.Values.SelectMany(static t => t).Where(t => _data.State.Forest.DeclaringDepth(t) == 0)
-            .Concat(_data.Oo.BoundMethods.SelectMany(m => _methodNames.GetValueOrDefault(m.DataScope)?.CapacityRegisters.Values
+            .Concat(_data.Oo.BoundMethods.SelectMany(m => MethodTiers.Find(m.DataScope)?.CapacityRegisters.Values
                 ?? Enumerable.Empty<List<DataItem>>()).SelectMany(static t => t));
 
     /// <summary>⛔ THE ONE CAPACITY-REGISTER-NAME LOOKUP (kb/Work PB3165): the dynamic tables whose named OCCURS DYNAMIC
     /// <c>CAPACITY IN</c> register the written word reaches in the binder's active scope, or null when it reaches none. The register
     /// is a data-name of its entry's source element (§2023:13.18.38.3 SR30), so it has the data-name's visibility (§2023:11.7.4
     /// GR5): a method sees its OWN registers first, and they REPLACE the object's; a method-local name of the spelling in any
-    /// other class (<see cref="SymbolTable.MethodDeclaresWord"/>) hides an object-level register (the object's declaration is
+    /// other class (<see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>) hides an object-level register (the object's declaration is
     /// "inaccessible to this method"); a sibling method's registers are not in the scope at all. Else this element's, nearest
     /// declaring element first, read only once <c>DynamicResolvePass</c> has minted every register (the
     /// <see cref="Passes.PassPhase.OccursResolved"/> watermark, the P6 Step-6 gate): a read before it would see a null register.</summary>
@@ -79,10 +79,10 @@ public sealed partial class SymbolTable
     /// the binder's active scope, for <see cref="NameClasses.CapacityRegister"/>).</summary>
     private CapacityRegisterCandidates? CapacityRegisterNamed(CobolName key, Scope scope)
     {
-        if (scope.Method is { } m)
+        switch (new TieredNames<List<DataItem>>(MethodTiers, static (own, k) => own.CapacityRegisters.TryGetValue(k, out var mine) ? mine : null).Find(scope.Method, key))
         {
-            if (_methodNames.TryGetValue(m, out var own) && own.CapacityRegisters.TryGetValue(key, out var tables)) return RegistersOf(tables);
-            if (MethodDeclaresWord(m, key.Word)) return null;   // any other method-local name of the spelling wins (GR5 covers every name class)
+            case (NameTier.Method, { } tables): return RegistersOf(tables);
+            case (NameTier.Hidden, _): return null;   // any other method-local name of the spelling wins (GR5 covers every name class)
         }
         _data.State.Require(Passes.PassPhase.OccursResolved, "CapacityRegisters");
         return _capacityRegisters.TryGetValue(key, out var registers) ? RegistersOf(registers) : null;
@@ -91,7 +91,7 @@ public sealed partial class SymbolTable
     /// <summary>The table whose named CAPACITY register of <paramref name="name"/>, minted so far, is declared in the nearest source
     /// element, or null when none is: the register arm of §1985:X.1.3.8.2's one resolver (<see cref="NearestInNameSet"/>, kb/Work
     /// PB5975), asked here because only this file reads a name in the register tables (<c>CapacityRegisterReferenceDriftTests</c>).
-    /// A METHOD's own register is never in this table: it lives in the method's <c>MethodNames</c> (kb/Work PB3165).</summary>
+    /// A METHOD's own register is never in this table: it lives in the method's <c>MethodTier</c> (kb/Work PB3165).</summary>
     private DataItem? NearestCapacityRegisterTable(string name)
     {
         if (!_capacityRegisters.TryGetValue(NameKeys.Key(name), out var tables)) return null;
