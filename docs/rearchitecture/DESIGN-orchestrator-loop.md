@@ -393,7 +393,7 @@ one chain link per wave, hand off at ~60 min". Three mechanisms carry it:
   implementer's work is not thrown away for the clock.
 - **The progress line** (`-ProgressSeconds`, default 600): `progress.py`, started in the background like the lane tick
   (never on the event loop, never fatal), prints `PROGRESS <unit> at <n> min:` with the dispatch-ledger groups by state
-  (running, QUEUED, DONE reviewed CLEAN, FINDINGS, unreviewed, other), the landings enqueued and merged since the unit started
+  (running, QUEUED, NOT STARTED, agent ended with no report, DONE reviewed CLEAN, FINDINGS, unreviewed, other), the landings enqueued and merged since the unit started
   the oldest waiting item, the round-1 FINDINGS rate (reviewed groups whose round 1 drew findings, a CLEAN stamp at round 2 or
   later included), the minutes the merge queue sat empty in the unit's window (a landing record with no merged stamp counts
   as in the queue for at most 60 minutes after its enqueue, so a closed, never-merged record, kb/Work PB3725, cannot fill the
@@ -407,6 +407,17 @@ one chain link per wave, hand off at ~60 min". Three mechanisms carry it:
   directory): counted apart from running, never a stall, never over-size. A queued group of a wave that began and has shown no act
   for 120 minutes with no group running is ORPHANED (its runner is gone), and `progress.py --record` answers its dispatch with a
   `NOT STARTED` report so its notes return to the planner (`progress.answer_orphans`; kb/Work PB5097).
+  A GROUP'S STATE COMES FROM EVIDENCE THAT AN AGENT HOLDS IT (kb/Work PB6495), never from the ledger record alone: the
+  agent's TRANSCRIPT (`agent_evidence.group_agents`: every account's `projects/<main checkout key>/*/subagents/` transcripts
+  modified since the oldest dispatch, bound to a group by the dispatch spec `msg-w<wave>-<letter>.txt` its prompt names; a
+  Workflow run's `journal.jsonl` says whether the agent returned or died; its `meta.json` names its worktree). A transcript's
+  mtime is an act of its group. A group whose newest agent ENDED (`result` or `failed`) more than 10 minutes ago with no
+  report is ENDED, never a running STALL (wave 20262203's agents died at their first call and their groups read `running`
+  for two hours); a group with no transcript, act or report 30 minutes after its dispatch, in a wave where nothing runs or
+  moved for that long, is NOT STARTED. Each NOT STARTED or ENDED group is mailed ONCE to its dispatching lane with its
+  release command, `plan_wave.py --release <wave><letter>` (`progress.post_unstarted`; ENDED names the worktree when one
+  remains, for a finisher). A release (`plan_wave.py --release`) mails EVERY lane that the released groups will never
+  report (`plan_wave.announce_release`): a lane waiting on a report keeps no record the ledger could read.
   OVER-SIZE is a different finding, about the size of the work, counted and never mailed: a still-moving group past 60
   minutes (the owner's hand-off), or past the `running_limit_min:` of its campaign's lead note
   (`work.campaign_running_limit`, the owner's decision of 2026-11-07; validated by `work.py check`), or a DONE report awaiting
@@ -1023,7 +1034,9 @@ kb/Work PB4951) that wait on nothing, run twice: once over `status: open`, once 
    holder named (`plan()` after the held loop; the unit is keyed by the BRANCH, so a half note, a report's notes and
    the unreported notes its branch carries hold together; and two DIFFERENT unfinished reports about one branch are
    one group, the newest UNFINISHED report's, never a newer DONE report about another lead: kb/Work PB3653). A live agent's LOCK on the branch's worktree holds the unit
-   exactly as a dispatch does (`prune_worktrees.locked`, the lock-only half of `owned`; a hand-started agent leaves no
+   exactly as a dispatch does (`prune_worktrees.locked`, the lock-only half of `owned`, {branch: lock reason}; an operator's HOLD, a
+   reason beginning `HELD`, holds it too and is named as a hold with its setter, age and reason, never as an agent,
+   `plan_wave.lock_wait`, `prune_worktrees.lock_kind`: hold, agent, dead agent, hand, kb/Work PB6496; a hand-started agent leaves no
    ledger entry), while a touch inside `--min-age` alone holds nothing, because it is how a branch reads for three
    hours after its agent has just returned. Wave 1056's first plan, with a dispatch recorded for only some of each
    wave-1053 branch's notes, made three more finishers that cherry-picked the branches wave 1055's finishers were
@@ -1952,7 +1965,7 @@ oracle, unchanged (416 `check(` calls, 460 run), with their imports re-pointed i
 files is the next step (§16.10).
 
 Importers re-pointed: `landing_check.py` (`inflight_file_sets`, `changed_files`, `work_names` →
-`inflight`; the report reads → `reports`), `progress.py` and `landing_measure.py` (→ `reports`), `review_findings.py`
+`inflight`; the report reads → `reports`), `progress.py` (→ `reports`, and `agent_evidence`, THE reader of a group's agent transcripts, kb/Work PB6495) and `landing_measure.py` (→ `reports`), `review_findings.py`
 (the stamp → `reports`), `.claude/skills/workstream/make_dispatch_specs.py` (`record_dispatch` → `dispatch_ledger`;
 `Claim`, `computed_file_set`, `IndexPolicy` → `inflight`), `check_practices.py` (`Claim`, `collision` → `inflight`),
 `prune_worktrees.py`, `land_lane.py` and `enqueue.py` (report reads → `reports`; the in-flight slugs → `inflight`, the
@@ -2589,8 +2602,17 @@ is bisected by halves (`train.py bisect`: gate the first half as its own train; 
 in the first; about log2 N gates), the red branch drops to the next train, and the rest is re-gated as that train.
 **The solo refusal:** `enqueue.py land <branch>` is refused (exit 18, a wait the landing lane retries once none waits; nothing ran, no report line) when the branch is no train and READY
 branches it does not contain wait (`train.solo_refusal`; a branch a live train carries is not waiting: it waits on a gate or a
-landing the loop runs); `--lane`, `--fix-first` and the owner's `--solo "<his words>"` pass. Every command that ends the wait is
-the loop's own (17.6), so exit 18 waits at most one train cycle.
+landing the loop runs); `--lane`, `--fix-first`, the owner's `--solo "<his words>"` and an INERT change (`train.inert_change`:
+every changed path is one no test reads, so its gate is the audits alone and shares nothing; kb/Work PB6500) pass. The refusal
+names who retries it: the landing lane steps only a branch a fix-lane report names (`train.lane_retries`), so for any other it
+says NOTHING retries it and gives the command (the report-less notes branch `notes-pb6486-hang` waited with no retrier until an
+operator wrote it a report). Every command that ends the wait is the loop's own (17.6), so exit 18 waits at most one train cycle.
+**A train refused at enqueue** (exit 6, `enqueue.EXIT_REFUSED`: a landing check its gate did not run, such as the code reads)
+releases its members (kb/Work PB6501): the landing lane's runner calls `train.refuse` when the attempt ends
+(`land_lane.refuse_train`), which shelves the released report (`.red`, a `## Refused at enqueue` section), so `live_trains`
+carries none of its members, and each member rides the next train; a member a refused train already carried AT THE SAME TIP
+turns SPLIT with the refusal (`train.turn_split`), since an unchanged retry is refused again. A member whose tip is no longer
+the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
 log2 N) / N, which at p = 5 % is 0.22 at N = 12, 0.19 at 20, 0.16 at 30. N starts at `model_rules.json` `train.n_start`
