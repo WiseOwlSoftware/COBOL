@@ -135,10 +135,8 @@ internal static class PreBindConstants
             return ConstantReading.Refused;   // §2023:13.10.3 SR6 / SR7, reported at the entry
         if (nn.concatenationExpression() is { } ce)
         {
-            // Folded into a sink of its own: a fault of the operand is the entry's to report (the data bind does).
-            var sink = new EditionContext(2023);
-            var folded = ConcatFolder.Fold(ce, sink, LiteralEnvironment.Unscoped);
-            return sink.HasErrors ? ConstantReading.Refused : ConstantReading.Of(folded);
+            // Folded reporting nothing: a fault of the operand is the entry's to report (the data bind does).
+            return ConcatFolder.FoldOrNull(ce, LiteralEnvironment.Unscoped) is { } folded ? ConstantReading.Of(folded) : ConstantReading.Refused;
         }
         return ConstantReading.Of(ConstantEntryBinder.LiteralTokenValue(nn, where));
     }

@@ -1,0 +1,130 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Editions.Diagnostics;
+
+namespace WiseOwl.Cobol.Compiler.Binding;
+
+/// <summary>
+/// ⛔ THE PASS THAT RESOLVES ONE SOURCE ELEMENT'S REPOSITORY SPECIFIERS TO THEIR PROTOTYPES, AND REPORTS (docs/rearchitecture/
+/// DESIGN-architecture-review.md section 8.3 (10) step 7: the store answers and a pass reports). The element's table declares the
+/// specifiers in the order written and keeps the prototypes they resolve to (<see cref="SymbolTable.ProgramSpecifiersInScope"/>,
+/// <see cref="SymbolTable.FunctionSpecifiersInScope"/>, <see cref="SymbolTable.NamesContainingDefinition"/>, and the one write per
+/// resolution, <see cref="SymbolTable.ProgramPrototypesResolved"/> and <see cref="SymbolTable.FunctionPrototypesResolved"/>); this
+/// pass searches the compilation group's REPOSITORY through <see cref="RepositoryResolver"/> and reports REPO-1 (§2023:12.3.8.3 SR10,
+/// SR14) and COBOL2969 at the specifier. Asked by <c>BinderDriver.ResolvePointerRestrictions</c> and again where the element's
+/// procedure division binds (<c>BinderDriver.BindUnitProcedure</c>, <c>OoDriver.BindClassBody</c>), with the same inputs; each call
+/// makes the table's prototypes anew. The two resolutions are two entries because their callers interleave them with other work.
+/// </summary>
+internal static class RepositoryPrototypeBinder
+{
+    /// <summary>Make the program prototypes ONE source element may name (ISO §2023:8.4.6.8, Scope of program-prototype-names:
+    /// "Program-prototype-names referenced within a source element shall be either the program-name of a containing program
+    /// definition or a program-prototype-name declared in the REPOSITORY paragraph"). Both spellings register, so
+    /// §2023:14.9.4.3 SR16 and §2023:14.9.5.3 SR3 are ONE lookup:
+    /// <list type="number">
+    /// <item>every §2023:12.3.8.2 program-specifier visible to the element (its own and its container's; for a CLASS's OBJECT or
+    /// FACTORY forest, the class-level REPOSITORY, which §2023:12.3.4 GR1 applies to every method, kb/Work PB1100), resolved
+    /// through GR10 by <paramref name="repository"/> AS OF <paramref name="position"/>: a definition specified LATER in the group
+    /// is not a) and takes the element down to b) / c) (kb/Work PB989), c) being the external repository's entry; a specifier
+    /// none answers is REPO-1 and is not registered (kb/Work PB2103);</item>
+    /// <item>for a program <paramref name="unit"/>, its own name and every containing program definition's name, which §2023:8.4.6.8
+    /// admits with no specifier at all, and which is also exactly what §2023:12.3.8.3 SR15 means by "references to
+    /// program-prototype-name-1 are to the named program definition and this program-specifier is ignored": a self- or
+    /// container-named specifier is never resolved, and the definition, registered LAST, is the name's entry. A class forest
+    /// (<paramref name="unit"/> null) has neither.</item>
+    /// </list>
+    /// The table is the same at every edition. COBOL-85 has no program-prototype-names, and the verbs that read a bare word
+    /// against this table decide that (<c>CallBinder.ProgramPrototypeNamesExist</c>, kb/Work PB4509).</summary>
+    internal static void ResolvePrograms(DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
+    {
+        var table = data.Symbols;
+        var resolved = new List<(string Word, ProgramPrototype Prototype, object Declaration)>();
+        foreach (var (word, spec) in table.ProgramSpecifiersInScope())
+        {
+            // §2023:12.3.8.3 SR15: a specifier naming the element's own or a containing program definition "is ignored" -- never
+            // resolved (it would take c) and draw REPO-1: a definition does not precede itself); the self entry below is the
+            // reference's target.
+            if (table.NamesContainingDefinition(word, function: false)) continue;
+            // GR10 a) / b): the in-group definition SPECIFIED PREVIOUSLY, else the in-group program PROTOTYPE definition
+            // (kb/Work PB894), supplies the details; c) the external repository entry that publishes the externalized name. None
+            // is REPO-1 (SR14), at the specifier, and registers no prototype: a CALL through it is COBOL1760.
+            using var _ = data.Edition.At(spec.At);
+            if (repository.ResolveProgram(spec.ExternalizedName, position) is { } details)
+                resolved.Add((word, new ProgramPrototype(spec.Name, spec.ExternalizedName, details), spec));
+            else
+            {
+                repository.ReportUnanswered(spec, function: false, spec.Name, spec.ExternalizedName, data.Edition);
+                // The refusal's route, for the CALL / CANCEL sentence (kb/Work PB4708): the external repository's finding
+                // suppresses REPO-1, so no SR14 refusal exists to cite. The fact is position-independent.
+                if (repository.External.Refused(RepositoryFamily.Program, spec.Name, spec.ExternalizedName))
+                    table.RefuseProgramSpecifier(word, ProgramSpecifierRefusal.RepositoryFinding);
+            }
+        }
+        // §2023:8.4.6.8's other spelling, registered LAST (it also realizes SR15's "ignored", kb/Work PB3121). The prototype NAME
+        // is the referable word, its EXTERNALIZED name what a CALL activates (kb/Work PB303).
+        // Each prototype answers the entry of what declared its name: the specifier, or the containing definition's program-name.
+        foreach (var u in BinderDriver.ContainingDefinitions(unit))
+            if (!u.IsFunction)
+                resolved.Add((u.Name, new ProgramPrototype(u.Name, u.ExternalizedName,
+                    new ProgramAnswer(binders.SignatureOf(u), new GroupUnitOrigin(u))), u));
+        table.ProgramPrototypesResolved(resolved);
+    }
+
+    /// <summary>Make the user-defined functions ONE source element may reference, by the function-prototype-name it WRITES -- the
+    /// function twin of <see cref="ResolvePrograms"/> (kb/Work PB974, PB989), resolved by
+    /// <see cref="RepositoryResolver.ResolveFunction"/> as of <paramref name="position"/> (determination D-R3,
+    /// DESIGN-external-repository §8.3): §2023:12.3.8.4 GR11 a) / b) keyed by the EXTERNALIZED name -- literal-5 when the specifier
+    /// writes <c>AS literal-5</c>, else the name itself (NOTE 2) -- over the definitions specified BEFORE this element and then the
+    /// prototypes, then c) the external repository's entry of that externalized name; when all miss, the function the WORD names
+    /// (§2023:8.4.6.7), in the group and then in the repository. No hit is REPO-1 at the specifier (SR10) and leaves the name
+    /// unmapped; a definition that FOLLOWS the element and has no prototype is such a name. A hit that is NOT the function the word
+    /// names, while a different function does carry the word, warns (COBOL2969): the externalized name wins, as GnuCOBOL's does.
+    /// <para>The table starts from the group's functions by word as of <paramref name="position"/>
+    /// (<see cref="GroupRepositoryProvider.FunctionsVisibleAt"/>: each word's first answer), which lets a reference to a function the
+    /// element did not declare say which function it could have meant. A specifier naming the function definition it is written in
+    /// is IGNORED (§2023:12.3.8.3 SR11; the definition is <see cref="BinderDriver.ContainingDefinitions"/>' function member) and the
+    /// name resolves to its own signature, registered LAST, as <see cref="ResolvePrograms"/> registers its self entry: a
+    /// function definition's own name is ALWAYS referable inside it (§2023:8.4.6.6), and a definition does not start strictly before
+    /// itself. A class forest (<paramref name="unit"/> null) has the class REPOSITORY's specifiers (§2023:12.3.4 GR1, kb/Work PB1100)
+    /// and no self entry.</para></summary>
+    internal static void ResolveFunctions(DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
+    {
+        var table = data.Symbols;
+        var groupFunctions = repository.Group.FunctionsVisibleAt(position).Select(static a => a.Signature).ToList();
+        var resolved = new List<(string Word, UserFunctionSignature? Signature)>();
+        foreach (var (name, specifier) in table.FunctionSpecifiersInScope())
+        {
+            // §2023:12.3.8.3 SR11: "If the specified function-prototype-name-1 is the name of the function definition in which this
+            // REPOSITORY paragraph is specified, references to function-prototype-name-1 are to that function definition and this
+            // function-specifier is ignored" -- whatever its AS literal says, so it is never resolved (a remap there bound the
+            // recursive self-call against another function's signature, kb/Work PB1084); the self entry below is the target.
+            if (table.NamesContainingDefinition(name, function: true)) continue;
+            using var _ = data.Edition.At(specifier.At);
+            if (repository.ResolveFunction(name, specifier.ExternalizedName, position) is not { } found)
+            {
+                // None of SR10's three alternatives, nor §2023:8.4.6.7's word, holds: REPO-1 at the specifier
+                // (DESIGN-external-repository §8.3), and the name is no function of the element.
+                resolved.Add((name, null));
+                repository.ReportUnanswered(specifier, function: true, name, specifier.ExternalizedName, data.Edition);
+                continue;
+            }
+            resolved.Add((name, found.Signature));
+            if (found.Shadowed is { } shadowed)
+                data.Edition.Warning(DiagnosticCatalog.FunctionWordNamesAnotherFunction,
+                    $"FUNCTION {name} activates the function externalized \"{found.Signature.Externalized}\" "
+                    + $"(§2023:12.3.8.4 GR11 a) / b) take the details by externalized name), but {shadowed.Origin.Describe("function")} "
+                    + $"also has the user-function-name {name}: it is reachable only through a REPOSITORY entry "
+                    + $"FUNCTION {name} AS \"{shadowed.Signature.Externalized}\" (§2023:8.4.6.7)");
+        }
+        // §2023:8.4.6.6's no-specifier leg: the containing function definition, i.e. the element's own when it is one.
+        foreach (var u in BinderDriver.ContainingDefinitions(unit).Where(static u => u.IsFunction))
+        {
+            var signature = binders.SignatureOf(u);
+            resolved.Add((u.Name, new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
+                DefinitionCompiledHere: true)));   // §2023:8.4.6.6: the element's own definition
+        }
+        table.FunctionPrototypesResolved(groupFunctions, resolved);
+    }
+}

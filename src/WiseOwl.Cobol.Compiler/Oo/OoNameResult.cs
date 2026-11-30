@@ -6,11 +6,25 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 /// <summary>Which alternatives a construct that writes an object-class-name or interface-name admits
-/// (<c>ObjectClassNames.Resolve</c> and <c>Lookup</c>). <see cref="Either"/> is the USE Format-4 / USAGE OBJECT REFERENCE
+/// (<c>OoNameResolution.Resolve</c> and <c>ObjectClassNames.Lookup</c>). <see cref="Either"/> is the USE Format-4 / USAGE OBJECT REFERENCE
 /// shape (a brace group of object-class-name-1 | interface-name-1).</summary>
 public enum OoNameWant { Class, Interface, Either }
 
-/// <summary>What a written object-class-name or interface-name resolved to (<c>ObjectClassNames.Resolve</c>). Only
+/// <summary>Why a written object-class-name or interface-name is refused when the group's name table does not resolve it
+/// (§2023:8.4.6.4; <c>ObjectClassNames.WhyUnresolved</c>, worded by <c>OoNameResolution.Resolve</c>).</summary>
+public enum OoNameUnresolved
+{
+    /// <summary>The standard class BASE (§2023:16.1), not declared by a REPOSITORY class-specifier in scope.</summary>
+    StandardClassNotDeclared,
+
+    /// <summary>A class or interface the compilation group defines, not declared in scope.</summary>
+    DefinedNotDeclared,
+
+    /// <summary>No class or interface of the name is defined in the compilation group.</summary>
+    NotDefined,
+}
+
+/// <summary>What a written object-class-name or interface-name resolved to (<c>OoNameResolution.Resolve</c>). Only
 /// <c>SymbolTable</c> makes one (<c>NameTableOwnershipDriftTests</c>, rule (2)'s companion), so a class or interface reached from
 /// a written word came through the group tier's recording point, <c>ObjectClassNames.Lookup</c>.
 /// <see cref="Class"/> and <see cref="Interface"/> are mutually exclusive: classes and interfaces share ONE name namespace (a

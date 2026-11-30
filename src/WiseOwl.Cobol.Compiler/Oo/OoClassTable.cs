@@ -205,7 +205,7 @@ public sealed class OoClassTable
     /// <summary>True when <paramref name="name"/> names a PARAMETERIZED class or interface definition of the group
     /// (kb/Work PB759). Such a definition is a skeleton (§2023:9.3.12 / §2023:9.3.13) and is deliberately NOT in this table
     /// — <see cref="OoExpansion"/> puts its EXPANSIONS here instead — so a lookup of its name misses; this is what
-    /// lets <see cref="ObjectClassNames.Resolve"/> say WHY (ISO §2023:12.3.8.4 GR1: "If object-class-name-1 is a class
+    /// lets <see cref="OoNameResolution.Resolve"/> say WHY (ISO §2023:12.3.8.4 GR1: "If object-class-name-1 is a class
     /// described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY
     /// paragraph").</summary>
     public bool IsParameterized(string name) => _expansionNames.IsParameterized(name);
@@ -215,7 +215,7 @@ public sealed class OoClassTable
     /// <summary>The §2023:8.4.6.4 name scope visible at <paramref name="site"/> — memoized per SOURCE ELEMENT so the
     /// ancestor walk runs once per program / class / interface / method definition rather than once per
     /// reference. ⛔ This table is the GROUP's set and is deliberately NOT the answer to "may this source
-    /// element reference that name": go through <see cref="ObjectClassNames.Resolve"/>, which composes the two.</summary>
+    /// element reference that name": go through <see cref="OoNameResolution.Resolve"/>, which composes the two.</summary>
     internal RepositoryScope RepositoryScopeFor(Antlr4.Runtime.RuleContext? site)
     {
         var key = SourceElementOf(site);
@@ -652,7 +652,7 @@ public sealed class OoClassTable
                 }
                 // §2023:11.6.3 SR2: "Interface-name-2 shall be the name of an interface specified in the REPOSITORY
                 // paragraph of this source element" — the class-INHERITS rule's twin, same funnel (PB365).
-                if (table.Names.Resolve(edition, sources.Of(isym), inhCtx, OoNameWant.Interface,
+                if (OoNameResolution.Resolve(table.Names, edition, sources.Of(isym), inhCtx, OoNameWant.Interface,
                         $"interface '{isym.Name}': INHERITS FROM", DiagnosticCatalog.InterfaceNameNotInScope.Code,
                         "ISO §2023:11.6.3 SR2").Interface is { } b
                     && !isym.Inherits.Contains(b))
@@ -843,7 +843,7 @@ public sealed class OoClassTable
             // §2023:11.3.3 SR2: "Object-class-name-2 shall be the name of a class specified in the REPOSITORY
             // paragraph of this source element" — an INSTANCE of §2023:8.4.6.4, so it resolves through the ONE
             // funnel and NOT through this table's group-wide Find (kb/Work PB365).
-            if (table.Names.Resolve(edition, sources.Of(sym), sources.Of(sym).classIdParagraph().className(1), OoNameWant.Class,
+            if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), sources.Of(sym).classIdParagraph().className(1), OoNameWant.Class,
                     $"class '{sym.Name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
                     "ISO §2023:11.3.3 SR2").Class
                 is { } baseSym)
@@ -927,7 +927,7 @@ public sealed class OoClassTable
                     + "shall not be the name of the class declared by this class definition (ISO §2023:11.3.3 SR3)");
                 continue;
             }
-            var resolvedBase = table.Names.Resolve(edition, skeleton, baseCtx, OoNameWant.Class,
+            var resolvedBase = OoNameResolution.Resolve(table.Names, edition, skeleton, baseCtx, OoNameWant.Class,
                 $"parameterized class '{name}': INHERITS FROM", DiagnosticCatalog.InheritedClassNotInScope.Code,
                 "ISO §2023:11.3.3 SR2").Class;
             // A written class is the skeleton's superclass exactly as it is an ordinary class's (§2023:9.3.9): the search
@@ -967,7 +967,7 @@ public sealed class OoClassTable
                     // The site is the CLASS definition (§2023:11.8.3 SR1 says "of the containing class
                     // definition"), which is also where the OBJECT/FACTORY paragraph's own scope comes from:
                     // §2023:12.3.3 SR3 forbids a REPOSITORY inside either paragraph.
-                    if (table.Names.Resolve(edition, sources.Of(sym), iref,
+                    if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), iref,
                             OoNameWant.Interface, $"class '{sym.Name}' ({where}): IMPLEMENTS",
                             DiagnosticCatalog.InterfaceNameNotInScope.Code, citation).Interface is { } isym)
                     {

@@ -1818,7 +1818,7 @@ into it after R1 was approved (`DESIGN-listing.md` section 6.7.1), and the R2 re
 PB6275, PB6278, PB6368; the R2 pin's census names it R0-0003, a different record's id from (3)'s). **Designed 2026-11-29 (kb/Work
 PB6476, the decision record); built: PB6278, step 1 (PB6258, the namespace and the call-site rule), step 2 (PB6291,
 `NameKeys`, `ObjectClassNames`, `RepositoryScope`, the key half's call arm and the ratchet), step 3 (PB6274, typed
-identification), step 4 (PB6275, the method tier), step 5 (PB6477, the rest of the group tier) and step 6 (PB6478, the comparisons); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
+identification), step 4 (PB6275, the method tier), step 5 (PB6477, the rest of the group tier), step 6 (PB6478, the comparisons) and step 7 (PB6479, every report leaves the namespace); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
 does not own them.
 *Responsibilities, from the partials and the members.* One `partial class` in the files of `Binding/NameTables/`, which declare
 `namespace WiseOwl.Cobol.Compiler.Binding.NameTables` (step 1). Seven things live in it:
@@ -2036,7 +2036,28 @@ and its sites are re-read there.
    `SymbolTable.Linkage.cs` until step 12. The ratchet: nested types 10 to 7, static members 28 to 16.
 7. **PB6479** — every report leaves the namespace: `RepositoryPrototypeBinder`, `OoNameResolution.Resolve`, the sum-counter
    ambiguity and the constant cycle. Pinned by the new `NameTablesReportNothingDriftTests`: no member of a type of the namespace
-   calls a diagnostic sink or hands an `EditionContext` to a callee, with no classification file.
+   calls a diagnostic sink or hands an `EditionContext` to a callee, with no classification file. Built:
+   `RepositoryPrototypeBinder` (`Binding/`) with TWO entries, `ResolvePrograms` and `ResolveFunctions`, not the one `Resolve` of the
+   seam: every caller interleaves the two with other work (`BinderDriver.BindUnitProcedure` resolves the functions, makes the
+   statement binder, then the programs), so one entry would reorder the stream. The table's half is `ProgramSpecifiersInScope`,
+   `FunctionSpecifiersInScope` (each specifier with the word that keys it, in declaration order), `NamesContainingDefinition`
+   (the SR11 / SR15 "ignored" test, read off the containing definitions the table declared) and the one write per resolution,
+   `ProgramPrototypesResolved` and `FunctionPrototypesResolved` (a null signature removes a word no provider answers). The SR1
+   fact is `SymbolTable.RepeatOfRepositorySpecification`, which answers the first specification's externalized name and, when the
+   repeat differs, the first as written (a text, so the fact gives no binder symbol to a string-taking member, rule (3)); its one
+   reporter is the private `DataBinder.RepeatedRepositorySpecification`. `ObjectClassNames.WhyUnresolved` answers the closed
+   `OoNameUnresolved` (`Oo/OoNameResult.cs`), which `OoNameResolution.Resolve` words. `SymbolTable.SumCounterOperand85` answers
+   `SumCounter85` (the register, or the count of the counters the reference cannot tell apart), worded by
+   `ReportSectionBinder.SumCounterOperand85`, which `OdoResolvePass` asks. `SymbolTable.ReenteredConstant` answers the re-entered
+   constant, and `ConstantEntryBinder`'s private `ClosesConstantCycle` reports it. *Two reporters the design did not list left too*,
+   found by the pin: `SymbolTable.IsRefusedProgramReference` and `IsRefusedFunctionReference` called
+   `EditionContext.NoteCauseReportedEarlier` (which counts an error recorded); the table now answers the fact
+   (`ProgramSpecifierLiteralRefused`, and `FunctionPrototypeReference.LiteralRefused` as before) and the four call sites in
+   `CallBinder`, `SetAddressBinder` and `UdfBinder` ask the sink. And `PreBindConstants` folded a concatenation into an
+   `EditionContext` of its own; `ConcatFolder.FoldOrNull` now makes that sink, outside the namespace. The pin's rule is wider than
+   the design's three members: no METHOD of `EditionContext` or `DiagnosticBag` is invoked (a property read is a fact), no sink is
+   an argument, and none is made. 36 inventory rows (26 at 2023, 10 at 2002) re-sited their witnesses to the new members. The
+   ratchet: static members 16 to 15.
 8. **PB6480** — `ElementEntries` and the leaf tables (`ConfigurationNames`, `CommunicationNames`, `PropertyNames`,
    `DebugRegisterNames`).
 9. **PB6481** — `ProcedureNames`, `PrototypeNames`, `FileNames`.

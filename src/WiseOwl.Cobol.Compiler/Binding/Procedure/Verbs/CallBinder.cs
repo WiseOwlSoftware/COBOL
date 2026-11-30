@@ -35,7 +35,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// third operand alternative. COBOL-85 has neither: its CALL and CANCEL name a program by literal-1 or by an identifier
     /// that §2023:14.9.4.3 SR1 / §2023:14.9.5.3 SR1 require to be a data item, so below 2002 a word that names no data item is the
     /// §2023:8.4.2.1 undefined reference, even when it spells the element's own or a containing program definition's
-    /// program-name, which <c>SymbolTable.ResolveProgramPrototypes</c> registers at every edition. A BEHAVIORAL read
+    /// program-name, which <c>RepositoryPrototypeBinder.ResolvePrograms</c> registers at every edition. A BEHAVIORAL read
     /// (DESIGN-version-conformance-pipeline §1.1 item 3, the IntrinsicBinder keyword-omission routing's twin): it selects
     /// the meaning and emits nothing, and the construct's own row (program-prototype-name-2002) is the edition fact.</summary>
     private bool ProgramPrototypeNamesExist =>
@@ -1198,7 +1198,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// §2023:14.9.5.3 syntax rule 3 ("Program-prototype-name-1 shall be a program prototype specified in the REPOSITORY
     /// paragraph") state the SAME obligation about the same subject, and §2023:8.4.6.8 adds the one further spelling
     /// they both inherit — "the program-name of a containing program definition". The table
-    /// (<see cref="SymbolTable.ResolveProgramPrototypes"/>) carries all of it, so both verbs ask this one question:
+    /// (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>) carries all of it, so both verbs ask this one question:
     /// <c>SymbolTable.Identify</c> of the written
     /// <paramref name="word"/>. Reports COBOL1760 and returns null when the name is not a program prototype here; the sentence says
     /// WHY (<see cref="SymbolTable.WhyNoPrototype"/>).</summary>
@@ -1207,7 +1207,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (ctx.Symbols.Identify(word, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto) return proto;
         string name = word.GetText();
         string nameWritten = WrittenSource.Of(word);
-        if (ctx.Symbols.IsRefusedProgramReference(name, ctx.Edition)) return null;   // reported at the specifier (kb/Work PB4936)
+        if (ctx.Symbols.ProgramSpecifierLiteralRefused(name) && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, name)) return null;   // reported at the specifier (kb/Work PB4936)
         ctx.Edition.Error(DiagnosticCatalog.ProgramPrototypeUndeclared,
             $"{verb} {nameWritten}: '{nameWritten}' is not a program prototype — {ctx.Symbols.WhyNoPrototype(name)}{alsoNot}");
         return null;

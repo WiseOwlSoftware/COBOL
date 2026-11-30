@@ -504,7 +504,7 @@ off-by-one through every later counter check.
   entry a reference names: an elementary (format 3) entry's; a level 1 (format 1) entry's data-name serves only the uses
   SR5 lists and a group (format 2) entry's only qualifies a sum counter (SR7), so the refusal cites the rule of the entry's
   format (`ReportNamedEntry.Format`, `ReportEntryFormat`; kb/Work PB6026). So below 2002 the data-division OCCURS … DEPENDING ON lookup and `ResolveClauseOperand` (outside
-  the report section) ask `SymbolTable.SumCounterOperand85` before the refusal: a reference that names one
+  the report section) ask `SymbolTable.SumCounterOperand85` (worded by `ReportSectionBinder.SumCounterOperand85`) before the refusal: a reference that names one
   non-repeating sum counter resolves to the counter's register (`ReportSumFamily.Register`), whose place the ONE place
   builder answers as the counter's `ReportSumCounterPlace` (`IPlaceFacts.SumCounterPlaceOf`; the place table holds the
   registers, `DataBinder.SumCounterRegisters`), and the clause's own rules judge it — an ODO object is an integer, a LINAGE

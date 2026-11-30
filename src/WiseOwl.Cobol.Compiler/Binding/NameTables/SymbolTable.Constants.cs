@@ -133,18 +133,14 @@ public sealed partial class SymbolTable
     internal bool UnitHasConstants =>
         _ownConstants.Any || _inheritedConstants.Count > 0 || ReferencingMethodConstants?.Any == true;
 
-    /// <summary>Is a constant entry of the spelling of <paramref name="written"/> being evaluated now, so that a reference to it
-    /// closes a circular dependence? The entry's binder reports the cycle once (<see cref="ConstantEntryBinder.ReportConstantCycle"/>),
-    /// and the caller recovers silently. Only one word is a name (<see cref="WordOf"/>).</summary>
-    internal bool ClosesConstantCycle(Antlr4.Runtime.ParserRuleContext written)
-    {
-        if (NameKeys.WordOf(written) is not { } key) return false;
-        if (ConstantNamesFor(key)?.Declared.TryGetValue(key, out var declared) != true
-            || declared!.FirstOrDefault(static d => d.State == ConstantBindState.Evaluating) is not { } reentered)
-            return false;
-        _data.Constants.ReportConstantCycle(reentered);
-        return true;
-    }
+    /// <summary>The constant entry of the spelling of <paramref name="written"/> that is being evaluated now, so that a reference to it
+    /// closes a circular dependence; null when none is. The entry's binder reports the cycle once (<c>ConstantEntryBinder.ClosesConstantCycle</c>),
+    /// and the caller recovers silently: the table reports nothing (DESIGN-architecture-review section 8.3 (10) step 7). Only one word
+    /// is a name (<see cref="NameKeys.WordOf"/>).</summary>
+    internal DeclaredConstant? ReenteredConstant(Antlr4.Runtime.ParserRuleContext written) =>
+        NameKeys.WordOf(written) is { } key && ConstantNamesFor(key)?.Declared.TryGetValue(key, out var declared) == true
+            ? declared!.FirstOrDefault(static d => d.State == ConstantBindState.Evaluating)
+            : null;
 
     /// <summary>Declares a constant entry that writes a name: its entry is made at its level-number (where the data map places it), and
     /// a <paramref name="named"/> one (not FILLER) joins the table of its own source element (<see cref="DeclaredConstant.Method"/>)

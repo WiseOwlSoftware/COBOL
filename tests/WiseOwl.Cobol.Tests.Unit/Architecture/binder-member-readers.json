@@ -59,9 +59,6 @@
       "WiseOwl.Cobol.Compiler.Binding.ExternalizedName",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.PreBindConstants"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder::ReportConstantCycle": [
-      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
-    ],
     "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder::VariableStringValue": [
       "WiseOwl.Cobol.Compiler.Binding.NameTables.PreBindConstants"
     ],
@@ -271,6 +268,7 @@
       "WiseOwl.Cobol.Compiler.Binding.CounterResolver",
       "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.ObjectPropertyResolver",
       "WiseOwl.Cobol.Compiler.Binding.OoDataBinder",
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckAlignedClausesPass",
@@ -302,8 +300,8 @@
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
       "WiseOwl.Cobol.Compiler.Binding.ReportGroupResolution",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.RepositoryPrototypeBinder",
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
-      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable",
       "WiseOwl.Cobol.Compiler.Binding.Validation.SearchAllFormat2Rules",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
     ],
@@ -744,25 +742,25 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.PtrBindBasedAndAddressablesPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveRecordFormatPass",
       "WiseOwl.Cobol.Compiler.Binding.Passes.ResolveRedefinesPass",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AcceptDisplayBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.BinderContext",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.CallBinder",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.DebugDeclarativeResolver",
-      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.KeyedIoBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.MnemonicRegistry",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.ProcedureTableBuilder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.AcceptDisplayBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.CallBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.KeyedIoBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ReportWriterBinder",
       "WiseOwl.Cobol.Compiler.Binding.ProcedureHeaderBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
       "WiseOwl.Cobol.Compiler.Binding.ReportGroupResolution",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
+      "WiseOwl.Cobol.Compiler.Binding.RepositoryPrototypeBinder",
       "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
       "WiseOwl.Cobol.Compiler.Binding.SymbolTableFinish",
       "WiseOwl.Cobol.Compiler.Binding.Validation.SearchAllFormat2Rules",
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation",
-      "WiseOwl.Cobol.Compiler.Oo.OoDriver",
       "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::SynchronizedViolation": [
@@ -1064,6 +1062,9 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::ScreenReportUsage": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder::SumCounterOperand85": [
+      "WiseOwl.Cobol.Compiler.Binding.Passes.OdoResolvePass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder::BindSpecialNames": [
       "WiseOwl.Cobol.Compiler.Binding.DataBinder"

@@ -234,10 +234,20 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         }
     }
 
+    /// <summary>Does <paramref name="written"/> name a constant entry being evaluated now, closing a circular dependence? The table
+    /// answers which entry it re-enters (<see cref="SymbolTable.ReenteredConstant"/>) and this binder reports the cycle there, once
+    /// (<see cref="ReportConstantCycle"/>); the caller recovers silently.</summary>
+    private bool ClosesConstantCycle(Antlr4.Runtime.ParserRuleContext written)
+    {
+        if (owner.Symbols.ReenteredConstant(written) is not { } reentered) return false;
+        ReportConstantCycle(reentered);
+        return true;
+    }
+
     /// <summary>Report the circular dependence <paramref name="reentered"/> closes, once, at that entry: the chain of
     /// entries being evaluated from it back to itself. §2023:13.10.3 SR4 when a length phrase is on the cycle (the length of
     /// its data-name then depends on the constant), SR5 otherwise (the value of its literals does).</summary>
-    internal void ReportConstantCycle(DeclaredConstant reentered)
+    private void ReportConstantCycle(DeclaredConstant reentered)
     {
         if (reentered.CycleReported) return;
         reentered.CycleReported = true;
@@ -318,7 +328,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// once (§2023:13.10.3 SR5). The caller restates only the entry's own name, GLOBAL and specification (the word, SR9's
     /// subject); the named constant's <see cref="ConstantDef.WrittenLiteral"/> is literal-1 here too and is kept.</summary>
     private ConstantDef? ConstantLiteralOperand(Core.ArithmeticExpressionContext operand) =>
-        SoleOperand.DataRef(operand) is { } word && !owner.Symbols.ClosesConstantCycle(word) ? ConstantOf(word) : null;
+        SoleOperand.DataRef(operand) is { } word && !ClosesConstantCycle(word) ? ConstantOf(word) : null;
 
     /// <summary>The AS operand's specification as written (§2023:13.10.3 SR9's subject): its tokens' texts, one space
     /// apart. Built from the parse tree's TOKENS, not the source span, so a comment written inside a multi-line
@@ -480,7 +490,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         // own entry failed reads 1 (never 0: a recovered PICTURE repetition or divisor stays legal), so the evaluator
         // adds no second "not a constant-name" error for the same mistake (the compile has already failed — the
         // ExpandPicConstants "(1)" recovery precedent; kb/Work PB1231).
-        if (owner.Symbols.ClosesConstantCycle(word)) return FailedConstantOperand;
+        if (ClosesConstantCycle(word)) return FailedConstantOperand;
         if (ConstantNamed(word, report: true) is { Category: PicCategory.Numeric } d
             && NumericLiteral.Normalize(d.Text, owner.State.Configuration.DecimalPointIsComma, out _) is var canonical
             && !NumericLiteral.IsFloatingPointForm(canonical)

@@ -515,7 +515,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // An intrinsic-function-name-1 is one of the names §2023:12.3.8.3 SR1 compares (kb/Work PB1017).
                 foreach (var inf in re.functionName())
                     using (Edition.At(re))
-                        Symbols.RepeatedRepositorySpecification(inf.GetText(), new RepositorySpecification(IntrinsicKind, null, null),
+                        RepeatedRepositorySpecification(inf.GetText(), new RepositorySpecification(IntrinsicKind, null, null),
                             inf.GetText());
                 AddRepositoryIntrinsics(re);
             }
@@ -2219,7 +2219,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <c>TO prototype-name-1</c> names (<see cref="DataItem.RestrictedPrototype"/>; kb/Work PB2495): its USAGE clause's TO
     /// phrase is that prototype's externalized name, and ISO §2023:13.18.60.4 GR25 / GR26 bound what it may contain by that
     /// prototype's SIGNATURE. The prototype tables exist only once the
-    /// group's REPOSITORY has resolved (<see cref="SymbolTable.ResolveProgramPrototypes"/> / <see cref="SymbolTable.ResolveFunctionPrototypes"/>, after
+    /// group's REPOSITORY has resolved (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/> / <see cref="RepositoryPrototypeBinder.ResolveFunctions"/>, after
     /// every unit's DATA has bound), so this is the prototype twin of <see cref="ExpandTypesPass.ResolveRestrictedTypes"/> run at the point
     /// those tables are built — <c>BinderDriver.ResolvePointerRestrictions</c>, over every forest that declares pointers
     /// (a method's LINKAGE roots are on its class's). A name the table does not hold resolves to nothing, and the pointer
@@ -4160,7 +4160,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         // The §2023:13.18.60.2 description, adjudicated ONCE: which alternative was written, whether the name
         // resolves to a class or an interface — in the REFERRING SOURCE ELEMENT's scope (§2023:8.4.6.4), through
-        // the one funnel ObjectClassNames.Resolve, kb/Work PB365 — whether FACTORY/ONLY are admissible on that
+        // the one funnel OoNameResolution.Resolve, kb/Work PB365 — whether FACTORY/ONLY are admissible on that
         // alternative, and §2023:13.18.60.3 SR16's placement of ACTIVE-CLASS. Every consumer downstream ASKS this
         // descriptor.
         var objectRefDesc = entryUsage is Usage.ObjectReference

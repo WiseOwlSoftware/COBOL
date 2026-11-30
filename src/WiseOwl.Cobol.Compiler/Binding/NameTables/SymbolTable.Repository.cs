@@ -28,7 +28,7 @@ public sealed partial class SymbolTable
     /// <summary>The program-prototype-names a specifier DECLARES that register no prototype, and why (kb/Work PB4708).</summary>
     private readonly Dictionary<CobolName, ProgramSpecifierRefusal> _refusedProgramSpecifiers = [];
 
-    /// <summary>The program prototypes this element may name (§2023:8.4.6.8), made by <see cref="ResolveProgramPrototypes"/> once
+    /// <summary>The program prototypes this element may name (§2023:8.4.6.8), made by <see cref="RepositoryPrototypeBinder.ResolvePrograms"/> once
     /// the group's REPOSITORY can be searched; empty before.</summary>
     private Dictionary<CobolName, ProgramPrototype> _programPrototypes = [];
 
@@ -111,82 +111,49 @@ public sealed partial class SymbolTable
         foreach (var (key, refusal) in container._refusedProgramSpecifiers) _refusedProgramSpecifiers.TryAdd(key, refusal);
     }
 
-    /// <summary>⛔ THE ONE §2023:12.3.8.3 SR1 CHECK, OVER THE WHOLE SPECIFICATION (kb/Work PB1017): "If any object-class-name-1,
+    /// <summary>⛔ THE §2023:12.3.8.3 SR1 COMPARISON, OVER THE WHOLE SPECIFICATION (kb/Work PB1017): "If any object-class-name-1,
     /// interface-name-2, program-prototype-name-1, function-prototype-name-1, intrinsic-function-name-1 or property-name-1 is
     /// specified more than once in the REPOSITORY paragraph, all the specifications for that name shall be identical." Keyed on
-    /// THE NAME, not on (kind, name), and comparing everything <paramref name="specification"/> says. Reports a difference and
-    /// returns the FIRST specification's externalized name when <paramref name="name"/> repeats; null when the name is new.</summary>
-    internal string? RepeatedRepositorySpecification(string name, RepositorySpecification specification, string externalized)
+    /// THE NAME, not on (kind, name), and comparing everything <paramref name="specification"/> says. When <paramref name="name"/>
+    /// repeats, answers the FIRST specification's externalized name and, when this one differs from it, the first as written
+    /// (<see cref="RepositorySpecification.ToString"/>); null when the name is new, which records <paramref name="specification"/>
+    /// with <paramref name="externalized"/> as its first. The one reporter of a difference is the data binder's
+    /// (<see cref="DataBinder.RepeatedRepositorySpecification"/>): the table reports nothing (DESIGN-architecture-review section
+    /// 8.3 (10) step 7).</summary>
+    internal (string Externalized, string? DifferentFirst)? RepeatOfRepositorySpecification(string name,
+        RepositorySpecification specification, string externalized)
     {
         var key = NameKeys.Key(name);
         if (_repositorySpecified.TryGetValue(key, out var first))
-        {
-            var (prior, priorExternalized) = first;
-            if (prior != specification)
-                _data.Edition.Error(DiagnosticCatalog.RepositoryProgramSpecifier,
-                    $"REPOSITORY '{name}' is specified more than once with different specifications ('{prior}' then "
-                    + $"'{specification}'); {_data.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.2 SR1", "§2023:12.3.8.3 SR1", y2014: "§2014:12.3.7.2 SR1")} "
-                    + "requires all the specifications for one name to be identical");
-            return priorExternalized;
-        }
+            return (first.Externalized, first.Spec != specification ? first.Spec.ToString() : null);
         _repositorySpecified[key] = (specification, externalized);
         return null;
     }
 
     // ---- the prototypes ------------------------------------------------------------------------------------------------------
 
-    /// <summary>Make the program prototypes ONE source element may name (ISO §2023:8.4.6.8, Scope of program-prototype-names:
-    /// "Program-prototype-names referenced within a source element shall be either the program-name of a containing program
-    /// definition or a program-prototype-name declared in the REPOSITORY paragraph"). Both spellings register here, so
-    /// §2023:14.9.4.3 SR16 and §2023:14.9.5.3 SR3 are ONE lookup:
-    /// <list type="number">
-    /// <item>every §2023:12.3.8.2 program-specifier visible to the element (its own and its container's; for a CLASS's OBJECT or
-    /// FACTORY forest, the class-level REPOSITORY, which §2023:12.3.4 GR1 applies to every method, kb/Work PB1100), resolved
-    /// through GR10 by <paramref name="repository"/> AS OF <paramref name="position"/>: a definition specified LATER in the group
-    /// is not a) and takes the element down to b) / c) (kb/Work PB989), c) being the external repository's entry; a specifier
-    /// none answers is REPO-1 and is not registered (kb/Work PB2103);</item>
-    /// <item>for a program <paramref name="unit"/>, its own name and every containing program definition's name, which §2023:8.4.6.8
-    /// admits with no specifier at all, and which is also exactly what §2023:12.3.8.3 SR15 means by "references to
-    /// program-prototype-name-1 are to the named program definition and this program-specifier is ignored": a self- or
-    /// container-named specifier is never resolved, and the definition, registered LAST, is the name's entry. A class forest
-    /// (<paramref name="unit"/> null) has neither.</item>
-    /// </list>
-    /// The table is the same at every edition. COBOL-85 has no program-prototype-names, and the verbs that read a bare word
-    /// against this table decide that (<c>CallBinder.ProgramPrototypeNamesExist</c>, kb/Work PB4509). Asked by
-    /// <c>BinderDriver.ResolvePointerRestrictions</c> and again where the element's procedure division binds, with the same
-    /// inputs; each call makes the table anew.</summary>
-    internal void ResolveProgramPrototypes(BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
+    /// <summary>The program-specifiers in scope, in the order written (the container's first), each with the word that keys it: what
+    /// <see cref="RepositoryPrototypeBinder.ResolvePrograms"/> resolves.</summary>
+    internal IEnumerable<(string Word, ProgramSpecifier Specifier)> ProgramSpecifiersInScope()
+    {
+        foreach (var (key, specifier) in _programSpecifiers) yield return (key.Word, specifier);
+    }
+
+    /// <summary>Whether <paramref name="word"/> is the name of a definition CONTAINING this source element of the kind
+    /// <paramref name="function"/> asks (<see cref="DeclareContainingDefinitions"/>): a REPOSITORY specifier of that name is ignored
+    /// (§2023:12.3.8.3 SR11 for a function-specifier, SR15 for a program-specifier), and the definition is the name's prototype.</summary>
+    internal bool NamesContainingDefinition(string word, bool function) =>
+        _containingAreFunctions == function && _containingDefinitions.ContainsKey(NameKeys.Key(word));
+
+    /// <summary>The ONE write of a program-prototype resolution (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>): each
+    /// resolved prototype by the word that names it, with the declaration whose entry it joins (the specifier, or a containing
+    /// program definition), keyed in the order given, so a later pair of one word replaces an earlier one (the self entry is
+    /// given last). It replaces the element's program prototypes (§2023:8.4.6.8).</summary>
+    internal void ProgramPrototypesResolved(IEnumerable<(string Word, ProgramPrototype Prototype, object Declaration)> resolved)
     {
         var map = new Dictionary<CobolName, ProgramPrototype>();
-        var containing = BinderDriver.ContainingDefinitions(unit).Where(u => !u.IsFunction).Select(u => NameKeys.Key(u.Name)).ToList();
-        foreach (var (key, spec) in _programSpecifiers)
-        {
-            // §2023:12.3.8.3 SR15: a specifier naming the element's own or a containing program definition "is ignored" -- never
-            // resolved (it would take c) and draw REPO-1: a definition does not precede itself); the self entry below is the
-            // reference's target.
-            if (containing.Contains(key)) continue;
-            // GR10 a) / b): the in-group definition SPECIFIED PREVIOUSLY, else the in-group program PROTOTYPE definition
-            // (kb/Work PB894), supplies the details; c) the external repository entry that publishes the externalized name. None
-            // is REPO-1 (SR14), at the specifier, and registers no prototype: a CALL through it is COBOL1760.
-            using var _ = _data.Edition.At(spec.At);
-            if (repository.ResolveProgram(spec.ExternalizedName, position) is { } details)
-                _entries.Answer(map[key] = new ProgramPrototype(spec.Name, spec.ExternalizedName, details), _entries.IdOf(spec));
-            else
-            {
-                repository.ReportUnanswered(spec, function: false, spec.Name, spec.ExternalizedName, _data.Edition);
-                // The refusal's route, for the CALL / CANCEL sentence (kb/Work PB4708): the external repository's finding
-                // suppresses REPO-1, so no SR14 refusal exists to cite. The fact is position-independent.
-                if (repository.External.Refused(RepositoryFamily.Program, spec.Name, spec.ExternalizedName))
-                    _refusedProgramSpecifiers.TryAdd(key, ProgramSpecifierRefusal.RepositoryFinding);
-            }
-        }
-        // §2023:8.4.6.8's other spelling, registered LAST (it also realizes SR15's "ignored", kb/Work PB3121). The prototype NAME
-        // is the referable word, its EXTERNALIZED name what a CALL activates (kb/Work PB303).
-        // Each prototype answers the entry of what declared its name: the specifier, or the containing definition's program-name.
-        foreach (var u in BinderDriver.ContainingDefinitions(unit))
-            if (!u.IsFunction)
-                _entries.Answer(map[NameKeys.Key(u.Name)] = new ProgramPrototype(u.Name, u.ExternalizedName,
-                    new ProgramAnswer(binders.SignatureOf(u), new GroupUnitOrigin(u))), _entries.IdOf(u));
+        foreach (var (word, prototype, declaration) in resolved)
+            _entries.Answer(map[NameKeys.Key(word)] = prototype, _entries.IdOf(declaration));
         _programPrototypes = map;
     }
 
@@ -262,19 +229,18 @@ public sealed partial class SymbolTable
         return false;
     }
 
-    /// <summary>Whether a reference to <paramref name="name"/> is the cascade of a PROGRAM specifier whose <c>AS literal-3</c> was
-    /// refused (§2023:12.3.8.3 SR2) and reported where it is written (kb/Work PB4936): then the reference adds no diagnostic and
-    /// <see cref="EditionContext.NoteCauseReportedEarlier"/> answers for the refusal it builds. The twin of
-    /// <see cref="IsRefusedFunctionReference"/>.</summary>
-    internal bool IsRefusedProgramReference(string name, EditionContext edition) =>
-        _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal == ProgramSpecifierRefusal.Literal3
-        && edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Program, name);
+    /// <summary>Whether <paramref name="name"/> is declared by a PROGRAM specifier whose <c>AS literal-3</c> was refused
+    /// (§2023:12.3.8.3 SR2) and reported where it is written (kb/Work PB4936): a reference to it is that refusal's cascade, and its
+    /// binder, not the table, asks <see cref="EditionContext.NoteCauseReportedEarlier"/> to answer for the refusal it builds
+    /// (DESIGN-architecture-review section 8.3 (10) step 7). The twin of <see cref="FunctionPrototypeReference.LiteralRefused"/>.</summary>
+    internal bool ProgramSpecifierLiteralRefused(string name) =>
+        _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal == ProgramSpecifierRefusal.Literal3;
 
     /// <summary>WHY <paramref name="name"/> is no program prototype here, the one sentence <c>CallBinder.ResolvePrototype</c>
     /// (COBOL1760) and the ADDRESS OF PROGRAM operand of <c>SetBinder</c> (COBOL2157) add to their refusals (kb/Work PB4633,
     /// PB4708). A word a specifier DECLARES is never called "neither declared"; the two routes to a declared word with no prototype
     /// that this sentence names are different refusals, and only the first is REPO-1. The third route reports nothing here
-    /// (<see cref="IsRefusedProgramReference"/>):
+    /// (<see cref="ProgramSpecifierLiteralRefused"/>):
     /// <list type="number">
     /// <item>no provider answers the specifier (§2023:12.3.8.3 SR14) and COBOL5962 is reported where it is written;</item>
     /// <item>the same, but the external repository holds an entry whose own finding refuses it, which suppresses REPO-1

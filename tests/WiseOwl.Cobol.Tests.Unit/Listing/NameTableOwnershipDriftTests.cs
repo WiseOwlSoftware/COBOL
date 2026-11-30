@@ -47,7 +47,7 @@ public sealed class NameTableOwnershipDriftTests
     /// first measurement counted as a report lookup, resolves no name: its strings word the item in a diagnostic. The OO names' lane:
     /// 125 -> 123 -> 125. <c>MethodRoster.Find</c> and <c>OoInterfaceSymbol.FindOwnPrototype</c> take the roster key's own type (-2);
     /// the four external-repository members moved into <c>ObjectClassNames</c> with their reason (-4 +4); and
-    /// <c>ObjectClassNames.Resolve</c> and <c>OoDataBinder.DescribeNamedReference</c> take the written word as its context and
+    /// <c>OoNameResolution.Resolve</c> and <c>OoDataBinder.DescribeNamedReference</c> take the written word as its context and
     /// keep the diagnostic's strings (+2). The comparisons: 86 -> 81, the five the tier now makes. The closing slice: 81 -> 91, ten sites the first measurement left in
     /// the baseline that resolve no written name: five words of the standard or the implementor (KEYWORD) and five externalized or
     /// compilation-variable names (EXTERNAL). Remainder slice 2: 125 -> 128. <c>DataBinder.ResolveClauseOperand</c>,

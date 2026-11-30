@@ -4802,7 +4802,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
 
     /// <summary>⛔ THE ONE ASK OF A DATA DIVISION CLAUSE'S OPERAND THAT NO DATA ITEM ANSWERS BUT A REPORT ENTRY MAY (kb/Work PB5361):
     /// the edition's two verdicts in one place, so a clause arm cannot take the 2002 section rule at COBOL-85 or forget the 85 reading.
-    /// At COBOL-85 a sum counter is the clause's own data-name (<see cref="SymbolTable.SumCounterOperand85"/>), returned in
+    /// At COBOL-85 a sum counter is the clause's own data-name (<see cref="SumCounterOperand85"/>), returned in
     /// <paramref name="counter"/> for the clause's own rules to judge (a record key outside the file's records, a LINAGE operand
     /// that is signed); from COBOL-2002 on, and for a name that is no counter, <see cref="ReportEntryReferenceRefused"/> speaks and
     /// the method returns true. Every clause arm that resolves a data-name operand in a section other than the report section asks
@@ -4816,10 +4816,26 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         counter = null;
         if (survivors.Count == 0 && !inReportSection)
         {
-            counter = _d.Symbols.SumCounterOperand85(operand, subject, out bool ambiguityReported);
+            counter = SumCounterOperand85(operand, subject, out bool ambiguityReported);
             if (ambiguityReported) return true;
         }
         return counter is null && ReportEntryReferenceRefused(survivors, subject, operand.Name, operand.Qualifiers, inReportSection);
+    }
+
+    /// <summary>⛔ THE ONE REPORTER OF THE COBOL-85 SUM-COUNTER OPERAND (kb/Work PB5310, PB5627): the counter's register the table
+    /// answers (<see cref="SymbolTable.SumCounterOperand85"/>, §1985:XIII.3.9.3 SR10d), or null; when the operand names several
+    /// counters its qualifiers do not tell apart, the ambiguity is reported here and <paramref name="ambiguityReported"/> is set,
+    /// the ONE verdict of the reference: the caller returns without asking the section rule, which would name the same operand a
+    /// second time under a 2023 clause. Asked by <see cref="ReportItemOperandRefused"/> and <c>OdoResolvePass</c>.</summary>
+    internal DataItem? SumCounterOperand85(WrittenDataName operand, string subject, out bool ambiguityReported)
+    {
+        var found = _d.Symbols.SumCounterOperand85(operand);
+        ambiguityReported = found.IsAmbiguous;
+        if (ambiguityReported)
+            _d.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"{subject}: the reference is ambiguous — {found.Ambiguous} "
+                + $"entries establish a sum counter named '{operand.Name}'. A reference shall uniquely identify one resource ("
+                + "§1985:IV.4.3.8.1 SR3); qualify it by report group entry or report-name.");
+        return found.Register;
     }
 
     /// <summary>⛔ THE ONE REFUSAL OF A REFERENCE TO A REPORT SECTION ENTRY WHERE NONE IS ADMITTED (kb/Work PB1046) — a

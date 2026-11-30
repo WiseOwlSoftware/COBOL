@@ -1356,7 +1356,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       the name a report entry's, nearer than the data items, a sum counter, of which report), so `Declarations.ReportEntriesNamed`
       answers `DeclarationFact`s (`DeclarationKind.ReportEntry` and `ReportSumCounter`, with the report-name) and the one name-set resolver (`SymbolTable.NearestInNameSet`, kb/Work PB5975)
       a fact or a `bool`. The one exception answers a symbol: at COBOL-85 a sum counter IS such an operand (§1985:XIII.3.9.3 SR10d), so
-      `SymbolTable.SumCounterOperand85` returns its register; it moved into the table with the counters it reads, and its baseline
+      `SymbolTable.SumCounterOperand85` (worded by `ReportSectionBinder.SumCounterOperand85`) returns its register; it moved into the table with the counters it reads, and its baseline
       entry moved with it, to leave the baseline when the data-name class carries the written word.
     - *A declaration agreement stays a comparison, in `Declarations` (correction, slice 5).* An FD's REPORT clause names a report
       (§2023:13.18.46.3 SR1), which is a reference, identified once where the clauses are screened (`NameReach.Own`; the written word
@@ -1370,7 +1370,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     lookups, 152 sites). `SymbolTable.Repository.cs` owns what `ConfigurationSlice`, `DataBinder`, `BinderDriver` and `StatementBinder`
     held: the REPOSITORY paragraph's program-specifiers as written and the refused ones (§2023:12.3.8.2; kb/Work PB4708), inherited by a
     contained unit and a class half with the configuration-section names (`InheritConfigurationNames`, §2023:12.3.8.4 GR10), the program
-    prototypes they resolve to with §2023:8.4.6.8's containing program definitions (`ResolveProgramPrototypes`, which was
+    prototypes they resolve to with §2023:8.4.6.8's containing program definitions (`RepositoryPrototypeBinder.ResolvePrograms`, which was
     `BinderDriver.ProgramPrototypesOf`), and the §2023:12.3.8.3 SR1 memory of every name the paragraph specifies
     (`RepeatedRepositorySpecification`, which was `DataBinder.CheckRepositorySpecification` and its table). `NameClass` gains
     `ProgramPrototype`; every program-prototype-name a statement writes is `Identify(written, NameClass.ProgramPrototype, report)`: CALL's
@@ -1403,7 +1403,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     the REPOSITORY paragraph's user-defined-function specifiers declare (§2023:12.3.8.2), the specifiers in the order written (the
     container's first, an element's own specifier of a name replacing it in place), the ones whose `AS literal-5` was refused
     (§2023:12.3.8.3 SR2, kb/Work PB4822), inherited with the configuration-section names (`InheritConfigurationNames`, §2023:12.3.4 GR1),
-    and the user-defined functions the element may name (`ResolveFunctionPrototypes`, which was `UserFunctionsOf`: §2023:12.3.8.4 GR11
+    and the user-defined functions the element may name (`RepositoryPrototypeBinder.ResolveFunctions`, which was `UserFunctionsOf`: §2023:12.3.8.4 GR11
     a) to c) with §2023:8.4.6.7's word, and §2023:8.4.6.6's containing function definition registered last, §2023:12.3.8.3 SR11).
     `NameClass` gains `FunctionPrototype`, whose symbol is a `FunctionPrototypeReference` (the word, the function it resolved to or none,
     whether its specifier's literal was refused); every function-prototype-name a statement writes is `Identify`: a FUNCTION-keyword
@@ -1436,7 +1436,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       the intrinsic catalog: §2023:8.11's names are basic letters, and the lookup is by the catalog's canonical name.
     - *The group's functions by word are a sequence the table keys (correction, slice 7).* `GroupRepositoryProvider.FunctionsAt`
       answered a name-keyed table built under the name comparer; `FunctionsVisibleAt` answers every function unit that may supply
-      details as of the element in D-R3 step 2's order, and `ResolveFunctionPrototypes` keeps each word's first.
+      details as of the element in D-R3 step 2's order, and `RepositoryPrototypeBinder.ResolveFunctions` keeps each word's first.
     - *What stays: the compilation group's tier.* Three comparisons judge the group's FUNCTION-ID and program units against each other
       or a REPOSITORY word, across source elements, not inside one element's table: `GroupRepositoryProvider.FunctionsByWord`
       (§2023:8.4.6.7's search of the group by user-function-name), `BinderDriver.CheckFunctionUnits` (the same-word duplicate, COBOL1508)
@@ -1666,7 +1666,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       key-level COLLATING SEQUENCE operands, ASSIGN USING, PADDING CHARACTER, each LINAGE operand, RECORD VARYING DEPENDING ON, APPLY
       COMMIT identifier-1, VALUE OF, and OCCURS DEPENDING ON (the data division's `OccursSpec` and the report section's
       `ReportOccursSpec`) keep a `WrittenDataName`; `DataBinder.ResolveClauseOperand`, `ReportSectionBinder.ReportItemOperandRefused`
-      and `SymbolTable.SumCounterOperand85` take it (each keeps the diagnostic's words as a string, classified in
+      and `SymbolTable.SumCounterOperand85` (worded by `ReportSectionBinder.SumCounterOperand85`) take it (each keeps the diagnostic's words as a string, classified in
       `string-parameter-members.json` with that reason). The record-key-names (§2023:8.3.2.2.24, scoped by the file control entry,
       §2023:8.4.6.2.4) are read off the file that declares them: `SymbolTable.RecordKeyNamesOf(FileModel, WrittenDataName)` and
       `DeclaresUnresolvedKeyNamed(FileModel, WrittenDataName)` replace `FileModel.RecordKeyNameCandidates` and its four comparisons;
