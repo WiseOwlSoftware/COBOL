@@ -192,15 +192,14 @@ public static class ReservationGateRewriter
     }
 
     /// <summary>Does <paramref name="rule"/> itself match <paramref name="tokenType"/> (a token edge of one of its own ATN
-    /// states)? The terminal of a keyword the format spells sits in the rule that spells it; a word the error recovery read
+    /// states, a NOT set's excluded tokens no spelling: kb/Work PB6540)? The terminal of a keyword the format spells sits in the rule that spells it; a word the error recovery read
     /// as a name and then gave back its keyword type (<see cref="CobolParserCoreBase.RestoreWordsReadAsNames"/>, kb/Work
     /// PB4218) sits in a name rule that spells no such token, and is no keyword read (<c>DISPLAY SCREEN.</c> at 2002 under
     /// <c>--permissive</c>).</summary>
-    private static bool RuleSpells(int rule, int tokenType)
+    internal static bool RuleSpells(int rule, int tokenType)
     {
         foreach (var state in ParserGrammarFacts.StatesOf(rule))
-            for (int i = 0; i < state.NumberOfTransitions; i++)
-                if (state.Transition(i) is { IsEpsilon: false, Label: { } label } && label.Contains(tokenType)) return true;
+            if (ParserGrammarFacts.TokenEdges(state).Any(t => t.Label.Contains(tokenType))) return true;
         return false;
     }
 
