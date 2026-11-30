@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// <list type="number">
 /// <item>invokes a method of a diagnostic sink (<c>EditionContext</c>: <c>Error</c>, <c>Warning</c>, <c>At</c>,
 /// <c>NoteCauseReportedEarlier</c> and every other; or a <c>DiagnosticBag</c>), a property read being a fact;</item>
-/// <item>hands a sink to a callee as an argument; or</item>
+/// <item>hands a sink on: an argument, a method group of a sink method, a field, a local or a return; or</item>
 /// <item>makes a sink of its own.</item>
 /// </list>
 /// Recording a word's USE in the element's §2023:8.3.2.2 census is no report and is not seen here: the census's owner, outside the
@@ -42,8 +42,9 @@ public sealed class NameTablesReportNothingDriftTests
             + "and word its diagnostic in a binder outside the namespace:\n  " + string.Join("\n  ", findings));
     }
 
-    /// <summary>The rules over a planted compilation: a call of each sink's method, a sink handed to a callee and a sink made, each
-    /// reported; a property read of a sink, and every kind of call from a type of another namespace, not.</summary>
+    /// <summary>The rules over a planted compilation: a call of each sink's method (an extension over a sink included), a sink method
+    /// named as a method group, a sink handed to a callee, kept in a field or returned, and a sink made, each reported; a property
+    /// read of a sink, and every kind of use from a type of another namespace, not.</summary>
     [Fact]
     public void TheRules_ReportEachPlantedViolation()
     {
@@ -52,6 +53,7 @@ public sealed class NameTablesReportNothingDriftTests
             {
                 public sealed class Context { public int Level => 1; public void Error(string m) { } public System.IDisposable? At(int p) => null; }
                 public sealed class Bag { public void Add(string m) { } }
+                public static class SinkExtensions { public static void ReportX(this Context c, string m) => c.Error(m); }
             }
             namespace P.Names
             {
@@ -66,6 +68,12 @@ public sealed class NameTablesReportNothingDriftTests
                     internal Context Makes() => new Context();
                     internal void Lambda() { System.Action a = () => edition.Error("y"); a(); }
                     internal object Wraps() => new Holder(edition);
+                    internal System.Action<string> Group() => edition.Error;
+                    internal void Extended() => edition.ReportX("x");
+                    private Context? _kept;
+                    internal void Keeps() { _kept = edition; }
+                    internal Context Gives() { return edition; }
+                    internal Context? Kept => _kept;
                 }
                 internal static class Helper { internal static void Take(Context c) { } }
                 internal sealed class Holder(Context c) { internal int Level => c.Level; }
@@ -85,13 +93,18 @@ public sealed class NameTablesReportNothingDriftTests
         Assert.Empty(compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
         Assert.Equal(
             [
-                "Planted.cs:12 P.Names.Table invokes Context.Error",
-                "Planted.cs:13 P.Names.Table invokes Context.At",
-                "Planted.cs:14 P.Names.Table invokes Bag.Add",
-                "Planted.cs:15 P.Names.Table hands a Context to Helper.Take",
-                "Planted.cs:16 P.Names.Table makes a Context",
-                "Planted.cs:17 P.Names.Table invokes Context.Error",
-                "Planted.cs:18 P.Names.Table hands a Context to Holder.new",
+                "Planted.cs:13 P.Names.Table invokes Context.Error",
+                "Planted.cs:14 P.Names.Table invokes Context.At",
+                "Planted.cs:15 P.Names.Table invokes Bag.Add",
+                "Planted.cs:16 P.Names.Table hands a Context to Helper.Take",
+                "Planted.cs:17 P.Names.Table makes a Context",
+                "Planted.cs:18 P.Names.Table invokes Context.Error",
+                "Planted.cs:19 P.Names.Table hands a Context to Holder.new",
+                "Planted.cs:20 P.Names.Table names Context.Error as a method group",
+                "Planted.cs:21 P.Names.Table invokes SinkExtensions.ReportX on a Context",
+                "Planted.cs:23 P.Names.Table keeps or returns a Context",
+                "Planted.cs:24 P.Names.Table keeps or returns a Context",
+                "Planted.cs:25 P.Names.Table keeps or returns a Context",
             ],
             Findings(compilation, "P.Names", ["P.Sinks.Context", "P.Sinks.Bag"]).Order(StringComparer.Ordinal));
     }
@@ -120,6 +133,29 @@ public sealed class NameTablesReportNothingDriftTests
                         case InvocationExpressionSyntax call when model.GetSymbolInfo(call).Symbol is IMethodSymbol { ContainingType: var callee } m
                                                                  && IsSink(callee):
                             yield return $"{at} invokes {callee.Name}.{m.Name}";
+                            break;
+                        // An extension method over a sink is the sink's method too.
+                        case InvocationExpressionSyntax call when model.GetSymbolInfo(call).Symbol is IMethodSymbol { ReducedFrom: { } extension } m
+                                                                 && IsSink(extension.Parameters[0].Type):
+                            yield return $"{at} invokes {m.ContainingType.Name}.{m.Name} on a {extension.Parameters[0].Type.Name}";
+                            break;
+                        // A sink's method named as a method group (a delegate a callee may invoke): every name of a sink method that is
+                        // not the callee of an invocation the arm above reports.
+                        case SimpleNameSyntax name when (model.GetSymbolInfo(name) is var info ? info.Symbol ?? info.CandidateSymbols.FirstOrDefault() : null)
+                                                            is IMethodSymbol { ContainingType: var owner2 } m
+                                                        && IsSink(owner2)
+                                                        && (name.Parent is MemberAccessExpressionSyntax access && access.Name == name ? access : (ExpressionSyntax)name)
+                                                            is var named && named.Parent is not InvocationExpressionSyntax:
+                            yield return $"{at} names {owner2.Name}.{m.Name} as a method group";
+                            break;
+                        // A sink kept or handed back (stored in a field or a local, returned, or put in an initializer): it escapes to
+                        // whatever reads it next.
+                        case ExpressionSyntax kept when kept is not BaseObjectCreationExpressionSyntax
+                                                        && IsSink(model.GetTypeInfo(kept).Type)
+                                                        && (kept.Parent is EqualsValueClauseSyntax or ReturnStatementSyntax or ArrowExpressionClauseSyntax
+                                                                or InitializerExpressionSyntax
+                                                            || kept.Parent is AssignmentExpressionSyntax assignment && assignment.Right == kept):
+                            yield return $"{at} keeps or returns a {model.GetTypeInfo(kept).Type!.Name}";
                             break;
                         case ArgumentSyntax argument when IsSink(model.GetTypeInfo(argument.Expression).Type)
                                                           && argument.Parent?.Parent is { } site:
