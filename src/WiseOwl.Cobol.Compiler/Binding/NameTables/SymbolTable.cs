@@ -46,6 +46,10 @@ public sealed partial class SymbolTable
         Declared = new Declarations(this);
     }
 
+    /// <summary>Each METHOD's own tables of every name class, by its name scope, and the one answer to whether a method declares
+    /// a word (<see cref="NameTables.MethodTiers"/>; kb/Work PB6275).</summary>
+    internal MethodTiers MethodTiers { get; } = new();
+
     /// <summary>The data division's declaration questions, answered as facts (<see cref="Declarations"/>).</summary>
     internal Declarations Declared { get; }
 
@@ -53,36 +57,33 @@ public sealed partial class SymbolTable
     /// else the unit's global multimap. False when the name is unknown in both. (← <c>LookupData</c> /
     /// <c>LookupDataInScopeOf</c> — the anchor-root-vs-active-method decision is now the caller's explicit
     /// <see cref="Scope"/>.) A method that declares the spelling in ANOTHER name class (a condition-name, an
-    /// index-name, a CAPACITY register, a constant-name — <see cref="SymbolTable.MethodDeclaresWord"/>) makes the object's data-name of it
+    /// index-name, a CAPACITY register, a constant-name — <see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>) makes the object's data-name of it
     /// inaccessible (§2023:11.7.4 GR5 "the use of that word in this method refers to the declaration in this method"), so
     /// the lookup is false rather than the object's item (kb/Work PB3165 review R2-1's sibling arm).</summary>
     private bool TryResolve(string name, Scope scope, out List<DataItem> items)
     {
         var key = NameKeys.Key(name);
-        bool declared = TryNearestTable(key, name, scope, static own => own.DataNames, _dataNames, out var found, out var tier);
+        bool declared = Nearest(key, scope, new(MethodTiers, static (own, k) => own.DataNames.TryGetValue(k, out var l) && l.Count > 0 ? l : null), _dataNames, out var found, out var tier);
         items = declared ? WithLapsedTypeMembers(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
         return declared;
     }
 
-    /// <summary>⛔ THE ONE METHOD-OVERLAY PRECEDENCE of a name class the method and its element both declare (kb/Work PB2157, census
-    /// R0-0055): in a method (<paramref name="scope"/>), the method's own <paramref name="methodTable"/> entry of
-    /// <paramref name="key"/> answers first (§2023:11.7.4 GR5 "the use of that word in this method refers to the declaration in this
-    /// method"), and a method declaration of the spelling in ANOTHER name class (<see cref="MethodDeclaresWord"/>) leaves nothing;
-    /// otherwise the element's <paramref name="elementTable"/> entry answers. <paramref name="tier"/> is the method whose table
-    /// answered, or null for the element's, so the caller adds that tier's lapsed type members. False, with an empty
-    /// <paramref name="found"/>, when neither tier holds the name.</summary>
-    private bool TryNearestTable<T>(CobolName key, string name, Scope scope,
-        Func<MethodNames, Dictionary<CobolName, List<T>>> methodTable, Dictionary<CobolName, List<T>> elementTable,
+    /// <summary>A multimap class's answer by <see cref="TieredNames{T}"/>'s one precedence (kb/Work PB6275, PB2157): the method's
+    /// own entry of <paramref name="key"/>, nothing when the method declares the spelling in another class, else the element's
+    /// <paramref name="elementTable"/> entry. <paramref name="tier"/> is the method whose table answered, or null for the
+    /// element's, so the caller adds that tier's lapsed type members. False, with an empty <paramref name="found"/>, when neither
+    /// tier holds the name.</summary>
+    private bool Nearest<T>(CobolName key, Scope scope, TieredNames<List<T>> names, Dictionary<CobolName, List<T>> elementTable,
         out List<T> found, out OoMethodDataScope? tier)
     {
-        if (scope.Method is { } m)
+        switch (names.Find(scope.Method, key))
         {
-            if (_methodNames.TryGetValue(m, out var own) && methodTable(own).TryGetValue(key, out var mlist) && mlist.Count > 0)
-            {
-                (found, tier) = (mlist, m);
+            case (NameTier.Method, { } own):
+                (found, tier) = (own, scope.Method);
                 return true;
-            }
-            if (MethodDeclaresWord(m, name)) { (found, tier) = ([], null); return false; }
+            case (NameTier.Hidden, _):
+                (found, tier) = ([], null);
+                return false;
         }
         tier = null;
         if (elementTable.TryGetValue(key, out var list) && list.Count > 0)
@@ -193,7 +194,7 @@ public sealed partial class SymbolTable
     private bool TryResolveCondition(string name, Scope scope, out List<Condition88> conds)
     {
         var key = NameKeys.Key(name);
-        bool declared = TryNearestTable(key, name, scope, static own => own.ConditionNames, _conditionNames, out var found, out var tier);
+        bool declared = Nearest(key, scope, new(MethodTiers, static (own, k) => own.ConditionNames.TryGetValue(k, out var l) && l.Count > 0 ? l : null), _conditionNames, out var found, out var tier);
         conds = declared ? WithLapsedTypeConditions(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
         return declared;
     }

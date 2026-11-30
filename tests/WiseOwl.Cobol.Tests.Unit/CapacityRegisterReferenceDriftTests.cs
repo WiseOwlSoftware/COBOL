@@ -65,11 +65,11 @@ public sealed class CapacityRegisterReferenceDriftTests
     /// (§2023:13.18.38.3 SR30), so it hides an inherited constant-name or symbolic-character of its spelling (§2023:8.4.6.1), and
     /// each predicate asks whether a register of the word is DECLARED at its tier: the element's
     /// (<c>SymbolTable.CapacityRegisterDeclaredNearerThan</c>, beside the table, which <c>Declarations.DeclaredNearerThan</c> asks)
-    /// and a method's own (<c>MethodNames.Declares</c>). Neither answers a reference. The method tier's file may read a register map
+    /// and a method's own (<c>MethodTier.Declares</c>). Neither answers a reference. The method tier's file may read a register map
     /// only inside it.</summary>
     private static readonly (string File, string Method, string Path)[] ShadowingPredicates =
     [
-        ("SymbolTable.MethodNames.cs", "Declares", TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.MethodNames.cs")),
+        ("MethodTier.cs", "Declares", TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "MethodTier.cs")),
     ];
 
     /// <summary>⛔ A shadowing predicate's file reads a register map ONLY inside the predicate, so a reference lookup

@@ -124,7 +124,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// unit-kind conjunct (a METHOD owns no WORKING-STORAGE at any edition, §2023:13.5.3 SR1; kb/Work PB1308).</para>
     /// <para>The declared CAPACITY registers: the element's own (an inherited register's profile is its container's, whose
     /// class the contained class is nested in) and its methods' (the method's own scope holds the NAME,
-    /// the method's own register table, <c>SymbolTable.MethodNames</c>, kb/Work PB3165; the class still emits the profile, as it does for the
+    /// the method's own register table, <c>MethodTier</c>, kb/Work PB3165; the class still emits the profile, as it does for the
     /// method's other numeric items).</para></summary>
     internal DataBindResult Result() =>
         new()

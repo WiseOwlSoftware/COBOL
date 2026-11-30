@@ -71,11 +71,9 @@ public sealed class GlobalNameClassDriftTests
                 yield return (p.PropertyType, $"{p.PropertyType.Name}.");
     }
 
-    /// <summary>The symbol table's private registry of an element's constant entries (listing step 6b slice 3 moved it there
-    /// from <c>ConstantEntryBinder</c>, kb/Work PB5932).</summary>
-    private static readonly Type ConstantScope =
-        typeof(SymbolTable).GetNestedType("ConstantNames", BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("SymbolTable declares no nested ConstantNames: the registry was renamed or moved");
+    /// <summary>The store's registry of one source element's constant entries (listing step 6b slice 3 moved it there from
+    /// <c>ConstantEntryBinder</c>, kb/Work PB5932; a type of its own since step 4 of the decomposition, kb/Work PB6275).</summary>
+    private static readonly Type ConstantScope = typeof(ConstantTier);
 
     /// <summary>The symbol table's index-name namespace of one scope (listing step 6b, kb/Work PB5932): a registry type that is itself
     /// a name index.</summary>
@@ -230,8 +228,8 @@ public sealed class GlobalNameClassDriftTests
         }
     }
 
-    /// <summary>A METHOD's name table the SYMBOL TABLE holds (<c>SymbolTable.MethodNames</c>, listing step 6b, kb/Work PB5932) → the
-    /// text <c>MethodNames.Declares</c> asks it by.</summary>
+    /// <summary>A METHOD's name table the store holds (<c>MethodTier</c>, listing step 6b, kb/Work PB5932, PB6275) → the text
+    /// <c>MethodTier.Declares</c> asks it by.</summary>
     private static readonly Dictionary<string, string> AskedByMethodNames = new()
     {
         ["DataNames"] = "DataNames.ContainsKey(",              // a method's data-names are its own (§2023:11.7.4 GR5; step 6b's closing slice)
@@ -239,12 +237,13 @@ public sealed class GlobalNameClassDriftTests
         ["TypeNames"] = "TypeNames.ContainsKey(",              // a method's type-names are its own (kb/Work PB3192)
         ["CapacityRegisters"] = "CapacityRegisters.ContainsKey(",   // a method's CAPACITY registers are its own (kb/Work PB3165)
         ["IndexNames"] = "IndexNames.Declares(",                     // a method's index-names are its own (§2023:11.7.4 GR5)
+        ["Constants"] = "Constants.Declared.ContainsKey(",           // its constant entries (kb/Work PB3164), the method's constant tier
     };
 
     /// <summary>The method's words the BINDER keeps (kb/Work PB2402: binder working state, never on the model scope) → the
-    /// text <c>SymbolTable.MethodDeclaresWord</c> asks them by: its constant entries (kb/Work PB3164) and the words its
-    /// data division defines before any entry binds (kb/Work PB3192).</summary>
-    private static readonly string[] AskedByMethodConstants = ["tables.Declares(key)", "Declared.ContainsKey(", "OtherWords.Contains("];
+    /// text <c>MethodTier.Declares</c> asks them by: besides the tables, the words its data division defines before any entry
+    /// binds (kb/Work PB3192), which its constant tier holds.</summary>
+    private static readonly string[] AskedByMethodConstants = ["Constants.OtherWords.Contains("];
 
     /// <summary>⛔ THE METHOD TIER ASKS EVERY NAME INDEX OF THE METHOD (the kb/Work PB3165 merge-queue bounce). A method
     /// is a source element of its own (§2023:10.5), its names the NEAREST tier a reference in it can reach, so a method's
@@ -253,31 +252,27 @@ public sealed class GlobalNameClassDriftTests
     /// the method's own register index (since listing step 6b <c>SymbolTable.MethodNames</c>), the binder's hand-written method predicate kept asking the
     /// old index, and <c>conformance-suite/cases/_unassigned/pb3154_half_capacity_register_hides_symbolic.cob</c> displayed the
     /// figurative <c>CCC</c> for the method's own register. Every table of a method is the symbol table's
-    /// (<c>SymbolTable.MethodNames</c>, found by REFLECTION, so a table added there must be asked by <c>MethodNames.Declares</c>
-    /// too), the model scope holds none (listing step 6b's closing slice moved its data-names and condition-names), and THE
-    /// question, <c>SymbolTable.MethodDeclaresWord</c>, asks the tables and the method's constants and early words.</summary>
+    /// (<c>MethodTier</c>, found by REFLECTION, so a table added there must be asked by <c>MethodTier.Declares</c> too), the
+    /// model scope holds none (listing step 6b's closing slice moved its data-names and condition-names), and THE question,
+    /// <c>MethodTiers.Declares</c>, asks the method's tier, its constants and early words among them (kb/Work PB6275).</summary>
     [Fact]
     public void MethodDeclares_AsksEveryMethodNameIndex()
     {
         Assert.Empty(NameIndexFields(typeof(OoMethodDataScope)));
 
-        var methodNames = typeof(SymbolTable).GetNestedType("MethodNames", BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException("SymbolTable declares no nested MethodNames: the method's tables were renamed or moved");
-        Assert.Equal(AskedByMethodNames.Keys.Order(StringComparer.Ordinal), NameIndexFields(methodNames).Order(StringComparer.Ordinal));
-        string tables = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.MethodNames.cs"));
-        var t = Regex.Match(tables, @"public bool Declares\(CobolName word\)\s*\{(?<body>.*?)\n        \}", RegexOptions.Singleline);
-        Assert.True(t.Success, "SymbolTable.MethodNames.Declares not found in SymbolTable.MethodNames.cs");
+        Assert.Equal(AskedByMethodNames.Keys.Order(StringComparer.Ordinal), NameIndexFields(typeof(MethodTier)).Order(StringComparer.Ordinal));
+        string tables = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "MethodTier.cs"));
+        var t = Regex.Match(tables, @"public bool Declares\(CobolName word\)\s*\{(?<body>.*?)\n    \}", RegexOptions.Singleline);
+        Assert.True(t.Success, "MethodTier.Declares not found in MethodTier.cs");
         foreach (var (index, ask) in AskedByMethodNames)
             Assert.True(t.Groups["body"].Value.Contains(ask, StringComparison.Ordinal),
-                $"SymbolTable.MethodNames.Declares no longer asks the method's name table '{index}' (expected '{ask}').");
-
-        string constants = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Constants.cs"));
-        var c = Regex.Match(constants, @"internal bool MethodDeclaresWord\(OoMethodDataScope method, string word\) =>(?<body>.*?);",
-            RegexOptions.Singleline);
-        Assert.True(c.Success, "SymbolTable.MethodDeclaresWord not found in SymbolTable.Constants.cs");
+                $"MethodTier.Declares no longer asks the method's name table '{index}' (expected '{ask}').");
         foreach (string ask in AskedByMethodConstants)
-            Assert.True(c.Groups["body"].Value.Contains(ask, StringComparison.Ordinal),
-                $"SymbolTable.MethodDeclaresWord no longer asks '{ask}'.");
+            Assert.True(t.Groups["body"].Value.Contains(ask, StringComparison.Ordinal), $"MethodTier.Declares no longer asks '{ask}'.");
+
+        string tiers = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "MethodTiers.cs"));
+        Assert.Contains("internal bool Declares(OoMethodDataScope method, CobolName word) => _tiers.TryGetValue(method, out var tier) && tier.Declares(word);",
+            tiers, StringComparison.Ordinal);
     }
 
     /// <summary>⛔ EVERY SYMBOL-TABLE LOOKUP WITH A METHOD TIER ASKS THE METHOD'S WHOLE DECLARATION (kb/Work PB3165 branch
@@ -287,9 +282,10 @@ public sealed class GlobalNameClassDriftTests
     /// but <c>IndexCandidates</c>, <c>TryResolve</c> and <c>TryResolveCondition</c> each asked only their own class's
     /// method index and then fell through to the object's: a method CAPACITY register spelled like an object
     /// index-name was refused as an index in COMPUTE, and a method condition-name let <c>MOVE X</c> read the object's
-    /// data-name <c>X</c>. Every <see cref="SymbolTable"/> member, in every file of the table, whose body opens a method tier
-    /// (<c>if (scope.Method is { } m)</c>) must ask <c>MethodDeclaresWord(m, ...)</c> before
-    /// it reaches the unit's maps. The
+    /// data-name <c>X</c>. Since kb/Work PB6275 the precedence is ONE lookup, <c>TieredNames&lt;T&gt;.Find</c> (the method's table,
+    /// then <c>MethodTiers.Declares</c>, then the element's): it asks the hide, every <see cref="SymbolTable"/> member, in every file
+    /// of the table, that opens a method tier (<c>if (scope.Method is { } m)</c>) goes through it, no member of those files asks
+    /// <c>MethodTiers.Declares</c> itself, and the six tiered lookups each build one. The
     /// behavioural half is <c>conformance-suite/cases/_unassigned/pb3165_method_capacity_register_scope.cob</c> (SHOWF) and the
     /// three <c>negative/pb3165-method-*-hides-object-*</c> cases.</summary>
     [Fact]
@@ -302,12 +298,20 @@ public sealed class GlobalNameClassDriftTests
                 RegexOptions.Multiline | RegexOptions.Singleline))
             .Where(m => m.Groups["rest"].Value.Contains("if (scope.Method is { } m)", StringComparison.Ordinal))
             .ToList();
-        // Four: the data-name and condition-name lookups share one method tier, SymbolTable.TryNearestTable (kb/Work PB2157).
-        Assert.True(tiered.Count >= 4, $"expected the four method-tiered lookups of SymbolTable, found {tiered.Count}");
         foreach (var m in tiered)
-            Assert.True(Regex.IsMatch(m.Groups["rest"].Value, @"\bMethodDeclaresWord\(m, (?:name|key\.Word)\)"),
-                $"SymbolTable.{m.Groups["name"].Value} opens a method tier but never asks MethodDeclaresWord(m, name): a "
+            Assert.True(m.Groups["rest"].Value.Contains("TieredNames<", StringComparison.Ordinal),
+                $"SymbolTable.{m.Groups["name"].Value} opens a method tier but never asks TieredNames<T>.Find: a "
                 + "method-local name of the spelling in another name class would not hide the object's (ISO §2023:11.7.4 GR5).");
+        string[] files = [.. Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables"), "SymbolTable*.cs")
+            .Select(File.ReadAllText)];
+        Assert.DoesNotContain(files, f => f.Split('\n').Any(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)
+            && l.Contains("MethodTiers.Declares(", StringComparison.Ordinal)));
+        // The six tiered lookups: data-names and condition-names (through Nearest), type-names, index-names, CAPACITY registers and
+        // constant-names, each a TieredNames over the one MethodTiers.
+        int built = files.Sum(f => Regex.Matches(f, @"new TieredNames<|new\(MethodTiers, ").Count);
+        Assert.True(built >= 6, $"expected the six tiered lookups of SymbolTable to build a TieredNames, found {built}");
+        string tiered1 = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "TieredNames.cs"));
+        Assert.Contains("return tiers.Declares(method, key) ? (NameTier.Hidden, null) : (NameTier.Element, null);", tiered1, StringComparison.Ordinal);
     }
 
     /// <summary>⛔ A REPORT SECTION ENTRY TAKES PART IN §2023:8.4.6.2.1 GR3) IN THE ONE NARROWING, NEVER IN A CALLER (kb/Work

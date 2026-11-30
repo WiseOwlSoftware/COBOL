@@ -7,51 +7,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 public sealed partial class SymbolTable
 {
-    /// <summary>⛔ THE CONSTANT-NAMES OF ONE SOURCE ELEMENT (kb/Work PB3164): the binder's own element (a program, a function, or
-    /// a class's object, factory or interface definition: <see cref="_ownConstants"/>), or one METHOD
-    /// (<see cref="_methodConstants"/>). A method definition is a source unit of its own, and so a source element (§2023:3.164,
-    /// "source unit excluding any contained source units"), which "may use identical user-defined words to name items
-    /// independent of the use of these user-defined words by other source elements" (§2023:8.4.6.1). A method's constant-name is
-    /// a local name (§2023:8.4.6.2.2; §2023:13.18.27.3 SR4 bars GLOBAL in a method definition), invisible to its sibling methods
-    /// and to its object, while the object's own constant-names are global names its methods see. §2023:11.7.4 GR5 makes the
-    /// method's constant-name, and every other word the method's data division defines, hide a same-spelled word of the
-    /// containing object or factory definition inside that method.</summary>
-    private sealed class ConstantNames
-    {
-        /// <summary>The bound constants by name (§2023:13.10.4 GR1 substitution source): this element's OWN entries only. The
-        /// GLOBAL constants of the containing programs are <see cref="_inheritedConstants"/>, read after these (kb/Work
-        /// PB1009).</summary>
-        internal Dictionary<CobolName, ConstantDef> Bound { get; } = [];
-
-        /// <summary>The element's constant entries by name, in source order (a duplicated name, §2023:13.10.3 SR9, has
-        /// several), declared before any of them binds (kb/Work PB1231).</summary>
-        internal Dictionary<CobolName, List<DeclaredConstant>> Declared { get; } = [];
-
-        /// <summary>The words a METHOD's data division defines as anything but a constant-name: its data-names,
-        /// condition-names, index-names and type-names, but not the names inside a type declaration, which "may be
-        /// referenced only as subordinate items of groups defined using the type-name" (§2023:13.18.58.4 GR1) and so hide
-        /// nothing (kb/Work PB3192). §2023:11.7.4 GR5 makes each hide a word of the same spelling in the containing object or
-        /// factory definition, from before the entry that defines it binds (<see cref="MethodDeclaresWord"/>). Empty for the
-        /// binder's own element, whose data-names cannot repeat one of its own constant-names (§2023:8.3.2.2) and whose
-        /// containers' constants it shadows through <see cref="DropShadowedConstants"/>.</summary>
-        internal HashSet<CobolName> OtherWords { get; } = [];
-
-        /// <summary>Whether the element has any constant, bound or still to bind.</summary>
-        internal bool Any => Bound.Count > 0 || Declared.Count > 0;
-    }
-
     /// <summary>One inherited GLOBAL constant: its folded definition and the containment distance of the container that declared
     /// it (1 = the direct container), the tier <see cref="DropShadowedConstants"/> weighs against a same-spelled name's (kb/Work
     /// PB1047).</summary>
     private readonly record struct InheritedConstant(ConstantDef Definition, int Depth);
 
-    /// <summary>This binder's own source element's constants (<see cref="ConstantNames"/>).</summary>
-    private readonly ConstantNames _ownConstants = new();
-
-    /// <summary>Each METHOD's own constants (<see cref="ConstantNames"/>), keyed by the method's name scope. The methods of a
-    /// class half are bound by that half's binder, their data and their statements alike, so one map holds every table a
-    /// reference made in one of them reads.</summary>
-    private readonly Dictionary<OoMethodDataScope, ConstantNames> _methodConstants = new(ReferenceEqualityComparer.Instance);
+    /// <summary>This binder's own source element's constants (<see cref="ConstantTier"/>).</summary>
+    private readonly ConstantTier _ownConstants = new();
 
     /// <summary>The GLOBAL constant-names of every containing program, nearest container first (§2023:13.18.27.4 GR1: "A
     /// constant-name, data-name, file-name, report-name, or screen-name described using a GLOBAL clause is a global name"; GR2: a
@@ -62,34 +24,13 @@ public sealed partial class SymbolTable
     /// data phase (<see cref="InheritConstants"/>).</summary>
     private readonly Dictionary<CobolName, InheritedConstant> _inheritedConstants = [];
 
-    /// <summary>The constant table of the method whose name scope is <paramref name="method"/>, made the first time it is asked
-    /// for (every method has one, empty until its data division declares an entry).</summary>
-    private ConstantNames MethodConstantsOf(OoMethodDataScope method)
-    {
-        if (!_methodConstants.TryGetValue(method, out var names)) _methodConstants[method] = names = new ConstantNames();
-        return names;
-    }
-
     /// <summary>The table a constant entry of <paramref name="method"/> (null: the binder's own element) is declared in.</summary>
-    private ConstantNames ConstantNamesOf(OoMethodDataScope? method) => method is null ? _ownConstants : MethodConstantsOf(method);
+    private ConstantTier ConstantNamesOf(OoMethodDataScope? method) => method is null ? _ownConstants : MethodTiers.Of(method).Constants;
 
     /// <summary>The METHOD whose constants a reference made now reads first: the method whose data division is being bound,
     /// else the method whose statements are; null at program, object, factory and interface level.</summary>
-    private ConstantNames? ReferencingMethodConstants =>
-        _data.Oo.CurrentMethodScope is { } method ? MethodConstantsOf(method) : null;
-
-    /// <summary>⛔ THE ONE ANSWER TO "DOES THE METHOD WHOSE NAME SCOPE IS <paramref name="method"/> DECLARE <paramref name="word"/>?"
-    /// (§2023:11.7.4 GR5: "If a given user-defined word is defined in the data division of this method definition and in the
-    /// data division of the containing object definition, the use of that word in this method refers to the declaration in this
-    /// method"; §2023:8.4.6.1 "even when it is a different type of user-defined word"): one of the method's own tables declares it
-    /// (<see cref="MethodNames.Declares"/>: a data-name, condition-name, type-name, CAPACITY register or index-name), or one of its
-    /// constant entries names it, or a data description entry of its data division does, declared before any entry binds
-    /// (kb/Work PB3164, PB3192, PB2402, PB5932). Every method tier of a lookup asks it before it falls through to the object's
-    /// names (<c>GlobalNameClassDriftTests</c>).</summary>
-    internal bool MethodDeclaresWord(OoMethodDataScope method, string word) =>
-        NameKeys.Key(word) is var key
-        && ((_methodNames.TryGetValue(method, out var tables) && tables.Declares(key))
-            || (_methodConstants.TryGetValue(method, out var names) && (names.Declared.ContainsKey(key) || names.OtherWords.Contains(key))));
+    private ConstantTier? ReferencingMethodConstants =>
+        _data.Oo.CurrentMethodScope is { } method ? MethodTiers.Of(method).Constants : null;
 
     /// <summary>⛔ THE ONE ANSWER TO "WHICH ELEMENT'S CONSTANT DOES <paramref name="name"/> NAME HERE?" (kb/Work PB3164;
     /// §2023:11.7.4 GR5: "If a given user-defined word is defined in the data division of this method definition and in the
@@ -99,26 +40,27 @@ public sealed partial class SymbolTable
     /// another name of the spelling (<c>OoDataBinder.ActiveMethodDeclares</c>: among them a method table's named CAPACITY
     /// register, which no data description entry names, §2023:13.18.38.3 SR30; kb/Work PB3154 review R1-1, R2-1); else the
     /// containing definition's. Elsewhere, the binder's own table.</summary>
-    private ConstantNames? ConstantNamesFor(CobolName name)
+    private ConstantTier? ConstantNamesFor(CobolName name)
     {
-        if (ReferencingMethodConstants is { } method)
+        return new TieredNames<ConstantTier>(MethodTiers, static (own, k) => own.Constants.Declared.ContainsKey(k) ? own.Constants : null)
+                .Find(_data.Oo.CurrentMethodScope, name) switch
         {
-            if (method.Declared.ContainsKey(name)) return method;
-            if (_data.Oo.ActiveMethodDeclares(name.Word)) return null;
-        }
-        return _ownConstants;
+            (NameTier.Method, var method) => method,
+            (NameTier.Hidden, _) => null,
+            _ => _ownConstants,
+        };
     }
 
     /// <summary>The GLOBAL constant of a container that <paramref name="name"/> names in <paramref name="names"/>, or null: only
     /// the unit's own element reads the inherited table (a method's constants hide, never inherit, §2023:11.7.4 GR5), and an
     /// entry of this unit's own that is DECLARED under the name (bound, still to bind or refused) hides it (§2023:8.4.6).</summary>
-    private ConstantDef? InheritedConstantOf(ConstantNames names, CobolName name) =>
+    private ConstantDef? InheritedConstantOf(ConstantTier names, CobolName name) =>
         ReferenceEquals(names, _ownConstants) && !names.Declared.ContainsKey(name)
         && _inheritedConstants.TryGetValue(name, out var inherited) ? inherited.Definition : null;
 
     /// <summary>The constant bound under <paramref name="name"/> in <paramref name="names"/>: the element's own, else the GLOBAL
     /// one a container offered.</summary>
-    private ConstantDef? BoundConstantOf(ConstantNames names, CobolName name) =>
+    private ConstantDef? BoundConstantOf(ConstantTier names, CobolName name) =>
         names.Bound.TryGetValue(name, out var def) ? def : InheritedConstantOf(names, name);
 
     /// <summary>⛔ THE ONE CONSTANT RESOLUTION (§2023:13.10.4 GR1/GR3 substitution; kb/Work PB1231), <see cref="Identify"/>'s
@@ -220,7 +162,7 @@ public sealed partial class SymbolTable
 
     /// <summary>Declares a word the data division of <paramref name="method"/> defines as something other than a constant-name
     /// (§2023:11.7.4 GR5; kb/Work PB3164): it hides the containing definition's word of the spelling inside the method.</summary>
-    internal void DeclareMethodWord(OoMethodDataScope method, string word) => MethodConstantsOf(method).OtherWords.Add(NameKeys.Key(word));
+    internal void DeclareMethodWord(OoMethodDataScope method, string word) => MethodTiers.Of(method).Constants.OtherWords.Add(NameKeys.Key(word));
 
     /// <summary>A bound constant entry's value joins its element's table under its constant-name, unless the element has
     /// already bound an entry of that name: §2023:13.10.3 SR9's duplicate, which this answers (the earlier definition) so the

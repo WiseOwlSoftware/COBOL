@@ -26,7 +26,7 @@ public sealed partial class SymbolTable
     /// (<see cref="ForestSlice.TypeDeclarations"/>).</summary>
     private readonly Dictionary<CobolName, DataItem> _ownTypeNames = [];
 
-    // A METHOD's own type declarations are its MethodNames.TypeNames (SymbolTable.MethodNames.cs).
+    // A METHOD's own type declarations are its MethodTier.TypeNames (MethodTier.cs).
 
     /// <summary>The GLOBAL type declarations of every containing program, the nearest container's declaration of a name kept
     /// (§2023:13.18.58.4 GR3; §2023:8.4.6.2.2; kb/Work PB1303). Kept apart from <see cref="_ownTypeNames"/>: an own declaration
@@ -45,7 +45,7 @@ public sealed partial class SymbolTable
     internal bool DeclareType(DataItem template, string name, Scope scope)
     {
         var method = scope.Method;
-        var table = method is null ? _ownTypeNames : MethodNamesOf(method).TypeNames;
+        var table = method is null ? _ownTypeNames : MethodTiers.Of(method).TypeNames;
         if (!table.TryAdd(NameKeys.Key(name), template)) return false;
         // The type declaration's entry is its type-name's (§2023:8.3.2.2 lists type-name as a word of its own): the data map lists it
         // where it is written, as the data description entry it is.
@@ -84,7 +84,7 @@ public sealed partial class SymbolTable
     internal bool IsDeclaredTypeDeclaration(DataItem template)
     {
         var method = _data.ScopeOf(template).Method;
-        var table = method is null ? _ownTypeNames : _methodNames.GetValueOrDefault(method)?.TypeNames;
+        var table = method is null ? _ownTypeNames : MethodTiers.Find(method)?.TypeNames;
         return table is not null && table.TryGetValue(NameKeys.Key(template.CobolName!), out var own) && ReferenceEquals(own, template);
     }
 
@@ -98,12 +98,12 @@ public sealed partial class SymbolTable
     /// binder's active scope, for <see cref="NameClasses.TypeName"/>).</summary>
     private DataItem? TypeDeclarationNamed(CobolName key, Scope scope)
     {
-        if (scope.Method is { } m)
+        return new TieredNames<DataItem>(MethodTiers, static (own, k) => own.TypeNames.GetValueOrDefault(k)).Find(scope.Method, key) switch
         {
-            if (_methodNames.TryGetValue(m, out var own) && own.TypeNames.TryGetValue(key, out var declaration)) return declaration;
-            if (MethodDeclaresWord(m, key.Word)) return null;
-        }
-        return _ownTypeNames.GetValueOrDefault(key) ?? _inheritedTypeNames.GetValueOrDefault(key);
+            (NameTier.Method, var declaration) => declaration,
+            (NameTier.Hidden, _) => null,
+            _ => _ownTypeNames.GetValueOrDefault(key) ?? _inheritedTypeNames.GetValueOrDefault(key),
+        };
     }
 
     /// <summary>The type declarations visible in <paramref name="scope"/>, in <see cref="TypeDeclarationNamed(CobolName, Scope)"/>'s order: a method's
@@ -111,12 +111,12 @@ public sealed partial class SymbolTable
     private IEnumerable<DataItem> VisibleTypeDeclarations(Scope scope)
     {
         IEnumerable<DataItem> visible = _ownTypeNames.Values.Concat(_inheritedTypeNames.Values);
-        return scope.Method is { } m && _methodNames.TryGetValue(m, out var own) ? own.TypeNames.Values.Concat(visible) : visible;
+        return scope.Method is { } m && MethodTiers.Find(m) is { } own ? own.TypeNames.Values.Concat(visible) : visible;
     }
 
     /// <summary>The type declarations of <paramref name="method"/>'s element (this element's when null), in declaration order.</summary>
     private IEnumerable<DataItem> TypeDeclarationsOf(OoMethodDataScope? method) =>
-        method is null ? _ownTypeNames.Values : _methodNames.GetValueOrDefault(method)?.TypeNames.Values ?? Enumerable.Empty<DataItem>();
+        method is null ? _ownTypeNames.Values : MethodTiers.Find(method)?.TypeNames.Values ?? Enumerable.Empty<DataItem>();
 
     /// <summary>Builds the index of the lapsed type-declaration members (<see cref="_lapsedTypeMembers"/>), once, when
     /// <see cref="Passes.ExpandTypesPass.Run"/> has completed every declaration of this element.</summary>

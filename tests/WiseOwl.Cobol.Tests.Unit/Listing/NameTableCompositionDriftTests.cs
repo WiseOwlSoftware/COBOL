@@ -3,7 +3,9 @@
 
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
@@ -24,8 +26,9 @@ public sealed class NameTableCompositionDriftTests
     /// <summary>The counts as the last step that lowered one left them. Step 2 (kb/Work PB6291: <c>ClassNames</c> and
     /// <c>RepositoryScope</c> left as top-level types, <c>Key</c>, <c>WordOf</c> and the two <c>PositionOf</c> as <c>NameKeys</c>):
     /// 20, 36, 30. Step 3 (kb/Work PB6274: the class switches <c>IsConfigurationClass</c> and <c>IsReportClass</c> left with the
-    /// tokens of <c>NameClasses</c>): static members 30 to 28.</summary>
-    private const int NestedTypes = 20;
+    /// tokens of <c>NameClasses</c>): static members 30 to 28. Step 4 (kb/Work PB6275: <c>MethodNames</c> and
+    /// <c>ConstantNames</c> left as <c>MethodTier</c> and <c>ConstantTier</c>): nested types 20 to 18.</summary>
+    private const int NestedTypes = 18;
     private const int NameKeyedFields = 36;
     private const int StaticMembers = 28;
 
@@ -60,6 +63,44 @@ public sealed class NameTableCompositionDriftTests
                 _ => false,
             })
             .Select(m => $"{m.MemberType} {m.Name}").Order(StringComparer.Ordinal)];
+
+    /// <summary>A member that answers whether a METHOD declares a word: a method of two parameters, the method's name scope and a
+    /// word (a <c>string</c> or a <c>CobolName</c>), answering <c>bool</c>.</summary>
+    private static bool AnswersMethodDeclares(MethodInfo m) =>
+        m.ReturnType == typeof(bool) && m.GetParameters() is [var scope, var word]
+        && scope.ParameterType == typeof(OoMethodDataScope)
+        && (word.ParameterType == typeof(string) || word.ParameterType == typeof(CobolName));
+
+    private static IEnumerable<Type> StoreTypes() =>
+        typeof(SymbolTable).Assembly.GetTypes().Where(t => t.Namespace == typeof(SymbolTable).Namespace && !Generated(t));
+
+    /// <summary>⛔ THE GR5 HIDE HAS ONE OWNER (kb/Work PB6275; §2023:11.7.4 GR5, "the use of that word in this method refers to the
+    /// declaration in this method"): <c>MethodTiers.Declares</c> is the only member of the store's namespace that answers whether a
+    /// method declares a word (its two overloads: the key, and the word the binder holds as written), and no file of the store but
+    /// <c>TieredNames&lt;T&gt;</c>'s asks it, so the one precedence (the method's table, the hide, the element's) is written once.
+    /// The member predicate is shown able to fire on a planted declarer.</summary>
+    [Fact]
+    public void OnlyMethodTiers_AnswersWhetherAMethodDeclaresAWord_AndOnlyTieredNamesAsksIt()
+    {
+        Assert.True(AnswersMethodDeclares(typeof(PlantedDeclarer).GetMethod(nameof(PlantedDeclarer.Declares))!), "the predicate misses a planted declarer");
+        string[] answering = [.. StoreTypes().SelectMany(t => t.GetMethods(Declared)).Where(m => !Generated(m) && AnswersMethodDeclares(m))
+            .Select(m => $"{m.DeclaringType!.Name}.{m.Name}").Distinct().Order(StringComparer.Ordinal)];
+        Assert.Equal(["MethodTiers.Declares"], answering);
+
+        string folder = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables");
+        string[] askers = [.. Directory.EnumerateFiles(folder, "*.cs")
+            .Where(f => Path.GetFileName(f) is not ("TieredNames.cs" or "MethodTiers.cs")
+                && File.ReadLines(f).Any(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)
+                    && l.Contains("MethodTiers.Declares(", StringComparison.Ordinal)))
+            .Select(Path.GetFileName).OfType<string>()];
+        Assert.True(askers.Length == 0, "a file of the store asks MethodTiers.Declares itself, beside TieredNames<T>: " + string.Join(", ", askers));
+        Assert.Contains("tiers.Declares(method, key)", File.ReadAllText(Path.Combine(folder, "TieredNames.cs")), StringComparison.Ordinal);
+    }
+
+    private sealed class PlantedDeclarer
+    {
+        public static bool Declares(OoMethodDataScope method, string word) => method is not null && word.Length > 0;
+    }
 
     [Fact]
     public void SymbolTable_HasNoMoreNestedTypesNameKeyedFieldsOrStaticMembersThanTheRatchetRecords()

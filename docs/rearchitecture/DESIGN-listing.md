@@ -1241,7 +1241,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     only a circular dependence); `ConstantEntryBinder` declares the entries (`SymbolTable.Declare`, `DeclareMethodWord`), binds them
     in order or on the table's demand (`BindDeclaredConstant`) and joins each bound value through `SymbolTable.BindConstant`, which
     answers §2023:13.10.3 SR9's earlier duplicate. The questions that answer no symbol (`IsDeclaredConstant`, `IsConstantName`,
-    `IsRefusedConstantName`, `IsFailedConstant`, `NamesConstant`, `InheritedConstantDepthOf`, `MethodDeclaresWord`,
+    `IsRefusedConstantName`, `IsFailedConstant`, `NamesConstant`, `InheritedConstantDepthOf`, `MethodTiers.Declares`,
     `ClosesConstantCycle`, `UnitHasConstants`) are the table's too, so no caller compares a constant's name. The corrections the code
     proved:
     - *A name no parse rule holds alone (correction, slice 3).* Three constant-name positions have no context of their own: an
@@ -1258,7 +1258,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       Strings still reach the table's constant-name DECLARATION questions, which bind nothing and answer a `bool` or a depth: a
       declaring word (`DeclareMethodWord`, from the data description entry that declares it), and the questions the data-name class
       asks with the text it holds its operands as (`IsDeclaredConstant`, `IsConstantName`, `IsRefusedConstantName`,
-      `InheritedConstantDepthOf`, `MethodDeclaresWord`: an unidentified reference's verdict, the ranking of
+      `InheritedConstantDepthOf`, `MethodTiers.Declares`: an unidentified reference's verdict, the ranking of
       §2023:8.4.6.2.1 GR3); they take the written word when the data-name class carries it.
     - *Before the data bind there is no table (correction, slice 3).* The AS phrase of PROGRAM-ID, FUNCTION-ID, CLASS-ID,
       INTERFACE-ID, METHOD-ID and a REPOSITORY class or interface specifier is read before the unit's binder exists, and its word may
@@ -1510,8 +1510,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       a question. So each class moved alone, the oracle IDENTICAL after each. The data-names and the condition-names stay one unit
       (each ranks the other both ways, and one qualifier walk serves both) and are the lane's next slice.
     - *A method's tables are the table's (correction).* The method overlay (`OoMethodDataScope`) held a method's name indexes as model
-      dictionaries. They are `SymbolTable.MethodNames`, one per method, and `MethodNames.Declares` asks every table of it, so a
-      method's declaration of a spelling in any class hides the object's (§2023:11.7.4 GR5); `MethodDeclaresWord` asks it, and
+      dictionaries. They are `MethodTier`, one per method, and `MethodTier.Declares` asks every table of it, so a
+      method's declaration of a spelling in any class hides the object's (§2023:11.7.4 GR5); `MethodTiers.Declares` asks it, and
       `GlobalNameClassDriftTests` finds the tables by reflection and holds `Declares` to each, as it held `OoMethodDataScope.IndexesDeclare`.
     - *A type-name an entry carries is resolved from the entry.* A TYPE clause, a typed entry's type and a restricted pointer's
       `USAGE POINTER TO type-name` are held as text by the `DataItem` (slice 6's pattern): `SymbolTable.TypeDeclarationOf(DataItem,
@@ -1557,8 +1557,8 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       comparison of written names is left there.
     - *THE §2023:11.7.4 GR5 question is one member (correction).* "Does this method declare the word" was `DataBinder.MethodDeclares`, the
       OR of the model scope's half (`OoMethodDataScope.IndexesDeclare`, its data-names and condition-names) and the table's
-      (`SymbolTable.MethodDeclaresWord`). With every table of a method in `MethodNames`, `MethodNames.Declares` asks them all and
-      `MethodDeclaresWord` is the question; the two halves are deleted, and `GlobalNameClassDriftTests` holds the model scope to no
+      (`MethodTiers.Declares`). With every table of a method in `MethodTier`, `MethodTier.Declares` asks them all and
+      `MethodTiers.Declares` is the question; the two halves are deleted, and `GlobalNameClassDriftTests` holds the model scope to no
       table and `Declares` to each of the table's.
     - *A name the record carries is resolved from the record.* A SELECT WHEN clause's condition-name (§2023:13.18.51.1: it "specifies a
       condition-name condition under which a record description entry is associated" with a record) is text the
@@ -2140,8 +2140,8 @@ superset: many take a C# identifier or a message, and step 7 classifies each). I
 
 | Name class | Tables found (owner.member) |
 |---|---|
-| Data, type, capacity register | `ForestSlice._byName`, `_typeDecls`, `_capacityRegisters` (public views `ByName`, `TypeDecls`, `CapacityRegisters`, `CapacityRegistersSoFar`); `OoMethodDataScope.ByName`, `TypeDecls`, `CapacityRegisters`; `InheritedGlobals._typeDecls` (`TypeDecls`); `ClauseFacts.LapsedTypeMembers`; `DataBinder._dataEntryLocations` (since step 6b's remainder slice 4 `SymbolTable._dataEntries` in `SymbolTable.DataEntries.cs`, each name to the `DataEntryPlace`s of the entries that declare it, and `DataBinder` keeps no entry table; since step 6b's data-name lane, first slice, the type-name and CAPACITY register tables and the lapsed members are `SymbolTable`'s, in `SymbolTable.Types.cs`, `SymbolTable.CapacityRegisters.cs` and a method's `SymbolTable.MethodNames`; `ForestSlice.TypeDeclarations` and `OoMethodDataScope.TypeDeclarations` keep the declarations as lists; since step 6b's closing slice the data-name tables are `SymbolTable`'s too, `_dataNames` in `SymbolTable.DataNames.cs` and a method's `SymbolTable.MethodNames.DataNames`) |
-| Condition | `ForestSlice._conditions` (`Conditions`); `OoMethodDataScope.Conditions` (since step 6b's closing slice `SymbolTable._conditionNames` in `SymbolTable.DataNames.cs` and a method's `SymbolTable.MethodNames.ConditionNames`) |
+| Data, type, capacity register | `ForestSlice._byName`, `_typeDecls`, `_capacityRegisters` (public views `ByName`, `TypeDecls`, `CapacityRegisters`, `CapacityRegistersSoFar`); `OoMethodDataScope.ByName`, `TypeDecls`, `CapacityRegisters`; `InheritedGlobals._typeDecls` (`TypeDecls`); `ClauseFacts.LapsedTypeMembers`; `DataBinder._dataEntryLocations` (since step 6b's remainder slice 4 `SymbolTable._dataEntries` in `SymbolTable.DataEntries.cs`, each name to the `DataEntryPlace`s of the entries that declare it, and `DataBinder` keeps no entry table; since step 6b's data-name lane, first slice, the type-name and CAPACITY register tables and the lapsed members are `SymbolTable`'s, in `SymbolTable.Types.cs`, `SymbolTable.CapacityRegisters.cs` and a method's `MethodTier`; `ForestSlice.TypeDeclarations` and `OoMethodDataScope.TypeDeclarations` keep the declarations as lists; since step 6b's closing slice the data-name tables are `SymbolTable`'s too, `_dataNames` in `SymbolTable.DataNames.cs` and a method's `MethodTier.DataNames`) |
+| Condition | `ForestSlice._conditions` (`Conditions`); `OoMethodDataScope.Conditions` (since step 6b's closing slice `SymbolTable._conditionNames` in `SymbolTable.DataNames.cs` and a method's `MethodTier.ConditionNames`) |
 | Index | `IndexNameRegistry._byName` (since step 6b's data-name lane, first slice, `SymbolTable`'s private `IndexNameTable`, one per element and one per method; `IndexNameRegistry` is deleted) |
 | Procedure | `ProcedureNameMap<T>._first`, `_duplicated` (since step 6b slice 2, `SymbolTable`'s private `ProcedureNames<T>`) |
 | File | `FileSlice._filesByName` (`FilesByName`); `FileNameScope._own`, `_inherited` (and its public `TryGetValue`, reached as `DataBindState.VisibleFiles`); `InheritedGlobals._files` (`Files`); `FileControlBinder.SelectedFiles` (all now `SymbolTable`'s, in `SymbolTable.Files.cs`: `_ownFiles`, `_inheritedFiles`, `_hiddenFileNames`, `_selectedFiles` and, since step 6b's remainder slice 4, `_firstFileDescriptions`; `FileSlice._filesByName` and `FileNameScope` are deleted) |

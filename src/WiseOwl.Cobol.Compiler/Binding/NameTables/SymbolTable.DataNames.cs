@@ -12,7 +12,7 @@ public sealed partial class SymbolTable
     /// of that name (docs/rearchitecture/DESIGN-listing.md section 6.7.1; kb/Work PB5932, the closing slice of step 6b). COBOL
     /// permits duplicate data-names told apart only by qualification (§2023:8.4.2.2.1), so this is a MULTIMAP: a single-valued
     /// table would silently drop all but the last (DESIGN §3.5). The element's own entries first, in declaration order, then the
-    /// inherited items as <see cref="InheritGlobalItem"/> joins them. A METHOD's own data-names are its <see cref="MethodNames"/>'.
+    /// inherited items as <see cref="InheritGlobalItem"/> joins them. A METHOD's own data-names are its <see cref="MethodTier"/>'.
     /// </summary>
     private readonly Dictionary<CobolName, List<DataItem>> _dataNames = [];
 
@@ -29,7 +29,7 @@ public sealed partial class SymbolTable
 
     /// <summary>The data-name table of the source element <paramref name="method"/> names: the method's own, else this element's.</summary>
     private Dictionary<CobolName, List<DataItem>> DataNamesOf(OoMethodDataScope? method) =>
-        method is null ? _dataNames : MethodNamesOf(method).DataNames;
+        method is null ? _dataNames : MethodTiers.Of(method).DataNames;
 
     /// <summary>Index a named data item in the data-name table of the source element that owns its record:
     /// <paramref name="method"/>'s own when its record is a method's (§2023:11.7.4 GR5; kb/Work PB3192), else this element's.
@@ -78,7 +78,7 @@ public sealed partial class SymbolTable
     /// (<paramref name="method"/>'s when it is a method's; kb/Work PB3192).</summary>
     internal void DeclareConditionName(Condition88 cond, OoMethodDataScope? method)
     {
-        var table = method is null ? _conditionNames : MethodNamesOf(method).ConditionNames;
+        var table = method is null ? _conditionNames : MethodTiers.Of(method).ConditionNames;
         var key = NameKeys.Key(cond.Name);
         if (!table.TryGetValue(key, out var list)) table[key] = list = [];
         list.Add(cond);
