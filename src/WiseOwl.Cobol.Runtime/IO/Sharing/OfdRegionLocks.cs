@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
+using WiseOwl.Cobol.Runtime.Interop;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -29,46 +30,25 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// something else), <c>ENOLCK</c>/<c>EOPNOTSUPP</c> (a filesystem without byte-range locks) and a missing
 /// <c>libc</c> (Windows, where <see cref="FileShare"/> is mandatory and per-access already) all answer
 /// <see cref="RegionLockResult.Unavailable"/>, and the connector then has exactly the file lock its <see cref="FileShare"/> gives.
-/// The constants are the Linux x86-64/arm64 values and <c>struct flock</c> is the 64-bit layout; any other
-/// process shape is <see cref="RegionLockResult.Unavailable"/> without a call being made.</para>
+/// The constants are the Linux x86-64/arm64 values and <c>struct flock</c> is the 64-bit layout
+/// (<see cref="LibC.Flock"/>); any other process shape (<see cref="HostAbi.IsLinux64"/> false) is
+/// <see cref="RegionLockResult.Unavailable"/> without a call being made. The native calls themselves are
+/// <see cref="LibC"/>'s, declared once for the runtime (kb/Work PB6542).</para>
 /// </summary>
 internal static class OfdRegionLocks
 {
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Flock
-    {
-        public short Type;
-        public short Whence;
-        public long Start;
-        public long Length;
-        public int Pid;
-    }
-
     private const int F_OFD_GETLK = 36;
     private const int F_OFD_SETLK = 37;
     private const int F_OFD_SETLKW = 38;
     private const short F_RDLCK = 0;
     private const short F_WRLCK = 1;
     private const short F_UNLCK = 2;
-    private const int O_RDONLY = 0;
     private const int O_CLOEXEC = 0x80000;
     private const int O_NONBLOCK = 0x800;
     private const int EACCES = 13;
     private const int EAGAIN = 11;
     private const int EINTR = 4;
     private const int ENOLCK = 37;
-
-    [DllImport("libc", EntryPoint = "open", SetLastError = true)]
-    private static extern int NativeOpen([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);
-
-    [DllImport("libc", EntryPoint = "fcntl", SetLastError = true)]
-    private static extern int NativeFcntl(int fd, int command, ref Flock lockRequest);
-
-    /// <summary>The ABI this binding was written for, asked once. A host where it is false never reaches a
-    /// native call.</summary>
-    private static readonly bool AbiMatches =
-        OperatingSystem.IsLinux() && Environment.Is64BitProcess
-        && RuntimeInformation.ProcessArchitecture is Architecture.X64 or Architecture.Arm64;
 
     /// <summary>Open <paramref name="hostPath"/> read-only for the sole purpose of holding region locks on it,
     /// or null when this host cannot (the ABI is not Linux x86-64/arm64, the kernel lacks OFD locks, the file is
@@ -83,13 +63,13 @@ internal static class OfdRegionLocks
     /// assigns <c>/dev/null</c> would be arbitrated against every other on the machine. The open is
     /// <c>O_NONBLOCK</c> so that a FIFO answers at once instead of waiting for a writer that is this very program's
     /// next statement, and the kind is read from the descriptor (<c>statx</c>, whose layout is the same on every
-    /// architecture, <see cref="HostFileIdentity.IsRegularFile"/>: the runtime's one binding of it) rather than guessed from the path.</para></summary>
+    /// architecture, <see cref="HostFileIdentity.IsRegularFile"/>: the runtime's one reading of it) rather than guessed from the path.</para></summary>
     internal static SafeFileHandle? Open(string hostPath)
     {
-        if (!AbiMatches) return null;
+        if (!HostAbi.IsLinux64) return null;
         try
         {
-            int fd = NativeOpen(hostPath, O_RDONLY | O_CLOEXEC | O_NONBLOCK);
+            int fd = LibC.Open(hostPath, LibC.O_RDONLY | O_CLOEXEC | O_NONBLOCK);
             if (fd < 0) return null;
             var handle = new SafeFileHandle(fd, ownsHandle: true);
             if (HostFileIdentity.IsRegularFile(fd)) return handle;
@@ -101,7 +81,7 @@ internal static class OfdRegionLocks
 
     /// <summary>The ABI this binding was written for — callers holding a descriptor they did not get from
     /// <see cref="Open"/> (a connector's own store handle, kb/Work PB2660) ask it before any native call.</summary>
-    internal static bool Available => AbiMatches;
+    internal static bool Available => HostAbi.IsLinux64;
 
     /// <summary>Hold a lock on the one byte at <paramref name="offset"/> through <paramref name="handle"/>'s
     /// description — EXCLUSIVE (incompatible with every other holder; the descriptor must be open for writing) or
@@ -110,7 +90,7 @@ internal static class OfdRegionLocks
     /// holder answers <see cref="RegionLockResult.Held"/> at once.</summary>
     internal static RegionLockResult Hold(SafeFileHandle handle, long offset, bool exclusive, bool wait)
     {
-        var request = new Flock { Type = exclusive ? F_WRLCK : F_RDLCK, Whence = 0, Start = offset, Length = 1 };
+        var request = new LibC.Flock { Type = exclusive ? F_WRLCK : F_RDLCK, Whence = 0, Start = offset, Length = 1 };
         return Classify(handle, wait ? F_OFD_SETLKW : F_OFD_SETLK, ref request);
     }
 
@@ -119,7 +99,7 @@ internal static class OfdRegionLocks
     /// <c>F_WRLCK</c>), which any foreign holder of any kind conflicts with, and nothing is taken.</summary>
     internal static RegionLockResult HeldByAnother(SafeFileHandle handle, long offset)
     {
-        var request = new Flock { Type = F_WRLCK, Whence = 0, Start = offset, Length = 1 };
+        var request = new LibC.Flock { Type = F_WRLCK, Whence = 0, Start = offset, Length = 1 };
         var result = Classify(handle, F_OFD_GETLK, ref request);
         return result == RegionLockResult.Ok && request.Type != F_UNLCK ? RegionLockResult.Held : result;
     }
@@ -132,7 +112,7 @@ internal static class OfdRegionLocks
     /// milliseconds and a successor OPEN be refused '61' for a lock the program had already given back.</summary>
     internal static void Release(SafeFileHandle handle, long offset, long length)
     {
-        var request = new Flock { Type = F_UNLCK, Whence = 0, Start = offset, Length = length };
+        var request = new LibC.Flock { Type = F_UNLCK, Whence = 0, Start = offset, Length = length };
         _ = Classify(handle, F_OFD_SETLK, ref request);
     }
 
@@ -149,7 +129,7 @@ internal static class OfdRegionLocks
     /// <see cref="LockRecordAttempts"/> times in all and then stands as Unavailable, so a filesystem that never carries the
     /// lock costs a few calls, never a wait. <paramref name="request"/> is put back as the caller made it before each new
     /// attempt.</summary>
-    private static RegionLockResult Classify(SafeFileHandle handle, int command, ref Flock request)
+    private static RegionLockResult Classify(SafeFileHandle handle, int command, ref LibC.Flock request)
     {
         var asked = request;
         for (int attempts = 1; ; attempts++, request = asked)
@@ -164,13 +144,13 @@ internal static class OfdRegionLocks
     }
 
     /// <summary>One <c>fcntl</c> through <paramref name="handle"/>'s descriptor: 0, or the call's <c>errno</c>.</summary>
-    private static int Fcntl(SafeFileHandle handle, int command, ref Flock request)
+    private static int Fcntl(SafeFileHandle handle, int command, ref LibC.Flock request)
     {
         bool added = false;
         try
         {
             handle.DangerousAddRef(ref added);
-            return NativeFcntl((int)handle.DangerousGetHandle(), command, ref request) >= 0 ? 0 : Marshal.GetLastPInvokeError();
+            return LibC.Fcntl((int)handle.DangerousGetHandle(), command, ref request) >= 0 ? 0 : Marshal.GetLastPInvokeError();
         }
         finally { if (added) handle.DangerousRelease(); }
     }

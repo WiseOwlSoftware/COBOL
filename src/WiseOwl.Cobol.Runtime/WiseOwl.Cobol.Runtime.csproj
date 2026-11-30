@@ -32,6 +32,9 @@
     member of it.
   -->
   <PropertyGroup>
+    <!-- The source-generated native bindings of Interop/ (LibraryImport, kb/Work PB6550) emit pointer code; no hand-written
+         C# of the runtime is unsafe. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsTrimmable>true</IsTrimmable>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
   </PropertyGroup>
