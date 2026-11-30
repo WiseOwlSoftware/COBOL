@@ -379,7 +379,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
 
         var ix = entries.IdentifyIndexName(WrittenOf(bind, 58, "IX"), report: false)?.Single;
         Assert.NotNull(ix);
-        AssertEntryIs(bind, entries.IndexEntryOf(ix), NameClass.Index, "IX", 47, "05");
+        AssertEntryIs(bind, entries.Indexes.IndexEntryOf(ix), NameClass.Index, "IX", 47, "05");
 
         // §2023:12.3.8.3 SR11: the function's own name, though its REPOSITORY specifies it, goes to the function definition.
         AssertAnswers(bind, Answer(bind.Table("RECUR"), Word(bind, 85, "RECUR"), NameClasses.FunctionPrototype),
@@ -398,20 +398,20 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var entries = bind.Table("ENTRIES");
         var n = entries.IdentifyDataName(WrittenOf(bind, 59, "N"), report: false).Single;
         Assert.NotNull(n);
-        AssertEntryIs(bind, entries.DataEntryOf(n), NameClass.Data, "N", 50, "01");
+        AssertEntryIs(bind, entries.DataNames.DataEntryOf(n), NameClass.Data, "N", 50, "01");
         var record = entries.IdentifyDataName(WrittenOf(bind, 57, "IN-REC"), report: false).Single;
         Assert.NotNull(record);
-        AssertEntryIs(bind, entries.DataEntryOf(record), NameClass.Data, "IN-REC", 40, "01");
+        AssertEntryIs(bind, entries.DataNames.DataEntryOf(record), NameClass.Data, "IN-REC", 40, "01");
         var condition = Assert.Single(entries.IdentifyConditionName(WrittenOf(bind, 55, "N-ZERO"), report: false));
-        AssertEntryIs(bind, entries.DataEntryOf(condition), NameClass.Condition, "N-ZERO", 51, "88");
+        AssertEntryIs(bind, entries.DataNames.DataEntryOf(condition), NameClass.Condition, "N-ZERO", 51, "88");
 
         var copy = entries.IdentifyDataName(new WrittenQualifiedName(new CommonToken(1, "T-A"), []), report: false).Single;
         Assert.NotNull(copy);
         Assert.NotNull(copy.ClonedFrom);   // the copy under T-USE, not the type declaration's member
-        AssertEntryIs(bind, entries.DataEntryOf(copy), NameClass.Data, "T-A", 45, "01");
-        AssertEntryIs(bind, entries.DataEntryOf(copy.ClonedFrom!), NameClass.Data, "T-A", 44, "05");
+        AssertEntryIs(bind, entries.DataNames.DataEntryOf(copy), NameClass.Data, "T-A", 45, "01");
+        AssertEntryIs(bind, entries.DataNames.DataEntryOf(copy.ClonedFrom!), NameClass.Data, "T-A", 44, "05");
 
-        var refused = Assert.Throws<InvalidOperationException>(() => entries.DataEntryOf(new DataItem { Level = 1, CobolName = "X", ClrName = "X" }));
+        var refused = Assert.Throws<InvalidOperationException>(() => entries.DataNames.DataEntryOf(new DataItem { Level = 1, CobolName = "X", ClrName = "X" }));
         Assert.Contains("entered no entry", refused.Message, StringComparison.Ordinal);
     }
 
@@ -426,11 +426,11 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var copy = table.IdentifyIndexName(new WrittenQualifiedName(new CommonToken(1, "T-IX"), []), report: false)?.Single;
         Assert.NotNull(copy);
         Assert.NotNull(copy.Table.ClonedFrom);   // the copy's table, under A
-        var entry = bind.Entries[table.IndexEntryOf(copy)];
+        var entry = bind.Entries[table.Indexes.IndexEntryOf(copy)];
         Assert.Equal((NameClass.Index, "T-IX"), (entry.Class, entry.Name));
         Assert.Same(copy, entry.Symbol);
         var lapsed = new IndexDeclaration("T-IX", copy.Table.ClonedFrom!, "");
-        var refused = Assert.Throws<InvalidOperationException>(() => table.IndexEntryOf(lapsed));
+        var refused = Assert.Throws<InvalidOperationException>(() => table.Indexes.IndexEntryOf(lapsed));
         Assert.Contains("entered no entry", refused.Message, StringComparison.Ordinal);
     }
 
@@ -605,7 +605,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         BoundCompilation Compilation, BinderDriver Binder)
     {
         /// <summary>The compilation group's entries (one store, <c>OoClassTable.Entries</c>).</summary>
-        public SymbolTable.EntryStore Entries => Binder.Session.OoClasses.Entries;
+        public EntryStore Entries => Binder.Session.OoClasses.Entries;
 
         /// <summary>The symbol table of the program or function named <paramref name="unit"/>.</summary>
         public SymbolTable Table(string unit) =>

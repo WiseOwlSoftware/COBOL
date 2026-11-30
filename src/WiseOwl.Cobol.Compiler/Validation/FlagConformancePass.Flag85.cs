@@ -99,7 +99,7 @@ internal sealed partial class FlagConformancePass
     {
         foreach (var part in Descendants<CobolParserCore.SubscriptPartContext>(dref))
             foreach (var item in part.subscriptList()?.subscriptItem() ?? [])
-                if (!IsIntegerLiteralText(item.GetText()) && _currentData?.Symbols.NamesConstant(item) != true)
+                if (!IsIntegerLiteralText(item.GetText()) && _currentData?.Symbols.Constants.NamesConstant(item) != true)
                     return true;   // ALL, a data-name, an index-name, an expression
         return false;
     }

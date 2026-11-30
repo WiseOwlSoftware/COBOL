@@ -65,13 +65,13 @@ internal static class ProcedureHeaderBinder
     /// header (§2023:14.2.2 SR1/SR2/SR5/SR6; kb/Work PB1145), which names the element; <paramref name="method"/> selects the
     /// method arm's spelling of the SR1 messages.</summary>
     internal static ProcedureHeader Bind(DataBinder data, Core.ProcedureDivisionContext pd, IReadOnlyList<DataItem> linkageRoots,
-        Func<SymbolTable.AddressedNames> addressedNames, ProcedureHeaderScreen header, bool method)
+        Func<AddressedNames> addressedNames, ProcedureHeaderScreen header, bool method)
     {
         var edition = data.Edition;
         string prefix = method ? header.Where + ": " : "";
         string owner = method ? " of the method" : "";
         var parameters = pd.usingClause()?.usingParameter() ?? [];
-        var addressed = parameters.Length == 0 ? SymbolTable.AddressedNames.None : addressedNames();
+        var addressed = parameters.Length == 0 ? AddressedNames.None : addressedNames();
         var formals = new List<HeaderFormal>(parameters.Length);
         int pos = 0;
         bool byValue = false;

@@ -129,7 +129,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal DataBindResult Result() =>
         new()
         {
-            Configuration = State.Configuration.Facts(Symbols.ProgramSpecifierExternalizedNames()),
+            Configuration = State.Configuration.Facts(Symbols.Prototypes.ProgramSpecifierExternalizedNames()),
             Forest = State.Forest,
             Files = State.Files,
             Communication = State.Communication,
@@ -146,7 +146,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             LeapSecond = LeapSecond,
             UnitStaticWs = UnitStaticWs,
             EmitsStaticReset = State.StorageTier.HasStaticMembers || (UnitStaticWs && State.Files.Declared.Count > 0),
-            DeclaredCapacityRegisterTables = [.. Symbols.DeclaredCapacityRegisterTables],
+            DeclaredCapacityRegisterTables = [.. Symbols.CapacityRegisters.DeclaredCapacityRegisterTables],
             CellLifetimes = CellLifetimes(),
         };
 
@@ -163,7 +163,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             var decl = new IndexDeclaration(item.IndexNames[k], item, $"_IX_{item.Uid}" + (k == 0 ? "" : $"_{k}"));
             item.Indexes.Add(decl);
-            Symbols.DeclareIndex(decl, NameScopeOf(item));
+            Symbols.Indexes.DeclareIndex(decl, NameScopeOf(item));
         }
     }
 
@@ -191,7 +191,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// ARE EVERY NAME CLASS A DATA DESCRIPTION ENTRY DECLARES, and <c>GlobalNameClassDriftTests</c> keeps the list
     /// total: a name index this binder gains is inherited here or excluded there with its reason. Each item carries its depth, so
     /// a nearer declaration of the same spelling wins by §2023:8.4.6.2.1 GR3 at REFERENCE time
-    /// (<see cref="SymbolTable.NearestDeclaring{T}"/>), not by being left out here. Called nearest container
+    /// (<see cref="DataNames.NearestDeclaring{T}"/>), not by being left out here. Called nearest container
     /// first, after this unit's own names are declared (the end of <see cref="BindDeclarations"/>), so each
     /// ByName list stays in nearest-first order. The cells stay the container's: this unit reaches them through the GLOBAL bridge
     /// (<see cref="LinkageBinder.GlobalBridgesOf"/>) and never emits them.</summary>
@@ -213,7 +213,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>Every TYPE DECLARATION this binder's forest holds: its own element's (<see cref="ForestSlice.TypeDeclarations"/>) and
     /// each of its methods' (<see cref="OoMethodDataScope.TypeDeclarations"/>, kb/Work PB3192), in that order — what a pass over
     /// the WHOLE forest walks (the completion of every declaration, the clause-resolution and declared forests). A
-    /// lookup BY NAME never reads it: the symbol table resolves a type-name (<see cref="SymbolTable.TypeDeclarationOf"/>).</summary>
+    /// lookup BY NAME never reads it: the symbol table resolves a type-name (<see cref="TypeNames.TypeDeclarationOf"/>).</summary>
     internal IEnumerable<DataItem> AllTypeDecls() =>
         State.Forest.TypeDeclarations.Concat(Oo.BoundMethods.SelectMany(static m => m.DataScope.TypeDeclarations));
 
@@ -451,7 +451,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 specifierWords.Add((re, pn.GetText(), UserWordKind.PropertyName));
                 string? propertyExternalized = BindSpecifierExternalizedName(re, "PROPERTY", pn.GetText(), "literal-4");
-                Symbols.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
+                Symbols.Properties.DeclarePropertySpecifier(pn.GetText(), propertyExternalized ?? pn.GetText());   // the word stays declared (§2023:8.4.3.9.3 SR1) even when literal-4 was refused
                 // §2023:12.3.8.3 SR16: checked once every class's roster is complete (OoClassTable.CheckPropertySpecifiers, run by BinderDriver).
                 // A refused literal-4 (reported by SR2) leaves nothing to search for: the word is not the name the source gave,
                 // so a REPO-1 sentence over it would say what the source never said (kb/Work PB4773).
@@ -500,10 +500,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // A refused literal-5 registers NO specifier (the program specifier's posture, kb/Work PB237/PB4708): the word is
                 // declared, but resolving it by the word would answer REPO-1 about a name the source never gave (kb/Work PB4773).
                 if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText(), "literal-5") is { } functionExternalized)
-                    Symbols.DeclareFunctionSpecifier(fn, new FunctionSpecifier(fn.GetText(), functionExternalized, re));
+                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, new FunctionSpecifier(fn.GetText(), functionExternalized, re));
                 else
                 {
-                    Symbols.DeclareFunctionSpecifier(fn, specifier: null);
+                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, specifier: null);
                     Edition.NoteSpecifierRefusalReported(RefusedSpecifierKind.Function, fn.GetText());   // reported by BindSpecifierExternalizedName
                 }
             }
@@ -515,7 +515,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // An intrinsic-function-name-1 is one of the names §2023:12.3.8.3 SR1 compares (kb/Work PB1017).
                 foreach (var inf in re.functionName())
                     using (Edition.At(re))
-                        Symbols.RepeatedRepositorySpecification(inf.GetText(), new RepositorySpecification(IntrinsicKind, null, null),
+                        RepeatedRepositorySpecification(inf.GetText(), new RepositorySpecification(IntrinsicKind, null, null),
                             inf.GetText());
                 AddRepositoryIntrinsics(re);
             }
@@ -526,7 +526,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // (kb/Work PB990 — declaring both made one word a program-prototype-name AND a program-name).
         foreach (var (at, word, kind) in specifierWords)
         {
-            if (kind is UserWordKind.ProgramPrototypeName or UserWordKind.FunctionPrototypeName && Symbols.NamesOwnUnit(word)) continue;
+            if (kind is UserWordKind.ProgramPrototypeName or UserWordKind.FunctionPrototypeName && Symbols.Prototypes.NamesOwnUnit(word)) continue;
             using (Edition.At(at)) DeclareUserWord(word, kind);
         }
         DeclareUnitName(program);
@@ -551,7 +551,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             List<string> screenNames = [];
             ScreenFacility.ReportSection(Edition, scr, screenNames);
             // The section is refused, but its screen-names are declared all the same (§2023:8.3.2.2; kb/Work PB1083).
-            foreach (var sn in Symbols.DeclareScreenNames(screenNames)) DeclareUserWord(sn, UserWordKind.ScreenName);
+            foreach (var sn in Symbols.DataNames.DeclareScreenNames(screenNames)) DeclareUserWord(sn, UserWordKind.ScreenName);
             // A constant entry among the screen entries (§2023:13.9.2, kb/Work PB4306) is a constant of this source element
             // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).
             foreach (var constant in scr.constantEntry())
@@ -811,7 +811,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // real chain — and joins that parent's members only when the walk reaches it (TakePreboundEntry).
                     if (aheadOfWalkParent is not null && stack.Count == 0) placed.Parent = aheadOfWalkParent;
                     else AttachToHierarchy(placed);
-                    Symbols.EnterDataItem(placed);   // the entry's symbol table entry, where it is declared (DESIGN-listing.md section 6.7.1)
+                    Symbols.DataNames.EnterDataItem(placed);   // the entry's symbol table entry, where it is declared (DESIGN-listing.md section 6.7.1)
                     // The entry's table bounds, now that its item exists and is linked, its description still open
                     // (kb/Work PB1941): a bound's constant may measure an entry subordinate to this one.
                     BindTableBounds(placed, description);
@@ -882,7 +882,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // declared under it joins the method's own scope (NameScopeOf), never the class's.
                 if (Oo.BindingMethod is { } owner) Oo.RootOwner[item] = owner;
                 // A TYPEDEF entry is a type DECLARATION (ISO §2023:13.18.58; D17): a named level-01 template that
-                // allocates NO storage — declared by SymbolTable.DeclareType (ForestSlice.TypeDeclarations), kept OFF Roots (and, below, off ByName).
+                // allocates NO storage — declared by TypeNames.DeclareType (ForestSlice.TypeDeclarations), kept OFF Roots (and, below, off ByName).
                 if (item.IsTypedef)
                 {
                     rootIsTemplate = true;
@@ -969,7 +969,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         DeclareUserWord(item.CobolName, UserWordKind.TypeName);   // the template is off ByName, so RegisterName never sees it
         // The declaring element's own table: a method's type-name is local to the method (§2023:8.4.6.2.2; kb/Work PB3192),
         // so it neither collides with nor replaces its object's of the spelling.
-        if (!Symbols.DeclareType(item, item.CobolName, ScopeOf(item)))
+        if (!Symbols.Types.DeclareType(item, item.CobolName, ScopeOf(item)))
             Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"duplicate type-name '{item.CobolName}' — a type-name shall be unique "
                 + "(ISO §2023:13.18.58)");
     }
@@ -978,7 +978,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The statement funnel's MARK in the symbol table's occurrences and place links (docs/rearchitecture/DESIGN-listing.md
     /// section 6.7.1, "Store kind"): <c>StatementBinder.BindStatement</c> holds it on entry and classifies what was recorded since.</summary>
-    internal (int Occurrences, int Links) OccurrenceMark => (Symbols.GroupEntries.OccurrenceMark, Symbols.GroupEntries.LinkMark);
+    internal (int Occurrences, int Links) OccurrenceMark => (Symbols.Entries.Group.OccurrenceMark, Symbols.Entries.Group.LinkMark);
 
     /// <summary>Classify the occurrences recorded since <paramref name="mark"/> as the statement <paramref name="bound"/>'s, written at
     /// <paramref name="at"/> with the verb its first token <paramref name="verb"/> writes: each at the store position its linked place
@@ -986,11 +986,11 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal void ClassifyOccurrences((int Occurrences, int Links) mark, DiagnosticCursor at, Antlr4.Runtime.IToken verb,
         Bound.BoundStatement bound)
     {
-        var store = Symbols.GroupEntries;
+        var store = Symbols.Entries.Group;
         if (!store.RecordsReferences) return;
         string verbText = verb.Text.ToUpperInvariant();
         if (store.VerifiesPairing)
-            store.VerifyPairing(mark.Occurrences, at, verbText, Bound.BoundStores.StorePositionsOf(bound, store.LinkedSince(mark.Links)));
+            store.VerifyPairing(mark.Occurrences, mark.Links, at, verbText, bound);
         // Nothing to classify when every occurrence since the mark is a nested statement's: its own funnel classified them.
         if (!store.AnyToClassify(mark.Occurrences)) return;
         store.Classify(mark.Occurrences, at, verbText,
@@ -1960,7 +1960,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// names disambiguated only by qualification.</summary>
     internal void RegisterImpliedName(DataItem item)
     {
-        Symbols.EnterDataItem(item);
+        Symbols.DataNames.EnterDataItem(item);
         RegisterName(item);
     }
 
@@ -1968,7 +1968,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         RegisterIndexes(item);   // before the name test: a FILLER table's index-names are referenceable (PB919)
         if (item.CobolName is not { } name) return;
-        Symbols.DeclareDataName(item, name, NameScopeOf(item));
+        Symbols.DataNames.DeclareDataName(item, name, NameScopeOf(item));
     }
 
     /// <summary>Index a level-88 condition-name in the condition multimap of the source element that owns its
@@ -1976,7 +1976,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// a TYPE copy alike.</summary>
     private void RegisterCondition(Condition88 cond)
     {
-        Symbols.DeclareConditionName(cond, NameScopeOf(cond.Parent));
+        Symbols.ConditionNames.DeclareConditionName(cond, NameScopeOf(cond.Parent));
     }
 
     /// <summary>⛔ THE ONE DECLARATION FUNNEL OF A USER-DEFINED WORD (ISO §2023:8.3.2.2; kb/Work PB1083): every
@@ -2000,7 +2000,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (UserWordKinds.DeclaredUnqualifiable.Contains(kind)) CheckUnqualifiableDeclaration(word, kind);
         if (RepositoryIntrinsicSpecifier(FunctionWord.OfWrittenWord(word, CobolWords)) is not { } specifier) return false;
         bool named = specifier != AllIntrinsics;   // SR12 (a named specifier) or SR13 (ALL)
-        if (Symbols.FirstRefusal(SymbolTable.DeclarationRefusal.RepositoryIntrinsic, word))
+        if (Symbols.Refusals.FirstRefusal(DeclarationRefusal.RepositoryIntrinsic, word))
             Edition.Error(DiagnosticCatalog.RepositoryIntrinsicNameAsUserWord,
                 $"{kind.Spelling()} '{word}': the intrinsic-function-name is identified in a function-specifier of the "
                 + $"REPOSITORY paragraph (FUNCTION {specifier} INTRINSIC), so it shall not be used as a user-defined "
@@ -2049,12 +2049,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// element's census from
     /// <see cref="Compiler.Oo.OoClassTable.CensusOf"/>, the object the element's class-name references record into too
     /// (kb/Work PB3132); the default serves a binder no driver made (a TYPE expansion's, a unit test's).</summary>
-    internal SymbolTable.UserWordCensus OwnWords { get; init; } = new();
+    internal UserWordCensus OwnWords { get; init; } = new();
 
     /// <summary>The census a declaration lands in: the METHOD whose words are being declared
     /// (<see cref="OoDataBinder.EnterMethodDeclarations"/> — its data entries, its METHOD-ID and its procedure-names), which is a
     /// source element of its own, else this binder's own (kb/Work PB2921).</summary>
-    internal SymbolTable.UserWordCensus WordCensus => Oo.BindingMethodWords ?? OwnWords;
+    internal UserWordCensus WordCensus => Oo.BindingMethodWords ?? OwnWords;
 
     /// <summary>The text-names and library-names of the COPY statements this program unit stands around, which are its
     /// user-defined words below COBOL-2002 (<see cref="CopyNameCensus"/>; kb/Work PB5482). Empty from 2002, and for a binder no driver
@@ -2085,7 +2085,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void CheckOneTypePerWord(string word, UserWordKind kind)
     {
         if (WordCensus.Record(word, kind, Edition.Edition) is not { } first) return;
-        Edition.Error(DiagnosticCatalog.UserWordTypeConflict, SymbolTable.UserWordCensus.ConflictMessage(word, first, kind, Edition.Edition));
+        Edition.Error(DiagnosticCatalog.UserWordTypeConflict, UserWordCensus.ConflictMessage(word, first, kind, Edition.Edition));
     }
 
     /// <summary>⛔ THE ONE REFUSAL OF A SECOND UNQUALIFIABLE DECLARATION (ISO §2023:8.4.2.1; kb/Work PB3216): "In order to use a
@@ -2132,7 +2132,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// such a character is not).</summary>
     private void CheckLetter(string word, UserWordKind kind)
     {
-        if (UserWordKinds.MayBeLetterless.Contains(kind) || word.Any(CobolCharacterRepertoire.IsLetter) || !Symbols.FirstRefusal(SymbolTable.DeclarationRefusal.Letterless, word)) return;
+        if (UserWordKinds.MayBeLetterless.Contains(kind) || word.Any(CobolCharacterRepertoire.IsLetter) || !Symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, word)) return;
         Edition.Error(DiagnosticCatalog.UserWordWithoutLetter,
             $"the {kind.Spelling()} '{word}' contains no letter — with the exception of section-names, paragraph-names "
             + "and level-numbers, each user-defined word shall contain at least one basic letter or extended letter "
@@ -2219,7 +2219,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <c>TO prototype-name-1</c> names (<see cref="DataItem.RestrictedPrototype"/>; kb/Work PB2495): its USAGE clause's TO
     /// phrase is that prototype's externalized name, and ISO §2023:13.18.60.4 GR25 / GR26 bound what it may contain by that
     /// prototype's SIGNATURE. The prototype tables exist only once the
-    /// group's REPOSITORY has resolved (<see cref="SymbolTable.ResolveProgramPrototypes"/> / <see cref="SymbolTable.ResolveFunctionPrototypes"/>, after
+    /// group's REPOSITORY has resolved (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/> / <see cref="RepositoryPrototypeBinder.ResolveFunctions"/>, after
     /// every unit's DATA has bound), so this is the prototype twin of <see cref="ExpandTypesPass.ResolveRestrictedTypes"/> run at the point
     /// those tables are built — <c>BinderDriver.ResolvePointerRestrictions</c>, over every forest that declares pointers
     /// (a method's LINKAGE roots are on its class's). A name the table does not hold resolves to nothing, and the pointer
@@ -2235,8 +2235,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (item.Pic is { RestrictedPrototypeName: not null } pic)
                 item.RestrictedPrototype = pic.Category switch
                 {
-                    PicCategory.ProgramPointer => Symbols.RestrictedProgramPrototypeOf(item),
-                    PicCategory.FunctionPointer => Symbols.RestrictedFunctionPrototypeOf(item),
+                    PicCategory.ProgramPointer => Symbols.Prototypes.RestrictedProgramPrototypeOf(item),
+                    PicCategory.FunctionPointer => Symbols.Prototypes.RestrictedFunctionPrototypeOf(item),
                     _ => null,
                 };
     }
@@ -2263,14 +2263,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// Returns false when the declaration is still IN PROGRESS — the caller's TYPE clause is then part of this
     /// declaration's own description, directly or through another declaration, which is the recursion
     /// §2023:13.18.58.3 SR2 forbids. A GLOBAL declaration inherited from a containing program
-    /// (the symbol table's inherited type-names, <c>SymbolTable.InheritTypeDeclarations</c>) was completed by that program's own bind, which runs first.
+    /// (the symbol table's inherited type-names, <c>TypeNames.InheritTypeDeclarations</c>) was completed by that program's own bind, which runs first.
     /// <para>§2023:13.18.58.3 SR1 — "If the subject of the entry is an elementary item, the STRONG phrase shall not be
     /// specified" — is asked HERE, after the chained TYPE clause has composed the subject (kb/Work PB1301): by
     /// §2023:13.18.57.4 GR1 <c>01 T TYPEDEF STRONG TYPE E.</c> over an elementary E is an elementary subject exactly as
     /// <c>01 T TYPEDEF STRONG PIC X(3).</c> is, and the check that ran at registration saw no PICTURE yet.</para></summary>
     internal bool ExpandTemplate(DataItem template)
     {
-        if (!Symbols.IsDeclaredTypeDeclaration(template)) return true;
+        if (!Symbols.Types.IsDeclaredTypeDeclaration(template)) return true;
         if (_templateComplete.TryGetValue(template, out bool complete)) return complete;
         _templateComplete[template] = false;
         // The declaration's own references, then its members' — the order ExpandTypesPass.Run gives every storage item
@@ -2328,8 +2328,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         string subject = item.CobolName ?? item.ClrName;
         // The clause as written names the declaration, in the element whose entry writes it (§2023:11.7.4 GR5; kb/Work PB3192): a
         // pending TypeRefName is the written one (a copy is made only of an expanded entry, CloneItem).
-        if (Symbols.TypeDeclarationOf(item, TypeNameCarried.TypeClause) is not { } template
-            && !(BindLaterTypeDeclaration(item, typeName) && (template = Symbols.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
+        if (Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause) is not { } template
+            && !(BindLaterTypeDeclaration(item, typeName) && (template = Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
         {
             Edition.Error(DiagnosticCatalog.TypeNameUndefined, $"TYPE '{typeName}' on '{subject}': the type-name is not defined by any "
                 + "TYPEDEF entry (ISO §2023:13.18.57 / §2023:13.18.58)");
@@ -2494,7 +2494,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         foreach (var typed in DataItem.DescendantsOf(subject).Prepend(subject))
         {
             if (typed.TypeName is not { } tn || !ReferenceEquals(StrongTypeModel.TypeAnchor(typed), typed)
-                || Symbols.TypeDeclarationOf(typed, TypeNameCarried.Typed) is not { } decl || !decl.DeclaresStrongType || decl.IsExternalTypedef)
+                || Symbols.Types.TypeDeclarationOf(typed, TypeNameCarried.Typed) is not { } decl || !decl.DeclaresStrongType || decl.IsExternalTypedef)
                 continue;
             using var _ = Edition.At(typed);
             Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{typed.CobolName ?? typed.ClrName}': a record that is "
@@ -2728,7 +2728,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         clone.ClonedFrom = src;                                // §2023:8.4.2.2.1 SR4: the definition this copy reproduces
         clone.Uid = _uidCounter++;
         clone.Parent = newParent;
-        Symbols.EnterDataItem(clone);   // a copy is an entry of its own, on the line of the entry that wrote the clause
+        Symbols.DataNames.EnterDataItem(clone);   // a copy is an entry of its own, on the line of the entry that wrote the clause
         // The member's INDEXED BY names are part of the type (§2023:13.18.58.4 GR1). RegisterName re-declares them on
         // THIS clone with its own cells, so a type referenced twice yields two tables whose indexes are both named
         // IX — referenced as IX OF A / IX OF B (§2023:8.4.2.2.3 SR6). The former COBOL1531 stage refused the second
@@ -2759,7 +2759,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         var c = src.CopyOnto(target);
         target.Own88s.Add(c);
-        Symbols.EnterConditionName(c);
+        Symbols.ConditionNames.EnterConditionName(c);
         if (InTypeDeclaration(target)) return;   // a declaration's condition-names stay off the index (§2023:13.18.58.4 GR1)
         RegisterCondition(c);
     }
@@ -2891,7 +2891,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             if (pending.SameAs is not null) ExpandSameAs(pending, expanding);
             if (pending.TypeRefName is not { } pendingType) continue;
-            if (Symbols.TypeDeclarationOf(pending, TypeNameCarried.TypeClause) is { } decl && _templateComplete.TryGetValue(decl, out bool done)
+            if (Symbols.Types.TypeDeclarationOf(pending, TypeNameCarried.TypeClause) is { } decl && _templateComplete.TryGetValue(decl, out bool done)
                 && !done)
             {
                 Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references an "
@@ -3104,7 +3104,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         item.Uid = _uidCounter++;
         item.Parent = owner;        // owning record — an alias sibling, NOT a storage child
         owner.Renames66.Add(item);
-        Symbols.EnterDataItem(item);
+        Symbols.DataNames.EnterDataItem(item);
         DeclareUserWord(name, UserWordKind.DataName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
         // A TYPEDEF template's alias is NOT globally referenceable (§2023:13.18.58.4 GR1 — its name "may be referenced only
         // as [a] subordinate item of groups defined using the type-name"); the clone on each such group is.
@@ -3141,7 +3141,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         clone.Uid = _uidCounter++;
         clone.Parent = target;
         target.Renames66.Add(clone);
-        Symbols.EnterDataItem(clone);
+        Symbols.DataNames.EnterDataItem(clone);
         if (!InTypeDeclaration(target)) RegisterName(clone);
     }
 
@@ -3324,7 +3324,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 }
 
         parent.Own88s.Add(cond);   // the item owns its 88s (source of truth; lets CloneItem carry a TYPEDEF's 88s)
-        Symbols.EnterConditionName(cond);
+        Symbols.ConditionNames.EnterConditionName(cond);
         if (registerGlobal)
         {
             DeclareUserWord(name, UserWordKind.ConditionName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
@@ -4123,7 +4123,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // An integer constant-name may specify repetition in a PICTURE character-string (ISO §2023:13.10.3 SR2 second
         // sentence → §2023:13.18.40): expand `PIC X(K)` to `PIC X(5)` BEFORE Analyze reads the string. Guarded on the
         // unit actually defining constants, so a constant-free program's PICTURE pipeline is untouched.
-        if (pictureText is not null && Symbols.UnitHasConstants)
+        if (pictureText is not null && Symbols.Constants.UnitHasConstants)
             pictureText = Constants.ExpandPicConstants(pictureToken!, entryWhere);
         // The WRITTEN character-string, kept for the screens that cannot run until the forest is complete
         // (§2023:13.18.60.4 GR1's inherited usage — DataItem.PictureText). Captured HERE, before the §2023:13.16.3 SR8
@@ -4160,7 +4160,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         // The §2023:13.18.60.2 description, adjudicated ONCE: which alternative was written, whether the name
         // resolves to a class or an interface — in the REFERRING SOURCE ELEMENT's scope (§2023:8.4.6.4), through
-        // the one funnel ObjectClassNames.Resolve, kb/Work PB365 — whether FACTORY/ONLY are admissible on that
+        // the one funnel OoNameResolution.Resolve, kb/Work PB365 — whether FACTORY/ONLY are admissible on that
         // alternative, and §2023:13.18.60.3 SR16's placement of ACTIVE-CLASS. Every consumer downstream ASKS this
         // descriptor.
         var objectRefDesc = entryUsage is Usage.ObjectReference
@@ -4269,8 +4269,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // paragraph") and §2023:8.4.6.8 for a program-prototype-name, which is the same sentence over the other
         // namespace. A name in neither leg names no signature, so the GR25/GR26 restriction would be
         // unverifiable — and a restriction nothing can check is the a_dead_lookup_is_also_unverified shape. The
-        // containing-definition leg is the set the prototype tables read (SymbolTable.DeclaresPrototypeName, kb/Work PB3121).
-        if (restrictedPrototypeName is not null && !Symbols.DeclaresPrototypeName(restrictedPrototypeName, function: isFunctionPointer))
+        // containing-definition leg is the set the prototype tables read (PrototypeNames.DeclaresPrototypeName, kb/Work PB3121).
+        if (restrictedPrototypeName is not null && !Symbols.Prototypes.DeclaresPrototypeName(restrictedPrototypeName, function: isFunctionPointer))
         {
             Edition.Error(DiagnosticCatalog.PrototypePointerRestriction, $"{entryWhere}: USAGE "
                 + $"{(isFunctionPointer ? "FUNCTION" : "PROGRAM")}-POINTER TO {restrictedPrototypeName} — "
@@ -5022,7 +5022,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // A POSITIVE hint only: ByName carries the data items bound SO FAR, so its silence is not evidence
             // that the name is undeclared (a later sibling is not registered yet) — the verdict above never
             // depends on it (feedback_verdict_evidence_invariant).
-            string hint = Symbols.HasBoundDataName(word)
+            string hint = Symbols.DataNames.HasBoundDataName(word)
                 ? $" ('{word}' is declared as a data item; a data item is not a literal.)" : "";
             Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} '{word}' is not a "
                 + $"literal — {position.Format(Edition.Edition)}, and the only "
@@ -5209,7 +5209,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (Symbols.Identify(sub.cobolWord(), NameClasses.Constant, report: true)?.Symbol
                 is { Category: PicCategory.Numeric, IntegerText: { } integer })
             return (integer, word);
-        if (Symbols.IsFailedConstant(sub.cobolWord())) return null;   // its own entry was reported
+        if (Symbols.Constants.IsFailedConstant(sub.cobolWord())) return null;   // its own entry was reported
         using var at = Edition.At(sub);
         Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the subscript '{word}' is not an integer "
             + "constant-name — subscript-1 and subscript-2 shall be integer numeric literals (ISO §2023:13.18.63.3 SR19), and "
@@ -6145,7 +6145,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// reference counts it as one more candidate beside the level-88s (§2023:8.4.2.2.3 SR1).
     /// <para>"Same source element" is a TIER comparison (§2023:8.4.6.2.1 GR3): <see cref="ForestSlice.DeclaringDepth"/> places the 88
     /// (this element's own, or a container's GLOBAL one n levels out) and
-    /// <see cref="SymbolTable.SwitchConditionDepth"/> places the switch, so a container's switch beside a
+    /// <see cref="ConfigurationNames.SwitchConditionDepth"/> places the switch, so a container's switch beside a
     /// container's GLOBAL 88 is the same pair, and an 88 NEARER than the switch is the item the reference names
     /// (§2023:8.4.6.1 "to the item which that source element describes", kb/Work PB3153). The switch is never the nearer
     /// one: only the outermost program of a unit declares a configuration section (COBOL1643, §2023:12.3.3 SR1) and every
@@ -6153,5 +6153,5 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal bool SwitchConditionCompetes(Core.DataReferenceContext dref, IReadOnlyList<Condition88> matches) =>
         matches.Count != 0 && dref.dataReferenceSuffix().Length == 0
         && dref.cobolWord()?.GetText() is { } name
-        && Symbols.SwitchConditionDepth(name) == State.Forest.DeclaringDepth(matches[0].Parent);   // matches is one tier (NearestDeclaring)
+        && Symbols.Configuration.SwitchConditionDepth(name) == State.Forest.DeclaringDepth(matches[0].Parent);   // matches is one tier (NearestDeclaring)
 }

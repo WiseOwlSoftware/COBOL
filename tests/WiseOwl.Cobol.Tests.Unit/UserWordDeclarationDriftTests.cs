@@ -176,7 +176,7 @@ public sealed class UserWordDeclarationDriftTests
             sources.Where(s => Regex.IsMatch(s.Text, @"(?:WordCensus|Words)\.Record\(")).Select(s => s.Name).Order());
         Assert.Equal(["DataBinder.cs", "ObjectClassNames.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"\.RecordReferenceUse\(")).Select(s => s.Name).Order());
-        Assert.Equal(["SymbolTable.Identify.cs"],
+        Assert.Equal(["SymbolTable.cs"],
             sources.Where(s => Regex.IsMatch(s.Text, @"\.RecordConfigurationNameUse\(")).Select(s => s.Name).Order());
     }
 
@@ -207,7 +207,7 @@ public sealed class UserWordDeclarationDriftTests
         var tabled = Regex.Matches(tokens, @"NameReading\.ConfigurationWord,[^;]*?, UserWordKind\.(\w+)\);")
             .Select(m => Enum.Parse<UserWordKind>(m.Groups[1].Value)).ToArray();
         Assert.Contains(UserWordKind.MnemonicName, tabled);
-        string identify = sources.Single(s => s.Name == "SymbolTable.Identify.cs").Text;
+        string identify = sources.Single(s => s.Name == "SymbolTable.cs").Text;
         Assert.Contains("if (wanted.Use is { } use && report) _data.RecordConfigurationNameUse(written, key.Word, use);", identify);
         Assert.Equal(listed, tabled.Distinct().Order().ToArray());
     }

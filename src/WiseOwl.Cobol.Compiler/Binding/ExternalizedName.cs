@@ -40,7 +40,7 @@ using Core = CobolParserCore;
 /// that a format specifies a literal of the class and category of constant-name-1" — and §2023:13.10.4 GR1 — "as if
 /// literal-1 or the text represented by compilation-variable-name-1 were written where constant-name-1 is written".
 /// The caller hands the screen the constant reading of its own phase (<see cref="ConstantReading"/>: the data bind's
-/// <c>DataBinder.ReadConstant</c>, or <c>SymbolTable.IdentifyConstantBeforeBind</c> before it), and the constant's literal is
+/// <c>DataBinder.ReadConstant</c>, or <c>PreBindConstants.Identify</c> before it), and the constant's literal is
 /// then held to the SAME rules as a written one — its class (alphanumeric or national), the zero-length exclusion and
 /// the formation rule — so a constant-name is never a second path with rules of its own.</para>
 /// </summary>

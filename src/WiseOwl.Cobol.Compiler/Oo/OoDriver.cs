@@ -180,7 +180,7 @@ internal sealed class OoDriver(BindSession session)
         // paragraph holds the specifier (kb/Work PB989) — an expansion's text starts where its skeleton does.
         int position = session.Sources.Of(cls.Symbol).Start.StartIndex;
         var data = session.Binders.ObjectOf(cls).Data;
-        data.Symbols.ResolveFunctionPrototypes(unit: null, repository, position, session.Binders);
+        RepositoryPrototypeBinder.ResolveFunctions(data, unit: null, repository, position, session.Binders);
         // A method contains no program and is contained in none: a CALL or CANCEL literal of its body reaches an outermost program of
         // the compilation group (§2023:8.4.6.3 SR3), the scope both rosters' binders carry (kb/Work PB5963).
         var programsInScope = BinderDriver.ProgramsInScopeOf(caller: null, group, session);
@@ -190,7 +190,7 @@ internal sealed class OoDriver(BindSession session)
             OoCurrentClass = cls.Symbol,   // the SELF/SUPER resolution root (§2023:8.4.3.8; slice 3b)
             ProgramsInScope = programsInScope,
         };
-        data.Symbols.ResolveProgramPrototypes(unit: null, repository, position, session.Binders);
+        RepositoryPrototypeBinder.ResolvePrograms(data, unit: null, repository, position, session.Binders);
         binder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);   // methods fold the same source-ordered >>TURN state (§2023:7.3.25.4 GR6)
         // kb/Work PB971 — the method formals' EC-OO-ARG-OMITTED guards (§2023:14.9.23.4 GR10), before any body binds.
         Binding.Procedure.Verbs.EcBinder.MarkFormals(cls.Symbol.Methods, session.Turn, session.Edition.DialectLevel);
@@ -200,7 +200,7 @@ internal sealed class OoDriver(BindSession session)
         // The FACTORY roster binds through a SEPARATE binder over the factory forest, with the factory
         // SELF/SUPER context (§2023:14.9.23.3 SR4f/h; §2023:16.2.1 SELF|SUPER "NEW" — OoInFactory).
         var fdata = session.Binders.FactoryOf(cls).Data;
-        fdata.Symbols.ResolveFunctionPrototypes(unit: null, repository, position, session.Binders);
+        RepositoryPrototypeBinder.ResolveFunctions(fdata, unit: null, repository, position, session.Binders);
         var fbinder = new StatementBinder(fdata)
         {
             OoClasses = session.OoClasses,
@@ -208,7 +208,7 @@ internal sealed class OoDriver(BindSession session)
             OoInFactory = true,
             ProgramsInScope = programsInScope,
         };
-        fdata.Symbols.ResolveProgramPrototypes(unit: null, repository, position, session.Binders);
+        RepositoryPrototypeBinder.ResolvePrograms(fdata, unit: null, repository, position, session.Binders);
         fbinder.ConfigureEc(session.Turn, session.DirectiveSites, cls.Name);
         cls.FactoryBound = fbinder.BindMethodRoster(cls.Symbol, cls.Symbol.FactoryMethods);
     }

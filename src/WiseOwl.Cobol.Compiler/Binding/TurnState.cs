@@ -44,10 +44,10 @@ public sealed class TurnState
         /// <summary>Does this event apply to a statement that references <paramref name="file"/> (null: a statement that references
         /// none)? An event that names no file applies to every statement; a file-scoped one only to a statement that references that
         /// file (GR6, GR8): the identified file by identity, a directive's file-name by the symbol table's one name equality
-        /// (<see cref="SymbolTable.DirectiveNamesFile"/>; docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
+        /// (<see cref="FileNames.DirectiveNamesFile"/>; docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
         public bool AppliesTo(FileModel? file) =>
             (File is null && Identified is null)
-            || (file is not null && (Identified is not null ? ReferenceEquals(Identified, file) : SymbolTable.DirectiveNamesFile(File!, file)));
+            || (file is not null && (Identified is not null ? ReferenceEquals(Identified, file) : FileNames.DirectiveNamesFile(File!, file)));
 
         /// <summary>Is this event written AFTER the statement starting on <paramref name="statementLine"/>? GR5 —
         /// a directive governs SUCCEEDING statements only; an Inclusive synthetic also governs its own line. The

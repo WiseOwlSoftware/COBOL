@@ -56,7 +56,7 @@ internal static class ReportGroupResolution
     /// <summary>⛔ THE ONE DECOMPOSITION OF A WRITTEN REPORT-GROUP REFERENCE into its head and its IN/OF report-name qualifier: a
     /// <c>reportGroupReference</c> (<see cref="Parts"/>), or the <c>dataReference</c> of a SUM clause's UPON operand, which
     /// <c>ReportSectionBinder.UponDetailRef</c> has screened to one qualifier at most (read through the one decomposition of a written
-    /// reference, <see cref="ReferenceResolver.ReadWritten"/>). The symbol table's lookup (<c>SymbolTable.ReportGroupsNamed</c>) and
+    /// reference, <see cref="ReferenceResolver.ReadWritten"/>). The symbol table's lookup (<c>ReportNames.ReportGroupsNamed</c>) and
     /// this funnel's diagnostic and data-item count read the SAME words from here, so the candidates a qualifier restricts and the
     /// reference the funnel treats as qualified cannot drift apart. Null for any other context, or a <c>dataReference</c> with no word.</summary>
     internal static (string Head, string? Qualifier)? Words(ParserRuleContext written)

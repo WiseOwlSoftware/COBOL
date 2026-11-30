@@ -1,0 +1,57 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Symbols;
+
+namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
+
+/// <summary>What a VARYING clause's data-name-1 is, declared in one report group description entry (ISO §2023:13.18.64.3 SR2).</summary>
+internal enum VaryingCounterDeclaration
+{
+    /// <summary>Declared: no other counter of the entry, and none of an entry above it, carries the name.</summary>
+    Declared,
+    /// <summary>A second counter of the same name in the same entry.</summary>
+    TwiceInEntry,
+    /// <summary>A counter of an entry this one is subordinate to carries the name.</summary>
+    DeclaredAbove,
+}
+
+/// <summary>The walk of <see cref="ReportNames.VaryingCountersOf"/>: the counters of the entries above the current one, and of the current
+/// one, by name. A counter declared without conflict joins <see cref="ReportModel.VaryingNames"/> once.</summary>
+internal sealed class VaryingCounterNames(ElementEntries entries, ReportModel model)
+{
+    private readonly List<(int Level, CobolName Name)> _enclosing = [];
+    private readonly List<CobolName> _own = [];
+
+    /// <summary>The walk reaches an entry of <paramref name="level"/>: the entries at that level or deeper are no longer above it.</summary>
+    public void BeginEntry(int level)
+    {
+        _enclosing.RemoveAll(c => c.Level >= level);
+        _own.Clear();
+    }
+
+    /// <summary>Declare one data-name-1 of the current entry's VARYING clause, <paramref name="word"/>: the counter's entry stands at
+    /// it (a refused second declaration is a declaration too, and is entered).</summary>
+    public VaryingCounterDeclaration Declare(Frontend.Parsing.CobolParserCore.CobolWordContext word)
+    {
+        string name = word.GetText();
+        entries.Enter(NameClass.ReportVarying, name, NameKeys.PositionOf(word.Start), word);
+        var key = NameKeys.Key(name);
+        var verdict = _own.Contains(key) ? VaryingCounterDeclaration.TwiceInEntry
+            : _enclosing.Any(c => c.Name == key) ? VaryingCounterDeclaration.DeclaredAbove
+            : VaryingCounterDeclaration.Declared;
+        if (verdict == VaryingCounterDeclaration.Declared && !model.VaryingNames.Contains(name, CobolNames.Comparer))
+            model.VaryingNames.Add(name);
+        _own.Add(key);
+        return verdict;
+    }
+
+    /// <summary>The first counter of the current entry, as declared, that <paramref name="referenced"/> finds written (§2023:13.18.64.3
+    /// SR3: "Data-name-1 shall not be referenced in arithmetic-expression-1 of the same VARYING clause").</summary>
+    public string? OwnCounterWhere(Func<string, bool> referenced) =>
+        _own.Select(static n => n.Word).FirstOrDefault(referenced);
+
+    /// <summary>The current entry, of <paramref name="level"/>, is done: its counters are above the entries subordinate to it.</summary>
+    public void EndEntry(int level) => _enclosing.AddRange(_own.Select(n => (level, n)));
+}

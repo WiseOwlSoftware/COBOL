@@ -144,7 +144,7 @@ internal sealed class BinderDriver
         foreach (var cls in classes) oo.BindClassData(cls);   // ALL signatures before ANY body (D1 pass-1)
         // The PARAMETERIZED definitions nothing expands bind as themselves, for their own rules, after every emitted
         // class (their uid bands follow) and outside every later pass that produces code: nothing emits a skeleton (kb/Work
-        // PB2051; OO deep-dive D12). An expanded one is bound through its expansions only (SymbolTable.ExpansionNames.IsExpanded).
+        // PB2051; OO deep-dive D12). An expanded one is bound through its expansions only (ExpansionNames.IsExpanded).
         // They bind BEFORE the override resolution: a skeleton's PROPERTY clause accessors are a fact of its bound data, and
         // OVERRIDE / FINAL are asked of it like any class definition (kb/Work PB6235).
         foreach (var iface in table.ParameterizedInterfaces) oo.BindParameterized(iface);
@@ -513,7 +513,7 @@ internal sealed class BinderDriver
                     + "program that is contained within another program (ISO §2023:11.10.3 SR2)");
             // The unit's DATA DIVISION is not bound yet, so a constant-name operand (§2023:13.10.3 SR2) is read off the
             // parse tree (kb/Work PB2588).
-            else if (ExternalizedName.Screen(asPhrase, k => SymbolTable.IdentifyConstantBeforeBind(k, variables), edition,
+            else if (ExternalizedName.Screen(asPhrase, k => PreBindConstants.Identify(k, variables), edition,
                          DiagnosticCatalog.ExternalizedNameLiteral,
                          $"{kind} '{name}' AS {ExternalizedName.Written(asPhrase)}", "literal-1", rule,
                          LiteralEnvironment.Unscoped) is { } lit1)
@@ -629,7 +629,7 @@ internal sealed class BinderDriver
     /// per-unit <see cref="DataBinder"/> with a disjoint uid band (so nested-class struct/profile names never
     /// shadow a container's), then inject the containers' GLOBAL names (ISO §2023:13.18.27.4 GR1–2 — nearest container
     /// first, each at its nesting depth; which one a reference names is §2023:8.4.6.2.1 GR3's question, asked at the
-    /// reference by <c>SymbolTable.NearestDeclaring</c>) and record the <c>ref</c>-bridges the nested class needs to reach the
+    /// reference by <c>DataNames.NearestDeclaring</c>) and record the <c>ref</c>-bridges the nested class needs to reach the
     /// container's storage. Every unit passes through here BEFORE any unit's procedure binds
     /// (<see cref="BindUnitProcedure"/>) — the forward-reference enabler for user-function signatures.</summary>
     private static void BindUnitData(BoundUnit unit, BindSession session)
@@ -656,8 +656,8 @@ internal sealed class BinderDriver
         // §2023:8.4.6.6 / §2023:8.4.6.8 — the no-specifier leg of the two prototype-name scope rules: the ONE set the prototype
         // tables read (ContainingDefinitions; kb/Work PB452/PB817, PB3121), the symbol table's (DESIGN-listing.md section 6.7.1,
         // step 6b slice 7), declared before the unit's data binds so its USAGE TO screen reads it.
-        data.Symbols.DeclareProgram(unit, definition.endProgramHeader()?.programName());   // the unit's own name is an entry of the table (section 6.7.1), and a containing definition
-        data.Symbols.DeclareContainingDefinitions(unit);
+        data.Symbols.Prototypes.DeclareProgram(unit, definition.endProgramHeader()?.programName());   // the unit's own name is an entry of the table (section 6.7.1), and a containing definition
+        data.Symbols.Prototypes.DeclareContainingDefinitions(unit);
         data.CallSeedUids(session.TakeUidBand());
 
         // The configuration slice (ISO §2023:12.3.4 GR1 / §2023:11.9.4 GR1; §2023:12.3.3 SR1 — a contained program cannot have its own
@@ -720,7 +720,7 @@ internal sealed class BinderDriver
         CheckDefinitionNameUniqueness(units, classes, session.OoClasses, session.Sources, session.Edition, session.Binders);
         // The group tier's function units by word (§2023:8.4.6.7), the symbol table's (docs/rearchitecture/DESIGN-listing.md
         // section 6.7.1, "Step 6b, remainder slice 5"): the same-word screen and the repository's word search both ask it.
-        var unitNames = new SymbolTable.UnitNames(units);
+        var unitNames = new FunctionUnitNames(units);
         CheckFunctionUnits(units, unitNames, session.Sources, session.Edition, session.Binders);
         // kb/Work PB237 / PB894 / PB989 — the compilation group's program and function units, the search space
         // §2023:12.3.8.4 GR10 / GR11 a) and b) name. Built once; each source element searches it AS OF ITS OWN POSITION.
@@ -757,8 +757,8 @@ internal sealed class BinderDriver
         foreach (var (iface, data) in interfaces) forests.Add((data, null, session.Sources.Of(iface).Start.StartIndex));
         foreach (var (data, unit, position) in forests)
         {
-            data.Symbols.ResolveProgramPrototypes(unit, repository, position, session.Binders);
-            data.Symbols.ResolveFunctionPrototypes(unit, repository, position, session.Binders);
+            RepositoryPrototypeBinder.ResolvePrograms(data, unit, repository, position, session.Binders);
+            RepositoryPrototypeBinder.ResolveFunctions(data, unit, repository, position, session.Binders);
             data.ResolveRestrictedPrototypes();
         }
         PrototypeSignatures.StampContentRestrictions(forests.SelectMany(f => f.Data.RestrictedPrototypePointers()));
@@ -774,7 +774,7 @@ internal sealed class BinderDriver
         // The unit's user-defined functions (§2023:12.3.8.4 GR11, plus §2023:8.4.6.6's containing function definition: inside a
         // function definition its OWN name is a referable function-prototype-name, and §2023:12.3.8.3 SR11 makes a present
         // self-entry a no-op), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 7).
-        data.Symbols.ResolveFunctionPrototypes(unit, session.Repository, unit.SourcePosition, session.Binders);
+        RepositoryPrototypeBinder.ResolveFunctions(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         var binder = new StatementBinder(data)
         {
             OoClasses = session.OoClasses,
@@ -796,7 +796,7 @@ internal sealed class BinderDriver
         };
         // kb/Work PB237 — the unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through §2023:12.3.8.4 GR10, plus
         // §2023:8.4.6.8's containing-program spelling), the symbol table's (DESIGN-listing.md section 6.7.1, step 6b slice 6).
-        data.Symbols.ResolveProgramPrototypes(unit, session.Repository, unit.SourcePosition, session.Binders);
+        RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         binder.ConfigureEc(session.Turn, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
         unit.Bound = binder.Bind(session.Sources.Of(unit));
         // The boundary-copied GROUP formals + RETURNING item are registered whole-group-referenced (so StorageFormPass
@@ -1082,9 +1082,9 @@ internal sealed class BinderDriver
     /// outermost program" alone), so "containing" names the definition the reference is written in and every one
     /// enclosing it: <paramref name="unit"/> itself, then each program that contains it. All of them are of
     /// <paramref name="unit"/>'s own kind. A class forest (<paramref name="unit"/> null) has none: a class is
-    /// neither definition kind. The program registry (<see cref="SymbolTable.ResolveProgramPrototypes"/>), the function registry's
-    /// self entry (<see cref="SymbolTable.ResolveFunctionPrototypes"/>) and the DATA-phase TO-phrase screen
-    /// (<see cref="SymbolTable.DeclaresPrototypeName"/>, declared from here) all read THIS set, so "is this name in
+    /// neither definition kind. The program registry (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>), the function registry's
+    /// self entry (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>) and the DATA-phase TO-phrase screen
+    /// (<see cref="PrototypeNames.DeclaresPrototypeName"/>, declared from here) all read THIS set, so "is this name in
     /// scope" has one answer in every phase — they used to disagree in both directions: the screen admitted the
     /// element's own program-name, which the registry registered only under a written specifier, and refused a
     /// containing program's, which the registry always held.</summary>
@@ -1113,11 +1113,11 @@ internal sealed class BinderDriver
     /// <see cref="GroupRepositoryProvider.FunctionsVisibleAt"/>). The §2023:14.2 procedure-division-header rule "The RETURNING phrase
     /// shall be specified in a function definition" (:23666) is checked HERE, once per unit — even an uncalled
     /// function without RETURNING is ill-formed — and so is the same-word duplicate (COBOL1508).</summary>
-    private static void CheckFunctionUnits(IReadOnlyList<BoundUnit> units, SymbolTable.UnitNames unitNames, SourceMap sources,
+    private static void CheckFunctionUnits(IReadOnlyList<BoundUnit> units, FunctionUnitNames unitNames, SourceMap sources,
         EditionContext edition, ElementBinders binders)
     {
         // The group's FUNCTION-ID units by name are DEFINITIONS (a real body) and PROTOTYPES (signature-only, §2023:11.5
-        // Format 2), each kind compared only with its own (SymbolTable.UnitNames.EarlierOfSameWord). A prototype precedes all
+        // Format 2), each kind compared only with its own (FunctionUnitNames.EarlierOfSameWord). A prototype precedes all
         // other units (§2023:10.6.2 SR1), so comparing across the kinds would false-report the FOLLOWING same-name definition as
         // a duplicate (1508).
         foreach (var u in units)

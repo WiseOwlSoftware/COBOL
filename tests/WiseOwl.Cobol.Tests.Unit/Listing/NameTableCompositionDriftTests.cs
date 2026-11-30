@@ -3,6 +3,7 @@
 
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Tests.Shared;
@@ -21,16 +22,37 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// same change (the test is red until it does, so the record is never stale), and no change may raise one. Step 13 (kb/Work
 /// PB6485) brings all three to zero.
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class NameTableCompositionDriftTests
 {
     /// <summary>The counts as the last step that lowered one left them. Step 2 (kb/Work PB6291: <c>ClassNames</c> and
     /// <c>RepositoryScope</c> left as top-level types, <c>Key</c>, <c>WordOf</c> and the two <c>PositionOf</c> as <c>NameKeys</c>):
     /// 20, 36, 30. Step 3 (kb/Work PB6274: the class switches <c>IsConfigurationClass</c> and <c>IsReportClass</c> left with the
     /// tokens of <c>NameClasses</c>): static members 30 to 28. Step 4 (kb/Work PB6275: <c>MethodNames</c> and
-    /// <c>ConstantNames</c> left as <c>MethodTier</c> and <c>ConstantTier</c>): nested types 20 to 18.</summary>
-    private const int NestedTypes = 18;
-    private const int NameKeyedFields = 36;
-    private const int StaticMembers = 28;
+    /// <c>ConstantNames</c> left as <c>MethodTier</c> and <c>ConstantTier</c>): nested types 20 to 18. Step 5 (kb/Work PB6477:
+    /// <c>EntryStore</c>, <c>Entry</c> as <c>NameEntry</c>, <c>NameDeclaration&lt;T&gt;</c>, <c>UnitNames</c> as <c>FunctionUnitNames</c>,
+    /// <c>ExpansionNames</c>, <c>FormalSubstitution</c>, <c>UserWordCensus</c> and <c>DeclarationRefusal</c> left, the two
+    /// report-once sets with them as <c>DeclarationRefusals</c>): nested types 18 to 10, name-keyed fields 36 to 34. Step 6 (kb/Work
+    /// PB6478: <c>CorrespondingMembers&lt;T&gt;</c>, <c>NamesakeCounts</c> and <c>AddressedNames</c> left, and the static comparisons
+    /// as <c>LinkageNames</c>, <c>EndMarkerNames</c> and <c>PreBindConstants</c>): nested types 10 to 7, static members 28 to 16. Step 7
+    /// (kb/Work PB6479: <c>IsRefusedFunctionReference</c>'s cascade report left with its binder): static members 16 to 15. Step 8 (kb/Work PB6480: the entry
+    /// and occurrence plumbing left as <c>ElementEntries</c>, the configuration-section, cd-name, PROPERTY and DEBUG-ITEM tables as
+    /// <c>ConfigurationNames</c> with <c>ConfigurationClassNames&lt;T&gt;</c>, <c>CommunicationNames</c>, <c>PropertyNames</c> and
+    /// <c>DebugRegisterNames</c>): nested types 7 to 6, name-keyed fields 34 to 28, static members 15 to 11. Step 9 (kb/Work PB6481: the
+    /// procedure-names, the REPOSITORY specifiers and prototypes and the file-names as <c>ProcedureNames</c> with
+    /// <c>ProcedureDefinitions&lt;T&gt;</c>, <c>PrototypeNames</c> and <c>FileNames</c>): nested types 6 to 4, name-keyed fields 28 to 14,
+    /// static members 11 to 6. Step 10 (kb/Work PB6482: the report-names and the constant-names as <c>ReportNames</c> with
+    /// <c>VaryingCounterNames</c>, and <c>ConstantNames</c>): nested types 4 to 2, name-keyed fields 14 to 8, static members 6 to 5.
+    /// Step 11 (kb/Work PB6483: the type-names, index-names and CAPACITY registers as <c>TypeNames</c>, <c>IndexNames</c> with
+    /// <c>IndexNameTable</c>, and <c>CapacityRegisterNames</c>): nested types 2 to 1, name-keyed fields 8 to 4, static members 5 to 2.
+    /// Step 12 (kb/Work PB6484: the data-names, condition-names and the qualification walk as <c>DataNames</c>, <c>ConditionNames</c>
+    /// and <c>QualifierChains</c>): name-keyed fields 4 to 0, static members 2 to 1. Step 13 (kb/Work PB6485: <c>Declarations</c> and the
+    /// name set's rows as top-level <c>Declarations</c> and <c>NameSet</c>): nested types 1 to 0, static members 1 to 0. At zero the
+    /// ratchet is the FINAL PIN the design names: the three stay zero, and <see cref="SymbolTable_IsOneFile_TheComposition"/> holds the
+    /// type to one file.</summary>
+    private const int NestedTypes = 0;
+    private const int NameKeyedFields = 0;
+    private const int StaticMembers = 0;
 
     private const BindingFlags Declared = BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic
         | BindingFlags.Instance | BindingFlags.Static;
@@ -97,6 +119,61 @@ public sealed class NameTableCompositionDriftTests
         Assert.Contains("tiers.Declares(method, key)", File.ReadAllText(Path.Combine(folder, "TieredNames.cs")), StringComparison.Ordinal);
     }
 
+    /// <summary>A read or a write of a METHOD's table: the tiers' <c>Of</c> or <c>Find</c>, or a <c>TieredNames&lt;T&gt;</c> built over
+    /// them.</summary>
+    private static readonly Regex ReachesAMethodTier =
+        new(@"\b(?:MethodTiers|tiers)\s*\.\s*(?:Of|Find)\s*\(|new\s+TieredNames<|new\((?:MethodTiers|tiers),", RegexOptions.Compiled);
+
+    /// <summary>The class tables that hold a class's method tier (DESIGN-architecture-review section 8.3 (10), "The method tier"), and
+    /// the tier's own three files.</summary>
+    private static readonly string[] MethodTierReaders =
+    [
+        "ConstantNames.cs", "TypeNames.cs", "IndexNames.cs", "CapacityRegisterNames.cs", "DataNames.cs", "ConditionNames.cs",
+        "MethodTier.cs", "MethodTiers.cs", "TieredNames.cs",
+    ];
+
+    /// <summary>⛔ A METHOD'S TABLE OF A CLASS IS READ AND WRITTEN ONLY BY THAT CLASS'S TABLE (step 4's pin, kb/Work PB6275, widened as
+    /// DESIGN-architecture-review section 8.3 (10) says once steps 10 to 12 moved the tier's tables into their class tables, kb/Work
+    /// PB6484): no file of the compiler but the class tables and the tier's own reaches <c>MethodTiers.Of</c>, <c>MethodTiers.Find</c>
+    /// or builds a <c>TieredNames&lt;T&gt;</c>, so a method's declaration of a class is written once, by its class, and every lookup of
+    /// it takes the one precedence. The element's table (<c>SymbolTable</c>) only constructs the tiers it hands each table. The
+    /// predicate is shown able to fire, and every class table is shown to reach its tier (a rename would empty the population).</summary>
+    [Fact]
+    public void OnlyTheClassTables_ReachAMethodsTables()
+    {
+        Assert.Matches(ReachesAMethodTier, "        var table = method is null ? _dataNames : MethodTiers.Of(method).DataNames;");
+        Assert.Matches(ReachesAMethodTier, "        bool declared = Nearest(key, scope, new(MethodTiers, static (own, k) => own.DataNames.TryGetValue(k, out var l) ? l : null));");
+        string src = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        var reaching = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                && File.ReadLines(f).Any(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal) && ReachesAMethodTier.IsMatch(l)))
+            .Select(f => Path.GetRelativePath(src, f).Replace('\\', '/')).ToList();
+        string[] outside = [.. reaching.Where(f => !(f.StartsWith("Binding/NameTables/", StringComparison.Ordinal)
+            && MethodTierReaders.Contains(Path.GetFileName(f))))];
+        Assert.True(outside.Length == 0, "a file other than the class tables reads or writes a method's table: " + string.Join(", ", outside));
+        string[] silent = [.. MethodTierReaders.Where(r => r is not ("MethodTier.cs" or "MethodTiers.cs"))
+            .Where(r => !reaching.Contains("Binding/NameTables/" + r))];
+        Assert.True(silent.Length == 0, "a class table no longer reaches its method tier (renamed? the pin reads nothing): " + string.Join(", ", silent));
+    }
+
+    /// <summary>⛔ <c>SymbolTable</c> IS ONE FILE (DESIGN-architecture-review section 8.3 (10), "What <c>SymbolTable</c> keeps"; kb/Work
+    /// PB6485): the composition of one element's tables, the recording funnel and the sweeps over several tables, declared once and
+    /// not <c>partial</c>, so a concern that would come back as a <c>SymbolTable.*.cs</c> partial is a new type of the namespace
+    /// instead. The predicate is shown able to fire.</summary>
+    [Fact]
+    public void SymbolTable_IsOneFile_TheComposition()
+    {
+        var declares = new Regex(@"^\s*(?:public|internal)\s+(?:sealed\s+)?(?<partial>partial\s+)?class\s+SymbolTable\b", RegexOptions.Multiline);
+        Assert.Matches(declares, "public sealed partial class SymbolTable");
+        string src = TestRepo.Src("WiseOwl.Cobol.Compiler");
+        var files = Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+            .Select(f => (File: Path.GetRelativePath(src, f).Replace('\\', '/'), Match: declares.Match(File.ReadAllText(f))))
+            .Where(x => x.Match.Success).ToList();
+        Assert.True(files.Count == 1 && files[0].File == "Binding/NameTables/SymbolTable.cs" && !files[0].Match.Groups["partial"].Success,
+            "SymbolTable is declared in more than one file, or as partial: " + string.Join(", ", files.Select(f => f.File)));
+    }
+
     private sealed class PlantedDeclarer
     {
         public static bool Declares(OoMethodDataScope method, string word) => method is not null && word.Length > 0;
@@ -112,7 +189,7 @@ public sealed class NameTableCompositionDriftTests
             ("static members", Statics(), StaticMembers),
         ];
         // Population: the reflection read sees the type (a rename must fail loudly, not by measuring nothing).
-        Assert.True(typeof(SymbolTable).GetMembers(Declared).Length > 100, "SymbolTable declares almost nothing: the ratchet reads the wrong type");
+        Assert.True(typeof(SymbolTable).GetMembers(Declared).Length > 40,"SymbolTable declares almost nothing: the ratchet reads the wrong type");
         string[] wrong = [.. axes.Where(a => a.Measured.Count != a.Recorded).Select(a => (a.Measured.Count > a.Recorded
             ? $"{a.What}: {a.Measured.Count}, above the ratchet's {a.Recorded} — SymbolTable only shrinks (DESIGN-architecture-review section 8.3 (10)); put the new member in a type of Binding.NameTables"
             : $"{a.What}: {a.Measured.Count}, below the ratchet's {a.Recorded} — lower the constant to {a.Measured.Count} in this change")

@@ -507,7 +507,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         // identifier-1 is a registered item, so its INDEXED BY names are declarations (DataItem.Indexes, one per IndexNames entry).
         var first = table.Indexes[0];
         if (!SubscriptBinder.IsNameToken(toks[0])
-            || !SymbolTable.SpellsIndexName(toks[0], first)
+            || !IndexNames.SpellsIndexName(toks[0], first)
             || (refs.Names.ResolveIndexName(reference, toks[0]) is { Outcome: IndexRefOutcome.Resolved } ix
                 && !ReferenceEquals(ix.Decl, first)))
             return Key(table, $"'{WrittenSource.Of(dref)}' selects identifier-1's occurrence with '{Written(toks)}' where "
