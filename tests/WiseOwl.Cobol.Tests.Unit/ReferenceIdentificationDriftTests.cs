@@ -177,11 +177,13 @@ public sealed class ReferenceIdentificationDriftTests
     {
         string body = Code(BodyOf("internal (ReportModel Report, ReportSumFamily Family)? SumCounterFamilyFor("));
         // The counters (`matches`) and the ordinary candidates the SAME qualifiers reach in the SAME source element are
-        // ONE count: the ambiguity verdict is asked of their sum, never of the counters alone.
-        Assert.Matches(@"matches\.Count\s*\+\s*data\.Symbols\.IdentifyDataName\(written,", body);
+        // ONE count: the ambiguity verdict is asked of the ordinary set with the counters counted beside it, never of the
+        // counters alone, and the count is the ONE verdict's (DataBinder.UniqueOrReportAmbiguous, kb/Work PB6302).
+        Assert.Matches(@"data\.Symbols\.IdentifyDataName\(written,", body);
         Assert.Matches(@"DeclaringDepth\(item\)\s*==\s*counterDepth", body);
-        Assert.Matches(@"if\s*\(\s*sameSpelling\s*>\s*1\s*\)", body);
-        Assert.DoesNotMatch(@"if\s*\(\s*matches\.Count\s*>\s*1\s*\)", body);
+        Assert.Matches(@"ordinary\.WithReportEntries\(matches\.Count\)", body);
+        Assert.Matches(@"data\.UniqueOrReportAmbiguous\(", body);
+        Assert.DoesNotMatch(@"matches\.Count\s*>\s*1", body);
     }
 
     [Fact]
