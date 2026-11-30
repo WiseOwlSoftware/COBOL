@@ -1,4 +1,4 @@
-## R2 batch 4c filed (17 notes), three never-filed findings of batches 1f and 3b, the stale data-binding shards wait for a re-pin (PB6526), and PR #2200's hung Windows shard (PB4571)
+## Entry 4181 — 2026-11-30 09:07 PST — R2 batch 4c filed (17 notes), three never-filed findings of batches 1f and 3b, the stale data-binding shards wait for a re-pin (PB6526), and PR #2200's hung Windows shard (PB4571)
 
 **R2 batch 4c** reviewed runtime-values-2, runtime-io-2 and runtime-io-4 at pin 9e65164eb (Workflow wf_e5fb62ca-d88, 129
 agents, `--mix new`). `r2_collect.py` printed `COMPLETE — pairs 15 · upheld 18 in 17 mechanism(s) · refuted 2 · leads 56 ·
@@ -40,3 +40,4 @@ and the low-churn runtime shards go first.
 were uploaded. On the merged tree the branch's finisher ran that shard's Conformance tests five times, CI-shaped
 (4212/4212 in 1-2 minutes each, no hang). The queue's re-run passed (4m29s), and #2200 merged. This is the second hung
 shard with no evidence.
+
