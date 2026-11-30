@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.InteropServices;
+using WiseOwl.Cobol.Runtime.Interop;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -754,28 +755,16 @@ public static class HostFile
     internal static void SyncDirectory(string directory)
     {
         if (OperatingSystem.IsWindows()) return;
-        int fd = NativeOpenDirectory(directory, UnixReadOnly);
+        int fd = LibC.Open(directory, LibC.O_RDONLY);
         if (fd < 0)
             throw new IOException($"the directory '{directory}' could not be opened to be synced (errno {Marshal.GetLastPInvokeError()})");
         try
         {
-            if (NativeFsync(fd) != 0)
+            if (LibC.Fsync(fd) != 0)
                 throw new IOException($"the sync of the directory '{directory}' was refused (errno {Marshal.GetLastPInvokeError()})");
         }
-        finally { _ = NativeClose(fd); }
+        finally { _ = LibC.Close(fd); }
     }
-
-    /// <summary><c>O_RDONLY</c>, 0 on every Unix this runtime runs on.</summary>
-    private const int UnixReadOnly = 0;
-
-    [DllImport("libc", EntryPoint = "open", SetLastError = true)]
-    private static extern int NativeOpenDirectory([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags);
-
-    [DllImport("libc", EntryPoint = "fsync", SetLastError = true)]
-    private static extern int NativeFsync(int fd);
-
-    [DllImport("libc", EntryPoint = "close", SetLastError = true)]
-    private static extern int NativeClose(int fd);
 
     /// <summary>⛔ THE FIFTH ROLE: a SORT/MERGE statement's temporary RUN file (kb/Work PB3339; docs/CONFORMANCE.md §3
     /// D-SWK) — a NEW file in <paramref name="directory"/> that no COBOL file connector names and no other handle may
