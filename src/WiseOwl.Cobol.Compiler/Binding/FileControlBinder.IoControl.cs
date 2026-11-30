@@ -353,7 +353,7 @@ public sealed partial class FileControlBinder
         foreach (var (operand, at) in clause.Identifiers)
         {
             if (ScreenEnclosingFileOperand(operand, at)) continue;
-            if (_host.ResolveClauseOperand(operand, "APPLY COMMIT identifier-1", at) is not { } item) continue;
+            if (_host.ResolveClauseOperand(operand, "APPLY COMMIT identifier-1", at, out bool _) is not { } item) continue;
             using var _ = Edition.At(at);
             if (item.Level is not (1 or 77) || item.Section is not (EntrySection.WorkingStorage
                     or EntrySection.LocalStorage or EntrySection.Linkage))

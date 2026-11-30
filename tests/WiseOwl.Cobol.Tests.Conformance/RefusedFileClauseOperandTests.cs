@@ -542,4 +542,44 @@ public sealed class RefusedFileClauseOperandTests
         Assert.True(diags.Count == 2 && diags[0].Contains("COBOL1639", StringComparison.Ordinal) && !diags[1].Contains("COBOL1639", StringComparison.Ordinal),
             $"--std {edition}: expected COBOL1639 and the RELATIVE KEY agreement; got:\n  " + string.Join("\n  ", diags));
     }
+
+    /// <summary>A sequential file whose ASSIGN clause's USING phrase writes <paramref name="operand"/> (§2023:12.4.5.2 SR7: "Data-name-1
+    /// shall reference an alphanumeric data item and shall not be subordinate to the file description entry for file-name-1"),
+    /// with two WORKING-STORAGE items named WS-NAME.</summary>
+    private static string AssignUsingProgram(string operand) => $"""
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB6473A.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SEQ-FILE ASSIGN USING {operand}
+               ORGANIZATION IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  SEQ-FILE.
+       01  SEQ-REC PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  TOP-A.
+           05  WS-NAME PIC X(20).
+       01  TOP-B.
+           05  WS-NAME PIC X(20).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           OPEN INPUT SEQ-FILE.
+           CLOSE SEQ-FILE.
+           STOP RUN.
+""";
+
+    /// <summary>kb/Work PB6473: ASSIGN USING resolves through the one clause-operand resolver, so an operand refused at capture is
+    /// that one verdict. The clause used to repeat the resolution by hand without the capture-refusal ask, and a reference-modified
+    /// operand (§2023:8.4.3.3.3 NOTE, COBOL2024) also drew SR7's COBOL1810 "no such data item is described". An ambiguous operand is
+    /// §2023:8.4.2.2.3 SR1's verdict alone (COBOL1639). The USING phrase is new in COBOL-2002.</summary>
+    [Theory]
+    [InlineData(2002, "WS-NAME OF TOP-A (1:4)", "COBOL2024")]
+    [InlineData(2014, "WS-NAME OF TOP-A (1:4)", "COBOL2024")]
+    [InlineData(2023, "WS-NAME OF TOP-A (1:4)", "COBOL2024")]
+    [InlineData(2002, "WS-NAME", "COBOL1639")]
+    [InlineData(2023, "WS-NAME", "COBOL1639")]
+    public void AssignUsing_RefusedOperand_IsTheOneRefusal(int edition, string operand, string code) =>
+        AssertOnlyRefusal(AssignUsingProgram(operand), edition, code);
 }
