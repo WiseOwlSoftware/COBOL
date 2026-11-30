@@ -502,7 +502,7 @@ def self_test() -> int:
                      encoding="utf-8", newline=chr(10))
         os.utime(t, (now - age * 60, now - age * 60))
         if wt is not None:
-            (run_dir / f"agent-{aid}.meta.json").write_text(json.dumps({"worktreePath": str(wt)}), encoding="utf-8")
+            (run_dir / f"agent-{aid}.meta.json").write_text(json.dumps({"worktreePath": str(wt)}), encoding="utf-8", newline="\n")
     (run_dir / "journal.jsonl").write_text("".join(json.dumps(o) + chr(10) for o in (
         {"type": "started", "agentId": "a11a"}, {"type": "failed", "agentId": "a11a"}, {"type": "started", "agentId": "a11b"},
         {"type": "failed", "agentId": "a11b"}, {"type": "started", "agentId": "a11c"}, {"type": "started", "agentId": "a11e"},

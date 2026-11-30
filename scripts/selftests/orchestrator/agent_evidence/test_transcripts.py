@@ -34,7 +34,7 @@ def _world():
         t.write_text(json.dumps({"type": "user", "message": {"content": prompt}}) + "\n{}\n", encoding="utf-8", newline="\n")
         os.utime(t, (NOW - age_min * 60, NOW - age_min * 60))
         if worktree is not None:
-            (where / f"agent-{aid}.meta.json").write_text(json.dumps({"worktreePath": str(worktree)}), encoding="utf-8")
+            (where / f"agent-{aid}.meta.json").write_text(json.dumps({"worktreePath": str(worktree)}), encoding="utf-8", newline="\n")
 
     agent(run, "a1", r"Your dispatch spec is the file E:\c\scratch\msg-w5-a.txt — read it", 30, root / "wt-gone")
     agent(run, "a2", r"Your dispatch spec is the file E:\c\scratch\msg-w5-a.txt — read it", 10, live_wt)   # A's retry
