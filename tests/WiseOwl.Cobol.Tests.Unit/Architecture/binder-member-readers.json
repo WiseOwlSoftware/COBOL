@@ -542,9 +542,9 @@
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportEntryLocation": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
-      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.NameClasses",
-      "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
+      "WiseOwl.Cobol.Compiler.Binding.NameTables.ReportNames",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportItemDescription": [
       "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",

@@ -29,7 +29,7 @@ internal static class NameClasses
         NameReading.Word, static (t, _, key, reach, _) => t.Entries.Entered(t.Files.FileNamed(key, reach)));
 
     public static readonly NameClassOf<ConstantDef> Constant = new(NameClass.Constant,
-        NameReading.Word, static (t, _, key, _, _) => t.Entries.Entered(t.ConstantNamed(key)));
+        NameReading.Word, static (t, _, key, _, _) => t.Entries.Entered(t.Constants.ConstantNamed(key)));
 
     public static readonly NameClassOf<Binding.ProgramPrototype> ProgramPrototype = new(NameClass.ProgramPrototype,
         NameReading.Word, static (t, _, key, _, _) => t.Entries.Entered(t.Prototypes.ProgramPrototypeNamed(key)));
@@ -84,28 +84,28 @@ internal static class NameClasses
     // ---- the REPORT SECTION's classes, read from the written context -------------------------------------------------------
 
     public static readonly NameClassOf<ReportModel> Report = new(NameClass.Report,
-        NameReading.Context, static (t, written, _, reach, _) => NameKeys.WordOf(written!) is { } key ? t.Entries.Entered(t.ReportNamed(key, reach)) : default);
+        NameReading.Context, static (t, written, _, reach, _) => NameKeys.WordOf(written!) is { } key ? t.Entries.Entered(t.Reports.ReportNamed(key, reach)) : default);
 
     /// <summary>Every report group the reference may reach (the class's funnel words two or more).</summary>
     public static readonly NameClassOf<ReportCandidates<(ReportModel Report, ReportGroupModel Group)>> ReportGroup = new(NameClass.ReportGroup,
-        NameReading.Context, static (t, written, _, reach, _) => (t.ReportGroupsNamed(written!, reach), default));
+        NameReading.Context, static (t, written, _, reach, _) => (t.Reports.ReportGroupsNamed(written!, reach), default));
 
     /// <summary>Every sum counter the reference may reach within the report it is written in.</summary>
     public static readonly NameClassOf<ReportCandidates<(ReportModel Report, ReportSumFamily Family)>> SumCounter = new(NameClass.SumCounter,
         NameReading.Context, static (t, written, _, _, site) =>
-            written is Core.DataReferenceContext dref ? (t.SumCountersReached(dref, site.Report), default) : default);
+            written is Core.DataReferenceContext dref ? (t.Reports.SumCountersReached(dref, site.Report), default) : default);
 
     /// <summary>A VARYING counter in scope where the name is written.</summary>
     public static readonly NameClassOf<ReportVaryingModel> ReportVarying = new(NameClass.ReportVarying,
         NameReading.Context, static (t, written, _, _, site) =>
             NameKeys.WordOf(written!) is { } key && site.Varyings is { } varyings
-                && SymbolTable.VaryingCounterNamed(key, varyings) is { } counter ? (counter, t.VaryingCounterEntry(counter)) : default);
+                && ReportNames.VaryingCounterNamed(key, varyings) is { } counter ? (counter, t.Reports.VaryingCounterEntry(counter)) : default);
 
     public static readonly NameClassOf<ReportCandidates<DataBinder.ReportEntryLocation>> ReportEntry = new(NameClass.ReportEntry,
         NameReading.Context, static (t, written, _, _, _) =>
-            written is Core.DataReferenceContext dref ? (t.ReportEntriesWritten(dref), default) : default);
+            written is Core.DataReferenceContext dref ? (t.Reports.ReportEntriesWritten(dref), default) : default);
 
     public static readonly NameClassOf<ReportCandidates<ReportEntryFamily>> ReportSumOperand = new(NameClass.ReportSumOperand,
         NameReading.Context, static (t, written, _, _, _) =>
-            written is Core.DataReferenceContext dref ? (t.RolledEntriesNamed(dref), default) : default);
+            written is Core.DataReferenceContext dref ? (t.Reports.RolledEntriesNamed(dref), default) : default);
 }

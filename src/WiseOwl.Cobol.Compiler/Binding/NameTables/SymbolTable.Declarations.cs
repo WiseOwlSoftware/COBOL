@@ -123,7 +123,7 @@ public sealed partial class SymbolTable
         /// names that data item, and the refusal that it names no report says so (<see cref="DeclarationFact.Placed"/>) rather than
         /// reading as if the container's RD did not exist.</summary>
         public DeclarationFact? ReportNameHiddenBy(string name) =>
-            _table.HiddenReportDepth(name) is { } reportDepth
+            _table.Reports.HiddenReportDepth(name) is { } reportDepth
             && _table.NearestInNameSet(name, [], NameSetClass.All & ~NameSetClass.ReportName, referencedIn: null) is { } hider && hider.Depth < reportDepth
                 ? hider
                 : null;
@@ -170,16 +170,13 @@ public sealed partial class SymbolTable
         // ── The REPORT SECTION's declarations (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 5") ──────────
 
         /// <summary>The report entries a written reference, held as text by the data division's lookups, reaches (the table's one walk,
-        /// <c>EntriesNamed</c>: every report this element can name, the written qualifiers through the §2023:8.4.2.2.3 SR4 walk, the
+        /// <c>ReportNames.EntriesNamed</c>: every report this element can name, the written qualifiers through the §2023:8.4.2.2.3 SR4 walk, the
         /// nearest declaring source element, §2023:8.4.6.2.1 GR3), each as a fact: <see cref="DeclarationKind.ReportSumCounter"/> or
         /// <see cref="DeclarationKind.ReportEntry"/>, its depth, its data-name and its report-name. Read by the report-item refusal
         /// (<see cref="ReportSectionBinder.ReportEntryReferenceRefused"/>, §2023:13.8.6.2.3), the ambiguity's wording
         /// (<see cref="ReportSectionBinder.ReportEntriesInTierOf"/>) and APPLY COMMIT's operand (kb/Work PB4196).</summary>
         public List<DeclarationFact> ReportEntriesNamed(string name, IReadOnlyList<string> qualifiers) =>
-            [.. _table.EntriesNamed(name, qualifiers).Select(h => new DeclarationFact(
-                h.Entry.IsSumCounter ? DeclarationKind.ReportSumCounter : DeclarationKind.ReportEntry,
-                Depth: _data.State.Reports.Depth(h.Report), Spelling: h.Entry.Name, Report: h.Report.Name,
-                ReportFormat: h.Entry.Format))];
+            _table.Reports.EntryDeclarations(name, qualifiers);
 
         /// <summary>True when <paramref name="name"/> is defined in the report section AND NOWHERE ELSE (<see cref="SymbolTable.ReportSectionOnlyNames(ReportModel)"/>):
         /// the test §2023:13.18.16.3 SR2 needs of a CONTROL operand and §2023:13.15.3 SR16 of a PRESENT WHEN condition.</summary>

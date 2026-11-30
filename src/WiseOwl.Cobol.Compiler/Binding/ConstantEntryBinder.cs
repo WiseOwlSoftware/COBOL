@@ -22,7 +22,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// RECORD; P10 Step 15). A constant entry defines a COMPILE-TIME substitution: §2023:13.10.4 GR1/GR3 make every
 /// reference to constant-name-1 "as if [the] literal were written where constant-name-1 is written" — so a
 /// constant occupies NO storage and produces NO <see cref="DataItem"/>; <see cref="BindConstantEntry"/> folds
-/// the entry into the unit's symbol table (<c>SymbolTable.Constants.cs</c>), and the reference
+/// the entry into the unit's symbol table (<c>ConstantNames.cs</c>), and the reference
 /// chokepoints substitute the literal:
 /// <list type="bullet">
 /// <item><c>ExpressionBinder.FieldOperand</c> / <c>RefExpr</c> — the ONE dataReference→operand/expression
@@ -69,7 +69,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 internal sealed class ConstantEntryBinder(DataBinder owner)
 {
     // The constant-names themselves (each element's declared and bound entries, a method's other words, the containers'
-    // GLOBAL constants) and their resolution are SymbolTable's (SymbolTable.Constants.cs; docs/rearchitecture/DESIGN-listing.md
+    // GLOBAL constants) and their resolution are SymbolTable's (ConstantNames.cs; docs/rearchitecture/DESIGN-listing.md
     // section 6.7.1, listing step 6b slice 3): this binder declares the entries, binds them in order or on the table's
     // demand, and reads a constant-name only through SymbolTable.Identify.
 
@@ -90,7 +90,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// <summary>Collect every constant entry under <paramref name="scope"/> (a DATA DIVISION, or a method's) BEFORE any
     /// of it binds, and every data description entry's place in its section (<see cref="DeclareDataEntryRuns"/>), so a
     /// reference can name an entry that follows it. A method's entries join the method's own table, beside every other
-    /// word its data division defines (<c>SymbolTable.DeclareMethodWord</c>; §2023:11.7.4 GR5, kb/Work PB3164).</summary>
+    /// word its data division defines (<c>ConstantNames.DeclareMethodWord</c>; §2023:11.7.4 GR5, kb/Work PB3164).</summary>
     internal void DeclareDataEntries(Core.DataDivisionContext? scope)
     {
         if (scope is null) return;
@@ -98,7 +98,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         bool inTypeDeclaration = false;   // the walk is inside a level-1 TYPEDEF entry's subordinate entries
         foreach (var node in ParseTreeWalk.Descendants(scope))
         {
-            if (node is Core.ReportDescriptionEntryContext rd) owner.Symbols.DeclareReportEntries(rd);
+            if (node is Core.ReportDescriptionEntryContext rd) owner.Symbols.Reports.DeclareReportEntries(rd);
             if (node is Core.DataDescriptionEntryContext record && DataBinder.EntryLevel(record) is 1 or 77)
                 inTypeDeclaration = record.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause()
                     .Any(static c => c.typedefClause() is not null) == true;
@@ -114,10 +114,10 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 // GR5); the names inside one of its type declarations hide nothing (§2023:13.18.58.4 GR1).
                 case Core.DataDescriptionEntryContext e when method is not null && e.dataName()?.GetText() is { } n
                         && !(inTypeDeclaration && DataBinder.EntryLevel(e) is not (1 or 77)):
-                    owner.Symbols.DeclareMethodWord(method, n);
+                    owner.Symbols.Constants.DeclareMethodWord(method, n);
                     break;
                 case Core.IndexNameListContext ix when method is not null && !inTypeDeclaration:
-                    foreach (var w in ix.cobolWord()) owner.Symbols.DeclareMethodWord(method, w.GetText());
+                    foreach (var w in ix.cobolWord()) owner.Symbols.Constants.DeclareMethodWord(method, w.GetText());
                     break;
             }
         }
@@ -137,7 +137,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         // Every entry that writes a name is a declaration the symbol table enters (a FILLER one too: the data map lists it); only a
         // constant-name joins the table's names (DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids").
         if (nameCtx?.GetText() is { } name)
-            owner.Symbols.Declare(d, named: !CobolNames.Same(name, "FILLER"));
+            owner.Symbols.Constants.Declare(d, named: !CobolNames.Same(name, "FILLER"));
         return d;
     }
 
@@ -222,7 +222,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         // (DeclareConstant drops the inherited one), never a cross-element obligation to repeat its specification.
         // So the entries compared are those of the entry's own element (d.Method): a METHOD is a source element of its
         // own (§2023:3.164; kb/Work PB3164), and two methods, or a method and its object, may each declare the name freely.
-        if (owner.Symbols.BindConstant(d, def) is { } prior)
+        if (owner.Symbols.Constants.BindConstant(d, def) is { } prior)
         {
             if (!WiseOwl.Cobol.Frontend.Preprocessor.TextWordSequence.Matches(prior.Specification, def.Specification,
                     owner.Edition.Edition.HasCompilerDirectives))
@@ -235,11 +235,11 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     }
 
     /// <summary>Does <paramref name="written"/> name a constant entry being evaluated now, closing a circular dependence? The table
-    /// answers which entry it re-enters (<see cref="SymbolTable.ReenteredConstant"/>) and this binder reports the cycle there, once
+    /// answers which entry it re-enters (<see cref="ConstantNames.ReenteredConstant"/>) and this binder reports the cycle there, once
     /// (<see cref="ReportConstantCycle"/>); the caller recovers silently.</summary>
     private bool ClosesConstantCycle(Antlr4.Runtime.ParserRuleContext written)
     {
-        if (owner.Symbols.ReenteredConstant(written) is not { } reentered) return false;
+        if (owner.Symbols.Constants.ReenteredConstant(written) is not { } reentered) return false;
         ReportConstantCycle(reentered);
         return true;
     }
@@ -496,7 +496,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             && !NumericLiteral.IsFloatingPointForm(canonical)
             && CtNumeric.TryParseLiteral(canonical, out var v))
             return CtValue.Numeric(v, d.Text);
-        return owner.Symbols.IsFailedConstant(word) ? FailedConstantOperand : null;
+        return owner.Symbols.Constants.IsFailedConstant(word) ? FailedConstantOperand : null;
     }
 
     /// <summary>The recovery operand of a constant whose own entry was reported.</summary>
@@ -979,7 +979,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 + "position)");
             return null;
         }
-        if (owner.Symbols.IsFailedConstant(written)) return null;   // its own entry was reported
+        if (owner.Symbols.Constants.IsFailedConstant(written)) return null;   // its own entry was reported
         owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, ConstantNamesExist
             ? $"{where}: {what} '{word}' is not a defined constant-name — an integer-n position admits an integer "
               + "literal or an integer constant-name (ISO §2023:5.5 1) / §2023:13.10.3 SR2)"
@@ -1028,7 +1028,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                             + "repetition position shall be an INTEGER constant-name (ISO §2023:13.10.3 SR2)");
                     return "(1)";   // recovery shape — the compile has already failed
                 }
-                if (diagnose && !owner.Symbols.IsFailedConstant(repetition))
+                if (diagnose && !owner.Symbols.Constants.IsFailedConstant(repetition))
                     owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, ConstantNamesExist
                         ? $"{where}: '{word}' in the PICTURE repetition position is not a defined constant-name (ISO "
                           + "§2023:13.18.40.3 SR6 — a repetition count is an unsigned nonzero integer, or an integer "

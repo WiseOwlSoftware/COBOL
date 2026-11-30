@@ -1818,7 +1818,7 @@ into it after R1 was approved (`DESIGN-listing.md` section 6.7.1), and the R2 re
 PB6275, PB6278, PB6368; the R2 pin's census names it R0-0003, a different record's id from (3)'s). **Designed 2026-11-29 (kb/Work
 PB6476, the decision record); built: PB6278, step 1 (PB6258, the namespace and the call-site rule), step 2 (PB6291,
 `NameKeys`, `ObjectClassNames`, `RepositoryScope`, the key half's call arm and the ratchet), step 3 (PB6274, typed
-identification), step 4 (PB6275, the method tier), step 5 (PB6477, the rest of the group tier), step 6 (PB6478, the comparisons), step 7 (PB6479, every report leaves the namespace), step 8 (PB6480, `ElementEntries` and the leaf tables) and step 9 (PB6481, `ProcedureNames`, `PrototypeNames`, `FileNames`); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
+identification), step 4 (PB6275, the method tier), step 5 (PB6477, the rest of the group tier), step 6 (PB6478, the comparisons), step 7 (PB6479, every report leaves the namespace), step 8 (PB6480, `ElementEntries` and the leaf tables), step 9 (PB6481, `ProcedureNames`, `PrototypeNames`, `FileNames`) and step 10 (PB6482, `ReportNames`, `ConstantNames`); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
 does not own them.
 *Responsibilities, from the partials and the members.* One `partial class` in the files of `Binding/NameTables/`, which declare
 `namespace WiseOwl.Cobol.Compiler.Binding.NameTables` (step 1). Seven things live in it:
@@ -2086,7 +2086,19 @@ and its sites are re-read there.
    prose still names what they cite; `SymbolTable.Files.cs` keeps git's rename record (9 rows re-spelled), and the rows citing the
    other four files (7 at 2023, 1 at 2002, 3 at 1985) were re-sited with `record_verdicts`. The ratchet: nested types 6 to 4,
    name-keyed fields 28 to 14, static members 11 to 6.
-10. **PB6482** — `ReportNames`, `ConstantNames`.
+10. **PB6482** — `ReportNames`, `ConstantNames`. Built: `ReportNames` (over `ElementEntries` and the `ReportScope` slice, with the
+    binder's watermark gate `DataBindState.Require` and the edition's dialect level as the two facts it reads: own and visible
+    report-names with their hiding, the sum counters, the report group description entries, `SumCounterOperand85` with its closed
+    answer, and the VARYING counters, whose walk is `VaryingCounterNames` with `VaryingCounterDeclaration` in a file of its own);
+    `ReportSite` and `ReportCandidates<T>` in files of their own; `ConstantNames` (over `ElementEntries` and the shared `MethodTiers`,
+    with the binder's current method scope and the on-demand bind `ConstantEntryBinder.BindDeclaredConstant` as two delegates, so it
+    holds no binder: own, per method through `TieredNames<T>`, and inherited). The element's table composes them as `Reports` and
+    `Constants`. The report entries leave the table as facts: `ReportNames.EntryDeclarations` (what `Declarations.ReportEntriesNamed`
+    answers) and `NearestEntryDeclaration` (the name set's report-entry row), so the string-taking walk `EntriesNamed` stays private
+    (rule (3)). *Correction:* `ReportSectionOnlyNames` and `ReportSubscriptCountersIn` stay on the element's table: each asks another
+    class (the data-names, the declaration facts), so they are sweeps over several tables; `IdentifyReport` is the recording funnel's;
+    `SymbolTable.QualifierWalk` becomes `internal` for the report walks until step 12 moves it to `QualifierChains`. Both files keep
+    git's rename record (17 rows re-spelled). The ratchet: nested types 4 to 2, name-keyed fields 14 to 8, static members 6 to 5.
 11. **PB6483** — `TypeNames`, `IndexNames`, `CapacityRegisterNames`.
 12. **PB6484** — `DataNames`, `ConditionNames`, `QualifierChains`.
 13. **PB6485** — `NameSet`'s rows and `Declarations`; the ratchet reaches zero. Pinned by `GlobalNameClassDriftTests` (every

@@ -4123,7 +4123,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // An integer constant-name may specify repetition in a PICTURE character-string (ISO §2023:13.10.3 SR2 second
         // sentence → §2023:13.18.40): expand `PIC X(K)` to `PIC X(5)` BEFORE Analyze reads the string. Guarded on the
         // unit actually defining constants, so a constant-free program's PICTURE pipeline is untouched.
-        if (pictureText is not null && Symbols.UnitHasConstants)
+        if (pictureText is not null && Symbols.Constants.UnitHasConstants)
             pictureText = Constants.ExpandPicConstants(pictureToken!, entryWhere);
         // The WRITTEN character-string, kept for the screens that cannot run until the forest is complete
         // (§2023:13.18.60.4 GR1's inherited usage — DataItem.PictureText). Captured HERE, before the §2023:13.16.3 SR8
@@ -5209,7 +5209,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (Symbols.Identify(sub.cobolWord(), NameClasses.Constant, report: true)?.Symbol
                 is { Category: PicCategory.Numeric, IntegerText: { } integer })
             return (integer, word);
-        if (Symbols.IsFailedConstant(sub.cobolWord())) return null;   // its own entry was reported
+        if (Symbols.Constants.IsFailedConstant(sub.cobolWord())) return null;   // its own entry was reported
         using var at = Edition.At(sub);
         Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the subscript '{word}' is not an integer "
             + "constant-name — subscript-1 and subscript-2 shall be integer numeric literals (ISO §2023:13.18.63.3 SR19), and "
