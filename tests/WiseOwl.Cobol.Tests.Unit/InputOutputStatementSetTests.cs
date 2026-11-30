@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -156,7 +156,7 @@ public sealed class InputOutputStatementSetTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = InitialReferenceFormat.Fixed, DialectLevel = 85 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = InitialReferenceFormat.Fixed, DialectLevel = 85 }.Parse(path, diags);
             Assert.NotNull(tree);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics.Select(d => d.ToString())));
             var found = new List<CobolParserCore.StatementContext>();

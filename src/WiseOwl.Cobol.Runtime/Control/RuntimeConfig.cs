@@ -84,7 +84,7 @@ public static class RuntimeConfig
         new(CldrLocaleLoader.EnvDirectory, "collation",
             "a directory of site CLDR collation files (<locale>.xml LDML or the documented <locale>.json mirror), searched before Collation/CLDR/ beside the application and the embedded CLDR pack",
             "a directory path; unset = no site directory",
-            typeof(CldrLocaleLoader), "Collation/CLDR/CldrLocaleLoader.cs"),
+            typeof(CldrLocaleLoader), "Collation/Cldr/CldrLocaleLoader.cs"),
         new(CacheConfig.SizeVariable, "collation",
             "the collation key cache per collator: disabled, or its maximum number of keys",
             "off | 0 | false = disabled; a positive integer = max entries; unset or anything else = the default (8192)",

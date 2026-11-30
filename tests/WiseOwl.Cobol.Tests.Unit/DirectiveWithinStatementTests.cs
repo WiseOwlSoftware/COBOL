@@ -31,7 +31,7 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
         string text = ConditionalCompilationProcessor.ProcessWithCopy(mainText, copy,
-            WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (text, bag);
     }
 
@@ -107,7 +107,7 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         var converted = LogicalLineConverter.NormalizeToFreeFormMapped(fixedFormText, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", true, out var formats);
         copy.RegisterReferenceFormat("t.cob", formats);
         var text = ConditionalCompilationProcessor.ProcessWithCopyMapped(converted, copy,
-            WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, bag, "t.cob", 2023).Text;
+            WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob", 2023).Text;
         return (text, bag);
     }
 

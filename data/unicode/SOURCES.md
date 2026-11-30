@@ -12,7 +12,7 @@ apart — `CollationTableTests.Manifest_InputsAndOutput_MatchTheCommittedFiles`,
 | Generator | Reads | Writes |
 |---|---|---|
 | `scripts/collation/generate-collation-table.py` | `allkeys_CLDR.txt`, `allkeys.txt`, `UnicodeData.txt`, `PropList.txt`, `Blocks.txt`, `FractionalUCA.txt`, `PropertyValueAliases.txt` | `src/WiseOwl.Cobol.Runtime/Collation/Data/root-collation.bin` + `.manifest.json` (the derived collation table, format 2) |
-| `scripts/collation/pack-cldr-collation.py` | `cldr/collation/*.xml`, `cldr/bcp47/collation.xml`, `cldr/supplemental/supplementalData.xml`, `cldr/RELEASE` | `src/WiseOwl.Cobol.Runtime/Collation/CLDR/Data/cldr-collation.zip` + `.manifest.json` (the CLDR collation pack) |
+| `scripts/collation/pack-cldr-collation.py` | `cldr/collation/*.xml`, `cldr/bcp47/collation.xml`, `cldr/supplemental/supplementalData.xml`, `cldr/RELEASE` | `src/WiseOwl.Cobol.Runtime/Collation/Cldr/Data/cldr-collation.zip` + `.manifest.json` (the CLDR collation pack) |
 | `scripts/unicode/generate-grapheme-table.py` | `GraphemeBreakProperty.txt`, `emoji-data.txt`, `DerivedCoreProperties.txt` | `src/WiseOwl.Cobol.Runtime/Unicode/Segmentation/Data/grapheme-break.bin` + `.manifest.json` (the grapheme cluster property table) |
 
 Regenerating is deliberate: fetch a newer pinned set (all of the SAME Unicode/CLDR release), run the three

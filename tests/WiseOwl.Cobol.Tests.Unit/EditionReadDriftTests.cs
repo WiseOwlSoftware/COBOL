@@ -223,7 +223,7 @@ public sealed class EditionReadDriftTests
         ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.Parse | CobolTokenStream.Parser"] = (1, Verdict.Carrier),
         ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.ParseTokens | CobolTokenStream.Parser"] = (1, Verdict.Carrier),
         ["src/WiseOwl.Cobol.Frontend/Parsing/FragmentParse.cs | FragmentParse.ParseUnit | CobolTokenStream.Parser"] = (1, Verdict.Carrier),
-        ["src/WiseOwl.Cobol.Frontend/Pipeline/Frontend.cs | Frontend.NewParser | CobolTokenStream.Parser"] = (1, Verdict.Carrier),
+        ["src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs | FrontendDriver.NewParser | CobolTokenStream.Parser"] = (1, Verdict.Carrier),
     };
 
     // ── The rule, applied ─────────────────────────────────────────────────────────────────────────────────────────

@@ -106,7 +106,7 @@ public sealed class PhysicalLinesDriftTests
     [Fact] // A column is a CHARACTER POSITION: no stage indexes a line, or compares its length, by a column number.
     public void NoPipelineStage_ReadsAColumnAsAStringIndex()
     {
-        var files = PipelineFiles().Append(TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "Frontend.cs"))
+        var files = PipelineFiles().Append(TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "FrontendDriver.cs"))
             .Where(f => Path.GetFileName(f) is not ("FixedFormLine.cs" or "CharacterPositions.cs"));
         var offenders = files.SelectMany(CodeLines).Where(l => ColumnAsIndex.IsMatch(l.Text))
             .Select(l => $"{l.File}:{l.Line}: {l.Text.Trim()}").ToList();

@@ -22,7 +22,7 @@ public sealed class CommentEntryResolutionOrderDriftTests
     private static string Strip(string code)
         => string.Join('\n', code.Split('\n').Where(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)));
 
-    private static string Frontend() => Strip(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "Frontend.cs")));
+    private static string Frontend() => Strip(File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "FrontendDriver.cs")));
 
     [Fact] // after the merged driver (conditional compilation, COPY, REPLACE) and the COBOL-WORDS stage, before the lexer reads the text
     public void ThePreprocessPipeline_ResolvesCommentEntries_AfterEveryStageThatChangesTheDivision()
@@ -75,7 +75,7 @@ public sealed class CommentEntryResolutionOrderDriftTests
             if (code.Contains("pins.With(", StringComparison.Ordinal)) made.Add(name);
             if (code.Contains("pins?.Contains(", StringComparison.Ordinal)) read.Add(name);
         }
-        Assert.Equal(["Frontend.cs"], made);
+        Assert.Equal(["FrontendDriver.cs"], made);
         Assert.Equal(["FixedFormConverter.cs", "FreeFormConverter.cs"], read.Order(StringComparer.Ordinal));
     }
 

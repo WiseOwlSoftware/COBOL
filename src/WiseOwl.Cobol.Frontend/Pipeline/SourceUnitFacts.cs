@@ -4,7 +4,7 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-namespace WiseOwl.Cobol.Frontend;
+namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>The kind of source unit a <see cref="SourceUnit"/> is.</summary>
 public enum SourceUnitKind { Program, Function, Class, Interface, Factory, Object, Method }
@@ -36,7 +36,7 @@ public sealed record SourceStatement(string Verb, ResultantPoint At);
 /// <see cref="Preprocessor.PhysicalLineKind.CommentEntryCandidate"/> line), and every statement with its verb (the listing's
 /// statement count and verb counts, section 6.8). Read off the parse tree the parser built,
 /// recovered or not, so a listing of a program that does not parse still names its programs. Collected only when the
-/// compilation asks for a listing (<see cref="Frontend.RecordsListing"/>).
+/// compilation asks for a listing (<see cref="FrontendDriver.RecordsListing"/>).
 /// </summary>
 public sealed class SourceUnitFacts
 {
