@@ -199,7 +199,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
                 using (w.Block($"public static {name} FromImage(string image)"))
                 {
                     w.Line("global::System.FormatException? __bad = null;");
-                    w.Line($"__TryGet(HostLanding.RequireImage(image, {width}, {CsLiteral(name)}), null, 0, \"\", ref __bad, out var __r);");
+                    w.Line($"__TryGet({RuntimeApi.Access.HostLandingRequireImage}(image, {width}, {CsLiteral(name)}), null, 0, \"\", ref __bad, out var __r);");
                     w.Line("return __bad is null ? __r : throw __bad;");
                 }
             }
@@ -410,7 +410,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
         {
             // The carrier's component is the item's IMAGE (GroupImageCodec.CurrentMemberImage): a NATIONAL item's landed
             // text rides it as its UTF-16BE bytes, the form its cell's slot holds (kb/Work PB3441).
-            string landed = $"HostLanding.LandVariable({m.Name}, {m.Item.DynMaxSize}, "
+            string landed = $"{RuntimeApi.Access.HostLandingLandVariable}({m.Name}, {m.Item.DynMaxSize}, "
                 + $"{(m.Item.Pic!.Category is PicCategory.Boolean ? "true" : "false")}, __parameter, {path})";
             w.Line($"__d[{at}] = {(m.Item.ImageUnit > 1 ? RuntimeApi.NatBytes(landed) : landed)};");
             return;
@@ -419,7 +419,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
         {
             using (w.Block(""))
             {
-                w.Line($"var __a = HostLanding.RequireCapacity({m.Name}, {MinimumCapacity(m.Item)}, __parameter, {path});");
+                w.Line($"var __a = {RuntimeApi.Access.HostLandingRequireCapacity}({m.Name}, {MinimumCapacity(m.Item)}, __parameter, {path});");
                 if (m.Record is not null && ComponentsOf(m.Item).Count > 0)
                 {
                     w.Line("var __o = new CobolVarGroup[__a.Length];");
@@ -502,7 +502,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
     private static void EmitPutSlots(DataItem group, Member m, CodeWriter w)
     {
         string Value(string value, string cell, string at) => RuntimeApi.PtrSlotWrite(cell, $"({at}) / 8", m.Item.Pic!.ClrType,
-            m.Item.Pic.Category is PicCategory.Pointer ? $"{value} ?? ManagedPointer.Null" : value) + ";";
+            m.Item.Pic.Category is PicCategory.Pointer ? $"{value} ?? {RuntimeApi.Access.ManagedPointerNull}" : value) + ";";
         if (m.Item.IsDynamicTable)
         {
             // A dynamic-capacity table whose elements hold references: each ELEMENT CELL is a scope of its own (its slots are
@@ -547,10 +547,10 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
             // A table's array has its occurrences: the DEPENDING ON item's landed value for a count the record holds
             // (ISO §2023:13.18.38.4 GR7), the declared count otherwise.
             string count = m.Depending is { } dep
-                ? $"HostLanding.LandedOccurrences({DependingImage(root, group, dep, "__b", buffer: true)}, {profileOf(dep)}, "
+                ? $"{RuntimeApi.Access.HostLandingLandedOccurrences}({DependingImage(root, group, dep, "__b", buffer: true)}, {profileOf(dep)}, "
                     + $"{m.Minimum}, {m.Occurs}, __parameter, {path}, {CsLiteral(dep.CobolName!)})"
                 : $"{m.Occurs}";
-            string require = $"HostLanding.RequireOccurrences({m.Name}, {count}, {m.Minimum}, {m.Occurs}, __parameter, {path});";
+            string require = $"{RuntimeApi.Access.HostLandingRequireOccurrences}({m.Name}, {count}, {m.Minimum}, {m.Occurs}, __parameter, {path});";
             if (slot)
             {
                 w.Line(require);
@@ -582,7 +582,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
             {
                 string profile = profileOf(leaf);
                 return Copy(RuntimeApi.NumFormatImage(
-                    HostEntryEmitter.Unsigned16(pic, $"HostLanding.Land({value}, {profile}, __parameter, {member})"), profile));
+                    HostEntryEmitter.Unsigned16(pic, $"{RuntimeApi.Access.HostLandingLand}({value}, {profile}, __parameter, {member})"), profile));
             }
             case HostTypeKind.Index:
                 return Copy(RuntimeApi.NumFormatImage($"(Int128){value}", profileOf(leaf)));
@@ -590,9 +590,9 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
                 return Copy(RuntimeApi.NumFormatImageFloat(value, profileOf(leaf), pic.IsSingle));
             case HostTypeKind.Text when BitLayout.IsBitLeaf(leaf):
                 return RuntimeApi.BitsWriteWindowInto("__b", at,
-                    $"HostLanding.LandText({value}, {pic.Length}, false, true, __parameter, {member})") + ";";
+                    $"{RuntimeApi.Access.HostLandingLandText}({value}, {pic.Length}, false, true, __parameter, {member})") + ";";
             case HostTypeKind.Text:
-                return Copy($"HostLanding.LandText({value}, {NationalWindow.PositionsOf(leaf) ?? leaf.ByteWidth}, "
+                return Copy($"{RuntimeApi.Access.HostLandingLandText}({value}, {NationalWindow.PositionsOf(leaf) ?? leaf.ByteWidth}, "
                     + $"{(leaf.Justified ? "true" : "false")}, {(pic.Category is PicCategory.Boolean ? "true" : "false")}, __parameter, {member})");
             default:
                 throw new InvalidOperationException(
@@ -617,7 +617,7 @@ internal sealed class PublishedRecordEmitter(Func<DataItem, string> profileOf)
         }
         // The table's current occurrences are the DEPENDING ON item's content, decoded by the validity rule and within
         // the table's bounds (ISO §2023:13.18.38.4 GR7); the occurrences past them are undefined there and are not decoded.
-        w.Line($"{{ if (HostLanding.TryOccurrences({DependingImage(root, group, dep, "__s", buffer: false)}, {profileOf(dep)}, "
+        w.Line($"{{ if ({RuntimeApi.Access.HostLandingTryOccurrences}({DependingImage(root, group, dep, "__s", buffer: false)}, {profileOf(dep)}, "
             + $"{m.Minimum}, {m.Occurs}, {name}, {CsLiteral(dep.CobolName!)}, ref __bad, out int __n)) "
             + $"{{ __r.{m.Name} = new {m.Element}[__n]; for (int __i = 0; __i < __n; __i++) {each} }} else __ok = false; }}");
     }
