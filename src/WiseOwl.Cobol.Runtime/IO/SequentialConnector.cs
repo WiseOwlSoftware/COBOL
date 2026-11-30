@@ -303,7 +303,7 @@ public sealed partial class SequentialConnector : FileConnector
     /// §2023:14.9.35.4 GR4, <i>"The successful execution of the REWRITE statement releases a logical record to the
     /// operating environment"</i>. §2023:9.1.15 GR3 makes the concurrency legal — <i>"The sharing with all other mode
     /// allows concurrent access to a physical file through other file connectors specifying input, I-O, or
-    /// extend mode"</i> — and §2023:14.9.30.4 GR21 c)/d) say what the sibling's next READ owes: the record selected
+    /// extend mode"</i> — and §2023:14.9.30.4 GR21c and GR21d say what the sibling's next READ owes: the record selected
     /// is <i>"the first existing record in the physical file whose relative key number is greater than the file
     /// position indicator"</i>, and THAT record <i>"is made available in the record area"</i>. A reader serving
     /// characters buffered before this release would make available a record the physical file no longer holds.
