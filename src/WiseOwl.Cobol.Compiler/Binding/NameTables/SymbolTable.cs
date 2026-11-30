@@ -705,7 +705,7 @@ public sealed class SymbolTable
     // different types of user-defined word that one source element shall not share (§2023:8.3.2.2, COBOL2692), so no pair of one tier
     // exists to count and these questions answer nothing.
     // <para>The data-name lookup counts the condition-names (<see cref="ConditionNamesRivalingData"/>, in <see cref="DataNameCandidates"/>)
-    // and the condition-name lookup the data items (<see cref="DataItemsRivalingCondition"/>, asked by <c>ConditionBinder.ConditionOf</c>),
+    // and the condition-name lookup the data items (<see cref="DataItemsRivalingCondition"/>, asked by <c>ConditionBinder.ConditionOf</c>; <see cref="DataItemsRivalingSwitch"/>, asked by <c>SetAlterBinder.SwitchCondOf</c>, for a switch's),
     // each in the tier its own survivors stand in: across tiers the nearer declaration is the referenced one (§1985:X.1.3.8.2 GR3a), which
     // <see cref="NearestDeclaringData"/> and <see cref="NearestDeclaringConditions"/> already decide.</para>
     // </summary>
@@ -740,6 +740,22 @@ public sealed class SymbolTable
             if (!DataBinder.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth
                 && QualifierChains.QualifierChainMatches(item, written.QualifierWords))
                 rivals++;
+        return rivals;
+    }
+
+    /// <summary>How many data items of <paramref name="name"/> stand in the source element that declares the SPECIAL-NAMES switch
+    /// condition-name of that spelling, at COBOL-85 (§1985:IV.4.2.2.1.1: condition-names, data-names and record-names are one disjoint
+    /// set, and a switch's status name is a condition-name, §1985:IV.4.2.2.1.1.1). A switch name takes no qualifier, so each such item
+    /// makes a bare reference nonunique (§1985:IV.4.3.8.1 SR1, SRL2.1): the third direction beside <see cref="ConditionNamesRivalingData"/>
+    /// and <see cref="DataItemsRivalingCondition"/>. A data item of a NEARER element is the item the reference names and is not counted
+    /// (the caller asks <c>ReferenceResolver.DescribesOwnItem</c> first). Zero at every later edition. Pure: it reports nothing.</summary>
+    internal int DataItemsRivalingSwitch(string name)
+    {
+        if (!ConditionNamesShareTheDataNameSet || Configuration.SwitchConditionDepth(name) is not (>= 0 and var depth)
+            || !DataNames.TryResolve(NameKeys.Key(name), _data.ActiveScope, out var items)) return 0;
+        int rivals = 0;
+        foreach (var item in items)
+            if (!DataBinder.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth) rivals++;
         return rivals;
     }
 
