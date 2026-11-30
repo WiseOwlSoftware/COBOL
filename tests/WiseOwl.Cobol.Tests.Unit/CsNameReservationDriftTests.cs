@@ -40,7 +40,7 @@ public sealed class CsNameReservationDriftTests
 
     /// <summary>Members of the two generated classes that carry NO COBOL-named member, so nothing can collide with
     /// them: the <c>__CobolModule</c> registrar's <c>EnsureRegistered</c> and <c>Register</c>, and the entry class <c>Program</c>'s <c>Main</c>
-    /// (<c>ProgramEmitter.EmitEntryWrapper</c>).</summary>
+    /// (<c>ModuleRegistrarEmitter.EmitEntryWrapper</c>).</summary>
     private static readonly HashSet<string> MembersOfClassesWithoutDataMembers = new(StringComparer.Ordinal)
     {
         "Main", "Register", "EnsureRegistered",

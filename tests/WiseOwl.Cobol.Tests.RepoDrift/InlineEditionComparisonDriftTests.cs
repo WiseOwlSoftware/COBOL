@@ -93,7 +93,6 @@ public sealed class InlineEditionComparisonDriftTests
         ["src/WiseOwl.Cobol.Compiler/CodeGen/DataDivision/ValueInitializer.cs"] = 2,
         ["src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/CodeGen/Emit/ConditionRenderer.cs"] = 2,
-        ["src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CommunicationEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/MoveEmitter.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs"] = 1,
