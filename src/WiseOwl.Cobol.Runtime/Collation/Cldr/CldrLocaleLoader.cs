@@ -444,38 +444,13 @@ public sealed class CldrLocaleTag
                 switch (key)
                 {
                     case "co": type = CldrCollation.CanonicalType(string.Join('-', values)); break;   // "private-unihan" is two subtags
-                    case "ka": settings = settings with { Alternate = v is "shifted" ? AlternateHandling.Shifted : AlternateHandling.NonIgnorable }; break;
-                    case "kb": settings = settings with { BackwardsSecondary = v is "true" or "yes" }; break;
-                    case "kc": settings = settings with { CaseLevel = v is "true" or "yes" }; break;
-                    case "kf": settings = settings with { CaseFirst = v switch { "upper" => CaseFirst.Upper, "lower" => CaseFirst.Lower, _ => CaseFirst.Off } }; break;
-                    case "kh": settings = settings with { HiraganaQuaternary = v is "true" or "yes" }; break;
-                    case "kk": settings = settings with { Normalization = v is "true" or "yes" }; break;
-                    case "kn": settings = settings with { NumericOrdering = v is "true" or "yes" }; break;
                     case "kr": settings = settings with { Reorder = values.Select(ReorderCode).ToArray() }; break;
-                    case "ks":
-                        settings = settings with
-                        {
-                            Strength = v switch
-                            {
-                                "level1" or "primary" => CollationStrength.Primary,
-                                "level2" or "secondary" => CollationStrength.Secondary,
-                                "level3" or "tertiary" => CollationStrength.Tertiary,
-                                "level4" or "quaternary" or "quarternary" => CollationStrength.Quaternary,
-                                "identic" or "identical" => CollationStrength.Identical,
-                                _ => null,
-                            },
-                        };
-                        if (settings.Strength is null) unsupported.Add($"-u-ks-{v}: not a strength");
-                        break;
-                    case "kv":
-                        settings = settings with
-                        {
-                            MaxVariable = v switch { "space" => MaxVariable.Space, "punct" => MaxVariable.Punct, "symbol" => MaxVariable.Symbol, "currency" => MaxVariable.Currency, _ => null },
-                        };
-                        if (settings.MaxVariable is null) unsupported.Add($"-u-kv-{v}: not a maxVariable group");
-                        break;
                     default:
-                        unsupported.Add($"-u-{key}: not a collation key");
+                        // A setting key reads the one settings vocabulary under its rules-text keyword (kb/Work PB6427),
+                        // so a value the bracket form refuses is listed here, never taken as a default.
+                        if (SettingKeyword(key) is not { } keyword) { unsupported.Add($"-u-{key}: not a collation key"); break; }
+                        settings = settings.With(keyword, v, out string? error)!;
+                        if (error is not null) unsupported.Add($"-u-{key}-{v} {error}");
                         break;
                 }
             }
@@ -484,6 +459,22 @@ public sealed class CldrLocaleTag
         // of the EFFECTIVE settings (the collation's, overridden by this tag's), which the builder answers once.
         return new CldrLocaleTag(localeName ?? "", tag.Base, type, settings, unsupported);
     }
+
+    /// <summary>The rules-text keyword a BCP 47 <c>-u-</c> collation key sets (UTS #35 Part 5 table "Collation Settings"),
+    /// or null for a key that is not a setting of <see cref="CldrSettings.With"/>.</summary>
+    private static string? SettingKeyword(string key) => key switch
+    {
+        "ka" => "alternate",
+        "kb" => "backwards",
+        "kc" => "caselevel",
+        "kf" => "casefirst",
+        "kh" => "hiraganaq",
+        "kk" => "normalization",
+        "kn" => "numericordering",
+        "ks" => "strength",
+        "kv" => "maxvariable",
+        _ => null,
+    };
 
     /// <summary>A BCP 47 <c>kr</c> value → the CLDR reorder code spelling ("latn" → "Latn", "cyrl" → "Cyrl";
     /// the special codes and "others" stay lower-case).</summary>

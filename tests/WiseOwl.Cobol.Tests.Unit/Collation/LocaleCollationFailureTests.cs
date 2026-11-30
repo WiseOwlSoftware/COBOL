@@ -65,6 +65,34 @@ public sealed class LocaleCollationFailureTests
         Assert.False(CollationEngine.TryGetOrderingTable("qaa", out _));
     }
 
+    /// <summary>⛔ THE PARSER'S ONE CONTRACT IS <see cref="FormatException"/> (kb/Work PB6426): every malformed value a site
+    /// file can hold — an escape past U+10FFFF or naming a surrogate, a hexadecimal escape too long for any code point, a
+    /// starred range across the surrogates, a lone surrogate in a JSON string, a JSON property of the wrong kind — is the
+    /// resolution failure naming the file. Each used to escape <c>CldrLocaleLoader.ReadFile</c>'s closed catch as an
+    /// ArgumentOutOfRangeException, ArgumentException, OverflowException or InvalidOperationException and crash the compile
+    /// of a legal ORDER TABLE program.</summary>
+    [Theory]
+    [InlineData("qaa.xml", "&a<\\UFFFFFFFF", "not a Unicode scalar value")]
+    [InlineData("qaa.xml", "&a<\\uD800", "not a Unicode scalar value")]
+    [InlineData("qaa.xml", "&a<'\\U00110000'", "not a Unicode scalar value")]
+    [InlineData("qaa.xml", "&a<\\x{123456789ABCDEF01}", "not hexadecimal")]
+    [InlineData("qaa.xml", "&a<*\\uD7FF-\\uE000", "spans the surrogates")]
+    [InlineData("qaa.json", "{\"language\": \"qaa\", \"collations\": {\"standard\": \"&a<\\ud800\"}}", "lone surrogate")]
+    [InlineData("qaa.json", "{\"language\": \"qaa\", \"collations\": {\"defaultCollation\": 5, \"standard\": \"&a<z\"}}", "'defaultCollation' must be a string")]
+    [InlineData("qaa.json", "{\"language\": \"qaa\", \"collations\": [7]}", "must be an object")]
+    public void AMalformedValueInASiteCldrFile_IsTheResolutionFailure(string name, string text, string reason)
+    {
+        using var site = new SiteDirectory(CldrLocaleLoader.EnvDirectory);
+        string file = site.Write(name, name.EndsWith(".xml", StringComparison.Ordinal) ? Ldml("qaa", text) : text);
+
+        var resolved = CollationEngine.ResolveLocale("qaa");
+        Assert.NotNull(resolved.Failure);
+        Assert.Equal(file, resolved.Failure!.DataSource);
+        Assert.Contains(reason, resolved.Failure.Reason);
+        Assert.IsType<FormatException>(resolved.Failure.InnerException);
+        Assert.False(CollationEngine.TryGetOrderingTable("qaa", out _));
+    }
+
     [Fact]
     public void AStaleSiteTailoring_IsTheResolutionFailure_AndWarmupWarns()
     {
