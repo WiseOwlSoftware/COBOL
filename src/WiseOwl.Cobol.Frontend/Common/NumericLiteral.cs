@@ -124,7 +124,7 @@ public static class NumericLiteral
 
     /// <summary>⛔ THE ONE SPLIT of a numeric literal's text into its <see cref="NumericLiteralParts"/> (kb/Work PB6459):
     /// the text, trimmed, is a significand (an optional leading sign, digits and at most one decimal point, at least
-    /// one digit; §2023:8.3.3.3.2 rules 1-3 less the rightmost-point rule, which is the lexer's) optionally followed by
+    /// one digit; §2023:8.3.3.3.2 SR1, SR2 and SR3 less SR3's rightmost-point rule, which is the lexer's) optionally followed by
     /// E or e and an exponent (an optional sign and at least one digit, no point; §2023:8.3.3.3.3). False for any other
     /// text: a quoted, national, boolean or figurative operand, a data-name.</summary>
     public static bool TryParse(string text, out NumericLiteralParts parts) => TryScan(text.Trim(), out parts);
