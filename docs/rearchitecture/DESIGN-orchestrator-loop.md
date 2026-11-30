@@ -245,7 +245,10 @@ test seams `-TelemetryDir` (passed to `budget.py`), `-WorkDir` (the register `ne
 Each iteration, in this order:
 
 1. **Single instance.** `orchestrate.lock` is created atomically holding the PID. An existing lock whose PID is a
-   live process refuses the start (exit 3); a lock whose PID is gone is stale and is taken over.
+   live process that started no later than the lock's `started_at` refuses the start (exit 3); a lock whose PID is gone,
+   or names a process that started after the lock (a reused id: Windows hands an exited supervisor's PID to the next
+   process), is stale and is taken over. `LoopLock.psm1` holds the rule for `orchestrate.ps1` and `stop.ps1`, and
+   `coord.lock_held` for the Python readers (kb/Work PB6564).
 2. **STOP.** `STOP` in the coordination directory (or the owner's global `scratch\STOP`) ends the loop (exit 0), and it does so ASAP WITHOUT LOSING WORK
    (owner 2026-10-04: "close down work asap when needed without losing any"). Between units the loop ends at once;
    a hold or a backoff is interrupted within a minute; a RUNNING unit is wound down by the supervisor itself, not left
@@ -450,7 +453,7 @@ registered by this change (open decision D2).
 
 | Failure | What it would cost | Guard |
 |---|---|---|
-| two supervisors run at once | double dispatch, id collisions, two landing lanes landing one branch | `orchestrate.lock` with a live-PID check |
+| two supervisors run at once | double dispatch, id collisions, two landing lanes landing one branch | `orchestrate.lock` with a live-PID and start-time check |
 | a unit crashes at start (auth, a bad flag, a hook refusing everything) | the loop spins and burns quota | the circuit breaker: three fast or failed units stop the loop and write an owner note |
 | a unit ends without a handoff | the next unit starts blind | schema validation; an invalid handoff is a failure and the next unit is `resume`, which rebuilds state from disk |
 | a unit's context grows without bound | each call costs more than a fresh start | `STOP-UNIT` at the soft cap `-MaxContextTokens` of the unit's own messages (not its subagents'); the fleet stop and, after the grace period, a kill only at the hard cap `-HardContextTokens` (section 4.3) |

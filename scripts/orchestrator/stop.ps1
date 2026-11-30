@@ -30,11 +30,13 @@ $stopUnit = Join-Path $CoordDir 'STOP-UNIT'
 $fleetStop = Join-Path $CoordDir 'scratch/STOP-loop'    # the loop's own fleet stop (orchestrate.ps1 $FleetStop)
 $globalStop = Join-Path $CoordDir 'scratch/STOP'        # the owner's: every agent of every session obeys it
 
+Import-Module (Join-Path $PSScriptRoot 'LoopLock.psm1') -Force
+
 function Get-Running {
     $lock = Join-Path $CoordDir 'orchestrate.lock'
     if (-not (Test-Path $lock)) { return $null }
     $l = Get-Content $lock -Raw | ConvertFrom-Json
-    if (Get-Process -Id $l.pid -ErrorAction SilentlyContinue) { return $l }
+    if (Test-LoopLockHeld $l) { return $l }   # a reused PID is not the loop (LoopLock.psm1, kb/Work PB6564)
     return $null
 }
 
