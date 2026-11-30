@@ -63,6 +63,9 @@ AUDITS = (
     # 2026-11-29, each a full gate spent; here it is red in the implementer's audits-only run and in a train's pre-check,
     # where its red names the member's path. BASE_SCOPED: measured from the gate's base.
     ("CODE READ LANDING", ["scripts/spec/code_read_landing.py"]),
+    # kb/Work PB6563: every test accepted at 85 has a points record measured from its text, the catalog and the reading
+    # (coverage.py --record), else `suite_status.py --edition 85` reads ERROR. The landing's check (`enqueue.CHECKS`) repeats it on the merged head.
+    ("POINTS RECORD 85", ["conformance-suite/harness/coverage.py", "--edition", "85", "--check"]),
     # kb/Work PB689, PB5256: the independent count critic, every held ISO edition: each rule block holds exactly the
     # ordinals its transcription prints, but where the catalog records a finding that explains the difference.
     ("CATALOG COVERAGE", ["scripts/spec/audit_catalog_coverage.py", "--held", "--check"]),
