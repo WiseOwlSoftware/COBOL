@@ -1,4 +1,4 @@
-## PB6343: one SharingMode rendering; SharingMode.None fails loudly
+## Entry 4160 — 2026-11-29 21:57 PST — PB6343: one SharingMode rendering; SharingMode.None fails loudly
 
 **The mechanism.** `SequentialIoEmitter.RuntimeSharing` is the one place a bound SHARING mode becomes a runtime
 `FileSharing` member (kb/Work PB714). `EmitSharingRegistration`, which registers a file's SHARING clause and LOCK MODE,
@@ -31,3 +31,4 @@ rule count up. `python scripts/spec/work.py check`: 5523 work items, all well-fo
 **Self-review.** One mechanism: the registration owns only the `None` arm, and `RuntimeSharing` owns every named mode.
 No C# text sits in a bound node. The change adds no allocation; it removes a switch. No second copy of the rule is
 left in `src/`.
+
