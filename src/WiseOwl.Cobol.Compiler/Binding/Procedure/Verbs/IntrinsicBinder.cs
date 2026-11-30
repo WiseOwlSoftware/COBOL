@@ -1699,7 +1699,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
         // §2023:15.19.3 AR7 — a source-format of ANY takes the operand's RAW storage bits regardless of usage. The
         // node carries the WRITTEN source; the RENDERER's storage channel (IntrinsicRenderer.StorageArg →
-        // OperandText.AsStorageImage) delivers the bytes per the operand's own representation (PB59 family 5b —
+        // StorageImage.Of) delivers the bytes per the operand's own representation (PB59 family 5b —
         // the former bind-time ANY→NAT remap was a second mechanism for the same job and is deleted).
         var category = dst == 3 ? PicCategory.National : PicCategory.Alphanumeric;   // §2023:15.19.1 table
         return new BoundIntrinsicCall(sig, operands, category)

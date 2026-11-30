@@ -14,8 +14,8 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// ⛔ THE COMPILER HALF OF THE ASYNCHRONOUS MESSAGING FACILITY (ISO §2023:14.9.38 SEND, §2023:14.9.31 RECEIVE; docs/rearchitecture/DESIGN-message-control.md §4.4, §4.5;
 /// kb/Work PB4744). Each statement renders ONE call of <c>AsyncMessaging</c> and stores the outcome back through the ordinary channels:
 /// <list type="bullet">
-/// <item>The message is identifier-1 as a file record is sent: its image, <see cref="OperandText.RecordAreaImage"/>, and beside it its extent table,
-/// <see cref="OperandText.RecordAreaExtents"/>, decided by the same predicate. A function or method value (SEND's identifier-1 may be one) has no record area and
+/// <item>The message is identifier-1 as a file record is sent: its image, <see cref="RecordAreaImage.Of"/>, and beside it its extent table,
+/// <see cref="RecordAreaImage.Extents"/>, decided by the same predicate. A function or method value (SEND's identifier-1 may be one) has no record area and
 /// sends its operand text.</item>
 /// <item>RECEIVE stores the message by the receiving inverse a READ uses, arm for arm: an out-of-line identifier-1 (a variable-length group, a dynamic-length item)
 /// through <see cref="SequentialIoEmitter.EmitOutOfLineInto"/>, any other through <see cref="SequentialIoEmitter.EmitImageInto"/>, left-justified and space-filled as a group
@@ -93,7 +93,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             // §2023:14.6.11 GR7: the run unit's end answers an unanswered message with spaces of identifier-1's size, and an area with no allocated maximum has the
             // size the store just recreated it to (its dynamic tables at the message's occurrences, raised to each FROM minimum), which only its current image states.
             if (unbounded)
-                w.Line(RuntimeApi.AsyncReceived($"{m}.Tag", $"{OperandText.RecordAreaImage(n.Into, transfer: true)}.Length") + ";");
+                w.Line(RuntimeApi.AsyncReceived($"{m}.Tag", $"{RecordAreaImage.Of(n.Into, transfer: true)}.Length") + ";");
         }
         using (w.Block($"if ({m}.Length is {{ }} {m}len)"))
             arith.StoreArith(n.Length, new NumX($"{m}len", 0), CobolRounding.Truncation);   // GR3 - "the length ... of the message received"
@@ -110,12 +110,12 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
             // A strongly-typed group holding a message tag sends its transfer image (DataItem.TransferImageCapable): the sender's storage positions, a tag's as its token
             // (kb/Work PB4838), and beside the image a slot for each tag its token names, which the receiver resolves the positions it receives against (design section 4.4).
             string image = place.Item.IsGroup && !place.ImageCapable && place.TransferImageCapable
-                ? OperandText.AsStorageImage(place, "SEND FROM", transfer: true)
-                : OperandText.RecordAreaImage(place, transfer: true);   // a variable-length group holding a tag: its one-way current-extent image
+                ? StorageImage.Of(place, "SEND FROM", transfer: true)
+                : RecordAreaImage.Of(place, transfer: true);   // a variable-length group holding a tag: its one-way current-extent image
             string slots = HoldsTags(place) ? RuntimeApi.AsyncSlotsOf(PlaceRenderer.GroupLeaves(place))
                 : SlotWindow.CarriedBySlot(place.Item) ? RuntimeApi.AsyncSlotsOf(PlaceRenderer.Read(place))   // an elementary tag: its 8 token positions, the tag beside them
                 : "[]";
-            return (image, OperandText.RecordAreaExtents(place, transfer: true) ?? "null", slots);
+            return (image, RecordAreaImage.Extents(place, transfer: true) ?? "null", slots);
         }
         return (OperandText.AsTransferString(from, num, "SEND FROM"), "null", "[]");
     }

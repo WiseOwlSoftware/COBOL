@@ -780,7 +780,7 @@ fixed-point numeric item is ISO §2023:14.9.11.4 GR1's implementor-defined conve
 `00012.50`, `PIC S9(5)V99` holding −12.5 `-00012.50`, a P scaling's zeros written, the program's decimal separator, a
 BINARY-CAPACITY item's container digits — and `digits` is the image of this section. ONE composition
 (`CobolNum.DisplayDecimal`, `CobolNum.DeviceDecimal.cs`) serves the native carriers and the character image;
-`OperandText.AsDeviceString` is the one entry the DISPLAY emitter asks (every other character use of a numeric item,
+`DisplayDeviceText.Of` is the one entry the DISPLAY emitter asks (every other character use of a numeric item,
 MOVE's included, keeps the digit image, §2023:14.9.25.4 GR6), and `NumericDisplayFormDriftTests` holds the reach. ACCEPT of a
 numeric item reads the same form back (`CobolNum.ParseDeviceDecimal`, through `AcceptSource.DeviceNumeric`; kb/Work
 PB3513, docs/CONFORMANCE.md DOC-A.1-1): under `digits` it keeps the digit window of this section. The

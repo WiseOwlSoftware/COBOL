@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-XIV.3.5.4-3",
  "rule-digest": "f113c0adfad4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#RecordAreaImage",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Emit/RecordAreaImage.cs#RecordAreaImage",
  "test-ref": "conformance:cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-3; conformance:cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5377-receive-into-group-with-own-odo",
- "notes": "CONFORMS since kb/Work PB5377. RECEIVE INTO hands the MCS the receiving item through OperandText.RecordAreaImage with AreaUse.Receiving, so a group that holds its own OCCURS DEPENDING ON object is a receiving group of its maximum length (VI.5.8.4 GR3b), the sizing PlaceRenderer.WriteGroupImage applies to the store back. The golden's group GOD (GN, then GT up to nine times) receives a nine-character message and segment as TEXT LENGTH 0009 with END KEY 2 and 1, the whole text in GOD(1:9).",
+ "notes": "CONFORMS since kb/Work PB5377. RECEIVE INTO hands the MCS the receiving item through RecordAreaImage.Of with AreaUse.Receiving, so a group that holds its own OCCURS DEPENDING ON object is a receiving group of its maximum length (VI.5.8.4 GR3b), the sizing PlaceRenderer.WriteGroupImage applies to the store back. The golden's group GOD (GN, then GT up to nine times) receives a nine-character message and segment as TEXT LENGTH 0009 with END KEY 2 and 1, the whole text in GOD(1:9). retired-witness: src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#RecordAreaImage (kb/Work PB6285 moved the member out of OperandText.cs, unchanged in behaviour (the arch oracle is identical): the record-area channel is RecordAreaImage, the storage codec StorageImage; the new location names it)",
  "next": {
   "kind": "REMOVED",
   "edition": 2023,

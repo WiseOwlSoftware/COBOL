@@ -390,11 +390,11 @@ binds through its existing arms (§2.3), and its "no elementary item can reach t
 `MessagingEmitter` (`CodeGen/Verbs/MessagingEmitter.cs`) renders one runtime call per statement and stores the
 outcome back through the ordinary channels:
 
-- The message is identifier-1 as a file record is sent: its image, `OperandText.RecordAreaImage(place)`, and beside it
-  its extent table, `OperandText.RecordAreaExtents(place)`, decided by the same predicate. A national item sends two
+- The message is identifier-1 as a file record is sent: its image, `RecordAreaImage.Of(place)`, and beside it
+  its extent table, `RecordAreaImage.Extents(place)`, decided by the same predicate. A national item sends two
   positions per character. A variable-length group (one with an OCCURS DYNAMIC table, which SEND SR3 and RECEIVE SR2
   leave legal) sends its contiguous image at its current extent, and that image "carries no marker of where a dynamic
-  member ends" (`OperandText.cs#RecordAreaExtents`), so its `RecordExtents` table travels with it through the API, the
+  member ends" (`RecordAreaImage.cs#Extents`), so its `RecordExtents` table travels with it through the API, the
   `GRANT` and `REPLY` frames and the receiver's store, as it travels through a file frame. Every other identifier-1
   sends no table. The message-tag slots of a strongly-typed identifier-1 travel beside the image
   (`SlotWindow.MembersOf`).
@@ -752,7 +752,7 @@ public readonly record struct MessageOutcome(bool Successful, MessageTag Tag, st
 public readonly record struct MessageWait(MessageWaitKind Kind, long Seconds);
 ```
 
-`extents` is `OperandText.RecordAreaExtents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
+`extents` is `RecordAreaImage.Extents`'s table, or null (§4.4). `MessageOutcome.Extents` is the table that came
 with the received message, which the emitter hands to `PlaceRenderer.WriteVarGroupContiguous` for a variable-length
 identifier-1.
 

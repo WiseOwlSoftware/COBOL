@@ -952,7 +952,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         // §2023:14.9.51.4 GR21 / GR22 key the line sequential strip, fill and character set on RECORD-NAME-1's category,
         // so the statement carries it (kb/Work PB1191). The image sent is record-name-1's own on a line sequential
         // file (FileModel.TransfersPastRecord is false for it), so the category is the Place's.
-        w.Line($"{RuntimeApi.FileWriteShared(name, image, lenArg, RuntimeRecordLock(wr.Lock), retryKind, retryAmount, LinageArg(wr.File), AdvanceArg(wr), OperandText.RecordSendExtents(wr.Record), FileModel.IsNationalRecord(wr.Record.Item), NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase))};");
+        w.Line($"{RuntimeApi.FileWriteShared(name, image, lenArg, RuntimeRecordLock(wr.Lock), retryKind, retryAmount, LinageArg(wr.File), AdvanceArg(wr), RecordAreaImage.SendExtents(wr.Record), FileModel.IsNationalRecord(wr.Record.Item), NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase))};");
         EndReleasedRecord(wr.File, wr.Record, released, lenArg, RuntimeApi.FileStatus(name));
         // The §2023:9.1.14 status SNAPSHOT for a --permissive INVALID KEY phrase (kb/Work PB691). Taken HERE, before
         // the FILE STATUS store and the USE hook, for the same reason the end-of-page flag is read in the `if`
@@ -1200,7 +1200,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         // clause: held in a local so the statement and the store after it see the SAME record (kb/Work PB1195).
         string? released = BeginReleasedRecord(rw.File, rw.Record, ref image);
         // §2023:14.9.35.4 GR17c's space fill keys on record-name-1's category, carried by the statement (kb/Work PB1191).
-        w.Line($"{RuntimeApi.FileRewriteShared(FileKeyExpr(rw.File), image, rwLenArg, RuntimeRecordLock(rw.Lock), retryKind, retryAmount, OperandText.RecordSendExtents(rw.Record), FileModel.IsNationalRecord(rw.Record.Item), NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase))};");
+        w.Line($"{RuntimeApi.FileRewriteShared(FileKeyExpr(rw.File), image, rwLenArg, RuntimeRecordLock(rw.Lock), retryKind, retryAmount, RecordAreaImage.SendExtents(rw.Record), FileModel.IsNationalRecord(rw.Record.Item), NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase))};");
         EndReleasedRecord(rw.File, rw.Record, released, rwLenArg, RuntimeApi.FileStatus(FileKeyExpr(rw.File)));
         // The §2023:9.1.14 status snapshot for a --permissive INVALID KEY phrase, taken before the status store and
         // the USE hook — the WRITE arm above carries the full reasoning (kb/Work PB691).
@@ -1250,7 +1250,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     }
 
     /// <summary>Make the current record available in ONE out-of-line record (D-FRA; kb/Work PB981) — the
-    /// receiving inverse of <see cref="OperandText.RecordSendImage"/>'s out-of-line arms, arm for arm: a
+    /// receiving inverse of <see cref="RecordAreaImage.SendImage"/>'s out-of-line arms, arm for arm: a
     /// variable-length group decomposes the contiguous record (§2023:8.5.1.11.2) through its generated
     /// <c>FromContiguousImage</c>; a dynamic-length record takes the record as its new content (§2023:8.5.1.10.4 —
     /// "the new value becomes the content of the item", truncated on the right at its maximum; a NATIONAL one
@@ -1270,7 +1270,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         {
             // §2023:12.3.7.4 GR18 / GR19 (kb/Work PB1094): a record that names a DYNAMIC LENGTH STRUCTURE holds its data
             // between its length field and its delimiter, and the structure itself says where the data ends — the
-            // exact inverse of OperandText.RecordSendImage's elementary arm. The data is then the item's image.
+            // exact inverse of RecordAreaImage.SendImage's elementary arm. The data is then the item's image.
             var structure = FileModel.StructureOf(item);
             string data = currentRecord;
             if (structure is not null)
@@ -1288,7 +1288,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             return;
         }
         // A pointer or message-tag record decodes the 8-position token the file carried (kb/Work PB4838; the exact inverse of
-        // OperandText.RecordAreaImage's elementary slot arm); an object-reference record has no character image, so nothing of
+        // RecordAreaImage.Of's elementary slot arm); an object-reference record has no character image, so nothing of
         // the record lands in it (A.1 items 210/216, D-FRA).
         if (SlotWindow.CarriesTokenImage(item))
         {
@@ -1377,7 +1377,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     }
 
     /// <summary>⛔ THE IMAGE A WRITE / REWRITE SENDS (determination D-WRT1, docs/CONFORMANCE.md §3; kb/Work PB1907).
-    /// <see cref="OperandText.RecordSendImage"/> of record-name-1, except where the statement transfers more bytes
+    /// <see cref="RecordAreaImage.SendImage"/> of record-name-1, except where the statement transfers more bytes
     /// than record-name-1 holds (<see cref="FileModel.TransfersPastRecord"/>): §2023:14.9.51.4 GR13 and §2023:14.9.35.4 GR15
     /// leave the content of those bytes undefined (Annex A.2 items 64 and 49), as §2002:14.8.47.3 GR12 and §2002:14.8.33.3 GR15 do at
     /// COBOL-2002 (the 2002 Annex B.2 items 68 and 48), and the compiler's determination is
@@ -1389,17 +1389,17 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     internal string SentRecordImage(FileModel file, Place record) =>
         file.TransfersPastRecord(record.Item) && RecordAreaSendImage(file) is { } area
             ? area
-            : OperandText.RecordSendImage(record);
+            : RecordAreaImage.SendImage(record);
 
     /// <summary>⛔ THE IMAGE OF THE WHOLE RECORD AREA (kb/Work PB5217) - what a WRITE or REWRITE sends for the bytes past a
     /// shorter record-name-1 (<see cref="SentRecordImage"/>) and what a keyed READ, DELETE or START reads its key out of. The
     /// area is the storage every level-1 entry of the file implicitly redefines (§2023:13.18.33.4 GR3), so it is read at its
-    /// full width (<see cref="OperandText.AreaUse.Whole"/>), never through its widest record's OCCURS DEPENDING view: that
+    /// full width (<see cref="AreaUse.Whole"/>), never through its widest record's OCCURS DEPENDING view: that
     /// record's DEPENDING item describes that record's current size, not the area's or another record's, and cutting the
     /// image to it lost the rest of a shorter record and any key that lies past it. Null for a file whose record area could
     /// not be resolved.</summary>
     internal string? RecordAreaSendImage(FileModel file) =>
-        places.RecordArea(file) is { } area ? OperandText.RecordSendImage(area, OperandText.AreaUse.Whole) : null;
+        places.RecordArea(file) is { } area ? RecordAreaImage.SendImage(area, AreaUse.Whole) : null;
 
     /// <summary>⛔ DOES THE RECORD A STATEMENT JUST RELEASED HAVE ANYWHERE TO BE "ALSO AVAILABLE"? (§2023:14.9.51.4 GR4
     /// for WRITE, §2023:14.9.35.4 GR6 for REWRITE, §2023:14.9.32.4 GR3 for RELEASE — one rule, three statements; kb/Work
@@ -1438,7 +1438,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         if (released is null) return;
         using (ctx.Writer.Block($"if ({IoStatusClass.Successful(statusExpr)})"))
             EmitReleasedRecordAlsoAvailable(file, record, RuntimeApi.FileReleasedRecord(released, lengthArg),
-                OperandText.RecordSendExtents(record));
+                RecordAreaImage.SendExtents(record));
     }
 
     /// <summary>⛔ THE ONE "ALSO AVAILABLE" STORE of a released record — the WRITE / REWRITE / RELEASE twin of
@@ -1489,7 +1489,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             return;
         }
         // ⛔ AN ELEMENTARY RECORD AREA DECODES ITS STORAGE BYTES (kb/Work PB1556) — the receiving inverse of
-        // OperandText.RecordAreaImage, arm for arm, through THE ONE elementary storage-area store: a record
+        // RecordAreaImage.Of, arm for arm, through THE ONE elementary storage-area store: a record
         // description entry may be a single elementary item of ANY usage, and §2023:14.9.30.4 GR13c / §2023:14.9.34.4
         // GR3 make the record "available in the record area" — its bytes, whatever the item's representation.
         // The area is fitted to the record's BYTE extent (§2023:14.9.30.4 GR14/GR15 measure a record in bytes).

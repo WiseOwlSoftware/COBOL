@@ -16,7 +16,7 @@
       *> required by the data item referenced by the subject of the entry" — a REDEFINES view IS the same
       *> storage, so its raw-storage image is the redefined item's bytes, never a second encoding.
       *>
-      *> THE DEFECT: OperandText.AsStorageImage's group arm spelled `{Read(p)}.AsImage()` itself and had no
+      *> THE DEFECT: StorageImage.Of's group arm spelled `{Read(p)}.AsImage()` itself and had no
       *> RedefViewPlace arm, while a Tier-B view's Read() is ALREADY the (offset, width) character window — so it
       *> emitted `CobolStr.RefMod(_redef_A, 1, 8).AsImage()`, a backend CS1061 on `string`. The PB176 capability
       *> guard did not help: it is the WRONG AXIS — the shape IS image-capable; the READ is already a window.
@@ -47,7 +47,7 @@
            MOVE FUNCTION CONVERT(B ANY ANUM HEX) TO R.
            DISPLAY "L1=" R.
       *> LEG 2 - the arm that was already right and must stay right: an ELEMENTARY Tier-B view reaches
-      *> AsStorageImage's Pic switch, not the group arm. "ABCD" = 41 42 43 44.
+      *> StorageImage.Of's Pic switch, not the group arm. "ABCD" = 41 42 43 44.
            MOVE FUNCTION CONVERT(B1 ANY ANUM HEX) TO R.
            DISPLAY "L2=" R.
       *> LEG 3 - FLIP THE AXIS THE FIRST TWO LEGS HOLD FIXED: a Tier-B group view containing a PIC S9(4) COMP

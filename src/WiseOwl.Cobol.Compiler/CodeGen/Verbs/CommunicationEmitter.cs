@@ -11,7 +11,7 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 
 /// <summary>
 /// ⛔ THE COMPILER HALF OF THE COMMUNICATION FACILITY (ISO/IEC 1989:2002 Annex A; docs/rearchitecture/DESIGN-communication-facility.md §5; kb/Work PB4677). Every statement renders one
-/// call of <c>WiseOwl.Cobol.Runtime.Communication.MessageControl</c>: the CD's area goes over as its image, through <see cref="OperandText.RecordAreaImage"/>, the one record-area channel, and
+/// call of <c>WiseOwl.Cobol.Runtime.Communication.MessageControl</c>: the CD's area goes over as its image, through <see cref="RecordAreaImage.Of"/>, the one record-area channel, and
 /// the image the call returns comes back through <see cref="SequentialIoEmitter.EmitImageInto"/>, its receiving inverse, verbatim, because other descriptions of the area read the same storage.
 /// </summary>
 internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places, SequentialIoEmitter seqIo)
@@ -47,14 +47,14 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
             using (w.Block("if (!__initialCdSet)"))
             {
                 w.Line("__initialCdSet = true;");
-                seqIo.EmitImageInto(area, RuntimeApi.McsInitialArea(ActivationOf(cd), FormatOf(cd), OperandText.RecordAreaImage(area)), storesIntoOwnItem: false);
+                seqIo.EmitImageInto(area, RuntimeApi.McsInitialArea(ActivationOf(cd), FormatOf(cd), RecordAreaImage.Of(area)), storesIntoOwnItem: false);
             }
         }
     }
 
     public void Emit(BoundCommunicationStatement n)
     {
-        string image = OperandText.RecordAreaImage(n.Area);
+        string image = RecordAreaImage.Of(n.Area);
         string cd = ActivationOf(n.Cd);
         string format = FormatOf(n.Cd);
         switch (n.Verb)
@@ -116,7 +116,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
         // before the MCS updates the CD (a subscript may read TEXT LENGTH), so the receipt lands in the place the statement identified (kb/Work PB5279).
         var into = PlaceIdentification.Freeze(n.Into!, PlaceIdentification.Hoister(ctx));
         string receipt = $"__receipt{ctx.Names.NextEc()}";
-        w.Line($"var {receipt} = {RuntimeApi.McsReceive(cd, format, image, n.Segment, OperandText.RecordAreaImage(into, use: OperandText.AreaUse.Receiving), n.NoData is not null)};");
+        w.Line($"var {receipt} = {RuntimeApi.McsReceive(cd, format, image, n.Segment, RecordAreaImage.Of(into, use: AreaUse.Receiving), n.NoData is not null)};");
         seqIo.EmitImageInto(n.Area, $"{receipt}.Area", storesIntoOwnItem: false);
         // A reference-modified receiver is a window, whose write splices; the image store is for an item's whole storage.
         if (into is RefModPlace) w.Line(PlaceRenderer.Write(into, $"{receipt}.Into"));

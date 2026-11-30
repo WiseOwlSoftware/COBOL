@@ -1802,14 +1802,14 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                     : a.NumericLiteral is { } nl ? new BoundNumericLiteral(nl) : null;
                 string read = a.Source is { } gsp
                     ? a.ByContent
-                        ? a.Formal.IsPlainGroup && OperandText.CarrierDiffersFromStorage(gsp)
-                            ? OperandText.NonElementaryMoveSender(new BoundFieldOperand(gsp), Num, "INVOKE argument")
+                        ? a.Formal.IsPlainGroup && StorageImage.CarrierDiffersFromStorage(gsp)
+                            ? StorageImage.GroupMoveSender(new BoundFieldOperand(gsp), Num, "INVOKE argument")
                             : CallEmitter.CallContentRead(gsp)
                         : CallEmitter.CallStringRead(gsp)
-                    : literal is not null ? OperandText.NonElementaryMoveSender(literal, Num, "INVOKE argument")
+                    : literal is not null ? StorageImage.GroupMoveSender(literal, Num, "INVOKE argument")
                     // A numeric FUNCTION's value is the same unconverted move (kb/Work PB3613): its digits, through the one codec.
                     : a is { ContentFunctionValue: true, ContentExpr: { } fn }
-                        ? OperandText.NonElementaryMoveSender(new BoundComputedOperand(fn) { FunctionValue = true }, Num, "INVOKE argument")
+                        ? StorageImage.GroupMoveSender(new BoundComputedOperand(fn) { FunctionValue = true }, Num, "INVOKE argument")
                     : throw new InvalidOperationException("an INVOKE argument into a group formal is neither an identifier, a literal nor a numeric function");
                 // A GROUP argument BY CONTENT into an ELEMENTARY formal is §2023:14.2.3 GR9's MOVE into the formal's record,
                 // and a group sender makes it §2023:14.9.25.4 GR4's group move (kb/Work PB2587's sweep): the receiver's

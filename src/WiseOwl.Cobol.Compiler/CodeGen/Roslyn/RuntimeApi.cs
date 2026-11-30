@@ -1940,7 +1940,7 @@ internal static class RuntimeApi
     /// <summary>⛔ THE ONE SPELLING of the record area's EXTENT TABLE argument (determination D-FRA (v); kb/Work
     /// PB1053) on every <c>CobolFile</c> entry that takes a record-area image: a NAMED trailing argument, so it can
     /// follow whichever optional arguments an entry has; nothing at all when the record is not a variable-length
-    /// group (<see cref="Emit.OperandText.RecordAreaExtents"/> answered null).</summary>
+    /// group (<see cref="Emit.RecordAreaImage.Extents"/> answered null).</summary>
     private static string AreaExtentsArg(string? areaExtents) => areaExtents is null ? "" : $", areaExtents: {areaExtents}";
 
     /// <summary>The WRITE / REWRITE statement's record category argument (§2023:14.9.51.4 GR21 / GR22, §2023:14.9.35.4 GR17):
@@ -2968,7 +2968,7 @@ internal static class RuntimeApi
     /// <paramref name="computed"/> marks a numeric function's returned value that the binder folded to a literal
     /// (<see cref="MoveSending.Computed"/>, kb/Work PB3969).
     /// <para>⛔ <paramref name="image"/> IS REQUIRED, AND NULL IS AN ANSWER (kb/Work PB3587): it is the sender's representation
-    /// when that is not its characters (<see cref="MoveSending.StorageImage"/>; <c>OperandText.StorageImageIfDiffers</c>), so a
+    /// when that is not its characters (<see cref="MoveSending.StorageImage"/>; <c>StorageImage.IfDiffers</c>), so a
     /// producer of a sending operand cannot be written without deciding whether a plain-group formal reads something else.</para></summary>
     public static string MoveSendingNew(string characters, string? image, bool group = false, bool fill = false,
         (string Unscaled, int Scale)? value = null, string? real = null, bool computed = false)

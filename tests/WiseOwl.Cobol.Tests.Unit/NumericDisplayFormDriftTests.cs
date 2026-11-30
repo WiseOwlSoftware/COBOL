@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// between the decimal device form and the digit image for DISPLAY's GR1 conversion ONLY: a MOVE of the same item to an
 /// alphanumeric receiver is §2023:14.9.25.4 GR6's, a comparison's text is §2023:8.8.4.2's, a record image is the item's storage -
 /// none of them may change with the option. So the option is read by the DISPLAY emitter alone
-/// (<c>AcceptDisplayEmitter</c> asks <c>OperandText.AsDeviceString</c>), the device-form flag reaches <c>FieldAsString</c>
+/// (<c>AcceptDisplayEmitter</c> asks <c>DisplayDeviceText.Of</c>), the device-form flag reaches <c>FieldAsString</c>
 /// from that one entry, and the runtime's decimal formatter is named from one façade method. A second reader of the option
 /// would make a MOVE's result depend on it - the wrong answer this guard exists to keep out. And every value of the option
 /// is pinned by a WiseOwl conformance test, so a form added to the enum cannot ship untested.
@@ -43,23 +43,25 @@ public sealed class NumericDisplayFormDriftTests
     }
 
     [Fact]
-    public void TheDeviceForm_IsAskedForByAsDeviceString_AndNowhereElse()
+    public void TheDeviceForm_IsAskedForByDisplayDeviceText_AndNowhereElse()
     {
-        Assert.Equal(["AcceptDisplayEmitter.cs", "OperandText.cs"], Readers(@"\bAsDeviceString\(").Order());
-        // The flag that turns a numeric item's image into the device form is passed by name from that one entry.
-        Assert.Equal(["OperandText.cs"], Readers(@"\bdeviceComma:\s*num\.UnitDecimalPointIsComma\b"));
+        Assert.Equal(["AcceptDisplayEmitter.cs"], Readers(@"\bDisplayDeviceText\.Of\("));
+        // The flag that turns a numeric item's image into the device form is passed from that one entry (DisplayDeviceText,
+        // kb/Work PB6285) through the one OperandText entry that sets it.
+        Assert.Equal(["DisplayDeviceText.cs"], Readers(@"\bOperandText\.FieldDeviceImage\(\s*field\.Place\s*,\s*num\.UnitDecimalPointIsComma\s*\)"));
+        Assert.Equal(["OperandText.cs"], Readers(@"\bdeviceComma:\s*comma\b"));
         // The runtime's decimal formatter is spelled in the façade, and reached from OperandText through it.
         Assert.Equal(["OperandText.cs", "RuntimeApi.cs"], Readers(@"\bNumDisplayDecimal\(").Order());
         Assert.Equal(["RuntimeApi.cs"], Readers(@"nameof\(CobolNum\.DisplayDecimal"));
     }
 
     [Fact]
-    public void ANumericFunctionsDeviceForm_IsAskedForByAsDeviceString_AndNowhereElse()
+    public void ANumericFunctionsDeviceForm_IsAskedForByDisplayDeviceText_AndNowhereElse()
     {
         // kb/Work PB3514: DISPLAY writes a numeric function's returned value by the description of its temporary
         // (FunctionDeviceText); MOVE, STRING and the comparisons keep DOC-A.1-92's literal form (AsString), so the form is
         // reached from the one entry the option is read through and from no other.
-        Assert.Equal(["OperandText.cs"], Readers(@"\bFunctionDeviceText\.Of\("));
+        Assert.Equal(["DisplayDeviceText.cs"], Readers(@"\bFunctionDeviceText\.Of\("));
         Assert.Equal(["RuntimeApi.cs"], Readers(@"nameof\(CobolNum\.DeviceFunctionText\)"));
         Assert.Equal(["RuntimeApi.cs"], Readers(@"nameof\(FunctionValueField\)"));
     }

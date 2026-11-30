@@ -66,7 +66,7 @@ internal static class ReceivingStore
     public static string AnyLengthWidth(Place target) => $"{PlaceRenderer.Read(target)}.Length";
 
     /// <summary>⛔ THE ELEMENTARY STORAGE-AREA STORE — the receiving inverse of
-    /// <see cref="Emit.OperandText.AsStorageImage"/>, arm for arm (kb/Work PB1556). Every transfer that deposits
+    /// <see cref="Emit.StorageImage.Of"/>, arm for arm (kb/Work PB1556). Every transfer that deposits
     /// an item's STORAGE bytes into an elementary receiving area without converting the representation asks it:
     /// a GROUP MOVE into an elementary receiver (ISO §2023:14.9.25.4 GR4 — "there is no conversion of data from one
     /// form of internal representation to another") and a READ / RETURN that makes the record available in an

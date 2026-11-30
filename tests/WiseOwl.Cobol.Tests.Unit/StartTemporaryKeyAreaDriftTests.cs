@@ -86,7 +86,7 @@ public sealed class StartTemporaryKeyAreaDriftTests
         int end = source.IndexOf(";\");", call, StringComparison.Ordinal);
         if (end < 0) end = Math.Min(source.Length, call + 400);
         string site = source[call..end];
-        return !site.Contains("OperandText.AsStorageImage", StringComparison.Ordinal)
+        return !site.Contains("StorageImage.Of", StringComparison.Ordinal)
             && !site.Contains("OperandText.AsString", StringComparison.Ordinal)
             && source.Contains("string areaImage = SeqIo.RecordAreaSendImage(file)", StringComparison.Ordinal);
     }
@@ -126,7 +126,7 @@ public sealed class StartTemporaryKeyAreaDriftTests
     {
         Assert.True(EmitStartSendsTheRecordArea(KeyedIoEmitterSource()),
             "KeyedIoEmitter.EmitStart must pass the whole record area, SequentialIoEmitter.RecordAreaSendImage(file) (kb/Work PB5217), "
-            + "to RuntimeApi.FileStartIndexed. Sending OperandText.AsStorageImage(sta.Operand) makes the record-area "
+            + "to RuntimeApi.FileStartIndexed. Sending StorageImage.Of(sta.Operand) makes the record-area "
             + "slice §2023:14.9.41.4 GR17 a) names unavailable to the connector at all (kb/Work PB355).");
     }
 
@@ -165,7 +165,7 @@ public sealed class StartTemporaryKeyAreaDriftTests
         // operand — the two-arm shape this repository reproduces most often.
         const string defectiveEmitter = """
                 Place? area = places.RecordArea(file) is { } ar ? ar : null;
-                w.Line($"var {st} = {RuntimeApi.FileStartIndexed(name, sta.KeyIndex, CsLiteral(sta.Op), OperandText.AsStorageImage(sta.Operand!, "START key operand"), len)};");
+                w.Line($"var {st} = {RuntimeApi.FileStartIndexed(name, sta.KeyIndex, CsLiteral(sta.Op), StorageImage.Of(sta.Operand!, "START key operand"), len)};");
             """;
         Assert.False(EmitStartSendsTheRecordArea(defectiveEmitter));
 

@@ -70,7 +70,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             // reader, because a bit or national group's plain Read() is its STRUCT and has no length at all
             // (kb/Work PB943: `NG.Length`, CS1061). Asking the plain place would also read the MAXIMUM extent
             // and the test could never fire.
-            string len = zlSend.CurrentRecord is { } curRec ? OperandText.CurrentRecordLength(curRec)   // §2023:8.5.4 GR5 — the record length is §2023:13.18.43.4 GR16's byte count
+            string len = zlSend.CurrentRecord is { } curRec ? RecordAreaImage.CurrentRecordLength(curRec)   // §2023:8.5.4 GR5 — the record length is §2023:13.18.43.4 GR16's byte count
                 : zlSend.Place.Item.IsGroup
                 ? $"{PlaceRenderer.SendingGroupValue(zlSend.Place, "zero-length-item test of")}.Length"
                 : $"{PlaceRenderer.Read(zlSend.Place)}.Length";
@@ -217,9 +217,9 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     }
 
     /// <summary>The bytes an overlapping operand occupies: a Tier-B view's window is its storage as it stands; every
-    /// other place answers THE ONE raw-storage reader (<see cref="OperandText.AsStorageImage"/>).</summary>
+    /// other place answers THE ONE raw-storage reader (<see cref="StorageImage.Of"/>).</summary>
     private static string StorageImageOf(Place p, string context) =>
-        p is RedefViewPlace { Coding: null } ? PlaceRenderer.Read(p) : OperandText.AsStorageImage(p, context);
+        p is RedefViewPlace { Coding: null } ? PlaceRenderer.Read(p) : StorageImage.Of(p, context);
 
     /// <summary>Why a FILL is being stored into a numeric receiver — the rule to blame when the receiver has no
     /// character image to hold it (<see cref="FigurativeToNumericImageStore"/>'s narrow loud). Three provenances,
@@ -363,7 +363,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // takes this arm, never the dynamic one below.
         if (target is RefModPlace slice)
         {
-            ctx.Writer.Line(Ordered(senderFirst, source, slice, OperandText.NonElementaryMoveSender(source, num, "group MOVE into"),
+            ctx.Writer.Line(Ordered(senderFirst, source, slice, StorageImage.GroupMoveSender(source, num, "group MOVE into"),
                 v => ReceivingStore.SliceStorageArea(slice, v)));
             return;
         }
@@ -383,7 +383,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // characters from the bytes exactly as the fixed national receiver below does (design D-N8, kb/Work PB546).
         if (item.IsDynamicLength)
         {
-            ctx.Writer.Line(Ordered(senderFirst, source, target, OperandText.NonElementaryMoveSender(source, num, "group MOVE into"),
+            ctx.Writer.Line(Ordered(senderFirst, source, target, StorageImage.GroupMoveSender(source, num, "group MOVE into"),
                 v => PlaceRenderer.Write(target, ReceivingStore.Characters(item, ReceivingStore.ContentCharacters(item, v), ""))));
             return;
         }
@@ -414,7 +414,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // The receiver's representation is decoded FROM the area's bytes by THE ONE elementary storage-area
         // store — the same decode a READ into an elementary record area rides (kb/Work PB1556). The width-fitted
         // area reads the receiver's width, so only the sending image is the value evaluated first (kb/Work PB3261).
-        ctx.Writer.Line(Ordered(senderFirst, source, target, OperandText.NonElementaryMoveSender(source, num, "group MOVE into"),
+        ctx.Writer.Line(Ordered(senderFirst, source, target, StorageImage.GroupMoveSender(source, num, "group MOVE into"),
             v => ReceivingStore.StorageArea(target, ReceivingStore.Characters(item, v, gw), ReceivingStore.StoragePositions(target))));
     }
 
@@ -497,7 +497,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             ? $"new string({FigurativeConstants.Fill(f.Kind, ctx.Data.Configuration.Collating)}, {width})"
             : source is BoundAllLiteral all
             ? CsLiteral(EmitText.RepeatToWidth(all.Literal, width))
-            : RuntimeApi.StrStore(OperandText.NonElementaryMoveSender(source, num, "MOVE to group"), $"{width}");
+            : RuntimeApi.StrStore(StorageImage.GroupMoveSender(source, num, "MOVE to group"), $"{width}");
         // The ONE group-image store (PlaceRenderer.WriteGroupImage — kb/Work PB70): the §2023:13.18.38.4 GR8a current-extent
         // splice for an occurs-depending receiver with data-name-1 outside, the Tier-B view's window, the OCCURS
         // DYNAMIC receiving accessor, and the plain FromImage — written once for every verb that deposits an image.
@@ -743,7 +743,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     /// conversion <see cref="ConvertSource"/>, editing and alignment included (GR6).</para></summary>
     public string RecordValue(BoundOperand source, DataItem record) =>
         MoveClassifier.IsGroupSender(source)
-            ? GroupRecord(record, OperandText.NonElementaryMoveSender(source, num, "group MOVE into"))
+            ? GroupRecord(record, StorageImage.GroupMoveSender(source, num, "group MOVE into"))
             : ConvertSource(source, record);
 
     /// <summary>⛔ THE SAME RECORD, FILLED AT THE ACTIVATION BOUNDARY (kb/Work PB2587) — the C# expression of
@@ -859,7 +859,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
     {
         string positions = $"{ReceivingStore.StoragePositions(target)}";
         string area = ReceivingStore.Characters(target,
-            OperandText.NonElementaryMoveSender(source, num, "group MOVE into"), ReceivingStore.StorageBytes(target, positions));
+            StorageImage.GroupMoveSender(source, num, "group MOVE into"), ReceivingStore.StorageBytes(target, positions));
         return ReceivingStore.StorageCharacters(target, area, positions);
     }
 
@@ -1145,7 +1145,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 when SendersSignStore.HoldsNegativeZero(place.Item):
             {
                 string image = $"__sg{ctx.Names.NextStoreTmp()}";
-                n = NumericRenderer.WindowedNum(image, place.Item, place.Item.Pic!, SendingRef.MoveToNumeric);
+                n = NumericRenderer.WindowedNum(image, place.Item, place.Item.Pic!, SendingRef.MoveToNumeric, WindowedRead.Arithmetic);
                 return new(RuntimeApi.NumImageIsNegative(image, place.Item.ProfileName), (PlaceRenderer.Read(place), image));
             }
             default:

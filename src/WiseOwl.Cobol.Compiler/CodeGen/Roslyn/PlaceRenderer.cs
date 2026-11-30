@@ -1112,7 +1112,7 @@ internal static class PlaceRenderer
     /// used"; only a RECEIVING operand takes the maximum length, which is <see cref="WriteGroupImage"/>'s
     /// <c>DependingInside</c> split.
     /// <para>Three consumers used to spell this dispatch themselves — <c>OperandText.FieldAsString</c>,
-    /// <c>OperandText.AsStorageImage</c> and <c>NumericRenderer.FieldNumCore</c> — and the third had the ODO arm
+    /// <c>StorageImage.Of</c> and <c>NumericRenderer.FieldNumCore</c> — and the third had the ODO arm
     /// MISSING, so <c>Read(OdoGroupPlace o) =&gt; Read(o.Inner)</c> handed a Tier-B / BASED string window straight
     /// into <c>.AsImage()</c> (CS1061), and it returned the MAXIMUM image where GR8 wants the current extent
     /// (kb/Work PB178). One rule, one place.</para></summary>
