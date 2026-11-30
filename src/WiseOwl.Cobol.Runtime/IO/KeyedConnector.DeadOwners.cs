@@ -114,7 +114,7 @@ public abstract partial class KeyedConnector
         var handle = stream.SafeFileHandle;
         using var regions = HostRegionLocks.Open(handle, HostPath, writable: true);
         var scratch = NewStore();
-        scratch.AttachHandle(handle, writable: true, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas) / PageHeader.PageSize);
+        scratch.AttachHandle(handle, writable: true, HostFile.InputOutputAreaBuffer(InputOutputAreas) / PageHeader.PageSize);
         var status = HostRegionLocks.InStoreMutex(regions, () =>
         {
             var settled = scratch.Open(writable: true, coherent: true, DeclaredAttributes, HoldingsOrder);

@@ -84,6 +84,6 @@ public sealed class IoStatus07SetterDriftTests
             .Order(StringComparer.Ordinal)
             .ToList();
 
-        Assert.Equal(["FileStatusCode.cs:FileStatusCode"], spellings);
+        Assert.Equal(["FileStatus.cs:FileStatusCode"], spellings);
     }
 }

@@ -58,6 +58,20 @@ public static class FileStatusCode
     /// process cannot open in the requested mode (a), or a DELETE FILE of a present file whose deletion the process
     /// has no authority for or whose storage medium does not allow (§2023:14.9.10.4 GR16, GR17).</summary>
     public const string PermissionDenied = "37";
+    /// <summary>Classify a DELETE FILE IOException (ISO §2023:14.9.10.4 GR17 vs §2023:9.1.13.6 GR1): a storage medium
+    /// that does not allow deletion — a write-protected volume (Windows ERROR_WRITE_PROTECT, HResult
+    /// 0x80070013) or a read-only mount (Unix EROFS = errno 30, which .NET surfaces as the IOException's
+    /// HResult) — is the '37' GR17 states; anything else is the generic permanent error '30'. Annex E.3.3
+    /// item 35 lists '37' (never '30' from a medium refusal) among the statuses DELETE FILE sets. Public so
+    /// the mapping is directly unit-testable (kb/Work PB140).</summary>
+    public static string ForDeleteFileFailure(IOException ex) =>
+        ex.HResult is unchecked((int)0x80070013) or 30 ? PermissionDenied
+        // §2023:9.1.13.9 GR2 — "a DELETE FILE statement is attempted on a physical file and that physical file is
+        // currently open by another file connector": the host's sharing refusal, when the other connector is
+        // not this run unit's (kb/Work PB860).
+        : HostFile.IsSharingRefusal(ex) ? DeleteFileSharing
+        : PermanentError;
+
     /// <summary>38 — OPEN of a file previously CLOSEd WITH LOCK (the ≤2014 CLOSE … WITH LOCK leg; NOT part of the
     /// 2002 5x/6x file-sharing family — that construct is COBOL0902-rejected at 2023 via the
     /// close-with-lock-removed-2023 gate, so 38 stays only for the still-legal ≤2014 path).</summary>
@@ -128,11 +142,17 @@ public static class FileStatusCode
     public const string BoundaryViolation = "24";
     /// <summary>34 — permanent-error boundary violation: a sequential WRITE or REWRITE the host medium cannot
     /// store (§2023:9.1.13.6 GR3, §2023:14.9.51.4 GR20 — the boundary is the medium's capacity, Annex A.1 item 108,
-    /// DOC-A.1-108, classified by <see cref="HostFaultClassifier.IsMediumBoundary"/>), or a random/dynamic relative WRITE
+    /// DOC-A.1-108, classified by <see cref="HostFile.IsMediumBoundary"/>), or a random/dynamic relative WRITE
     /// whose relative key is less than 1 or greater than <see cref="RelativeConnector.HighestRelativeRecordNumber"/>
     /// (§2023:14.9.51.4 GR29b, first in §2014:14.9.47.3 GR26b; below 2014 that WRITE answers <see cref="BoundaryViolation"/>,
     /// <see cref="DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError"/>).</summary>
     public const string PermanentBoundary = "34";
+
+    /// <summary>The I-O status of a WRITE or REWRITE whose bytes the host refused to store (kb/Work PB1192): the
+    /// medium's boundary ('34', §2023:9.1.13.6 GR3 — <see cref="HostFile.IsMediumBoundary"/>) or, for any other
+    /// host failure, §2023:9.1.13.6 GR1's '30' — never an escaping .NET exception.</summary>
+    public static string ForWriteFailure(IOException ex) =>
+        HostFile.IsMediumBoundary(ex) ? PermanentBoundary : PermanentError;
 
     // ── The COBOL-2002 file-sharing / record-locking status family (ISO §2023:9.1.13.8/9; Phase 4d M2-FILE-1). The
     //    '5' first digit maps to EC-I-O-RECORD-OPERATION, '6' to EC-I-O-FILE-SHARING (§2023:9.1.13.1) — both

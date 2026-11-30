@@ -147,7 +147,7 @@ internal static class SidecarLockFiles
             }
             catch (DirectoryNotFoundException) { Abandon(stream, pending); }   // a closing sibling removed the empty directory
             catch (FileNotFoundException) { Abandon(stream, pending); }        // a tester reaped the pending file
-            catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { Abandon(stream, pending); }   // a tester held it as we locked or renamed it
+            catch (IOException e) when (HostFile.IsSharingRefusal(e)) { Abandon(stream, pending); }   // a tester held it as we locked or renamed it
         }
         return RegionLockResult.Held;   // every try lost its race: not a host that takes no lock (the remarks)
     }

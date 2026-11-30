@@ -1,7 +1,7 @@
-## One keyed gate chain, one kept file-lock slot, INITIALIZE through the receiving chokepoint, one repository compatibility judgment, FileSupport.cs split
+## One keyed gate chain, one kept file-lock slot, INITIALIZE through the receiving chokepoint, one repository compatibility judgment
 
 Wave 20262228 group A, the second slice of the group wave 20262225 began (its PB6527, PB6528 and PB6530 commits are
-cherry-picked onto main here). Landed: PB6434, PB6529, PB6229 (with PB5966), PB6297, PB6296 and PB6520. Not started, and left
+cherry-picked onto main here). Landed: PB6434, PB6529, PB6229 (with PB5966), PB6297 and PB6296; PB6520 was made and reverted (below). Not started, and left
 open for a wave of their own: PB6433 (a `HostHandleSlot` out of `KeyedConnector`) and PB6525 (a `CommitControlSession` owned by
 `FileConnector`), one extraction of the kept-state protocol that needs its own design pass.
 
@@ -32,12 +32,10 @@ the one judgment and sentence; the sweep found the two siblings the note did not
 judged. A reopened index of another module version id now locates the file again and loads that entry; the hit's origin is the
 build read (`Loaded.Entry`). DESIGN-external-repository §7.4 no longer claims the header is decoded once.
 
-**PB6520 (extract).** `FileSupport.cs` is `HostFile.cs`, `FileStatus.cs` is `FileStatusCode.cs`, each vocabulary enum has its own
-file, `SharedAppendStream` its own, `HostFaultClassifier` the errno and HRESULT tables (and the status mappings, renamed
-`DeleteFileStatus` and `WriteStatus`), `IoAreaSizing` the input-output areas. The lock-directory, directory-fsync and sort-work
-moves were not made: each asks the host a question or opens a stream, and `HostFileProbeDriftTests` keeps those in one home
-(the note's addendum records the decision). `RuntimeAbi.pin` re-measured with `abi_pin.py repin`: no compiled module calls a
-moved member.
+**PB6520 (extract), made and reverted.** The split (`HostFile.cs`, `FileStatusCode.cs`, one file per vocabulary enum,
+`SharedAppendStream`, `HostFaultClassifier`, `IoAreaSizing`) passed 32,704 unit and 7,837 file I-O conformance tests, but the
+CODE READ LANDING audit refused it: 33 stored 1985 code reads name 22 locations in the two renamed files. It lands only with
+their re-read, the 1985 code-read lane's work; the note's addendum records what the landing needs and the moves it should not make.
 
 Self-review found the edit tool had appended a blank line after each substitution and split three lines; all were removed before
 the first build of each change.

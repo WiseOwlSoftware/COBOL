@@ -66,7 +66,7 @@ public sealed class LockedRecordStatusProducersDriftTests
             for (int i = 0; i < lines.Length; i++)
             {
                 string code = lines[i].Split("//", 2)[0];
-                if (code.Contains("\"51\"", StringComparison.Ordinal) && !file.EndsWith("FileStatusCode.cs", StringComparison.Ordinal))
+                if (code.Contains("\"51\"", StringComparison.Ordinal) && !file.EndsWith("FileStatus.cs", StringComparison.Ordinal))
                     literals.Add($"{Path.GetRelativePath(TestRepo.Root, file)}:{i + 1}");
                 if (!code.Contains("FileStatusCode.RecordLocked", StringComparison.Ordinal) || Comparison.IsMatch(code))
                     continue;

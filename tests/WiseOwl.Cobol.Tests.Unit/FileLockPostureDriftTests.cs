@@ -771,7 +771,7 @@ public sealed class FileLockPostureDriftTests
     // ── The structural half ─────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>⛔ THE POSTURE IS DERIVED IN ONE PLACE. Every <c>FileShare</c> value under
-    /// <c>WiseOwl.Cobol.Runtime/IO</c> lives in <c>FileLockPosture</c> (which derives it) or <c>HostFile</c>
+    /// <c>WiseOwl.Cobol.Runtime/IO</c> lives in <c>FileLockPosture</c> (which derives it) or <c>FileSupport</c>
     /// (whose bookkeeping role has a fixed one) — anywhere else is a call site deciding §2023:9.1.15 for itself,
     /// which is the shape that produced PB740's two opposite wrong answers from one boolean.</summary>
     [Fact]
@@ -784,7 +784,7 @@ public sealed class FileLockPostureDriftTests
         foreach (string file in Directory.EnumerateFiles(io, "*.cs", SearchOption.AllDirectories))
         {
             string name = Path.GetFileName(file);
-            if (name is "FileLockPosture.cs" or "HostFile.cs") continue;
+            if (name is "FileLockPosture.cs" or "FileSupport.cs") continue;
             string[] lines = File.ReadAllLines(file);
             for (int i = 0; i < lines.Length; i++)
             {
