@@ -38,4 +38,36 @@ public sealed class LiveProcessTests
             "the pump never held the program's first line");
         Assert.Equal(lines[0], unread.ExpectLine());                                  // and the line is still there for the step that asks
     }
+
+    /// <summary>A planted start: what its attempt reports, and whether the policy disposed (killed) it.</summary>
+    private sealed class PlantedStart(LiveProcess.FirstLine first) : IDisposable
+    {
+        public LiveProcess.FirstLine First { get; } = first;
+        public bool Disposed { get; private set; }
+        public void Dispose() => Disposed = true;
+    }
+
+    /// <summary>⛔ THE OBSERVER'S RETRY RULE ON A LIVE START (kb/Work PB6076), over planted attempts, no child and no clock: a
+    /// first line that comes is returned at once; one that does not is the first attempt killed and ONE retry, whose line is
+    /// returned; two misses are the non-observation naming both attempts, each attempt killed.</summary>
+    [Fact]
+    public void AStartWhoseFirstLineDoesNotCome_IsRetriedOnce_AndASecondMissIsTheNonObservation()
+    {
+        var seen = new Queue<PlantedStart>([new(new(true, "HELD 00", ""))]);
+        var (once, line) = LiveProcess.FirstLineWithRetry("planted", () => { var p = seen.Dequeue(); return (p, p.First); });
+        Assert.Equal(("HELD 00", false, 0), (line, once.Disposed, seen.Count));
+
+        var missThenLine = new List<PlantedStart> { new(new(false, null, "planted: none within 1 ms")), new(new(true, "HELD 00", "")) };
+        var queue = new Queue<PlantedStart>(missThenLine);
+        var (second, retried) = LiveProcess.FirstLineWithRetry("planted", () => { var p = queue.Dequeue(); return (p, p.First); });
+        Assert.Equal(("HELD 00", true, false), (retried, missThenLine[0].Disposed, second.Disposed));
+
+        var twoMisses = new List<PlantedStart> { new(new(false, null, "planted miss one")), new(new(false, null, "planted miss two")) };
+        var misses = new Queue<PlantedStart>(twoMisses);
+        var e = Assert.Throws<HarnessNonObservationException>(() =>
+            LiveProcess.FirstLineWithRetry("planted", () => { var p = misses.Dequeue(); return (p, p.First); }));
+        Assert.Contains("planted miss one", e.Message);
+        Assert.Contains("planted miss two", e.Message);
+        Assert.True(twoMisses.All(p => p.Disposed), "each unobserved attempt is killed");
+    }
 }

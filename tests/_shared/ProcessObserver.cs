@@ -122,8 +122,9 @@ internal sealed class HarnessNonObservationException(string message) : Exception
 internal static class ProcessObserver
 {
     /// <summary>Serializes RETRIES only. The first attempt of every test still runs fully parallel, so the
-    /// suite pays nothing in the normal case; a retry gets the quietest machine the run can offer.</summary>
-    private static readonly SemaphoreSlim RetryGate = new(1, 1);
+    /// suite pays nothing in the normal case; a retry gets the quietest machine the run can offer. <see cref="LiveProcess.StartExpecting"/>
+    /// retries a live process's first line under the same gate (kb/Work PB6076).</summary>
+    internal static readonly SemaphoreSlim RetryGate = new(1, 1);
 
     private static long _attempts, _retries, _nonObservations;
 
