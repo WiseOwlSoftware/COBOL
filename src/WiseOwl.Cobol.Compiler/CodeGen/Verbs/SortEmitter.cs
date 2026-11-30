@@ -732,7 +732,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // slots' reserved placeholders in their places) BESIDE its leaf vector, which carries the slots themselves.
         bool carriesSlots = HoldsSlots(rl.Record.Item);
         string image = carriesSlots
-            ? OperandText.AsStorageImage(rl.Record, "RELEASE record image of", transfer: true)
+            ? StorageImage.Of(rl.Record, "RELEASE record image of", transfer: true)
             : seqIo.SentRecordImage(rl.File, rl.Record);   // THE ONE record-area channel (kb/Work PB327; D-WRT1 and PB322 F)
         string? slots = carriesSlots ? PlaceRenderer.GroupLeaves(rl.Record) : null;
         // §2023:13.18.43.4 GR14b / GR19 b): a size outside the record range is EC-SORT-MERGE-RELEASE and the RELEASE
@@ -759,14 +759,14 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // variable-length group (D-FRA (v); kb/Work PB1053; the DEPENDING arm above sends a record cut to another
             // length, which no table describes). The STATEMENT entry: §2023:14.9.32.4 GR1's phase test.
             length = "-1";
-            call = RuntimeApi.SortReleaseStatement(sd, image, min, max, extents: OperandText.RecordSendExtents(rl.Record), slots: slots,
+            call = RuntimeApi.SortReleaseStatement(sd, image, min, max, extents: RecordAreaImage.SendExtents(rl.Record), slots: slots,
                 rangeFailsStatement: rl.RangeFailsStatement);
         }
         if (released is null) { w.Line($"{call};"); return; }
         // The statement's own success (it returns whether the record reached the sort file) gates the store.
         using (w.Block($"if ({call})"))
             seqIo.EmitReleasedRecordAlsoAvailable(rl.File, rl.Record, RuntimeApi.FileReleasedRecord(released, length),
-                OperandText.RecordSendExtents(rl.Record));
+                RecordAreaImage.SendExtents(rl.Record));
     }
 
     /// <summary>Does this SD record GROUP hold a managed-slot leaf (<see cref="SlotWindow.MembersOf"/>) — the question that
@@ -1092,7 +1092,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             // numeric key. SendingRef.Normal — a key comparison REFERENCES the content of both operands, so
             // §2023:14.6.13.2 rules 2 and 3 apply to a windowed key exactly as to an arithmetic operand (kb/Work PB230).
             { Category: PicCategory.Numeric } pic when k.StoreAsImage =>
-                $"{NumericRenderer.WindowedNum(pa, k, pic, SendingRef.Normal).Expr}.CompareTo({NumericRenderer.WindowedNum(pb, k, pic, SendingRef.Normal).Expr})",
+                $"{NumericRenderer.WindowedNum(pa, k, pic, SendingRef.Normal, WindowedRead.Arithmetic).Expr}.CompareTo({NumericRenderer.WindowedNum(pb, k, pic, SendingRef.Normal, WindowedRead.Arithmetic).Expr})",
             { Category: PicCategory.Numeric, IsFloat: false } => $"({pa}).CompareTo({pb})",
             { Category: PicCategory.Numeric } => $"({pa}).CompareTo({pb})",   // COMP-1/2 — IEEE value order
             _ => RuntimeApi.StrCompare(pa, pb, weightsArg),

@@ -351,8 +351,8 @@ elementary item, and §2023:8.4.3.3.4 GR6 makes a reference-modified result elem
 receiving side is how the two sides came to disagree (kb/Work PB430).
 
 **GR4's "no conversion of data from one form of internal representation to another" is ONE codec asked in BOTH
-directions** — `OperandText.NonElementaryMoveSender`, called by the group-receiver and group-sender arms of
-`MoveEmitter` alike. For a field operand it is `AsStorageImage`, the per-shape storage recipes (zoned, radix-2,
+directions** — `StorageImage.GroupMoveSender`, called by the group-receiver and group-sender arms of
+`MoveEmitter` alike. For a field operand it is `StorageImage.Of`, the per-shape storage recipes (zoned, radix-2,
 BCD, IEEE, UTF-16BE national, packed bits); for a literal or figurative it is the operand text, which has no
 internal representation to preserve — except that a numeric literal sends its DIGITS only (no sign, no decimal point:
 docs/CONFORMANCE.md D-B4, kb/Work PB3570), and a national or boolean value (a national literal, a national or boolean
@@ -771,7 +771,7 @@ sending image to the receiver's STORAGE width (`DataItem.ByteWidth`) and decodes
 from it — a USAGE NATIONAL receiver's two bytes per position (D-N1), a USAGE BIT receiver's packed bits, a native
 numeric receiver's zoned / radix-2 / BCD / IEEE bytes in its OWN byte form — because GR4 forbids "conversion of data
 from one form of internal representation to another"; the sending characters are never re-encoded into it. The
-decode is `ReceivingStore.StorageArea`, the receiving inverse of `OperandText.AsStorageImage`, shared with the
+decode is `ReceivingStore.StorageArea`, the receiving inverse of `StorageImage.Of`, shared with the
 READ / RETURN store into an elementary record area (kb/Work PB1556). And the §2023:13.18.38.4 GR8 current extent (`OdoModel.WrapGroup`) computes its
 per-occurrence stride on the same PHYSICAL basis as the group total it is subtracted from
 (`RecordLayout.PhysicalOccurrenceWidth`); a character-width stride against a byte-width total made a zero-count

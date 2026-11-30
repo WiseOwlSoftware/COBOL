@@ -546,7 +546,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     // backstop: a FORMAT 3 `RECORD CONTAINS m TO n` file (whose §2023:14.9.30.4 GR4b) move carries no group-move
     // designation) with an ELEMENTARY 01 and `READ F INTO a-numeric-item` classifies MoveKind.Convert and lands
     // here — a loud arm would abort legal source at run time.
-    public NumX Visit(BoundCurrentRecord n) => AlnumNum(OperandText.CurrentRecordImage(n), _sending);
+    public NumX Visit(BoundCurrentRecord n) => AlnumNum(RecordAreaImage.CurrentRecord(n), _sending);
     // BoundAllLiteral (ALL "x" in a numeric context) and BoundBoolOperand (a class-boolean operand) are not numeric
     // operands — the former loud `_ =>` default handled them; now explicit (byte-identical loud value; §2023:8.8.1).
     public NumX Visit(BoundPredefinedNull n) =>
@@ -600,11 +600,13 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// <summary>⛔ THE ONE WINDOWED NUMERIC READER — the value of a numeric leaf stored as its CHARACTER IMAGE
     /// (<see cref="DataItem.StoreAsImage"/>: whole-group-aliased / Tier-B), decoded from <paramref name="image"/>
     /// through the leaf's own profile. Three lanes, chosen by the PICTURE, and every reader that needs a windowed
-    /// leaf's VALUE — the numeric renderer's own place arm and the table SORT's key comparer (kb/Work PB186) —
-    /// reaches them HERE, so a new lane lands once:
+    /// leaf's VALUE — the numeric renderer's own place arm, the table SORT's key comparer (kb/Work PB186), a float item's
+    /// content copy (<see cref="FloatCarrierRead"/>) and the operand text of a non-zoned windowed leaf
+    /// (<c>OperandText.NonTextBytes</c>, kb/Work PB6287) — reaches them HERE, so a new lane lands once:
     /// <list type="bullet">
     /// <item>FLOAT — the window holds the item's IEEE interchange bytes and decodes through the distinctly-named
-    ///   float lane, wrapped in CobolFloat.Sending (EC-DATA-NOT-FINITE, §2023:14.6.13.2 GR3) unless exempt.</item>
+    ///   float lane, wrapped in CobolFloat.Sending (EC-DATA-NOT-FINITE, §2023:14.6.13.2 GR3) unless exempt, onto the carrier
+    ///   <paramref name="read"/> names (<see cref="WindowedRead"/>).</item>
     /// <item>UNSIGNED 16-BYTE BINARY (<see cref="PicInfo.IsUnsignedWideBinary"/>) — ParseImageU128 reinterprets
     ///   bit-identically into the UInt128 lane, which keeps the item's full [0, 2^128) container range (kb/Work
     ///   R10); decoded SIGNED, a value at or above 2^127 turns negative — the scout's silent wrong answer, and a
@@ -618,12 +620,12 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     ///   checking off, or in an exempt context, the decode stays the tolerant deterministic one the standard's
     ///   "undefined" permits.</item>
     /// </list></summary>
-    internal static NumX WindowedNum(string image, DataItem item, PicInfo pic, SendingRef sending) => pic switch
+    internal static NumX WindowedNum(string image, DataItem item, PicInfo pic, SendingRef sending, WindowedRead read) => pic switch
     {
         { IsFloat: true } => new NumX(
             sending.FloatChecked(pic)
-                ? RuntimeApi.FloatSending(RuntimeApi.NumParseImageFloat(image, item.ProfileName, binary32Carrier: false))
-                : RuntimeApi.NumParseImageFloat(image, item.ProfileName, binary32Carrier: false),
+                ? RuntimeApi.FloatSending(RuntimeApi.NumParseImageFloat(image, item.ProfileName, binary32Carrier: read.OwnFloatCarrier(pic)))
+                : RuntimeApi.NumParseImageFloat(image, item.ProfileName, binary32Carrier: read.OwnFloatCarrier(pic)),
             0, Real: true, Approximate: item.HoldsApproximation),
         // ⛔ A WINDOWED READ STATES THE ITEM'S DIGIT BOUND, AS A FIELD READ DOES (kb/Work PB5891 review R3-1): the value decoded from the
         // image is the item's value, so its bound is the description's (PicInfo.UnscaledDigitBound), whether storage holds it as a field
@@ -670,7 +672,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
         // (kb/Work PB164 + R40 — an INDEX-leaf group images now; kb/Work PB3424 — the pointer leaf, a fixed or a
         // variable-length group alike, no longer aborts at run time).
         // ⛔ THROUGH THE ONE SENDING READER, never a self-spelled `.AsImage()` (kb/Work PB178, the sibling of
-        // OperandText.AsStorageImage's defect and found in the same sweep). This site used to inline
+        // StorageImage.Of's defect and found in the same sweep). This site used to inline
         // `p is RedefViewPlace ? Read(p) : Read(p).AsImage()`, which had TWO independent holes:
         //   (a) NO OdoGroupPlace unwrap — `Read(OdoGroupPlace o) => Read(o.Inner)`, so an ODO wrapper over a
         //       Tier-B / BASED string-canonical window (what `ReferenceResolver`'s
@@ -697,7 +699,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
         // float, unsigned-wide and the signed Int128 lane alike (kb/Work PB186: the table SORT comparer used to spell
         // its own signed-only copy). It precedes the native float arm: with the order reversed, a Tier-B float view
         // rendered `(double)(<string window>)` (the Step D arm-1 dissolution — the design scout's pre-loaded CS0030).
-        { } pic when p.Item.StoreAsImage => WindowedNum(PlaceRenderer.Read(p), p.Item, pic, sending),
+        { } pic when p.Item.StoreAsImage => WindowedNum(PlaceRenderer.Read(p), p.Item, pic, sending, WindowedRead.Arithmetic),
         // A float leaf (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED, D16) enters the arithmetic pipeline as a native
         // IEEE double — NOT truncated to (long) at scale 0 (the pre-D16 stub that silently dropped the fraction). The
         // sending read is wrapped in CobolFloat.Sending (raises EC-DATA-NOT-FINITE for NaN/±Inf under checking, §2023:14.6.13.2
@@ -1491,16 +1493,13 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// binary64 — for a COPY of that content, never for arithmetic (kb/Work PB961). The arithmetic read
     /// (<see cref="FieldNumCore"/>'s float arms) widens to binary64 because D16 evaluates there, and an ISO/IEC
     /// 60559 widening QUIETS a signaling NaN; a transfer §2023:14.9.25.4 GR6c makes "without change" must not take
-    /// it. A windowed (image-stored) item decodes through the binary32 carrier lane
-    /// (<c>CobolNum.ParseImageSingle</c>). The §2023:14.6.13.2 GR3 read check is decided by the ONE reader of that
-    /// rule's exemption list, <see cref="SendingRefRules.FloatChecked"/>, exactly as on the arithmetic read.</summary>
-    internal static string FloatCarrierRead(Place p, SendingRef sending)
-    {
-        string raw = p.Item.StoreAsImage
-            ? RuntimeApi.NumParseImageFloat(PlaceRenderer.Read(p), p.Item.ProfileName, binary32Carrier: p.Item.Pic!.IsSingle)
-            : PlaceRenderer.Read(p);
-        return sending.FloatChecked(p.Item.Pic!) ? RuntimeApi.FloatSending(raw) : raw;
-    }
+    /// it. A windowed (image-stored) item decodes through the one windowed reader, <see cref="WindowedNum"/>, as a
+    /// <see cref="WindowedRead.Content"/> read (the binary32 carrier lane, <c>CobolNum.ParseImageSingle</c>; kb/Work PB6287). The
+    /// §2023:14.6.13.2 GR3 read check is decided by the ONE reader of that rule's exemption list,
+    /// <see cref="SendingRefRules.FloatChecked"/>, exactly as on the arithmetic read.</summary>
+    internal static string FloatCarrierRead(Place p, SendingRef sending) => p.Item.StoreAsImage
+        ? WindowedNum(PlaceRenderer.Read(p), p.Item, p.Item.Pic!, sending, WindowedRead.Content).Expr
+        : sending.FloatChecked(p.Item.Pic!) ? RuntimeApi.FloatSending(PlaceRenderer.Read(p)) : PlaceRenderer.Read(p);
 
     /// <summary>Rescale a value's unscaled long up to <paramref name="toScale"/> (widening only here → exact).
     /// <para>⛔ TOTAL OVER THE CARRIER KINDS, and it has to be: a <c>Real</c> (binary64) operand reaches the

@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>WriteGroupImage</c> / <c>WriteFullGroupImage</c> state all four arms; every consumer routes through
 /// them.</para>
 /// <para><b>Why a SOURCE-LEVEL test.</b> The law was already written down and FOUR consumers spelled the call
-/// themselves anyway, each missing a different arm: <c>OperandText.AsStorageImage</c> had no RedefViewPlace arm
+/// themselves anyway, each missing a different arm: <c>StorageImage.Of</c> had no RedefViewPlace arm
 /// (CS1061 on <c>CobolStr.RefMod(...).AsImage()</c> — PB178), <c>NumericRenderer.FieldNumCore</c> had no ODO
 /// unwrap AND returned the maximum image instead of GR8's current extent (PB178's sibling),
 /// <c>OoEmitter.EmitMethod</c> had no arm and no capability guard at all (CS1061 on a method formal group with

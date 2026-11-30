@@ -709,7 +709,7 @@ content-validation half is separately answered by the declined A.4.14 facility (
     `GroupImageCodec.SlotImageOf` — the pointer's live `PointerImage` (PB1071) or an object leaf's placeholder,
     the same two recipes the cell seed (`ImageInitOfOne` → `SlotSeedOf`) spells — and NO
     `FromImage`. Only the TRANSFER readers ask it (DISPLAY, a MOVE's sending group, through the `transfer:`
-    flag of `PlaceRenderer.GroupImage` / `SendingGroupImage` / `OperandText.AsStorageImage`). ⛔ It is NOT
+    flag of `PlaceRenderer.GroupImage` / `SendingGroupImage` / `StorageImage.Of`). ⛔ It is NOT
     folded into `IsImageCapable`: the image has no inverse (a pointer's token decodes to no reference, and two
     groups differing only in an object leaf render alike), so every read-back (CALL/INVOKE copy-back, READ, a group MOVE
     receiver) keeps asking the two-way capability and stays refused. (A strongly-typed group RELATION never

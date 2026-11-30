@@ -184,7 +184,7 @@ public static partial class CobolIntrinsics
     public static long Length(string s) => s.Length;
 
     /// <summary>FUNCTION BYTE-LENGTH's runtime body (§2023:15.14.4 — kb/Work PB61): the length of the argument's
-    /// STORAGE image, which the emitter renders through the ONE byte channel (<c>OperandText.AsStorageImage</c> —
+    /// STORAGE image, which the emitter renders through the ONE byte channel (<c>StorageImage.Of</c> —
     /// char==byte; a national view is its UTF-16BE bytes) for the shapes the compile-time fold cannot size: a
     /// reference-modified view, an ANY LENGTH or DYNAMIC LENGTH item, an OCCURS DEPENDING group's current extent.
     /// FUNCTION LENGTH's §2023:15.50.4 RV6 (a dynamic-length item's current length in BYTES) rides the same body.</summary>
@@ -284,7 +284,7 @@ public static partial class CobolIntrinsics
     //       because the spec's model assumes a total serialization, and ours is partial above 0xFF.
     //       National is UTF-16BE, one char/position (D-N1; NationalImage.Bytes is the ONE serializer).
     //       ⛔ Source ANY = the item's RAW STORAGE byte image, emitted by the compiler's storage channel
-    //       (OperandText.AsStorageImage — §2023:15.19.3 AR7 "it is not necessary for the contents to be valid
+    //       (StorageImage.Of — §2023:15.19.3 AR7 "it is not necessary for the contents to be valid
     //       according to the usage"): char==byte, a sub-byte USAGE BIT source arrives PRE-PACKED high-order-
     //       first (CobolBits.Pack), never a display image (PB59 family 5b). Always paired with HEX (SR8).
 

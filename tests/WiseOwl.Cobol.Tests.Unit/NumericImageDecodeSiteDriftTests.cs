@@ -12,11 +12,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// SIGNED-only copy of the first (kb/Work PB186), so a lane added to the one reader never reached it. Each other file
 /// listed decodes for a different job and says why at its call site: the codecs that BUILD the image (a record struct's,
 /// and a .NET host's published record's, which decodes the image the activated program left for its host,
-/// DESIGN-external-repository §4.3), the alphanumeric-rendering channel (whose own three-lane dispatch is
-/// <c>OperandText.NonTextBytes</c>), two STORE-side re-derivations (INSPECT's sign, SET's INDEX augment) that are not
+/// DESIGN-external-repository §4.3), two STORE-side re-derivations (INSPECT's sign, SET's INDEX augment) that are not
 /// sending reads of a numeric value, and the OPTIONS INITIALIZE background (InitialStateBackground), which seeds a native
 /// float carrier from its fill image (kb/Work PB1134). Any other emitter that needs a value or a carrier from an image
-/// asks one of the two readers (an overlapping MOVE's in-place store asks <c>CarrierOfImage</c>, kb/Work PB1910).
+/// asks one of the two readers (an overlapping MOVE's in-place store asks <c>CarrierOfImage</c>, kb/Work PB1910). The
+/// operand text of a non-zoned windowed leaf (<c>OperandText.NonTextBytes</c>) and a float item's content copy
+/// (<c>NumericRenderer.FloatCarrierRead</c>) ask the first and only FORMAT its value (kb/Work PB6287): until then each
+/// spelled its own lane choice, so a lane added to the one reader reached neither.
 /// <para>A DRIFT test by name, so the drift-rule index (<c>scripts/spec/drift_rules.py</c>) reads its CodeGen scope and
 /// the gate runs it for every change, as it runs the whole population. Kept inside <c>SortNumericKeyLaneTests</c> it
 /// was in no index, so a change it governs met it late: kb/Work PB2099 part 4 at a whole gate, PB1910
@@ -26,7 +28,7 @@ public sealed class NumericImageDecodeSiteDriftTests
     /// <summary>The files allowed to call a runtime image-decode lane, each for the job the class summary names.</summary>
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal)
     {
-        "RuntimeApi.cs", "NumericRenderer.cs", "OperandText.cs", "GroupImageCodec.cs", "InspectEmitter.cs",
+        "RuntimeApi.cs", "NumericRenderer.cs", "GroupImageCodec.cs", "InspectEmitter.cs",
         "SetEmitter.cs", "InitialStateBackground.cs", "PublishedRecordEmitter.cs",
     };
 
@@ -53,5 +55,20 @@ public sealed class NumericImageDecodeSiteDriftTests
             "A numeric image is decoded outside the named sites — read a windowed leaf's value through "
             + "NumericRenderer.WindowedNum, or a native carrier from its storage image through "
             + "NumericRenderer.CarrierOfImage (kb/Work PB186):\n" + string.Join("\n", offenders));
+    }
+
+    /// <summary>The two windowed readers that only format a value, the operand text and the float content copy, ask
+    /// <c>NumericRenderer.WindowedNum</c> for it as a <c>WindowedRead.Content</c> read and spell no decode of their own
+    /// (kb/Work PB6287; <c>OperandText.cs</c> is no allowed decode site above, so its spelling a lane would be red there).</summary>
+    [Fact]
+    public void TheTextAndContentReads_AskTheOneWindowedReader()
+    {
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "OperandText.cs"));
+        Assert.Contains("NumericRenderer.WindowedNum(PlaceRenderer.Read(p), p.Item, pic, sending, WindowedRead.Content)", text);
+        string renderer = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Emit", "NumericRenderer.cs"));
+        Match carrierRead = Regex.Match(renderer, @"internal static string FloatCarrierRead\(Place p, SendingRef sending\)(?<b>[^;]*);");
+        Assert.True(carrierRead.Success, "NumericRenderer.FloatCarrierRead is no longer recognizable");
+        Assert.Contains("WindowedNum(PlaceRenderer.Read(p), p.Item, p.Item.Pic!, sending, WindowedRead.Content)", carrierRead.Groups["b"].Value);
+        Assert.DoesNotMatch(Decode, carrierRead.Groups["b"].Value);
     }
 }

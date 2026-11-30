@@ -98,7 +98,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
 - **READ / RETURN** go through ONE store, `SequentialIoEmitter.EmitRecordAreaStore`: the character half takes the
   area image (a group record distributes it through `FromImage`; an ELEMENTARY record — a record description entry
   may be one elementary item of any usage — decodes its own representation from the bytes through
-  `ReceivingStore.StorageArea`, the receiving inverse of `OperandText.AsStorageImage` that GR4's group MOVE into an
+  `ReceivingStore.StorageArea`, the receiving inverse of `StorageImage.Of` that GR4's group MOVE into an
   elementary receiver also rides, kb/Work PB1556); each out-of-line record takes the CURRENT RECORD at its own length
   (`FileConnector.CurrentRecord`, written only through `NoteRecordRead` beside `LastReadLength`; a RETURN's
   returned image is already that). A variable-length group decomposes it through its generated
@@ -112,14 +112,14 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   exact inverse of the composer for one variable-length member, the earlier component taking the excess for
   several when the record carries no extent table); a dynamic-length record takes the record as its content
   (§2023:8.5.1.10.4); a pointer record is not reached.
-- **WRITE / REWRITE / RELEASE** send `OperandText.RecordSendImage`, which is `OperandText.RecordAreaImage` — whose
+- **WRITE / REWRITE / RELEASE** send `RecordAreaImage.SendImage`, which is `RecordAreaImage.Of` — whose
   out-of-line arms are the contiguous `CurrentImage()` of a variable-length group
   (`PlaceRenderer.VarGroupCurrentImage`), a dynamic-length record's content, and the zero-length image of a pointer
   record — except that a record holding a member that names a DYNAMIC LENGTH STRUCTURE is sent in its MEDIUM form
   (below).
 - **THE EXTENT TABLE** (kb/Work PB1053; CONFORMANCE.md §3 D-FRA (v)). With two or more variable-length components
   the contiguous image cannot be inverted, so a variable-length group record is sent beside
-  `OperandText.RecordAreaExtents` — the generated `CurrentExtents()` (`CobolContiguousLayout.ExtentsOf` over
+  `RecordAreaImage.Extents` — the generated `CurrentExtents()` (`CobolContiguousLayout.ExtentsOf` over
   `AsVarImage()`), or `StorageCell.ContiguousExtentsAt` for a cell-backed group, arm for arm the twin of the image
   (`PlaceRenderer.VarGroupCurrentExtents`). It is a `RecordExtents` (each component's fixed-run offset and current
   length) passed as the named `areaExtents` argument of `CobolFile.WriteShared` / `RewriteShared` /
@@ -146,7 +146,7 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   structured member), the sort store, `ToFixedForm` (each member at its maximum EXTENT, length field and delimiter
   included) and the READ landing need no second rule. The layout of each member is a `CobolDynStructure`
   (`FileModel.StructureOf` is the one reader that turns a declaration into it), carried by the record type's layout as
-  `Structure` codes. **The send channel** is `OperandText.RecordSendImage` / `RecordSendExtents` (WRITE, REWRITE, RELEASE,
+  `Structure` codes. **The send channel** is `RecordAreaImage.SendImage` / `RecordAreaImage.SendExtents` (WRITE, REWRITE, RELEASE,
   and the keyed READ / START / DELETE whose key is read out of the same image) — `RecordAreaImage` stays the procedural
   contiguous view and is what READ INTO sends; a record with no structured member (`FileModel.CarriesStructure`)
   answers the same strings as before, so nothing else renders differently. A dynamic-length ELEMENTARY record has no
@@ -213,7 +213,7 @@ PB1053).
 
 ### D7. The serialized record image of a MIXED-USAGE record (fixed-point BINARY/PACKED leaves beside string-stored leaves) is the generated `AsImage()`/`FromImage()` image — each such leaf contributes its TRUE BYTES (radix-2 two's complement or BCD, exactly `PicInfo.StorageWidth` of them), and a SORT/MERGE key over it is decoded from that byte window through the key leaf's own profile.
 
-**Rationale.** ISO §2023:13.18.60.4 GR4 (BINARY) and GR11 (PACKED-DECIMAL) make a numeric item's representation — including the algebraic sign — implementor-defined; `DESIGN.md` §14.4's total rule defines it ONCE for every byte boundary, and the record codec rides the same definition (singular-pattern: `IRecordCodec` for these records IS the generated pair — WRITE/RELEASE send `AsImage()`, READ/RETURN distribute via `FromImage()`; `SequentialIoEmitter.EmitImageInto`, `SortMergePhraseBinder.SortRecordOf`). **The SORT/MERGE consequence is load-bearing and is stated ONCE, in `DESIGN.md` §14.4 ("THE SORT/MERGE KEY CONSEQUENCE"); this decision does not restate it.** What D7 adds is the file-side half: the key's window is in record-image BYTES (`RecordLayout.KeyWindowOf`, length `DataItem.ByteWidth`, §2023:14.9.40.3 SR6e) because the image IS the bytes, so a key needs no width or offset translation (`ImageWidth` and `ByteWidth` are one fact, `ImageWidthIsStorageWidthTests`), and the descriptor carries the key LEAF (`BoundSortMergeKey.Item`) rather than a sign form of its own — there is no image-specific sign convention to carry, and the leaf's `SignKind` (a DISPLAY concern, `BinaryMinus` for a binary/packed leaf) is never consulted by `CobolSort`. The on-disk width of such a record is the sum of its leaves' storage widths, the form IBM / Micro Focus / GnuCOBOL write; a file written by a build before the V59 re-base carries the zoned digit form and is not readable (`DESIGN.md` §14.4 MIGRATION note). Float (COMP-1/2), COMP-5 and INDEX leaves are INSIDE the codec too (kb/Work PB164, R40): each has its storage image, and a record of any of them — group or elementary — round-trips through the record area by the one decode `ReceivingStore.StorageArea`, the inverse of `OperandText.AsStorageImage` (kb/Work PB1556). Proven by ST108A/ST127A/ST133A/ST134A + `MixedUsageRecordImageDifferentialTests` (SORT and MERGE keys in both directions over signed BINARY and PACKED leaves, the RELEASE/RETURN and WRITE/READ round trips, and the MERGE sequence-error path in both verdicts).
+**Rationale.** ISO §2023:13.18.60.4 GR4 (BINARY) and GR11 (PACKED-DECIMAL) make a numeric item's representation — including the algebraic sign — implementor-defined; `DESIGN.md` §14.4's total rule defines it ONCE for every byte boundary, and the record codec rides the same definition (singular-pattern: `IRecordCodec` for these records IS the generated pair — WRITE/RELEASE send `AsImage()`, READ/RETURN distribute via `FromImage()`; `SequentialIoEmitter.EmitImageInto`, `SortMergePhraseBinder.SortRecordOf`). **The SORT/MERGE consequence is load-bearing and is stated ONCE, in `DESIGN.md` §14.4 ("THE SORT/MERGE KEY CONSEQUENCE"); this decision does not restate it.** What D7 adds is the file-side half: the key's window is in record-image BYTES (`RecordLayout.KeyWindowOf`, length `DataItem.ByteWidth`, §2023:14.9.40.3 SR6e) because the image IS the bytes, so a key needs no width or offset translation (`ImageWidth` and `ByteWidth` are one fact, `ImageWidthIsStorageWidthTests`), and the descriptor carries the key LEAF (`BoundSortMergeKey.Item`) rather than a sign form of its own — there is no image-specific sign convention to carry, and the leaf's `SignKind` (a DISPLAY concern, `BinaryMinus` for a binary/packed leaf) is never consulted by `CobolSort`. The on-disk width of such a record is the sum of its leaves' storage widths, the form IBM / Micro Focus / GnuCOBOL write; a file written by a build before the V59 re-base carries the zoned digit form and is not readable (`DESIGN.md` §14.4 MIGRATION note). Float (COMP-1/2), COMP-5 and INDEX leaves are INSIDE the codec too (kb/Work PB164, R40): each has its storage image, and a record of any of them — group or elementary — round-trips through the record area by the one decode `ReceivingStore.StorageArea`, the inverse of `StorageImage.Of` (kb/Work PB1556). Proven by ST108A/ST127A/ST133A/ST134A + `MixedUsageRecordImageDifferentialTests` (SORT and MERGE keys in both directions over signed BINARY and PACKED leaves, the RELEASE/RETURN and WRITE/READ round trips, and the MERGE sequence-error path in both verdicts).
 
 **Rejected alternatives.** (1) A fixed-width ZONED DIGIT image per binary/packed leaf (`Pic.Digits` characters, trailing-overpunch sign — the form this decision carried before the V59 re-base): it contradicted the compiler's own pinned widths (`BYTE-LENGTH` and `LENGTH` of one group disagreed) and wrote a `PIC 9(4) COMP` to disk as the ASCII digits, a second representation beside the byte form every other boundary uses; full reasons in `DESIGN.md` §14.4's named losers. (2) A sign form of the key descriptor distinct from the leaf's profile (a retired `PicInfo` member carried it): with the image equal to the bytes there is nothing for it to differ from, and a second description of the same bytes is exactly how a key comes to sort by the wrong sign convention, silently. (3) Leading-separate-sign images (width = Digits+1 — would change `ImageWidth` and every offset computation).
 
@@ -1662,7 +1662,7 @@ implicit move of every INTO phrase to bind time, and an operand is a bind-time o
 it; the invariant is unchanged and only its address is. A FIXED-length
 file keeps the plain record-area operand, because §2023:13.18.43.4 GR6 makes its current record the whole area, the
 short-final-record '04' case of §2023:14.9.30.4 GR14 included (there the area right of the last valid character is
-*undefined*, not short). `OperandText.CurrentRecordImage` renders it once, as
+*undefined*, not short). `RecordAreaImage.CurrentRecord` renders it once, as
 `CobolString.RefMod(<the ONE record-area image channel>, 1, <the GR16 count>, allowZeroLength: true)`.
 
 ⛔ **Where the RECORD clause sizes the record larger than every record description** (kb/Work PB5785 —
@@ -1671,7 +1671,7 @@ description; §2023:13.18.43.3 SR3 and §1985:VII.3.8.3 SR1 allow the shorter de
 description-wide leading part of the record, yet §2023:13.18.43.4 GR6/GR7 give every record the clause's size and
 §2023:14.9.30.4 GR4b (§1985:VII.4.4.4 GR8b) moves THE CURRENT RECORD sized by the clause. The sender is then a
 `BoundCurrentRecord` even for a Format 1 file (designated an alphanumeric group move: it is no one data item the
-descriptions define), and `CurrentRecordImage` windows the CONNECTOR's current record (`CobolFile.CurrentRecord`; for
+descriptions define), and `RecordAreaImage.CurrentRecord` windows the CONNECTOR's current record (`CobolFile.CurrentRecord`; for
 RETURN, `CobolSort.LastReturnedImage`) instead of the area image. The record is within the file's fixed attributes, so
 the status stays 00 (§1985:VII.1.3.5 GRL2.1b) and GR14/GR15's truncation-and-04 has nothing to act on; an in-range
 record is never cut to the largest description. Format 3 and a file with a variable-length record are excluded (GR18;
@@ -2719,13 +2719,13 @@ A process-wide registry keyed by external name (with an Area discriminator for r
   the key of reference"*), the KEY. data-name-1's whole role is to name that key and, through GR17 b) (*"the
   length specified in the LENGTH clause, if specified, or else the length of record-key-name-1, if specified, or
   else the length of data-name-1"*), to supply a default length; it is never itself the source. So
-  `KeyedIoEmitter.EmitStart` sends `OperandText.RecordSendImage` of `PlaceBuilder.RecordArea(file)` and
+  `KeyedIoEmitter.EmitStart` sends `RecordAreaImage.SendImage` of `PlaceBuilder.RecordArea(file)` and
   `IndexedConnector.Start` slices the key of reference out of it with `KeyOf(Fit(image), keyIndex)` truncated to
   the GR17 b) count — **the same extraction the random READ (14.9.30.4 GR32) and DELETE (14.9.10.4 GR3) already
   make from the same image**, which is what makes a SOURCE-phrase key's several *parts* (12.4.5.12.4 GR2) fall
   out with no second mechanism. Nothing is padded: the only fill the model admits is the record area's own
   (`FitRecord`, per 14.9.30.4 GR15).
-  **What the old shape cost.** The emitter sent `OperandText.AsStorageImage(sta.Operand)` and the connector
+  **What the old shape cost.** The emitter sent `StorageImage.Of(sta.Operand)` and the connector
   space-padded it to the count. The two readings agree for every temporary area no longer than data-name-1 —
   13.18.33.4 GR3 makes the FD's level-1 entries *"implicit redefinitions of the same area"*, so a generic key's
   own content IS the area's content at those positions — so only `WITH LENGTH` counting PAST the operand told
@@ -3059,7 +3059,7 @@ the image of the FROM operand itself**: `MoveBinder.BindFilePhraseRecord` return
 (`BoundWrite.Record`, `BoundRewrite.Record`, the keyed twins) and binds no MOVE. A function value and a reference-modified item are held
 in the intermediate result item `SendingValueTemp.Materialize` provides, and a literal in an item of its own description
 (`SendingValueTemp.MaterializeLiteral`); both stores are pre-ops ahead of the statement. Every emitter then sends
-`OperandText.RecordSendImage(record)` through the one record-area channel (`SequentialIoEmitter.SentRecordImage`); the operand is not one
+`RecordAreaImage.SendImage(record)` through the one record-area channel (`SequentialIoEmitter.SentRecordImage`); the operand is not one
 of the file's records, so `FileModel.TransfersPastRecord` is false and the image is sent as it stands. An operand that IS one of the file's
 records (§2023:14.9.51.4 GR7) takes the record's own path, the area image past a shorter record (D-WRT1), exactly as `WRITE record-name-1`.
 

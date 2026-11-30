@@ -113,7 +113,7 @@ public sealed class FloatItemSdidiLiftDriftTests
         // bare double, so the activating element states that it is an approximation, and the sending operand reads it so.
         string call = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "Verbs", "CallEmitter.cs"));
         Assert.Contains("approximateReal = x.Approximate;", call);
-        Assert.Contains("RuntimeApi.ArgWithValueSending(built, OperandText.StorageImageConverter(computed), approximateReal)", call);
+        Assert.Contains("RuntimeApi.ArgWithValueSending(built, StorageImage.Converter(computed), approximateReal)", call);
     }
 
     [Fact]

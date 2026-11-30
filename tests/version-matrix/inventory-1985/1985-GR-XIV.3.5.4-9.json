@@ -2,9 +2,9 @@
  "rule-id": "1985-GR-XIV.3.5.4-9",
  "rule-digest": "98b2b23494a4",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CommunicationEmitter.cs#EmitReceive; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#RecordAreaImage; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#PendingReceive",
+ "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CommunicationEmitter.cs#EmitReceive; src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#PendingReceive; src/WiseOwl.Cobol.Compiler/CodeGen/Emit/RecordAreaImage.cs#RecordAreaImage",
  "test-ref": "conformance:cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-9; conformance:cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5377-receive-into-group-with-own-odo",
- "notes": "CONFORMS since kb/Work PB5377, the SEGMENT arm of the same cause: a nine-character segment into the group of maximum length ten gives TEXT LENGTH 0009, END KEY 1 and the tenth position unchanged.",
+ "notes": "CONFORMS since kb/Work PB5377, the SEGMENT arm of the same cause: a nine-character segment into the group of maximum length ten gives TEXT LENGTH 0009, END KEY 1 and the tenth position unchanged. retired-witness: src/WiseOwl.Cobol.Compiler/CodeGen/Emit/OperandText.cs#RecordAreaImage (kb/Work PB6285 moved the member out of OperandText.cs, unchanged in behaviour (the arch oracle is identical): the record-area channel is RecordAreaImage, the storage codec StorageImage; the new location names it)",
  "next": {
   "kind": "REMOVED",
   "edition": 2023,

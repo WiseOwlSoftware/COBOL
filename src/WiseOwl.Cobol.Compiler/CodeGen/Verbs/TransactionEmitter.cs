@@ -18,7 +18,7 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// <c>WiseOwl.Cobol.Runtime.IO.TransactionControl</c>, reached through <c>CobolFile</c>.
 /// <para><b>The data items' image.</b> Each item the clause saves (<see cref="ApplyCommitModel.Items"/>) has one string
 /// field holding its STORAGE image as of the last COMMIT (or the activation): <c>__CommitSave</c> renders
-/// <see cref="OperandText.RecordAreaImage"/> into it and <c>__CommitRestore</c> stores it back through
+/// <see cref="RecordAreaImage.Of"/> into it and <c>__CommitRestore</c> stores it back through
 /// <see cref="SequentialIoEmitter.EmitImageInto"/> — the one record-area channel and its receiving inverse, arm for arm,
 /// which carry every usage and shape a record area can have. The restore deposits the saved image VERBATIM
 /// (<c>storesIntoOwnItem: false</c>, <see cref="ReceivingStore.VerbatimStorageArea"/>): it returns the item to the state it was
@@ -40,7 +40,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         using (w.Block("private void __CommitSave()   // ISO §2023:14.9.7.4 GR5: the data items are saved"))
             for (int i = 0; i < clause.Items.Count; i++)
                 if (places.Of(clause.Items[i]) is { } place)
-                    w.Line($"__commitImage{i} = {OperandText.RecordAreaImage(place)};");
+                    w.Line($"__commitImage{i} = {RecordAreaImage.Of(place)};");
         using (w.Block("private void __CommitRestore()   // ISO §2023:14.9.36.4 GR3: the data items are restored"))
             for (int i = 0; i < clause.Items.Count; i++)
                 if (places.Of(clause.Items[i]) is { } place)

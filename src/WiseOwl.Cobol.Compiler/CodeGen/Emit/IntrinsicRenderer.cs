@@ -424,11 +424,11 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
                 // runtime shape (a ref-mod view, an ANY LENGTH / dynamic-length alphanumeric item, a nested
                 // string-function result) is the character-position count over the string image.
                 if (ic.LengthInBytes && ic.Args[0] is BoundFieldOperand { Place: { } lp })
-                    return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.ByteLength, OperandText.AsStorageImage(lp)), 0);
+                    return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.ByteLength, StorageImage.Of(lp)), 0);
                 return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.Length, Str(ic.Args[0])), 0);
             case "BYTE-LENGTH":                                                 // §2023:15.14 runtime shapes (kb/Work PB61)
                 if (ic.Args[0] is BoundFieldOperand { Place: { } bp })
-                    return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.ByteLength, OperandText.AsStorageImage(bp)), 0);
+                    return new NumX(RuntimeApi.Intrinsic(RuntimeApi.IntrinsicBody.ByteLength, StorageImage.Of(bp)), 0);
                 // A nested function result is not storage the renderer can slice; its string image is the value's
                 // characters, and the BYTES those occupy follow its §2023:15.2 category (kb/Work PB1398): a national
                 // result is 2 bytes per position (D-N1), a boolean result (implicit usage bit, §2023:15.2 GR2) packs 8
@@ -2185,29 +2185,29 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
 
     /// <summary>CONVERT's ANY-source argument — the RAW STORAGE byte image (§2023:15.19.3 AR7: any usage, contents
     /// need not be valid for it — the storage BITS, never the display image; PB59 family 5b). A FIELD renders
-    /// through the ONE storage channel (<see cref="OperandText.AsStorageImage"/>); a literal renders its
+    /// through the ONE storage channel (<see cref="StorageImage.Of"/>); a literal renders its
     /// declared storage (an N"…" literal its UTF-16BE bytes, a B"…" literal its packed bits, an alphanumeric
     /// literal its characters under the item-209 1-byte serialization); a counter register the bytes of its description
-    /// (<see cref="OperandText.CounterRegisterStorageImage"/>). Every other shape (computed values,
+    /// (<see cref="StorageImage.OfCounterRegister"/>). Every other shape (computed values,
     /// figuratives, ALL literals) HAS no storage — those keep the display-image channel they always rode, which
     /// for a numeric shape stays the deliberately-loud <see cref="Str"/> default.</summary>
     private string StorageArg(BoundOperand op) => op switch
     {
         // ⚠ transfer: true — CONVERT only READS the storage image (kb/Work PB1901, the Visit(BoundFieldOperand) twin):
         // a pointer-leaf strongly-typed group's image is its D-SLOT placeholder, the one image every reader gets.
-        BoundFieldOperand f => OperandText.AsStorageImage(f.Place, transfer: true),
+        BoundFieldOperand f => StorageImage.Of(f.Place, transfer: true),
         // A class-boolean item in grouping parentheses is a boolean EXPRESSION operand (§2023:8.8.2, "a boolean expression enclosed in
         // parentheses"; §2023:8.4.3.2.3 SR8 admits it as an argument), and the parentheses leave the item's own bits or characters as
         // they are (IntrinsicArgumentRules.StaticUsageOf reads the same item for the r7 usage screen): its storage image is the
         // item's, not the '0'/'1' text the boolean renderer would send (kb/Work PB4635 review R2-1). A COMPOUND boolean
         // expression has no storage and keeps its text.
-        BoundBoolOperand { Expr: BoundBoolRef { Place: var p } } => OperandText.AsStorageImage(p, transfer: true),
+        BoundBoolOperand { Expr: BoundBoolRef { Place: var p } } => StorageImage.Of(p, transfer: true),
         BoundStringLiteral { Category: PicCategory.National } sl => RuntimeApi.NatBytes(EmitText.CsLiteral(sl.Value)),
         BoundStringLiteral { Category: PicCategory.Boolean } sl =>
             RuntimeApi.BitsPack(EmitText.CsLiteral(sl.Value), sl.Value.Length.ToString()),
         // A COUNTER REGISTER is a data item with a description (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), so its storage is that
         // description's bytes, not the display image Str gives a character argument (kb/Work PB4766 review R1-2).
-        BoundComputedOperand c when OperandText.IsCounterRegister(c) => OperandText.CounterRegisterStorageImage(c, Num),
+        BoundComputedOperand c when OperandText.IsCounterRegister(c) => StorageImage.OfCounterRegister(c, Num),
         _ => Str(op),
     };
 

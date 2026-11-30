@@ -429,7 +429,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// program-specifier for and the formal is a non-numeric elementary item (<c>ProgramTable.LandArguments</c>):
     /// <list type="bullet">
     ///   <item>a GROUP item — §2023:14.9.25.4 GR4's move: its storage image through the one representation codec
-    ///     (<see cref="OperandText.NonElementaryMoveSender"/>), flagged so the receiver neither converts nor edits;</item>
+    ///     (<see cref="StorageImage.GroupMoveSender"/>), flagged so the receiver neither converts nor edits;</item>
     ///   <item>an elementary item or literal — its characters as a MOVE sends them (<see cref="OperandText.AsString"/>,
     ///     the operational sign dropped — GR6 a)) and, for a numeric or numeric-edited one (de-edited, GR5), its value,
     ///     which a numeric-edited receiver edits; a numeric function the binder folded to a literal
@@ -449,7 +449,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         // A boolean expression's value is its '0'/'1' text, a boolean literal's too (docs/CONFORMANCE.md D-B3); a boolean or national
         // FUNCTION value (usage bit / national, StaticUsageOf) also states its representation (kb/Work PB3587).
         if (a.ContentBool is not null) return RuntimeApi.ArgWithValueSending(built, null, approximate: false);
-        if (a.Value is BoundComputedOperand computed) return RuntimeApi.ArgWithValueSending(built, OperandText.StorageImageConverter(computed), approximateReal);
+        if (a.Value is BoundComputedOperand computed) return RuntimeApi.ArgWithValueSending(built, StorageImage.Converter(computed), approximateReal);
         string? sending = a.Place is { } p ? PlaceSending(p) : a.Value switch
         {
             BoundStringLiteral or BoundNumericLiteral => ElementarySending(a.Value),
@@ -473,7 +473,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
         var op = new BoundFieldOperand(p);
         string sending = MoveClassifier.IsGroupSender(op)
             // A group's characters ARE its storage image (GR4): the one alphabet, so image: null.
-            ? RuntimeApi.MoveSendingNew(OperandText.NonElementaryMoveSender(op, num, "CALL argument"), image: null, group: true)
+            ? RuntimeApi.MoveSendingNew(StorageImage.GroupMoveSender(op, num, "CALL argument"), image: null, group: true)
             : ElementarySending(op);
         return callState.WholeFormalProbe(p) is { } probe ? $"({OmittedTest(probe)} ? null : {sending})" : sending;
     }
@@ -486,12 +486,12 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
 
     /// <summary>An elementary sender's characters as a MOVE sends them, and the value of a numeric or numeric-edited one
     /// (§2023:14.9.25.4 GR5's de-editing is the numeric read's own) — see <see cref="WithMoveSending"/>. A sender of usage national
-    /// or bit states its representation beside its characters (<see cref="OperandText.StorageImageIfDiffers"/>): the activated
+    /// or bit states its representation beside its characters (<see cref="StorageImage.IfDiffers"/>): the activated
     /// unit sends the characters to an elementary formal and the representation to a plain-group formal (kb/Work PB3587).</summary>
     private string ElementarySending(BoundOperand op)
     {
         string chars = OperandText.AsString(op, num, deSign: true);
-        string? image = OperandText.StorageImageIfDiffers(op, num, "CALL argument");
+        string? image = StorageImage.IfDiffers(op, num, "CALL argument");
         bool numeric = op switch
         {
             BoundNumericLiteral => true,
@@ -937,10 +937,10 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // ⛔ …AND A KNOWN GROUP FORMAL's is GR4's non-elementary MOVE (kb/Work PB3562): "no conversion of data from one
             // form of internal representation to another", so a USAGE BIT or USAGE NATIONAL elementary argument crosses as
             // its STORAGE image (packed bits, UTF-16BE pairs), the one codec a MOVE to the group uses
-            // (OperandText.NonElementaryMoveSender), not as its operand text, which the formal's text adapter would copy
+            // (StorageImage.GroupMoveSender), not as its operand text, which the formal's text adapter would copy
             // as the characters '0' / '1' / one byte per national position.
-            if (GroupFormal(a) is not null && OperandText.CarrierDiffersFromStorage(p))
-                return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, {Forwarded(probe, $"ManagedPointer<string>.Cell({OperandText.NonElementaryMoveSender(new BoundFieldOperand(p), num, "CALL argument")})")}, {meta})";
+            if (GroupFormal(a) is not null && StorageImage.CarrierDiffersFromStorage(p))
+                return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, {Forwarded(probe, $"ManagedPointer<string>.Cell({StorageImage.GroupMoveSender(new BoundFieldOperand(p), num, "CALL argument")})")}, {meta})";
             // BY CONTENT — "a record … allocated by the activating element" (§2023:14.2.3 GR9) — and BY VALUE with
             // an identifier argument (a UDF BY VALUE formal, §2023:8.4.3.2.4 GR5c): both are value snapshots at
             // call initiation; the mode rides the wire so the arg is honest about which rule produced it
@@ -976,11 +976,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             case { } sent when sent is not BoundPredefinedNull && MovedFormal(a) is { } record:
                 return MovedArgText($"ManagedPointer<string>.Cell({move.RecordValue(sent, record)})");
             // ⛔ A national literal (usage national, §2023:8.3.3.5.4 GR3a) into a KNOWN GROUP formal is GR4's unconverted move, so
-            // it crosses as its storage image (kb/Work PB3562: OperandText.NonElementaryMoveSender, the one sending codec);
+            // it crosses as its storage image (kb/Work PB3562: StorageImage.GroupMoveSender, the one sending codec);
             // into any other formal it crosses as its characters.
             case BoundStringLiteral s:
                 return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell("
-                    + (GroupFormal(a) is not null ? OperandText.NonElementaryMoveSender(s, num, "CALL argument") : CsLiteral(s.Value))
+                    + (GroupFormal(a) is not null ? StorageImage.GroupMoveSender(s, num, "CALL argument") : CsLiteral(s.Value))
                     + "), null)";
             // ⛔ ONE NUMERIC-ARGUMENT FUNNEL (kb/Work PB263 + PB264, PB3760). A written numeric literal reaches this switch
             // in ONE bound shape, BoundNumericLiteral, in every mode: the binder states §2023:14.9.4.4 GR8's answer by the operand's
@@ -990,11 +990,11 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
             // ⛔ …EXCEPT INTO A KNOWN FORMAL OF ANOTHER CATEGORY (kb/Work PB1113): an elementary one took the MOVE leg
             // above, and a GROUP formal is §2023:14.9.25.4 GR4's non-elementary move - "as if it were an alphanumeric to
             // alphanumeric elementary move ... no conversion" - so the literal crosses as a MOVE of it to the group stores
-            // it: the digits of its value, through the one sending codec (kb/Work PB3570, OperandText.NonElementaryMoveSender;
+            // it: the digits of its value, through the one sending codec (kb/Work PB3570, StorageImage.GroupMoveSender;
             // docs/CONFORMANCE.md D-B4), as the written `MOVE -12 TO G` and the INVOKE lane store them (the numeric cell
             // crossed as the overpunched "1K").
             case BoundNumericLiteral n when a.Formal is { IsGroup: true }:
-                return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell({OperandText.NonElementaryMoveSender(n, num, "CALL argument")}), null)";
+                return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell({StorageImage.GroupMoveSender(n, num, "CALL argument")}), null)";
             case BoundNumericLiteral n:
                 return NumericArgText(a.Mode, n.Text, ctx.SignEncoding);
             // ⛔ A CHARACTER-VALUED INTRINSIC FUNCTION-IDENTIFIER CROSSES ON THE STRING CHANNEL (kb/Work PB1418).
@@ -1007,17 +1007,17 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
                 return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell("
                     // …and a KNOWN GROUP formal takes a national or boolean function value as GR4's unconverted move does, its
                     // storage image (kb/Work PB3562 - the same codec as the literal arm above and a MOVE to the group).
-                    + (GroupFormal(a) is not null ? OperandText.NonElementaryMoveSender(sc, num, "CALL argument") : OperandText.AsString(sc, num))
+                    + (GroupFormal(a) is not null ? StorageImage.GroupMoveSender(sc, num, "CALL argument") : OperandText.AsString(sc, num))
                     + "), null)";
             // ⛔ A NUMERIC FUNCTION'S VALUE INTO A KNOWN PLAIN-GROUP FORMAL IS GR4's UNCONVERTED MOVE (kb/Work PB3613): it crosses as the
-            // digits of its value through the one group-move sender (OperandText.NonElementaryMoveSender; docs/CONFORMANCE.md D-B4),
+            // digits of its value through the one group-move sender (StorageImage.GroupMoveSender; docs/CONFORMANCE.md D-B4),
             // as the numeric literal arm above and `MOVE FUNCTION f TO G` store them - not as a numeric cell, which the group formal's
             // text adapter would read as the cell's own 38-digit image. A formal this activating element cannot see (a Format-1 CALL)
             // reads the digits of the argument's Sending - of the value the receiver-less evaluation below delivers, at its OWN
             // exponent for an SDIDI value (CobolArgAdapt.SdidiValue, kb/Work PB3677: a STANDARD-DECIMAL function, COMP-2 0.0001, was
             // cut to the 6 working fraction digits before the Format-1 formal saw it).
             case BoundComputedOperand { IsNumericFunctionValue: true } nf when GroupFormal(a) is not null:
-                return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell({OperandText.NonElementaryMoveSender(nf, num, "CALL argument")}), null)";
+                return $"new CobolArg({RuntimeApi.PassModeText(a.Mode)}, ManagedPointer<string>.Cell({StorageImage.GroupMoveSender(nf, num, "CALL argument")}), null)";
             case BoundComputedOperand expr:
             {
                 // A GENUINE runtime expression snapshots its computed value (§2023:14.2.3 GR9/GR10 — the CALL BY
