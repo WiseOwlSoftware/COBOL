@@ -202,9 +202,19 @@ internal static class DirectivePlacementPass
         return null;
     }
 
-    private static bool IsContainer(ParserRuleContext c) =>
-        c is CobolParserCore.StatementContext
-        || CobolParserCore.ruleNames[c.RuleIndex].EndsWith("Clause", StringComparison.Ordinal);
+    /// <summary>The ONE boundary predicate for both walks of <see cref="InnermostContainer"/> (kb/Work PB6387). A statement
+    /// is a container everywhere; a <c>…Clause</c> rule is a container only OUTSIDE a statement: in the procedure
+    /// division the rule admits the directive only between STATEMENTS (§2023:7.3.22.3 SR3, §2023:7.3.15.3 SR1), so a
+    /// statement's own phrase (evaluateWhenClause, searchWhenClause, searchAllWhenClause, openClause) is part of the
+    /// enclosing statement, not a clause boundary. Elsewhere (data, environment, identification) a clause is the unit.</summary>
+    private static bool IsContainer(ParserRuleContext c)
+    {
+        if (c is CobolParserCore.StatementContext) return true;
+        if (!CobolParserCore.ruleNames[c.RuleIndex].EndsWith("Clause", StringComparison.Ordinal)) return false;
+        for (var a = c.Parent as ParserRuleContext; a is not null; a = a.Parent as ParserRuleContext)
+            if (a is CobolParserCore.StatementContext) return false;
+        return true;
+    }
 
     private static string DescribeContainer(ParserRuleContext c) =>
         c is CobolParserCore.StatementContext s
