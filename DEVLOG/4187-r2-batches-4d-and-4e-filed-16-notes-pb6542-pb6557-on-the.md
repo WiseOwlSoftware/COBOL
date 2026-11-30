@@ -1,4 +1,4 @@
-## R2 batches 4d and 4e filed: 16 notes (PB6542-PB6557) on the paged store, the sharing locks and the value layer
+## Entry 4187 — 2026-11-30 10:57 PST — R2 batches 4d and 4e filed: 16 notes (PB6542-PB6557) on the paged store, the sharing locks and the value layer
 
 **Batch 4d** reviewed runtime-io-5 at pin 9e65164eb (Workflow wf_221f5e05-959, 58 agents, `--mix new`). `r2_collect.py`
 printed `COMPLETE — pairs 5 · upheld 11 in 11 mechanism(s) · refuted 1 · leads 22 · invalid 3 · already tracked 10`. It
@@ -24,3 +24,4 @@ Each batch's measured cost record joins `model_rules.json` `cost.r2.batches`. Th
 (PB6517's notes branch), and `audit_code_citations.py --check` printed `⛔ 0 finding(s)`. Under PB6526's order, the
 remaining low-churn production shards are runtime-io-6, runtime-control-1 and -2, runtime-values-1 and
 editions-diagnostics-2.
+
