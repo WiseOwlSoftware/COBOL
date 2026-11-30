@@ -219,7 +219,7 @@ internal static class AdmittedKinds
     private static readonly IntervalSet GroupingParen = IntervalSet.Of(CobolLexer.LPAREN);
 
     /// <summary>Every token a relational operator opens with (FIRST(<c>comparisonOperator</c>): the symbols, <c>IS</c>, <c>NOT</c>,
-    /// <c>EQUAL</c>, <c>GREATER</c>, <c>LESS</c>, ISO §2023:8.8.4.5), the elements an abbreviated relation may begin with beside an operand.</summary>
+    /// <c>EQUAL</c>, <c>GREATER</c>, <c>LESS</c>, ISO §2023:8.7.5), the elements an abbreviated relation may begin with beside an operand.</summary>
     private static IntervalSet RelationalOperators => _relationalOperators ??= BuildRelationalOperators();
 
     private static IntervalSet? _relationalOperators;
