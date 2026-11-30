@@ -151,3 +151,14 @@ ran · Characterization 37/37 ran … (run 000002-20261128T175708Z) ===` at 4b28
 unit 43,289/43,289 and leg conformance 29,572/29,572 GREEN; the verdict is RED only on the selftests leg's
 `scripts/hooks/test_forbidden_commands.py`, the open kb/Work PB5390.
 
+
+### Replay onto main (wave 20262221 group B, DRAIN)
+
+The branch `worktree-wf_b4c2565d-c5e-2` was replayed by cherry-pick onto `ecfe312f6d` (eleven commits; `bbfe774f5f`, a
+baseline-only commit, came out empty and was skipped). The only conflicts were `RuntimeAbi.pin` and
+`scripts/spec/data/cite-resolve-baseline.json`: main's files were taken, the runtime major re-bumped by
+`scripts/abi_pin.py bump --runtime-major` (main had reached 36 meanwhile, so 36 -> 37) and the baseline re-resolved by
+`audit_code_citations.py --write-baseline` (four stale `SequentialConnector.cs` entries dropped, 1856 entries, 0 findings).
+Targeted runs on the replayed tree: Unit `Passed: 43642 ... Total: 43642`, Conformance `Passed: 29763 ... Total: 29763`
+(`pb2306_linage_page_rollback` Passed), RepoDrift `Passed: 270 ... Total: 270`, semgrep verify PASS,
+`generate.py --check` GREEN. PB2248-PB2256 (the nine runtime folder = namespace moves) were not started and stay open.
