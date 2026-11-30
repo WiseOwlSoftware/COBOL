@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.Collation.Cldr;
 /// mirror — <see cref="CldrParser"/>): the locale identity, the default collation type, and every
 /// <see cref="CldrCollation"/> the file defines (<c>standard</c>, <c>search</c>, <c>phonebook</c>, <c>traditional</c>,
 /// …), each with its settings, imports and parsed tailoring rules. Immutable once parsed; produced by
-/// <see cref="CldrLocaleLoader.Load"/>.
+/// <see cref="CldrLocaleLoader.LoadExact"/>.
 /// <para>A CLDR collation file carries RULES, not weights: a rule places a string relative to another
 /// ("<c>&amp;N&lt;ñ&lt;&lt;&lt;Ñ</c>" — ñ right after n at level 1, Ñ after ñ at level 3). The WEIGHTS come from the
 /// derived root table; <see cref="CldrTailoringBuilder"/> turns the rules into a tailored <see cref="CollationTable"/>

@@ -66,7 +66,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// (<see cref="LengthOperandItem"/>; the record-order half is <c>DataBinder.EntryOrder.cs</c>). It used to be filled
 /// in declaration order, and every reference that preceded its entry was refused as undefined.</para>
 /// </summary>
-internal sealed partial class ConstantEntryBinder(DataBinder owner)
+internal sealed class ConstantEntryBinder(DataBinder owner)
 {
     // The constant-names themselves (each element's declared and bound entries, a method's other words, the containers'
     // GLOBAL constants) and their resolution are SymbolTable's (ConstantNames.cs; docs/rearchitecture/DESIGN-listing.md
@@ -1014,7 +1014,7 @@ internal sealed partial class ConstantEntryBinder(DataBinder owner)
     /// leaves the diagnosis to the binder of the same entry, so one bad repetition word is reported once.</param>
     internal string ExpandPicConstants(Antlr4.Runtime.IToken picture, string where, bool diagnose = true)
     {
-        return ParenthesizedRun().Replace(picture.Text,
+        return ParenthesizedRun.Replace(picture.Text,
             m =>
             {
                 string word = m.Groups[1].Value;
@@ -1047,8 +1047,8 @@ internal sealed partial class ConstantEntryBinder(DataBinder owner)
 
     /// <summary>A parenthesized run of a PICTURE character-string, the candidate repetition position
     /// <see cref="ExpandPicConstants"/> reads (group 1 is its text, the blanks around it trimmed).</summary>
-    [System.Text.RegularExpressions.GeneratedRegex(@"\(\s*([^()\s]+)\s*\)")]
-    private static partial System.Text.RegularExpressions.Regex ParenthesizedRun();
+    private static readonly System.Text.RegularExpressions.Regex ParenthesizedRun =
+        new(@"\(\s*([^()\s]+)\s*\)", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>The RAW literal text a VALUE-clause constant-name operand substitutes (§2023:13.10.3 SR2 — a VALUE
     /// operand is a literal position; §2023:13.10.4 GR1 — "as if [the] literal were written"), or null when the

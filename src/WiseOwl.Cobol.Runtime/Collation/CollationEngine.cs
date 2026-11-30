@@ -42,10 +42,6 @@ public sealed record ResolvedLocaleCollation(string Tag, CollationTable Table, C
     /// <summary>True when the table differs from the root's (a CLDR tailoring or a <c>.tailor</c> changed something).</summary>
     public bool IsTailored => !ReferenceEquals(Table, CollationTable.Root);
 
-    /// <summary>True when .NET recognizes the tag's base as a culture (<see cref="LocaleTag.PredefinedCulture"/>); the root
-    /// counts as one.</summary>
-    public bool IsRecognizedCulture => Cldr.Tag.BaseTag.Length == 0 || LocaleTag.PredefinedCulture(Cldr.Tag.BaseTag) is not null;
-
     public override string ToString() =>
         $"{(Tag.Length == 0 ? "root" : Tag)} ({(IsTailored ? "tailored: " : "root order")}{(Cldr.HasRules ? $"CLDR {Cldr.Found!.Tag}/{Cldr.Type}" : "")}{(Tailoring is not null ? $"{(Cldr.HasRules ? " + " : "")}{Tailoring.Source}" : "")})";
 }
@@ -159,9 +155,6 @@ public static class CollationEngine
         return For(r.Table, r.Options with { Strength = strength ?? r.Options.Strength, Alternate = alternate ?? r.Options.Alternate });
     }
 
-    /// <summary>The (cached) table of a locale — the root table when the locale has no tailoring.</summary>
-    public static CollationTable TableForLocale(string? localeTag) => ResolveLocale(localeTag).Table;
-
     /// <summary>Resolve (once per locale; cached) what a locale tag means to the engine: the CLDR collation of the tag
     /// (<see cref="CldrLocaleLoader.ResolveCollation"/> → <see cref="CldrTailoringBuilder"/>) over the root table,
     /// then the site's numeric tailoring for the tag or its language (<see cref="TailoringRules.ForLocale"/>) on top,
@@ -220,8 +213,9 @@ public static class CollationEngine
     /// uses (a named <c>IS LOCALE</c> sequence's) is resolved again once it is no longer current.</summary>
     public static int LocaleGeneration => Volatile.Read(ref s_generation);
 
-    /// <summary>Forget every resolved locale (a test that writes a tailoring or CLDR file at run time). Tables already
-    /// handed out stay valid; the next resolution re-reads the sources.</summary>
+    /// <summary>Forget every resolved locale and every parsed CLDR file: the one reset for a host that changed
+    /// <c>COBOL_CLDR_DIR</c> or <c>COBOL_COLLATION_DIR</c>, or wrote a site file, at run time. Tables already handed out
+    /// stay valid; the next resolution re-reads the sources.</summary>
     public static void ClearLocaleCache()
     {
         s_locales.Clear();
@@ -272,10 +266,6 @@ public static class CollationEngine
 
     private static string CanonicalOrderingTableName(string name) =>
         string.Concat(name.Split([' ', '_'], StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
-
-    /// <summary>True when the text is well-formed UTF-16 (no unpaired surrogate) — the derived table orders every
-    /// well-formed text; see <see cref="Collator.IsWellFormed"/>.</summary>
-    public static bool IsWellFormed(ReadOnlySpan<char> text) => Collator.IsWellFormed(text);
 
     private static Collator Cached(CollationTable table, CollationStrength strength, AlternateHandling alternate)
     {
