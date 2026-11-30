@@ -1241,7 +1241,7 @@ raisingPhrase
 //
 // ⛔ EACH ELEMENT IS A TUPLE, NOT A WORD (kb/Work PB815). This rule used to read `RAISING cobolWord+` — ONE
 // axis — so `RAISING FACTORY OF C` died on FACTORY's §2023:8.9 reservation (COBOL0901) and the binder had only a
-// name, never the FACTORY phrase that §2023:14.9.18.3 SR4 a)/c) and §2023:14.9.14.3 SR5 a)/c) compare against the
+// name, never the FACTORY phrase that §2023:14.9.18.3 SR4a/SR4c and §2023:14.9.14.3 SR5a/SR5c compare against the
 // identifier's description. FACTORY is underlined (required when its bracket is taken); OF is NOT, so it is an
 // optional word (§2023:5.2.3). The three alternatives are all one cobolWord in the grammar — an exception-name, a
 // class-name and an interface-name cannot be told apart without the EC catalog and the REPOSITORY scope — so

@@ -1130,7 +1130,7 @@ propertyObject
 // and the binder re-parsed that run by hand (split it on spaces and commas, found the depth-0 colon, rendered each
 // segment); none of that exists now.
 // ISO §2023:8.4.2.3.2: `qualified-data-name-1 [ ( subscript … ) ]`, a subscript being ALL, arithmetic-expression-1 or
-// `index-name-1 [{+|-} integer-1]` (the last is an arithmetic expression too). §2023:8.3.5 1)/2) make the space, and the
+// `index-name-1 [{+|-} integer-1]` (the last is an arithmetic expression too). §2023:8.3.5 SR1/SR2 make the space, and the
 // comma or semicolon followed by a space, the separators between them — the lexer keeps the second as FNARG_SEPARATOR
 // inside the list region and the first is juxtaposition, exactly the shape functionArgList has. A sign touching its
 // digits after a separator is a signed literal (the list region's SIGNED_* retype), so `T (I -1)` is two subscripts and
