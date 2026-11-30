@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -1088,15 +1089,6 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>F's bytes as they stand while connectors hold it open for writing (a reader that shares with them).</summary>
-    private static byte[] ReadBesideTheWriters(string f)
-    {
-        using var read = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-        using var copy = new MemoryStream();
-        read.CopyTo(copy);
-        return copy.ToArray();
-    }
-
     /// <summary>A medium that REFUSES every <paramref name="operation"/> (a <c>kind name</c> log entry) while <paramref name="armed"/>
     /// answers true: the refusal of 2.2.2.12, kept up across a statement's retry.</summary>
     private static FaultHostMedium Refusing(string operation, Func<bool> armed, Action? onEntryMutex = null) => new()
@@ -1261,7 +1253,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Ok(await aWrite!);   // A's first change waited for B's release: its L counts B1
             Assert.Equal("51", b.Write("B2"));       // A's transaction holds the end of the file
             OkRollback(a);
-            Assert.Equal("C1B1", Encoding.Latin1.GetString(ReadBesideTheWriters(f)));
+            Assert.Equal("C1B1", Encoding.Latin1.GetString(CompilationInputs.ReadShared(f)));
             Ok(b.Write("B2"));
             b.Reg.CloseAll();
             a.Reg.CloseAll();

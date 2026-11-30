@@ -210,11 +210,21 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
 
     private ProcessStartInfo Dotnet(string dll) => new("dotnet", $"\"{dll}\"") { WorkingDirectory = _work };
 
-    private LiveProcess StartHolder(string dll, string expectedHeld = "HELD 00")
+    /// <summary>Start a holder and take its first line, <paramref name="expectedHeld"/>: a start the loaded host does not let
+    /// print within the harness unit is retried once, serialized, by the observer's rule (<see cref="LiveProcess.StartExpecting"/>,
+    /// kb/Work PB6076: the gate's hosts at full load once kept a holder silent for the whole unit, where it answers in under
+    /// half a second alone).</summary>
+    private LiveProcess StartHolder(string dll, string expectedHeld = "HELD 00") => StartExpecting(dll, expectedHeld);
+
+    /// <summary>Start <paramref name="dll"/> as a live run unit whose first stdout line is <paramref name="expected"/>.</summary>
+    private LiveProcess StartExpecting(string dll, string expected)
     {
-        var holder = LiveProcess.Start(Dotnet(dll));
-        Assert.Equal(expectedHeld, holder.ExpectLine());
-        return holder;
+        var live = LiveProcess.StartExpecting(Dotnet(dll), out string? first);
+        if (first == expected) return live;
+        string stderr = live.Stderr;
+        live.Dispose();
+        throw new Xunit.Sdk.XunitException(
+            $"{Path.GetFileName(dll)}'s first line was '{first ?? "(none: it ended)"}', not '{expected}'; stderr:{Environment.NewLine}{stderr}");
     }
 
     /// <summary>Run <paramref name="dll"/> as a second run unit to completion and return its stdout lines.</summary>
@@ -552,8 +562,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             "           IF ST = \"00\" CLOSE F END-IF.",
         ]));
         using var holder = StartHolder(holderDll);
-        using var retrying = LiveProcess.Start(Dotnet(prober));
-        Assert.Equal("TRYING", retrying.ExpectLine());
+        using var retrying = StartExpecting(prober, "TRYING");
 
         holder.Send("CLOSE");
         Assert.Equal("CLOSED 00", holder.ExpectLine());
