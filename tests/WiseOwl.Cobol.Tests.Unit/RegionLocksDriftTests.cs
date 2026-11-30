@@ -602,6 +602,27 @@ public sealed class RegionLocksDriftTests
         }
     }
 
+    /// <summary>⛔ A HOLDER PUBLISHED IS HELD OR GIVEN BACK WHEN THE LOOK AFTER IT FAILS (kb/Work PB6548), the I-O failure path of the
+    /// region lock (§2023:9.1.16: a record locked by one file connector is not accessible to another; a lock that nothing can release
+    /// would hold it until the process ends). The look after the publication throws an <see cref="IOException"/>: the hold answers
+    /// <see cref="RegionLockResult.Unavailable"/>, and the published file is NOT left locked and listed, so another endpoint takes
+    /// the byte at once, with or without waiting. Before the fix the file stayed published, and the other endpoint answered Held.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AHoldWhoseLookFailsAfterPublication_LeavesNoPublishedHolder(bool wait)
+    {
+        using var site = new Site(RegionHostKind.LockFiles);
+        var a = site.Endpoint();
+        var b = site.Endpoint();
+        SidecarRegionLocks.ListingObserver.Value = own => { if (own is not null) throw new IOException("listing failed mid-enumeration"); };
+        try { Assert.Equal(RegionLockResult.Unavailable, a.Hold(Byte1, exclusive: true, wait)); }
+        finally { SidecarRegionLocks.ListingObserver.Value = null; }
+        Assert.Equal(RegionLockResult.Ok, b.Hold(Byte1, exclusive: true, wait: false));
+        Assert.Equal(RegionLockResult.Held, a.HeldByAnother(Byte1));   // b alone holds it
+        Assert.Single(Directory.EnumerateFiles(Assert.Single(Directory.EnumerateDirectories(site.Directory))));
+    }
+
     /// <summary>The names are a contract between run units (two runtime versions must find each other): a held byte is a
     /// file of the physical file's lock directory named <c>r</c>, the byte as 16 hex digits, the mode, and a GUID; the
     /// directory goes with its last file.</summary>
