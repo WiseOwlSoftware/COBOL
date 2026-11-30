@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Symbols;
@@ -29,7 +30,7 @@ using Core = CobolParserCore;
 internal sealed class ProcedureTableBuilder(BinderContext ctx)
 {
     private readonly List<(string Cobol, string Method, Core.SentenceContext[] Sentences)> _paras = [];
-    // The paragraph-names and section-names are the one store of names' (SymbolTable.DeclareParagraph, DeclareSection), which
+    // The paragraph-names and section-names are the one store of names' (ProcedureNames.DeclareParagraph, DeclareSection), which
     // remembers a repeated spelling: §2023:8.4.2.2.1 asks whether a spelling is UNIQUE (kb/Work PB466, PB5932).
     private readonly List<SectionInfo?> _paraSection = [];   // per-pc owning section (parallel to _paras;
                                                               // the ambient CURRENT section lives on Ctx — 10s)
@@ -65,7 +66,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // unambiguous lookup returns; what changed is that the map now knows there was a second.
         // Method-local inside a method body (§2023:8.4.6.1 / §2023:3.164), else program-wide; and in its section's own map, for a
         // qualified or same-section reference.
-        ctx.Symbols.DeclareParagraph(name, header, _paras.Count, section, ctx.CurrentMethodScope);
+        ctx.Symbols.Procedures.DeclareParagraph(name, header, _paras.Count, section, ctx.CurrentMethodScope);
         _paraSection.Add(section);
         _paraMethod.Add(ctx.CurrentMethodScope);
         _paraLine.Add(sentences.Length > 0 ? ctx.SourceLine(sentences[0]) : 0);   // DEBUG-LINE source line (VCR 7.17)
@@ -193,7 +194,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
             // collected first, so _pendingDebug is complete here.
             if (_paras.Count == info.StartPc && _pendingDebug.Count > 0) AddEmptyAnonymousParagraph(info, used);
             info.CloseAt(_paras.Count - 1);
-            ctx.Symbols.DeclareSection(info, section.sectionName().procedureName(), ctx.CurrentMethodScope);
+            ctx.Symbols.Procedures.DeclareSection(info, section.sectionName().procedureName(), ctx.CurrentMethodScope);
         }
     }
 
@@ -327,12 +328,12 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// no longer stands where the reference was written.</param>
     /// <param name="report">The reference itself (true), or a prescan or probe that classifies it first (false).</param>
     internal ProcedureResolution Identified(ParserRuleContext written, SectionInfo? referencingSection, bool report) =>
-        ctx.Symbols.Identify(written, NameClass.Procedure, report, site: new ProcedureSite(ctx.CurrentMethodScope, referencingSection))?.Symbol switch
+        ctx.Symbols.IdentifyProcedure(written, report, new ProcedureSite(ctx.CurrentMethodScope, referencingSection)) switch
         {
-            ParagraphDefinition paragraph => Found(PcRange.At(paragraph.Pc), SectionOfPc(paragraph.Pc)),
-            SectionInfo section => Found(section.Range, section, isSection: true),
-            ProcedureCandidates candidates => Ambiguous(candidates.Rule, candidates.Name, Describe(candidates), candidates.Section?.Name),
-            _ => default,
+            null => default,
+            IdentifiedParagraph { Paragraph: var paragraph } => Found(PcRange.At(paragraph.Pc), SectionOfPc(paragraph.Pc)),
+            IdentifiedSection { Section: var section } => Found(section.Range, section, isSection: true),
+            AmbiguousProcedure { Candidates: var candidates } => Ambiguous(candidates.Rule, candidates.Name, Describe(candidates), candidates.Section?.Name),
         };
 
     /// <summary>A resolution that SUCCEEDED, carrying the range together with the section that owns the
@@ -469,7 +470,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
                     + "section and follows a declarative section that is not one; §1985:XV.3.2.3 SR1: \"Debugging section(s), if "
                     + "specified, must appear together immediately after the DECLARATIVES header.\"");
             info.MarkDebugging();
-            ctx.Data.Symbols.ActivateDebugRegisters();   // make DEBUG-* references resolvable while this section binds
+            ctx.Data.Symbols.DebugRegisters.Activate();   // make DEBUG-* references resolvable while this section binds
             _pendingDebug.Add((info, use));      // info.EndPc is filled after the body is collected below
             // fall through to collect the section body into the pc space (scope stays null — no BoundDeclarative)
         }
@@ -506,7 +507,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         // A METHOD's declarative section is a name in the METHOD's procedure division (§2023:8.3.2.2.28 — "A section-name
         // identifies a section in the procedure division"), declared where the method's other sections are — the
         // same split AddParagraph makes for paragraph-names (kb/Work PB1010).
-        ctx.Symbols.DeclareSection(info, sec.sectionName().procedureName(), ctx.CurrentMethodScope);
+        ctx.Symbols.Procedures.DeclareSection(info, sec.sectionName().procedureName(), ctx.CurrentMethodScope);
 
         if (scope is { } s)
             // ISO §2023:14.9.49.3 SR1: "The remainder of the section shall consist of zero, one, or more procedural

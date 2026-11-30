@@ -2,76 +2,106 @@
  "rule-id": "1985-SR-IV.4.3.8.1-1",
  "rule-digest": "13d250da5b1b",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m01",
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa01",
   "sources": {
-   "reader": "7dca8738df1eef999039af91f9e658b8f88eab2f9cb9b139e01adbdc4f6035f3",
-   "refuter": "0afe07775dfc140e2155ea435ec895ea8284ad18ecc3a53a279bb67c78e15ef2"
+   "reader": "de07a23750433d28f257125d781255da5ba5b7ca24d0a21c1d99848a96e3f733",
+   "refuter": "f619386efc36e71f12f933041b54da12dfcc70a4189cf930f9f899b984a0dc93"
   },
   "imported": {
-   "reader": "edf05b0a877e6add9c834f20199b160e35977a6b1fa9a4fb80d07c19bef50029",
-   "refuter": "d35c592a7d7f289fd3c5e83525968ebd553238d7e1fc941bfa7342a3cf992adf"
+   "reader": "3c88d616d4e12f78435d8b4303b20e95fa12663cddac1497535719757e645801",
+   "refuter": "7252d5235fac001e240fc52c9475fb8613d8f78e14c0fa02c65b45a5db4bf968"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.3.8.1-1",
   "verdict": "CONFORMS",
-  "requirement": "A user-defined name whose spelling (hyphens included) no other name shares is uniquely referenced without qualification; a spelling shared with another name is not, and needs SRL2.1's qualification.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#DataItemNamed; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Procedures.cs#ProcedureNamed",
+  "requirement": "A user-defined name explicitly referenced without qualification must be the only name of its spelling among the names it could denote (at 1985 condition-names, data-names and record-names are one disjoint set, so a level-88 and a data item of one spelling collide); any other unqualified reference is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ConditionNamesRivalingData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#IdentifyConditionName; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#DataItemNamed; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ProcedureNames.cs#ProcedureNamed",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
-    "switches": "Edition.Cite: only the citation text of the COBOL1639 ambiguity message (1985 IV.4.3.8.1 vs 2023 8.4.2.2.3 SR1); the verdict (one survivor resolves, several is an error) is the same code",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ConditionNamesShareTheDataNameSet",
+    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at 1985 a level-88 of the same spelling and tier counts as a rival of a data item (ConditionNamesRivalingData, DataItemsRivalingCondition), the 1985 fourth disjoint set",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified",
+    "switches": "Edition.Cite: only the rule named in the COBOL1639 text",
     "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName",
-    "switches": "ConstructRegistry.Check(QualifiedIndexName2002): a qualified index-name is refused at 85 (COBOL0900); 1985's qualification formats 1-6 name no index-name and VI.5.8.3 SR14 makes index-name-1 unique in the program",
+    "switches": "ConstructRegistry.Check Constructs.QualifiedIndexName2002: a qualified index-name is refused below 2002 (COBOL0900)",
     "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+    "switches": "Edition.Cite: only the rule quoted in the COBOL1639 text; the verdict is the same code",
+    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep for DialectLevel, Edition.Year, EditionContext, CobolVersion, Permissive and ConstructRegistry in NameResolution.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.IndexNames.cs, SymbolTable.Procedures.cs, SymbolTable.ConditionNames.cs, QualifiedNameClasses.cs, OccursKeyResolvePass.cs, OdoResolvePass.cs, StatementValidation.cs, DataBinder.cs#UniqueOrReportAmbiguous; the grammar rules qualification, dataReference, procedureName and reportGroupReference carry no version predicate",
-  "behaviour-differs-by-edition": "no: an unqualified reference resolves exactly when one declaration of the spelling is visible, at 85 as at 2023",
-  "witnesses-cover": "part: pb919 covers a duplicated index-name only; data-names, condition-names, procedure-names and hyphenation are not exercised",
+  "edition-search": "grep of Edition|CobolVersion|DialectBehavior|ConstructRegistry over Binding/NameTables/SymbolTable.cs, QualifierChains.cs, ProcedureNames.cs, NameResolution.cs, DataBinder.cs#UniqueOrReportAmbiguous and the three passes; EditionInfo.ConditionNamesShareTheDataNameSet traced to src/WiseOwl.Cobol.Editions/EditionInfo.cs (Year < 2002); DialectBehavior.EntryClauseImplicitQualifiers to src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs (from 2002)",
+  "behaviour-differs-by-edition": "yes: at 1985 a data item and a level-88 of one spelling are rivals (DISPLAY DUP refused), from 2002 they cannot both be declared (COBOL2692); a qualified index-name is refused at 1985",
+  "witnesses-cover": "part: no witnesses; probes cover data-names, condition-names, record-names, index-names, paragraph-names and section-names",
   "probes": [
    {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qpos.cob",
+    "printed": "run qpos-002 EXIT 0: UNIQ / 1 / 3 / 3 / 2 / 2 / 2 / 4 / W / W / W / C1 / NC2 / C3 / ABCGHI / W",
+    "expected": "unique names unqualified, nonunique names qualified (gaps allowed, record and file qualifiers, condition-names via the conditional variable and its groups) resolve to the item the qualifiers name"
+   },
+   {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/hyph.cob",
-    "printed": "exit 0: HY NO DBL / XYZNO DBL",
-    "expected": "A-B, AB and A--B are three distinct names (spelling and hyphenation), each unique unqualified"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/qneg.cob",
+    "printed": "compile-only qneg-001 EXIT 65: COBOL1639 at each of X, X OF G1, X OF R1 OF G1 (wrong order), X OF Y (sibling), ONE-X, ONE-X OF Y OF R1, FA, FA OF F1 OF FREC, DUP (data item and level-88 of one spelling), G1",
+    "expected": "each nonunique or misqualified reference refused"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/qpos.cob",
-    "printed": "exit 0: AAAA BBBB / CCCC DDDD / OK-R1-A OK-R1-B OK-R2-C OK-R2-D / 78 / 123 / CCCC / UNIQ / ZZZZZ / FFF12GGG34",
-    "expected": "every reference made unique by its qualifiers resolves to its own item: full and gapped chains, IN and OF mixed, record-name as data-name-1 and as qualifier, file-name qualifier, condition-names qualified by their conditional variable and its groups, subscripted qualified items, an unqualified unique name"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/sr1pos.cob",
+    "printed": "sr1pos-001: COBOL2692 for a word that is both a data-name and a paragraph-name (correct: §1985:IV.4.2.2.1.1, one and only one disjoint set); sr1pos-002 (paragraph renamed) EXIT 0: PARA-P / D7",
+    "expected": "a word unique in the program is referenced without qualification; an index-name referenced unqualified"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/qneg.cob",
-    "printed": "exit 65, ten COBOL1639: X (2 match), X OF G (2 match), X OF R1 OF G (order), X OF T OF R1 (sibling not superordinate), UNIQ OF UNIQ, OK OF N OF R1 (not its conditional variable), OK (2 level-88s), FX OF GREC OF F1 (wrong file), FX (2), X OF R3 (no such qualifier)",
-    "expected": "each nonunique or misqualified reference refused (1985 IV.4.3.8.1 SRL2.1, SRL2.4)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/sr1neg.cob",
+    "printed": "COBOL6863 at the second INDEXED BY IX (§1985:VI.5.8.3 SR14) and COBOL1639 at SET IX",
+    "expected": "a second index-name of the same spelling is refused"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/ineg.cob",
-    "printed": "exit 65: COBOL6863 index-name 'IX' ... must be a unique word (1985 VI.5.8.3 SR14); COBOL1639 index-name reference 'IX' ... 2 declarations; COBOL0900 a qualified index-name requires COBOL-2002",
-    "expected": "a duplicated index-name is refused and cannot be qualified at 85"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/sr1neg2.cob",
+    "printed": "COBOL0900: a qualified index-name requires COBOL-2002 (IX OF E)",
+    "expected": "1985 format 1 qualifies data-names and condition-names only; the 2002 qualified index-name is refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/pneg1.cob",
-    "printed": "exit 65: COBOL2121 PERFORM 'P1': the reference is not unique ... 2 times (S1, S2)",
-    "expected": "unqualified P1 from a third section is ambiguous (SRL2.1/SRL2.6)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/sr1neg3.cob",
+    "printed": "COBOL2121 PERFORM 'S2': declared 2 times",
+    "expected": "a referenced duplicate section-name (no qualifier possible) is refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/parneg4.cob",
+    "printed": "COBOL2121 PERFORM 'B1' declared 2 times (no sections)",
+    "expected": "a referenced duplicate paragraph refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.8.1 SR1",
-    "check": "OK  §1985:IV.4.3.8.1 SR1  the text is in SR1 (quoted: No other name has the identical spelling)"
+    "check": "OK  §1985:IV.4.3.8.1 SR1  (python scripts/spec/cite.py --check \"§1985:IV.4.3.8.1 SR1\" \"No other name has the identical spelling and hyphenation\")"
+   },
+   {
+    "cite": "§1985:IV.4.3.8.1",
+    "check": "OK  §1985:IV.4.3.8.1  (python scripts/spec/cite.py --check \"§1985:IV.4.3.8.1\" \"uniqueness must then be established through qualification for each user-defined name explicitly referenced, except in the case of redefinition\")"
+   },
+   {
+    "cite": "§1985:IV.4.2.2.1.1",
+    "check": "OK  §1985:IV.4.2.2.1.1  (python scripts/spec/cite.py --check \"§1985:IV.4.2.2.1.1\" \"can belong to one and only one of these disjoint sets\")"
    }
   ],
-  "notes": "DataNameCandidates returns the whole candidate set of a spelling; one survivor resolves and several go to the one ambiguity verdict (COBOL1639). Spellings differing only in hyphenation (A-B, AB, A--B) are distinct names. Index-names at 85 are also unique by VI.5.8.3 SR14 (COBOL6863).",
+  "notes": "Unique words resolve unqualified; every nonunique unqualified reference (data, condition, mixed data/88, index, paragraph, section) is COBOL1639 or COBOL2121. The 1985 disjoint-set arm counts a level-88 against a data item of the same spelling, as the 1985 text puts them in one set.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -85,8 +115,14 @@
   "rule-id": "1985-SR-IV.4.3.8.1-1",
   "refutation": "UPHELD",
   "classes": "b,c,d",
-  "evidence": "cn2.cob (runs/cn2-001): 'Abc' and 'ABC' in two records, MOVE to 'abc' -> COBOL1639 2 declarations; level-01 'r3' and 'R3' -> COBOL1639: case-folded spellings are one name. nest1.cob: a contained program's local X resolves unqualified beside a GLOBAL X, X OF GR reaches the global (LOC / GLB / GY / GY). The reader's hyph.cob covers hyphenation. cite: OK  §1985:IV.4.3.8.1 SR1  the text is in SR1 (No other name has the identical spelling and hyphenation).",
+  "evidence": "runs under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa01/runs, --std 85: secpar (section DUPW and paragraph DUPW in another section, PERFORM DUPW): COBOL2692 + COBOL2121; dataidx (index-name IX and data item IX): COBOL2692; mnem (mnemonic-name OUTX and data item OUTX): COBOL2692; swcond (SWITCH-1 ON STATUS IS SWON and level-88 SWON, IF SWON): COBOL1639; recdat (01 R1 and a subordinate R1 of R2, DISPLAY R1): COBOL1639; cond88 (88 DUP under R1, data DUP under R2): IF DUP COBOL1639 while IF DUP OF R1 and DISPLAY DUP OF R2 pass; redef (A and B REDEFINES A in two records) EXIT 0 'AB 12' and redef01 (01 A in an FD, 01 A and 01 B REDEFINES A in WS) EXIT 0 '34': the item-(2) REDEFINES exception holds; nest88/nest88b (contained program's 88 vs container's GLOBAL data item and the reverse): the local name wins by §1985:X.1.3.8.2 (COBOL1639 / COBOL2318). cite.py: OK §1985:IV.4.3.8.1 SR1 'No other name has the identical spelling and hyphenation'; OK §1985:IV.4.3.8.1 SR2 'It is unique within the context of a REDEFINES clause'; OK §1985:IV.4.2.2.1.1 'can belong to one and only one of these disjoint sets'; OK §1985:X.1.3.8.2 'the normal rules for qualification and any other rules for uniqueness of reference are applied'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "adjudication": {
+  "verdict": "PARTIAL",
+  "reason": "An unqualified switch condition-name whose spelling a data item shares (IF SW-ON) is accepted and binds the switch; condition-names and data-names are one disjoint set (§1985:IV.4.2.2.1.1), so the reference is not unique by SR1. The level-88 pair is refused correctly. Re-probed at the train C head (a1swrec: OFF, EXIT 0).",
+  "ref": "kb/Work/PB5683/2026-11-29-rulings-symtab-a-rereads.md"
+ },
+ "work": "PB6497"
 }

@@ -79,17 +79,19 @@ internal static class McsFrame
         return (kind, payload);
     }
 
-    /// <summary><see cref="Read"/> for a link's read pump, which must not hold a thread while its peer is silent: the same frame rules, awaited.</summary>
+    /// <summary><see cref="Read"/> for a link's read pump, which must not hold a thread while its peer is silent: the same frame rules, awaited.
+    /// <paramref name="readSome"/> is one read of the stream into its buffer (zero at the stream's end), so the caller owns how a read is cancelled or
+    /// issued again (a link's pump re-arms a read that the OS left pending, kb/Work PB6486).</summary>
     /// <exception cref="InvalidDataException">As <see cref="Read"/>.</exception>
-    internal static async ValueTask<(McsFrameKind Kind, byte[] Payload)?> ReadAsync(Stream stream, CancellationToken cancellation)
+    internal static async ValueTask<(McsFrameKind Kind, byte[] Payload)?> ReadAsync(Func<Memory<byte>, ValueTask<int>> readSome)
     {
         var header = new byte[HeaderBytes];
-        int got = await FillAsync(stream, header, cancellation).ConfigureAwait(false);
+        int got = await FillAsync(readSome, header).ConfigureAwait(false);
         if (got == 0) return null;
         if (got < HeaderBytes) throw new InvalidDataException("the stream ended inside a frame header");
         var (kind, length) = ParseHeader(header);
         var payload = new byte[length];
-        if (await FillAsync(stream, payload, cancellation).ConfigureAwait(false) < payload.Length)
+        if (await FillAsync(readSome, payload).ConfigureAwait(false) < payload.Length)
             throw new InvalidDataException("the stream ended inside a frame payload");
         return (kind, payload);
     }
@@ -123,12 +125,12 @@ internal static class McsFrame
         return total;
     }
 
-    private static async ValueTask<int> FillAsync(Stream stream, Memory<byte> buffer, CancellationToken cancellation)
+    private static async ValueTask<int> FillAsync(Func<Memory<byte>, ValueTask<int>> readSome, Memory<byte> buffer)
     {
         int total = 0;
         while (total < buffer.Length)
         {
-            int n = await stream.ReadAsync(buffer[total..], cancellation).ConfigureAwait(false);
+            int n = await readSome(buffer[total..]).ConfigureAwait(false);
             if (n == 0) break;
             total += n;
         }

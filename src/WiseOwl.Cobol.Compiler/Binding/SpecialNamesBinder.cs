@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
@@ -54,20 +55,20 @@ public sealed partial class SpecialNamesBinder
     /// alphabet-name there is §2023:14.9.13.2's <c>IN alphabet-name-1</c> phrase and never a qualifier. A predicate, so
     /// it records no §2023:8.3.2.2 use: the caller that takes the word as an alphabet-name resolves it through
     /// <see cref="UseAlphabetName"/> (kb/Work PB3153).</summary>
-    public bool IsAlphabetName(string name) => _host.Symbols.IsAlphabetName(name);
+    public bool IsAlphabetName(string name) => _host.Symbols.Configuration.IsAlphabetName(name);
 
     /// <summary>Take the written word <paramref name="word"/> as a REFERENCE to an alphabet-name of either class, recording the
     /// §2023:8.3.2.2 use (kb/Work PB3153) — the site that names an alphabet whose definition a later screen or resolver reads (a
     /// COLLATING SEQUENCE phrase). False when no alphabet is named so.</summary>
     internal bool UseAlphabetName(Antlr4.Runtime.ParserRuleContext word) =>
-        _host.Symbols.Identify(word, NameClass.Alphabet, report: true) is not null
-        || _host.Symbols.Identify(word, NameClass.NationalAlphabet, report: true) is not null;
+        _host.Symbols.Identify(word, NameClasses.Alphabet, report: true) is not null
+        || _host.Symbols.Identify(word, NameClasses.NationalAlphabet, report: true) is not null;
 
     /// <summary>Is <paramref name="name"/> one of the class condition's user-defined-word alternatives — a
     /// class-name-1 or an alphabet-name-1 (ISO §2023:8.8.4.4.2)? The symbol test that separates a bare EVALUATE object
     /// naming a class from identifier-2 (kb/Work PB843).</summary>
     public bool IsClassConditionWord(string name) =>
-        _host.Symbols.DeclaresConfigurationName(NameClass.ClassName, name) || IsAlphabetName(name);
+        _host.Symbols.DeclaresConfigurationName(NameClasses.ClassName, name) || IsAlphabetName(name);
 
     /// <summary>Normalize a NUMERIC literal's source text to the canonical dot-decimal form the whole emit-side
     /// decode pipeline consumes (ISO §2023:12.3.7.4 GR14a): under DECIMAL-POINT IS COMMA "the character written in
@@ -189,7 +190,7 @@ public sealed partial class SpecialNamesBinder
             // The paragraph's symbolic-character NAMES, read syntactically before any clause binds: the clauses are
             // order-free, so an ALPHABET clause may precede the SYMBOLIC CHARACTERS clause that declares a name it
             // writes — and §2023:12.3.7.3 SR11 must still recognize it (kb/Work PB226).
-            _host.Symbols.DeclareSymbolicCharactersAhead(sn.specialNameEntry()
+            _host.Symbols.Configuration.DeclareSymbolicCharactersAhead(sn.specialNameEntry()
                 .Select(e => e.symbolicCharactersClause()).OfType<Core.SymbolicCharactersClauseContext>()
                 .SelectMany(sc => sc.symbolicCharacterEntry()).SelectMany(e => e.cobolWord())
                 .Select(w => w.GetText()));
@@ -291,12 +292,12 @@ public sealed partial class SpecialNamesBinder
         // The mnemonic-name's row, for the one procedure-side reader (Procedure.MnemonicRegistry, through SymbolTable.Identify): the
         // first declaration of a spelling wins, and a container's entries come after this unit's own (SymbolTable.InheritConfigurationNames).
         // Each declaration takes its declaring word, where its entry stands (DESIGN-listing.md section 6.7.1).
-        if (e.Mnemonic is not null) _host.Symbols.DeclareMnemonic(sw.cobolWord()[1].Start, e.Row!);
+        if (e.Mnemonic is not null) _host.Symbols.Configuration.DeclareMnemonic(sw.cobolWord()[1].Start, e.Row!);
         if (e.Row!.Kind != SystemNameKind.Switch) return;
         string switchName = e.Row.Name;
         var status = sw.switchStatusPhrases();
-        if (status?.switchOnClause()?.cobolWord() is { } on) _host.Symbols.DeclareSwitchCondition(on.Start, switchName, isOn: true);
-        if (status?.switchOffClause()?.cobolWord() is { } off) _host.Symbols.DeclareSwitchCondition(off.Start, switchName, isOn: false);
+        if (status?.switchOnClause()?.cobolWord() is { } on) _host.Symbols.Configuration.DeclareSwitchCondition(on.Start, switchName, isOn: true);
+        if (status?.switchOffClause()?.cobolWord() is { } off) _host.Symbols.Configuration.DeclareSwitchCondition(off.Start, switchName, isOn: false);
     }
 
     /// <summary>Resolve the PROGRAM COLLATING SEQUENCE clause (ISO §2023:12.3.6): the IS form's alphabet-name-1
@@ -322,7 +323,7 @@ public sealed partial class SpecialNamesBinder
             if (CollatingAlphabetFault(WrittenAlphabet(alnumWord), national: false) is { } fault)
                 Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE", alnumWord.GetText(),
                     national: false, fault, Edition.Edition.CiteRule("§1985:VI.4.5.4 GR4", "§2023:12.3.6.3 SR1", "§2002:12.2.5.2 SR1", "§2014:12.3.5.2 SR1")));
-            else if (_host.Symbols.Identify(alnumWord, NameClass.Alphabet, report: true)?.Symbol is AlphabetDef def)
+            else if (_host.Symbols.Identify(alnumWord, NameClasses.Alphabet, report: true)?.Symbol is { } def)
                 Cfg.Collating = def.IsIdentity ? null : def;
         }
         if (natWord is not null)
@@ -330,7 +331,7 @@ public sealed partial class SpecialNamesBinder
             if (CollatingAlphabetFault(WrittenAlphabet(natWord), national: true) is { } fault)
                 Edition.Error(DiagnosticCatalog.CollatingSequenceAlphabetKind, CollatingAlphabetViolation("PROGRAM COLLATING SEQUENCE FOR NATIONAL",
                     natWord.GetText(), national: true, fault, Edition.Edition.CiteRuleFrom2002("§2002:12.2.5.2 SR2", "§2023:12.3.6.3 SR2", "§2014:12.3.5.2 SR2")));
-            else if (_host.Symbols.Identify(natWord, NameClass.NationalAlphabet, report: true)?.Symbol is NationalAlphabetDef def)
+            else if (_host.Symbols.Identify(natWord, NameClasses.NationalAlphabet, report: true)?.Symbol is { } def)
                 Cfg.NationalCollating = def.IsIdentity ? null : def;   // null for NATIVE/UCS-4 — the identity fast path (D-N3)
         }
     }
@@ -379,7 +380,7 @@ public sealed partial class SpecialNamesBinder
         // PB3216): the first stands, so a repeat sets nothing — and an INHERITED same-named structure is still replaced
         // by this element's first (§2023:8.4.6.1), since the census counts this element's own declarations alone.
         if (_host.WordCensus.UnqualifiedDeclarations(name, UserWordKind.DynamicLengthStructureName) > 1) return;
-        _host.Symbols.Declare(nameCtx.Start, declared);   // replaces an INHERITED same-named structure (§2023:8.4.6.1)
+        _host.Symbols.Configuration.Declare(nameCtx.Start, declared);   // replaces an INHERITED same-named structure (§2023:8.4.6.1)
     }
 
     /// <summary>
@@ -422,14 +423,14 @@ public sealed partial class SpecialNamesBinder
         // ellipsis, where the repeatable clauses beside it (CLASS, CURRENCY, LOCALE, the switch entry, SYMBOLIC
         // CHARACTERS) each print one. A second clause is therefore a form violation, and so — as a consequence
         // rather than as a second rule — is a second ordering-name.
-        if (_host.Symbols.OrderingNames is { Count: > 0 } declaredOrderings)
+        if (_host.Symbols.Configuration.OrderingNames is { Count: > 0 } declaredOrderings)
         {
             Edition.Error(DiagnosticCatalog.OrderTableRepeated, $"ORDER TABLE {name}: the ORDER TABLE clause may be specified only once "
                 + "in a SPECIAL-NAMES paragraph — its general format brackets it without an ellipsis, unlike the "
                 + $"repeatable clauses ({Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.1", "§2023:12.3.7.2", "§2014:12.3.6.1")}); '{declaredOrderings.Names.First()}' is already declared");
             return;
         }
-        _host.Symbols.DeclareOrderingName(name1.Start, text);
+        _host.Symbols.Configuration.DeclareOrderingName(name1.Start, text);
         // GR17's implementor half, checked against the ONE resolver the runtime uses (§2023:15.85.4 RV2 owns the outcome).
         // A site collation file that cannot be used is that resolver's typed failure, named here with its file, never
         // a crash of the compile (kb/Work PB2773).

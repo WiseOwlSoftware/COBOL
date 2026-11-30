@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -48,7 +49,7 @@ internal sealed class ExpandTypesPass : IBindPass
         // of which clones happen to reach the name index. The WRITTEN clause is read (DataItem.WrittenTypeName), never
         // the pending mark: a constant's length phrase may have expanded an entry already (kb/Work PB2465).
         foreach (var written in binder.DeclaredForest())
-            if (binder.Symbols.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
+            if (binder.Symbols.Types.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
                 decl.ReferencedByTypeClause = true;
         foreach (var template in binder.AllTypeDecls().ToList())
             binder.ExpandTemplate(template);
@@ -85,11 +86,11 @@ internal sealed class ExpandTypesPass : IBindPass
     {
         foreach (var item in binder.ClauseResolutionForest())
             if (item.Pic is { Category: PicCategory.Pointer, RestrictedTypeName: not null, RestrictedTypeDecl: null }
-                && binder.Symbols.TypeDeclarationOf(item, TypeNameCarried.RestrictedPointer) is { } decl)
+                && binder.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.RestrictedPointer) is { } decl)
                 item.Pic = item.Pic with { RestrictedTypeDecl = decl };
     }
 
     /// <summary>Index the lapsed type-declaration members (§2023:8.4.2.2.1 SR4) in the symbol table, now that every declaration
     /// is complete: the tail of <see cref="Run"/>.</summary>
-    private static void IndexLapsedTypeMembers(DataBinder binder) => binder.Symbols.IndexLapsedTypeMembers();
+    private static void IndexLapsedTypeMembers(DataBinder binder) => binder.Symbols.Types.IndexLapsedTypeMembers();
 }

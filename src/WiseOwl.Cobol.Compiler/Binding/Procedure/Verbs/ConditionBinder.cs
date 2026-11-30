@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
@@ -1200,7 +1201,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             return Refused($"class condition '{wordWritten}'");
         }
         // A SPECIAL-NAMES user-defined class (§2023:12.3.7): membership over the expanded character set.
-        if (ctx.Symbols.Identify(written, NameClass.ClassName, report: true)?.Symbol is UserClassDef userClass)
+        if (ctx.Symbols.Identify(written, NameClasses.ClassName, report: true)?.Symbol is { } userClass)
         {
             var opnd = operand();
             CheckClassConditionOperand(opnd, ClassConditionModel.ClassName);   // SR3 + SR4 name class-name-1
@@ -1209,8 +1210,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // An ALPHABET-NAME class (§2023:8.8.4.4.4 GR3 a — kb/Work PB109): membership of the CODED CHARACTER SET the
         // alphabet identifies (the LOCALE refusal above already took Table 6's blank row). It used to fall to the
         // loud staged BoundConditionError.
-        if ((ctx.Symbols.Identify(written, NameClass.Alphabet, report: true)?.Symbol is AlphabetDef { CodedSet: { } aSet }
-                ? aSet : ctx.Symbols.Identify(written, NameClass.NationalAlphabet, report: true)?.Symbol is NationalAlphabetDef nDef
+        if ((ctx.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol is { CodedSet: { } aSet }
+                ? aSet : ctx.Symbols.Identify(written, NameClasses.NationalAlphabet, report: true)?.Symbol is { } nDef
                     ? nDef.CodedSet : null) is { } set)
         {
             // ISO/IEC 1989:2002 Annex F.2 item 16: "The content of a data item can be tested against the coded
@@ -2077,7 +2078,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         WrittenQualifiedName.Of(dref) is { } written && ctx.Symbols.ConditionNameHiddenByNearerDataItem(written);
 
     /// <summary>What hides the level-88 <paramref name="dref"/> names, when it is a declaration of another name class than
-    /// a data item — a constant-name, index-name or file-name (<see cref="SymbolTable.Declarations.ConditionNameHiddenByNearerNonDataName"/>)
+    /// a data item — a constant-name, index-name or file-name (<see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>)
     /// or a CAPACITY register (<see cref="CapacityRegisterHides"/>) of a NEARER source element (ISO §2023:8.4.6.2.1 GR3a); kb/Work
     /// PB4432 review R1-1) — as the noun phrase the refusal says, else null. The class twin of
     /// <see cref="NamesHidingDataItem"/>.</summary>

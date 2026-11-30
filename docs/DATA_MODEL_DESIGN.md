@@ -34,7 +34,7 @@ The grammar (CobolParserCore.g4 §336-403) gives `dataReference: cobolWord dataR
   Phase B (semantic resolve): resolve the base name + qualifiers to a DataItem via right-to-left narrowing, build the member-access Place, attach subscripts to the OCCURS levels (outer→inner), then wrap in a ref-mod Place if present.
 
 == 3. QUALIFIED RESOLUTION (X OF Y OF Z), ISO §2023:8.4.2.2 ==
-Algorithm (port legacy ResolveQualifiedName): resolve the rightmost qualifier Z as a 01/standalone, then FindChild(Z,Y), then FindChild(ctxY, X) — successively LESS inclusive. FindChild searches the group subtree (recursive). A bare unqualified name resolves by: unique-in-program → that item; else require qualification (diagnose CBL-ambiguous if >1 candidate and no qualifier — ISO §2023:8.4.2.2 rule: uniqueness must be established). The data-name index is a MULTIMAP (`Dictionary<CobolName, List<DataItem>>` — IMPLEMENTED, the symbol table's `_dataNames`, `src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNames.cs`) because COBOL permits duplicate names disambiguated only by qualification. The Place records the full member path (Z.Y.X chain) so emission is `Z.Y.X`.
+Algorithm (port legacy ResolveQualifiedName): resolve the rightmost qualifier Z as a 01/standalone, then FindChild(Z,Y), then FindChild(ctxY, X) — successively LESS inclusive. FindChild searches the group subtree (recursive). A bare unqualified name resolves by: unique-in-program → that item; else require qualification (diagnose CBL-ambiguous if >1 candidate and no qualifier — ISO §2023:8.4.2.2 rule: uniqueness must be established). The data-name index is a MULTIMAP (`Dictionary<CobolName, List<DataItem>>` — IMPLEMENTED, the symbol table's `_dataNames`, `src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs`) because COBOL permits duplicate names disambiguated only by qualification. The Place records the full member path (Z.Y.X chain) so emission is `Z.Y.X`.
 
 == 4. SUBSCRIPTING / INDEXING, ISO §2023:8.4.2.3 ==
 OCCURS dimensions are collected by walking item→ancestors (legacy LocationResolver does exactly this). COBOL subscripts are 1-BASED and listed OUTER→INNER (`T(outer, inner)`); C# arrays are 0-based — so each subscript emits as `[expr - 1]`. Multi-dim: COBOL-85 caps a table at 7 dimensions (the 3-dim cap was ANSI-74, out of scope); 2002+ removes the fixed cap — store dims as a list, no fixed cap; >7 dims at `--std 85` ⇒ diagnostic (G1, per-edition gating section). Each dimension is a SEPARATE C# array index because a 2-D OCCURS is an array-of-structs-containing-array (`Rows[i-1].Cols[j-1]`), NOT a flattened 1-D — this is the natural .NET shape and removes all the legacy multiplier/stepSize offset arithmetic.
@@ -54,7 +54,7 @@ A typed substring over the item's CHARACTER image. DECISION: ref-mod always oper
 Fixed-point = native `long` holding the UNSCALED value; scale is compile-time metadata on PicInfo (already implemented). 19-38 digit pictures → `Int128` (PicInfo gains a `WidePrecision` flag selecting Int128 vs long for ClrType + the runtime overloads; CobolNum must gain Int128 overloads — currently long-only). COMP-1/2 → float/double; COMP-5 → native int by width with binary wrap (PicInfo.StorageWidth already computes the byte width; runtime needs the wrap path, deferred). decimal/BigInteger essentially unused. This is settled; the data-model design only needs to thread `WidePrecision` into ClrType, DefaultInitializer, ProfileInitializer, and the NumX scale-tracking expression type so wide items pick Int128 literals (`123` not `123L`).
 
 == 7. LEVELS 66 (RENAMES) and 88 (condition-names) ==
-  • 88 condition-name: NOT a storage item — a named boolean predicate over its parent (the conditional variable). DECISION: emit each 88 as a C# `static bool` PROPERTY (or a method) over the parent Place: `private static bool LvlOk => CobolCond.In(Parent.Read(), <value-or-range-set>);` where the value set comes from the (possibly multi-valued, THRU-ranged) VALUE clause. SET cond TO TRUE → assign the parent its first/low value (ISO §2023:14.9.39.4 GR6). The binder captures 88 entries as `Condition88` records on their conditional variable (IMPLEMENTED — the symbol table's condition-name multimap, `SymbolTable.DataNames.cs`); ensure the captured VALUE list covers THRU ranges + multiple literals.
+  • 88 condition-name: NOT a storage item — a named boolean predicate over its parent (the conditional variable). DECISION: emit each 88 as a C# `static bool` PROPERTY (or a method) over the parent Place: `private static bool LvlOk => CobolCond.In(Parent.Read(), <value-or-range-set>);` where the value set comes from the (possibly multi-valued, THRU-ranged) VALUE clause. SET cond TO TRUE → assign the parent its first/low value (ISO §2023:14.9.39.4 GR6). The binder captures 88 entries as `Condition88` records on their conditional variable (IMPLEMENTED — the symbol table's condition-name multimap, `DataNames.cs`); ensure the captured VALUE list covers THRU ranges + multiple literals.
   • 66 RENAMES: a re-grouping alias. Without THROUGH it forwards to data-name-2's place (§2023:13.18.45.4 GR1); with THROUGH it is a `RenamesPlace` that concatenates on read, and splits on write, the STORAGE IMAGES of the parts that tile its window (GR2: "an alphanumeric group item"). Resolution is a post-build pass (`DataBinder`'s RENAMES resolution, `RenamesOwners()`). An alias rides `Renames66`, not `Children`, so the child walks of `RecordLayout` never meet it: its byte POSITION is data-name-2's (`FirstOccurrenceOffsetOf`, `OffsetInRecord` and the variable-length key walk each forward to `Renames.From`), its WIDTH is its own `Pic` (THROUGH) or data-name-2's `ByteWidth` (no THROUGH, a group), and its group kind and operand category are data-name-2's (`ItemCategory.GroupKindsOf`; `DataItem.AsIfPic` / `IsAsIfElementary` forward a no-THROUGH alias, so a national-group alias is a national operand) — so an alias is a legal RECORD KEY / ALTERNATE RECORD KEY / SORT key like the item it names (kb/Work PB2502; §2023:12.4.5.12.3 SR2, §2023:14.9.40.3 SR6).
     A THROUGH alias answers two DIFFERENT questions from two fields, and each rule asks the one it means: its STORAGE
     (`RenamesInfo.Span` — the record's storage BYTES tiled once each by whichever leaves cover them, a REDEFINES view's
@@ -246,7 +246,7 @@ No clause of §2023:13.10 or §2023:8.4 makes a reference follow the constant en
 length or value that depends "directly or indirectly" on constant-name-1 — a rule that could not be broken if every
 reference had to follow its entry. So `ConstantEntryBinder.DeclareDataEntries` collects every constant entry (both hosts, the
 data description entry and the REPORT SECTION's `constantEntry`) and every data description entry's place in its
-section run BEFORE anything binds; the constant arm of `SymbolTable.Identify` (`SymbolTable.Constants.cs`, listing step 6b slice 3) is the one lookup and binds a declared entry on demand; a re-entry
+section run BEFORE anything binds; the constant arm of `SymbolTable.Identify` (`ConstantNames.cs`, listing step 6b slice 3) is the one lookup and binds a declared entry on demand; a re-entry
 while it evaluates is the reported cycle (`ReportConstantCycle`, SR4 when a length phrase is on it, else SR5). A
 length phrase whose operand is described later waits when reached in order; when its value is DEMANDED, the operand's
 whole record (its 01/77 entry up to the next 01/77/constant entry, 66 and 88 entries included) is bound then through
@@ -1339,7 +1339,7 @@ initializer (reuse `FieldInitializer.ComposedInit`/`ValueInitializer.Initializer
 satisfies INITIALIZED exactly, and is crash-safe for the "undefined" (INITIALIZED-absent) case.
 
 **CAPACITY register (decided).** A view over `table.Capacity` (no own storage): the binder maps `name → owning
-dynamic-table DataItem` (the symbol table's register table, `SymbolTable.CapacityRegisters.cs`); resolution returns a `CapacityRegisterPlace(table)` whose
+dynamic-table DataItem` (the symbol table's register table, `CapacityRegisterNames.cs`); resolution returns a `CapacityRegisterPlace(table)` whose
 `Read()` emits `{tablePath}.Capacity` (synthetic unsigned-integer PicInfo) and whose `Write()` is illegal except via
 SET Format 14 (SR30–32). Initial capacity = `FROM ?? 0` (§2023:8.5.1.9.1 :8199). `FUNCTION LENGTH` over a dynamic
 table/containing group = `Capacity * elemWidth` (§2023:15.50, not a static width).
@@ -1353,7 +1353,7 @@ remaining question is a syntax rule reported by `CapacityPlaceOf`, never a "not 
   the same level as the entry containing the OCCURS clause" — set where it is minted. It is NOT added to
   `Parent.Children`: it takes no record slot.
 - **Qualified** (`WS-CAP OF WS-TABLE`, `IN` likewise) resolves through the ONE §2023:8.4.2.2 matcher,
-  `SymbolTable.QualifierChainMatches`, off that `Parent`. §2023:8.4.2.2.3 SR2 permits qualifying a name that needs no
+  `QualifierChains.QualifierChainMatches`, off that `Parent`. §2023:8.4.2.2.3 SR2 permits qualifying a name that needs no
   qualification; a qualifier that names no context of the register is **COBOL2127**.
 - **One written definition, several copies (kb/Work PB2988).** SR30's "defined elsewhere" compares WRITTEN
   definitions: a `CAPACITY IN` written once in a type declaration (or under a SAME AS operand) is reproduced by every
@@ -1557,13 +1557,13 @@ SUCCESS only; the below-2014 **COBOL0900** rejection is asserted by the matrix r
 resolution) belongs with increments 2/3 where the register becomes a readable item;
 (2) CAPACITY register read + SET Format 14. The register is a `CapacityRegisterPlace`
 (a VIEW over `{tablePath}.Capacity`, synthesized in a `DynamicResolvePass` post-build pass, indexed by
-the symbol table's register table (`SymbolTable.DeclareCapacityRegister`), resolved via an early `ReferenceResolver.Resolve` hook + the new
+the symbol table's register table (`CapacityRegisterNames.DeclareCapacityRegister`), resolved via an early `ReferenceResolver.Resolve` hook + the new
 `ReferenceResolver.TablePath` whole-table-path helper); an unsigned-integer native-binary `PicInfo` so numeric reads
 hit the plain scale-0 branch, its `NumProfile` emitted (not a field) for the DISPLAY/`FormatDisplay` path. **Scope (kb/Work
 PB3165):** the register is a name of its entry's source element (§2023:13.18.38.3 SR30), so a METHOD's registers live in
-the method's own table (`SymbolTable.MethodNames.CapacityRegisters`), not the unit's — method-private, shadowing an object-level
+the method's own table (`MethodTier.CapacityRegisters`), not the unit's — method-private, shadowing an object-level
 register or data-name (§2023:11.7.4 GR5), invisible to a sibling method, and the SR30 duplicate check
-(`SymbolTable.DuplicatesCapacityRegister`) is made against the method's own names. `SymbolTable.CapacityRegisterNamed`, behind
+(`SymbolTable.DuplicatesCapacityRegister`) is made against the method's own names. `CapacityRegisterNames.CapacityRegisterNamed`, behind
 `Identify(word, NameClass.CapacityRegister, report)`, is the one scope-aware lookup `ReferenceResolver.CapacityRegisterFor` reads. SET Format
 14 (TO/UP BY/DOWN BY) reroutes in `BindSetTo`/`BindSetUpDown` on a `CapacityRegisterPlace` first target →
 `BoundSetCapacity` → `SetCapacity`/`CapacityUpBy`/`CapacityDownBy`. Diagnostics: **1523** (register as an ordinary
@@ -1862,7 +1862,7 @@ leaves a recovery profile on its subject, so the §2023:13.16.3 SR8 guard does n
 §2023:8.5.3.1's equivalence (`StrongTypeModel.DeclaredStrong`) and §2023:13.18.58.3 SR1, which is asked when the declaration is
 COMPLETED so `01 T TYPEDEF STRONG TYPE E.` over an elementary E is refused (**1529**). §2023:8.4.2.2.1 SR4's antecedent
 is `DataItem.ReferencedByTypeClause`, recorded from every WRITTEN TYPE clause before anything expands; once set, the
-declaration's members join a name's storage candidates in `SymbolTable.TryResolve` (`SymbolTable.WithLapsedTypeMembers`)
+declaration's members join a name's storage candidates in `DataNames.TryResolve` (`TypeNames.WithLapsedTypeMembers`)
 as definitions that COUNT for uniqueness but never resolve alone, except a member the candidate is itself a copy of
 (`DataItem.ClonedFrom`), which is §2023:13.18.58.4 GR1's one-group case.
 
@@ -2603,7 +2603,7 @@ Place.Write for a RefModPlace rebuilds the whole string: `field = field[..(s-1)]
 
 Allocate the array at MAX occurrences once; the length variable (DEPENDING ON item) bounds the LIVE range. Element access `Itm[K-1]` is unaffected. Whole-group operations consult the GR8 quadrant carried by `OdoGroupPlace.DependingInside`: **sending** (either quadrant) → the current extent [0..N); **receiving with data-name-1 OUTSIDE the group** (GR8a, the common case) → the same current extent [0..N), positions past N left unmodified; **receiving with data-name-1 INSIDE the group** (GR8b) → the full MAX length. Bounds-check K vs N only when the EC-bound checking class is enabled (later).
 
-### Duplicate data-names disambiguated only by qualification — a single-value name index would silently overwrite and resolve the WRONG item. (IMPLEMENTED: the symbol table's data-name table, `SymbolTable._dataNames`, is the multimap described below.)
+### Duplicate data-names disambiguated only by qualification — a single-value name index would silently overwrite and resolve the WRONG item. (IMPLEMENTED: the symbol table's data-name table, `DataNames._dataNames`, is the multimap described below.)
 
 Make ByName a MULTIMAP (Dictionary<string,List<DataItem>>). Unqualified resolution: if the list has one entry use it; if >1 and a qualifier is required for uniqueness, emit the ISO §2023:8.4.2.2 ambiguity diagnostic. Qualified resolution: right-to-left narrowing (resolve outermost qualifier, FindChild inward) — port legacy ResolveQualifiedName + FindChild exactly.
 

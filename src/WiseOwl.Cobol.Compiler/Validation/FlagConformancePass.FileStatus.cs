@@ -2,7 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Compiler.Binding;              // DiagnosticCursorAt.At(sink, ctx)
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;              // DiagnosticCursorAt.At(sink, ctx)
 using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / Condition88
 using WiseOwl.Cobol.Compiler.Binding.Procedure;    // ConditionBinder.SoleDataRef (the canonical bare-operand unwrap)
 using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral / LiteralClass
@@ -43,15 +44,15 @@ internal sealed partial class FlagConformancePass
     /// <summary>Whether any file of the current element or its containers names a FILE STATUS item (the cheap guard before a
     /// condition is scanned; a level-88 can only hang on such an item).</summary>
     private bool FileStatusReferencesPossible =>
-        _currentData?.Symbols.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
+        _currentData?.Symbols.Files.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
 
     /// <summary>Whether <paramref name="item"/> IS the data item some file of the current element or a containing program
     /// specified in its FILE STATUS clause (the data item itself: reference identity, never its name). A container's
     /// FD need not be GLOBAL for its status item to be referenced from a contained program (the item's own GLOBAL
-    /// clause makes it visible), so every file of the chain counts (<see cref="SymbolTable.FilesOfContainingChain"/>);
+    /// clause makes it visible), so every file of the chain counts (<see cref="FileNames.FilesOfContainingChain"/>);
     /// a method's are its FACTORY or OBJECT half's.</summary>
     private bool IsFileStatusItem(DataItem item) =>
-        _currentData?.Symbols.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
+        _currentData?.Symbols.Files.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
 
     /// <summary>The subject of an abbreviated combined relation in flight (§2023:8.8.4.12.4 GR1): the leftmost operand of the
     /// last preceding stated relation of the SAME condition, which every succeeding elided relation takes as its own.</summary>

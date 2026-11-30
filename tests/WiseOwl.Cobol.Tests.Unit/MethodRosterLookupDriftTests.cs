@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// compared the externalized name (§2023:14.9.23.4 GR2a; §2023:11.7.4 GR1b), so <c>INVOKE I "Y"</c> of a prototype
 /// <c>METHOD-ID. X AS "Y"</c> was refused (COBOL0825) while the same call through the implementing class bound. This scan fails
 /// when a compiler file writes the selection again: a <c>FindFactoryMethod</c> and a <c>FindMethod</c> chosen by one conditional, or a
-/// search of an interface's prototype surface (<c>SymbolTable.ClassNames.AllPrototypes</c>, or the roster's own <c>Prototypes</c>) by
+/// search of an interface's prototype surface (<c>ObjectClassNames.AllPrototypes</c>, or the roster's own <c>Prototypes</c>) by
 /// name.
 /// </summary>
 [Trait("Sweep", "tree")]

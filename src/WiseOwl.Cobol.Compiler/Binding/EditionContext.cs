@@ -169,7 +169,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     public bool RecordsReferences { get; init; }
 
     /// <summary>The statement funnel also checks, for every statement, that each store position its operands hold pairs with an occurrence
-    /// (<c>SymbolTable.EntryStore.VerifyPairing</c>): the completeness oracle's check, walking each statement's fields, so no compilation
+    /// (<c>EntryStore.VerifyPairing</c>): the completeness oracle's check, walking each statement's fields, so no compilation
     /// but the oracle's asks it.</summary>
     internal bool VerifiesStorePairing { get; init; }
 

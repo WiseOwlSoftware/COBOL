@@ -3,6 +3,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -228,8 +229,10 @@ public sealed class TextManipulationStatementTests : IDisposable
         if (!refused)
         {
             Clean(replace);
-            Clean(copy);
-            Clean(copyPseudo);
+            // A library-text line this long is also over free form's 255 positions (COBOL2653, §2023:6.1 SR3a), which the
+            // copybook's conversion reports under the processor's edition (kb/Work PB6440): only the text-word rule is this test's.
+            Assert.DoesNotContain(copy.Diagnostics, d => d.Code == "COBOL2572");
+            Assert.DoesNotContain(copyPseudo.Diagnostics, d => d.Code == "COBOL2572");
             return;
         }
         string limit = edition == 2002 ? "322" : "65,535";
@@ -370,7 +373,7 @@ public sealed class TextManipulationStatementTests : IDisposable
     {
         var (text, bag) = Run(" COPY NOSUCH.\n MOVE 1 TO X.\n", edition);
         Assert.Contains(bag.Diagnostics, d => d.Code == "CBL3620");
-        Assert.Contains(CopyProcessor.NotePrefix, text, StringComparison.Ordinal);
+        Assert.Contains(TextCarrier.CopyNote.Text, text, StringComparison.Ordinal);
         Assert.False(TextWordScanner.HoldsComment(text, directiveLines: true), text);
         Assert.Equal(["MOVE", "1", "TO", "X", "."], TextWordScanner.MatchWords(text, directiveLines: true).Select(w => w.Value));
     }

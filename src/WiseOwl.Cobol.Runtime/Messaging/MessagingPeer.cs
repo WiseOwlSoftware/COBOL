@@ -22,6 +22,11 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 /// </summary>
 internal sealed class MessagingPeer
 {
+    /// <summary>How long a statement waits with nothing taken before the transport issues its links' pending reads again (<see cref="SocketTransport.RearmReads"/>,
+    /// kb/Work PB6486): the bound on how late a link's end is seen when the OS leaves the read that should report it pending. It is no COBOL deadline,
+    /// so it runs on the wake's own wait, never on <see cref="MessagingSettings.Time"/>.</summary>
+    internal static readonly TimeSpan RearmInterval = TimeSpan.FromSeconds(1);
+
     private readonly Func<MessagingSettings> _settings;
 
     // Created by Start, so a run unit that never messages pays for none of them.
@@ -48,6 +53,10 @@ internal sealed class MessagingPeer
         _settings = settings;
         _sockets = sockets;
     }
+
+    /// <summary>The transport's read of a link's stream (<see cref="SocketTransport.ReadStreamAsync"/>) when it starts, or null for the transport's own: how a test
+    /// leaves reads pending the way the OS was seen to, so the wait's re-arming is what ends them (kb/Work PB6486).</summary>
+    internal Func<Stream, Memory<byte>, CancellationToken, ValueTask<int>>? ReadStreamAsync { get; init; }
 
     /// <summary>The run id <c>&lt;r&gt;</c> of this run unit, once it has started (null before, and when the start failed).</summary>
     internal string? RunId { get; private set; }
@@ -127,7 +136,7 @@ internal sealed class MessagingPeer
         {
             if (_ended) throw new ObjectDisposedException(nameof(MessagingPeer), "the run unit was killed");
             _wake!.Reset();                              // an event queued after this reset sets the wake again, so none is missed
-            if (!Pump(until: true)) _wake.Wait();
+            if (!Pump(until: true) && !_wake.Wait(RearmInterval)) _transport!.RearmReads();   // kb/Work PB6486: a read the OS left pending after its link ended is issued again
         }
         var result = _result;
         _result = null;
@@ -261,6 +270,7 @@ internal sealed class MessagingPeer
                 throw new IOException($"the socket directory '{sockets.Path}' leaves no room for a socket entry: an AF_UNIX path holds at most {McsSocketDirectory.MaxPathBytes} bytes, and the longest entry adds {McsSocketDirectory.LongestEntryBytes}");
             string runId = McsSocketDirectory.NewRunId();
             _transport = new SocketTransport(sockets, runId, SignalWake);
+            if (ReadStreamAsync is { } read) _transport.ReadStreamAsync = read;
             _definitions = settings.Definitions ?? ServerDefinitions.Read(directory.Path);   // an unusable mcs.json is an IOException: EC-MCS-IMP (§0 Q8)
             _activation = new ServerActivation(sockets, directory.Path, runId, _transport);
             _protocol = new MessagingProtocol(identity, runId, Environment.ProcessId, settings.ServedName, _definitions);
