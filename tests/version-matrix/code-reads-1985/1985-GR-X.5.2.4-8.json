@@ -2,19 +2,19 @@
  "rule-id": "1985-GR-X.5.2.4-8",
  "rule-digest": "720099307ec9",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-200",
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe2",
   "sources": {
-   "reader": "26bb19fe1d4bb01c88a769c3a58463eeb8ab46fea462e5c6064d202818529b52",
-   "refuter": "ba0b579a4bec30e41782e838b8dd6d1f645c1ed0730b967486861cfa537b810b"
+   "reader": "6f76fb07ed9773636a77a74a37fd260bca0ede6ee1f931f2be2a404687e128e5",
+   "refuter": "3ac9aea3642cc44e16252e38ce3fe8ac0912a67ef9e0eec755ba33e84efdbb88"
   },
   "imported": {
-   "reader": "cec09c661914c1fa488ffa9499a1c53c3c508ba5cfaf4e1acdf34e028eaef878",
-   "refuter": "511ee158c2d1bf10a9340712a815ca0dbb4932d0d7894163872de376a071850a"
+   "reader": "325c29ceac89dc04e5ecd4ac35db75ee661f9f42876e62607ab455a342bceadc",
+   "refuter": "74a408bd8c7feaba3808515e7dd7306034d364948c280d5de0cb06cd07824918"
   }
  },
  "reader": {
-  "edition-search": "grep for Edition, CobolVersion, DialectBehavior, IsAvailable and ConstructRegistry in FileRegistry.Register's ::EXT:: arm, ProgramTable.CallProgram/CancelNode and the emitted CloseFiles: the external connector is one per run unit keyed ::EXT::<name> and no edition is read on the call/exit/cancel path (the connector's Edition field governs only file sharing and CLOSE WITH LOCK).",
+  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
@@ -22,39 +22,52 @@
   "expected": "",
   "observed": "",
   "known_note": "",
-  "seeded": true,
   "rule-id": "1985-GR-X.5.2.4-8",
   "verdict": "CONFORMS",
-  "requirement": "At 85 calling a program, exiting it (including an initial program's exit, which is an implicit CANCEL) and canceling it leave the open mode, status and position of every file on an external file connector unchanged for every program that describes it.",
-  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#CloseFiles; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitGoback",
-  "edition-consulted": [],
+  "requirement": "Calling a program, exiting it (including an INITIAL program's exit, which is an implicit CANCEL) never closes, reopens or repositions a file of an EXTERNAL file connector.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitProgramClass; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/SequentialIoEmitter.cs#EmitImplicitClose; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation; src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitExitProgram",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Register",
+    "switches": "the edition stamped on the connector (Edition = edition) selects the I-O status vocabulary it reports; the sharing and keying logic (::EXT:: band, CloseDisplaced) is one arm for every edition",
+    "same-arm-as-latest": true
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/Verbs/CallEmitter.cs#EmitFlowGlobalExit",
+    "switches": "EC-FLOW-GLOBAL-EXIT raise, emitted only where ec.EnabledHere is true (2002/2014); nothing at 85 or 2023",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep DialectLevel|Edition in ProgramClassEmitter.EmitProgramClass's CloseFiles loop (skips IsExternal at every edition) and FileRegistry.Register's ::EXT:: branch",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_f02_06 and 1985-GR-X_5_2_4-8 cover a sequential external file read by a non-initial callee; not covered: relative dynamic access, an initial callee (implicit CANCEL at exit), an explicit CANCEL of a describing program, a callee that opens the external file and returns it open",
+  "witnesses-cover": "part: g85_f02_06 covers a sequential read position across call and exit; not exercised: CANCEL and INITIAL exit, a describer that opens the file, relative and indexed positioning",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-200/src/gr8a.cob",
-    "printed": "MAIN F MF01 00 / IW OPEN F 00 / IW REC1 00 / MAIN XS 00 / MAIN REC2 00 / IW OPEN F 00 / IW REC3 00 / MAIN REC4 00 / NW / MAIN REC4 10 / MAIN F MF02 00 (run gr8a-001, MATCH)",
-    "expected": "the initial callee IW opens the external relative file (after a 47 on the unopened file) and returns it open and positioned; its implicit CANCEL does not close it; the next IW entry reads on from the caller's position; an explicit CANCEL of NW, which describes the file, leaves it open (the next READ is AT END, 10)"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext1.cob",
+    "printed": "SUBOPEN opens EXTERNAL XF and exits: MAIN WRITE AFTER SUB OPEN 00; after CANCEL SUBOPEN: MAIN WRITE AFTER CANCEL 00; after INITIAL INITSUB exits: MAIN WRITE AFTER INITIAL EXIT 00; file reads S001 M001 M002 I001 N001 M003; relative and indexed positions continue across CALL and CANCEL (R001/R002/R003, 01AA/02BB/03CC)",
+    "expected": "the external file stays open and positioned through call, exit, CANCEL and INITIAL exit"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe2/src/ext8.cob",
+    "printed": "variable records written by main and SUBV through the external connector read back M1 / SUB2XX / M3",
+    "expected": "position and content unaffected by the call"
    }
   ],
   "citations": [
    {
     "cite": "§1985:X.5.2.4 GR8",
-    "check": "OK  §1985:X.5.2.4 GR8  (cite.py --check with \"does not alter the status or positioning of a file associated with any external file connector\")"
-   },
-   {
-    "cite": "§1985:X.5.3.4 GR10",
-    "check": "OK  §1985:X.5.3.4 GR10  (cite.py --check with \"an implicit CLOSE statement without any optional phrases is executed for each file in the open mode that is associated with an internal file connector\")"
+    "check": "OK  §1985:X.5.2.4 GR8  the text is in GR8: \"does not alter the status or positioning of a file associated with any external file connector\""
    }
   ],
-  "notes": "Both witnesses MATCH at 85. An EXTERNAL FD registers once per run unit under the ::EXT:: key band and a later describer keeps the live connector; CloseFiles closes only internal connectors, so CANCEL and an initial program's exit leave the external file alone."
+  "notes": "CloseFiles is emitted only for files that are neither IsExternal nor SD, so CANCEL and the INITIAL return leave external connectors untouched; a re-registration by a fresh describer instance keeps the existing ::EXT:: connector."
  },
  "refuter": {
   "rule-id": "1985-GR-X.5.2.4-8",
   "refutation": "UPHELD",
   "classes": "e",
-  "evidence": "g8 (indexed, dynamic, EXTERNAL FD and EXTERNAL status item): INNER, contained in OUTER, opens and STARTs at K2; CANCEL OUTER (cascading to INNER) leaves it open and positioned (MAIN READ NEXT K2D2 00); INI2, contained in INITIAL INI, reads K3D3, and INI's implicit cancel at exit leaves it so MAIN reads K4D4; then INI2 AT END 10 and MAIN 46. My .out expected a stray AT END text on the 46 read; the printed output is the correct one. cite.py: OK §1985:X.5.2.4 GR8 the text is in GR8.",
+  "evidence": "xmain-001 and xmainl-001 (E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe2/xmain-001): the EXTERNAL file was opened by a callee in another assembly. A CALL, an exit, and a CANCEL of that callee from the main left it open and positioned (MAIN WRITE2 00 after CANCEL; records S001 M001 S002 M002 in order). cite: OK §1985:X.5.2.4 GR8 \"does not alter the status or positioning of a file associated with any external file connector\". Every code-location member of the record is declared in its file at HEAD c6a98bb773 (scripted grep plus manual check of CallAbi.cs: Num is the positional property of record struct CobolArg, line 89; LandForFormal<T> is CobolArgAdapt's static method, line 774).",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -182,7 +182,7 @@
       "reason": "compares a written word with a fixed word of the standard or the implementor (FILLER, ZERO, NEW, an intrinsic function, exception or implementor-name, a register keyword): no user-defined name is resolved"
     },
     {
-      "site": "NAMEEQ CodeGen/ProgramEmitter.cs WiseOwl.Cobol.Compiler.CodeGen.ProgramEmitter.EmitModuleRegistrar string.Equals(u.ExternalizedName, u.Name, StringComparison.Ordinal)",
+      "site": "NAMEEQ CodeGen/ModuleRegistrarEmitter.cs WiseOwl.Cobol.Compiler.CodeGen.ModuleRegistrarEmitter.EmitModuleRegistrar string.Equals(u.ExternalizedName, u.Name, StringComparison.Ordinal)",
       "class": "EXTERNAL",
       "reason": "compares externalized names or repository-record names from compiled metadata: identity across compilations, not a reference written in this program"
     },

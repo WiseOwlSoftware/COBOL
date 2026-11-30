@@ -3,8 +3,11 @@
   entry "furnishes information concerning the physical structure pertaining to a sort or merge file" and nothing
   more — so the storage is the implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2 (CLAUDE.md rule 1: bounded sort
   memory, sorted runs on temporary files, merged) (kb/Work PB3339). **(a) The memory limit** is `WISEOWL_COBOL_SORT_MEMORY`:
-  a byte count with an optional `K`, `M` or `G` suffix (powers of 1024, case-insensitive); unset or not a size, it is
-  **128 MiB** (GnuCOBOL's `COB_SORT_MEMORY` default); below **64 KiB** it is 64 KiB. It is read once per run unit. A
+  a byte count with an optional `K`, `M` or `G` suffix (powers of 1024, case-insensitive); unset or blank, it is
+  **128 MiB** (GnuCOBOL's `COB_SORT_MEMORY` default); below **64 KiB** it is 64 KiB. A value that is not a size stops
+  the run unit, with a message naming the variable, its value and what it accepts (kb/Work PB5918), rather than sort
+  under a limit nobody asked for. It is read once per run unit, at its first SORT or MERGE (`SortFileTable.Memory`),
+  inside the activation boundary whose abnormal-termination report carries that stop. A
   SORT or MERGE keeps at most that many bytes of records in memory (the estimate counts each record's UTF-16 image,
   its frame and extent table, and its decoded keys), or one record when a single record is larger; what exceeds it is
   written as sorted RUNS and merged, at most F at a time (F = the limit ÷ 256 KiB, between 2 and 16), and the return
@@ -36,6 +39,8 @@
   the SD record and releases the slot vector beside its image (`SortEmitter.EmitInputFile`, `CobolSort.Release`'s `slots`), and
   GIVING writes the stored image, which is that token. Witnesses: `conformance-test:SortWorkSpillConformanceTests`
   (a SORT and a MERGE many times the limit, run as a separate process, the work directory empty afterwards),
+  `conformance-test:UnreadableSettingStopsTheRunTests` (a limit that is not a size ends the run at its first SORT, after
+  the statements before it ran, with the abnormal-termination report),
   `SortWorkBoundTests` (the measured bound, every key class, the extent table and the character repertoire through a run
   file) and `SortManagedSlotTests` (a slot vector follows its record through disk runs, with an extent table, past a refused
   RELEASE and a failing merge), with `conformance:cases/14.9.40-SORT/sort-sd-record-with-managed-slots`.

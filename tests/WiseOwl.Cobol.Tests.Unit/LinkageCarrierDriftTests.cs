@@ -72,7 +72,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         var formal = FormalOf(item, resident: true);
 
         var crossing = ActivationCrossing.Of(formal.Item);
-        string carrier = ProgramEmitter.FormalCarrierType(formal, crossing);
+        string carrier = ActivatedFormalEmitter.FormalCarrierType(formal, crossing);
 
         Assert.Equal(SlotWindow.CarriedBySlot(item), crossing is CallCrossing.Managed);
         if (crossing is CallCrossing.Text)
@@ -96,7 +96,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         var place = new MemberPlace(new AccessPath([new RootFieldSegment("L_X")]), item);
 
         var crossing = ActivationCrossing.Of(place);
-        string carrier = ProgramEmitter.FormalCarrierType(formal, crossing);
+        string carrier = ActivatedFormalEmitter.FormalCarrierType(formal, crossing);
 
         Assert.Equal(SlotWindow.CarriedBySlot(item), crossing is CallCrossing.Managed);
         if (crossing is CallCrossing.Text)
@@ -149,7 +149,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>⛔ EVERY CROSSING FORM IS PRODUCED BY THE ONE CLASSIFIER (kb/Work PB6288). <c>CallEmitter.CrossingOf</c>,
-    /// <c>ProgramEmitter.FormalCrossing</c> and <c>HostEntryEmitter.Crossing</c> each decided it over a different input, so a
+    /// <c>ProgramClassEmitter</c>'s formal crossing and <c>HostEntryEmitter.Crossing</c> each decided it over a different input, so a
     /// storage class added to the model reached one and not the others and the two sides of a boundary declared different
     /// carriers (the PB663 CS1503). Outside <see cref="ActivationCrossing"/> a <see cref="CallCrossing"/> member is only
     /// READ (a switch arm, an <c>is</c> test); the one other producer is the unresolvable non-resident formal's character
@@ -165,7 +165,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
             foreach (string line in File.ReadLines(file))
             {
                 if (!produced.IsMatch(line) || line.TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;
-                if (name is "ProgramEmitter.cs" && line.Contains("place is null ? CallCrossing.Text", StringComparison.Ordinal)) continue;
+                if (name is "ProgramClassEmitter.cs" && line.Contains("place is null ? CallCrossing.Text", StringComparison.Ordinal)) continue;
                 Assert.Fail($"{name} produces a crossing form outside ActivationCrossing.Of: `{line.Trim()}` (kb/Work PB6288).");
             }
         }

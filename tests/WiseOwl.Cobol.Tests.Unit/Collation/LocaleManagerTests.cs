@@ -59,9 +59,8 @@ public sealed class LocaleManagerTests
     [Fact]
     public void CollationRuntime_Initializes_AndWarmsUp()
     {
-        Assert.True(CollationRuntime.IsInitialized || RunUnit.Current is not null);
-        Assert.True(CollationRuntime.IsInitialized);                    // RunUnit's constructor initialized it
         var status = CollationRuntime.Warmup("es-ES");
+        Assert.True(CollationRuntime.IsInitialized);   // Warmup initializes first, as every activation boundary does (kb/Work PB5918)
         Assert.True(status.Warmed);
         Assert.True(status.DefaultLocaleResolved);
         Assert.Null(status.Warning);
