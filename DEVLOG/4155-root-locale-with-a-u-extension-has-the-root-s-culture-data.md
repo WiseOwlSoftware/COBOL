@@ -1,4 +1,10 @@
-## The SymbolTable decomposition, train A (steps 1 to 4): the name store is a namespace, identification is typed, the method tier has one owner
+## Entry 4155 — 2026-11-29 20:40 PST — Root locale with a -u- extension has the root's culture data (PB6435); The SymbolTable decomposition, train A (steps 1 to 4): the name store is a namespace, identification is typed, the method tier has one owner; PB5763: a MERGE with an OUTPUT PROCEDURE terminated by EC-SORT-MERGE-SEQUENCE closes its USING files
+
+### Root locale with a -u- extension has the root's culture data (PB6435)
+
+LocaleFacts.Resolve looped over the tag's base, which is empty for `und-u-co-phonebk`, so the facts came out as invariant with hasCultureData false and every LOCALE operation raised a spurious EC-LOCALE-INVALID (§2023:8.2.1). Resolve now treats an empty base exactly like the empty tag (root facts, hasCultureData true), before the invariant-mode check, the same rule as ResolvedLocaleCollation.IsRecognizedCulture. Golden-level test: CobolLocaleTests.RootWithUExtension_HasTheRootFacts_AndRaisesNoLocaleInvalid. Targeted run (CobolLocaleTests, LocaleTextNormalizationDriftTests, MonetaryFactsTests): Passed 41, Failed 0.
+
+### The SymbolTable decomposition, train A (steps 1 to 4): the name store is a namespace, identification is typed, the method tier has one owner
 
 DESIGN-architecture-review §8.3 (10), decided in kb/Work PB6476, decomposes `SymbolTable` (R0-0003, about 5,900 lines) into
 types of one namespace in thirteen steps, run as three trains (the owner judged one wave per step inefficient; kb/Work
@@ -66,3 +72,20 @@ RepoDrift 48/48, `audit_witness_loss`: 0 unexcused, 39 retired, 155 re-spelled, 
 `=== ARCH-ORACLE: IDENTICAL — 23858 cases (baseline 4636626489a0, new 7f70ad175c4c) ===`; Unit filter 7264 + the four reds it
 found fixed and re-run 17/17, RepoDrift 264/264. Step 4: Unit filter 7636/7636, RepoDrift 264/264;
 `=== ARCH-ORACLE: IDENTICAL — 23858 cases (baseline 4636626489a0, new c47b0b2ce601) ===`.
+
+### PB5763: a MERGE with an OUTPUT PROCEDURE terminated by EC-SORT-MERGE-SEQUENCE closes its USING files
+
+**Re-probe.** The note's repro (`g2mrgs6-merge-sequence-closes.cob`, `--std 2002`) still reproduced on a Debug build of main a9c4195895: leg G (GIVING) gave CLOSE status 42 for M-A, M-B and G-OUT, leg O (OUTPUT PROCEDURE) gave `MAS=00` and `MBS=00`, the USING files still open.
+
+**Cause.** `§2023:14.9.24.4 GR6` (word-identical at 2002, `§2002:14.8.23.3 GR6`) says the EC-SORT-MERGE-SEQUENCE raise leaves "all files associated with the MERGE statement ... closed". `GR7c` defers each USING file's as-if CLOSE until after the output procedure, and the emitted MERGE places those closes after the procedure. The -SEQUENCE raise unwinds out of the statement (the USE procedure runs from the statement guard's catch, after the unwind), so the deferred closes never ran. The runtime cannot repair it: `CobolSort.Merge` is never told the USING files (the file-open test that names them is emitted only when EC-SORT-MERGE-FILE-OPEN is enabled).
+
+**Fix.** `SortEmitter.EmitMerge`: with an OUTPUT PROCEDURE, USING files, and EC-SORT-MERGE-SEQUENCE enabled at the statement, the `CobolSort.Merge` call sits in a `catch (CobolFatalException) when (EcName == "EC-SORT-MERGE-SEQUENCE")` that runs `SequentialIoEmitter.EmitImplicitClose` for each USING file (the one CLOSE sequence; only when open; no USE procedure; status stored) and rethrows. Without an output procedure the USING files are already closed and no GIVING file is open, so nothing is emitted. No runtime API changed (no ABI pin move). `CobolSort.Merge`'s summary and `docs/conformance/3/D-SMA.md` (b) now say so.
+
+**Goldens.** New `g2mrgs6-merge-sequence-closes` (2002, `14.8.23@2002-MERGE-STATEMENT`) and its 2023 twin `g2mrgs6-merge-sequence-closes-2023` (2014 and 2023, `14.9.24-MERGE`); expected output computed from GR6 and `§2023:14.9.6.4 GR1` (CLOSE of a not-open file is '42'). `pb1036_sort_merge_statement_ec` leg G now expects `IO=EC-I-O-LOGIC-ERROR` then `G MAS=42`; its EC-I-O declarative gained RESUME AT NEXT STATEMENT, because a fatal '42' whose declarative completes normally ends the run unit. The refusal below 2002 is the existing `pb1036-sort-merge-turn-at-85` (the `>>TURN` directive).
+
+**Rows.** `GR-14.9.24.4-6` (2023) restated through a `record_verdicts` batch: its record rested on "every USING file was closed", which is false with an output procedure. `2002-GR-14.8.23.3-6` stays open: it also waits on PB5612's normally-completing declarative.
+
+**Verdicts.** Conformance suite cases (4 tests, 2002/2014/2023 g2mrgs6 and pb1036): Passed 4. Unit sort/merge filter: Passed 51. RepoDrift traceability and doc-shape filter: Passed 22. EmittedCSharpSnapshot: Passed 14. `semgrep/verify.py`: PASS. `work.py check`: well-formed.
+
+The train gate (20261130T011315Z) went RED on the golden's header citations 14.5.12.1.2 / 14.5.12.1.1 (RESOLVE: designator-not-canonical; those clauses' rules are unnumbered list items). Respelled as ', item 2)' / ', item 1)'; audit_code_citations.py --check: 0 findings.
+
