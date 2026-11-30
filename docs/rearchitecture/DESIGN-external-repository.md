@@ -1325,11 +1325,18 @@ is split once, by what each half needs:
   (`RunUnitStateDriftTests`). The named file is `<externalized name as formed>.dll`, opened by that name (a name no file
   can have, an AS literal holding `/`, skips step 1 and is found by its row); the extension is compared exactly (a
   Windows `*.dll` pattern also matches `x.dllx`). A schema other than the runtime's is no entry: a named file of one is
-  the reason "schema v1, this runtime reads v2; recompile it".
-- **Compiler:** `RepositoryReader`, which opens the same prefetched reader through `RepositoryIndex` (the header is
-  never decoded twice) and decodes the unit, description, type-declaration, structure, prototype, class, method,
+  the reason "it carries repository schema 1 and this build reads schema 2; recompile it". **Whether an entry is usable by this
+  build is judged in one place (kb/Work PB6297):** `RepositoryCompatibility.SchemaSkew` (the schema) and `RepositoryCompatibility.Skew`
+  (the schema, then `RuntimeAbi.Skew`: the runtime major and the call ABI), whose sentence the locator, `RepositoryReader`,
+  `RepositoryCheck` and `MetadataRepositoryProvider` all give. The locator asks only the schema half: a runtime-skewed file is an
+  entry, located and counted for a collision, whose reader reports it unusable (REPO-7), never a silent miss.
+- **Compiler:** `RepositoryReader`, which reads through the same prefetched `RepositoryIndex` and decodes the unit, description, type-declaration, structure, prototype, class, method,
   property and skeleton attributes into a `RepositoryRecord`, and the codec that binds a record into the throw-away
-  `DataItem` forest (§6.3). §17.3's "read only through" test names both halves (`RepositorySchemaDriftTests`).
+  `DataItem` forest (§6.3). §17.3's "read only through" test names both halves (`RepositorySchemaDriftTests`). **The located build is the read build (kb/Work PB6296):** the
+  locator lets the file go after its header (§7.5, no lingering handle), so `MetadataRepositoryProvider.Load` opens it again to
+  decode the signatures; a reopened index of another module version id is another build the locator never judged, so the file is
+  located again (`RepositoryLocator.FindInFile` reads the new build) and that entry is judged and loaded, and the hit's origin names
+  the build that answered. A file replaced a second time meanwhile is reported unreadable (REPO-3), to be compiled again.
   **Landed for programs, functions and prototypes (kb/Work PB2100):** `RepositoryReader.Read(RepositoryIndex)` returns
   every unit's record in the index's order, or a typed `RepositoryReadFailure` (`OtherSchemaVersion` for REPO-7,
   `NoSignatures` for REPO-8, `Malformed` with the reader's words for REPO-4: an argument of another type, an index naming
