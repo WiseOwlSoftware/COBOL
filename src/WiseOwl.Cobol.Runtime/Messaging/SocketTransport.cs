@@ -72,6 +72,9 @@ internal sealed class SocketTransport : IPeerTransport
     /// <summary>The accept every listener awaits; a test replaces it to fail an accept the way the OS does, or to deliver a socket after the transport has ended (kb/Work PB4920).</summary>
     internal Func<Socket, CancellationToken, ValueTask<Socket>> AcceptSocketAsync { get; set; } = static (socket, token) => socket.AcceptAsync(token);
 
+    /// <summary>One read of a link's stream, as each <see cref="PeerLink"/> issues it; a test replaces it to leave a read pending the way the OS was seen to (kb/Work PB6486).</summary>
+    internal Func<Stream, Memory<byte>, CancellationToken, ValueTask<int>> ReadStreamAsync { get; set; } = static (stream, buffer, token) => stream.ReadAsync(buffer, token);
+
     public void Publish(PeerEndpoint endpoint)
     {
         ThrowIfDead();
@@ -154,6 +157,13 @@ internal sealed class SocketTransport : IPeerTransport
                 // design 5.4.1: a ring decides nothing, and a lost one costs one enumeration
             }
         }
+    }
+
+    /// <summary>Issues every link's pending read again (<see cref="PeerLink.Rearm"/>, kb/Work PB6486): the waiting run unit's cure for a read the OS left pending
+    /// after its link ended, which would otherwise leave the statement waiting for an end that is never posted. A read that is answered goes on as before.</summary>
+    internal void RearmReads()
+    {
+        foreach (var (_, link) in _links) link.Rearm();
     }
 
     public bool TryTake(out TransportEvent transportEvent)
@@ -271,7 +281,7 @@ internal sealed class SocketTransport : IPeerTransport
         {
             if (!_linksClosed)
             {
-                var link = new PeerLink(new PeerLinkId(Interlocked.Increment(ref _nextLink)), socket, Post);
+                var link = new PeerLink(new PeerLinkId(Interlocked.Increment(ref _nextLink)), socket, Post, ReadStreamAsync);
                 _links[link.Id.Value] = link;
                 return link;
             }
@@ -359,7 +369,7 @@ internal sealed class SocketTransport : IPeerTransport
             using var stream = new NetworkStream(accepted, ownsSocket: true);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stopped);
             timeout.CancelAfter(RingTimeout);
-            if (await McsFrame.ReadAsync(stream, timeout.Token).ConfigureAwait(false) is { Kind: McsFrameKind.Ring }) Post(new BellRung(spelling));
+            if (await McsFrame.ReadAsync(buffer => stream.ReadAsync(buffer, timeout.Token)).ConfigureAwait(false) is { Kind: McsFrameKind.Ring }) Post(new BellRung(spelling));
         }
         catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException or InvalidDataException or OperationCanceledException)
         {
