@@ -70,9 +70,18 @@ def case_030_a_red_train_is_bisected_by_halves_to_one_branch(expect):
             subset = out["ask"]
             green = red not in subset      # the gate of the subset is red exactly when it holds the red branch
             out = tr.bisect_next(out, green)
-        expect.equal(f"bisecting 8 members with {red} red ends on it in log2(8) = 3 gates", (out["red"], asked), (red, 3))
+        # an odd index is the second half of the last pair: left by elimination, so gated alone before it is named
+        by_elimination = members.index(red) % 2
+        expect.equal(f"bisecting 8 members with {red} red ends on it in log2(8) = 3 gates, plus its own gate when only "
+                     "elimination named it", (out["red"], asked), (red, 3 + by_elimination))
     one = tr.bisect_next({"members": ["only"], "lo": 0, "hi": 1}, None)
     expect.equal("a train of one is its own red branch, with no gate", one["red"], "only")
+    flake = tr.bisect_next(tr.bisect_next(tr.bisect_next({"members": ["a", "b"], "lo": 0, "hi": 2}, None), True), True)
+    expect.equal("a red no gate reproduces (a GREEN, then the member elimination left GREEN alone) names nobody "
+                 "(kb/Work PB6487 addendum 2026-11-29)", ("red" in flake, flake.get("unreproduced")), (False, True))
+    sample = tr.bisect_next({"members": ["only"], "lo": 0, "hi": 1, "confirmed": False}, None)
+    expect.equal("an unconfirmed start (a hang) gates even a train of one again before it names it", sample.get("ask"), ["only"])
+    expect.equal("... and names it when that gate fails again", tr.bisect_next(sample, False).get("red"), "only")
     odd = tr.bisect_next({"members": list("abcde"), "lo": 0, "hi": 5}, None)
     expect.equal("an odd train gates the larger first half", odd["ask"], list("abc"))
     try:
