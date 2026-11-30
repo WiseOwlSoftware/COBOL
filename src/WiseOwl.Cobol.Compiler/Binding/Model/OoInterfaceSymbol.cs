@@ -89,12 +89,12 @@ public sealed class OoInterfaceSymbol
     }
 
     /// <summary>The prototypes this interface PRESENTS for a name it inherits from several interfaces (§2023:11.6.3 SR5; chosen
-    /// by <c>OoConformance.ValidateInterfaceInheritance</c> through <c>SymbolTable.ClassNames.ChooseInheritedPrototype</c>, which
+    /// by <c>OoConformance.ValidateInterfaceInheritance</c> through <c>ObjectClassNames.ChooseInheritedPrototype</c>, which
     /// keys the choice by method-name and sets this) — each needs a C# member of its own on the emitted interface, because C#
     /// member lookup over two base interfaces that both declare <c>SPEAK()</c> is ambiguous (CS0121) at every call through a
     /// reference to THIS interface, where §2023:11.6.3 SR5 says the inheriting interface has one method of that name
     /// (<c>OoEmitter.EmitInterfaceUnit</c>). The interface's full method surface, one prototype per method-name, is
-    /// <c>SymbolTable.ClassNames.AllPrototypes</c>.</summary>
+    /// <c>ObjectClassNames.AllPrototypes</c>.</summary>
     internal IReadOnlyCollection<OoMethodSymbol> PresentedInherited { get; private set; } = [];
 
     /// <summary>Set <see cref="PresentedInherited"/> (the name tier's chosen set, in the order first chosen).</summary>

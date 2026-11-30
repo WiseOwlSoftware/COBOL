@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
@@ -72,10 +73,10 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     // section 6.7.1, listing step 6b slice 3): this binder declares the entries, binds them in order or on the table's
     // demand, and reads a constant-name only through SymbolTable.Identify.
 
-    /// <summary>The constant a written word names here (<see cref="SymbolTable.Identify(Antlr4.Runtime.ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?)"/>'s
+    /// <summary>The constant a written word names here (<see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s
     /// constant arm, which binds a declared entry on demand), or null.</summary>
     private ConstantDef? ConstantNamed(Antlr4.Runtime.ParserRuleContext written, bool report) =>
-        owner.Symbols.Identify(written, NameClass.Constant, report)?.Symbol as ConstantDef;
+        owner.Symbols.Identify(written, NameClasses.Constant, report)?.Symbol;
 
     // ── Declaration before binding (kb/Work PB1231) ──────────────────────────────────────────────────────────────
 
@@ -256,8 +257,8 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// specifies an integer literal ("If constant-name-1 is an integer, …"; GR3 for the expression and length
     /// forms)?</summary>
     private bool IsIntegerConstant(Antlr4.Runtime.IToken name) =>
-        owner.Symbols.Identify(WrittenWord.Of(name), NameClass.Constant, report: true)?.Symbol
-            is ConstantDef { Category: PicCategory.Numeric, IntegerText: not null };
+        owner.Symbols.Identify(WrittenWord.Of(name), NameClasses.Constant, report: true)?.Symbol
+            is { Category: PicCategory.Numeric, IntegerText: not null };
 
     /// <summary>The constant a BARE (unqualified, unsubscripted) data reference names, or null. A constant-name
     /// takes no qualifiers, subscripts, or reference-modification — it substitutes a literal (§2023:13.10.4 GR1) —
@@ -645,7 +646,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 if (owner.Symbols.IdentifyDataName(head, report: false).Count != 0
                     || resolver.Names.ResolveIndexName(head, t).Outcome is not IndexRefOutcome.NotAnIndexName)
                     continue;
-                var constant = owner.Symbols.Identify(WrittenWord.Of(t), NameClass.Constant, report: false)?.Symbol as ConstantDef;
+                var constant = owner.Symbols.Identify(WrittenWord.Of(t), NameClasses.Constant, report: false)?.Symbol;
                 if (constant is null)
                     owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the subscript "
                         + $"'{t.Text}' names no data item, index-name or constant-name (subscripting, ISO §2002:8.4.1.2.2)");
@@ -756,8 +757,8 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         DataItem? FindComposed() => reference is not { } named ? null
             : resolver.Names.DataItemNamed(named) ?? (owner.ComposePendingSubjectsAhead() ? resolver.Names.DataItemNamed(named) : null);
         DataItem? item = FindComposed();
-        if (item is null && owner.Symbols.Identify(dref, NameClass.ReportEntry, report: true)?.Symbol
-                is ReportCandidates<DataBinder.ReportEntryLocation> reportEntries)
+        if (item is null && owner.Symbols.Identify(dref, NameClasses.ReportEntry, report: true)?.Symbol
+                is { } reportEntries)
             return ReportLengthOperand(reportEntries.Hits, baseName, phrase, written, where);
         // Any word of the reference may be described later: the data-name, or a qualifier whose TYPE or SAME AS clause
         // supplies a data-name its type declaration already declared (`M OF V` with `01 V TYPE T.` after the constant).
@@ -1009,7 +1010,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             {
                 string word = m.Groups[1].Value;
                 var repetition = new WrittenWord(picture, m.Groups[1].Index, m.Groups[1].Length);
-                if (owner.Symbols.Identify(repetition, NameClass.Constant, report: diagnose)?.Symbol is ConstantDef k)
+                if (owner.Symbols.Identify(repetition, NameClasses.Constant, report: diagnose)?.Symbol is { } k)
                 {
                     if (k is { Category: PicCategory.Numeric, IntegerText: { } it }) return "(" + it + ")";
                     if (diagnose)

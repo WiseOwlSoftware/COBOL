@@ -2,68 +2,100 @@
  "rule-id": "1985-SR-XIII.3.9.3-7",
  "rule-digest": "7b35eabbe9a9",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m03",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa03",
   "sources": {
-   "reader": "50301e8c2c28f44e33bbedb50d51e6fb23077f024502d63116148dae1b74f56e",
-   "refuter": "85756383dc96cad17f5ef5a81cd1be1d0e43ad5574f8ba91649d778bd3bb79c3"
+   "reader": "812f67f5b0b399fa79762a0da52e5c619e5e9218bda980fc0133d020e967216e",
+   "refuter": "b9834fc7aa87ab4c169a6a3a173a8cc3011282b74d2fec72a50fc7edf0031ad5"
   },
   "imported": {
-   "reader": "d6f53c57c80c18b5bca961436a2b12a350096d695db009b0cc1bcfe5ff7a1ca2",
-   "refuter": "d273319b9b44f5b30461405446858bb6a633199c31fd06da01523e2711fb021d"
+   "reader": "2b3bdb1ec0f44a386962a65f2f00b14f0f92a07b8ce4f67f042e9abe7a6349b4",
+   "refuter": "39c374b48261ce6841a4f68012dae2cee0fd9b87a34cb5fe5d8fd726775de355"
   }
  },
  "reader": {
   "rule-id": "1985-SR-XIII.3.9.3-7",
   "verdict": "CONFORMS",
-  "requirement": "A format 2 report group entry may omit data-name-1; when written, it may appear only as a qualifier of a sum counter reference, and any other reference (procedure division operand, SUM operand, USE BEFORE REPORTING, qualifier of a non-sum-counter) is refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportEntryReferenceRefused; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Reports.cs#SumCountersNamed; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry",
+  "requirement": "A format 2 (group) report entry may omit data-name-1; when it has one, the name may appear only as a qualifier of a sum counter reference, and any other reference (a procedure statement, GENERATE, USE BEFORE REPORTING, SUM UPON, SOURCE) is refused.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportEntryReferenceRefused; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#EntryDataNameRule1985; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#SumCounterFamilyFor; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Reports.cs#SumCountersNamed; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportEntryReferenceRefused",
-    "switches": "the message for a non-sum-counter entry: §1985:XIII.3.9.3 SR10d at 85, §2023:13.8.6.2.3 + §2023:13.15.3 SR7 later; the refusal is the same",
+    "switches": "the diagnostic's rule text: §1985:XIII.3.9.3 SR7 at 1985 (EntryDataNameRule1985), §2023:13.8.6.2.3 and 13.15.3 SR7 later; the refusal is the same",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Reports.cs#SumCounterOperand85",
-    "switches": "below 2002 a data-division clause operand may name a sum counter; not reached by these references",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Reports.cs#SumCounterOperand85",
+    "switches": "below 2002 a sum counter may be a data division clause operand; it never admits a group entry's name",
     "same-arm-as-latest": false
    }
   ],
-  "edition-search": "grep DialectLevel and Cite in ReportSectionBinder.cs and SymbolTable.Reports.cs",
-  "behaviour-differs-by-edition": "no: the refusal and the qualifier use are the same; only the cited rule differs",
-  "witnesses-cover": "part: g85_bf09_04 covers the optional data-name and the qualifier use; the probes add each refused use",
+  "edition-search": "grep -n 'Edition|DialectLevel' over ReportSectionBinder.cs, CounterResolver.cs, SymbolTable.Reports.cs",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witness at the edition; probed by the qualifier use and each forbidden use",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/sr7ref.cob",
-    "printed": "COBOL2730 SUM addend 'LN1'; COBOL0897 USE BEFORE REPORTING 'LN1' does not name a report group (cites §2023:14.9.49.3 SR9 at --std 85); COBOL5092 'S OF LN1' and 'LN1 OF CFG' (cites §1985:XIII.3.9.3 SR10d); T OF LN1 accepted",
-    "expected": "every use of format 2 data-name LN1 except as a sum counter qualifier refused (SR7)"
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r6a.cob",
+    "printed": "SC OF LN2=+00010; SC OF LN2 OF CFK=+00010; SC OF LN2 OF CFK OF RPT=+00010",
+    "expected": "the format 2 name qualifies the sum counter"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r5d.cob",
+    "printed": "SUM SC OF LN2 OF CFK OF RPT in a CF FINAL entry compiles; final line 000010",
+    "expected": "the qualifier use in a SUM operand is admitted"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/rptref.cob",
-    "printed": "COBOL2145 on T OF R1 OF RPF, T OF LN1 OF RPF, T OF RPF (cites §1985:XIII.3.19.3 SR5); COBOL5092 on DISPLAY LN1 and MOVE LN1 (cites §1985:XIII.3.9.3 SR10d); COBOL2729 on unqualified LINE-COUNTER with two reports; COBOL2729 on LINE-COUNTER OF R2 and PAGE-COUNTER OF R2 in the contained program (R2 not GLOBAL); COBOL1757 GENERATE D2",
-    "expected": "a qualifier above the report-name refused (SUM SR5); a format 2 data-name used other than to qualify a sum counter refused (SR7); a non-GLOBAL report's counters unknown in a contained program (X.4.4.4 GR1)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r7a.cob",
+    "printed": "COBOL5092 'LN2' names the report group description entry 'LN2' of report 'RPT', which a reference here may not name. §1985:XIII.3.9.3 SR7",
+    "expected": "MOVE LN2 TO K refused"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/rpt1.cob",
-    "printed": "O T1=03 / O T2=01 / O LC1=03 / O LC2=01 / I LC=04 / I PC=01 / I T1=07 / I T2=03 / O LC1B=04 / O PC1B=09 / O T1B=50",
-    "expected": "contained program reads unqualified LINE-COUNTER and PAGE-COUNTER OF R1 of the container's GLOBAL report (its only visible report), alters PAGE-COUNTER and sum counter T OF LN1, and the container sees the same registers"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r7b.cob",
+    "printed": "COBOL5092 ... §1985:XIII.3.9.3 SR7",
+    "expected": "DISPLAY LN2 refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r7d.cob",
+    "printed": "COBOL5092 'LN2 OF CFK' ... §1985:XIII.3.9.3 SR7",
+    "expected": "a qualified receiving reference refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r7c.cob",
+    "printed": "COBOL1757 GENERATE LN2: 'LN2' names neither a detail report group nor a report description entry",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r7e.cob",
+    "printed": "COBOL0897 USE BEFORE REPORTING 'LN2' does not name a report group (ISO §2023:14.9.49.3 SR9)",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r7f.cob",
+    "printed": "COBOL2046 RD 'RPT': the UPON operand 'LN2' does not name a report group",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r7g.cob",
+    "printed": "COBOL2144 RD 'RPT': SOURCE 'LN2' names the report section item 'LN2', which is neither a report counter nor a sum counter",
+    "expected": "refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:XIII.3.9.3 SR7",
-    "check": "OK  §1985:XIII.3.9.3 SR7  (python scripts/spec/cite.py --check \"§1985:XIII.3.9.3 SR7\" \"it may be used only to qualify a sum counter reference\")"
-   },
-   {
-    "cite": "§1985:XIII.3.9.3 SR10d",
-    "check": "OK  §1985:XIII.3.9.3 SR10d  (python scripts/spec/cite.py --check \"§1985:XIII.3.9.3 SR10d\" \"Data-name-1 may be referenced only if the entry defines a sum counter\")"
+    "check": "OK  §1985:XIII.3.9.3 SR7  (3.9.3 Syntax Rules)  the text is in SR7"
    }
   ],
-  "notes": "Behaviour conforms: T OF LN1 / T IN LN2 work, and DISPLAY LN1, MOVE LN1, LN1 OF CFG, SUM LN1 and USE BEFORE REPORTING LN1 are refused. Diagnostic leads (misleads-diagnosis, minor): for format 2 entry LN1 ReportEntryReferenceRefused cites §1985:XIII.3.9.3 SR10d, a format 3 rule, where SR7 is the rule broken; and USE BEFORE REPORTING LN1 at --std 85 cites §2023:14.9.49.3 SR9 (COBOL0897). Repro E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m03/src/sr7ref.cob.",
+  "notes": "Every use other than as a qualifier is refused, and the qualifier use works. The USE BEFORE REPORTING refusal cites §2023:14.9.49.3 SR9 at --std 85, and the UPON refusal says 'Data-name-2' for the 1985 data-name-1. Both are citation wording only.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -76,8 +108,8 @@
  "refuter": {
   "rule-id": "1985-SR-XIII.3.9.3-7",
   "refutation": "UPHELD",
-  "classes": "b,d",
-  "evidence": "The reader probed Procedure Division uses and USE BEFORE REPORTING. sr7a.cob tries the Report Section and GENERATE uses of format 2 data-name LN1 (02 LN1 LINE PLUS 1 under CF FINAL): 'SUM WS-N UPON LN1', 'SOURCE LN1', 'GENERATE LN1'. --std 85 EXIT 65: 'sr7a.cob(20,14): error COBOL2144: ... SOURCE 'LN1' names the report section item 'LN1', which is neither a report counter nor a sum counter' (§1985:XIII.3.18.3 SR1), '(19,49): error COBOL2046: ... the UPON operand 'LN1' does not name a report group' (§1985:XIII.3.19.3 SR2), '(28,12): error COBOL1757: GENERATE LN1: 'LN1' names neither a detail report group ... nor a report description entry': every non-qualifier use refused. sr7b.cob uses LN1 only as a sum counter qualifier, in SOURCE T OF LN1, in SUM T OF LN1 (rolling forward) and in MOVE T OF LN1: EXIT 0, 'T=07', report '3 / 4 / 07 / 07  07': all accepted with the right values. No probe overturned. Citations: OK §1985:XIII.3.9.3 SR7 ('it may be used only to qualify a sum counter reference'); OK §1985:XIII.3.9.3 SR5 ('may be referenced only by a GENERATE statement, the UPON phrase of a SUM clause', the format 1 contrast).",
+  "classes": "b,c,d",
+  "evidence": "r1: FLD OF LN2 (a format 2 name qualifying a non-sum-counter) refused (COBOL5092 SR10d); r2: PAGE-COUNTER OF LN2 refused (COBOL2729); r3: SUM LN2 in a CF FINAL refused (COBOL2730 SR1); r4 (1985-only Debug module, WITH DEBUGGING MODE): USE FOR DEBUGGING ON LN2 refused (COBOL5092 SR7); r6: IF LN2 = SPACES refused (COBOL5092 SR7); n3: LN2 of a GLOBAL report from a contained program refused (COBOL5092); n1: SC OF LN2 from the contained program admitted (+00010); n4: the contained program's own 01 LN2 does not hide LN2 as the qualifier of the global SC ('SC OF LN2=+00010', 'LN2=L'). cite.py: 'OK  §1985:XIII.3.9.3 SR7', 'OK  §1985:XIII.3.9.3 SR10d'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

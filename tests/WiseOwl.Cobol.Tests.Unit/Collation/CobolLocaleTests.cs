@@ -371,4 +371,21 @@ public sealed class CobolLocaleTests
             ScratchDirectory.Remove(dir);
         }
     }
+
+    [Fact]
+    public void RootWithUExtension_HasTheRootFacts_AndRaisesNoLocaleInvalid()
+    {
+        // PB6435: und-u-co-phonebk is the root with a collation extension: complete content, never EC-LOCALE-INVALID (§2023:8.2.1).
+        LocaleFacts.ClearCache();
+        var facts = LocaleFacts.For("und-u-co-phonebk");
+        Assert.True(facts.IsAvailable);
+        Assert.True(facts.HasCultureData);
+        Assert.Equal(CultureInfo.InvariantCulture, facts.Culture);
+        RunUnit.Run(ru =>
+        {
+            ExceptionState.LocaleInvalidChecking = true;
+            try { Assert.Equal("08/19/2026", CobolLocale.Date("20260819", "und-u-co-phonebk")); }
+            finally { ExceptionState.LocaleInvalidChecking = false; }
+        });
+    }
 }

@@ -55,7 +55,7 @@ public sealed class ReportScopeBoundaryDriftTests
             {
                 found++;
                 if (!file.EndsWith("/Binding/ReportSectionBinder.cs", StringComparison.Ordinal)
-                    && !file.EndsWith("/Binding/SymbolTable/SymbolTable.Reports.cs", StringComparison.Ordinal))
+                    && !file.EndsWith("/Binding/NameTables/SymbolTable.Reports.cs", StringComparison.Ordinal))
                     offenders.Add($"{file}: {m.Value}");
             }
         }
@@ -70,8 +70,8 @@ public sealed class ReportScopeBoundaryDriftTests
     {
         // The counters exist once FilesResolved has run (the P6 Step-6 watermark). They are the symbol table's private map, so the
         // compiler holds every other reader out; the table's reference arm is the one place that must ask the gate first.
-        string table = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Reports.cs"));
-        var arm = Regex.Match(table, @"private ReportCandidates<\(ReportModel Report, ReportSumFamily Family\)>\? SumCountersReached\(.*?\n    }",
+        string table = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Reports.cs"));
+        var arm = Regex.Match(table, @"internal ReportCandidates<\(ReportModel Report, ReportSumFamily Family\)>\? SumCountersReached\(.*?\n    }",
             RegexOptions.Singleline);
         Assert.True(arm.Success, "SymbolTable.SumCountersReached, the sum-counter reference arm, was not found: the pattern no longer matches the code");
         Assert.True(Regex.IsMatch(arm.Value, @"_data\.State\.Require\(PassPhase\.FilesResolved, ""SumCounters""\);[\s\S]*SumCountersNamed\("),

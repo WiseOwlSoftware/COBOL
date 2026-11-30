@@ -2195,7 +2195,7 @@ behaviour with no other edit (kb/Work PB489). For the special-register alternati
 nonterminal the first word is the FILE-NAME QUALIFIER, so `LINAGE IS LINAGE-COUNTER OF LPF LINES` recorded the
 file name as the clause's data-name and died at OPEN naming a word the programmer never wrote as a data item.
 
-**Where it lives.** The matcher is the symbol table's (`Binding/SymbolTable/SymbolTable.DataNameCandidates.cs`, private,
+**Where it lives.** The matcher is the symbol table's (`Binding/NameTables/SymbolTable.DataNameCandidates.cs`, private,
 since listing step 6b's remainder slice 3, kb/Work PB5932); the operand capture and its screen are `DataBinder`'s:
 
 - **`SymbolTable.DataNameCandidates(name, quals, scope)`** — THE §2023:8.4.2.2 matcher: every in-scope declaration whose

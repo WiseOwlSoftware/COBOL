@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -87,7 +88,7 @@ internal sealed class LiteralEnvironment
     /// <summary>The constant the written word <paramref name="word"/> names here, or null (§2023:13.10.3 SR2), through the
     /// table's one lookup.</summary>
     public ConstantDef? Constant(Antlr4.Runtime.ParserRuleContext word) =>
-        _data?.Symbols.Identify(word, NameClass.Constant, report: true)?.Symbol as ConstantDef;
+        _data?.Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol;
 
     /// <summary>What <paramref name="word"/> stands for at a position that admits BOTH a literal and a system-name
     /// (§2023:13.10.3 SR2; ASSIGN's device-name-1 / literal-1, kb/Work PB2500): the constant it names, a refused constant

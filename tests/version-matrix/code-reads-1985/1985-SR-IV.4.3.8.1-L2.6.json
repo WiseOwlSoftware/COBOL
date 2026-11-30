@@ -2,77 +2,106 @@
  "rule-id": "1985-SR-IV.4.3.8.1-L2.6",
  "rule-digest": "8cc54f61181a",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m01",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa01",
   "sources": {
-   "reader": "7dca8738df1eef999039af91f9e658b8f88eab2f9cb9b139e01adbdc4f6035f3",
-   "refuter": "0afe07775dfc140e2155ea435ec895ea8284ad18ecc3a53a279bb67c78e15ef2"
+   "reader": "0d810eb33c50a3ac52f994412c8a952c549815929f7b11cd9ebecf0e0427f565",
+   "refuter": "75d153ab2fa4a038c3af70c08592257341edb814e8184e34943ee0fc741238ea"
   },
   "imported": {
-   "reader": "f343a7df02c99ae4872841a058e26796ce211bee6ad96c460c936870cf140303",
-   "refuter": "f179e7ca4ec564c1312537bbe676f2db1ac8cc6edbdafb1c655acf4f9037daae"
+   "reader": "9e4f214289fc8b355cd31d1036f2c749c211daf854caa54042a050b73835365f",
+   "refuter": "b84084460149d6d1db059f0e778799afb690ee379b78a694687d1f6d57d18084"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.6",
   "verdict": "CONFORMS",
-  "requirement": "An explicitly referenced paragraph-name must not be duplicated within its section; a paragraph is qualified by its section-name without the word SECTION; an unqualified paragraph-name resolves within the referencing section; no program may reference another program's paragraph or section.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Procedures.cs#ProcedureNamed; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectAmbiguousProcedureName; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectProcedureName; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#procedureName",
+  "requirement": "At 1985 a referenced paragraph-name must not be duplicated within its section (an unreferenced duplicate is legal), a paragraph qualified by its section-name is written without the word SECTION, an unqualified paragraph-name referenced from within its own section resolves to that section's paragraph, and a paragraph-name or section-name of another program (container or contained) cannot be referenced.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Procedures.cs#ProcedureNamed; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectAmbiguousProcedureName; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectProcedureName; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#procedureName",
   "edition-consulted": [
    {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectProcedureName",
+    "switches": "Edition.Cite chooses the cited rule text; diagnostic wording only",
+    "same-arm-as-latest": true
+   },
+   {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#RejectAmbiguousProcedureName",
-    "switches": "Edition.Cite: only the message text of COBOL2121/COBOL2122; the refusal is the same code",
+    "switches": "Edition.Cite chooses the cited rule text; diagnostic wording only",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep for DialectLevel, Edition.Year, EditionContext, CobolVersion, Permissive and ConstructRegistry in NameResolution.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.IndexNames.cs, SymbolTable.Procedures.cs, SymbolTable.ConditionNames.cs, QualifiedNameClasses.cs, OccursKeyResolvePass.cs, OdoResolvePass.cs, StatementValidation.cs, DataBinder.cs#UniqueOrReportAmbiguous; the grammar rules qualification, dataReference, procedureName and reportGroupReference carry no version predicate; ProcedureNamed consults no edition",
+  "edition-search": "grep of Edition|CobolVersion|DialectBehavior|ConstructRegistry over SymbolTable.Procedures.cs (none) and StatementValidation.cs (Cite only); the grammar's procedureName carries no edition predicate",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: duplicate procedure names and qualification; SECTION after the qualifier, an unreferenced in-section duplicate and a nested program's reference are not exercised",
+  "witnesses-cover": "part: no witnesses at the edition",
   "probes": [
    {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/q01dupref.cob",
+    "printed": "COBOL2122 PERFORM 'P2': that paragraph-name is declared 2 times within section 'S1'",
+    "expected": "refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/q10dupqual.cob",
+    "printed": "COBOL2122 (P2 duplicated in S2, referenced as P2 OF S2)",
+    "expected": "refused"
+   },
+   {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/ppos.cob",
-    "printed": "exit 0: S1-P1 / S2-P1 x3 / S1-P2 / S1-P1 / S1-P2 / LC 03 02 / END",
-    "expected": "P1 OF S1, P1 IN S2, unqualified P1 from within S2, PERFORM P1 OF S1 THRU P2 IN S1, GO TO FIN OF S9, LINAGE-COUNTER OF/IN file all resolve"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/q02dupnoref.cob",
+    "printed": "OK (duplicate not referenced)",
+    "expected": "accepted"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/ppos2.cob",
-    "printed": "exit 0: S1-P1-A / S1-P1-B",
-    "expected": "a paragraph duplicated within a section but never explicitly referenced is legal"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/q03secword.cob",
+    "printed": "COBOL0307 unexpected 'SECTION' (PERFORM P2 OF S2 SECTION)",
+    "expected": "refused"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/p01pos.cob",
+    "printed": "S1 SUB-P / S2 SUB-P / S1 SUB-P (unqualified SUB-P from S1 picks S1's; SUB-P OF S2; SUB-P IN S1)",
+    "expected": "same-section unqualified reference resolves locally"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/q06gothru.cob",
+    "printed": "S2-P2 S2-P3 S2-P9 (PERFORM P2 IN S2 THRU P3 OF S2, GO TO P9 OF S2)",
+    "expected": "accepted"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/pneg1.cob",
-    "printed": "exit 65: COBOL2121 PERFORM 'P1': the reference is not unique ... 2 times (S1, S2)",
-    "expected": "unqualified P1 from a third section is ambiguous (SRL2.1/SRL2.6)"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/q05wrongsec.cob",
+    "printed": "COBOL1639 'P2 OF S1' names no procedure",
+    "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/pneg2.cob",
-    "printed": "exit 65: COBOL0307 unexpected 'SECTION'",
-    "expected": "When a paragraph-name is qualified by a section-name, the word SECTION must not appear"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/q07nested.cob",
+    "printed": "COBOL1639 PERFORM 'OP2' names no procedure (the container's paragraph from the contained program)",
+    "expected": "refused"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/pneg3.cob",
-    "printed": "exit 65: COBOL2122 PERFORM 'P1': that paragraph-name is declared 2 times within section 'S1' ... (1985 IV.4.3.8.1 SRL2.6)",
-    "expected": "an explicitly referenced paragraph-name duplicated within a section is refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/q09nestsec.cob",
+    "printed": "COBOL1639 PERFORM 'SX' and GO TO 'PX OF SX' name no procedure",
+    "expected": "refused"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/pneg4.cob",
-    "printed": "exit 65: COBOL1639 PERFORM 'OUTER-OTHER' names no procedure ... may not be referenced from any other program",
-    "expected": "a nested program cannot reference its container's paragraph"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/q08nestsame.cob",
+    "printed": "INNER P2 / OUTER P2",
+    "expected": "each program's own paragraph"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.8.1 SRL2.6",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.6  the text is in SRL2.6 (quoted: a paragraph-name must not be duplicated within a section)"
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.6  (4.3.8.1 Qualification)  the text is in SRL2.6"
    }
   ],
-  "notes": "ProcedureNamed resolves the containing section first, then the whole source element; duplicates are kept and refused only at a reference (COBOL2122 in-section, COBOL2121 across sections), so an unreferenced duplicate compiles. The grammar has no SECTION after the qualifier, and procedure-names are per source element, so a nested program's reference to its container's paragraph is refused.",
+  "notes": "ProcedureNamed resolves the qualifier against the section's own paragraph map and tests in-section duplication at the reference; procedures are scoped per program, so another program's names are not found. Nit: COBOL2122 for 'P2 OF S2' quotes the reference as 'P2' without its qualifier.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -85,8 +114,8 @@
  "refuter": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.6",
   "refutation": "UPHELD",
-  "classes": "b,c",
-  "evidence": "pn1.cob: PERFORM P1 OF S1 and ALTER TO PROCEED TO P1 OF S1 with P1 twice in S1 -> COBOL2122; P1 OF S2 and GO TO P2 OF S1 naming a paragraph not in that section -> COBOL1639. pn2.cob: duplicate paragraphs with no sections -> COBOL2121. pn3.cob: USE FOR DEBUGGING ON P1 and GO TO P9 DEPENDING across sections -> COBOL2121. pn4.cob: P1 IN S1 THRU P2 OF S1 and ALTER X1 OF S3 TO PROCEED TO P2 IN S1 run correctly (S1-P1 S1-P2 S2-P1 S1-P2 S2-P1 S2-P9). sib.cob: a sibling program's paragraph PA -> COBOL1639. cite: OK  §1985:IV.4.3.8.1 SRL2.6  the text is in SRL2.6.",
+  "classes": "b,c,d",
+  "evidence": "y01secpara.cob (--std 85): section S1 containing paragraph S1, PERFORM S1, refused COBOL2692 (one word, two disjoint sets) and COBOL2121. y02innerref.cob: the container PERFORMs a paragraph IP2 of its contained program, refused COBOL1639 citing SRL2.6 (the reverse direction of the reader's q07). y06unqualfar.cob: PERFORM P2 from S0 with P2 unique in S1, and P2 OF S1, both print 'S1 P2'. Not a defect of this rule: y05secdupqual.cob (PERFORM P2 OF S1 with section S1 declared twice) is refused COBOL2121 and the message quotes the reference as 'S1'; whether that refusal is right is the qualifier-uniqueness reading recorded under 1985-SR-IV.4.3.8.1-L2.2. cite.py: OK §1985:IV.4.3.8.1 SRL2.6 'If explicitly referenced, a paragraph-name must not be duplicated within a section. When a paragraph-name is qualified by a section-name, the word SECTION must not appear.'",
   "edition-sites-missed": [],
   "corrected": ""
  }

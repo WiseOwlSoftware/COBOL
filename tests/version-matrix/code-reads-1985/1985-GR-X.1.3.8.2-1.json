@@ -2,134 +2,89 @@
  "rule-id": "1985-GR-X.1.3.8.2-1",
  "rule-digest": "e621188ec6e7",
  "read": {
-  "pin": "5be31a9ac58733517cba3f34eaea631b1396cf54",
-  "slice": "1985-f01",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa02",
   "sources": {
-   "reader": "b500843464897e5752f067943f9385ed1f109e039e870794dae28f673f0fa3d8",
-   "refuter": "159dbaa0fb5e65d4090966a8ab6cd1830ed71e8809c1a258c7a5c4a958a8837c"
+   "reader": "e08435b3f0a52fbb1804d18c12679bcb42d068baf814604cacd22b9039b1e3cf",
+   "refuter": "a60ff4b60116963a1f02513723dd6c23bf602c3aabd59791c4ae2983edb7d7ff"
   },
   "imported": {
-   "reader": "8baa115aa6d79d48f9244ba4cd2054700e5b4a92c026c293306dbe5a7093c242",
-   "refuter": "424b0f191946bc918f108ed007a1c1e6fcc07d38b9aaf8ce4849e0f81c8b2e74"
+   "reader": "b3600ad061113ecadec60de1a5c0b3756216afdc62f8971dd6ef1e218f3d9525",
+   "refuter": "700c47b847b7bcb221382c63cab5b1459ddb1674c16a6b437a105ee62aa91b00"
   }
  },
  "reader": {
+  "behaviour-differs-by-edition": "no",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "same code path; at 2023 a same-tier level-88 is not counted with the data items",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "edition-search": "grep of SymbolTable.cs, SymbolTable.NameSet.cs, SymbolTable.Declarations.cs, InheritStep.cs and DataBinder.InheritGlobalSubtree for EditionInfo / Edition. / DialectBehavior / ConstructRegistry: building the name set and the depth narrowing consult no edition; only the condition-name rival count does",
   "rule-id": "1985-GR-X.1.3.8.2-1",
   "verdict": "CONFORMS",
-  "requirement": "At --std 85 the names a contained program B can reach are its own names plus the global names (data, condition, file, record, report, and index-names via X.1.3.8.3) of every program containing it, never a non-global name of a container nor any name of a sibling; qualification and uniqueness are applied over that whole set, so a qualified reference reaches a container's global item even past B's own declaration of the qualifier's spelling.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.NameSet.cs#NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.NameSet.cs#DeclaredNearerInNameSet; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.cs#NearestDeclaringData; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.cs#NearestDeclaringConditions; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.cs#NearerNameOfAnotherClassHides; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Declarations.cs#DeclaredNearerThan; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#DropShadowed; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Files.cs#HideShadowedFiles",
+  "requirement": "At COBOL-85, when a contained program B references a condition-name, data-name, file-name, record-name or report-name, the candidate set is every such name declared in B plus every GLOBAL name declared in its directly or indirectly containing programs, and the normal qualification and uniqueness rules are applied over that whole set (so a qualifier can select a container's global item over a same-spelled local one, and a container's non-global names are not in the set).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritGlobalSubtree; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#InheritGlobalItem; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#DropShadowed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#NearestDeclaringData; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#NearestDeclaringConditions; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.NameSet.cs#NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.NameSet.cs#DeclaredNearerInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Declarations.cs#DeclaredNearerThan; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Files.cs#HideShadowedFiles",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Editions/EditionInfo.cs#ConditionNamesShareTheDataNameSet",
-    "switches": "Year < 2002: condition-names, data-names and record-names are one disjoint set, so a level-88 and a data item of one tier reached by the same reference are counted together (COBOL-85 only)",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData",
+    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at 1985 a same-tier condition-name of the spelling also counts in the uniqueness count",
     "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData",
-    "switches": "counts the rival condition-names beside data items at 85; returns 0 at 2002+",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.ConditionDataNameSet.cs#DataItemsRivalingCondition",
-    "switches": "counts the rival data items beside a level-88 at 85; returns 0 at 2002+",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.NameSet.cs#NearestInNameSet",
-    "switches": "nothing: the name-set resolver is edition-free; the tier rules are the same code at 85 and 2023",
-    "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep for Edition./Year/DialectLevel/1985 in SymbolTable.NameSet.cs, SymbolTable.Declarations.cs, InheritStep.cs, SymbolTable.Files/Configuration/Constants/IndexNames.cs, ReportScope.cs: only comments name 1985; the edition reaches these rules only through the 85 disjoint-set counting",
-  "behaviour-differs-by-edition": "yes, narrowly: at 85 a level-88 and a data item are one disjoint set, so they are counted together inside a tier; the set of names itself is built the same way at 85 and 2023",
-  "witnesses-cover": "part: witnesses cover hidden global files/reports qualifying counters and the nearest declaring element; not exercised there: non-global container names and sibling globals left out of the set, three-level containment with qualification past an intermediate global, global index and ODO tables",
+  "witnesses-cover": "part: no witness cases listed; the probes cover data-names, condition-names, file-names, record-names of a global FD, a report-name and report group, indirect containment, qualification across tiers, and the non-global and contained-program refusals",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g1-nonglobal-invisible.cob",
-    "printed": "COBOL1639 'Y' is not defined",
-    "expected": "refused: A's non-global Y is not in B's set"
+    "class": "d,e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/ns1.cob",
+    "printed": "EXIT 0: '1 XGA' (X OF GA, MID global) '2 XGC' (X IN GC, OUTER global) '3 XRB' (X: INNER's own) '4 YGA' '5 YGA' '6 COND-C TRUE' '7 COND-C QUAL TRUE' '8 XSF' (X IN SF, OUTER global FD) '9 NEW XRB'",
+    "expected": "qualification over the whole set selects the container's global item; the unqualified duplicate is B's own"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g1-sibling-global.cob",
-    "printed": "COBOL1639 'X' is not defined",
-    "expected": "refused: a sibling's global X is not in the set"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/ns2.cob",
+    "printed": "COBOL1639 'Z' (MID non-global), 'V' (OUTER non-global) and 'Z OF NA' not defined; 'X OF RB' declared but not under the given qualifier; 'Q' (INNER's) not defined in OUTER",
+    "expected": "non-global container names and names of contained programs are not in the set"
    },
    {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g1-sets.cob",
-    "printed": "X=A W=c V=v / Q=1 Q1=1 Q2=2 / TE=Z DT=PQ| / DT4=PQ  |",
-    "expected": "X is A's (GR3b1), W is C's because A's W is not global (GR3b2), V is C's; Q OF R2 is A's global; A's global index IX and ODO table DT work in B"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g1-local-qualifier-elem.cob",
-    "printed": "A A b",
-    "expected": "X OF G identifies A's global G.X past B's elementary G (qualification over the whole set); G is B's"
-   },
-   {
-    "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g1-cond-global-qualified-beside-own-data.cob",
-    "printed": "GLOBAL COND TRUE / b",
-    "expected": "X OF F identifies only A's global level-88; unqualified X is B's data item (GR3a; at 85 the two are one disjoint set)"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g3-three-level-qual.cob",
-    "printed": "C A C",
-    "expected": "X OF R reaches the outermost global R.X past A's global R without X; Y OF R is A's"
+    "class": "b,d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/ns3.cob",
+    "printed": "EXIT 0: 'A KAA' 'B KCC' 'B FLAG TRUE' 'C READ WBC'",
+    "expected": "MID's non-global K, FLAG and SF are not in INNER's set, so OUTER's global K, FLAG and SF are the only objects identified"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-fixed/out/work-1985-f01/src/g3-global-file-used.cob",
-    "printed": "FS=00 / B: loc / C: GGG",
-    "expected": "B opens and writes A's global file and FS; FR OF F is A's record, FR is B's"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/ns4.cob",
+    "printed": "EXIT 0; the report file holds '042' (INNER: INITIATE RPT / GENERATE DL / TERMINATE RPT on OUTER's RD RPT IS GLOBAL)",
+    "expected": "a global report-name and its report group are in the contained program's set"
    },
    {
-    "class": "c",
-    "file": "conformance-suite X.1.3.8@1985 pb5973/pb5975/pb5976 witnesses, g85_bf32_02, pb1047_nearest_declaring_element at 85",
-    "printed": "every .out case MATCH; every refusal case refused (COBOL1757/COBOL1639/COBOL0851)",
-    "expected": "as the witnesses record"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/ns5.cob",
+    "printed": "COBOL1639 'X' does not uniquely identify a data item — 2 declarations (two global records of OUTER); 'X OF G2' accepted",
+    "expected": "qualification over the set; two objects in one container stay ambiguous"
    }
   ],
   "citations": [
    {
     "cite": "§1985:X.1.3.8.2 GR1",
-    "check": "OK  §1985:X.1.3.8.2 GR1  (1.3.8.2 Conventions for Condition-Names, Data-Names, File-Names, Record-Names, and Report-Names)  the text is in GR1"
+    "check": "OK  §1985:X.1.3.8.2 GR1  the text is in GR1 (\"the normal rules for qualification and any other rules for uniqueness of reference are applied until one or more objects is identified\")"
    },
    {
-    "cite": "§1985:X.1.3.8.2 GR2",
-    "check": "OK  §1985:X.1.3.8.2 GR2  (1.3.8.2 Conventions for Condition-Names, Data-Names, File-Names, Record-Names, and Report-Names)  the text is in GR2"
-   },
-   {
-    "cite": "§1985:X.1.3.8.2 GR3",
-    "check": "OK  §1985:X.1.3.8.2 GR3  (1.3.8.2 Conventions for Condition-Names, Data-Names, File-Names, Record-Names, and Report-Names)  the text is in GR3"
-   },
-   {
-    "cite": "§1985:X.1.3.8",
-    "check": "OK  §1985:X.1.3.8  (1.3.8 Scope of Names)  the text is in the clause"
-   },
-   {
-    "cite": "§1985:X.1.3.8.3",
-    "check": "OK  §1985:X.1.3.8.3  (1.3.8.3 Conventions for Index-Names)  the text is in the clause"
+    "cite": "§1985:IV.4.3.8.1 SR3",
+    "check": "OK  §1985:IV.4.3.8.1 SR3  the text is in SR3 (\"uniqueness must then be established through qualification for each user-defined name explicitly referenced\")"
    }
   ],
-  "notes": "The one resolver NearestInNameSet ranks every class of the set by containment depth after qualification, and every set-membership probe behaved as the 1985 text requires. The same probes at --std 2023 (g1-sets, g1-local-qualifier-elem, g3-local-and-global-qualified, g3-two-globals-in-a, g1-cond-global-qualified-beside-own-data) print the same results.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "Container GLOBAL items, their condition-names, global files and global reports are inherited into the contained unit's tables with their declaring depth; DataNameCandidates applies the qualifier walk over the whole inherited set first and only then narrows by depth (NearestDeclaringData), the order GR1 states. A container's non-global names are never inherited."
  },
  "refuter": {
   "rule-id": "1985-GR-X.1.3.8.2-1",
   "refutation": "UPHELD",
   "classes": "b,c,d,e",
-  "evidence": "Set-membership probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-fixed/out/refute-1985-f01/src/: g-child-global (B references X declared GLOBAL in a program B contains) refused COBOL1639 'X' is not defined, as X.1.3.8.2 'A program cannot reference any ... declared in any program it contains'; g-external-nonglobal (A's 01 E EXTERNAL without GLOBAL, used in B) refused; g-redef-not-global (01 R2 REDEFINES R1, R1 GLOBAL, R2 not) refused in B, and g-redef-global-ok (GLOBAL on the REDEFINES subject) printed abc, per X.4.6.4 GR3; g-file-qual-cross printed AAA (X OF F reaches A's global file record past B's own F with no X); g-cond-qual-cross printed HI-A/LO-B/HI-A2/1 (HI OF V reaches A's global 88 past B's V); g-global-cond-in-table printed Y2/N1/Z (A's global 88 under an OCCURS item, subscripted, qualified past B's own E); g-global-fd-record-deep printed 'A: deq' (a GLOBAL FD's record written from a doubly nested program); g-own-data-vs-outer-switch printed 1 and g-outer-switch-visible printed OFF (the 85 one disjoint set is per program and excludes contained programs). cite.py: OK §1985:X.1.3.8.2 GR1; OK §1985:X.1.3.8.2 (A program cannot reference ...); OK §1985:X.4.6.4 GR3; OK §1985:X.1.3.8. No edition site beyond the reader's list: the name-set code (SymbolTable.NameSet.cs, InheritStep.cs) consults no edition.",
+  "evidence": "cite.py: OK §1985:X.1.3.8.2 GR1 'the normal rules for qualification and any other rules for uniqueness of reference are applied until one or more objects is identified'; OK §1985:X.1.3.8 (p1, 'even when it is a different type of user-defined word'); OK §1985:X.4.6.3 SR1; OK §1985:X.4.6.4 GR3. Attack: the set is ALL names of B plus the containers' global names, of every type, so a local name of another type is in the set and wins. Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/ty1.cob (runs/ty1-001) COBOL1639 'F is declared as a file-name ... identifies no data item' (B's FD F vs a container's GLOBAL data F); ty2.cob COBOL2318 (B's data FLAG vs a container's GLOBAL level-88 FLAG in IF FLAG); ty4.cob COBOL1639 'X is a condition-name' (B's level-88 X vs a container's GLOBAL data X); ty3.cob and ty6.cob COBOL1639 and COBOL1757 citing GR3a (B's data SF or RPT vs a container's GLOBAL file or report); E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/q1.cob (runs/q1-001) EXIT 0 '1 AXX 2 AGY 3 BGG 4 AXX': 'X IN SF' and 'Y OF G' reach the container's global items through a qualifier B itself re-declares (B's own FD SF, B's own G), qualification applied over the whole set; sib.cob: a sibling's GLOBAL G refused in P2, visible in P1's contained P1A; rd1.cob: a non-global REDEFINES of a GLOBAL A and a non-global D under a GLOBAL redefiner are not in the set; gl1.cob: GLOBAL refused in the Linkage (COBOL0900) and Communication (COBOL2404) sections at 1985 (class c); gl2.cob: a container's CD record is not in the set.",
   "edition-sites-missed": [],
   "corrected": ""
  }

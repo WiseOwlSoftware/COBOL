@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -4334,7 +4335,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         // The entry the word names — the qualifiers are consumed against each entry's own hierarchy, the REPORT-name
         // last (§2023:8.4.2.2.3 SR4, §2023:8.4.2.2.2 Format 1), exactly as a sum counter's reference is (kb/Work PB1454).
         IReadOnlyList<ReportEntryFamily> candidates = addend.Reference is { } written
-            && _d.Symbols.Identify(written, NameClass.ReportSumOperand, report: true)?.Symbol is ReportCandidates<ReportEntryFamily> named
+            && _d.Symbols.Identify(written, NameClasses.ReportSumOperand, report: true)?.Symbol is { } named
             ? named.Hits : [];
         if (candidates.Count > 1)
         {
