@@ -601,7 +601,7 @@ public abstract class CobolParserCoreBase : Parser
     internal StatementReading ReadStatementAt(IToken from, out int tokensTaken)
     {
         tokensTaken = 0;
-        if (!StatementOpeners(Atn).Contains(from.Type)) return StatementReading.None;
+        if (!ParserGrammarFacts.StatementOpeners.Contains(from.Type)) return StatementReading.None;
         if (ReadingParses(CobolParserCore.RULE_statement, from, out int stoppedAfter, out bool stray)) return StatementReading.Complete;
         if (stoppedAfter < 2) return StatementReading.None;
         // A stop at a token no statement is followed by is evidence for the operand reading ONLY where that token is the
@@ -637,24 +637,9 @@ public abstract class CobolParserCoreBase : Parser
         return Reading(span, CobolParserCore.RULE_sentence, out _) is { Next: TokenConstants.EOF };
     }
 
-    /// <summary>⛔ THE TOKEN TYPES A <c>statement</c> CAN BEGIN WITH — THE VERBS — read off the generated ATN (kb/Work
-    /// PB4208), once per process: a statement the grammar gains tomorrow is in it.</summary>
-    internal static Antlr4.Runtime.Misc.IntervalSet StatementOpeners(Antlr4.Runtime.Atn.ATN atn)
-        => s_statementOpeners ??= OpenersOf(atn, CobolParserCore.RULE_statement);
-
-    private static Antlr4.Runtime.Misc.IntervalSet? s_statementOpeners;
-
-    private static Antlr4.Runtime.Misc.IntervalSet OpenersOf(Antlr4.Runtime.Atn.ATN atn, int rule)
-    {
-        var openers = new Antlr4.Runtime.Misc.IntervalSet(atn.NextTokens(atn.ruleToStartState[rule]));
-        openers.Remove(TokenConstants.EPSILON);
-        openers.SetReadonly(true);
-        return openers;
-    }
-
     /// <summary>Whether the tokens from <paramref name="from"/> (the lookahead when null) begin a COMPLETE reading of the rule <paramref name="rule"/>
     /// within the sentence: they parse as the rule, and the reading ends at the separator period or at a token that can
-    /// follow the rule somewhere in the grammar (its context-free FOLLOW set, <see cref="FollowSet"/>, read off the
+    /// follow the rule somewhere in the grammar (its context-free FOLLOW set, <see cref="ParserGrammarFacts.FollowSet"/>, read off the
     /// generated ATN, so a construct the grammar gains is covered by construction). A reading that stops at any other
     /// token parsed only a prefix of what is written, and the token it stopped at is the one the outer parse would
     /// refuse next. For the no-entry-name reading of <see cref="entryNameHere"/> (<c>dataDescriptionBody</c>, <c>reportGroupBody</c> or <c>screenDescriptionBody</c>,
@@ -673,7 +658,7 @@ public abstract class CobolParserCoreBase : Parser
     /// prefix that parsed when the token after it is one the rule is never followed by (<c>ADD 1</c> in <c>ADD 1 FROM
     /// W-Y</c>, kb/Work PB4285 item 3); -1 where it parsed, or the refusal names no token. The caller judges what the extent
     /// means (<see cref="ReadStatementAt"/>). <paramref name="stray"/> is true where it stopped at a token that follows
-    /// the rule nowhere in the grammar (not the end of the sentence, not a token of the rule's <see cref="FollowSet"/>).</summary>
+    /// the rule nowhere in the grammar (not the end of the sentence, not a token of the rule's <see cref="ParserGrammarFacts.FollowSet"/>).</summary>
     private bool ReadingParses(int rule, IToken? from, out int stoppedAfter, out bool stray)
     {
         stoppedAfter = -1;
@@ -684,7 +669,7 @@ public abstract class CobolParserCoreBase : Parser
         if (tokens is [.., var period] && TokenSpan.EndsSentence(period)) tokens.RemoveAt(tokens.Count - 1);
         if (Reading(tokens, rule, out var refusedAt) is { } reading)
         {
-            if (reading.Next == TokenConstants.EOF || FollowSet(Atn, rule).Contains(reading.Next)) return true;
+            if (reading.Next == TokenConstants.EOF || ParserGrammarFacts.FollowSet(rule).Contains(reading.Next)) return true;
             stoppedAfter = reading.Taken;
             stray = true;
             return false;
@@ -693,7 +678,7 @@ public abstract class CobolParserCoreBase : Parser
         if (refusedAt is { } at)
         {
             stoppedAfter = at.TokenIndex;
-            stray = at.Type != TokenConstants.EOF && !FollowSet(Atn, rule).Contains(at.Type);
+            stray = at.Type != TokenConstants.EOF && !ParserGrammarFacts.FollowSet(rule).Contains(at.Type);
         }
         return false;
     }
@@ -897,7 +882,7 @@ public abstract class CobolParserCoreBase : Parser
     /// incomplete statement has. A section header (<c>DISPLAY SECTION.</c>) has no such twin: the misreading died at SECTION, a
     /// word, not at the period. A word no statement begins with has no statement reading: the header is its only reading.</summary>
     internal bool IsBareVerbSentence(IToken word)
-        => StatementOpeners(Atn).Contains(word.Type)
+        => ParserGrammarFacts.StatementOpeners.Contains(word.Type)
            && TokenSpan.PreviousDefault(TokenStream, word.TokenIndex) is { } before && TokenSpan.EndsSentence(before)
            && TokenSpan.NextDefault(TokenStream, word.TokenIndex) is { } after && TokenSpan.EndsSentence(after);
 
@@ -1174,7 +1159,7 @@ public abstract class CobolParserCoreBase : Parser
     /// left to match, and the bound-tree funnel never runs on a source that failed to parse. Without this the user's
     /// answer to <c>DISPLAY CONSTANT.</c> at <c>--std 2002</c> degrades from "'CONSTANT' is a reserved word in
     /// COBOL-2002" to "no viable alternative at input 'CONSTANT'" — the cause named, then unnamed;</item>
-    /// <item>a VERB, a word a statement begins with (<see cref="StatementOpeners"/>), reserved at every edition or at
+    /// <item>a VERB, a word a statement begins with (<see cref="ParserGrammarFacts.StatementOpeners"/>), reserved at every edition or at
     /// this one. It cannot parse as an operand either, and the cascade is its own: a verb is in every statement-level
     /// recovery set, so the recovery resumed AT it and read it as a statement of its own, refusing the token after it
     /// (<c>MOVE CONTINUE TO W-X.</c> drew COBOL0001 and then COBOL2269 at TO, <c>MOVE EVALUATE TO W-X.</c> three).</item>
@@ -1231,7 +1216,7 @@ public abstract class CobolParserCoreBase : Parser
     private string? ReservedGatedWord(IToken? token) => ReservedWord(token, WordScope.Gated);
 
     /// <summary>Which words <see cref="ReservedWord"/> considers: the reservation-gated words, those and the verbs
-    /// (<see cref="StatementOpeners"/>), or every keyword the lexer tokenizes — the words of a position that can only
+    /// (<see cref="ParserGrammarFacts.StatementOpeners"/>), or every keyword the lexer tokenizes — the words of a position that can only
     /// be a name (<see cref="ReservedUserWordViolation"/>'s <c>atAName</c>).</summary>
     private enum WordScope { Gated, GatedOrVerb, AnyReservedWord }
 
@@ -1244,7 +1229,7 @@ public abstract class CobolParserCoreBase : Parser
         bool inScope = scope switch
         {
             WordScope.Gated => CobolLexerWordSet.IsReservationGated(token.Type),
-            WordScope.GatedOrVerb => CobolLexerWordSet.IsReservationGated(token.Type) || StatementOpeners(Atn).Contains(token.Type),
+            WordScope.GatedOrVerb => CobolLexerWordSet.IsReservationGated(token.Type) || ParserGrammarFacts.StatementOpeners.Contains(token.Type),
             _ => CobolErrorStrategy.IsReservedWord(token),
         };
         if (!inScope) return null;
@@ -1395,43 +1380,6 @@ public abstract class CobolParserCoreBase : Parser
     /// </para></summary>
     protected bool pointerOperandHere() => !KeywordContinuesFrom(Interpreter.atn.ruleToStopState[Context.RuleIndex]);
 
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, Antlr4.Runtime.Misc.IntervalSet>
-        s_follow = new();
-
-    /// <summary>The context-free FOLLOW set of <paramref name="rule"/> over the one generated grammar's
-    /// <paramref name="atn"/> (<see cref="Follow"/>), computed once per rule per process and read-only after.</summary>
-    internal static Antlr4.Runtime.Misc.IntervalSet FollowSet(Antlr4.Runtime.Atn.ATN atn, int rule)
-        => s_follow.GetOrAdd(rule, static (r, a) => Follow(a, r), atn);
-
-    /// <summary>The context-free FOLLOW set of <paramref name="rule"/> over <paramref name="atn"/>.</summary>
-    private static Antlr4.Runtime.Misc.IntervalSet Follow(Antlr4.Runtime.Atn.ATN atn, int rule)
-    {
-        var result = new Antlr4.Runtime.Misc.IntervalSet();
-        var seen = new HashSet<int>();
-        var work = new Stack<int>([rule]);
-        while (work.Count > 0)
-        {
-            int r = work.Pop();
-            if (!seen.Add(r)) continue;
-            var start = atn.ruleToStartState[r];
-            foreach (var state in atn.states)
-            {
-                if (state is null) continue;
-                for (int i = 0; i < state.NumberOfTransitions; i++)
-                {
-                    if (state.Transition(i) is not Antlr4.Runtime.Atn.RuleTransition rt || rt.target != start) continue;
-                    var next = atn.NextTokens(rt.followState);
-                    if (next.Contains(Antlr4.Runtime.TokenConstants.EPSILON))
-                        work.Push(state.ruleIndex);   // the caller can end here — its own followers follow too
-                    result.AddAll(next);
-                }
-            }
-        }
-        result.Remove(Antlr4.Runtime.TokenConstants.EPSILON);
-        result.SetReadonly(true);
-        return result;
-    }
-
     /// <summary>
     /// The DISPLAY directive's <c>PARAMETER compilation-variable-name-1</c> operand (ISO §2023:7.3.12.2, kb/Work PB807): the
     /// word PARAMETER followed by a word. PARAMETER is a word of the lexer (a compiler-directive word, §2023:8.12, so never a
@@ -1454,7 +1402,7 @@ public abstract class CobolParserCoreBase : Parser
     /// shared <c>comparisonExpression</c> rule (whose modification regressed subscript/ref-mod comparisons at
     /// 2002+, DEVLOG 621) — a normal comparison (no B-op ahead) returns false and falls to comparisonExpression
     /// unchanged. The scan stops at the condition's end: a period, the logical connectives (AND/OR/THEN/ELSE),
-    /// a WHEN / ALSO / END-* / UNTIL / VARYING, or any token a statement begins with (<see cref="StatementOpeners"/>, so it
+    /// a WHEN / ALSO / END-* / UNTIL / VARYING, or any token a statement begins with (<see cref="ParserGrammarFacts.StatementOpeners"/>, so it
     /// never crosses into an IF body), and is window-capped. Read-only over the token stream — safe for ANTLR's repeated prediction calls.
     /// </summary>
     protected bool boolExprAhead()
@@ -1515,7 +1463,7 @@ public abstract class CobolParserCoreBase : Parser
                 // A statement's verb: the condition ends where the IF/WHEN body begins, so the scan never crosses into a
                 // body that may itself hold a boolean COMPUTE. The verbs are the grammar's, read off the ATN
                 // (StatementOpeners, kb/Work PB6250), never a list: a statement the grammar gains ends the scan too.
-                case int when StatementOpeners(Atn).Contains(t):
+                case int when ParserGrammarFacts.StatementOpeners.Contains(t):
                     return false;
             }
             prev = t;

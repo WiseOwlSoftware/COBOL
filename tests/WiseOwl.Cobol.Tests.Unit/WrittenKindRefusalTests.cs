@@ -343,7 +343,7 @@ public sealed class WrittenKindRefusalTests
     [Fact]
     public void EveryWholeLiteralToken_HasACategory()
     {
-        var unnamed = LiteralTokens.Whole.ToIntegerList()
+        var unnamed = ParserGrammarFacts.WholeLiterals.ToIntegerList()
             .Where(t => LiteralTokens.CategoryOf(t) is null)
             .Select(t => CobolLexer.DefaultVocabulary.GetSymbolicName(t))
             .ToList();
