@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.CodeGen.Emit;
+using WiseOwl.Cobol.Compiler.CodeGen.Roslyn;
 
 namespace WiseOwl.Cobol.Compiler.CodeGen.Verbs;
 
@@ -140,6 +141,6 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     public void EmitSetSwitches(BoundSetSwitches s)
     {
         foreach (var (name, on) in s.Switches)
-            ctx.Writer.Line($"ExternalSwitches.Set({CsLiteral(name)}, {(on ? "true" : "false")});");
+            ctx.Writer.Line($"{RuntimeApi.Access.ExternalSwitchesSet}({CsLiteral(name)}, {(on ? "true" : "false")});");
     }
 }

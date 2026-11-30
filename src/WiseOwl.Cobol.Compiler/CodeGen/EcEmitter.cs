@@ -43,7 +43,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     public string EcDispatchExpr(string ecNameExpr, string fileExpr) =>
         ecState.UnitHasF3Perform ? $"__EcPerform({ecNameExpr}, {fileExpr})"
         : ecState.UnitHasF3       ? $"__EcDispatch({ecNameExpr}, {fileExpr})"
-        :                           "DispatchResult.NoHandler";
+        :                           $"{RuntimeApi.Access.DispatchResultNoHandler}";
 
     /// <summary>Does <see cref="EcDispatchExpr"/> render a real selector for this unit (rather than the
     /// no-declarative constant)? Asked by the two emissions that must AGREE with it and with each other: the
@@ -65,7 +65,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     /// <summary>The <c>__EcObjDispatch</c> invocation (or the no-declarative constant when this unit has no
     /// Format-4 declaratives) — the §2023:14.9.49.4 GR14 exception-OBJECT selector (the EC-OO wave).</summary>
     public string ObjDispatchExpr(string objExpr) =>
-        ecState.UnitHasF4 ? $"__EcObjDispatch({objExpr})" : "DispatchResult.NoHandler";
+        ecState.UnitHasF4 ? $"__EcObjDispatch({objExpr})" : $"{RuntimeApi.Access.DispatchResultNoHandler}";
 
     // ── The raise-site selection: ONE place for "select, land the RESUME, apply the fatal default" ────────────
 
@@ -104,8 +104,8 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // §2023:14.6.13.1.3 GR6 sits between 5) (a declarative ran: Normal terminates below) and 7): with NO handler (NoHandler) and
         // the element under >>PROPAGATE ON, the condition propagates as if GOBACK RAISING LAST EXCEPTION.
         if (PropagationReturn(ecNameExpr) is { } propagate)
-            w.Line($"if ({r} == DispatchResult.NoHandler{when}) {propagate}   // no handler: automatic propagation (§2023:14.6.13.1.3 6); §2023:7.3.21.4 GR2)");
-        w.Line($"if ({r} != DispatchResult.ResumeNext{when}) {terminate}"
+            w.Line($"if ({r} == {RuntimeApi.Access.DispatchResultNoHandler}{when}) {propagate}   // no handler: automatic propagation (§2023:14.6.13.1.3 6); §2023:7.3.21.4 GR2)");
+        w.Line($"if ({r} != {RuntimeApi.Access.DispatchResultResumeNext}{when}) {terminate}"
             + "   // fatal, not resumed → abnormal run-unit termination (§2023:14.6.13.1.3 5)/7))");
         return r;
     }
@@ -121,8 +121,8 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     private string? PropagationReturn(string ecNameExpr) => ecState.Propagation switch
     {
         null => null,
-        { InMethod: true } => $"if (ExceptionState.StageAutomaticPropagation({ecNameExpr})) throw new MethodReturn();",
-        _ => $"if (__asCalled && ExceptionState.StageAutomaticPropagation({ecNameExpr})) throw new ProgramReturn();",
+        { InMethod: true } => $"if ({RuntimeApi.Access.ExceptionStateStageAutomaticPropagation}({ecNameExpr})) throw new MethodReturn();",
+        _ => $"if (__asCalled && {RuntimeApi.Access.ExceptionStateStageAutomaticPropagation}({ecNameExpr})) throw new ProgramReturn();",
     };
 
     /// <summary>§2023:14.6.13.1.5's EXIT/GOBACK item 3 — the ACTIVATOR's automatic propagation of an exception OBJECT that
@@ -139,8 +139,8 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         // interface is specified in the header (the one SetPropagatingLast, item 1's test too).
         string applicable = ObjectApplicableTest(objExpr);
         return p.InMethod
-            ? $"{{ ExceptionState.SetPropagatingLast({applicable}); throw new MethodReturn(); }}"
-            : $"if (__asCalled) {{ ExceptionState.SetPropagatingLast({applicable}); throw new ProgramReturn(); }}";
+            ? $"{{ {RuntimeApi.Access.ExceptionStateSetPropagatingLast}({applicable}); throw new MethodReturn(); }}"
+            : $"if (__asCalled) {{ {RuntimeApi.Access.ExceptionStateSetPropagatingLast}({applicable}); throw new ProgramReturn(); }}";
     }
 
     /// <summary>⛔ §2023:14.6.13.1.5 EXIT/GOBACK item 1's test, rendered ONCE for items 1 and 3: is <paramref name="objExpr"/>
@@ -165,7 +165,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     public void EmitConditionSet(string ecName, string why)
     {
         var info = CataloguedLevel3(ecName);
-        ctx.Writer.Line($"ExceptionState.Set({CsLiteral(info.Name)}, {(info.IsFatal ? "true" : "false")});   // {why}");
+        ctx.Writer.Line($"{RuntimeApi.Access.ExceptionStateSet}({CsLiteral(info.Name)}, {(info.IsFatal ? "true" : "false")});   // {why}");
     }
 
     /// <summary>Raise a compile-time-named level-3 condition at an emitted raise site whose checking is enabled:
@@ -226,8 +226,8 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     {
         var w = ctx.Writer;
         int id = ctx.Names.NextEc();
-        w.Line($"ExceptionState.SetObject({RuntimeApi.AsExceptionObject(PlaceRenderer.Read(ro.Source))});   // §2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel");
-        w.Line($"int __r{id} = {ObjDispatchExpr($"ExceptionState.ExceptionObject")};");
+        w.Line($"{RuntimeApi.Access.ExceptionStateSetObject}({RuntimeApi.AsExceptionObject(PlaceRenderer.Read(ro.Source))});   // §2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel");
+        w.Line($"int __r{id} = {ObjDispatchExpr($"{RuntimeApi.Access.ExceptionStateExceptionObject}")};");
         w.Line(dispatch.ResumeTransfer($"__r{id}"));
         w.Line($"// Normal/ResumeNext/NoHandler: declarative completed / RESUME NEXT / no match — continue after RAISE (§2023:14.9.29.4 GR2)");
         return false;   // the continue-after-RAISE path IS the normal exit (GR2 — never fatal by itself)
@@ -335,7 +335,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         if (flags.Count == 0) return default;
         var w = ctx.Writer;
         string local = $"__ck{ctx.Names.NextEc()}";
-        w.Line($"var {local} = ExceptionState.SaveChecking();   // this statement's checking scope (§2023:7.3.25.4 GR6)");
+        w.Line($"var {local} = {RuntimeApi.Access.ExceptionStateSaveChecking}();   // this statement's checking scope (§2023:7.3.25.4 GR6)");
         foreach (var f in flags) w.Line($"ExceptionState.{f} = true;");
         bool saved = ecState.FlagsStanding;
         ecState.FlagsStanding = true;
@@ -352,7 +352,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         if (!ecState.FlagsStanding) return default;
         var w = ctx.Writer;
         string local = $"__ck{ctx.Names.NextEc()}";
-        w.Line($"var {local} = ExceptionState.PushAllCheckingOff();   // other source statements: checking baseline (§2023:7.3.25.4 GR5/GR6)");
+        w.Line($"var {local} = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();   // other source statements: checking baseline (§2023:7.3.25.4 GR5/GR6)");
         w.Line("try");
         w.Line("{");
         w.Indent();
@@ -374,7 +374,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         {
             if (_w is null) return;
             if (_block) _w.CloseBrace();
-            _w.Line($"finally {{ ExceptionState.RestoreChecking({_local}); }}");
+            _w.Line($"finally {{ {RuntimeApi.Access.ExceptionStateRestoreChecking}({_local}); }}");
             _state!.FlagsStanding = _savedStanding;
         }
     }
@@ -402,7 +402,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             var w = ctx.Writer;
             int id = ctx.Names.NextEc();
             string arr = string.Join(", ", locNames.Select(CsLiteral));
-            w.Line($"var __ecs{id} = ExceptionState.EnterStatement({CsLiteral(ec.Info.StatementName)}, "
+            w.Line($"var __ecs{id} = {RuntimeApi.Access.ExceptionStateEnterStatement}({CsLiteral(ec.Info.StatementName)}, "
                 + $"{CsLiteral(ec.Info.Location)}, new[] {{ {arr} }});");
             // The context is part of the run-time checking state (CheckingFlags.Statement), so while it stands the
             // checking state is not the baseline: other source text reached from inside this statement (a PERFORMed
@@ -412,7 +412,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             using (w.Block("try"))
                 terminated = EmitGatesOrInner(ec);
             ecState.FlagsStanding = standing;
-            w.Line($"finally {{ ExceptionState.ExitStatement(__ecs{id}); }}");
+            w.Line($"finally {{ {RuntimeApi.Access.ExceptionStateExitStatement}(__ecs{id}); }}");
         }
         else
             terminated = EmitGatesOrInner(ec);
@@ -637,7 +637,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                 // §2023:15.30.3 RV2 operands come from the AMBIENT statement context (kb/Work R14 — EmitChecked entered
                 // it with exactly the WITH-LOCATION names, so an uncovered name answers r1's spaces): one channel
                 // for every raise site, in place of the per-site (stmt, loc) literals this call used to bake.
-                w.Line($"ExceptionState.Set({ecExpr}, true);");
+                w.Line($"{RuntimeApi.Access.ExceptionStateSet}({ecExpr}, true);");
                 // Terminate by RETHROWING the caught condition (its runtime subtype and message intact), marked
                 // dispatched so the enclosing guards let it pass. §2023:14.6.13.1.3 GR2: a condition the SORT/MERGE
                 // statement raised itself is the verb's to dispose of — the statement is terminated and execution
@@ -682,13 +682,13 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             // implementation terminates loudly (the §1.4 doctrine; recorded in the deep-dive). Nothing is raised
             // (§2023:14.6.13.1.1), so the stop is the runtime's one unchecked abort, which names no condition an enclosing
             // or activating statement guard could select (kb/Work PB6298 review R1-1).
-            w.Line($"throw ExceptionState.RaiseNotEnabled({CsLiteral(r.EcName)});   // checking not enabled: no condition is raised (ISO §2023:14.6.13.1.1)");
+            w.Line($"throw {RuntimeApi.Access.ExceptionStateRaiseNotEnabled}({CsLiteral(r.EcName)});   // checking not enabled: no condition is raised (ISO §2023:14.6.13.1.1)");
             return true;
         }
         string stmt = r.WithLocation ? "\"RAISE\"" : "null";
         string loc = r.WithLocation ? CsLiteral(r.Location) : "null";
         string name = CsLiteral(r.EcName);
-        w.Line($"ExceptionState.Set({name}, {(r.Fatal ? "true" : "false")}, {stmt}, {loc});   // §2023:14.9.29.4 GR1 — raise + EXCEPTION-OBJECT null");
+        w.Line($"{RuntimeApi.Access.ExceptionStateSet}({name}, {(r.Fatal ? "true" : "false")}, {stmt}, {loc});   // §2023:14.9.29.4 GR1 — raise + EXCEPTION-OBJECT null");
         // Nonfatal: handled-or-not, execution continues after the RAISE (§2023:14.6.13.1.4 #3/#4).
         EmitSelection(name, r.Fatal
             ? FatalTermination(name, "\"raised by RAISE and not resumed (ISO 14.6.13.1.3 #5/#7)\"")
@@ -713,7 +713,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
     public bool EmitResume(BoundResume r)
     {
         string signal = r.TargetPc == DispatchResult.ResumeNext
-            ? "throw new ResumeSignal(DispatchResult.ResumeNext);"
+            ? $"throw new ResumeSignal({RuntimeApi.Access.DispatchResultResumeNext});"
             : $"throw new ResumeSignal({r.TargetPc});";
         string why = r.TargetPc == DispatchResult.ResumeNext
             ? "RESUME AT NEXT STATEMENT (§2023:14.9.33.4 GR2)"
@@ -727,7 +727,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             return true;
         }
         ctx.Writer.Line($"if (!({inGlobalRange})) {{ {owed}{signal} }}   // {why}");
-        ctx.Writer.Line("else ExceptionState.MarkDeclarativesNotNormal(__useActive);   "
+        ctx.Writer.Line($"else {RuntimeApi.Access.ExceptionStateMarkDeclarativesNotNormal}(__useActive);   "
             + "// GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 1))");
         return false;
     }
@@ -757,13 +757,13 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         using (w.Block($"if ({flag} && ({nameTest}))"))
         {
             // The §2023:15.32.3 RV2 pair rides the ambient statement context (kb/Work R14; EmitChecked entered it).
-            w.Line($"ExceptionState.Set({ecnVar}, true);   // §2023:14.6.13.1.1 — the last exception status");
+            w.Line($"{RuntimeApi.Access.ExceptionStateSet}({ecnVar}, true);   // §2023:14.6.13.1.1 — the last exception status");
             if (!hasPhrase)
                 // The message decoration reads the statement name back from the status Set just recorded —
                 // the ONE channel — rather than a second baked literal.
                 EmitSelection(ecnVar, FatalTermination(ecnVar,
                     "\"size error and not resumed (ISO 14.7.5; 14.6.13.1.3 #5/#7)\" "
-                    + "+ (ExceptionState.LastStatement is { } __szs ? \" in \" + __szs.TrimEnd() : \"\")"));
+                    + $"+ ({RuntimeApi.Access.ExceptionStateLastStatement} is {{ }} __szs ? \" in \" + __szs.TrimEnd() : \"\")"));
             // With an ON SIZE ERROR phrase the phrase handles it (§2023:14.6.13.1.3 #1) — state is set, phrase runs below.
         }
     }
@@ -848,7 +848,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
                             w.Line($"if ({ExceptionSelectionEmitter.Test(entry)}) return {dispatch.RunUseCall(i, decls[i].Range)};");
                         }
             }
-            w.Line("return DispatchResult.NoHandler;   // no qualifying declarative (GR3g tail)");
+            w.Line($"return {RuntimeApi.Access.DispatchResultNoHandler};   // no qualifying declarative (GR3g tail)");
         }
         w.Line();
     }
@@ -888,7 +888,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             EmitObjDispatchPass(decls, eo => (eo as BoundEoInterface)?.Symbol.ImplementedClrNames,
                 "// GR14 b) — \"all of the USE statements in the source element are analyzed again\": "
                 + "the interface-name-1 entries", w);
-            w.Line("return DispatchResult.NoHandler;   // no qualifying declarative (GR14 b) tail → 14.6.13.1.5)");
+            w.Line($"return {RuntimeApi.Access.DispatchResultNoHandler};   // no qualifying declarative (GR14 b) tail → 14.6.13.1.5)");
         }
         w.Line();
     }
@@ -932,33 +932,33 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             // §2023:13.18.34.4 GR6b 2 NAMES EC-I-O-LINAGE, for which no status value exists, so the connector
             // carries the name and CobolFile.IoConditionName is the one place the two are combined.
             w.Line($"string? __ec = {RuntimeApi.FileIoConditionName("__f")};   // §2023:9.1.13.1 correspondence, or the rule-named condition");
-            w.Line("bool __en = __ec is not null && (__mask & ExceptionCatalog.IoBit(__ec)) != 0;");
+            w.Line($"bool __en = __ec is not null && (__mask & {RuntimeApi.Access.ExceptionCatalogIoBit}(__ec)) != 0;");
             // §2023:15.32.3 RV1 / §2023:15.30.3 RV1 are PER-CONDITION: the location operands record only when the RAISED
             // name's own TURN carried WITH LOCATION (__locMask shares __mask's bit positions — kb/Work R06).
-            w.Line("bool __wl = __ec is not null && (__locMask & ExceptionCatalog.IoBit(__ec)) != 0;");
-            w.Line($"if (__en) ExceptionState.SetIo(__ec!, {IoStatusClass.Fatal("__st")}, __f, __st, __wl ? __stmt : null, __wl ? __loc : null);");
+            w.Line($"bool __wl = __ec is not null && (__locMask & {RuntimeApi.Access.ExceptionCatalogIoBit}(__ec)) != 0;");
+            w.Line($"if (__en) {RuntimeApi.Access.ExceptionStateSetIo}(__ec!, {IoStatusClass.Fatal("__st")}, __f, __st, __wl ? __stmt : null, __wl ? __loc : null);");
             using (w.Block($"if (__st.Length == 0 || {IoStatusClass.Successful("__st")})"))
             {
                 // A successful completion: '00' raises nothing; '0x' (x≠0) is EC-I-O-WARNING — F3 may select it
                 // (no F1: those fire on unsuccessful execution only, §2023:14.9.49.4 GR6). Nonfatal — never terminates.
                 // With an exception-checking PERFORM active, a matching WHEN preempts (and ignores) the USE (GR17).
-                w.Line("if (!__en) return DispatchResult.Normal;");
+                w.Line($"if (!__en) return {RuntimeApi.Access.DispatchResultNormal};");
                 // §2023:14.9.51.4 GR27 — an end-of-page condition rides a SUCCESSFUL WRITE, and the statement's own
                 // END-OF-PAGE phrase takes it: b) transfers to the phrase, and c)/d) (the exception-checking
                 // PERFORM's WHEN, the USE declarative) apply only "If the END-OF-PAGE phrase is not specified".
                 // The condition is still SET above (a)), so EXCEPTION-STATUS names it inside the phrase. __atEnd
                 // carries the statement's own condition phrase — AT END on a READ, END-OF-PAGE on a WRITE; no
                 // statement has both (kb/Work PB854).
-                w.Line("if (__atEnd && ExceptionCatalog.IsEndOfPage(__ec)) return DispatchResult.Normal;   // GR27 b) — the END-OF-PAGE phrase takes it");
+                w.Line($"if (__atEnd && {RuntimeApi.Access.ExceptionCatalogIsEndOfPage}(__ec)) return {RuntimeApi.Access.DispatchResultNormal};   // GR27 b) — the END-OF-PAGE phrase takes it");
                 if (ecState.UnitHasF3Perform)
                 {
                     w.Line("int __w = __EcPerform(__ec!, __f);   // GR17 — a matching WHEN preempts USE; warning is nonfatal");
-                    w.Line("return DispatchResult.ForHandledWarning(__w);   // handled → §2023:14.6.13.1.4 2)/3): no NOT phrase");
+                    w.Line($"return {RuntimeApi.Access.DispatchResultForHandledWarning}(__w);   // handled → §2023:14.6.13.1.4 2)/3): no NOT phrase");
                 }
                 else
                 {
-                    w.Line($"int __w = {(decls.Any(d => d.EcEntries is not null) ? "__EcDispatch(__ec!, __f)" : "DispatchResult.NoHandler")};");
-                    w.Line("return DispatchResult.ForHandledWarning(__w);   // handled → §2023:14.6.13.1.4 2)/3): no NOT phrase");
+                    w.Line($"int __w = {(decls.Any(d => d.EcEntries is not null) ? "__EcDispatch(__ec!, __f)" : $"{RuntimeApi.Access.DispatchResultNoHandler}")};");
+                    w.Line($"return {RuntimeApi.Access.DispatchResultForHandledWarning}(__w);   // handled → §2023:14.6.13.1.4 2)/3): no NOT phrase");
                 }
             }
             // The statement's ON EXCEPTION phrase is its own handler for EVERY unsuccessful family (§2023:14.9.10.4
@@ -966,10 +966,10 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             // whole hook, leaving EXCEPTION-STATUS stale inside imperative-statement-3, kb/Work PB141), and
             // only the declarative dispatch and the fatal default are suppressed, exactly like the AT END /
             // INVALID KEY suppressions below.
-            w.Line("if (__onExc) return DispatchResult.Normal;");
-            w.Line($"if (__atEnd && {IoStatusClass.AtEnd("__st")}) return DispatchResult.Normal;    // the statement's AT END phrase covers the family (§2023:9.1.13.1)");
-            w.Line($"if (__invKey && {IoStatusClass.InvalidKey("__st")}) return DispatchResult.Normal;   // the statement's INVALID KEY phrase covers its family (§2023:9.1.13.1)");
-            w.Line("int __sel = DispatchResult.NoHandler;");
+            w.Line($"if (__onExc) return {RuntimeApi.Access.DispatchResultNormal};");
+            w.Line($"if (__atEnd && {IoStatusClass.AtEnd("__st")}) return {RuntimeApi.Access.DispatchResultNormal};    // the statement's AT END phrase covers the family (§2023:9.1.13.1)");
+            w.Line($"if (__invKey && {IoStatusClass.InvalidKey("__st")}) return {RuntimeApi.Access.DispatchResultNormal};   // the statement's INVALID KEY phrase covers its family (§2023:9.1.13.1)");
+            w.Line($"int __sel = {RuntimeApi.Access.DispatchResultNoHandler};");
             // The F1 file/open-mode + F3 USE declarative tiers (§2023:14.9.49.4 GR3a–g/GR4b) — byte-identical to a pre-F3
             // build. With an exception-checking PERFORM active they run ONLY when no WHEN matched (GR17: a matching
             // WHEN ignores the USE); the frame is consulted FIRST, above these tiers.
@@ -980,23 +980,23 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             void EmitUseTiers()
             {
                 UseTierEmitter.EmitScopeTiers(w, decls,
-                    i => $"__sel = {dispatch.RunUseCall(i, decls[i].Range)}; break;", "__sel == DispatchResult.NoHandler");
+                    i => $"__sel = {dispatch.RunUseCall(i, decls[i].Range)}; break;", $"__sel == {RuntimeApi.Access.DispatchResultNoHandler}");
                 if (decls.Any(d => d.EcEntries is not null))
-                    w.Line("if (__sel == DispatchResult.NoHandler && __en) __sel = __EcDispatch(__ec!, __f);   // F3 tiers behind F1 (GR3c–g)");
+                    w.Line($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __en) __sel = __EcDispatch(__ec!, __f);   // F3 tiers behind F1 (GR3c–g)");
                 if (dispatch.OuterGlobalUse)
-                    w.Line("if (__sel == DispatchResult.NoHandler && __outer.__RunGlobalUse(__f)) __sel = DispatchResult.Normal;   // outward GLOBAL walk (GR4b)");
+                    w.Line($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __outer.__RunGlobalUse(__f)) __sel = {RuntimeApi.Access.DispatchResultNormal};   // outward GLOBAL walk (GR4b)");
             }
             if (ecState.UnitHasF3Perform)
             {
-                w.Line("__sel = __en ? ExceptionState.RunTopFrame(__ec!, __f) : DispatchResult.NoHandler;   // GR17 — a matching WHEN preempts the USE declaratives; a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), so no WHEN sees it");
-                using (w.Block("if (__sel == DispatchResult.NoHandler)   // no WHEN matched → the USE tiers")) EmitUseTiers();
+                w.Line($"__sel = __en ? {RuntimeApi.Access.ExceptionStateRunTopFrame}(__ec!, __f) : {RuntimeApi.Access.DispatchResultNoHandler};   // GR17 — a matching WHEN preempts the USE declaratives; a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), so no WHEN sees it");
+                using (w.Block($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler})   // no WHEN matched → the USE tiers")) EmitUseTiers();
             }
             else EmitUseTiers();
-            w.Line("if (DispatchResult.SuppressesFatal(__sel)) return __sel;   // RESUME redirected/suppressed (§2023:14.9.33)");
+            w.Line($"if ({RuntimeApi.Access.DispatchResultSuppressesFatal}(__sel)) return __sel;   // RESUME redirected/suppressed (§2023:14.9.33)");
             // §2023:14.6.13.1.3 GR3 sends a fatal EC-I-O condition on to "the following rules", so 6)'s automatic propagation
             // applies here exactly as at EmitSelection: no procedure qualified (NoHandler) under >>PROPAGATE ON (kb/Work PB1119).
             if (PropagationReturn("__ec!") is { } propagate)
-                w.Line($"if (__sel == DispatchResult.NoHandler && __en && !__verbRule && {IoStatusClass.Fatal("__st")}) {propagate}"
+                w.Line($"if (__sel == {RuntimeApi.Access.DispatchResultNoHandler} && __en && !__verbRule && {IoStatusClass.Fatal("__st")}) {propagate}"
                     + "   // automatic propagation (§2023:14.6.13.1.3 6))");
             // ⛔ §2023:14.6.13.1.3 GR2 PRECEDES 5) and 7): "If the executed statement is a MERGE or SORT statement, then
             // the rules for those statements apply." A SORT/MERGE implicit transfer passes __verbRule, and the fatal
@@ -1047,11 +1047,11 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
         {
             if (ecState.UnitHasF3)
             {
-                w.Line("int __a = ExceptionState.RunTopFrame(__ec, __f.Length == 0 ? null : __f);");
-                w.Line("return __a != DispatchResult.NoHandler ? __a : __EcDispatch(__ec, __f);   // GR17/18 win over USE; else the USE tiers");
+                w.Line($"int __a = {RuntimeApi.Access.ExceptionStateRunTopFrame}(__ec, __f.Length == 0 ? null : __f);");
+                w.Line($"return __a != {RuntimeApi.Access.DispatchResultNoHandler} ? __a : __EcDispatch(__ec, __f);   // GR17/18 win over USE; else the USE tiers");
             }
             else
-                w.Line("return ExceptionState.RunTopFrame(__ec, __f.Length == 0 ? null : __f);   // GR17/18; no USE Format 3: NoHandler is the answer");
+                w.Line($"return {RuntimeApi.Access.ExceptionStateRunTopFrame}(__ec, __f.Length == 0 ? null : __f);   // GR17/18; no USE Format 3: NoHandler is the answer");
         }
         w.Line();
     }
@@ -1076,7 +1076,7 @@ internal sealed class EcEmitter(EmitContext ctx, EcState ecState, DispatchState 
             // guard. It is done by __RunUse, which opens the all-off checking scope for EVERY procedure it runs
             // (kb/Work PB891) — a second push here would be a second realization of the same window.
             w.Line("int __a = __RunUse(__u, __pc, __pc);   // imp-2 / imp-3 (a single-pc synthetic handler range)");
-            w.Line("if (__a == DispatchResult.Normal && __cpc >= 0) __a = __RunUse(__cu, __cpc, __cpc);   // WHEN COMMON (imp-4, GR19); ResumeNext short-circuits");
+            w.Line($"if (__a == {RuntimeApi.Access.DispatchResultNormal} && __cpc >= 0) __a = __RunUse(__cu, __cpc, __cpc);   // WHEN COMMON (imp-4, GR19); ResumeNext short-circuits");
             w.Line("return __a;");
         }
         w.Line();
