@@ -1029,7 +1029,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   `CobolArg` exactly as it builds a BY REFERENCE argument's (`CallEmitter.ReturningArgText` over the one
   `PlaceDescription`), because its storage is the activating element's (§2023:14.2.3 GR6 NOTE 1) and the delivery,
   which runs in the activated element, needs the RECEIVER's shape. The activated element passes its SENDING
-  item's description beside the content (`ProgramEmitter.ReturningDelivery`). **The delivery is a CONTENT
+  item's description beside the content (`ActivatedFormalEmitter.ReturningDelivery`). **The delivery is a CONTENT
   transfer** — §2023:14.6.5: the result "is the content of the data item referenced by that RETURNING phrase" — under
   the one description a conforming pair shares (§2023:14.8.3.3 requires the same PICTURE and USAGE): a fixed-point
   item's native value lands in a native cell and, in an image-carried receiver, as its representation under the
@@ -1112,7 +1112,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
 - Recursive COMMON program sharing state — deterministic, allowed.
 - REDEFINES-a-pointer-as-bytes or writing a pointer to a file → ISO implementor-defined; reject as undefined (a managed ref cannot serialize to stable bytes).
 - ADDRESS OF as a sending operand passed BY REFERENCE across a CALL (address-identifier, §2023:14.9.4.3 SR3-4) passes the carrier itself.
-- **A character-carried formal has THREE length regimes, and `ProgramEmitter.FormalTextCarrier` is the one place
+- **A character-carried formal has THREE length regimes, and `ActivatedFormalEmitter.FormalTextCarrier` is the one place
   they are distinguished (kb/Work PB165).** ANY LENGTH (§2023:13.18.2.4 GR1) — the formal's length IS the argument's,
   fixed for the activation: the full-string view (`CobolArgAdapt.Text`, width sentinel −1). DYNAMIC LENGTH
   (§2023:13.18.19.4 GR1/GR2) — the length VARIES during execution, minimum zero, maximum the LIMIT phrase:
@@ -1133,7 +1133,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   pointer BY VALUE.
 - **An ANY LENGTH RETURNING item takes its length from the ACTIVATOR's receiver (kb/Work PB1167; §2023:13.18.2.3 SR3b,
   §2023:13.18.2.4 GR1b).** The RETURNING item is a plain callee field, so nothing in the argument adapters can size it;
-  `ProgramEmitter.EmitCallMethod` seeds it before `__Activate()` with `CobolArgAdapt.ReturningSeed(__ret, fill, declared)`
+  `ActivatedFormalEmitter.EmitCallMethod` seeds it before `__Activate()` with `CobolArgAdapt.ReturningSeed(__ret, fill, declared)`
   (n = the receiver's stated `CobolArg.Length`, else an ANY LENGTH / DYNAMIC LENGTH receiver's carrier length, else the
   declared PICTURE length for an activation with no receiver — docs/CONFORMANCE.md D-ALR1). The delivery needs no
   change: `FitToReceiver` already fits to the receiver's stated length (rule 5, "considered to match"), and an ANY LENGTH

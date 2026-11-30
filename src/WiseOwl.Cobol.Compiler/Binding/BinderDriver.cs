@@ -448,7 +448,7 @@ internal sealed class BinderDriver
             // §2023:10.6.2 SR4 — the BODY of a prototype, one screen for every prototype kind.
             PrototypeUnitRules.ScreenBody(what,
                 idBody?.identificationParagraph().Select(p => p.optionsParagraph()).FirstOrDefault(o => o is not null),
-                ctx.environmentDivision(), ctx.dataDivision(), ctx.procedureDivision(), edition);
+                ctx.environmentDivision(), ctx.dataDivision(), ctx.procedureDivision(), methodPrototype: false, edition);
         // §2023:10.6.1 — the SHAPE of EVERY unit kind (containment, end marker, the procedure-division bracket), one
         // table (kb/Work PB1507; it used to be asked of the prototype kinds alone).
         SourceUnitShape.Screen(what, SourceUnitShape.KindOf(isFunction, isPrototype),

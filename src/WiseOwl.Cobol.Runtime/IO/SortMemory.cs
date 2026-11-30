@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// information concerning the physical structure pertaining to a sort or merge file"), so the storage is the
 /// implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2 (CLAUDE.md rule 1): a SORT or MERGE keeps at most
 /// <see cref="LimitBytes"/> of records in memory and writes what exceeds it as sorted runs in
-/// <see cref="Directory"/>, which <see cref="SortWork"/> merges. Read ONCE per run unit, when
-/// <see cref="RunUnit.SortFiles"/> is built, so a run unit's answer cannot change under an executing statement.
+/// <see cref="Directory"/>, which <see cref="SortWork"/> merges. Read ONCE per run unit, at its first SORT or MERGE
+/// (<see cref="SortFileTable.Memory"/>), so a run unit's answer cannot change under an executing statement.
 /// </summary>
 /// <param name="LimitBytes">The most bytes of records (by <see cref="SortWork"/>'s resident estimate) one statement keeps
 /// in memory — never below <see cref="MinimumLimitBytes"/>.</param>
@@ -29,7 +29,7 @@ internal sealed record SortMemory(long LimitBytes, string Directory)
     /// Windows).</summary>
     public const string DirectoryVariable = "WISEOWL_COBOL_SORT_TMPDIR";
 
-    /// <summary>The limit when <see cref="MemoryVariable"/> is unset or not a size: 128 MiB, GnuCOBOL 3.2's
+    /// <summary>The limit when <see cref="MemoryVariable"/> is unset or blank: 128 MiB, GnuCOBOL 3.2's
     /// <c>COB_SORT_MEMORY</c> default (<c>libcob/common.c</c>, <c>config/runtime.cfg</c>).</summary>
     public const long DefaultLimitBytes = 128L * 1024 * 1024;
 
@@ -46,20 +46,29 @@ internal sealed record SortMemory(long LimitBytes, string Directory)
     public int FanIn => (int)Math.Clamp(LimitBytes / (4 * ReadBufferBytes), 2, 16);
 
     /// <summary>The run unit's configuration: <see cref="MemoryVariable"/> and <see cref="DirectoryVariable"/> over
-    /// the defaults. Never throws: a value that is not a size keeps the default, as <c>CacheConfig</c> does.</summary>
-    public static SortMemory FromEnvironment()
+    /// the defaults. ⛔ A <see cref="MemoryVariable"/> set to a value that is not a size STOPS THE RUN
+    /// (<see cref="EnvironmentSetting.Unreadable"/>, kb/Work PB5918): keeping the default for it sorted under a limit nobody
+    /// asked for, with no message. Read at the run unit's first SORT or MERGE (<see cref="SortFileTable.Memory"/>), inside
+    /// the activation boundary that reports the stop.</summary>
+    public static SortMemory FromEnvironment() =>
+        From(Environment.GetEnvironmentVariable(MemoryVariable), Environment.GetEnvironmentVariable(DirectoryVariable));
+
+    /// <summary><see cref="FromEnvironment"/> over the two values as read (null = unset), so a test exercises an
+    /// unreadable value without setting a process-wide variable that every concurrent run unit would read.</summary>
+    internal static SortMemory From(string? memoryValue, string? directoryValue)
     {
-        long limit = ParseSize(Environment.GetEnvironmentVariable(MemoryVariable)) ?? DefaultLimitBytes;
-        string? dir = Environment.GetEnvironmentVariable(DirectoryVariable)?.Trim();
-        return new SortMemory(Math.Max(limit, MinimumLimitBytes), string.IsNullOrEmpty(dir) ? Path.GetTempPath() : dir);
+        string memory = memoryValue?.Trim() ?? "";
+        long limit = memory.Length == 0 ? DefaultLimitBytes
+            : ParseSize(memory) ?? throw EnvironmentSetting.Unreadable(MemoryVariable, memory,
+                "a byte count with an optional K, M or G suffix (powers of 1024)", $"keep the default ({DefaultLimitBytes / (1024 * 1024)}M)");
+        string dir = directoryValue?.Trim() ?? "";
+        return new SortMemory(Math.Max(limit, MinimumLimitBytes), dir.Length == 0 ? Path.GetTempPath() : dir);
     }
 
     /// <summary>A size in bytes: digits with an optional <c>K</c>, <c>M</c> or <c>G</c> suffix (×1024, ×1024², ×1024³;
     /// case-insensitive); null for anything else, an overflow included.</summary>
-    internal static long? ParseSize(string? text)
+    private static long? ParseSize(string s)
     {
-        string s = text?.Trim() ?? "";
-        if (s.Length == 0) return null;
         long unit = char.ToUpperInvariant(s[^1]) switch   // not a COBOL word: an environment variable value
         {
             'K' => 1024L,

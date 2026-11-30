@@ -28,10 +28,10 @@ public sealed class ProgramActivationMaskTests
     public void FailedActivation_LeavesTheActivatorHalfUntouched()
     {
         var ru = new RunUnit();
-        ru.Exceptions.ActivatorExternalMask = 0b0111;   // the CALLER's own activator half — must be untouched
+        ru.Modules.Running = ru.Modules.Running with { ActivatorExternalMask = 0b0111 };   // the CALLER's own activator half — must be untouched
         ru.Exceptions.ExternalFileMismatchChecking = true;
         Assert.Throws<CobolCallException>(() => ru.Programs.CallProgram("NOWHERE", "MAIN", [], null));
-        Assert.Equal(0b0111, ru.Exceptions.ActivatorExternalMask);
+        Assert.Equal(0b0111, ru.Modules.Running.ActivatorExternalMask);
     }
 
     [Fact]
@@ -42,18 +42,18 @@ public sealed class ProgramActivationMaskTests
         var fake = new Fake();
         fake.OnCall = () =>
         {
-            seenDuringCall = ru.Exceptions.ActivatorExternalMask;    // the activated element reads the CALL's half
+            seenDuringCall = ru.Modules.Running.ActivatorExternalMask;    // the activated element reads the CALL's half
             flagsDuringCall = ru.Exceptions.ExternalActivatingMask;  // its own statements start from all-off, so a
         };                                                           // nested CALL's guard sets its own half
         ru.Programs.RegisterModule("Cobol.P1.__CobolModule", RuntimeAbi.Version.ToString(), RuntimeAbi.CallAbi, () =>
             ru.Programs.Register("P1", "P1", null, initial: false, common: false, recursive: false, _ => fake));
-        ru.Exceptions.ActivatorExternalMask = 0b0001;
+        ru.Modules.Running = ru.Modules.Running with { ActivatorExternalMask = 0b0001 };
         ru.Exceptions.ExternalDataMismatchChecking = true;
         ru.Exceptions.ExternalFileMismatchChecking = true;
         ru.Programs.CallProgram("P1", "MAIN", [], null);
         Assert.Equal((int)(ExternalChecks.DataMismatch | ExternalChecks.FileMismatch), seenDuringCall);
         Assert.Equal(0, flagsDuringCall);
-        Assert.Equal(0b0001, ru.Exceptions.ActivatorExternalMask);   // restored on return
+        Assert.Equal(0b0001, ru.Modules.Running.ActivatorExternalMask);   // restored on return
         Assert.Equal((int)(ExternalChecks.DataMismatch | ExternalChecks.FileMismatch), ru.Exceptions.ExternalActivatingMask);
     }
 
@@ -66,26 +66,26 @@ public sealed class ProgramActivationMaskTests
         // and the activator half is restored either way.
         var ru = RunUnit.Current;   // the run unit the ExternalStore facade reaches (an AsyncLocal)
         var checking = ru.Exceptions.SaveChecking();
-        int savedActivator = ru.Exceptions.ActivatorExternalMask;
+        var savedActivator = ru.Modules.Running;
         try
         {
             ExternalStore.DescribeAtMethodActivation(self => ExternalStore.Describe("C1", "W68R-PB1138-EXX",
                 new ExternalDescriptor("record", ByteCount: 8), self), 0);
-            ru.Exceptions.ActivatorExternalMask = 0b1000;
+            ru.Modules.Running = ru.Modules.Running with { ActivatorExternalMask = 0b1000 };
             ru.Exceptions.ExternalFormatConflictChecking = true;
             int mask = (int)ExternalChecks.FormatConflict;
             void Nonconforming() => ExternalStore.DescribeAtMethodActivation(self => ExternalStore.Describe("C2",
                 "W68R-PB1138-EXX", new ExternalDescriptor("record", ByteCount: 4), self), mask);
             var x = Assert.Throws<CobolFatalException>(Nonconforming);
             Assert.Equal("EC-EXTERNAL-FORMAT-CONFLICT", x.EcName);
-            Assert.Equal(0b1000, ru.Exceptions.ActivatorExternalMask);
+            Assert.Equal(0b1000, ru.Modules.Running.ActivatorExternalMask);
             ExternalStore.DescribeAtMethodActivation(self => ExternalStore.Describe("C2", "W68R-PB1138-EXX",
                 new ExternalDescriptor("record", ByteCount: 4), self), 0);   // not enabled in the method: stores, no check
         }
         finally
         {
             ru.Exceptions.RestoreChecking(checking);   // the flags are a scope (kb/Work PB891) — leave none standing
-            ru.Exceptions.ActivatorExternalMask = savedActivator;
+            ru.Modules.Running = savedActivator;
         }
     }
 }

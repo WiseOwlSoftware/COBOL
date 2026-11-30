@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -22,7 +23,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void FatalRaiseWithinTheScope_MarksTheOpenDeclarative()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int tok = e.EnterDeclarative(OwnerA);
         Assert.False(e.DeclarativeNotNormal(tok));
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
@@ -32,7 +33,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void NonfatalRaise_DoesNotMark()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int tok = e.EnterDeclarative(OwnerA);
         e.Set("EC-DATA-TRUNCATION", fatal: false);
         Assert.False(e.DeclarativeNotNormal(tok));
@@ -43,7 +44,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void FatalRaisedInANestedDeclarative_MarksEveryOpenOne_AndSurvivesTheInnerLeaving()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int outer = e.EnterDeclarative(OwnerA);
         int inner = e.EnterDeclarative(OwnerA);
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
@@ -57,7 +58,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void FatalRaisedBeforeTheDeclarativeOpens_DoesNotMarkIt()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
         int tok = e.EnterDeclarative(OwnerA);
         Assert.False(e.DeclarativeNotNormal(tok));
@@ -68,7 +69,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void ResumeContinue_MarksOnlyItsOwnPrograms()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int a = e.EnterDeclarative(OwnerA);
         int b = e.EnterDeclarative(OwnerB);
         e.MarkDeclarativesNotNormal(OwnerA);
@@ -81,7 +82,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void ANonDeclarativeToken_IsInert()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int tok = e.EnterDeclarative(OwnerA);
         e.LeaveDeclarative(-1);
         Assert.False(e.DeclarativeNotNormal(-1));
@@ -93,7 +94,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void LeavingAnOuterRecord_ClosesAnyRecordAboveIt()
     {
-        var e = new ExceptionEngine();
+        var e = new ExceptionEngine(new ModuleStack());
         int outer = e.EnterDeclarative(OwnerA);
         int inner = e.EnterDeclarative(OwnerA);
         e.LeaveDeclarative(outer);

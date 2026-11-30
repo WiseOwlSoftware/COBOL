@@ -42,8 +42,7 @@ public sealed class SystemClock : IClock
         if (Environment.GetEnvironmentVariable(PinVariable) is not { Length: > 0 } pin) return DateTimeOffset.Now;
         return DateTimeOffset.TryParse(pin, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out DateTimeOffset pinned)
             ? pinned
-            : throw new Exceptions.CobolImplementorFatalException(
-                $"{PinVariable}='{pin}' is not a date-time this runtime can read (an invariant-culture date-time such as "
-                + "2026-06-10T14:30:45.67, optionally with a UTC offset such as +02:30); unset it to read the system clock");
+            : throw EnvironmentSetting.Unreadable(PinVariable, pin, "a date-time this runtime can read (an invariant-culture "
+                + "date-time such as 2026-06-10T14:30:45.67, optionally with a UTC offset such as +02:30)", "read the system clock");
     }
 }

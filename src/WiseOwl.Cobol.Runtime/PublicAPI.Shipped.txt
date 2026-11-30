@@ -883,8 +883,6 @@ WiseOwl.Cobol.Runtime.Exceptions.EcInfo.Name.get -> string!
 WiseOwl.Cobol.Runtime.Exceptions.EcInfo.Name.init -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ActivatorExternalMask.get -> int
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ActivatorExternalMask.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentError(string! detail) -> long
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentErrorSpaces(string! detail, int positions) -> string!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentErrorZeroLength(string! detail) -> string!
@@ -924,7 +922,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataPtrNullError(string! detail
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DeclarativeNotNormal(int token) -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EnterDeclarative(object! owner) -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EnterStatement(string! stmt, string! loc, string![]! locNames) -> (string? Stmt, string? Loc, string![]? Names)
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExceptionEngine() -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExceptionEngine(WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity! activations) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExceptionObject.get -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExitStatement((string? Stmt, string? Loc, string![]? Names) prior) -> void
@@ -985,8 +982,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeError(string! detail) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.MarkDeclarativesNotNormal(object? owner) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.NonfatalDispatcher.get -> WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector?
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.NonfatalDispatcher.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OdoError(string! detail) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoArgOmittedChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoArgOmittedChecking.set -> void
@@ -1779,8 +1774,6 @@ WiseOwl.Cobol.Runtime.ModuleStack.AnyRecursive.get -> bool
 WiseOwl.Cobol.Runtime.ModuleStack.CurrentActivation.get -> long
 WiseOwl.Cobol.Runtime.ModuleStack.ModuleStack() -> void
 WiseOwl.Cobol.Runtime.ModuleStack.Pop() -> void
-WiseOwl.Cobol.Runtime.ModuleStack.Push(string! name, string! outermost, bool isNested, bool recursive) -> void
-WiseOwl.Cobol.Runtime.ModuleStack.PushMain(string! name, bool recursive) -> void
 WiseOwl.Cobol.Runtime.MoveLanding
 WiseOwl.Cobol.Runtime.MoveLanding.MoveLanding(System.Func<WiseOwl.Cobol.Runtime.MoveSending, string!>! Record) -> void
 WiseOwl.Cobol.Runtime.MoveSending
@@ -3054,8 +3047,6 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.Level2OfName(string! le
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.Level3Rows.get -> System.Collections.Generic.IEnumerable<WiseOwl.Cobol.Runtime.Exceptions.EcInfo>!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.TryGet(string! name, out WiseOwl.Cobol.Runtime.Exceptions.EcInfo info) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.UnderLevel2(string! level3Name, string! level2Name) -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ActivatorExternalMask.get -> int
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ActivatorExternalMask.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentError(string! detail) -> long
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentErrorSpaces(string! detail, int positions) -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentErrorZeroLength(string! detail) -> string!
@@ -3152,8 +3143,6 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeChecking.get ->
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeError(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.MarkDeclarativesNotNormal(object? owner) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.NonfatalDispatcher.get -> WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector?
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.NonfatalDispatcher.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OdoError(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoArgOmittedChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoArgOmittedChecking.set -> void

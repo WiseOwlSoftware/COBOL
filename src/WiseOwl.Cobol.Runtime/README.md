@@ -112,9 +112,12 @@ than two cache lookups (measured in `tests/WiseOwl.Cobol.Benchmarks`).
 
 ## 7. Initialization and wiring
 
-- **Runtime.** `RunUnit`'s constructor calls `CollationRuntime.Initialize()` — cheap and idempotent: it reads the
-  key-cache configuration from the environment (unless a host called `CollationRuntime.ConfigureCache(...)` first)
-  and, only when `COBOL_COLLATION_WARMUP` is set, warms up. Everything else stays LAZY: the root table (~230 KB
+- **Runtime.** Every run-unit activation boundary (`ProgramTable.RunOnThisThread` for a COBOL main, `CallFromHost`
+  for a .NET host) calls `CollationRuntime.Initialize()` first, inside the boundary — cheap and idempotent: it reads
+  the key-cache configuration from the environment (unless a host called `CollationRuntime.ConfigureCache(...)`
+  first) and, only when `COBOL_COLLATION_WARMUP` is on, warms up. A value it cannot read stops the run through the
+  boundary's abnormal-termination report, naming the variable (`EnvironmentSetting`, kb/Work PB5918); the `RunUnit`
+  constructor reads no setting, because no boundary encloses it. Everything else stays LAZY: the root table (~230 KB
   deflated), the grapheme table, the CLDR pack and every locale's collation decode on first use — a program that
   never collates under a locale never pays for them. `CollationRuntime.Warmup(tag)` is the eager form for a
   latency-sensitive host (root table, grapheme table, CLDR pack, the default locale resolved and built, the

@@ -2,44 +2,49 @@
  "rule-id": "1985-GR-X.5.5.4-1",
  "rule-digest": "6f01a9000727",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-141",
+  "pin": "c6a98bb773861dc39c6c3be462ff6f5bf63d5516",
+  "slice": "1985-pe1",
   "sources": {
-   "reader": "b3a70455ab72b9cd9ad09033b97f0699d7892ffe22da370e5ce307b0a6400e7f",
-   "refuter": "2ed23be80230dee69edd5468629de243b17111a84f51fa39061c9cd233fb6ee3"
+   "reader": "80ac9e85261f3ac7ea3539dd25e57b141e9381b71ae6e4723a6303113abeabac",
+   "refuter": "6619cf2b17fe7ade66410978d8c5d4988b063d511ff744493328fd78859b17ab"
   },
   "imported": {
-   "reader": "7bd2295d2cb207c6c7bd323bb89757744afa1b99e033d520456ee470abec4a1d",
-   "refuter": "6538d1569534d8dc5671db49a92f368f11c9ef317e8c3587e792f9e1993b1641"
+   "reader": "ebc86f92de16963159c09b7d12b0b9f141e7e2cc013b0ac2c25d4128c817a3df",
+   "refuter": "f2a735110fcea3766df770a48faccc3a99888724cbc194b673d201a1a23180f0"
   }
  },
  "reader": {
   "rule-id": "1985-GR-X.5.5.4-1",
   "verdict": "CONFORMS",
-  "requirement": "When an I-O condition qualifies for a USE AFTER STANDARD EXCEPTION/ERROR declarative in a nest of contained programs, exactly one declarative runs: the one in the program containing the statement (file-name or open-mode form) if it qualifies, otherwise the first GLOBAL declarative found walking outward one directly containing program at a time to the outermost, which must itself satisfy its own execution rules (the same file connector, or the open mode INPUT/OUTPUT/I-O/EXTEND); a non-GLOBAL declarative of a containing program is never selected and, with none found, none runs; a separately compiled program is never reached.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#EmitRunGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramEmitter.cs#ChainHasGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc",
-  "edition-consulted": [],
-  "edition-search": "grep of Edition|CobolVersion|DialectBehavior over UseTierEmitter.cs (whose header records the selection tiers as an edition-invariant determination, kb/Work PB344), DispatchEmitter.cs#EmitUseMachinery and ProgramEmitter.cs#EmitRunGlobalUse; no ConstructRegistry row for USE GLOBAL or USE ON EXTEND. The only switch nearby is EcState.Active (whether any exception-condition feature is in use, not the edition), which picks the int or bool form of the same tiers and the same outward walk",
+  "requirement": "At 85, for an I-O exception in a contained program the declarative selected is the first qualifying one of: the program's own; then a GLOBAL declarative of each directly containing program in turn out to the outermost; a non-GLOBAL container declarative, or one whose conditions do not qualify, is skipped, and if none qualifies none runs.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody; src/WiseOwl.Cobol.Compiler/CodeGen/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#ChainHasGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/ProgramClassEmitter.cs#EmitRunGlobalUse; src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#ContainerUsesOf",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/CodeGen/DispatchEmitter.cs#EmitRunUseBody",
+    "switches": "DialectLevel >= 2002 adds the SORT GR17 ProgramReturn exit filter to the EC-free __RunUse; a 1985 group takes the plain try/finally arm. It does not change which declarative is selected",
+    "same-arm-as-latest": false
+   },
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+    "switches": "only the edition citation text of the duplicate-open-mode diagnostic (EditionCite §1985:VII.4.6.3 SR6 / §2023:14.9.49.3 SR7); binding of file-name, mode and GLOBAL is edition-free",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep Edition|DialectLevel|CobolVersion|DialectBehavior over UseTierEmitter.cs, DispatchEmitter.cs, ProgramClassEmitter.cs (ChainHasGlobalUse, EmitRunGlobalUse), UseStatementBinder.cs, ProcedureTableBuilder.cs and the FileConnector mode views: the selection tiers are edition-invariant by a recorded determination on UseTierEmitter (kb/Work PB344); the two hits listed do not change selection",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: g85_bf10_13 covers file-name declaratives: rule a in a middle program, rule b skipping a non-GLOBAL middle declarative to the outer GLOBAL one, rule b stopping at the first GLOBAL; not covered: open-mode GLOBAL declaratives, a contained program's own file whose name shadows a GLOBAL file of the outer program, the no-qualifying-declarative end of rule c, a separately compiled program called from the nest",
+  "witnesses-cover": "part: g85_bf10_13 covers one level of GLOBAL; the probes add two levels, a non-qualifying nearer GLOBAL, a non-GLOBAL container procedure and a named-file exception",
   "probes": [
    {
-    "class": "b",
-    "file": "E:/COBOL-wt/coderead85-tree-d/conformance-suite/cases/X.5.5@1985-USE-STATEMENT/g85_bf10_13.cob",
-    "printed": "MID-L-GF 10 / OUTER-G-GF 10 / MID-G-GG 10 / OUTER-G-GG 10 / OUTER END, EXPECT MATCH",
-    "expected": "as the witness derives"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u2.cob",
+    "printed": "OUTER: O1 OUTER-GF 35; O2 OUTER-GLOBAL-INPUT; MID: M1 MID-IO-NONGLOBAL; INNER (no USE): I1 OUTER-GLOBAL-INPUT, I2 MID-GLOBAL-OUTPUT (41), I3 none (35; MID's I-O procedure is not GLOBAL), I4 none (35; GF is named in OUTER's non-GLOBAL USE), I5 OUTER-GLOBAL-EXTEND; INNER2 J1 INNER2-INPUT; separately compiled SEP: S1 35 and S2 35, no declarative",
+    "expected": "only declaratives of the separately compiled program containing the failing statement; none of OUTER's for SEP; the nearest qualifying GLOBAL one for contained programs"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-141/src/p4a.cob",
-    "printed": "OUTER-INPUT / N 35 / K-L-GF / K 35 / Q 35 / END, EXPECT MATCH",
-    "expected": "N's own local file GF (shadowing the outer GLOBAL GF) fails OPEN INPUT: the middle program's non-GLOBAL INPUT declarative is skipped and the outer GLOBAL INPUT declarative runs, not the outer USE GLOBAL ON GF (a different file); K's own USE ON GF runs by rule a; the separately compiled P4Q gets no declarative (X.5.5.4 GR1 with VII.4.6.4 GR1)"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/coderead-1985/out/work-1985-141/src/p4b.cob",
-    "printed": "O-EXT / N-EXT 35 / O-IO / N-IO 35 / N-IN 35 / END",
-    "expected": "OPEN EXTEND and OPEN I-O failures select the outer GLOBAL EXTEND and I-O declaratives; the OPEN INPUT failure has no qualifying declarative (only OUTPUT, EXTEND, I-O are declared), so none runs and execution continues"
+    "file": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/work-1985-pe1/src/u3.cob",
+    "printed": "A1 relative READ missing key, no phrase: MAINP-USE-RLF 23; A2 with INVALID KEY: phrase only; A3 indexed READ missing key: MAINP-USE-XF 23; A4 relative OPEN INPUT already open: MAINP-USE-RLF 41; A5 EXTERNAL EF in MAINP: MAINP-USE-EF 35; contained C1: relative OPEN INPUT 35, no USE (MAINP has no GLOBAL INPUT); indexed and relative OPEN I-O: MAINP-GLOBAL-IO; separately compiled SEP2: EXTERNAL EF OPEN INPUT 35 and indexed OPEN I-O 35, no declarative",
+    "expected": "relative and indexed exceptions select only declaratives of the failing statement's own separately compiled program; an EXTERNAL file shared with another separately compiled program does not reach that program's USE"
    }
   ],
   "citations": [
@@ -48,7 +53,7 @@
     "check": "OK  §1985:X.5.5.4 GR1  (║5.5.4 General Rules║)  the text is in GR1"
    }
   ],
-  "notes": "Each program's __IoCheck runs its own file-name tier then open-mode tier (UseTierEmitter), then, when a container in the chain has a GLOBAL declarative, calls __outer.__RunGlobalUse, which runs the same tiers over GLOBAL declaratives only and continues outward. The file key is the connector's own key, so a shadowing local file does not match the outer GLOBAL file's declarative. USE BEFORE REPORTING precedence (X.5.6.4) is a separate rule on ReportWriterEmitter and was not judged here.",
+  "notes": "__IoCheck runs the local tiers, then __outer.__RunGlobalUse, which runs the container's GLOBAL tiers (globalOnly) and continues outward while ChainHasGlobalUse(parent). u2: INNER's INPUT failure skips MID (GLOBAL OUTPUT only) and reaches OUTER's GLOBAL INPUT; its 41 stops at MID's GLOBAL OUTPUT; MID's non-GLOBAL I-O never serves INNER; INNER2's own INPUT procedure wins.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -61,8 +66,8 @@
  "refuter": {
   "rule-id": "1985-GR-X.5.5.4-1",
   "refutation": "UPHELD",
-  "classes": "b,e",
-  "evidence": "r4a.cob at --std 85 has a GLOBAL file and a GLOBAL FILE STATUS. N1 (no declaratives) fails OPEN INPUT and only the outer non-GLOBAL USE ON GF exists: none runs (N1 35). N2's own non-GLOBAL open-mode INPUT declarative wins by rule a (N2-INPUT 35). N4's failure skips N3's GLOBAL OUTPUT declarative, which does not satisfy its own execution rules, and selects N3's GLOBAL INPUT one (N3-G-INPUT 35). The outer's own OPEN runs its non-GLOBAL USE ON GF (OUTER-L 35). r4c.cob covers RELATIVE random and INDEXED dynamic files, with INVALID KEY conditions (23, 22) in an inner program: the middle program's GLOBAL I-O declarative is selected first and the outer GLOBAL file-name declarative on the same file is never reached. A READ with an INVALID KEY phrase runs no declarative. Only the first qualifying declarative runs. (r4b failed to compile only because RF is a reserved word at 85; renamed RLF in r4c.) cite.py: OK §1985:X.5.5.4 GR1.",
+  "classes": "e",
+  "evidence": "E:/COBOL-coord/scratch/finish-worktree-wf_34857d32-ea8-16/out/refute-1985-pe1/src/q2.cob (run q2-001): OUTER(GLOBAL USE ON GF, GLOBAL USE ON INPUT) > MID(non-GLOBAL USE ON GF2) > INNER(own USE ON INPUT), INNERB, INNERC (no USE). Printed: OUTER GF -> OUTER-GLOBAL-GF; OUTER GF2 -> OUTER-GLOBAL-INPUT; MID GF2 -> MID-NONGLOBAL-GF2; INNER GF -> INNER-OWN-INPUT (rule a first); INNERB GF2 -> OUTER-GLOBAL-INPUT (MID's non-GLOBAL skipped, rule b/c to OUTER); INNERC GF -> OUTER-GLOBAL-GF. The INNERB result rests on reading GR5b's 'another USE statement' as one in the same Procedure Division as the mode USE (§1985:VII.4.6.3 SR3, SR6 scope); under that reading it is right, and the reader's u2 I4 is the same reading. cite: OK  §1985:X.5.5.4 GR1.",
   "edition-sites-missed": [],
   "corrected": ""
  }
