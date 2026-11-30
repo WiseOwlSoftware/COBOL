@@ -43,7 +43,7 @@ rewrite anything necessary.
 ```
 source.cob
   → Front-end (src/WiseOwl.Cobol.Frontend — the greenfield front-end project; entry type
-        WiseOwl.Cobol.Frontend.Frontend; internal namespaces are WiseOwl.Cobol.Frontend.*):
+        WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver; internal namespaces are WiseOwl.Cobol.Frontend.*):
         Preprocess (reference-format, >>directives, COPY, NIST placeholders) → Lex → Parse → parse tree
   → Bind: typed semantic model — every data item gets a .NET type (no byte offsets)        [task G2]
   → Render: the selected ICodeGenBackend (--backend roslyn|cil) renders the backend-NEUTRAL bound tree —
@@ -98,7 +98,7 @@ subsets. (Task G4.)
 ## 5. Project layout
 
 - `src/WiseOwl.Cobol.Frontend/` — preprocessor + ANTLR lexer/parser + parse tree + diagnostics (entry type
-  `WiseOwl.Cobol.Frontend.Frontend`; internal namespaces are `WiseOwl.Cobol.Frontend.*`).
+  `WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver`; internal namespaces are `WiseOwl.Cobol.Frontend.*`).
 - `src/WiseOwl.Cobol.Compiler/` — bind → bound tree → `CodeGen/` (`CSharpEmitter`, `CodeWriter`, `RoslynBackend`) behind
   `ICodeGenBackend`.
 - `src/WiseOwl.Cobol.Runtime/` — the runtime the generated C# calls (`CobolNum`, string ops, file connectors).

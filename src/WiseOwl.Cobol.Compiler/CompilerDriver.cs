@@ -167,7 +167,7 @@ public static class CompilerDriver
         /// (found or not), every environment variable a directive consulted, and whether it read the clock. With
         /// <see cref="Options"/> and the compiler's own bits these are EVERYTHING the output depends on — the
         /// dependency record an incremental build or a compiled-program cache keys on.</summary>
-        public Frontend.CompilationInputs Inputs { get; init; } = new();
+        public Frontend.Pipeline.CompilationInputs Inputs { get; init; } = new();
 
         /// <summary>Every file this compilation WROTE, as full paths (the <c>.g.cs</c>, the assembly, the packaged
         /// runtime config and runtime) — empty when it wrote nothing.</summary>
@@ -203,8 +203,8 @@ public static class CompilerDriver
         // options themselves (the source-existence probe, the default-library probe, the front end's source and
         // copybook reads, a directive's environment read, the emitter's WHEN-COMPILED clock) goes through it. A listing names
         // each file it lists by its digest, so only a compilation that writes one hashes what it reads.
-        if (options.Listing is not { } request) return CompileCore(options, new Frontend.CompilationInputs(), listing: null);
-        var inputs = new Frontend.CompilationInputs { DigestsFiles = true };
+        if (options.Listing is not { } request) return CompileCore(options, new Frontend.Pipeline.CompilationInputs(), listing: null);
+        var inputs = new Frontend.Pipeline.CompilationInputs { DigestsFiles = true };
         var facts = new WiseOwl.Cobol.Compiler.Listing.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
             options.Edition, Binding.Procedure.Verbs.IntrinsicBinder.CompileClock,
             request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options) ? OptionsSectionBuilder.Build(options) : []);
@@ -234,9 +234,9 @@ public static class CompilerDriver
 
     /// <summary>The front end the compilation of <paramref name="options"/> runs (the one construction, which the listing's
     /// no-work drift test reads): it records listing facts only when <paramref name="recordsListing"/>.</summary>
-    internal static Frontend.Frontend NewFrontend(Options options, Frontend.CompilationInputs inputs, bool recordsListing)
+    internal static Frontend.Pipeline.FrontendDriver NewFrontend(Options options, Frontend.Pipeline.CompilationInputs inputs, bool recordsListing)
     {
-        var frontend = new Frontend.Frontend
+        var frontend = new Frontend.Pipeline.FrontendDriver
         {
             Inputs = inputs,
             NistTestName = options.NistTestName,
@@ -262,7 +262,7 @@ public static class CompilerDriver
 
     /// <summary>The compilation itself, every return point of it; <paramref name="listing"/> collects the listing's facts, or is
     /// null when none is asked for.</summary>
-    private static Result CompileCore(Options options, Frontend.CompilationInputs inputs,
+    private static Result CompileCore(Options options, Frontend.Pipeline.CompilationInputs inputs,
         WiseOwl.Cobol.Compiler.Listing.ListingFacts? listing)
     {
         if (!inputs.FileExists(options.SourcePath))

@@ -80,7 +80,7 @@ WHOLE_FILE_UNREADABLE = {
         "`foreach (var ((data, refs), roster, bound) in new[] { (…), (…) })` opens (kb/Work PB5932's change, 312fa3cab9)",
     "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs":
         "first failing member: UsageConstructId (line 790), a conditional chain of `is { } x && …` arms",
-    "src/WiseOwl.Cobol.Frontend/Pipeline/Frontend.cs":
+    "src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs":
         "line 137: `Expected explicit type`, a target-typed collection expression as one arm of a conditional",
     "src/WiseOwl.Cobol.Runtime/IO/Store/BTree.cs":
         "first failing member: TornPage (line 848), a nested class with a primary constructor and a base-initializer",

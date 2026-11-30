@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Compiler.Listing;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 

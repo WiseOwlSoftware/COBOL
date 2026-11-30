@@ -29,7 +29,7 @@ public sealed class CobolSpaceDriftTests
     {
         foreach (string f in Directory.EnumerateFiles(TestRepo.Src("WiseOwl.Cobol.Frontend", "Preprocessor"), "*.cs"))
             if (Path.GetFileName(f) != "NistPreprocessor.cs") yield return f;
-        yield return TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "Frontend.cs");
+        yield return TestRepo.Src("WiseOwl.Cobol.Frontend", "Pipeline", "FrontendDriver.cs");
         yield return TestRepo.Src("WiseOwl.Cobol.Editions", "CompilerDirectiveLine.cs");
         yield return TestRepo.Src("WiseOwl.Cobol.Editions", "CompilerDirectiveCatalog.cs");
     }
