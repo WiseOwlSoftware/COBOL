@@ -716,7 +716,6 @@ public sealed class IndexedConnector : KeyedConnector
                 .. alternates.Select((value, i) => UniqueValueHolding(i, value)).OfType<byte[]>()],
                 () => Write(originalImage, length, originalExtents), requestsRecordLock: true) is { } ended)
             return ended;   // '51' (RETRY: GR16), '54' / '53'
-
         if (FileRemovedByRollback) return WriteCreatingTheFileAgain(() => Write(originalImage, length, originalExtents));   // 2.2.2.14 (R1-2)
         // §2023:14.9.51.4 GR40 — the WRITE RELEASES the record, so it is positioned last in the duplicate set of
         // EVERY key at once: one fresh ordinal stamped into every slot (the prime slot doubles as the record's
@@ -756,7 +755,6 @@ public sealed class IndexedConnector : KeyedConnector
         // ⛔ IN THE GENERAL RULES' ORDER (DOC-A.1-104; kb/Work PB2751): GR3's '49' and GR5's '43' are stated before GR20's '44'.
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR3, '43' GR5
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.35.4 GR22 vs. GR23 — the ACCESS MODE alone
-
         if (RecordRulesFailure(image, length, out string stored) is { } badRecord)
             return Status = badRecord;                                                          // '44' GR20, then '91'
         var framed = Framed(stored, image, extents);
@@ -802,7 +800,6 @@ public sealed class IndexedConnector : KeyedConnector
                 .. moves.Select(m => UniqueValueHolding(m.Key, m.New)).OfType<byte[]>()],
                 () => Rewrite(originalImage, length, originalExtents), requestsRecordLock: true) is { } ended)
             return ended;   // '51', '54' / '53'
-
         // §2023:14.9.35.4 GR24a — "When the value of a specific alternate record key is not changed, the order of
         // retrieval when that key is the key of reference remains unchanged" — so ONLY the keys this REWRITE
         // actually changed are re-stamped and moved; b) puts the record "last within the set of duplicate records" of
@@ -833,7 +830,6 @@ public sealed class IndexedConnector : KeyedConnector
         byte[]? prime = Access == KeyedAccess.Sequential   // §2023:14.9.10.4 GR2 vs. GR3 — the ACCESS MODE alone
             ? _lastReadPrime
             : KeyBytes(AreaKey(keyedRecordImage, areaExtents, PrimeKey));
-
         if (prime is null) return Status = FileStatusCode.RecordNotFound;
         if (_st.Get(_orders, prime, out var storedPrime, out var frame) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (frame is null) return Status = FileStatusCode.RecordNotFound;
@@ -843,7 +839,6 @@ public sealed class IndexedConnector : KeyedConnector
         // control the DELETE holds the identity (it stays held after the record is gone) and every unique value it frees.
         if (MutationGate(() => [TransactionKeys.Record(prime)], () => Delete(keyedRecordImage, areaExtents), requestsRecordLock: false) is { } ended)
             return ended;   // '51'
-
         var removed = _st.Remove(Entered, _orders, prime, entries, out bool done, TransactionFor(prime, frame,
             () => [.. entries.Select(e => UniqueValueHolding(e.Key, IndexedStore.Split(e.Entry).KeyPart)).OfType<byte[]>()]));
         if (Failed(removed) is { } refused) return Status = refused;       // '30' §2023:9.1.13.6 GR1, the boundary too
