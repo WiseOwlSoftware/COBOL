@@ -769,9 +769,17 @@ _BARE_SECTION = re.compile(r"(?<![\w:./-])§(\d+(?:\.\d+)*+)(?![\w:]|\.\w)")
 _PLAIN_LEFT = re.compile(r"(?:(?:^|[\s(\[])[A-Za-z][a-z]*|^|[(\[,;:\"'`—–.*_])\s*$")
 
 
-def design_sections():
-    """The section numbers DESIGN-architecture-review.md heads (`## 8.`, `### 8.3 ...` -> {"8", "8.3"})."""
-    path = pathlib.Path(REPO) / "docs" / "rearchitecture" / (R2_DESIGN_DOC + ".md")
+def design_doc(root):
+    """DESIGN-architecture-review.md in the tree at `root`."""
+    return pathlib.Path(root) / "docs" / "rearchitecture" / (R2_DESIGN_DOC + ".md")
+
+
+def design_sections(root):
+    """The section numbers DESIGN-architecture-review.md heads in the tree at `root` (`## 8.`, `### 8.3 ...` ->
+    {"8", "8.3"}). The filer reads the repository it files against (`file_r2`'s `path_root`); the self-test plants its
+    own document, because it runs as a compiler test (RepoDrift's ArchReviewFleetDriftTests) and no compiler test opens
+    a Markdown file (kb/Work PB4453; the inert watch holds it)."""
+    path = design_doc(root)
     heads = re.findall(r"^#+\s+(\d+(?:\.\d+)*)\.?\s", path.read_text(encoding="utf-8"), re.M)
     return frozenset(heads)
 
@@ -789,7 +797,7 @@ def qualify_design_refs(text, sections):
     return _BARE_SECTION.sub(one, text)
 
 
-def render_r2(rec, nid, pin, areas, repo=None):
+def render_r2(rec, nid, pin, areas, sections, repo=None):
     wave = rec["wave_kind"]
     defect = wave == work.FIX_LANE_WAVE or rec["kind"] == "defect"
     harm = {v: "true" if k in (rec.get("harm") or []) else "false" for k, v in R2_HARM.items()}
@@ -847,7 +855,6 @@ def render_r2(rec, nid, pin, areas, repo=None):
         body.append("")
     if not defect:
         body += [contract("delete" if wave == "delete" else "extract"), ""]
-    sections = design_sections()   # the tool's own tree: `repo` is where the sites are checked
     return qualify_design_refs("\n".join(body), sections), qualify_design_refs(title, sections)
 
 
@@ -954,8 +961,9 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
     if len(todo) > len(id_pool):
         raise SystemExit("need %d ids, only %d allocated" % (len(todo), len(id_pool)))
     written = []
+    sections = design_sections(path_root) if todo else frozenset()
     for r, nid in zip(todo, id_pool):
-        text, title = render_r2(r, nid, rep["pin"], areas, pathlib.Path(path_root))
+        text, title = render_r2(r, nid, rep["pin"], areas, sections, pathlib.Path(path_root))
         text = work_editions.seeded(text)
         path = os.path.join(notes_dir, nid + ".md")
         if os.path.exists(path):
@@ -967,9 +975,23 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
     return written, skipped, id_pool[len(written):]
 
 
+#: The headings the self-test plants as its DESIGN-architecture-review.md (`plant_design`): a whole-number section with
+#: and without its closing dot, dotted children, and a heading with no number.
+_PLANTED_DESIGN = "\n\n".join(["# Title", "## 4. Oracles", "## 5 Rules", "### 5.1 Single responsibility", "## 8. Target",
+                               "### 8.2 Layout", "### 8.3 Types", "## Appendix"]) + "\n"
+
+
+def plant_design(root):
+    path = design_doc(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_PLANTED_DESIGN, encoding="utf-8", newline="\n")
+
+
 def self_test_r2():
-    secs = design_sections()
-    assert {"8", "8.3"} <= secs, sorted(secs)
+    with tempfile.TemporaryDirectory() as dtmp:
+        plant_design(dtmp)
+        secs = design_sections(dtmp)
+    assert secs == {"4", "5", "5.1", "8", "8.2", "8.3"}, sorted(secs)
     cases = {  # citation-audit: example
         "row of §8.3; §2023:8.3; §14.9.1": "row of DESIGN-architecture-review §8.3; §2023:8.3; §14.9.1",  # citation-audit: example
         "(§8.3)": "(DESIGN-architecture-review §8.3)",  # citation-audit: example
@@ -1005,6 +1027,7 @@ def self_test_r2():
             with open(os.path.join(tmp, "src", f), "w", newline="\n") as fh:
                 if f == "T.cs":   # the member the findings name, so the writer keeps it as a member (not a whole-file claim)
                     fh.write("namespace N\n{\n    public class T\n    {\n        public void F() { }\n    }\n}\n")
+        plant_design(tmp)   # file_r2 reads the design's sections from the tree it files against
         stage(tmp)
         nd = os.path.join(tmp, "Work")
         os.mkdir(nd)
