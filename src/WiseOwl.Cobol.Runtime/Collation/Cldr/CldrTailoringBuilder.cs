@@ -78,26 +78,21 @@ public static class CldrTailoringBuilder
     }
 
     /// <summary>The ordered weights of one level: the root's distinct weights plus the slots inserted after them.</summary>
-    private sealed class Line
+    /// <param name="level">The collation level the line orders (1 primary through 4 quaternary).</param>
+    /// <param name="roots">The level's root weights, ascending, 0 included; shared (BaseRoots), never written.</param>
+    /// <param name="fixedRoom">The room after an anchor that is not a root (an implicit BBBB weight).</param>
+    /// <param name="reservedTop">How many values just below each root stay free of inserted slots. The primary line
+    /// reserves one: <c>root − 1</c> is where <see cref="CollationTable.NumericLead"/> stands under the digit zero,
+    /// a primary no character may carry.</param>
+    private sealed class Line(int level, int[] roots, int fixedRoom, int reservedTop = 0)
     {
-        private readonly int[] _roots;                                          // ascending, includes 0; shared (BaseRoots), never written
+        private readonly int[] _roots = roots;
         private readonly Dictionary<int, Slot> _rootSlots = new();
         private readonly Dictionary<int, LinkedList<Slot>> _after = new();      // anchor root value → inserted slots after it, in order
-        private readonly int _fixedRoom;                                        // room after an anchor that is not a root (implicit BBBB)
-        private readonly int _reservedTop;                                      // values at the top of each root's gap that no inserted slot takes
+        private readonly int _fixedRoom = fixedRoom;
+        private readonly int _reservedTop = reservedTop;
 
-        /// <param name="reservedTop">How many values just below each root stay free of inserted slots. The primary line
-        /// reserves one: <c>root − 1</c> is where <see cref="CollationTable.NumericLead"/> stands under the digit zero,
-        /// a primary no character may carry.</param>
-        public Line(int level, int[] roots, int fixedRoom, int reservedTop = 0)
-        {
-            Level = level;
-            _roots = roots;
-            _fixedRoom = fixedRoom;
-            _reservedTop = reservedTop;
-        }
-
-        public int Level { get; }
+        public int Level { get; } = level;
         public int InsertedCount { get; private set; }
         public bool Overflowed { get; private set; }
 
