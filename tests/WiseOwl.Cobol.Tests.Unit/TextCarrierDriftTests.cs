@@ -25,7 +25,7 @@ public sealed class TextCarrierDriftTests
     /// <summary>The front end and the compiler, the carriers' writers and readers. The character repertoire in the editions
     /// layer names the noncharacters too (they are outside the source repertoire), which is a different fact.</summary>
     private static readonly TreeScope Sources = new(Under: ["src/WiseOwl.Cobol.Frontend/", "src/WiseOwl.Cobol.Compiler/"],
-        Except: [CatalogueFile], Kinds: [".cs"]);
+        Except: ["src/WiseOwl.Cobol.Frontend/Common/TextCarrier.cs"], Kinds: [".cs"]);
 
     [Fact]
     public void TheCarriers_AreDistinct_AndNoneIsAPrefixOfAnother()
