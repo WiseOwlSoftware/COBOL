@@ -3068,7 +3068,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + $"as 1E{closestExp}, outside the {ArithmeticModes.IntermediateName(ctx.Options.Arithmetic)} "
                         + "intermediate's range — the entry shall be such that its values pass an "
                         + $"IN-ARITHMETIC-RANGE test ({AlgebraicRangeRule(sig)}; "
-                        + $"{ctx.Edition.Edition.CiteFrom2002("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l", y2014: "§2014:8.8.4.1.3.3 GR3l")})");
+                        + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.8.4.1.3.3 GR3l", "§2023:8.8.4.4.4 GR3l")})");
                     return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} float argument");
                 }
             }
