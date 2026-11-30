@@ -71,14 +71,14 @@ internal static class OoExpansion
     /// definitions themselves — kept out of the class table, but still class and interface definitions that every
     /// rule of their own text governs (kb/Work PB1505, PB2051): <c>OoClassTable.Build</c> screens their headers and the
     /// binder binds each as itself (<c>OoDriver.BindParameterized</c>), emitting nothing — and the names of the
-    /// definitions that some expansion re-binds (<see cref="SymbolTable.ExpansionNames.IsExpanded"/>, the names of the expansion that the
+    /// definitions that some expansion re-binds (<see cref="ExpansionNames.IsExpanded"/>, the names of the expansion that the
     /// group tier of the symbol table holds, <see cref="Result.Names"/>): those are checked through their
     /// expansions, never also as themselves, because one fact is one diagnostic and a report naming the definition
     /// would sit beside each expansion's report of the same line (train 1053 review).</summary>
     public sealed record Result(
         IReadOnlyList<Core.ClassDefinitionContext> Classes,
         IReadOnlyList<Core.InterfaceDefinitionContext> Interfaces,
-        SymbolTable.ExpansionNames Names,
+        ExpansionNames Names,
         IReadOnlyList<Core.ClassDefinitionContext> ParameterizedClasses,
         IReadOnlyList<Core.InterfaceDefinitionContext> ParameterizedInterfaces,
         IReadOnlyList<SkeletonSource> Skeletons,
@@ -118,9 +118,9 @@ internal static class OoExpansion
     {
         var published = new List<SkeletonSource>();
         var origins = new Dictionary<ParserRuleContext, ExpansionOrigin>(ReferenceEqualityComparer.Instance);
-        // The expansion's names are the compilation group tier's (SymbolTable.ExpansionNames; docs/rearchitecture/DESIGN-listing.md
+        // The expansion's names are the compilation group tier's (ExpansionNames; docs/rearchitecture/DESIGN-listing.md
         // section 6.7.1, "Step 6b, remainder slice 5").
-        var names = new SymbolTable.ExpansionNames();
+        var names = new ExpansionNames();
         var plainClasses = new List<Core.ClassDefinitionContext>();
         var plainInterfaces = new List<Core.InterfaceDefinitionContext>();
         foreach (var c in classes)
@@ -137,7 +137,7 @@ internal static class OoExpansion
         var entries = new List<Core.RepositoryEntryContext>();
         CollectExpandsEntries(tree, entries);
         if (!names.HasWrittenSkeletons && entries.Count == 0)
-            return new Result(classes, interfaces, SymbolTable.ExpansionNames.None, [], [], [], NoOrigins);   // the overwhelmingly common path
+            return new Result(classes, interfaces, ExpansionNames.None, [], [], [], NoOrigins);   // the overwhelmingly common path
         // §2023:12.3.8.3 SR3 — an EXPANDS phrase inside a parameterized definition is reported once, on the definition
         // (AddSkeleton), and is otherwise inert: it creates nothing.
         entries.RemoveAll(e => EnclosingSkeleton(e) is not null);
@@ -174,7 +174,7 @@ internal static class OoExpansion
             if (names.WrittenSkeleton(DeclaredWord(e)) is null && Validate(e) is { } x)
             {
                 if (names.DeclareExpansion(x) is not { } prior) order.Add(x);
-                else if (!ReferenceEquals(prior.Of, x.Of) || !SymbolTable.ExpansionNames.SameActuals(prior.Actuals, x.Actuals))
+                else if (!ReferenceEquals(prior.Of, x.Of) || !ExpansionNames.SameActuals(prior.Actuals, x.Actuals))
                 {
                     using var _ = edition.At(e);
                     edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
@@ -230,7 +230,7 @@ internal static class OoExpansion
             // forbids to carry one anyway).
             var repo = RepositoryScope.SpecifierEntries(env).ToList();
             var kinds = new List<bool?>();
-            var repeated = SymbolTable.ExpansionNames.RepeatedFormals(formals).ToList();
+            var repeated = ExpansionNames.RepeatedFormals(formals).ToList();
             // A repeated parameter-name is refused in the USING clause itself from COBOL-2014 (§2014:11.3.2 SR9 / §2014:11.6.2 SR7,
             // §2023:11.3.3 SR9 / §2023:11.6.3 SR7); COBOL-2002 has no such rule, and its references are asked below (kb/Work PB5753).
             bool usingOnce = DialectBehaviors.IsActive(DialectBehavior.ParameterNameAppearsOnceInUsingClause, edition.DialectLevel);
@@ -242,7 +242,7 @@ internal static class OoExpansion
                     edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
                         $"{header} '{name}' USING: the parameter-name '{fn}' is written more than once — a given "
                         + $"parameter-name shall not appear more than once in a USING clause ({rules.Repeated})");
-                bool? kind = SymbolTable.ExpansionNames.SpecifierDeclaring(repo, fn) is { } decl
+                bool? kind = ExpansionNames.SpecifierDeclaring(repo, fn) is { } decl
                     ? decl.INTERFACE() is not null : null;
                 if (kind is null)
                     edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
@@ -259,10 +259,10 @@ internal static class OoExpansion
             // declares its kind and is no reference; with every reference refused, which actual replaces it changes nothing.
             if (!usingOnce && repeated.Count > 0)
                 foreach (var t in UserWordOccurrences(ctx, formals).Where(t => FormalSpecifierName(t) is null
-                             && SymbolTable.ExpansionNames.IsFormal(repeated, t.GetText())))
+                             && ExpansionNames.IsFormal(repeated, t.GetText())))
                 {
                     using var __ = edition.At(t.Symbol);
-                    int count = formals.Count(f => SymbolTable.ExpansionNames.IsFormal([f], t.GetText()));
+                    int count = formals.Count(f => ExpansionNames.IsFormal([f], t.GetText()));
                     edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
                         $"{header} '{name}': the parameter-name '{t.GetText()}' is written {count} times in the USING clause, so it "
                         + $"names {count} formal parameters and this reference identifies none of them uniquely — "
@@ -280,7 +280,7 @@ internal static class OoExpansion
             // a DECLARATION slot would silently rename a data item, paragraph, method or file in every expansion;
             // one written in a data REFERENCE is caught downstream (the actual names no data item). The
             // declaration slots are exactly the name rules below — none of them admits a class-name.
-            foreach (var w in DeclarationSlotWords(ctx).Where(w => SymbolTable.ExpansionNames.IsFormal(formals, w.GetText())))
+            foreach (var w in DeclarationSlotWords(ctx).Where(w => ExpansionNames.IsFormal(formals, w.GetText())))
             {
                 using var __ = edition.At(w);
                 edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
@@ -301,7 +301,7 @@ internal static class OoExpansion
             // under and the specifiers of its own REPOSITORY paragraph that are not its formals.
             var source = new SkeletonSource(name, SkeletonIdentity(asPhrase, name), isInterface, ctx, SkeletonText.Of(ctx), inputs.At(ctx.Start.Line),
                 [.. formals.Select(f => f.GetText())], [.. kinds.Select(k => k ?? false)],
-                [.. repo.Where(r => !SymbolTable.ExpansionNames.IsFormal(formals, DeclaredName(r)!))], null);
+                [.. repo.Where(r => !ExpansionNames.IsFormal(formals, DeclaredName(r)!))], null);
             if (names.DeclareSkeleton(new Skeleton(ctx, name, isInterface, formals, kinds, source))) published.Add(source);
             else
                 edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
@@ -337,7 +337,7 @@ internal static class OoExpansion
             var paragraph = ((Core.RepositoryParagraphContext)e.Parent).repositoryEntry();
             bool ok = true;
             foreach (string n in actuals.Prepend(target))
-                if (SymbolTable.ExpansionNames.SpecifierDeclaring(paragraph, n) is null)
+                if (ExpansionNames.SpecifierDeclaring(paragraph, n) is null)
                 {
                     edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
                         $"{where}: '{n}' is not defined by a class-specifier or interface-specifier in the same "
@@ -379,7 +379,7 @@ internal static class OoExpansion
                 // (ISO §2023:12.3.8.3 SR6 b / SR9): whether the repository does is the specifier's own REPO-1, not this phrase's.
                 bool? actualIsInterface = names.IsParameterized(a) ? null
                     : names.DeclaresDefinition(a, isInterface: false) ? false : names.DeclaresDefinition(a, isInterface: true) ? true
-                    : importer is not null && SymbolTable.ExpansionNames.SpecifierDeclaring(paragraph, a, specifierOnly: true) is { } spec
+                    : importer is not null && ExpansionNames.SpecifierDeclaring(paragraph, a, specifierOnly: true) is { } spec
                         ? spec.INTERFACE() is not null : null;
                 if (actualIsInterface is null)
                 {
@@ -413,7 +413,7 @@ internal static class OoExpansion
             string target = targetWord.GetText();
             if (names.ImportedSkeleton(targetWord) is { } known) return known.IsInterface == isInterface ? known : null;
             if (importer is null || names.DeclaresDefinition(target, isInterface)) return null;
-            var specifier = SymbolTable.ExpansionNames.SpecifierDeclaring(paragraph, target, specifierOnly: true, isInterface: isInterface);
+            var specifier = ExpansionNames.SpecifierDeclaring(paragraph, target, specifierOnly: true, isInterface: isInterface);
             if (specifier is null) return null;
             string identity = SkeletonIdentity(specifier.externalizedNamePhrase(), target);
             if (importer.Skeleton(identity, isInterface) is not { } found) return null;
@@ -436,7 +436,7 @@ internal static class OoExpansion
             var env = definition is Core.ClassDefinitionContext c2 ? c2.environmentDivision() : ((Core.InterfaceDefinitionContext)definition).environmentDivision();
             bool[] kinds = [.. found.Record.FormalIsInterface];
             var source = new SkeletonSource(target, identity, isInterface, definition, found.Record.Source, state, [.. formals.Select(f => f.GetText())],
-                kinds, [.. RepositoryScope.SpecifierEntries(env).Where(r => !SymbolTable.ExpansionNames.IsFormal(formals, DeclaredName(r)!))], found.From);
+                kinds, [.. RepositoryScope.SpecifierEntries(env).Where(r => !ExpansionNames.IsFormal(formals, DeclaredName(r)!))], found.From);
             var imported = new Skeleton(definition, target, isInterface, formals, [.. kinds.Select(k => (bool?)k)], source);
             names.DeclareImportedSkeleton(targetWord, imported);
             return imported;
@@ -528,7 +528,7 @@ internal static class OoExpansion
     private static string? DeclaredName(Core.RepositoryEntryContext r) => DeclaredWord(r)?.GetText();
 
     /// <summary>The word a CLASS / INTERFACE specifier DECLARES, as the parser read it; null for every other specifier.</summary>
-    private static ParserRuleContext? DeclaredWord(Core.RepositoryEntryContext r) => SymbolTable.ExpansionNames.DeclaredWord(r);
+    private static ParserRuleContext? DeclaredWord(Core.RepositoryEntryContext r) => ExpansionNames.DeclaredWord(r);
 
     /// <summary>Every word the definition writes in a DECLARATION slot — a data-name, condition-name,
     /// paragraph- or section-name, method-name, file-name, report-name, screen-name or property-name. None of
@@ -623,7 +623,7 @@ internal static class OoExpansion
     private static List<IToken> SubstitutedTokens(Expansion x, DiagnosticRegion region)
     {
         var skel = x.Of;
-        var substitution = SymbolTable.ExpansionNames.Substitution(skel.Formals, x.Actuals);
+        var substitution = ExpansionNames.Substitution(skel.Formals, x.Actuals);
         // The identity an actual stands for is its specifier's (`AS literal-1`, ISO §2023:12.3.8.4 GR2), not its word: the formal's own
         // specifier in the definition's REPOSITORY paragraph becomes the actual's, so the expansion names the class the actual
         // names wherever it is made (DESIGN-external-repository §10.5: "substitutes the ACTUALS' identities (not the importer's words)").
@@ -700,7 +700,7 @@ internal static class OoExpansion
                 if (published) copy.Line = entryLine;
                 result.Add(copy);
                 if (text is not null && FormalSpecifierName(t) is { } formalSpecifier && formalSpecifier.externalizedNamePhrase() is null
-                    && SymbolTable.ExpansionNames.SpecifierDeclaring(actualSpecifier, text)?.externalizedNamePhrase() is { } actualAs)
+                    && ExpansionNames.SpecifierDeclaring(actualSpecifier, text)?.externalizedNamePhrase() is { } actualAs)
                     foreach (var asToken in Terminals(actualAs)) result.Add(new ExpansionToken(asToken, region) { ClientWritten = true });
                 // (e) the specifier's own `AS literal-1` externalizes the EXPANSION (§2023:12.3.8.4 GR2), right after the name it follows.
                 if (ReferenceEquals(tok, headerName) && x.Entry.externalizedNamePhrase() is { } entryAs)

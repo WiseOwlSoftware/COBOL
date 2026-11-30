@@ -51,14 +51,16 @@ public sealed class IdentificationAnswerDriftTests
     }
 
     /// <summary>The members that answer an <c>object</c> and are no identification, each with its reason. Only shrinks: the entry
-    /// store keys an entry by its declaration's own object (an identity, never a symbol a reference reads), and the step that
-    /// lifts it (kb/Work PB6477, step 5: <c>EntryStore</c> with <c>NameEntry</c>) decides whether the entry's declaration is typed.</summary>
+    /// store keys an entry by its declaration's own object (an identity, never a symbol a reference reads). Step 5 (kb/Work
+    /// PB6477) lifted <c>EntryStore</c> with <c>NameEntry</c>, dropped <c>LinkedSince</c> (the pairing check now reads the linked
+    /// sites inside the store) and kept the entry's declaration untyped, with the reason below.</summary>
     private static readonly Dictionary<string, string> Unanswering = new(StringComparer.Ordinal)
     {
-        ["WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable.Entry.Symbol"] =
-            "the declaration object an entry stands for, its identity in the entry store (EntryStore.IdOf); SymbolTableFinish reads it to write the entry's attributes",
-        ["WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable.EntryStore.LinkedSince(int)"] =
-            "the places and index-name receivers a statement's references linked since a mark, which DataBinder's pairing check compares by identity",
+        ["WiseOwl.Cobol.Compiler.Binding.NameTables.NameEntry.Symbol"] =
+            "the declaration object an entry stands for, its identity in the entry store (EntryStore.IdOf); SymbolTableFinish reads it "
+            + "to write the entry's attributes. Kept by decision at step 5 (kb/Work PB6477; DESIGN-architecture-review section 8.3 (10)): "
+            + "the store is heterogeneous (a FileModel, a DataItem, a NameDeclaration<T>, a fresh object for an external program), "
+            + "and typing it would need a base type of every declaration the model has, which no reader would switch over",
     };
 
     [Fact]

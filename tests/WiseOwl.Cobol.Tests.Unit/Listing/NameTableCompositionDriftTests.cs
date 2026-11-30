@@ -27,9 +27,12 @@ public sealed class NameTableCompositionDriftTests
     /// <c>RepositoryScope</c> left as top-level types, <c>Key</c>, <c>WordOf</c> and the two <c>PositionOf</c> as <c>NameKeys</c>):
     /// 20, 36, 30. Step 3 (kb/Work PB6274: the class switches <c>IsConfigurationClass</c> and <c>IsReportClass</c> left with the
     /// tokens of <c>NameClasses</c>): static members 30 to 28. Step 4 (kb/Work PB6275: <c>MethodNames</c> and
-    /// <c>ConstantNames</c> left as <c>MethodTier</c> and <c>ConstantTier</c>): nested types 20 to 18.</summary>
-    private const int NestedTypes = 18;
-    private const int NameKeyedFields = 36;
+    /// <c>ConstantNames</c> left as <c>MethodTier</c> and <c>ConstantTier</c>): nested types 20 to 18. Step 5 (kb/Work PB6477:
+    /// <c>EntryStore</c>, <c>Entry</c> as <c>NameEntry</c>, <c>NameDeclaration&lt;T&gt;</c>, <c>UnitNames</c> as <c>FunctionUnitNames</c>,
+    /// <c>ExpansionNames</c>, <c>FormalSubstitution</c>, <c>UserWordCensus</c> and <c>DeclarationRefusal</c> left, the two
+    /// report-once sets with them as <c>DeclarationRefusals</c>): nested types 18 to 10, name-keyed fields 36 to 34.</summary>
+    private const int NestedTypes = 10;
+    private const int NameKeyedFields = 34;
     private const int StaticMembers = 28;
 
     private const BindingFlags Declared = BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic

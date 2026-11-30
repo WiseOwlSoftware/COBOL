@@ -27,7 +27,7 @@ public sealed class SymbolTableDeclarationsTests
     [Fact]
     public void Census_FoldsCase_AndReportsAConflictOnce()
     {
-        var census = new SymbolTable.UserWordCensus();
+        var census = new UserWordCensus();
         Assert.Null(census.Record("Total-A", UserWordKind.ParagraphName, Editions.EditionInfo.Latest));
         Assert.Equal(UserWordKind.ParagraphName, census.Record("TOTAL-A", UserWordKind.DataName, Editions.EditionInfo.Latest));
         Assert.Null(census.Record("total-a", UserWordKind.DataName, Editions.EditionInfo.Latest));
@@ -39,7 +39,7 @@ public sealed class SymbolTableDeclarationsTests
     [Fact]
     public void Census_CountsUnqualifiedDeclarationsOfOneWord()
     {
-        var census = new SymbolTable.UserWordCensus();
+        var census = new UserWordCensus();
         Assert.Equal(1, census.DeclareUnqualified("Sw-On", UserWordKind.ConditionName));
         Assert.Equal(2, census.DeclareUnqualified("SW-ON", UserWordKind.ConditionName));
         Assert.Equal(2, census.UnqualifiedDeclarations("sw-on", UserWordKind.ConditionName));
@@ -52,11 +52,11 @@ public sealed class SymbolTableDeclarationsTests
     public void FirstRefusal_IsOncePerWordAndRefusal()
     {
         var symbols = Bind(Program("SYMDECL1", "       01 W PIC X.")).Symbols;
-        Assert.True(symbols.FirstRefusal(SymbolTable.DeclarationRefusal.Letterless, "1-2"));
-        Assert.False(symbols.FirstRefusal(SymbolTable.DeclarationRefusal.Letterless, "1-2"));
-        Assert.True(symbols.FirstRefusal(SymbolTable.DeclarationRefusal.RepositoryIntrinsic, "Random"));
-        Assert.False(symbols.FirstRefusal(SymbolTable.DeclarationRefusal.RepositoryIntrinsic, "RANDOM"));
-        Assert.True(symbols.FirstRefusal(SymbolTable.DeclarationRefusal.Letterless, "RANDOM"));
+        Assert.True(symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, "1-2"));
+        Assert.False(symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, "1-2"));
+        Assert.True(symbols.Refusals.FirstRefusal(DeclarationRefusal.RepositoryIntrinsic, "Random"));
+        Assert.False(symbols.Refusals.FirstRefusal(DeclarationRefusal.RepositoryIntrinsic, "RANDOM"));
+        Assert.True(symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, "RANDOM"));
     }
 
     /// <summary>The entry order's names: every data description entry that declares a data-name, in declaration order, found

@@ -33,7 +33,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// prototype's <c>AS literal-1</c> (§2023:11.5.4 GR2: literal-1 "is the name of the function prototype that is
 /// externalized to the operating environment") whenever a definition happened to share its word. The WORD has one
 /// job, for functions only: the candidates <see cref="FunctionsByWord"/> lists for D-R3 steps 2 and 3 (§2023:8.4.6.7), the units the
-/// group tier of the symbol table keys under the word (<see cref="SymbolTable.UnitNames.FunctionsNamed"/>), read here in the rule's
+/// group tier of the symbol table keys under the word (<see cref="FunctionUnitNames.FunctionsNamed"/>), read here in the rule's
 /// order.</para>
 /// </summary>
 internal sealed class GroupRepositoryProvider : IRepositoryProvider
@@ -41,12 +41,12 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
     private readonly List<BoundUnit> _functions = [];
     private readonly List<BoundUnit> _programs = [];
     private readonly ElementBinders _binders;   // each unit's signature is its binder's linkage facts (kb/Work PB2361)
-    private readonly SymbolTable.UnitNames _unitNames;   // the group tier's function units by word: the one answer to which carry a word
+    private readonly FunctionUnitNames _unitNames;   // the group tier's function units by word: the one answer to which carry a word
 
     /// <summary>The group's FUNCTION-ID units (definitions and prototypes — §2023:9.4 puts them in the function namespace)
     /// and its OUTERMOST PROGRAM-ID units (a contained program is part of its container's definition and is reachable
     /// only through §2023:14.9.4.3 SR15's AS NESTED, which has its own table), in source order.</summary>
-    public GroupRepositoryProvider(IReadOnlyList<BoundUnit> units, SymbolTable.UnitNames unitNames, ElementBinders binders)
+    public GroupRepositoryProvider(IReadOnlyList<BoundUnit> units, FunctionUnitNames unitNames, ElementBinders binders)
     {
         _binders = binders;
         _unitNames = unitNames;
@@ -60,7 +60,7 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
     /// definition that starts strictly before the element, then every prototype definition, each in source order. The
     /// first is the unit that supplies the details (<see cref="Find"/>); none is c). The predicate is the
     /// externalized-name test for GR10 / GR11; for D-R3 steps 2 and 3, <paramref name="units"/> are already the units the symbol
-    /// table keys under the word (<see cref="SymbolTable.UnitNames.FunctionsNamed"/>) and every one matches.</summary>
+    /// table keys under the word (<see cref="FunctionUnitNames.FunctionsNamed"/>) and every one matches.</summary>
     private static IEnumerable<BoundUnit> Candidates(IReadOnlyList<BoundUnit> units, Func<BoundUnit, bool> matches, int position)
     {
         foreach (var u in units)

@@ -53,6 +53,9 @@ public sealed partial class SymbolTable
     /// <summary>The data division's declaration questions, answered as facts (<see cref="Declarations"/>).</summary>
     internal Declarations Declared { get; }
 
+    /// <summary>The declaration funnel's report-once sets of this element (<see cref="DeclarationRefusals"/>).</summary>
+    internal DeclarationRefusals Refusals { get; } = new();
+
     /// <summary>Resolve a DATA-name in <paramref name="scope"/>: the method overlay first (§2023:8.4.6.2.1 rule 3a),
     /// else the unit's global multimap. False when the name is unknown in both. (← <c>LookupData</c> /
     /// <c>LookupDataInScopeOf</c> — the anchor-root-vs-active-method decision is now the caller's explicit

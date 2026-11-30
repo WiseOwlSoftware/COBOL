@@ -26,10 +26,10 @@ public sealed class OoClassTable
 {
     private OoClassTable() => Names = new ObjectClassNames(this);
 
-    /// <summary>The compilation group's symbol-table entries (<see cref="SymbolTable.EntryStore"/>; docs/rearchitecture/DESIGN-listing.md
+    /// <summary>The compilation group's symbol-table entries (<see cref="EntryStore"/>; docs/rearchitecture/DESIGN-listing.md
     /// section 6.7.1, "Step 6b, the entry ids"): every element's table and the group tier enter the names they declare here, so an
     /// entry id is unique in the group. This table is the one object every binder of the group reaches (<c>DataBinder.OoClasses</c>).</summary>
-    internal SymbolTable.EntryStore Entries { get; } = new();
+    internal EntryStore Entries { get; } = new();
 
     /// <summary>The group's object-class-names and interface-names: the symbol table's compilation-group tier
     /// (<see cref="ObjectClassNames"/>; docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, the OO names"), where
@@ -209,7 +209,7 @@ public sealed class OoClassTable
     /// described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY
     /// paragraph").</summary>
     public bool IsParameterized(string name) => _expansionNames.IsParameterized(name);
-    private SymbolTable.ExpansionNames _expansionNames = SymbolTable.ExpansionNames.None;
+    private ExpansionNames _expansionNames = ExpansionNames.None;
     private int _dialectLevel;   // the edition's year: the spelling the repository AS literals are read in (kb/Work PB2840)
 
     /// <summary>The §2023:8.4.6.4 name scope visible at <paramref name="site"/> — memoized per SOURCE ELEMENT so the
@@ -264,7 +264,7 @@ public sealed class OoClassTable
         if (_edition is null || CensusOf(site) is not { } elementWords) return false;
         if (elementWords.Record(name, kind, _edition.Edition) is not { } first) return true;
         using (_edition.At(site as Antlr4.Runtime.ParserRuleContext))
-            _edition.Error(DiagnosticCatalog.UserWordTypeConflict, SymbolTable.UserWordCensus.ConflictMessage(name, first, kind, _edition.Edition));
+            _edition.Error(DiagnosticCatalog.UserWordTypeConflict, UserWordCensus.ConflictMessage(name, first, kind, _edition.Edition));
         return true;
     }
 
@@ -278,13 +278,13 @@ public sealed class OoClassTable
     /// environment division and CLASS-ID declare their words in the class's census alone, and the factory and
     /// instance binders inherit those names, never re-declare them (<c>OoDriver.BindClassData</c>; kb/Work PB3154).
     /// Null for a site in no source element, or in a method that has no symbol (one refused as a duplicate).</summary>
-    internal SymbolTable.UserWordCensus? CensusOf(Antlr4.Runtime.RuleContext? site)
+    internal UserWordCensus? CensusOf(Antlr4.Runtime.RuleContext? site)
     {
         var element = SourceElementOf(site);
         if (element is null) return null;
         if (element is Core.MethodDefinitionContext) return MethodAt(site) is { } method ? CensusOf(method) : null;
         if (!_elementWords.TryGetValue(element, out var words))
-            _elementWords[element] = words = new SymbolTable.UserWordCensus();
+            _elementWords[element] = words = new UserWordCensus();
         return words;
     }
 
@@ -293,17 +293,17 @@ public sealed class OoClassTable
     /// whole compilation: the binder declaring the method's words (<c>OoDataBinder.EnterMethodDeclarations</c>) and every
     /// reference made inside it (<see cref="CensusOf(Antlr4.Runtime.RuleContext)"/>) record into this object. Binder working
     /// state, so it is kept here and not on the method's model scope (kb/Work PB2402).</summary>
-    internal SymbolTable.UserWordCensus CensusOf(OoMethodSymbol method)
+    internal UserWordCensus CensusOf(OoMethodSymbol method)
     {
-        if (!_methodWords.TryGetValue(method, out var words)) _methodWords[method] = words = new SymbolTable.UserWordCensus();
+        if (!_methodWords.TryGetValue(method, out var words)) _methodWords[method] = words = new UserWordCensus();
         return words;
     }
 
     // Keyed by parse-tree node IDENTITY, like _scopes.
-    private readonly Dictionary<Antlr4.Runtime.RuleContext, SymbolTable.UserWordCensus> _elementWords = [];
+    private readonly Dictionary<Antlr4.Runtime.RuleContext, UserWordCensus> _elementWords = [];
 
     // Keyed by symbol IDENTITY (a method symbol is a record), like every other per-method map of the bind.
-    private readonly Dictionary<OoMethodSymbol, SymbolTable.UserWordCensus> _methodWords = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<OoMethodSymbol, UserWordCensus> _methodWords = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The method definition <paramref name="site"/> lies in, when its innermost source element is one: a
     /// class's instance or factory method, or an interface's method prototype, of this table's definitions or of a
@@ -548,7 +548,7 @@ public sealed class OoClassTable
         // The PARAMETERIZED interface definitions (kb/Work PB2051): out of the table and every lookup, but interface
         // definitions all the same — their INTERFACE-ID and prototype rules are asked here, their formals bound later.
         // A definition some expansion re-binds is asked through that expansion only (one fact, one diagnostic:
-        // SymbolTable.ExpansionNames.IsExpanded).
+        // ExpansionNames.IsExpanded).
         foreach (var ictx in parameterizedInterfaces ?? [])
         {
             if (expansionNames.IsExpanded(ictx.interfaceName(0).GetText())) continue;
@@ -898,7 +898,7 @@ public sealed class OoClassTable
             var id = skeleton.classIdParagraph();
             string name = id.className(0).GetText();
             // The definition binds as itself (PB2051) only when nothing expands it; an expanded one is asked through
-            // its expansions, which re-bind every line of it (one fact, one diagnostic: SymbolTable.ExpansionNames.IsExpanded).
+            // its expansions, which re-bind every line of it (one fact, one diagnostic: ExpansionNames.IsExpanded).
             OoClassSymbol? sym = null;
             if (!expansionNames.IsExpanded(name))
                 using (edition.At(id.className(0)))

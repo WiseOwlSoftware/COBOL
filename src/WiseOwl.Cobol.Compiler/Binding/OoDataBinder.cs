@@ -92,7 +92,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// null at program/object scope: every user-defined word it declares lands in the method's own census (kb/Work PB2921),
     /// the one the class table keeps for the method's symbol (<see cref="OoClassTable.CensusOf(OoMethodSymbol)"/>), which a
     /// reference made anywhere in the compilation records into too.</summary>
-    internal SymbolTable.UserWordCensus? BindingMethodWords { get; private set; }
+    internal UserWordCensus? BindingMethodWords { get; private set; }
 
     /// <summary>The METHOD whose data entries are being bound (<see cref="BindMethodData"/>; cleared with the declaration
     /// scope, <see cref="MethodDeclarationScope"/>), null otherwise: every record and type declaration its entries open is

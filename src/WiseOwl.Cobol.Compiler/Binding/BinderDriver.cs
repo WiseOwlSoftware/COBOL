@@ -144,7 +144,7 @@ internal sealed class BinderDriver
         foreach (var cls in classes) oo.BindClassData(cls);   // ALL signatures before ANY body (D1 pass-1)
         // The PARAMETERIZED definitions nothing expands bind as themselves, for their own rules, after every emitted
         // class (their uid bands follow) and outside every later pass that produces code: nothing emits a skeleton (kb/Work
-        // PB2051; OO deep-dive D12). An expanded one is bound through its expansions only (SymbolTable.ExpansionNames.IsExpanded).
+        // PB2051; OO deep-dive D12). An expanded one is bound through its expansions only (ExpansionNames.IsExpanded).
         // They bind BEFORE the override resolution: a skeleton's PROPERTY clause accessors are a fact of its bound data, and
         // OVERRIDE / FINAL are asked of it like any class definition (kb/Work PB6235).
         foreach (var iface in table.ParameterizedInterfaces) oo.BindParameterized(iface);
@@ -720,7 +720,7 @@ internal sealed class BinderDriver
         CheckDefinitionNameUniqueness(units, classes, session.OoClasses, session.Sources, session.Edition, session.Binders);
         // The group tier's function units by word (§2023:8.4.6.7), the symbol table's (docs/rearchitecture/DESIGN-listing.md
         // section 6.7.1, "Step 6b, remainder slice 5"): the same-word screen and the repository's word search both ask it.
-        var unitNames = new SymbolTable.UnitNames(units);
+        var unitNames = new FunctionUnitNames(units);
         CheckFunctionUnits(units, unitNames, session.Sources, session.Edition, session.Binders);
         // kb/Work PB237 / PB894 / PB989 — the compilation group's program and function units, the search space
         // §2023:12.3.8.4 GR10 / GR11 a) and b) name. Built once; each source element searches it AS OF ITS OWN POSITION.
@@ -1113,11 +1113,11 @@ internal sealed class BinderDriver
     /// <see cref="GroupRepositoryProvider.FunctionsVisibleAt"/>). The §2023:14.2 procedure-division-header rule "The RETURNING phrase
     /// shall be specified in a function definition" (:23666) is checked HERE, once per unit — even an uncalled
     /// function without RETURNING is ill-formed — and so is the same-word duplicate (COBOL1508).</summary>
-    private static void CheckFunctionUnits(IReadOnlyList<BoundUnit> units, SymbolTable.UnitNames unitNames, SourceMap sources,
+    private static void CheckFunctionUnits(IReadOnlyList<BoundUnit> units, FunctionUnitNames unitNames, SourceMap sources,
         EditionContext edition, ElementBinders binders)
     {
         // The group's FUNCTION-ID units by name are DEFINITIONS (a real body) and PROTOTYPES (signature-only, §2023:11.5
-        // Format 2), each kind compared only with its own (SymbolTable.UnitNames.EarlierOfSameWord). A prototype precedes all
+        // Format 2), each kind compared only with its own (FunctionUnitNames.EarlierOfSameWord). A prototype precedes all
         // other units (§2023:10.6.2 SR1), so comparing across the kinds would false-report the FOLLOWING same-name definition as
         // a duplicate (1508).
         foreach (var u in units)
