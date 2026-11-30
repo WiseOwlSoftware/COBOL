@@ -23,7 +23,6 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// never an answer).</item>
 /// </list>
 /// </summary>
-[Trait("Sweep", "tree")]
 public sealed class IdentificationAnswerDriftTests
 {
     private const string Store = "WiseOwl.Cobol.Compiler.Binding.NameTables";
