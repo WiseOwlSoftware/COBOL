@@ -104,7 +104,7 @@ internal static class ProcedureHeaderBinder
                 {
                     // §2023:14.2.2 SR2: a BY VALUE formal is of class numeric, message-tag, object or pointer, the carried legs
                     // of the §2023:14.2.3 GR10 value copy.
-                    data.CompleteDescriptionAhead(item);   // a TYPE-typed formal has no class until its subject is composed (kb/Work PB3222)
+                    data.Demand.CompleteDescriptionAhead(item);   // a TYPE-typed formal has no class until its subject is composed (kb/Work PB3222)
                     header.ByValueClass(pname, item);
                 }
                 formals.Add(new HeaderFormal(item, pos, byValue, optional,

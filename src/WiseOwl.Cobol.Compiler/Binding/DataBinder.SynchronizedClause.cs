@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// subject's own entry, but under GR1 above that clause was "instead" specified on the subordinate elementary items,
 /// whose descriptions the subject does copy. The storage forest takes it once every TYPE and SAME AS reference is
 /// expanded (<see cref="ExpandTypesPass.Run"/>), so a TYPE subject that writes the clause itself reaches the leaves it copied.
-/// The walk is idempotent, so a subtree completed ahead (<see cref="CompleteDescriptionAhead"/>) is safe to re-walk.</para>
+/// The walk is idempotent, so a subtree completed ahead (<see cref="DescriptionDemand.CompleteDescriptionAhead"/>) is safe to re-walk.</para>
 /// </summary>
 public sealed partial class DataBinder
 {

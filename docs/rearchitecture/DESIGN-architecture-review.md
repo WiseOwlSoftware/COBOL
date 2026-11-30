@@ -1524,9 +1524,10 @@ public or internal collection of its own and when a slice's mutator is called fr
 - `ImplicitRegisters` (`State.Implicit`): the X3.23-1985 DEBUG-ITEM family and `EXCEPTION-OBJECT` (§2023:8.4.3.6.3 SR2).
 And `DataBindState` now holds `Reports` (the `ReportScope` of step 7), `SumCounters` (the `FilesResolved`-gated view of it) and the
 pass-completion watermark (`Watermark`, `MarkProduced`, `Require`, the P6 Step-6 gate), which the gated reads of the slices
-consult. What stays private to `DataBinder` is the entry walk's WORKING MEMORY (the not-yet-bound and bound-ahead entry maps of
-`DataBinder.EntryOrder.cs`, the description-completion memos, the VALUE-operand and report-description caches, the
-once-reported sets): no other phase can read a private field, so none of it is a fact, and it stays the walk's (step 11,
+consult. What stays private to `DataBinder` is the entry walk's WORKING MEMORY (the VALUE-operand and report-description caches, the
+once-reported sets; the not-yet-bound and bound-ahead entry maps, the open descriptions and the description-completion memos
+are `DescriptionDemand`'s, the binder the walk reports each entry to and a constant's length phrase demands of, kb/Work PB6447):
+no other phase can read a private field, so none of it is a fact, and it stays the walk's (step 11,
 PB2361, froze the slices into `DataBindResult` and left the walk's working memory private; `BinderMemberReadersDriftTests`
 holds every member another binder reads to its listed readers).
 **The report section (step 7, PB2357).** The `Reports` partial (5,341 lines, of which the first thousand were the report

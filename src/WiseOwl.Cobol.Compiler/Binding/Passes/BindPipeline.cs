@@ -114,7 +114,7 @@ internal static class BindPipeline
     /// <summary>⛔ THE DESCRIPTION-COMPLETION PASSES, IN THE PIPELINE'S ORDER (kb/Work PB6447): every pass of <see cref="Build"/> that
     /// declares it completes an entry's description (<see cref="IDescriptionCompletion"/>), read out of the one list, so a
     /// constant's length phrase completes its operand ahead through the same passes in the same order as the pipeline will
-    /// (<c>DataBinder.CompleteDescriptionAhead</c>). Validated at startup (<see cref="ValidateDescriptionCompletion"/>).</summary>
+    /// (<c>DescriptionDemand.CompleteDescriptionAhead</c>). Validated at startup (<see cref="ValidateDescriptionCompletion"/>).</summary>
     public static IReadOnlyList<IDescriptionCompletion> DescriptionCompletion { get; } =
         [.. Build(program: null!).OfType<IDescriptionCompletion>()];
 

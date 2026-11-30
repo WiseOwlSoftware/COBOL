@@ -542,7 +542,7 @@ public sealed class DataItem
     /// <summary>The type-name the entry's OWN TYPE clause wrote (ISO §2023:13.18.57), or null — the source fact, which
     /// expansion never clears (<see cref="TypeRefName"/> is the pending-expansion mark it clears). §2023:8.4.2.2.1 SR4's
     /// "type declaration … not referenced in any TYPE clause" asks it, so the answer does not depend on whether a
-    /// constant's length phrase expanded the entry ahead of the pipeline (<c>DataBinder.CompleteDescriptionAhead</c>,
+    /// constant's length phrase expanded the entry ahead of the pipeline (<c>DescriptionDemand.CompleteDescriptionAhead</c>,
     /// kb/Work PB2465).</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact about the entry the programmer wrote — a copy writes no TYPE clause of its own, and the carried type identity is TypeName")]
@@ -588,7 +588,7 @@ public sealed class DataItem
     /// item is not a table. For a fixed (Format 1) table this is the OCCURS count; for an occurs-depending (Format 2)
     /// table it is the MAXIMUM, integer-2 (ISO §2023:8.5.1.8 — "the physical capacity is fixed at compile time; the
     /// logical capacity may vary"). The variable current count lives in <see cref="OccursSpec"/>. A data description
-    /// entry's table gets it once its item exists (<see cref="BindTableBounds"/>, kb/Work PB1941).</summary>
+    /// entry's table gets it once its item exists (<see cref="DataBinder.BindTableBounds"/>, kb/Work PB1941).</summary>
     [DescriptionCopy(DescriptionCopyKind.MemberOnly,
         "ISO §2023:13.18.49.3 SR5 forbids OCCURS on data-name-1 and §2023:13.16.3 SR12/SR14 make a SUBJECT's own OCCURS the array-of-description form; a cloned SUBORDINATE's OCCURS is part of the type (§2023:13.18.58.4 GR1)")]
     public int? Occurs { get => _occurs; init => _occurs = value; }
@@ -609,7 +609,7 @@ public sealed class DataItem
     /// "The length of data-name-1 or data-name-2 shall not be dependent, directly or indirectly, upon the value of
     /// constant-name-1" — is not violated, since an element's length does not depend on the occurrence count). The
     /// operand bound ahead then sees this item as the table it is (<see cref="IsTable"/>), so its subscripts are
-    /// screened against the real dimensions. Only the binder sets it, and <see cref="BindTableBounds"/> clears it, so
+    /// screened against the real dimensions. Only the binder sets it, and <see cref="DataBinder.BindTableBounds"/> clears it, so
     /// it is false on every item after binding.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "binder-transient: false once the entry's bounds are bound, before any copy is made")]
