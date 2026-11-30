@@ -72,7 +72,7 @@ public sealed partial class DataBinder
     private void ScreenIndexNameUniqueness()
     {
         if (DialectBehaviors.IsActive(DialectBehavior.IndexNameQualification, Edition.DialectLevel)) return;
-        foreach (var decl in SymbolTable.RepeatedIndexNames(State.Forest.OwnIndexes))
+        foreach (var decl in IndexNames.RepeatedIndexNames(State.Forest.OwnIndexes))
         {
             using var _ = Edition.At(decl.Table.DeclaredAt);
             Edition.Error(DiagnosticCatalog.IndexNameNotUniqueInProgram, $"index-name '{decl.Name}' of the OCCURS clause of "

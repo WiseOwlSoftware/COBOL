@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>BuildTablePath</c> (null for every table with a table ancestor).
 ///
 /// <para><b>Why a source scan.</b> The properties these tests pin are not observable from behaviour: a second
-/// <c>CapacityRegisters</c> lookup added beside the one in <c>SymbolTable.CapacityRegisterNamed</c>, or a fault member
+/// <c>CapacityRegisters</c> lookup added beside the one in <c>CapacityRegisterNames.CapacityRegisterNamed</c>, or a fault member
 /// added without a diagnostic, both look exactly like the working compiler until the one program that hits them.
 /// The behavioural half lives in the conformance corpus —
 /// <c>conformance-suite/cases/14.9.39-SET/pb457_capacity_register_qualified.cob</c> and the three negatives
@@ -34,16 +34,16 @@ public sealed class CapacityRegisterReferenceDriftTests
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "ReferenceResolver.cs");
     private static readonly string OdoBinderPath =
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.Odo.cs");
-    /// <summary>The register names' one home since listing step 6b (kb/Work PB5932): the table, its insert, its one lookup and its
-    /// declaration questions.</summary>
+    /// <summary>The register names' one home since listing step 6b (kb/Work PB5932), a type of its own since the decomposition's step
+    /// 11 (kb/Work PB6483): the table, its insert, its one lookup and its declaration questions.</summary>
     private static readonly string RegistersPath =
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.CapacityRegisters.cs");
+        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "CapacityRegisterNames.cs");
     private static readonly string TokensPath =
         TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "NameClasses.cs");
 
     /// <summary>⛔ ONE lookup path. The register name tables are the symbol table's (listing step 6b, kb/Work PB5932):
-    /// <c>SymbolTable._capacityRegisters</c> (the element's) and <c>MethodNames.CapacityRegisters</c> (a method's own, kb/Work
-    /// PB3165). Only <c>SymbolTable.CapacityRegisters.cs</c> reads a name in them — the insert, SR30's duplicate test, the
+    /// <c>CapacityRegisterNames._capacityRegisters</c> (the element's) and <c>MethodTier.CapacityRegisters</c> (a method's own, kb/Work
+    /// PB3165). Only <c>CapacityRegisterNames.cs</c> reads a name in them — the insert, SR30's duplicate test, the
     /// nearer-declaration question and the one lookup, <c>CapacityRegisterNamed</c>, where §2023:11.7.4 GR5's method-over-object
     /// visibility is applied (<see cref="TheOneLookup_HasOneCaller"/>) — beside the method tier's shadowing predicate. A reader in
     /// any other file (the codegen profile emitter enumerates the tables, never a name) is the two-arm dispatch this rule already
@@ -51,9 +51,9 @@ public sealed class CapacityRegisterReferenceDriftTests
     [Fact]
     public void TheCapacityRegisterNameLookup_IsWrittenInExactlyOnePlace()
     {
-        // SymbolTable.CapacityRegisters.cs owns the tables and answers a name with them; the SHADOWING predicate only asks whether
+        // CapacityRegisterNames.cs owns the tables and answers a name with them; the SHADOWING predicate only asks whether
         // the method declares the word.
-        string[] expected = ["SymbolTable.CapacityRegisters.cs", .. ShadowingPredicates.Select(static p => p.File)];
+        string[] expected = ["CapacityRegisterNames.cs", .. ShadowingPredicates.Select(static p => p.File)];
         var unexpected = SrcScan.Value.Sites
             .Where(s => !expected.Any(e => s.StartsWith(e + ":", StringComparison.Ordinal))).ToList();
         Assert.True(unexpected.Count == 0,
@@ -89,7 +89,7 @@ public sealed class CapacityRegisterReferenceDriftTests
         }
     }
 
-    /// <summary>⛔ The one lookup, <c>SymbolTable.CapacityRegisterNamed</c> — ONE method, however many scopes it consults — reads the
+    /// <summary>⛔ The one lookup, <c>CapacityRegisterNames.CapacityRegisterNamed</c> — ONE method, however many scopes it consults — reads the
     /// register tables, is reached only through the <c>NameClasses.CapacityRegister</c> token's resolver, and that class is asked in
     /// ONE place, <c>ReferenceResolver.CapacityRegisterFor</c>, which turns the candidates into a reference. A second asker would
     /// be a second reference hook judging the name by another rule.</summary>
@@ -97,11 +97,11 @@ public sealed class CapacityRegisterReferenceDriftTests
     public void TheOneLookup_HasOneCaller()
     {
         string hook = MethodBody(File.ReadAllText(RegistersPath), "CapacityRegisterNamed");
-        Assert.True(hook.Split('\n').Count(l => IsNameLookup(l.Trim())) > 0, "SymbolTable.CapacityRegisterNamed reads no CAPACITY register table.");
+        Assert.True(hook.Split('\n').Count(l => IsNameLookup(l.Trim())) > 0, "CapacityRegisterNames.CapacityRegisterNamed reads no CAPACITY register table.");
 
         string caller = Assert.Single(SrcScan.Value.Callers);
         Assert.StartsWith("NameClasses.cs", caller, StringComparison.Ordinal);
-        Assert.Contains("(t.CapacityRegisterNamed(key), default)", File.ReadAllText(TokensPath), StringComparison.Ordinal);
+        Assert.Contains("(t.CapacityRegisters.CapacityRegisterNamed(key), default)", File.ReadAllText(TokensPath), StringComparison.Ordinal);
         string asker = Assert.Single(SrcScan.Value.Askers);
         Assert.StartsWith("ReferenceResolver.cs", asker, StringComparison.Ordinal);
         Assert.Contains("NameClasses.CapacityRegister,",

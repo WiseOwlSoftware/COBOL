@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>Which type-name a data description entry carries as written text, for <see cref="SymbolTable.TypeDeclarationOf"/>: the
+/// <summary>Which type-name a data description entry carries as written text, for <see cref="TypeNames.TypeDeclarationOf"/>: the
 /// entry holds the word, and the table reads it in the scope of the element whose entry writes it.</summary>
 internal enum TypeNameCarried
 {
@@ -19,7 +19,14 @@ internal enum TypeNameCarried
     RestrictedPointer,
 }
 
-public sealed partial class SymbolTable
+/// <summary>The type-names of ONE source element (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 11): its
+/// own type declarations, each method's (held by its <see cref="MethodTier"/>, read through <see cref="TieredNames{T}"/>'s one
+/// precedence), the containers' GLOBAL ones, and the lapsed members a referenced type declaration contributes to the data-name,
+/// index-name and condition-name candidates (§2023:8.4.2.2.1 SR4). The element's table composes it (<see cref="SymbolTable.Types"/>);
+/// it enters each declaration through the element's <see cref="ElementEntries"/> and writes the forest slice it was made over.
+/// <paramref name="scopeOf"/> and <paramref name="activeScope"/> are the binder's scope questions, so the table holds no binder.</summary>
+internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, Func<DataItem, Scope> scopeOf,
+    Func<Scope> activeScope)
 {
     /// <summary>This element's own type declarations by type-name (§2023:13.18.58), the first of a spelling kept (a second is the
     /// duplicate <see cref="DeclareType"/> refuses). The declarations themselves, in source order, are the forest's
@@ -45,19 +52,19 @@ public sealed partial class SymbolTable
     internal bool DeclareType(DataItem template, string name, Scope scope)
     {
         var method = scope.Method;
-        var table = method is null ? _ownTypeNames : MethodTiers.Of(method).TypeNames;
+        var table = method is null ? _ownTypeNames : tiers.Of(method).TypeNames;
         if (!table.TryAdd(NameKeys.Key(name), template)) return false;
         // The type declaration's entry is its type-name's (§2023:8.3.2.2 lists type-name as a word of its own): the data map lists it
         // where it is written, as the data description entry it is.
-        Entries.Enter(NameClass.TypeName, name, NameKeys.PositionOf(template.ReferenceSite.DeclaredAt), template);
-        if (method is null) _data.State.Forest.AddTypeDeclaration(template);
+        entries.Enter(NameClass.TypeName, name, NameKeys.PositionOf(template.ReferenceSite.DeclaredAt), template);
+        if (method is null) forest.AddTypeDeclaration(template);
         else method.AddTypeDeclaration(template);
         return true;
     }
 
     /// <summary>The container's own GLOBAL type declarations join this element's inherited ones (§2023:13.18.58.4 GR3), called for
     /// each container nearest first, so the nearest container's declaration of a name is kept.</summary>
-    internal void InheritTypeDeclarations(SymbolTable container)
+    internal void InheritTypeDeclarations(TypeNames container)
     {
         foreach (var (name, declaration) in container._ownTypeNames)
             if (declaration.HasGlobalClause)
@@ -76,15 +83,15 @@ public sealed partial class SymbolTable
             TypeNameCarried.RestrictedPointer => carrier.Pic?.RestrictedTypeName,
             _ => throw new ArgumentOutOfRangeException(nameof(which), which, "a type-name an entry carries"),
         }) is { } name
-            ? TypeDeclarationNamed(NameKeys.Key(name), _data.ScopeOf(carrier.Root))
+            ? TypeDeclarationNamed(NameKeys.Key(name), scopeOf(carrier.Root))
             : null;
 
     /// <summary>Whether <paramref name="template"/> is the type declaration its own element's table holds under its name (a
     /// declaration refused as a duplicate is not, and is never completed).</summary>
     internal bool IsDeclaredTypeDeclaration(DataItem template)
     {
-        var method = _data.ScopeOf(template).Method;
-        var table = method is null ? _ownTypeNames : MethodTiers.Find(method)?.TypeNames;
+        var method = scopeOf(template).Method;
+        var table = method is null ? _ownTypeNames : tiers.Find(method)?.TypeNames;
         return table is not null && table.TryGetValue(NameKeys.Key(template.CobolName!), out var own) && ReferenceEquals(own, template);
     }
 
@@ -92,13 +99,13 @@ public sealed partial class SymbolTable
     /// (kb/Work PB3192), and none of its object's when the method declares the word as anything else, since "the declaration in
     /// the containing object definition is inaccessible to this method" (§2023:11.7.4 GR5); then this element's own, else the
     /// nearest containing program's GLOBAL one.</summary>
-    internal DataItem? TypeDeclarationNamed(CobolName key) => TypeDeclarationNamed(key, _data.ActiveScope);
+    internal DataItem? TypeDeclarationNamed(CobolName key) => TypeDeclarationNamed(key, activeScope());
 
     /// <summary>The type-name lookup in <paramref name="scope"/> (<see cref="TypeDeclarationNamed(CobolName)"/> asks it in the
     /// binder's active scope, for <see cref="NameClasses.TypeName"/>).</summary>
-    private DataItem? TypeDeclarationNamed(CobolName key, Scope scope)
+    internal DataItem? TypeDeclarationNamed(CobolName key, Scope scope)
     {
-        return new TieredNames<DataItem>(MethodTiers, static (own, k) => own.TypeNames.GetValueOrDefault(k)).Find(scope.Method, key) switch
+        return new TieredNames<DataItem>(tiers, static (own, k) => own.TypeNames.GetValueOrDefault(k)).Find(scope.Method, key) switch
         {
             (NameTier.Method, var declaration) => declaration,
             (NameTier.Hidden, _) => null,
@@ -108,15 +115,15 @@ public sealed partial class SymbolTable
 
     /// <summary>The type declarations visible in <paramref name="scope"/>, in <see cref="TypeDeclarationNamed(CobolName, Scope)"/>'s order: a method's
     /// own, this element's, a container's GLOBAL one.</summary>
-    private IEnumerable<DataItem> VisibleTypeDeclarations(Scope scope)
+    internal IEnumerable<DataItem> VisibleTypeDeclarations(Scope scope)
     {
         IEnumerable<DataItem> visible = _ownTypeNames.Values.Concat(_inheritedTypeNames.Values);
-        return scope.Method is { } m && MethodTiers.Find(m) is { } own ? own.TypeNames.Values.Concat(visible) : visible;
+        return scope.Method is { } m && tiers.Find(m) is { } own ? own.TypeNames.Values.Concat(visible) : visible;
     }
 
     /// <summary>The type declarations of <paramref name="method"/>'s element (this element's when null), in declaration order.</summary>
     private IEnumerable<DataItem> TypeDeclarationsOf(OoMethodDataScope? method) =>
-        method is null ? _ownTypeNames.Values : MethodTiers.Find(method)?.TypeNames.Values ?? Enumerable.Empty<DataItem>();
+        method is null ? _ownTypeNames.Values : tiers.Find(method)?.TypeNames.Values ?? Enumerable.Empty<DataItem>();
 
     /// <summary>Builds the index of the lapsed type-declaration members (<see cref="_lapsedTypeMembers"/>), once, when
     /// <see cref="Passes.ExpandTypesPass.Run"/> has completed every declaration of this element.</summary>
@@ -141,14 +148,14 @@ public sealed partial class SymbolTable
     /// name index (§2023:13.18.58.4 GR1), which IS the exemption while the type is unreferenced; once any TYPE clause names it
     /// (<see cref="DataItem.ReferencedByTypeClause"/>) its members are "other definitions" again, so they join
     /// <paramref name="storage"/> (the name's storage definitions, never empty) as candidates that COUNT for the uniqueness
-    /// verdict and never resolve alone (<see cref="DataNameCandidates"/>). A member a candidate is a copy of
+    /// verdict and never resolve alone (<see cref="SymbolTable.DataNameCandidates"/>). A member a candidate is a copy of
     /// (<see cref="DataItem.ClonedFrom"/>, to its written end) is that candidate's own definition, not another one: <c>01 Z TYPE
     /// T.</c> makes a reference to T's member through Z's one copy unique, as §2023:13.18.58.4 GR1 says ("If there is more than
     /// one such group, qualification with the name of the group is necessary"). Returns <paramref name="storage"/> itself when
     /// nothing lapses, so the common lookup allocates nothing. <paramref name="method"/> is the METHOD whose tier found
     /// <paramref name="storage"/>, whose own type declarations are the other definitions there, or null for this element's
     /// (kb/Work PB3192: a method's type declarations are its own source element's).</summary>
-    private List<DataItem> WithLapsedTypeMembers(CobolName name, List<DataItem> storage, OoMethodDataScope? method)
+    internal List<DataItem> WithLapsedTypeMembers(CobolName name, List<DataItem> storage, OoMethodDataScope? method)
     {
         List<DataItem>? merged = null;
         foreach (var member in LapsedTypeMembers(name, method))
@@ -162,7 +169,7 @@ public sealed partial class SymbolTable
     /// COUNTS against <paramref name="declared"/> (the reference's qualified index survivors) when <paramref name="qualifies"/>
     /// reaches it, and only while at least one declared survivor exists (such a member declares no index cell to resolve to). A
     /// member a survivor's table is a copy of is that survivor's own definition (kb/Work PB1476).</summary>
-    private NameCandidates<IndexDeclaration> WithLapsedTypeIndexes(CobolName name, NameCandidates<IndexDeclaration> declared,
+    internal NameCandidates<IndexDeclaration> WithLapsedTypeIndexes(CobolName name, NameCandidates<IndexDeclaration> declared,
                                                                    Func<IndexDeclaration, bool> qualifies, OoMethodDataScope? method)
     {
         if (declared.Count == 0) return declared;
@@ -179,7 +186,7 @@ public sealed partial class SymbolTable
         return declared.Including(lapsed);
     }
 
-    private static bool IsCopyOf(DataItem copy, DataItem definition)
+    internal static bool IsCopyOf(DataItem copy, DataItem definition)
     {
         for (var from = copy.ClonedFrom; from is not null; from = from.ClonedFrom)
             if (ReferenceEquals(from, definition)) return true;
@@ -203,7 +210,7 @@ public sealed partial class SymbolTable
     /// is referenced by a TYPE clause they COUNT against <paramref name="registered"/> (never empty), except one a registered
     /// condition-name is a copy of (<see cref="Condition88.ClonedFrom"/>); the condition binder lets such a member count but
     /// never resolve alone (kb/Work PB1476).</summary>
-    private List<Condition88> WithLapsedTypeConditions(CobolName name, List<Condition88> registered, OoMethodDataScope? method)
+    internal List<Condition88> WithLapsedTypeConditions(CobolName name, List<Condition88> registered, OoMethodDataScope? method)
     {
         List<Condition88>? merged = null;
         foreach (var declaration in TypeDeclarationsOf(method))

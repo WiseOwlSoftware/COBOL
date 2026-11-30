@@ -379,7 +379,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
 
         var ix = entries.IdentifyIndexName(WrittenOf(bind, 58, "IX"), report: false)?.Single;
         Assert.NotNull(ix);
-        AssertEntryIs(bind, entries.IndexEntryOf(ix), NameClass.Index, "IX", 47, "05");
+        AssertEntryIs(bind, entries.Indexes.IndexEntryOf(ix), NameClass.Index, "IX", 47, "05");
 
         // §2023:12.3.8.3 SR11: the function's own name, though its REPOSITORY specifies it, goes to the function definition.
         AssertAnswers(bind, Answer(bind.Table("RECUR"), Word(bind, 85, "RECUR"), NameClasses.FunctionPrototype),
@@ -426,11 +426,11 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var copy = table.IdentifyIndexName(new WrittenQualifiedName(new CommonToken(1, "T-IX"), []), report: false)?.Single;
         Assert.NotNull(copy);
         Assert.NotNull(copy.Table.ClonedFrom);   // the copy's table, under A
-        var entry = bind.Entries[table.IndexEntryOf(copy)];
+        var entry = bind.Entries[table.Indexes.IndexEntryOf(copy)];
         Assert.Equal((NameClass.Index, "T-IX"), (entry.Class, entry.Name));
         Assert.Same(copy, entry.Symbol);
         var lapsed = new IndexDeclaration("T-IX", copy.Table.ClonedFrom!, "");
-        var refused = Assert.Throws<InvalidOperationException>(() => table.IndexEntryOf(lapsed));
+        var refused = Assert.Throws<InvalidOperationException>(() => table.Indexes.IndexEntryOf(lapsed));
         Assert.Contains("entered no entry", refused.Message, StringComparison.Ordinal);
     }
 

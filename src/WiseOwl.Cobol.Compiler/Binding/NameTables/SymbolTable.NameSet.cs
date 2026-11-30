@@ -99,13 +99,13 @@ public sealed partial class SymbolTable
                 // given qualifiers"), but the reference does not name it: it ranks behind every other class (int.MaxValue), so a
                 // qualified `RELF OF X` that only a container's GLOBAL level-88 satisfies is not hidden by an own `INDEXED BY RELF`
                 // (§2023:8.4.6.2.1 GR1: qualification is applied over the whole set before GR3 ranks it; kb/Work PB4432 review R2-1).
-                if (IndexCandidates(name, qualifiers, scope) is { } named)
+                if (Indexes.IndexCandidates(key, qualifiers, scope) is { } named)
                     Offer(new(DeclarationKind.IndexName,
                         Depth: named.Count > 0 ? named.NearestDepth(i => _data.State.Forest.DeclaringDepth(i.Table)) : int.MaxValue,
                         Line: IndexLine(named)));
             }
-            else if (_indexNames.Declares(key)
-                && _indexNames.Candidates(key, d => IndexQualifierChainMatches(d, qualifiers), out int indexDepth) is { Count: > 0 } indexes)
+            else if (Indexes.Declares(key)
+                && Indexes.ElementCandidates(key, d => IndexQualifierChainMatches(d, qualifiers), out int indexDepth) is { Count: > 0 } indexes)
                 Offer(new(DeclarationKind.IndexName, Depth: indexDepth, Line: IndexLine(indexes)));
         }
         // A file-name: this element's own SELECT, else a containing element's GLOBAL file (§2023:13.18.27.4 GR1), as declared hidden
@@ -135,8 +135,8 @@ public sealed partial class SymbolTable
                     if (!DataBinder.IsTypeDeclarationCondition(c) && ConditionQualifierChainMatches(c, qualifiers))
                         Offer(new(DeclarationKind.ConditionName, Depth: _data.State.Forest.DeclaringDepth(c.Parent), Line: c.DeclaredAt.Line));
         }
-        if ((classes & NameSetClass.CapacityRegister) != 0 && unqualified && NearestCapacityRegisterTable(name) is { } table)
-            Offer(new(DeclarationKind.CapacityRegister, Depth: _data.State.Forest.DeclaringDepth(table), Line: table.ReferenceSite.DeclaredAt.Line));
+        if ((classes & NameSetClass.CapacityRegister) != 0 && unqualified && CapacityRegisters.NearestCapacityRegisterTable(name) is { } register)
+            Offer(new(DeclarationKind.CapacityRegister, Depth: register.Depth, Line: register.Line));
         return nearest;
 
         void Offer(DeclarationFact candidate)

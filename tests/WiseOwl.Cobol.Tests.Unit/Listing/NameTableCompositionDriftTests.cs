@@ -40,10 +40,12 @@ public sealed class NameTableCompositionDriftTests
     /// procedure-names, the REPOSITORY specifiers and prototypes and the file-names as <c>ProcedureNames</c> with
     /// <c>ProcedureDefinitions&lt;T&gt;</c>, <c>PrototypeNames</c> and <c>FileNames</c>): nested types 6 to 4, name-keyed fields 28 to 14,
     /// static members 11 to 6. Step 10 (kb/Work PB6482: the report-names and the constant-names as <c>ReportNames</c> with
-    /// <c>VaryingCounterNames</c>, and <c>ConstantNames</c>): nested types 4 to 2, name-keyed fields 14 to 8, static members 6 to 5.</summary>
-    private const int NestedTypes = 2;
-    private const int NameKeyedFields = 8;
-    private const int StaticMembers = 5;
+    /// <c>VaryingCounterNames</c>, and <c>ConstantNames</c>): nested types 4 to 2, name-keyed fields 14 to 8, static members 6 to 5.
+    /// Step 11 (kb/Work PB6483: the type-names, index-names and CAPACITY registers as <c>TypeNames</c>, <c>IndexNames</c> with
+    /// <c>IndexNameTable</c>, and <c>CapacityRegisterNames</c>): nested types 2 to 1, name-keyed fields 8 to 4, static members 5 to 2.</summary>
+    private const int NestedTypes = 1;
+    private const int NameKeyedFields = 4;
+    private const int StaticMembers = 2;
 
     private const BindingFlags Declared = BindingFlags.DeclaredOnly | BindingFlags.Public | BindingFlags.NonPublic
         | BindingFlags.Instance | BindingFlags.Static;

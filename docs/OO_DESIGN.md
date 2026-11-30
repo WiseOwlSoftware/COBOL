@@ -103,7 +103,7 @@ the item's root) at the entry's bind and at a post-build TYPE / SAME AS copy ali
 (a constant's `LENGTH OF` operand, a TYPE clause's type-name, a SAME AS operand) is answered from the method first, exactly as
 one its statements make: `DataBinder.ActiveScope` reads `CurrentMethodScope` (the statements' method, else the method whose data
 binds), and the post-build passes read `ScopeOf` of the entry's root. A method's type-name is a local name (§2023:8.4.6.2.2;
-§2023:13.18.27.3 SR4 bars GLOBAL there) found by `SymbolTable.TypeDeclarationNamed` before its object's, and `AllTypeDecls` walks every
+§2023:13.18.27.3 SR4 bars GLOBAL there) found by `TypeNames.TypeDeclarationNamed` before its object's, and `AllTypeDecls` walks every
 element's declarations for the whole-forest passes. The names used to join the class's maps and move after the method bound, so
 the method's own data division resolved against the object's names and a later TYPE copy's members leaked to sibling methods.
 

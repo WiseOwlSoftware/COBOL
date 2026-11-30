@@ -70,12 +70,12 @@ public sealed class MethodNameRegistrationDriftTests
             string body = text[at..end];
             Assert.True(body.Contains("NameScopeOf(", StringComparison.Ordinal)
                     || body.Contains("DeclareType(item, item.CobolName, ScopeOf(", StringComparison.Ordinal),
-                $"{funnel} no longer asks which source element owns the item (NameScopeOf / SymbolTable.DeclareType(…, ScopeOf(…))).");
+                $"{funnel} no longer asks which source element owns the item (NameScopeOf / TypeNames.DeclareType(…, ScopeOf(…))).");
         }
         // The type-names are the symbol table's (listing step 6b, kb/Work PB5932): a declaration joins a forest or a method directly,
         // past the table's DeclareType, only as a bypass.
         Assert.False(Regex.IsMatch(text, @"\.AddTypeDeclaration\("),
-            "a type declaration is added to a forest or a method directly instead of through SymbolTable.DeclareType(…, ScopeOf(…)).");
+            "a type declaration is added to a forest or a method directly instead of through TypeNames.DeclareType(…, ScopeOf(…)).");
     }
 
     [Fact]

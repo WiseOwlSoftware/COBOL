@@ -93,7 +93,7 @@ public sealed class SymbolTableDeclarationsTests
                    01 T-2.
                       05 E-2 PIC X OCCURS 2 INDEXED BY ix.
             """));
-        var repeated = SymbolTable.RepeatedIndexNames(data.State.Forest.OwnIndexes).ToList();
+        var repeated = IndexNames.RepeatedIndexNames(data.State.Forest.OwnIndexes).ToList();
         Assert.Single(repeated);
         Assert.Equal("ix", repeated[0].Name);
         Assert.Equal("E-2", repeated[0].Table.CobolName);

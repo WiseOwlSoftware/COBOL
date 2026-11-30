@@ -124,7 +124,7 @@ public sealed class SymbolTableTests
         var data = BindFixture();
         var scope = new OoMethodDataScope();
         var tab = DataNamed(data, "TAB", Scope.Program).Single!;
-        data.Symbols.DeclareIndex(new IndexDeclaration("IX", tab, "_IX_42"), scope);
+        data.Symbols.Indexes.DeclareIndex(new IndexDeclaration("IX", tab, "_IX_42"), scope);
         Assert.Equal("_IX_42", IndexNamed(data, "IX", scope)?.Single?.Cell);   // the method's cell
         var global = IndexNamed(data, "IX")?.Single;
         Assert.NotNull(global);
