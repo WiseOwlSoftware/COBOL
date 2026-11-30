@@ -102,7 +102,8 @@ internal static class RaisingPhrase
 
     // ⛔ EACH CITATION IS THE RULE OF THE EDITION COMPILED AT (kb/Work PB6219, PB4950). The RAISING phrase is a COBOL-2002 clause
     // (COBOL-85 refuses it, so the introducing edition's rule stands for it); §2002:14.1.2 numbers it as §2014:14.2.2 and
-    // §2023:14.2.2 do, but states no interface-name rule (its SR8 is the class-name-1 rule, and the phrase takes no interface until 2014).
+    // §2023:14.2.2 do: SR7 the exception-name, SR8 the class-name and SR9 the interface-name ("Interface-name-1 shall be the name
+    // of an interface specified in the REPOSITORY paragraph", §2002:14.1.2 SR9), so every edition's phrase takes an interface.
 
     /// <summary>SR7: exception-name-1 is a level-3 EC-USER name.</summary>
     private static string Sr7(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.2 SR7", "§2023:14.2.2 SR7", "§2014:14.2.2 SR7");
@@ -110,8 +111,8 @@ internal static class RaisingPhrase
     /// <summary>SR8: the class-name alternative is specified in the REPOSITORY paragraph.</summary>
     private static string Sr8(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.2 SR8", "§2023:14.2.2 SR8", "§2014:14.2.2 SR8");
 
-    /// <summary>SR7 to the last rule of the phrase: SR9 (the interface-name alternative) from COBOL-2014, SR8 before.</summary>
-    private static string Sr7ToLast(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.2 SR7–SR8", "§2023:14.2.2 SR7–SR9", "§2014:14.2.2 SR7–SR9");
+    /// <summary>SR7 to SR9, the last rule of the phrase (SR9 the interface-name alternative), in every edition that has it.</summary>
+    private static string Sr7ToLast(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.2 SR7–SR9", "§2023:14.2.2 SR7–SR9", "§2014:14.2.2 SR7–SR9");
 
     /// <summary>The header's general format.</summary>
     private static string GeneralFormat(EditionInfo e) => e.CiteRuleFrom2002("§2002:14.1.1", "§2023:14.2.1", "§2014:14.2.1");
