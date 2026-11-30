@@ -121,9 +121,9 @@ public static class CrossReferenceText
         foreach (var row in Graph(CallsTitle, xref.Calls, xref, width)) yield return row;
     }
 
-    /// <summary>The name of the symbol an edge's end names, or <c>-</c>.</summary>
-    public static string EndText(int? symbol, ListingCrossReference xref) =>
-        symbol is { } id && id >= 1 && id <= xref.Symbols.Count ? xref.Symbols[id - 1].Name : "-";
+    /// <summary>The name of the symbol an edge's end names, else <paramref name="unit"/> (the source unit that is no symbol), or <c>-</c>.</summary>
+    public static string EndText(int? symbol, ListingCrossReference xref, string? unit) =>
+        symbol is { } id && id >= 1 && id <= xref.Symbols.Count ? xref.Symbols[id - 1].Name : unit ?? "-";
 
     private static IEnumerable<string> Graph(string title, IReadOnlyList<ListingEdge> edges, ListingCrossReference xref, int width)
     {
@@ -133,7 +133,7 @@ public static class CrossReferenceText
         yield return string.Create(CultureInfo.InvariantCulture, $"{h[0],-30} {h[1],6}  {h[2],-8} {h[3]}");
         foreach (var edge in edges)
             foreach (string piece in TextListingRenderer.Indented(string.Create(CultureInfo.InvariantCulture,
-                $"{EndText(edge.From, xref),-30} {DataMapText.NumberText(edge.Line),6}  {edge.Verb,-8} {EndText(edge.To, xref)}"), 0, 48, width))
+                $"{EndText(edge.From, xref, edge.FromUnit),-30} {DataMapText.NumberText(edge.Line),6}  {edge.Verb,-8} {EndText(edge.To, xref, null)}"), 0, 48, width))
                 yield return piece;
     }
 }

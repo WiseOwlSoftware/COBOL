@@ -95,7 +95,7 @@ internal static class ListingBuilder
         var crossReference = wanted.Contains(ListingSection.CrossReference) && facts.Symbols is { } referenced
             ? CrossReferenceBuilder.Build(referenced, copyLines, inclusions.ToDictionary(static i => i.Id, static i => (i.MemberName, i.MemberFold)),
                 index, frontend, drafts,
-                dataMap is null ? null : DataMapBuilder.ItemIds(referenced))
+                dataMap is null ? null : DataMapBuilder.ItemIds(referenced), programs)
             : null;
         if (crossReference is not null) CrossReferenceBuilder.MarkLines(crossReference, drafts);
         List<ListingLine> lines = [.. drafts.Select(d => d.ToLine())];

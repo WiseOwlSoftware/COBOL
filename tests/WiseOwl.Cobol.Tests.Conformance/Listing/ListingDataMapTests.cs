@@ -525,12 +525,22 @@ public sealed class ListingDataMapTests : IDisposable
         var map = Assert.IsType<ListingDataMap>(Compile(DataMapSections, dynamic).Listing!.DataMap);
         Assert.All(new[] { "T-BARE", "T-FROM", "T-TO", "T-ALL" }, name =>
             Assert.Equal((null, null), (Item(map, name).OccursMin, Item(map, name).OccursMax)));
-        Assert.Equal(new ListingDynamicCapacity(null, null, false), Item(map, "T-BARE").DynamicCapacity);
-        Assert.Equal(new ListingDynamicCapacity(5, null, false), Item(map, "T-FROM").DynamicCapacity);
-        Assert.Equal(new ListingDynamicCapacity(null, 100, false), Item(map, "T-TO").DynamicCapacity);
-        Assert.Equal(new ListingDynamicCapacity(5, 100, true), Item(map, "T-ALL").DynamicCapacity);
+        Assert.Equal(new ListingDynamicCapacity(null, null, false, null), Item(map, "T-BARE").DynamicCapacity);
+        Assert.Equal(new ListingDynamicCapacity(5, null, false, Item(map, "C-FROM").Id), Item(map, "T-FROM").DynamicCapacity);
+        Assert.Equal(new ListingDynamicCapacity(null, 100, false, null), Item(map, "T-TO").DynamicCapacity);
+        Assert.Equal(new ListingDynamicCapacity(5, 100, true, null), Item(map, "T-ALL").DynamicCapacity);
+        // kb/Work PB6354: the table and its CAPACITY IN register link to each other by entry id (as a DEPENDING ON object is linked),
+        // and the field's type is no runtime class: it is a dynamic table of the element type.
+        Assert.Equal(Item(map, "T-FROM").Id, Item(map, "C-FROM").CapacityOf);
+        Assert.Null(Item(map, "T-FROM").CapacityOf);
+        Assert.All(new[] { "T-BARE", "T-FROM", "T-TO", "T-ALL" }, name =>
+        {
+            Assert.StartsWith("dynamic table of ", Item(map, name).NativeType, StringComparison.Ordinal);
+            Assert.DoesNotContain("CobolDynTable", DataMapText.Details(Item(map, name)), StringComparison.Ordinal);
+        });
         Assert.Equal("OCCURS DYNAMIC", OccursFact(Item(map, "T-BARE")));
-        Assert.Equal("OCCURS DYNAMIC FROM 5", OccursFact(Item(map, "T-FROM")));
+        Assert.Equal($"OCCURS DYNAMIC CAPACITY IN #{Item(map, "C-FROM").Id} FROM 5", OccursFact(Item(map, "T-FROM")));
+        Assert.Equal($"IMPLICIT  CAPACITY OF #{Item(map, "T-FROM").Id}", DataMapText.Details(Item(map, "C-FROM")));
         Assert.Equal("OCCURS DYNAMIC TO 100", OccursFact(Item(map, "T-TO")));
         Assert.Equal("OCCURS DYNAMIC FROM 5 TO 100 INITIALIZED", OccursFact(Item(map, "T-ALL")));
         Assert.Null(Item(map, "T-FIXED").DynamicCapacity);
