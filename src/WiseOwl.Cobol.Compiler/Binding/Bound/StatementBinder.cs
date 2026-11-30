@@ -134,13 +134,6 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// records references (section 9). Set where <see cref="NestedCallables"/> is.</summary>
     internal IReadOnlyDictionary<ExternalizedProgramName, BoundUnit>? ProgramsInScope { get; set; }
 
-    /// <summary>True when two looked-up prototype signatures are both known and not <see cref="PrototypeSignatures.Same"/>.
-    /// A side that is null names a prototype its tables do not hold — refused where it was declared — so the pair raises
-    /// no signature fault of its own (one fault, one diagnostic). Every name-to-name signature screen of the SET, CALL and
-    /// argument binders asks this.</summary>
-    internal static bool SignaturesDiffer(CalleeSignature? a, CalleeSignature? b) =>
-        a is not null && b is not null && !PrototypeSignatures.Same(a, b);
-
     /// <summary>The unit's RECURSIVE attribute — explicit, or inherited per §2023:11.10.4 GR4 (kb/Work PB137:
     /// §2023:14.9.7.3 SR1 bans COMMIT/ROLLBACK in a recursive source element). Set by BinderDriver.</summary>
     public bool UnitRecursive { get; set; }

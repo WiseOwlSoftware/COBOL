@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Compiler.Validation;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -74,7 +74,7 @@ public sealed class FormatWordDriftTests
 
     /// <summary>Violations in one parsed program: every IDENTIFIER <c>cobolWord</c> whose spelling is a tokenless
     /// §2023:8.9-reserved word the program's edition reserves, and that is not a non-positional use.</summary>
-    private static IEnumerable<string> Violations(CobolParserCore.CompilationUnitContext tree, CnFrontend fe,
+    private static IEnumerable<string> Violations(CobolParserCore.CompilationUnitContext tree, FrontendDriver fe,
         int edition, HashSet<string> words, string label)
     {
         var reserved = ReservedWordSet.Compose(fe.Directives.CobolWordsMap);
@@ -88,9 +88,9 @@ public sealed class FormatWordDriftTests
         }
     }
 
-    private static (CobolParserCore.CompilationUnitContext? Tree, CnFrontend Fe) Parse(string path, int edition)
+    private static (CobolParserCore.CompilationUnitContext? Tree, FrontendDriver Fe) Parse(string path, int edition)
     {
-        var fe = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition };
+        var fe = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition };
         fe.AddCopySearchPath(Path.GetDirectoryName(path)!);
         return (fe.Parse(path, new DiagnosticBag()), fe);
     }

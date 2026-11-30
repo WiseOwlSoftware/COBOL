@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -641,7 +641,7 @@ public sealed class RepositoryCodecTests
         bool repositoryUpdate = true, bool conformanceChecking = true)
     {
         var diags = new DiagnosticBag();
-        var frontend = new CnFrontend { InitialFormat = format, DialectLevel = edition };
+        var frontend = new FrontendDriver { InitialFormat = format, DialectLevel = edition };
         frontend.AddCopySearchPath(Path.GetDirectoryName(path)!);   // the suite's library: the case's own directory
         var tree = frontend.Parse(path, diags);
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));

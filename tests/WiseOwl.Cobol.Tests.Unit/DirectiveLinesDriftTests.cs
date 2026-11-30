@@ -44,7 +44,7 @@ public sealed class DirectiveLinesDriftTests
     /// <summary>The pipeline keeps no per-stage line-count guard: the count is DirectiveLines' invariant.</summary>
     [Fact]
     public void ThePipeline_HasNoPerStageLineCountGuard()
-        => Assert.DoesNotContain("changed the line count", Read("src/WiseOwl.Cobol.Frontend/Pipeline/Frontend.cs"), StringComparison.Ordinal);
+        => Assert.DoesNotContain("changed the line count", Read("src/WiseOwl.Cobol.Frontend/Pipeline/FrontendDriver.cs"), StringComparison.Ordinal);
 
     [Fact]
     public void AConsumedLine_IsBlanked_AndNoLongerADirective()

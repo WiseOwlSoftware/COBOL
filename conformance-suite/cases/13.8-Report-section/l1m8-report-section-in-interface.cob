@@ -17,11 +17,14 @@
       *> prototype", cite.py: OK §2023:10.6.1, the NOTE). That is the
       *> shape here: prototype SPEAK carries an (empty) REPORT SECTION
       *> and is otherwise a bare header.
-      *> Expected: COBOL2272, the prototype-body screen, arm e):
-      *>   §2023:10.6.2 SR4e "The data division may contain only a linkage
-      *>   section." (cite.py: OK §2023:10.6.2 SR4e) - the rule through
-      *>   which §2023:13.8.3's interface prohibition is enforced for the one
-      *>   reachable shape. The .err pins that arm's message.
+      *> Expected: COBOL1519, the method-definition placement rule: a
+      *>   method prototype is a method definition ("Method definitions
+      *>   within an interface definition define method prototypes",
+      *>   cite.py: OK §2023:9.3.7), and §2023:13.8.3 SR1 admits the report
+      *>   section within a class definition "only in a factory definition
+      *>   or an instance definition, but not in a method definition". The
+      *>   prototype-body screen's §2023:10.6.2 SR4e restates it and draws
+      *>   no second error (kb/Work PB6239). The refusal pins that message.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1M8NI.
        PROCEDURE DIVISION.

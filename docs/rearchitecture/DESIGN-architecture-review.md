@@ -513,6 +513,13 @@ without a noun that says what); a partial type splits only along named concerns.
      (`brent-tools:performance-diagnosis`).
    - A regression blocks the upgrade, however the release notes describe it.
 
+**Analyzer rules decided once, with no wave:**
+- **CA1062 (validate arguments of public methods) is off** in `src/.editorconfig` for every product assembly
+  (kb/Work PB6306). `Nullable=enable` is the null contract: the compiler checks every caller of a non-nullable
+  parameter, and a parameter that may really be null is annotated instead. A `ThrowIfNull` guard would be a second,
+  run-time null mechanism on hot paths, so no R4 wave applies the rule's code fix. Whether a flagged member should be
+  public at all is a separate visibility question (kb/Work PB2750).
+
 **Considered and set aside** (measured 2026-09-29):
 - **Runtime-native async.** Only 2 files of the current compiler use `async`/`await`, so there is little to gain.
 - **NativeAOT for the CLI.** The compiler runs Roslyn in-process and loads the assemblies it emits, and NativeAOT
@@ -1767,6 +1774,27 @@ program output — which §4 item 1 allows and Cut 3's one reviewed re-baseline 
 would rewrite the same emitted calls a second time (the second re-baseline item 4a was ratified to avoid), so neither
 lands alone. *Seam:* the engine and its parts, reached from the captured `RunUnit` through `RuntimeMembers` handles.
 *Steps:* one, PB2309, grouped with PB2349.
+*Activation context (landed by kb/Work PB6294).* The facts that belong to ONE activation are no engine state:
+`ActivationContext` (`Runtime/Exceptions/ActivationContext.cs`: the nonfatal selector, the COBOL-85 edition answer, the
+activator's EC-EXTERNAL mask and its EC-FLOW-APPLY-COMMIT checking) rides on the activation's `ModuleStack` frame, which the
+engine reads through `IActivationIdentity.Running`. `ProgramTable.RunMain` and `CallProgram` push it with the frame, a method's
+frame inherits it and its prologue installs its own selector (`ModuleStack.InstallSelector`), and the frame's pop restores
+the activator's, so no boundary saves or restores a fact by hand. The one frameless writer is
+`ExternalStore.DescribeAtMethodActivation` (§2023:14.9.23.4 GR7d precedes GR7e: the check runs before the method's frame
+exists); `ActivationContextTests` adjudicates it and refuses any other writer. PB2309's split leaves the context where it is.
+*The values layer's raise contract (decided by kb/Work PB6247; built with PB2349).* Deleting the facade leaves the value
+kernels with no route to the engine: 16 files of `Values/` (54 uses at 2026-11-30) raise through `ExceptionState.…`, and
+`LocaleCollation` reads `RunUnit.Current.Locale`, a value kernel three frames below any emitted call reaching up through
+control. Neither alternative is taken: `RunUnit.Current.Exceptions` at each site is 54 edges from values up into control (and
+the per-access AsyncLocal read on a raise path), and an ad hoc engine argument per kernel is no contract. The route: the
+values layer declares the ONE condition-raising contract it needs, an interface in its own namespace holding exactly the
+members its kernels call (the data, range, bound, subscript, float, storage and locale raises, the
+`DataIncompatibleChecking` gate and `EditionRule`); `ExceptionEngine` implements it from above; a kernel that raises receives
+it from its caller, and the emitted call passes the captured run unit's engine through its `RuntimeMembers` handle, the
+handle Cut 3 introduces, which is why the threading lands with PB2349 and not before it. `LocaleCollation` takes the current
+LC_COLLATE locale from its caller (`Snapshot` and the current-locale resolve receive the `LocaleState`). Until then
+`ValuesLayerRaiseDriftTests` holds the count: no `Values/` file names `ExceptionState` or `RunUnit` beyond its measured lines,
+and a file's count may only fall.
 
 **(8) `src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs`** — a god FILE, not a god type (its measures are on PB2351's
 census columns): the seven `[BoundNode]` roots (`BoundExpr`, `BoundOperand`, `BoundBoolExpr`, `BoundCondition`,
@@ -2159,7 +2187,7 @@ Steps 5, 6 and 8 to 12 are pinned by the ratchet of step 2 and by the drift test
 PB6278 is not a step: it landed (wave 20262194) and step 13 keeps its one enumeration and its one tie rule.
 *Steps:* PB6258, PB6291, PB6274, PB6275, PB6477–PB6485.
 
-**The other 43**, from the same record (responsibilities from the finding's subjects and concerns; each row's note
+**The other 44**, from the same record (responsibilities from the finding's subjects and concerns; each row's note
 carries its order and blockers):
 
 | Type (R0 id) | Responsibilities today | Target types | Seam each exposes |
@@ -2179,6 +2207,7 @@ carries its order and blockers):
 | `Compiler.Oo.OoConformance` (R0-0022) | §2023:9.3.8 conformance (`Mismatch`): prototypes, returning items, interfaces | `PrototypeConformance`; `ReturnConformance`; `InterfaceImplementationConformance` | one Conforms(left, right) → ConformanceResult per §2023:9.3.8 rule family |
 | `Binding.PictureAnalyzer` (R0-0023) | the PICTURE string parse, editing phrases, the per-edition symbol rows | `PictureParser`; `EditingPhraseAnalyzer`; the per-edition PICTURE symbol rows as data | PicInfo (existing, the parse result) |
 | `CodeGen.CallEmitter` (R0-0024) | the one argument renderer (`ArgText`), call crossings, call sites | `CallArgumentRenderer`; `CallSiteEmitter` | CallArgumentRenderer.Render(argument, CallCrossing) (ArgText's successor; CallCrossing exists) |
+| `CodeGen.ProgramEmitter` (R0-0070) | the run-unit module (preamble, usings, unit order, host entries, atom table), the program class and its ICobolProgram surface, the ACTIVATED half of the §2023:14.2.3 argument boundary, the module registrar and Main | **LANDED (kb/Work PB6286):** ProgramEmitter keeps the orchestration (`Emit`, `BeginUnit`, `Current`); `ProgramClassEmitter` (EmitProgramClass, EmitRunGlobalUse, ChainHasGlobalUse); `ActivatedFormalEmitter` (FormalAdopt, FormalCarrierType, FormalTextCarrier, GroupFormalAtoms, UnboundFactory, EmitCallMethod, ReturningDelivery, FormalAtoms), the twin of CallArgumentRenderer, both halves reading ActivationCrossing; `ModuleRegistrarEmitter` (EmitEntryWrapper, EmitModuleRegistrar, EmitMain, MainUnit) | ProgramClassEmitter.EmitProgramClass(BoundUnit, CodeWriter); ActivatedFormalEmitter.EmitCallMethod(unit, formals, seeds, EmitContext, CodeWriter); ModuleRegistrarEmitter.EmitEntryWrapper(units, CodeWriter, anyFiles, ModuleNamespace, CallEmitter?) and MainUnit(units), the backend's output kind |
 | `Binding.BinderDriver` (R0-0025) | the unit forest and scopes, the ordered pass schedule (the `Validation.*Pass.Run` calls) | `CompilationGroupBinder`; ValidationSchedule (both in compiler.pipeline) | CompilationGroupBinder.Bind(tree, edition, directives) → BoundCompilation; ValidationSchedule.Run(BoundCompilation) |
 | `CodeGen.Emit.NumericRenderer` (R0-0026) | the numeric visitor; the Dec/Real/Int128 arm choice (`Power` → `CobolDec.Pow` vs `Math.Pow`, PB28) | NumericCarrierRules (the one place the numeric arm is chosen); the visitor stays | NumericCarrierRules.Choose(…) → the NumXCarrier case (an enum today; the NumX re-model of §8.5, PB2411, then makes it the closed carrier) |
 | `Binding.Procedure.ExpressionBinder` (R0-0027) | operands (`Operand`), arithmetic expressions, index and literal operands | OperandContextRules to its own file; `ArithmeticExpressionBinder`; `OperandBinder` | OperandBinder.Bind(ctx, operand context) → BoundOperand (the one operand funnel of DESIGN-binder-bound-tree §3.6) |
@@ -2225,7 +2254,7 @@ exception phrases (1844–2001).
 **Edition reads in the grammar: a rule over bodies, not a list of spellings.** Most semantic predicates are lookahead
 disambiguation (`{boolExprAhead()}?`, `{!numericLiteralIsLeftOperand()}?` …). **The rule:** EDITION STATE is the
 parser's `Edition` (`Parsing/CobolParserCoreBase.cs:26`, whose getter is `protected` so that nothing outside the
-parser can read it, and which the front end sets, `Pipeline/Frontend.cs:498`, to the
+parser can read it, and which the front end sets, `Pipeline/FrontendDriver.cs:498`, to the
 compile edition for the program and to whatever edition a fragment parse is given), any `EditionInfo` value (a
 parameter, or a fixed one: `DirectiveExpressionFragment.cs:45` parses every directive expression at
 `EditionInfo.Latest` on purpose and gates the `>>` facility separately, so "the compile edition" is not what every

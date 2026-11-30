@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -40,7 +40,7 @@ internal static class StorageFormEquivalence
     internal static (List<string> Divergences, bool Ok) Analyze(string path, int dialect, string? nistTestName = null)
     {
         var diags = new DiagnosticBag();
-        var frontend = new CnFrontend
+        var frontend = new FrontendDriver
         {
             // A NIST CCVS program is fixed form; a crafted source is a test's own text (kb/Work PB1757).
             InitialFormat = nistTestName is null ? TestSourceFormat.Inline : InitialReferenceFormat.Fixed,

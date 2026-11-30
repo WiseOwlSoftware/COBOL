@@ -209,7 +209,7 @@ public sealed class SourceLineMapTests : IDisposable
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
         var main = MappedText.Identity("01 A PIC X.\nCOPY three.\n01 B PIC X.\n", "t.cob");
         var m = ConditionalCompilationProcessor.ProcessWithCopyMapped(main, copy,
-            WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));
         var lines = m.Text.Split('\n');
         int b = Array.FindIndex(lines, l => l.Contains("01 B PIC X"));
@@ -231,7 +231,7 @@ public sealed class SourceLineMapTests : IDisposable
         var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
         var m = ConditionalCompilationProcessor.ProcessWithCopyMapped(
             MappedText.Identity("01 A PIC X.\nREPLACE ==A== BY ==B==.\n01 C PIC X.\n01 A PIC X.\n", "t.cob"),
-            copy, WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
+            copy, WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         var lines = m.Text.Split('\n');
         Assert.DoesNotContain(lines, l => l.Contains("REPLACE"));
         int c = Array.FindIndex(lines, l => l.Contains("01 C PIC X"));

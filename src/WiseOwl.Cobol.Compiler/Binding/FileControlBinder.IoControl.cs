@@ -271,8 +271,27 @@ public sealed partial class FileControlBinder
                             $"the RERUN clause names '{condition.GetText()}', which is not a condition-name of a switch status: "
                             + "condition-name-1 is \"a particular status\" of a switch that \"must be defined in the SPECIAL-NAMES "
                             + "paragraph\" (§1985:VII.2.12.4 GR2 f, g)");
+                else
+                    _rerunConditions.Add(condition);
             }
         }
+    }
+
+    /// <summary>The RERUN clauses' condition-name-1 operands that identified a switch condition-name (<see cref="ScreenRerunClauses"/>),
+    /// whose COBOL-85 uniqueness against the data items of their spelling <see cref="ResolveRerunConditions"/> asks once the data
+    /// division is declared (kb/Work PB6497 review R1-1).</summary>
+    private readonly List<Core.CobolWordContext> _rerunConditions = [];
+
+    /// <summary>⛔ A RERUN CLAUSE'S condition-name-1 IS A SWITCH CONDITION-NAME REFERENCE LIKE ANY OTHER (kb/Work PB6497 review R1-1):
+    /// at COBOL-85 a data item of its spelling makes it nonunique (§1985:IV.4.2.2.1.1, §1985:IV.4.3.8.1 SRL2.1), refused by the one
+    /// reporter <see cref="DataBinder.ReportSwitchConditionRivalry"/>. Asked at the end of <see cref="ResolveFiles"/>, since the
+    /// I-O-CONTROL paragraph is screened before the working-storage, local-storage and linkage items are declared.</summary>
+    private void ResolveRerunConditions()
+    {
+        foreach (var condition in _rerunConditions)
+            if (_host.Symbols.DataItemsRivalingSwitch(condition.GetText()) is var rivals and > 0)
+                using (Edition.At(condition))
+                    _host.ReportSwitchConditionRivalry(condition.GetText(), rivals);
     }
 
     /// <summary>The source element's APPLY COMMIT clause (ISO §2023:12.4.6.3; kb/Work PB3338), or null when its I-O-CONTROL

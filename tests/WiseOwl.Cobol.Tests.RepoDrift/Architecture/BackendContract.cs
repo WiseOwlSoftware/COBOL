@@ -104,6 +104,9 @@ internal static class BackendContract
             "Model.BoundUnit.ClassName", "Model.DataItem.StructName", "Model.DataItem.ProfileName",
             // the factory type a published class record names, as metadata names it (kb/Work PB4319)
             "Model.ClassRecord.FactoryType",
+            // the repository schema's constructor table: each attribute's simple name and the property each constructor
+            // parameter initializes, CLR names a metadata reader and the renderer key the positional half by (kb/Work PB6295)
+            "Model.SchemaConstructor.PropertyName()", "Model.SchemaConstructor._positions", "Model.SchemaConstructor.s_byName",
             "Model.BitLayout.FillerClrNameStem", "Model.ModuleNamespace.RegistrarClass",
             "Model.CsNameScope._claimed", "Model.CsNameScope._reserved", "Model.CsNameScope.EveryScopeReserved",
             "Model.CsNameScope.HostEntryReserved", "Model.CsNameScope.ProgramClassReserved",

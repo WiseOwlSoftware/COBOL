@@ -6165,4 +6165,25 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         matches.Count != 0 && dref.dataReferenceSuffix().Length == 0
         && dref.cobolWord()?.GetText() is { } name
         && Symbols.Configuration.SwitchConditionDepth(name) == State.Forest.DeclaringDepth(matches[0].Parent);   // matches is one tier (NearestDeclaring)
+
+    /// <summary>⛔ THE ONE REFUSAL OF A SWITCH CONDITION-NAME REFERENCE A DATA ITEM RIVALS, AT COBOL-85 (kb/Work PB6497): condition-names,
+    /// data-names and record-names are one disjoint set (§1985:IV.4.2.2.1.1) and a switch's status name takes no qualifier, so a reference
+    /// <paramref name="written"/> to a spelling that <paramref name="rivals"/> data items also bear (<see cref="SymbolTable.DataItemsRivalingSwitch"/>,
+    /// zero at every later edition, where the pair is refused at declaration, COBOL2692) is nonunique (§1985:IV.4.3.8.1 SRL2.1). Every
+    /// reader of a switch condition-name reports through here once it has identified the switch: <c>SetAlterBinder.SwitchCondOf</c> (IF,
+    /// PERFORM UNTIL, EVALUATE, SET's diagnostic; once per reference) and the I-O-CONTROL RERUN clause's condition-name-1
+    /// (<c>FileControlBinder.ResolveRerunConditions</c>). An error at the current diagnostic position, a warning under --permissive.</summary>
+    internal void ReportSwitchConditionRivalry(string written, int rivals)
+    {
+        string others = $"{rivals} data item{(rivals == 1 ? "" : "s")}";
+        if (Edition.Permissive)
+            Edition.Warning(DiagnosticCatalog.UndefinedReference,
+                $"the condition-name '{written}' names a SPECIAL-NAMES switch condition-name and {others} "
+                + "(§1985:IV.4.3.8.1 SRL2.1 — qualification shall establish uniqueness); --permissive resolves to the switch");
+        else
+            Edition.Error(DiagnosticCatalog.UndefinedReference,
+                $"the condition-name '{written}' does not uniquely identify a name — a SPECIAL-NAMES switch condition-name, which takes "
+                + $"no qualifier, and {others}: condition-names, data-names and record-names are one disjoint set, §1985:IV.4.2.2.1.1 "
+                + "(§1985:IV.4.3.8.1 SRL2.1 — qualification shall establish uniqueness)");
+    }
 }

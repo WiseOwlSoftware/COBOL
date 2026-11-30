@@ -35,13 +35,13 @@ public sealed class UncheckedAbortNamesNoConditionTests
     /// <summary>Run <paramref name="violation"/> on a fresh run unit with the flag for <paramref name="ec"/> off, then on.</summary>
     private static void AssertTheTwoArms(string ec, Action<ExceptionEngine> enable, Action<ExceptionEngine> violation)
     {
-        var off = new ExceptionEngine();
+        var off = new ExceptionEngine(new ModuleStack());
         var stop = Assert.Throws<CobolImplementorFatalException>(() => violation(off));
         Assert.Contains(ec, stop.Message);
         Assert.Contains("no exception condition is raised", stop.Message);
         Assert.Null(off.LastName);   // nothing recorded: the condition does not exist
 
-        var on = new ExceptionEngine();
+        var on = new ExceptionEngine(new ModuleStack());
         enable(on);
         var raised = Assert.Throws<CobolFatalException>(() => violation(on));
         Assert.Equal(ec, raised.EcName);

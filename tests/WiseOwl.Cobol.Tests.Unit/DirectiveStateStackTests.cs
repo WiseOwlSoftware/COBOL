@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -191,7 +191,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 1
             AFTER-SAW-1
             >>END-IF
-            """, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("INSIDE-SAW-2", text);
         Assert.Contains("AFTER-SAW-1", text);
     }
@@ -210,7 +210,7 @@ public sealed class DirectiveStateStackTests
             INSIDE
             >>POP LISTING
             AFTER
-            """, copy, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, copy, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Equal(
             [
                 new TextListingSwitch(TextListingSwitchCause.Directive, true, null, 1),
@@ -298,7 +298,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 1 AND W = 2
             BOTH-STILL-DEFINED
             >>END-IF
-            """, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("BOTH-STILL-DEFINED", text);   // every instance of DEFINE stays in force (GR3)
     }
 
@@ -330,7 +330,7 @@ public sealed class DirectiveStateStackTests
             >>IF V = 3
             STILL-3
             >>END-IF
-            """, CnFrontend.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
+            """, FrontendDriver.LeftDirectives, new DiagnosticBag(), "t.cob", 2023);
         Assert.Contains("STILL-3", text);
     }
 
@@ -395,7 +395,7 @@ public sealed class DirectiveStateStackTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
+            var frontend = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 };
             var tree = frontend.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);

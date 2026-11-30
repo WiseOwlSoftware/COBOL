@@ -56,6 +56,63 @@ internal static class PrototypeSignatures
     /// comparison never recurses.</summary>
     public static bool Same(CalleeSignature a, CalleeSignature b) => FirstDifference(a, b) is null;
 
+    /// <summary>True when two looked-up prototype signatures are both known and not <see cref="Same"/>. A side that is
+    /// null names a prototype its tables do not hold — refused where it was declared — so the pair raises no signature
+    /// fault of its own (one fault, one diagnostic). Every name-to-name signature screen of the SET, CALL and argument
+    /// binders asks this (kb/Work PB6342: it lived on <c>StatementBinder</c>, a binder <see cref="ProgramPointerStore"/>
+    /// cannot reach).</summary>
+    public static bool Differ(CalleeSignature? a, CalleeSignature? b) => a is not null && b is not null && !Same(a, b);
+
+    /// <summary>What is wrong with storing a program-pointer into another (<see cref="ProgramPointerStore"/>).</summary>
+    public enum ProgramPointerStoreFault
+    {
+        /// <summary>The store conforms.</summary>
+        None,
+        /// <summary>The receiver is restricted and the sender is not: an unrestricted program-pointer is associated with no
+        /// program-prototype, so the two cannot have the same signature (SR22; §2023:14.8.2.3.2 for the reference regime).</summary>
+        ReceiverRestricted,
+        /// <summary>The sender is restricted and the receiver is not. Only <see cref="ProgramPointerRegime.ByReference"/> asks
+        /// it: §2023:14.8.2.3.2 GR4b's "both shall be restricted"; SR22 constrains only a restricted RECEIVER.</summary>
+        SenderRestricted,
+        /// <summary>Both are restricted and their program-prototypes do not have the same signature (SR22).</summary>
+        SignaturesDiffer,
+    }
+
+    /// <summary>Which rule a program-pointer pair is held to.</summary>
+    public enum ProgramPointerRegime
+    {
+        /// <summary>A SET statement (§2023:14.9.39.3 SR22) — and so an argument passed BY CONTENT or BY VALUE, which §2023:14.8.2.3.3
+        /// GR2 conforms "as if a SET statement were performed … with the argument as the sending operand and the corresponding formal
+        /// parameter as the receiving operand".</summary>
+        Set,
+        /// <summary>An argument passed BY REFERENCE (§2023:14.8.2.3.2 GR4b: "If either is a restricted pointer, both shall be restricted
+        /// and of the same type"), which is symmetric where SET is not.</summary>
+        ByReference,
+    }
+
+    /// <summary>⛔ THE ONE §2023:14.9.39.3 SR22 VERDICT OVER A (RECEIVING, SENDING) PROGRAM-POINTER PAIR (kb/Work PB6342): "If
+    /// identifier-7 references a restricted program-pointer, identifier-8 shall be the predefined address NULL or shall reference a
+    /// program-pointer and the program-prototypes associated with identifier-7 and identifier-8 shall have the same signature." An
+    /// UNRESTRICTED receiver meets no condition of it, so any program-pointer is stored; a restricted receiver needs a sender
+    /// associated with a program-prototype of the same signature, and an unrestricted sender is associated with none. SET Format 9
+    /// asks it of a pointer sender (<c>SetPointerBinder.PointerAssignmentReason</c>) and of a program-address-identifier sender
+    /// (<c>SetAddressBinder.BindSetProgramAddress</c>, whose §2023:8.4.3.13.4 GR3 prototype arm is restricted and whose literal-1 and
+    /// identifier-1 arms are not), and an address-identifier argument asks it for the formal and the argument
+    /// (<c>PtrBinder.AddressConformanceReason</c>) in the regime its passing mode selects. NULL is admitted by SR22 and never asked.
+    /// <para>A side is "restricted" when it carries a program-prototype name; <paramref name="receiverSignature"/> and
+    /// <paramref name="senderSignature"/> are the signatures of those prototypes, null for a side with none or whose name its tables
+    /// do not hold (refused where it was declared, so it raises no second fault: <see cref="Differ"/>). The caller
+    /// words the fault.</para></summary>
+    public static ProgramPointerStoreFault ProgramPointerStore(ProgramPointerRegime regime,
+        string? receiverPrototype, CalleeSignature? receiverSignature, string? senderPrototype, CalleeSignature? senderSignature) =>
+        (receiverPrototype, senderPrototype) switch
+        {
+            (null, null) => ProgramPointerStoreFault.None,
+            (not null, null) => ProgramPointerStoreFault.ReceiverRestricted,
+            (null, not null) => regime is ProgramPointerRegime.ByReference ? ProgramPointerStoreFault.SenderRestricted : ProgramPointerStoreFault.None,
+            _ => Differ(receiverSignature, senderSignature) ? ProgramPointerStoreFault.SignaturesDiffer : ProgramPointerStoreFault.None,
+        };
+
     /// <summary>Where two signatures first differ, in the words a diagnostic names it with (<c>the number of USING
     /// formals</c>, <c>USING formal 2</c>, <c>the RETURNING item</c>), or null when they are <see cref="Same"/>: the ONE
     /// comparison, which <see cref="Same"/> reads and §2023:9.2's repository check (REPO-9) reports from

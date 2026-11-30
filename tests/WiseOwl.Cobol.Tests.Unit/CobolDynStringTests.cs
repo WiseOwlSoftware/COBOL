@@ -321,10 +321,11 @@ public sealed class CobolDynStringTests
             ExceptionState.Clear();
             ExceptionState.StorageNotAvailChecking = true;
             var counter = new CountingSelector();
-            var saved = ExceptionState.NonfatalDispatcher;
-            ExceptionState.NonfatalDispatcher = counter;
+            var modules = RunUnit.Current.Modules;
+            var saved = modules.Running;
+            modules.InstallSelector(counter);
             try { Assert.Equal("AB", CobolDynString.SetSize("AB", newLen, int.MaxValue)); }
-            finally { ExceptionState.NonfatalDispatcher = saved; }
+            finally { modules.Running = saved; }
             Assert.Equal(expectedDispatches, counter.Count);
         });
     }

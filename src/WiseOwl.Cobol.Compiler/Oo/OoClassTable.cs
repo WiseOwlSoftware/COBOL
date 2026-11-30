@@ -120,8 +120,9 @@ public sealed class OoClassTable
     {
         if (!_specifiersAsked.Add(specifier)) return null;
         string identity = externalized ?? word;
-        if ((externalized is null ? Names.GroupClassNamed(specifier.className()) : Names.FindByExternalizedName(externalized)) is not null
-            || IsParameterized(word) || RepositoryScopeFor(specifier).IsFormal(word) || Names.ImportClass(identity) is not null
+        // A parameterized definition or the formal answers before the import is asked; the class is the one the specifier names
+        // (ObjectClassNames.ResolveSpecifier, the one word-to-symbol rule, kb/Work PB6293).
+        if (IsParameterized(word) || RepositoryScopeFor(specifier).IsFormal(word) || Names.ResolveSpecifier(specifier).Class is not null
             || _importer?.Refused(identity, isInterface: false) == true)
             return null;
         return _importer?.Searched(identity, isInterface: false) ?? "no external repository is named";
@@ -162,12 +163,9 @@ public sealed class OoClassTable
                 if (other.className() is { } formalClass && other.CLASS() is not null && scope.IsFormal(formalClass.GetText())
                     || other.interfaceName() is { } formalInterface && other.INTERFACE() is not null && scope.IsFormal(formalInterface.GetText()))
                     found = true;
-                else if (other.className() is { } cn && other.CLASS() is not null && scope.ClassTarget(cn.GetText(), out var clsExt)
-                    && (clsExt is null ? Names.GroupClassNamed(cn) ?? Names.FindByExternalizedName(cn.GetText()) : Names.FindByExternalizedName(clsExt)) is { } cls && ClassHasProperty(cls, identity))
-                    found = true;
-                else if (other.interfaceName() is { } inm && other.INTERFACE() is not null && scope.InterfaceTarget(inm.GetText(), out var ifcExt)
-                    && (ifcExt is null ? Names.GroupInterfaceNamed(inm) ?? Names.FindInterfaceByExternalizedName(inm.GetText()) : Names.FindInterfaceByExternalizedName(ifcExt)) is { } ifc
-                    && ObjectClassNames.AccessorAmong(Names.AllPrototypes(ifc), identity) != '\0')
+                else if ((other.CLASS() is not null || other.INTERFACE() is not null) && Names.ResolveSpecifier(other) is var (cls, ifc)
+                    && (cls is not null && ClassHasProperty(cls, identity)
+                        || ifc is not null && ObjectClassNames.AccessorAmong(Names.AllPrototypes(ifc), identity) != '\0'))
                     found = true;
             }
             if (!found) report(entry, word, externalized);
@@ -176,7 +174,7 @@ public sealed class OoClassTable
 
     private bool ClassHasProperty(OoClassSymbol cls, string property)
     {
-        foreach (var c in ClassLineage(cls))
+        foreach (var c in cls.Lineage())
             if (ObjectClassNames.AccessorAmong(c.Methods.Concat(c.FactoryMethods), property) != '\0') return true;
         return ImplementsClosure(cls, factory: false).Concat(ImplementsClosure(cls, factory: true))
             .Any(i => ObjectClassNames.AccessorAmong(Names.AllPrototypes(i), property) != '\0');
@@ -191,8 +189,7 @@ public sealed class OoClassTable
     {
         if (!_specifiersAsked.Add(specifier)) return null;
         string identity = externalized ?? word;
-        if ((externalized is null ? Names.GroupInterfaceNamed(specifier.interfaceName()) : Names.FindInterfaceByExternalizedName(externalized)) is not null
-            || IsParameterized(word) || RepositoryScopeFor(specifier).IsFormal(word) || Names.ImportInterface(identity) is not null
+        if (IsParameterized(word) || RepositoryScopeFor(specifier).IsFormal(word) || Names.ResolveSpecifier(specifier).Interface is not null
             || _importer?.Refused(identity, isInterface: true) == true)
             return null;
         return _importer?.Searched(identity, isInterface: true) ?? "no external repository is named";
@@ -336,23 +333,17 @@ public sealed class OoClassTable
     }
 
     /// <summary>The §2023:11.8.4 GR2 closure: direct IMPLEMENTS + everything an implemented interface INHERITS +
-    /// everything an inherited CLASS implements (transitively, cycle-safe).</summary>
+    /// everything an inherited CLASS implements, each once: the class's <see cref="OoClassSymbol.Lineage"/> nearest first, and
+    /// for each class the interfaces its IMPLEMENTS clause names, each with its <see cref="OoInterfaceSymbol.InheritedClosure"/>.</summary>
     public IReadOnlyList<OoInterfaceSymbol> ImplementsClosure(OoClassSymbol cls, bool factory)
     {
         var result = new List<OoInterfaceSymbol>();
         var seen = new HashSet<OoInterfaceSymbol>();
-        var seenCls = new HashSet<OoClassSymbol>();
-        for (OoClassSymbol? c = cls; c is not null && seenCls.Add(c); c = c.Base)
+        foreach (var c in cls.Lineage())
             foreach (var direct in factory ? c.FactoryImplements : c.Implements)
-                AddWithInherits(direct);
+                foreach (var i in direct.InheritedClosure(includeSelf: true))
+                    if (seen.Add(i)) result.Add(i);
         return result;
-
-        void AddWithInherits(OoInterfaceSymbol i)
-        {
-            if (!seen.Add(i)) return;
-            result.Add(i);
-            foreach (var b in i.Inherits) AddWithInherits(b);
-        }
     }
 
     /// <summary>⛔ THE CLASS FACTS OF ONE OBJECT-REFERENCE DESCRIPTION, as ISO §2023:14.9.39.3 SR10 / SR12 relate them
@@ -393,13 +384,13 @@ public sealed class OoClassTable
         }
         if (d.Kind is ObjectRefKind.Interface && Names.InterfaceOf(d) is { } i)
         {
-            interfaces = InterfaceLineage(i).Select(x => Spell(x)).ToArray();
+            interfaces = i.InheritedClosure(includeSelf: true).Select(x => Spell(x)).ToArray();
             if (identities) name = i.ExternalizedName;
         }
         else if (d.Kind is ObjectRefKind.ObjectClass or ObjectRefKind.ActiveClass && d.Name is not null
                  && (Names.ClassOf(d) ?? Names.SkeletonOf(d)) is { } c)
         {
-            classes = ClassLineage(c).Select(x => identities ? x.ExternalizedName : x.Name).ToArray();
+            classes = c.Lineage().Select(x => identities ? x.ExternalizedName : x.Name).ToArray();
             interfaces = ImplementsClosure(c, d.Factory).Select(x => Spell(x)).ToArray();
             if (identities) name = c.ExternalizedName;
         }
@@ -438,32 +429,6 @@ public sealed class OoClassTable
                 Interfaces = s.Interfaces is [var i, ..] ? [i] : r.Interfaces,
             });
         return (s, r);
-    }
-
-    /// <summary>The class and every class it inherits from, nearest first (cycle-safe; §2023:11.3.3 SR4 refuses a cycle).</summary>
-    private static List<OoClassSymbol> ClassLineage(OoClassSymbol cls)
-    {
-        var lineage = new List<OoClassSymbol>();
-        var seen = new HashSet<OoClassSymbol>();
-        for (OoClassSymbol? c = cls; c is not null && seen.Add(c); c = c.Base)
-            lineage.Add(c);
-        return lineage;
-    }
-
-    /// <summary>The interface and every interface it inherits from, itself first (cycle-safe).</summary>
-    private static List<OoInterfaceSymbol> InterfaceLineage(OoInterfaceSymbol iface)
-    {
-        var lineage = new List<OoInterfaceSymbol>();
-        var seen = new HashSet<OoInterfaceSymbol>();
-        var stack = new Stack<OoInterfaceSymbol>([iface]);
-        while (stack.Count > 0)
-        {
-            var cur = stack.Pop();
-            if (!seen.Add(cur)) continue;
-            lineage.Add(cur);
-            foreach (var b in cur.Inherits) stack.Push(b);
-        }
-        return lineage;
     }
 
     /// <summary>
@@ -572,6 +537,45 @@ public sealed class OoClassTable
             return isym;
         }
 
+        // ⛔ THE ONE METHOD-HEADER BUILDER (kb/Work PB6238): a method symbol from its METHOD-ID paragraph, for an interface's
+        // prototype (owner null), a class's instance method and its factory method alike. A GET/SET PROPERTY METHOD-ID
+        // (§2023:11.7.4 GR6/GR7; a prototype too, kb/Work PB1449: §2023:11.7.2's format is shared by method definitions and
+        // prototypes) joins the roster under the pinned accessor name (§2023:11.7.4 GR1a), so IMPLEMENTS conformance and
+        // NameMethodSlots pair a prototype accessor with a class accessor by ONE roster key. §2023:11.7.2 prints
+        // [AS literal-1] on the method-name-1 arm only: a property method's name is implementor-defined, so its selector
+        // never has one. OVERRIDE and FINAL are a class method's attributes (a prototype's are refused, §2023:11.7.3
+        // SR2/SR8). The word is what the METHOD-ID wrote: the method-name, or the property-name of a property method.
+        OoMethodSymbol MethodHeader(Core.MethodDefinitionContext m, OoClassSymbol? owner, bool isFactory)
+        {
+            var sel = m.methodPropertySelector();
+            string word = MethodWord(m);
+            string rosterName = sel is null ? word
+                : sel.GET() is not null ? NamingConvention.GetAccessorName(word)
+                : NamingConvention.SetAccessorName(word);
+            var pd = m.procedureDivision();
+            // The word's own spelling; a method named like a type that declares its slot is renamed by the one slot-naming
+            // rule (NameMethodSlots, kb/Work PB975 / PB3342), once every slot is known.
+            var method = new OoMethodSymbol(
+                rosterName,
+                hasUsing: pd?.usingClause() is not null,
+                hasReturning: pd?.returningClause() is not null,
+                OoSymbolOrigin.Source)
+            {
+                ClrName = sel is null ? DataItem.WordIdentifier(word) : rosterName,
+                Owner = owner!,
+                IsFactory = isFactory,
+                HasOverride = owner is not null && m.OVERRIDE() is not null,
+                IsFinal = owner is not null && m.FINAL() is not null,
+                Accessor = sel is null ? '\0' : sel.GET() is not null ? 'G' : 'S',
+                PropertyName = sel is null ? null : word,
+                ExternalizedName = Externalized(m.externalizedNamePhrase(), rosterName, "METHOD-ID", "ISO §2023:11.7.3 SR1"),
+            };
+            return method;
+        }
+
+        static string MethodWord(Core.MethodDefinitionContext m) =>
+            (m.methodPropertySelector() is { } sel ? sel.propertyName()?.GetText() : m.methodName().FirstOrDefault()?.GetText()) ?? "?";
+
         // PROTOTYPES (§2023:10.6.2 SR4): a header + optional LINKAGE-only data division, NO procedure body,
         // NO OVERRIDE/FINAL attributes (§2023:11.7.3 SR2/SR8 — the OVERRIDE/FINAL wave's forward obligation).
         void AddPrototypes(OoInterfaceSymbol isym)
@@ -580,8 +584,7 @@ public sealed class OoClassTable
             string iname = isym.Name;
             foreach (var m in ictx.methodDefinition())
             {
-                string pname = (m.methodName().Length > 0 ? m.methodName(0)?.GetText() : null)
-                    ?? m.methodPropertySelector()?.propertyName()?.GetText() ?? "?";
+                string pname = MethodWord(m);
                 using var atPrototype = edition.At(m);
                 var pd = m.procedureDivision();
                 if (m.OVERRIDE() is not null)
@@ -592,32 +595,11 @@ public sealed class OoClassTable
                     edition.Error(DiagnosticCatalog.MethodPrototypeOverrideOrFinal,
                         $"interface '{iname}', method '{pname}': the FINAL clause shall not be specified in a "
                         + "method prototype (ISO §2023:11.7.3 SR8)");
-                // §2023:10.6.2 SR4 a)-f) — the ONE prototype-body screen every prototype kind shares (kb/Work PB894).
-                // This arm used to carry its own two of the six restrictions, with the data division checked
-                // against three of its five non-linkage sections.
+                // §2023:10.6.2 SR4 a)-f) — the ONE prototype-body screen every prototype kind shares (kb/Work PB894), asking
+                // of a method prototype only what the method placement tables that also screen it do not (kb/Work PB6239).
                 PrototypeUnitRules.ScreenBody($"interface '{iname}', method '{pname}'", m.optionsParagraph(),
-                    m.environmentDivision(), m.dataDivision(), pd, edition);
-                // A GET/SET PROPERTY prototype (kb/Work PB1449): §2023:11.7.2's format is shared by method definitions and
-                // prototypes, and §2023:11.7.4 GR6/GR7 make a METHOD-ID with the GET / SET phrase a get / set property
-                // method — so the prototype joins the roster under the SAME pinned accessor name a class's accessor
-                // has (§2023:11.7.4 GR1a), and IMPLEMENTS conformance pairs the two by that roster key.
-                var psel = m.methodPropertySelector();
-                string protoName = psel is null ? pname
-                    : psel.GET() is not null ? NamingConvention.GetAccessorName(pname)
-                    : NamingConvention.SetAccessorName(pname);
-                var proto = new OoMethodSymbol(
-                    protoName,
-                    hasUsing: pd?.usingClause() is not null,
-                    hasReturning: pd?.returningClause() is not null,
-                    OoSymbolOrigin.Source)
-                {
-                    ClrName = psel is null ? DataItem.WordIdentifier(pname) : protoName,
-                    Accessor = psel is null ? '\0' : psel.GET() is not null ? 'G' : 'S',
-                    PropertyName = psel is null ? null : pname,
-                    // §2023:11.7.2 prints [AS literal-1] on the method-name-1 arm only (the class arm's rule).
-                    ExternalizedName = Externalized(m.externalizedNamePhrase(), protoName,
-                        "METHOD-ID", "ISO §2023:11.7.3 SR1"),
-                };
+                    m.environmentDivision(), m.dataDivision(), pd, methodPrototype: true, edition);
+                var proto = MethodHeader(m, owner: null, isFactory: false);
                 sources.Add(proto, m);
                 if (!isym.TryAddPrototype(proto))
                     edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
@@ -661,25 +643,12 @@ public sealed class OoClassTable
         }
         foreach (var isym in table._interfaces)
         {
+            // isym is on a cycle when it is an interface one of its own inherited interfaces inherits from (or names itself).
+            if (!isym.Inherits.Any(b => ReferenceEquals(b, isym) || b.InheritedClosure(includeSelf: false).Contains(isym))) continue;
             using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
-            var seenI = new HashSet<OoInterfaceSymbol>();
-            var stack = new Stack<OoInterfaceSymbol>([isym]);
-            while (stack.Count > 0)
-            {
-                var cur = stack.Pop();
-                foreach (var b in cur.Inherits)
-                {
-                    if (ReferenceEquals(b, isym))
-                    {
-                        edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                            $"interface '{isym.Name}': the INHERITS graph is cyclic; interface-name-2 shall not "
-                            + "inherit directly or indirectly from interface-name-1 (ISO §2023:11.6.3 SR3)");
-                        stack.Clear();
-                        break;
-                    }
-                    if (seenI.Add(b)) stack.Push(b);
-                }
-            }
+            edition.Error(DiagnosticCatalog.InheritsClauseRule,
+                $"interface '{isym.Name}': the INHERITS graph is cyclic; interface-name-2 shall not "
+                + "inherit directly or indirectly from interface-name-1 (ISO §2023:11.6.3 SR3)");
         }
 
         // §2023:11.7.3 SR4b: "if this method definition is contained in an interface definition, no inherited method
@@ -691,7 +660,7 @@ public sealed class OoClassTable
         // key needs none); a cyclic graph is reported above and the closure walk terminates over it.
         foreach (var isym in table.InterfaceDefinitions)
             foreach (var own in isym.Prototypes)
-                foreach (var inherited in isym.InheritedClosure())
+                foreach (var inherited in isym.InheritedClosure(includeSelf: false))
                     if (inherited.FindOwnPrototype(own.RosterKey) is not null)
                     {
                         using var atPrototype = edition.At(sources.Of(own));
@@ -761,78 +730,29 @@ public sealed class OoClassTable
             return sym;
         }
 
-        // The instance and factory method rosters of one class definition (the table's and the parameterized ones).
+        // The instance and factory method rosters of one class definition (the table's and the parameterized ones), in ONE
+        // loop over the two halves. FACTORY methods (§2023:11.4) are a SEPARATE roster/interface (§2023:9.3.6: an instance
+        // method and a factory method may share a name). A factory METHOD-ID named NEW is an ordinary method (kb/Work
+        // PB1582): New belongs to the standard class BASE's factory interface (§2023:16.2), so outside BASE's hierarchy NEW
+        // is just a method-name, and inside it `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3 — §2023:16.2
+        // does not declare New FINAL) while `METHOD-ID. NEW.` is the SR4 a) redefinition (ResolveOverrides). No CS0542
+        // guard on the factory half: its enclosing type is the factory class, a NamingConvention prefix family no
+        // method-name or accessor name spells (kb/Work PB2921). §2023:11.7.3 SR6/SR7 (an accessor's header shape) are asked
+        // of the BOUND header, by OoDataBinder.BindMethodData — the parameter count and the ACTIVE-CLASS descriptor (kb/Work
+        // PB1503).
         void AddMethods(OoClassSymbol sym)
         {
             var ctx = sources.Of(sym);
-            string name = sym.Name;
-            foreach (var m in ctx.objectParagraph()?.methodDefinition() ?? [])
-            {
-                using var atMethod = edition.At(m);
-                var sel = m.methodPropertySelector();
-                string methodName = sel is not null
-                    ? (sel.GET() is not null
-                        ? NamingConvention.GetAccessorName(sel.propertyName().GetText())
-                        : NamingConvention.SetAccessorName(sel.propertyName().GetText()))
-                    : m.methodName(0).GetText();
-                var pd = m.procedureDivision();
-                // The word's own spelling; a method named like a type that declares its slot is renamed by the one
-                // slot-naming rule (NameMethodSlots, kb/Work PB975 / PB3342), once every slot is known.
-                string mcs = sel is not null ? methodName : DataItem.WordIdentifier(methodName);
-                var method = new OoMethodSymbol(
-                    methodName,
-                    hasUsing: pd?.usingClause() is not null,
-                    hasReturning: pd?.returningClause() is not null,
-                    OoSymbolOrigin.Source)
-                { ClrName = mcs, Owner = sym, HasOverride = m.OVERRIDE() is not null, IsFinal = m.FINAL() is not null,
-                  Accessor = sel is null ? '\0' : sel.GET() is not null ? 'G' : 'S',
-                  PropertyName = sel?.propertyName().GetText(),
-                  // §2023:11.7.2 prints [AS literal-1] on the method-name-1 arm only — a GET/SET PROPERTY
-                  // method's name is implementor-defined (§2023:11.7.4 GR1a), so `sel` never has one.
-                  ExternalizedName = Externalized(m.externalizedNamePhrase(), methodName,
-                      "METHOD-ID", "ISO §2023:11.7.3 SR1") };
-                sources.Add(method, m);
-                // §2023:11.7.3 SR6/SR7 (the accessor's header shape) are asked of the BOUND header, by
-                // OoDataBinder.BindMethodData — the parameter count and the ACTIVE-CLASS descriptor (kb/Work PB1503).
-                if (!sym.TryAddMethod(method))
-                    edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
-                        $"class '{name}': a second method named '{methodName}' (OO deep-dive D9)");
-            }
-
-            // FACTORY methods (§2023:11.4) — a SEPARATE roster/interface (§2023:9.3.6: an instance method and a
-            // factory method may share a name). A factory METHOD-ID named NEW is an ordinary method (kb/Work PB1582):
-            // New belongs to the standard class BASE's factory interface (§2023:16.2), so outside BASE's hierarchy NEW is
-            // just a method-name, and inside it `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3 — §2023:16.2
-            // does not declare New FINAL) while `METHOD-ID. NEW.` is the SR4 a) redefinition (ResolveOverrides).
-            foreach (var m in ctx.factoryParagraph()?.methodDefinition() ?? [])
-            {
-                using var atMethod = edition.At(m);
-                var fsel = m.methodPropertySelector();
-                string methodName = fsel is not null
-                    ? (fsel.GET() is not null
-                        ? NamingConvention.GetAccessorName(fsel.propertyName().GetText())
-                        : NamingConvention.SetAccessorName(fsel.propertyName().GetText()))
-                    : m.methodName(0).GetText();
-                var pd = m.procedureDivision();
-                string fcs = fsel is not null ? methodName : DataItem.WordIdentifier(methodName);
-                // No CS0542 guard: the enclosing type is the factory class, a NamingConvention prefix family no
-                // method-name or accessor name spells (kb/Work PB2921).
-                var method = new OoMethodSymbol(
-                    methodName,
-                    hasUsing: pd?.usingClause() is not null,
-                    hasReturning: pd?.returningClause() is not null,
-                    OoSymbolOrigin.Source)
-                { ClrName = fcs, Owner = sym, IsFactory = true,
-                  HasOverride = m.OVERRIDE() is not null, IsFinal = m.FINAL() is not null,
-                  Accessor = fsel is null ? '\0' : fsel.GET() is not null ? 'G' : 'S',
-                  PropertyName = fsel?.propertyName().GetText(),
-                  ExternalizedName = Externalized(m.externalizedNamePhrase(), methodName,
-                      "METHOD-ID", "ISO §2023:11.7.3 SR1") };
-                sources.Add(method, m);
-                if (!sym.TryAddFactoryMethod(method))
-                    edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
-                        $"class '{name}': a second factory method named '{methodName}' (OO deep-dive D9)");
-            }
+            foreach (bool isFactory in new[] { false, true })
+                foreach (var m in (isFactory ? ctx.factoryParagraph()?.methodDefinition() : ctx.objectParagraph()?.methodDefinition()) ?? [])
+                {
+                    using var atMethod = edition.At(m);
+                    var method = MethodHeader(m, sym, isFactory);
+                    sources.Add(method, m);
+                    if (!(isFactory ? sym.TryAddFactoryMethod(method) : sym.TryAddMethod(method)))
+                        edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
+                            $"class '{sym.Name}': a second {(isFactory ? "factory " : "")}method named '{method.Name}' (OO deep-dive D9)");
+                }
         }
 
         // Resolve base links AFTER all classes are registered (a base may be defined later in the file).
@@ -865,13 +785,12 @@ public sealed class OoClassTable
         var onCycle = new List<(OoClassSymbol Sym, List<string> Chain)>();
         foreach (var sym in table._classes)
         {
-            var seen = new HashSet<OoClassSymbol> { sym };
+            if (sym.Base is not { } first) continue;
             var chain = new List<string>();
-            for (OoClassSymbol? b = sym.Base; b is not null; b = b.Base)
+            foreach (var b in first.Lineage())   // ends at a cycle that does not pass through sym: its own members report it
             {
                 chain.Add(b.Name);
                 if (ReferenceEquals(b, sym)) { onCycle.Add((sym, chain)); break; }
-                if (!seen.Add(b)) break;   // a cycle that does not pass through sym: its own members report it
             }
         }
         foreach (var (sym, chain) in onCycle)
@@ -1048,9 +967,8 @@ public sealed class OoClassTable
             // A superclass written as a parameter-name is the actual's, known only in an expansion (§2023:9.3.8.2.4;
             // kb/Work PB2937): the comparison with its methods is each expansion's, so the skeleton is not asked it.
             if (sym.FormalBaseName is not null) continue;
-            MarkRoster(sym, sym.Methods, sym.Base is null ? null : (n => sym.Base!.FindMethod(n)), "", _sources, edition);
-            MarkRoster(sym, sym.FactoryMethods, sym.Base is null ? null : (n => sym.Base!.FindFactoryMethod(n)),
-                "factory ", _sources, edition);
+            MarkRoster(sym, factory: false, _sources, edition);
+            MarkRoster(sym, factory: true, _sources, edition);
             ScreenInheritedPropertyNames(sym, factory: false, edition);
             ScreenInheritedPropertyNames(sym, factory: true, edition);
         }
@@ -1067,7 +985,7 @@ public sealed class OoClassTable
         foreach (var accessor in factory ? sym.FactoryMethods : sym.Methods)
         {
             if (accessor.PropertySubject is not { } subject || !subjects.Add(subject)) continue;
-            for (var b = sym.Base; b is not null; b = b.Base)
+            foreach (var b in sym.Base?.Lineage() ?? [])
                 if ((factory ? b.FactoryMethods : b.Methods).Any(bm => CobolNames.Same(bm.PropertyName, accessor.PropertyName)))
                 {
                     using var _ = edition.At(subject);
@@ -1081,16 +999,20 @@ public sealed class OoClassTable
         }
     }
 
-    private static void MarkRoster(OoClassSymbol sym, IReadOnlyList<OoMethodSymbol> roster,
-        Func<ExternalizedMethodName, OoMethodSymbol?>? findInBase, string kind, SourceMap sources, EditionContext edition)
+    /// <summary>Mark each method of one half of <paramref name="sym"/> (its <paramref name="factory"/> or instance interface,
+    /// §2023:11.4) that overrides a method of the same half of its superclass, found by the one roster lookup
+    /// (<see cref="MethodRoster.Find"/> over the base's matching half, §2023:9.3.6).</summary>
+    private static void MarkRoster(OoClassSymbol sym, bool factory, SourceMap sources, EditionContext edition)
     {
-        foreach (var m in roster)
+        MethodRoster? inBase = sym.Base is { } b ? MethodRoster.Of(b, factory) : null;
+        string kind = factory ? "factory " : "";
+        foreach (var m in factory ? sym.FactoryMethods : sym.Methods)
         {
             // A PROPERTY clause's accessor (no METHOD-ID of its own) is never an override: §2023:13.18.42.3 SR4 above
             // refuses the only way one can meet a superclass method of its name.
             if (m.PropertySubject is not null) continue;
             using var atMethod = edition.At(sources.Of(m));
-            var baseM = findInBase?.Invoke(m.RosterKey);   // the roster key (PB303)
+            var baseM = inBase?.Find(m.RosterKey);   // the roster key (PB303)
             if (baseM is null)
             {
                 if (m.HasOverride)
@@ -1121,7 +1043,7 @@ public sealed class OoClassTable
     /// (C# overrides by name; §2023:11.7.3 SR3 pairs them by method resolution signature), and a class's method and every
     /// interface prototype it implements (C# implements implicitly by name; §2023:9.3.11 pairs them by the roster key, the
     /// externalized name, which <see cref="OoConformance.ValidateImplements"/> asks through the same
-    /// <see cref="OoClassSymbol.FindMethod"/>). A slot is named once, from the word of its first non-overriding method
+    /// <see cref="MethodRoster.Find"/>). A slot is named once, from the word of its first non-overriding method
     /// in source order (a standard method's runtime name when the slot holds one), and every member takes that name.
     /// <para>The name a slot cannot take is the name of a type that declares one of its members — the instance class,
     /// the factory class or the interface — because a C# member may not be named like its enclosing type (CS0542).

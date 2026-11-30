@@ -8,7 +8,7 @@ using Xunit;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Compiler.CodeGen.Verbs;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -94,7 +94,7 @@ public sealed class MethodSelectionScopeDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
+            var tree = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2002 }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             var emitter = new CSharpEmitter();
             var bound = new BinderDriver().Bind(tree!, new EditionContext(2002));
@@ -128,14 +128,16 @@ public sealed class MethodSelectionScopeDriftTests
     }
 
     [Fact]
-    public void EveryMethodActivationInstallsItsOwnRuntimeSelectorAndRestoresTheInvokers()
+    public void EveryMethodActivationInstallsItsOwnRuntimeSelectorOnItsFrame()
     {
+        // The selector rides on the method's ModuleStack frame (kb/Work PB6294): installed on the frame, handed back to the
+        // invoker by the frame's pop, so no method saves or restores it by hand.
         string cs = Emit(Src);
-        Assert.Contains("ExceptionState.NonfatalDispatcher = new NonfatalSelectorFn(", MethodBody(cs, "OWNS"));
-        Assert.Contains("ExceptionState.NonfatalDispatcher = NonfatalSelectorFn.None;", MethodBody(cs, "SIBLING"));
-        int saves = Regex.Matches(cs, @"var __nfM = ExceptionState\.NonfatalDispatcher;").Count;
-        int restores = Regex.Matches(cs, @"ExceptionState\.NonfatalDispatcher = __nfM;").Count;
-        Assert.Equal(2, saves);
-        Assert.Equal(saves, restores);
+        Assert.Contains("__ms.InstallSelector(new NonfatalSelectorFn(", MethodBody(cs, "OWNS"));
+        Assert.Contains("__ms.InstallSelector(NonfatalSelectorFn.None);", MethodBody(cs, "SIBLING"));
+        Assert.DoesNotContain("NonfatalDispatcher", cs);
+        int pushes = Regex.Matches(cs, @"__ms\.Push\(").Count, pops = Regex.Matches(cs, @"__ms\.Pop\(\);").Count;
+        Assert.True(pushes >= 2);
+        Assert.Equal(pushes, pops);
     }
 }

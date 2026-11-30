@@ -8,7 +8,7 @@ this one shows how they fit and what a program pays. (kb/Work PB101, PB104, PB10
 | Subsystem | Folder | One line |
 |---|---|---|
 | **Collation engine** | `Collation/` | the derived CLDR/UCA table (`CollationTable`), the streaming comparison and keys (`Collator`, `CollationKey`), the façade (`CollationEngine`); `.tailor` site overrides (`TailoringRules`) |
-| **CLDR locale loader** | `Collation/CLDR/` | every CLDR collation file (135 locales), the rule-syntax parser, the builder that turns rules into a locale's table + settings |
+| **CLDR locale loader** | `Collation/Cldr/` | every CLDR collation file (135 locales), the rule-syntax parser, the builder that turns rules into a locale's table + settings |
 | **Locale selection** | `Collation/Locale/` | `LocaleManager` (select for the run unit; reports the engine's `ResolvedLocaleCollation`) — over the run unit's ONE `LocaleState`; every locale spelling is canonicalized by `Globalization/LocaleTag` |
 | **Key cache** | `Collation/Cache/` | `CollationKeyCache` per collator — SORT/MERGE and INDEXED keys through it |
 | **Normalization** | `Unicode/` | `UnicodeNormalizer`: NFD (the engine's own) and NFC (the host's), `CompareNormalized` |
@@ -94,7 +94,7 @@ category (the shape `SET LOCALE LC_ALL` will take in design increment T1); nothi
 
 ## 5. CLDR integration
 
-`Collation/CLDR/README.md`. All 135 collation files of CLDR release-48-2 are embedded (with `bcp47/collation.xml`
+`Collation/Cldr/README.md`. All 135 collation files of CLDR release-48-2 are embedded (with `bcp47/collation.xml`
 and `supplementalData.xml`'s parent locales), a site directory (`COBOL_CLDR_DIR`, `Collation/CLDR/`) may add or
 override files (`.xml` LDML or the documented `.json` mirror), every construct of the pinned release's rule syntax is
 applied except `hiraganaQ` (reported, never dropped — kb/Work PB107), and 29
@@ -112,9 +112,12 @@ than two cache lookups (measured in `tests/WiseOwl.Cobol.Benchmarks`).
 
 ## 7. Initialization and wiring
 
-- **Runtime.** `RunUnit`'s constructor calls `CollationRuntime.Initialize()` — cheap and idempotent: it reads the
-  key-cache configuration from the environment (unless a host called `CollationRuntime.ConfigureCache(...)` first)
-  and, only when `COBOL_COLLATION_WARMUP` is set, warms up. Everything else stays LAZY: the root table (~230 KB
+- **Runtime.** Every run-unit activation boundary (`ProgramTable.RunOnThisThread` for a COBOL main, `CallFromHost`
+  for a .NET host) calls `CollationRuntime.Initialize()` first, inside the boundary — cheap and idempotent: it reads
+  the key-cache configuration from the environment (unless a host called `CollationRuntime.ConfigureCache(...)`
+  first) and, only when `COBOL_COLLATION_WARMUP` is on, warms up. A value it cannot read stops the run through the
+  boundary's abnormal-termination report, naming the variable (`EnvironmentSetting`, kb/Work PB5918); the `RunUnit`
+  constructor reads no setting, because no boundary encloses it. Everything else stays LAZY: the root table (~230 KB
   deflated), the grapheme table, the CLDR pack and every locale's collation decode on first use — a program that
   never collates under a locale never pays for them. `CollationRuntime.Warmup(tag)` is the eager form for a
   latency-sensitive host (root table, grapheme table, CLDR pack, the default locale resolved and built, the

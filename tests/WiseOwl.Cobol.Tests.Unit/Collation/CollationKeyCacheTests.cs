@@ -123,9 +123,9 @@ public sealed class CollationKeyCacheTests
             Assert.Equal(CacheEvictionStrategy.SizeBased, c.Eviction);
             Environment.SetEnvironmentVariable(CacheConfig.SizeVariable, "off");
             Assert.False(CacheConfig.FromEnvironment().Enabled);
-            Environment.SetEnvironmentVariable(CacheConfig.SizeVariable, "nonsense");
-            Environment.SetEnvironmentVariable(CacheConfig.EvictionVariable, "lru");
-            Assert.Equal(CacheConfig.Default.MaxEntries, CacheConfig.FromEnvironment().MaxEntries);
+            Environment.SetEnvironmentVariable(CacheConfig.SizeVariable, " ");
+            Environment.SetEnvironmentVariable(CacheConfig.EvictionVariable, "LRU");
+            Assert.Equal(CacheConfig.Default.MaxEntries, CacheConfig.FromEnvironment().MaxEntries);   // blank = the default
             Assert.Equal(CacheEvictionStrategy.LeastRecentlyUsed, CacheConfig.FromEnvironment().Eviction);
         }
         finally
@@ -133,6 +133,34 @@ public sealed class CollationKeyCacheTests
             Environment.SetEnvironmentVariable(CacheConfig.SizeVariable, oldSize);
             Environment.SetEnvironmentVariable(CacheConfig.EvictionVariable, oldEv);
         }
+    }
+
+    /// <summary>The vocabulary over values as read (kb/Work PB5918), never through the process environment: an unreadable
+    /// value set there would stop every run unit another test class starts meanwhile.</summary>
+    [Theory]
+    [InlineData(null, null, true, 8192, CacheEvictionStrategy.LeastRecentlyUsed)]
+    [InlineData("", "", true, 8192, CacheEvictionStrategy.LeastRecentlyUsed)]
+    [InlineData("FALSE", null, false, 0, CacheEvictionStrategy.LeastRecentlyUsed)]
+    [InlineData("0", "size", false, 0, CacheEvictionStrategy.SizeBased)]
+    [InlineData(" 64 ", "Fifo", true, 64, CacheEvictionStrategy.SizeBased)]
+    public void Config_Parse_ReadsTheVocabulary(string? size, string? eviction, bool enabled, int maxEntries, CacheEvictionStrategy strategy)
+    {
+        var c = CacheConfig.Parse(size, eviction);
+        Assert.Equal(enabled, c.Enabled);
+        Assert.Equal(maxEntries, c.MaxEntries);
+        Assert.Equal(strategy, c.Eviction);
+    }
+
+    [Theory]
+    [InlineData("nonsense", null, "COBOL_COLLATION_CACHE='nonsense' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData("-5", null, "COBOL_COLLATION_CACHE='-5' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData("+5", null, "COBOL_COLLATION_CACHE='+5' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData("99999999999", null, "COBOL_COLLATION_CACHE='99999999999' is not off, false, 0 or a positive number of keys; unset it to keep the default (8192 keys)")]
+    [InlineData(null, " lurr ", "COBOL_COLLATION_CACHE_EVICTION='lurr' is not lru, fifo or size; unset it to keep the default (lru)")]
+    public void Config_Parse_RefusesAnUnreadableValue_NamingTheVariable(string? size, string? eviction, string message)
+    {
+        var e = Assert.Throws<FormatException>(() => CacheConfig.Parse(size, eviction));
+        Assert.Equal(message, e.Message);
     }
 
     [Fact]

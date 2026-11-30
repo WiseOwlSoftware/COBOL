@@ -2090,8 +2090,8 @@ def case_113_a_group_holding_against_running_work_the(expect):
     bp = pw.plan(notes, [on_members(F_BIND, ["Binder.Bind"], "PB5"), cl("src/X/Misc.cs", "PB9"), after5], [], [], lambda b: "ABSENT",
                  {}, RULES, budget_points=100, deps={"PB13": ["PB5"]},
                  busy={"worktree-train-a": running({F_BIND, "src/Other.cs"}, "worktree-train-a", {F_BIND: ["Binder.Bind"]})})
-    expect.equal("a group holding against RUNNING work (a shared file, PB6357 item 2) waits, the hold named",
-          "same-file collision with in-flight work worktree-train-a [RUNNING] (" + F_BIND + ")" in bp["waiting"].get("PB5", ""),
+    expect.equal("a group holding against RUNNING work (a shared MEMBER, PB4452, PB6517) waits, the hold named",
+          "same-member collision with in-flight work worktree-train-a [RUNNING] (" + F_BIND + "#Binder.Bind)" in bp["waiting"].get("PB5", ""),
           True)
     expect.equal("its successor waits for it", "PB5 is not planned" in bp["waiting"].get("PB13", ""), True)
     expect.equal("a group that meets nothing runs", [g.notes for g in bp["groups"]], [["PB9"]])
@@ -3038,11 +3038,11 @@ def case_169_block(expect):
         held = pw.plan(notes, pair[1:], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100,
                        busy={"worktree w (worktree-w)": InFlight(set(pair[0]["files"]), "worktree-w", {"PB70"}, state="IN FLIGHT",
                                                                     members={F_BIND: frozenset(pair[0]["members"][F_BIND])})})
-        expect.equal(f"... and RUNNING work holds the second group on the shared FILE (PB6357 item 2: never two in-flight groups "
-              f"on one file), though no MEMBER is shared (`hold` is None): {label}",
+        expect.equal(f"... and RUNNING work does NOT hold the second group, since no MEMBER is shared (`hold` is None; a "
+              f"shared file is git's to merge, PB4452, PB6517): {label}",
               (bool(collision(clusters_mod.cluster_claim(pair[0]), clusters_mod.cluster_claim(pair[1]))),
                bool(hold(clusters_mod.cluster_claim(pair[0]), clusters_mod.cluster_claim(pair[1]))),
-               bool(held["waiting"])), (meets, False, True))
+               bool(held["waiting"])), (meets, False, False))
 
 
 def case_170_a_hold_s_plan_records_what_it_shared_the(expect):
@@ -3057,7 +3057,7 @@ def case_170_a_hold_s_plan_records_what_it_shared_the(expect):
                        "dispatched w9a (PB547)": InFlight({F_EMIT}, notes={"PB547"}, state="DISPATCHED, NO REPORT YET",
                                                              members={F_EMIT: frozenset({"Emitter.Emit"})})})
     expect.equal("a hold's plan records what it shared: the file and member per owner, as data (PB3695)",
-          (mh["collided"], sorted(mh["waiting"])), ({"PB9": [F_BIND], "PB6": [F_EMIT]}, ["PB6", "PB9"]))
+          (mh["collided"], sorted(mh["waiting"])), ({"PB9": [F_BIND + "#Binder.Bind"], "PB6": [F_EMIT + "#Emitter.Emit"]}, ["PB6", "PB9"]))
 
 
 def case_171_the_partition_s_measurement_records_the(expect):
@@ -3067,7 +3067,7 @@ def case_171_the_partition_s_measurement_records_the(expect):
           (MREC["groups"], MREC["same_file_parallel"], MREC["held_in_wave"], sorted(MREC["held_by_collision"]),
            MREC["collided_on"]),
           (2, ["A+B on src/X/Binder.cs"], [], ["PB6", "PB9"],
-           {"PB9": [F_BIND], "PB6": [F_EMIT]}))
+           {"PB9": [F_BIND + "#Binder.Bind"], "PB6": [F_EMIT + "#Emitter.Emit"]}))
 
 
 def case_172_and_partition_summary_reads_it_back_per(expect):
@@ -3077,7 +3077,7 @@ def case_172_and_partition_summary_reads_it_back_per(expect):
     expect.equal("... and --partition-summary reads it back per day, naming the colliding members and files, never an owner's "
           "branch or note",
           partition_summary(MCOORD), ["2027-01-15: 1 waves, 2 groups, 1 same-file pairs side by side, 2 notes held by a "
-                                         "collision (most named: src/X/Binder.cs x1, src/X/Emitter.cs x1)"])
+                                         "collision (most named: src/X/Binder.cs#Binder.Bind x1, src/X/Emitter.cs#Emitter.Emit x1)"])
 
 
 def case_173_in_a_wave_a_group_with_an_empty_set_runs(expect):
@@ -3114,10 +3114,10 @@ def case_175_in_flight_a_group_meeting_a_running_bran(expect):
                  lambda b: "ABSENT", {}, RULES, budget_points=100,
                  busy={"worktree w (worktree-w)": InFlight({F_BIND}, "worktree-w", {"PB70"}, state="IN FLIGHT",
                                                               members={F_BIND: frozenset({"Binder.Bind"})})})
-    expect.equal("in flight a group meeting a running branch on a FILE waits, the file named, whichever member it edits "
-          "(PB6357 item 2)",
-          ([g.notes for g in mb["groups"]], f"({F_BIND})" in mb["waiting"].get("PB9", ""), sorted(mb["waiting"])),
-          ([], True, ["PB11", "PB9"]))
+    expect.equal("in flight a group editing the MEMBER a running branch edits waits, the member named; the group on "
+          "another member of the same file runs beside it (PB4452, PB6517)",
+          ([g.notes for g in mb["groups"]], f"({F_BIND}#Binder.Bind)" in mb["waiting"].get("PB9", ""), sorted(mb["waiting"])),
+          ([["PB11"]], True, ["PB9"]))
     mc = pw.plan(notes, [on_members(F_BIND, ["Binder.Sync"], "PB11")], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100)
     expect.equal("the spec names the members a group claims, so its implementer keeps its edits inside them",
           f"{F_BIND} (Binder.Sync)" in body_of(mc["groups"][0], notes), True)
@@ -3434,16 +3434,16 @@ def case_188_block(expect):
                                                        members={F_BIND: frozenset({"Binder.Sync"})})}
     RUN_WHOLE = {"worktree w (worktree-w)": InFlight({F_BIND}, "worktree-w", {"PB70"}, state="RUNNING")}
     for label, group, busy_, held_want in (
-            ("on ANOTHER MEMBER of the file running work edits", on_members(F_BIND, ["Binder.Bind"], "PB5"), RUN_SYNC, True),
+            ("on ANOTHER MEMBER of the file running work edits", on_members(F_BIND, ["Binder.Bind"], "PB5"), RUN_SYNC, False),
             ("on the SAME MEMBER running work edits", on_members(F_BIND, ["Binder.Sync"], "PB5"), RUN_SYNC, True),
             ("on the WHOLE file (a site named whole, an index-found caller) beside running work that edits one member",
-             cl(F_BIND, "PB5"), RUN_SYNC, True),
+             cl(F_BIND, "PB5"), RUN_SYNC, False),
             ("on one member beside running work whose diff could not be read by member (changed whole)",
-             on_members(F_BIND, ["Binder.Sync"], "PB5"), RUN_WHOLE, True)):
+             on_members(F_BIND, ["Binder.Sync"], "PB5"), RUN_WHOLE, False)):
         hp = pw.plan(notes, [group], [], [], lambda b: "ABSENT", {}, RULES, budget_points=100, busy=busy_)
-        expect.equal(f"PB6357 item 2: a group {label} is {'HELD, the file named' if held_want else 'planned beside it'}",
+        expect.equal(f"PB4452, PB6517: a group {label} is {'HELD, the member named' if held_want else 'planned beside it'}",
               (sorted(hp["waiting"]), [g.notes for g in hp["groups"]], hp["collided"]),
-              ((["PB5"], [], {"PB5": [F_BIND]}) if held_want else ([], [["PB5"]], {})))
+              ((["PB5"], [], {"PB5": [F_BIND + "#Binder.Sync"]}) if held_want else ([], [["PB5"]], {})))
 
 
 def case_189_pb4452_a_finished_branch_on_the_file_is(expect):
