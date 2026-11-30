@@ -138,7 +138,7 @@ public sealed class NameTableOwnershipDriftTests
     [Fact]
     public void NoCodeOutsideTheStore_LooksUpByCobolName() => AssertNone(2, "lookup(s) by CobolName outside the store");
 
-    /// <summary>Rule (4): <c>SymbolTable.Declarations</c> answers only <c>DeclarationFact</c>, <c>bool</c> or a collection
+    /// <summary>Rule (4): <c>Declarations</c> answers only <c>DeclarationFact</c>, <c>bool</c> or a collection
     /// of <c>DeclarationFact</c>.</summary>
     [Fact]
     public void SymbolTableDeclarations_AnswersOnlyFacts() => AssertNone(4, "declaration member(s) that could answer a reference");
@@ -214,13 +214,14 @@ public sealed class NameTableOwnershipDriftTests
                     private bool Equal(Item a, string b) => CobolNames.Same(a.Name, b) || a.Name == b;
                     public Item? Identify(object written) => Find(NameKeys.Key(written.ToString()!)) ?? new SiblingNames().Find(NameKeys.Key("x")) ?? new SiblingNames()[NameKeys.WordOf("y")];
                     public static bool Spells(Item item, string word) => CobolNames.Same(item.Name, word);
+                }
 
-                    public sealed class Declarations
-                    {
-                        public DeclarationFact Ask(string name) => new(name.Length > 0);
-                        public bool Exists(string name) => name.Length > 0;
-                        public Item? Leak(string name) => null;
-                    }
+                // The data division's declaration questions, a top-level type of the store (kb/Work PB6485).
+                public sealed class Declarations
+                {
+                    public DeclarationFact Ask(string name) => new(name.Length > 0);
+                    public bool Exists(string name) => name.Length > 0;
+                    public Item? Leak(string name) => null;
                 }
 
                 // A sibling table of the store's namespace: its table and its internal lookups by CobolName are admitted,
@@ -308,7 +309,7 @@ public sealed class NameTableOwnershipDriftTests
         [
             "(1) P.Binding.Outside._table",
             "(1) P.Binding.OtherNames.Items",
-            "(3) P.Binding.Names.SymbolTable.Declarations.Leak(string)",
+            "(3) P.Binding.Names.Declarations.Leak(string)",
             "(2) P.Binding.Outside.ByKey(P.Binding.Names.CobolName)",
             "(3) P.Binding.Outside.ByWord(string)",
             "(3) P.Binding.Outside.ForTemp(string)",
@@ -322,7 +323,7 @@ public sealed class NameTableOwnershipDriftTests
             "(2) default",
             "(2) new Answer<Item>(i)",
             "(2) new SumCase()",
-            "(4) P.Binding.Names.SymbolTable.Declarations.Leak(string)",
+            "(4) P.Binding.Names.Declarations.Leak(string)",
             "(5) SAME Planted.cs P.Binding.Outside.Compare CobolNames.Same(a.Name, b)",
             "(5) CMP Planted.cs P.Binding.Outside.Words Comparer",
             "(5) NAMEEQ Planted.cs P.Binding.Outside.Equal a.Name == b",

@@ -101,7 +101,7 @@ internal static class InheritStep
     /// <c>MOVE S1 TO Y</c> moved the container's figurative instead of the local <c>01 S1</c>, with no diagnostic). Run by
     /// <see cref="Merge"/> for a program unit and by <c>OoDriver</c> for an OBJECT or FACTORY half, whose class definition
     /// hands it symbolic-characters (§2023:8.4.6.1) and no constants.
-    /// <para>Every tier a name can be declared at is asked by <c>SymbolTable.Declarations.DeclaredNearerThan</c>; a METHOD's own names
+    /// <para>Every tier a name can be declared at is asked by <c>Declarations.DeclaredNearerThan</c>; a METHOD's own names
     /// are the one tier nearer still, asked at reference time (<c>OoDataBinder.ActiveMethodDeclares</c>).</para></summary>
     internal static void DropShadowed(DataBinder data)
     {

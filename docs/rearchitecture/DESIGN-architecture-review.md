@@ -1818,9 +1818,9 @@ into it after R1 was approved (`DESIGN-listing.md` section 6.7.1), and the R2 re
 PB6275, PB6278, PB6368; the R2 pin's census names it R0-0003, a different record's id from (3)'s). **Designed 2026-11-29 (kb/Work
 PB6476, the decision record); built: PB6278, step 1 (PB6258, the namespace and the call-site rule), step 2 (PB6291,
 `NameKeys`, `ObjectClassNames`, `RepositoryScope`, the key half's call arm and the ratchet), step 3 (PB6274, typed
-identification), step 4 (PB6275, the method tier), step 5 (PB6477, the rest of the group tier), step 6 (PB6478, the comparisons), step 7 (PB6479, every report leaves the namespace), step 8 (PB6480, `ElementEntries` and the leaf tables), step 9 (PB6481, `ProcedureNames`, `PrototypeNames`, `FileNames`), step 10 (PB6482, `ReportNames`, `ConstantNames`), step 11 (PB6483, `TypeNames`, `IndexNames`, `CapacityRegisterNames`) and step 12 (PB6484, `DataNames`, `ConditionNames`, `QualifierChains`); the rest below is the design.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
+identification), step 4 (PB6275, the method tier), step 5 (PB6477, the rest of the group tier), step 6 (PB6478, the comparisons), step 7 (PB6479, every report leaves the namespace), step 8 (PB6480, `ElementEntries` and the leaf tables), step 9 (PB6481, `ProcedureNames`, `PrototypeNames`, `FileNames`), step 10 (PB6482, `ReportNames`, `ConstantNames`), step 11 (PB6483, `TypeNames`, `IndexNames`, `CapacityRegisterNames`), step 12 (PB6484, `DataNames`, `ConditionNames`, `QualifierChains`) and step 13 (PB6485, `NameSet`, `Declarations`, `SymbolTable` one file): the decomposition is built.** Its notes are R2 findings and hand-filed step notes, not records of the targets file, so `file_census_notes.py --rerender`
 does not own them.
-*Responsibilities, from the partials and the members.* One `partial class` in the files of `Binding/NameTables/`, which declare
+*Responsibilities, from the partials and the members* (as the type stood before the decomposition; since step 13 it is one file, the composition of the tables below). One `partial class` in the files of `Binding/NameTables/`, which declare
 `namespace WiseOwl.Cobol.Compiler.Binding.NameTables` (step 1). Seven things live in it:
 - **The compilation group's tier**, one object per group and no member of an element's table: the object-class-names and
   interface-names with their import and their answers (`ObjectClassNames`), the REPOSITORY scope of one source element read
@@ -2134,7 +2134,20 @@ and its sites are re-read there.
     loses git's rename record, so 18 rows (9 at 2023, 5 at 2002, 4 at 1985) were re-sited with `record_verdicts`. The ratchet:
     name-keyed fields 4 to 0, static members 2 to 1.
 13. **PB6485** — `NameSet`'s rows and `Declarations`; the ratchet reaches zero. Pinned by `GlobalNameClassDriftTests` (every
-    `NameSetClass` flag has exactly one row) and rule (4).
+    `NameSetClass` flag has exactly one row) and rule (4). Built: `NameSet` (`NameSet.cs`, with `NameSetClass`): one ordered array of
+    rows, each a `NameSetClass` flag and a static arm that offers its class's declarations from that class's table in both views;
+    `NearestInNameSet` walks the rows in order with the one tie rule (`Offer`, strictly nearer wins), and `DeclaredNearerInNameSet`
+    and `ReferenceableOtherThanData` are its own. The arms are today's, in today's order (data item, report entry, sum counter,
+    constant-name, index-name, file-name, report-name, cd-name, condition-name, CAPACITY register); a row reads its table through the
+    element's table it was made over and the forest, report and inheritance slices. `Declarations` (`Declarations.cs`) is top level,
+    over the element's table and the binder it was nested beside. `SymbolTable` is one file, not `partial`: the composition, the
+    recording funnel (`Identify<T>`, the typed funnels and the candidate sets they count), and the sweeps over several tables
+    (`InheritGlobalItem`, `InheritConfigurationNames`, `DuplicatesCapacityRegister`, `ReportSectionOnlyNames`); the records the
+    funnel answers (`IdentifiedName<T>`, `IdentifiedEntry`, `WrittenWord`, `WrittenQualifiedName`) are `IdentifiedName.cs`'s.
+    *As built:* `NameTableOwnership` rule (4) reads `Declarations` as a type of the namespace; the ratchet's constants are 0, 0 and 0
+    and `NameTableCompositionDriftTests.SymbolTable_IsOneFile_TheComposition` is the final pin (one file, not partial). Every file
+    of the partials changed, so the rows citing them (6 at 2023, 5 at 2002, 13 at 1985, and the two that cite the bare file) were
+    re-sited with `record_verdicts`.
 Steps 5, 6 and 8 to 12 are pinned by the ratchet of step 2 and by the drift tests that read the moved file today
 (`OoNameResolutionDriftTests`, `UserWordDeclarationDriftTests`, `DataBindStateBoundaryDriftTests`,
 `ProcedureNameUniquenessDriftTests`, `CapacityRegisterReferenceDriftTests`, `QualifiedNameClassDriftTests`,
