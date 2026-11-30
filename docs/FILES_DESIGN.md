@@ -484,7 +484,8 @@ answers, each stated in the code where that organization's format lives:
 
 **The key check has a runtime opt-out — `WISEOWL_COBOL_KEYCHECK=OFF`**, GnuCOBOL's `COB_KEYCHECK=OFF` under this
 repository's own naming (`WISEOWL_COBOL_`, not `COBOL_`, because `COBOL_` is the external-switch family's prefix —
-`SwitchStore.Prefix`). It is read **once per run unit**, in `FileRegistry`'s constructor, and registered in
+`SwitchStore.Prefix`). It is read **once per run unit**, at the first keyed file's registration (`FileRegistry.KeyCheck`;
+a value outside `ON`/`1`/`TRUE`/`YES`/`OFF`/`0`/`FALSE`/`NO` stops the run, kb/Work PB5918), and registered in
 `RuntimeConfig` like every other variable the runtime honours. It is itself part of the A.1 item 129
 determination rather than an escape from it: with it OFF the key table leaves the validated set for that run,
 and the organization, record type and record sizes stay in it. The FILE'S key table stays the trees' (an indexed
