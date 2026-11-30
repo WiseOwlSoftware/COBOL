@@ -33,7 +33,7 @@ from test_population import GATED_ASSEMBLIES, list_population, scrubbed_env  # n
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
 from coord import NEVER_WORK  # noqa: E402  — THE paths that are never work, so never part of a measured tree
 import queue_facts  # noqa: E402  — THE one reader of GitHub's facts: a merge-queue bounce's reds (kb/Work PB3644)
-from gate_audits import AUDITS, AUDIT_PREREQUISITES, BUILT_SELF_TESTS, CHANGE_SCOPED, SELF_TESTS_REUSE, TOOLING_ONLY  # noqa: E402
+from gate_audits import AUDITS, AUDIT_PREREQUISITES, BASE_SCOPED, BUILT_SELF_TESTS, CHANGE_SCOPED, SELF_TESTS_REUSE, TOOLING_ONLY  # noqa: E402
 
 
 #: ⛔ THE ONE ORDERING CHANNEL TO A TEST HOST (kb/Work PB4328): the path of a file of test class names, one per line, that
@@ -436,11 +436,14 @@ class Host:
     @staticmethod
     def gate_form(name: str, cmd: list[str], change: tuple[str, str] | None) -> list[str]:
         """An audit's command as THE GATE runs it: the self-tests reuse recorded PASSes (SELF_TESTS_REUSE), and a
-        CHANGE_SCOPED audit reads only the `change` (base, measured tree) when the gate knows one."""
+        CHANGE_SCOPED audit reads only the `change` (base, measured tree) when the gate knows one, and a BASE_SCOPED one
+        judges the committed change from its base."""
         if name == "SELF-TESTS":
             return [*cmd, SELF_TESTS_REUSE]
         if name in CHANGE_SCOPED and change is not None:
             return [*cmd, "--base", change[0], "--tree", change[1]]
+        if name in BASE_SCOPED and change is not None:
+            return [*cmd, "--base", change[0]]
         return cmd
 
     def audits(self, spawn: Spawn, say: Callable[[str], None], tooling: bool,

@@ -15,41 +15,47 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// tests of the stages that apply to it (GR4), a table's elements inside the loop over its occurrences (GR7 b).</summary>
 public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> Steps) : BoundStatement, IBoundImplicitOperands
 {
-    /// <summary>Every element of the operand, the loops' bodies included, in definition order.</summary>
-    public IEnumerable<ValidateElement> Elements => Flatten(Steps);
+    /// <summary>Every element of the operand, the loops' bodies included, in definition order (<see cref="ValidateStep.Elements"/>). A method,
+    /// not a property: a derived answer, which no generated walk reads (the value walk reads <see cref="Steps"/>, kb/Work PB6233).</summary>
+    public IEnumerable<ValidateElement> Elements() => Steps.SelectMany(s => s.Elements());
 
     /// <summary>The places of the expansion that the program did not write: every element below <see cref="Written"/>.</summary>
     public IEnumerable<object> ImplicitOperands
     {
         get
         {
-            foreach (var element in Elements)
+            foreach (var element in Elements())
                 if (!ReferenceEquals(element.Place, Written)) yield return element.Place;
         }
     }
-
-    private static IEnumerable<ValidateElement> Flatten(IReadOnlyList<ValidateStep> steps)
-    {
-        foreach (var step in steps)
-            switch (step)
-            {
-                case ValidateElement e: yield return e; break;
-                case ValidateLoop l: foreach (var inner in Flatten(l.Body)) yield return inner; break;
-            }
-    }
 }
 
-/// <summary>One step of an expanded VALIDATE operand: an element, or the loop over one table dimension.</summary>
-public closed record ValidateStep;
+/// <summary>One step of an expanded VALIDATE operand: an element, or the loop over one table dimension. A <c>[BoundNode]</c> CONTAINER root
+/// (kb/Work PB6233): the generated <c>IValidateStepVisitor&lt;T&gt;</c> is the one dispatch over its leaves, and the generated value walk reads
+/// each element's test through it.</summary>
+[BoundNode]
+public closed record ValidateStep
+{
+    /// <summary>The elements of this step, a loop's body included, in definition order.</summary>
+    public abstract IEnumerable<ValidateElement> Elements();
+}
 
 /// <summary>One element of a VALIDATE operand. <see cref="FormatValid"/> is stage one's test (§2023:14.9.50.4 GR6 a: "Each elementary data item is
 /// checked for compatibility with the PICTURE, SIGN, and USAGE clauses, as applicable"), true when the content is valid for the item's description.
 /// Only an element with a stage to take part in is bound: an alphanumeric item accepts any content, and a group is checked through its elementary
 /// items.</summary>
-public sealed record ValidateElement(Place Place, BoundCondition FormatValid) : ValidateStep;
+public sealed record ValidateElement(Place Place, BoundCondition FormatValid) : ValidateStep
+{
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateElement> Elements() => [this];
+}
 
 /// <summary>One OCCURS dimension below identifier-1 (§2023:14.9.50.4 GR7 b: "each occurrence of the data item to be processed independently of the
 /// other occurrences at all five stages"): <see cref="Body"/> once per occurrence 1..<see cref="Count"/>, the count being the table's current number of
 /// occurrences (the fixed count, or the value of the DEPENDING item, GR7 c; <c>OccurrenceCounts.Current</c>). <see cref="Var"/> is the loop counter by
 /// its identity (<see cref="MethodLocal"/>): the backend names it.</summary>
-public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList<ValidateStep> Body) : ValidateStep;
+public sealed record ValidateLoop(MethodLocal Var, AllCount Count, IReadOnlyList<ValidateStep> Body) : ValidateStep
+{
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateElement> Elements() => Body.SelectMany(s => s.Elements());
+}

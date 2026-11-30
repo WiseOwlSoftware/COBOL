@@ -6090,14 +6090,21 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return false;
     }
 
-    /// <summary>⛔ THE ONE AMBIGUITY VERDICT OF THE DATA DIVISION (kb/Work PB978). Exactly one survivor is the item.
-    /// Several is ISO §2023:8.4.2.2.3 SR1's failure — "For each non unique user-defined name that is explicitly
+    /// <summary>⛔ THE ONE ISO §2023:8.4.2.2.3 SR1 AMBIGUITY VERDICT (kb/Work PB978; every name class, kb/Work PB919, PB6302). Exactly
+    /// one survivor is the declaration. Several is SR1's failure — "For each non unique user-defined name that is explicitly
     /// referenced, uniqueness shall be established through a sequence of qualifiers that precludes any ambiguity
     /// of reference" — reported HERE, at the caller's cursor, under the procedure division's own descriptor
     /// (COBOL1639) and with its disposition: an error, or under <c>--permissive</c> a warning and the
     /// first-declared survivor (as <c>NameResolution.DataItemNamed</c> does, kb/Work R33). None returns null WITHOUT a
     /// report: an operand that names nothing breaks the CLAUSE's own rule, which the caller states
     /// (<paramref name="ambiguityReported"/> says which of the two a null is).
+    /// <para>⛔ A NAME CLASS SUPPLIES WORDS, NEVER ITS OWN VERDICT (kb/Work PB6302). The report-group funnel
+    /// (<c>ReportGroupResolution.Resolve</c>) and the sum-counter resolution (<c>CounterResolver.SumCounterFamilyFor</c>) used to count
+    /// their candidates and word the ambiguity themselves: an error at every option setting, a citation of their own, and a
+    /// <c>--permissive</c> reference two WORKING-STORAGE items share resolved while one a report group shared was refused. Each now
+    /// builds its candidate set and hands it here with an <paramref name="wording"/> (its descriptor, its noun, the homonyms it names
+    /// and the qualifier that resolves them); the count, the edition's rule and the disposition are this method's alone, and
+    /// <c>QualifiedNameClassDriftTests</c> holds every site the register names to calling it.</para>
     /// <para>⛔ THE VERDICT DOES NOT DEPEND ON WHETHER IT IS REPORTED. <paramref name="report"/> false asks the same
     /// question silently — a probe (R30 purity, kb/Work PB157), or a written reference whose report another binder
     /// already made (SET classifies its operand, then binds it) — and returns exactly what the reporting ask
@@ -6105,16 +6112,19 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// SECOND ask of an ambiguous <c>--permissive</c> reference "failed" instead of the first-declared index, so the
     /// backend received an inert occurrence number as an assignment target (CS0131).</para></summary>
     internal T? UniqueOrReportAmbiguous<T>(NameCandidates<T> candidates, string clauseFace, string written,
-                                           out bool ambiguityReported, bool report = true) where T : class
+                                           out bool ambiguityReported, bool report = true, AmbiguityWording? wording = null)
+        where T : class
     {
         ambiguityReported = false;
         if (candidates.Count <= 1) return candidates.Single;
         ambiguityReported = true;
         T? verdict = Edition.Permissive ? candidates.FirstDeclaredForPermissive : null;
         if (!report) return verdict;
-        // One verdict for every name class §2023:8.4.2.2.3 SR1 covers (kb/Work PB919): only the noun differs.
-        string what = typeof(T) == typeof(IndexDeclaration) ? "an index-name"
-            : typeof(T) == typeof(KeyNameReading) ? "a record key or data item" : "a data item";
+        // One verdict for every name class §2023:8.4.2.2.3 SR1 covers (kb/Work PB919): only the words differ.
+        string what = wording?.What
+            ?? (typeof(T) == typeof(IndexDeclaration) ? "an index-name"
+                : typeof(T) == typeof(KeyNameReading) ? "a record key or data item" : "a data item");
+        string homonyms = wording?.Homonyms ?? $"{candidates.Count} declarations match the written reference";
         // The rule is the edition's own (kb/Work PB5627): COBOL-85 prints "uniqueness must then be established through qualification
         // for each user-defined name explicitly referenced" (§1985:IV.4.3.8.1 SR3), and §2023:8.4.2.2.3 SR1 is the later text.
         string rule = Edition.Edition.Cite(
@@ -6122,12 +6132,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 + "name explicitly referenced\"",
             "ISO §2023:8.4.2.2.3 SR1: \"For each non unique user-defined name that is explicitly referenced, uniqueness "
                 + "shall be established through a sequence of qualifiers that precludes any ambiguity of reference\"");
-        string msg = $"{clauseFace} '{written}' does not uniquely identify {what} — {candidates.Count} "
-            + $"declarations match the written reference ({rule})";
+        string msg = $"{clauseFace} '{written}'".TrimStart() + $" does not uniquely identify {what} — {homonyms} ({rule})"
+            + (wording is { Remedy: var remedy } ? "; " + remedy : "");
+        var code = wording?.Code ?? DiagnosticCatalog.UndefinedReference;
         if (verdict is null)
-            Edition.Error(DiagnosticCatalog.UndefinedReference, msg);
+            Edition.Error(code, msg);
         else
-            Edition.Warning(DiagnosticCatalog.UndefinedReference, msg + "; --permissive resolves to the first declaration");
+            Edition.Warning(code, msg + "; --permissive resolves to the first declaration");
         return verdict;
     }
 
