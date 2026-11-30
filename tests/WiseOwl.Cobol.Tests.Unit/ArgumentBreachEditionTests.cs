@@ -30,7 +30,7 @@ public sealed class ArgumentBreachEditionTests
     [Fact]
     public void AtCobol85_EveryBreachTerminatesTheRunUnit_WithItsMessage()
     {
-        var e = new ExceptionEngine(new ModuleStack()) { IsCobol85 = true };
+        var e = new ExceptionEngine(new ModuleStack { Running = new ActivationContext(null, IsCobol85: true, 0, false) });
         Action[] breaches =
         [
             () => e.ArgumentError("FACTORIAL argument -4"),

@@ -1774,6 +1774,14 @@ program output — which §4 item 1 allows and Cut 3's one reviewed re-baseline 
 would rewrite the same emitted calls a second time (the second re-baseline item 4a was ratified to avoid), so neither
 lands alone. *Seam:* the engine and its parts, reached from the captured `RunUnit` through `RuntimeMembers` handles.
 *Steps:* one, PB2309, grouped with PB2349.
+*Activation context (landed by kb/Work PB6294).* The facts that belong to ONE activation are no engine state:
+`ActivationContext` (`Runtime/Exceptions/ActivationContext.cs`: the nonfatal selector, the COBOL-85 edition answer, the
+activator's EC-EXTERNAL mask and its EC-FLOW-APPLY-COMMIT checking) rides on the activation's `ModuleStack` frame, which the
+engine reads through `IActivationIdentity.Running`. `ProgramTable.RunMain` and `CallProgram` push it with the frame, a method's
+frame inherits it and its prologue installs its own selector (`ModuleStack.InstallSelector`), and the frame's pop restores
+the activator's, so no boundary saves or restores a fact by hand. The one frameless writer is
+`ExternalStore.DescribeAtMethodActivation` (§2023:14.9.23.4 GR7 d) precedes e): the check runs before the method's frame
+exists); `ActivationContextTests` adjudicates it and refuses any other writer. PB2309's split leaves the context where it is.
 
 **(8) `src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs`** — a god FILE, not a god type (its measures are on PB2351's
 census columns): the seven `[BoundNode]` roots (`BoundExpr`, `BoundOperand`, `BoundBoolExpr`, `BoundCondition`,
