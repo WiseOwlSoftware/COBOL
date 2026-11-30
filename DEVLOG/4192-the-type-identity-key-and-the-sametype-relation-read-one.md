@@ -1,0 +1,6 @@
+## Entry 4192 — 2026-11-30 11:50 PST — The type-identity key and the SameType relation read one digit-position count
+
+PB6415 and PB6492 (one root). `StrongTypeModel.ProfileMemberOf` keyed the resolved `PicInfo.DigitPositions` but compared the stored backing `WrittenDigitPositions`, so a profile with no written count and one whose written count equals `Digits` keyed alike and compared apart. Re-probe: the analyzer always writes a count, so the pair arises only against a profile decoded from a repository written without one; latent, as the notes said.
+
+Fix: the relation compares `DigitPositions` (the member the key renders); `WrittenDigitPositions` becomes neither compared nor keyed. No emitted key changes, so there is no call-ABI change. `AnalyzedProfileMembersDriftTests` exempts `DigitPositions` from its "only stored facts are compared" rule (it is the resolved read of one) and gains `ProfilesThatKeyAlike_CompareAlike_WhateverTheDigitPositionBacking`. DESIGN-external-repository section 6 row updated. Targeted tests: 22 passed, 0 failed (AnalyzedProfileMembersDrift, RepositoryCodec, DataPointerStoreDrift, OneRelationDrift, TypedPointerAcrossCompilations). No goldens: no source-visible behaviour changes. Closes no inventory rows.
+

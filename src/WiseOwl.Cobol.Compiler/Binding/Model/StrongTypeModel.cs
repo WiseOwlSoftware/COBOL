@@ -302,8 +302,8 @@ public static class StrongTypeModel
     /// <c>ToString</c> gave before this list existed, the computed properties included, so every type-identity key a
     /// program already carries is unchanged (§2023:14.8.2.2 compares keys across separately compiled programs). The
     /// computed properties are functions of the compared members, so keying them keeps equal keys ⇔ equal relations.
-    /// <see cref="PicInfo.WrittenDigitPositions"/> is the stored digit-position count the relation compares;
-    /// <see cref="PicInfo.DigitPositions"/>, the count it defaults to, is the one the key renders.</para></summary>
+    /// <see cref="PicInfo.DigitPositions"/>, the digit-position count (the stored one, else <see cref="PicInfo.Digits"/>), is
+    /// both compared and keyed; <see cref="PicInfo.WrittenDigitPositions"/>, its backing, is neither (kb/Work PB6415, PB6492).</para></summary>
     internal enum ProfileMember
     {
         Category, Usage, Length, Digits, Scale, Signed, SignKind, IsRecovery, BlankWhenZeroSigned, PictureIsSignedNumeric,
@@ -364,8 +364,11 @@ public static class StrongTypeModel
         ProfileMember.IsUnsignedWideBinary => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsUnsignedWideBinary),
         ProfileMember.IsUnsignedLongBinary => (ProfileCompare.Not, ProfileKeySlot.Value, p.IsUnsignedLongBinary),
         ProfileMember.UnscaledDigitBound => (ProfileCompare.Not, ProfileKeySlot.Value, p.UnscaledDigitBound),
-        ProfileMember.DigitPositions => (ProfileCompare.Not, ProfileKeySlot.Value, p.DigitPositions),
-        ProfileMember.WrittenDigitPositions => (ProfileCompare.Value, ProfileKeySlot.None, p.WrittenDigitPositions),
+        // the count the key renders is the count the relation compares (kb/Work PB6415, PB6492): the resolved count, so a profile whose
+        // analyzer wrote no count and one that wrote a count equal to Digits are one PICTURE (§2023:13.18.40.3 SR14) and key alike
+        ProfileMember.DigitPositions => (ProfileCompare.Value, ProfileKeySlot.Value, p.DigitPositions),
+        // the backing of DigitPositions, a representation detail the codec persists: neither compared nor keyed
+        ProfileMember.WrittenDigitPositions => (ProfileCompare.Not, ProfileKeySlot.None, p.WrittenDigitPositions),
         ProfileMember.HoldsSign => (ProfileCompare.Not, ProfileKeySlot.Value, p.HoldsSign),
         ProfileMember.ObjectRef => (ProfileCompare.Value, ProfileKeySlot.Value, p.ObjectRef),
         ProfileMember.ClrType => (ProfileCompare.Not, ProfileKeySlot.Value, p.ClrType),
