@@ -2050,9 +2050,9 @@ and its sites are re-read there.
    fact is `SymbolTable.RepeatOfRepositorySpecification`, which answers the first specification's externalized name and, when the
    repeat differs, the first as written (a text, so the fact gives no binder symbol to a string-taking member, rule (3)); its one
    reporter is the private `DataBinder.RepeatedRepositorySpecification`. `ObjectClassNames.WhyUnresolved` answers the closed
-   `OoNameUnresolved` (`Oo/OoNameResult.cs`), which `OoNameResolution.Resolve` words. `SymbolTable.SumCounterOperand85` answers
-   `SumCounter85` (the register, or the count of the counters the reference cannot tell apart), worded by
-   `ReportSectionBinder.SumCounterOperand85`, which `OdoResolvePass` asks. `SymbolTable.ReenteredConstant` answers the re-entered
+   `OoNameUnresolved` (`Oo/OoNameResult.cs`), which `OoNameResolution.Resolve` words. `ReportNames.SumCounterOperand85` answers
+   the counters the reference names, the candidate set `ReportSectionBinder.SumCounterOperand85` (which `OdoResolvePass` asks)
+   hands to the one §2023:8.4.2.2.3 SR1 verdict, `DataBinder.UniqueOrReportAmbiguous` (kb/Work PB6302). `SymbolTable.ReenteredConstant` answers the re-entered
    constant, and `ConstantEntryBinder`'s private `ClosesConstantCycle` reports it. *Two reporters the design did not list left too*,
    found by the pin: `SymbolTable.IsRefusedProgramReference` and `IsRefusedFunctionReference` called
    `EditionContext.NoteCauseReportedEarlier` (which counts an error recorded); the table now answers the fact
