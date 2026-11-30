@@ -639,14 +639,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     private void EmitSharingRegistration(CodeWriter w, FileModel file)
     {
         if (file.Sharing == SharingMode.None && file.LockMode is null) return;
-        string sharing = file.Sharing switch
-        {
-            SharingMode.NoOther => "FileSharing.NoOther",
-            SharingMode.ReadOnly => "FileSharing.ReadOnly",
-            SharingMode.AllOther => "FileSharing.AllOther",
-            // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15 / kb/Work PB322.
-            _ => "(FileSharing?)null",
-        };
+        // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15 / kb/Work PB322. Every
+        // named mode goes through the ONE rendering, RuntimeSharing (kb/Work PB714, PB6343).
+        string sharing = file.Sharing == SharingMode.None ? "(FileSharing?)null" : RuntimeSharing(file.Sharing);
         string lockMode = (file.LockMode?.Kind ?? LockKind.None) switch
         {
             LockKind.Manual => "FileLockMode.Manual",
@@ -788,12 +783,17 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// (Phase 4d). <c>internal</c> rather than private because the SORT/MERGE implicit opens name a sharing mode
     /// too — §2023:14.9.40.4 GR12a/GR15 a) and §2023:14.9.24.4 GR7a/GR12 a) render "as if an OPEN statement with the
     /// … SHARING WITH READ ONLY / NO OTHER phrase" — and a second copy of this switch is a second place a new
-    /// <see cref="SharingMode"/> member could be forgotten (kb/Work PB714).</summary>
+    /// <see cref="SharingMode"/> member could be forgotten (kb/Work PB714). The file-control registration
+    /// (<see cref="EmitSharingRegistration"/>) calls it too, once it has rendered <see cref="SharingMode.None"/> itself
+    /// as the undetermined implementor default. <see cref="SharingMode.None"/> names no mode to open a file in, so it
+    /// reaches this switch only through a caller's bug, and that bug fails loudly here instead of opening the file
+    /// ALL OTHER (kb/Work PB6343).</summary>
     internal static string RuntimeSharing(SharingMode m) => m switch
     {
+        SharingMode.AllOther => "FileSharing.AllOther",
         SharingMode.NoOther => "FileSharing.NoOther",
         SharingMode.ReadOnly => "FileSharing.ReadOnly",
-        _ => "FileSharing.AllOther",
+        _ => throw new InvalidOperationException($"SharingMode.{m} names no sharing mode to open a file in (kb/Work PB6343)"),
     };
 
     /// <summary>Render a bound RETRY phrase (ISO §2023:14.7.9) to the runtime <c>(FileRetryKind, int amount)</c> pair.
