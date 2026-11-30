@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6497-switch-condition-record-item-85
-      *> rules: [1985-SR-IV.4.3.8.1-L2.1]
+      *> rules: [1985-SR-IV.4.3.8.1-L2.1, 1985-SR-IV.4.3.8.1-1]
       *> source-format: fixed
       *> portable: unverified
       *>---
