@@ -2071,6 +2071,42 @@ exits 0 with no trx and one that exits 0 a case short (each RED, nothing recorde
 declaration. `buildgraph.py --self-test` plants the drift rule's findings, and `test_population.py --self-test` the one
 line rule.
 
+#### 3.14.16 The hang watchdog: a host that stops making progress is HUNG, named and killed (kb/Work PB6487)
+
+**Why.** Train 20261129T182540Z's gate printed `tests running, 2 of 3 test host(s) finished` for 110 minutes while its Unit host sat at
+0 CPU, blocked in one test (kb/Work PB6486). `Host.run_host` waited on each host with no bound, so the gate held its slot, and the
+train lane's one-train cycle held every landing, until an operator killed the host; that kill read RED, and the bisection marked the
+train's one member SPLIT for a failure its diff could not reach.
+
+**The rule (scripts/gate_watchdog.py; `Host.watched`).** Every test host, the preflight's and the population's, is waited on by the
+watchdog. Its WINDOW is `HANG_FACTOR` (4) times the heaviest class of its assembly in the committed weights file
+(tests/_shared/test-weights.json, each class's merge-group median): no case can legitimately wait longer than its whole class takes,
+so the window bounds every legitimate idle stretch with a margin for the gate's load, and it grows with the suite; it is never a fixed
+wall-clock limit. The host is HUNG when, over the window, its whole tree's CPU (`process_job.ProcessJob.cpu_seconds`: the Windows
+job's accounting, every member's and every exited member's) rose by at most `IDLE_CPU_FRACTION` (0.1 %) of one core and none of its
+progress files (its log, its trx and its observation log) changed. A host starved by load still runs and is above that floor; a
+host blocked in a wait is not (measured 2026-11-29: a .NET process blocked in `WaitOne` used 0.0 s of CPU in 20 s). A tree whose CPU
+cannot be read is never judged, and that is said; an assembly the weights do not measure has no window, and its host is said
+unwatched.
+
+**What a hang does.** The host samples the tree's managed stacks (`dotnet-stack report -p <pid>` for each member, how PB6486 was
+found) into `<run>/<host>.hang-stacks.txt`, names the TEST (the outermost test-assembly frame of each thread, less the shared gate
+framework; an async test's state machine read as its method) and the CODE (every repository assembly on those threads, and the
+directories they are built from, `paths`), records it in the record's `hung`, and kills the tree. The other hosts run to their end
+and are measured. The verdict is `HUNG` (`gate_verdict.HUNG`, exit 1) when every other red is the hung host's own (its kill, its
+unmeasured population); a test red beside it makes the gate RED, naming the hang too. A preflight host that hangs ends the gate HUNG
+at the preflight, as a preflight red ends it RED. HUNG is no GREEN, so nothing lands on it, and no RED: a hang may be in code the
+change never touched, and the train lane decides from `hung[].paths` and the members' diffs whether to bisect it or report a main
+defect (DESIGN-orchestrator-loop.md section 17.6, `train_lane.on_hung`).
+
+**Its witnesses.** scripts/selftests/gate/test_hang.py plants a host that blocks for ever (a real process at no CPU) under the REAL
+watchdog and requires the gate HUNG, the planted stacks' test named, the record's `hung` complete and the other hosts measured; a hang
+beside a test red (RED, the hang named); a preflight host that hangs (HUNG at the preflight, no population); the window from planted
+weights, and a refusal for an unmeasured assembly; the idle rule over planted readings (no CPU and no write: HUNG; CPU, or a growing
+log: never; an unreadable CPU: never); and the naming over the shape a real `dotnet-stack report` printed. `process_job.py
+--self-test` holds `cpu_seconds` to a busy grandchild's CPU and a sleeping tree's next to none; the train lane's cases hold
+`on_hung`'s two arms.
+
 ### 3.15 THE LINUX REPRODUCTION TOOL — CI's Linux legs under WSL, run by hand (kb/Work PB1732, PB4327)
 
 > ⛔ **The Linux gate is a HAND-RUN reproduction tool, and no per-change gate runs it (owner 2026-10-31, kb/Work PB4327;
