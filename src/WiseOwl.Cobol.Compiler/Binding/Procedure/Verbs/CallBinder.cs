@@ -1094,7 +1094,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // (kb/Work PB5714; DialectBehavior.CallRestrictedPointerSignatureSame).
             if (prototype is { } named && pointerPic.RestrictedPrototypeName is { } held
                 && DialectBehaviors.IsActive(DialectBehavior.CallRestrictedPointerSignatureSame, ctx.Edition.DialectLevel)
-                && StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.ProgramSignatureOf(pointer), named.Signature))
+                && PrototypeSignatures.Differ(ctx.Symbols.Prototypes.ProgramSignatureOf(pointer), named.Signature))
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CallRestrictedProgramPointerSignature,
                     $"CALL {written} AS {named.Name}: '{written}' is a "

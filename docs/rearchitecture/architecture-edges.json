@@ -678,7 +678,7 @@
       "from": "WiseOwl.Cobol.Compiler.Binding.Bound",
       "to": "WiseOwl.Cobol.Compiler.Binding",
       "uses": 43,
-      "walkUses": 42,
+      "walkUses": 41,
       "removedBy": [
         "PB2347",
         "PB2420"
@@ -880,13 +880,6 @@
         {
           "from": "WiseOwl.Cobol.Compiler.Binding.Bound.StatementBinder",
           "to": "WiseOwl.Cobol.Compiler.Binding.PropertyReceiver",
-          "removedBy": [
-            "PB2347"
-          ]
-        },
-        {
-          "from": "WiseOwl.Cobol.Compiler.Binding.Bound.StatementBinder",
-          "to": "WiseOwl.Cobol.Compiler.Binding.PrototypeSignatures",
           "removedBy": [
             "PB2347"
           ]

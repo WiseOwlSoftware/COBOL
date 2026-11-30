@@ -285,8 +285,11 @@ content." The grammar spells the identifier through ONE `addressIdentifier` rule
 `programAddressIdentifier`) shared with the SET senders, so the data pass forces the named record onto cell
 storage by walking those nodes, and each arm binds through the ONE operand binder its SET twin uses
 (`PtrBinder.BindDataAddress`, `SetAddressBinder.BindProgramAddressOperand`). At a Format-2 boundary the pairing is
-§2023:14.8.2.3.2's class-pointer paragraph (same category; restricted ⇔ restricted to the same type) —
-`PtrBinder.AddressConformanceReason`, the ONE verdict the INVOKE argument reads too. A program arm that cannot be located is §2023:8.4.3.13.4 GR4's NULL, raised as
+§2023:14.8.2.3.2's class-pointer paragraph for BY REFERENCE (same category; restricted ⇔ restricted to the same type) and the SET
+of §2023:14.8.2.3.3 GR2 for BY CONTENT / BY VALUE, where §2023:14.9.39.3 SR22 constrains only a restricted program-pointer RECEIVER (an
+unrestricted formal takes a restricted program address) — `PtrBinder.AddressConformanceReason`, the ONE verdict the INVOKE argument reads too,
+which asks `PrototypeSignatures.ProgramPointerStore` (the program-pointer relation every SET route asks) in the regime the passing mode
+selects (kb/Work PB6342). A program arm that cannot be located is §2023:8.4.3.13.4 GR4's NULL, raised as
 EC-PROGRAM-NOT-FOUND while the argument array is built when the CALL's checking enables it (§2023:14.9.4.4 GR3a — "no
 program is called"), so the CALL's own GR3h arms take it. ⚠ DETERMINATION: §2023:14.9.4.3 SR10's Format-1 ban on a
 BY REFERENCE item "of class … pointer" does not reach an address-identifier — SR3–SR5 and Annex D.6.5.6.4 admit it
