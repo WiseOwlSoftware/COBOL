@@ -3850,7 +3850,6 @@ internal static class RuntimeApi
         public const string ExceptionStateLastStatement = $"{nameof(ExceptionState)}.{nameof(ExceptionState.LastStatement)}";
         public const string ExceptionStateLeaveDeclarative = $"{nameof(ExceptionState)}.{nameof(ExceptionState.LeaveDeclarative)}";
         public const string ExceptionStateMarkDeclarativesNotNormal = $"{nameof(ExceptionState)}.{nameof(ExceptionState.MarkDeclarativesNotNormal)}";
-        public const string ExceptionStateNonfatalDispatcher = $"{nameof(ExceptionState)}.{nameof(ExceptionState.NonfatalDispatcher)}";
         public const string ExceptionStateOoUniversalChecking = $"{nameof(ExceptionState)}.{nameof(ExceptionState.OoUniversalChecking)}";
         public const string ExceptionStatePerformVaryingIndexError = $"{nameof(ExceptionState)}.{nameof(ExceptionState.PerformVaryingIndexError)}";
         public const string ExceptionStatePopPerformFrame = $"{nameof(ExceptionState)}.{nameof(ExceptionState.PopPerformFrame)}";
@@ -3928,7 +3927,8 @@ internal static class RuntimeApi
         public const string MessageTagNull = $"{nameof(MessageTag)}.{nameof(MessageTag.Null)}";
         public const string MessageTagSameParty = $"{nameof(MessageTag)}.{nameof(MessageTag.SameParty)}";
 
-        public const string NonfatalSelectorFnNone = $"{nameof(NonfatalSelectorFn)}.{nameof(NonfatalSelectorFn.None)}";
+        public const string ModuleStackInstallSelector = nameof(WiseOwl.Cobol.Runtime.ModuleStack.InstallSelector);
+        public const string NonfatalSelectorFnNone =$"{nameof(NonfatalSelectorFn)}.{nameof(NonfatalSelectorFn.None)}";
 
         public const string NotImplementedRun = $"{nameof(NotImplemented)}.{nameof(NotImplemented.Run)}";
         public const string NotImplementedValue = $"{nameof(NotImplemented)}.{nameof(NotImplemented.Value)}";

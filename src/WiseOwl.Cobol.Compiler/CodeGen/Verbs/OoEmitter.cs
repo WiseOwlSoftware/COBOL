@@ -1097,11 +1097,10 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 w.Line($"{ptrSeeds[i].Type} __ptrSv{i} = {ptrSeeds[i].Member}; {ptrSeeds[i].Member} = {ptrSeeds[i].Fresh};   // per-activation data-pointer storage (ISO §2023:8.6.4)");
             // The ACTIVATION's nonfatal selector (kb/Work PB1010 — the method twin of ProgramTable's install): a
             // condition raised at a RUNTIME site while this method executes selects over THIS method's declaratives
-            // (§2023:14.9.49.4 GR4a), never its invoker's. Saved here, installed where the method's own selection is in
-            // scope (below), restored in the activation's finally. Only an EC-model group raises through it.
+            // (§2023:14.9.49.4 GR4a), never its invoker's. Installed on the method's own frame where its selection is in
+            // scope (below); the frame's pop in the activation's finally hands back the invoker's (kb/Work PB6294). Only an
+            // EC-model group raises through it.
             bool nfInstall = ecState.Active && (m.Binding!.EntryPc <= m.Binding!.EndPc || boundMethod.Declaratives.Count > 0);
-            if (nfInstall)
-                w.Line($"var __nfM = {RuntimeApi.Access.ExceptionStateNonfatalDispatcher};   // the invoker's selector (ISO §2023:14.6.13.1.4 #3)");
             w.Line("try");
             w.Line("{");
             if (Ctx.Data.Configuration.Classification is { } cls)
@@ -1333,9 +1332,9 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
                 string restore = $"{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckM);";
                 w.Line($"var __ckM = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();   // the method's checking baseline (§2023:7.3.25.4 GR6)");
                 if (nfInstall)
-                    w.Line($"{RuntimeApi.Access.ExceptionStateNonfatalDispatcher} = " + (U.Ec.UnitHasDispatchFunnel
-                        ? $"new NonfatalSelectorFn(__ec => {U.Ec.EcDispatchExpr("__ec", "\"\"")});"
-                        : $"{RuntimeApi.Access.NonfatalSelectorFnNone};")
+                    w.Line($"__ms.{RuntimeApi.Access.ModuleStackInstallSelector}(" + (U.Ec.UnitHasDispatchFunnel
+                        ? $"new NonfatalSelectorFn(__ec => {U.Ec.EcDispatchExpr("__ec", "\"\"")}));"
+                        : $"{RuntimeApi.Access.NonfatalSelectorFnNone});")
                         + "   // this method's USE selection for a runtime-site nonfatal raise (§2023:14.9.49.4 GR4 a))");
                 // No frame-stack floor here: the method's ModuleStack push is the boundary the exception-checking
                 // PERFORM's WHEN frames stop at, for EVERY method (ExceptionEngine.RunTopFrame; kb/Work PB442).
@@ -1388,8 +1387,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
             // This activation's cells end BEFORE the activator's are restored (§2023:8.6.4 / §2023:8.6.5; kb/Work PB1216): a pointer
             // taken into the method's LOCAL-STORAGE is not a valid address once the method returns.
             string ptrRestore = string.Concat(ptrSeeds.Select((p, i) => $"{(p.End is null ? "" : p.End + " ")}{p.Member} = __ptrSv{i}; "));
-            string nfRestore = nfInstall ? $"{RuntimeApi.Access.ExceptionStateNonfatalDispatcher} = __nfM; " : "";
-            w.Line($"finally {{ {ptrRestore}{nfRestore}__ms.Pop(); }}   // §2023:15.65.4 — the activation ends with the method");
+            w.Line($"finally {{ {ptrRestore}__ms.Pop(); }}   // §2023:15.65.4 — the activation ends with the method, and its frame's facts with it (kb/Work PB6294)");
             callState.MethodFormals = [];
         }
         w.Line();

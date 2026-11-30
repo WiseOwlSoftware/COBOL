@@ -44,7 +44,7 @@ public sealed class RuntimeMessageEditionDriftTests
     [Fact]
     public void AtCobol85_ARunTimeMessageCitesThe1985Rule()
     {
-        var e = new ExceptionEngine(new ModuleStack()) { IsCobol85 = true };
+        var e = new ExceptionEngine(new ModuleStack { Running = new ActivationContext(null, IsCobol85: true, 0, false) });
         Assert.Equal("§1989:A.2.14.3 AR1", e.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1"));
         var x = Assert.Throws<CobolImplementorFatalException>(() => e.RefModViolation("reference modification (1:0) out of range"));
         Assert.DoesNotContain("EC-BOUND-REF-MOD", x.Message);
