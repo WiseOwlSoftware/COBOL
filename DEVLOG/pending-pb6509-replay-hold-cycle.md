@@ -1,4 +1,4 @@
-## kb/Work: file PB6509, replayed-train holds deadlock the SPLIT carriers' finishers
+## kb/Work: file PB6509 and PB6507, two lane stalls, and record the replayed trains ABANDONED
 
 Wave unit 20262215 planned 0 groups at main `f59bdca6d6` with the budget at go. 133 notes waited on train worktrees
 that the survey reads IN FLIGHT only because a SPLIT carrier replays them. Two carriers' finishers wait on each other's
@@ -9,3 +9,13 @@ The resume unit that followed recorded each of the 20 replayed branches ABANDONE
 (`kb/Work/PB6509/2026-11-30-replayed-trains-abandoned.md`), so the prune removes them and their holds clear. This
 landing also carries the five superseded 2026-11-30 trains' ABANDONED records (cherry-picked from
 `notes-abandon-trains-20261130`), and records that branch and `notes-resume-abandon-20261130b` superseded.
+
+The same landing files PB6507:
+
+The train lane failed twice on `worktree-wf_e315fb24-39e-1` with "no member merged: nothing to build" (trains
+20261130T061855Z and 20261130T085810Z). The cause was an add/add conflict on kb/Work PB6500 and PB6501, both filed on
+main by #2182. `train.build` drops the reason and nothing hands the member to a finisher, so the lane would re-plan it
+every 60 minutes for ever. The operator merged main into the branch by hand (`0adcb11534`). PB6507 records the
+mechanism and the fix shape.
+
+It also records account 2's 2026-11-30 skill review keeping all five flagged entries (kb/Work PB2598).
