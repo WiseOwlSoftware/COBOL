@@ -118,16 +118,19 @@ public sealed partial class SequentialConnector : FileConnector
     /// specified", so both directions target ordinal 1; rule c) — after a successful READ, the record whose
     /// number is greater than the indicator for NEXT and less than it for PREVIOUS. 0 means no such record exists
     /// (the beginning of the file), which rule e) makes the at-end condition.
-    /// <para>⛔ <c>_readOrdinal == 0</c> IS rule b's antecedent ONLY WHILE START HAS NO SEQUENTIAL ARM. The rule
-    /// says "established by a prior successful OPEN <b>or START</b> statement", and §2023:14.9.41.3 SR2 does admit a
-    /// START on a sequential-organization file ("If the organization of the file referenced by file-name-1 is
-    /// sequential, either the FIRST or the LAST phrase shall be specified"). <c>KeyedIoBinder.BindStart</c>
-    /// declines that form LOUDLY today (<c>BoundUnsupported</c>, "a later slice"), so OPEN and READ are the only
-    /// two ways this connector's indicator is ever set. Whoever lands START FIRST/LAST here shall revisit THIS
-    /// method: a START-established indicator is INCLUSIVE, so rule b would then have to select the started-at
-    /// record itself in either direction rather than ordinal 1.</para></summary>
+    /// <para>Rule b's indicator is established "by a prior successful OPEN <b>or START</b> statement", and
+    /// §2023:14.9.41.3 SR2 admits START FIRST/LAST on a sequential-organization file (<see cref="StartFirstLast"/>), so
+    /// the indicator has two inclusive sources: an OPEN leaves <c>_readOrdinal == 0</c> (the first record), and a
+    /// START leaves <see cref="_startEstablished"/> set with <c>_readOrdinal</c> one below the record it selected.
+    /// Either way the next READ delivers the selected record itself in either direction (kb/Work PB6527); only a
+    /// READ-established indicator moves by one record in the statement's direction.</para></summary>
     internal long TargetReadOrdinal(bool previous) =>
-        !MovesBackward(previous) || _readOrdinal == 0 ? _readOrdinal + 1 : _readOrdinal - 1;
+        !MovesBackward(previous) || _readOrdinal == 0 || _startEstablished ? _readOrdinal + 1 : _readOrdinal - 1;
+
+    /// <summary>The file position indicator was established by a successful START (§2023:14.9.30.4 GR21 b): set by
+    /// <see cref="StartFirstLastRecord"/> after its reposition, cleared by every reposition (<see cref="SeekToRecord"/>),
+    /// by every OPEN and by the READ that consumes it, so it describes only the indicator the START itself left.</summary>
+    private bool _startEstablished;
 
     /// <summary>⛔ THE ONE CONVERSION of a READ statement's direction phrase into this connector's physical
     /// direction of travel — §2023:14.9.30.4 GR19's read kind XOR the COBOL-85 REVERSED phrase's standing reversal
@@ -1173,6 +1176,7 @@ public sealed partial class SequentialConnector : FileConnector
         _lastLineCharacters = 0;
         _lastReadLinePartial = false;
         _readOrdinal = 0;
+        _startEstablished = false;
         // ⛔ CLEARED BY EVERY OPEN, so a COBOL-85 REVERSED opening cannot outlive itself: the phrase belongs to
         // the OPEN statement that wrote it, and ReversedPhraseEffect re-establishes it AFTER this body runs
         // (kb/Work PB668). Without this, `OPEN INPUT F REVERSED. CLOSE F. OPEN INPUT F.` read backward.
@@ -1888,6 +1892,7 @@ public sealed partial class SequentialConnector : FileConnector
             // else (the same posture the non-seekable REWRITE arm below takes).
             if (!SeekToOrdinal(target)) return ReadFailed();   // '30'
         }
+        _startEstablished = false;   // this READ consumes a START-established indicator (GR21 b), in either direction
 
         // §2023:14.9.30.4 GR14 (READ) / §2023:9.1.13.2 GR3: a RECORD-sequential physical record whose length is outside the file's
         // min/max record size is a SUCCESSFUL read with status '04' (the record is still delivered). A 2023 line
@@ -2403,6 +2408,7 @@ public sealed partial class SequentialConnector : FileConnector
         }
         if (foundStart < 0) { SeekToRecord(0, 0); return StartFail(); }   // no records exist — GR20/GR21
         SeekToRecord(foundStart, foundOrdinal - 1);
+        _startEstablished = true;   // §2023:14.9.30.4 GR21 b: the next READ, NEXT or PREVIOUS, delivers record foundOrdinal
         return StartPositioned();   // a successful START is a reposition: §2023:14.9.30.4 GR21's '46' poison clears
     }
 
@@ -2434,5 +2440,6 @@ public sealed partial class SequentialConnector : FileConnector
         _lastLineCharacters = 0;
         _lastReadLinePartial = false;
         _readOrdinal = ordinalBefore;
+        _startEstablished = false;
     }
 }
