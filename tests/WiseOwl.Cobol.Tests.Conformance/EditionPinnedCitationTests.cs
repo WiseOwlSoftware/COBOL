@@ -44,6 +44,21 @@ public sealed class EditionPinnedCitationTests
         Assert.Single(System.Text.RegularExpressions.Regex.Matches(message, "§20(02|14|23):").Cast<System.Text.RegularExpressions.Match>());
     }
 
+    /// <summary>An unknown RAISING name is none of the phrase's three alternatives, so the message cites SR7 through SR9 in every
+    /// edition: COBOL-2002 states the interface-name-1 rule too, "Interface-name-1 shall be the name of an interface specified in the
+    /// REPOSITORY paragraph" (§2002:14.1.2 SR9), numbered as §2014:14.2.2 SR9 and §2023:14.2.2 SR9 (the branch review's R1-1).</summary>
+    [Theory]
+    [InlineData(2002, "§2002:14.1.2 SR7–SR9")]
+    [InlineData(2014, "§2014:14.2.2 SR7–SR9")]
+    [InlineData(2023, "§2023:14.2.2 SR7–SR9")]
+    public void ProcedureHeaderRaisingUnknownName_CitesSr7ThroughSr9(int edition, string citation)
+    {
+        const string source = "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB6219R.\n"
+            + "       PROCEDURE DIVISION RAISING NOSUCHNAME.\n       M-P.\n           GOBACK.\n";
+        string message = Rendered(source, edition, "COBOL0858");
+        Assert.Contains(citation, message);
+    }
+
     [Theory]
     [InlineData(2002, "§2002:14.8.13.3 GR3b")]
     [InlineData(2014, "§2014:14.9.13.3 GR3b")]
