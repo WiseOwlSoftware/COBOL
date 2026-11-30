@@ -1582,7 +1582,7 @@ their places; what each does changes:
   removed or renamed away and another made there outside the run unit, which Linux permits under an open handle — gets a store
   of its own: the path's entry becomes the new file's, the old store stays its connectors' alone, and `Detach` is by store, so
   their CLOSEs leave the new entry alone. COMMIT and ROLLBACK tell a file's transaction by its store, never its path
-  (`FileRegistry.TransactionHolders`), so both files' transactions are reached. Where either identity is unknown (a host this
+  (`TransactionCoordinator.TransactionHolders`), so both files' transactions are reached. Where either identity is unknown (a host this
   binding was not written for, such as macOS; a file system with no file ids; a store opened with no file), the path decides,
   as before. **The Table 19 arbitration and the record-lock table (`PhysicalFileTable`) are keyed by the physical file too** (kb/Work
   PB3576): a `State` knows the identity of the file it stands for (`State.Identity`, learned from the first connector handle opened
@@ -1825,7 +1825,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   error — exactly the condition item 8 names, *"a fatal exception condition for a file subject to an active APPLY COMMIT
   clause"*, so its unconditional ROLLBACK follows by the standard's own rule. **Files are committed one at a time, in the
   order of the run unit's open stores, each by its own slot write:** the order is the place `StoreTable` stamps on each file's
-  store when it becomes the run unit's (`KeyedStore.OpenOrder`), read by `FileRegistry.TransactionHolders` whoever holds the
+  store when it becomes the run unit's (`KeyedStore.OpenOrder`), read by `TransactionCoordinator.TransactionHolders` whoever holds the
   transaction - a live connector or the state a CLOSE under commit control kept and the registry retired - so neither the
   connectors' registration order nor the order of the registry's collections decides it (kb/Work PB3494, review finding
   R1-2). A COMMIT refused at file i leaves the files before i
@@ -2161,7 +2161,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   connector** (kb/Work PB3484, PB3494). A connector that leaves the registry holding it - displaced by the re-registration of its
   element after a CANCEL (`CloseDisplaced`), or dropped with its object (`CloseAndDrop`) - or that an ASSIGN USING associates with ANOTHER
   physical file (§2023:12.4.5.3 GR3 b: the association is made at the OPEN, `FileRegistry.Associate`) hands its `KeptFile` to the registry
-  (`KeyedConnector.RetireKept` through its `KeptSink`, `FileRegistry.Retire`; `FileRegistry._retired`): it stays the COMMIT's and the ROLLBACK's (§2023:12.4.6.3.4
+  (`KeyedConnector.RetireKept` through its `KeptSink`, `TransactionCoordinator.Retire`; `TransactionCoordinator._retired`): it stays the COMMIT's and the ROLLBACK's (§2023:12.4.6.3.4
   GR5: a canceled element's APPLY COMMIT clause stays active until a COMMIT or ROLLBACK deactivates it; §2023:14.9.7.4 GR3 applies the
   changes of the files of the active clauses, and the changes the connector made to the first file stay changes to a file the clause
   names, whichever file it is associated with next) - `TransactionHolders` finds its transaction (one per physical file), and
@@ -2172,7 +2172,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   the store, the restoring trees bound to that store (`KeptFile.Restoring`: the connector's `Restoring` is bound to the store it is
   attached to when asked, never to its field), the physical-file state and the table to detach from. The element's NEXT
   activation, or the connector's association with the same file again, OPENs what the retired state holds as a re-OPEN would:
-  `FileRegistry.ReclaimRetired` hands the kept state to the connector of the
+  `TransactionCoordinator.Reclaim` hands the kept state to the connector of the
   same name, organization and physical file under commit control (`KeyedConnector.InheritKept`) at its OPEN, so its own run unit's kept handle never
   refuses it '61' (§2023:9.1.13.9 GR1 owes '61' only against a file open by another file connector; the kept file lock is against other run units). Before this the dropped connector's handle, file lock and transaction were beyond every
   COMMIT, ROLLBACK and run-unit end, and the file lock lasted as long as the process; and before PB3494 a connector associated with
@@ -2234,7 +2234,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   normally, is refused before it touches the medium and its caller rolls back again, so the abnormal ending's refused
   file-only ROLLBACK is retried by the implicit CLOSE and, still refused, left to the dead-owner step; a store left with no
   writable handle refuses COMMIT and ROLLBACK ('30') rather than answering them. The rule is the run unit's registry's, ONE
-  place for every storage engine (`FileRegistry.CommitHolder` over the set of owed transactions; the sequential journal's
+  place for every storage engine (`TransactionCoordinator.CommitHolder` over the set of owed transactions; the sequential journal's
   too, 2.2.2.7, review finding R1-3 of kb/Work PB3340): a refused ROLLBACK, and a COMMIT that left the transaction
   UNACKNOWLEDGED or reversed and not yet rolled back, each make it owed (a COMMIT refused before its decision does not: the
   transaction is intact, and a declarative's retry may commit it), and only a ROLLBACK that completes, or the transaction's
@@ -3096,7 +3096,7 @@ whose write succeeded (item 8's rollback, F intact, no litter).
 
 **2.2.2.6 COMMIT — decided by one durable write, answered by its sync, in 2.2.1.10's three regions.** For every physical file
 on which the run unit has a transaction, sequential and keyed alike in the one order of the run unit's open files
-(`FileRegistry.Commit`, PB3337): (1) F is synced through the kept handle (the writer's buffer flushed, `FlushFileBuffers` /
+(`TransactionCoordinator.Commit`, PB3337): (1) F is synced through the kept handle (the writer's buffer flushed, `FlushFileBuffers` /
 `fsync`), so every append and overwrite since the last COMMIT is durable, and F's DIRECTORY is synced, so a file the
 transaction created or removed is created or removed on the medium too (a created file whose directory entry was never synced
 is absent after a power loss, and a removed one is back); (2) THE DECISION: the record `D C` is appended and the journal
@@ -3151,7 +3151,7 @@ the owner's next ROLLBACK, and its termination path, run the sequence again befo
 program's, or the implicit one of a normal termination — is REFUSED ('30', item 8's ROLLBACK following), never applied: the
 half-run restore a refused step leaves (F truncated by a capture's restore, images written back without the truncation to L)
 is never made permanent, and the before file is never retired under it (the keyed rule of 2.2.1.10 (5), held in the one
-place, `FileRegistry.CommitHolder`; review finding R1-3, witness `unit:SequentialCommitControlTests`
+place, `TransactionCoordinator.CommitHolder`; review finding R1-3, witness `unit:SequentialCommitControlTests`
 `A_transaction_whose_rollback_the_medium_refused_is_never_committed`). A handle the owner's rollback opened for the purpose
 (no covered connector holds F) is closed whatever the rollback did, so a refused rollback never leaves one to refuse its own
 retry's START `A` removal (review finding R1-5); a kill leaves it to the next entry. **F shorter than L** (review finding
@@ -3363,7 +3363,7 @@ handle once the kept one is given back (`FileRegistry.DeleteCovered`, the sequen
 and synced, the lock directory synced, the `K` record (`O` or `D`, the length) appended and synced, and only then the keyed
 creation (`Attach`, `Recreate`) runs or the file is removed. The kept state ends with the creation as before (its handle, its
 liveness byte, its locks), but its transaction does not: the before file holds the file AS IT STOOD, the run unit's
-uncommitted changes and their UNDO pages included. **ROLLBACK** (`FileRegistry.RollbackKeyed`, under the entry mutex)
+uncommitted changes and their UNDO pages included. **ROLLBACK** (`TransactionCoordinator.RollbackKeyed`, under the entry mutex)
 restores the before file (2.2.2.7 step 1) through a writable handle the run unit already holds on the file (a host with
 mandatory share modes refuses any other beside it, so a covered re-OPEN takes a read-write handle while a replaced journal
 stands, `KeyedConnector.HandleAccess`), else one opened for the purpose; then, BEFORE the journal's `D R` (the
@@ -3372,16 +3372,16 @@ its in-memory transaction forgotten, the file adopted again through a writable h
 on it, which rolls back the captured transaction: its liveness byte went with the handle the verb gave back, so its owner
 reads as dead, exactly as a dead run unit's does (a death before the `D R` leaves the journal open, and the next settle and
 the next writable OPEN's dead-owner step do the same); a file no store of the run unit holds is adopted through a store made
-for that alone. **COMMIT** (`FileRegistry.CommitKeyed`) first promotes the run unit's keyed transaction in the file as it
+for that alone. **COMMIT** (`TransactionCoordinator.CommitKeyed`) first promotes the run unit's keyed transaction in the file as it
 stands now — a transaction that lived in a file the capture removed ended with the removal (`KeyedStore.ForgetTransaction`,
 run when the DELETE FILE's removal lands, `KeptHandleGiveBack.Removed`), and a store left with no writable file is REFUSED, never
 forgotten (branch review R1-1: a store without its handle is not a removed file) — and only then decides the journal (2.2.2.6), so a death between the two leaves the journal
 open and the next entry restores the last COMMIT; the decision `D C` makes the replacement permanent, the captured
-transaction going with the before file. The keyed transaction and the journal are ONE holder of `FileRegistry.TransactionHolders`
+transaction going with the before file. The keyed transaction and the journal are ONE holder of `TransactionCoordinator.TransactionHolders`
 (the journal's), in the journal's place in the order of the open files. **A CREATION** (2.2.2.2 (e): an OPEN OUTPUT of an
 absent relative or indexed file, an OPEN I-O or EXTEND of an absent OPTIONAL one) begins the journal with START `A` before the
 handle creates the file (`KeyedConnector.JournalCreation`, R1), so its ROLLBACK removes the file, every handle of the run unit
-on it given back first (`FileRegistry.KeyedJournalData.Release`) — **a connector still OPEN on it included** (branch review
+on it given back first (`TransactionCoordinator.KeyedJournalData.Release`) — **a connector still OPEN on it included** (branch review
 R1-2: §2023:14.9.36.4 GR3 restores the state that had no file, with no implementor latitude, and leaves the open mode as it is, the
 sequential organization's rule of 2.2.2.7). The open connector's keyed transaction is rolled back, then it leaves the file
 (`KeyedConnector.LeaveTheRemovedFile`: the store left, the handle given back, the Table 19 column suspended,
