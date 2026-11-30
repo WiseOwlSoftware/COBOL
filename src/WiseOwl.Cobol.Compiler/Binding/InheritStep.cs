@@ -48,7 +48,7 @@ internal static class InheritStep
             data.Symbols.InheritTypeDeclarations(binders.Of(anc).Data.Symbols);
             // …and its files' names (§2023:13.18.27.4 GR1): the data division's own resolutions ask whether a name that is no
             // data item IS a visible file-name (kb/Work PB3557).
-            data.Symbols.InheritFiles(binders.Of(anc).Data.State.Files.Declared, binders.Of(anc).Data.Linkage.GlobalRoots, depth);
+            data.Symbols.Files.InheritFiles(binders.Of(anc).Data.State.Files.Declared, binders.Of(anc).Data.Linkage.GlobalRoots, depth);
         }
         // The member names every container's GLOBAL root will occupy in this unit's class (kb/Work PB1047): the bridges are
         // emitted for every global root (Merge), so a LOCAL root spelled like one (the §2023:8.4.6.2.1 GR3a shadowing case)
@@ -109,7 +109,7 @@ internal static class InheritStep
         data.Symbols.Configuration.HideShadowedSymbolics(data.Symbols.Declared.DeclaredNearerThan);
         // An inherited GLOBAL file-name is hidden the same way (§2023:8.4.6.2.1 GR3a; §1985:X.1.3.8.2 GR3a; kb/Work PB5786): a
         // data-name, condition-name or index-name of its spelling declared in a nearer source element is the referenced item.
-        data.Symbols.HideShadowedFiles(data.Symbols.Declared.DeclaredNearerThan);
+        data.Symbols.Files.HideShadowedFiles(data.Symbols.Declared.DeclaredNearerThan);
         // An inherited GLOBAL report-name too (§1985:X.1.3.8.2 GR3a; kb/Work PB5973): a contained program's own `01 R1` is what
         // `INITIATE R1` names there, so the container's report R1 is no answer to it.
         data.Symbols.HideShadowedReports(data.Symbols.Declared.DeclaredNearerThan);

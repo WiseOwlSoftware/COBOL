@@ -44,17 +44,17 @@ public sealed partial class DataBinder
     /// unit's identity and its siblings, which this binder does not have. Those run in
     /// <see cref="RepositoryPrototypeBinder.ResolvePrograms"/>, exactly where the function twin's GR11 search runs
     /// (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, through <c>RepositoryResolver</c>). Collecting the SYNTAX here and resolving
-    /// it there is the same split. The specifier is the symbol table's (<see cref="SymbolTable.DeclareProgramSpecifier"/>).</para></summary>
+    /// it there is the same split. The specifier is the symbol table's (<see cref="PrototypeNames.DeclareProgramSpecifier"/>).</para></summary>
     private void BindProgramSpecifier(Core.RepositoryEntryContext re, string name)
     {
         // A rejected literal-3 registers NO prototype (the PB237 posture — a CALL through it then draws the
         // undeclared-prototype diagnostic rather than silently activating the declared word), but the word IS declared by
         // the paragraph: it is remembered apart, so that diagnostic never calls it undeclared (kb/Work PB4708).
         if (BindSpecifierExternalizedName(re, "PROGRAM", name, "literal-3") is { } externalized)
-            Symbols.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re));
+            Symbols.Prototypes.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re));
         else
         {
-            Symbols.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3);
+            Symbols.Prototypes.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3);
             Edition.NoteSpecifierRefusalReported(RefusedSpecifierKind.Program, name);   // reported by BindSpecifierExternalizedName
         }
     }
@@ -85,11 +85,11 @@ public sealed partial class DataBinder
     }
 
     /// <summary>⛔ THE ONE REPORTER OF THE §2023:12.3.8.3 SR1 DIFFERENCE (kb/Work PB1017): the table compares the whole specification
-    /// with the name's first (<see cref="SymbolTable.RepeatOfRepositorySpecification"/>), and this reports a difference. Returns the
+    /// with the name's first (<see cref="PrototypeNames.RepeatOfRepositorySpecification"/>), and this reports a difference. Returns the
     /// FIRST specification's externalized name when <paramref name="name"/> repeats; null when the name is new.</summary>
     private string? RepeatedRepositorySpecification(string name, RepositorySpecification specification, string externalized)
     {
-        if (Symbols.RepeatOfRepositorySpecification(name, specification, externalized) is not { } repeat) return null;
+        if (Symbols.Prototypes.RepeatOfRepositorySpecification(name, specification, externalized) is not { } repeat) return null;
         if (repeat.DifferentFirst is { } prior)
             Edition.Error(DiagnosticCatalog.RepositoryProgramSpecifier,
                 $"REPOSITORY '{name}' is specified more than once with different specifications ('{prior}' then "

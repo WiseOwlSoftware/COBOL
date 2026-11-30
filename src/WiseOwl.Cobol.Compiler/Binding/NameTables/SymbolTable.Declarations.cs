@@ -91,12 +91,12 @@ public sealed partial class SymbolTable
 
         /// <summary>Whether a SELECT of this element already names <paramref name="name"/> (§2023:12.4.5.2 SR2: one SELECT per
         /// file-name).</summary>
-        public bool IsSelected(string name) => _table._selectedFiles.ContainsKey(NameKeys.Key(name));
+        public bool IsSelected(string name) => _table.Files.IsSelected(NameKeys.Key(name));
 
         /// <summary>A container's GLOBAL file of the spelling, with its containment depth; hidden or not, since the question
         /// is how near the GLOBAL declaration is (<c>FileControlBinder.ScreenEnclosingFileOperand</c>).</summary>
         public DeclarationFact? InheritedFile(string name) =>
-            _table._inheritedFiles.TryGetValue(NameKeys.Key(name), out var file)
+            _table.Files.InheritedFileNamed(NameKeys.Key(name)) is { } file
                 ? new DeclarationFact(DeclarationKind.FileName, Depth: _data.State.Inherited.FileDepth(file), Spelling: file.CobolName)
                 : null;
 

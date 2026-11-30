@@ -112,7 +112,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // The mandatory `[TO] function-prototype-name-1` operand (§2023:13.18.60.2, unbracketed) is screened at the
         // declaration (COBOL1958); an item missing it has already been reported, so there is no prototype to
         // take GR4's characteristics from and nothing further to say here.
-        if (ctx.Symbols.FunctionPrototypeOf(pointer.Item) is not { } prototype)
+        if (ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer.Item) is not { } prototype)
             return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
         string proto = prototype.Word;
         if (prototype.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, prototype.Word))   // the same cascade (kb/Work PB4822)

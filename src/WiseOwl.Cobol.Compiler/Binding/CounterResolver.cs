@@ -219,7 +219,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // containers' GLOBAL FDs too (§2023:13.18.27.4 GR1), so a contained program whose only LINAGE file is the
         // container's GLOBAL one resolves the unqualified register instead of drawing COBOL0864; two
         // visible LINAGE files — own plus inherited — still require qualification (§2023:8.4.2.2.3 SR8).
-        var linageFiles = data.Symbols.VisibleFiles.Where(f => f.Linage is not null).Distinct().ToList();
+        var linageFiles = data.Symbols.Files.VisibleFiles.Where(f => f.Linage is not null).Distinct().ToList();
         // ⛔ Before 2014 the count is the source element's OWN entries: §1985:IV.4.3.8.1 SRL2.8 and §2002:8.4.1.1.2 SR6 qualify
         // LINAGE-COUNTER only "if more than one file description entry containing a LINAGE clause has been specified in the
         // source" program/element (§2002:4, definition 4.172: a source element excludes its contained source units), and a program's
@@ -231,7 +231,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // Reports.NearestInScope. That nearest program's own count then decides the qualification.
         if (!data.Edition.Edition.Has(2014))
         {
-            var own = data.Symbols.OwnFiles.Where(f => f.Linage is not null).Distinct().ToList();
+            var own = data.Symbols.Files.OwnFiles.Where(f => f.Linage is not null).Distinct().ToList();
             linageFiles = own.Count > 0 ? own : NearestContainerLevel(linageFiles);
         }
         if (linageFiles.Count == 1) return linageFiles[0];

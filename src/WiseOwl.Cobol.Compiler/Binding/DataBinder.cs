@@ -129,7 +129,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal DataBindResult Result() =>
         new()
         {
-            Configuration = State.Configuration.Facts(Symbols.ProgramSpecifierExternalizedNames()),
+            Configuration = State.Configuration.Facts(Symbols.Prototypes.ProgramSpecifierExternalizedNames()),
             Forest = State.Forest,
             Files = State.Files,
             Communication = State.Communication,
@@ -500,10 +500,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // A refused literal-5 registers NO specifier (the program specifier's posture, kb/Work PB237/PB4708): the word is
                 // declared, but resolving it by the word would answer REPO-1 about a name the source never gave (kb/Work PB4773).
                 if (BindSpecifierExternalizedName(re, "FUNCTION", fn.GetText(), "literal-5") is { } functionExternalized)
-                    Symbols.DeclareFunctionSpecifier(fn, new FunctionSpecifier(fn.GetText(), functionExternalized, re));
+                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, new FunctionSpecifier(fn.GetText(), functionExternalized, re));
                 else
                 {
-                    Symbols.DeclareFunctionSpecifier(fn, specifier: null);
+                    Symbols.Prototypes.DeclareFunctionSpecifier(fn, specifier: null);
                     Edition.NoteSpecifierRefusalReported(RefusedSpecifierKind.Function, fn.GetText());   // reported by BindSpecifierExternalizedName
                 }
             }
@@ -526,7 +526,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // (kb/Work PB990 — declaring both made one word a program-prototype-name AND a program-name).
         foreach (var (at, word, kind) in specifierWords)
         {
-            if (kind is UserWordKind.ProgramPrototypeName or UserWordKind.FunctionPrototypeName && Symbols.NamesOwnUnit(word)) continue;
+            if (kind is UserWordKind.ProgramPrototypeName or UserWordKind.FunctionPrototypeName && Symbols.Prototypes.NamesOwnUnit(word)) continue;
             using (Edition.At(at)) DeclareUserWord(word, kind);
         }
         DeclareUnitName(program);
@@ -2235,8 +2235,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             if (item.Pic is { RestrictedPrototypeName: not null } pic)
                 item.RestrictedPrototype = pic.Category switch
                 {
-                    PicCategory.ProgramPointer => Symbols.RestrictedProgramPrototypeOf(item),
-                    PicCategory.FunctionPointer => Symbols.RestrictedFunctionPrototypeOf(item),
+                    PicCategory.ProgramPointer => Symbols.Prototypes.RestrictedProgramPrototypeOf(item),
+                    PicCategory.FunctionPointer => Symbols.Prototypes.RestrictedFunctionPrototypeOf(item),
                     _ => null,
                 };
     }
@@ -4269,8 +4269,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // paragraph") and §2023:8.4.6.8 for a program-prototype-name, which is the same sentence over the other
         // namespace. A name in neither leg names no signature, so the GR25/GR26 restriction would be
         // unverifiable — and a restriction nothing can check is the a_dead_lookup_is_also_unverified shape. The
-        // containing-definition leg is the set the prototype tables read (SymbolTable.DeclaresPrototypeName, kb/Work PB3121).
-        if (restrictedPrototypeName is not null && !Symbols.DeclaresPrototypeName(restrictedPrototypeName, function: isFunctionPointer))
+        // containing-definition leg is the set the prototype tables read (PrototypeNames.DeclaresPrototypeName, kb/Work PB3121).
+        if (restrictedPrototypeName is not null && !Symbols.Prototypes.DeclaresPrototypeName(restrictedPrototypeName, function: isFunctionPointer))
         {
             Edition.Error(DiagnosticCatalog.PrototypePointerRestriction, $"{entryWhere}: USAGE "
                 + $"{(isFunctionPointer ? "FUNCTION" : "PROGRAM")}-POINTER TO {restrictedPrototypeName} — "

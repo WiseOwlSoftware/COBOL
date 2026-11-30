@@ -173,7 +173,7 @@ public sealed partial class SymbolTable
     /// <c>A - B</c> would read as the file-name <c>A-B</c> and <c>F OF G</c> as <c>FOFG</c> (kb/Work PB2040, PB5932 review
     /// round 1). The rule lives here, once, so no caller can hand the table a glued text. A REFERENCE RULE's context is the
     /// exception, and its class reads the words from its children: a REPORT SECTION name (<see cref="NameReading.Context"/>), and
-    /// a procedure-name (<see cref="ProcedureWords"/>).</para>
+    /// a procedure-name (<c>ProcedureNames.ProcedureWords</c>).</para>
     /// </summary>
     internal IdentifiedName<T>? Identify<T>(ParserRuleContext written, NameClassOf<T> wanted, bool report,
         NameReach reach = NameReach.Visible, ReportSite reportSite = default) where T : class
@@ -197,18 +197,26 @@ public sealed partial class SymbolTable
 
     /// <summary>
     /// THE lookup of a written PROCEDURE-NAME from <paramref name="site"/>, where it is written (its method and its containing
-    /// section), which scopes its resolution (<see cref="ProcedureNamed"/>): a paragraph, a section, or, when the name denotes
+    /// section), which scopes its resolution (<see cref="ProcedureNames.ProcedureNamed"/>): a paragraph, a section, or, when the name denotes
     /// several, their candidates (the reference reports them, kb/Work PB466, and records no occurrence), as the closed answer
     /// <see cref="ProcedureIdentification"/> (DESIGN-architecture-review.md section 8.5). <paramref name="report"/> is
     /// <see cref="Identify{T}(ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s.
     /// </summary>
     internal ProcedureIdentification? IdentifyProcedure(ParserRuleContext written, bool report, ProcedureSite site)
     {
-        var answer = ProcedureNamed(written, site);
+        var answer = Procedures.ProcedureNamed(written, site);
         if (answer is null) return null;
         Entries.Record(answer.Entry, written, report);
         return answer;
     }
+
+    /// <summary>The key of a function-prototype-name written as <paramref name="written"/>: the word the &gt;&gt;COBOL-WORDS directive
+    /// made of the token (<see cref="FunctionWord.Name"/>; kb/Work PB1372: resolved once, from the token, never from its text a second
+    /// time), or of the text for a word inside a token.</summary>
+    private CobolName FunctionKey(WrittenWord written) =>
+        NameKeys.Key((written.Start == 0 && written.Length == written.Token.Text.Length
+            ? FunctionWord.OfToken(written.Token, _data.CobolWords)
+            : FunctionWord.OfWrittenWord(written.Text, _data.CobolWords)).Name);
 
     /// <summary>
     /// The same lookup for a name no parse rule holds alone (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice
@@ -249,5 +257,22 @@ public sealed partial class SymbolTable
         var candidates = IndexCandidates(written.Name, written.QualifierWords, _data.ActiveScope);
         if (report && candidates is { Single: { } one } && Entries.RecordsReferences) Entries.Record(IndexEntryOf(one), written, report);
         return candidates;
+    }
+
+    /// <summary>The file the written file-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the file-name class, its occurrence recorded when
+    /// <paramref name="report"/> is true. The typed file-name question, so a caller outside the binding layer (the flag pass of
+    /// compiler.validation) names no compiler.symbols type (kb/Work PB6173; docs/rearchitecture/architecture-edges.json).</summary>
+    internal FileModel? IdentifyFile(Antlr4.Runtime.ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
+        => Identify(written, NameClasses.File, report, reach)?.Symbol;
+
+    /// <summary>The level-01 record among <paramref name="records"/> (one file description entry's) that the DATA RECORDS clause's
+    /// data-name-1 <paramref name="written"/> names (§1985:VII.3.5.3 SR1); null when none does. The clause is the reference itself,
+    /// so its occurrence is recorded.</summary>
+    internal DataItem? IdentifyDataRecord(IReadOnlyList<DataItem> records, Frontend.Parsing.CobolParserCore.CobolWordContext written)
+    {
+        var key = NameKeys.Key(written.GetText());
+        var item = records.FirstOrDefault(r => r.Level == 1 && r.CobolName is { } n && NameKeys.Key(n) == key);
+        if (item is not null) RecordData(item, written, report: true);
+        return item;
     }
 }

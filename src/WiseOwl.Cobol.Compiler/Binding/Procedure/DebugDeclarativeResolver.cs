@@ -140,7 +140,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
     /// dataReference because the phrase also admits file-, cd- and data-names; the table reads its procedure-name shapes,
     /// <c>word</c> and <c>word OF section</c> (ISO §2023:14.4.1: "a paragraph-name (that may be qualified) or a section-name"), and
     /// any other suffix (a subscript, a reference modifier, a property) is no procedure-name and identifies nothing
-    /// (<c>SymbolTable.ProcedureWords</c>). Both operand arms of <see cref="FinalizeDebug"/> ask it, so a qualified procedure-name is a
+    /// (<c>ProcedureNames.ProcedureWords</c>). Both operand arms of <see cref="FinalizeDebug"/> ask it, so a qualified procedure-name is a
     /// procedure-name in either: the ALL REFERENCES OF arm as a probe, the subject arm as the reference.</summary>
     private ProcedureResolution ResolveDebugProcedure(Core.DataReferenceContext operand, SectionInfo section, bool report) =>
         table.Identified(operand, section, report);

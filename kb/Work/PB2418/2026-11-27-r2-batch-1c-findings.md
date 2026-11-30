@@ -10,6 +10,6 @@
 
 **Target:** ContainingDefinitions becomes a member of BoundUnit in compiler.model (the unit and its containing units, nearest first), and every caller, BinderDriver included, changes in the same change (rule 4, no forwarder). Record it as an item of PB2418 so PB2320 stays unblocked by an unlisted call.
 
-**Finding sites (the pin's):** src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs:1087-1090 (BinderDriver.ContainingDefinitions); src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Repository.cs:57 (SymbolTable.DeclareContainingDefinitions); src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Repository.cs:161-186 (SymbolTable.ResolveProgramPrototypes); src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Functions.cs:88 (SymbolTable function-prototype resolution)
+**Finding sites (the pin's):** src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs:1087-1090 (BinderDriver.ContainingDefinitions); src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs:57 (SymbolTable.DeclareContainingDefinitions); src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs:161-186 (SymbolTable.ResolveProgramPrototypes); src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs:88 (SymbolTable function-prototype resolution)
 
 The finding says this note does not list BinderDriver.ContainingDefinitions among the members other types call (SymbolTable calls it four times), so the extract that precedes PB2320 must carry it too. It is recorded here and not filed as a note of its own. The sites are the pin's.

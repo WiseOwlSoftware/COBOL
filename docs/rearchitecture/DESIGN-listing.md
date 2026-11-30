@@ -1060,7 +1060,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     `Identify` hands one out (inside an `IdentifiedName`; a class or interface, `ObjectClassNames.Lookup` inside an `OoNameResult`).
     Every position the programmer wrote a name in to USE it goes through `Identify` (an object-class-name or interface-name
     through `ObjectClassNames.Lookup`) and records, whatever division it is in: a RECORD KEY or ALTERNATE RECORD KEY name
-    (`SymbolTable.RecordKeyNamesOf` since step 6b's remainder slice 2), an ASSIGN USING data-name, a KEY phrase of SORT, MERGE or READ, an
+    (`FileNames.RecordKeyNamesOf` since step 6b's remainder slice 2), an ASSIGN USING data-name, a KEY phrase of SORT, MERGE or READ, an
     OCCURS DEPENDING ON or INDEXED BY operand, a REDEFINES or RENAMES object, a CONSTANT FROM or LENGTH OF operand, and
     every caller of what was `DataBinder.QualifiedCandidates` (which asks for symbols, so it is a resolution; since step 6b's remainder
     slice 3 the table's private `DataNameCandidates`, reached through `IdentifyDataName`, `IdentifyEntryClauseOperand`,
@@ -1148,7 +1148,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     `ConstantDef`, the OO symbols) and resolves through the binder, so it cannot be backend input; the move ended the three
     tolerated `compiler.model` -> `compiler.binding` pairs it held. `Scope` stays in the model (`Binding/Model/Scope.cs`).
     `SymbolTable` is ONE type written as a partial class, one file per name class (`CommunicationNames.cs`,
-    `SymbolTable.Files.cs`, ...), with `SymbolTable.Identify.cs` and `SymbolTable.Declarations.cs` beside them: one store
+    `FileNames.cs`, ...), with `SymbolTable.Identify.cs` and `SymbolTable.Declarations.cs` beside them: one store
     without one file of every class's code. The rules below read "inside the one store" as inside the NAMESPACE
     `WiseOwl.Cobol.Compiler.Binding.NameTables` (a symbol of any type declared there, `NameTableShape.Store`; kb/Work PB6258,
     PB6476): read as inside the one type, they made it a god class. `DESIGN-architecture-review.md` §8.3 (10) designs its
@@ -1214,13 +1214,13 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       basic one, so every lookup answers as before (the oracle is identical).
     - **The procedure-names.** The binder's `ProcedureNameMap<T>` (deleted) became the table's private `ProcedureNames<T>`, keyed by `CobolName`, and the
       scopes it served are the table's: the program's, each method's (keyed by its `OoMethodScope`) and each section's own
-      paragraphs. `ProcedureTableBuilder` declares through `SymbolTable.DeclareParagraph` and `DeclareSection`, and every
+      paragraphs. `ProcedureTableBuilder` declares through `ProcedureNames.DeclareParagraph` and `DeclareSection`, and every
       procedure-name reference resolves through `Identify(written, NameClass.Procedure, report, site: ProcedureSite)`, whose body is
-      the §2023:8.4.2.2 algorithm `ResolveProcedureWord` was (`SymbolTable.ProcedureNamed`). `NameClass` gains `Procedure`.
+      the §2023:8.4.2.2 algorithm `ResolveProcedureWord` was (`ProcedureNames.ProcedureNamed`). `NameClass` gains `Procedure`.
   - *`Identify` reads a REFERENCE RULE's words from its children (correction, slice 2).* "`Identify` keys one word" holds for a
     name rule, but a procedure-name is a reference rule (`procedureName`: a head and an optional `OF`/`IN` qualifier), and so is a
     USE FOR DEBUGGING operand, which the grammar spells as a `dataReference`. The table reads the head and the qualifier from the
-    context's children (`SymbolTable.ProcedureWords`), never its glued text, so the hazard the one-word rule closes stays closed;
+    context's children (`ProcedureNames.ProcedureWords`), never its glued text, so the hazard the one-word rule closes stays closed;
     any other context names a procedure only when it is one word. The data-name class will read `dataReference` the same way.
   - *A reference's SITE is an input (correction, slice 2).* A procedure-name resolves from where it is written: its method (a
     method's procedure-names are its own, §2023:8.4.6.1) and its containing section (§2023:8.4.2.2.1 SR6). The ambient cursor
@@ -1367,7 +1367,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       and the entry's data-name to word its site in a diagnostic; it is classified in `string-parameter-members.json` with that
       reason, beside `ReportGroupResolution.Resolve`, which now takes the written context and keeps its site string (123 -> 125).
   - *(Step 6b, slice 6, branch `listing-step-6b-6`.)* The program-prototype-names moved, and the baseline holds 223 (31 tables, 40
-    lookups, 152 sites). `SymbolTable.Repository.cs` owns what `ConfigurationSlice`, `DataBinder`, `BinderDriver` and `StatementBinder`
+    lookups, 152 sites). `PrototypeNames.cs` owns what `ConfigurationSlice`, `DataBinder`, `BinderDriver` and `StatementBinder`
     held: the REPOSITORY paragraph's program-specifiers as written and the refused ones (§2023:12.3.8.2; kb/Work PB4708), inherited by a
     contained unit and a class half with the configuration-section names (`InheritConfigurationNames`, §2023:12.3.8.4 GR10), the program
     prototypes they resolve to with §2023:8.4.6.8's containing program definitions (`RepositoryPrototypeBinder.ResolvePrograms`, which was
@@ -1387,7 +1387,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       record that has no parse tree), and a program-address-identifier's program-prototype-name-1 by the bound node
       (`BoundProgramAddress.Prototype`, which the bound tree keeps as text for the activation description). The readers that compared
       their signatures took the name (`StatementBinder.ProgramSignatureOf(string?)`, `ProgramRestrictionOf(string)`, both deleted). They
-      now hand the table the CARRIER, the item or the bound node (`SymbolTable.ProgramSignatureOf(DataItem)`,
+      now hand the table the CARRIER, the item or the bound node (`PrototypeNames.ProgramSignatureOf(DataItem)`,
       `ProgramSignatureOf(BoundProgramAddress)`, `ProgramRestrictionOf(BoundProgramAddress?)`, `RestrictedProgramPrototypeOf(DataItem)`),
       and the table reads the text it holds, in the referencing element's scope as before. No caller handles the name, so rule (3) has
       nothing to see, and the written word (the USAGE clause's TO phrase, a `ref` slot of the grammar) is the occurrence step 7b records
@@ -1398,7 +1398,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       it is keyed by a type that says so, `ExternalizedProgramName` (in the model layer, which the bound layer's `StatementBinder` may
       name), and stays the procedure binder's.
   - *(Step 6b, slice 7, branch `listing-step-6b-7`.)* The function-prototype-names moved, and the baseline holds 201 (28 tables, 38
-    lookups, 135 sites). `SymbolTable.Functions.cs` owns what `ConfigurationSlice` (`UserFunctionNames`, `FunctionSpecifiers`,
+    lookups, 135 sites). `PrototypeNames.cs` owns what `ConfigurationSlice` (`UserFunctionNames`, `FunctionSpecifiers`,
     `RefusedFunctionSpecifiers`), `StatementBinder` (`UserFunctions`, `UdfSelfName`) and `BinderDriver.UserFunctionsOf` held: the words
     the REPOSITORY paragraph's user-defined-function specifiers declare (§2023:12.3.8.2), the specifiers in the order written (the
     container's first, an element's own specifier of a name replacing it in place), the ones whose `AS literal-5` was refused
@@ -1422,7 +1422,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       looked up before (kb/Work PB2040's shape).
     - *The containing-definition set is the table's (correction, slice 6 review lead R1-1).* §2023:8.4.6.6's and §2023:8.4.6.8's
       no-specifier leg, the names of the definitions containing the element, was `DataBinder.ContainingDefinitionNames`, a
-      `HashSet<string>` under the name comparer that the program class left outside the table. `SymbolTable.DeclareContainingDefinitions`
+      `HashSet<string>` under the name comparer that the program class left outside the table. `PrototypeNames.DeclareContainingDefinitions`
       records it before the element's data binds; `DeclaresPrototypeName(name, function)` is the USAGE TO phrase's one scope screen
       (§2023:13.18.60.4 GR25, GR26), and `DeclaresFunctionPrototype` the bool question of a word no token holds (a SUBSCRIPT-mode
       capture, the ADDRESS OF FUNCTION claim scan). The function definition's own name is the same set's member, so `UdfSelfName` is
@@ -1575,7 +1575,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *Which file holds a record is one member, and a method asks it of its half (correction, review R1-1).* The binder's record-name-1
       rule (`StatementValidation.ResolveRecordName`) and the flag pass's probe of the same WRITE each walked the files themselves, the
       pass over program units only, so in a FACTORY or OBJECT method `WRITE FILE FF` found the LINAGE file and `WRITE FREC` did not.
-      `SymbolTable.FileWhoseRecordIs` is the one question (own files, then visible GLOBAL ones) and both ask it;
+      `FileNames.FileWhoseRecordIs` is the one question (own files, then visible GLOBAL ones) and both ask it;
       `FilesOfContainingChain` (every file of the element and its containers, GLOBAL or not) answers the FILE STATUS role, so
       `FlagConformancePass` keeps no unit walk of its own, and a method's own USE declaratives govern its FLAG-14 d test.
     - *A pass before the bind keys its facts by the table's key.* `VersionConformancePass` remembers each level-01 record's EXTERNAL
@@ -1668,7 +1668,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
       `ReportOccursSpec`) keep a `WrittenDataName`; `DataBinder.ResolveClauseOperand`, `ReportSectionBinder.ReportItemOperandRefused`
       and `SymbolTable.SumCounterOperand85` (worded by `ReportSectionBinder.SumCounterOperand85`) take it (each keeps the diagnostic's words as a string, classified in
       `string-parameter-members.json` with that reason). The record-key-names (§2023:8.3.2.2.24, scoped by the file control entry,
-      §2023:8.4.6.2.4) are read off the file that declares them: `SymbolTable.RecordKeyNamesOf(FileModel, WrittenDataName)` and
+      §2023:8.4.6.2.4) are read off the file that declares them: `FileNames.RecordKeyNamesOf(FileModel, WrittenDataName)` and
       `DeclaresUnresolvedKeyNamed(FileModel, WrittenDataName)` replace `FileModel.RecordKeyNameCandidates` and its four comparisons;
       `ContainerLocalFileSpelled` answers APPLY COMMIT's containing-element file (§2023:12.4.6.3.3 SR1), and `FormalSpelled` the
       formal an OMITTED condition's data-name-1 spells (§2023:8.8.4.8.3 SR1), each comparison now the table's.
@@ -1750,7 +1750,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *The §2023:8.3.2.2 census is a table of the element's names, so it is a type of the table's namespace.* `UserWordCensus` (a top-level type of `Binding.NameTables` since DESIGN-architecture-review section 8.3 (10) step 5), keyed by
       `CobolName`, made per element as before (`OoClassTable.CensusOf`); the declaration funnel's once-per-word refusals (a letterless
       word, a REPOSITORY intrinsic, §2023:8.3.2.1 SR5) are `DeclarationRefusals.FirstRefusal`, one per binder as before; a specifier that
-      names this unit is `SymbolTable.NamesOwnUnit`, read off the program entry `DeclareProgram` makes (§2023:12.3.8.3 SR11, SR15).
+      names this unit is `PrototypeNames.NamesOwnUnit`, read off the program entry `DeclareProgram` makes (§2023:12.3.8.3 SR11, SR15).
     - *A declaration question of the data division's own entries is the table's.* The screen-names' distinct first spellings
       (`DeclareScreenNames` answers them), the 1985 index-name uniqueness (`SymbolTable.RepeatedIndexNames`, §1985:VI.5.8.3 SR14), a
       file-name described twice (`DeclareFileDescriptions`, `DescribedEarlier`), a SAME clause's distinct file-names
@@ -1809,7 +1809,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table; each drif
     - *A `>>TURN` directive's file-name is matched against the statement's IDENTIFIED file.* The fold's query names the
       `FileModel` the statement references (§2023:7.3.25.4 GR6, GR8: "checking is enabled only for exception conditions associated
       with that file-name"), never its name; the directive stands outside every source element, so its written word is matched by
-      the table's equality (`SymbolTable.DirectiveNamesFile`), which reads the declared name off the `FileModel` itself, and the GR14
+      the table's equality (`FileNames.DirectiveNamesFile`), which reads the declared name off the `FileModel` itself, and the GR14
       implicit enable of an exception-checking PERFORM (§2023:14.9.28.4 GR14) carries the file its WHEN phrase identified, matched by
       identity.
     - *A free-standing equality of the table is the table's in use, not only in name (correction, review round 1 lead R1-2).* A
@@ -2144,7 +2144,7 @@ superset: many take a C# identifier or a message, and step 7 classifies each). I
 | Condition | `ForestSlice._conditions` (`Conditions`); `OoMethodDataScope.Conditions` (since step 6b's closing slice `SymbolTable._conditionNames` in `SymbolTable.DataNames.cs` and a method's `MethodTier.ConditionNames`) |
 | Index | `IndexNameRegistry._byName` (since step 6b's data-name lane, first slice, `SymbolTable`'s private `IndexNameTable`, one per element and one per method; `IndexNameRegistry` is deleted) |
 | Procedure | `ProcedureNameMap<T>._first`, `_duplicated` (since step 6b slice 2, `SymbolTable`'s private `ProcedureNames<T>`) |
-| File | `FileSlice._filesByName` (`FilesByName`); `FileNameScope._own`, `_inherited` (and its public `TryGetValue`, reached as `DataBindState.VisibleFiles`); `InheritedGlobals._files` (`Files`); `FileControlBinder.SelectedFiles` (all now `SymbolTable`'s, in `SymbolTable.Files.cs`: `_ownFiles`, `_inheritedFiles`, `_hiddenFileNames`, `_selectedFiles` and, since step 6b's remainder slice 4, `_firstFileDescriptions`; `FileSlice._filesByName` and `FileNameScope` are deleted) |
+| File | `FileSlice._filesByName` (`FilesByName`); `FileNameScope._own`, `_inherited` (and its public `TryGetValue`, reached as `DataBindState.VisibleFiles`); `InheritedGlobals._files` (`Files`); `FileControlBinder.SelectedFiles` (all now `SymbolTable`'s, in `FileNames.cs`: `_ownFiles`, `_inheritedFiles`, `_hiddenFileNames`, `_selectedFiles` and, since step 6b's remainder slice 4, `_firstFileDescriptions`; `FileSlice._filesByName` and `FileNameScope` are deleted) |
 | Report, report group, VARYING, sum counter | `ReportScope.Named(string)` (a search, not a table: caught by rule (3)); `DataBinder._reportEntryLocations`; `ReferenceResolver.VaryingScope`; `ReportScope._sumCounters` (`SumCounters`), `DataBindState.SumCounters` (now `SymbolTable`'s, in `SymbolTable.Reports.cs`: `_ownReports`, `_visibleReports`, `_sumCounters` and `_reportEntryLocations`; `ReportScope.Named` is deleted, and `ReferenceResolver.VaryingScope` is a list of the VARYING models in scope, handed to `SymbolTable.Identify` in its `ReportSite`) |
 | CD | `CommunicationSlice._byName` (`ByName`) (now `CommunicationNames._cds` in `CommunicationNames.cs`) |
 | Constant | `ConstantEntryBinder.ConstantScope.Bound`, `Declared`; `InheritedGlobals._constants` (`Constants`) (now `SymbolTable`'s, in `SymbolTable.Constants.cs`: the private `ConstantNames`, one per element and one per method, and `_inheritedConstants`; `ConstantScope` is deleted) |

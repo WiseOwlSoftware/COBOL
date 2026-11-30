@@ -29,7 +29,7 @@ public sealed partial class FileControlBinder
     /// FD or SD that no SELECT names, is reported where the entry binds.</summary>
     internal void ScreenSelectsHaveDescriptions()
     {
-        foreach (var (name, file) in _host.Symbols.SelectedFiles)
+        foreach (var (name, file) in _host.Symbols.Files.SelectedFiles)
         {
             if (file.HasFd) continue;
             using var _ = Edition.At(file.EntryAt);
@@ -52,7 +52,7 @@ public sealed partial class FileControlBinder
     {
         var fs = program.dataDivision()?.fileSection();
         if (fs is null) return;
-        _host.Symbols.DeclareFileDescriptions(fs);
+        _host.Symbols.Files.DeclareFileDescriptions(fs);
         foreach (var fd in fs.fileDescriptionEntry())
         {
             using var _ = Edition.At(fd);
@@ -74,7 +74,7 @@ public sealed partial class FileControlBinder
                               + "specified only once in the FILE-CONTROL paragraph.\"",
                         "§2023:13.4.5.3 SR1: \"File-name-1 shall be specified in a file control entry.\""));
                 file = new FileModel { CobolName = name, SelectName = name };
-                _host.Symbols.Declare(file, name, selected: false);
+                _host.Symbols.Files.Declare(file, name, selected: false);
             }
             if (DescriptionRepeated(fdName, fd.Start, name, "file description entry")) continue;
             file.HasFd = true;
@@ -168,7 +168,7 @@ public sealed partial class FileControlBinder
                         + "the FILE-CONTROL paragraph.\"",
                         "§2023:13.4.6.3 SR1: \"File-name-1 shall be specified in a file control entry.\""));
                 sdFile = new FileModel { CobolName = sdName, SelectName = sdName };
-                _host.Symbols.Declare(sdFile, sdName, selected: false);
+                _host.Symbols.Files.Declare(sdFile, sdName, selected: false);
             }
             if (DescriptionRepeated(sdNameCtx, sd.Start, sdName, "sort-merge file description entry")) continue;
             sdFile.HasFd = true;
@@ -212,7 +212,7 @@ public sealed partial class FileControlBinder
     private bool DescriptionRepeated(
         Core.FileNameContext written, Antlr4.Runtime.IToken entryStart, string name, string entry)
     {
-        if (!_host.Symbols.DescribedEarlier(written, entryStart)) return false;
+        if (!_host.Symbols.Files.DescribedEarlier(written, entryStart)) return false;
         Edition.Error(DiagnosticCatalog.SpecialNameDeclaredTwice,
             $"the file-name '{name}' is described a second time by this {entry} — no qualifier can tell the two descriptions "
             + $"apart, so no reference to the file could uniquely identify one ({EditionInfo.Designated(Edition.Edition.Citation())}); the first stands");

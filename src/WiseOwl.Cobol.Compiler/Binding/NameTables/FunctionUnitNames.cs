@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// its OO half, <see cref="ObjectClassNames"/> (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, remainder slice 5"; kb/Work
 /// PB5932). A function definition or prototype is a source unit of the group, and a REPOSITORY <c>FUNCTION word</c> entry of any
 /// source element that follows it names it by its WORD (§2023:8.4.6.7), so the words are the group's, not one element's. A
-/// program unit's own entry is <see cref="SymbolTable.DeclareProgram"/>'s; the group's program units are searched by their EXTERNALIZED
+/// program unit's own entry is <see cref="PrototypeNames.DeclareProgram"/>'s; the group's program units are searched by their EXTERNALIZED
 /// names (§2023:12.3.8.4 GR10), the operating environment's names and no COBOL word, so they are no table here.
 /// <para>Two questions are asked of the words, both of the one keyed table: which units carry a word (the candidates of
 /// determination D-R3 steps 2 and 3, <see cref="GroupRepositoryProvider.FunctionsByWord"/>), and the earlier unit of the same kind (definition or prototype) whose

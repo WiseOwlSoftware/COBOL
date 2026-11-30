@@ -113,7 +113,7 @@ public sealed class DataBindStateBoundaryDriftTests
             foreach (Match m in writers.Matches(text))
             {
                 found++;
-                bool tableHalf = file.EndsWith("/Binding/NameTables/SymbolTable.Files.cs", StringComparison.Ordinal)
+                bool tableHalf = file.EndsWith("/Binding/NameTables/FileNames.cs", StringComparison.Ordinal)
                                  && m.Value is ".AddContainerFiles(" or ".SetFileDepth(";
                 if (!file.EndsWith("/Binding/InheritStep.cs", StringComparison.Ordinal) && !tableHalf)
                     offenders.Add($"{file}: {m.Value}");
@@ -188,9 +188,11 @@ public sealed class DataBindStateBoundaryDriftTests
             ("DataBinder.ClaimSlotCarriedCell (the data-phase cell claim of a program's RETURNING item)",
                 new(@"\.ClaimSlotCarriedCell\("),
                 ["/Binding/Passes/PtrBindBasedAndAddressablesPass.cs"]),
+            // The file-name table writes the slice as it declares the name (DESIGN-architecture-review section 8.3 (10) step 9: it
+            // holds the slice it was made over, as `files`); `Symbols.Files.Declare(` is a call of the TABLE, not of the slice.
             ("FileSlice (the files the unit declares)",
-                new(@"\.Files\.Declare\("),
-                ["/Binding/NameTables/SymbolTable.Files.cs"]),
+                new(@"(?<!Symbols)\.Files\.Declare\(|\bfiles\.Declare\("),
+                ["/Binding/NameTables/FileNames.cs"]),
             ("StorageTierSlice (the static channels, cell backings and bridges)",
                 new(@"\.StorageTier\.(AddStatic\w+|AddBasedBridge|ClaimAddressableCell)\("),
                 ["/Binding/DataBinder.Ptr.cs", "/Binding/Passes/PtrBindBasedAndAddressablesPass.cs", "/Binding/Passes/RouteStaticUnitStoragePass.cs"]),
