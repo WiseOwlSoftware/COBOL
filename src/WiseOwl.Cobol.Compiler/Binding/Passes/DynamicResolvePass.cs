@@ -124,7 +124,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // implementor digit count is 10 (unsigned BinaryLong): the CobolDynTable implementor maximum,
             // 0x3FFF_FFFF ≈ 1.07e9, fits in 10 digits (§2023:8.5.1.9.1 — "a number of digits sufficient to hold the
             // maximum"). Kept off ByName/Roots — reachable ONLY through a register-name map, which only
-            // SymbolTable.CapacityRegisterNamed reads.
+            // CapacityRegisterNames.CapacityRegisterNamed reads.
             // ⛔ MINTED FOR EVERY DYNAMIC TABLE, NAMED ONLY WHEN `CAPACITY IN data-name-3` IS WRITTEN (kb/Work
             // PB61): the view over the table's current capacity is what FUNCTION LENGTH / BYTE-LENGTH read for a
             // variable-length group (§2023:15.50.4 RV7c / §2023:15.14.4 RV6c — "based on their current capacity"), whether or
@@ -134,7 +134,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // required for uniqueness, it shall be treated as though implicitly defined at the same level as the
             // entry containing the OCCURS clause" — so its Parent is the OCCURS entry's Parent, making it a SIBLING
             // of the table. That one assignment is what lets the ONE §2023:8.4.2.2 qualifier matcher
-            // (SymbolTable.QualifierChainMatches) answer `WS-CAP OF WS-TABLE`, and what makes the register of a table
+            // (QualifierChains.QualifierChainMatches) answer `WS-CAP OF WS-TABLE`, and what makes the register of a table
             // NESTED under another table answer SubscriptArity > 0 — the §2023:8.4.2.3.3 SR3/SR5-vs-§2023:13.18.38.3 SR31 conflict that
             // ReferenceResolver.CapacityRegisterFor reports, instead of the flat name-dictionary's false "not
             // defined". It is NOT added to Parent.Children: the register has no storage and takes no record slot.
@@ -187,7 +187,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // (A method's word lands in the method's own census — the funnel reads it off the declaration scope.)
             if (method is null) binder.DeclareUserWord(capName, UserWordKind.DataName);
             else using (binder.Oo.EnterMethodDeclarations(method)) binder.DeclareUserWord(capName, UserWordKind.DataName);
-            binder.Symbols.DeclareCapacityRegister(methodScope, capName, item);
+            binder.Symbols.CapacityRegisters.DeclareCapacityRegister(methodScope, capName, item);
         }
     }
 }

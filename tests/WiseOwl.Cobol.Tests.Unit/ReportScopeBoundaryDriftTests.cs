@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <list type="bullet">
 /// <item>a <c>ReportScope</c> is mutated (<c>Declare</c>, <c>Inherit</c>, <c>RefusePresentWhen</c>) and a report-section name
 /// declared (<c>DeclareSumCounter</c>, <c>InheritReport</c>) only in <c>ReportSectionBinder.cs</c>, and in
-/// <c>SymbolTable.Reports.cs</c>, the table's half of the same declarations, so a second producer of a unit's reports, sum
+/// <c>ReportNames.cs</c>, the table's half of the same declarations, so a second producer of a unit's reports, sum
 /// counters or refusals cannot appear;</item>
 /// <item>no <c>DataBinder.Reports*.cs</c> partial exists: the report-section binding is <c>ReportSectionBinder</c>'s, and a
 /// method of it re-added to <c>DataBinder</c> would be the second home of the rule;</item>
@@ -55,7 +55,7 @@ public sealed class ReportScopeBoundaryDriftTests
             {
                 found++;
                 if (!file.EndsWith("/Binding/ReportSectionBinder.cs", StringComparison.Ordinal)
-                    && !file.EndsWith("/Binding/NameTables/SymbolTable.Reports.cs", StringComparison.Ordinal))
+                    && !file.EndsWith("/Binding/NameTables/ReportNames.cs", StringComparison.Ordinal))
                     offenders.Add($"{file}: {m.Value}");
             }
         }
@@ -68,14 +68,15 @@ public sealed class ReportScopeBoundaryDriftTests
     [Fact]
     public void TheSumCounterReference_IsGatedByTheWatermark()
     {
-        // The counters exist once FilesResolved has run (the P6 Step-6 watermark). They are the symbol table's private map, so the
-        // compiler holds every other reader out; the table's reference arm is the one place that must ask the gate first.
-        string table = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.Reports.cs"));
+        // The counters exist once FilesResolved has run (the P6 Step-6 watermark). They are the report-name table's private map, so the
+        // compiler holds every other reader out; the table's reference arm is the one place that must ask the gate first (`require`,
+        // the binder's DataBindState.Require the table was made over: DESIGN-architecture-review section 8.3 (10) step 10).
+        string table = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "ReportNames.cs"));
         var arm = Regex.Match(table, @"internal ReportCandidates<\(ReportModel Report, ReportSumFamily Family\)>\? SumCountersReached\(.*?\n    }",
             RegexOptions.Singleline);
-        Assert.True(arm.Success, "SymbolTable.SumCountersReached, the sum-counter reference arm, was not found: the pattern no longer matches the code");
-        Assert.True(Regex.IsMatch(arm.Value, @"_data\.State\.Require\(PassPhase\.FilesResolved, ""SumCounters""\);[\s\S]*SumCountersNamed\("),
-            "SymbolTable.SumCountersReached reads the sum counters without asking the watermark gate first (Require(PassPhase.FilesResolved)).");
+        Assert.True(arm.Success, "ReportNames.SumCountersReached, the sum-counter reference arm, was not found: the pattern no longer matches the code");
+        Assert.True(Regex.IsMatch(arm.Value, @"\brequire\(PassPhase\.FilesResolved, ""SumCounters""\);[\s\S]*SumCountersNamed\("),
+            "ReportNames.SumCountersReached reads the sum counters without asking the watermark gate first (Require(PassPhase.FilesResolved)).");
         Assert.Matches(new Regex(@"private readonly Dictionary<CobolName, List<\(ReportModel Report, ReportSumFamily Family\)>> _sumCounters"), table);
     }
 

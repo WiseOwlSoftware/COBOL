@@ -8546,7 +8546,7 @@ public static class DiagnosticCatalog
         No1985Rule: No1985Oo);
 
     /// <summary>COBOL0821 — a CLASS-ID's INHERITS names no class the definition may reference (§2023:11.3.3 SR2, an
-    /// instance of §2023:8.4.6.4's scope rule; kb/Work PB365): reported by the <c>ObjectClassNames.Resolve</c> funnel,
+    /// instance of §2023:8.4.6.4's scope rule; kb/Work PB365): reported by the <c>OoNameResolution.Resolve</c> funnel,
     /// whose message says whether the class is defined in the group but undeclared, or defined nowhere.</summary>
     public static readonly DiagnosticDescriptor InheritedClassNotInScope = new(
         "COBOL0821", "inherited-class-not-in-scope", EditionSeverity.Error,
@@ -8557,7 +8557,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL0840 — an INTERFACE-ID's INHERITS, or a FACTORY or OBJECT paragraph's IMPLEMENTS, names no
     /// interface the definition may reference (§2023:11.6.3 SR2, §2023:11.4.3 SR1, §2023:11.8.3 SR1 — instances of §2023:8.4.6.4's scope
-    /// rule; kb/Work PB365): reported by the <c>ObjectClassNames.Resolve</c> funnel. Before kb/Work PB1784 the code
+    /// rule; kb/Work PB365): reported by the <c>OoNameResolution.Resolve</c> funnel. Before kb/Work PB1784 the code
     /// also carried seven unrelated rules, which now have descriptors of their own.</summary>
     public static readonly DiagnosticDescriptor InterfaceNameNotInScope = new(
         "COBOL0840", "interface-name-not-in-scope", EditionSeverity.Error,
@@ -10360,11 +10360,11 @@ public static class DiagnosticCatalog
     /// <summary>COBOL0848 — the operand of a RAISE statement (kb/Work PB4463).</summary>
     public static readonly DiagnosticDescriptor RaiseOperandRule = new(
         "COBOL0848", "raise-operand-rule", EditionSeverity.Error,
-        "The operand of a RAISE statement is not an object reference, or is the predefined NULL or SUPER, or SELF outside "
-        + "a method. \"Identifier-1 shall be an object reference; the predefined object references NULL "
-        + "and SUPER shall not be specified.\" (§2023:14.9.29.3 SR2); \"This identifier format may be specified only in a method "
-        + "definition.\" (§2023:8.4.3.8.3 SR1)",
-        "ISO §2023:14.9.29.3 SR2; §2023:8.4.3.8.3 SR1",
+        "The operand of a RAISE statement is not an object reference, or is the predefined NULL or SUPER. \"Identifier-1 "
+        + "shall be an object reference; the predefined object references NULL and SUPER shall not be specified.\" "
+        + "(§2023:14.9.29.3 SR2). SELF outside a method is the predefined object reference's own placement rule, COBOL6002 "
+        + "(kb/Work PB6332).",
+        "ISO §2023:14.9.29.3 SR2",
         No1985Rule: No1985Exception);
 
     /// <summary>COBOL0865 — DELETE RECORD on a sequential file (kb/Work PB4463).</summary>

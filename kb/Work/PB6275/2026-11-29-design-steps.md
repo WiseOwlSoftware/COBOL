@@ -11,7 +11,7 @@ The design is DESIGN-architecture-review §8.3 (10) (decision record kb/Work PB6
   outside the store.
 - **Sites, beyond the note's own:**
   - `src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.MethodNames.cs:16-52` (`SymbolTable.MethodNames`, `SymbolTable._methodNames`, `SymbolTable.MethodNamesOf`)
-  - `src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Constants.cs:54-89` (`SymbolTable._methodConstants`, `SymbolTable.MethodConstantsOf`, `SymbolTable.MethodDeclaresWord`)
+  - `src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConstantNames.cs:54-89` (`SymbolTable._methodConstants`, `SymbolTable.MethodConstantsOf`, `SymbolTable.MethodDeclaresWord`)
   - `src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs:69-90` (`SymbolTable.TryNearestTable`)
   - `src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs:148` (`OoDataBinder.ActiveMethodDeclares`)
   - `tests/WiseOwl.Cobol.Tests.Unit/GlobalNameClassDriftTests.cs` (whole: its reflection read of the method's tables moves to `MethodTier`)

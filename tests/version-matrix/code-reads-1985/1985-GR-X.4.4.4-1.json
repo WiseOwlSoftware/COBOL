@@ -2,77 +2,79 @@
  "rule-id": "1985-GR-X.4.4.4-1",
  "rule-digest": "f82a2b23a019",
  "read": {
-  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
   "slice": "1985-sa03",
   "sources": {
-   "reader": "812f67f5b0b399fa79762a0da52e5c619e5e9218bda980fc0133d020e967216e",
-   "refuter": "b9834fc7aa87ab4c169a6a3a173a8cc3011282b74d2fec72a50fc7edf0031ad5"
+   "reader": "b332fdaf7bb85bf07d63ace43dd0910be749f3bd6ed1468f72ccfa46eb3e8b7a",
+   "refuter": "21657d04a8cd61ea099221e595bdddddc95bdfb8e923f6cd80e4e9196ea8fd97"
   },
   "imported": {
-   "reader": "78c48301340f1438e36ade4e806b424ad30a11bf52c161efd3a2fd6c391968c5",
-   "refuter": "d3af1d38ffda4bc7642d43e3ca90bf0f188fb9b3f5de622cec29b2fab5f7f094"
+   "reader": "6faf25df23aa56b4c67b0f9d5a0612a9690d2a2101dc793ebd11214511c2114e",
+   "refuter": "ccfbc0e2929c6abb719c0c5f31cee12ae7187ae5a790d9565e622f17d212e030"
   }
  },
  "reader": {
-  "rule-id": "1985-GR-X.4.4.4-1",
-  "verdict": "CONFORMS",
-  "requirement": "When an RD has the GLOBAL clause, its LINE-COUNTER and PAGE-COUNTER are global names: a contained program may reference them (qualified by the report-name, or unqualified when that is the one report it can reference) and they are the container's registers; without GLOBAL they are not referenceable there.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Reports.cs#InheritReport; src/WiseOwl.Cobol.Compiler/Binding/ReportScope.cs#NearestInScope; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#InheritContainerReports",
-  "edition-consulted": [],
-  "edition-search": "grep -n 'Edition|DialectLevel|Has(20' src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs, src/WiseOwl.Cobol.Compiler/Binding/ReportScope.cs, src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Reports.cs: CounterResolver reads the edition for citation text and its 2014 LINAGE-COUNTER arm only; the report-counter path (ReportOf, NearestInScope) has no edition test.",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: no witness at the edition; probed by unqualified and qualified reference and update from a contained program, a contained program with its own RD, two global RDs, and the non-GLOBAL refusal",
-  "probes": [
-   {
-    "class": "f",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r3a.cob",
-    "printed": "PC=0000000001 LC=0000000003; PC OF RPT=0000000001 LC IN RPT=0000000003; report lines '005      001', '007      002' after the inner ADD 1 TO PAGE-COUNTER",
-    "expected": "the inner program reads and alters the container's registers"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r3b.cob",
-    "printed": "COBOL2729 PAGE-COUNTER / LINE-COUNTER referenced, but the program has no report description entry; PAGE-COUNTER OF 'RPT': 'RPT' names no report this program can reference",
-    "expected": "no GLOBAL clause: the registers are not global names"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r3e.cob",
-    "printed": "COBOL2729 unqualified PAGE-COUNTER / LINE-COUNTER with more than one report description entry",
-    "expected": "two global RDs reach the inner program: §1985:XIII.3.5.5 SR3 requires qualification"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa03/src/r3d.cob",
-    "printed": "PC OF RPT=0000000004; PC=0000000001",
-    "expected": "the inner program's own RD's register for the unqualified reference (X.1.3.8: the reference is to the object that program describes); the container's when qualified"
-   }
-  ],
-  "citations": [
-   {
-    "cite": "§1985:X.4.4.4 GR1",
-    "check": "OK  §1985:X.4.4.4 GR1  (4.4.4 General Rules)  the text is in GR1"
-   },
-   {
-    "cite": "§1985:XIII.3.5.5 SR3",
-    "check": "OK  §1985:XIII.3.5.5 SR3  (3.5.5 PAGE-COUNTER Rules)  the text is in SR3"
-   }
-  ],
-  "notes": "A global RD is inherited with its depth (InheritReport) and the counter's qualifier lookup keeps the nearest declaring program (NearestInScope). An unqualified PAGE-COUNTER in a program with its own RD and a container's global RD resolves to its own. I read that as X.1.3.8's 'reference ... is to the object which that program describes'. If the global register counts as a second PAGE-COUNTER 'existing in' the program under XIII.3.5.5 SR3, that case should be refused instead; this is a reading the text does not force.",
-  "seeded": true,
   "harm": "",
   "cause": "",
   "at-2023": "",
   "repro": "",
   "expected": "",
   "observed": "",
-  "known_note": ""
+  "known_note": "",
+  "seeded": true,
+  "rule-id": "1985-GR-X.4.4.4-1",
+  "verdict": "CONFORMS",
+  "requirement": "When an RD contains GLOBAL, that report's LINE-COUNTER and PAGE-COUNTER are global names: a directly or indirectly contained program may reference them (qualified by the report-name, or unqualified when one report is visible at the nearest declaring level), and without GLOBAL a contained program cannot reference them.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf; src/WiseOwl.Cobol.Compiler/Binding/ReportScope.cs#NearestInScope; src/WiseOwl.Cobol.Compiler/Binding/ReportScope.cs#Inherit; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs#InheritReport; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#InheritContainerReports; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportDescriptionClauses",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf",
+    "switches": "only the cited rule text (Edition.Cite / CiteRule picks the §1985 or §2023 locator); the resolution is the same",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "read CounterResolver.ReportOf and ReportScope; grep for Has(|Dialect|CobolVersion in both: the only edition read on this path is citation text (the LINAGE-COUNTER twin LinageFileOf has a pre-2014 arm; LINE- and PAGE-COUNTER have none).",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: no witnesses at the edition",
+  "probes": [
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdglob.cob",
+    "printed": "LC=0000000003 PC=0000000001 / LC OF R=0000000003 / PC=0000000005; report line 005",
+    "expected": "contained B references the GLOBAL report's counters unqualified and qualified, and ADD alters the container's PAGE-COUNTER"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdnoglob.cob",
+    "printed": "COBOL2729 LINE-COUNTER / PAGE-COUNTER referenced, but the program has no report description entry; LINE-COUNTER OF 'R': 'R' names no report this program can reference",
+    "expected": "without GLOBAL the counters are not global: refused"
+   },
+   {
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdnest.cob",
+    "printed": "PC=0000000001 PC-R=0000000007",
+    "expected": "B's own report answers an unqualified counter (the object B describes); PAGE-COUNTER OF R reaches A's global report"
+   },
+   {
+    "class": "f",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa03/rdglob.cob",
+    "printed": "ADD 4 TO PAGE-COUNTER from 1 gives 5",
+    "expected": "procedure statements may alter PAGE-COUNTER (XIII.3.5.5 rule 6)"
+   }
+  ],
+  "citations": [
+   {
+    "cite": "§1985:X.4.4.4 GR1",
+    "check": "OK  §1985:X.4.4.4 GR1  (4.4.4 General Rules)  the text is in GR1"
+   }
+  ],
+  "notes": "The report's counters ride on the inherited ReportModel (ReportScope.Inherit with its depth); ReportOf picks among the nearest reports. DISPLAY shows the counters with 10 digits, an implementor choice under 'capable of representing a range of values from 1 through 999999'."
  },
  "refuter": {
   "rule-id": "1985-GR-X.4.4.4-1",
   "refutation": "UPHELD",
-  "classes": "b,c,d,f",
-  "evidence": "q6: OUTER has a GLOBAL RD RPT and a non-global RD RPU; the inner program's unqualified PAGE-COUNTER/LINE-COUNTER is admitted and is RPT's ('PC=0000000005 LC=0000000000' after ADD 4; 'PC OF RPT=0000000005'), as §1985:IV.4.3.8.1 SRL2.10 counts RDs 'specified in the source program' and only RPT's registers are global names; q6b: PAGE-COUNTER OF RPU from the inner program refused (COBOL2729, RPU not global); q7: MOVE 5 TO LINE-COUNTER of the global report from the inner program refused (COBOL2197, §1985:XIII.3.5.6 SR2); q8: the inner program's own RD with SOURCE PAGE-COUNTER OF RPT and SOURCE PAGE-COUNTER prints '007      001' (the container's register after ADD 6, and its own); w3: an RD GLOBAL in a middle program reaches its contained program (PC=0000000001). The reader's r3d reading (own RD's counter wins unqualified) is supported by SRL2.10's 'specified in the source program' and X.1.3.8 p1. cite.py: 'OK  §1985:X.4.4.4 GR1', 'OK  §1985:IV.4.3.8.1 SRL2.10'.",
+  "classes": "b,c,f",
+  "evidence": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/r1.cob, r2.cob: A has two GLOBAL RDs and B none: unqualified LINE-COUNTER and PAGE-COUNTER in B refused COBOL2729 (two global counters visible). E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/r3.cob: LINE-COUNTER OF RA and PAGE-COUNTER IN RB in B resolve (1, 1). E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/r4.cob: GLOBAL RA reached from C, indirectly contained at depth 2: unqualified LINE-COUNTER is A's (2); after GENERATE DLA from C, LINE-COUNTER OF RA = 3; the report file has 3 lines. E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/r5.cob: MOVE 5 TO LINE-COUNTER and ADD 1 TO LINE-COUNTER OF RA in C refused COBOL2197 (cite.py 'OK  §1985:XIII.3.5.6 SR2': 'only the report writer control system can change the content of LINE-COUNTER'): the global LINE-COUNTER keeps its restriction. E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa03/src/r7.cob: outer GLOBAL RA, middle B with non-global RB, inner C: B's unqualified LINE-COUNTER is B's own (1), C's is RA's (2): a non-global RB is not visible to C. Reading noted: with B's own RD and A's GLOBAL RD, the compiler takes B's unqualified LINE-COUNTER as B's. §1985:IV.4.3.8.1 SRL2.9 counts the RDs 'specified in the source program' (B specifies one), which supports that; §1985:XIII.3.5.6 SR3 'If more than one LINE-COUNTER exists in a program' could be read to count the inherited one and refuse. That is the qualification rule's verdict, not GR1's, and the rule that counts RDs favours the compiler. cite.py: 'OK  §1985:X.4.4.4 GR1'; 'OK  §1985:IV.4.3.8.1 SRL2.9 (4.3.8.1 Qualification)'; 'OK  §1985:XIII.3.5.6 ... it lies in SR3'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

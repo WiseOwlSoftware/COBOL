@@ -81,7 +81,7 @@ internal sealed class RecordStructEmitter(EmitContext ctx, PhysicalModel phys, G
             // order is not generated-source-worthy).
             if (root.IsBased && root.Class?.BasedPointerField is { } bp
                 && ctx.Data.StorageTier.StaticBasedBridgeAddrs.Contains(bp))
-                stmts.Add($"{bp} = ManagedPointer.Null;   // {root.CobolName ?? "FILLER"} BASED address → NULL (§2023:14.6.2.3.2 #5)");
+                stmts.Add($"{bp} = {RuntimeApi.Access.ManagedPointerNull};   // {root.CobolName ?? "FILLER"} BASED address → NULL (§2023:14.6.2.3.2 #5)");
             else if (root.Class is { Tier: RedefinesTier.StringCanonical } cls)
             {
                 // The class's ONE string backing is the storage; members are windows. Reset once, at the canonical.

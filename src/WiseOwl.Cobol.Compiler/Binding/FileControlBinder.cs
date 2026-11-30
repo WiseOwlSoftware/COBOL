@@ -335,7 +335,7 @@ public sealed partial class FileControlBinder
             // called from SequentialIoBinder.BindOpen per file-name (kb/Work PB319, feedback_one_rule_one_place;
             // conformance:OpenSharingLockModeTests pins the single-diagnostic count).
             _host.DeclareUserWord(name, UserWordKind.FileName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
-            _host.Symbols.Declare(file, name, selected: screened);
+            _host.Symbols.Files.Declare(file, name, selected: screened);
         }
     }
 
@@ -572,17 +572,17 @@ public sealed partial class FileControlBinder
     /// null, REPORTED, when it names none (kb/Work PB1075, PB1099).
     /// <para>⛔ BOTH READINGS IN ONE COUNTED SET (kb/Work PB1099 review R1-2). The operand position admits
     /// data-name-1 or record-key-name-1, and §2023:8.3.2.2 lets one word be both, so the record-key-names this entry
-    /// declares (<see cref="SymbolTable.RecordKeyNamesOf"/>, which reads §2023:8.4.2.2.2 Format 6's file-name
+    /// declares (<see cref="FileNames.RecordKeyNamesOf"/>, which reads §2023:8.4.2.2.2 Format 6's file-name
     /// qualifier) and the qualified data-names resolved by §2023:8.4.2.2 and narrowed to this file's data-name-1 key
     /// items are ONE candidate set: qualification is what separates two files' same-named keys (the case that used
     /// to be a parse error), and a reference that still leaves two readings is ambiguous (§2023:8.4.2.2.3 SR1) — never
     /// "the record-key-name first". A key clause whose own operand failed to resolve has already been reported, so
     /// an operand naming it is not reported a second time as "not a key"
-    /// (<see cref="SymbolTable.DeclaresUnresolvedKeyNamed"/>: one fault, one verdict).</para></summary>
+    /// (<see cref="FileNames.DeclaresUnresolvedKeyNamed"/>: one fault, one verdict).</para></summary>
     private RecordKey? CollatingKeyNamed(FileModel file, CollatingKeyOperand k, IReadOnlyList<RecordKey> keys,
                                          string written)
     {
-        var readings = _host.Symbols.RecordKeyNamesOf(file, k.Operand)
+        var readings = _host.Symbols.Files.RecordKeyNamesOf(file, k.Operand)
             .Plus(_host.Symbols.IdentifyDataName(k.Operand, Model.Scope.Program)
                 .Where(i => keys.Any(key => key.Names(i, k.Subscripts)))
                 .Select(KeyNameReading (i) => new KeyNameReading.DataName(i)));
@@ -593,7 +593,7 @@ public sealed partial class FileControlBinder
                 KeyNameReading.DataName dn => keys.Single(key => key.Names(dn.Item, k.Subscripts)),
                 _ => null,
             };
-        if (!_host.Symbols.DeclaresUnresolvedKeyNamed(file, k.Operand))
+        if (!_host.Symbols.Files.DeclaresUnresolvedKeyNamed(file, k.Operand))
             Edition.Error(DiagnosticCatalog.FileCollatingKey, $"file '{file.CobolName}': COLLATING SEQUENCE OF "
                 + $"'{written}' — '{written}' is not a RECORD KEY or ALTERNATE RECORD KEY of this file "
                 + "(ISO §2023:12.4.5.7.3 SR4/SR5)");
