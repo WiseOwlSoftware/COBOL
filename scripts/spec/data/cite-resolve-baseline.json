@@ -2923,36 +2923,36 @@
    "reason": "a list of designators: no one designator says it"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs",
-   "line": 363,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs",
+   "line": 53,
    "citation": "§2023:8.3.2.2",
    "kind": "designator-not-canonical",
    "reason": "the catalog gives that ordinal no one rule of the clause"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs",
-   "line": 962,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs",
+   "line": 112,
    "citation": "§2023:5.5",
    "kind": "designator-not-canonical",
    "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs",
-   "line": 970,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs",
+   "line": 120,
    "citation": "§2023:5.5",
    "kind": "designator-not-canonical",
    "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs",
-   "line": 985,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs",
+   "line": 135,
    "citation": "§2023:5.5",
    "kind": "designator-not-canonical",
    "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
   },
   {
-   "file": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs",
-   "line": 989,
+   "file": "src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs",
+   "line": 139,
    "citation": "§2023:5.5",
    "kind": "designator-not-canonical",
    "reason": "a test or suite file no expectation reader rewrites quotes the designator text"
