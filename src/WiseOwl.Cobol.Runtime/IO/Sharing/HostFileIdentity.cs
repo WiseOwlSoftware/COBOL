@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using Microsoft.Win32.SafeHandles;
+using WiseOwl.Cobol.Runtime.Interop;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -19,7 +21,7 @@ internal readonly record struct PhysicalFileIdentity(ulong Volume, UInt128 File)
 
 /// <summary>
 /// The host's answers to "which physical file is this?" (<see cref="PhysicalFileIdentity"/>) — Linux <c>statx</c> and Windows
-/// <c>GetFileInformationByHandleEx(FileIdInfo)</c> — and the one <c>statx</c> binding of the runtime, whose file type
+/// <c>GetFileInformationByHandleEx(FileIdInfo)</c> — and the one reading of <c>statx</c> in the runtime (the call is <see cref="LibC.Statx"/>), whose file type
 /// <see cref="OfdRegionLocks"/> reads as well (<see cref="IsRegularFile"/>). Every answer is null where the host cannot give one:
 /// a process shape this binding was not written for (macOS, a 32-bit or other-architecture Linux), a libc without <c>statx</c>
 /// (before glibc 2.28), a file system that keeps no file ids, or a path that names nothing; the caller then knows the file by
@@ -41,24 +43,15 @@ internal static class HostFileIdentity
     private const int S_IFMT = 0xF000;
     private const int S_IFREG = 0x8000;
 
-    [DllImport("libc", EntryPoint = "statx", SetLastError = true)]
-    private static extern int NativeStatx(int dirfd, [MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags,
-        uint mask, byte[] buffer);
-
-    /// <summary>The ABI the Linux binding was written for, asked once (the same process shape as <see cref="OfdRegionLocks"/>'s).</summary>
-    private static readonly bool LinuxAbi =
-        OperatingSystem.IsLinux() && Environment.Is64BitProcess
-        && RuntimeInformation.ProcessArchitecture is Architecture.X64 or Architecture.Arm64;
-
     /// <summary><c>statx</c> of <paramref name="path"/> relative to <paramref name="dirfd"/> (<paramref name="flags"/> as the call
     /// takes them), or null when the call fails or this libc has none.</summary>
     private static byte[]? Statx(int dirfd, string path, int flags, uint mask)
     {
-        if (!LinuxAbi) return null;
+        if (!HostAbi.IsLinux64) return null;
         try
         {
             var buffer = new byte[StatxBytes];
-            return NativeStatx(dirfd, path, flags, mask, buffer) == 0 ? buffer : null;
+            return LibC.Statx(dirfd, path, flags, mask, buffer) == 0 ? buffer : null;
         }
         catch (EntryPointNotFoundException) { return null; }   // a libc without statx (before glibc 2.28)
         catch (DllNotFoundException) { return null; }          // no libc under this name
@@ -85,26 +78,9 @@ internal static class HostFileIdentity
     private const uint OPEN_EXISTING = 3;
     private const uint FILE_FLAG_BACKUP_SEMANTICS = 0x02000000;
 
-    /// <summary>FILE_ID_INFO: a 64-bit volume serial number and the 16 bytes of FILE_ID_128, spelled as two 64-bit halves so the
-    /// layout is the native one (a <see cref="UInt128"/> field would be aligned to 16 bytes and land at the wrong offset).</summary>
-    [StructLayout(LayoutKind.Sequential)]
-    private struct FileIdInfo
-    {
-        public ulong VolumeSerialNumber;
-        public ulong FileIdLow;
-        public ulong FileIdHigh;
-    }
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetFileInformationByHandleEx(SafeFileHandle file, int infoClass, out FileIdInfo info, int size);
-
-    [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern SafeFileHandle CreateFile(string name, uint access, uint share, IntPtr security, uint disposition,
-        uint flags, IntPtr template);
-
+    [SupportedOSPlatform("windows")]
     private static PhysicalFileIdentity? WindowsIdentity(SafeFileHandle handle) =>
-        GetFileInformationByHandleEx(handle, FileIdInfoClass, out var info, Marshal.SizeOf<FileIdInfo>())
+        Kernel32.GetFileInformationByHandleEx(handle, FileIdInfoClass, out var info, Marshal.SizeOf<Kernel32.FileIdInfo>())
             ? new PhysicalFileIdentity(info.VolumeSerialNumber, new UInt128(info.FileIdHigh, info.FileIdLow))
             : null;   // a file system that keeps no file ids answers no identity
 
@@ -134,7 +110,7 @@ internal static class HostFileIdentity
         if (OperatingSystem.IsWindows())
         {
             string name = path.Length >= 260 && !path.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\" + path : path;
-            using var probe = CreateFile(name, 0, FILE_SHARE_ALL, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
+            using var probe = Kernel32.CreateFile(name, 0, FILE_SHARE_ALL, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
             return probe.IsInvalid ? null : WindowsIdentity(probe);
         }
         return FromStatx(Statx(AT_FDCWD, path, 0, STATX_INO));
