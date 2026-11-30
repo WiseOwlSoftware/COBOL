@@ -98,7 +98,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
         // Install the interceptor frame — the tier-ordered WHEN matcher closure (pure match arithmetic + __RunF3;
         // no goto/RESUME/EXIT inside it, so C#'s no-goto-out-of-a-lambda restriction never bites).
-        w.Line("ExceptionState.PushPerformFrame(new PerformFrame { Matcher = (__ec, __f) =>");
+        w.Line($"{RuntimeApi.Access.ExceptionStatePushPerformFrame}(new PerformFrame {{ Matcher = (__ec, __f) =>");
         w.Line("{");
         w.Indent();
         EmitMatcherArms(p, w);
@@ -122,7 +122,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             }
             else EmitImp1();
         }
-        w.Line("finally { ExceptionState.PopPerformFrame(); }");
+        w.Line($"finally {{ {RuntimeApi.Access.ExceptionStatePopPerformFrame}(); }}");
         w.Line($"__f3fin{n}: ;   // implicit CONTINUE preceding FINALLY (§2023:14.9.14.4 GR4 / §2023:14.9.28.4 GR16)");
         if (p.FinallyBody is { } fb)
         {
@@ -180,7 +180,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         if (p.OtherPc is int opc)
             w.Line($"return __RunF3({HandlerUseId(opc)}, {opc}, {cu}, {cpc});   // WHEN OTHER (imp-3, §2023:14.9.28.4 GR18, then GR20)");
         else
-            w.Line("return DispatchResult.NoHandler;   // no WHEN/OTHER selects → fall to __EcDispatch (USE), GR17 tail");
+            w.Line($"return {RuntimeApi.Access.DispatchResultNoHandler};   // no WHEN/OTHER selects → fall to __EcDispatch (USE), GR17 tail");
     }
 
     /// <summary>The <c>__useActive</c> re-entrancy-array id of an appended handler pc — its slot sits above the
@@ -521,7 +521,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
             // initialized to occurrence 0 and used to subscript the table. The binder now decides the kind once
             // (VaryingOperandKind), so the next identifier shape is covered by being an identifier.
             if (v.CheckIndexRange && lv.FromKind is VaryingOperandKind.Identifier)
-                ctx.Writer.Line($"ExceptionState.PerformVaryingIndexError({tmp}, "
+                ctx.Writer.Line($"{RuntimeApi.Access.ExceptionStatePerformVaryingIndexError}({tmp}, "
                     + $"{EmitText.CsLiteral("PERFORM VARYING index-name initialized from a non-positive item (ISO 14.9.28.4 GR3)")});");
             set.StoreSetTarget(lv.Var, new NumX(tmp, 0));
         }

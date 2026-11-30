@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.RepoDrift;
 
 /// <summary>
 /// The REPOSITORY half of the FILE-CONTROL key-rule guard (kb/Work PB5230): the table of screened rules
-/// (<c>FileControlKeyRules.Catalog</c>) against the traceability inventory, a record that changes with every records
+/// (<c>FileControlKeyRules.Rules</c>) against the traceability inventory, a record that changes with every records
 /// batch, so this method reads outside the compiler unit tests' declared inputs and runs here. The compiler half (the
 /// table against the standard's text) is Unit's <c>FileControlKeyRuleDriftTests</c>.
 /// </summary>
@@ -43,7 +43,7 @@ public sealed class FileControlKeyRuleDriftTests
             if (where.Contains("FileControlKeyRules", StringComparison.Ordinal)) claimed.Add(id);
             else if (where.Length > 0) locatedElsewhere[id] = where;
         }
-        var inTable = new SortedSet<string>(FileControlKeyRules.Catalog.Select(r => r.RuleId), StringComparer.Ordinal)
+        var inTable = new SortedSet<string>(FileControlKeyRules.Rules.Select(r => r.RuleId), StringComparer.Ordinal)
         {
             // The RequiredClauses table is the implementation of the general format's unbracketed members, which no
             // numbered rule states: its inventory row is the format row (kb/Work PB4236).

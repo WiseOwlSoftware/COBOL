@@ -5,6 +5,7 @@ using Antlr4.Runtime.Tree;
 
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions;
@@ -636,17 +637,17 @@ internal sealed class StatementValidation(DataBinder data)
 
     /// <summary>The configuration-section name classes a Format-4 operand may be written as, each as the noun phrase a refusal says it IS
     /// (the SPECIAL-NAMES entry that declares it).</summary>
-    private static readonly (NameClass Class, string Phrase)[] ConfigurationCategories =
+    private static readonly (NameClassOf Class, string Phrase)[] ConfigurationCategories =
     [
-        (NameClass.Mnemonic, "a mnemonic-name (a SPECIAL-NAMES implementor-name entry)"),
-        (NameClass.ClassName, "a class-name (a CLASS clause of the SPECIAL-NAMES paragraph)"),
-        (NameClass.SymbolicCharacter, "a symbolic-character (a SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph)"),
-        (NameClass.Locale, "a locale-name (a LOCALE clause of the SPECIAL-NAMES paragraph)"),
-        (NameClass.OrderingName, "an ordering-name (an ORDER TABLE clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.Mnemonic, "a mnemonic-name (a SPECIAL-NAMES implementor-name entry)"),
+        (NameClasses.ClassName, "a class-name (a CLASS clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.SymbolicCharacter, "a symbolic-character (a SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.Locale, "a locale-name (a LOCALE clause of the SPECIAL-NAMES paragraph)"),
+        (NameClasses.OrderingName, "an ordering-name (an ORDER TABLE clause of the SPECIAL-NAMES paragraph)"),
     ];
 
     /// <summary>The category a Format-4 operand IS when its word names a resource that is no condition-name (kb/Work PB6355), as a noun
-    /// phrase: a procedure-name, what <paramref name="declared"/> or <see cref="SymbolTable.Declarations.NearestDeclaration"/> says it is
+    /// phrase: a procedure-name, what <paramref name="declared"/> or <see cref="Declarations.NearestDeclaration"/> says it is
     /// declared as (a data item, an index-name, an alphabet-name, a file-name ...), or a SPECIAL-NAMES name of another class. Null when
     /// the word names nothing, so the caller's COBOL1639 stands. A type declaration's member is no resource until a group is defined
     /// using the type (§2023:13.18.58.4 GR1), so it is the caller's earlier arm, never a category here.</summary>
@@ -847,7 +848,7 @@ internal sealed class StatementValidation(DataBinder data)
                     + "alone; to send part of a record, use the FROM phrase or a MOVE.");
                 return false;
             }
-        if (data.Symbols.FileWhoseRecordIs(record.Item) is { } owner) { file = owner; return true; }
+        if (data.Symbols.Files.FileWhoseRecordIs(record.Item) is { } owner) { file = owner; return true; }
         if (data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.HoldsRecord(record.Item)) is { } hiddenFile)
         {
             // The containing-program rule begins at 2002 (§2002:13.16.25.2 SR3). COBOL-85 has none: a global name "may be
@@ -876,7 +877,7 @@ internal sealed class StatementValidation(DataBinder data)
         while (root.Parent is { } up) root = up;
         data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             $"{verb} '{refText}' — {rule}"
-            + (!ReferenceEquals(root, record.Item) && data.Symbols.FileWhoseRecordIs(root) is { } containing
+            + (!ReferenceEquals(root, record.Item) && data.Symbols.Files.FileWhoseRecordIs(root) is { } containing
                 ? $"; '{refText}' is subordinate to '{root.CobolName}', which is the logical record of "
                   + $"'{containing.CobolName}' — name that record, not one of its items"
                 : $"; '{refText}' is not a logical record of any file description entry"));
@@ -1669,7 +1670,7 @@ internal sealed class StatementValidation(DataBinder data)
             if (refs.Probe(dref) is not { } probe) return;   // an unresolved name is the resolver's to report
             DataItem root = probe.Item;
             while (root.Parent is { } up) root = up;
-            if (data.Symbols.FileWhoseRecordIs(root) is not { IsSortMerge: true } sd) return;
+            if (data.Symbols.Files.FileWhoseRecordIs(root) is not { IsSortMerge: true } sd) return;
             using var _ = data.Edition.At(dref);
             data.Edition.Error(DiagnosticCatalog.SortMergeRecordInIoStatement,
                 $"{verb} '{WrittenSource.Of(dref)}' — "
@@ -2380,7 +2381,7 @@ internal sealed class StatementValidation(DataBinder data)
         {
             case RelationComparabilityBreach.IndexPair:
                 data.Edition.Error(DiagnosticCatalog.RelationIndexPair, "an index-name or index data item is compared "
-                    + "with an operand " + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.1.3", "§2023:8.8.4.2.13")
+                    + "with an operand " + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.1.3", "§2023:8.8.4.2.13", "§2002:8.8.4.1.1.10", "§2014:8.8.4.1.1.10")
                     + " does not pair it with — \"Relation tests may be made only "
                     + "between\" two index-names, an index-name and a numeric data item or numeric literal, or an index "
                     + "data item and an index-name or another index data item");

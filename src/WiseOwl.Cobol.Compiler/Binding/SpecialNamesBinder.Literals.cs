@@ -226,7 +226,7 @@ public sealed partial class SpecialNamesBinder
                 // literal's characters when it is a string at all, so one bad operand does not cascade.
                 ClassRule(text);
                 return Of(CobolLiteral.IsStringLiteral(text) ? CobolLiteral.Decode(text) : null);
-            case Core.CobolWordContext w when _host.Symbols.NamesConstant(w):
+            case Core.CobolWordContext w when _host.Symbols.Constants.NamesConstant(w):
                 // A CONSTANT-NAME (§2023:13.10.3 SR2, kb/Work PB1942): "as if literal-1 … were written where constant-name-1
                 // is written" (§2023:13.10.4 GR1), so its literal-1 meets every rule above — the ordinal rule for an integer
                 // (GR3's integer forms included), the class rule otherwise, SR11's zero-length half. Its literal-1 is
@@ -460,7 +460,7 @@ public sealed partial class SpecialNamesBinder
     /// SYMBOLIC CHARACTERS clause, read syntactically because the clauses are order-free (kb/Work PB226), or already
     /// bound. The ONE recognition §2023:12.3.7.3 SR11 asks, of a bare operand and of a concatenation operand alike.</summary>
     internal bool IsSymbolicCharacterName(string word) =>
-        _host.Symbols.IsSymbolicCharacterName(word);
+        _host.Symbols.Configuration.IsSymbolicCharacterName(word);
 
     /// <summary>The characters of an alphabet-entry string literal: a §2023:8.8.3.3 GR3 concatenation folded first — in
     /// the SPECIAL-NAMES environment (§2023:12.3.7.4 GR10's native extremes), with §2023:12.3.7.3 SR11's

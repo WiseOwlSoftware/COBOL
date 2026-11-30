@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -373,7 +374,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             for (int i = 0; i < seg.Count; i++)
             {
                 var t = seg[i];
-                if (!IsNameToken(t) || !SymbolTable.SpellsIndexName(t, index)) continue;
+                if (!IsNameToken(t) || !IndexNames.SpellsIndexName(t, index)) continue;
                 if (refs.Names.ResolveIndexName(WrittenQualifiedName.Of(seg, i, IsNameToken, out _), t) is { Outcome: IndexRefOutcome.Resolved } ix
                     && ReferenceEquals(ix.Decl, index)) return true;
             }
@@ -895,7 +896,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             // (DataBinder.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
             // An IDENTIFIER keeps its WRITTEN word (the lexer retypes only keyword-token words), so the directive is
             // applied to it once, here.
-            if (data.Symbols.DeclaresFunctionPrototype(w)
+            if (data.Symbols.Prototypes.DeclaresFunctionPrototype(w)
                 || data.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
                 return Activation(tokens[i]);
         }
@@ -1016,14 +1017,14 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // §2023:13.10.4 GR1/GR3 — a subscript is a literal position, §2023:8.4.2.3.2) — its VALUE is the position, read by THE ONE
         // integer-literal reader (kb/Work PB1579).
         if (qualifiers.Count == 0
-            && data.Symbols.Identify(dref.cobolWord(), NameClass.Constant, report: true)?.Symbol
-                is ConstantDef { Category: PicCategory.Numeric, IntegerText: { } integer })
+            && data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: true)?.Symbol
+                is { Category: PicCategory.Numeric, IntegerText: { } integer })
             return HostPosition(integer);
         // A report VARYING counter in scope (§2023:13.18.64.4 GR4's NOTE: "data-name-1 [may] be used … as a subscript to a source
         // data item") is the compose-local integer the placement declares; it is no data item and has no scale.
         if (qualifiers.Count == 0 && refs.VaryingScope is not null
-            && data.Symbols.Identify(dref.cobolWord(), NameClass.ReportVarying, report: true, reportSite: refs.ReportSite)?.Symbol
-                is ReportVaryingModel counter)
+            && data.Symbols.Identify(dref.cobolWord(), NameClasses.ReportVarying, report: true, reportSite: refs.ReportSite)?.Symbol
+                is { } counter)
             return new PositionLocal(counter.Local, AsLong: true);
         DataItem? item = refs.Names.DataItemNamed(written);
         if (item is null) return null;

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -143,7 +144,7 @@ public sealed partial class DataBinder
     private bool BindLaterTypeDeclaration(DataItem typed, string typeName)
     {
         if (!IsDescribedLater(typeName) || !BindLaterRecords(typeName)) return false;
-        if (Symbols.TypeDeclarationOf(typed, TypeNameCarried.TypeClause) is { } declaration)
+        if (Symbols.Types.TypeDeclarationOf(typed, TypeNameCarried.TypeClause) is { } declaration)
             SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(this, declaration);
         return true;
     }

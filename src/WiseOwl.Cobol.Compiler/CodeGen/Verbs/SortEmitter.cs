@@ -217,7 +217,23 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
                 EmitInputFile(input, sd, mg.File, mg.Varying, tx);
                 if (!closeAfterOutputProcedure) EmitInputClose(input, tx);
             }
-            w.Line($"{RuntimeApi.SortMerge(sd)};   // the keys and the GR5 sequences are Init's; GR6's sequence test");
+            // §2023:14.9.24.4 GR6: EC-SORT-MERGE-SEQUENCE sets the condition "to exist, all files associated with the MERGE
+            // statement are closed". With an OUTPUT PROCEDURE each USING file's as-if CLOSE is GR7c's, after the procedure, which
+            // the terminated statement never reaches - so the files the raise leaves open are closed here, as a program's
+            // implicit CLOSE closes an open file: no USE procedure, the I-O status stored (kb/Work PB5763). Without an output
+            // procedure every USING file is closed already and no GIVING file is open yet.
+            if (closeAfterOutputProcedure && mg.Using.Count > 0 && ec.EnabledHere("EC-SORT-MERGE-SEQUENCE"))
+            {
+                using (w.Block("try"))
+                    w.Line($"{RuntimeApi.SortMerge(sd)};   // the keys and the GR5 sequences are Init's; GR6's sequence test");
+                using (w.Block("catch (CobolFatalException __seqEx) when (__seqEx.EcName == \"EC-SORT-MERGE-SEQUENCE\")   // GR6 - all files associated with the MERGE statement are closed"))
+                {
+                    foreach (var input in mg.Using) seqIo.EmitImplicitClose(input);
+                    w.Line("throw;");
+                }
+            }
+            else
+                w.Line($"{RuntimeApi.SortMerge(sd)};   // the keys and the GR5 sequences are Init's; GR6's sequence test");
             if (mg.Giving.Count > 0)
                 foreach (var output in mg.Giving)
                     EmitGivingFile(output, sd, tx);   // GR12 — each file-name-4 receives the WHOLE merged result
@@ -268,7 +284,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
         // through it. The "false" is §2023:14.9.30.4 GR19's NEXT: this retrieval is the forward walk of §2023:14.9.43.4
         // ("the records … are transferred … in the order in which they are made available"), never a
         // statement-written direction — this loop renders no READ statement of the program's (kb/Work PB334).
-        using (w.Block($"while ({RuntimeApi.FileReadSharedOk(f, "false", "FileRecordLock.None", "false", "true", "FileRetryKind.None", "0", tmp)})"))
+        using (w.Block($"while ({RuntimeApi.FileReadSharedOk(f, "false", $"{RuntimeApi.Access.FileRecordLockNone}", "false", "true", $"{RuntimeApi.Access.FileRetryKindNone}", "0", tmp)})"))
         {
             // §2023:9.1.13.6 item 4 b) applies to the as-if READ exactly as to a READ statement (kb/Work PB1513): a file
             // whose record is variable in length by OCCURS DEPENDING ON lands the record in its record area — which an
@@ -416,7 +432,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             if (!output.RecordSizeVaries && output.Organization != FileOrganization.LineSequential)
                 w.Line($"{tmp} = {RuntimeApi.SortFillTo(tmp, $"{output.RecordWidth}", RuntimeApi.ShortRecordFillNational(output, f, tmp), RuntimeApi.SortLastReturnedExtents(sdLit))};   // GR16 / MERGE GR13 — the short-record fill");
             // The returned record is written with the extent table it was released with (D-FRA (v); kb/Work PB1053).
-            w.Line($"string {ws} = {RuntimeApi.FileWriteShared(f, tmp, "-1", "FileRecordLock.None", "FileRetryKind.None", "0", seqIo.LinageArg(output), areaExtents: RuntimeApi.SortLastReturnedExtents(sdLit), nationalRecord: output.RecordAreaIsNational)};   // implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)");
+            w.Line($"string {ws} = {RuntimeApi.FileWriteShared(f, tmp, "-1", $"{RuntimeApi.Access.FileRecordLockNone}", $"{RuntimeApi.Access.FileRetryKindNone}", "0", seqIo.LinageArg(output), areaExtents: RuntimeApi.SortLastReturnedExtents(sdLit), nationalRecord: output.RecordAreaIsNational)};   // implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)");
             // ⛔ EACH as-if WRITE owes its OWN status store and its OWN hook (kb/Work PB837, the GIVING twin of the
             // USING retrieval; kb/Work PB749): GR15's closing paragraph performs the implicit functions "such that any
             // associated USE AFTER EXCEPTION/ERROR procedures are executed", and the write has no phrase that could
@@ -495,7 +511,7 @@ internal sealed class SortEmitter(EmitContext ctx, PlaceTable places, DispatchSt
             {
                 var (retryKind, retryAmount) = seqIo.RenderRetry(null);
                 w.Line($"{RuntimeApi.FileOpenShared(f, $"{RuntimeApi.FileOpenModeExpr(mode)}, true, "
-                    + $"{SequentialIoEmitter.RuntimeSharing(sm)}, {retryKind}, {retryAmount}, OpenTapePhrase.None, {elementArgs}")};"
+                    + $"{SequentialIoEmitter.RuntimeSharing(sm)}, {retryKind}, {retryAmount}, {RuntimeApi.Access.OpenTapePhraseNone}, {elementArgs}")};"
                     + $"   // {ruleComment}");
             }
             else

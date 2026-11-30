@@ -368,14 +368,14 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                 // refused where it was declared, and raises no second fault here (StatementBinder.SignaturesDiffer).
                 string? senderProto = sender.Pic?.RestrictedPrototypeName;
                 return senderProto is null
-                       || StatementBinder.SignaturesDiffer(ctx.Symbols.ProgramSignatureOf(receiver), ctx.Symbols.ProgramSignatureOf(sender))
+                       || StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.ProgramSignatureOf(receiver), ctx.Symbols.Prototypes.ProgramSignatureOf(sender))
                     ? $"the receiving program-pointer is restricted to program-prototype '{targetProto}' and the sender "
                       + $"{(senderProto is null ? "is unrestricted" : $"to '{senderProto}'")}, so the associated "
                       + "program-prototypes do not have the same signature (ISO §2023:14.9.39.3 SR22; §2023:13.18.60.4 GR25)"
                     : null;
             case PicCategory.FunctionPointer:
                 string? rp = receiver.Pic.RestrictedPrototypeName, sp = sender.Pic?.RestrictedPrototypeName;
-                return !StatementBinder.SignaturesDiffer(ctx.Symbols.FunctionSignatureOf(receiver), ctx.Symbols.FunctionSignatureOf(sender)) ? null
+                return !StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.FunctionSignatureOf(receiver), ctx.Symbols.Prototypes.FunctionSignatureOf(sender)) ? null
                     : $"the receiving function-pointer is restricted to function-prototype '{rp}' and the sender to "
                       + $"'{sp}', which do not have the same signature — the function-prototypes associated with "
                       + "identifier-12 and identifier-13 shall have the same signature (ISO §2023:14.9.39.3 SR20; §2023:13.18.60.4 GR26)";

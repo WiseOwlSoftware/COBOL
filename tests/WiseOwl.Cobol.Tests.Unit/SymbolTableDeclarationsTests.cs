@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -26,7 +27,7 @@ public sealed class SymbolTableDeclarationsTests
     [Fact]
     public void Census_FoldsCase_AndReportsAConflictOnce()
     {
-        var census = new SymbolTable.UserWordCensus();
+        var census = new UserWordCensus();
         Assert.Null(census.Record("Total-A", UserWordKind.ParagraphName, Editions.EditionInfo.Latest));
         Assert.Equal(UserWordKind.ParagraphName, census.Record("TOTAL-A", UserWordKind.DataName, Editions.EditionInfo.Latest));
         Assert.Null(census.Record("total-a", UserWordKind.DataName, Editions.EditionInfo.Latest));
@@ -38,7 +39,7 @@ public sealed class SymbolTableDeclarationsTests
     [Fact]
     public void Census_CountsUnqualifiedDeclarationsOfOneWord()
     {
-        var census = new SymbolTable.UserWordCensus();
+        var census = new UserWordCensus();
         Assert.Equal(1, census.DeclareUnqualified("Sw-On", UserWordKind.ConditionName));
         Assert.Equal(2, census.DeclareUnqualified("SW-ON", UserWordKind.ConditionName));
         Assert.Equal(2, census.UnqualifiedDeclarations("sw-on", UserWordKind.ConditionName));
@@ -51,11 +52,11 @@ public sealed class SymbolTableDeclarationsTests
     public void FirstRefusal_IsOncePerWordAndRefusal()
     {
         var symbols = Bind(Program("SYMDECL1", "       01 W PIC X.")).Symbols;
-        Assert.True(symbols.FirstRefusal(SymbolTable.DeclarationRefusal.Letterless, "1-2"));
-        Assert.False(symbols.FirstRefusal(SymbolTable.DeclarationRefusal.Letterless, "1-2"));
-        Assert.True(symbols.FirstRefusal(SymbolTable.DeclarationRefusal.RepositoryIntrinsic, "Random"));
-        Assert.False(symbols.FirstRefusal(SymbolTable.DeclarationRefusal.RepositoryIntrinsic, "RANDOM"));
-        Assert.True(symbols.FirstRefusal(SymbolTable.DeclarationRefusal.Letterless, "RANDOM"));
+        Assert.True(symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, "1-2"));
+        Assert.False(symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, "1-2"));
+        Assert.True(symbols.Refusals.FirstRefusal(DeclarationRefusal.RepositoryIntrinsic, "Random"));
+        Assert.False(symbols.Refusals.FirstRefusal(DeclarationRefusal.RepositoryIntrinsic, "RANDOM"));
+        Assert.True(symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, "RANDOM"));
     }
 
     /// <summary>The entry order's names: every data description entry that declares a data-name, in declaration order, found
@@ -72,13 +73,13 @@ public sealed class SymbolTableDeclarationsTests
                          88 FLD-ON VALUE 1.
                    01 K CONSTANT AS 3.
             """));
-        var entries = data.Symbols.DataEntriesDeclaring("fld");
+        var entries = data.Symbols.DataNames.DataEntriesDeclaring("fld");
         Assert.Equal(2, entries.Count);
         Assert.True(entries[0].Entry.Start.Line < entries[1].Entry.Start.Line);
         Assert.All(entries, p => Assert.Same(p.Entry, p.Run[p.Index]));
-        Assert.Empty(data.Symbols.DataEntriesDeclaring("FLD-ON"));
-        Assert.Empty(data.Symbols.DataEntriesDeclaring("K"));
-        Assert.Empty(data.Symbols.DataEntriesDeclaring("FILLER"));
+        Assert.Empty(data.Symbols.DataNames.DataEntriesDeclaring("FLD-ON"));
+        Assert.Empty(data.Symbols.DataNames.DataEntriesDeclaring("K"));
+        Assert.Empty(data.Symbols.DataNames.DataEntriesDeclaring("FILLER"));
     }
 
     /// <summary>§1985:VI.5.8.3 SR14, "Index-name-1 must be a unique word within the program": the second and later
@@ -92,7 +93,7 @@ public sealed class SymbolTableDeclarationsTests
                    01 T-2.
                       05 E-2 PIC X OCCURS 2 INDEXED BY ix.
             """));
-        var repeated = SymbolTable.RepeatedIndexNames(data.State.Forest.OwnIndexes).ToList();
+        var repeated = IndexNames.RepeatedIndexNames(data.State.Forest.OwnIndexes).ToList();
         Assert.Single(repeated);
         Assert.Equal("ix", repeated[0].Name);
         Assert.Equal("E-2", repeated[0].Table.CobolName);
@@ -104,9 +105,9 @@ public sealed class SymbolTableDeclarationsTests
     public void CdEntryNamesElsewhere_SeesAnotherFieldOnly()
     {
         var names = new Dictionary<CommunicationField, string> { [CommunicationField.Queue] = "Q-NAME" };
-        Assert.True(SymbolTable.CdEntryNamesElsewhere(names, CommunicationField.SubQueue1, "q-name"));
-        Assert.False(SymbolTable.CdEntryNamesElsewhere(names, CommunicationField.Queue, "Q-NAME"));
-        Assert.False(SymbolTable.CdEntryNamesElsewhere(names, CommunicationField.SubQueue1, "Q-OTHER"));
+        Assert.True(CommunicationNames.CdEntryNamesElsewhere(names, CommunicationField.SubQueue1, "q-name"));
+        Assert.False(CommunicationNames.CdEntryNamesElsewhere(names, CommunicationField.Queue, "Q-NAME"));
+        Assert.False(CommunicationNames.CdEntryNamesElsewhere(names, CommunicationField.SubQueue1, "Q-OTHER"));
     }
 
     private static string Program(string id, string workingStorage) => $"""

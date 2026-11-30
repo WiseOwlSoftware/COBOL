@@ -211,10 +211,13 @@ public sealed class LocaleFacts
 
     private static LocaleFacts Resolve(string tag)
     {
-        if (tag.Length == 0) return new LocaleFacts("", CultureInfo.InvariantCulture, hasCultureData: true);
+        // The root (the empty tag, or the root with a -u- extension such as und-u-co-phonebk: an empty base) has its
+        // own complete content — the same rule as ResolvedLocaleCollation.IsRecognizedCulture (§2023:8.2.1).
+        string baseTag = LocaleTag.Parse(tag).Base;
+        if (baseTag.Length == 0) return new LocaleFacts(tag, CultureInfo.InvariantCulture, hasCultureData: true);
         if (InvariantMode) return new LocaleFacts(tag, CultureInfo.InvariantCulture, hasCultureData: false);
         // The .NET culture: the tag's base (no -u- extension), then its ancestors by truncation.
-        for (string t = LocaleTag.Parse(tag).Base; t.Length > 0; t = ParentTag(t))
+        for (string t = baseTag; t.Length > 0; t = ParentTag(t))
         {
             if (LocaleTag.PredefinedCulture(t) is { } ci) return new LocaleFacts(tag, ci, hasCultureData: true);
         }

@@ -2,79 +2,58 @@
  "rule-id": "1985-SR-IX.4.7.3-2",
  "rule-digest": "7fd21581dbe8",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m02",
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
+  "slice": "1985-sa02",
   "sources": {
-   "reader": "efbf4963ccaa70131f8f8bd96cc5574940d470d98b4586024b70a14899215724",
-   "refuter": "9628720596d1587ba881cafe02b94091f98cef25959c1b296af5e372e4c3d705"
+   "reader": "d1b87a2ec94b32605d1f1b0d12dbe16b83e51ccee444af97016bc3d1a2840801",
+   "refuter": "5a9d2dde935b8c6bf9b46e1c5bcde10c1a4f687c0a179731f9e276e70a33343c"
   },
   "imported": {
-   "reader": "08d76ffcc9e78c39c71ac20bbfd652efc2e8c86c5c10ca0bcd4ef6635a6890e6",
-   "refuter": "406d95b58d0d0d0ad2c374481901f57203d10f104bda3cca79b82f7e10add1aa"
+   "reader": "dbd68472a615bd358f52893b1b373223192f1ebad13229e1c2e655336432fe76",
+   "refuter": "bea15c530dd3e428f11f7369f424c5965e1bbe4fad3cb2100739a063944a8c71"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IX.4.7.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 the indexed START KEY phrase's data-name-1 may be written qualified (group, record, file-name), for both SR4 forms (a record key, or an alphanumeric item at a key's leftmost position no longer than it), and must identify one item uniquely.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+  "requirement": "In the indexed-file START statement the KEY phrase's data-name-1 may be written qualified (including by record-name and file-name), it is resolved by the normal qualification rules, and the identified item is then judged against SR4 (a record key of the file or an alphanumeric item aligned with one).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#startKeyPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveSending; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#FileQualifies",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape",
-    "switches": "admitsSubscript2002: only COBOL-2002 admits a subscripted key operand; at 85 a subscript or reference modifier is refused, as at 2023",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#StartRule",
+    "switches": "the cited rule designator (§1985:IX.4.7.3 for an indexed file at 85)",
     "same-arm-as-latest": true
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#StartKeyShapeRule",
-    "switches": "Edition.Cite chooses the §1985 VIII/IX or §2023 rule text, message only",
+    "switches": "the subscript-rule wording of the shape screen",
     "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordKeySourcePhrase",
-    "switches": "the SOURCE phrase (record-key-name) is a 2002+ construct, refused at 85 with COBOL0900",
-    "same-arm-as-latest": false
    }
   ],
   "edition-search": "",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness qualifies a record key; not exercised are the file-name qualifier, the SR4b item qualified through another record, an ambiguous unqualified operand and a qualification reaching a WS item",
+  "witnesses-cover": "part: the slice lists no witnesses; probes cover START on the alternate key qualified by group, record and file-name, START on the prime key qualified by group, and the unqualified refusal",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/key_qual_ix.cob",
-    "printed": "ALT1 0002BRAVO rest2 / ALT2 0003CHARLYrest3 / PRI1 0003CHARLYrest3 / START3 INVALID FS=23",
-    "expected": "START KEY NOT LESS THAN K-NAME OF K-AREA OF IX-REC positions at BRAVO; KEY > K-ID IN IX-REC IN IXF at 0003; KEY = K-ID OF IXF ('0009') invalid key"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/ix_partial.cob",
-    "printed": "GOT BB01BBBB FS=00",
-    "expected": "START KEY = K-PFX OF IX-ALT OF IXF (two-character item at the prime key's leftmost position in another record, SR4b; K-PFX also in WS) positions at the first BB key"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/idx1.cob",
+    "printed": "002MMMbbbb / 002MMMbbbb (exit 0)",
+    "expected": "RECORD KEY IS KY OF A1 IN IFL and ALTERNATE RECORD KEY IS KY IN A2 OF IREC: START > 'BBB' on the alternate key (values ZZZ, MMM, AAA) gives MMM = record 002; START = '002' on the prime key gives record 002"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/kq_st_ambig.cob",
-    "printed": "error COBOL1639: 'K-NAME' does not uniquely identify a data item — 2 declarations share the name ...",
-    "expected": "unqualified K-NAME is not unique: refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/kq_st_badq.cob",
-    "printed": "error COBOL0862: START on 'IXF': 'K-NAMEOFWS-K' is neither a record key of the file nor an item that begins at the leftmost character position of one ... (ISO §1985:IX.4.7.3 SR4)",
-    "expected": "K-NAME OF WS-K is no record key nor an item of the file's record: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/idx2.cob",
+    "printed": "COBOL1639: 'KY' does not uniquely identify a data item - 3 declarations share the name (line 27, START KEY IS = KY)",
+    "expected": "unqualified non-unique data-name-1 refused"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IX.4.7.3 SR2",
-    "check": "OK  §1985:IX.4.7.3 SR2  (║4.7.3 Syntax Rules║)  the text is in SR2"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.1 SRL2.1",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.1  (4.3.8.1 Qualification)  the text is in SRL2.1"
+    "check": "OK  §1985:IX.4.7.3 SR2  the text is in SR2: \"Data-name-1 may be qualified\""
    }
   ],
-  "notes": "The operand is shape-screened, asked as a record-key-name (none exist at 85, the SOURCE phrase being refused) and then resolved as a qualified data-name; every qualified form probed binds and positions correctly. The SR4 refusal message prints the operand with its qualifier glued ('K-NAMEOFWS-K'), a diagnostic-text matter outside this rule's verdict.",
+  "notes": "START KEY IS GREATER THAN KY OF A2 IN IREC IN IFL resolved to the alternate key and positioned correctly; KY IN A1 to the prime key. Side observation outside this rule: in idx2 START KEY IS = KY OF A3 (a working-storage item, no key of the file) drew no SR4 diagnostic, probably because the file's key clauses were refused first; not judged here.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -87,8 +66,8 @@
  "refuter": {
   "rule-id": "1985-SR-IX.4.7.3-2",
   "refutation": "UPHELD",
-  "classes": "b,c,d,e",
-  "evidence": "At --std 85 (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/ks_ix.cob, runs/ks_ix-001): the 1985 (amended) form 'START IXF KEY IS GREATER THAN OR EQUAL TO AK IN AG IN IXF' (§1985:IX.4.7.2 prints it) on a qualified alternate key positions at 0002YYYbbb; 'KEY >= K2 OF IXF' (file-name qualifier only) on the prime key at 0002; 'KEY = K1 OF REC1', an SR4b item qualified through the FD's other record, at 0003XXXccc. The refusal half: 'START IX1 KEY = KX OF IX2', a qualifier that reaches another file's key, is refused (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/ks_st_wrongfile.cob: COBOL0862 ... ISO §1985:IX.4.7.3 SR4); a reference-modified key is refused (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/ks_sub.cob: COBOL2024). cite.py: 'OK  §1985:IX.4.7.3 SR2', 'OK  §1985:IX.4.7.3 SR4b', 'OK  §1985:IX.4.7.2 ... the text is in the clause'. (The SR4 message prints the operand with its qualifier run together, 'KXOFIX2', as the reader saw: diagnostic text only.)",
+  "classes": "b,d,e",
+  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa02: ix1 START IFL KEY IS = KP IN REC2 IN IFL (an alphanumeric item of the file's SECOND record aligned with the prime key, shorter, SR4b) -> READ NEXT gives B002yyyA11; START KEY IS > AK IN REC2 (alternate key by record qualifier) -> A001xxxB22; ix4 START KEY IS = KG OF REC2 IN IFL, KG a group (category alphanumeric at 1985) over PIC 9(2), aligned with the key -> 2200bbb; ix2/ix3 START KEY = KY OF REC1 IN IFB (qualified into another file) -> COBOL0862 (§1985:IX.4.7.3 SR4), AK OF IFL (not aligned) -> COBOL0862. cite.py: OK §1985:IX.4.7.3 SR2 'Data-name-1 may be qualified'; OK §1985:IX.4.7.3 SR4 'Any data item of category alphanumeric whose leftmost character position'. Note: the COBOL0862 text says 'same class, category and usage as that key', later-edition wording; at 1985 the key is alphanumeric so the test coincides with SR4b's 'category alphanumeric' for the forms probed.",
   "edition-sites-missed": [],
   "corrected": ""
  }

@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
@@ -21,7 +22,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// RECORD; P10 Step 15). A constant entry defines a COMPILE-TIME substitution: §2023:13.10.4 GR1/GR3 make every
 /// reference to constant-name-1 "as if [the] literal were written where constant-name-1 is written" — so a
 /// constant occupies NO storage and produces NO <see cref="DataItem"/>; <see cref="BindConstantEntry"/> folds
-/// the entry into the unit's symbol table (<c>SymbolTable.Constants.cs</c>), and the reference
+/// the entry into the unit's symbol table (<c>ConstantNames.cs</c>), and the reference
 /// chokepoints substitute the literal:
 /// <list type="bullet">
 /// <item><c>ExpressionBinder.FieldOperand</c> / <c>RefExpr</c> — the ONE dataReference→operand/expression
@@ -68,14 +69,14 @@ using WiseOwl.Cobol.Compiler.Symbols;
 internal sealed class ConstantEntryBinder(DataBinder owner)
 {
     // The constant-names themselves (each element's declared and bound entries, a method's other words, the containers'
-    // GLOBAL constants) and their resolution are SymbolTable's (SymbolTable.Constants.cs; docs/rearchitecture/DESIGN-listing.md
+    // GLOBAL constants) and their resolution are SymbolTable's (ConstantNames.cs; docs/rearchitecture/DESIGN-listing.md
     // section 6.7.1, listing step 6b slice 3): this binder declares the entries, binds them in order or on the table's
     // demand, and reads a constant-name only through SymbolTable.Identify.
 
-    /// <summary>The constant a written word names here (<see cref="SymbolTable.Identify(Antlr4.Runtime.ParserRuleContext, NameClass, bool, NameReach, ProcedureSite?)"/>'s
+    /// <summary>The constant a written word names here (<see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>'s
     /// constant arm, which binds a declared entry on demand), or null.</summary>
     private ConstantDef? ConstantNamed(Antlr4.Runtime.ParserRuleContext written, bool report) =>
-        owner.Symbols.Identify(written, NameClass.Constant, report)?.Symbol as ConstantDef;
+        owner.Symbols.Identify(written, NameClasses.Constant, report)?.Symbol;
 
     // ── Declaration before binding (kb/Work PB1231) ──────────────────────────────────────────────────────────────
 
@@ -89,7 +90,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// <summary>Collect every constant entry under <paramref name="scope"/> (a DATA DIVISION, or a method's) BEFORE any
     /// of it binds, and every data description entry's place in its section (<see cref="DeclareDataEntryRuns"/>), so a
     /// reference can name an entry that follows it. A method's entries join the method's own table, beside every other
-    /// word its data division defines (<c>SymbolTable.DeclareMethodWord</c>; §2023:11.7.4 GR5, kb/Work PB3164).</summary>
+    /// word its data division defines (<c>ConstantNames.DeclareMethodWord</c>; §2023:11.7.4 GR5, kb/Work PB3164).</summary>
     internal void DeclareDataEntries(Core.DataDivisionContext? scope)
     {
         if (scope is null) return;
@@ -97,7 +98,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         bool inTypeDeclaration = false;   // the walk is inside a level-1 TYPEDEF entry's subordinate entries
         foreach (var node in ParseTreeWalk.Descendants(scope))
         {
-            if (node is Core.ReportDescriptionEntryContext rd) owner.Symbols.DeclareReportEntries(rd);
+            if (node is Core.ReportDescriptionEntryContext rd) owner.Symbols.Reports.DeclareReportEntries(rd);
             if (node is Core.DataDescriptionEntryContext record && DataBinder.EntryLevel(record) is 1 or 77)
                 inTypeDeclaration = record.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause()
                     .Any(static c => c.typedefClause() is not null) == true;
@@ -113,10 +114,10 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 // GR5); the names inside one of its type declarations hide nothing (§2023:13.18.58.4 GR1).
                 case Core.DataDescriptionEntryContext e when method is not null && e.dataName()?.GetText() is { } n
                         && !(inTypeDeclaration && DataBinder.EntryLevel(e) is not (1 or 77)):
-                    owner.Symbols.DeclareMethodWord(method, n);
+                    owner.Symbols.Constants.DeclareMethodWord(method, n);
                     break;
                 case Core.IndexNameListContext ix when method is not null && !inTypeDeclaration:
-                    foreach (var w in ix.cobolWord()) owner.Symbols.DeclareMethodWord(method, w.GetText());
+                    foreach (var w in ix.cobolWord()) owner.Symbols.Constants.DeclareMethodWord(method, w.GetText());
                     break;
             }
         }
@@ -136,7 +137,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         // Every entry that writes a name is a declaration the symbol table enters (a FILLER one too: the data map lists it); only a
         // constant-name joins the table's names (DESIGN-listing.md section 6.7.1, "Step 6b, the entry ids").
         if (nameCtx?.GetText() is { } name)
-            owner.Symbols.Declare(d, named: !CobolNames.Same(name, "FILLER"));
+            owner.Symbols.Constants.Declare(d, named: !CobolNames.Same(name, "FILLER"));
         return d;
     }
 
@@ -221,7 +222,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         // (DeclareConstant drops the inherited one), never a cross-element obligation to repeat its specification.
         // So the entries compared are those of the entry's own element (d.Method): a METHOD is a source element of its
         // own (§2023:3.164; kb/Work PB3164), and two methods, or a method and its object, may each declare the name freely.
-        if (owner.Symbols.BindConstant(d, def) is { } prior)
+        if (owner.Symbols.Constants.BindConstant(d, def) is { } prior)
         {
             if (!WiseOwl.Cobol.Frontend.Preprocessor.TextWordSequence.Matches(prior.Specification, def.Specification,
                     owner.Edition.Edition.HasCompilerDirectives))
@@ -233,10 +234,20 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         }
     }
 
+    /// <summary>Does <paramref name="written"/> name a constant entry being evaluated now, closing a circular dependence? The table
+    /// answers which entry it re-enters (<see cref="ConstantNames.ReenteredConstant"/>) and this binder reports the cycle there, once
+    /// (<see cref="ReportConstantCycle"/>); the caller recovers silently.</summary>
+    private bool ClosesConstantCycle(Antlr4.Runtime.ParserRuleContext written)
+    {
+        if (owner.Symbols.Constants.ReenteredConstant(written) is not { } reentered) return false;
+        ReportConstantCycle(reentered);
+        return true;
+    }
+
     /// <summary>Report the circular dependence <paramref name="reentered"/> closes, once, at that entry: the chain of
     /// entries being evaluated from it back to itself. §2023:13.10.3 SR4 when a length phrase is on the cycle (the length of
     /// its data-name then depends on the constant), SR5 otherwise (the value of its literals does).</summary>
-    internal void ReportConstantCycle(DeclaredConstant reentered)
+    private void ReportConstantCycle(DeclaredConstant reentered)
     {
         if (reentered.CycleReported) return;
         reentered.CycleReported = true;
@@ -256,8 +267,8 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// specifies an integer literal ("If constant-name-1 is an integer, …"; GR3 for the expression and length
     /// forms)?</summary>
     private bool IsIntegerConstant(Antlr4.Runtime.IToken name) =>
-        owner.Symbols.Identify(WrittenWord.Of(name), NameClass.Constant, report: true)?.Symbol
-            is ConstantDef { Category: PicCategory.Numeric, IntegerText: not null };
+        owner.Symbols.Identify(WrittenWord.Of(name), NameClasses.Constant, report: true)?.Symbol
+            is { Category: PicCategory.Numeric, IntegerText: not null };
 
     /// <summary>The constant a BARE (unqualified, unsubscripted) data reference names, or null. A constant-name
     /// takes no qualifiers, subscripts, or reference-modification — it substitutes a literal (§2023:13.10.4 GR1) —
@@ -317,7 +328,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// once (§2023:13.10.3 SR5). The caller restates only the entry's own name, GLOBAL and specification (the word, SR9's
     /// subject); the named constant's <see cref="ConstantDef.WrittenLiteral"/> is literal-1 here too and is kept.</summary>
     private ConstantDef? ConstantLiteralOperand(Core.ArithmeticExpressionContext operand) =>
-        SoleOperand.DataRef(operand) is { } word && !owner.Symbols.ClosesConstantCycle(word) ? ConstantOf(word) : null;
+        SoleOperand.DataRef(operand) is { } word && !ClosesConstantCycle(word) ? ConstantOf(word) : null;
 
     /// <summary>The AS operand's specification as written (§2023:13.10.3 SR9's subject): its tokens' texts, one space
     /// apart. Built from the parse tree's TOKENS, not the source span, so a comment written inside a multi-line
@@ -381,7 +392,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// <summary>The class, category and value a STRING-class compilation variable gives the constant entry that names it
     /// in its FROM phrase (§2023:13.10.4 GR2: "the class and category of constant-name-1 is the same as that of … the
     /// literal represented by compilation-variable-name-1"). The ONE reading, shared by the data bind
-    /// (<see cref="BindConstantFrom"/>) and the pre-bind reader (<c>SymbolTable.IdentifyConstantBeforeBind</c>), so the two cannot
+    /// (<see cref="BindConstantFrom"/>) and the pre-bind reader (<c>PreBindConstants.Identify</c>), so the two cannot
     /// disagree on what a FROM constant is.</summary>
     internal static ConcatFolder.Folded VariableStringValue(CtValue value, string where) =>
         // ⛔ EVERY string category is named: a new CtCategory fails loudly here instead of binding as the last one.
@@ -429,7 +440,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// <summary>The class, category and value of a nonnumeric literal written as ONE literal token — an alphanumeric,
     /// hexadecimal, national or boolean literal (§2023:13.10.4 GR2 for a constant entry's literal-1). The caller has already
     /// taken the concatenation, figurative and NULL alternatives. The ONE decoder, shared by the data bind
-    /// (<see cref="BindConstantStringLiteral"/>), the pre-bind reader (<c>SymbolTable.IdentifyConstantBeforeBind</c>) and the AS-phrase
+    /// (<see cref="BindConstantStringLiteral"/>), the pre-bind reader (<c>PreBindConstants.Identify</c>) and the AS-phrase
     /// screen (<see cref="ExternalizedName"/>), whose literal and constant-name operands therefore decode alike.</summary>
     internal static ConcatFolder.Folded LiteralTokenValue(Core.NonNumericLiteralContext nn, string where) =>
         // ⛔ The quoted literal is read by the one QuotedLiteral reader (kb/Work PB2725); any other nonNumericLiteral arm
@@ -479,13 +490,13 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         // own entry failed reads 1 (never 0: a recovered PICTURE repetition or divisor stays legal), so the evaluator
         // adds no second "not a constant-name" error for the same mistake (the compile has already failed — the
         // ExpandPicConstants "(1)" recovery precedent; kb/Work PB1231).
-        if (owner.Symbols.ClosesConstantCycle(word)) return FailedConstantOperand;
+        if (ClosesConstantCycle(word)) return FailedConstantOperand;
         if (ConstantNamed(word, report: true) is { Category: PicCategory.Numeric } d
             && NumericLiteral.Normalize(d.Text, owner.State.Configuration.DecimalPointIsComma, out _) is var canonical
             && !NumericLiteral.IsFloatingPointForm(canonical)
             && CtNumeric.TryParseLiteral(canonical, out var v))
             return CtValue.Numeric(v, d.Text);
-        return owner.Symbols.IsFailedConstant(word) ? FailedConstantOperand : null;
+        return owner.Symbols.Constants.IsFailedConstant(word) ? FailedConstantOperand : null;
     }
 
     /// <summary>The recovery operand of a constant whose own entry was reported.</summary>
@@ -645,7 +656,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 if (owner.Symbols.IdentifyDataName(head, report: false).Count != 0
                     || resolver.Names.ResolveIndexName(head, t).Outcome is not IndexRefOutcome.NotAnIndexName)
                     continue;
-                var constant = owner.Symbols.Identify(WrittenWord.Of(t), NameClass.Constant, report: false)?.Symbol as ConstantDef;
+                var constant = owner.Symbols.Identify(WrittenWord.Of(t), NameClasses.Constant, report: false)?.Symbol;
                 if (constant is null)
                     owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the subscript "
                         + $"'{t.Text}' names no data item, index-name or constant-name (subscripting, ISO §2002:8.4.1.2.2)");
@@ -756,8 +767,8 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         DataItem? FindComposed() => reference is not { } named ? null
             : resolver.Names.DataItemNamed(named) ?? (owner.ComposePendingSubjectsAhead() ? resolver.Names.DataItemNamed(named) : null);
         DataItem? item = FindComposed();
-        if (item is null && owner.Symbols.Identify(dref, NameClass.ReportEntry, report: true)?.Symbol
-                is ReportCandidates<DataBinder.ReportEntryLocation> reportEntries)
+        if (item is null && owner.Symbols.Identify(dref, NameClasses.ReportEntry, report: true)?.Symbol
+                is { } reportEntries)
             return ReportLengthOperand(reportEntries.Hits, baseName, phrase, written, where);
         // Any word of the reference may be described later: the data-name, or a qualifier whose TYPE or SAME AS clause
         // supplies a data-name its type declaration already declared (`M OF V` with `01 V TYPE T.` after the constant).
@@ -968,7 +979,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 + "position)");
             return null;
         }
-        if (owner.Symbols.IsFailedConstant(written)) return null;   // its own entry was reported
+        if (owner.Symbols.Constants.IsFailedConstant(written)) return null;   // its own entry was reported
         owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, ConstantNamesExist
             ? $"{where}: {what} '{word}' is not a defined constant-name — an integer-n position admits an integer "
               + "literal or an integer constant-name (ISO §2023:5.5 1) / §2023:13.10.3 SR2)"
@@ -1009,7 +1020,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             {
                 string word = m.Groups[1].Value;
                 var repetition = new WrittenWord(picture, m.Groups[1].Index, m.Groups[1].Length);
-                if (owner.Symbols.Identify(repetition, NameClass.Constant, report: diagnose)?.Symbol is ConstantDef k)
+                if (owner.Symbols.Identify(repetition, NameClasses.Constant, report: diagnose)?.Symbol is { } k)
                 {
                     if (k is { Category: PicCategory.Numeric, IntegerText: { } it }) return "(" + it + ")";
                     if (diagnose)
@@ -1017,7 +1028,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                             + "repetition position shall be an INTEGER constant-name (ISO §2023:13.10.3 SR2)");
                     return "(1)";   // recovery shape — the compile has already failed
                 }
-                if (diagnose && !owner.Symbols.IsFailedConstant(repetition))
+                if (diagnose && !owner.Symbols.Constants.IsFailedConstant(repetition))
                     owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, ConstantNamesExist
                         ? $"{where}: '{word}' in the PICTURE repetition position is not a defined constant-name (ISO "
                           + "§2023:13.18.40.3 SR6 — a repetition count is an unsigned nonzero integer, or an integer "

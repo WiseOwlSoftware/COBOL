@@ -42,13 +42,13 @@ internal static class InheritStep
             // this unit binds, and a local data-name shadows them after (Merge). EVERY container, nearest first (the
             // nearest global declaration wins): an intermediate program's own NON-global declaration of the name hides
             // nothing from the programs it contains.
-            data.Symbols.InheritConstants(binders.Of(anc).Data.Symbols, ++depth);
+            data.Symbols.Constants.InheritConstants(binders.Of(anc).Data.Symbols.Constants, ++depth);
             // …its GLOBAL type declarations (§2023:13.18.58.4 GR3; §2023:8.4.6.2.2; kb/Work PB1303): ExpandTypes runs inside the
             // unit's first data phase, so a TYPE clause there already sees the container's type-name.
-            data.Symbols.InheritTypeDeclarations(binders.Of(anc).Data.Symbols);
+            data.Symbols.Types.InheritTypeDeclarations(binders.Of(anc).Data.Symbols.Types);
             // …and its files' names (§2023:13.18.27.4 GR1): the data division's own resolutions ask whether a name that is no
             // data item IS a visible file-name (kb/Work PB3557).
-            data.Symbols.InheritFiles(binders.Of(anc).Data.State.Files.Declared, binders.Of(anc).Data.Linkage.GlobalRoots, depth);
+            data.Symbols.Files.InheritFiles(binders.Of(anc).Data.State.Files.Declared, binders.Of(anc).Data.Linkage.GlobalRoots, depth);
         }
         // The member names every container's GLOBAL root will occupy in this unit's class (kb/Work PB1047): the bridges are
         // emitted for every global root (Merge), so a LOCAL root spelled like one (the §2023:8.4.6.2.1 GR3a shadowing case)
@@ -95,24 +95,24 @@ internal static class InheritStep
     /// condition-name or index-name of the same spelling declared in a NEARER source element — this unit's own, or a nearer
     /// container's global one — by ISO §2023:8.4.6.2.1 GR3 ("a) If the name is declared in source element B, the item in source
     /// element B is the referenced item. b) … 1. The item in source element A if the name is declared in source element
-    /// A"), so a shadowed constant leaves the table (<see cref="SymbolTable.DropShadowedConstants"/>) before any procedure reference can
+    /// A"), so a shadowed constant leaves the table (<see cref="ConstantNames.DropShadowedConstants"/>) before any procedure reference can
     /// substitute it (kb/Work PB1009; the nearer-container half kb/Work PB1047 — an outer program's constant used to beat
     /// the middle program's global data-name) and a shadowed symbolic-character is hidden (kb/Work PB3154 review R1-1:
     /// <c>MOVE S1 TO Y</c> moved the container's figurative instead of the local <c>01 S1</c>, with no diagnostic). Run by
     /// <see cref="Merge"/> for a program unit and by <c>OoDriver</c> for an OBJECT or FACTORY half, whose class definition
     /// hands it symbolic-characters (§2023:8.4.6.1) and no constants.
-    /// <para>Every tier a name can be declared at is asked by <c>SymbolTable.Declarations.DeclaredNearerThan</c>; a METHOD's own names
+    /// <para>Every tier a name can be declared at is asked by <c>Declarations.DeclaredNearerThan</c>; a METHOD's own names
     /// are the one tier nearer still, asked at reference time (<c>OoDataBinder.ActiveMethodDeclares</c>).</para></summary>
     internal static void DropShadowed(DataBinder data)
     {
-        data.Symbols.DropShadowedConstants(data.Symbols.Declared.DeclaredNearerThan);
-        data.Symbols.HideShadowedSymbolics(data.Symbols.Declared.DeclaredNearerThan);
+        data.Symbols.Constants.DropShadowedConstants(data.Symbols.Declared.DeclaredNearerThan);
+        data.Symbols.Configuration.HideShadowedSymbolics(data.Symbols.Declared.DeclaredNearerThan);
         // An inherited GLOBAL file-name is hidden the same way (§2023:8.4.6.2.1 GR3a; §1985:X.1.3.8.2 GR3a; kb/Work PB5786): a
         // data-name, condition-name or index-name of its spelling declared in a nearer source element is the referenced item.
-        data.Symbols.HideShadowedFiles(data.Symbols.Declared.DeclaredNearerThan);
+        data.Symbols.Files.HideShadowedFiles(data.Symbols.Declared.DeclaredNearerThan);
         // An inherited GLOBAL report-name too (§1985:X.1.3.8.2 GR3a; kb/Work PB5973): a contained program's own `01 R1` is what
         // `INITIATE R1` names there, so the container's report R1 is no answer to it.
-        data.Symbols.HideShadowedReports(data.Symbols.Declared.DeclaredNearerThan);
+        data.Symbols.Reports.HideShadowedReports(data.Symbols.Declared.DeclaredNearerThan);
     }
 
     /// <summary>⛔ THE ONE LIST OF A UNIT'S INHERITED GLOBAL DATA ROOTS: every named GLOBAL root of every container of
@@ -122,7 +122,7 @@ internal static class InheritStep
     /// elements that directly or indirectly contain source element A" in the set, and §2023:8.4.6.2.2 makes every data-name
     /// subordinate to a global name a global name in its own right — so a local 01 G hides the container's G, never its
     /// subordinate Y. WHICH candidate a reference names is §2023:8.4.6.2.1 GR3's nearest-declaring-element rule, applied after
-    /// qualification (SymbolTable.NearestDeclaring); the depth is what it reads. The names are inherited from it by
+    /// qualification (DataNames.NearestDeclaring); the depth is what it reads. The names are inherited from it by
     /// <c>DataBinder.InheritContainerGlobalData</c>, the C# bridges are built from it by <see cref="Merge"/>.</summary>
     private static List<(BoundUnit Container, DataItem Root, int Depth)> ContainerGlobalRootsOf(BoundUnit unit, ElementBinders binders)
     {
