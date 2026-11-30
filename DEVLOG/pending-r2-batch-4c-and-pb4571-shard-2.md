@@ -13,3 +13,11 @@ decomposition, so R2 does not review them there. They wait for a re-pin, and the
 results were uploaded. On the merged tree the branch's finisher ran that shard's Conformance tests five times, CI-shaped
 (4212/4212 in 1-2 minutes each, no hang). The queue's re-run passed (4m29s), and #2200 merged. This is the second
 hung shard with no evidence.
+
+**The R2 filer names the design document of a bare `§N`.** The first gate of this branch went RED on CITATIONS: the
+eight notes carried 13 bare `§8.2` and `§8.3`, which are sections of DESIGN-architecture-review, but the audit read
+them as clauses of the standard. Earlier batches' notes were qualified by hand. `file_census_notes.render_r2` now
+passes the note and its title through `qualify_design_refs`, which writes `DESIGN-architecture-review §N` for a bare
+number that heads a section of that document. A `§2023:` citation, or a number the document does not head, is left
+for the audit to judge. The self-test pins it, and the notes were re-filed under the same ids. The audit then printed
+`⛔ 0 finding(s)`.

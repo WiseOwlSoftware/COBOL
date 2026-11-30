@@ -753,6 +753,32 @@ def site_line(span: str, path: str, sym: str | None, repo: pathlib.Path | None =
     return "- `%s`%s" % (span, tail)
 
 
+#: The design document an R2 finding's bare `§N` names (DESIGN-architecture-review §3 R2: a finder cites the target
+#: architecture's sections, `§8.3`, not the standard's clauses, which r2_collect carries as `spec_refs`).
+R2_DESIGN_DOC = "DESIGN-architecture-review"
+_BARE_SECTION = re.compile(r"(?<![\w:./-])§(\d+(?:\.\d+)*)(?![\w:])")
+
+
+def design_sections():
+    """The section numbers DESIGN-architecture-review.md heads (`## 8.`, `### 8.3 ...` -> {"8", "8.3"})."""
+    path = pathlib.Path(REPO) / "docs" / "rearchitecture" / (R2_DESIGN_DOC + ".md")
+    heads = re.findall(r"^#+\s+(\d+(?:\.\d+)*)\.?\s", path.read_text(encoding="utf-8"), re.M)
+    return frozenset(heads)
+
+
+def qualify_design_refs(text, sections):
+    """Name the document of every bare `§N` in an R2 note's text that heads a section of DESIGN-architecture-review
+    and has no document named just left of it: `§8.3` -> `DESIGN-architecture-review §8.3` (kb/Work PB6517's notes
+    branch: batch 4c's eight notes carried 13 bare `§8.x`, which the CITATIONS audit reads as the standard's clauses).
+    A bare number that is no section of that document is left as written, so the audit still judges it."""
+    def one(m):
+        left = text[max(0, m.start() - len(R2_DESIGN_DOC) - 1):m.start()]
+        if m.group(1) not in sections or left.rstrip().endswith(R2_DESIGN_DOC):
+            return m.group(0)
+        return R2_DESIGN_DOC + " " + m.group(0)
+    return _BARE_SECTION.sub(one, text)
+
+
 def render_r2(rec, nid, pin, areas, repo=None):
     wave = rec["wave_kind"]
     defect = wave == work.FIX_LANE_WAVE or rec["kind"] == "defect"
@@ -811,7 +837,8 @@ def render_r2(rec, nid, pin, areas, repo=None):
         body.append("")
     if not defect:
         body += [contract("delete" if wave == "delete" else "extract"), ""]
-    return "\n".join(body), title
+    sections = design_sections()   # the tool's own tree: `repo` is where the sites are checked
+    return qualify_design_refs("\n".join(body), sections), qualify_design_refs(title, sections)
 
 
 def merge_into_note(path, rec, new_ids, pin, dry_run):
@@ -921,6 +948,12 @@ def file_r2(collected_path, id_pool, notes_dir, dry_run, path_root=REPO, areas=N
 
 
 def self_test_r2():
+    secs = design_sections()
+    assert {"8", "8.3"} <= secs, sorted(secs)
+    got = qualify_design_refs("row of §8.3; §2023:8.3; DESIGN-architecture-review §8.2; §14.9.1", secs)  # citation-audit: example
+    assert got == ("row of DESIGN-architecture-review §8.3; §2023:8.3; DESIGN-architecture-review §8.2; "  # citation-audit: example
+                   "§14.9.1"), got  # citation-audit: example
+
     def rec(i, **kw):
         r = {"id": "s1--architecture--f1#%d" % i, "pair": "s1--architecture", "shard": "s1", "dimension": "architecture",
              "kind": "finding", "title": "split T", "rule": "§5.1 single responsibility", "scenario": "two reasons",  # citation-audit: example
