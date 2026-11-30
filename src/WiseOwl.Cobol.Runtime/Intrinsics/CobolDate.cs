@@ -835,7 +835,11 @@ public static class CobolDate
         if (CombinedDatetimeOutOfRange(integerDate, CobolDec.From(secUnscaled, secScale), leapSecond)) return 0;
         // The result is read at scale max(secScale, 0) + 5: a trailing-P argument (negative scale) is whole seconds first.
         WholeSecondsAtScale(ref secUnscaled, ref secScale);
-        return (Int128)integerDate * Pow10.AsWide(secScale + 5) + secUnscaled;
+        // The integer date is at least 1 here (the screen above), so a scale past Pow10's 10^38 table already puts the product beyond the
+        // carrier; the product and sum go through the file-level checked primitives so a step past Int128 is the
+        // §2023:14.7.5 size error (EC-SIZE-OVERFLOW) and never a modular wrap (kb/Work PB6560).
+        if (secScale + 5 > 38) return CobolIntrinsics.SizeEscape("COMBINED-DATETIME");
+        return CobolIntrinsics.ExactAdd(CobolIntrinsics.ExactMul(integerDate, Pow10.AsWide(secScale + 5), "COMBINED-DATETIME"), secUnscaled, "COMBINED-DATETIME");
     }
 
     /// <summary>
