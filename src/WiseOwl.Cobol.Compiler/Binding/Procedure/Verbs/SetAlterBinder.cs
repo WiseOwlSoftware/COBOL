@@ -188,11 +188,31 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     {
         if (dref.dataReferenceSuffix().Length != 0) return null;   // a status condition-name takes no subscript/qualifier
         // A special register's cobolWord is its qualifier, never a switch-status name (ReferenceResolver.WrittenWordOf).
-        return ReferenceResolver.WrittenWordOf(dref) is { } name && ctx.Symbols.DeclaresConfigurationName(NameClasses.SwitchCondition, name)
+        var cond = ReferenceResolver.WrittenWordOf(dref) is { } name && ctx.Symbols.DeclaresConfigurationName(NameClasses.SwitchCondition, name)
             && !ctx.Refs.DescribesOwnItem(dref)
             && ctx.Symbols.Identify(dref.cobolWord(), NameClasses.SwitchCondition, report: true)?.Symbol is { } sc
             ? new BoundSwitchCondition(sc.ImplementorName, sc.IsOn)
             : null;
+        // ⛔ AT COBOL-85 A DATA ITEM OF THE SWITCH'S TIER IS ONE MORE CANDIDATE (kb/Work PB6497): condition-names, data-names and
+        // record-names are one disjoint set (§1985:IV.4.2.2.1.1) and a switch's status name takes no qualifier, so a bare reference to a
+        // spelling a data item also bears is nonunique (§1985:IV.4.3.8.1 SR1, SRL2.1), the third direction beside ConditionOf's and the
+        // data-name lookup's. Reported once per reference (ConditionName rule); the bound switch is still answered, the compile has failed.
+        if (cond is not null && ctx.Symbols.DataItemsRivalingSwitch(dref.cobolWord()!.GetText()) is var rivals and > 0
+            && ctx.Refs.ReportOnce(dref, ReferenceReportRule.ConditionName))
+        {
+            string written = WrittenSource.Of(dref);
+            string others = $"{rivals} data item{(rivals == 1 ? "" : "s")}";
+            if (ctx.Edition.Permissive)
+                ctx.Edition.Warning(DiagnosticCatalog.UndefinedReference,
+                    $"the condition-name '{written}' names a SPECIAL-NAMES switch condition-name and {others} "
+                    + "(§1985:IV.4.3.8.1 SRL2.1 — qualification shall establish uniqueness); --permissive resolves to the switch");
+            else
+                ctx.Edition.Error(DiagnosticCatalog.UndefinedReference,
+                    $"the condition-name '{written}' does not uniquely identify a name — a SPECIAL-NAMES switch condition-name, which takes "
+                    + $"no qualifier, and {others}: condition-names, data-names and record-names are one disjoint set, §1985:IV.4.2.2.1.1 "
+                    + "(§1985:IV.4.3.8.1 SRL2.1 — qualification shall establish uniqueness)");
+        }
+        return cond;
     }
 
     /// <summary>The external switch a reference names the ON/OFF STATUS of, else null — asked for the
