@@ -175,8 +175,7 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
         // A NATIONAL element is its characters' UTF-16BE byte pairs (kb/Work PB3441), the ElementWidth bytes the table's
         // elements are divided by (FromCurrentImage); the national-form NUMERIC composes the two as AsImageOf does (D-N7).
         : !d.StoreAsImage && d.Pic is { HasImageByteForm: true }
-            ? $"__e => {NationalImage(d, d.Pic.IsFloat ? RuntimeApi.NumFormatImageFloat("__e", d.ProfileName, d.Pic.IsSingle)
-                                                       : RuntimeApi.NumFormatImage("__e", d.ProfileName))}"
+            ? $"__e => {NationalImage(d, NumericRenderer.ImageOfCarrier("__e", d))}"
         : d.ImageUnit > 1 ? $"static __e => {RuntimeApi.NatBytes("__e")}"
         : "static __e => __e";
 
@@ -724,14 +723,10 @@ internal sealed class GroupImageCodec(PhysicalModel phys)
             ? (f.IsGroupStruct ? $"{f.Name}.AsImage()"
                // A FLOAT leaf encodes through the IEEE lane (kb/Work PB164 wave 2 — distinctly named so
                // integer call sites stay unambiguous).
-               : f.NumLeaf is { } leaf ? (leaf.Pic!.IsFloat
-                    ? RuntimeApi.NumFormatImageFloat(f.Name, leaf.ProfileName, leaf.Pic.IsSingle)
-                    : RuntimeApi.NumFormatImage(f.Name, leaf.ProfileName))
+               : f.NumLeaf is { } leaf ? NumericRenderer.ImageOfCarrier(f.Name, leaf)
                : f.Name)
         : f.IsGroupStruct ? $"string.Concat(global::System.Array.ConvertAll({f.Name}, __e => __e.AsImage()))"
-        : f.NumLeaf is { } l ? $"string.Concat(global::System.Array.ConvertAll({f.Name}, __e => {(l.Pic!.IsFloat
-                ? RuntimeApi.NumFormatImageFloat("__e", l.ProfileName, l.Pic.IsSingle)
-                : RuntimeApi.NumFormatImage("__e", l.ProfileName))}))"
+        : f.NumLeaf is { } l ? $"string.Concat(global::System.Array.ConvertAll({f.Name}, __e => {NumericRenderer.ImageOfCarrier("__e", l)}))"
         : $"string.Concat({f.Name})";
 
     /// <summary>Distribute the slice of the image at <paramref name="off"/> into one member: a scalar string field

@@ -1423,7 +1423,7 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     /// alias — is <see cref="Place.DescribedItem"/>'s (kb/Work PB602, PB5335).</summary>
     internal static bool IsImageCarriedNumeric(Place p) =>
         p.DescribedItem is { IsGroup: false, Pic.Category: PicCategory.Numeric } item
-        && (item.StoreAsImage || p is RedefViewPlace);
+        && PlaceRenderer.HoldsNumericImage(p);
 
     /// <summary>⛔ THE BY CONTENT READ of a character-image argument — <see cref="CallStringRead"/>, except that an
     /// OCCURS DEPENDING group sends only its current extent. ISO §2023:14.8.2.2 states the two lengths apart: "For an

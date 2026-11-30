@@ -2072,9 +2072,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
         else if (stringCarried)
             return ActivationCrossing.StringCarried(src.Item) ? PlaceRenderer.Write(src, value) : PlaceRenderer.Write(new NumericImagePlace(src), value);
         else
-            return src.Item.StoreAsImage
-                ? PlaceRenderer.Write(src, NumericRenderer.ImageOfCarrier(value, src.Item))
-                : PlaceRenderer.Write(src, value);
+            return PlaceRenderer.WriteCarrier(src, value);
     }
 
     /// <summary>A RETURNING receiver's length in character positions, as a C# int expression — the n of §2023:13.18.2.4 GR1b

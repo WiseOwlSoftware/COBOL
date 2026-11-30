@@ -185,9 +185,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         // kb/Work PB1134).
         if (effRaw is not { } raw)
             return NoValueSeed(item, pic, recipe)
-                ?? (!item.StoreAsImage ? pic.DefaultInitializer
-                    : pic.IsFloat ? RuntimeApi.NumFormatImageFloat("0d", item.ProfileName, pic.IsSingle)
-                    : RuntimeApi.NumFormatImage("0L", item.ProfileName));
+                ?? NumericRenderer.StorageFormOf(pic.IsFloat ? "0d" : "0L", item, native: pic.DefaultInitializer);
 
         return ElementaryValueSeed(item, pic, raw, numericAsImage: item.StoreAsImage) ?? pic.DefaultInitializer;
     }
@@ -218,12 +216,12 @@ internal sealed class ValueInitializer(EmitContext ctx)
             }
             string? figurative = FigurativeInitializer(raw, pic);
             if (numericAsImage)
-                return pic.IsFloat
-                    // A quoted literal never reaches a float here (DataBinder refuses or rewrites it, COBOL1657); the image
-                    // lane's zero for it is kept rather than a literal C# cannot compile.
-                    ? RuntimeApi.NumFormatImageFloat(figurative is null && !raw.StartsWith('"') ? RawValueAsFloat(raw, pic) : "0d",
-                        item.ProfileName, pic.IsSingle)
-                    : RuntimeApi.NumFormatImage(figurative is null ? EmitText.UnscaledAtScale(raw, pic.Scale) : "0L", item.ProfileName);
+                // The value on the item's native carrier, encoded by the ONE image encoder (kb/Work PB3236). A quoted literal
+                // never reaches a float here (DataBinder refuses or rewrites it, COBOL1657); the image lane's zero for it is
+                // kept rather than a literal C# cannot compile.
+                return NumericRenderer.ImageOfCarrier(pic.IsFloat
+                    ? figurative is null && !raw.StartsWith('"') ? RawValueAsFloat(raw, pic) : "0d"
+                    : figurative is null ? EmitText.UnscaledAtScale(raw, pic.Scale) : "0L", item);
             return figurative
                 ?? (pic.IsFloat ? RawValueAsFloat(raw, pic) : CarrierInit(EmitText.UnscaledAtScale(raw, pic.Scale), pic));
         }
