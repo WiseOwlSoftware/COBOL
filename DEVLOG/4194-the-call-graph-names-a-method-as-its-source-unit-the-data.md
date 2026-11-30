@@ -1,4 +1,4 @@
-## The CALL graph names a method as its source unit; the data map's dynamic table is no runtime class; "not listed" counts every unprinted line
+## Entry 4194 — 2026-11-30 12:32 PST — The CALL graph names a method as its source unit; the data map's dynamic table is no runtime class; "not listed" counts every unprinted line
 
 PB6148: `CrossReferenceBuilder.Calls` mapped only Program symbols to a FROM, so a CALL or CANCEL inside a method (or function) printed `-`.
 A method is no cross-reference symbol, so `ListingEdge` gained `FromUnit` (the unit's `ListingProgram.Name`) used when no program
@@ -37,3 +37,4 @@ Train 20261130T181415Z's gate went RED on three Unit cases (`RunUnitProcessBound
 Each was a harness non-observation, 2 m 9 s to 2 m 22 s with no stdout under the whole-population load, or a capture file another
 process still held after such a stall. None reads anything this branch changes, and all three pass on this tree (in the 1153 above).
 They are host-load non-observations (the PB3108/PB4398/PB4681 family), not a defect of this branch.
+
