@@ -78,12 +78,12 @@ public sealed class CheckingScopeDriftTests
         Assert.Contains("exc.RestoreChecking(savedChecking);", table);
 
         string oo = CodeGenFile("Verbs", "OoEmitter.cs");
-        Assert.Contains("var __ckM = ExceptionState.PushAllCheckingOff();", oo);
-        Assert.Contains("ExceptionState.RestoreChecking(__ckM);", oo);
+        Assert.Contains("var __ckM = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();", oo);   // through the anchors (kb/Work PB6373)
+        Assert.Contains("{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckM);", oo);
 
         string dispatch = CodeGenFile("DispatchEmitter.cs");
-        Assert.Contains("var __ckU = ExceptionState.PushAllCheckingOff();", dispatch);
-        Assert.Contains("ExceptionState.RestoreChecking(__ckU);", dispatch);
+        Assert.Contains("var __ckU = {RuntimeApi.Access.ExceptionStatePushAllCheckingOff}();", dispatch);
+        Assert.Contains("{RuntimeApi.Access.ExceptionStateRestoreChecking}(__ckU);", dispatch);
     }
 
     /// <summary>The emitted shape, one program, every statement-level boundary: the guards save/restore, the nested
