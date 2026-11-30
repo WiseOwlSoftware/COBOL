@@ -1401,22 +1401,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// ISO §2023:8.3.3.3.2 fixed-point; the floating-point form's significand likewise, §2023:8.3.3.3.3: the exponent cannot
     /// make a zero significand nonzero): <see cref="NumericLiteralMagnitude.NotNumeric"/> for a quoted, national,
     /// boolean or figurative operand, else whether the value is zero.</summary>
-    private static NumericLiteralMagnitude MagnitudeOfNumericLiteral(string raw)
-    {
-        string t = raw.Trim();
-        if (t.IndexOfAny(['E', 'e']) is > 0 and var ePos && NumericLiteral.IsFloatingPointForm(t)) t = t[..ePos];
-        if (t.StartsWith('+') || t.StartsWith('-')) t = t[1..];
-        bool sawDigit = false, anyNonZero = false, sawDot = false;
-        foreach (char c in t)
-        {
-            if (c == '.') { if (sawDot) return NumericLiteralMagnitude.NotNumeric; sawDot = true; continue; }
-            if (!char.IsAsciiDigit(c)) return NumericLiteralMagnitude.NotNumeric;
-            sawDigit = true;
-            if (c != '0') anyNonZero = true;
-        }
-        return !sawDigit ? NumericLiteralMagnitude.NotNumeric
-            : anyNonZero ? NumericLiteralMagnitude.NonZero : NumericLiteralMagnitude.Zero;
-    }
+    private static NumericLiteralMagnitude MagnitudeOfNumericLiteral(string raw) =>
+        !NumericLiteral.TryParse(raw, out var parts) ? NumericLiteralMagnitude.NotNumeric
+            : parts.IsZero ? NumericLiteralMagnitude.Zero : NumericLiteralMagnitude.NonZero;
 
     /// <summary>What <see cref="MagnitudeOfNumericLiteral"/> found: no numeric literal at all, the literal zero (any
     /// of its integer and decimal spellings) or a nonzero numeric literal.</summary>
@@ -1653,8 +1640,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             //    so no later reader (the carrier initializer, a level-88 membership test) meets an E-form it cannot
             //    scale (before this the emitter wrote `15EL` and Roslyn failed with CS0595). A FLOAT-usage subject
             //    keeps the floating form (its initializer is a binary64 literal).
+            //    A literal whose exponent §2023:8.3.3.3.3 SR3 has refused is not expanded (kb/Work PB6467): it travels as
+            //    written, and ValidateNumericValue asks nothing more of it.
             case PicCategory.Numeric when isFloatLit && !pic.IsFloat:
-                return WiseOwl.Cobol.Frontend.Common.NumericLiteral.ExpandFloatingPoint(raw);
+                return NumericLiteral.TryExpandFloatingPoint(raw, out string expanded) ? expanded : raw;
             //    A numeric literal (either form) seeding a FLOAT-SHORT / FLOAT-LONG / FLOAT-BINARY-32/64 subject shall be
             //    "a permissible value within the range indicated by ... the USAGE clause" (§2023:13.18.63.3 SR2) — the
             //    receiver's binary form (kb/Work PB99: a value beyond it became an overflowing C# double literal, CS0594).
@@ -1673,7 +1662,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a floating-point "
                     + "numeric literal but the item is a fixed-point numeric-edited item — literals for fixed-point formats "
                     + "shall be specified as fixed-point (ISO §2023:13.18.63.3 SR6)");
-                return WiseOwl.Cobol.Frontend.Common.NumericLiteral.ExpandFloatingPoint(raw);
+                return NumericLiteral.TryExpandFloatingPoint(raw, out string editedExpansion) ? editedExpansion : raw;
             case PicCategory.NumericEdited when pic.IsFloatEdited && isNumeric && !isFloatLit && MagnitudeOfNumericLiteral(raw) is NumericLiteralMagnitude.NonZero:
                 Edition.Error(DiagnosticCatalog.ValueEditedLiteralForm, $"{where}: the VALUE literal {raw} is a fixed-point "
                     + "numeric literal but the item is a floating-point numeric-edited item — its VALUE shall be a "
@@ -1861,28 +1850,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         bool edited = pic.Category is PicCategory.NumericEdited;
         string mask = pic.EditMask ?? "";
         if (edited ? pic.DigitPositions <= 0 && !pic.IsFloatEdited : pic.Digits <= 0) return;   // picture-less numeric (INDEX) — no digit positions
-        string t = raw.Trim();
-        if (t.Length == 0) return;
-        bool signedLiteral = t[0] is '-' or '+';   // §2023:8.3.3.3.2 SR2: a literal written with a sign is a signed literal
-        bool negativeLiteral = signedLiteral && t[0] == '-';
-        if (signedLiteral) t = t[1..];
-        // A plain numeric literal is a digit run with at most one decimal point (the floating-point form of
-        // §2023:8.3.3.3.3 — significand E exponent — reaches only a floating-point numeric-edited subject here: a
-        // fixed-point subject's ValidateValueCategory expanded it to its exact value first); figurative words, quoted
+        // A numeric literal of either form, split by the one reader (kb/Work PB6459): the floating-point form of
+        // §2023:8.3.3.3.3 reaches only a floating-point numeric-edited subject here, or a literal whose exponent SR3 has
+        // already refused (ValidateValueCategory expands any other to its exact value first, and leaves that one as
+        // written, kb/Work PB6467: it is asked nothing more, one fault, one verdict). Figurative words, quoted
         // alphanumeric, and national/boolean literals are validated on their own paths and are out of scope here.
-        string magnitudeText = t;                  // the literal's magnitude as written (sign stripped), for the USAGE-band test
-        int ePos = t.IndexOfAny(['E', 'e']);
-        int exp10 = 0;
-        if (ePos >= 0)
-        {
-            if (!NumericLiteral.IsFloatingPointForm(t)) return;
-            exp10 = int.Parse(t[(ePos + 1)..], System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture);
-            t = t[..ePos];
-        }
-        int dot = t.IndexOf('.');
-        if (dot != t.LastIndexOf('.')) return;
-        string digits = dot < 0 ? t : t.Remove(dot, 1);
-        if (digits.Length == 0 || !digits.All(char.IsAsciiDigit)) return;
+        if (!NumericLiteral.TryParse(raw, out var literal)) return;
+        if (!literal.TryExponent(out int exp10) || Math.Abs((long)exp10) > NumericLiteral.WidestExponent) return;
+        bool signedLiteral = literal.Sign is not null;   // §2023:8.3.3.3.2 SR2: a literal written with a sign is a signed literal
+        bool negativeLiteral = literal.Negative;
+        string magnitudeText = signedLiteral ? raw.Trim()[1..] : raw.Trim();   // as written (sign stripped), for the USAGE-band test
+        string digits = literal.Digits;
 
         // SR3 (ISO §2023:13.18.63.3, ISO_COBOL_2023.md:22914): a signed numeric literal requires a signed numeric subject or "a
         // numeric-edited data item with a representation of a sign" (an editing sign symbol +, -, CR or DB — the
@@ -1904,7 +1882,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             return;
         }
 
-        int litScale = dot < 0 ? 0 : t.Length - dot - 1;    // the literal's fractional-digit count
+        int litScale = literal.Scale;                        // the literal's fractional-digit count
         int firstNonZero = -1, lastNonZero = -1;
         for (int i = 0; i < digits.Length; i++)
             if (digits[i] != '0') { if (firstNonZero < 0) firstNonZero = i; lastNonZero = i; }
