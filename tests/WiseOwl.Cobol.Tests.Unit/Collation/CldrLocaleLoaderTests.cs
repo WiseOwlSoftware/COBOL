@@ -168,6 +168,44 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Assert.Contains(missing.Unsupported, u => u.Contains("phonebook"));
     }
 
+    /// <summary>kb/Work PB6427: the <c>-u-</c> keys and the rules-text brackets read ONE settings vocabulary
+    /// (<c>CldrSettings.With</c>), so every value one form accepts the other accepts, and a value neither names is
+    /// reported, never taken as a default: a misspelt <c>-u-ka-shifte</c> used to become non-ignorable and
+    /// <c>-u-kf-foo</c> case-first off, silently, while <c>[caseFirst foo]</c> was refused.</summary>
+    [Theory]
+    [InlineData("ks", "strength", "level1")]
+    [InlineData("ks", "strength", "1")]
+    [InlineData("ks", "strength", "identic")]
+    [InlineData("ks", "strength", "i")]
+    [InlineData("ka", "alternate", "noignore")]
+    [InlineData("kf", "caseFirst", "off")]
+    [InlineData("kf", "caseFirst", "false")]
+    [InlineData("kc", "caseLevel", "yes")]
+    [InlineData("kn", "numericOrdering", "true")]
+    [InlineData("kv", "maxVariable", "punct")]
+    public void Settings_TheTagKeyAndTheBracketAcceptTheSameValue(string key, string keyword, string value)
+    {
+        var tag = CldrLocaleTag.Parse($"en-u-{key}-{value}");
+        Assert.Empty(tag.Unsupported);
+        CldrParser.ParseRules($"[{keyword} {value}]", out var bracket, out _, out _);
+        Assert.Equal(bracket, tag.Settings);
+    }
+
+    [Theory]
+    [InlineData("ka", "alternate", "shifte")]
+    [InlineData("kf", "caseFirst", "foo")]
+    [InlineData("ks", "strength", "foo")]
+    [InlineData("kc", "caseLevel", "maybe")]
+    [InlineData("kv", "maxVariable", "digit")]
+    public void Settings_AValueNeitherFormNames_IsReportedByBoth(string key, string keyword, string value)
+    {
+        var tag = CldrLocaleTag.Parse($"en-u-{key}-{value}");
+        Assert.Equal(new CldrSettings(), tag.Settings);                             // unstated, never a default
+        string listed = Assert.Single(tag.Unsupported);
+        var ex = Assert.Throws<FormatException>(() => CldrParser.ParseRules($"[{keyword} {value}]", out _, out _, out _));
+        Assert.EndsWith(listed[listed.IndexOf(" is not", StringComparison.Ordinal)..], ex.Message);   // the one wording
+    }
+
     // ---- the builder: locale orders ------------------------------------------------------------------------------
 
     [Fact]

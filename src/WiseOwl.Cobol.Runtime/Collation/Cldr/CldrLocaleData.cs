@@ -194,6 +194,87 @@ public sealed record CldrSettings
     /// <summary><c>[optimize [set]]</c> — a hint; accepted and ignored.</summary>
     public IReadOnlyList<int>? Optimize { get; init; }
 
+    /// <summary>⛔ THE ONE READER OF THE SETTINGS VOCABULARY (kb/Work PB6427): a setting named by its rules-text keyword
+    /// (<c>strength</c>, <c>alternate</c>, <c>maxvariable</c>, <c>casefirst</c>, <c>backwards</c>, <c>normalization</c>,
+    /// <c>caselevel</c>, <c>numericordering</c>, <c>hiraganaq</c>; lower case) and its value text, applied over these
+    /// settings. Both the rules-text brackets (<c>[caseFirst upper]</c>) and the BCP 47 <c>-u-</c> keys
+    /// (<c>de-u-kf-upper</c>, translated by <see cref="CldrLocaleTag.Parse"/>) read the one alias table, so a value one form
+    /// accepts the other accepts. A value no alias names is never a default: <paramref name="error"/> answers what was
+    /// expected, these settings are returned unchanged, and the caller reports it through its own channel (the bracket
+    /// as a FormatException naming the line, the tag as an Unsupported entry). Null for a keyword this vocabulary does
+    /// not hold.</summary>
+    internal CldrSettings? With(string keyword, string value, out string? error)
+    {
+        string v = value.Trim().ToLowerInvariant();
+        error = null;
+        CldrSettings? next;
+        switch (keyword)
+        {
+            case "strength":
+                next = v switch
+                {
+                    "1" or "primary" or "level1" => this with { Strength = CollationStrength.Primary },
+                    "2" or "secondary" or "level2" => this with { Strength = CollationStrength.Secondary },
+                    "3" or "tertiary" or "level3" => this with { Strength = CollationStrength.Tertiary },
+                    "4" or "quaternary" or "quarternary" or "level4" => this with { Strength = CollationStrength.Quaternary },
+                    "5" or "i" or "identical" or "identic" => this with { Strength = CollationStrength.Identical },
+                    _ => null,
+                };
+                error = next is null ? "is not a strength (1-5, primary, secondary, tertiary, quaternary, identical)" : null;
+                break;
+            case "alternate":
+                next = v switch
+                {
+                    "shifted" => this with { Alternate = AlternateHandling.Shifted },
+                    "non-ignorable" or "nonignorable" or "noignore" => this with { Alternate = AlternateHandling.NonIgnorable },
+                    _ => null,
+                };
+                error = next is null ? "is not shifted / non-ignorable" : null;
+                break;
+            case "maxvariable":
+                next = v switch
+                {
+                    "space" => this with { MaxVariable = Collation.MaxVariable.Space },
+                    "punct" => this with { MaxVariable = Collation.MaxVariable.Punct },
+                    "symbol" => this with { MaxVariable = Collation.MaxVariable.Symbol },
+                    "currency" => this with { MaxVariable = Collation.MaxVariable.Currency },
+                    _ => null,
+                };
+                error = next is null ? "is not space / punct / symbol / currency" : null;
+                break;
+            case "casefirst":
+                next = v switch
+                {
+                    "upper" => this with { CaseFirst = Collation.CaseFirst.Upper },
+                    "lower" => this with { CaseFirst = Collation.CaseFirst.Lower },
+                    "off" or "false" => this with { CaseFirst = Collation.CaseFirst.Off },
+                    _ => null,
+                };
+                error = next is null ? "is not upper / lower / off" : null;
+                break;
+            case "backwards":
+                // [backwards 2] is the rules-text spelling (only level 2 can be backwards); the -u-kb- key is on / off.
+                next = v == "2" ? this with { BackwardsSecondary = true }
+                    : OnOff(v) is { } backwards ? this with { BackwardsSecondary = backwards } : null;
+                error = next is null ? "is not 2 / on / off (only level 2 can be backwards)" : null;
+                break;
+            case "normalization": next = OnOff(v) is { } n ? this with { Normalization = n } : null; break;
+            case "caselevel": next = OnOff(v) is { } c ? this with { CaseLevel = c } : null; break;
+            case "numericordering": next = OnOff(v) is { } o ? this with { NumericOrdering = o } : null; break;
+            case "hiraganaq": next = OnOff(v) is { } h ? this with { HiraganaQuaternary = h } : null; break;
+            default: return null;
+        }
+        error ??= next is null ? "is not on / off" : null;
+        return next ?? this;
+
+        static bool? OnOff(string v) => v switch
+        {
+            "on" or "true" or "yes" => true,
+            "off" or "false" or "no" => false,
+            _ => null,
+        };
+    }
+
     /// <summary>The engine settings these declare over <paramref name="defaults"/> (unstated ones keep the default).</summary>
     public CollationOptions ToOptions(CollationOptions defaults) => defaults with
     {

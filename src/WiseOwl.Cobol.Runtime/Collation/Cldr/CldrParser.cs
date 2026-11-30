@@ -82,7 +82,22 @@ public static class CldrParser
         using var doc = JsonDocument.Parse(json, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
         var root = doc.RootElement;
         if (root.ValueKind != JsonValueKind.Object) throw new FormatException($"{source}: the JSON root must be an object");
-        string? Str(JsonElement e, string name) => e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+        // ⛔ A property of the wrong JSON kind, or a string escaping a lone surrogate, is a malformed file, raised as the
+        // parser's one contract, a FormatException naming the property (kb/Work PB6426): JsonElement.GetString throws
+        // InvalidOperationException for both, which the one locale-data boundary (CldrLocaleLoader.ReadFile, kb/Work
+        // PB2773) does not catch. An explicit null is absent.
+        string? Text(JsonElement v, string name)
+        {
+            if (v.ValueKind == JsonValueKind.Null) return null;
+            if (v.ValueKind != JsonValueKind.String)
+                throw new FormatException($"{source}: '{name}' must be a string, not a JSON {v.ValueKind.ToString().ToLowerInvariant()}");
+            try { return v.GetString(); }
+            catch (InvalidOperationException ex)
+            {
+                throw new FormatException($"{source}: '{name}' holds a lone surrogate ({ex.Message})", ex);
+            }
+        }
+        string? Str(JsonElement e, string name) => e.TryGetProperty(name, out var v) ? Text(v, name) : null;
 
         string? language = Str(root, "language"), script = Str(root, "script"), territory = Str(root, "territory"), variant = Str(root, "variant");
         string? locale = Str(root, "locale");
@@ -107,8 +122,8 @@ public static class CldrParser
             {
                 foreach (var prop in coll.EnumerateObject())
                 {
-                    if (prop.NameEquals("defaultCollation")) { defaultCollation = prop.Value.GetString(); continue; }
-                    if (prop.Value.ValueKind == JsonValueKind.String) { collations.Add(MakeCollation(prop.Name, null, null, null, prop.Value.GetString() ?? "")); continue; }
+                    if (prop.NameEquals("defaultCollation")) { defaultCollation = Text(prop.Value, prop.Name); continue; }
+                    if (prop.Value.ValueKind == JsonValueKind.String) { collations.Add(MakeCollation(prop.Name, null, null, null, Text(prop.Value, prop.Name) ?? "")); continue; }
                     if (prop.Value.ValueKind != JsonValueKind.Object) throw new FormatException($"{source}: collation '{prop.Name}' must be an object or a rules string");
                     collations.Add(MakeCollation(Str(prop.Value, "type") ?? prop.Name, Str(prop.Value, "alt"), Str(prop.Value, "draft"), Str(prop.Value, "references"), Str(prop.Value, "rules") ?? ""));
                 }
@@ -116,7 +131,10 @@ public static class CldrParser
             else if (coll.ValueKind == JsonValueKind.Array)
             {
                 foreach (var e in coll.EnumerateArray())
+                {
+                    if (e.ValueKind != JsonValueKind.Object) throw new FormatException($"{source}: each element of 'collations' must be an object");
                     collations.Add(MakeCollation(Str(e, "type") ?? "standard", Str(e, "alt"), Str(e, "draft"), Str(e, "references"), Str(e, "rules") ?? ""));
+                }
             }
             else throw new FormatException($"{source}: 'collations' must be an object or an array");
         }
@@ -256,7 +274,7 @@ public static class CldrParser
     private static int ReadSetChar(string s, ref int i)
     {
         char c = s[i];
-        if (c == '\\') return ReadEscape(s, ref i);
+        if (c == '\\') return ReadEscape(s, ref i, Plain);
         if (c == '\'')
         {
             // A quoted character (rare in sets); '' is the apostrophe.
@@ -265,45 +283,73 @@ public static class CldrParser
             if (close < 0) throw new FormatException("unterminated quote in UnicodeSet");
             string inner = s[(i + 1)..close];
             i = close + 1;
-            return char.ConvertToUtf32(inner, 0);
+            return CodePointAt(inner, 0, Plain);
         }
-        int cp = char.ConvertToUtf32(s, i);
+        int cp = CodePointAt(s, i, Plain);
         i += cp > 0xFFFF ? 2 : 1;
         return cp;
     }
 
-    /// <summary>The escape at <c>s[i]</c> (a backslash): <c>\uXXXX</c>, <c>\UXXXXXXXX</c>, <c>\x{H…}</c>, <c>\xHH</c>,
-    /// or a backslash-quoted literal character.</summary>
-    private static int ReadEscape(string s, ref int i)
+    /// <summary>The error of a reader outside a rules text (a UnicodeSet), which has no line to name.</summary>
+    private static FormatException Plain(string message) => new(message);
+
+    /// <summary>The code point at <c>s[i]</c>: a BMP character or a well-formed surrogate pair. ⛔ A lone surrogate is a
+    /// malformed file, raised through <paramref name="error"/> as the parser's one contract, a
+    /// <see cref="FormatException"/> (kb/Work PB6426): <see cref="char.ConvertToUtf32(string, int)"/> would throw an
+    /// ArgumentException that the one locale-data boundary (<c>CldrLocaleLoader.ReadFile</c>, kb/Work PB2773) does not
+    /// turn into a <see cref="LocaleCollationException"/>.</summary>
+    private static int CodePointAt(string s, int i, Func<string, FormatException> error)
     {
-        if (i + 1 >= s.Length) throw new FormatException("dangling backslash");
+        char c = s[i];
+        if (!char.IsSurrogate(c)) return c;
+        if (char.IsHighSurrogate(c) && i + 1 < s.Length && char.IsLowSurrogate(s[i + 1])) return char.ConvertToUtf32(c, s[i + 1]);
+        throw error($"a lone surrogate U+{(int)c:X4}");
+    }
+
+    /// <summary>The escape at <c>s[i]</c> (a backslash): <c>\uXXXX</c>, <c>\UXXXXXXXX</c>, <c>\x{H…}</c>, <c>\xHH</c>,
+    /// or a backslash-quoted literal character. Every answer is a Unicode scalar value, so the caller's
+    /// <see cref="char.ConvertFromUtf32"/> cannot throw; a malformed escape, a value past U+10FFFF or a surrogate is
+    /// raised through <paramref name="error"/> (kb/Work PB6426).</summary>
+    private static int ReadEscape(string s, ref int i, Func<string, FormatException> error)
+    {
+        if (i + 1 >= s.Length) throw error("dangling backslash");
         char e = s[i + 1];
         int cp;
         switch (e)
         {
-            case 'u': cp = Hex(s, i + 2, 4); i += 6; return cp;
-            case 'U': cp = Hex(s, i + 2, 8); i += 10; return cp;
+            case 'u': cp = Hex(s, i + 2, 4, error); i += 6; return cp;
+            case 'U': cp = Hex(s, i + 2, 8, error); i += 10; return cp;
             case 'x':
                 if (i + 2 < s.Length && s[i + 2] == '{')
                 {
                     int close = s.IndexOf('}', i + 3);
-                    if (close < 0) throw new FormatException("unterminated \\x{…}");
-                    cp = int.Parse(s.AsSpan(i + 3, close - i - 3), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                    if (close < 0) throw error("unterminated \\x{…}");
+                    cp = ScalarValue(s.AsSpan(i + 3, close - i - 3), error);
                     i = close + 1;
                     return cp;
                 }
-                cp = Hex(s, i + 2, 2); i += 4; return cp;
+                cp = Hex(s, i + 2, 2, error); i += 4; return cp;
             default:
-                cp = char.ConvertToUtf32(s, i + 1);
+                cp = CodePointAt(s, i + 1, error);
                 i += 1 + (cp > 0xFFFF ? 2 : 1);
                 return cp;
         }
     }
 
-    private static int Hex(string s, int start, int count)
+    private static int Hex(string s, int start, int count, Func<string, FormatException> error)
     {
-        if (start + count > s.Length) throw new FormatException("truncated escape");
-        return int.Parse(s.AsSpan(start, count), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+        if (start + count > s.Length) throw error("truncated escape");
+        return ScalarValue(s.AsSpan(start, count), error);
+    }
+
+    /// <summary>The hexadecimal digits of an escape as a Unicode scalar value (U+0000..U+10FFFF, no surrogate).</summary>
+    private static int ScalarValue(ReadOnlySpan<char> digits, Func<string, FormatException> error)
+    {
+        if (!long.TryParse(digits, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out long cp))
+            throw error($"the escape \\…{digits} is not hexadecimal");
+        if (cp is < 0 or > 0x10FFFF or (>= 0xD800 and <= 0xDFFF))
+            throw error($"the escape \\…{digits} is U+{cp:X}, not a Unicode scalar value");
+        return (int)cp;
     }
 
     /// <summary>The recursive-descent parser over one rules text.</summary>
@@ -429,65 +475,12 @@ public static class CldrParser
                     Rules.Add(new CldrImportRule(import) { Line = line });
                     break;
                 }
-                case "strength":
-                {
-                    string v = value.ToLowerInvariant();
-                    var s = v switch
-                    {
-                        "1" or "primary" => CollationStrength.Primary,
-                        "2" or "secondary" => CollationStrength.Secondary,
-                        "3" or "tertiary" => CollationStrength.Tertiary,
-                        "4" or "quaternary" => CollationStrength.Quaternary,
-                        "5" or "i" or "identical" => CollationStrength.Identical,
-                        _ => throw Error($"[strength {value}] is not a strength"),
-                    };
-                    Settings = Settings with { Strength = s };
+                case "strength" or "alternate" or "maxvariable" or "casefirst" or "backwards" or "normalization"
+                    or "caselevel" or "numericordering" or "hiraganaq":
+                    // The one settings vocabulary, shared with the -u- keys of a locale tag (kb/Work PB6427).
+                    Settings = Settings.With(keyword.ToLowerInvariant(), value, out string? error)!;
+                    if (error is not null) throw Error($"[{keyword} {value}] {error}");
                     break;
-                }
-                case "alternate":
-                    Settings = Settings with
-                    {
-                        Alternate = value.ToLowerInvariant() switch
-                        {
-                            "shifted" => AlternateHandling.Shifted,
-                            "non-ignorable" or "nonignorable" => AlternateHandling.NonIgnorable,
-                            _ => throw Error($"[alternate {value}] is not shifted / non-ignorable"),
-                        },
-                    };
-                    break;
-                case "maxvariable":
-                    Settings = Settings with
-                    {
-                        MaxVariable = value.ToLowerInvariant() switch
-                        {
-                            "space" => MaxVariable.Space,
-                            "punct" => MaxVariable.Punct,
-                            "symbol" => MaxVariable.Symbol,
-                            "currency" => MaxVariable.Currency,
-                            _ => throw Error($"[maxVariable {value}] is not space / punct / symbol / currency"),
-                        },
-                    };
-                    break;
-                case "casefirst":
-                    Settings = Settings with
-                    {
-                        CaseFirst = value.ToLowerInvariant() switch
-                        {
-                            "upper" => CaseFirst.Upper,
-                            "lower" => CaseFirst.Lower,
-                            "off" or "false" => CaseFirst.Off,
-                            _ => throw Error($"[caseFirst {value}] is not upper / lower / off"),
-                        },
-                    };
-                    break;
-                case "backwards":
-                    if (value.Trim() != "2") throw Error($"[backwards {value}] — only level 2 can be backwards");
-                    Settings = Settings with { BackwardsSecondary = true };
-                    break;
-                case "normalization": Settings = Settings with { Normalization = OnOff(value, keyword) }; break;
-                case "caselevel": Settings = Settings with { CaseLevel = OnOff(value, keyword) }; break;
-                case "numericordering": Settings = Settings with { NumericOrdering = OnOff(value, keyword) }; break;
-                case "hiraganaq": Settings = Settings with { HiraganaQuaternary = OnOff(value, keyword) }; break;
                 case "reorder":
                     Settings = Settings with { Reorder = value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) };
                     break;
@@ -505,13 +498,6 @@ public static class CldrParser
                     break;
             }
         }
-
-        private bool OnOff(string value, string keyword) => value.ToLowerInvariant() switch
-        {
-            "on" or "true" or "yes" => true,
-            "off" or "false" or "no" => false,
-            _ => throw Error($"[{keyword} {value}] is not on / off"),
-        };
 
         // ---- lexical ----
 
@@ -571,18 +557,27 @@ public static class CldrParser
                     int k = 0;
                     while (k < inner.Length)
                     {
-                        if (inner[k] == '\\') sb.Append(char.ConvertFromUtf32(ReadEscape(inner, ref k)));
-                        else sb.Append(inner[k++]);
+                        if (inner[k] == '\\') sb.Append(char.ConvertFromUtf32(ReadEscape(inner, ref k, Error)));
+                        else k += AppendCodePoint(sb, inner, k);
                     }
                     continue;
                 }
-                if (c == '\\') { sb.Append(char.ConvertFromUtf32(ReadEscape(_t, ref _i))); continue; }
+                if (c == '\\') { sb.Append(char.ConvertFromUtf32(ReadEscape(_t, ref _i, Error))); continue; }
                 if (IsSyntax(c)) break;
-                sb.Append(c);
-                _i++;
+                _i += AppendCodePoint(sb, _t, _i);
             }
             if (sb.Length == 0 && !allowEmpty) throw Error("expected a string");
             return sb.ToString();
+        }
+
+        /// <summary>Append the code point at <c>s[i]</c> (a lone surrogate is <see cref="CodePointAt"/>'s error) and
+        /// answer how many chars it took.</summary>
+        private int AppendCodePoint(StringBuilder sb, string s, int i)
+        {
+            int cp = CodePointAt(s, i, Error);
+            if (cp > 0xFFFF) { sb.Append(s, i, 2); return 2; }
+            sb.Append((char)cp);
+            return 1;
         }
 
         /// <summary>The items of a starred relation: characters (quoted, escaped or bare) with unquoted '-' ranges,
@@ -614,8 +609,8 @@ public static class CldrParser
                         var runItems = new List<int>();
                         while (k < inner.Length)
                         {
-                            if (inner[k] == '\\') runItems.Add(ReadEscape(inner, ref k));
-                            else { int x = char.ConvertToUtf32(inner, k); k += x > 0xFFFF ? 2 : 1; runItems.Add(x); }
+                            if (inner[k] == '\\') runItems.Add(ReadEscape(inner, ref k, Error));
+                            else { int x = CodePointAt(inner, k, Error); k += x > 0xFFFF ? 2 : 1; runItems.Add(x); }
                         }
                         if (runItems.Count == 0) continue;
                         // Feed all but the last directly; the last becomes 'pending' so a following '-' can range from it.
@@ -623,9 +618,9 @@ public static class CldrParser
                         cp = runItems[^1];
                     }
                 }
-                else if (c == '\\') cp = ReadEscape(_t, ref _i);
+                else if (c == '\\') cp = ReadEscape(_t, ref _i, Error);
                 else if (IsSyntax(c)) throw Error($"unexpected '{c}' in a starred relation");
-                else { cp = char.ConvertToUtf32(_t, _i); _i += cp > 0xFFFF ? 2 : 1; }
+                else { cp = CodePointAt(_t, _i, Error); _i += cp > 0xFFFF ? 2 : 1; }
                 Emit(cp);
             }
             if (pending is { } last) items.Add(last);
@@ -636,6 +631,9 @@ public static class CldrParser
                 if (dash && pending is { } lo)
                 {
                     if (cp < lo) throw Error($"range out of order in a starred relation: {lo:X4}-{cp:X4}");
+                    // Each item becomes a one-character relation string, so a range may not span the surrogates,
+                    // which are no character (kb/Work PB6426: ConvertFromUtf32 would throw outside the parser's contract).
+                    if (lo <= 0xDFFF && cp >= 0xD800) throw Error($"a starred range spans the surrogates: {lo:X4}-{cp:X4}");
                     for (int x = lo; x <= cp; x++) items.Add(x);
                     pending = null;
                     dash = false;
