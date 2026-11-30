@@ -64,4 +64,5 @@ nested types went from 20 to 18.
 RepoDrift 48/48, `audit_witness_loss`: 0 unexcused, 39 retired, 155 re-spelled, GREEN;
 `=== ARCH-ORACLE: IDENTICAL — 23858 cases (baseline e30717f935f7, new 1255d8859f58) ===`. Step 3 (on main 4636626489 merged):
 `=== ARCH-ORACLE: IDENTICAL — 23858 cases (baseline 4636626489a0, new 7f70ad175c4c) ===`; Unit filter 7264 + the four reds it
-found fixed and re-run 17/17, RepoDrift 264/264. Step 4: Unit filter 7636/7636, RepoDrift 264/264.
+found fixed and re-run 17/17, RepoDrift 264/264. Step 4: Unit filter 7636/7636, RepoDrift 264/264;
+`=== ARCH-ORACLE: IDENTICAL — 23858 cases (baseline 4636626489a0, new c47b0b2ce601) ===`.
