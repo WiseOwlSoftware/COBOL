@@ -216,7 +216,7 @@ public enum ListingReplacement
 
 /// <summary>⛔ WHETHER THE SOURCE SECTION PRINTS A LINE, the one answer (DESIGN-listing.md section 4.5; kb/Work PB6324):
 /// <see cref="ListingLine.Printing"/>. The text renderer prints a <see cref="Printed"/> line, the HTML renderer collapses every
-/// other one, and the statistics count the <see cref="NotListed"/> ones.</summary>
+/// other one, and the statistics count every other one as not listed.</summary>
 public enum ListingLinePrinting
 {
     /// <summary>The source section prints the line.</summary>

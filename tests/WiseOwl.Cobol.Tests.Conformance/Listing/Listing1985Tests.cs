@@ -180,6 +180,9 @@ public sealed class Listing1985Tests : IDisposable
         var head = listing.Lines.Single(l => l.Inclusion is null && l.FileLine == 3);
         Assert.Equal((ListingReplacement.DateCompiled, replacement, written), (head.Replacement, head.Replaced, head.Text));
         Assert.Equal(ListingReplacement.DateCompiledEntry, listing.Lines.Single(l => l.Inclusion is null && l.FileLine == 4).Replacement);
+        // kb/Work PB6404: the statistics count that line as not listed, the one line of this program the source section does not
+        // print (at --std 85 no directive exists, so no other line is suppressed).
+        Assert.Equal(1, listing.Statistics!.Lines.Unlisted);
         string text = File.ReadAllText(Path.Combine(_dir, "outer85.lst"));
         Assert.Contains(replacement, text, StringComparison.Ordinal);
         Assert.DoesNotContain(main[3].TrimEnd(), text, StringComparison.Ordinal);
