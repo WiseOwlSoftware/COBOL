@@ -124,6 +124,11 @@ AUDITS = (
 )
 
 
+#: The audits-only run's verdict line (scripts/gate.py `audits_only`, kb/Work PB6401): what an implementer quotes before
+#: READY and what the train's pre-check reads (scripts/orchestrator/train.py `parse_audits`), one spelling for both.
+AUDITS_VERDICT = "=== GATE AUDITS: "
+
+
 #: ⛔ THE AUDITS THAT RUN ONLY WHEN THE CHANGE TOUCHES A SCRIPT (kb/Work PB4326, PB4409; scripts/lane_classification.py
 #: `Lane.tooling`): a script, a workflow, a tool, an agent definition, a root manifest the self-tests read or any
 #: .py/.ps1/.sh file. A compiler data file a self-test reads (lane_classification.py's TOOLING_READS) starts none here (owner

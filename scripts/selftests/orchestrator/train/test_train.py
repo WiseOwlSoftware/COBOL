@@ -19,6 +19,7 @@ import measured_params as mp  # noqa: E402
 import reports  # noqa: E402
 
 SCRIPTS = Path(__file__).resolve().parents[3]
+GREEN_AUDITS = tr.AuditRun(tr.AUDITS_VERDICT + "GREEN — planted ===", (), {})
 
 
 def _report(d: Path, wave: int, letter: str, lead: str, status: str, branch: str, head: str, extra: str = "") -> reports.Report:
@@ -148,7 +149,7 @@ def case_060_build_merges_the_train_drops_a_conflict_and_writes_its_report(expec
     saved = tr.REPO
     tr.REPO = repo.path
     try:
-        branch_, merged, dropped = tr.build(ms, "T1", d / "wt", 1, 1, rdir)
+        branch_, merged, dropped = tr.build(ms, "T1", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS)
     finally:
         tr.REPO = saved
     expect.equal("the train branch is train-<id>, holding the members that merged", (branch_, [m.branch for m in merged]),
@@ -303,6 +304,132 @@ def case_110_a_train_s_gates_are_counted_from_its_gate_records(expect):
     rec = tr.record_outcome(cdir, "T8", "red", 2, rdir)
     expect.equal("a bisection's subset gates add to them", rec["gates"], 5)
 
+
+def _scratch_train(d: Path, branches: dict[str, dict[str, str]]):
+    """A scratch repository with an origin and one READY branch per entry ({branch: its files}), and their READY reports."""
+    repo = ScratchRepo.init(d / "repo")
+    repo.commit("base", {"src/A.cs": "a\n", "src/B.cs": "b\n"})
+    repo.origin(d / "origin.git")
+    repo.git("push", "-q", "origin", "main")
+    repo.git("fetch", "-q", "origin")
+    for name, files in branches.items():
+        repo.git("checkout", "-q", "-b", name, "main")
+        repo.commit(name, files)
+        repo.git("checkout", "-q", "main")
+    rdir = d / "reports"
+    rdir.mkdir()
+    ms = [tr.Ready(b, _report(rdir, 1, chr(ord("a") + i), f"PB{i + 1}", "READY", b, repo.git("rev-parse", b)),
+                   repo.git("rev-parse", b), tr.work_files(repo.git("diff", "--name-only", f"main...{b}").splitlines()))
+          for i, b in enumerate(branches)]
+    return repo, rdir, ms
+
+
+def case_130_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
+    from gate_host import Host  # noqa: PLC0415  (the real printer of the audit blocks)
+
+    class Planted(Host):
+        def audit_commands(self, tooling):
+            return (("RETIRED NAMES", ["-c", "print('    kb/Work/PB9.md:64: spells an old name'); raise SystemExit(1)"]),
+                    ("SELF-TESTS", ["-c", "print('self-test scripts/x.py: GREEN in 1s')"]))
+
+        def audit_prerequisites(self):
+            return ()
+    d = scratch_dir("train-audit-parse-")
+    lines: list[str] = []
+    reds = Planted(d).audits(lambda **kw: kw, lines.append, True, None)
+    run = tr.parse_audits("\n".join(lines + [f"{tr.AUDITS_VERDICT}RED — {'; '.join(reds)} — planted ==="]))
+    expect.equal("the gate's own audit blocks (Host.audits, the real printer) parse to the red audit and its finding lines; "
+                 "a passed self-test's line is no finding",
+                 (run.green, run.reds, run.findings.get("RETIRED NAMES")),
+                 (False, ("RETIRED NAMES",), ("    kb/Work/PB9.md:64: spells an old name",)))
+    off = tr.audit_offenders(run, {"b-doc": ["kb/Work/PB9.md", "DEVLOG/pending-x.md"], "b-near": ["Work/PB9.md", "kb/Work/PB9.m"],
+                                   "b-other": ["src/A.cs"]})
+    expect.equal("the member that changes the path a red audit names is the offender, named with the audit and the line; a "
+                 "path that only shares a suffix or a prefix with it is not",
+                 (sorted(off), "RETIRED NAMES names kb/Work/PB9.md" in off.get("b-doc", "")), (["b-doc"], True))
+    expect.equal("a GREEN run blames nobody, and a red no member's path explains blames nobody (the gate decides)",
+                 (tr.audit_offenders(GREEN_AUDITS, {"b": ["src/A.cs"]}), tr.audit_offenders(run, {"b-other": ["src/A.cs"]})),
+                 ({}, {}))
+
+
+def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):
+    d = scratch_dir("train-audit-build-")
+    repo, rdir, ms = _scratch_train(d, {"b-a": {"src/A.cs": "a1\n"}, "b-bad": {"src/B.cs": "b1\n", "kb/Work/PB9.md": "x\n"}})
+    calls: list[str] = []
+
+    def audits(wt: Path, base: str) -> "tr.AuditRun":
+        bad = (wt / "kb/Work/PB9.md").is_file()
+        calls.append("with-bad" if bad else "without-bad")
+        if bad:
+            return tr.AuditRun(tr.AUDITS_VERDICT + "RED — RETIRED NAMES RED ===", ("RETIRED NAMES",),
+                               {"RETIRED NAMES": ("    kb/Work/PB9.md:1: spells an old name",)})
+        return GREEN_AUDITS
+    saved = tr.REPO
+    tr.REPO = repo.path
+    try:
+        branch_, merged, dropped = tr.build(ms, "T2", d / "wt", 1, 1, rdir, audits=audits)
+    finally:
+        tr.REPO = saved
+    wt = ScratchRepo(d / "wt")
+    expect.equal("an audit red that names a member's path drops THAT member before any gate: the train is rebuilt from its base "
+                 "without it, the audits run again GREEN, and the train holds the rest (kb/Work PB6401)",
+                 ([m.branch for m in merged], sorted(dropped), calls, (d / "wt/src/A.cs").read_text(),
+                  (d / "wt/kb/Work/PB9.md").exists(), wt.git("status", "--porcelain")),
+                 (["b-a"], ["b-bad"], ["with-bad", "without-bad"], "a1\n", False, ""))
+    expect("the drop names the audit, the path and the fix, and the train's report carries the pre-check's verdict",
+           "RETIRED NAMES names kb/Work/PB9.md" in dropped.get("b-bad", "") and "--audits-only" in dropped.get("b-bad", "")
+           and "GREEN — planted" in tr.pending_report("T2", rdir).read_text(encoding="utf-8"), dropped.get("b-bad", ""))
+    bad, good = reports.parse_report(ms[1].report.path), reports.parse_report(ms[0].report.path)
+    expect.equal("the dropped member goes through mark_red, the drop a red bisection makes (kb/Work PB6398): its report turns "
+                 "SPLIT with a `## Train audits RED` section, so no later plan retakes it; the member that rode keeps READY",
+                 (bad.status, bad.ready, "## Train audits RED\nAUDIT RED" in bad.path.read_text(encoding="utf-8"),
+                  good.ready, [r.branch for r in tr.ready_branches([bad, good], lambda b: repo.git("rev-parse", b),
+                                                                    lambda b: False, lambda b: [])[0]]),
+                 ("SPLIT", False, True, True, ["b-a"]))
+    import inspect  # noqa: PLC0415
+    lane_src = (SCRIPTS / "orchestrator" / "train_lane.py").read_text(encoding="utf-8")
+    params = inspect.signature(tr.build).parameters
+    expect("ONE build path: the train lane's real build is `train.build` with its defaults, so the loop's trains run the real "
+           "pre-check (`gate_audits`) and the real drop (`mark_red`), never a planted or skipped one",
+           params["audits"].default is tr.gate_audits and params["mark"].default is None
+           and "train.build(members, tid, wt, wave, k, rdir)" in lane_src and "audits=" not in lane_src)
+    (d / "two").mkdir()
+    repo2, rdir2, ms2 = _scratch_train(d / "two", {"b-x": {"src/A.cs": "a1\n"}})
+    unexplained = tr.AuditRun(tr.AUDITS_VERDICT + "RED — WORK REGISTER RED ===", ("WORK REGISTER",),
+                              {"WORK REGISTER": ("    main's own red",)})
+    tr.REPO = repo2.path
+    try:
+        _, merged2, dropped2 = tr.build(ms2, "T3", d / "two/wt", 1, 1, rdir2, audits=lambda wt, b: unexplained)
+    finally:
+        tr.REPO = saved
+    expect("a red no member's path explains drops nobody: the train is built as merged and its report says the gate decides",
+           [m.branch for m in merged2] == ["b-x"] and not dropped2
+           and "the gate (and its bisection) decides" in tr.pending_report("T3", rdir2).read_text(encoding="utf-8"))
+
+
+def case_150_release_writes_the_gated_tip_and_the_commits_after_the_build(expect):
+    d = scratch_dir("train-release-tip-")
+    repo, rdir, ms = _scratch_train(d, {"b-a": {"src/A.cs": "a1\n"}})
+    saved = tr.REPO
+    tr.REPO = repo.path
+    try:
+        tr.build(ms, "T4", d / "wt", 1, 1, rdir, audits=lambda wt, b: GREEN_AUDITS)
+        wt = ScratchRepo(d / "wt")
+        built = wt.git("rev-parse", "HEAD")
+        wt.commit("Train T4: the audit fix", {"src/A.cs": "a2\n"})
+        tip = wt.git("rev-parse", "HEAD")
+        seen: list[str] = []
+        out = tr.release(tr.pending_report("T4", rdir), lambda w, h, b: (seen.append(h) or (True, "run 000002 covers it")))
+    finally:
+        tr.REPO = saved
+    text = out.read_text(encoding="utf-8")
+    rep = reports.parse_report(out)
+    expect.equal("release asks the GREEN record for the TIP and writes the tip as the report's HEAD (a report whose HEAD is the "
+                 "build's describes no commit of the tip: the survey held such a train IN FLIGHT and the review lane never "
+                 "saw it), keeps the build's head as `built`, and lists the commits made on the train after its build",
+                 (seen == [tip], bool(rep and rep.head and tip.startswith(rep.head)), f"**built:** `{built[:12]}`" in text,
+                  "## Commits on the train after its build" in text and "the audit fix" in text),
+                 (True, True, True, True))
 
 if __name__ == "__main__":
     ensure_utf8()
