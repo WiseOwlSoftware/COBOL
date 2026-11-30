@@ -48,7 +48,7 @@ internal enum SetOperandKind
     /// <summary>A message-tag data item — data-name-4 / data-name-5 (Format 17, §2023:14.9.39.3 SR35 "Data-name-4
     /// and data-name-5 shall be message-tag data items"). §2023:13.18.60.4 GR9 makes the class and category of such
     /// an item message-tag, which no other printed receiving brace names — so it selects Format 17 and nothing
-    /// else, and Format 17 is a DECLINED facility that is refused by name (kb/Work PB453).</summary>
+    /// else, which this implementation provides and <c>SetPointerBinder.BindMessageTagSet</c> binds (kb/Work PB453, PB4740).</summary>
     MessageTag,
 }
 
@@ -231,7 +231,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
             [SetOperandKind.ObjectReference],                                           "ISO §2023:14.9.39.3 SR8",
             "Format 5's receiving operand is identifier-3, an item of class object permitted as a receiving item", 2002),
         // Format 17 (message-tag). §2023:14.9.39.3 SR35 makes BOTH its operands message-tag data items, so the kind
-        // names this row from either side and `SET N TO MT` is Format 17 just as `SET MT TO N` is; SetBinder's
+        // names this row from either side and `SET N TO MT` is Format 17 just as `SET MT TO N` is; SetPointerBinder's
         // BindMessageTagSet refuses the operand that is not one.
         new(SetFormat.F17, SetDirections.To,     [SetOperandKind.MessageTag],
             [SetOperandKind.MessageTag],                                                "ISO §2023:14.9.39.3 SR35",
@@ -244,9 +244,9 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
                 "§1985:VI.6.23.2 Format 2 / §1985:VI.6.23.4 GR4")),
         // ⛔ LAST, AND DELIBERATELY WIDE. Format 1's brace is `{ index-name-1 | identifier-1 } …`: the BRACE
         // admits any identifier and SR1 ("a data item of class index or an integer data item") is a CATEGORY
-        // screen over it, not a selection question. That screen is its own open item (kb/Work PB212); putting it
-        // here would make a missing screen look like a missing FORMAT and would change the diagnostic every
-        // non-integer Format-1 receiver draws.
+        // screen over it, not a selection question: SetIndexBinder.ScreenIndexAssignmentReceiver asks it once Format 1
+        // is chosen (kb/Work PB212). Putting it here would make a failed screen look like a missing FORMAT and would
+        // change the diagnostic every non-integer Format-1 receiver draws.
         new(SetFormat.F1,  SetDirections.To,
             [SetOperandKind.IndexName, SetOperandKind.IndexDataItem, SetOperandKind.IntegerItem, SetOperandKind.OtherDataItem],
             [],
