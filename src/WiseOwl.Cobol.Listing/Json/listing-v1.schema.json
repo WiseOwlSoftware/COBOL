@@ -805,7 +805,7 @@
               "type": "integer"
             },
             "unlisted": {
-              "description": "The lines a LISTING directive or COPY SUPPRESS suppressed (Listed false). A further comment-entry line of a replaced DATE-COMPILED paragraph, which the source section does not print either, is not counted here.",
+              "description": "The lines the source section does not print (Printing not Printed): those a LISTING directive or COPY SUPPRESS suppressed, and each further comment-entry line of a replaced DATE-COMPILED paragraph.",
               "type": "integer"
             }
           },
@@ -849,7 +849,7 @@
                     "type": "integer"
                   },
                   "unlisted": {
-                    "description": "The lines a LISTING directive or COPY SUPPRESS suppressed (Listed false). A further comment-entry line of a replaced DATE-COMPILED paragraph, which the source section does not print either, is not counted here.",
+                    "description": "The lines the source section does not print (Printing not Printed): those a LISTING directive or COPY SUPPRESS suppressed, and each further comment-entry line of a replaced DATE-COMPILED paragraph.",
                     "type": "integer"
                   }
                 },

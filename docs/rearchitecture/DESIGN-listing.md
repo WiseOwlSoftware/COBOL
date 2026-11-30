@@ -575,7 +575,9 @@ whether a page starts before it. Renderers never re-decide it.
   (this pass) and `Replacement` (a further comment-entry line of a replaced DATE-COMPILED paragraph,
   `SourceSectionBuilder.ReplaceDateCompiled`). The text renderer's source rows, the HTML renderer's `HiddenReason` and the
   statistics' `Unlisted` count read it and nothing else; it is not written to the JSON listing (`[JsonIgnore]`), so a reader of a
-  JSON listing derives the same answer from the same two written facts. `Unlisted` counts `NotListed` only, as it always has.
+  JSON listing derives the same answer from the same two written facts. `Unlisted` counts every line that is not `Printed`
+  (kb/Work PB6404, decided: "not listed" is what the reader of the source section sees missing, so a further DATE-COMPILED
+  comment-entry line counts with the suppressed lines, and the count agrees with the source section).
 
 ### 4.6 The builder
 
@@ -2227,8 +2229,9 @@ failed bind. No timings: they make two listings of one source differ for no read
 finished lines and the diagnostics the compilation reported:
 - `ListingLineCounts(Lines, Kinds, Omitted, Copied, Unlisted)` for the whole listing and for each file (`ListingFileStatistics`,
   in the order of the files; a library text copied twice counts each copy). `Kinds` holds EVERY `ListingLineKind`, a zero
-  included, in enum order, so a kind added to the enum is counted with no change here; "suppressed" is `Unlisted`, a line
-  `ListingVisibility` did not list (a LISTING directive or COPY SUPPRESS).
+  included, in enum order, so a kind added to the enum is counted with no change here; "not listed" is `Unlisted`, a line
+  the source section does not print (`ListingLine.Printing` not `Printed`, section 4.5): one `ListingVisibility` did not list (a
+  LISTING directive or COPY SUPPRESS), or a further comment-entry line of a replaced DATE-COMPILED paragraph (kb/Work PB6404).
 - `Diagnostics`: every `ListingSeverity`, counted from every diagnostic reported, whether or not the diagnostics section is
   asked for.
 - `Parse` (`ListingParseStatistics(Programs, Statements, Verbs)`), null when the source was not parsed. It is read off the
