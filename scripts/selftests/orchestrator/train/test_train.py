@@ -358,12 +358,36 @@ def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_w
                  (second and second.ready, second and second.split, newest["b-b"].status, newest["b-a"].status),
                  (["b-a", "b-b"], [], "READY", "READY"))
     released("T10", 3, [tr.Ready("b-a", a2, "aaaa1111f", frozenset({"src/A.cs"})), ms[1]])
-    log = "⛔ code_read_landing: this change moves code ...\n    VII.4.3-SR2: src\\B.cs#Binder.Run no longer resolves\n"
-    third = tr.refuse("train-T10", "CODE READS refused (above)", d, tips.get, evidence=log, changed_since=changed_since)
+    # The log as `enqueue.py land` writes it (branch review R1-1 of PB6401's train, the refused train log of land-lane
+    # attempt 001320): a PASSING landing_check.py prints an in-flight overlap warning naming src/A.cs, then the refusing
+    # code_read_landing.py names src\B.cs. Only the refusing check's lines are evidence (`enqueue.refusing_output`).
+    import enqueue  # noqa: PLC0415  (the writer of the landing's log and of its one reader)
+    printed = {"orchestrator/landing_check.py": "⚠ landing check: edits src/A.cs#A.Run with worktree wf-x: this landing "
+                                                "proceeds\n=== LANDING CHECK: PASS (0 stop(s), 1 warning(s)) ===",
+               "spec/code_read_landing.py": "⛔ code_read_landing: this change moves code ...\n"
+                                            "    VII.4.3-SR2: src\\B.cs#Binder.Run no longer resolves"}
+    said: list[str] = []
+
+    def run(check, args) -> int:
+        said.extend(printed.get(check.command[0], "").splitlines())
+        return 1 if check.command[0] == "spec/code_read_landing.py" else 0
+    rc = enqueue.run_checks("S", "B", run, say=said.append)
+    log = "\n".join(said)
+    evidence = "\n".join(enqueue.refusing_output(log))
+    expect.equal("the refusing check's own lines are its evidence: never a passing check's warning, nor enqueue's verdict; "
+                 "a log written before the check marks yields none",
+                 (rc, "src/A.cs" in evidence, "src\\B.cs" in evidence, "⛔ enqueue" in evidence,
+                  enqueue.refusing_output("⚠ landing check: edits src/A.cs\n⛔ code_read_landing: src/B.cs")),
+                 (6, False, True, False, []))
+    expect.equal("the whole log would name both members (what the refusal must not read)",
+                 sorted(tr.path_offenders(log.splitlines(), {"b-a": ["src/A.cs"], "b-b": ["src/B.cs"]})), ["b-a", "b-b"])
+    third = tr.refuse("train-T10", "CODE READS refused (above)", d, tips.get, evidence=evidence,
+                      changed_since=changed_since)
     newest = tr.newest_by_branch(reports.load_reports(d))
     text_b = newest["b-b"].path.read_text(encoding="utf-8")
-    expect.equal("a refusal whose log names a path a member changes (either slash) turns THAT member SPLIT at once, the line "
-                 "quoted (a landing check is deterministic: it would refuse the same tip again); the others are READY again",
+    expect.equal("a refusal whose refusing check names a path a member changes (either slash) turns THAT member SPLIT at "
+                 "once, the line quoted (a landing check is deterministic: it would refuse the same tip again); the others, "
+                 "a member a passing check's warning names among them, are READY again",
                  (third and third.ready, third and third.split, newest["b-b"].status, newest["b-a"].status,
                   tr.REFUSED in text_b, "naming src/B.cs" in text_b),
                  (["b-a"], ["b-b"], "SPLIT", "READY", True, True))

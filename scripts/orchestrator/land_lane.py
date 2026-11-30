@@ -146,7 +146,7 @@ sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 from enqueue import (EXIT_CONFLICT, EXIT_GATE_BUSY, EXIT_GITHUB, EXIT_LAND_BUSY,
                      EXIT_NOT_JUMPED, EXIT_PREDECESSOR_QUEUED, EXIT_QUEUE_NOT_ACTIVE, EXIT_STORE_UNPUBLISHED,
-                     EXIT_REFUSED, EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path)  # noqa: E402  (the landing's contract)
+                     EXIT_REFUSED, EXIT_TRAIN_WAITING, QUEUED_LINE, land_lock_path, refusing_output)  # noqa: E402  (the landing's contract)
 from gate_slot import ExclusiveLock  # noqa: E402  (an OS lock: the tick lock frees itself when its holder dies)
 from detached import spawn_detached  # noqa: E402  (THE one way a process outlives its caller, kb/Work PB3536)
 import verdict_line  # noqa: E402  (scripts/: the one home of the `=== ENQUEUE: ` verdict line, kb/Work PB3714)
@@ -1583,8 +1583,9 @@ def run_attempt(path: pathlib.Path) -> int:
 
 def refuse_train(cdir: pathlib.Path, a: dict[str, Any]) -> None:
     """A TRAIN refused exit 6 (a landing check its gate did not run) releases its members (kb/Work PB6501; train.refuse):
-    its report is shelved and each member rides the next train, or turns SPLIT when the refusal (its verdict line or its
-    log, the landing check's own output) names a path the member changes. Without this the released train stayed live for
+    its report is shelved and each member rides the next train, or turns SPLIT when the refusal (its verdict line or the
+    refusing check's own output in its log, `enqueue.refusing_output`: never a passing check's warning) names a path the
+    member changes. Without this the released train stayed live for
     ever (train.live_trains) and carried its members with it.
     A branch that is no released train is left as it is (a finisher's stop). A failure is recorded on the attempt
     (`refuse_error`), never raised: the outcome is already recorded."""
@@ -1592,7 +1593,8 @@ def refuse_train(cdir: pathlib.Path, a: dict[str, Any]) -> None:
     why = (a.get("verdict") or "no verdict line") + f" (land-lane attempt {a.get('id')}, log {a.get('log')})"
     try:
         log = pathlib.Path(str(a.get("log"))) if a.get("log") else None
-        evidence = log.read_text(encoding="utf-8", errors="replace") if log is not None and log.is_file() else ""
+        evidence = "\n".join(refusing_output(log.read_text(encoding="utf-8", errors="replace"))) \
+            if log is not None and log.is_file() else ""
         done = train.refuse(str(a.get("branch")), why, coord.reports_dir(str(cdir)), evidence=evidence)
     except (OSError, ValueError, SystemExit, subprocess.SubprocessError) as e:
         update(a, {"refuse_error": f"{type(e).__name__}: {e}"[:300]})
