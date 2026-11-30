@@ -59,7 +59,7 @@ internal sealed class ProgramClassEmitter
         _ecState.UnitHasF4 = unit.Bound.Declaratives?.Any(d => d.Eo is not null) ?? false;   // → __EcObjDispatch exists (EC-OO F4)
         // §2023:7.3.21.4 GR1 — this program or function's automatic propagation (kb/Work PB1119), read at its fatal default.
         _ecState.Propagation = AutomaticPropagation.Of(data.UnitChecking.AutomaticPropagation, inMethod: false);
-        // §2023:14.6.13.1.5 items 1 and 3 — this element's header RAISING census (kb/Work PB1121), read by every GOBACK /
+        // §2023:14.6.13.1.5 GR1 and GR2 (its EXIT or GOBACK arm) — this element's header RAISING census (kb/Work PB1121), read by every GOBACK /
         // EXIT … RAISING LAST EXCEPTION and by the activator's pickup, PROPAGATE ON or not.
         _ecState.PdRaisingObjectCsTypes = EcState.RaisingObjectCsTypes(unit.RaisingObjects);
         // A containing program with USE … GLOBAL declaratives makes this unit's I-O hooks walk outward on a

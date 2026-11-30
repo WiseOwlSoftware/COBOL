@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <see cref="ModuleStack"/> frame: a boundary pushes it with the frame, a method inherits what it does not install, and the
 /// frame's pop hands back the activator's. These tests pin that record, and the drift test pins that no boundary writes an
 /// activation fact by hand: only <c>ModuleStack</c> writes the running context, besides the one adjudicated site whose
-/// activation has no frame yet (<c>ExternalStore.DescribeAtMethodActivation</c>, §2023:14.9.23.4 GR7 d) before e)).
+/// activation has no frame yet (<c>ExternalStore.DescribeAtMethodActivation</c>, §2023:14.9.23.4 GR7d before GR7e).
 /// </summary>
 public sealed class ActivationContextTests
 {
