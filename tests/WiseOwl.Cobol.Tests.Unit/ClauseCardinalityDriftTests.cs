@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
@@ -75,18 +76,18 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
             {
                 var dead = figure.Repeatable.Concat(figure.NotInFigure).Where(t => !alternatives.Contains(t))
                     .Select(t => t.Name).ToList();
-                Assert.True(dead.Count == 0, $"{list.Name}'s {figure.Format} Repeatable or NotInFigure set names "
+                Assert.True(dead.Count == 0, $"{list.Name}'s {row.Format} Repeatable or NotInFigure set names "
                     + $"{string.Join(", ", dead)}, which the grammar no longer offers there");
                 var both = figure.Repeatable.Intersect(figure.NotInFigure).Select(t => t.Name).ToList();
-                Assert.True(both.Count == 0, $"{list.Name}'s {figure.Format} classifies {string.Join(", ", both)} both as a "
+                Assert.True(both.Count == 0, $"{list.Name}'s {row.Format} classifies {string.Join(", ", both)} both as a "
                     + "repeatable element of the figure and as no element of it");
             }
         }
     }
 
     /// <summary>⛔ A FIXED SEQUENCE RANKS EXACTLY THE FIGURE'S ELEMENTS (kb/Work PB1508, PB5171; ISO §2023:5.2.1): every
-    /// alternative of the list outside <see cref="ClauseList.NotInFigure"/>, once-only and repeatable alike. A row
-    /// whose figure binds the order (<see cref="ClauseList.Sequence"/>) is read by <c>ClosedFormatPass</c> as a rank per
+    /// alternative of the list outside <see cref="ClauseFigure.NotInFigure"/>, once-only and repeatable alike. A row
+    /// whose figure binds the order (<see cref="ClauseFigure.Sequence"/>) is read by <c>ClosedFormatPass</c> as a rank per
     /// element; an alternative the sequence does not name would be written anywhere unchecked, and one it names that
     /// the grammar no longer offers is a dead rank. Both are read from the GENERATED parser, so a clause added to the
     /// OPTIONS paragraph or the CONFIGURATION SECTION cannot arrive unranked.</summary>
@@ -94,20 +95,20 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     public void EveryFixedSequence_RanksExactlyTheOnceOnlyAlternatives()
     {
         var ordered = ClauseCardinalities.ByClauseContext
-            .SelectMany(r => r.Value.Figures().Select(figure => (List: r.Key, Row: figure)))
+            .SelectMany(r => r.Value.Figures().Select(figure => (List: r.Key, Format: r.Value.Format, Row: figure)))
             .Where(r => r.Row.Sequence is not null).ToList();
         Assert.True(ordered.Count >= 4, "the OPTIONS paragraph, CONFIGURATION SECTION and identification division rows "
             + "(and the identification division's COBOL-85 figure) must carry a Sequence");
-        foreach (var (list, row) in ordered)
+        foreach (var (list, format, row) in ordered)
         {
             var elements = AlternativesOf(list).Where(t => !row.NotInFigure.Contains(t)).ToHashSet();
             var ranked = row.Sequence!.ToHashSet();
-            Assert.True(ranked.Count == row.Sequence!.Count, $"{list.Name}'s {row.Format} Sequence names an element twice");
+            Assert.True(ranked.Count == row.Sequence!.Count, $"{list.Name}'s {format} Sequence names an element twice");
             var unranked = elements.Except(ranked).Select(t => t.Name).ToList();
-            Assert.True(unranked.Count == 0, $"{list.Name}'s {row.Format} Sequence does not rank {string.Join(", ", unranked)}: read "
+            Assert.True(unranked.Count == 0, $"{list.Name}'s {format} Sequence does not rank {string.Join(", ", unranked)}: read "
                 + "the printed figure (scripts/render-spec-page.py) and place it where the figure prints it");
             var dead = ranked.Except(elements).Select(t => t.Name).ToList();
-            Assert.True(dead.Count == 0, $"{list.Name}'s {row.Format} Sequence ranks {string.Join(", ", dead)}, which is not an "
+            Assert.True(dead.Count == 0, $"{list.Name}'s {format} Sequence ranks {string.Join(", ", dead)}, which is not an "
                 + "element of the figure among the list's alternatives");
         }
     }
@@ -118,7 +119,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     public void TheOptionsClauseRow_RanksTheSevenClausesInTheFiguresSequence()
     {
         Assert.True(ClauseCardinalities.ByClauseContext.TryGetValue(typeof(Core.OptionsClauseContext), out var row));
-        Assert.Empty(row!.Repeatable);
+        Assert.Empty(row!.Figure.Repeatable);
         Assert.Equal(
             [
                 typeof(Core.ArithmeticClauseContext), typeof(Core.DefaultRoundedClauseContext),
@@ -126,7 +127,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
                 typeof(Core.FloatDecimalClauseContext), typeof(Core.OptionsInitializeClauseContext),
                 typeof(Core.IntermediateRoundingClauseContext),
             ],
-            row.Sequence!);
+            row.Figure.Sequence!);
     }
 
     /// <summary>⛔ THE IDENTIFICATION DIVISION IS SCREENED AGAINST ITS EDITION'S FIGURE (kb/Work PB2532). Below 2002 the
@@ -138,7 +139,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     {
         Assert.True(ClauseCardinalities.ByClauseContext.TryGetValue(typeof(Core.IdentificationParagraphContext), out var row));
         var cobol85 = row!.At(1985);
-        Assert.Equal("ANSI X3.23-1985", cobol85.Format);
+        Assert.Equal("§1985:VI.3.2.1", row.Format.CitationIn(EditionInfo.Of(85)));   // the 1985 figure is cited by its own subclause (kb/Work PB6452)
         Assert.Equal(
             [
                 typeof(Core.AuthorParagraphContext), typeof(Core.InstallationParagraphContext),
@@ -150,7 +151,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
         foreach (int year in new[] { 2002, 2014, 2023 })
         {
             var figure = row.At(year);
-            Assert.Same(row, figure);
+            Assert.Same(row.Figure, figure);
             Assert.Equal([typeof(Core.OptionsParagraphContext)], figure.Sequence!);
         }
     }
@@ -164,7 +165,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     {
         Assert.True(ClauseCardinalities.ByClauseContext.TryGetValue(typeof(Core.ObjectComputerClauseContext), out var row));
         var cobol85 = row!.At(1985);
-        Assert.Equal("ANSI X3.23-1985", cobol85.Format);
+        Assert.Equal("§1985:VI.4.4.2", row.Format.CitationIn(EditionInfo.Of(85)));
         Assert.Equal(
             [
                 typeof(Core.MemorySizeClauseContext), typeof(Core.ProgramCollatingSequenceClauseContext),
@@ -176,7 +177,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
         foreach (int year in new[] { 2002, 2014, 2023 })
         {
             var figure = row.At(year);
-            Assert.Same(row, figure);
+            Assert.Same(row.Figure, figure);
             Assert.Null(figure.Sequence);   // choice indicators: any order
             Assert.True(figure.ChoiceIndicators);   // 5.2.6.4: a repeat is the one choice-indicator reader's COBOL2104
             Assert.DoesNotContain(typeof(Core.ProgramCollatingSequenceClauseContext), figure.Repeatable);
@@ -195,7 +196,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     {
         Assert.True(ClauseCardinalities.ByClauseContext.TryGetValue(typeof(Core.SpecialNameEntryContext), out var row));
         var cobol85 = row!.At(1985);
-        Assert.Equal("ANSI X3.23-1985", cobol85.Format);
+        Assert.Equal("§1985:VI.4.5.2", row.Format.CitationIn(EditionInfo.Of(85)));
         Assert.Equal(
             [
                 typeof(Core.ImplementorSwitchEntryContext), typeof(Core.AlphabetClauseContext),
@@ -209,7 +210,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
         foreach (int year in new[] { 2002, 2014, 2023 })
         {
             var figure = row.At(year);
-            Assert.Same(row, figure);
+            Assert.Same(row.Figure, figure);
             Assert.Null(figure.Sequence);   // kb/Work PB1578 decides the order from 2002
             var onceOnly = AlternativesOf(typeof(Core.SpecialNameEntryContext))
                 .Where(t => !figure.Repeatable.Contains(t) && !figure.NotInFigure.Contains(t)).ToHashSet();
@@ -224,18 +225,18 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     }
 
     /// <summary>⛔ A CHOICE-INDICATOR FIGURE IS ORDER-FREE (ISO §2023:5.2.6.4: "The alternatives may be specified in any order").
-    /// A figure flagged <see cref="ClauseList.ChoiceIndicators"/> is reported through the one choice-indicator reader
+    /// A figure flagged <see cref="ClauseFigure.ChoiceIndicators"/> is reported through the one choice-indicator reader
     /// (COBOL2104), whose message grants that licence, so it can never also carry a fixed
-    /// <see cref="ClauseList.Sequence"/> (kb/Work PB3133, review R1-1).</summary>
+    /// <see cref="ClauseFigure.Sequence"/> (kb/Work PB3133, review R1-1).</summary>
     [Fact]
     public void EveryChoiceIndicatorFigure_IsOrderFree()
     {
         var flagged = ClauseCardinalities.ByClauseContext
-            .SelectMany(r => r.Value.Figures().Select(figure => (List: r.Key, Row: figure)))
+            .SelectMany(r => r.Value.Figures().Select(figure => (List: r.Key, Format: r.Value.Format, Row: figure)))
             .Where(r => r.Row.ChoiceIndicators).ToList();
         Assert.NotEmpty(flagged);   // a probe that finds nothing is not a green result
         Assert.All(flagged, r => Assert.True(r.Row.Sequence is null,
-            $"{r.List.Name}'s {r.Row.Format} is a choice-indicator figure (5.2.6.4: any order) yet fixes a Sequence"));
+            $"{r.List.Name}'s {r.Format} is a choice-indicator figure (5.2.6.4: any order) yet fixes a Sequence"));
     }
 
     /// <summary>The report group description entry is the one row that is NOT a closed format with an error
@@ -245,7 +246,7 @@ public sealed class ClauseCardinalityDriftTests : WiseOwlCobolTestBase
     public void TheReportGroupClauseRow_ExistsAndHasNoRepeatableAlternative()
     {
         Assert.True(ClauseCardinalities.ByClauseContext.TryGetValue(typeof(Core.ReportGroupClauseContext), out var row));
-        Assert.Empty(row!.Repeatable);
+        Assert.Empty(row!.Figure.Repeatable);
         Assert.NotEmpty(AlternativesOf(typeof(Core.ReportGroupClauseContext)));
     }
 }

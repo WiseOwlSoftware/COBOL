@@ -33,29 +33,11 @@ public static class LiteralTokens
         CobolLexer.FLOATLIT, CobolLexer.COMMA_FLOATLIT,
     };
 
-    /// <summary>Every token that is a WHOLE literal by itself, of any category: FIRST(<c>residueLiteral</c>), which is
-    /// every one-token literal but the unsigned integer, and the unsigned integer — together every single-token
-    /// alternative of <c>nonNumericLiteral</c> and <c>numericLiteralCore</c> (<c>ClosedFormatDriftTests</c> holds the
-    /// equality). Read from the ATN once: the set the parse-error hints ask "is this token a literal?" of.</summary>
-    public static IntervalSet Whole => _whole ??= BuildWhole();
-
-    private static IntervalSet? _whole;
-
-    private static IntervalSet BuildWhole()
-    {
-        var atn = CobolParserCore._ATN;
-        var set = new IntervalSet();
-        set.AddAll(atn.NextTokens(atn.ruleToStartState[CobolParserCore.RULE_residueLiteral]));
-        set.Add(CobolLexer.INTEGERLIT);
-        set.SetReadonly(true);
-        return set;
-    }
-
     /// <summary>The category of the literal token <paramref name="type"/> as ISO §2023:8.3.3.1 names it ("Each literal
     /// possesses a class and category: alphanumeric, boolean, national, or numeric"), a numeric one by its §2023:8.3.3.3
     /// form (the integer literal of §2023:8.3.3.3.2, a fixed-point literal with a decimal point, a floating-point literal),
     /// as a noun phrase without its article; null for a token that is no literal. ⛔ Every token of
-    /// <see cref="Whole"/> has one (<c>WrittenKindRefusalTests.EveryWholeLiteralToken_HasACategory</c>), so a literal
+    /// <see cref="ParserGrammarFacts.WholeLiterals"/> has one (<c>WrittenKindRefusalTests.EveryWholeLiteralToken_HasACategory</c>), so a literal
     /// token the lexer gains tomorrow is red until it is named here (kb/Work PB3861).</summary>
     public static string? CategoryOf(int type) => type switch
     {
