@@ -18,7 +18,7 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// <c>__MDispatch</c> swap rides <see cref="DispatchState.DispatchName"/> (the OO emit-into-a-type reuse).
 /// </summary>
 internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, EcState ecState,
-    AlterSwitchEmitter alterSwitch, ReportWriterEmitter reportWriter, SequentialIoEmitter seqIo,
+    ReportWriterEmitter reportWriter, SequentialIoEmitter seqIo,
     EcEmitter ec, StatementEmitter statements, TransactionEmitter transactions, CommunicationEmitter communication)
 {
     /// <summary>Emit the single program-counter dispatcher for a program class: the <c>__Activate</c> entry
@@ -57,8 +57,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         // The dispatcher internals use a `__` prefix — COBOL data-names cannot contain a double underscore — so they
         // never collide with a program's fields (e.g. a COBOL `01 N` and the paragraph count `__N`).
         w.Line($"private const int __N = {n};   // paragraph count");
-        alterSwitch.EmitFields(bound, w);   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
-        dispatchState.SegmentEntry = alterSwitch.EmitSegmentState(bound, w);   // an independent segment's initial state (§1985:XVI.1.4.3)
+        AlterSwitchEmitter.EmitFields(bound, w);   // the per-altered-paragraph mutable GO TO target fields (control-flow design D4)
+        dispatchState.SegmentEntry = AlterSwitchEmitter.EmitSegmentState(bound, w);   // an independent segment's initial state (§1985:XVI.1.4.3)
         reportWriter.EmitReportMembers(w);      // per-report engine fields + line compose methods (Verbs/ReportWriterEmitter.cs)
         if (dispatchState.DebugActive)
         {
