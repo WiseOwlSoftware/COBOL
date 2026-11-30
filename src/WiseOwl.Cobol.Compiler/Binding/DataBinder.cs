@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
@@ -123,7 +124,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// unit-kind conjunct (a METHOD owns no WORKING-STORAGE at any edition, §2023:13.5.3 SR1; kb/Work PB1308).</para>
     /// <para>The declared CAPACITY registers: the element's own (an inherited register's profile is its container's, whose
     /// class the contained class is nested in) and its methods' (the method's own scope holds the NAME,
-    /// the method's own register table, <c>SymbolTable.MethodNames</c>, kb/Work PB3165; the class still emits the profile, as it does for the
+    /// the method's own register table, <c>MethodTier</c>, kb/Work PB3165; the class still emits the profile, as it does for the
     /// method's other numeric items).</para></summary>
     internal DataBindResult Result() =>
         new()
@@ -4159,7 +4160,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         // The §2023:13.18.60.2 description, adjudicated ONCE: which alternative was written, whether the name
         // resolves to a class or an interface — in the REFERRING SOURCE ELEMENT's scope (§2023:8.4.6.4), through
-        // the one funnel SymbolTable.ClassNames.Resolve, kb/Work PB365 — whether FACTORY/ONLY are admissible on that
+        // the one funnel ObjectClassNames.Resolve, kb/Work PB365 — whether FACTORY/ONLY are admissible on that
         // alternative, and §2023:13.18.60.3 SR16's placement of ACTIVE-CLASS. Every consumer downstream ASKS this
         // descriptor.
         var objectRefDesc = entryUsage is Usage.ObjectReference
@@ -4604,8 +4605,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // used to be refused outright as "not yet supported" (COBOL1562, retired): the clause it names had no
             // grammar at all (kb/Work PB829).
             else if (dynLengthStructureName is not null
-                     && (dynStructure = Symbols.Identify(dynLengthStructureAt!, NameClass.DynamicLengthStructure, report: true)?.Symbol
-                         as DynamicLengthStructure) is null)
+                     && (dynStructure = Symbols.Identify(dynLengthStructureAt!, NameClasses.DynamicLengthStructure, report: true)?.Symbol) is null)
             {
                 Edition.Error(DiagnosticCatalog.DynamicLengthStructureReference, $"{entryWhere}: the DYNAMIC LENGTH "
                     + $"clause names '{dynLengthStructureName}', which is not a dynamic-length-structure-name "
@@ -4913,7 +4913,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // counted a literal here, `PIC X VALUE NULL` stored LOW-VALUE).
             return nn.predefinedNull() is null
                 && (nn.figurativeConstant()?.cobolWord()?.GetText() is not { } symWord
-                || SpecialNames.NamesSymbolic(symWord) || Symbols.Identify(nn.figurativeConstant().cobolWord(), NameClass.Constant, report: false) is not null);
+                || SpecialNames.NamesSymbolic(symWord) || Symbols.Identify(nn.figurativeConstant().cobolWord(), NameClasses.Constant, report: false) is not null);
         // §2023:8.3.3.3.2 SR2 makes a written sign part of the numeric literal — ONE sign, as its leftmost
         // character — so `VALUE -9999` is literal-1, while `--5`, `+-5` and `- 5` are no literal at all (kb/Work
         // PB1445: this arm used to strip ANY number of signs, and `VALUE --5` reached the C# backend as a
@@ -5206,8 +5206,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             return (literal, literal);
         }
         string word = sub.cobolWord().GetText();
-        if (Symbols.Identify(sub.cobolWord(), NameClass.Constant, report: true)?.Symbol
-                is ConstantDef { Category: PicCategory.Numeric, IntegerText: { } integer })
+        if (Symbols.Identify(sub.cobolWord(), NameClasses.Constant, report: true)?.Symbol
+                is { Category: PicCategory.Numeric, IntegerText: { } integer })
             return (integer, word);
         if (Symbols.IsFailedConstant(sub.cobolWord())) return null;   // its own entry was reported
         using var at = Edition.At(sub);

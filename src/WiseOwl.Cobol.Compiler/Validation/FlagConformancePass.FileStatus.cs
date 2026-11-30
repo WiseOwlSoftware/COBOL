@@ -2,7 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
-using WiseOwl.Cobol.Compiler.Binding;              // DiagnosticCursorAt.At(sink, ctx)
+using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;              // DiagnosticCursorAt.At(sink, ctx)
 using WiseOwl.Cobol.Compiler.Binding.Model;        // DataItem / Condition88
 using WiseOwl.Cobol.Compiler.Binding.Procedure;    // ConditionBinder.SoleDataRef (the canonical bare-operand unwrap)
 using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral / LiteralClass

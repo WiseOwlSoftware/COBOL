@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -81,7 +82,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // The PROTOTYPE arm (§2023:8.4.3.12.3 SR2 + §2023:8.4.6.6): a REPOSITORY function-specifier, or the containing
         // function definition's own user-function-name. The SAME two legs the USAGE clause's TO phrase resolves, through the
         // symbol table's one lookup (a function-prototype-name is one word: a qualified or subscripted operand is no such name).
-        if (ctx.Symbols.Identify(operand, NameClass.FunctionPrototype, report: true)?.Symbol is FunctionPrototypeReference prototype)
+        if (ctx.Symbols.Identify(operand, NameClasses.FunctionPrototype, report: true)?.Symbol is { } prototype)
         {
             // GR3 makes the sender a function-pointer restricted to this prototype, so SR20's compare is the
             // same one the pointer-to-pointer arm runs — one rule, one helper, asked of EVERY receiver.
@@ -387,7 +388,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         string wordWritten = WrittenSource.Of(operandRef);
         // ── ARM 3: program-prototype-name-1 (§2023:8.4.3.13.3 SR3) — GR2's EXTERNALIZED program-name, never the
         //    source word (kb/Work PB303). ──
-        if (ctx.Symbols.Identify(operandRef, NameClass.ProgramPrototype, report: true)?.Symbol is ProgramPrototype proto)
+        if (ctx.Symbols.Identify(operandRef, NameClasses.ProgramPrototype, report: true)?.Symbol is { } proto)
             return new BoundProgramAddress(proto.ExternalizedName, null, word);
 
         // ── A word a PROGRAM specifier declares that names no data item has no prototype: the sentence names the route

@@ -2,47 +2,59 @@
  "rule-id": "1985-SR-IV.4.3.8.1-L2.5",
  "rule-digest": "b880947a4328",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m01",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa01",
   "sources": {
-   "reader": "7dca8738df1eef999039af91f9e658b8f88eab2f9cb9b139e01adbdc4f6035f3",
-   "refuter": "0afe07775dfc140e2155ea435ec895ea8284ad18ecc3a53a279bb67c78e15ef2"
+   "reader": "0d810eb33c50a3ac52f994412c8a952c549815929f7b11cd9ebecf0e0427f565",
+   "refuter": "75d153ab2fa4a038c3af70c08592257341edb814e8184e34943ee0fc741238ea"
   },
   "imported": {
-   "reader": "865d26e8c1972c356b2db133c595ed9a45b5c95851cdcf4c3d78cdf1d6066f44",
-   "refuter": "d9cabee9a8556cd551408e1c8888626b30e0845cc9c4b89e60e9a08ca67deab5"
+   "reader": "3dd7447a0507ac700309d6d0f176ce8a04ee514a7852a169b9362777e4aee2e0",
+   "refuter": "fad78974c6390e622df7ea0414b7b8f3484ed44d7dec9a1ae982e9f362ac3204"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.5",
   "verdict": "CONFORMS",
-  "requirement": "In format 1 a record-name may be the referenced data-name-1 and may be a data-name-2 qualifier.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#DataNameCandidates",
-  "edition-consulted": [],
-  "edition-search": "grep for DialectLevel, Edition.Year, EditionContext, CobolVersion, Permissive and ConstructRegistry in NameResolution.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.IndexNames.cs, SymbolTable.Procedures.cs, SymbolTable.ConditionNames.cs, QualifiedNameClasses.cs, OccursKeyResolvePass.cs, OdoResolvePass.cs, StatementValidation.cs, DataBinder.cs#UniqueOrReportAmbiguous; the grammar rules qualification, dataReference, procedureName and reportGroupReference carry no version predicate",
+  "requirement": "At 1985, in format 1 the qualified name (data-name-1) or a qualifier (data-name-2) may be a record-name (level 01 of an FD or Working-Storage), so FREC OF F1 and A OF R1 are accepted.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#QualifierWalk",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData",
+    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at 1985 a level-88 of the same spelling and tier counts as a rival candidate of a data-name reference (1985 disjoint set 4)",
+    "same-arm-as-latest": false
+   }
+  ],
+  "edition-search": "grep of Edition|DialectBehavior|ConstructRegistry over SymbolTable.DataNameCandidates.cs",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: a record-name as qualifier of working-storage items; a file record-name as data-name-1 qualified by its file is not exercised",
+  "witnesses-cover": "part: no witnesses at the edition",
   "probes": [
    {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/qpos.cob",
-    "printed": "exit 0: AAAA BBBB / CCCC DDDD / OK-R1-A OK-R1-B OK-R2-C OK-R2-D / 78 / 123 / CCCC / UNIQ / ZZZZZ / FFF12GGG34",
-    "expected": "every reference made unique by its qualifiers resolves to its own item: full and gapped chains, IN and OF mixed, record-name as data-name-1 and as qualifier, file-name qualifier, condition-names qualified by their conditional variable and its groups, subscripted qualified items, an unqualified unique name"
+    "class": "e",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/s01recname.cob",
+    "printed": "F1 YES / F2 NOT YES / YES NO (WRITE FREC OF F1, WRITE FREC IN F2, DISPLAY FREC OF F1; sequential files)",
+    "expected": "accepted: record-name as data-name-1 qualified by file-name and as data-name-2"
    },
    {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/kpos.cob",
-    "printed": "exit 0: 00 DATA1 / INV2 23 / 00 R03RDATA / RINV4 23",
-    "expected": "qualified RECORD KEY, ALTERNATE RECORD KEY, RELATIVE KEY, FILE STATUS and READ KEY IS resolve; indexed dynamic and relative random; a failed READ gives 23"
+    "class": "b",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/s02recamb.cob",
+    "printed": "COBOL1639 'FREC' ... 2 declarations",
+    "expected": "refused: same record-name in two FDs unqualified"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/p01pos.cob",
+    "printed": "R1A R2A R2A; R2A2 (A OF G1 OF R1, A IN R2)",
+    "expected": "accepted"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.8.1 SRL2.5",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.5  the text is in SRL2.5 (quoted: data-name-1 or data-name-2 may be a record-name)"
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.5  (4.3.8.1 Qualification)  the text is in SRL2.5"
    }
   ],
-  "notes": "The ancestor names include the level-01 record, so X OF R1, FX OF GREC OF F2 and FN IN GREC resolve; MOVE R1 TO R2 references records directly.",
+  "notes": "A record is an ordinary ancestor in the walk and a candidate of its own spelling, so no special arm is needed. Only sequential files were probed; the walk does not read the organization.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -56,7 +68,7 @@
   "rule-id": "1985-SR-IV.4.3.8.1-L2.5",
   "refutation": "UPHELD",
   "classes": "d,e",
-  "evidence": "recq.cob: file record-name R as data-name-1 qualified by its file (MOVE TO R OF F1, WRITE R IN F2, DISPLAY R OF F2) and as data-name-2 (AOK OF R OF F1) -> C1 C2 AAA BBB; sdq.cob RELEASE SREC OF SF. cite: OK  §1985:IV.4.3.8.1 SRL2.5  the text is in SRL2.5.",
+  "evidence": "Record-names as data-name-1 and data-name-2 across level indicators the reader did not reach: z03bidxrec.cob (--std 85) ORGANIZATION INDEXED ACCESS DYNAMIC and RELATIVE files whose records are both named FREC; RECORD KEY IS KY OF FREC OF F1, WRITE FREC OF F1, WRITE FREC IN F2, MOVE ... TO V OF FREC OF F1, READ F1, DISPLAY FREC OF F1 print AA1. z02sdqual.cob SD record SREC as qualifier (K OF SREC OF SF1) prints SF. z01cdqual.cob CD record CREC2 as qualifier (CQ IN CREC2 IN CD2). The first run z03idxrec.cob, RECORD KEY IS KY OF FREC with FREC in two FDs, was correctly refused COBOL1639. cite.py: OK §1985:IV.4.3.8.1 SRL2.5 'In format 1, data-name-1 or data-name-2 may be a record-name.'",
   "edition-sites-missed": [],
   "corrected": ""
  }

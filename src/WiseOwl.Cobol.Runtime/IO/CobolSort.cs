@@ -418,8 +418,10 @@ public static class CobolSort
     /// set to exist, all files associated with the MERGE statement are closed, and the results of the merge
     /// operation are undefined." Each stream is checked as its records arrive, against the SAME key comparison the
     /// merge uses, so "ordered" means exactly what the merge assumes; the raise is here, before the merge, for the
-    /// first stream in statement order that is out of order. Every USING file was closed by its implicit CLOSE before
-    /// this phase and no GIVING file is opened until after it, so "all files … are closed" already holds. With checking
+    /// first stream in statement order that is out of order. Without an output procedure every USING file was closed by its
+    /// implicit CLOSE before this phase and no GIVING file is opened until after it, so "all files … are closed" already
+    /// holds; with one, §2023:14.9.24.4 GR7c defers that CLOSE past the procedure and the emitted statement closes the
+    /// still-open USING files as this raise unwinds (<c>SortEmitter.EmitMerge</c>, kb/Work PB5763). With checking
     /// off the check is skipped and the merge yields a deterministic stream-merge order, conformant within
     /// "undefined".</para></summary>
     public static void Merge(string name)
