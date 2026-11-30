@@ -27,8 +27,8 @@ public static class CobolWordsDirectiveProcessor
 {
     private const string Keyword = "COBOL-WORDS";   // 11 characters
 
-    /// <summary>Process <paramref name="text"/>: edition-gate each <c>&gt;&gt;COBOL-WORDS</c> line, parse its
-    /// option, enforce SR1/SR2/SR5, and blank the directive lines. Returns the composed override map (empty when
+    /// <summary>Process <paramref name="lines"/>: edition-gate each <c>&gt;&gt;COBOL-WORDS</c> line, parse its
+    /// option, enforce SR1/SR2/SR5, and consume the directive lines (<see cref="DirectiveLines"/>). Returns the composed override map (empty when
     /// no directive is present). Line-count preserving.</summary>
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text (§2023:7.3.20 / §2023:7.3.22; kb/Work
     /// PB941), replayed over the entries up to the first IDENTIFICATION DIVISION: a POP COBOL-WORDS there
@@ -44,14 +44,18 @@ public static class CobolWordsDirectiveProcessor
     /// <c>&gt;&gt;COBOL-WORDS EQUATE</c> made a synonym (<c>IDENT DIVISION.</c>, §2023:7.3.10.4 GR2), and only the entries in
     /// effect before the line can say so (<see cref="CompilationUnitStart.IsAt(string, CobolWordsMap)"/>). The placement
     /// rows that name this boundary are judged against it by <see cref="DirectiveSiteProcessor.JudgeFirstUnitPlacement"/>.</para>
-    public static (string Text, CobolWordsMap Map, int FirstUnitLine) Process(
-        string text, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
+    public static (CobolWordsMap Map, int FirstUnitLine) Process(
+        DirectiveLines lines, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
         IReadOnlyList<DirectiveStackOp>? stackOps = null,
         DirectiveTimeline<CompilationVariableEvent>? compilationVariables = null)
     {
         var definitions = compilationVariables ?? DirectiveTimeline<CompilationVariableEvent>.Empty;
-        if (!text.Contains(">>", StringComparison.Ordinal)) return (text, CobolWordsMap.Empty, CompilationUnitStart.FirstLine(text));
-        var lines = text.Split('\n');
+        // The ONE compiler-directive line parse (kb/Work PB794), done once by DirectiveLines: the indicator's optional
+        // space (§2023:7.3.3 SR5) and the trailing inline comment (SR3/SR4) are its rules, not this stage's — `>>COBOL-WORDS
+        // RESERVE "ZQX" *> why` used to be rejected as a malformed entry list.
+        var own = lines.Of(Keyword).ToDictionary(d => d.Index);
+        // With no directive of its own the state is empty everywhere, so the boundary is the text's first unit start.
+        if (own.Count == 0) return (CobolWordsMap.Empty, CompilationUnitStart.FirstLine(lines.Text));
         var ops = new List<CobolWordsOp>();
         // SR5 (§2023:7.3.10.3 / D.12.1): a COBOL word may be contained in a literal of at most ONE directive in the
         // group (the modified word AND its substitute both count). First occurrence wins; a repeat is the error.
@@ -61,7 +65,7 @@ public static class CobolWordsDirectiveProcessor
         var state = new DirectiveStateStack(stackOps ?? []).Carry(Constructs.CobolWordsDirective2023,
             new DirectiveValueCarrier<int>(() => ops.Count, keep => ops.RemoveRange(keep, ops.Count - keep)));
 
-        for (int i = 0; i < lines.Length; i++)
+        for (int i = 0; i < lines.LineCount; i++)
         {
             string trimmed = lines[i].TrimSpacesStart();
             // SR1 boundary: the FIRST IDENTIFICATION DIVISION ends the region where COBOL-WORDS is legal — and its
@@ -87,13 +91,11 @@ public static class CobolWordsDirectiveProcessor
                 }
                 continue;
             }
-            // The ONE compiler-directive line parse (kb/Work PB794): the indicator's optional space (§2023:7.3.3 SR5)
-            // and the trailing inline comment (SR3/SR4) are its rules, not this stage's — `>>COBOL-WORDS
-            // RESERVE "ZQX" *> why` used to be rejected as a malformed entry list.
-            if (!CompilerDirectiveLine.TryParse(lines[i], Keyword, out string operand)) continue;
+            if (!own.TryGetValue(i, out var line)) continue;
+            string operand = line.Parsed.Operand;
             if (!sawFirstIdDivision) state.AdvanceTo(i + 1);   // the PUSH/POP written before this directive
 
-            int at = CompilerDirectiveLine.IndicatorIndex(lines[i]);
+            int at = line.Column;
             var loc = lineMap?.Locate(i + 1, at, sourcePath) ?? new SourceLocation(sourcePath, 0, i, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
 
             // The introduction gate (§2023:7.3.10 is a COBOL-2023 addition, Annex E.3.3 item 12) already fired at
@@ -121,10 +123,10 @@ public static class CobolWordsDirectiveProcessor
                 ops.Add(op);
             }
 
-            lines[i] = "";   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
+            lines.Consume(line);   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
         }
         if (!sawFirstIdDivision) state.AdvanceToEnd();   // no unit at all: the state at the end of the text
-        return (string.Join('\n', lines), ops.Count == 0 ? CobolWordsMap.Empty : new CobolWordsMap(ops), firstUnitLine);
+        return (ops.Count == 0 ? CobolWordsMap.Empty : new CobolWordsMap(ops), firstUnitLine);
     }
 
     /// <summary>The words a directive contributes to the SR5 uniqueness multiset (both operands).</summary>

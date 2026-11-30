@@ -64,8 +64,9 @@ public sealed class QualifiedNameClassDriftTests
     [Fact]
     public void IndexNameResolution_ReturnsTheCountedCandidateSet()
     {
-        // Private to the one store since listing step 6b (kb/Work PB5932): Identify answers the set it returns.
-        var m = typeof(SymbolTable).GetMethod("IndexCandidates", BindingFlags.NonPublic | BindingFlags.Instance);
+        // The one store's since listing step 6b (kb/Work PB5932), its index-name table's since the decomposition's step 11 (kb/Work
+        // PB6483): Identify answers the set it returns.
+        var m = typeof(IndexNames).GetMethod("IndexCandidates", BindingFlags.NonPublic | BindingFlags.Instance);
         Assert.NotNull(m);
         Assert.Equal(typeof(NameCandidates<IndexDeclaration>?), m!.ReturnType);
     }

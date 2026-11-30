@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// producer is <see cref="InheritStep"/> (docs/rearchitecture/DESIGN-architecture-review.md §8.3 (1); kb/Work PB2296),
 /// which writes it BEFORE the unit's first data phase from its containers, nearest container first. Empty for an outermost
 /// program and for every OO source element.
-/// <para>A lookup reads the unit's own declarations first and this slice after (<see cref="SymbolTable.VisibleFiles"/>,
-/// <c>SymbolTable.TypeDeclarationOf</c>), which is the §2023:8.4.6.2.1 GR3a rule — "if the name is declared in source
+/// <para>A lookup reads the unit's own declarations first and this slice after (<see cref="FileNames.VisibleFiles"/>,
+/// <c>TypeNames.TypeDeclarationOf</c>), which is the §2023:8.4.6.2.1 GR3a rule — "if the name is declared in source
 /// element B, the item in source element B is the referenced item" — made structural: an own declaration never has to
 /// displace an inherited one.</para>
 /// </summary>
@@ -24,7 +24,7 @@ public sealed class InheritedGlobals
     private readonly List<FileModel> _containerLocalFiles = [];
 
     /// <summary>How many containment levels out <paramref name="file"/> is declared: n for a GLOBAL file of the n-th
-    /// container (<c>SymbolTable.InheritFiles</c>), 0 for any other — the file-name twin of <see cref="ForestSlice.DeclaringDepth"/>
+    /// container (<c>FileNames.InheritFiles</c>), 0 for any other — the file-name twin of <see cref="ForestSlice.DeclaringDepth"/>
     /// and <see cref="ReportScope.Depth"/>, so a name a container declares as a file and a nearer element declares
     /// as something else resolves to the nearer declaration (§2023:8.4.6.2.1 GR3; kb/Work PB4219).</summary>
     public int FileDepth(FileModel file) => _fileDepths.GetValueOrDefault(file);
@@ -38,7 +38,7 @@ public sealed class InheritedGlobals
     public IReadOnlyDictionary<DataItem, FileModel> RecordAreas => _recordAreas;
 
     /// <summary>Every file of every containing program that is NOT a global name here — its FD has no GLOBAL clause
-    /// (§2023:13.18.27.3 SR1d), so its file-name is not among the inherited file-names (<see cref="SymbolTable.InheritFiles"/>). It is still reachable through a record: a
+    /// (§2023:13.18.27.3 SR1d), so its file-name is not among the inherited file-names (<see cref="FileNames.InheritFiles"/>). It is still reachable through a record: a
     /// file-section level-1 entry may carry its own GLOBAL clause (SR1b), and the record-name is then visible here.
     /// Read by <c>StatementValidation.ResolveRecordName</c>, to refuse WRITE / REWRITE of such a record by §2023:14.9.51.3 SR21
     /// / §2023:14.9.35.3 SR3 (kb/Work PB1193), and by the APPLY COMMIT screen (§2023:12.4.6.3.3 SR1).</summary>
@@ -62,7 +62,7 @@ public sealed class InheritedGlobals
     /// <summary>Record one containing program's files, <paramref name="depth"/> containment levels out: a non-GLOBAL one is known
     /// for the one question <see cref="ContainerLocalFiles"/> answers, and a record that is a GLOBAL name is recorded with its file.
     /// <paramref name="globalRoots"/> is the container's GLOBAL data roots. Answers the GLOBAL files, whose file-names
-    /// <c>SymbolTable.InheritFiles</c> (the one caller) makes visible.</summary>
+    /// <c>FileNames.InheritFiles</c> (the one caller) makes visible.</summary>
     internal List<FileModel> AddContainerFiles(IEnumerable<FileModel> files, IReadOnlyCollection<DataItem> globalRoots, int depth)
     {
         var global = new List<FileModel>();
@@ -79,7 +79,7 @@ public sealed class InheritedGlobals
         return global;
     }
 
-    /// <summary>The containment depth of a GLOBAL file whose file-name the table made visible (<c>SymbolTable.InheritFiles</c>).</summary>
+    /// <summary>The containment depth of a GLOBAL file whose file-name the table made visible (<c>FileNames.InheritFiles</c>).</summary>
     internal void SetFileDepth(FileModel file, int depth) => _fileDepths[file] = depth;
 
     /// <summary>Offer the containers' GLOBAL reports and data roots, nearest container first. <see cref="InheritStep"/>

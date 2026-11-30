@@ -114,7 +114,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
         // The sender is ONE operand OUTSIDE the printed repetition, so it is evaluated ONCE (kb/Work PB394) —
         // which also makes `SET P1 P2 TO ADDRESS OF R` and a receiver that names the sender's own item agree
         // with the rule. A TO NULL sender is the constant and needs no local.
-        string src = s.ToNull ? "ManagedPointer.Null"
+        string src = s.ToNull ? $"{RuntimeApi.Access.ManagedPointerNull}"
             : ctx.SendOnce(s.Address is { } a ? ptr.AddressOfText(a)   // §2023:8.4.3.11 data-address-identifier sender
                                               : PlaceRenderer.Read(s.Source!), s.Receivers.Count, "setPtr");
         BoundOperand? sender = s.ToNull ? null : s.Address is { } ad ? new BoundAddressOperand(ad, null) : new BoundFieldOperand(s.Source!);
@@ -140,8 +140,8 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// locale-name / a saved locale / the defaults); GR24 / GR21 are the runtime's EC-LOCALE-MISSING / -INVALID-PTR.</summary>
     public void EmitSetLocale(BoundSetLocale s)
     {
-        string state = "RunUnit.Current.Locale";
-        string cats = s.Categories == LocaleCategorySet.All ? "LocaleCategorySet.All"
+        string state = $"{RuntimeApi.Access.RunUnitCurrent}.Locale";
+        string cats = s.Categories == LocaleCategorySet.All ? $"{RuntimeApi.Access.LocaleCategorySetAll}"
             : string.Join(" | ", Enum.GetValues<LocaleCategorySet>().Where(c => c is not (LocaleCategorySet.None or LocaleCategorySet.All) && s.Categories.HasFlag(c)).Select(c => $"LocaleCategorySet.{c}"));
         string call = (s.SetsUserDefault, s.Source) switch
         {
@@ -158,7 +158,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// <summary><c>SET identifier TO LOCALE {LC_ALL | USER-DEFAULT}</c> (ISO §2023:14.9.39 Format 12; GR26/GR27): a saved-locale
     /// handle into the data-pointer.</summary>
     public void EmitSaveLocale(BoundSaveLocale s) =>
-        ctx.Writer.Line(PlaceRenderer.Write(s.Target, $"RunUnit.Current.Locale.Save(userDefault: {(s.UserDefault ? "true" : "false")})")
+        ctx.Writer.Line(PlaceRenderer.Write(s.Target, $"{RuntimeApi.Access.RunUnitCurrent}.Locale.Save(userDefault: {(s.UserDefault ? "true" : "false")})")
             + $"   // SET … TO LOCALE {(s.UserDefault ? "USER-DEFAULT" : "LC_ALL")} (ISO §2023:14.9.39 Format 12)");
 
     private static string CsLiteral(string s) => Microsoft.CodeAnalysis.CSharp.SymbolDisplay.FormatLiteral(s, quote: true);
@@ -167,7 +167,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// a straight carrier copy — the Format-4 data-pointer twin over <c>ProgramPointer</c>.</summary>
     public void EmitSetProgramPointer(BoundSetProgramPointer s)
     {
-        string src = s.ToNull ? "ProgramPointer.Null"
+        string src = s.ToNull ? $"{RuntimeApi.Access.ProgramPointerNull}"
             : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, "setPp");   // §2023:14.9.39.4 GR16 (PB394)
         BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
         foreach (var t in s.Targets)
@@ -181,7 +181,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// content NULL-or-same-signature by construction. kb/Work PB452.</summary>
     public void EmitSetFunctionPointer(BoundSetFunctionPointer s)
     {
-        string src = s.ToNull ? "FunctionPointer.Null"
+        string src = s.ToNull ? $"{RuntimeApi.Access.FunctionPointerNull}"
             : ctx.SendOnce(PlaceRenderer.Read(s.Source!), s.Targets.Count, "setFp");   // §2023:14.9.39.4 GR14 (PB394)
         BoundOperand? sender = s.ToNull ? null : new BoundFieldOperand(s.Source!);
         foreach (var t in s.Targets)
@@ -194,7 +194,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
     /// is a plain value, so the store is in place. kb/Work PB4740.</summary>
     public void EmitSetMessageTag(BoundSetMessageTag s)
     {
-        string src = s.ToNull ? "MessageTag.Null" : PlaceRenderer.Read(s.Source!);
+        string src = s.ToNull ? $"{RuntimeApi.Access.MessageTagNull}" : PlaceRenderer.Read(s.Source!);
         ctx.Writer.Line(PlaceRenderer.Write(s.Target, src) + "   // SET message-tag (ISO §2023:14.9.39 Format 17)");
     }
 

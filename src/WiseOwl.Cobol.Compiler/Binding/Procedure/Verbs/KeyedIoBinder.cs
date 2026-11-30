@@ -534,8 +534,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause — and which key of <paramref name="file"/> it
     /// is (−1 = prime): one of this file's, one only ANOTHER visible file declares (the SR7 / SR11 violation), or
     /// none, when it is to be read as data-name-1 (kb/Work PB1099). The operand may carry §2023:8.4.2.2.2 Format 6's one
-    /// file-name qualifier, which <see cref="SymbolTable.RecordKeyNamesOf"/> reads; the files asked are the
-    /// VISIBLE set (<c>SymbolTable.VisibleFiles</c>, a container's GLOBAL file included — §2023:8.4.6.2.4 gives a GLOBAL file's
+    /// file-name qualifier, which <see cref="FileNames.RecordKeyNamesOf"/> reads; the files asked are the
+    /// VISIBLE set (<c>FileNames.VisibleFiles</c>, a container's GLOBAL file included — §2023:8.4.6.2.4 gives a GLOBAL file's
     /// record-key-names its scope).
     /// <para>⛔ EVERY READING IS COUNTED, NONE IS "ASKED FIRST" (kb/Work PB1099 review R1-2). The KEY phrase admits
     /// data-name-1 or record-key-name-1, §2023:8.3.2.2 lets one word be a data-name and a record-key-name, and two files
@@ -554,9 +554,9 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                                                                 string face)
     {
         var written = DataBinder.KeyReference(dref);
-        var names = ctx.Data.Symbols.RecordKeyNamesOf(file, written);
-        foreach (var other in ctx.Data.Symbols.VisibleFiles)
-            if (!ReferenceEquals(other, file)) names = names.Plus(ctx.Data.Symbols.RecordKeyNamesOf(other, written));
+        var names = ctx.Data.Symbols.Files.RecordKeyNamesOf(file, written);
+        foreach (var other in ctx.Data.Symbols.Files.VisibleFiles)
+            if (!ReferenceEquals(other, file)) names = names.Plus(ctx.Data.Symbols.Files.RecordKeyNamesOf(other, written));
         if (names.Count == 0)
             return (RecordKeyNameUse.None, 0);
         // KeyReference keeps the qualifiers and DROPS a subscript or reference-modifier (kb/Work PB481), and a

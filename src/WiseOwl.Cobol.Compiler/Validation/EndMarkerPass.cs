@@ -101,12 +101,12 @@ internal static class EndMarkerPass
             ScreenProgram(new(n.identificationDivision(), n.nestedProgram(), n.endProgramHeader()), inner,
                 precedesAnother: false, edition);
 
-        if (unit.End?.programName() is not { } endName || SymbolTable.EndMarkerAgrees(endName, declared)) return;
+        if (unit.End?.programName() is not { } endName || EndMarkerNames.Agrees(endName, declared)) return;
 
         // The grammar pairs the marker with the innermost open unit. A name that is another unit of the SAME
         // nesting chain — a container still open, or a program this one contains — means the markers were written
         // in the wrong order (SR3); any other name is the plain name rule of the unit's kind.
-        if (SymbolTable.EndMarkerNamesAny(endName, containers) || SymbolTable.EndMarkerNamesAny(endName, ContainedNames(unit.Nested)))
+        if (EndMarkerNames.NamesAny(endName, containers) || EndMarkerNames.NamesAny(endName, ContainedNames(unit.Nested)))
             Report(endName, "SR3", "§1985:X.2.5.3 SR3",
                 $"END {(pid is not null ? "PROGRAM" : "FUNCTION")} {endName.GetText()} stands where the end marker "
                 + $"of {paragraph} '{name}' belongs — the end markers of nested programs are out of order: an END "
@@ -141,7 +141,7 @@ internal static class EndMarkerPass
     {
         var declared = c.classIdParagraph()?.className(0);
         var endName = c.endClassHeader()?.className();
-        if (declared is not null && endName is not null && !SymbolTable.EndMarkerAgrees(endName, declared))
+        if (declared is not null && endName is not null && !EndMarkerNames.Agrees(endName, declared))
             Report(endName, "SR4", null,
                 $"END CLASS {endName.GetText()} ends CLASS-ID '{declared.GetText()}' — object-class-name-1 shall be "
                 + "identical to the object-class-name declared in the corresponding CLASS-ID paragraph", edition);
@@ -153,7 +153,7 @@ internal static class EndMarkerPass
     {
         // `interfaceName()` lists the INTERFACE-ID name, then the INHERITS names, then the END INTERFACE name.
         var names = f.interfaceName();
-        if (names.Length > 1 && f.END() is not null && !SymbolTable.EndMarkerAgrees(names[^1], names[0]))
+        if (names.Length > 1 && f.END() is not null && !EndMarkerNames.Agrees(names[^1], names[0]))
             Report(names[^1], "SR6", null,
                 $"END INTERFACE {names[^1].GetText()} ends INTERFACE-ID '{names[0].GetText()}' — interface-name-1 shall "
                 + "be identical to the interface-name declared in the corresponding INTERFACE-ID paragraph", edition);
@@ -175,7 +175,7 @@ internal static class EndMarkerPass
                     + $"method (property '{sel.propertyName().GetText()}') — if the PROPERTY phrase is specified in "
                     + "the METHOD-ID paragraph, method-name-1 shall be omitted (write END METHOD.)", edition);
         }
-        else if (names.Length > 1 && !SymbolTable.EndMarkerAgrees(names[1], names[0]))
+        else if (names.Length > 1 && !EndMarkerNames.Agrees(names[1], names[0]))
             Report(names[1], "SR5", null,
                 $"END METHOD {names[1].GetText()} ends METHOD-ID '{names[0].GetText()}' — method-name-1 shall be "
                 + "identical to the method-name declared in the corresponding METHOD-ID paragraph", edition);

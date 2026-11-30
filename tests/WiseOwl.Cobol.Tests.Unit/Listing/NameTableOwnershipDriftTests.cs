@@ -47,15 +47,15 @@ public sealed class NameTableOwnershipDriftTests
     /// first measurement counted as a report lookup, resolves no name: its strings word the item in a diagnostic. The OO names' lane:
     /// 125 -> 123 -> 125. <c>MethodRoster.Find</c> and <c>OoInterfaceSymbol.FindOwnPrototype</c> take the roster key's own type (-2);
     /// the four external-repository members moved into <c>ObjectClassNames</c> with their reason (-4 +4); and
-    /// <c>ObjectClassNames.Resolve</c> and <c>OoDataBinder.DescribeNamedReference</c> take the written word as its context and
+    /// <c>OoNameResolution.Resolve</c> and <c>OoDataBinder.DescribeNamedReference</c> take the written word as its context and
     /// keep the diagnostic's strings (+2). The comparisons: 86 -> 81, the five the tier now makes. The closing slice: 81 -> 91, ten sites the first measurement left in
     /// the baseline that resolve no written name: five words of the standard or the implementor (KEYWORD) and five externalized or
     /// compilation-variable names (EXTERNAL). Remainder slice 2: 125 -> 128. <c>DataBinder.ResolveClauseOperand</c>,
-    /// <c>ReportSectionBinder.ReportItemOperandRefused</c> and <c>SymbolTable.SumCounterOperand85</c> take the clause's written operand
+    /// <c>ReportSectionBinder.ReportItemOperandRefused</c> and <c>ReportNames.SumCounterOperand85</c> take the clause's written operand
     /// (<c>WrittenDataName</c>) and keep the diagnostic's words (the clause face, the reference's subject): each left the baseline.
     /// The comparisons, remainder slice 4: 91 -> 92, <c>LinkageBinder.CheckExternalizedNameUniqueness</c>'s comparer, which compares
     /// the externalized names of EXTERNAL subjects as the run-unit store keys them (EXTERNAL), left the baseline. Remainder slice 5,
-    /// review round 1: 128 -> 129, <c>SymbolTable.UnitNames.FunctionsNamed</c>, the group tier's keyed answer the repository's word
+    /// review round 1: 128 -> 129, <c>FunctionUnitNames.FunctionsNamed</c>, the group tier's keyed answer the repository's word
     /// search now reads in place of a linear scan with a per-unit name equality. kb/Work PB3221: 129 -> 130,
     /// <c>PictureComposition.Validate</c> returns the <c>PictureShape</c> it resolves where it returned a bool; its strings are the
     /// PICTURE character-string, its expansion and the diagnostic's site, as <c>PictureAnalyzer.Analyze</c>'s are. kb/Work PB2725:
@@ -138,7 +138,7 @@ public sealed class NameTableOwnershipDriftTests
     [Fact]
     public void NoCodeOutsideTheStore_LooksUpByCobolName() => AssertNone(2, "lookup(s) by CobolName outside the store");
 
-    /// <summary>Rule (4): <c>SymbolTable.Declarations</c> answers only <c>DeclarationFact</c>, <c>bool</c> or a collection
+    /// <summary>Rule (4): <c>Declarations</c> answers only <c>DeclarationFact</c>, <c>bool</c> or a collection
     /// of <c>DeclarationFact</c>.</summary>
     [Fact]
     public void SymbolTableDeclarations_AnswersOnlyFacts() => AssertNone(4, "declaration member(s) that could answer a reference");
@@ -214,13 +214,14 @@ public sealed class NameTableOwnershipDriftTests
                     private bool Equal(Item a, string b) => CobolNames.Same(a.Name, b) || a.Name == b;
                     public Item? Identify(object written) => Find(NameKeys.Key(written.ToString()!)) ?? new SiblingNames().Find(NameKeys.Key("x")) ?? new SiblingNames()[NameKeys.WordOf("y")];
                     public static bool Spells(Item item, string word) => CobolNames.Same(item.Name, word);
+                }
 
-                    public sealed class Declarations
-                    {
-                        public DeclarationFact Ask(string name) => new(name.Length > 0);
-                        public bool Exists(string name) => name.Length > 0;
-                        public Item? Leak(string name) => null;
-                    }
+                // The data division's declaration questions, a top-level type of the store (kb/Work PB6485).
+                public sealed class Declarations
+                {
+                    public DeclarationFact Ask(string name) => new(name.Length > 0);
+                    public bool Exists(string name) => name.Length > 0;
+                    public Item? Leak(string name) => null;
                 }
 
                 // A sibling table of the store's namespace: its table and its internal lookups by CobolName are admitted,
@@ -308,7 +309,7 @@ public sealed class NameTableOwnershipDriftTests
         [
             "(1) P.Binding.Outside._table",
             "(1) P.Binding.OtherNames.Items",
-            "(3) P.Binding.Names.SymbolTable.Declarations.Leak(string)",
+            "(3) P.Binding.Names.Declarations.Leak(string)",
             "(2) P.Binding.Outside.ByKey(P.Binding.Names.CobolName)",
             "(3) P.Binding.Outside.ByWord(string)",
             "(3) P.Binding.Outside.ForTemp(string)",
@@ -322,7 +323,7 @@ public sealed class NameTableOwnershipDriftTests
             "(2) default",
             "(2) new Answer<Item>(i)",
             "(2) new SumCase()",
-            "(4) P.Binding.Names.SymbolTable.Declarations.Leak(string)",
+            "(4) P.Binding.Names.Declarations.Leak(string)",
             "(5) SAME Planted.cs P.Binding.Outside.Compare CobolNames.Same(a.Name, b)",
             "(5) CMP Planted.cs P.Binding.Outside.Words Comparer",
             "(5) NAMEEQ Planted.cs P.Binding.Outside.Equal a.Name == b",

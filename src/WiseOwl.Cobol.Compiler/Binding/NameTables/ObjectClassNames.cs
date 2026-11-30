@@ -176,7 +176,7 @@ internal sealed class ObjectClassNames
     /// §2023:12.3.8.4 GR1 (class) and GR7 (interface), §2014:12.3.7.3 GR1 and GR7, confine the name to the REPOSITORY paragraph;
     /// at COBOL-2002, whose text gives an unexpanded name no meaning (§2002:9.3.12, §2002:9.3.13), the refusal is the
     /// determination D-PARAMETERIZED-UNEXPANDED (<c>docs/conformance/3/</c>). Every reference site asks it: the funnel
-    /// (<see cref="Resolve"/>) and the INVOKE receiver's class-name-1 reading.</summary>
+    /// (<see cref="Compiler.Oo.OoNameResolution.Resolve"/>) and the INVOKE receiver's class-name-1 reading.</summary>
     /// <param name="ruleCitation">The referencing construct's own rule, or null when the ground alone is cited.</param>
     internal string? ParameterizedGround(EditionInfo edition, string name, string nameWritten, string? ruleCitation) =>
         !_table.IsParameterized(name) ? null
@@ -187,66 +187,21 @@ internal sealed class ObjectClassNames
               y2002: "§2002:9.3.12; §2002:9.3.13; determination D-PARAMETERIZED-UNEXPANDED", y2014: "§2014:12.3.7.3 GR1/GR7"))
           + ")";
 
-    /// <summary>
-    /// ⛔ THE ONE FUNNEL FOR RESOLVING A WRITTEN object-class-name OR interface-name (kb/Work PB365): <paramref name="written"/>,
-    /// one word, in the scope of the source element <paramref name="site"/> lies in, reporting through
-    /// <paramref name="code"/> when it is not. The rule is ISO §2023:8.4.6.4: "The object-class-name of an object class
-    /// referenced within a source element shall be either the name of the containing object class definition or declared in
-    /// the REPOSITORY paragraph of that or a containing source element", and the same sentence for interface-names. Every
-    /// per-statement rule that says "shall be the name of a class specified in the REPOSITORY paragraph" (§2023:11.3.3 SR2,
-    /// §2023:11.4.3 SR1, §2023:11.6.3 SR2, §2023:11.8.3 SR1, §2023:14.2.2 SR8 and SR9, §2023:14.9.49.3 SR16 and SR17) is an
-    /// instance of it. The message distinguishes the two failures, because their fixes differ: a name DEFINED in the group but
-    /// not declared in scope needs a REPOSITORY entry; a name defined nowhere needs a definition. The census of the element
-    /// is the site's (<see cref="OoClassTable.RecordReferenceUse"/>), so <paramref name="site"/> may enclose the word (an
-    /// INHERITS or IMPLEMENTS operand is asked at its class definition).
-    /// </summary>
-    /// <param name="where">The reference site, e.g. <c>"declarative section 'EO-SEC': USE AFTER EXCEPTION OBJECT"</c>.</param>
-    /// <param name="code">The REFERENCING construct's own diagnostic code: each site keeps the code its goldens pin.</param>
-    /// <param name="ruleCitation">The referencing construct's own syntax rule, e.g. <c>"ISO §2023:14.9.49.3 SR16/SR17"</c>.</param>
-    internal OoNameResult Resolve(EditionContext edition, RuleContext? site, ParserRuleContext written, OoNameWant want,
-        string where, string code, string ruleCitation)
+    /// <summary>WHY a written <paramref name="name"/> that <see cref="Lookup"/> did not resolve and that names no parameterized
+    /// definition (<see cref="ParameterizedGround"/>) is refused (§2023:8.4.6.4): the standard class not declared in the REPOSITORY
+    /// paragraph, a definition of the group not declared there, or no definition. The one reporter,
+    /// <see cref="Compiler.Oo.OoNameResolution.Resolve"/>, words each with its caller's site, code and rule; the table reports
+    /// nothing (docs/rearchitecture/DESIGN-architecture-review.md section 8.3 (10) step 7).</summary>
+    internal OoNameUnresolved WhyUnresolved(string name, OoNameWant want)
     {
-        var found = Lookup(site, written, want);
-        if (found.Ok || found.IsFormal) return found;
-        string name = written.GetText();
-        string nameWritten = WrittenSource.Of(written);
-
-        // A PARAMETERIZED definition is a skeleton, not a class or interface, so it is never in the table and a reference to
-        // it can never resolve (kb/Work PB759). Say which rule, rather than "not defined": the definition IS in the source.
-        // ISO §2023:12.3.8.4 GR1 (class) and GR7 (interface) confine the name to the REPOSITORY paragraph, where its only use is
-        // as an EXPANDS operand.
-        if (ParameterizedGround(edition.Edition, name, nameWritten, ruleCitation) is { } ground)
-        {
-            edition.Error(code, $"{where} '{nameWritten}': {ground}");
-            return default;
-        }
-
         var cls = want is OoNameWant.Class or OoNameWant.Either ? ClassKeyed(name) : null;
+        if (cls is { Origin: OoSymbolOrigin.Standard }) return OoNameUnresolved.StandardClassNotDeclared;
         bool definedInGroup = cls is not null
             || (want is OoNameWant.Interface or OoNameWant.Either && InterfaceKeyed(name) is not null);
-        string kind = want switch
-        {
-            OoNameWant.Class => "a class",
-            OoNameWant.Interface => "an interface",
-            _ => "a class or interface",
-        };
-        string notDeclared = "it is not the name of the containing class or interface definition and is not "
-            + "declared in the REPOSITORY paragraph of this source element or a containing one "
-            + $"({ruleCitation}; {EditionInfo.Designated(edition.Edition.Cite("§2002:8.4.5.3", "§2023:8.4.6.4", y2002: "§2002:8.4.5.3", y2014: "§2014:8.4.5.3"))})";
-        edition.Error(code,
-            cls is { Origin: OoSymbolOrigin.Standard }
-                // The standard class is reached exactly like a written one — through a REPOSITORY class-specifier
-                // (§2023:12.3.8.3 SR6: name the missing entry, which is the whole fix.
-                ? $"{where} '{nameWritten}': '{nameWritten}' is the standard class BASE (ISO §2023:16.1), but {notDeclared} — "
-                  + $"add `CLASS {nameWritten}` to the REPOSITORY paragraph"
-            : definedInGroup
-                ? $"{where} '{nameWritten}': {kind} of that name is defined in this compilation group, but {notDeclared}"
-            : $"{where} '{nameWritten}': no {kind[(kind.IndexOf(' ') + 1)..]} of that name is defined in this compilation "
-              + $"group ({ruleCitation})");
-        return default;
+        return definedInGroup ? OoNameUnresolved.DefinedNotDeclared : OoNameUnresolved.NotDefined;
     }
 
-    /// <summary>The NON-DIAGNOSING half of <see cref="Resolve"/>, for the sites that PARTITION on "is this word a class-name
+    /// <summary>The NON-DIAGNOSING half of <see cref="Compiler.Oo.OoNameResolution.Resolve"/>, for the sites that PARTITION on "is this word a class-name
     /// here?" — the PROCEDURE DIVISION / METHOD-ID RAISING word that may instead be an exception-name (§2023:14.2.2 SR7 vs SR8 and
     /// SR9), and INVOKE's receiver, which may instead be an identifier. The partition uses the SAME scoped set: a class the
     /// source element cannot reference is not a class-name in that position. A name of several words names nothing.

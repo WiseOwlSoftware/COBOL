@@ -1302,7 +1302,7 @@ reference formats, and the only place source comments are recognized. Its model:
   Area-A line (or of a free-form line) in a CERTAIN identification division is discarded now (`AUTHOR. .`), in a certain
   other division is program text, and where the division is not known it is CARRIED: each physical line of the candidate
   (header and entry) becomes an inert comment-like slot of the logical text (`CommentEntryCarrier`,
-  `LogicalLineBuilder.AddCarrier`; the same device as `DebugLineCarrier`) holding the physical line, and
+  `LogicalLineBuilder.AddCarrier`; the `TextCarrier.CommentEntry` kind of the one carrier catalogue, `TextCarrier`, beside `TextCarrier.DebugLine`; kb/Work PB6443) holding the physical line, and
   `CommentEntryResolver` — placed in `Frontend.Preprocess` after the merged driver and the COBOL-WORDS stage, before the
   lexer; `CommentEntryResolutionOrderDriftTests` keeps the place — decides it on the finished text with a cursor that reads
   the words through the group's `CobolWordsMap`, writing the identification case as `AUTHOR. .` and NAMING the
@@ -1326,7 +1326,7 @@ reference formats, and the only place source comments are recognized. Its model:
   classifiers call `LogicalLineBuilder.TryEmitFloatingDebugging`, its own row `floating-debugging-indicator-2002` gates
   it (introduced 2002, obsolete 2002, removed 2014), and SR8 (it on a fixed `D` or `-` line) is COBOL5770. A `D`
   line is NOT decided here (kb/Work PB1705, owner decision R56): the clause that makes it source is further down the text
-  than the line, so the converter CARRIES it — `DebugLineCarrier.Text` + its program text — and the
+  than the line, so the converter CARRIES it — `TextCarrier.DebugLine.Text` + its program text — and the
   lexer reads the carrier as the hidden `DEBUG_LINE` marker and the text as ordinary tokens. The builder reads the line
   like any source line (`LogicalLineBuilder.EmitDebugging`: the literal state it ends in is tracked, a blank one is a
   blank line, kb/Work PB1914) and, so that both readings agree on every other line, a `D` line written while the latest
@@ -1515,7 +1515,7 @@ reference formats, and the only place source comments are recognized. Its model:
   line's text is compiled as comment lines without WITH DEBUGGING MODE (§1985:XV.2.1.3 GR2, §1985:VI.4.3.4 GR5) and a
   comment line holds any character, so `DebuggingLineRewriter.Rewrite` reports the text lines it makes comment and
   `ReferenceFormatDiagnostics.ReportSurvivingFloatingComments` skips them (kb/Work PB5588); the compiler's own note for a
-  COPY that brought in no text is `*>` + U+FDD2, `CopyProcessor.NotePrefix`, which no text reader takes for source),
+  COPY that brought in no text is `*>` + U+FDD2, `TextCarrier.CopyNote`, which no text reader takes for source),
   `debugging-line-removed-2014`,
   `floating-debugging-indicator-2002`, `col7-continuation-obsolete-2023` and `fixed-form-word-continuation-removed-2023` — and the syntax-rule diagnostics
   above, plus SR2 (a `*>` not preceded by a separator space — COBOL2495; the text after it is still the comment) and

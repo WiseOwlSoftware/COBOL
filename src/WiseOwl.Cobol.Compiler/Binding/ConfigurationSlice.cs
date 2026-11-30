@@ -156,7 +156,7 @@ public sealed class ConfigurationSlice
     /// FUNCTION be OMITTED when referencing that intrinsic (GR13). Keyed by <see cref="StandardWord"/>: an
     /// intrinsic-function-name is a word of the standard (§2023:8.11), never a user-defined word, so it is no name of the
     /// symbol table's (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 7"). The user-defined-function
-    /// specifiers beside it are the symbol table's (<see cref="SymbolTable.DeclareFunctionSpecifier"/>).</summary>
+    /// specifiers beside it are the symbol table's (<see cref="PrototypeNames.DeclareFunctionSpecifier"/>).</summary>
     internal HashSet<StandardWord> RepositoryIntrinsics { get; } = [];
 
     /// <summary>True when the unit's REPOSITORY specifies <c>FUNCTION ALL INTRINSIC</c> (§2023:12.3.8.4 GR14): the word
@@ -169,7 +169,7 @@ public sealed class ConfigurationSlice
     /// <see cref="DataBindResult"/> is made (<c>DataBinder.Result</c>; kb/Work PB2361): the OPTIONS model, the CHARACTER
     /// CLASSIFICATION, the two PROGRAM COLLATING SEQUENCEs, DECIMAL-POINT IS COMMA and the program-specifiers' externalized
     /// names, in the order they were written (<paramref name="programSpecifierNames"/>, the symbol table's,
-    /// <see cref="SymbolTable.ProgramSpecifierExternalizedNames"/>). The declaration tables and the name-use recorder stay with the binder.</summary>
+    /// <see cref="PrototypeNames.ProgramSpecifierExternalizedNames"/>). The declaration tables and the name-use recorder stay with the binder.</summary>
     internal ConfigurationFacts Facts(IReadOnlyList<string> programSpecifierNames) =>
         new(Options, Classification, Collating, NationalCollating, DecimalPointIsComma, programSpecifierNames);
 }

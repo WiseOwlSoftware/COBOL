@@ -80,5 +80,5 @@ internal sealed class NameClassOf<T> : NameClassOf where T : class
     internal override bool Declares(SymbolTable table, CobolName key) =>
         Reading == NameReading.ConfigurationWord
             ? Resolve(table, null, key, NameReach.Visible, default).Symbol is not null
-            : throw new InvalidOperationException($"a {Class} is no configuration-section name: ask the declarations (SymbolTable.Declarations)");
+            : throw new InvalidOperationException($"a {Class} is no configuration-section name: ask the declarations (Declarations)");
 }

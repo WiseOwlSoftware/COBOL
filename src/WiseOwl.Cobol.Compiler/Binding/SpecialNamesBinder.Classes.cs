@@ -50,7 +50,7 @@ public sealed partial class SpecialNamesBinder
     /// condition- or index-name hides (<see cref="InheritStep.DropShadowed"/>), or any one the method being bound
     /// declares a name of (<see cref="OoDataBinder.ActiveMethodDeclares"/>). Asked by every symbolic lookup, the resolving and the
     /// predicate alike, so they cannot disagree.</summary>
-    private bool HidesSymbolic(string word) => _host.Symbols.HidesSymbolic(word) || _host.Oo.ActiveMethodDeclares(word);
+    private bool HidesSymbolic(string word) => _host.Symbols.Configuration.HidesSymbolic(word) || _host.Oo.ActiveMethodDeclares(word);
 
     /// <summary>One <c>CLASS class-name-1 [FOR {ALPHANUMERIC | NATIONAL}] IS {literal-5 [THROUGH literal-6]}…
     /// [IN alphabet-name-4]</c> clause (ISO §2023:12.3.7.2): expand each value item to its member characters — a
@@ -129,7 +129,7 @@ public sealed partial class SpecialNamesBinder
                     + $"{distinct} characters are specified — more than the {inSet.OrdinalCount} characters of the "
                     + $"character set referenced by alphabet-name-4 ({inSet.Phrase}) ({rules.CiteRule(Edition.Edition, '5')})");
         }
-        _host.Symbols.Declare(cd.cobolWord(0).Start, new UserClassDef(set, national));
+        _host.Symbols.Configuration.Declare(cd.cobolWord(0).Start, new UserClassDef(set, national));
     }
 
     /// <summary>⛔ THE ONE READING OF A SPECIAL-NAMES FOR PHRASE, for all three clauses that print it (ALPHABET,
@@ -189,7 +189,7 @@ public sealed partial class SpecialNamesBinder
             foreach (var name in names)
             {
                 _host.DeclareUserWord(name.GetText(), UserWordKind.SymbolicCharacter);
-                _host.Symbols.DeclareSymbolicCharacter(name.Start, "\0", national);
+                _host.Symbols.Configuration.DeclareSymbolicCharacter(name.Start, "\0", national);
             }
             return;
         }
@@ -223,10 +223,10 @@ public sealed partial class SpecialNamesBinder
                 // not defined") for a name the program did write. The placeholder value is never observed — the
                 // clause already failed, so the compilation produces no program (the posture LiteralPhraseOperand's
                 // class-rule recovery takes for an operand of the wrong class). kb/Work PB1091.
-                _host.Symbols.DeclareSymbolicCharacter(names[i].Start, "\0", national);
+                _host.Symbols.Configuration.DeclareSymbolicCharacter(names[i].Start, "\0", national);
                 continue;
             }
-            if (!_host.Symbols.DeclareSymbolicCharacter(names[i].Start, value, national))
+            if (!_host.Symbols.Configuration.DeclareSymbolicCharacter(names[i].Start, value, national))
                 Edition.Error(DiagnosticCatalog.SymbolicCharactersViolation, $"SYMBOLIC CHARACTERS: '{symName}' is "
                     + "already defined — a given symbolic-character-1 may be specified only once within the SYMBOLIC "
                     + "CHARACTER clauses of this SPECIAL-NAMES paragraph ("
@@ -278,7 +278,7 @@ public sealed partial class SpecialNamesBinder
                     Core.IntegerOperandContext io when io.integerLiteral() is null => io.cobolWord(),
                     _ => null,
                 };
-                if (word is not null && !afterIs && _host.Symbols.Identify(word, NameClasses.Constant, report: false) is null && !_host.Symbols.IsFailedConstant(word))
+                if (word is not null && !afterIs && _host.Symbols.Identify(word, NameClasses.Constant, report: false) is null && !_host.Symbols.Constants.IsFailedConstant(word))
                 {
                     names.Add(word);
                     firstIsName ??= true;
