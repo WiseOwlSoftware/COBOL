@@ -441,15 +441,19 @@ internal static class PlaceRenderer
     /// null when the place is no part of a formal parameter that the compilation group can check. Asked of the finished
     /// place's own access paths, so a subitem, a subscripted element and a redefinition view of a formal answer as the
     /// formal does (§2023:14.9.4.4 GR12 raises at any reference "to" the parameter).</summary>
+    /// <para>⛔ ONE ARM PER Place KIND, NO DISCARD (kb/Work PB6269; DESIGN-architecture-review §8.5 wave 2): a new kind is a
+    /// compile error here, never a dropped guard.</para>
     internal static OmittedFormalGuard? RootGuard(Place place) => place switch
     {
-        PlaceDecorator d => RootGuard(d.Inner),
+        TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace
+            or RefModPlace or OdoGroupPlace => RootGuard(((PlaceDecorator)place).Inner),
         MemberPlace m => RootGuardOf(m.Path),
         DynTablePlace t => RootGuardOf(t.Path),
         RedefViewPlace v => RootGuardOf(v.Backing),
         // A level-66 alias reaches the formal through its leaves, all items of one record (kb/Work PB5623), so the first guarded leaf answers.
         RenamesPlace n => n.Leaves.Select(RootGuard).FirstOrDefault(g => g is not null),
-        _ => null,
+        // The special registers and the report counters are no part of a formal parameter.
+        CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace or ExceptionObjectPlace => null,
     };
 
     private static OmittedFormalGuard? RootGuardOf(AccessPath path) => path.Segments is [RootSegment root, ..] ? root.Guard : null;
