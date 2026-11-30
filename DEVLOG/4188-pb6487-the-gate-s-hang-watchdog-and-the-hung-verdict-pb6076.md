@@ -1,4 +1,4 @@
-## PB6487 the gate's hang watchdog and the HUNG verdict; PB6076 a compilation reads its source sharing write and delete, and a live start is retried by the observer's rule
+## Entry 4188 — 2026-11-30 10:58 PST — PB6487 the gate's hang watchdog and the HUNG verdict; PB6076 a compilation reads its source sharing write and delete, and a live start is retried by the observer's rule
 
 **PB6487, the mechanism.** Train 20261129T182540Z's gate printed "2 of 3 test host(s) finished" for 110 minutes while its Unit
 host sat at 0 CPU in one blocked test (PB6486): `Host.run_host` waited on each host with no bound. The re-probe on this tree:
@@ -52,3 +52,4 @@ elimination named the member, the not-reproduced end, the unconfirmed train of o
 R1-2: the shared read was written five times (the compiler's, `FileHarness`, `FaultHostMedium`, `KeyedFenceBoundaryTests`,
 `SequentialCommitControlTests`); `CompilationInputs.ReadShared` is public and the only one. The merge also left
 `CompilationInputsSharedReadTests` without the `Frontend.Pipeline` namespace main moved `CompilationInputs` to (a build error).
+
