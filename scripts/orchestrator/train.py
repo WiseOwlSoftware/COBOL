@@ -45,7 +45,8 @@ THE AUDITS FIRST (kb/Work PB6401; DESIGN-orchestrator-loop.md section 17.7). Bef
 gate's audits alone on the merged train (`gate_audits`: the train tree's own `scripts/gate.py --audits-only`). An audit red
 names its path, so it is attributed for free (`audit_offenders`): each member whose changed path a red audit's finding spells
 drops to the next train with the audit and the line (`mark_red`: its report turns SPLIT, so no plan retakes it), the train is rebuilt from its base without it, and the audits run
-again; a red no member's path explains is left to the gate and its bisection. `release` writes the gated tip as the report's
+again; a red no member's path explains, and a red self-test (gate_audits.TEST_RUNS: its lines name the test and its
+changed inputs, never the change that broke it), is left to the gate and its bisection. `release` writes the gated tip as the report's
 HEAD and lists the commits made on the train after its build (`**built:**` is the build's head).
 
 THE GATE RED. A red train is bisected by halves (`bisect`): the first half of the members is gated as its own train
@@ -61,8 +62,11 @@ did not run: code reads, DEVLOG, register, prefix) is neither landed nor red, an
 live for ever, so its members, re-reported READY at new heads, could ride no train (2026-11-29: SymbolTable train A, two
 trains refused in turn, both retired by hand). The landing lane calls `refuse` when such an attempt ends: the train's
 report is shelved (`.red`, a `## Refused at enqueue` section with the refusal), so it carries nothing, and each member is
-READY again for the next train; a member a refused train already carried AT THE SAME TIP turns SPLIT with the refusal
-(retrying it unchanged would be refused again), so the wave planner plans its finisher. And a member whose tip is no longer
+READY again for the next train, but a member the refusal NAMES (its verdict line or the landing's log spells a path the
+member changes, `path_offenders`, the pre-check's attribution) and still at the tip the train merged turns SPLIT with the
+refusal (retrying it unchanged would be refused again), so the wave planner plans its finisher. A refusal that names no
+member blames none: every landing check that reads the branch alone is also a gate audit, so the next train's pre-check or
+gate meets a repeat and attributes it. And a member whose tip is no longer
 the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
 
 THE SOLO REFUSAL. `enqueue.py land <branch>` refuses a branch that is no train while READY branches (not inside it) wait
@@ -88,7 +92,7 @@ import measured_params  # noqa: E402
 import reports as reports_mod  # noqa: E402
 from reports import Report, report_order, same_commit  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
-from gate_audits import AUDITS_VERDICT  # noqa: E402  (scripts/: the audits-only run's verdict line, kb/Work PB6401)
+from gate_audits import AUDITS_VERDICT, TEST_RUNS  # noqa: E402  (scripts/: the audits-only run's verdict line and the audits whose red names no cause, kb/Work PB6401)
 
 REPO = coord.REPO
 #: The register: one file per entry (kb/Work PB5110), merged by plain git, so two branches that add entries share no file.
@@ -102,6 +106,7 @@ PENDING = ".pending"
 SHELVED = ".red"
 TRAIN_FIELD = re.compile(r"\*\*Train:\*\* `([^`]+)`")
 TRAIN_BRANCH = re.compile(r"\*\*branch:\*\* `([^`]+)`")
+TRAIN_BASE = re.compile(r"\*\*base:\*\* `([0-9a-f]+)`")
 MEMBER_LINE = re.compile(r"^- `([^`]+)` \(", re.M)
 #: A member line's branch and the tip the train merged (train_report writes `tip `<12 hex>``).
 MEMBER_TIP = re.compile(r"^- `([^`]+)` \(.*\btip `([0-9a-f]+)`\)", re.M)
@@ -435,19 +440,33 @@ def audit_offenders(run: AuditRun, paths: dict[str, Iterable[str]]) -> dict[str,
     is an offender when a finding line of a red audit names a path the member changes (`paths`: {member: every path it
     changes against the train's base, the register's included}). An audit red is a fact about a named path, so it is
     attributed for free, where a bisection would cost about log2(N) gates and drop a member at the end of it. A red no
-    member's path explains (main's own, a prerequisite, a self-test failing on a file nobody changed) attributes nobody:
-    the gate and its bisection decide it."""
+    member's path explains (main's own, a prerequisite) attributes nobody, and neither does a red of a TEST_RUNS audit (a
+    self-test that failed: its lines name the test, its changed inputs and its traceback, never the change that broke
+    it, branch review R1-1): the gate and its bisection decide it."""
     out: dict[str, str] = {}
     for audit in run.reds:
-        for line in run.findings.get(audit, ()):
-            flat = line.replace("\\", "/")
-            for member, changed_paths in paths.items():
-                hit = next((p for p in changed_paths
-                            if re.search(r"(?<![\w./-])" + re.escape(p) + r"(?![\w/-])", flat)), None)
-                if hit is not None and member not in out:
-                    out[member] = (f"AUDIT RED before the train's gate (kb/Work PB6401): {audit} names {hit}, which it "
+        if audit in TEST_RUNS:
+            continue
+        for member, (hit, line) in path_offenders(run.findings.get(audit, ()), paths).items():
+            out.setdefault(member, f"AUDIT RED before the train's gate (kb/Work PB6401): {audit} names {hit}, which it "
                                    f"changes: `{line.strip()[:200]}`. Fix it on the branch (`python scripts/gate.py "
                                    f"--audits-only` GREEN), then the next train")
+    return out
+
+
+def path_offenders(lines: Iterable[str], paths: dict[str, Iterable[str]]) -> dict[str, tuple[str, str]]:
+    """{member: (the path, the first line naming it)} — each member a line of a CHECK's finding names a path of
+    (`paths`: {member: every path it changes against the train's base}), matched on a path boundary with either slash.
+    The one attribution of a check's red to a member: a train's audit pre-check (`audit_offenders`) and a refusal at
+    enqueue (`refuse`)."""
+    out: dict[str, tuple[str, str]] = {}
+    for line in lines:
+        flat = line.replace("\\", "/")
+        for member, changed_paths in paths.items():
+            hit = next((p for p in changed_paths
+                        if re.search(r"(?<![\w./-])" + re.escape(p) + r"(?![\w/-])", flat)), None)
+            if hit is not None and member not in out:
+                out[member] = (hit, line)
     return out
 
 
@@ -505,16 +524,6 @@ def released_report(train_branch: str, reports_dir: pathlib.Path) -> pathlib.Pat
     return None
 
 
-def refused_tips(reports_dir: pathlib.Path) -> set[tuple[str, str]]:
-    """{(member, the tip a train merged)} of every train shelved as REFUSED at enqueue (`refuse`)."""
-    out: set[tuple[str, str]] = set()
-    for p in reports_dir.glob(f"w*-report.md{SHELVED}") if reports_dir.is_dir() else []:
-        text = p.read_text(encoding="utf-8", errors="replace")
-        if REFUSED in text:
-            out |= {(m, t) for m, t in train_members(text) if t}
-    return out
-
-
 @dataclasses.dataclass(frozen=True)
 class Refusal:
     """What `refuse` did: the shelved report, the members READY again, and the members turned SPLIT."""
@@ -524,27 +533,41 @@ class Refusal:
 
 
 def refuse(train_branch: str, why: str, reports_dir: pathlib.Path,
-           tips: Callable[[str], str | None] | None = None) -> Refusal | None:
+           tips: Callable[[str], str | None] | None = None, evidence: str = "",
+           changed_since: Callable[[str, str], Iterable[str]] | None = None) -> Refusal | None:
     """A released train that `enqueue.py land` REFUSED exit 6 (a landing check its gate did not run, kb/Work PB6501):
     shelve its report (`shelve`, with a `## Refused at enqueue` section quoting `why`), so it carries no member, and
-    return each member to the next train. A member a refused train already carried at the SAME tip (`refused_tips`, read
-    before this one is shelved) would be refused again unchanged: its own newest report turns SPLIT with the refusal
-    (`turn_split`), and the wave planner plans its finisher. None when `train_branch` has no released train report."""
+    return each member to the next train — but a member the refusal NAMES: a line of `why` or of `evidence` (the
+    landing's log) names a path the member changes against the train's base (`path_offenders`, the attribution the
+    train's audit pre-check uses), and the member is still at the tip the train merged. A landing check is
+    deterministic, so that member would be refused again unchanged: its own newest report turns SPLIT with the refusal
+    (`turn_split`) and the wave planner plans its finisher. A refusal that names no member blames none (branch review
+    R1-1 of PB6501: blaming every member of a twice-refused train sent finishers to branches with nothing to fix): every
+    landing check that reads the branch alone is also a gate audit (gate_audits.AUDITS: WORK REGISTER, RETIRED NAMES,
+    DIAGNOSTIC PREFIX, CODE READ LANDING), so the next train's pre-check or its gate meets the same red and attributes
+    it there, by path or by bisection. None when `train_branch` has no released train report."""
     report = released_report(train_branch, reports_dir)
     if report is None:
         return None
-    before = refused_tips(reports_dir)
-    members = train_members(report.read_text(encoding="utf-8"))
+    text = report.read_text(encoding="utf-8")
+    members = train_members(text)
+    base = TRAIN_BASE.search(text)
     shelved = shelve(report, f"REFUSED at enqueue (exit 6): {why}")
     newest = newest_by_branch(reports_mod.load_reports(reports_dir, None))
+    at_merged = {m: merged for m, merged in members
+                 if merged and (now := (tips or tip_of)(m)) and same_commit(merged, now)}
+    paths = {m: list((changed_since or _changed_since)(base.group(1), merged)) for m, merged in at_merged.items()} \
+        if base else {}
+    named = path_offenders([why, *evidence.splitlines()], paths)
     ready, split = [], []
     for m, merged in members:
         own = newest.get(m)
-        now = (tips or tip_of)(m)
-        if merged and now and same_commit(merged, now) and (m, merged) in before and own is not None and own.ready:
-            turn_split(own, REFUSED, f"A train carried this branch at `{merged}` and `enqueue.py land` refused it twice "
-                                     f"at this tip (exit 6, a landing check), the second time as {train_branch}: "
-                                     f"{why}\nFix the cause on this branch and report READY at the new head.")
+        if m in named and own is not None and own.ready:
+            hit, line = named[m]
+            turn_split(own, REFUSED, f"A train carried this branch at `{merged}` and `enqueue.py land` refused it as "
+                                     f"{train_branch} (exit 6, a landing check) naming {hit}, which this branch changes: "
+                                     f"`{line.strip()[:200]}`\n{why}\nFix the cause on this branch and report READY at "
+                                     f"the new head.")
             split.append(m)
         else:
             ready.append(m)

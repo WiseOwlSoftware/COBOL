@@ -330,9 +330,16 @@ def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_w
     expect.equal("a member whose tip is no longer the one the train merged is not carried: its newer READY rides the next "
                  "train, and the member still at its merged tip stays carried",
                  ([r.branch for r in ready], sorted(refused)), (["b-a"], ["b-b"]))
-    first = tr.refuse("train-T8", "code_read_landing.py: 25 stored code reads name code the move took away", d, tips.get)
+    changes = {"11111119": ["src/A.cs"], "aaaa1111f": ["src/A.cs"], "22222229": ["src/B.cs", "kb/Work/PB2.md"]}
+    asked: list[tuple[str, str]] = []
+
+    def changed_since(base: str, tip: str) -> list[str]:
+        asked.append((base, tip))
+        return changes[tip]
+    first = tr.refuse("train-T8", "code_read_landing.py: 25 stored code reads name code the move took away", d, tips.get,
+                      changed_since=changed_since)
     expect.equal("a released train refused at enqueue is shelved with the refusal, carries nothing, and returns every "
-                 "member to the next train (a first refusal blames no member)",
+                 "member to the next train (a refusal that names no member's path blames no member)",
                  (first and first.shelved.name, first and first.ready, first and first.split,
                   tr.live_trains(d, tips.get, lambda br: False),
                   first and tr.REFUSED in first.shelved.read_text(encoding="utf-8")),
@@ -340,14 +347,26 @@ def case_105_a_train_refused_at_enqueue_releases_its_members_and_a_newer_ready_w
     ready, _ = tr.ready_branches(reports.load_reports(d), tips.get, lambda br: False, lambda br: ["src/x.cs"],
                                  tr.live_trains(d, tips.get, lambda br: False))
     expect.equal("... so both are READY branches again", sorted(r.branch for r in ready), ["b-a", "b-b"])
+    expect.equal("the members' paths are measured from the train's base at the tips it merged, only for a member still there",
+                 sorted(asked), [("ffffffffffff", "22222229")])
     released("T9", 2, [tr.Ready("b-a", a2, "aaaa1111f", frozenset({"src/A.cs"})), ms[1]])
-    second = tr.refuse("train-T9", "code_read_landing.py: the same 25 code reads", d, tips.get)
+    second = tr.refuse("train-T9", "code_read_landing.py: the same 25 code reads", d, tips.get, changed_since=changed_since)
     newest = tr.newest_by_branch(reports.load_reports(d))
-    expect.equal("a member refused twice AT THE SAME TIP turns SPLIT with the refusal (the planner plans its finisher); one "
-                 "at a new tip is READY again",
-                 (second and second.ready, second and second.split, newest["b-b"].status, newest["b-a"].status,
-                  tr.REFUSED in newest["b-b"].path.read_text(encoding="utf-8")),
-                 (["b-a"], ["b-b"], "SPLIT", "READY", True))
+    expect.equal("a SECOND refusal at the same tips that names no member's path still blames nobody (branch review R1-1 of "
+                 "PB6501: an innocent member sent to a finisher with nothing to fix); the next train's pre-check and gate "
+                 "run the same checks and attribute a repeat",
+                 (second and second.ready, second and second.split, newest["b-b"].status, newest["b-a"].status),
+                 (["b-a", "b-b"], [], "READY", "READY"))
+    released("T10", 3, [tr.Ready("b-a", a2, "aaaa1111f", frozenset({"src/A.cs"})), ms[1]])
+    log = "⛔ code_read_landing: this change moves code ...\n    VII.4.3-SR2: src\\B.cs#Binder.Run no longer resolves\n"
+    third = tr.refuse("train-T10", "CODE READS refused (above)", d, tips.get, evidence=log, changed_since=changed_since)
+    newest = tr.newest_by_branch(reports.load_reports(d))
+    text_b = newest["b-b"].path.read_text(encoding="utf-8")
+    expect.equal("a refusal whose log names a path a member changes (either slash) turns THAT member SPLIT at once, the line "
+                 "quoted (a landing check is deterministic: it would refuse the same tip again); the others are READY again",
+                 (third and third.ready, third and third.split, newest["b-b"].status, newest["b-a"].status,
+                  tr.REFUSED in text_b, "naming src/B.cs" in text_b),
+                 (["b-a"], ["b-b"], "SPLIT", "READY", True, True))
     expect.equal("a branch with no released train report is refused nothing", tr.refuse("train-none", "x", d, tips.get), None)
 
 
@@ -424,6 +443,34 @@ def case_130_the_audits_only_output_is_read_as_the_gate_prints_it(expect):
     expect.equal("a GREEN run blames nobody, and a red no member's path explains blames nobody (the gate decides)",
                  (tr.audit_offenders(GREEN_AUDITS, {"b": ["src/A.cs"]}), tr.audit_offenders(run, {"b-other": ["src/A.cs"]})),
                  ({}, {}))
+
+
+def case_135_a_red_self_test_names_no_culprit_so_it_blames_nobody(expect):
+    # kb/Work PB6401 branch review R1-1: a red self-test's line lists the inputs changed since its newest PASS and its
+    # output a traceback through the code; A changed one input harmlessly, B broke the test. Neither line says who.
+    from gate_host import Host  # noqa: PLC0415  (the real printer of the audit blocks)
+    red_line = ("self-test scripts/selftests/orchestrator/train/test_train.py: RED (exit 1) in 30.0s — re-run: 2 input(s) "
+                "changed since the newest PASS — scripts/orchestrator/reports.py, scripts/orchestrator/train.py")
+    trace = '      File "E:/COBOL/scripts/orchestrator/train.py", line 390, in audit_offenders'
+
+    class Planted(Host):
+        def audit_commands(self, tooling):
+            return (("SELF-TESTS", ["-c", f"print({red_line!r}); print({trace!r}); raise SystemExit(1)"]),)
+
+        def audit_prerequisites(self):
+            return ()
+    lines: list[str] = []
+    reds = Planted(scratch_dir("train-audit-selftest-")).audits(lambda **kw: kw, lines.append, True, None)
+    run = tr.parse_audits("\n".join(lines + [f"{tr.AUDITS_VERDICT}RED — {'; '.join(reds)} — planted ==="]))
+    members = {"b-a": ["scripts/orchestrator/reports.py"], "b-b": ["scripts/orchestrator/train.py"],
+               "b-t": ["scripts/selftests/orchestrator/train/test_train.py"]}
+    expect.equal("a red SELF-TESTS audit (gate_audits.TEST_RUNS) blames no member, whatever path its lines name: the test, "
+                 "its changed inputs and its traceback never say which change broke it, so the gate's bisection decides",
+                 (run.reds, tr.audit_offenders(run, members)), (("SELF-TESTS",), {}))
+    both = tr.AuditRun(run.verdict, ("SELF-TESTS", "RETIRED NAMES"),
+                       {**run.findings, "RETIRED NAMES": ("    scripts/orchestrator/reports.py:3: spells an old name",)})
+    expect.equal("... while a checker's red in the same run still names its member", sorted(tr.audit_offenders(both, members)),
+                 ["b-a"])
 
 
 def case_140_build_drops_the_member_an_audit_red_names_before_the_gate(expect):

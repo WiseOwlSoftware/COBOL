@@ -2610,8 +2610,14 @@ operator wrote it a report). Every command that ends the wait is the loop's own 
 **A train refused at enqueue** (exit 6, `enqueue.EXIT_REFUSED`: a landing check its gate did not run, such as the code reads)
 releases its members (kb/Work PB6501): the landing lane's runner calls `train.refuse` when the attempt ends
 (`land_lane.refuse_train`), which shelves the released report (`.red`, a `## Refused at enqueue` section), so `live_trains`
-carries none of its members, and each member rides the next train; a member a refused train already carried AT THE SAME TIP
-turns SPLIT with the refusal (`train.turn_split`), since an unchanged retry is refused again. A member whose tip is no longer
+carries none of its members, and each member rides the next train; a member the refusal NAMES (its verdict line or the
+attempt's log spells a path the member changes against the train's base, `train.path_offenders`, the attribution of the
+audit pre-check, section 17.7) and still at the tip the train merged turns SPLIT with the refusal (`train.turn_split`),
+since a landing check is deterministic and an unchanged retry is refused again. A refusal that names no member blames none
+(branch review R1-1 of PB6501: the earlier rule, SPLIT for every member a second refusal found at the same tip, sent
+finishers to members with nothing to fix): every landing check that reads the branch alone (`work.py check`, the two rename
+audits, `code_read_landing.py`) is also a gate audit, so the next train's pre-check or gate meets a repeat and attributes it
+by path or by bisection; `devlog.py check` alone is not, since it refuses the pending entry an unstamped branch carries. A member whose tip is no longer
 the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
@@ -2692,7 +2698,10 @@ template, the report template's Gate section). (3) `train.build` runs it on the 
 `train.audit_offenders` names each member whose changed path (the register's included) a red audit's finding line spells; those
 members are dropped with the audit, the path and the line through `train.mark_red` (their reports turn SPLIT under `## Train audits RED`, the drop a red bisection makes, section 17.6, so no plan retakes them and the planner schedules their finisher), the train is reset to its base and rebuilt without
 them, and the audits run again. A red no member's path explains (main's own, a prerequisite) drops nobody and is the gate's and
-its bisection's. The train's report carries the pre-check's verdict line. `train.release` writes the gated tip as the report's
+its bisection's, and so is a red of a `gate_audits.TEST_RUNS` audit (SELF-TESTS): a red self-test's lines name the test, the
+inputs changed since its newest PASS and its traceback, none of which says which member broke it (branch review R1-1 of the
+PB6401 train). The landing's code-read check is a gate audit too (`CODE READ LANDING`, `gate_audits.BASE_SCOPED`: handed the
+gate's base; PB6401's addendum from PB6501 item 4), so READY and the pre-check see what `enqueue.py land` would refuse. The train's report carries the pre-check's verdict line. `train.release` writes the gated tip as the report's
 HEAD (the build's head stays as `built`) and lists the commits made on the train after its build: a report whose HEAD is the
 build's while fixes sit on the train describes no commit of the tip, and the survey held such trains IN FLIGHT, unseen by the
 review lane (trains 20261129T010941Z and 20261129T013226Z).
