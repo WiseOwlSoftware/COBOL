@@ -295,7 +295,7 @@ def mechanical_model_overrides():
 # O2: NO TWO EDITORS OF ONE MEMBER (kb/Work PB4452, owner 2026-11-02: multiple editors of one file are allowed). Two
 # groups of one wave are refused only when they edit the SAME MEMBER (inflight.hold: a member of one matches a member of
 # the other on a file both claim, from the groups file's `file_set` and `member_set`), `after:` or not. A shared file,
-# or a file either claims whole, never refuses a pair: git's three-way merge combines their branches, and a finisher
+# a file either claims whole, or a shared Markdown section (source_units.is_prose, kb/Work PB6517) never refuses a pair: git's three-way merge combines their branches, and a finisher
 # repairs a real conflict. The planner still fuses one file family into ONE group while one implementer can hold it
 # (kb/Work PB4396, plan_wave.plan_partition); past that, the rest is a second group of the same wave, side by side.
 PRIMARY = re.compile(r'src/[\w./-]+\.(?:cs|g4)')
