@@ -518,7 +518,6 @@ public abstract partial class KeyedConnector : FileConnector
         private protected override void HandleLanded() => kept.Store.ForgetTransaction();
     }
 
-
     /// <summary>The file lock of an arm that has a physical file (<see cref="TakeFileLock"/>), taken only for a declaration
     /// the physical format can hold (<see cref="FormatHolds"/>): one it cannot is §2023:14.9.27.4 GR10's fixed file attribute
     /// conflict, '39', answered before any file is touched (GR25, <i>"If the execution of the OPEN statement is
@@ -860,8 +859,7 @@ public abstract partial class KeyedConnector : FileConnector
             if (CloseKeepsLocks)
             {
                 _kept = new KeptFile(new KeptHandle(_store!, _handle!, _regions!, _store!.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, HostShare),
-                    Adopted: false, new KeptFileLockSlot(KeepRunUnitFileLock()), _regions!,
- HostPath, HostFile.IdentityOf(_handle!), Physical, LockOwner, AttachedStore, SharedStores,
+                    Adopted: false, new KeptFileLockSlot(KeepRunUnitFileLock()), _regions!, HostPath, HostFile.IdentityOf(_handle!), Physical, LockOwner, AttachedStore, SharedStores,
                     Restoring, HoldingsOrder) { OpenColumn = KeptOpenColumn };
                 (_store, _handle, _regions, _coherent) = (null, null, null, false);
             }
@@ -1047,7 +1045,6 @@ public abstract partial class KeyedConnector : FileConnector
             if (kept.Handle is { } handle && !kept.Adopted) GiveBack(handle);
         }
         finally { kept.FileLock.Release(); }
-
     }
 
     /// <summary>⛔ TAKE OVER what a connector this one replaced kept at its CLOSE under commit control (review finding R1-1;
@@ -1097,7 +1094,6 @@ public abstract partial class KeyedConnector : FileConnector
 
     /// <inheritdoc/>
     private protected sealed override KeptFileLockSlot? KeptFileLockSlot => _kept?.FileLock;
-
 
     /// <summary>What this connector's record statement adds to its page statement under commit control (2.2.1.10), or null
     /// when no active APPLY COMMIT clause names it: the record's <paramref name="identity"/>, its

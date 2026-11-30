@@ -37,7 +37,6 @@ public sealed partial class SequentialConnector : IJournalData
     /// <summary>The Table 19 run-unit file lock a CLOSE under commit control kept, while <see cref="_kept"/>.</summary>
     private readonly KeptFileLockSlot _keptFileLock = new();
 
-
     /// <summary>A ROLLBACK REMOVED the file under this open connector (START <c>A</c>, 2.2.2.7): its next WRITE creates it
     /// again, beginning a new transaction; a READ reads AT END and a REWRITE answers '43'.</summary>
     private bool _fileRemoved;
@@ -54,7 +53,6 @@ public sealed partial class SequentialConnector : IJournalData
 
     /// <inheritdoc/>
     private protected override KeptFileLockSlot? KeptFileLockSlot => _kept ? _keptFileLock : null;
-
 
     /// <inheritdoc/>
     /// <remarks>A covered connector's one handle serves every mode of the transaction, so it is opened READ-WRITE whatever the
@@ -95,7 +93,6 @@ public sealed partial class SequentialConnector : IJournalData
     {
         if (!_kept) return null;
         var givenBack = new HeldGivenBack(this, _held is { } held ? (held.CanWrite ? FileAccess.ReadWrite : FileAccess.Read, _heldShare) : null);
-
         try { GiveBackHeld(); }
         catch
         {
@@ -117,7 +114,6 @@ public sealed partial class SequentialConnector : IJournalData
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the window: the kept state stays without its handle
         }
     }
-
 
     /// <inheritdoc/>
     /// <remarks>The entry step itself is <see cref="FileConnector.EnterPhysicalFile"/>'s, the same for every organization.</remarks>
@@ -235,7 +231,6 @@ public sealed partial class SequentialConnector : IJournalData
     {
         _kept = true;
         _keptFileLock.Keep(KeepRunUnitFileLock());
-
     }
 
     /// <summary>The unsuccessful OPEN's handle: back to the kept state when this OPEN adopted it, otherwise given back.</summary>
@@ -274,7 +269,6 @@ public sealed partial class SequentialConnector : IJournalData
             GiveBackHeld();
         }
         finally { _keptFileLock.Release(); }
-
     }
 
     // ── The changes ───────────────────────────────────────────────────────────────────────────────────────────────

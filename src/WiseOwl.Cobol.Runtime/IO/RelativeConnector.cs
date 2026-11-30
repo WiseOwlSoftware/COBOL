@@ -364,7 +364,6 @@ public sealed class RelativeConnector : KeyedConnector
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Write(image, length, extents),
                 requestsRecordLock: true) is { } ended)
             return ended;                                                  // '51' (RETRY: §2023:14.9.51.4 GR16), '54' / '53'
-
         if (FileRemovedByRollback) return WriteCreatingTheFileAgain(() => Write(image, length, extents));   // 2.2.2.14 (R1-2)
         var written = _st.Insert(slot, frame, Entered, out bool inserted, TransactionFor(RelativeStore.Key(slot), beforeImage: null));
         if (RecordWriteFailed(written) is { } refused) return Status = refused;   // '24' §2023:14.9.51.4 GR33b / '30' §2023:9.1.13.6 GR1
@@ -415,7 +414,6 @@ public sealed class RelativeConnector : KeyedConnector
         // and the content's '91', and only then the record the statement replaces — GR21's '23' for random/dynamic access.
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR3, '43' GR5
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.35.4 GR5 vs. GR21 — the ACCESS MODE alone
-
         if (RecordRulesFailure(image, length, out string rec) is { } badRecord)
             return Status = badRecord;                                                          // '44' GR20, then '91'
         long slot = sequential ? _lastSlot : _pendingKey;
@@ -428,7 +426,6 @@ public sealed class RelativeConnector : KeyedConnector
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Rewrite(image, length, extents),
                 requestsRecordLock: true) is { } ended)
             return ended;                                                  // '51' (2.2.1.10), '54' / '53'
-
         var replaced = _st.Replace(slot, frame, Entered, out bool done, TransactionFor(RelativeStore.Key(slot), present));
         if (RecordWriteFailed(replaced) is { } refused) return Status = refused;   // '24' (§2023:9.1.13.5 GR4) / '30' (§2023:9.1.13.6 GR1)
         return RecordProcessed(Status = done ? FileStatusCode.Success : FileStatusCode.RecordNotFound);
@@ -441,7 +438,6 @@ public sealed class RelativeConnector : KeyedConnector
     {
         if (AccessedRecordRefusal(PrevOpWasSuccessfulRead) is { } refusedFirst) return Status = refusedFirst;   // '49' GR1, '43' GR2
         bool sequential = Access == KeyedAccess.Sequential;   // §2023:14.9.10.4 GR2 vs. GR4 — the ACCESS MODE alone
-
         // GR4's invalid key for random/dynamic access; for sequential access GR2's "the record that was accessed by
         // that READ statement", which another connector may have deleted since — '23', not a success over nothing
         // (kb/Work PB2751; the indexed organization's answer, DOC-A.1-104 (4)).
@@ -453,7 +449,6 @@ public sealed class RelativeConnector : KeyedConnector
         if (present is null) return Status = FileStatusCode.RecordNotFound;
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], Delete, requestsRecordLock: false) is { } ended)
             return ended;                                                  // '51'
-
         var deleted = _st.Delete(slot, Entered, out bool done, TransactionFor(RelativeStore.Key(slot), present));
         if (Failed(deleted) is { } refused) return Status = refused;       // '30' §2023:9.1.13.6 GR1, the boundary too
         return RecordProcessed(Status = done ? FileStatusCode.Success : FileStatusCode.RecordNotFound);
