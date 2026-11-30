@@ -5181,7 +5181,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // now a bindable value that §2023:8.4.2.3.4 GR2 ("The value of a subscript shall be a positive
                 // integer") rejects downstream. A long.TryParse here saturated a 20-to-31-digit NEGATIVE subscript
                 // to int.MaxValue, and the screen then quoted a positive number back.
-                int v = WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(read.Value, out int n) ? n : int.MaxValue;
+                int v = IntegerOperandRules.TryHostValue(read.Value, out int n) ? n : int.MaxValue;
                 if (sub.Start.TokenIndex < toIdx) { from.Add(v); fromWritten.Add(read.Written); }
                 else { to!.Add(v); toWritten!.Add(read.Written); }
             }
