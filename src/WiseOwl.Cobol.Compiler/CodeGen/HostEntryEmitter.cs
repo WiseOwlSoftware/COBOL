@@ -177,7 +177,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             {
                 // A host's CANCEL is no COBOL statement of any edition, so it obeys the current GR5 (kb/Work PB5241).
                 w.Line($"/// <summary>CANCEL {unit.Name} (ISO §2023:14.9.5) in the current run unit.</summary>");
-                w.Line($"public static void Cancel() => ProgramRegistry.Cancel({CsLiteral(unit.ExternalizedName)}, null, "
+                w.Line($"public static void Cancel() => {RuntimeApi.Access.ProgramRegistryCancel}({CsLiteral(unit.ExternalizedName)}, null, "
                     + "refusesEveryActiveProgram: true);");
             }
         }
@@ -224,7 +224,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
                 if (unit.FormalsOfOneDescription.Contains((j, i)))
                     aliases[i] += $"{sameVariable}{(e.Optional && !f.Optional ? $" && {e.Cell} is not null" : "")} ? {e.Cell} : ";
                 else
-                    w.Line($"HostLanding.RequireDistinct({sameVariable}, {CsLiteral(e.Name)}, {CsLiteral(f.Name)});");
+                    w.Line($"{RuntimeApi.Access.HostLandingRequireDistinct}({sameVariable}, {CsLiteral(e.Name)}, {CsLiteral(f.Name)});");
             }
         }
         //    Then each host value into a detached storage of its formal's description, exactly or refused (HostLanding).
@@ -247,7 +247,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         bool decodes = formals.Any(f => !f.ByValue) || returning is not null;
         if (decodes) w.Line("global::System.FormatException? __hbad = null;");
         // 3. The one activation boundary — the outermost one (callerPath null), with the activating half of GR3 d) on.
-        string call = $"ProgramRegistry.CallProgram({CsLiteral(unit.ExternalizedName)}, null, {args}, {ret}{notFound}, "
+        string call = $"{RuntimeApi.Access.ProgramRegistryCallProgram}({CsLiteral(unit.ExternalizedName)}, null, {args}, {ret}{notFound}, "
             + "siteArgMismatchChecking: true);";
         if (formals.Any(f => !f.ByValue))
         {
@@ -290,20 +290,20 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         return f.Type.Kind switch
         {
             HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec =>
-                $"ManagedPointer<string>.Cell({RuntimeApi.NumFormatImage(Unsigned16(pic, $"HostLanding.Land({value}, {f.Profile}, {CsLiteral(f.Name)}, {member})"), f.Profile!)})",
+                $"ManagedPointer<string>.Cell({RuntimeApi.NumFormatImage(Unsigned16(pic, $"{RuntimeApi.Access.HostLandingLand}({value}, {f.Profile}, {CsLiteral(f.Name)}, {member})"), f.Profile!)})",
             // A data pointer's NULL is the runtime's Null singleton (the value the predefined address NULL denotes),
             // never a .NET null reference, which the activated program's pointer reads would dereference.
             HostTypeKind.Pointer when pic.Category is PicCategory.Pointer =>
-                $"ManagedPointer<{pic.ClrType}>.Cell({value} ?? ManagedPointer.Null)",
+                $"ManagedPointer<{pic.ClrType}>.Cell({value} ?? {RuntimeApi.Access.ManagedPointerNull})",
             HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.Pointer or HostTypeKind.ObjectReference
                 or HostTypeKind.MessageTag =>
                 $"ManagedPointer<{pic.ClrType}>.Cell({value})",
             HostTypeKind.Text when d.IsAnyLength =>
-                $"ManagedPointer<string>.Cell(HostLanding.LandVariable({value}, {RuntimeApi.UnstatedBoundaryLength},{Bool(pic.Category is PicCategory.Boolean)}, {CsLiteral(f.Name)}, {member}))",
+                $"ManagedPointer<string>.Cell({RuntimeApi.Access.HostLandingLandVariable}({value}, {RuntimeApi.UnstatedBoundaryLength},{Bool(pic.Category is PicCategory.Boolean)}, {CsLiteral(f.Name)}, {member}))",
             HostTypeKind.Text when d.IsDynamicLength =>
-                $"ManagedPointer<string>.Cell(HostLanding.LandVariable({value}, {d.DynMaxSize}, {Bool(pic.Category is PicCategory.Boolean)}, {CsLiteral(f.Name)}, {member}))",
+                $"ManagedPointer<string>.Cell({RuntimeApi.Access.HostLandingLandVariable}({value}, {d.DynMaxSize}, {Bool(pic.Category is PicCategory.Boolean)}, {CsLiteral(f.Name)}, {member}))",
             HostTypeKind.Text =>
-                $"ManagedPointer<string>.Cell(HostLanding.LandText({value}, {CallEmitter.BoundaryImageWidth(d)}, {Bool(d.Justified)}, {Bool(pic.Category is PicCategory.Boolean)}, {CsLiteral(f.Name)}, {member}))",
+                $"ManagedPointer<string>.Cell({RuntimeApi.Access.HostLandingLandText}({value}, {CallEmitter.BoundaryImageWidth(d)}, {Bool(d.Justified)}, {Bool(pic.Category is PicCategory.Boolean)}, {CsLiteral(f.Name)}, {member}))",
             _ => throw Unsupported(f),
         };
     }
@@ -348,7 +348,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         {
             HostTypeKind.Integer or HostTypeKind.Decimal or HostTypeKind.Dec =>
                 $"ManagedPointer<string>.Cell({RuntimeApi.NumFormatImage("(Int128)0", r.Profile!)})",
-            HostTypeKind.Pointer when pic.Category is PicCategory.Pointer => $"ManagedPointer<{pic.ClrType}>.Cell(ManagedPointer.Null)",
+            HostTypeKind.Pointer when pic.Category is PicCategory.Pointer => $"ManagedPointer<{pic.ClrType}>.Cell({RuntimeApi.Access.ManagedPointerNull})",
             HostTypeKind.Float or HostTypeKind.Index or HostTypeKind.Pointer or HostTypeKind.ObjectReference
                 or HostTypeKind.MessageTag =>
                 $"ManagedPointer<{pic.ClrType}>.Cell(default!)",
@@ -364,7 +364,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
     {
         string arg = ArgOver(f, f.ByValue ? CobolPassMode.Value : CobolPassMode.Reference);
         return f.Optional
-            ? $"{f.Cell} is null ? new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, ManagedPointer.Null, null) : {arg}"
+            ? $"{f.Cell} is null ? new CobolArg({RuntimeApi.PassModeText(CobolPassMode.Reference)}, {RuntimeApi.Access.ManagedPointerNull}, null) : {arg}"
             : arg;
     }
 
@@ -428,20 +428,20 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         string failure, string onFail)
     {
         string scale = $"{pic.Scale}";
-        string tryDecode = $"HostLanding.TryDecode({image}, {profile}, {name}, ref {failure}, out Int128 __hu)";
+        string tryDecode = $"{RuntimeApi.Access.HostLandingTryDecode}({image}, {profile}, {name}, ref {failure}, out Int128 __hu)";
         if (type.Kind is HostTypeKind.Dec && IsUnsigned16(pic))
-            return $"{{ if ({tryDecode} && HostLanding.TryDec(unchecked((UInt128)__hu), {scale}, {name}, ref {failure}, "
+            return $"{{ if ({tryDecode} && {RuntimeApi.Access.HostLandingTryDec}(unchecked((UInt128)__hu), {scale}, {name}, ref {failure}, "
                 + $"out CobolDec __hd)) {target} = __hd;{onFail} }}";
         string convert = type.Kind switch
         {
             HostTypeKind.Integer => type.CsType switch
             {
                 "UInt128" => "unchecked((UInt128)__hu)",
-                "Int128" => $"HostLanding.Integer(__hu, {scale})",
-                _ => $"(long)HostLanding.Integer(__hu, {scale})",
+                "Int128" => $"{RuntimeApi.Access.HostLandingInteger}(__hu, {scale})",
+                _ => $"(long){RuntimeApi.Access.HostLandingInteger}(__hu, {scale})",
             },
-            HostTypeKind.Decimal => $"HostLanding.Decimal(__hu, {scale})",
-            HostTypeKind.Dec => $"HostLanding.Dec(__hu, {scale})",
+            HostTypeKind.Decimal => $"{RuntimeApi.Access.HostLandingDecimal}(__hu, {scale})",
+            HostTypeKind.Dec => $"{RuntimeApi.Access.HostLandingDec}(__hu, {scale})",
             _ => throw new InvalidOperationException($"HostEntryEmitter.NumericDecode: {type.Kind} is not a fixed-point row"),
         };
         return $"{{ if ({tryDecode}) {target} = {convert};{onFail} }}";
