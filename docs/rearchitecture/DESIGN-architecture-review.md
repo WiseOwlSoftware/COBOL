@@ -1782,6 +1782,19 @@ frame inherits it and its prologue installs its own selector (`ModuleStack.Insta
 the activator's, so no boundary saves or restores a fact by hand. The one frameless writer is
 `ExternalStore.DescribeAtMethodActivation` (§2023:14.9.23.4 GR7 d) precedes e): the check runs before the method's frame
 exists); `ActivationContextTests` adjudicates it and refuses any other writer. PB2309's split leaves the context where it is.
+*The values layer's raise contract (decided by kb/Work PB6247; built with PB2349).* Deleting the facade leaves the value
+kernels with no route to the engine: 16 files of `Values/` (54 uses at 2026-11-30) raise through `ExceptionState.…`, and
+`LocaleCollation` reads `RunUnit.Current.Locale`, a value kernel three frames below any emitted call reaching up through
+control. Neither alternative is taken: `RunUnit.Current.Exceptions` at each site is 54 edges from values up into control (and
+the per-access AsyncLocal read on a raise path), and an ad hoc engine argument per kernel is no contract. The route: the
+values layer declares the ONE condition-raising contract it needs, an interface in its own namespace holding exactly the
+members its kernels call (the data, range, bound, subscript, float, storage and locale raises, the
+`DataIncompatibleChecking` gate and `EditionRule`); `ExceptionEngine` implements it from above; a kernel that raises receives
+it from its caller, and the emitted call passes the captured run unit's engine through its `RuntimeMembers` handle, the
+handle Cut 3 introduces, which is why the threading lands with PB2349 and not before it. `LocaleCollation` takes the current
+LC_COLLATE locale from its caller (`Snapshot` and the current-locale resolve receive the `LocaleState`). Until then
+`ValuesLayerRaiseDriftTests` holds the count: no `Values/` file names `ExceptionState` or `RunUnit` beyond its measured lines,
+and a file's count may only fall.
 
 **(8) `src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs`** — a god FILE, not a god type (its measures are on PB2351's
 census columns): the seven `[BoundNode]` roots (`BoundExpr`, `BoundOperand`, `BoundBoolExpr`, `BoundCondition`,
