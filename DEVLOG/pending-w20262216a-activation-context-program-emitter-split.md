@@ -25,3 +25,11 @@ Callers, drift tests (LinkageCarrier, CloseSequence, EcRaiseSelection, InlineEdi
 **PB6247: the route is decided and the count is held.** Deleting the static facade (PB2349) leaves 16 `Values/` files, with 54 uses, no way to reach the engine. §8.3 (7) now states the route. The values layer declares its own raise contract, the engine implements it, and the caller hands it down; the emitted call passes the engine through Cut 3's `RuntimeMembers` handle. `ValuesLayerRaiseDriftTests` holds each file to its measured count until then. The note stays open with `blocked_by: [PB2349]`.
 
 Rows re-verdicted: none. Every note is `process_only`, and the PB6286 re-sites restate verdicts unchanged. The verdict lines of the targeted tests and the FIX gate are in the wave report.
+
+**Review round 1 (finisher).** The review found the merged PB5918 unanswered on two points. D-SWK (a) and DOC-A.1-129
+described the old settings readers (a sort limit that is not a size falling back to 128 MiB; the key check read in the
+`FileRegistry` constructor); both now state the lazy read inside the activation boundary and the stop, as does `SortMemory`'s
+summary. No test ran a program with an unreadable setting: `UnreadableSettingStopsTheRunTests` now runs one per moved reader
+(sort memory, key check, the three collation settings) and checks status 1, the abnormal-termination report and no CLR
+exception. A mutation that reads the sort limit eagerly fails it. Targeted runs: conformance 18/18 and 7/7, unit 106/106,
+RepoDrift 270/270.

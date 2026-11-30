@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// information concerning the physical structure pertaining to a sort or merge file"), so the storage is the
 /// implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2 (CLAUDE.md rule 1): a SORT or MERGE keeps at most
 /// <see cref="LimitBytes"/> of records in memory and writes what exceeds it as sorted runs in
-/// <see cref="Directory"/>, which <see cref="SortWork"/> merges. Read ONCE per run unit, when
-/// <see cref="RunUnit.SortFiles"/> is built, so a run unit's answer cannot change under an executing statement.
+/// <see cref="Directory"/>, which <see cref="SortWork"/> merges. Read ONCE per run unit, at its first SORT or MERGE
+/// (<see cref="SortFileTable.Memory"/>), so a run unit's answer cannot change under an executing statement.
 /// </summary>
 /// <param name="LimitBytes">The most bytes of records (by <see cref="SortWork"/>'s resident estimate) one statement keeps
 /// in memory — never below <see cref="MinimumLimitBytes"/>.</param>
