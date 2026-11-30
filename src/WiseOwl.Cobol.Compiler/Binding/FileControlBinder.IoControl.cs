@@ -280,9 +280,9 @@ public sealed partial class FileControlBinder
     public ApplyCommitModel? ApplyCommit { get; private set; }
 
     /// <summary>The files a CONTAINER's APPLY COMMIT clause puts under commit control that this element names: its GLOBAL
-    /// file-names, visible here (<see cref="SymbolTable.VisibleFiles"/>) and never in its own files.</summary>
+    /// file-names, visible here (<see cref="FileNames.VisibleFiles"/>) and never in its own files.</summary>
     internal List<FileModel> ForeignCommitFiles() =>
-        [.. _host.Symbols.VisibleFiles.Where(f => f.SubjectToApplyCommit && !_host.State.Files.Declared.Contains(f)).Distinct()];
+        [.. _host.Symbols.Files.VisibleFiles.Where(f => f.SubjectToApplyCommit && !_host.State.Files.Declared.Contains(f)).Distinct()];
 
     /// <summary>Bind one APPLY COMMIT clause (ISO §2023:12.4.6.3.2: <c>APPLY COMMIT ON [ [ file-name-1 ] [ identifier-1 ] ] …</c>)
     /// and the syntax rules that need no data division: SR1/SR2 (the files), SR4 (an operand at all), SR5 (a recursive
@@ -488,7 +488,7 @@ public sealed partial class FileControlBinder
                 + "containing source element", "SR11", Sr11Text);
             return true;
         }
-        if (dataItems.Count == 0 && _host.Symbols.ContainerLocalFileSpelled(operand) is { } local)
+        if (dataItems.Count == 0 && _host.Symbols.Files.ContainerLocalFileSpelled(operand) is { } local)
         {
             ApplyCommitRule($"'{local.CobolName}' is a file of a containing source element, not specified in the "
                 + "FILE-CONTROL paragraph of this one (it has no GLOBAL clause, so it is not visible here)", "SR1",
@@ -636,7 +636,7 @@ public sealed partial class FileControlBinder
             }
             if (!members.Contains(file)) members.Add(file);
         }
-        if (SymbolTable.DistinctFileNamesWritten(same) is var distinct && distinct < 2)
+        if (FileNames.DistinctFileNamesWritten(same) is var distinct && distinct < 2)
         {
             using var _ = Edition.At(same);
             Edition.Error(DiagnosticCatalog.SameClauseRule,

@@ -47,7 +47,7 @@ using Core = CobolParserCore;
 /// program classes with the RETURNING carrier.
 /// P7 Step 10k: a real collaborator over <see cref="BinderContext"/>, landed TOGETHER with
 /// <see cref="IntrinsicBinder"/> (the argument bind reaches back into its <c>BindArgOperand</c>). The
-/// user functions a reference names are the symbol table's (<c>SymbolTable.ResolveFunctionPrototypes</c>, docs/rearchitecture/
+/// user functions a reference names are the symbol table's (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, docs/rearchitecture/
 /// DESIGN-listing.md section 6.7.1, step 6b slice 7), handed in as the reference's identified prototype; the statement-scoped mark/drain
 /// suffix protocol over the pending list is <see cref="OperandEvaluationWindow"/>'s, which the host's BindStatement
 /// and BindFlatSequence chokepoints ask (kb/Work PB3223). The line-65 <c>ConstructRegistry.Check</c> stays THE documented bind-time
@@ -78,7 +78,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // A specifier whose AS literal-5 was refused (§2023:12.3.8.3 SR2) was reported where it is written and registers no
         // prototype; the reference is its cascade and adds no COBOL1505 (kb/Work PB4822). Asked BEFORE the table: a refused
         // specifier must not let the bare word resolve to a same-named function of the group.
-        if (SymbolTable.IsRefusedFunctionReference(function, ctx.Edition))
+        if (function.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, function.Word))
             return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
         if (function.Signature is not { } fn)
         {
@@ -112,10 +112,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // The mandatory `[TO] function-prototype-name-1` operand (§2023:13.18.60.2, unbracketed) is screened at the
         // declaration (COBOL1958); an item missing it has already been reported, so there is no prototype to
         // take GR4's characteristics from and nothing further to say here.
-        if (ctx.Symbols.FunctionPrototypeOf(pointer.Item) is not { } prototype)
+        if (ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer.Item) is not { } prototype)
             return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
         string proto = prototype.Word;
-        if (SymbolTable.IsRefusedFunctionReference(prototype, ctx.Edition))   // the same cascade (kb/Work PB4822)
+        if (prototype.LiteralRefused && ctx.Edition.NoteCauseReportedEarlier(RefusedSpecifierKind.Function, prototype.Word))   // the same cascade (kb/Work PB4822)
             return BoundExprError.Refused(ctx.Edition, $"FUNCTION {name}");
         if (prototype.Signature is not { } fn)
         {

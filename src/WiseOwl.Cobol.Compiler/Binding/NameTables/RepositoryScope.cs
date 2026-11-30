@@ -110,7 +110,7 @@ internal sealed class RepositoryScope
         foreach (var re in SpecifierEntries(env))
         {
             string? ext = re.externalizedNamePhrase() is { } asPhrase
-                ? ExternalizedName.Peek(asPhrase, k => SymbolTable.IdentifyConstantBeforeBind(k, variables), dialectLevel)
+                ? ExternalizedName.Peek(asPhrase, k => PreBindConstants.Identify(k, variables), dialectLevel)
                 : null;
             if (re.className() is { } cn) classes.TryAdd(NameKeys.Key(cn.GetText()), ext);
             else if (re.interfaceName() is { } inm) interfaces.TryAdd(NameKeys.Key(inm.GetText()), ext);

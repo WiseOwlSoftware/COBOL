@@ -539,13 +539,13 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// <summary>The <see cref="FileModel"/> a WRITE/REWRITE targets: the explicit <c>FILE file-name</c> when written,
     /// else the file whose record descriptions include the record the <paramref name="record"/> reference RESOLVES to
     /// (qualified or not: <c>REC IN F</c> names the same record as <c>REC</c> when it is unique). Both arms ask the
-    /// current element's <see cref="SymbolTable"/> (<see cref="SymbolTable.FileWhoseRecordIs"/> is the binder's own
+    /// current element's <see cref="SymbolTable"/> (<see cref="FileNames.FileWhoseRecordIs"/> is the binder's own
     /// record-name-1 question), so the two forms of one WRITE find one file, in a program and in a method alike.</summary>
     private FileModel? FileByRecordOrName(CobolParserCore.RecordNameContext? record, CobolParserCore.FileNameContext? file)
     {
         if (file is not null) return FileByName(file);
         if (record?.dataReference() is not { } dref || ResolveItem(dref) is not { } item) return null;
-        return _currentData?.Symbols.FileWhoseRecordIs(item);
+        return _currentData?.Symbols.Files.FileWhoseRecordIs(item);
     }
 
     // ── FLAG-02 f TERMINATE-WITH-VARYING (§2023:7.3.14.4 GR4f) — a TERMINATE of a report whose description contains a

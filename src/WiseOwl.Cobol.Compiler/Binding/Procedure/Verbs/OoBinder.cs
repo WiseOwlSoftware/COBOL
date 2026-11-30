@@ -1701,7 +1701,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 if (host.Ptr.BindAddressIdentifier(addrCtx, "INVOKE USING") is not { } ao)
                     return BoundRejected.Reported(ctx.Edition);
                 args.Add(new BoundUniversalArg(null,
-                    ActivationDescriptions.OfAddress(ao, ctx.Symbols.ProgramRestrictionOf(ao.Program)))
+                    ActivationDescriptions.OfAddress(ao, ctx.Symbols.Prototypes.ProgramRestrictionOf(ao.Program)))
                 { Address = ao });
                 continue;
             }

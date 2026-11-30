@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
 /// <summary>The scope of ONE method body (ISO §2023:11.7 — the legacy per-method scope algorithm, ported). Its paragraph-names and
-/// section-names declare METHOD-LOCALLY in the one store of names, keyed by this scope (<c>SymbolTable.DeclareParagraph</c>,
+/// section-names declare METHOD-LOCALLY in the one store of names, keyed by this scope (<c>ProcedureNames.DeclareParagraph</c>,
 /// <c>DeclareSection</c>; kb/Work PB5932), and PERFORM/GO TO inside the method resolve against them only
 /// (<c>SymbolTable.Identify</c> with the method as its <c>ProcedureSite</c>), so sibling methods may reuse names and a cross-method
 /// transfer fails loud (the legacy traps #4/#5/#10 are structural, not checks).</summary>

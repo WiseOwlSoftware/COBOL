@@ -42,19 +42,19 @@ public sealed partial class DataBinder
     /// <para>What the specifier RESOLVES to — §2023:12.3.8.4 GR10's a)/b)/c) search of the compilation group, and
     /// §2023:12.3.8.3 SR15's "this specifier is ignored" for the unit's own or a containing program's name — needs the
     /// unit's identity and its siblings, which this binder does not have. Those run in
-    /// <see cref="SymbolTable.ResolveProgramPrototypes"/>, exactly where the function twin's GR11 search runs
-    /// (<c>SymbolTable.ResolveFunctionPrototypes</c>, through <c>RepositoryResolver</c>). Collecting the SYNTAX here and resolving
-    /// it there is the same split. The specifier is the symbol table's (<see cref="SymbolTable.DeclareProgramSpecifier"/>).</para></summary>
+    /// <see cref="RepositoryPrototypeBinder.ResolvePrograms"/>, exactly where the function twin's GR11 search runs
+    /// (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, through <c>RepositoryResolver</c>). Collecting the SYNTAX here and resolving
+    /// it there is the same split. The specifier is the symbol table's (<see cref="PrototypeNames.DeclareProgramSpecifier"/>).</para></summary>
     private void BindProgramSpecifier(Core.RepositoryEntryContext re, string name)
     {
         // A rejected literal-3 registers NO prototype (the PB237 posture — a CALL through it then draws the
         // undeclared-prototype diagnostic rather than silently activating the declared word), but the word IS declared by
         // the paragraph: it is remembered apart, so that diagnostic never calls it undeclared (kb/Work PB4708).
         if (BindSpecifierExternalizedName(re, "PROGRAM", name, "literal-3") is { } externalized)
-            Symbols.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re));
+            Symbols.Prototypes.DeclareProgramSpecifier(new ProgramSpecifier(name, externalized, re));
         else
         {
-            Symbols.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3);
+            Symbols.Prototypes.RefuseProgramSpecifier(name, ProgramSpecifierRefusal.Literal3);
             Edition.NoteSpecifierRefusalReported(RefusedSpecifierKind.Program, name);   // reported by BindSpecifierExternalizedName
         }
     }
@@ -67,7 +67,7 @@ public sealed partial class DataBinder
     /// <para>§2023:12.3.8.3 SR2: "Literal-1, literal-2, literal-3, literal-4, and literal-5 shall be alphanumeric literals
     /// or national literals and shall be neither figurative constants nor zero-length literals" — the SAME sentence
     /// the identification paragraphs restate, so the ONE <c>ExternalizedName.Screen</c> (kb/Work PB303). SR1 is asked
-    /// of the WHOLE specification by <see cref="SymbolTable.RepeatedRepositorySpecification"/> (kb/Work PB1017).</para></summary>
+    /// of the WHOLE specification by <see cref="RepeatedRepositorySpecification"/> (kb/Work PB1017).</para></summary>
     private string? BindSpecifierExternalizedName(Core.RepositoryEntryContext re, string kind, string name, string tag)
     {
         using var _ = Edition.At(re);   // the sink stamps every report below with THIS entry's position (PB82)
@@ -81,7 +81,21 @@ public sealed partial class DataBinder
         }
         var spec = new RepositorySpecification(kind, re.externalizedNamePhrase() is null ? null : externalized,
             ExpandsText(re.expandsPhrase()));
-        return Symbols.RepeatedRepositorySpecification(name, spec, externalized) ?? externalized;
+        return RepeatedRepositorySpecification(name, spec, externalized) ?? externalized;
+    }
+
+    /// <summary>⛔ THE ONE REPORTER OF THE §2023:12.3.8.3 SR1 DIFFERENCE (kb/Work PB1017): the table compares the whole specification
+    /// with the name's first (<see cref="PrototypeNames.RepeatOfRepositorySpecification"/>), and this reports a difference. Returns the
+    /// FIRST specification's externalized name when <paramref name="name"/> repeats; null when the name is new.</summary>
+    private string? RepeatedRepositorySpecification(string name, RepositorySpecification specification, string externalized)
+    {
+        if (Symbols.Prototypes.RepeatOfRepositorySpecification(name, specification, externalized) is not { } repeat) return null;
+        if (repeat.DifferentFirst is { } prior)
+            Edition.Error(DiagnosticCatalog.RepositoryProgramSpecifier,
+                $"REPOSITORY '{name}' is specified more than once with different specifications ('{prior}' then "
+                + $"'{specification}'); {Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.2 SR1", "§2023:12.3.8.3 SR1", y2014: "§2014:12.3.7.2 SR1")} "
+                + "requires all the specifications for one name to be identical");
+        return repeat.Externalized;
     }
 
     /// <summary>The kind an intrinsic-function-name-1 of <c>FUNCTION { intrinsic-function-name-1 } … INTRINSIC</c>
@@ -122,7 +136,7 @@ public sealed partial class DataBinder
         // hidden by the constant, and one nearer has already removed an inherited constant (InheritStep.DropShadowed). The tier is
         // 0 for a constant of this element (or of the method being bound), else the container's distance (kb/Work PB5301,
         // reviews R1-1 of w20262006b and of its finisher).
-        int constantTier = Symbols.IsDeclaredConstant(name) ? 0 : Symbols.InheritedConstantDepthOf(name);
+        int constantTier = Symbols.Constants.IsDeclaredConstant(name) ? 0 : Symbols.Constants.InheritedConstantDepthOf(name);
         int dataItems = Symbols.IdentifyDataName(written, report: false)
             .Where(d => State.Forest.DeclaringDepth(d) == constantTier).Count;
         if (dataItems > 0 && _sharedSpellingReported.Add(dref))
@@ -160,7 +174,7 @@ public sealed partial class DataBinder
     {
         string name = word.GetText();
         if (Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol is { } constant) return constant;
-        if (!Symbols.IsFailedConstant(word))
+        if (!Symbols.Constants.IsFailedConstant(word))
             report($"{what}: {ConstantReading.NotAConstantMessage(operand, name)}");
         return null;
     }
@@ -169,11 +183,11 @@ public sealed partial class DataBinder
     /// PB2588): the AS phrase of a REPOSITORY specifier or of an EXTERNAL clause, read by <see cref="ExternalizedName.Screen"/>,
     /// ASSIGN's operand and the PADDING CHARACTER clause's. The same lookup as <see cref="SpecialNamesConstant"/>
     /// (<c>SymbolTable.Identify</c> binds the entry on demand and sees a container's GLOBAL constant), answered as a
-    /// <see cref="ConstantReading"/>, the shape the pre-bind reader (<c>SymbolTable.IdentifyConstantBeforeBind</c>) gives the
+    /// <see cref="ConstantReading"/>, the shape the pre-bind reader (<c>PreBindConstants.Identify</c>) gives the
     /// AS phrases read before this bind. Only one word is a name: a reference of several tokens is no constant.</summary>
     internal ConstantReading ReadConstant(Antlr4.Runtime.ParserRuleContext written) =>
         Symbols.Identify(written, NameClasses.Constant, report: true)?.Symbol is { } k
             ? ConstantReading.Of(new ConcatFolder.Folded(k.Category, k.Text))
-        : Symbols.IsFailedConstant(written) ? ConstantReading.Refused
+        : Symbols.Constants.IsFailedConstant(written) ? ConstantReading.Refused
         : ConstantReading.NotAConstant;
 }
