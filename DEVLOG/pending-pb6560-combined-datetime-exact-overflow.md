@@ -9,5 +9,13 @@ Fix: the product and the sum go through `CobolIntrinsics.ExactMul` and `ExactAdd
 (EC-SIZE-OVERFLOW). Sibling sweep: `CombinedDatetime` is the only `CobolDate` body that returns an `Int128` product;
 `CombinedDatetimeDec` runs on `CobolDec`.
 
-Tests: `CobolDateCombinedDatetimeBoundaryTests` (3) plus `ExactCarrierBoundaryDriftTests` and
-`IntrinsicCarrierAgreementDriftTests`: 36 passed, 0 failed.
+Review finding R1-1 (train 20261130T204219Z): the note's Target also asked for the boundary drift test to cover the
+`CobolDate` entries that return `Int128`, and the first landing pinned the one function in its own file instead, the
+blind spot the drift test's remarks name (PB252). `ExactCarrierBoundaryDriftTests` now reflects over every public
+`Int128` return of `CobolDate` as a second closed set (`EveryDateCarrierEntry_IsEitherGuardedOrExplicitlyExempt`):
+`CombinedDatetime` is boundary-pinned (the last integer date, 3,067,671, at seconds scale 27 is past the carrier; scale
+34 is past the power table) and one scale digit inside it answers exactly; `SecondsOfReal`, `SecondsOfDec` and
+`SecondsFromFormattedTime` are exempt, each with the bound that holds it. Both sets share one completeness check
+(`AssertClosed`). The per-function file `CobolDateCombinedDatetimeBoundaryTests` folded into the drift test. A mutant
+that restores the raw product fails both new boundary cases (2 failed, 17 passed); on the fix, the targeted filter
+(`ExactCarrierBoundaryDriftTests`, `IntrinsicCarrierAgreementDriftTests`, `CobolDate*`) passed 94 of 94.
