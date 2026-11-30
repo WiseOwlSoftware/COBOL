@@ -87,7 +87,7 @@ public abstract partial class KeyedConnector : FileConnector
     /// (<see cref="StoreFormat.Damaged"/>) is the store's own format, damaged: not a conflict, so the OPEN goes on to
     /// the adoption rule, which answers §2023:9.1.13.6 GR1's '30' (2.2.1.6 R6 step 1).</para></remarks>
     protected override bool FixedAttributeConflict() =>
-        MetaPage.Describes(HostPath, out var recorded) switch
+        StoreFormatAt(HostPath, out var recorded) switch
         {
             StoreFormat.Empty or StoreFormat.Damaged => false,
             StoreFormat.Described => recorded!.Conflicts(DeclaredAttributes, KeyCheck),
