@@ -298,9 +298,9 @@ def pack_by_cost(clusters: list[dict[str, Any]], notes_limit: int, files_limit: 
       2. THE PACKING. Groups of one AREA (the `area:` their notes share; never an empty one) merge, in order, while the
          union stays within `notes_limit` notes and `files_limit` files: fewer, larger groups while they stay reviewable,
          because the fixed cost per group (orientation, spec, build, report) dominates the fix.
-    `held(claim)` says RUNNING work holds a group's claim (plan_wave: `file_hold` over the in-flight work): a held group is
-    never packed with another, since the planner parks every note of a held group and a free group packed beside it would
-    wait for work it shares no file with (branch review R1-3).
+    `held(claim)` says RUNNING work holds a group's claim (plan_wave: `inflight.hold` over the in-flight work, a shared
+    member, kb/Work PB6517): a held group is never packed with another, since the planner parks every note of a held group
+    and a free group packed beside it would wait for work it shares no member with (branch review R1-3).
     `notes_limit` is never above what one implementer holds (notes_cap: the turn prediction is the diff estimate), and is
     the measured cap (measured_params.pack_cap). A cluster is never split (its notes ride on one file already)."""
     n = len(clusters)

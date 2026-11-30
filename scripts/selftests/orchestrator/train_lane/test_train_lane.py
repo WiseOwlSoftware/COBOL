@@ -49,7 +49,7 @@ class World:
             rep = _report(self.d, 1, chr(ord("a") + i), f"PB{i + 1}", "READY", b, f"{i + 1}" * 12)
             # the report's age is set on the lane's own clock: a shifted clock (the clock proof) moves both
             os.utime(rep.path, (self.t - age_min * 60, self.t - age_min * 60))
-            self.readies.append(train.Ready(b, rep, f"{i + 1}" * 12, frozenset({f"src/{b}.cs"})))
+            self.readies.append(train.Ready(b, rep, f"{i + 1}" * 12))
         self.red, self.n, self.free = set(red), n, slot_free
         self.gone: set[str] = set()          # carried by a released train, marked red, or moved on
         self.built: list[tuple[str, list[str]]] = []
@@ -223,7 +223,7 @@ def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_spli
     rdir.mkdir()
     a = _report(rdir, 1, "a", "PB1", "READY", "b-a", "1" * 12)
     b = _report(rdir, 1, "b", "PB2", "READY", "b-b", "2" * 12)
-    members = [train.Ready("b-a", a, "1" * 12, frozenset({"src/A.cs"})), train.Ready("b-b", b, "2" * 12, frozenset({"src/B.cs"}))]
+    members = [train.Ready("b-a", a, "1" * 12), train.Ready("b-b", b, "2" * 12)]
     name, text = train.train_report("T1", "train-T1", str(d / "wt"), "f" * 40, "e" * 40, 1, "PB1", 1, members, {})
     (rdir / name).write_text(text, encoding="utf-8", newline="\n")
     tips = {"train-T1": "e" * 40, "b-a": "1" * 12, "b-b": "2" * 12}
@@ -232,11 +232,11 @@ def case_100_live_trains_carry_members_until_shelved_and_a_red_member_turns_spli
     expect.equal("a landed train branch, or a gone one, carries nothing",
                  (train.live_trains(rdir, tips.get, lambda br: True), train.live_trains(rdir, {}.get, lambda br: False)), ({}, {}))
     reps = reports.load_reports(rdir)
-    ready, refused = train.ready_branches(reps, tips.get, lambda br: False, lambda br: [], train.live_trains(rdir, tips.get, lambda br: False))
+    ready, refused = train.ready_branches(reps, tips.get, lambda br: False, train.live_trains(rdir, tips.get, lambda br: False))
     expect.equal("a carried branch is no READY branch, named with its train",
                  ([r.branch for r in ready], refused.get("b-a", "")[:22]), ([], "carried by train T1: i"))
     expect.equal("the solo refusal does not count a carried branch as waiting",
-                 train.waiting_ready(reps, tips.get, lambda br: False, lambda br: [], carried={"b-a": "T1", "b-b": "T1"}), [])
+                 train.waiting_ready(reps, tips.get, lambda br: False, carried={"b-a": "T1", "b-b": "T1"}), [])
     out = train.shelve(rdir / name, "run 3: RED [Unit]")
     expect.equal("a shelved train is <name>.red, carries its gate's RED, and carries no member",
                  (out.name, "RED: run 3: RED [Unit]" in out.read_text(encoding="utf-8"), (rdir / name).exists(),

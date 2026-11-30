@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""train.py — THE TRAIN: N file-disjoint READY branches merged into ONE train branch, gated ONCE, reviewed once, landed
+"""train.py — THE TRAIN: N READY branches merged into ONE train branch, gated ONCE, reviewed once, landed
 once, with ONE DEVLOG entry (kb/Work PB6357 item 1, owner 2026-11-28: "bundle a dozen or so fixes into one
 build/test/verify pass"; docs/rearchitecture/DESIGN-orchestrator-loop.md section 17).
 
@@ -23,15 +23,17 @@ whole population has NOT run). This script collects the READY branches into a tr
 THE TRAIN. `plan` reads every fix-lane report; the newest of each branch that says READY, whose HEAD is the branch tip
 (an agent resumed after its report describes no commit), whose tip is not yet on main and which no live train carries
 (`live_trains`: a train whose report, pending or released, names it and whose branch exists unlanded), is a READY branch. The train is
-the first N of them (oldest report first) whose WORK files (everything but the register: `DEVLOG/` and `kb/Work/`, one
-file per entry, which plain git merges) are pairwise DISJOINT; a branch that shares a file with one already chosen waits
-for the next train, and so does one past N. N is `measured_params.train_n`: 20 to start, then moved by the measured trains
+the first N of them (oldest report first), whatever files they share: git merges independent edits to one file, and
+`build`'s merge is the one test of a real overlap (kb/Work PB6517; the owner, 2026-11-30: "the merge process should handle
+multiple independent changes to the same file. Only if the changes overlap will work be needed"). One past N waits for
+the next train. N is `measured_params.train_n`: 20 to start, then moved by the measured trains
 (landing_measure.py `train`).
 
 THE BUILD. `build` makes the train branch `train-<id>` and its worktree from origin/main, merges each member with a merge
 commit (never a rebase: the members' history stays), and a member whose merge conflicts is aborted and DROPPED to the
-next train (the file-disjoint rule makes it rare: a conflict is a register file or a semantic overlap the files did not
-show). It writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` in coord.reports_dir() (no reader of
+next train: its READY report turns SPLIT under `## Train merge CONFLICT` (MERGE_CONFLICT_SECTION, the drop an audit or
+a bisection red also makes), so no later train retakes the conflicting tip and the wave planner plans its finisher, which
+merges main and resolves the overlap (kb/Work PB6517 review R1-1). It writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` in coord.reports_dir() (no reader of
 reports sees a `.pending` file: the DONE report the review and landing lanes act on must not exist before the gate
 measured the train, kb/Work PB6357 review R1-2), naming every member. The train lane gates the train's worktree ONCE; on
 GREEN, `release <train id>` checks the gate record covers the train's tip (`enqueue.tested_locally`, the record the landing
@@ -95,8 +97,6 @@ from standard_streams import ensure_utf8  # noqa: E402
 from gate_audits import AUDITS_VERDICT, TEST_RUNS  # noqa: E402  (scripts/: the audits-only run's verdict line and the audits whose red names no cause, kb/Work PB6401)
 
 REPO = coord.REPO
-#: The register: one file per entry (kb/Work PB5110), merged by plain git, so two branches that add entries share no file.
-REGISTER = ("DEVLOG/", "kb/Work/")
 TRAIN_PREFIX = "train-"
 SOLO_EXEMPT = "--solo"
 #: A built train's report waits under this suffix until its gate is GREEN (`release`): reports' readers glob `*-report.md`.
@@ -118,20 +118,14 @@ GATE_PLACEHOLDER = ("NOT GATED YET: gate the train's worktree ONCE (`pwsh script
 
 @dataclasses.dataclass(frozen=True)
 class Ready:
-    """A READY branch: its report, the branch tip its report describes, and the WORK files it changes."""
+    """A READY branch: its report and the branch tip its report describes."""
     branch: str
     report: Report
     tip: str
-    files: frozenset[str]
 
     @property
     def lead(self) -> str:
         return self.report.lead
-
-
-def work_files(paths: Iterable[str]) -> frozenset[str]:
-    """`paths` without the register's (REGISTER): the files two branches may not share."""
-    return frozenset(p.replace("\\", "/") for p in paths if not p.replace("\\", "/").startswith(REGISTER))
 
 
 def newest_by_branch(reports: Sequence[Report]) -> dict[str, Report]:
@@ -144,7 +138,6 @@ def newest_by_branch(reports: Sequence[Report]) -> dict[str, Report]:
 
 
 def ready_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
-                   changed: Callable[[str], Iterable[str]],
                    carried: Mapping[str, str] | None = None) -> tuple[list[Ready], dict[str, str]]:
     """-> (the READY branches, oldest report first; {branch: why a READY report is no READY branch}). A branch is READY
     when its newest report says READY, the branch exists, its tip is the report's HEAD and is not on main, and no live
@@ -167,26 +160,15 @@ def ready_branches(reports: Sequence[Report], tip_of: Callable[[str], str | None
         elif not rep.head or not same_commit(rep.head, tip):
             refused[branch] = f"the report's HEAD {(rep.head or 'none')[:12]} is not the branch tip {tip[:12]}: it describes no commit of it"
         else:
-            ready.append(Ready(branch, rep, tip, work_files(changed(branch))))
+            ready.append(Ready(branch, rep, tip))
     return sorted(ready, key=lambda r: report_order(r.report)), refused
 
 
 def select_train(ready: Sequence[Ready], n: int) -> tuple[list[Ready], dict[str, str]]:
-    """-> (the train: at most `n` pairwise file-disjoint READY branches, in order; {branch: why it waits}). A branch that
-    shares a WORK file with one already chosen waits, naming the file and the branch; one past `n` waits for room."""
-    chosen: list[Ready] = []
-    taken: dict[str, str] = {}
-    waits: dict[str, str] = {}
-    for r in ready:
-        clash = sorted(f for f in r.files if f in taken)
-        if clash:
-            waits[r.branch] = f"shares {clash[0]} with {taken[clash[0]]}: the next train"
-        elif len(chosen) >= n:
-            waits[r.branch] = f"past the train size {n}: the next train"
-        else:
-            chosen.append(r)
-            taken.update({f: r.branch for f in r.files})
-    return chosen, waits
+    """-> (the train: the first `n` READY branches, in order; {branch: why it waits}). A shared file holds no branch
+    (kb/Work PB6517): `build` merges each member and drops only one whose merge really conflicts. One past `n` waits for
+    room."""
+    return list(ready[:n]), {r.branch: f"past the train size {n}: the next train" for r in ready[n:]}
 
 
 def bisect_next(state: dict, green: bool | None) -> dict:
@@ -208,12 +190,12 @@ def bisect_next(state: dict, green: bool | None) -> dict:
 
 
 def waiting_ready(reports: Sequence[Report], tip_of: Callable[[str], str | None], landed: Callable[[str], bool],
-                  changed: Callable[[str], Iterable[str]], inside: Callable[[str], bool] = lambda b: False,
+                  inside: Callable[[str], bool] = lambda b: False,
                   excluding: Iterable[str] = (), carried: Mapping[str, str] | None = None) -> list[str]:
     """The READY branches waiting for a train, not counting `excluding` (the branch being landed), any `inside(branch)`
     (a member the branch being landed already contains: it lands with that branch) or any a live train carries
     (`carried`, `live_trains`): a branch inside a train being gated or landed waits for no train."""
-    ready, _ = ready_branches(reports, tip_of, landed, changed, carried)
+    ready, _ = ready_branches(reports, tip_of, landed, carried)
     skip = set(excluding)
     return [r.branch for r in ready if r.branch not in skip and not inside(r.branch)]
 
@@ -285,11 +267,6 @@ def landed(branch: str) -> bool:
     return rc == 0
 
 
-def changed(branch: str) -> list[str]:
-    rc, out = git("diff", "--name-only", f"origin/main...refs/heads/{branch}")
-    return out.splitlines() if rc == 0 else []
-
-
 def contained_in(branch: str, carrier: str) -> bool:
     rc, _ = git("merge-base", "--is-ancestor", f"refs/heads/{branch}", carrier)
     return rc == 0
@@ -301,7 +278,7 @@ def real_waiting(excluding: Iterable[str] = (), carrier: str | None = None, repo
     is not waiting)."""
     rdir = reports_dir or coord.reports_dir()
     reps = reports_mod.load_reports(rdir, coord_dir)
-    return waiting_ready(reps, tip_of, landed, changed, (lambda b: contained_in(b, carrier)) if carrier else (lambda b: False),
+    return waiting_ready(reps, tip_of, landed, (lambda b: contained_in(b, carrier)) if carrier else (lambda b: False),
                          excluding, live_trains(rdir, tip_of, landed))
 
 
@@ -598,6 +575,8 @@ def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
 #: PB6401) an audit red named its path before any gate ran.
 GATE_RED_SECTION = "Train gate RED"
 AUDIT_RED_SECTION = "Train audits RED"
+#: A member whose merge into the train conflicts (build's _merge_members, kb/Work PB6517 review R1-1).
+MERGE_CONFLICT_SECTION = "Train merge CONFLICT"
 
 
 def mark_red(report: Report, why: str, section: str = GATE_RED_SECTION) -> None:
@@ -665,15 +644,18 @@ def record_built(cdir: pathlib.Path, train_id: str, n: int, merged: Sequence[Rea
 
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
           reports_dir: pathlib.Path, audits: Callable[[pathlib.Path, str], AuditRun] = gate_audits,
-          mark: Callable[[Ready, str], None] | None = None) -> tuple[str, list[Ready], dict[str, str]]:
+          mark: Callable[[Ready, str], None] | None = None,
+          conflict: Callable[[Ready, str], None] | None = None) -> tuple[str, list[Ready], dict[str, str]]:
     """Make the train branch `train-<id>` in `worktree` from origin/main, merge `ready` into it, drop each member whose
-    merge conflicts, run the gate's audits on the merged train (`audits`, the pre-check) and drop each member a red audit
+    merge conflicts (its READY report turns SPLIT under MERGE_CONFLICT_SECTION through `conflict`, default `mark_red`, so
+    the planner plans its finisher, kb/Work PB6517 review R1-1), run the gate's audits on the merged train (`audits`, the pre-check) and drop each member a red audit
     names (`audit_offenders`): its READY report turns SPLIT (`mark`, default `mark_red` under AUDIT_RED_SECTION, the one
     drop a red bisection also makes, so no later plan retakes the branch until a new report covers a new tip and the wave
     planner plans its finisher), the train is rebuilt from its base without it and the audits run again; then write the
     train's report; -> (the branch, the merged members, {dropped branch: why}). A red no member explains is left to the
     gate. The train lane's build (train_lane.real_effects) and the `build` verb both come here."""
     mark = mark or (lambda m, why: mark_red(m.report, why, AUDIT_RED_SECTION))
+    conflict = conflict or (lambda m, why: mark_red(m.report, why, MERGE_CONFLICT_SECTION))
     branch = f"{TRAIN_PREFIX}{train_id}"
     _, base = git("rev-parse", "origin/main")
     rc, out = git("worktree", "add", "-b", branch, str(worktree), base)
@@ -682,7 +664,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     dropped: dict[str, str] = {}
     candidates = list(ready)
     while True:
-        merged = _merge_members(candidates, train_id, worktree, dropped)
+        merged = _merge_members(candidates, train_id, worktree, dropped, conflict)
         if not merged:
             raise SystemExit("no member merged: nothing to build")
         run = audits(worktree, base)
@@ -709,15 +691,19 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     return branch, merged, dropped
 
 
-def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path, dropped: dict[str, str]) -> list[Ready]:
-    """Merge `members` into the train's worktree in order (a merge commit each); a member whose merge conflicts is aborted
-    and recorded in `dropped`. -> the members that merged."""
+def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path, dropped: dict[str, str],
+                   conflict: Callable[[Ready, str], None]) -> list[Ready]:
+    """Merge `members` into the train's worktree in order (a merge commit each); a member whose merge conflicts is aborted,
+    recorded in `dropped` and handed to `conflict` (its report turns SPLIT: a finisher resolves it, kb/Work PB6517 review
+    R1-1). -> the members that merged."""
     merged: list[Ready] = []
     for m in members:
         rc, out = git("merge", "--no-ff", "-m", f"Train {train_id}: merge {m.branch} ({m.lead})", m.branch, cwd=worktree)
         if rc:
             git("merge", "--abort", cwd=worktree)
-            dropped[m.branch] = f"its merge conflicts ({out.splitlines()[0] if out else 'no detail'}): the next train"
+            dropped[m.branch] = (f"its merge conflicts ({out.splitlines()[0] if out else 'no detail'}): a finisher merges "
+                                 "main and resolves it, then the next train")
+            conflict(m, dropped[m.branch])
         else:
             merged.append(m)
     return merged
@@ -787,9 +773,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     reps = reports_mod.load_reports(coord.reports_dir(), cdir)
     carried = live_trains(coord.reports_dir(), tip_of, landed)
-    ready, refused = ready_branches(reps, tip_of, landed, changed, carried)
+    ready, refused = ready_branches(reps, tip_of, landed, carried)
     if a.action == "waiting":
-        for br in waiting_ready(reps, tip_of, landed, changed, excluding=a.skip, carried=carried):
+        for br in waiting_ready(reps, tip_of, landed, excluding=a.skip, carried=carried):
             print(br)
         return 0
     trains = measured_params.read(cdir / measured_params.TRAIN_FILE)
