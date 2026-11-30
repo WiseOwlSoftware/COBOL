@@ -45,7 +45,7 @@ public sealed class ReadingParsesFollowDriftTests
         {
             int rule = Array.IndexOf(CobolParserCore.ruleNames, body);
             Assert.True(rule >= 0, $"{body} is not a parser rule");
-            Assert.Equal([CobolParserCore.DOT], CobolParserCoreBase.FollowSet(CobolParserCore._ATN, rule).ToList());
+            Assert.Equal([CobolParserCore.DOT], ParserGrammarFacts.FollowSet(rule).ToList());
         });
     }
 
@@ -57,7 +57,7 @@ public sealed class ReadingParsesFollowDriftTests
     [Fact]
     public void ADataName_IsNeverFollowedByAHeadersClosingWord_AndNeverIsProcedure()
     {
-        var follow = CobolParserCoreBase.FollowSet(CobolParserCore._ATN, CobolParserCore.RULE_dataName);
+        var follow = ParserGrammarFacts.FollowSet(CobolParserCore.RULE_dataName);
         Assert.False(follow.Contains(CobolParserCore.SECTION), "SECTION must not follow a data-name");
         Assert.False(follow.Contains(CobolParserCore.DIVISION), "DIVISION must not follow a data-name");
         var first = CobolParserCore._ATN.NextTokens(CobolParserCore._ATN.ruleToStartState[CobolParserCore.RULE_dataName]);
@@ -67,7 +67,7 @@ public sealed class ReadingParsesFollowDriftTests
     [Fact]
     public void AStatement_EndsAtTheNextStatementOrATerminator_NeverAtAnOperandsContinuation()
     {
-        var follow = CobolParserCoreBase.FollowSet(CobolParserCore._ATN, CobolParserCore.RULE_statement);
+        var follow = ParserGrammarFacts.FollowSet(CobolParserCore.RULE_statement);
         Assert.All([CobolParserCore.DOT, CobolParserCore.DISPLAY, CobolParserCore.END_IF, CobolParserCore.ELSE],
             t => Assert.True(follow.Contains(t), $"{CobolParserCore.DefaultVocabulary.GetSymbolicName(t)} must follow a statement"));
         Assert.All([CobolParserCore.TO, CobolParserCore.EQUALS, CobolParserCore.GIVING, CobolParserCore.FROM],

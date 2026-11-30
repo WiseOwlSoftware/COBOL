@@ -20,8 +20,8 @@ public sealed class TwoArmCiteRatchetDriftTests
 
     private static readonly Regex Call = new(@"\.Cite(?:Rule)?\(", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    /// <summary>The two-arm calls at the head of the branch that landed PB6488; only ever lowered.</summary>
-    private const int Baseline = 669;
+    /// <summary>The two-arm calls at the head of the branch that landed PB6452 (a closed format cites through GeneralFormat); only ever lowered.</summary>
+    private const int Baseline = 667;
 
     /// <summary>Each two-arm call in <paramref name="text"/>, as its line number.</summary>
     internal static IEnumerable<int> TwoArmCalls(string text)

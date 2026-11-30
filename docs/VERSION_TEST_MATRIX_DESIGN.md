@@ -412,7 +412,7 @@ the edition in force has no such rule, the message cites the edition where the r
   clause, the national category) says so the same way (`NotInCobol85`, `MoveCitations`).
 - **A shared screen takes its rule as data with the 1985 arm beside it** (kb/Work PB4950 slice 4): `EditionRule(In1985, InLater)` for the
   receiver-category screen of the arithmetic statements, `IndexNameRule` for every index-name-is-no-identifier message,
-  `OpenTapePhraseRule.OrganizationClause1985`, `LevelNumberRules.Arm.Citation1985`, `ClauseList.Format1985` and `ClosedFormat.Clause1985`
+  `OpenTapePhraseRule.OrganizationClause1985`, `LevelNumberRules.Arm.Citation1985`, `GeneralFormat.Clauses1985` (kb/Work PB6452: one record per closed format, which `ClauseList`, `ClosedFormat` and `ParagraphPeriod` reference)
   for the general-format tables. The next row of such a table is cited by writing its 1985 field.
 - **The parser's error strategy reads the edition through ONE member**, `CobolParserCoreBase.EditionInForce` (a diagnosis-only read
   recorded in `EditionReadDriftTests`), asked by the strategy's one `EditionOf`, which refuses a recognizer that is no COBOL parser
@@ -424,7 +424,7 @@ the edition in force has no such rule, the message cites the edition where the r
   (statement shape, phrase association, mnemonic-name suffix, SEARCH shape) and `MnemonicNameSlot.SuffixMessage` receive the
   strategy's `CiteAt` as a delegate.
 - **Slice 7 seams** (kb/Work PB4950): `ArithmeticOperandRule` writes the arithmetic-operand rule once (§1985:VI.6.2.1 / §2023:8.8.1.1) for
-  the expression and subscript binders; a closed general format's row carries its 1985 locator (`ClosedFormat.Clause1985`) and renders
+  the expression and subscript binders; a closed general format's row carries its 1985 locator (`GeneralFormat.Clauses1985`, shared by every table that screens the format) and renders
   through `Refusal(word, owner, edition)`; `StartRule` and
   `OpenTapePhraseRule.OrganizationClause1985` pick the 1985 module by the file's organization; `MarginRCut.AccountAt`, `SeparatorRule.
   ArithmeticOperatorViolations` and `ReceivingOperandForms.Rule.Message` take the edition.
