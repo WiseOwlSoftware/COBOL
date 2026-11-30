@@ -1040,7 +1040,7 @@ public sealed class FileRegistry
                     catch (FileNotFoundException) { status = FileStatusCode.OptionalFileNotFound; }      // '05' GR14
                     catch (DirectoryNotFoundException) { status = FileStatusCode.OptionalFileNotFound; } // '05' GR14
                     catch (UnauthorizedAccessException) { status = FileStatusCode.PermissionDenied; }    // '37' GR16
-                    catch (IOException ex) { status = FileStatusCode.ForDeleteFileFailure(ex); }         // '37' GR17 / '30'
+                    catch (IOException ex) { status = HostFaultClassifier.DeleteFileStatus(ex); }         // '37' GR17 / '30'
                     break;
             }
         // ⛔ NOTHING ELSE IS DELETED, and the absence is the design (kb/Work PB802). A physical file's §2023:9.1.6
@@ -1141,7 +1141,7 @@ public sealed class FileRegistry
             return FileStatusCode.Success;
         }
         catch (UnauthorizedAccessException) { return FileStatusCode.PermissionDenied; }   // '37' GR16
-        catch (IOException ex) { return FileStatusCode.ForDeleteFileFailure(ex); }          // '37' GR17 / '30'
+        catch (IOException ex) { return HostFaultClassifier.DeleteFileStatus(ex); }          // '37' GR17 / '30'
         finally
         {
             // An unsuccessful DELETE FILE leaves the file and the run unit's transaction on it as the CLOSE left them (review finding
@@ -1801,12 +1801,12 @@ public sealed class FileRegistry
     /// <summary>Declare the file's RESERVE clause (ISO §2023:12.4.5.14.3 GR1: <i>"If the RESERVE clause is specified, the
     /// number of input-output areas allocated is equal to the value of integer-1"</i>; emitted right after
     /// registration, only for a file control entry that writes the clause — kb/Work PB643). The compiler has
-    /// already refused an integer-1 above <see cref="HostFile.MaxInputOutputAreas"/> (COBOL2897), so a value out
+    /// already refused an integer-1 above <see cref="IoAreaSizing.MaxInputOutputAreas"/> (COBOL2897), so a value out
     /// of range here is a broken caller, not a program's error.</summary>
     public void RegisterReserve(string name, int areas)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(areas, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(areas, HostFile.MaxInputOutputAreas);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(areas, IoAreaSizing.MaxInputOutputAreas);
         if (_files.TryGetValue(name, out var c)) c.InputOutputAreas = areas;
     }
 
@@ -2091,7 +2091,7 @@ public sealed class FileRegistry
                 status = linageStatus;
         }
         // A '61' from the connector's own OPEN is the host refusing the handle (FileConnector.Open's
-        // HostFile.IsSharingRefusal arm), a refused file lock, or the entry step's journal holding: the Table 19 arbiter
+        // HostFaultClassifier.IsSharingRefusal arm), a refused file lock, or the entry step's journal holding: the Table 19 arbiter
         // above has already admitted this open against every OPEN connector of this run unit, so the holder is outside
         // it and can release (kb/Work PB1163) — unless the run unit itself holds the file against this OPEN, through what
         // a CLOSE under commit control kept or through its own transaction (RunUnitRefusesOpen), which no wait releases.

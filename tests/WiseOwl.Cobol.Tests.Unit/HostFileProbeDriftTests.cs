@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE RUNTIME ASKS THE OPERATING ENVIRONMENT ABOUT A PHYSICAL FILE IN EXACTLY ONE PLACE — <c>HostFile</c>,
-/// in <c>WiseOwl.Cobol.Runtime/IO/FileSupport.cs</c> — AND THE OPEN CONTRACT ASKS EACH QUESTION ONCE, ABOVE THE
+/// in <c>WiseOwl.Cobol.Runtime/IO/HostFile.cs</c> — AND THE OPEN CONTRACT ASKS EACH QUESTION ONCE, ABOVE THE
 /// ORGANIZATIONS. There are two such questions and this class guards both: <c>HostFile.Probe</c> ("is the file
 /// there, and may this process observe it?") and <c>HostFile.PermitsWrite</c> ("may this process write it?").
 /// <para>The presence rule exists because a two-valued probe cannot state the answer the standard requires. ISO
@@ -43,7 +43,7 @@ public sealed class HostFileProbeDriftTests
 
     /// <summary>The one file allowed to carry a probe — <c>HostFile.Probe</c> and the <c>FilePresence</c> it
     /// answers with live here.</summary>
-    private const string ProbeHome = "FileSupport.cs";
+    private const string ProbeHome = "HostFile.cs";
 
     [Fact]
     public void OnlyHostFileProbe_AsksWhetherAPhysicalFileIsPresent()
