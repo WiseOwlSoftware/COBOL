@@ -11,7 +11,7 @@ per tick would wake the attended session every ten minutes for news it already h
 THE LINE, read from the coordination directory only (no git, no GitHub: it runs every few minutes):
   groups        every dispatch-ledger group (coord.ledger_groups: the dispatched work still in flight) by its
                 state: RUNNING (no report answers it, reports.answers, and it has left an act), QUEUED (no report
-                and no act: the rolling wave has not started it, kb/Work PB5097), DONE and reviewed CLEAN, DONE with
+                and no act: the rolling wave has not started it, kb/Work PB5097), NOT STARTED and ENDED (below), DONE and reviewed CLEAN, DONE with
                 review FINDINGS, DONE and not yet reviewed, or another status (SPLIT, DISCHARGED, BLOCKED,
                 GATE-PENDING)
   landings      the landing records (landing_measure.read_all) enqueued and merged since the unit started (whether a
@@ -32,6 +32,13 @@ it is `queued`, counted apart from `running`, and neither mailed as a STALL nor 
 ORPHANED when its wave has begun (a group of it left an act or a report) and has left none for `ORPHAN_IDLE_MIN` minutes with
 no group running, so its runner is gone and will never start it: `answer_orphans` writes the `NOT STARTED` report that answers
 its dispatch, so the notes it holds return to the planner (an unanswered dispatch holds its notes, `held_by_dispatch`).
+START EVIDENCE, NOT THE LEDGER (kb/Work PB6495). A group's agent is read from its transcript (agent_evidence.group_agents:
+every account's subagent transcripts, bound to a group by the dispatch spec name the prompt carries; a Workflow journal
+says how the agent ended), and a transcript's mtime is an act of its group. A group whose newest agent ENDED more than
+`ENDED_GRACE_MIN` ago with no report is ENDED (wave 20262203's agents died at their first model call and their groups,
+which had made a scratch directory, read `running` and STALLed for two hours); a queued group with no evidence
+`LAUNCH_WINDOW_MIN` after its dispatch, in a wave where nothing runs or moved for that long, is NOT STARTED. Neither is a
+stall: each is mailed ONCE to its dispatching lane with its release command (`post_unstarted`, with --post).
 A GATE IS NEVER SILENT (kb/Work PB5097). A gate in its test phase and a gate waiting in the slot queue write a line to their
 console log at least every `gate_slot.HEARTBEAT_S`; the gate's output is redirected into the group's scratch directory,
 so the line is an act of the group (`group_activity`). The two heartbeats fit twice in `STALL_IDLE_MIN`.
