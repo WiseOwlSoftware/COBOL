@@ -60,7 +60,7 @@ internal static class StorageImage
         // elementary alphanumeric receiver takes by GR6 a) ("the operational sign is not moved"): MOVE -456 TO G stores 456,
         // as MOVE -456 TO PIC X(3) does. ⛔ A NUMERIC FUNCTION VALUE IS THE SAME SENDER (kb/Work PB3613): a function value folded
         // to a literal (FunctionValue) takes this arm, and its unfolded twin the next, so the answer never depends on whether the
-        // compiler could fold the call. §2023:15.2 4)-5) give a numeric or integer function "an operational sign" and no usage, and
+        // compiler could fold the call. §2023:15.2 GR4-GR5 give a numeric or integer function "an operational sign" and no usage, and
         // §2023:15.4.1 leaves a returned value's "characteristics and representation" to the implementor under native arithmetic:
         // like a literal it states no representation for GR4 to preserve, so MOVE FUNCTION MIN(N 3) TO G (N = -15) stores 15,
         // not the -15 the operand text carries. The digits rule is CobolNum.GroupDigits, the ONE reader both arms call.
