@@ -1,4 +1,4 @@
-## PB6486: a link's read that the OS leaves pending is re-armed, so a killed server's end reaches a waiting RECEIVE
+## Entry 4156 — 2026-11-29 20:51 PST — PB6486: a link's read that the OS leaves pending is re-armed, so a killed server's end reaches a waiting RECEIVE
 
 **The hang.** A gate's Unit host waited 110 minutes in `MessagingPeerTests.AServerKilledWithAnActiveMessageIsAbnormalTerminationAtTheRequestor`.
 The requestor's RECEIVE (no CONTINUE AFTER) never saw the end of the server it was waiting on after `server.Abort()`.
@@ -36,3 +36,4 @@ is small beside the system call.
 **Verdicts.** Unit (messaging classes) `Passed! - Failed: 0, Passed: 127`; RepoDrift `Passed! - Failed: 0, Passed: 264`;
 Conformance messaging `Passed! - Failed: 0, Passed: 69`; the whole Unit host with the probe: 43,452 passed, the probe's report
 the only failure.
+
