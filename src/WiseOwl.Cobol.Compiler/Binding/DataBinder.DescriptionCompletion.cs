@@ -86,28 +86,22 @@ public sealed partial class DataBinder
         for (var d = item; d is not null; d = d.Parent)
             if (_completedAhead.Contains(d)) return;
         ComposeAhead(item);
-        // The walks below replace each entry's PICTURE profile with the effective one; a later TYPE or SAME AS clause
-        // that names an entry of this subtree copies the profile as written (CopyEntryDescription).
+        // The inheriting passes below replace each entry's PICTURE profile with the effective one; a later TYPE or SAME AS
+        // clause that names an entry of this subtree copies the profile as written (CopyEntryDescription).
         foreach (var d in DataItem.SelfAndDescendantsOf(item)) _picAsWrittenAhead.TryAdd(d, new PictureAsWritten(d.Pic, d.PicIsUsageSynthesized, d.Pending));
-        UsageInheritanceWalk(item, InheritedUsageAt(item));
-        InheritSignWalk(item, InheritedSignAt(item));
+        foreach (var pass in BindPipeline.DescriptionCompletion)
+            if (pass.Stage is DescriptionStage.Inheritance) pass.CompleteAhead(this, item);
         _completedAhead.Add(item);
     }
 
-    /// <summary>The COMPOSITION half of <see cref="CompleteDescriptionAhead"/>: <paramref name="item"/>'s subtree gets its
-    /// §2023:13.16.3 SR9 implied PICTUREs and its TYPE and SAME AS expansions, in the pipeline's order. Every step is idempotent
-    /// (an expanded clause is marked expanded), so the pipeline passes over what this did.</summary>
+    /// <summary>The COMPOSITION half of <see cref="CompleteDescriptionAhead"/>: <paramref name="item"/>'s subtree is composed by every
+    /// composing pass the pipeline declares (<see cref="BindPipeline.DescriptionCompletion"/>, kb/Work PB6447), in the pipeline's
+    /// order: today its §2023:13.16.3 SR9 implied PICTUREs, then its TYPE and SAME AS expansions. Every step is idempotent (an
+    /// expanded clause is marked expanded), so the pipeline passes over what this did.</summary>
     private void ComposeAhead(DataItem item)
     {
-        // §2023:13.18.57.4 GR3 makes a type declaration's implied PICTURE part of the description a TYPE clause copies, so
-        // the declarations this subtree may copy own theirs first — the pipeline's order (SynthesizeImpliedPictures
-        // before ExpandTypes). A declaration whose description is still open is not complete and copies nothing yet.
-        foreach (var declaration in AllTypeDecls().Where(t => !IsDescriptionOpen(t)).ToList())
-            SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(this, declaration);
-        SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(this, item);
-        // ExpandTypes' order: every TYPE clause, then every SAME AS clause (a SAME AS source copies its expanded TYPE).
-        foreach (var typed in DataItem.SelfAndDescendantsOf(item).Where(i => i.TypeRefName is not null).ToList()) ExpandType(typed);
-        foreach (var sameAs in DataItem.SelfAndDescendantsOf(item).Where(i => i.SameAs is not null).ToList()) ExpandSameAs(sameAs, []);
+        foreach (var pass in BindPipeline.DescriptionCompletion)
+            if (pass.Stage is DescriptionStage.Composition) pass.CompleteAhead(this, item);
     }
 
     /// <summary>⛔ A LENGTH OPERAND MAY BE A SUBORDINATE THAT A TYPE OR SAME AS CLAUSE SUPPLIES (kb/Work PB2844).

@@ -111,6 +111,32 @@ internal static class BindPipeline
             ctx => WiseOwl.Cobol.Compiler.Validation.VersionConformancePass.Run(ctx, ctx.Session.Edition.Edition, ctx.Session.Edition)),
     };
 
+    /// <summary>⛔ THE DESCRIPTION-COMPLETION PASSES, IN THE PIPELINE'S ORDER (kb/Work PB6447): every pass of <see cref="Build"/> that
+    /// declares it completes an entry's description (<see cref="IDescriptionCompletion"/>), read out of the one list, so a
+    /// constant's length phrase completes its operand ahead through the same passes in the same order as the pipeline will
+    /// (<c>DataBinder.CompleteDescriptionAhead</c>). Validated at startup (<see cref="ValidateDescriptionCompletion"/>).</summary>
+    public static IReadOnlyList<IDescriptionCompletion> DescriptionCompletion { get; } =
+        [.. Build(program: null!).OfType<IDescriptionCompletion>()];
+
+    /// <summary>Assert the declared description-completion subset is usable ahead of the pipeline: it is not empty, and every
+    /// composing pass precedes every inheriting one (the profile as written is recorded between the two stages, kb/Work PB6447).
+    /// Throws <see cref="InvalidOperationException"/> on a violation.</summary>
+    public static void ValidateDescriptionCompletion(IReadOnlyList<IDescriptionCompletion> passes)
+    {
+        if (passes.Count == 0)
+            throw new InvalidOperationException("BindPipeline declares no description-completion pass: a constant's LENGTH OF "
+                + "operand would be measured before its description is complete (ISO §2023:13.10.4 GR5/GR6).");
+        IDescriptionCompletion? inheriting = null;
+        foreach (var p in passes)
+        {
+            if (p.Stage is DescriptionStage.Inheritance) inheriting ??= p;
+            else if (inheriting is not null)
+                throw new InvalidOperationException($"BindPipeline description-completion order violation: the composing pass "
+                    + $"'{p.Name}' follows the inheriting pass '{inheriting.Name}', so a clause copy would read a profile its "
+                    + "ancestors' USAGE or SIGN already rewrote.");
+        }
+    }
+
     /// <summary>Assert the FULL declared chain (the per-unit resolve prefix + the group tail) is a monotone phase
     /// chain, once per process — the pass-list shape is compile-time-fixed, so validating once suffices ("startup
     /// assert"; a benign race merely re-validates). Called from the first <c>BindResolve</c> AND the first
@@ -121,6 +147,7 @@ internal static class BindPipeline
         // Build's two declaration-context passes capture the program, but ValidateDag only reads the
         // Name/Requires/Produces metadata (never runs a pass), so a null program is safe here.
         ValidateDag([.. Build(program: null!), .. GroupTail()]);
+        ValidateDescriptionCompletion(DescriptionCompletion);
         _chainValidated = true;
     }
 

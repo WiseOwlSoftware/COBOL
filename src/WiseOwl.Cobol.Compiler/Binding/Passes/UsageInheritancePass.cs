@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <summary>
 /// The UsageInheritancePass pass: row 4 of the per-unit resolve pipeline (TypesExpanded to UsageResolved).
 /// </summary>
-internal sealed class UsageInheritancePass : IBindPass
+internal sealed class UsageInheritancePass : IDescriptionCompletion
 {
     /// <inheritdoc/>
     public string Name => "UsageInheritancePass";
@@ -65,6 +65,12 @@ internal sealed class UsageInheritancePass : IBindPass
     /// leaves also take the usage their group hands down, as a TYPE subject's do, so a template and a subject of one
     /// declaration are one description to the §2023:8.5.3.1 comparison (<c>StrongTypeModel</c>).</para>
     /// </summary>
+    public DescriptionStage Stage => DescriptionStage.Inheritance;
+
+    /// <summary>The §2023:13.18.60.4 GR1 walk started at the subtree with what its ancestors hand down.</summary>
+    public void CompleteAhead(DataBinder binder, DataItem subtree) =>
+        binder.UsageInheritanceWalk(subtree, DataBinder.InheritedUsageAt(subtree));
+
     public void Run(DataBinder binder)
     {
         foreach (var root in binder.State.Forest.Roots) binder.UsageInheritanceWalk(root, default);

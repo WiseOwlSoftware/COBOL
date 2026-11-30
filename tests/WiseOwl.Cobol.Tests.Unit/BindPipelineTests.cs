@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System;
+using System.Linq;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using Xunit;
@@ -137,6 +138,33 @@ public sealed class BindPipelineTests
                 PassViews.Of([], [FactSetKind.CharacterChannelItems], [FactSetKind.CharacterChannelItems])),
         };
         BindPipeline.ValidateDag(passes);   // must not throw
+    }
+
+    /// <summary>⛔ THE DESCRIPTION-COMPLETION SUBSET IS READ OUT OF THE PIPELINE (kb/Work PB6447): a constant's LENGTH OF operand is
+    /// completed ahead by exactly the passes of <see cref="BindPipeline.Build"/> that declare <see cref="IDescriptionCompletion"/>, in
+    /// the pipeline's order, composing before inheriting. Pinned by name so a change to the subset is a change a reviewer sees.</summary>
+    [Fact]
+    public void DescriptionCompletion_IsThePipelinesDeclaredSubset_InItsOrder()
+    {
+        string[] names = Array.ConvertAll([.. BindPipeline.DescriptionCompletion], p => p.Name);
+        Assert.Equal(["SynthesizeImpliedPictures", "ExpandTypes", "UsageInheritancePass", "InheritSignClauses"], names);
+        var pipeline = Array.ConvertAll([.. BindPipeline.Build(program: null!)], p => p.Name);
+        int[] at = Array.ConvertAll(names, n => Array.IndexOf(pipeline, n));
+        Assert.Equal([.. at.Order()], at);
+        Assert.True(at[^1] < Array.IndexOf(pipeline, "CheckStorageLimits"), "every description is complete before the size limit measures it");
+        BindPipeline.ValidateDescriptionCompletion(BindPipeline.DescriptionCompletion);   // must not throw
+    }
+
+    /// <summary>A composing pass after an inheriting one is refused: the profile as written is recorded between the two stages.</summary>
+    [Fact]
+    public void ValidateDescriptionCompletion_ComposingAfterInheriting_Throws()
+    {
+        var all = BindPipeline.DescriptionCompletion;
+        IDescriptionCompletion[] reordered = [.. all.Where(p => p.Stage is DescriptionStage.Inheritance),
+            .. all.Where(p => p.Stage is DescriptionStage.Composition)];
+        var ex = Assert.Throws<InvalidOperationException>(() => BindPipeline.ValidateDescriptionCompletion(reordered));
+        Assert.Contains("follows the inheriting pass", ex.Message);
+        Assert.Throws<InvalidOperationException>(() => BindPipeline.ValidateDescriptionCompletion([]));
     }
 
     private sealed record TestPass(string Name, PassPhase Requires, PassPhase Produces, PassViews Views = default) : IPassInfo;
