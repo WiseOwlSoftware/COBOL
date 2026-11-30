@@ -19,7 +19,7 @@ THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in fl
            are at least N (`measured_params.train_n`), or a gate slot is free now (`gate_slot.GateSlots.state`: no
            slot is the bottleneck, so waiting for more buys nothing), or the oldest READY report has waited
            `model_rules.json` `train.max_wait_min`. Otherwise it waits, said each tick.
-  2. BUILD `train.select_train` and `train.build` (the branch `train-<id>`, its worktree, its `.pending` report) and the
+  2. BUILD `train.select_train` and `train.build` (the branch `train-<id>`, its worktree, the gate's audits run on it first with each member an audit red names marked SPLIT and dropped, kb/Work PB6401, its `.pending` report) and the
            train's record (`train.record_built`).
   3. GATE  ONE gate of the train's worktree: `pwsh scripts/build-local.ps1 -Priority BelowNormal` started DETACHED
            (scripts/detached.py) as a `landing`-class gate (COBOL_GATE_CLASS, gate_slot's service order: the train's gate
