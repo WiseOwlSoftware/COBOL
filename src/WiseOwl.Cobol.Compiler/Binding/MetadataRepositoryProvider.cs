@@ -363,7 +363,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         var key = (entry.Path, entry.Mvid);
         if (_loaded.TryGetValue(key, out var known)) return known;
         Loaded? loaded = null;
-        if (RuntimeAbi.Skew(entry.RuntimeVersion, entry.CallAbi) is { } skew)
+        if (RepositoryCompatibility.Skew(entry.SchemaVersion, entry.RuntimeVersion, entry.CallAbi) is { } skew)
         {
             if (report)
                 _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew,
@@ -554,7 +554,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
         if (!_space.Inputs.FileExists(path)) return (TargetFile.Absent, null);
         var find = RepositoryLocator.FindInFile(path, RepositoryUnitKind.Expansion, externalizedName);
         if (find.Entry is { } entry)
-            return RuntimeAbi.Skew(entry.RuntimeVersion, entry.CallAbi) is { } skew ? (TargetFile.Skewed, skew) : (TargetFile.Expansion, null);
+            return RepositoryCompatibility.Skew(entry.SchemaVersion, entry.RuntimeVersion, entry.CallAbi) is { } skew ? (TargetFile.Skewed, skew) : (TargetFile.Expansion, null);
         return find.Failure is RepositoryReadFailure.OtherSchemaVersion ? (TargetFile.Skewed, find.Reason)
             : (TargetFile.Foreign, find.Reason is { } reason ? $"is no expansion of that name ({reason})" : "is no expansion of that name");
     }

@@ -1118,7 +1118,7 @@ public sealed class ProgramTable
         if (found.Entry is not { } hit) return found.Reason is { } why && ProbeFailed(name, wantFunction, why);
         if (found.Collision is { } other)
             return ProbeFailed(name, wantFunction, $"'{hit.Path}' and '{other}' are different assemblies that both carry the {kindWord} {name}");
-        if (RuntimeAbi.Skew(hit.RuntimeVersion, hit.CallAbi) is { } skew)
+        if (Repository.RepositoryCompatibility.Skew(hit.SchemaVersion, hit.RuntimeVersion, hit.CallAbi) is { } skew)
             return ProbeFailed(name, wantFunction, $"'{hit.Path}': {skew}");
         try
         {

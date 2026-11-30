@@ -1325,7 +1325,11 @@ is split once, by what each half needs:
   (`RunUnitStateDriftTests`). The named file is `<externalized name as formed>.dll`, opened by that name (a name no file
   can have, an AS literal holding `/`, skips step 1 and is found by its row); the extension is compared exactly (a
   Windows `*.dll` pattern also matches `x.dllx`). A schema other than the runtime's is no entry: a named file of one is
-  the reason "schema v1, this runtime reads v2; recompile it".
+  the reason "it carries repository schema 1 and this build reads schema 2; recompile it". **Whether an entry is usable by this
+  build is judged in one place (kb/Work PB6297):** `RepositoryCompatibility.SchemaSkew` (the schema) and `RepositoryCompatibility.Skew`
+  (the schema, then `RuntimeAbi.Skew`: the runtime major and the call ABI), whose sentence the locator, `RepositoryReader`,
+  `RepositoryCheck` and `MetadataRepositoryProvider` all give. The locator asks only the schema half: a runtime-skewed file is an
+  entry, located and counted for a collision, whose reader reports it unusable (REPO-7), never a silent miss.
 - **Compiler:** `RepositoryReader`, which opens the same prefetched reader through `RepositoryIndex` (the header is
   never decoded twice) and decodes the unit, description, type-declaration, structure, prototype, class, method,
   property and skeleton attributes into a `RepositoryRecord`, and the codec that binds a record into the throw-away
