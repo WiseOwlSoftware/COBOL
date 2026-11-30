@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -140,12 +141,12 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
 
     /// <summary>Whether the method a reference is made in (<see cref="CurrentMethodScope"/>) declares <paramref name="word"/>
     /// as a data-name, a condition-name, an index-name, a CAPACITY register, a type-name or a constant-name of its own
-    /// (<see cref="SymbolTable.MethodDeclaresWord"/>) — the NEAREST tier a reference made in that method can reach, so such a declaration hides every constant-name and
+    /// (<see cref="MethodTiers.Declares(OoMethodDataScope, string)"/>) — the NEAREST tier a reference made in that method can reach, so such a declaration hides every constant-name and
     /// symbolic-character of the spelling the class's binder holds (ISO §2023:8.4.6.2.1 GR3a) "If the name is declared in
     /// source element B, the item in source element B is the referenced item"; §2023:8.4.6.1 "even when it is a different
     /// type of user-defined word"; kb/Work PB3154 review R1-1). Asked by the two literal-alias lookups,
     /// <c>SymbolTable.Identify</c>'s constant arm and <c>SpecialNamesBinder.SymbolicOf</c>; always false outside a method.</summary>
-    internal bool ActiveMethodDeclares(string word) => CurrentMethodScope is { } method && data.Symbols.MethodDeclaresWord(method, word);
+    internal bool ActiveMethodDeclares(string word) => CurrentMethodScope is { } method && data.Symbols.MethodTiers.Declares(method, word);
 
     /// <summary>Reserve the names the C# class this binder's data is emitted into already holds, BEFORE the data
     /// division binds: its own type name <paramref name="classClrName"/> (the instance class beside the object data,
@@ -534,7 +535,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // WITH NO SET says (kb/Work PB1503 — the rule used to be a by-product of an accessor-name COLLISION, so the
             // NO GET + explicit GET pair, which synthesizes no colliding accessor, compiled). The clause then defines no
             // accessor: the explicit method keeps the property.
-            if (SymbolTable.ClassNames.AccessorAmong((factory ? cls.FactoryMethods : cls.Methods).Where(m => m.Origin is OoSymbolOrigin.Source),
+            if (ObjectClassNames.AccessorAmong((factory ? cls.FactoryMethods : cls.Methods).Where(m => m.Origin is OoSymbolOrigin.Source),
                     subjName) is var explicitAccessor and not '\0')
             {
                 Edition.Error(DiagnosticCatalog.PropertyMethodRule, $"{where}: METHOD-ID "

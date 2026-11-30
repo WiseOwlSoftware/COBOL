@@ -37,9 +37,9 @@ public sealed class CapacityRegisterReferenceDriftTests
     /// <summary>The register names' one home since listing step 6b (kb/Work PB5932): the table, its insert, its one lookup and its
     /// declaration questions.</summary>
     private static readonly string RegistersPath =
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.CapacityRegisters.cs");
-    private static readonly string IdentifyPath =
-        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.Identify.cs");
+        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "SymbolTable.CapacityRegisters.cs");
+    private static readonly string TokensPath =
+        TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "NameClasses.cs");
 
     /// <summary>⛔ ONE lookup path. The register name tables are the symbol table's (listing step 6b, kb/Work PB5932):
     /// <c>SymbolTable._capacityRegisters</c> (the element's) and <c>MethodNames.CapacityRegisters</c> (a method's own, kb/Work
@@ -65,11 +65,11 @@ public sealed class CapacityRegisterReferenceDriftTests
     /// (§2023:13.18.38.3 SR30), so it hides an inherited constant-name or symbolic-character of its spelling (§2023:8.4.6.1), and
     /// each predicate asks whether a register of the word is DECLARED at its tier: the element's
     /// (<c>SymbolTable.CapacityRegisterDeclaredNearerThan</c>, beside the table, which <c>Declarations.DeclaredNearerThan</c> asks)
-    /// and a method's own (<c>MethodNames.Declares</c>). Neither answers a reference. The method tier's file may read a register map
+    /// and a method's own (<c>MethodTier.Declares</c>). Neither answers a reference. The method tier's file may read a register map
     /// only inside it.</summary>
     private static readonly (string File, string Method, string Path)[] ShadowingPredicates =
     [
-        ("SymbolTable.MethodNames.cs", "Declares", TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "SymbolTable", "SymbolTable.MethodNames.cs")),
+        ("MethodTier.cs", "Declares", TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "MethodTier.cs")),
     ];
 
     /// <summary>⛔ A shadowing predicate's file reads a register map ONLY inside the predicate, so a reference lookup
@@ -90,7 +90,7 @@ public sealed class CapacityRegisterReferenceDriftTests
     }
 
     /// <summary>⛔ The one lookup, <c>SymbolTable.CapacityRegisterNamed</c> — ONE method, however many scopes it consults — reads the
-    /// register tables, is reached only through <c>Identify</c>'s <c>NameClass.CapacityRegister</c> arm, and that class is asked in
+    /// register tables, is reached only through the <c>NameClasses.CapacityRegister</c> token's resolver, and that class is asked in
     /// ONE place, <c>ReferenceResolver.CapacityRegisterFor</c>, which turns the candidates into a reference. A second asker would
     /// be a second reference hook judging the name by another rule.</summary>
     [Fact]
@@ -100,17 +100,17 @@ public sealed class CapacityRegisterReferenceDriftTests
         Assert.True(hook.Split('\n').Count(l => IsNameLookup(l.Trim())) > 0, "SymbolTable.CapacityRegisterNamed reads no CAPACITY register table.");
 
         string caller = Assert.Single(SrcScan.Value.Callers);
-        Assert.StartsWith("SymbolTable.Identify.cs", caller, StringComparison.Ordinal);
-        Assert.Contains("NameClass.CapacityRegister => (CapacityRegisterNamed(", File.ReadAllText(IdentifyPath), StringComparison.Ordinal);
+        Assert.StartsWith("NameClasses.cs", caller, StringComparison.Ordinal);
+        Assert.Contains("(t.CapacityRegisterNamed(key), default)", File.ReadAllText(TokensPath), StringComparison.Ordinal);
         string asker = Assert.Single(SrcScan.Value.Askers);
         Assert.StartsWith("ReferenceResolver.cs", asker, StringComparison.Ordinal);
-        Assert.Contains("NameClass.CapacityRegister,",
+        Assert.Contains("NameClasses.CapacityRegister,",
             MethodBody(File.ReadAllText(ReferenceResolverPath), "CapacityRegisterFor"), StringComparison.Ordinal);
     }
 
     /// <summary>One read of every <c>src</c> source line, shared by the scans: each register-map read, each call of
-    /// <c>CapacityRegisterNamed</c> and each place that names the class other than the two that declare a register (<see
-    /// cref="IsDeclaringSite"/>), as <c>file: line</c>: an asker whose <c>Identify(</c> call is split across lines still names the
+    /// <c>CapacityRegisterNamed</c> and each place that asks for the class by its token (<c>NameClasses.CapacityRegister</c>; a
+    /// register's declaration names the enum member, never the token), as <c>file: line</c>: an asker whose <c>Identify(</c> call is split across lines still names the
     /// class on one of them, so a second asker is seen however it is written. Comment lines are prose about the rule, not sites.</summary>
     private static readonly Lazy<(List<string> Sites, List<string> Callers, List<string> Askers)> SrcScan = new(() =>
     {
@@ -129,20 +129,12 @@ public sealed class CapacityRegisterReferenceDriftTests
                 if (t.Contains("CapacityRegisterNamed(", StringComparison.Ordinal)
                     && !t.Contains("CapacityRegisterCandidates? CapacityRegisterNamed(", StringComparison.Ordinal))
                     callers.Add($"{Path.GetFileName(file)}: {t}");
-                if (t.Contains("NameClass.CapacityRegister,", StringComparison.Ordinal) && !IsDeclaringSite(t))
+                if (t.Contains("NameClasses.CapacityRegister,", StringComparison.Ordinal))
                     askers.Add($"{Path.GetFileName(file)}: {t}");
             }
         }
         return (sites, callers, askers);
     });
-
-    /// <summary>The two lines that name the class to DECLARE a register, never to ask for one: the table's entry
-    /// (<c>Enter(NameClass.CapacityRegister, ...)</c> in <c>SymbolTable.DeclareCapacityRegister</c>) and the finish that writes it
-    /// (<c>SymbolTableFinish</c>'s <c>DeclareEntered(..., NameClass.CapacityRegister, ...)</c>; DESIGN-listing.md section 6.7.1,
-    /// "Step 6b, the entry ids"). Each is excluded by its own call, so every other line naming the class is an asker.</summary>
-    private static bool IsDeclaringSite(string line) =>
-        line.StartsWith("Enter(NameClass.CapacityRegister,", StringComparison.Ordinal)
-        || line.StartsWith("DeclareEntered(", StringComparison.Ordinal);
 
     private static bool IsNameLookup(string line) =>
         line.Contains("CapacityRegisters", StringComparison.OrdinalIgnoreCase)

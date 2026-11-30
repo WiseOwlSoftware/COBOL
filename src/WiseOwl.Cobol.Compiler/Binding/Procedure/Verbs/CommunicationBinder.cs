@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -77,7 +78,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     {
         using var _ = ctx.Edition.At(word);
         string name = word.GetText();
-        if (ctx.Symbols.Identify(word, NameClass.CommunicationDescription, report: true) is not { Symbol: CommunicationDescription cd })
+        if (ctx.Symbols.Identify(word, NameClasses.CommunicationDescription, report: true) is not { Symbol: var cd })
         {
             ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementCdName, $"{rule.Statement}: '{name}' is not the cd-name of a communication description entry in this "
                 + $"source element; {Cite(rule.Rule)}");

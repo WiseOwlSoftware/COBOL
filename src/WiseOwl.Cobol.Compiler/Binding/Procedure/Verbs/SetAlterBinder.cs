@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Symbols;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -187,9 +188,9 @@ internal sealed class SetAlterBinder(BinderContext ctx)
     {
         if (dref.dataReferenceSuffix().Length != 0) return null;   // a status condition-name takes no subscript/qualifier
         // A special register's cobolWord is its qualifier, never a switch-status name (ReferenceResolver.WrittenWordOf).
-        return ReferenceResolver.WrittenWordOf(dref) is { } name && ctx.Symbols.DeclaresConfigurationName(NameClass.SwitchCondition, name)
+        return ReferenceResolver.WrittenWordOf(dref) is { } name && ctx.Symbols.DeclaresConfigurationName(NameClasses.SwitchCondition, name)
             && !ctx.Refs.DescribesOwnItem(dref)
-            && ctx.Symbols.Identify(dref.cobolWord(), NameClass.SwitchCondition, report: true)?.Symbol is SwitchStatusName sc
+            && ctx.Symbols.Identify(dref.cobolWord(), NameClasses.SwitchCondition, report: true)?.Symbol is { } sc
             ? new BoundSwitchCondition(sc.ImplementorName, sc.IsOn)
             : null;
     }

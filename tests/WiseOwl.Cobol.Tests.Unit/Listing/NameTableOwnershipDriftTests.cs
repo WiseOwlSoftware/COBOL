@@ -11,10 +11,11 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Listing;
 
 /// <summary>
-/// ⛔ <c>SymbolTable</c> IS THE ONE STORE OF THE PROGRAM'S NAMES (docs/rearchitecture/DESIGN-listing.md section 6.7.1;
-/// kb/Work PB5932, listing step 6b). The listing's cross-reference is complete only if every written name reaches its
+/// ⛔ THE NAMESPACE <c>Binding.NameTables</c> IS THE ONE STORE OF THE PROGRAM'S NAMES (docs/rearchitecture/DESIGN-listing.md
+/// section 6.7.1; kb/Work PB5932, listing step 6b; the unit is the namespace, not the type <c>SymbolTable</c>, since
+/// DESIGN-architecture-review section 8.3 (10), kb/Work PB6476, PB6258). The listing's cross-reference is complete only if every written name reaches its
 /// symbol through a recording point: <c>SymbolTable.Identify</c> for an element's names, and the compilation group tier's
-/// twin, <c>SymbolTable.ClassNames.Lookup</c>, for an object-class-name or interface-name (only the table makes either's answer,
+/// twin, <c>ObjectClassNames.Lookup</c>, for an object-class-name or interface-name (only the table makes either's answer,
 /// <c>IdentifiedName</c> or <c>OoNameResult</c>). A list of resolve paths was incomplete twice
 /// (design review rounds 1 and 2), so no list is the guarantee: the five rules of <see cref="NameTableOwnership"/> are
 /// properties of types and calls the semantic model sees, so a new table, lookup or comparison anywhere in the compiler is
@@ -45,8 +46,8 @@ public sealed class NameTableOwnershipDriftTests
     /// report-group reference as its context and keeps the diagnostic's site; <c>DataBinder.ReportPrintablePicture</c>, which the
     /// first measurement counted as a report lookup, resolves no name: its strings word the item in a diagnostic. The OO names' lane:
     /// 125 -> 123 -> 125. <c>MethodRoster.Find</c> and <c>OoInterfaceSymbol.FindOwnPrototype</c> take the roster key's own type (-2);
-    /// the four external-repository members moved into <c>SymbolTable.ClassNames</c> with their reason (-4 +4); and
-    /// <c>SymbolTable.ClassNames.Resolve</c> and <c>OoDataBinder.DescribeNamedReference</c> take the written word as its context and
+    /// the four external-repository members moved into <c>ObjectClassNames</c> with their reason (-4 +4); and
+    /// <c>ObjectClassNames.Resolve</c> and <c>OoDataBinder.DescribeNamedReference</c> take the written word as its context and
     /// keep the diagnostic's strings (+2). The comparisons: 86 -> 81, the five the tier now makes. The closing slice: 81 -> 91, ten sites the first measurement left in
     /// the baseline that resolve no written name: five words of the standard or the implementor (KEYWORD) and five externalized or
     /// compilation-variable names (EXTERNAL). Remainder slice 2: 125 -> 128. <c>DataBinder.ResolveClauseOperand</c>,
@@ -70,7 +71,7 @@ public sealed class NameTableOwnershipDriftTests
     /// <summary>Where every run writes its findings, one per line.</summary>
     private static readonly string MeasuredFile = Path.Combine(AppContext.BaseDirectory, "name-table-ownership.measured.txt");
 
-    private static readonly Lazy<(IReadOnlyList<NameFinding> Findings, IReadOnlyList<Diagnostic> Errors)> Product = new(() =>
+    private static readonly Lazy<(CSharpCompilation Compilation, IReadOnlyList<NameFinding> Findings, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<string> Unresolved)> Product = new(() =>
     {
         // The whole compiler's sources: this class is a tree-wide sweep of src/WiseOwl.Cobol.Compiler.
         CSharpCompilation compilation = NameTableOwnership.CompileCompiler(CompilerSources(),
@@ -80,8 +81,12 @@ public sealed class NameTableOwnershipDriftTests
         // The whole measured picture beside the run's output, so a red is read in full, never from a truncated message.
         // One finding per line, tab-separated (rule, key, where, what), so a script can read the keys whole.
         File.WriteAllLines(MeasuredFile, findings.Select(f => string.Join('\t', f.Rule, f.Key, f.Where, f.What)));
-        return (findings, errors);
+        return (compilation, findings, errors, NameTableOwnership.UnresolvedNames(compilation, NameTableShape.Product));
     });
+
+    /// <summary>The compiler's sources compiled once for every sweep of this folder that reads them by symbol
+    /// (<see cref="IdentificationAnswerDriftTests"/> too), with the compiler's own source generator run.</summary>
+    internal static CSharpCompilation ProductCompilation => Product.Value.Compilation;
 
     /// <summary>Every C# source of src/WiseOwl.Cobol.Compiler but its build output, in ordinal order, each by its path
     /// relative to the project.</summary>
@@ -113,15 +118,25 @@ public sealed class NameTableOwnershipDriftTests
             + string.Join("\n  ", errors.Take(20)));
     }
 
-    /// <summary>Rule (1): no field or property outside <c>SymbolTable</c> is a table keyed by a name whose value holds a
+    /// <summary>Every name the product's shape gives the rules resolves in the compilation they read: the binder namespaces,
+    /// the store's namespace and every type name. The rules resolve a name and drop it when it is missing, so a type moved
+    /// without its name here would lose its check with every other test green (kb/Work PB6476, review finding 6).</summary>
+    [Fact]
+    public void EveryNameOfTheShape_ResolvesInTheCompilerSources()
+    {
+        IReadOnlyList<string> unresolved = Product.Value.Unresolved;
+        Assert.True(unresolved.Count == 0, $"{unresolved.Count} name(s) of NameTableShape.Product resolve to nothing:\n  " + string.Join("\n  ", unresolved));
+    }
+
+    /// <summary>Rule (1): no field or property outside the store's namespace is a table keyed by a name whose value holds a
     /// binder symbol.</summary>
     [Fact]
-    public void EveryNameTable_IsPrivateToSymbolTable() => AssertNone(1, "name table(s) outside SymbolTable");
+    public void EveryNameTable_IsInTheStoresNamespace() => AssertNone(1, "name table(s) outside the store's namespace");
 
-    /// <summary>Rule (2): no member takes a <c>CobolName</c> and gives a binder symbol, and no <c>CobolName</c> is made
-    /// outside the table.</summary>
+    /// <summary>Rule (2): outside the store's namespace no member that takes a <c>CobolName</c> and gives a binder symbol is
+    /// declared or used, and no <c>CobolName</c> is made.</summary>
     [Fact]
-    public void NoMember_TakesACobolName_AndGivesASymbol() => AssertNone(2, "lookup(s) by CobolName outside Identify");
+    public void NoCodeOutsideTheStore_LooksUpByCobolName() => AssertNone(2, "lookup(s) by CobolName outside the store");
 
     /// <summary>Rule (4): <c>SymbolTable.Declarations</c> answers only <c>DeclarationFact</c>, <c>bool</c> or a collection
     /// of <c>DeclarationFact</c>.</summary>
@@ -162,7 +177,11 @@ public sealed class NameTableOwnershipDriftTests
     /// shown able to fail. Rule (5) includes the two ways a caller can make one of the table's own equalities its comparison
     /// (step 6b-r5 review round 1, lead R1-2): a binder symbol's name handed to it as a string (TABLEARG), and a per-symbol
     /// equality applied to each element of a collection, in a lambda or a <c>foreach</c> (TABLESEARCH); <c>Outside.One</c>, the
-    /// same equality asked of one symbol the caller already holds, is no finding.</summary>
+    /// same equality asked of one symbol the caller already holds, is no finding. The store is a NAMESPACE (kb/Work PB6476):
+    /// <c>SiblingNames</c>, a sibling type of it, holds a table and <c>internal</c> lookups by <c>CobolName</c> (admitted, and so is
+    /// the store's call of them), <c>OtherNames</c> holds the same table in another namespace (rule (1)), and <c>Outside</c> uses
+    /// the sibling's lookups with a key from <c>WordOf</c> as an invocation, an indexer access and a method group (rule (2)'s
+    /// call-site half). A shape name that resolves to nothing is named by <see cref="NameTableOwnership.UnresolvedNames"/>.</summary>
     [Fact]
     public void TheRules_ReportEachPlantedViolation_AndNothingInsideTheTable()
     {
@@ -178,10 +197,13 @@ public sealed class NameTableOwnershipDriftTests
             }
             namespace P.Binding
             {
+                public sealed class Item { public string Name { get; } = ""; public string ClrText { get; } = ""; }
+            }
+            namespace P.Binding.Names
+            {
                 using System.Collections.Generic;
                 using P.Runtime;
 
-                public sealed class Item { public string Name { get; } = ""; public string ClrText { get; } = ""; }
                 public readonly record struct CobolName(string Folded);
                 public readonly record struct DeclarationFact(bool Exists);
 
@@ -189,9 +211,8 @@ public sealed class NameTableOwnershipDriftTests
                 {
                     private readonly Dictionary<string, Item> _byName = new(CobolNames.Comparer);
                     private Item? Find(CobolName name) => _byName.GetValueOrDefault(name.Folded);
-                    private static CobolName Key(string word) => new(CobolNames.Fold(word));
                     private bool Equal(Item a, string b) => CobolNames.Same(a.Name, b) || a.Name == b;
-                    public Item? Identify(object written) => Find(Key(written.ToString()!));
+                    public Item? Identify(object written) => Find(NameKeys.Key(written.ToString()!)) ?? new SiblingNames().Find(NameKeys.Key("x")) ?? new SiblingNames()[NameKeys.WordOf("y")];
                     public static bool Spells(Item item, string word) => CobolNames.Same(item.Name, word);
 
                     public sealed class Declarations
@@ -200,6 +221,39 @@ public sealed class NameTableOwnershipDriftTests
                         public bool Exists(string name) => name.Length > 0;
                         public Item? Leak(string name) => null;
                     }
+                }
+
+                // A sibling table of the store's namespace: its table and its internal lookups by CobolName are admitted,
+                // and so is the store's call of them.
+                internal sealed class SiblingNames
+                {
+                    private readonly Dictionary<string, Item> _items = new(CobolNames.Comparer);
+                    internal Item? Find(CobolName name) => _items.GetValueOrDefault(name.Folded);
+                    internal Item? this[CobolName name] => _items.GetValueOrDefault(name.Folded);
+                }
+
+                // A generic answer and a closed sum's case: only the store makes either (rule (2)'s companion).
+                public sealed record Answer<T>(T Symbol) where T : class;
+                public abstract record Sum;
+                public sealed record SumCase : Sum;
+
+                // The one maker of a key from text (rule (2)'s key half), and a key from what the parser wrote (admitted anywhere).
+                internal static class NameKeys
+                {
+                    internal static CobolName Key(string word) => new(CobolNames.Fold(word));
+                    internal static CobolName WordOf(object written) => Key(written.ToString()!);
+                }
+            }
+            namespace P.Binding
+            {
+                using System.Collections.Generic;
+                using P.Binding.Names;
+                using P.Runtime;
+
+                // The sibling's table declared in another namespace: rule (1).
+                internal sealed class OtherNames
+                {
+                    internal readonly Dictionary<string, Item> Items = new();
                 }
 
                 internal sealed class Outside
@@ -221,6 +275,16 @@ public sealed class NameTableOwnershipDriftTests
                     internal bool Search(List<Item> items, string w) => items.Exists(i => SymbolTable.Spells(i, w));
                     internal bool Loop(List<Item> items, string w) { foreach (var i in items) if (SymbolTable.Spells(i, w)) return true; return false; }
                     internal bool One(Item a, string w) => SymbolTable.Spells(a, w);
+                    // Rule (2)'s call-site half: the sibling's internal lookup reached from outside the namespace with a key
+                    // from WordOf, as an invocation, an indexer access and a method-group conversion.
+                    internal bool Reach(object w) => new SiblingNames().Find(NameKeys.WordOf(w)) is not null;
+                    internal bool Index(object w) => new SiblingNames()[NameKeys.WordOf(w)] is not null;
+                    internal System.Func<CobolName, Item?> Group() => new SiblingNames().Find;
+                    // Rule (2)'s key half: a key made from text outside the namespace, called and as a method group.
+                    internal bool Keyed(string w) => NameKeys.Key(w).Folded.Length > 0;
+                    internal System.Func<string, CobolName> KeyGroup() => NameKeys.Key;
+                    internal object MakeAnswer(Item i) => new Answer<Item>(i);
+                    internal object MakeCase() => new SumCase();
                 }
             }
             """;
@@ -229,20 +293,36 @@ public sealed class NameTableOwnershipDriftTests
             NameTableOwnership.FrameworkReferences(),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
         Assert.Empty(compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error));
-        var shape = new NameTableShape(["P.Binding"], "P.Binding.SymbolTable", "P.Binding.CobolName", "P.Binding.DeclarationFact", "P.Runtime.CobolNames", []);
+        var shape = new NameTableShape(["P.Binding"], "P.Binding.Names", "P.Binding.Names.SymbolTable", "P.Binding.Names.CobolName",
+            "P.Binding.Names.DeclarationFact", "P.Runtime.CobolNames", [])
+        {
+            MadeOnlyByTable = ["P.Binding.Names.CobolName", "P.Binding.Names.Answer`1", "P.Binding.Names.Sum"],
+        };
+        Assert.Empty(NameTableOwnership.UnresolvedNames(compilation, shape));
+        // A moved type and a renamed store namespace are each named, never dropped.
+        Assert.Equal(["namespace P.Binding.Gone", "type P.Binding.Names.Moved"],
+            NameTableOwnership.UnresolvedNames(compilation, shape with { Store = "P.Binding.Gone", MadeOnlyByTable = ["P.Binding.Names.CobolName", "P.Binding.Names.Moved"] }));
 
         string[] found = [.. NameTableOwnership.Findings(compilation, shape).Select(f => $"({f.Rule}) {f.Key}")];
         string[] planted =
         [
             "(1) P.Binding.Outside._table",
-            "(3) P.Binding.SymbolTable.Declarations.Leak(string)",
-            "(2) P.Binding.Outside.ByKey(P.Binding.CobolName)",
+            "(1) P.Binding.OtherNames.Items",
+            "(3) P.Binding.Names.SymbolTable.Declarations.Leak(string)",
+            "(2) P.Binding.Outside.ByKey(P.Binding.Names.CobolName)",
             "(3) P.Binding.Outside.ByWord(string)",
             "(3) P.Binding.Outside.ForTemp(string)",
+            "(2) CALL Planted.cs P.Binding.Outside.Reach new SiblingNames().Find",
+            "(2) CALL Planted.cs P.Binding.Outside.Index new SiblingNames()[NameKeys.WordOf(w)]",
+            "(2) CALL Planted.cs P.Binding.Outside.Group new SiblingNames().Find",
+            "(2) KEY Planted.cs P.Binding.Outside.Keyed NameKeys.Key",
+            "(2) KEY Planted.cs P.Binding.Outside.KeyGroup NameKeys.Key",
             "(2) new(word)",
             "(2) n with { Folded = \"x\" }",
             "(2) default",
-            "(4) P.Binding.SymbolTable.Declarations.Leak(string)",
+            "(2) new Answer<Item>(i)",
+            "(2) new SumCase()",
+            "(4) P.Binding.Names.SymbolTable.Declarations.Leak(string)",
             "(5) SAME Planted.cs P.Binding.Outside.Compare CobolNames.Same(a.Name, b)",
             "(5) CMP Planted.cs P.Binding.Outside.Words Comparer",
             "(5) NAMEEQ Planted.cs P.Binding.Outside.Equal a.Name == b",

@@ -95,7 +95,7 @@ internal enum NameClass
     /// implicit.</summary>
     CapacityRegister,
     /// <summary>An object-class-name: a class definition's CLASS-ID name, an imported class, or the standard class BASE (§2023:8.4.6.4).
-    /// The compilation group's tier (<c>SymbolTable.ClassNames</c>) declares it.</summary>
+    /// The compilation group's tier (<c>ObjectClassNames</c>) declares it.</summary>
     ObjectClass,
     /// <summary>An interface-name: an interface definition's INTERFACE-ID name or an imported interface (§2023:8.4.6.4).</summary>
     Interface,
