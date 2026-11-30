@@ -1,4 +1,4 @@
-## The second resume unit of 2026-11-30 records the last undecided DECISION rows: two abandoned, five to finish
+## Entry 4186 — 2026-11-30 09:57 PST — The second resume unit of 2026-11-30 records the last undecided DECISION rows: two abandoned, five to finish
 
 `prune_worktrees.py` listed 21 DECISION rows. Entry 4184's abandonments of `worktree-wf_b4c2565d-c5e-8` and
 `worktree-wf_3f84eda1-74d-1` had landed in kb/Work, so this unit removed both (`--apply --abandon`). Seven rows still had
@@ -11,3 +11,4 @@ no recorded decision; this change records them as kb/Work addenda:
   (PB6448) and `worktree-wf_8d29eb54-bcc-1` (PB2410), each the one live carrier of its unlanded commits.
 
 Every other DECISION row already had a "finish" addendum from the resume units of 2026-11-28 and 2026-11-30.
+
