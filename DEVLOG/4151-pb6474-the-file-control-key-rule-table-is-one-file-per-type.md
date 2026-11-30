@@ -1,4 +1,4 @@
-## PB6474: the file control key-rule table is one file per type, and its editions are a window column, not a switch
+## Entry 4151 — 2026-11-29 16:13 PST — PB6474: the file control key-rule table is one file per type, and its editions are a window column, not a switch
 
 Wave 20262205 group E ran the Extract note PB6474 (an R2 finding of the PB1754 architecture review): `FileControlKeyRules.cs`
 was 1,258 lines holding eight types and five jobs, and chose its rows per edition with a `DialectLevel` switch over three derived
@@ -30,3 +30,4 @@ The `FileEntryFormats` and `FileControlKeyScreen` targets go to a follow-on note
 **Neutrality and tests.** `=== ARCH-ORACLE: IDENTICAL — 23858 cases (baseline 4636626489a0, new 1efe0c5a0324) ===`. Unit
 drift tests `Passed! - Failed: 0, Passed: 30619`; RepoDrift `Passed! - Failed: 0, Passed: 264`; Conformance file-control filters
 `Passed! - Failed: 0, Passed: 32` and `Passed! - Failed: 0, Passed: 196`.
+
