@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>What a name written where a data item is required is declared as, when no data item answers it
-/// (<see cref="SymbolTable.Declarations.OtherThanData"/>).</summary>
+/// (<see cref="Declarations.OtherThanData"/>).</summary>
 internal enum DeclarationKind
 {
     /// <summary>A SCREEN SECTION entry (the section is refused, COBOL1560).</summary>
@@ -41,8 +41,8 @@ internal enum DeclarationKind
     /// (§2023:13.18.27.4 GR1; kb/Work PB5973).</summary>
     ReportName,
     /// <summary>An ordinary data item: a data description entry's data-name. Never an answer of
-    /// <see cref="SymbolTable.Declarations.OtherThanData"/>; it is the class of a nearer declaration that hides another one
-    /// (§1985:X.1.3.8.2 GR3a; <c>SymbolTable.NearestInNameSet</c>, kb/Work PB5975).</summary>
+    /// <see cref="Declarations.OtherThanData"/>; it is the class of a nearer declaration that hides another one
+    /// (§1985:X.1.3.8.2 GR3a; <c>NameSet.NearestInNameSet</c>, kb/Work PB5975).</summary>
     DataItem,
     /// <summary>The named CAPACITY register of an OCCURS DYNAMIC table (ISO §2023:13.18.38.3 SR30). Like <see cref="DataItem"/>, the
     /// class of a hiding declaration only: the register has its own one lookup (<c>ReferenceResolver.CapacityRegisterFor</c>).</summary>
@@ -61,7 +61,7 @@ internal enum DeclarationKind
 /// declaration of §1985:X.1.3.8.2 GR1's set that HIDES another of its spelling (<see cref="DeclarationKind.DataItem"/> among them)
 /// is a fact too, so a refusal can say what the reference names instead (kb/Work PB5975, PB5976). <paramref name="ReportFormat"/>
 /// is a report entry's report group description format, whose own data-name rule a COBOL-85 refusal cites (kb/Work PB6026).
-/// The fact names no symbol: it answers a declaration question (<see cref="SymbolTable.Declarations"/>), never a reference
+/// The fact names no symbol: it answers a declaration question (<see cref="Declarations"/>), never a reference
 /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1).</summary>
 internal readonly record struct DeclarationFact(
     DeclarationKind Kind, string? TypeName = null, bool DeclarationRefused = false, int Depth = 0, string? Spelling = null,

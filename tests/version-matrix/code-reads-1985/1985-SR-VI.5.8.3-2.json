@@ -2,97 +2,64 @@
  "rule-id": "1985-SR-VI.5.8.3-2",
  "rule-digest": "fc947c6d7b7b",
  "read": {
-  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
   "slice": "1985-sa01",
   "sources": {
-   "reader": "0d810eb33c50a3ac52f994412c8a952c549815929f7b11cd9ebecf0e0427f565",
-   "refuter": "75d153ab2fa4a038c3af70c08592257341edb814e8184e34943ee0fc741238ea"
+   "reader": "de07a23750433d28f257125d781255da5ba5b7ca24d0a21c1d99848a96e3f733",
+   "refuter": "f619386efc36e71f12f933041b54da12dfcc70a4189cf930f9f899b984a0dc93"
   },
   "imported": {
-   "reader": "9f76b622d91e8e1fe66c16c9c36f0c9a2a57292e4c3a3c120d15ad81a082f60f",
-   "refuter": "240f0180166a07047f96dfb9f6b75d9f68af1424acd17f750167c8b09cb0fe75"
+   "reader": "19ab7efd6746ca28f3f9d0f2395f24be59f0e842bdc16b24a981b788c615ecf3",
+   "refuter": "f3b6ac993d5ab448feb8b5ec88f2286bdd08bdb8169691aa51fde454547e3a13"
   }
  },
  "reader": {
   "rule-id": "1985-SR-VI.5.8.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 the OCCURS DEPENDING ON object (data-name-1) and each KEY data-name-2 may be written qualified, resolved by the format 1 qualification rules with no implicit qualification, and an unqualified one that is not unique is refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#IdentifyEntryClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#IdentifyRegionOperand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#ClauseOperandsTakeImplicitQualifiers; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#Run",
+  "requirement": "OCCURS DEPENDING ON data-name-1 and KEY IS data-name-2 may be written qualified, and the qualified operand resolves through the ordinary qualification rules (at 1985 with no implicit qualification, so a nonunique unqualified operand is refused).",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#IdentifyEntryClauseOperand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#IdentifyRegionOperand; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous; src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#Run",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#ClauseOperandsTakeImplicitQualifiers",
-    "switches": "DialectBehavior.EntryClauseImplicitQualifiers (from 2002): at 1985 an entry-clause operand's candidates are the whole scope's, narrowed only by the written qualifiers; at 2002+ the innermost group or region subtree acts as implicit qualifiers",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#ClauseOperandsTakeImplicitQualifiers",
+    "switches": "DialectBehavior.EntryClauseImplicitQualifiers (from 2002): at 1985 an OCCURS DEPENDING/KEY or RENAMES operand is counted over the whole scope, with no implicit qualification by the groups above the subject",
     "same-arm-as-latest": false
    },
    {
     "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
-    "switches": "Edition.Cite chooses the cited rule text; diagnostic wording only (Edition.Permissive is a mode, not the edition)",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OdoResolvePass.cs#Run",
-    "switches": "Edition.CiteRule chooses the cited rule text; diagnostic wording only",
+    "switches": "Edition.Cite: only the rule quoted in the COBOL1639 text; the verdict is the same code",
     "same-arm-as-latest": true
    }
   ],
-  "edition-search": "grep of Edition|DialectBehavior|ConstructRegistry over the seed files",
-  "behaviour-differs-by-edition": "yes: an unqualified ODO object or KEY name also declared in another record is refused at 1985 and resolved by implicit qualification at 2002 and later",
-  "witnesses-cover": "part: no witnesses at the edition",
+  "edition-search": "grep of Edition|CobolVersion|DialectBehavior|ConstructRegistry over Binding/NameTables/SymbolTable.cs, QualifierChains.cs, ProcedureNames.cs, NameResolution.cs, DataBinder.cs#UniqueOrReportAmbiguous and the three passes; EditionInfo.ConditionNamesShareTheDataNameSet traced to src/WiseOwl.Cobol.Editions/EditionInfo.cs (Year < 2002); DialectBehavior.EntryClauseImplicitQualifiers to src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs (from 2002)",
+  "behaviour-differs-by-edition": "yes: from 2002 the groups above the subject are implicit qualifiers; at 1985 an unqualified KEY K also declared in another record is refused (COBOL1639) and K OF E is needed",
+  "witnesses-cover": "part: no witnesses; probes cover qualified ODO and KEY operands and their unqualified nonunique refusals",
   "probes": [
    {
     "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o02odoq.cob",
-    "printed": "3000090 (DEPENDING ON CNT IN R1; MOVE 3 TO CNT OF R1 sizes R1 to 7 characters)",
-    "expected": "accepted, ODO honored"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o02bodoother.cob",
-    "printed": "2000030 (DEPENDING ON CNT OF R2, an object in another record, 3 occurrences)",
-    "expected": "accepted"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o04keyq.cob",
-    "printed": "2 (ASCENDING KEY IS K OF T1 K2 IN R1)",
-    "expected": "accepted"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o10keyunq.cob",
-    "printed": "FOUND 2 (SEARCH ALL over ASCENDING KA DESCENDING KB keys)",
-    "expected": "keys honored"
-   },
-   {
-    "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/p01pos.cob",
-    "printed": "2 3; 7 8 (DEPENDING ON CNT OF R1 and CNT IN R2; KEY K OF T1 OF R1 and K IN T2)",
-    "expected": "accepted"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/occpos.cob",
+    "printed": "run occpos-002 EXIT 0: FOUND 2 / 0502",
+    "expected": "OCCURS 1 TO 5 DEPENDING ON N OF CTL with KEY IS K OF E KS OF ESUB OF E: qualified data-name-1 and data-name-2 accepted and used by SEARCH ALL; KEY IS the subject itself accepted"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o01odoamb.cob",
-    "printed": "85: COBOL1639 OCCURS DEPENDING ON data-name-1 of 'T1' 'CNT' does not uniquely identify a data item; 2023: prints 2",
-    "expected": "1985: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/occneg.cob",
+    "printed": "--std 85 occneg-002 EXIT 65: COBOL1639 DEPENDING ON N (2 declarations); COBOL1639 KEY IS K (K also in another record); COBOL2353 second key E2 names the entry itself; COBOL2353 KEY OUTK outside the table; COBOL2353 K4 OF T3 not under the table",
+    "expected": "unqualified nonunique operands refused at 1985 (no implicit qualification before 2002); both halves of SR3 enforced"
    },
    {
     "class": "c",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o03keyamb.cob",
-    "printed": "85: COBOL1639 KEY 'K' does not uniquely identify; 2023: runs",
-    "expected": "1985: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa01/src/occneg.cob",
+    "printed": "--std 2023 occneg-003: KEY IS K accepted (implicit qualification); the other four errors unchanged",
+    "expected": "the later edition's implicit qualification is that edition's; 1985 must refuse KEY K"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VI.5.8.3 SR2",
-    "check": "OK  §1985:VI.5.8.3 SR2  (5.8.3 Syntax Rules)  the text is in SR2"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.1 SR3",
-    "check": "OK  §1985:IV.4.3.8.1 SR3  (4.3.8.1 Qualification)  the text is in SR3"
+    "check": "OK  §1985:VI.5.8.3 SR2  (python scripts/spec/cite.py --check \"§1985:VI.5.8.3 SR2\" \"Data-name-1 and data-name-2 may be qualified\")"
    }
   ],
-  "notes": "The 1985 arm counts the whole scope's candidates under the written qualifiers (IdentifyEntryClauseOperand, IdentifyRegionOperand), which is what §1985:IV.4.3.8.1 requires; 2002 added implicit qualification. Class f (size error, largest item) does not bear on a naming rule.",
+  "notes": "N OF CTL, K OF E and KS OF ESUB OF E resolve and SEARCH ALL uses them; unqualified nonunique N and K are refused at 85.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -105,8 +72,8 @@
  "refuter": {
   "rule-id": "1985-SR-VI.5.8.3-2",
   "refutation": "UPHELD",
-  "classes": "a,d,e",
-  "evidence": "k02odofile.cob (--std 85): a format 2 table in an FD record whose ODO object is qualified by the file-name (DEPENDING ON CNT OF F2, CNT also in F1's record) with ASCENDING KEY IS K OF T1 OF FREC2 OF F2, WRITE then READ of the variable record, prints 3777 (CNT 3, three occurrences). k03keyredef.cob: KEY a REDEFINES item of the entry, SEARCH ALL finds 'FOUND 02'. The reader's 2002-form refusal (no implicit qualification, o01/o03) stands. cite.py: OK §1985:VI.5.8.3 SR2 'Data-name-1 and data-name-2 may be qualified.'",
+  "classes": "a,c,e",
+  "evidence": "runs under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa01/runs, --std 85: okey (FD record table OCCURS 1 TO 4 DEPENDING ON N OF FR OF F1 ASCENDING KEY IS K OF E OF T OF F1, N and K also in WS): EXIT 0 'FOUND' by SEARCH ALL; okeyamb (DEPENDING ON N unqualified there): COBOL1639. So qualification through the file-name works for both data-name-1 and data-name-2 and an unqualified nonunique operand is refused at 1985. cite.py: OK §1985:VI.5.8.3 SR2 'Data-name-1 and data-name-2 may be qualified'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

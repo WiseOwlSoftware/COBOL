@@ -135,13 +135,13 @@ public static class BoundStores
     /// <see cref="StoreKindOf"/> counts it, a store into a window <see cref="StoreKind.WriteInPart"/>). A statement nested in
     /// <paramref name="s"/> is a statement of its own and answers for its own operands. The places a file connector's callback builds
     /// (the record area, FILE STATUS, RELATIVE KEY, DEPENDING ON) are no written operand and are not asked. The symbol table's
-    /// statement funnel reads it to classify each occurrence (<c>SymbolTable.EntryStore.Classify</c>). <paramref name="linked"/> are the
+    /// statement funnel reads it to classify each occurrence (<c>EntryStore.Classify</c>). <paramref name="linked"/> are the
     /// places the statement's references were built as (the symbol table's links since the statement's mark), asked beside the places
     /// <see cref="BoundReferences.Of"/> finds, since a store position need not be an explicit reference: the walk enters every operand
     /// position (a <see cref="BoundSetConditions"/> tuple's place included, kb/Work PB5957), but the reference policy leaves out an
     /// operand the program did not write (<see cref="IBoundImplicitOperands"/>: the conditional variable SET condition-name TO TRUE
     /// stores into, kb/Work PB5296), and that store is still a store position the program's occurrence must pair with. This is the PAIRING TEST's walk (the symbol table asks it only when
-    /// a test asks it to verify pairing, <c>SymbolTable.EntryStore.VerifyPairing</c>): the classification itself is
+    /// a test asks it to verify pairing, <c>EntryStore.VerifyPairing</c>): the classification itself is
     /// <see cref="StorePositionsAmong"/>.</summary>
     internal static IEnumerable<(object Site, StoreKind Kind)> StorePositionsOf(BoundStatement s, IEnumerable<object>? linked = null)
     {

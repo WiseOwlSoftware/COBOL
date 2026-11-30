@@ -42,11 +42,11 @@ internal static class QualifiedNameClasses
             "§2023:8.4.2.2.3 SR1 + SR5"),
         new("qualified-index-name", Disposition.Resolved, typeof(NameResolution), "ResolveIndexName",
             "§2023:8.4.2.2.3 SR1 + SR6 — counted by DataBinder.UniqueOrReportAmbiguous (kb/Work PB919)"),
-        new("qualified-procedure-name", Disposition.Resolved, typeof(SymbolTable), "ProcedureNamed",
+        new("qualified-procedure-name", Disposition.Resolved, typeof(ProcedureNames), "ProcedureNamed",
             "§2023:8.4.2.2.3 SR1 + SR7"),
         new("qualified-screen-name", Disposition.Declined, typeof(ScreenFacility), "ReportSection",
             "the SCREEN SECTION is the declined Annex A.4.2 module (COBOL1560) — no screen-name is declared"),
-        new("qualified-record-key-name", Disposition.Resolved, typeof(SymbolTable), "RecordKeyNamesOf",
+        new("qualified-record-key-name", Disposition.Resolved, typeof(FileNames), "RecordKeyNamesOf",
             "§2023:8.4.2.2.3 SR1 — every file's record-key-names (Format 6: one file-name qualifier) and the data-name reading "
             + "are one KeyNameReading set, counted by DataBinder.UniqueOrReportAmbiguous (kb/Work PB1099)"),
         new("qualified-linage-counter", Disposition.Resolved, typeof(CounterResolver), "LinageFileOf",

@@ -522,7 +522,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
 
     /// <summary>⛔ §1985:X.1.3.8.2 GR3a IN A REPORT VERB'S REFUSAL (kb/Work PB5976): when the word a report-name position names is a
     /// containing program's GLOBAL report-name that a nearer declaration of the spelling hides
-    /// (<see cref="SymbolTable.Declarations.ReportNameHiddenBy"/>), the refusal says what the word names here, with its line, so a
+    /// (<see cref="Declarations.ReportNameHiddenBy"/>), the refusal says what the word names here, with its line, so a
     /// programmer looking at the container's RD does not read it as wrong; empty otherwise. One wording for INITIATE, GENERATE and
     /// TERMINATE, whose report-name positions are resolved by the one report-name lookup.</summary>
     private string HidingOfReportName(string written) =>

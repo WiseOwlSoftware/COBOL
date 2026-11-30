@@ -106,7 +106,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // can write more qualifiers to single out. The report entry is the verdict only when no ambiguity among data items
         // stands in its way: the candidates (SymbolTable.IdentifyDataName) are the ones that rank with the report entries, because
         // the lookup leaves none that a report entry of a NEARER source element hides (§2023:8.4.6.2.1 GR3a), kb/Work PB4196,
-        // SymbolTable.NearestInNameSet, kb/Work PB5975), so the refusal still stands when the data items are ambiguous GLOBAL ones of
+        // NameSet.NearestInNameSet, kb/Work PB5975), so the refusal still stands when the data items are ambiguous GLOBAL ones of
         // a farther element (review R1-1) and when there is only one.
         var dataItems = written is { } named ? data.Symbols.IdentifyDataName(named, report: false) : new NameCandidates<DataItem>([]);
         if (data.ReportSection.ReportEntryReferenceRefused(dataItems, $"'{text}'", name, qualifiers)) return;
@@ -180,7 +180,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The wording of a reference in a CONDITION-ONLY position whose word names a level-88 of a containing program
     /// that a nearer declaration of the spelling hides (<see cref="SymbolTable.ConditionNameHiddenByNearerDataItem"/>, kb/Work
-    /// PB4219 review R1-1; <see cref="SymbolTable.Declarations.ConditionNameHiddenByNearerNonDataName"/>, kb/Work PB4432 review R1-1):
+    /// PB4219 review R1-1; <see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>, kb/Work PB4432 review R1-1):
     /// the reference names that item, so it is neither a misqualified condition-name nor an undeclared word, and saying
     /// either states the opposite of the facts. <paramref name="nearer"/> is what the nearer declaration is ("a data
     /// item", a CAPACITY register: <see cref="DeclarationFact.ClassPhrase"/>).</summary>

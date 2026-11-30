@@ -41,7 +41,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// always subordinate to its 01 report group (and to any group entry between), so the covered spelling is
     /// <c>counter [ OF group-entry ]… [ OF report-name ]</c>: every named level above the entry, inner → outer
     /// with gaps allowed, the report-name last as §2023:8.4.2.2.2 Format 1's file-report-qualifier. The walk is the ONE
-    /// <c>SymbolTable.QualifierWalk</c> a data item's own ancestors go through, over
+    /// <c>QualifierChains.QualifierWalk</c> a data item's own ancestors go through, over
     /// <see cref="ReportSumModel.Qualification"/>. (The model it replaced — "a level-01-free item whose only
     /// available qualifier is its report" — was false, so `TOT OF CF1` was refused and two same-named counters
     /// of one report could not be told apart.) A reference-modified counter is a counter reference like any other
@@ -138,7 +138,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // report-name — is the referenced item, and ordinary resolution takes it. A qualified reference is hidden only by a
         // nearer data item its qualifiers reach: qualification is applied over the whole set first (§1985:X.1.3.8.2 GR1, GR2),
         // so `TOT OF CFG` in a program that declares its own TOT names the container's counter (kb/Work PB5973, which made
-        // SymbolTable.InheritReport keep every counter and this the one place a nearer declaration hides one). Every candidate
+        // ReportNames.InheritReport keep every counter and this the one place a nearer declaration hides one). Every candidate
         // left shares one report depth.
         int counterDepth = data.State.Reports.Depth(matches[0].Report);
         if (counterDepth > 0
@@ -219,7 +219,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // containers' GLOBAL FDs too (§2023:13.18.27.4 GR1), so a contained program whose only LINAGE file is the
         // container's GLOBAL one resolves the unqualified register instead of drawing COBOL0864; two
         // visible LINAGE files — own plus inherited — still require qualification (§2023:8.4.2.2.3 SR8).
-        var linageFiles = data.Symbols.VisibleFiles.Where(f => f.Linage is not null).Distinct().ToList();
+        var linageFiles = data.Symbols.Files.VisibleFiles.Where(f => f.Linage is not null).Distinct().ToList();
         // ⛔ Before 2014 the count is the source element's OWN entries: §1985:IV.4.3.8.1 SRL2.8 and §2002:8.4.1.1.2 SR6 qualify
         // LINAGE-COUNTER only "if more than one file description entry containing a LINAGE clause has been specified in the
         // source" program/element (§2002:4, definition 4.172: a source element excludes its contained source units), and a program's
@@ -231,7 +231,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // Reports.NearestInScope. That nearest program's own count then decides the qualification.
         if (!data.Edition.Edition.Has(2014))
         {
-            var own = data.Symbols.OwnFiles.Where(f => f.Linage is not null).Distinct().ToList();
+            var own = data.Symbols.Files.OwnFiles.Where(f => f.Linage is not null).Distinct().ToList();
             linageFiles = own.Count > 0 ? own : NearestContainerLevel(linageFiles);
         }
         if (linageFiles.Count == 1) return linageFiles[0];

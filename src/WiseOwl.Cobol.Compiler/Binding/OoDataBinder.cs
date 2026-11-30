@@ -92,7 +92,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
     /// null at program/object scope: every user-defined word it declares lands in the method's own census (kb/Work PB2921),
     /// the one the class table keeps for the method's symbol (<see cref="OoClassTable.CensusOf(OoMethodSymbol)"/>), which a
     /// reference made anywhere in the compilation records into too.</summary>
-    internal SymbolTable.UserWordCensus? BindingMethodWords { get; private set; }
+    internal UserWordCensus? BindingMethodWords { get; private set; }
 
     /// <summary>The METHOD whose data entries are being bound (<see cref="BindMethodData"/>; cleared with the declaration
     /// scope, <see cref="MethodDeclarationScope"/>), null otherwise: every record and type declaration its entries open is
@@ -261,8 +261,10 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         // REPOSITORY rule of its own, so §2023:8.4.6.4 IS the rule). Resolving the name HERE, through the one
         // funnel, is what makes that scope travel with the descriptor: `oru` is the reference site the
         // ancestor walk starts from.
-        var resolved = OoClasses?.Names.Resolve(Edition, site, written,
-            OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable.Code, resolveRule) ?? default;
+        var resolved = OoClasses is { } classes
+            ? OoNameResolution.Resolve(classes.Names, Edition, site, written,
+                OoNameWant.Either, where, DiagnosticCatalog.ObjectClassNameNotResolvable.Code, resolveRule)
+            : default;
         // A PARAMETER-NAME of the parameterized definition being bound as itself (kb/Work PB2051, PB2937): it stands where
         // an object-class-name or an interface-name is permitted (§2023:11.3.4 GR6), so the description takes the alternative
         // its own REPOSITORY specifier declares — an interface formal is the bare-name alternative — marked FORMAL: what it
@@ -386,7 +388,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         var pd = definition.procedureDivision();
         var header = pd is null ? ProcedureHeader.None
             : ProcedureHeaderBinder.Bind(data, pd, m.Binding!.LinkageRoots,
-                () => SymbolTable.AddressedBy(data.ClaimScans.AddressTargets(pd)), new ProcedureHeaderScreen(Edition, where), method: true);
+                () => LinkageNames.AddressedBy(data.ClaimScans.AddressTargets(pd)), new ProcedureHeaderScreen(Edition, where), method: true);
         foreach (var f in header.Formals)
         {
             // ⛔ A RESIDENT formal's every reference reads and writes its argument's storage through the method-local
@@ -505,7 +507,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
                     ? (ReferenceEquals(table, subject) ? "it is" : $"it is subordinate to '{table.CobolName ?? "FILLER"}', which is")
                       + " described with an OCCURS clause; the PROPERTY clause shall not be specified for data items "
                       + "subject to an OCCURS clause (ISO §2023:13.18.42.3 SR2)"
-                : SymbolTable.NeedsQualificationAmong(subject, objectItems)
+                : LinkageNames.NeedsQualificationAmong(subject, objectItems)
                     ? $"the name '{subjName}' is not unique in the {(factory ? "factory" : "object")} data, so a "
                       + "reference to it requires qualification; the PROPERTY clause may be specified only for an "
                       + "elementary item whose name does not require qualification for uniqueness of reference "

@@ -17,11 +17,11 @@ public sealed class OoMethodDataScope
     /// element for an object definition", and §2023:13.18.27.3 SR4 bars GLOBAL in a method. So it is invisible to its object and
     /// to its sibling methods (§2023:8.4.6.2.1 "A local name may be referenced only in the source element in which it is
     /// declared"), it may repeat a type-name of its object without a duplicate, and inside the method it hides its object's
-    /// type-name of the spelling (§2023:11.7.4 GR5). The type-names are the symbol table's (<c>SymbolTable.DeclareType</c>, which
+    /// type-name of the spelling (§2023:11.7.4 GR5). The type-names are the symbol table's (<c>TypeNames.DeclareType</c>, which
     /// adds each declaration here).</summary>
     public IReadOnlyList<DataItem> TypeDeclarations => _typeDeclarations;
     private readonly List<DataItem> _typeDeclarations = [];
 
-    /// <summary>Append one of the method's type declarations: <c>SymbolTable.DeclareType</c>'s, once it has keyed the type-name.</summary>
+    /// <summary>Append one of the method's type declarations: <c>TypeNames.DeclareType</c>'s, once it has keyed the type-name.</summary>
     internal void AddTypeDeclaration(DataItem template) => _typeDeclarations.Add(template);
 }

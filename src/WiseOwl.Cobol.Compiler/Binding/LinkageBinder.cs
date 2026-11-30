@@ -141,7 +141,7 @@ public sealed record CalleeSignature(IReadOnlyList<LinkageFormal> Formals, DataI
 /// prototype name itself otherwise; §2023:12.3.8.4 GR10 NOTE 1 states that identity outright ("Literal-3, if specified,
 /// is the externalized name of the program prototype; otherwise, the externalized name is
 /// program-prototype-name-1"). Collected by <c>DataBinder.BindProgramSpecifier</c>; RESOLVED by
-/// <c>SymbolTable.ResolveProgramPrototypes</c>. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
+/// <c>RepositoryPrototypeBinder.ResolvePrograms</c>. <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
 /// resolution (REPO-1 and the external repository's, DESIGN-external-repository §14) is reported.</summary>
 public sealed record ProgramSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
 
@@ -174,7 +174,7 @@ internal enum ProgramSpecifierRefusal
 /// <summary>One §2023:12.3.8.2 user-defined-function-specifier as WRITTEN — <c>FUNCTION function-prototype-name-1 [AS
 /// literal-5]</c>. <paramref name="ExternalizedName"/> is literal-5 when the AS phrase is present and the name itself
 /// otherwise (§2023:12.3.8.4 GR11 NOTE 2). <paramref name="At"/> is the REPOSITORY entry, where a diagnostic about its
-/// resolution (<c>SymbolTable.ResolveFunctionPrototypes</c>, COBOL2969) is reported. Declared by
+/// resolution (<c>RepositoryPrototypeBinder.ResolveFunctions</c>, COBOL2969) is reported. Declared by
 /// <c>DataBinder</c>'s REPOSITORY loop into the symbol table; RESOLVED by <c>RepositoryResolver.ResolveFunction</c>.</summary>
 internal sealed record FunctionSpecifier(string Name, string ExternalizedName, Antlr4.Runtime.ParserRuleContext At);
 
@@ -369,7 +369,7 @@ internal sealed class LinkageBinder(DataBinder data)
         // cells from (a GLOBAL formal can be addressed from a contained program, kb/Work PB1009/PB1019).
         var header = program.procedureDivision() is { } pd
             ? ProcedureHeaderBinder.Bind(data, pd, _roots,
-                () => SymbolTable.AddressedBy(data.ClaimScans.AddressTargets(pd)
+                () => LinkageNames.AddressedBy(data.ClaimScans.AddressTargets(pd)
                     .Concat(program.nestedProgram().SelectMany(data.ClaimScans.AddressTargets))),
                 new ProcedureHeaderScreen(data.Edition, "PROCEDURE DIVISION"), method: false)
             : ProcedureHeader.None;
@@ -434,7 +434,7 @@ internal sealed class LinkageBinder(DataBinder data)
         {
             // c): a REDEFINES whose object is a)-satisfying. The object is the ORIGINAL entry (§2023:13.18.44.3 SR11 refuses
             // a redefinition of a redefinition), so one step reaches it.
-            bool viaObject = SymbolTable.RedefinedAmong(root, roots) is { } original && Satisfied(original);
+            bool viaObject = LinkageNames.RedefinedAmong(root, roots) is { } original && Satisfied(original);
             if (!Satisfied(root) && !viaObject) _unreferenceableLinkageRoots.Add(root);
         }
         if (function)
@@ -490,7 +490,7 @@ internal sealed class LinkageBinder(DataBinder data)
             // A global name (§2023:8.4.6.2.2): the record's own GLOBAL clause, or its GLOBAL FD's — the record-names of a GLOBAL FD
             // are global names (§2023:13.18.27.4 GR1), so contained programs reach the OWNER's record area through the standard
             // containment bridges (GR2: container storage, contained visibility). The file-NAME half of the rule is the contained
-            // unit's file lookup (SymbolTable.InheritFiles).
+            // unit's file lookup (FileNames.InheritFiles).
             if (item.IsGlobalName && !_globalRoots.Contains(item)) _globalRoots.Add(item);
             if (!item.HasExternalClause) continue;
             // §2023:13.16.3 SR5 makes this unreachable (the screen refuses EXTERNAL beside REDEFINES), and it must STAY
@@ -662,9 +662,9 @@ internal sealed class LinkageBinder(DataBinder data)
     /// as identifier-1 of ADDRESS OF, and §2023:8.4.3.11.4 GR1 makes the result "the address of identifier-1" — an address
     /// the BASED machinery dereferences to a StorageCell, which a carrier accessor does not have; so an addressed formal
     /// is an AREA formal and its address IS the argument's (§2023:14.2.3 GR8).</para></summary>
-    internal static bool FormalIsCarrierResident(DataItem item, IEnumerable<DataItem> linkageRoots, SymbolTable.AddressedNames addressed) =>
+    internal static bool FormalIsCarrierResident(DataItem item, IEnumerable<DataItem> linkageRoots, AddressedNames addressed) =>
         item.Children.Count == 0 && item.IsElementary && item.Pic is { IsFloat: false }
         && !addressed.Names(item)
-        && !SymbolTable.IsRedefinedAmong(item, linkageRoots);
+        && !LinkageNames.IsRedefinedAmong(item, linkageRoots);
 
 }
