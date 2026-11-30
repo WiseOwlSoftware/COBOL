@@ -22,7 +22,7 @@ using Core = CobolParserCore;
 /// (§2023:11.3.4 GR6, §2023:11.6.4 GR4), a REPOSITORY specifier's declared name to its paragraph (§2023:12.3.8.3 SR4, SR7). Their
 /// questions (<see cref="SpecifierDeclaring"/>, <see cref="RepeatedFormals"/>, <see cref="IsFormal"/>,
 /// <see cref="Substitution"/>) are questions of the parse tree, asked before any element's table exists, answered here with the
-/// table's one name equality as <see cref="SymbolTable.EndMarkerAgrees"/> is.</para>
+/// table's one name equality as <see cref="EndMarkerNames.Agrees"/> is.</para>
 /// </summary>
 internal sealed class ExpansionNames
 {

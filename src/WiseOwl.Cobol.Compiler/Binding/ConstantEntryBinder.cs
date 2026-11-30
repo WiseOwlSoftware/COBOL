@@ -382,7 +382,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// <summary>The class, category and value a STRING-class compilation variable gives the constant entry that names it
     /// in its FROM phrase (§2023:13.10.4 GR2: "the class and category of constant-name-1 is the same as that of … the
     /// literal represented by compilation-variable-name-1"). The ONE reading, shared by the data bind
-    /// (<see cref="BindConstantFrom"/>) and the pre-bind reader (<c>SymbolTable.IdentifyConstantBeforeBind</c>), so the two cannot
+    /// (<see cref="BindConstantFrom"/>) and the pre-bind reader (<c>PreBindConstants.Identify</c>), so the two cannot
     /// disagree on what a FROM constant is.</summary>
     internal static ConcatFolder.Folded VariableStringValue(CtValue value, string where) =>
         // ⛔ EVERY string category is named: a new CtCategory fails loudly here instead of binding as the last one.
@@ -430,7 +430,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// <summary>The class, category and value of a nonnumeric literal written as ONE literal token — an alphanumeric,
     /// hexadecimal, national or boolean literal (§2023:13.10.4 GR2 for a constant entry's literal-1). The caller has already
     /// taken the concatenation, figurative and NULL alternatives. The ONE decoder, shared by the data bind
-    /// (<see cref="BindConstantStringLiteral"/>), the pre-bind reader (<c>SymbolTable.IdentifyConstantBeforeBind</c>) and the AS-phrase
+    /// (<see cref="BindConstantStringLiteral"/>), the pre-bind reader (<c>PreBindConstants.Identify</c>) and the AS-phrase
     /// screen (<see cref="ExternalizedName"/>), whose literal and constant-name operands therefore decode alike.</summary>
     internal static ConcatFolder.Folded LiteralTokenValue(Core.NonNumericLiteralContext nn, string where) =>
         // ⛔ The quoted literal is read by the one QuotedLiteral reader (kb/Work PB2725); any other nonNumericLiteral arm

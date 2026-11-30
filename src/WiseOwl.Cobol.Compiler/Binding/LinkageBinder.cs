@@ -369,7 +369,7 @@ internal sealed class LinkageBinder(DataBinder data)
         // cells from (a GLOBAL formal can be addressed from a contained program, kb/Work PB1009/PB1019).
         var header = program.procedureDivision() is { } pd
             ? ProcedureHeaderBinder.Bind(data, pd, _roots,
-                () => SymbolTable.AddressedBy(data.ClaimScans.AddressTargets(pd)
+                () => LinkageNames.AddressedBy(data.ClaimScans.AddressTargets(pd)
                     .Concat(program.nestedProgram().SelectMany(data.ClaimScans.AddressTargets))),
                 new ProcedureHeaderScreen(data.Edition, "PROCEDURE DIVISION"), method: false)
             : ProcedureHeader.None;
@@ -434,7 +434,7 @@ internal sealed class LinkageBinder(DataBinder data)
         {
             // c): a REDEFINES whose object is a)-satisfying. The object is the ORIGINAL entry (§2023:13.18.44.3 SR11 refuses
             // a redefinition of a redefinition), so one step reaches it.
-            bool viaObject = SymbolTable.RedefinedAmong(root, roots) is { } original && Satisfied(original);
+            bool viaObject = LinkageNames.RedefinedAmong(root, roots) is { } original && Satisfied(original);
             if (!Satisfied(root) && !viaObject) _unreferenceableLinkageRoots.Add(root);
         }
         if (function)
@@ -662,9 +662,9 @@ internal sealed class LinkageBinder(DataBinder data)
     /// as identifier-1 of ADDRESS OF, and §2023:8.4.3.11.4 GR1 makes the result "the address of identifier-1" — an address
     /// the BASED machinery dereferences to a StorageCell, which a carrier accessor does not have; so an addressed formal
     /// is an AREA formal and its address IS the argument's (§2023:14.2.3 GR8).</para></summary>
-    internal static bool FormalIsCarrierResident(DataItem item, IEnumerable<DataItem> linkageRoots, SymbolTable.AddressedNames addressed) =>
+    internal static bool FormalIsCarrierResident(DataItem item, IEnumerable<DataItem> linkageRoots, AddressedNames addressed) =>
         item.Children.Count == 0 && item.IsElementary && item.Pic is { IsFloat: false }
         && !addressed.Names(item)
-        && !SymbolTable.IsRedefinedAmong(item, linkageRoots);
+        && !LinkageNames.IsRedefinedAmong(item, linkageRoots);
 
 }
