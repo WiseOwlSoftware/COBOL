@@ -596,10 +596,7 @@ internal static class OperandText
             // A native numeric leaf: the bytes it occupies at a byte boundary (zoned digits, radix-2, BCD,
             // or the wave-2 IEEE forms — PicInfo.HasImageByteForm, THE ONE image predicate; kb/Work PB164) —
             // the same recipes the group codec uses, the float family through its distinctly-named lane.
-            { HasImageByteForm: true, IsFloat: true } =>
-                RuntimeApi.NumFormatImageFloat(PlaceRenderer.Read(p), p.Item.ProfileName, p.Item.Pic!.IsSingle),
-            { HasImageByteForm: true } =>
-                RuntimeApi.NumFormatImage(PlaceRenderer.Read(p), p.Item.ProfileName),
+            { HasImageByteForm: true } => NumericRenderer.ImageOfCarrier(PlaceRenderer.Read(p), p.Item),
             _ => null,
         };
     }

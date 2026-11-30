@@ -755,6 +755,23 @@ internal static class PlaceRenderer
     private static bool IsNativeImageWindow(Place p) =>
         p is RedefViewPlace { Coding: null } && p.Item is { StoreAsImage: false, Pic.HasImageByteForm: true };
 
+    /// <summary>⛔ THE ONE STORE OF A NUMERIC CARRIER VALUE INTO A RECEIVER (kb/Work PB3236): <paramref name="carrier"/> is the value
+    /// on the receiver's NATIVE carrier (a fixed-point integer at its scale, a float or double), and the receiver's storage form
+    /// decides what is written: a place that holds its storage image (<see cref="HoldsNumericImage"/>) takes the image the ONE
+    /// encoder makes of that value (<see cref="NumericRenderer.ImageOfCarrier"/>, the float lane or the fixed-point lane by the
+    /// item's description), every other place the carrier itself, or <paramref name="native"/> when the native carrier spells the
+    /// value differently (a narrowing cast, <c>ArithmeticEmitter.Narrow</c>). No verb asks the storage question itself.</summary>
+    public static string WriteCarrier(Place target, string carrier, string? native = null) =>
+        Write(target, HoldsNumericImage(target) ? NumericRenderer.ImageOfCarrier(carrier, target.Item) : native ?? carrier);
+
+    /// <summary>True when a numeric place's storage is its character or byte IMAGE rather than a native carrier: an image-stored
+    /// leaf (<see cref="DataItem.StoreAsImage"/>), an identity-coded window over a class's backing (a Tier-B REDEFINES view, a
+    /// cell window), or a numeric item viewed as its storage bytes (<see cref="NumericImagePlace"/>). The one answer the carrier
+    /// store above, the in-place MOVE stores and the activation boundary's image channel (<c>CallEmitter.IsImageCarriedNumeric</c>)
+    /// read (kb/Work PB3236).</summary>
+    public static bool HoldsNumericImage(Place p) =>
+        p is RedefViewPlace { Coding: null } or NumericImagePlace || p.Item.StoreAsImage;
+
     /// <summary>
     /// ⛔ THE ONE STORE OF A CHARACTER IMAGE INTO A GROUP RECEIVER (ISO §2023:14.9.25.4 GR4 — a group receiver is
     /// "filled without consideration for the individual elementary or group items", no conversion): the generated

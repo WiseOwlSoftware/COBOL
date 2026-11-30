@@ -290,9 +290,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
             {
                 bool single = st.Target.Item.Pic!.IsSingle;
                 string ieee = RuntimeApi.FloatFromBits(IeeeSpecials.Bits(which, single, st.NegativeSign), single);
-                ctx.Writer.Line(PlaceRenderer.Write(st.Target, st.Target.Item.StoreAsImage
-                    ? RuntimeApi.NumFormatImageFloat(ieee, st.Target.Item.ProfileName, st.Target.Item.Pic!.IsSingle)
-                    : ieee));
+                ctx.Writer.Line(PlaceRenderer.WriteCarrier(st.Target, ieee));
                 continue;
             }
             move.Emit(st.Store!);
@@ -323,9 +321,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
                 // A WINDOWED index data item (Tier-B / image-stored — the Step D arm-1 dissolution) stores
                 // its 8 occurrence-number bytes (the R40 pin); a native one takes the raw long unchanged
                 // (§2023:14.9.39.4 GR2b). The raw arm against a window was CS1503 in generated code.
-                ctx.Writer.Line(PlaceRenderer.Write(p, p.Item.StoreAsImage
-                    ? RuntimeApi.NumFormatImage(NumericRenderer.Align(value, 0), p.Item.ProfileName)
-                    : NumericRenderer.Align(value, 0)));
+                ctx.Writer.Line(PlaceRenderer.WriteCarrier(p, NumericRenderer.Align(value, 0)));
                 break;
             case SetPlaceTarget { Place: var p }:
                 arith.StoreArith(p, value, CobolRounding.Truncation);
@@ -372,9 +368,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, Arithmeti
                     ? RuntimeApi.NumParseImage(PlaceRenderer.Read(p), p.Item.ProfileName, sending: false)
                     : PlaceRenderer.Read(p);
                 string augmented = RuntimeApi.IndexAugment($"(long)({cur})", by, down, detail);
-                ctx.Writer.Line(PlaceRenderer.Write(p, p.Item.StoreAsImage
-                    ? RuntimeApi.NumFormatImage(augmented, p.Item.ProfileName)
-                    : augmented));
+                ctx.Writer.Line(PlaceRenderer.WriteCarrier(p, augmented));
                 break;
             case SetPlaceTarget { Place: var p }:
                 arith.StoreArith(p, num.Combine(num.FieldNum(p), op, amount, ReceiverContext.None), CobolRounding.Truncation);

@@ -881,22 +881,16 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             // A WINDOWED float receiver (Tier-B / image-stored — the Step D arm-1 dissolution) re-encodes the
             // landed value as its IEEE window bytes; a native receiver keeps the bare cast (the scout's pre-loaded
             // CS1503: a float expression assigned into a string window).
-            string Encode(string landed)
-            {
-                string algebraic = $"({floatPic.ClrType})({landed})";
-                return target.Item.StoreAsImage
-                    ? RuntimeApi.NumFormatImageFloat(algebraic, target.Item.ProfileName, floatPic.IsSingle)
-                    : algebraic;
-            }
+            string Store(string landed) => PlaceRenderer.WriteCarrier(target, $"({floatPic.ClrType})({landed})");
             if (ecState.SizeErrLandingVar is { } fflag)
             {
                 string tmp = $"__sv{ctx.Names.NextStoreTmp()}";
                 string onFail = ecState.SizeErrEcVar is { } fecn ? $"{{ {fflag} = true; {fecn} = \"EC-SIZE-TRUNCATION\"; }}" : $"{fflag} = true;";
                 w.Line($"if (!{RuntimeApi.FloatResultantStore(value, mode, floatPic.IsSingle, tmp)}) {onFail}");
-                w.Line($"else {PlaceRenderer.Write(target, Encode(tmp))}");
+                w.Line($"else {Store(tmp)}");
                 return;
             }
-            w.Line(PlaceRenderer.Write(target, Encode(RuntimeApi.FloatResultantStore(value, mode, floatPic.IsSingle))));
+            w.Line(Store(RuntimeApi.FloatResultantStore(value, mode, floatPic.IsSingle)));
             return;
         }
         if (target.Item.Pic is not { Category: PicCategory.Numeric, IsFloat: false })
@@ -928,11 +922,11 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             // and a float or SDIDI value's landing raises it inside the statement's catch (kb/Work PB3990).
             w.Line($"if (!{RuntimeApi.NumTryStore(args, mode, tmp, value.U)}) {onFail}");
             // On success store the value (a whole-group-aliased numeric-DISPLAY receiver stores its character image).
-            w.Line($"else {PlaceRenderer.Write(target, target.Item.StoreAsImage ? RuntimeApi.NumFormatImage(tmp, profile) : Narrow(tmp, target.Item))}");
+            w.Line($"else {PlaceRenderer.WriteCarrier(target, tmp, native: Narrow(tmp, target.Item))}");
             return;
         }
         string stored = RuntimeApi.NumStoreRounded(args, mode, value.U);
-        w.Line(PlaceRenderer.Write(target, target.Item.StoreAsImage ? RuntimeApi.NumFormatImage(stored, profile) : Narrow(stored, target.Item)));
+        w.Line(PlaceRenderer.WriteCarrier(target, stored, native: Narrow(stored, target.Item)));
     }
 
     /// <summary>Wrap a wide (Int128) stored value for assignment into the receiver's CARRIER type: a ≤18-digit

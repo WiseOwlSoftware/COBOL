@@ -206,7 +206,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 // The mode of the unit that DESCRIBES the receiver (§2023:12.3.7.4 GR14b), never the emitting unit's.
                 senderImage, receiverImage, overlap.ReceiverAt, toProfile, target.Item.Pic!.DecimalPointIsComma),
         };
-        if (target is RedefViewPlace || target.Item.StoreAsImage)
+        if (PlaceRenderer.HoldsNumericImage(target))
         {
             ctx.Writer.Line(PlaceRenderer.Write(target, stored));
             return;
@@ -325,7 +325,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 $"MoveKind.FigurativeToNumericImage with a non-fill source ({source.GetType().Name}) — "
                 + "MoveClassifier and this renderer have drifted"),
         };
-        if (target.Item.StoreAsImage || target is RedefViewPlace or NumericImagePlace)
+        if (PlaceRenderer.HoldsNumericImage(target))
             return PlaceRenderer.Write(target, image);
         // A fixed-point receiver with a native carrier (BINARY / PACKED-DECIMAL / COMP-5, no character image of its own)
         // takes the value its storage bytes would hold if the fill characters were laid over them - the pre-removal
@@ -1051,7 +1051,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                     if (sameUsage)
                     {
                         string raw = NumericRenderer.FloatCarrierRead(((BoundFieldOperand)source).Place, SendingRef.SameUsageMove);
-                        return target.StoreAsImage ? RuntimeApi.NumFormatImageFloat(raw, target.ProfileName, pic.IsSingle) : raw;
+                        return NumericRenderer.StorageFormOf(raw, target);
                     }
                     NumX fsrcNum = num.AsNum(source, ReceiverContext.None, SendingRef.MoveToNumeric);
                     // §2023:14.9.25.4 GR6d.4a: "If the algebraic value of the sending operand is farther from zero than
@@ -1076,7 +1076,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                             : $"({pic.ClrType})({NumericRenderer.Real(fsrcNum)})";
                     // A WINDOWED float receiver (Tier-B / image-stored — the Step D arm-1 dissolution) re-encodes
                     // as its IEEE window bytes.
-                    return target.StoreAsImage ? RuntimeApi.NumFormatImageFloat(fval, target.ProfileName, pic.IsSingle) : fval;
+                    return NumericRenderer.StorageFormOf(fval, target);
                 }
                 NumX n = AllLiteralNumber(source, target)
                     ?? num.AsNum(source, SenderContext(target), SendingRef.MoveToNumeric, keepWide: true);
@@ -1106,7 +1106,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
                 // A whole-group-aliased numeric-DISPLAY receiver stores its character image, not the raw long.
                 if (signed is { } s)
                     return s.Wrap(RuntimeApi.NumFormatImageSendersSign(stored, s.Negative, target.ProfileName));
-                return target.StoreAsImage ? RuntimeApi.NumFormatImage(stored, target.ProfileName) : stored;
+                return NumericRenderer.StorageFormOf(stored, target);
             default:
                 return "default";
         }
