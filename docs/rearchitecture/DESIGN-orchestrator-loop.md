@@ -2611,13 +2611,17 @@ operator wrote it a report). Every command that ends the wait is the loop's own 
 releases its members (kb/Work PB6501): the landing lane's runner calls `train.refuse` when the attempt ends
 (`land_lane.refuse_train`), which shelves the released report (`.red`, a `## Refused at enqueue` section), so `live_trains`
 carries none of its members, and each member rides the next train; a member the refusal NAMES (its verdict line or the
-attempt's log spells a path the member changes against the train's base, `train.path_offenders`, the attribution of the
-audit pre-check, section 17.7) and still at the tip the train merged turns SPLIT with the refusal (`train.turn_split`),
+REFUSING check's own lines of the attempt's log spell a path the member changes against the train's base,
+`train.path_offenders`, the attribution of the audit pre-check, section 17.7) and still at the tip the train merged turns SPLIT with the refusal (`train.turn_split`),
 since a landing check is deterministic and an unchanged retry is refused again. A refusal that names no member blames none
 (branch review R1-1 of PB6501: the earlier rule, SPLIT for every member a second refusal found at the same tip, sent
 finishers to members with nothing to fix): every landing check that reads the branch alone (`work.py check`, the two rename
 audits, `code_read_landing.py`) is also a gate audit, so the next train's pre-check or gate meets a repeat and attributes it
-by path or by bisection; `devlog.py check` alone is not, since it refuses the pending entry an unstamped branch carries. A member whose tip is no longer
+by path or by bisection; `devlog.py check` alone is not, since it refuses the pending entry an unstamped branch carries.
+The refusing check's lines are those after the last `enqueue.CHECK_MARK` line (`run_checks` announces each check, and
+stops at the first refusal) up to enqueue's own refusal line (`enqueue.refusing_output`): a PASSING check's lines never
+count, since landing_check.py's in-flight overlap warnings name paths the refusal does not concern (branch review R1-1 of
+PB6401's train, wave 20262216). A member whose tip is no longer
 the tip a live train merged is never carried by it (`live_trains`): its newer READY report rides the next train.
 
 **17.2 N is measured (`measured_params.py`, `landing_measure.py`).** The owner's model: gates per fix ~ (1 + (1-(1-p)^N)
