@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// The §2023:13.16.3 SR9 VALUE-implied PICTURE (kb/Work PB504/PB831/PB1300; DataBinder.ImpliedPicture.cs). FIRST, and the placement is the design. SR9 implies the clause for the entry the programmer WROTE, and §2023:13.18.57.4 GR3 then says "when the description of type-name-1 includes an implicit PICTURE clause derived from a VALUE clause, that implicit PICTURE clause becomes part of the description of the subject of the entry" — so the template must OWN its implied PICTURE before ExpandTypes copies its description, exactly as it owns a written one. Run after the copy (the former order), the template had no PICTURE to hand over and the subject's OWN VALUE literal implied one instead: `01 U TYPEDEF VALUE "ABCD". 01 W TYPE U VALUE "Q".` bound W as PIC X(1) where GR3 makes it PIC X(4) (kb/Work PB1300). An entry whose description is still a pending TYPE / SAME AS reference is not picture-less in SR9's sense (IsPictureLessLeaf) — its PICTURE is the referenced description's — so it waits for the copy. BEFORE UsageInheritancePass as well, so that from this point on the entry is INDISTINGUISHABLE from one whose source wrote `PICTURE X(n)` — §2023:13.18.60.4 GR1 inheritance, the §2023:13.18.60.3 SR3/SR5/SR12/SR20 screens, SIGN inheritance and every later pass apply to it through their existing single sites.
 /// </para>
 /// </remarks>
-internal sealed class SynthesizeImpliedPicturesPass : IBindPass
+internal sealed class SynthesizeImpliedPicturesPass : IDescriptionCompletion
 {
     /// <inheritdoc/>
     public string Name => "SynthesizeImpliedPictures";
@@ -29,6 +29,18 @@ internal sealed class SynthesizeImpliedPicturesPass : IBindPass
 
     /// <summary>§2023:13.16.3 SR9 — give every picture-less elementary item whose VALUE clause supplies an
     /// alphanumeric, boolean or national literal the PICTURE the rule implies.</summary>
+    public DescriptionStage Stage => DescriptionStage.Composition;
+
+    /// <summary>The subtree's implied PICTUREs, after the type declarations it may copy own theirs: §2023:13.18.57.4 GR3 makes a type
+    /// declaration's implied PICTURE part of the description a TYPE clause copies, and the pipeline synthesizes before it
+    /// expands. A declaration whose description is still open is not complete and copies nothing yet.</summary>
+    public void CompleteAhead(DataBinder binder, DataItem subtree)
+    {
+        foreach (var declaration in binder.AllTypeDecls().Where(t => !binder.IsDescriptionOpen(t)).ToList())
+            SynthesizeImpliedPicturesUnder(binder, declaration);
+        SynthesizeImpliedPicturesUnder(binder, subtree);
+    }
+
     public void Run(DataBinder binder)
     {
         // The WRITTEN entries — the pass runs before ExpandTypes, so there are no clones to exclude yet; the forest

@@ -5469,7 +5469,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// would pass it, computed before the walk reaches it, for <see cref="CompleteDescriptionAhead"/> (kb/Work
     /// PB2465). <see cref="HandDown"/> folded from the root, with each enclosing GROUP-USAGE implied on its subordinate
     /// groups first, exactly as the group arm implies it (<see cref="ImplyGroupUsage"/>).</summary>
-    private static InheritedUsage InheritedUsageAt(DataItem item)
+    internal static InheritedUsage InheritedUsageAt(DataItem item)
     {
         var ancestors = new List<DataItem>();
         for (var a = item.Parent; a is not null; a = a.Parent) ancestors.Add(a);
@@ -5803,7 +5803,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The SIGN clause <paramref name="item"/>'s ancestors hand down to it — the nearest enclosing one,
     /// what <see cref="InheritSignWalk"/> would pass it (kb/Work PB2465).</summary>
-    private static SignSpec? InheritedSignAt(DataItem item)
+    internal static SignSpec? InheritedSignAt(DataItem item)
     {
         for (var a = item.Parent; a is not null; a = a.Parent)
             if (a.OwnSign is { } sign) return sign;

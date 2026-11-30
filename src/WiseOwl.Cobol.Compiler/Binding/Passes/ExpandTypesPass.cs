@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The ExpandTypes pass: row 2 of the per-unit resolve pipeline (None to TypesExpanded).
 /// </summary>
-internal sealed class ExpandTypesPass : IBindPass
+internal sealed class ExpandTypesPass : IDescriptionCompletion
 {
     /// <inheritdoc/>
     public string Name => "ExpandTypes";
@@ -32,6 +32,16 @@ internal sealed class ExpandTypesPass : IBindPass
     /// AFTER <see cref="SynthesizeImpliedPicturesPass.Run"/> (so a template's §2023:13.16.3 SR9 VALUE-implied PICTURE is part of
     /// the description it hands over — §2023:13.18.57.4 GR3; kb/Work PB1300) and BEFORE the resolution passes (so the
     /// clone is a normal part of the forest they walk).</summary>
+    public DescriptionStage Stage => DescriptionStage.Composition;
+
+    /// <summary>The subtree's TYPE and SAME AS expansions in this pass's order: every TYPE clause, then every SAME AS clause (a
+    /// SAME AS source copies its expanded TYPE). An expanded clause is marked expanded, so <see cref="Run"/> passes over it.</summary>
+    public void CompleteAhead(DataBinder binder, DataItem subtree)
+    {
+        foreach (var typed in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.TypeRefName is not null).ToList()) binder.ExpandType(typed);
+        foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.ExpandSameAs(sameAs, []);
+    }
+
     public void Run(DataBinder binder)
     {
         // ⛔ THE TYPE DECLARATIONS FIRST, EACH COMPLETED AS A DECLARATION (kb/Work PB1302). Every TYPE and SAME AS
