@@ -2077,13 +2077,30 @@ public sealed partial class SequentialConnector : FileConnector
             _frameIndex?.Observe(frameStart, _readOffset);   // the backward-READ index grows with the forward walk, free
             return FromMedium(channel.Payload!);
         }
-        var buf = new char[RecordWidth];
-        int n = FillChars(buf);
+        char[] buf = FrameChars(RecordWidth);
+        int n = FillChars(buf.AsSpan(0, RecordWidth));
         if (n == 0) return null;
         _lastReadBlockStart = _reader!.BaseStream.CanSeek ? _readOffset : -1;
         _readOffset += n;
         return FromMedium(new string(buf, 0, n));
     }
+
+    /// <summary>The connector's one reused frame buffer, at least <paramref name="length"/> characters (kb/Work PB6530): a
+    /// fixed-width block and a varying frame's payload are read into it and leave it as the one string the record image
+    /// needs, so a READ allocates no record-sized scratch array. Every use copies out before it returns, so no caller
+    /// holds it across another.</summary>
+    private char[] FrameChars(int length)
+    {
+        if (_frameChars is null || _frameChars.Length < length) _frameChars = new char[Math.Max(length, RecordWidth)];
+        return _frameChars;
+    }
+
+    /// <summary>The storage <see cref="FrameChars"/> reuses.</summary>
+    private char[]? _frameChars;
+
+    /// <summary>The one line builder <see cref="ReadPhysicalLine"/> reuses (kb/Work PB6530): each line leaves it as its own
+    /// string before the next is read.</summary>
+    private StringBuilder? _lineBuilder;
 
     /// <summary>Fill <paramref name="buf"/> exactly (or to end-of-stream), returning the characters read:
     /// StreamReader.Read may return fewer than requested at an internal buffer boundary, which is not
@@ -2118,7 +2135,7 @@ public sealed partial class SequentialConnector : FileConnector
 
         public bool Fill(Span<byte> into)
         {
-            Span<char> chars = into.Length <= 16 ? stackalloc char[16] : new char[into.Length];
+            Span<char> chars = into.Length <= 16 ? stackalloc char[16] : connector.FrameChars(into.Length);
             chars = chars[..into.Length];
             if (connector.FillChars(chars) < chars.Length) return false;
             Encoding.Latin1.GetBytes(chars, into);
@@ -2128,9 +2145,9 @@ public sealed partial class SequentialConnector : FileConnector
 
         public bool TakePayload(int length)
         {
-            var buf = new char[length];
-            if (connector.FillChars(buf) < length) return false;
-            Payload = new string(buf);
+            char[] buf = connector.FrameChars(length);
+            if (connector.FillChars(buf.AsSpan(0, length)) < length) return false;
+            Payload = new string(buf, 0, length);
             _taken += length;
             return true;
         }
@@ -2156,7 +2173,8 @@ public sealed partial class SequentialConnector : FileConnector
         delimBytes = 0;
         int ci = _reader!.Read();
         if (ci < 0) return null;                                    // EOF, no data
-        var sb = new StringBuilder();
+        var sb = _lineBuilder ??= new StringBuilder();
+        sb.Clear();
         while (true)
         {
             char c = (char)ci;
