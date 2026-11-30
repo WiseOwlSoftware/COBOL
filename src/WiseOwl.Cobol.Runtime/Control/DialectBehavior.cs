@@ -684,6 +684,23 @@ public enum DialectBehavior
     /// entry with a VALUE clause is refused (kb/Work PB5708). The consumer is <c>DataBinder.BindEntry</c>'s ANY LENGTH screen
     /// (<c>DataClauseKinds.AnyLengthCoPermitted</c>).</summary>
     AnyLengthAdmitsValue = 74,
+    /// <summary>§2014:15.87.2 AR1 — "The argument rules for the TEST-NUMVAL-C function are the same as those specified in 15.63,
+    /// NUMVAL-C function, Arguments" (§2023:15.94.3 AR1 the same), so from 2014 TEST-NUMVAL-C asks argument-1 of CATEGORY
+    /// alphanumeric or national and argument-2 of the NUMVAL-C content rules (§2014:15.63.2 AR1, AR2). The 2002 text states its
+    /// own rules and they are narrower: "Argument-1 shall be of class alphanumeric or national" and "Argument-2, if specified,
+    /// shall be of the same class as argument-1" (§2002:15.76.2 AR1, AR2), with no rule on argument-2's characters, so at
+    /// <c>--std 2002</c> an edited argument-1 (a class alphanumeric item) is legal and a currency string such as "U1" is
+    /// scanned as written (kb/Work PB5721). The consumers are <c>IntrinsicBinder.BindNumvalCFamily</c> (the content screen and
+    /// <c>BoundIntrinsicCall.CurrencyContentUnrestricted</c>) and the TEST-NUMVAL-C row of <c>IntrinsicArgumentRules</c>.</summary>
+    TestNumvalCImportsNumvalCArgumentRules = 75,
+    /// <summary>§2014:8.3.1.2.2.2, items 2 and 3 — a floating-point numeric literal's significand "shall be from 1 to 36 digits in
+    /// length" and its exponent "shall have a maximum of four digits" (§2023:8.3.3.3.3 SR3 says the exponent's, and its SR2 the
+    /// significand's, the same; §2014:E.3 item 20: the
+    /// limits "are increased from 31 to 36 ... from 3 to 4"). The 2002 text says "1 through 31 digits" and "a maximum of three
+    /// digits" (§2002:8.3.1.2.2.2, items 2, 3), so at <c>--std 2002</c> a 32-to-36-digit significand or a four-digit exponent is
+    /// refused (kb/Work PB5613, PB6039). The consumer is <c>SpecialNamesBinder.NormalizeNumericLiteral</c>, the one funnel of the
+    /// expression and VALUE paths, through <c>NumericLiteral.CheckFloatingPointForm</c>.</summary>
+    FloatingLiteralWideLimits = 76,
 }
 
 /// <summary>
@@ -1044,6 +1061,15 @@ public static class DialectBehaviors
             "7.130", "§2014:13.16.2 SR17", "§2002:13.14.2 SR16",
             "an ANY LENGTH entry may also specify a VALUE clause only from COBOL-2014; COBOL-2002 permits only the level-number, "
             + "entry-name, PICTURE and USAGE"),
+        new(DialectBehavior.TestNumvalCImportsNumvalCArgumentRules, "test-numval-c-imports-numval-c-argument-rules", 2014,
+            "7.131", "§2014:15.87.2 AR1", "§2002:15.76.2 AR1",
+            "TEST-NUMVAL-C asks argument-1 of category alphanumeric or national and argument-2 of NUMVAL-C's content rules "
+            + "only from COBOL-2014; COBOL-2002 asks argument-1 of class alphanumeric or national and argument-2 only the "
+            + "same class"),
+        new(DialectBehavior.FloatingLiteralWideLimits, "floating-literal-wide-limits", 2014,
+            "7.132", "§2014:8.3.1.2.2.2", "§2002:8.3.1.2.2.2",
+            "a floating-point literal may have a 36-digit significand and a four-digit exponent only from COBOL-2014; "
+            + "COBOL-2002 allows 31 and three"),
     ];
 
     static DialectBehaviors()

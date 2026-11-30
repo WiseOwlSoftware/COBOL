@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Concurrent;
+using System.Collections.Frozen;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using WiseOwl.Cobol.Runtime.Globalization;
 
@@ -70,9 +71,20 @@ public sealed record ResolvedLocaleCollation(string Tag, CollationTable Table, C
 /// </summary>
 public static class CollationEngine
 {
-    /// <summary>The name of the default ordering table STANDARD-COMPARE uses (ISO/IEC 1989:2023 §2023:15.85.3 AR5) — the
-    /// spelling the standard gives; matched case-insensitively with the space and the underscore interchangeable.</summary>
+    /// <summary>The name of the default ordering table STANDARD-COMPARE uses in the current edition (ISO/IEC 1989:2023
+    /// §2023:15.85.3 AR5) — the spelling the standard gives; matched through <see cref="IsDefaultOrderingTableName"/>.</summary>
     public const string DefaultOrderingTableName = "ISO 14651_2020_TABLE1";
+
+    /// <summary>The default ordering table's name in EACH edition that has STANDARD-COMPARE and the ORDER TABLE clause — the name
+    /// the edition's own text gives, because the edition names the table of ITS ISO/IEC 14651: 'ISO14651_2002_TABLE1' of
+    /// ISO/IEC 14651:2001 (§2002:15.69.2 AR4, the 2002 text of FUNCTION STANDARD-COMPARE), 'ISO14651_2010_TABLE1' of ISO/IEC
+    /// 14651:2011 (§2014:15.79.2 AR5; its SPECIAL-NAMES NOTE writes 'ISO_14651_2010_TABLE1', the same name with the separator)
+    /// and 'ISO 14651_2020_TABLE1' (<see cref="DefaultOrderingTableName"/>). One derived table (<see cref="CollationTable.Root"/>,
+    /// the CLDR/UCA data ISO/IEC 14651's Common Template Table is kept synchronized with) is the default table of every
+    /// edition (owner decision Q4, 2026-08-18; kb/Work PB5720): the clause's literal-9 content is the implementor's
+    /// (§2002:12.2.6.3 GR17, §2014:12.3.6.3 GR17, §2023:12.3.7.4 GR17), so every edition's name resolves.</summary>
+    public static readonly IReadOnlyList<string> DefaultOrderingTableNames =
+        ["ISO14651_2002_TABLE1", "ISO14651_2010_TABLE1", DefaultOrderingTableName];
 
     private static readonly Lazy<Collator> s_standard = new(
         () => new Collator(CollationTable.Root, CollationStrength.Quaternary, AlternateHandling.Shifted),
@@ -95,8 +107,9 @@ public static class CollationEngine
     /// once, not once per STANDARD-COMPARE call; <see cref="ClearLocaleCache"/> forgets it with the locales (kb/Work PB2763).</summary>
     private static readonly ConcurrentDictionary<string, CollationTable?> s_orderingTables = new(StringComparer.Ordinal);
 
-    /// <summary>The canonical form of <see cref="DefaultOrderingTableName"/>, computed once (kb/Work PB2763).</summary>
-    private static readonly string s_defaultOrderingTableCanon = CanonicalOrderingTableName(DefaultOrderingTableName);
+    /// <summary>The canonical forms of the <see cref="DefaultOrderingTableNames"/>, computed once (kb/Work PB2763, PB5720).</summary>
+    private static readonly FrozenSet<string> s_defaultOrderingTableCanons =
+        DefaultOrderingTableNames.Select(CanonicalOrderingTableName).ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The CLDR root default — root table, tertiary strength, non-ignorable variables.</summary>
     public static Collator Root => Collator.Root;
@@ -253,11 +266,12 @@ public static class CollationEngine
     /// data cannot be read is NOT known — it is not available in this operating environment (kb/Work PB2773).</summary>
     public static bool IsKnownLocale(string? localeTag) => ResolveLocale(localeTag).IsAvailable;
 
-    /// <summary>"ISO 14651_2020_TABLE1" — case-insensitive, space/underscore interchangeable, any run of them one.</summary>
-    public static bool IsDefaultOrderingTableName(string name) => CanonicalOrderingTableName(name) == s_defaultOrderingTableCanon;
+    /// <summary>One of the <see cref="DefaultOrderingTableNames"/> — case-insensitive, with every space and underscore ignored
+    /// ("ISO 14651_2020_TABLE1", "iso_14651_2020_table1" and "ISO14651_2002_TABLE1" all name a default table).</summary>
+    public static bool IsDefaultOrderingTableName(string name) => s_defaultOrderingTableCanons.Contains(CanonicalOrderingTableName(name));
 
     private static string CanonicalOrderingTableName(string name) =>
-        string.Join('_', name.Split([' ', '_'], StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
+        string.Concat(name.Split([' ', '_'], StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
 
     /// <summary>True when the text is well-formed UTF-16 (no unpaired surrogate) — the derived table orders every
     /// well-formed text; see <see cref="Collator.IsWellFormed"/>.</summary>
