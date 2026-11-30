@@ -2380,7 +2380,7 @@ internal sealed class StatementValidation(DataBinder data)
         {
             case RelationComparabilityBreach.IndexPair:
                 data.Edition.Error(DiagnosticCatalog.RelationIndexPair, "an index-name or index data item is compared "
-                    + "with an operand " + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.1.3", "§2023:8.8.4.2.13")
+                    + "with an operand " + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.1.3", "§2023:8.8.4.2.13", "§2002:8.8.4.1.1.10", "§2014:8.8.4.1.1.10")
                     + " does not pair it with — \"Relation tests may be made only "
                     + "between\" two index-names, an index-name and a numeric data item or numeric literal, or an index "
                     + "data item and an index-name or another index data item");
