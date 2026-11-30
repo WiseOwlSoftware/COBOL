@@ -25,3 +25,13 @@ changes overlap will work be needed."
 agent works on it, and otherwise it is absorbed (PB3528). Item 3: the survey prints the planner's hold reason instead
 of "the next wave plans it". Also open: the drift test that no DECISION row older than one wave is held only by idle
 branches. With file holds gone, only a shared member can still hold a DECISION row.
+
+**Branch review round 1 (FINDINGS 1, E:/COBOL-coord/scratch/review-pb6517.jsonl), answered on the branch:**
+- R1-1 (high): a train member whose merge conflicts was dropped without marking, so it stayed READY at a tip that
+  conflicts with every later train, and no finisher was ever planned for it. With file holds gone this case is
+  common. `train.build` now hands each conflict drop to `conflict` (default `mark_red` under
+  `## Train merge CONFLICT`, MERGE_CONFLICT_SECTION). The report turns SPLIT, the planner plans its finisher, and
+  the finisher merges main and resolves the overlap. `test_train` case 050 asserts the dropped member turns SPLIT and
+  the merged ones stay READY.
+- R1-2 (low): the leftover "file-disjoint" text in train.py, test_train.py and model_rules.json is rewritten.
+- R1-3 (low): MANDATORY-PRACTICES O2 and the check_practices O2 comment name the prose exemption.
