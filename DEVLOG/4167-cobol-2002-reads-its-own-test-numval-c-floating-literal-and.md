@@ -1,4 +1,4 @@
-## COBOL-2002 reads its own TEST-NUMVAL-C, floating-literal and default-ordering-table rules
+## Entry 4167 — 2026-11-30 02:00 PST — COBOL-2002 reads its own TEST-NUMVAL-C, floating-literal and default-ordering-table rules
 
 Four notes (PB5721, PB5720, PB5613, PB6039) were three mechanisms where the 2002 text says less or something else than the
 2014 and 2023 text, and the compiler applied the later wording at every edition. Each is now an edition gate in the one table
@@ -30,3 +30,4 @@ longer names the 2023 table at another edition.
 
 Rows: closes `2002-AR-15.76.2-1`, `2002-AR-15.76.2-2`, `2002-AR-15.69.2-4`, `2002-SR-14.8.25.2-3` (record_verdicts, GAP 1167 to 1163).
 `2002-DOC-B.1-62` (the documented exponent range) stays on PB5613: no 2002 DOC row has a CONFORMS home yet.
+
