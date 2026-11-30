@@ -1482,7 +1482,11 @@ internal sealed class StatementValidation(DataBinder data)
                 case BoundNumLiteral lit when data.Edition.DialectLevel < 2014
                                               || !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(lit.Text):
                     // The significand's written digits and scale, from the one numeric-literal split (kb/Work PB6459).
-                    if (WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(lit.Text, out var parts)) Shape(parts.Digits.Length, parts.Scale);
+                    // A bound numeric literal's text is canonical (ExpressionBinder.CheckLiteral, the folds' FormatFunctionText),
+                    // so one that does not split is a binder defect, reported here rather than left out of the composite.
+                    if (!WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(lit.Text, out var parts))
+                        throw new InvalidOperationException($"bound numeric literal '{lit.Text}' is not a canonical numeric literal");
+                    Shape(parts.Digits.Length, parts.Scale);
                     break;
             }
         }

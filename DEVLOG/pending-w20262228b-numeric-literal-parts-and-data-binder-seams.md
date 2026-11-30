@@ -42,4 +42,5 @@ as the replaced `Remove`/`Replace` calls did. Duplication: no splitter of a cano
 
 **Targeted tests.** Unit: 588/588, 312/312, 153/153, 430/430, 89/89 passed. Conformance: 280/280 (floating literals,
 the pb6467 refusal at 2002, 2014, 2023), 417/417 (TYPE, TYPEDEF, SAME AS, EXTERNAL), 187/187 (arithmetic composite, MOVE)
-passed. `code_read_landing.py`: no stored code read names code this change moves.
+and 300/300 (the arithmetic statements: the composite's literal shape now throws on a bound literal that does not
+split, where it used to count whatever characters it met) passed. `code_read_landing.py`: no stored code read names code this change moves.
