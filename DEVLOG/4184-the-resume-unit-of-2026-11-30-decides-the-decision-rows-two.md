@@ -1,4 +1,4 @@
-## The resume unit of 2026-11-30 decides the DECISION rows: two abandoned, one to land, six to finish
+## Entry 4184 — 2026-11-30 09:23 PST — The resume unit of 2026-11-30 decides the DECISION rows: two abandoned, one to land, six to finish
 
 `prune_worktrees.py` listed 21 DECISION rows under the owner's drain (`STOP-drain`). A drain dry run
 (`plan_wave.py --dry-run --drain`) plans finishers for five of them (PB5575, PB2248, PB6148, PB2410, PB6487) and holds
@@ -12,3 +12,4 @@ the rest behind same-member collisions. The decisions recorded as kb/Work addend
 - **To finish.** `pb6470-step1-iocontrolbinder-w20262218c` (PB6470), once 27 1985 code reads are re-read. It holds
   about 30 notes behind collisions, including four drain finishers. Also the five branches released from the 2002
   freeze on 2026-11-29: c3a-1, 26c-2, 26c-3, 26c-8 and 27d-6.
+
