@@ -1,0 +1,393 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Globalization;
+using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Expressions;
+using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Frontend.Preprocessor;
+
+using WiseOwl.Cobol.Compiler.Binding.Model;
+
+namespace WiseOwl.Cobol.Compiler.Binding;
+
+using Core = CobolParserCore;
+using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Compiler.Symbols;
+/// <summary>THE LENGTH OF / BYTE-LENGTH OF OPERAND OF A CONSTANT ENTRY (ISO §2023:13.10.4 GR5/GR6, §2023:13.10.3 SR3/SR4/SR10/SR11/SR12;
+/// kb/Work PB6446, one job of the constant-entry binder): the operand read, its subscripts screened, the item found wherever it
+/// is described (later in the section, in a record not yet bound, in the REPORT SECTION) and measured as described. The entry's
+/// declaration, order and cycles are <see cref="ConstantEntryBinder"/>'s, which constructs this reader. It reads the data
+/// binder's description-demand machinery (the records bound ahead, the open descriptions, the description completed ahead),
+/// whose home is the data binder's.</summary>
+internal sealed class ConstantLengthOperand(DataBinder owner)
+{
+    /// <summary>Is the token <paramref name="name"/> an INTEGER constant-name — the shape §2023:13.10.3 SR2 admits where a format
+    /// specifies an integer literal ("If constant-name-1 is an integer, …"; GR3 for the expression and length
+    /// forms)?</summary>
+    private bool IsIntegerConstant(Antlr4.Runtime.IToken name) =>
+        owner.Symbols.Identify(WrittenWord.Of(name), NameClasses.Constant, report: true)?.Symbol
+            is { Category: PicCategory.Numeric, IntegerText: not null };
+
+    /// <summary>The two length phrases of the constant entry, ONE binder (kb/Work PB1227): <b>AS LENGTH OF
+    /// data-name-2</b> (§2023:13.10.4 GR6 — the value of the §2023:15.50 LENGTH function: <see cref="ItemLength.Positions"/>, THE
+    /// §2023:15.50.4 RV1/r2/r3 fold the FUNCTION LENGTH binder reads) and <b>AS BYTE-LENGTH OF data-name-1</b> (GR5 — the value
+    /// of the §2023:15.14 BYTE-LENGTH function: <see cref="DataItem.ByteWidth"/>, the fold FUNCTION BYTE-LENGTH reads for a
+    /// fixed item). Both are maximum-allocation based, so each rule's occurs-depending-group exception — "the maximum
+    /// size of the data item is used" — holds by construction. Every syntax rule of §2023:13.10.3 names data-name-1 and
+    /// data-name-2 TOGETHER, so the two operands take the same screens: SR3 all subscripts shall be literals; §2023:8.4.2.3.3
+    /// SR2/SR3/SR5 the subscript count against the item's OCCURS depth, through
+    /// <see cref="SubscriptBinder.ScreenSubscriptArity"/> (kb/Work PB1016); SR10 no ANY LENGTH operand; SR12 no
+    /// dynamic-length elementary item or variable-length group operand, through
+    /// <see cref="VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup"/>. The operand may be described AFTER
+    /// the entry (kb/Work PB1231 — §2023:13.10.3 SR4 forbids only a length that depends on the constant): see
+    /// <see cref="LengthOperandItem"/>.</summary>
+    /// <param name="bytes">True for BYTE-LENGTH OF data-name-1 (GR5), false for LENGTH OF data-name-2 (GR6).</param>
+    /// <param name="demanded">False when the section walk reached the entry; true when a reference needs its value.</param>
+    /// <param name="waits">Set when the operand is described later and nothing needs the value yet.</param>
+    internal ConstantDef? BindConstantLength(
+        string name, bool isGlobal, string spec, Core.DataReferenceContext dref, string where, bool bytes,
+        bool demanded, out bool waits)
+    {
+        waits = false;
+        string? baseName = dref.cobolWord()?.GetText();
+        if (baseName is null) return null;
+        // The phrase and operand as §2023:13.10.2 names them, for every diagnostic below.
+        string phrase = bytes ? "BYTE-LENGTH OF" : "LENGTH OF";
+        string operand = bytes ? "data-name-1" : "data-name-2";
+        string written = WrittenSource.Of(dref);
+        // ⛔ THE ONE DECOMPOSITION (ReferenceResolver.ReadWritten, kb/Work PB443/PB1016). This walked the suffix
+        // list itself and looked only at a suffix's OWN subscript part, so a subscript hung off a qualification
+        // (`CELL OF ROWX (3 2)`) was neither SR3-checked nor counted, and a separately parsed refModPart was
+        // dropped unread.
+        var w = ReferenceResolver.ReadWritten(dref);
+        if (w.IsReferenceModified)
+        {
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — the operand is "
+                + $"{operand} (ISO §2023:13.10.2), a data-name, and a data-name is not reference-modified");
+            return null;
+        }
+        var resolver = new ReferenceResolver(owner, site: null);
+        int subscripts = 0;   // the subscripts as written — §2023:8.4.2.3.3 SR2/SR3/SR5's operand, screened below
+        if (w.SubscriptGroup is { } sub)
+        {
+            if (SubscriptBinder.IsEmptyGroup(sub))
+            {
+                owner.Edition.Error(DiagnosticCatalog.EmptyParenthesesOnDataReference,
+                    $"{where}: {phrase} '{written}': " + SubscriptBinder.EmptyParenthesesMessage(owner.Edition.Edition));
+                return null;
+            }
+            // §2023:13.10.3 SR3: all subscripts of data-name-1 and data-name-2 shall be literals. (A subscript never
+            // changes the length — every occurrence has the same description — so the tokens are only validated.)
+            // A subscript is an integer position, and SR2 lets an INTEGER constant-name stand "anywhere that a format
+            // specifies a literal of the class and category of constant-name-1" — GR1/GR3 make it that integer
+            // literal — so `LENGTH OF E (KI)` with `01 KI CONSTANT AS 2` is a literal subscript (kb/Work PB1232; the
+            // procedure-division twin is SubscriptBinder.ResolveSubscriptName's constant arm).
+            // §2002:13.9.2 has no such rule (SR3 says only "Data-name-1 and data-name-2 may be qualified"): at 2002 the subscripts
+            // are ordinary ones (§2002:8.4.1.2.2), read below by the one subscript reading, and the FORM screen does not apply
+            // (kb/Work PB5709; DialectBehavior.ConstantLengthSubscriptsAreLiterals).
+            var toks = new List<Antlr4.Runtime.IToken>();
+            SubscriptBinder.CollectLeafTokens(sub, toks);
+            // GROUPING-PAREN-ONLY beside the list's own REF_ parens: a nested paren inside the list is a group (no
+            // FNARG_ paren can occur without a FUNCTION, which is no literal).
+            if (LiteralSubscriptsRequired
+                && toks.Any(t => t.Type is not (Core.INTEGERLIT or Core.REF_LPAREN or Core.REF_RPAREN
+                    or Core.LPAREN or Core.RPAREN or Core.FNARG_SEPARATOR or Core.COMMA)
+                && !(SubscriptBinder.IsNameToken(t) && IsIntegerConstant(t))))
+            {
+                owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: all subscripts of the {phrase} "
+                    + "operand shall be literals (ISO §2023:13.10.3 SR3)");
+                return null;
+            }
+            subscripts = resolver.Subscripts.SubscriptSegments(dref)?.Count ?? 0;
+        }
+        if (LengthOperandItem(resolver, dref, baseName, w.Qualifiers, name, phrase, written, where, demanded, out waits)
+            is not { } item)
+            return null;
+        // ⛔ §2023:8.4.2.3.3 SR2/SR3/SR5 — THE SUBSCRIPTS AGAINST THE ITEM'S DIMENSIONS, through the ONE screen every
+        // procedure-division reference takes (kb/Work PB1016). §2023:13.10.3 SR3 above constrains only the FORM of a
+        // subscript ("All subscripts of data-name-1 and data-name-2 shall be literals"); whether one may be
+        // written at all, and how many, is §2023:8.4.2.3.3's, and a constant entry is not among SR5's seven
+        // exemptions. `CONSTANT AS LENGTH OF PLAIN (1)` over a non-table item compiled and yielded 7.
+        // From 2014 the subscripts are literals (SR3), so they are only counted; at 2002 they are ordinary subscripts and the one
+        // reading (names, index-names, association, arity) takes them (kb/Work PB5709).
+        if (LiteralSubscriptsRequired || w.SubscriptGroup is null)
+        {
+            if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
+        }
+        else if (resolver.Subscripts.ReadSubscripts(dref, item, w.SubscriptGroup, out _) is { } unread)
+        {
+            // A Reported answer has its diagnostic. A Deferred one is a position this data-division resolver has no statement to
+            // evaluate (a function-identifier, a decimal literal, a non-integer constant-name): §2002:8.4.1.2.2 writes the
+            // subscript as an arithmetic expression with no literal rule, GR1b makes a non-integer value a RUN-TIME condition,
+            // and the length never depends on the value (§2002:13.9.3 GR5/GR6), so it is accepted and only its count was read
+            // (kb/Work PB5709, review R1-1).
+            if (unread.Outcome is not RefOutcome.Deferred) return null;
+            // Every written name must still answer: an undefined one is reported here, inside a function argument too (nothing binds
+            // a constant entry's subscript again, so no later pass would see it), and a constant-name must be numeric (§2002:8.8.1:
+            // an arithmetic expression's operands reference numeric data items or are numeric literals; the procedure division
+            // refuses the same subscript COBOL0844). The word after FUNCTION is the function's own name, not an operand.
+            var written2 = new List<Antlr4.Runtime.IToken>();
+            SubscriptBinder.CollectLeafTokens(w.SubscriptGroup, written2);
+            // The category test holds the operands outside a function argument list; a name inside one is tested by the called
+            // function's OWN argument rule (§2002:15.39.2 AR1 admits an alphanumeric argument for LENGTH, §2002:15.34.2 AR1
+            // requires class numeric for INTEGER), and a function whose result is not numeric is no subscript operand
+            // (§2002:8.8.1). `frames` is the paren nesting: a function's argument list (with the argument ordinal), a
+            // reference-subscript list, or a grouping paren, which takes its enclosing frame's meaning (kb/Work PB6174).
+            var frames = new Stack<SubscriptFrame>();
+            for (int i = 0; i < written2.Count; i++)
+            {
+                var t = written2[i];
+                switch (t.Type)
+                {
+                    case Core.FNARG_LPAREN:
+                        var enclosing = frames.Count != 0 ? frames.Peek().Function : null;
+                        string? called = i >= 2 && written2[i - 2].Type is Core.FUNCTION ? written2[i - 1].Text.ToUpperInvariant() : null;
+                        frames.Push(new SubscriptFrame(called, Own: true, TopLevel: enclosing is null));
+                        if (called is not null && enclosing is null && FunctionResultIsNotNumeric(called))
+                        {
+                            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': FUNCTION "
+                                + $"{called} returns a non-numeric value, and a subscript is an arithmetic expression whose operands "
+                                + "are numeric (ISO §2002:8.4.1.2.2, §2002:8.8.1)");
+                            return null;
+                        }
+                        continue;
+                    case Core.REF_LPAREN: frames.Push(new SubscriptFrame(null, Own: true)); continue;
+                    case Core.LPAREN:
+                        frames.Push(frames.Count != 0 ? frames.Peek() with { Own = false } : new SubscriptFrame(null, Own: false));
+                        continue;
+                    case Core.FNARG_RPAREN or Core.REF_RPAREN or Core.RPAREN: if (frames.Count != 0) frames.Pop(); continue;
+                    case Core.FNARG_SEPARATOR or Core.COMMA:
+                        if (frames.Count != 0 && frames.Peek() is { Own: true, Function: not null }) frames.Push(frames.Pop().NextArgument());
+                        continue;
+                }
+                string? function = frames.Count != 0 ? frames.Peek().Function : null;
+                int argument = frames.Count != 0 ? frames.Peek().Argument : 0;
+                bool topLevel = frames.Count != 0 && frames.Peek().TopLevel;
+                if (!SubscriptBinder.IsNameToken(t) || (i > 0 && written2[i - 1].Type is Core.FUNCTION)) continue;
+                var head = new WrittenQualifiedName(t, []);
+                if (owner.Symbols.IdentifyDataName(head, report: false).Count != 0
+                    || resolver.Names.ResolveIndexName(head, t).Outcome is not IndexRefOutcome.NotAnIndexName)
+                    continue;
+                var constant = owner.Symbols.Identify(WrittenWord.Of(t), NameClasses.Constant, report: false)?.Symbol;
+                if (constant is null)
+                    owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the subscript "
+                        + $"'{t.Text}' names no data item, index-name or constant-name (subscripting, ISO §2002:8.4.1.2.2)");
+                else if (function is not null)
+                {
+                    if (IntrinsicArgumentRules.ConstantArgumentClause(function, argument, constant.Category, owner.Edition.Edition)
+                        is { } clause)
+                        owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the argument "
+                            + $"constant-name '{t.Text}' is not of a class FUNCTION {function} admits ({clause})");
+                    else if (topLevel && constant.Category != PicCategory.Numeric && IntrinsicCatalog.TryGet(function, out var decided)
+                        && decided.Result is IntrinsicResultRule.FollowsUniformArguments)
+                        owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': FUNCTION "
+                            + $"{function} of the non-numeric constant-name '{t.Text}' returns a non-numeric value, and a subscript is "
+                            + "an arithmetic expression whose operands are numeric (ISO §2002:8.4.1.2.2, §2002:8.8.1)");
+                    else continue;
+                }
+                else if (constant.Category != PicCategory.Numeric)
+                    owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}': the subscript "
+                        + $"constant-name '{t.Text}' is not numeric, and a subscript is an arithmetic expression whose operands are "
+                        + "numeric (ISO §2002:8.4.1.2.2, §2002:8.8.1)");
+                else continue;
+                return null;
+            }
+            if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
+        }
+        // §2023:13.10.4 GR5/GR6 measure the item AS DESCRIBED — its implied PICTURE, TYPE / SAME AS composition, group USAGE
+        // and group SIGN applied — and the pipeline that applies them has not run yet (kb/Work PB2465): the operand's
+        // description is completed now, by the same passes, before anything below reads it.
+        owner.CompleteDescriptionAhead(item);
+        if (item.IsAnyLength)
+        {
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the {phrase} operand shall not be "
+                + "described with the ANY LENGTH clause (ISO §2023:13.10.3 SR10)");
+            return null;
+        }
+        // §2023:13.10.3 SR12 — "Data-name-1 and data-name-2 shall not be dynamic-length elementary items or
+        // variable-length groups", through the ONE screen of that pair (kb/Work PB1213). This asked a private
+        // dynamic-capacity-TABLE walk, so a group made variable-length by a DYNAMIC LENGTH leaf passed and LENGTH
+        // OF yielded its fixed part, while a DYNAMIC LENGTH operand itself fell to the GR6 "not computable" arm.
+        if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item) is { } variableShape)
+        {
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' "
+                + $"— the operand is {variableShape}; {operand} shall not be a dynamic-length elementary item or "
+                + "a variable-length group (ISO §2023:13.10.3 SR12)");
+            return null;
+        }
+        // §2023:13.10.4 GR6 — "determined as specified in the LENGTH intrinsic function": THE §2023:15.50.4 RV1/r2/r3 fold, the
+        // one FUNCTION LENGTH takes (kb/Work PB1213; it used to read DataItem.ImageWidth, a drifted second copy).
+        // §2023:13.10.4 GR5 — "determined as specified in the BYTE-LENGTH intrinsic function": DataItem.ByteWidth, the one
+        // FUNCTION BYTE-LENGTH folds a fixed item to (IntrinsicBinder.BindByteLengthFold).
+        // In 64 bits: a constant entry binds while the data division does, before the size limit screens the item it measures, so
+        // an item past the limit has its true length here and is refused by CheckStorageLimitsPass (kb/Work PB5695).
+        long width = bytes ? RecordLayout.ExactByteWidth(item) : ItemLength.ExactPositions(item);
+        if (width <= 0)
+        {
+            // The description is complete (CompleteDescriptionAhead), so a zero width is an operand whose own
+            // composition failed and was reported (an unresolved TYPE, a refused PICTURE) — loud, never a wrong 0.
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the length of '{written}' is "
+                + "not computable — its description describes no data (ISO §2023:13.10.4 "
+                + (bytes ? "GR5 — the §2023:15.14 BYTE-LENGTH value" : "GR6 — the §2023:15.50 LENGTH value") + ")");
+            return null;
+        }
+        string text = width.ToString(CultureInfo.InvariantCulture);
+        return new ConstantDef(name, PicCategory.Numeric, text, text, isGlobal, text, spec, WrittenLiteral: null);
+    }
+
+    /// <summary>One paren of a constant entry's subscript list as <c>BindConstantLength</c> reads it: the function whose
+    /// argument list it opens (null for a reference-subscript list), whether the paren is the frame's own (a grouping paren
+    /// takes its enclosing frame's meaning and counts no separators), and the ordinal of the argument being read
+    /// (kb/Work PB6174).</summary>
+    private readonly record struct SubscriptFrame(string? Function, bool Own, int Argument = 0, bool TopLevel = false)
+    {
+        public SubscriptFrame NextArgument() => this with { Argument = Argument + 1 };
+    }
+
+    /// <summary>Does <paramref name="function"/>, written as a subscript operand, return a non-numeric value (§2002:8.8.1: an
+    /// arithmetic expression's operands are numeric)? The catalog's §15.x.1 result type decides: a string or boolean row is
+    /// not numeric. A function whose type follows its arguments (MAX, MIN) is judged at its constant-name argument.</summary>
+    private static bool FunctionResultIsNotNumeric(string function) =>
+        IntrinsicCatalog.TryGet(function, out var sig)
+        && sig.Result is IntrinsicResultRule.Fixed or IntrinsicResultRule.FollowsArgument1 or IntrinsicResultRule.FollowsConcatArguments
+            or IntrinsicResultRule.FollowsDestinationFormat
+        && sig.Type is IntrinsicType.Alphanumeric or IntrinsicType.National or IntrinsicType.Boolean;
+
+    /// <summary>The data item a length phrase's operand names (kb/Work PB1231). No clause of §2023:13.10 orders a constant
+    /// entry after the item it measures, and §2023:13.10.3 SR4 — "The length of data-name-1 or data-name-2 shall not be
+    /// dependent, directly or indirectly, upon the value of constant-name-1" — could not be broken if it had to, so
+    /// the operand may be described later:
+    /// <list type="bullet">
+    /// <item>already bound and COMPLETE → it. An item whose description is still open (a group whose subordinates are
+    /// being described, <see cref="DataBinder.IsDescriptionOpen"/>) is measured only through its own description, which is what
+    /// referenced this constant: the SR4 cycle.</item>
+    /// <item>described later, entry reached in order → <paramref name="waits"/>: nothing needs the value yet.</item>
+    /// <item>described later, value demanded now → its record is bound now, out of source order
+    /// (<see cref="DataBinder.BindLaterRecords"/>; the records keep their source order in the forest), then measured; or, when
+    /// its record is the one being described, its own entry and subordinates are
+    /// (<see cref="DataBinder.BindLaterEntriesOfOpenRecord"/>, kb/Work PB1941; the walk attaches them at their position).</item>
+    /// <item>being described by the entry whose own description demanded the constant → the SR4 cycle.</item>
+    /// </list></summary>
+    private DataItem? LengthOperandItem(
+        ReferenceResolver resolver, Core.DataReferenceContext dref, string baseName, IReadOnlyList<string> qualifiers, string constantName,
+        string phrase, string written, string where, bool demanded, out bool waits)
+    {
+        waits = false;
+        // A subordinate a TYPE or SAME AS clause supplies exists once its subject is composed (kb/Work PB2844):
+        // `M OF V` with `01 V TYPE T.` names T's M, copied under V only when V's clause is expanded.
+        var reference = WrittenQualifiedName.Of(dref);
+        DataItem? FindComposed() => reference is not { } named ? null
+            : resolver.Names.DataItemNamed(named) ?? (owner.ComposePendingSubjectsAhead() ? resolver.Names.DataItemNamed(named) : null);
+        DataItem? item = FindComposed();
+        if (item is null && owner.Symbols.Identify(dref, NameClasses.ReportEntry, report: true)?.Symbol
+                is { } reportEntries)
+            return ReportLengthOperand(reportEntries.Hits, baseName, phrase, written, where);
+        // Any word of the reference may be described later: the data-name, or a qualifier whose TYPE or SAME AS clause
+        // supplies a data-name its type declaration already declared (`M OF V` with `01 V TYPE T.` after the constant).
+        string[] words = [baseName, .. qualifiers];
+        string? laterWord = item is null ? words.FirstOrDefault(owner.IsDescribedLater) : null;
+        if (laterWord is not null)
+        {
+            if (!demanded) { waits = true; return null; }
+            // Both orders are asked (`|`, not `||`): a word may be declared in a record not yet begun AND later in the
+            // record being described, and qualification picks among them once all are bound.
+            bool bound = false;
+            foreach (var word in words.Where(owner.IsDescribedLater))
+                bound |= owner.BindLaterRecords(word) | owner.BindLaterEntriesOfOpenRecord(word);
+            if (bound) item = FindComposed();
+            laterWord = item is null ? words.FirstOrDefault(owner.IsDescribedLater) : null;
+        }
+        // A group an earlier constant bound ahead ALONE is completed before it is measured (kb/Work PB1941).
+        if (item is not null) owner.CompletePreboundGroup(item);
+        if ((item is not null && owner.IsDescriptionOpen(item)) || (item is null && owner.IsBeingDescribed(baseName)))
+        {
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — the description of "
+                + $"'{baseName}' is not complete where it references '{constantName}', so the length of the operand "
+                + $"depends on the value of '{constantName}' (ISO §2023:13.10.3 SR4: the length of data-name-1 or data-name-2 "
+                + "shall not be dependent, directly or indirectly, upon the value of constant-name-1)");
+            return null;
+        }
+        // Still described later: its entry is subordinate to an entry that has no item to measure it under (kb/Work
+        // PB1941). The entry being described has one while its OCCURS bounds bind (BindTableBounds); before that, only a
+        // PICTURE, VALUE or DYNAMIC LENGTH clause reads a constant, and none of them may describe a group (§2023:13.18.40.3
+        // SR1, §2023:13.18.63.3 SR13, §2023:13.18.19.3 SR1) — or the ancestor's own entry was refused. That entry's diagnostic
+        // names the rule; this one says why the constant has no value.
+        if (laterWord is not null)
+        {
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — '{laterWord}' is "
+                + $"subordinate to an entry that describes no item to measure it under: the entry whose PICTURE, VALUE or "
+                + $"DYNAMIC LENGTH clause references '{constantName}' describes an elementary item (ISO §2023:13.18.40.3 SR1: "
+                + "the PICTURE clause may be specified only at the elementary level; §2023:13.18.63.3 SR13), or the entry was "
+                + "refused, so the length of the operand is not computable (ISO §2023:13.10.4 GR5/GR6)");
+            return null;
+        }
+        if (item is null)
+        {
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — the data-name is not "
+                + "defined (ISO §2023:13.10.2: data-name-1 and data-name-2 name data items)");
+            return null;
+        }
+        return item;
+    }
+
+    /// <summary>A length phrase's operand that names a REPORT SECTION entry (kb/Work PB1226). §2023:13.10.3 SR11: "Data-name-1
+    /// and data-name-2, if defined in the report section, shall reference elementary report items" — so a report
+    /// group (an entry with subordinates) is refused by that rule, and an elementary report item is measured as its
+    /// printable item's description (§2023:15.50 / §2023:15.14 over its PICTURE). A report entry is not a <see cref="DataItem"/>
+    /// <see cref="NameResolution.DataItemNamed"/> sees; the symbol table resolves it (<see cref="NameClass.ReportEntry"/>), and more than
+    /// one candidate is §2023:8.4.2.2.3 SR1's ambiguity. The item's description is read from its entry
+    /// (<see cref="DataBinder.DescribeReportItem"/>, kb/Work PB1941), never from the report walk, so it is measured the same
+    /// wherever the constant is evaluated — before the REPORT SECTION binds, or in a group, or an entry, that the walk
+    /// has not finished.</summary>
+    private DataItem? ReportLengthOperand(
+        IReadOnlyList<DataBinder.ReportEntryLocation> candidates, string baseName, string phrase, string written, string where)
+    {
+        if (candidates is not [var entry])
+        {
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — '{baseName}' names "
+                + $"{candidates.Count} report group description entries; a data-name shall be qualified until it is "
+                + "unique (ISO §2023:8.4.2.2.3 SR1)");
+            return null;
+        }
+        if (!entry.IsElementary)
+        {
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — '{baseName}' is a "
+                + $"report group description entry of report '{entry.ReportName}' with subordinate entries; data-name-1 "
+                + "and data-name-2, if defined in the report section, shall reference elementary report items (ISO "
+                + "§2023:13.10.3 SR11)");
+            return null;
+        }
+        var described = owner.DescribeReportItem(entry);
+        PicInfo? pic;
+        using (owner.Edition.At(entry.Entry)) pic = owner.ReportPrintablePicture(described, entry.ReportName, baseName);
+        if (pic is null)
+        {
+            // No PICTURE written and none implied (§2023:13.15.3 SR12/SR14 — reported at the entry by the report walk).
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the length of '{written}' is not computable — "
+                + "the elementary report item has no PICTURE clause and none is implied, so it describes no data (ISO "
+                + "§2023:13.10.4 GR5/GR6)");
+            return null;
+        }
+        // The item as the printable item is SIZED (§2023:13.18.14) — what §2023:15.50 LENGTH and §2023:15.14 BYTE-LENGTH measure: its
+        // PICTURE and its SIGN clause (a SEPARATE sign is a character position). JUSTIFIED and BLANK WHEN ZERO place
+        // and blank characters but occupy none, so this item is not a copy of the description and carries neither;
+        // the walk's printable item is built from the same DescribeReportItem / ReportPrintablePicture pair.
+        return new DataItem
+        {
+            Level = DataBinder.ReportEntryLevel(entry.Entry),
+            CobolName = baseName,
+            ClrName = DataItem.WordIdentifier(baseName),
+            DeclaredAt = owner.Edition.Cursor,
+            Pic = pic,
+            OwnSign = described.OwnSign,
+        };
+    }
+
+    /// <summary>Whether every subscript of a LENGTH OF / BYTE-LENGTH OF operand shall be a literal: §2014:13.10.2 SR3 and
+    /// §2023:13.10.3 SR3 say so, §2002:13.9.2 SR3 does not (kb/Work PB5709; <see cref="DialectBehavior.ConstantLengthSubscriptsAreLiterals"/>).</summary>
+    private bool LiteralSubscriptsRequired =>
+        DialectBehaviors.IsActive(DialectBehavior.ConstantLengthSubscriptsAreLiterals, owner.Edition.DialectLevel);
+}

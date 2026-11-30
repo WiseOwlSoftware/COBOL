@@ -16,8 +16,8 @@ using Core = CobolParserCore;
 /// the class table (CLASS-ID, INTERFACE-ID, METHOD-ID, a prototype method, <c>OoClassTable.Build</c>) and the OO
 /// repository scope (a REPOSITORY class- or interface-specifier, <c>RepositoryScope</c>). They read the constant
 /// entry from the parse tree here; the readers inside the data bind ask <c>DataBinder.ReadConstant</c>, which binds the
-/// same entry. Both decode through the same two functions (<see cref="ConstantEntryBinder.LiteralTokenValue"/>,
-/// <see cref="ConstantEntryBinder.VariableStringValue"/>), so they agree on every constant they both can see.
+/// same entry. Both decode through the same two functions (<see cref="ConstantOperandEvaluator.LiteralTokenValue"/>,
+/// <see cref="ConstantOperandEvaluator.VariableStringValue"/>), so they agree on every constant they both can see.
 /// <para>It is a type of the name tables' namespace (docs/rearchitecture/DESIGN-listing.md section 6.7.1, "Step 6b, slice 3";
 /// DESIGN-architecture-review section 8.3 (10) step 6): a constant-name written in an AS phrase is a reference, and the namespace
 /// holds the binder's only comparison of names. It is static because no table exists yet: the unit's binder is made after these
@@ -118,7 +118,7 @@ internal static class PreBindConstants
                 return ConstantReading.Refused;   // §2023:13.10.3 SR8, reported at the entry
             return ConstantReading.Of(value.Category == CtCategory.Numeric
                 ? new ConcatFolder.Folded(PicCategory.Numeric, value.Text)
-                : ConstantEntryBinder.VariableStringValue(value, where));
+                : ConstantOperandEvaluator.VariableStringValue(value, where));
         }
         // An operand written as ONE constant-name is that constant's literal-1 (§2023:13.10.3 SR2, §2023:13.10.4 GR1), whatever its
         // class - the data bind's ConstantEntryBinder.ConstantLiteralOperand reading, so the two agree (kb/Work PB780).
@@ -138,6 +138,6 @@ internal static class PreBindConstants
             // Folded reporting nothing: a fault of the operand is the entry's to report (the data bind does).
             return ConcatFolder.FoldOrNull(ce, LiteralEnvironment.Unscoped) is { } folded ? ConstantReading.Of(folded) : ConstantReading.Refused;
         }
-        return ConstantReading.Of(ConstantEntryBinder.LiteralTokenValue(nn, where));
+        return ConstantReading.Of(ConstantOperandEvaluator.LiteralTokenValue(nn, where));
     }
 }

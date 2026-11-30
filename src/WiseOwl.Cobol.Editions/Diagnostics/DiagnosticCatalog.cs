@@ -6277,7 +6277,7 @@ public static class DiagnosticCatalog
     //    symbol is read (kb/Work PB531, PB532). All three are ONE error surface in
     //    PictureAnalyzer.TryExpandRepeats / Analyze's prologue: the string is measured, every repetition factor
     //    is parsed ONCE and validated, and the expansion is bounded — so neither the literal `9(n)` spelling nor
-    //    the constant-name spelling (DataBinder.Constants.ExpandPicConstants rewrites it to `(integer)` and
+    //    the constant-name spelling (DataBinder.IntegerOperands.ExpandPicConstants rewrites it to `(integer)` and
     //    hands it to the same expander) can reach an unchecked `StringBuilder.Append(char, int)`. ──
 
     /// <summary>COBOL2146 — character-string-1 is longer than the characters ISO §2023:13.18.40.3 SR4 allows the
