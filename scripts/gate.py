@@ -88,13 +88,14 @@ It is GREEN only when every host is green and every population is exact.
     the suite its key names, and is checked unchanged after the hosts (`_check_generated`). A generation that fails, reads
     outside its inputs, is not deterministic or runs while the tree changes ends the gate RED before any host.
 
-Exit codes: 0 GREEN (reused or run) · 1 RED (or the build failed) · 2 NOT RUN [<cause>] (the population could not be
+Exit codes: 0 GREEN (reused or run) · 1 RED (or the build failed), or HUNG (the hang watchdog killed a test host and named
+its test: scripts/gate_watchdog.py, kb/Work PB6487) · 2 NOT RUN [<cause>] (the population could not be
 listed, the driver failed, the gate's process DIED with no verdict (`--await`, or the follower): BRANCH, the tree's own
 code; the toolchain is not toolchain.env's, or a tool's version could not be read: ENVIRONMENT; NOT_RUN_CAUSES
 classifies every cause once) · 3 BUSY (another
 gate holds this worktree's gate lock: nothing ran and nothing is red; wait for it and re-run, or `--await` its run,
 kb/Work PB3527) · 4 PENDING (`--await`: no verdict within `--wait-s`). `read_verdict` is the ONE reader of a verdict
-line's text (GREEN, BUSY, NOT RUN with its cause, or RED); enqueue.py's landing reads through it, and so does `--await`
+line's text (GREEN, BUSY, HUNG, NOT RUN with its cause, or RED); enqueue.py's landing reads through it, and so does `--await`
 for a record's exit code.
 """
 
@@ -120,7 +121,7 @@ from gate_slot import ExclusiveLock, Heartbeat, QueueAbandoned, Slot, gate_class
 from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 from gate_audits import audit_shape_main  # noqa: E402
-from gate_verdict import BUSY, EXIT_BUSY, NOT_RUN_CAUSES, PREFLIGHT, VERDICT, Outcome  # noqa: E402
+from gate_verdict import BUSY, EXIT_BUSY, HUNG, NOT_RUN_CAUSES, PREFLIGHT, VERDICT, Outcome  # noqa: E402
 from gate_host import BESIDE, Host, Spawn, _no_slot  # noqa: E402
 from gate_runs import AWAIT_PENDING_EXIT, AWAIT_WAIT_S, KEEP_RUNS, RECORD_SCHEMA, RUNS_LOCK, RUNS_LOCK_WAIT_S, RUN_LABEL, RUN_ROOT, VERDICT_FILE, gate_running, launch_and_follow, read_record, resolve_run, run_dirs, run_order, watch, write_pid  # noqa: E402
 from gate_reuse import Carry, PassCarry  # noqa: E402
@@ -128,6 +129,7 @@ import host_resources  # noqa: E402  — THE host-resource signatures and their 
 from test_population import UnreadableTrx, failed_texts  # noqa: E402
 from gate_generated import Generations  # noqa: E402
 from gate_legs import Legs  # noqa: E402
+import gate_watchdog  # noqa: E402  — THE hang watchdog's record (kb/Work PB6487)
 import gate_differential  # noqa: E402  — THE program differential: Conformance cases byte-identical to a passed case (kb/Work PB4333)
 
 
@@ -506,6 +508,12 @@ class Gate:
         if self.host.hosts_live.stopped_any():
             return self._audit_red(out, run, "an audit that ran beside the preflight was RED and STOPPED its hosts: NO "
                                    "POPULATION RAN")
+        if out.hung:   # a preflight host HUNG (kb/Work PB6487): the population would wait behind the same code
+            for future in listed.values():
+                future.exception()
+            self._join_beside(out)
+            return self._finish(out, run, HUNG, f"{self._hangs(out)} — in the {PREFLIGHT}: the whole population did NOT run"
+                                f" · {out.slot} · toolchain {out.toolchain} (run {run.name})", 1)
         preflown = {a: tuple(c) for a, c in (out.preflight.get("classes") or {}).items()}
         listings: dict[str, Counter] | None = None
         plan: dict[str, Path | None] = {asm: None for asm in todo}
@@ -650,19 +658,33 @@ class Gate:
         # test reds when something is. Nothing is re-run here (a flake is never retried inside the run, CLAUDE.md).
         judged = self._host_judgement(out, run)
         host_reds = {r.asm for r in out.runs if r.red and judged.host_is_the_hosts(r.asm)}
-        reds = [f"{r.asm} RED" for r in out.runs if r.red and r.asm not in host_reds]
+        # ⛔ A HUNG HOST IS NO RED OF ITS OWN (kb/Work PB6487): the watchdog killed it, so its red and its unmeasured
+        # population are the hang's, named once by `_hangs`; every other red is still the change's.
+        hung = {r.asm for r in out.runs if r.hung}
+        reds = [f"{r.asm} RED" for r in out.runs if r.red and r.asm not in host_reds | hung]
         # A preflight red ends the gate before the population (`_tested`); its cases are read by the population check as
         # ran, so this keeps any path that reaches here past one from counting a failed case GREEN (kb/Work PB5872).
         reds += [f"{PREFLIGHT} RED: {r}" for r in out.preflight.get("reasons") or []]
         whole = judged.whole_host & host_reds
-        problems = (reds + [r for r in out.reasons if not any(r.startswith(f"{a} POPULATION ") for a in whole)]
-                    + [f"{a} POPULATION NOT EXACT" for a in pops if pops[a].defective and a not in whole])
+        problems = (reds + [r for r in out.reasons if not any(r.startswith(f"{a} POPULATION ") for a in whole | hung)]
+                    + [f"{a} POPULATION NOT EXACT" for a in pops if pops[a].defective and a not in whole | hung])
         host = self._unjudged(out, run, judged, whole)
+        hangs = f"; {self._hangs(out)}" if out.hung else ""
         if problems:
-            return self._finish(out, run, "RED", f"{'; '.join(problems)}{'; ' + host if host else ''} — {detail}", 1)
+            return self._finish(out, run, "RED", f"{'; '.join(problems)}{hangs}{'; ' + host if host else ''} — {detail}", 1)
+        if out.hung:
+            return self._finish(out, run, HUNG, f"{self._hangs(out)}{'; ' + host if host else ''} — {detail}", 1)
         if host:
             return self._finish(out, run, NOT_RUN_CAUSES["host-exhausted"].verdict, f"{host} — {detail}", 2)
         return self._finish(out, run, "GREEN", detail, 0)
+
+    @staticmethod
+    def _hangs(out: Outcome) -> str:
+        """The verdict's words for the hosts the hang watchdog killed (kb/Work PB6487): each one's tests, idle reading and
+        stacks file, and what follows from it."""
+        named = "; ".join(gate_watchdog.Hang(**h).said() for h in out.hung)
+        return (f"{named} — a hang is no test red: the train lane attributes it only to a member whose diff touches the "
+                "code on its stacks (train_lane.py `on_hung`), and a hang in code no change touched is a main defect")
 
     @staticmethod
     def _host_judgement(out: Outcome, run: Path) -> host_resources.Judgement:
@@ -707,7 +729,7 @@ class Gate:
                 "reused_from": out.reused_from, "reused_detail": out.reused_detail, "reasons": out.reasons,
                 "composed_from": out.composed_from, "carried": out.carried,
                 "keys": out.keys, "keys_end": out.keys_end, "differential": out.differential, "up_to_date": out.up_to_date, "recorded": out.recorded, "audit_reds": out.audit_reds,
-                "generated": out.generated, "preflight": out.preflight,
+                "generated": out.generated, "preflight": out.preflight, "hung": out.hung,
                 "exhausted": out.exhausted, "unjudged": out.unjudged, "peak_commit_bytes": out.peak_commit_bytes,
                 "slot": out.slot, "gate_class": out.gate_class, "lane": out.lane, "tooling": out.tooling, "first": out.first,
                 "runs": [vars(r) for r in out.runs], "timings": out.timings,

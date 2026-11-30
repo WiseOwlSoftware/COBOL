@@ -183,7 +183,7 @@ class Legs:
             # run one after the other and append to it, so the hand-off check after the hosts reads both
             env = host_env(first, buildgraph.observation_log(run, asm), only, self.generations.handed(asm))
             t = time.monotonic()
-            rc = self.host.run_host(asm, run, env, spawn, f"{prefix}{asm}")
+            rc = self.host.run_host(asm, run, env, spawn, f"{prefix}{asm}", self.say)
             finished.append(asm)   # at the host's own return, not at pool.map's submission-order yield (R1-2)
             return asm, rc, time.monotonic() - t, time.monotonic() - hosts_started
 
@@ -221,7 +221,11 @@ class Legs:
                                  capture_output=True, text=True, encoding="utf-8", errors="backslashreplace")
             for line in (rep.stdout + rep.stderr).splitlines():
                 self.say(line)
-            runs.append(HostRun(asm, rc, rep.returncode != 0, round(wall, 1), round(fin, 1)))
+            hang = self.host.hangs.get(f"{prefix}{asm}")   # killed by the hang watchdog (kb/Work PB6487)
+            if hang is not None:
+                out.hung.append(hang.record())
+            runs.append(HostRun(asm, rc, rep.returncode != 0 or hang is not None, round(wall, 1), round(fin, 1),
+                                hang.record() if hang is not None else None))
         return runs
 
     def preflight(self, out: Outcome, run: Path, spawn: Spawn, todo: list[str], carry: Carry | None) -> list[str]:
@@ -268,12 +272,14 @@ class Legs:
             record["red"] += [f"{asm}: {c}" for c in failed]
             if failed:
                 reds.append(f"{asm} {', '.join(failed[:3])}" + (f" and {len(failed) - 3} more" if len(failed) > 3 else ""))
+            elif host is not None and host.hung:
+                continue   # HUNG, no red of the preflight: what it did not run it did not refuse; `Gate._tested` ends HUNG (kb/Work PB6487)
             elif host is None or host.red:
                 reds.append(f"{asm}: its preflight host ended red with no red case ({PREFLIGHT_PREFIX}{asm}.log)")
             if missing := [c for c in classes if not any(in_classes(n, (c,)) for n in ran)]:
                 reds.append(f"{asm}: declared class(es) {', '.join(missing)} ran no case (scripts/build_targets.json "
                             "declares a class this assembly does not run)")
-        record["verdict"], record["reasons"] = ("RED" if reds else "GREEN"), reds
+        record["verdict"], record["reasons"] = ("RED" if reds else "HUNG" if out.hung else "GREEN"), reds
         out.preflight = record
         if reds:
             out.timings["first_red_s"] = round(min((r.finished_s for r in runs if r.red), default=out.timings["preflight_s"]), 1)

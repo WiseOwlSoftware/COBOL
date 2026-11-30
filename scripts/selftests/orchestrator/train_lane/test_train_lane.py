@@ -63,6 +63,7 @@ class World:
         self.said: list[str] = []
         self.verdicts: list[str] = []        # planted outcomes, consumed first; then RED/GREEN by membership
         self.refuse_release = False
+        self.hangs: list[dict] = []          # the `hung` records a HUNG gate's record carries (kb/Work PB6487)
         self.members: dict[str, list[str]] = {}
 
     def effects(self) -> "tl.Effects":
@@ -95,7 +96,7 @@ class World:
             shelve=lambda tid, why: self.shelved.append(tid), mark_red=mark_red,
             record=lambda tid, **f: self.records.append((tid, f["outcome"], f["bisect_gates"])),
             record_built=lambda tid, n, merged, dropped: self.built_records.append((tid, n, len(merged))),
-            notify=lambda subject, body: self.notes.append(subject), now=lambda: self.t)
+            notify=lambda subject, body: self.notes.append(subject), hang=lambda g: list(self.hangs), now=lambda: self.t)
 
     def step(self, k: int = 1) -> None:
         for _ in range(k):
@@ -200,6 +201,57 @@ def case_075_a_bisection_subset_with_no_verdict_keeps_the_trains_red(expect):
                  [r[1] for r in w.records], ["red"])
 
 
+def _touching(w: World, branch: str, path: str) -> None:
+    """Make `branch`'s diff touch `path` (its READY entry's changed files)."""
+    import dataclasses  # noqa: PLC0415
+    w.readies = [dataclasses.replace(r, files=frozenset({path})) if r.branch == branch else r for r in w.readies]
+
+
+HANG = {"name": "Unit", "tests": ["WiseOwl.Cobol.Tests.Unit.MessagingPeerTests.AReceive_GetsTheMessage"],
+        "modules": ["WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Tests.Unit"],
+        "paths": ["src/WiseOwl.Cobol.Runtime/", "tests/WiseOwl.Cobol.Tests.Unit/", "tests/_shared/"]}
+
+
+def case_077_a_hang_in_code_no_member_touches_marks_nobody_and_holds(expect):
+    w = World(["b-a", "b-b"])          # their diffs touch src/b-a.cs and src/b-b.cs: none of the hang's code
+    w.hangs = [HANG]
+    w.verdicts = ["HUNG"]
+    w.step(2)
+    tid = w.built[0][0]
+    expect.equal("a HUNG gate whose stacks name code no member's diff touches: shelved, NOBODY marked red, no bisect gate, "
+                 "the account told to file the main defect, no outcome recorded (no sample of N), the cycle ended",
+                 (w.shelved, w.marked, len(w.built), len(w.notes), "HUNG in code no member touches" in w.notes[0], w.records,
+                  tl.read_cycle(w.cdir)), ([tid], [], 1, 1, True, [], None))
+    expect("the step says it is a main defect and the lane holds", any("a main defect" in s for s in w.said), w.said)
+    w.step()
+    expect.equal("the hold: no train while it lasts", len(w.built), 1)
+    w.t += tl.HOLD_MIN * 60 + 1
+    w.step()
+    expect.equal("past the hold both members, still READY, ride the next train (re-gated after the fix)", w.built[-1][1], ["b-a", "b-b"])
+
+
+def case_078_a_hang_a_member_s_diff_can_reach_is_bisected_to_it(expect):
+    w = World(["b-a", "b-b", "b-c"], red={"b-c"})
+    _touching(w, "b-c", "src/WiseOwl.Cobol.Runtime/Communication/MessagingPeer.cs")
+    w.hangs = [HANG]
+    w.verdicts = ["HUNG"]
+    w.run_out()
+    tid = w.built[0][0]
+    expect.equal("a HUNG gate whose stacks' code a member touches is bisected as a red: b-a GREEN (released), b-b,b-c then "
+                 "b-c, which is marked red; recorded red",
+                 (w.marked, w.released, [r[1] for r in w.records], w.shelved[0]), (["b-c"], [f"{tid}-b1"], ["red"], tid))
+    expect("the step names the member and the code it touches", any("b-c touch the code on its stacks" in s for s in w.said), w.said)
+
+
+def case_079_a_hang_whose_stacks_name_no_code_cannot_clear_anyone(expect):
+    w = World(["b-a"], red={"b-a"})
+    w.hangs = [{"name": "Unit", "tests": [], "modules": [], "paths": []}]
+    w.verdicts = ["HUNG"]
+    w.run_out()
+    expect.equal("a hang whose stacks name no code (no stack tool, an awaited test) can only be searched: bisected as a red",
+                 (w.marked, [r[1] for r in w.records]), (["b-a"], ["red"]))
+
+
 def case_080_a_release_the_gate_record_refuses_is_no_verdict(expect):
     w = World(["b-a"])
     w.refuse_release = True
@@ -280,6 +332,8 @@ def case_105_the_gate_outcome_is_read_from_this_launch_s_own_record(expect):
     expect.equal("this launch's RED record is RED", tl.gate_outcome(g, now)[0], "RED")
     run(3, now - 5, "GREEN — 72000 passed")
     expect.equal("this launch's newest record decides: GREEN", tl.gate_outcome(g, now)[0], "GREEN")
+    run(4, now - 2, "HUNG — Unit HUNG: N.T.M; … (kb/Work PB6487)")
+    expect.equal("this launch's HUNG record is HUNG, its own verdict class (kb/Work PB6487)", tl.gate_outcome(g, now)[0], "HUNG")
     expect.equal("a record of another head is not this train's",
                  tl.gate_outcome({**g, "head": "0" * 40, "launched": now - tl.START_GRACE_S - 60}, now)[0], "NONE")
 
