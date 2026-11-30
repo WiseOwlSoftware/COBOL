@@ -53,7 +53,7 @@ public sealed class ReferenceIdentificationDriftTests
     {
         string core = Code(BodyOf("private RefResolution ResolveImplCore("));
         string addressOf = Code(BodyOf("internal AddressOfOperand? ResolveForAddressOf("));
-        Assert.Contains("Identify(dref, report, forAddressOf: false)", core, StringComparison.Ordinal);
+        Assert.Contains("Identify(dref, report, forAddressOf: false, wholeDynamicTable)", core, StringComparison.Ordinal);   // INITIALIZE's whole dynamic table is the same step (kb/Work PB6229)
         Assert.Contains("Identify(dref, report: true, forAddressOf: true)", addressOf, StringComparison.Ordinal);
 
         // The entries keep only their own tail: none re-reads the written reference, re-looks the name up or re-runs a
