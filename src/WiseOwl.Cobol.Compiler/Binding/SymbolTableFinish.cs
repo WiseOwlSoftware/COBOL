@@ -250,7 +250,8 @@ internal static class SymbolTableFinish
             DynamicCapacity: item.OccursSpec is { IsDynamic: true } dynamic
                 ? new DynamicCapacityAttributes(dynamic.InitialCap, dynamic.ExpectedMax, dynamic.Initialized,
                     dynamic.CapacityRegister is { } capacityRegister ? ids(capacityRegister) : null)
-                : null);
+                : null,
+            CapacityOf: null);
     }
 
     /// <summary>Declare the communication description entry <paramref name="cd"/>: its cd-name (§1985:XIV.2.2), then the implicit
@@ -358,7 +359,8 @@ internal static class SymbolTableFinish
         Bytes: null, NativeField: null, NativeType: null,
         TypeDeclaration: false,
         Implicit: false,
-        DynamicCapacity: null);
+        DynamicCapacity: null,
+        CapacityOf: null);
 
     private static FileNameAttributes FileAttributesOf(FileModel file, Func<object, int?> ids) =>
         new(file.IsSortMerge,

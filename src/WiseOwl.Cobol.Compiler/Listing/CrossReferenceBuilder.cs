@@ -170,7 +170,7 @@ internal static class CrossReferenceBuilder
             if (symbol.Kind != ListingSymbolKind.Procedure) continue;
             for (int i = 0; i < symbol.References.Count; i++)
                 if (symbol.References[i] is { Verb: "PERFORM", Line: { } line })
-                    edges.Add(new ListingEdge(procedureAt(line, programOf(line)), symbol.Id, line, "PERFORM"));
+                    edges.Add(new ListingEdge(procedureAt(line, programOf(line)), symbol.Id, line, "PERFORM", null));
         }
         edges.Sort(static (a, b) => (a.Line ?? int.MaxValue).CompareTo(b.Line ?? int.MaxValue));
         return edges;
@@ -185,6 +185,8 @@ internal static class CrossReferenceBuilder
         IReadOnlyList<ListingProgram> units)
     {
         var unitSymbol = new Dictionary<int, int>();
+        var unitName = new Dictionary<int, string>(units.Count);
+        foreach (var u in units) unitName.Add(u.Id, u.Name);
         foreach (var s in symbols)
             if (s.Kind == ListingSymbolKind.Program && s.Program is { } program) unitSymbol.TryAdd(program, s.Id);
         var edges = new List<ListingEdge>();
@@ -198,7 +200,7 @@ internal static class CrossReferenceBuilder
                         int? at = drafts[line - 1].Program;
                         int? from = at is { } p && unitSymbol.TryGetValue(p, out int unit) ? unit : null;
                         edges.Add(new ListingEdge(from, symbol.Id, line, verb,
-                            from is null && at is { } u && units.FirstOrDefault(x => x.Id == u) is { } own ? own.Name : null));
+                            from is null && at is { } u ? unitName[u] : null));
                     }
         edges.Sort(static (a, b) => (a.Line ?? int.MaxValue).CompareTo(b.Line ?? int.MaxValue));
         return edges;

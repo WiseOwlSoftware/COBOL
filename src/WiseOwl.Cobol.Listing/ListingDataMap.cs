@@ -94,7 +94,7 @@ public sealed record ListingDataItem(int Id, ListingDataItemKind Kind, string Na
     int? Owner, string? Section, string? Usage, string? Picture, string? Category, int? OccursMin, int? OccursMax, int? DependingOn,
     IReadOnlyList<int> Indexes, int? Redefines, int? RenamesFrom, int? RenamesThru, bool Global, bool External, bool Based,
     int? Offset, int? Length, int? Bytes, string? NativeField, string? NativeType, IReadOnlyList<string> Values, bool TypeDeclaration,
-    bool Implicit, ListingDynamicCapacity? DynamicCapacity, int? CapacityOf = null);
+    bool Implicit, ListingDynamicCapacity? DynamicCapacity, int? CapacityOf);
 
 /// <summary>The phrases of an OCCURS DYNAMIC CAPACITY clause (ISO §2023:13.18.38 Format 4), each as the entry writes it.</summary>
 /// <param name="From">integer-4, the minimum capacity of the table (ISO §2023:13.18.38.4 GR16: "If integer-4 is absent, a value of
