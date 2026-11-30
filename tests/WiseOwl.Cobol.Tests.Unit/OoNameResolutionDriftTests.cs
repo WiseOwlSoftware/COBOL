@@ -12,8 +12,8 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ A WRITTEN object-class-name OR interface-name RESOLVES THROUGH ONE FUNNEL (<c>ObjectClassNames.Resolve</c> and its
-/// non-diagnosing half <c>Lookup</c> — kb/Work PB365), AND THIS KEEPS IT TRUE. ISO §2023:8.4.6.4 scopes both to "the name of the
+/// ⛔ A WRITTEN object-class-name OR interface-name RESOLVES THROUGH ONE FUNNEL (<c>OoNameResolution.Resolve</c> and the table's
+/// non-diagnosing half <c>ObjectClassNames.Lookup</c> — kb/Work PB365), AND THIS KEEPS IT TRUE. ISO §2023:8.4.6.4 scopes both to "the name of the
 /// containing object class definition or declared in the REPOSITORY paragraph of that or a containing source element"; the
 /// compilation group's tier holds the GROUP's names, which is a strictly wider set, so a lookup that skipped the scope would answer
 /// a different question than the one the standard asks — silently, because widening a set cannot fail a lookup.
@@ -43,8 +43,9 @@ public sealed class OoNameResolutionDriftTests
     /// <summary>A group-wide reading of a written word.</summary>
     private static readonly Regex GroupReader = new(@"\.\s*Group(?:Class|Interface)Named\(", RegexOptions.Compiled);
 
-    /// <summary>A call of the funnel.</summary>
-    private static readonly Regex Funnel = new(@"\.Names\??\.\s*(?:Resolve|Lookup)\(", RegexOptions.Compiled);
+    /// <summary>A call of the funnel: the reporter <c>OoNameResolution.Resolve</c>, or the table's non-diagnosing half
+    /// <c>ObjectClassNames.Lookup</c>.</summary>
+    private static readonly Regex Funnel = new(@"OoNameResolution\.Resolve\(|\.Names\??\.\s*Lookup\(", RegexOptions.Compiled);
 
     private static IEnumerable<(string Rel, string Text)> CompilerSources()
     {
@@ -74,7 +75,7 @@ public sealed class OoNameResolutionDriftTests
             !Adjudicated.TryGetValue(kv.Key, out var a) || a.Count != kv.Value).ToList();
         Assert.True(unadjudicated.Count == 0,
             "ObjectClassNames.GroupClassNamed / GroupInterfaceNamed call site(s) outside the adjudicated set (or an adjudicated "
-            + "file whose call count changed) — resolve a WRITTEN class-name / interface-name through ObjectClassNames.Resolve "
+            + "file whose call count changed) — resolve a WRITTEN class-name / interface-name through OoNameResolution.Resolve "
             + "or Lookup so the ISO §2023:8.4.6.4 REPOSITORY scope applies, or adjudicate the group-wide reading here WITH its reason "
             + "(kb/Work PB365):\n  "
             + string.Join("\n  ", unadjudicated.Select(kv => $"{kv.Key} ({kv.Value} call(s))")));
@@ -97,7 +98,7 @@ public sealed class OoNameResolutionDriftTests
         {
             string text = File.ReadAllText(Path.Combine(TestRepo.Src("WiseOwl.Cobol.Compiler"), rel));
             Assert.True(Funnel.IsMatch(text),
-                $"{rel} no longer resolves its written class-name / interface-name through ObjectClassNames.Resolve or Lookup "
+                $"{rel} no longer resolves its written class-name / interface-name through OoNameResolution.Resolve or Lookup "
                 + "(kb/Work PB365 — ISO §2023:8.4.6.4 scopes the name to the referring source element)");
         }
     }

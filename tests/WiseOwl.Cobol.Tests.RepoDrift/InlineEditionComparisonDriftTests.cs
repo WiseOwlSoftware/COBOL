@@ -86,7 +86,7 @@ public sealed class InlineEditionComparisonDriftTests
         ["src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs"] = 4,
         ["src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs"] = 1,
-        ["src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Reports.cs"] = 1,
+        ["src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/Validation/RecordAreaRule.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs"] = 6,
         ["src/WiseOwl.Cobol.Compiler/Binding/ValueSubject.cs"] = 1,

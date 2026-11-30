@@ -144,7 +144,7 @@ public sealed partial class DataBinder
     private bool BindLaterTypeDeclaration(DataItem typed, string typeName)
     {
         if (!IsDescribedLater(typeName) || !BindLaterRecords(typeName)) return false;
-        if (Symbols.TypeDeclarationOf(typed, TypeNameCarried.TypeClause) is { } declaration)
+        if (Symbols.Types.TypeDeclarationOf(typed, TypeNameCarried.TypeClause) is { } declaration)
             SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(this, declaration);
         return true;
     }

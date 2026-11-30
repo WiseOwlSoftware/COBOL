@@ -34,7 +34,7 @@ internal sealed class MethodTier
 
     /// <summary>The method's own INDEX-NAME declarations (§2023:11.7.4 GR5: index-names are method-private, so two methods each
     /// with <c>INDEXED BY IX</c> get distinct cells, and a method IX shadows an object IX with its own cell).</summary>
-    public SymbolTable.IndexNameTable IndexNames { get; } = new();
+    public IndexNameTable IndexNames { get; } = new();
 
     /// <summary>The method's own constant-names (§2023:8.4.6.2.2: local names), and the other words its data division defines
     /// before any entry binds (<see cref="ConstantTier.OtherWords"/>; kb/Work PB3164, PB3192).</summary>

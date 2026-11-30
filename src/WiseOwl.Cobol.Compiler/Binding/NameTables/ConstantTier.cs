@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>⛔ THE CONSTANT-NAMES OF ONE SOURCE ELEMENT (kb/Work PB3164): the binder's own element (a program, a function, or
-/// a class's object, factory or interface definition: <c>SymbolTable._ownConstants</c>), or one METHOD
+/// a class's object, factory or interface definition: <c>ConstantNames._ownConstants</c>), or one METHOD
 /// (held by its <see cref="MethodTier"/>). A method definition is a source unit of its own, and so a source element (§2023:3.164,
 /// "source unit excluding any contained source units"), which "may use identical user-defined words to name items
 /// independent of the use of these user-defined words by other source elements" (§2023:8.4.6.1). A method's constant-name is
@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 internal sealed class ConstantTier
 {
     /// <summary>The bound constants by name (§2023:13.10.4 GR1 substitution source): this element's OWN entries only. The
-    /// GLOBAL constants of the containing programs are <c>SymbolTable._inheritedConstants</c>, read after these (kb/Work
+    /// GLOBAL constants of the containing programs are <c>ConstantNames._inheritedConstants</c>, read after these (kb/Work
     /// PB1009).</summary>
     internal Dictionary<CobolName, ConstantDef> Bound { get; } = [];
 
@@ -30,7 +30,7 @@ internal sealed class ConstantTier
     /// nothing (kb/Work PB3192). §2023:11.7.4 GR5 makes each hide a word of the same spelling in the containing object or
     /// factory definition, from before the entry that defines it binds (<see cref="MethodTiers.Declares(OoMethodDataScope, CobolName)"/>). Empty for the
     /// binder's own element, whose data-names cannot repeat one of its own constant-names (§2023:8.3.2.2) and whose
-    /// containers' constants it shadows through <c>SymbolTable.DropShadowedConstants</c>.</summary>
+    /// containers' constants it shadows through <c>ConstantNames.DropShadowedConstants</c>.</summary>
     internal HashSet<CobolName> OtherWords { get; } = [];
 
     /// <summary>Whether the element has any constant, bound or still to bind.</summary>

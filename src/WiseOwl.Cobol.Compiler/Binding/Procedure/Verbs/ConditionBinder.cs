@@ -2078,7 +2078,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         WrittenQualifiedName.Of(dref) is { } written && ctx.Symbols.ConditionNameHiddenByNearerDataItem(written);
 
     /// <summary>What hides the level-88 <paramref name="dref"/> names, when it is a declaration of another name class than
-    /// a data item — a constant-name, index-name or file-name (<see cref="SymbolTable.Declarations.ConditionNameHiddenByNearerNonDataName"/>)
+    /// a data item — a constant-name, index-name or file-name (<see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>)
     /// or a CAPACITY register (<see cref="CapacityRegisterHides"/>) of a NEARER source element (ISO §2023:8.4.6.2.1 GR3a); kb/Work
     /// PB4432 review R1-1) — as the noun phrase the refusal says, else null. The class twin of
     /// <see cref="NamesHidingDataItem"/>.</summary>

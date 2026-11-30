@@ -374,7 +374,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             for (int i = 0; i < seg.Count; i++)
             {
                 var t = seg[i];
-                if (!IsNameToken(t) || !SymbolTable.SpellsIndexName(t, index)) continue;
+                if (!IsNameToken(t) || !IndexNames.SpellsIndexName(t, index)) continue;
                 if (refs.Names.ResolveIndexName(WrittenQualifiedName.Of(seg, i, IsNameToken, out _), t) is { Outcome: IndexRefOutcome.Resolved } ix
                     && ReferenceEquals(ix.Decl, index)) return true;
             }
@@ -896,7 +896,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             // (DataBinder.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included; kb/Work PB1083).
             // An IDENTIFIER keeps its WRITTEN word (the lexer retypes only keyword-token words), so the directive is
             // applied to it once, here.
-            if (data.Symbols.DeclaresFunctionPrototype(w)
+            if (data.Symbols.Prototypes.DeclaresFunctionPrototype(w)
                 || data.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
                 return Activation(tokens[i]);
         }

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// <summary>What the five rules of <see cref="NameTableOwnership"/> read from a compilation: which namespaces hold the
 /// binder's symbol types, the one store's NAMESPACE (<see cref="Store"/>: every type of it is inside the store,
 /// DESIGN-architecture-review section 8.3 (10), kb/Work PB6476), and the full names of the element's table
-/// (<c>SymbolTable</c>, whose nested <c>Declarations</c> rule (4) reads), its name key (<c>CobolName</c>), the declaration answer
+/// (<c>SymbolTable</c>, beside the top-level <c>Declarations</c> rule (4) reads), its name key (<c>CobolName</c>), the declaration answer
 /// (<c>DeclarationFact</c>), the name-equality helper (<c>CobolNames</c>) and the binder types that carry no symbol
 /// (<see cref="Opaque"/>: an entry's opaque number, a clause operand's written words, a data description entry's place in the
 /// source). Every name must resolve in the compilation the rules read (<see cref="NameTableOwnership.UnresolvedNames"/>): a
@@ -74,7 +74,7 @@ internal sealed record NameFinding(int Rule, string Key, string Where, string Wh
 /// <c>CobolName</c> (<c>NameKeys.Key</c>) is used there.</item>
 /// <item>No non-private member takes a <c>string</c> and returns a binder type, unless the committed classification names
 /// it with the reason its string is no COBOL name.</item>
-/// <item>Every non-private member of <c>SymbolTable.Declarations</c> answers a <c>DeclarationFact</c>, a <c>bool</c> or a
+/// <item>Every non-private member of <c>Declarations</c> answers a <c>DeclarationFact</c>, a <c>bool</c> or a
 /// collection of <c>DeclarationFact</c>, and has no <c>out</c> parameter of another type.</item>
 /// <item>No <c>CobolNames.Same</c> call, no <c>CobolNames.Comparer</c> use and no <c>==</c>, <c>!=</c> or
 /// <c>string.Equals</c> of a binder symbol's name property (or a <c>CobolNames.Fold</c> / <c>UpperFold</c> result)
@@ -497,11 +497,11 @@ internal static class NameTableOwnership
 
     private static IEnumerable<NameFinding> Declarations(Context c)
     {
-        INamedTypeSymbol? declarations = c.SymbolTable?.GetTypeMembers("Declarations").FirstOrDefault();
+        INamedTypeSymbol? declarations = c.Store?.GetTypeMembers("Declarations").FirstOrDefault();   // a top-level type of the store since kb/Work PB6485
         if (declarations is null || c.DeclarationFact is null)
         {
-            yield return new NameFinding(4, c.Shape.SymbolTable + ".Declarations", c.Shape.SymbolTable,
-                $"{c.Shape.SymbolTable}.Declarations or {c.Shape.DeclarationFact} does not exist: the data division's declaration questions have no fact-only home");
+            yield return new NameFinding(4, c.Shape.Store + ".Declarations", c.Shape.Store,
+                $"{c.Shape.Store}.Declarations or {c.Shape.DeclarationFact} does not exist: the data division's declaration questions have no fact-only home");
             yield break;
         }
         foreach (ISymbol member in declarations.GetMembers())

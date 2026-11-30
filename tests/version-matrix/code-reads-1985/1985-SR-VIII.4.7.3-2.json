@@ -2,96 +2,72 @@
  "rule-id": "1985-SR-VIII.4.7.3-2",
  "rule-digest": "7fd21581dbe8",
  "read": {
-  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "pin": "541bfc24d6868d3a2d11fc212c8e42a2a9f00ceb",
   "slice": "1985-sa02",
   "sources": {
-   "reader": "e08435b3f0a52fbb1804d18c12679bcb42d068baf814604cacd22b9039b1e3cf",
-   "refuter": "a60ff4b60116963a1f02513723dd6c23bf602c3aabd59791c4ae2983edb7d7ff"
+   "reader": "d1b87a2ec94b32605d1f1b0d12dbe16b83e51ccee444af97016bc3d1a2840801",
+   "refuter": "5a9d2dde935b8c6bf9b46e1c5bcde10c1a4f687c0a179731f9e276e70a33343c"
   },
   "imported": {
-   "reader": "d40bb35edd1f7938e2c79f721436c6f44fce99491eb35ec2970aaba49a211c62",
-   "refuter": "357e4e4f2392ce536ad7b82a4fbb98a6267745f1ee9242162caeb4f40f6fe724"
+   "reader": "5caeda0dfa4fbf9363ee426d745b319aa089acaff6bae26f1b38aca5c8d4ab0e",
+   "refuter": "9fd00595ee71bafe97e13ec8ead986a4d4db1e8196e675afb699773416bbb98f"
   }
  },
  "reader": {
-  "behaviour-differs-by-edition": "no",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "same code path",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": "",
-  "edition-search": "grep for EditionInfo / DialectBehavior / ConstructRegistry / Edition. on the resolution path (DataNameCandidates, QualifierWalk, UniqueOrReportAmbiguous, the clause binder)",
   "rule-id": "1985-SR-VIII.4.7.3-2",
   "verdict": "CONFORMS",
-  "requirement": "At COBOL-85 the KEY phrase's data-name-1 of the relative-file START statement may be qualified; the qualified reference resolves by the normal rules and is then held to SR4 (it must be the RELATIVE KEY item); an unqualified nonunique one is refused.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveSending; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
+  "requirement": "In the relative-file START statement the KEY phrase's data-name-1 may be written qualified, it is resolved by the normal qualification rules, and the identified item is then judged against SR4 (it must be the RELATIVE KEY item).",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#startKeyPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveSending; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#QualifierWalk",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape",
-    "switches": "admitsSubscript2002 (EditionInfo.SubscriptedClauseOperands, 2002 only); 1985 takes the 2023 arm",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#StartRule",
+    "switches": "the cited rule designator (§1985:VIII.4.7.3 for a relative file at 85)",
     "same-arm-as-latest": true
    },
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
-    "switches": "StartRule(file, ...) and CiteRule pick the edition's rule number for the SR4 / SR1 diagnostics (wording only); ExceptionPhrases.Require enforces 1985's mandatory INVALID KEY (not this rule)",
-    "same-arm-as-latest": true
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.ConditionDataNameSet.cs#ConditionNamesRivalingData",
-    "switches": "EditionInfo.ConditionNamesShareTheDataNameSet (Year < 2002): at COBOL-85 a same-tier level-88 of the spelling counts as a rival of the data items in the candidate set",
-    "same-arm-as-latest": false
-   },
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UniqueOrReportAmbiguous",
-    "switches": "Edition.Cite: only the wording of the COBOL1639 verdict (§1985:IV.4.3.8.1 SR3 vs §2023:8.4.2.2.3 SR1); the decision is the same code",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#StartKeyShapeRule",
+    "switches": "the subscript-rule wording of the shape screen",
     "same-arm-as-latest": true
    }
   ],
-  "witnesses-cover": "part: no witness cases listed; the probes cover IN and OF qualification, a qualified reference to a same-named non-key item, and the unqualified nonunique refusal",
+  "edition-search": "",
+  "behaviour-differs-by-edition": "no",
+  "witnesses-cover": "part: the slice lists no witnesses; probes cover a qualified key that positions the file and qualified keys naming the wrong or no item",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/rel1b.cob",
-    "printed": "EXIT 0: 'START OK 00' then 'BBBB 0002' for 'START RELF KEY IS NOT LESS THAN RK IN W1' and 'START RELF KEY IS = RK OF W1'",
-    "expected": "the qualified data-name-1 is accepted and names the relative key"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/rel1.cob",
+    "printed": "EEEE 0005 0009 (exit 0)",
+    "expected": "START RFL KEY IS NOT LESS THAN RK OF G2 with RK OF G2 = 4 positions on record 5"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/rel1.cob",
-    "printed": "COBOL1639 'RK' does not uniquely identify a data item — 2 declarations share the name (§1985:IV.4.3.8.1 SRL2.1), for 'START RELF KEY IS = RK'",
-    "expected": "an unqualified nonunique data-name-1 is refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/rel3.cob",
-    "printed": "COBOL0862 START on 'RELF': data-name-1 shall be the RELATIVE KEY item 'RK' (§1985:VIII.4.7.3 SR4), for 'KEY IS = RK OF W2' when the key is RK OF W1",
-    "expected": "qualification selects RK OF W2, which SR4 then refuses"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabC/out/work-1985-sa02/rel3.cob",
+    "printed": "COBOL0862 on KEY IS = RK OF G1 (not the RELATIVE KEY item); COBOL1639 on unqualified RK (2 declarations) and on RK OF G3 (not under the given qualifier)",
+    "expected": "qualified references resolved first, then SR4 judges the identified item"
    }
   ],
   "citations": [
    {
     "cite": "§1985:VIII.4.7.3 SR2",
-    "check": "OK  §1985:VIII.4.7.3 SR2  the text is in SR2 (\"Data-name-1 may be qualified\")"
-   },
-   {
-    "cite": "§1985:VIII.4.7.3 SR4",
-    "check": "OK  §1985:VIII.4.7.3 SR4  the text is in SR4 (\"must be the data item specified in the RELATIVE KEY phrase\")"
-   },
-   {
-    "cite": "§1985:IV.4.3.8.1 SR3",
-    "check": "OK  §1985:IV.4.3.8.1 SR3  the text is in SR3 (\"uniqueness must then be established through qualification for each user-defined name explicitly referenced\")"
+    "check": "OK  §1985:VIII.4.7.3 SR2  the text is in SR2: \"Data-name-1 may be qualified\""
    }
   ],
-  "notes": "The KEY operand goes through the shape screen, the record-key-name reading (empty at 1985, which has no SOURCE keys), then the procedure division's ResolveSending, which applies the one qualification walk. Qualification selected the key and also told apart a same-named non-key item."
+  "notes": "START's KEY operand is a procedure-division reference resolved by ResolveSending through the one qualification walk; BindStart compares the denoted item with the RELATIVE KEY item. RecordKeyNameOf answers None at 85 (no SOURCE-form keys).",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": ""
  },
  "refuter": {
   "rule-id": "1985-SR-VIII.4.7.3-2",
   "refutation": "UPHELD",
-  "classes": "b,c,e",
-  "evidence": "cite.py: OK §1985:VIII.4.7.3 SR2 'Data-name-1 may be qualified.'. Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/k1.cob 'START RELF KEY IS = RK OF GW' (GW a container's GLOBAL record; local W also has RK) read record 2 'BBBB'; E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/k2.cob 'START RELF KEY IS = RK IN CDN' (cd-name qualifier, 1985-only) read 'CCCC'; E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/c88.cob COBOL1639 '1 data declaration and 1 condition-name of RK match' for unqualified 'START RELF KEY IS = RK' (1985 shared disjoint set), c88q.cob 'RK OF WR' accepted; nk2.cob an unqualified START key resolves to the contained program's own RK over a container's GLOBAL RK.",
+  "classes": "b,e",
+  "evidence": "Probes at --std 85 under E:/COBOL-coord/scratch/reread-1985-symtabC/out/refute-1985-sa02: rk1 START RFL KEY IS NOT LESS THAN RK OF SREC OF SF2 (file-name outermost qualifier, a sibling file with the same record-name and key name) positions on record 7 and READ NEXT returns it; rk2 START KEY = RK OF SREC IN SF3 (qualified onto the wrong item) -> COBOL0862 (§1985:VIII.4.7.3 SR4), RK OF SREC -> COBOL1639 ambiguity. cite.py: OK §1985:VIII.4.7.3 SR2 'Data-name-1 may be qualified'; OK §1985:VIII.4.7.3 SR4 'must be the data item specified in the RELATIVE KEY phrase'.",
   "edition-sites-missed": [],
   "corrected": ""
  }

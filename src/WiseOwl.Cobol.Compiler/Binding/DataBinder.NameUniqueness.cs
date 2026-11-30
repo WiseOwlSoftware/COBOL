@@ -39,7 +39,7 @@ public sealed partial class DataBinder
     /// copied from, which is legal on its own.</para></summary>
     internal void ScreenGlobalNameUniqueness()
     {
-        foreach (var (name, items) in Symbols.DataNameDeclarations())
+        foreach (var (name, items) in Symbols.DataNames.DataNameDeclarations())
         {
             if (items.Count < 2) continue;
             DataItem? firstGlobal = null;
@@ -72,7 +72,7 @@ public sealed partial class DataBinder
     private void ScreenIndexNameUniqueness()
     {
         if (DialectBehaviors.IsActive(DialectBehavior.IndexNameQualification, Edition.DialectLevel)) return;
-        foreach (var decl in SymbolTable.RepeatedIndexNames(State.Forest.OwnIndexes))
+        foreach (var decl in IndexNames.RepeatedIndexNames(State.Forest.OwnIndexes))
         {
             using var _ = Edition.At(decl.Table.DeclaredAt);
             Edition.Error(DiagnosticCatalog.IndexNameNotUniqueInProgram, $"index-name '{decl.Name}' of the OCCURS clause of "
