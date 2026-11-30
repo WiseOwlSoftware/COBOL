@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent))
 import coord  # noqa: E402
 from reports import Report, answers, ledger_slug  # noqa: E402
-from inflight import Claim  # noqa: E402
+from inflight import Claim, hold  # noqa: E402
 from groups import Group  # noqa: E402
 
 def record_dispatch(coord_dir: pathlib.Path, wave: str, groups: list[dict[str, Any]],
@@ -101,27 +101,29 @@ def prune_stale(coord_dir: pathlib.Path, now: float | None = None) -> list[dict[
 
 def in_flight_overlaps(coord_dir: pathlib.Path, wave: str, groups: Sequence[Mapping[str, Any]],
                        reports: Sequence[Report], terminal: Callable[[str], bool]) -> list[str]:
-    """Why a dispatch may not be rendered (kb/Work PB6357 item 2, owner 2026-11-28: never two in-flight groups on one
-    file), as messages: each group of `groups` (`{"letter", "notes", "files"}`, a set of paths) is checked against every
-    OTHER live ledger entry still RUNNING: one no report answers (`answers`), whose notes are not all terminal, and of
-    another wave (a group of the wave being rendered is its own re-render, or the member-split sibling of an oversize
-    union, which check_practices.py holds to the same-member rule). A shared note or a shared file refuses; an entry a
-    report answered is finished work the new group continues (plan_wave joins it), never an overlap. Stale entries
-    (prune_stale) are no entry."""
+    """Why a dispatch may not be rendered, as messages: each group of `groups` (`{"letter", "notes", "files",
+    "members"}`: a set of paths and, per path, the members it changes there; a path with no members entry is claimed
+    whole) is checked against every OTHER live ledger entry still RUNNING: one no report answers (`answers`), whose
+    notes are not all terminal, and of another wave (a group of the wave being rendered is its own re-render, or the
+    member-split sibling of an oversize union, which check_practices.py holds to the same rule). A shared NOTE refuses
+    (one note is never worked twice at once), and so does a shared MEMBER (inflight.hold, the planner's own rule of a
+    hold, kb/Work PB4452, PB6517). A shared FILE does not: git merges independent edits to one file, and a real
+    conflict at landing is the conflict finisher's (the owner, 2026-11-30: "Only if the changes overlap will work be
+    needed"). An entry a report answered is finished work the new group continues (plan_wave joins it), never an
+    overlap. Stale entries (prune_stale) are no entry."""
     out: list[str] = []
     live = [e for e in coord.ledger_groups(coord_dir) if str(e["wave"]) != str(wave)
             and not all(terminal(i) for i in e.get("notes", [])) and not any(answers(r, e) for r in reports)]
     for g in groups:
-        notes, files = set(g.get("notes", [])), {f.replace(chr(92), "/") for f in g.get("files", [])}
+        notes, mine = set(g.get("notes", [])), Claim.of(g.get("files", []), g.get("members"))
         for e in live:
             shared_notes = sorted(i for i in notes & set(e.get("notes", [])) if not terminal(i))
-            shared_files = sorted(files & {f.replace(chr(92), "/") for f in e.get("files", [])})
-            if shared_notes or shared_files:
-                out.append(f"group {g['letter']} shares {', '.join(shared_notes + shared_files[:5])}"
-                           f"{' (+%d more files)' % (len(shared_files) - 5) if len(shared_files) > 5 else ''} with the "
-                           f"in-flight dispatch {ledger_slug(e)}: never two in-flight groups on one note or file "
-                           f"(kb/Work PB6357); wait for {ledger_slug(e)} to report, or release it (plan_wave.py --release "
-                           f"{ledger_slug(e)}) if it was aborted")
+            member = hold(mine, Claim.of(e.get("files", []), e.get("members")))
+            if shared_notes or member:
+                out.append(f"group {g['letter']} shares {', '.join(shared_notes + ([member] if member else []))} with "
+                           f"the in-flight dispatch {ledger_slug(e)}: never two in-flight groups on one note or member "
+                           f"(kb/Work PB6357, PB6517); wait for {ledger_slug(e)} to report, or release it (plan_wave.py "
+                           f"--release {ledger_slug(e)}) if it was aborted")
     return out
 
 
@@ -161,7 +163,7 @@ def release_dispatch(coord_dir: pathlib.Path, selector: str) -> list[dict[str, A
 #: The partition's measurement (kb/Work PB3670 item 5): one JSON line per wave a plan dispatches, in the coordination
 #: directory, read by `--partition-summary`.
 PARTITION_MEASURE = "partition-measure.jsonl"
-COLLISION_WAIT = "same-file collision with in-flight work "
+COLLISION_WAIT = "same-member collision with in-flight work "
 
 
 def partition_record(wave: str, groups: Sequence[Group], waiting: Mapping[str, str],

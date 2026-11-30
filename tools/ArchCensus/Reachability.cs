@@ -41,7 +41,8 @@ internal sealed class Reachability(LoadedSolution solution, TypeInventory invent
                                    + "BenchmarkDotNet)",
         ["serialized"] = "a property of a type that reaches System.Text.Json serialization",
         ["emitted-text"] = "a member of the emitted surface (the runtime generated programs call) whose name (a constructor: its type's) is written "
-                           + "inside a string literal or interpolated text of a code-generating project",
+                           + "inside a string literal or interpolated text of a code-generating project, or is an attribute that project "
+                           + "names by typeof (it applies the attribute, spelling it through Type.FullName)",
         ["named-in-string"] = "a type whose full name is a string literal somewhere in the solution (found by name)",
         ["record-positional"] = "a positional record property: the synthesized Equals, GetHashCode, ToString and "
                                 + "Deconstruct read it",

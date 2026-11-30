@@ -60,11 +60,11 @@ public static class OoConformance
     {
         foreach (var cls in table.ClassDefinitions)
         {
-            Check(cls, cls.Methods, cls.FindMethod);
-            Check(cls, cls.FactoryMethods, cls.FindFactoryMethod);
+            Check(cls, cls.Methods, MethodRoster.Of(cls, factory: false));
+            Check(cls, cls.FactoryMethods, MethodRoster.Of(cls, factory: true));
         }
 
-        void Check(OoClassSymbol cls, IReadOnlyList<OoMethodSymbol> declared, Func<ExternalizedMethodName, OoMethodSymbol?> find)
+        void Check(OoClassSymbol cls, IReadOnlyList<OoMethodSymbol> declared, MethodRoster roster)
         {
             // Each property's pair once, keyed by its get accessor's roster key (the pinned accessor name, §2023:11.7.4 GR1a).
             var seen = new HashSet<ExternalizedMethodName>();
@@ -73,8 +73,8 @@ public static class OoConformance
                 if (accessor.PropertyName is not { } prop) continue;
                 var getKey = new ExternalizedMethodName(NamingConvention.GetAccessorName(prop));
                 if (!seen.Add(getKey)) continue;
-                if (find(getKey) is not { Binding.Returning: { } returning } get
-                    || find(new ExternalizedMethodName(NamingConvention.SetAccessorName(prop))) is not { Binding.Formals: [{ } setFormal] } set)
+                if (roster.Find(getKey) is not { Binding.Returning: { } returning } get
+                    || roster.Find(new ExternalizedMethodName(NamingConvention.SetAccessorName(prop))) is not { Binding.Formals: [{ } setFormal] } set)
                     continue;   // a missing accessor is §2023:8.4.3.9.3 SR3/SR4's, decided where the polarity is known
                 if (SignatureDifference(returning, setFormal.Item, "RETURNING item of the get property method",
                         "USING parameter of the set property method") is not { } why) continue;
@@ -288,7 +288,7 @@ public static class OoConformance
     private static bool ClassRaisingCovered(OoClassTable table, RaisingTarget t, IReadOnlyList<RaisingTarget> other)
     {
         var cls = table.Names.ClassOf(t);
-        for (var c = cls; c is not null; c = c.Base)
+        foreach (var c in cls?.Lineage() ?? [])
             if (other.Any(u => u.Kind is RaisingTargetKind.ObjectClass && u.Factory == t.Factory
                     && CobolNames.Same(u.Name, c.Name)))
                 return true;
@@ -304,17 +304,8 @@ public static class OoConformance
         var listed = other.Where(u => u.Kind is RaisingTargetKind.Interface).ToList();
         if (listed.Count == 0) return false;
         if (listed.Any(u => CobolNames.Same(u.Name, t.Name))) return true;
-        if (table.Names.InterfaceOf(t) is not { } iface) return false;
-        var seen = new HashSet<OoInterfaceSymbol>();
-        var stack = new Stack<OoInterfaceSymbol>(iface.Inherits);
-        while (stack.Count > 0)
-        {
-            var b = stack.Pop();
-            if (!seen.Add(b)) continue;
-            if (listed.Any(u => CobolNames.Same(u.Name, b.Name))) return true;
-            foreach (var bb in b.Inherits) stack.Push(bb);
-        }
-        return false;
+        return table.Names.InterfaceOf(t) is { } iface
+            && iface.InheritedClosure(includeSelf: false).Any(b => listed.Any(u => CobolNames.Same(u.Name, b.Name)));
     }
 
     /// <summary>
@@ -361,10 +352,9 @@ public static class OoConformance
     public static bool InterfaceConformsTo(OoClassTable table, OoInterfaceSymbol interface1, OoInterfaceSymbol interface2)
     {
         if (ReferenceEquals(interface1, interface2)) return true;
-        var mine = new Dictionary<ExternalizedMethodName, OoMethodSymbol>();
-        foreach (var p in table.Names.AllPrototypes(interface1)) mine.TryAdd(p.RosterKey, p);   // first declaration wins
+        var mine = MethodRoster.Of(table.Names.AllPrototypes(interface1));   // the first declaration of a name wins
         foreach (var m2 in table.Names.AllPrototypes(interface2))
-            if (!mine.TryGetValue(m2.RosterKey, out var m1)
+            if (mine.Find(m2.RosterKey) is not { } m1
                 || MethodConformanceMismatches(table, m1, m2, $"the '{interface2.Name}' prototype",
                        interface1.Name, interface2.Name).Any())
                 return false;
@@ -388,7 +378,7 @@ public static class OoConformance
         foreach (var isym in table.InterfaceDefinitions)
         {
             var byName = new Dictionary<ExternalizedMethodName, List<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>>();
-            foreach (var inherited in isym.InheritedClosure())
+            foreach (var inherited in isym.InheritedClosure(includeSelf: false))
                 foreach (var proto in inherited.Prototypes)
                 {
                     if (!byName.TryGetValue(proto.RosterKey, out var list))

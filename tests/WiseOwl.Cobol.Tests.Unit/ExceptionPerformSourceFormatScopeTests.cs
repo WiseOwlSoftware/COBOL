@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -365,7 +365,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             string path = Path.Combine(dir, "pb1066.cob");
             File.WriteAllText(path, source + "\n");
             var diags = new DiagnosticBag();
-            var frontend = new CnFrontend { InitialFormat = initial, DialectLevel = 2023 };
+            var frontend = new FrontendDriver { InitialFormat = initial, DialectLevel = 2023 };
             if (copyDir is not null) frontend.AddCopySearchPath(copyDir);
             var tree = frontend.Parse(path, diags);
             return (tree, diags.HasErrors ? [.. diags.Diagnostics.Select(d => d.Message)] : []);

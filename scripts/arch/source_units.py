@@ -594,6 +594,16 @@ def powershell_units(text: str) -> list[Unit] | None:
 # ── the API ─────────────────────────────────────────────────────────────────────────────────────────────────────
 READERS = {".cs": csharp_units, ".py": python_units, ".md": markdown_units, ".ps1": powershell_units,
            ".psm1": powershell_units}
+#: The kinds whose unit is PROSE: a Markdown section is a whole table or chapter, so two edits in one section are mostly
+#: independent rows or paragraphs that git merges (or a finisher joins at landing). A prose unit locates a claim, but
+#: no shared prose unit HOLDS work (inflight.hold, kb/Work PB6517: on 2026-11-30 Table 7 of VERSION_CHANGE_REFERENCE.md
+#: and DESIGN-architecture-review §8.3 held about a hundred notes).
+PROSE = frozenset({".md"})
+
+
+def is_prose(path: str) -> bool:
+    """Whether `path`'s units are prose sections (PROSE): a shared one never holds work."""
+    return Path(path).suffix.lower() in PROSE
 
 
 def units(path: str, text: str) -> list[Unit] | None:

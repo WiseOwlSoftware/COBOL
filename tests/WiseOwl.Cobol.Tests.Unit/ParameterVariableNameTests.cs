@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -37,7 +38,7 @@ public sealed class ParameterVariableNameTests
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([], bag, dialectLevel: 2023, permissive: false);
         ConditionalCompilationProcessor.ProcessWithCopyMapped(
-            MappedText.Identity(directives + " PROCEDURE DIVISION.\n", "t.cob"), copy, WiseOwl.Cobol.Frontend.Frontend.LeftDirectives, bag, "t.cob",
+            MappedText.Identity(directives + " PROCEDURE DIVISION.\n", "t.cob"), copy, WiseOwl.Cobol.Frontend.Pipeline.FrontendDriver.LeftDirectives, bag, "t.cob",
             dialectLevel: 2023, permissive: false, inputs: inputs);
         Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));
         return [.. inputs.EnvironmentReads.Select(r => r.Name)];

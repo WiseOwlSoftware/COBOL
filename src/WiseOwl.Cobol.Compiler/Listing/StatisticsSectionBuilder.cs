@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend;
 using WiseOwl.Cobol.Listing;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Compiler.Listing;
 
@@ -38,7 +39,7 @@ internal static class StatisticsSectionBuilder
             perKind[line.Kind] = perKind.GetValueOrDefault(line.Kind) + 1;
             if (line.Omitted) omitted++;
             if (line.Inclusion is not null) copied++;
-            if (!line.Listed) unlisted++;
+            if (line.Printing == ListingLinePrinting.NotListed) unlisted++;
         }
         return new ListingLineCounts(total, [.. kinds.Select(k => new ListingKindCount(k, perKind.GetValueOrDefault(k)))],
             omitted, copied, unlisted);

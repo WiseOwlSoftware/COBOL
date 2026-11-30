@@ -253,19 +253,35 @@ internal sealed class ObjectClassNames
             && (want is OoNameWant.Class or OoNameWant.Either && scope.DeclaresClass(name)
                 || want is OoNameWant.Interface or OoNameWant.Either && scope.DeclaresInterface(name)))
             return new OoNameResult(null, null, IsFormal: true);
-        // A specifier with `AS literal-n` names the definition whose EXTERNALIZED name is the literal (§2023:12.3.8.4 GR2,
-        // kb/Work PB974); without it the declared word names the definition of that name. The group's definition wins a tie
-        // with the repository (DESIGN-external-repository §8.4).
         if (want is OoNameWant.Class or OoNameWant.Either && scope.ClassTarget(name, out var clsExt)
-            && (clsExt is null ? ClassKeyed(name) ?? ImportClass(name) : FindByExternalizedName(clsExt) ?? ImportClass(clsExt))
-                is { } cls)
+            && ClassSpecified(key, clsExt) is { } cls)
             return new OoNameResult(cls, null);
         if (want is OoNameWant.Interface or OoNameWant.Either && scope.InterfaceTarget(name, out var ifcExt)
-            && (ifcExt is null ? InterfaceKeyed(name) ?? ImportInterface(name)
-                : FindInterfaceByExternalizedName(ifcExt) ?? ImportInterface(ifcExt)) is { } ifc)
+            && InterfaceSpecified(key, ifcExt) is { } ifc)
             return new OoNameResult(null, ifc);
         return default;
     }
+
+    /// <summary>⛔ THE ONE WORD-TO-SYMBOL RULE OF A REPOSITORY SPECIFIER (kb/Work PB6293): the class a class-specifier declaring
+    /// <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces). With the AS phrase
+    /// (<paramref name="externalized"/>, its literal-1 or literal-2) it is the definition whose EXTERNALIZED name is the literal
+    /// (§2023:12.3.8.4 GR2: "literal-1, literal-2 … is the externalized name by which the class, interface … is known to the
+    /// operating environment"; kb/Work PB974); without it, the group's definition of that name. Either way the standard class
+    /// BASE and then the external repository answer an identity the group does not define (<see cref="ImportClass"/>,
+    /// <see cref="ImportInterface"/>; the group's definition wins a tie with the repository, DESIGN-external-repository §8.4).
+    /// Null when nothing answers. Every asker asks this, and keeps only its own question: <see cref="Find"/> (a reference) and
+    /// <see cref="ResolveSpecifier"/> (the specifier itself), which the §2023:12.3.8.3 SR6 and SR9 screens, the SR16 property check
+    /// and the expansion placement ask.</summary>
+    private OoClassSymbol? ClassSpecified(CobolName word, string? externalized) =>
+        externalized is null ? ClassKeyed(word.Word) ?? ImportClass(word.Word)
+            : FindByExternalizedName(externalized) ?? ImportClass(externalized);
+
+    /// <summary>The interface twin of <see cref="ClassSpecified"/>: with the AS phrase (literal-2) the interface whose externalized
+    /// name is the literal, else the group's interface of that name, then the external repository (§16 defines no standard
+    /// interface).</summary>
+    private OoInterfaceSymbol? InterfaceSpecified(CobolName word, string? externalized) =>
+        externalized is null ? InterfaceKeyed(word.Word) ?? ImportInterface(word.Word)
+            : FindInterfaceByExternalizedName(externalized) ?? ImportInterface(externalized);
 
     /// <summary>The class or interface a class-specifier or interface-specifier <paramref name="entry"/> stands for in its own
     /// scope — what its identity (<c>literal-1 ?? word</c>, ISO §2023:12.3.8.4 GR2) names in the group, the standard class or
@@ -279,24 +295,16 @@ internal sealed class ObjectClassNames
         {
             string word = cn.GetText();
             if (scope.IsFormal(word) || !scope.ClassTarget(word, out var ext)) return default;
-            return (ext is null ? ClassKeyed(word) ?? ImportClass(word) : FindByExternalizedName(ext) ?? ImportClass(ext), null);
+            return (ClassSpecified(NameKeys.Key(word), ext), null);
         }
         if (entry.interfaceName() is { } inm)
         {
             string word = inm.GetText();
             if (scope.IsFormal(word) || !scope.InterfaceTarget(word, out var ext)) return default;
-            return (null, ext is null ? InterfaceKeyed(word) ?? ImportInterface(word) : FindInterfaceByExternalizedName(ext) ?? ImportInterface(ext));
+            return (null, InterfaceSpecified(NameKeys.Key(word), ext));
         }
         return default;
     }
-
-    /// <summary>The class of the GROUP a specifier's written word <paramref name="word"/> names, whatever scope it is written
-    /// in (the standard class BASE included): the question a REPOSITORY specifier asks of the external repository's
-    /// information (§2023:12.3.8.3 SR6, SR16), never "may this source element reference it" (<see cref="Lookup"/>'s).</summary>
-    internal OoClassSymbol? GroupClassNamed(ParserRuleContext word) => NameKeys.WordOf(word) is { } key ? ClassKeyed(key.Word) : null;
-
-    /// <summary>The interface twin of <see cref="GroupClassNamed"/>.</summary>
-    internal OoInterfaceSymbol? GroupInterfaceNamed(ParserRuleContext word) => NameKeys.WordOf(word) is { } key ? InterfaceKeyed(key.Word) : null;
 
     // ---- a name a symbol carries -------------------------------------------------------------------------------------
 
@@ -348,24 +356,16 @@ internal sealed class ObjectClassNames
     /// <summary>The interface's FULL method surface: own prototypes + the INHERITS closure (§2023:9.3.8.2.2), ONE prototype per
     /// method-name. An inherited name cannot also be an own prototype (§2023:11.7.3 SR4b, refused at Build), and a name
     /// inherited from several interfaces presents the prototype every other one conforms to (<see cref="ChooseInheritedPrototype"/>;
-    /// §2023:11.6.3 SR5) — before that pass, and for a name with one prototype, discovery order.</summary>
+    /// §2023:11.6.3 SR5) — before that pass, the nearest (<see cref="OoInterfaceSymbol.InheritedClosure"/>'s order).</summary>
     internal IReadOnlyList<OoMethodSymbol> AllPrototypes(OoInterfaceSymbol iface)
     {
         var surface = new List<OoMethodSymbol>();
         var choice = _conformingChoice.GetValueOrDefault(iface);
         var seen = new HashSet<CobolName>();
-        var stack = new Stack<OoInterfaceSymbol>();
-        var visited = new HashSet<OoInterfaceSymbol>();
-        stack.Push(iface);
-        while (stack.Count > 0)
-        {
-            var i = stack.Pop();
-            if (!visited.Add(i)) continue;
+        foreach (var i in iface.InheritedClosure(includeSelf: true))
             foreach (var m in i.Prototypes)
                 if (NameKeys.Key(m.Name) is var name && seen.Add(name))
                     surface.Add(choice?.GetValueOrDefault(name) ?? m);
-            foreach (var b in i.Inherits) stack.Push(b);
-        }
         return surface;
     }
 

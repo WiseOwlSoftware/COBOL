@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Collation.Cldr;
 namespace WiseOwl.Cobol.Benchmarks.Collation;
 
 /// <summary>
-/// The CLDR locale loader and tailoring builder (<c>Runtime/Collation/CLDR/</c>, kb/Work PB105): what it costs to
+/// The CLDR locale loader and tailoring builder (<c>Runtime/Collation/Cldr/</c>, kb/Work PB105): what it costs to
 /// PARSE a CLDR file (the pack entry → <see cref="CldrLocaleData"/>), to BUILD a locale's table from its rules
 /// (Spanish: 3 rules; Danish: 40-odd with caseFirst; Vietnamese: closure over 900 composites; Chinese pinyin: some
 /// 40,000 relations with a reorder), and what a RESOLVED locale costs afterwards (a cache hit —

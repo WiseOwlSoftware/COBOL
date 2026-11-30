@@ -566,6 +566,10 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.ConditionBinder",
       "WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolTable"
     ],
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReportSwitchConditionRivalry": [
+      "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
+      "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SetAlterBinder"
+    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ReserveInheritedMemberNames": [
       "WiseOwl.Cobol.Compiler.Binding.InheritStep"
     ],

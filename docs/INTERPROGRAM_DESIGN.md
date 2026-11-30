@@ -285,8 +285,11 @@ content." The grammar spells the identifier through ONE `addressIdentifier` rule
 `programAddressIdentifier`) shared with the SET senders, so the data pass forces the named record onto cell
 storage by walking those nodes, and each arm binds through the ONE operand binder its SET twin uses
 (`PtrBinder.BindDataAddress`, `SetAddressBinder.BindProgramAddressOperand`). At a Format-2 boundary the pairing is
-§2023:14.8.2.3.2's class-pointer paragraph (same category; restricted ⇔ restricted to the same type) —
-`PtrBinder.AddressConformanceReason`, the ONE verdict the INVOKE argument reads too. A program arm that cannot be located is §2023:8.4.3.13.4 GR4's NULL, raised as
+§2023:14.8.2.3.2's class-pointer paragraph for BY REFERENCE (same category; restricted ⇔ restricted to the same type) and the SET
+of §2023:14.8.2.3.3 GR2 for BY CONTENT / BY VALUE, where §2023:14.9.39.3 SR22 constrains only a restricted program-pointer RECEIVER (an
+unrestricted formal takes a restricted program address) — `PtrBinder.AddressConformanceReason`, the ONE verdict the INVOKE argument reads too,
+which asks `PrototypeSignatures.ProgramPointerStore` (the program-pointer relation every SET route asks) in the regime the passing mode
+selects (kb/Work PB6342). A program arm that cannot be located is §2023:8.4.3.13.4 GR4's NULL, raised as
 EC-PROGRAM-NOT-FOUND while the argument array is built when the CALL's checking enables it (§2023:14.9.4.4 GR3a — "no
 program is called"), so the CALL's own GR3h arms take it. ⚠ DETERMINATION: §2023:14.9.4.3 SR10's Format-1 ban on a
 BY REFERENCE item "of class … pointer" does not reach an address-identifier — SR3–SR5 and Annex D.6.5.6.4 admit it
@@ -1026,7 +1029,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   `CobolArg` exactly as it builds a BY REFERENCE argument's (`CallEmitter.ReturningArgText` over the one
   `PlaceDescription`), because its storage is the activating element's (§2023:14.2.3 GR6 NOTE 1) and the delivery,
   which runs in the activated element, needs the RECEIVER's shape. The activated element passes its SENDING
-  item's description beside the content (`ProgramEmitter.ReturningDelivery`). **The delivery is a CONTENT
+  item's description beside the content (`ActivatedFormalEmitter.ReturningDelivery`). **The delivery is a CONTENT
   transfer** — §2023:14.6.5: the result "is the content of the data item referenced by that RETURNING phrase" — under
   the one description a conforming pair shares (§2023:14.8.3.3 requires the same PICTURE and USAGE): a fixed-point
   item's native value lands in a native cell and, in an image-carried receiver, as its representation under the
@@ -1109,7 +1112,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
 - Recursive COMMON program sharing state — deterministic, allowed.
 - REDEFINES-a-pointer-as-bytes or writing a pointer to a file → ISO implementor-defined; reject as undefined (a managed ref cannot serialize to stable bytes).
 - ADDRESS OF as a sending operand passed BY REFERENCE across a CALL (address-identifier, §2023:14.9.4.3 SR3-4) passes the carrier itself.
-- **A character-carried formal has THREE length regimes, and `ProgramEmitter.FormalTextCarrier` is the one place
+- **A character-carried formal has THREE length regimes, and `ActivatedFormalEmitter.FormalTextCarrier` is the one place
   they are distinguished (kb/Work PB165).** ANY LENGTH (§2023:13.18.2.4 GR1) — the formal's length IS the argument's,
   fixed for the activation: the full-string view (`CobolArgAdapt.Text`, width sentinel −1). DYNAMIC LENGTH
   (§2023:13.18.19.4 GR1/GR2) — the length VARIES during execution, minimum zero, maximum the LIMIT phrase:
@@ -1130,7 +1133,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   pointer BY VALUE.
 - **An ANY LENGTH RETURNING item takes its length from the ACTIVATOR's receiver (kb/Work PB1167; §2023:13.18.2.3 SR3b,
   §2023:13.18.2.4 GR1b).** The RETURNING item is a plain callee field, so nothing in the argument adapters can size it;
-  `ProgramEmitter.EmitCallMethod` seeds it before `__Activate()` with `CobolArgAdapt.ReturningSeed(__ret, fill, declared)`
+  `ActivatedFormalEmitter.EmitCallMethod` seeds it before `__Activate()` with `CobolArgAdapt.ReturningSeed(__ret, fill, declared)`
   (n = the receiver's stated `CobolArg.Length`, else an ANY LENGTH / DYNAMIC LENGTH receiver's carrier length, else the
   declared PICTURE length for an activation with no receiver — docs/CONFORMANCE.md D-ALR1). The delivery needs no
   change: `FitToReceiver` already fits to the receiver's stated length (rule 5, "considered to match"), and an ANY LENGTH
