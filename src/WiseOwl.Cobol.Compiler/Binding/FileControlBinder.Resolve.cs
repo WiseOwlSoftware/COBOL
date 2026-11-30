@@ -172,6 +172,7 @@ public sealed partial class FileControlBinder
             ResolveLinage(file);   // §2023:13.18.34 — the logical-page operands and §2023:13.18.34.3's syntax rules
         }
         ResolveValueOfDataNames();   // §1985:VII.3.9.3 SR1, SR2 (kb/Work PB5070)
+        ResolveRerunConditions();   // §1985:IV.4.3.8.1 SRL2.1 — a RERUN condition-name-1 a data item also spells (kb/Work PB6497)
         ResolveApplyCommit();   // §2023:12.4.6.3.3 — its identifiers, and SR9's FILE STATUS / LINAGE / RECORD items resolved above
     }
 
