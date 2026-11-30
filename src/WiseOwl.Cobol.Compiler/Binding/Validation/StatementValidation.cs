@@ -1481,10 +1481,8 @@ internal sealed class StatementValidation(DataBinder data)
                 // by the digits of its significand (kb/Work PB5642).
                 case BoundNumLiteral lit when data.Edition.DialectLevel < 2014
                                               || !WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(lit.Text):
-                    string t = lit.Text.TrimStart('+', '-');
-                    if (t.IndexOfAny(['E', 'e']) is >= 0 and var exponentAt) t = t[..exponentAt];
-                    int dot = t.IndexOf('.');
-                    Shape(t.Count(char.IsAsciiDigit), dot < 0 ? 0 : t.Length - dot - 1);
+                    // The significand's written digits and scale, from the one numeric-literal split (kb/Work PB6459).
+                    if (WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParse(lit.Text, out var parts)) Shape(parts.Digits.Length, parts.Scale);
                     break;
             }
         }
