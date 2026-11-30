@@ -466,6 +466,16 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   on it that a sibling's own `FileShare.None` handle would then be refused by. The lock is unlocked explicitly
   before the descriptor closes, so a `fork` holding a copy of it until its `exec` cannot make a CLOSEd lock outlive
   the CLOSE.
+- **Every native call of the runtime is declared once, in `Interop/` (kb/Work PB6542, PB6550, PB6544).** `LibC`
+  (`open`, `close`, `fsync`, `fcntl`, `statx`, `geteuid`) and `Kernel32` (`LockFileEx`, `UnlockFileEx`, `GetFileType`,
+  `GetFileInformationByHandleEx`, `CreateFileW`) are source-generated `[LibraryImport]` bindings with their string
+  marshalling and library search stated in the declaration (System32 for `kernel32`; `SafeDirectories` for `libc`, which
+  on Unix only leaves the application directory out of the probe); `HostAbi.IsLinux64` is the one statement of the
+  process shape the Linux-specific bindings assume (`fcntl`'s fixed signature and `LibC.Flock`, the `F_OFD_*` numbers,
+  `statx`). The bindings are the host's words only: `OfdRegionLocks`, `WindowsByteRangeLocks`, `HostFileIdentity`,
+  `HostFile.SyncDirectory` and `McsSocketDirectory` decide what an answer means. `LibC.Flock` states the native
+  32-byte size (`Size = 32`): `fcntl` copies the whole `struct flock` back, so a shorter managed struct would be
+  written past. `NativeBindingHomeDriftTests` pins the home, the one shape statement and the layout.
 - **OUTPUT asks the host first where the share modes are the lock (`FileConnector.TakeRunUnitFileLock`,
   `HostFile.ShareModesAreMandatory` — Windows, pinned by the measured `HostCapability.Sharing`).** An OUTPUT open on
   a file that exists first requests `FileShare.None` (`HostFile.IsHeldByAnother`) — refused by every outstanding
