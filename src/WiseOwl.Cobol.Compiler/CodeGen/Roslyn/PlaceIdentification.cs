@@ -114,13 +114,17 @@ internal static class PlaceIdentification
     /// (<see cref="OdoReferenceCheck"/>), and an OCCURS DYNAMIC element is located against the table's current capacity
     /// (§2023:8.5.1.9.3), so <c>MOVE N (I) TO O (1)</c> over an occurs-depending O raised the receiver's EC-BOUND-ODO before
     /// the sender's EC-BOUND-SUBSCRIPT while Freeze, which leaves a bare literal alone, answered "nothing".</summary>
+    /// <para>⛔ ONE ARM PER Place KIND, NO DISCARD (kb/Work PB6269; DESIGN-architecture-review §8.5 wave 2): a new kind is a
+    /// compile error here, never a silent "nothing evaluates".</para>
     private static bool EvaluatesBesidesItsAddress(Place place) => place switch
     {
         OdoGroupPlace or RefModPlace or DynTablePlace => true,
-        PlaceDecorator d => EvaluatesBesidesItsAddress(d.Inner),
+        TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace
+            => EvaluatesBesidesItsAddress(((PlaceDecorator)place).Inner),
         MemberPlace m => PathEvaluates(m.Path),
         RedefViewPlace v => PathEvaluates(v.Backing),
-        _ => false,
+        RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace
+            or ExceptionObjectPlace => false,
     };
 
     /// <summary>A path step that evaluates whatever its subscript: a formal's omitted-argument guard
@@ -189,9 +193,14 @@ internal static class PlaceIdentification
         // steps 6/7), so the inner is frozen first.
         RefModPlace r => FreezeRefMod(r, hoist),
         OdoGroupPlace o => o with { Inner = Freeze(o.Inner, hoist) },
-        // Any other decoration (a table(ALL) enumeration …) answers a question about the operand, not its address.
-        PlaceDecorator => place,
-        _ => place,
+        // The other decorations (a table(ALL) enumeration, a storage-form view) answer a question about the operand, not
+        // its address.
+        TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace => place,
+        // The kinds with no run-time address fragment of their own. ⛔ ONE ARM PER Place KIND, NO DISCARD (kb/Work PB6269;
+        // DESIGN-architecture-review §8.5 wave 2): a new kind that carries a run-time subscript is a compile error here,
+        // where a discard returned it unfrozen and IdentifiesAtRunTime answered false for it.
+        RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace
+            or ExceptionObjectPlace => place,
     };
 
     /// <summary>A window's address fragments, and — for a window over a class's own STORAGE CELL — the CELL ITSELF.

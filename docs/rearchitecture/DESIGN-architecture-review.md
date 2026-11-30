@@ -2468,6 +2468,12 @@ measured check (PB6168):
    vocabularies learned the keyword in the same change.
 2. **PB6169:** remove each `_ => throw` and `default: throw` arm over a `closed` root whose switch then names every
    case, so a forgotten case becomes a compile error. Arms that group cases on purpose become explicit `or` patterns.
+   A SILENT default over a `closed` root (`_ => place`, `_ => false`, `_ => null`) is the same defect with no throw to
+   show it, and a dispatch whose answer is a question about the run-time ADDRESS (what to freeze, what evaluates, which
+   guard applies) names every kind too: `PlaceIdentification.Freeze`, `PlaceIdentification.EvaluatesBesidesItsAddress`
+   and `PlaceRenderer.RootGuard` do (kb/Work PB6269), the decorators by name and the kinds with no run-time address
+   (the special registers, the report counters, a level-66 alias) by name, so a new `Place` kind that carries a run-time
+   subscript fails to compile in all three at once, beside `PlaceRenderer.Read` and `Write`.
    Then close the remaining abstract hierarchies of the compiler and front end, each one judged and measured. A runtime
    type is closed only where no emitted program or user code is meant to derive from it.
 3. The `[BoundNode]` visitors stay. Their dispatch (a) is already exhaustive by generation, and converting the visitors
