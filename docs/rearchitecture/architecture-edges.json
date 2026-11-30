@@ -652,14 +652,14 @@
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
+          "from": "WiseOwl.Cobol.Compiler.Binding.IntegerOperandConstants",
           "to": "WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules",
           "removedBy": [
             "PB2404"
           ]
         },
         {
-          "from": "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder",
+          "from": "WiseOwl.Cobol.Compiler.Binding.IntegerOperandConstants",
           "to": "WiseOwl.Cobol.Compiler.Validation.IntegerSlot",
           "removedBy": [
             "PB2404"
