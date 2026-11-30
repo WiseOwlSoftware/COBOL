@@ -374,7 +374,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             for (int i = 0; i < seg.Count; i++)
             {
                 var t = seg[i];
-                if (!IsNameToken(t) || !SymbolTable.SpellsIndexName(t, index)) continue;
+                if (!IsNameToken(t) || !IndexNames.SpellsIndexName(t, index)) continue;
                 if (refs.Names.ResolveIndexName(WrittenQualifiedName.Of(seg, i, IsNameToken, out _), t) is { Outcome: IndexRefOutcome.Resolved } ix
                     && ReferenceEquals(ix.Decl, index)) return true;
             }

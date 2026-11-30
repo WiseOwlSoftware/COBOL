@@ -53,6 +53,10 @@ public sealed partial class SymbolTable
         Reports = new ReportNames(Entries, data.State.Reports, data.State.Require, data.Edition.DialectLevel);
         Constants = new ConstantNames(Entries, MethodTiers, () => data.Oo.CurrentMethodScope,
             d => data.Constants.BindDeclaredConstant(d, demanded: true));
+        Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope);
+        Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, IndexQualifierChainMatches, NearerNameOfAnotherClassHides);
+        CapacityRegisters = new CapacityRegisterNames(Entries, MethodTiers, data.State.Forest, () => data.ActiveScope, data.State.Require,
+            () => data.Oo.BoundMethods.Select(static m => m.DataScope));
         Declared = new Declarations(this);
     }
 
@@ -87,6 +91,15 @@ public sealed partial class SymbolTable
 
     /// <summary>The constant-names of this element and its methods, and the containers' GLOBAL ones (<see cref="ConstantNames"/>).</summary>
     internal ConstantNames Constants { get; }
+
+    /// <summary>The type-names of this element and its methods, and the containers' GLOBAL ones (<see cref="TypeNames"/>).</summary>
+    internal TypeNames Types { get; }
+
+    /// <summary>The index-names of this element and its methods, and the containers' GLOBAL ones (<see cref="IndexNames"/>).</summary>
+    internal IndexNames Indexes { get; }
+
+    /// <summary>The named CAPACITY registers of this element and its methods (<see cref="CapacityRegisterNames"/>).</summary>
+    internal CapacityRegisterNames CapacityRegisters { get; }
 
     /// <summary>Is <paramref name="name"/> declared as a name of the configuration-section class <paramref name="class"/> (this
     /// element's own or inherited)? Records nothing: the question a disambiguation or a declaration asks, never a reference's
@@ -123,7 +136,7 @@ public sealed partial class SymbolTable
     {
         var key = NameKeys.Key(name);
         bool declared = Nearest(key, scope, new(MethodTiers, static (own, k) => own.DataNames.TryGetValue(k, out var l) && l.Count > 0 ? l : null), _dataNames, out var found, out var tier);
-        items = declared ? WithLapsedTypeMembers(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
+        items = declared ? Types.WithLapsedTypeMembers(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
         return declared;
     }
 
@@ -254,7 +267,7 @@ public sealed partial class SymbolTable
     {
         var key = NameKeys.Key(name);
         bool declared = Nearest(key, scope, new(MethodTiers, static (own, k) => own.ConditionNames.TryGetValue(k, out var l) && l.Count > 0 ? l : null), _conditionNames, out var found, out var tier);
-        conds = declared ? WithLapsedTypeConditions(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
+        conds = declared ? Types.WithLapsedTypeConditions(key, found, tier) : found;   // the tier's own type declarations (kb/Work PB3192)
         return declared;
     }
 
@@ -278,8 +291,8 @@ public sealed partial class SymbolTable
         _data.State.Forest.Inherit(item, depth);
         if (item.CobolName is { } name) DeclareDataName(item, name, null);
         foreach (var cond in item.Own88s) DeclareConditionName(cond, null);
-        foreach (var index in item.Indexes) _indexNames.Add(NameKeys.Key(index.Name), index, depth);
-        if (item.OccursSpec is { CapacityName: { } cap, CapacityRegister: not null }) DeclareCapacityRegister(null, cap, item);
+        foreach (var index in item.Indexes) Indexes.Inherit(index, depth);
+        if (item.OccursSpec is { CapacityName: { } cap, CapacityRegister: not null }) CapacityRegisters.DeclareCapacityRegister(null, cap, item);
     }
 
     /// <summary>The report-section-exclusive names of one report: the data-name of EVERY report group description entry it writes
@@ -310,4 +323,14 @@ public sealed partial class SymbolTable
             if (Declared.IsReportSubscriptCounter(word) && seen.Add(NameKeys.Key(word)))
                 yield return word;
     }
+
+    /// <summary>§2023:13.18.38.3 SR30, "Data-name-3 shall not be defined elsewhere in the source element": whether a register named
+    /// <paramref name="name"/> on <paramref name="table"/> duplicates a data-name of its source element (this element's own, or the
+    /// method's when the table is a method's, kb/Work PB3165) or the register of another written entry
+    /// (<see cref="CapacityRegisterNames.DuplicatesRegister"/>). A container's GLOBAL name is defined in ANOTHER source element, which
+    /// this element's declaration hides (§2023:8.4.6.2.1 GR3; kb/Work PB3766 review R2-1). A question across two classes, so the
+    /// element's table asks it.</summary>
+    internal bool DuplicatesCapacityRegister(OoMethodDataScope? method, string name, DataItem table) =>
+        (method is null ? DeclaresOwnDataName(name) : MethodTiers.Find(method) is { } own && own.DataNames.ContainsKey(NameKeys.Key(name)))
+        || CapacityRegisters.DuplicatesRegister(method, name, table);
 }

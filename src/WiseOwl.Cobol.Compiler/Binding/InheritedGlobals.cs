@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// which writes it BEFORE the unit's first data phase from its containers, nearest container first. Empty for an outermost
 /// program and for every OO source element.
 /// <para>A lookup reads the unit's own declarations first and this slice after (<see cref="FileNames.VisibleFiles"/>,
-/// <c>SymbolTable.TypeDeclarationOf</c>), which is the §2023:8.4.6.2.1 GR3a rule — "if the name is declared in source
+/// <c>TypeNames.TypeDeclarationOf</c>), which is the §2023:8.4.6.2.1 GR3a rule — "if the name is declared in source
 /// element B, the item in source element B is the referenced item" — made structural: an own declaration never has to
 /// displace an inherited one.</para>
 /// </summary>

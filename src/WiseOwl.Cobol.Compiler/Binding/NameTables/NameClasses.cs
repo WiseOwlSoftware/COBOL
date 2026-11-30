@@ -40,11 +40,11 @@ internal static class NameClasses
 
     /// <summary>A type-name, answered as the type declaration's item, in the binder's active scope.</summary>
     public static readonly NameClassOf<DataItem> TypeName = new(NameClass.TypeName,
-        NameReading.Word, static (t, _, key, _, _) => t.Entries.Entered(t.TypeDeclarationNamed(key)));
+        NameReading.Word, static (t, _, key, _, _) => t.Entries.Entered(t.Types.TypeDeclarationNamed(key)));
 
     /// <summary>A CAPACITY register's candidate tables (no one entry: the set carries each candidate's).</summary>
     public static readonly NameClassOf<CapacityRegisterCandidates> CapacityRegister = new(NameClass.CapacityRegister,
-        NameReading.Word, static (t, _, key, _, _) => (t.CapacityRegisterNamed(key), default));
+        NameReading.Word, static (t, _, key, _, _) => (t.CapacityRegisters.CapacityRegisterNamed(key), default));
 
     /// <summary>A function-prototype-name, keyed by the word the &gt;&gt;COBOL-WORDS directive made of its token.</summary>
     public static readonly NameClassOf<FunctionPrototypeReference> FunctionPrototype = new(NameClass.FunctionPrototype,

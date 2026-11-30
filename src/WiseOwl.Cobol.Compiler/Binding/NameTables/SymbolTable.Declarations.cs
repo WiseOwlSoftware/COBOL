@@ -56,17 +56,17 @@ public sealed partial class SymbolTable
             // (§2023:8.4.6.2.1 GR3; kb/Work PB4219, PB4432), by the one resolver of the name set in the reference's scope (kb/Work
             // PB6278): the nearest wins; at EQUAL depth one element declares both, a §2023:8.3.2.2 conflict reported at the
             // declaration, and the resolver's first arm keeps the answer. A data-name the ranked lookup leaves standing answers for
-            // itself, so only an index-name is ranked beside it (SymbolTable.IndexCandidates has already weighed it against the
+            // itself, so only an index-name is ranked beside it (IndexNames.IndexCandidates has already weighed it against the
             // data-name). The inherited GLOBAL constant is still in the table until the unit's data division has bound
             // (InheritStep.DropShadowed), so the data division's own clause operands meet it here, where a contained program's own
             // level-88 of the spelling must outrank it.
             if (_table.NearestInNameSet(name, qualifiers, dataName ? NameSetClass.IndexName : ReferenceableOtherThanData, scope)
                 is { } answer) return answer;
             if (dataName) return null;
-            if (qualifiers.Count == 0 && _table.TypeDeclarationNamed(NameKeys.Key(name), scope) is not null) return new(DeclarationKind.TypeName);
+            if (qualifiers.Count == 0 && _table.Types.TypeDeclarationNamed(NameKeys.Key(name), scope) is not null) return new(DeclarationKind.TypeName);
             // §2023:13.18.58.4 GR1: "Subordinate data description entries, condition-name entries, and RENAMES clauses are part of
             // the type declaration of that type" — a data-name or a condition-name such an entry declares.
-            foreach (var declaration in _table.VisibleTypeDeclarations(scope))
+            foreach (var declaration in _table.Types.VisibleTypeDeclarations(scope))
             {
                 if (DataItem.DescendantsOf(declaration).Any(i => CobolNames.Same(i.CobolName, name)))
                     return new(DeclarationKind.TypeDeclarationMember, declaration.CobolName);

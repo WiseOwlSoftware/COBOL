@@ -146,7 +146,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             LeapSecond = LeapSecond,
             UnitStaticWs = UnitStaticWs,
             EmitsStaticReset = State.StorageTier.HasStaticMembers || (UnitStaticWs && State.Files.Declared.Count > 0),
-            DeclaredCapacityRegisterTables = [.. Symbols.DeclaredCapacityRegisterTables],
+            DeclaredCapacityRegisterTables = [.. Symbols.CapacityRegisters.DeclaredCapacityRegisterTables],
             CellLifetimes = CellLifetimes(),
         };
 
@@ -163,7 +163,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             var decl = new IndexDeclaration(item.IndexNames[k], item, $"_IX_{item.Uid}" + (k == 0 ? "" : $"_{k}"));
             item.Indexes.Add(decl);
-            Symbols.DeclareIndex(decl, NameScopeOf(item));
+            Symbols.Indexes.DeclareIndex(decl, NameScopeOf(item));
         }
     }
 
@@ -213,7 +213,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>Every TYPE DECLARATION this binder's forest holds: its own element's (<see cref="ForestSlice.TypeDeclarations"/>) and
     /// each of its methods' (<see cref="OoMethodDataScope.TypeDeclarations"/>, kb/Work PB3192), in that order — what a pass over
     /// the WHOLE forest walks (the completion of every declaration, the clause-resolution and declared forests). A
-    /// lookup BY NAME never reads it: the symbol table resolves a type-name (<see cref="SymbolTable.TypeDeclarationOf"/>).</summary>
+    /// lookup BY NAME never reads it: the symbol table resolves a type-name (<see cref="TypeNames.TypeDeclarationOf"/>).</summary>
     internal IEnumerable<DataItem> AllTypeDecls() =>
         State.Forest.TypeDeclarations.Concat(Oo.BoundMethods.SelectMany(static m => m.DataScope.TypeDeclarations));
 
@@ -882,7 +882,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // declared under it joins the method's own scope (NameScopeOf), never the class's.
                 if (Oo.BindingMethod is { } owner) Oo.RootOwner[item] = owner;
                 // A TYPEDEF entry is a type DECLARATION (ISO §2023:13.18.58; D17): a named level-01 template that
-                // allocates NO storage — declared by SymbolTable.DeclareType (ForestSlice.TypeDeclarations), kept OFF Roots (and, below, off ByName).
+                // allocates NO storage — declared by TypeNames.DeclareType (ForestSlice.TypeDeclarations), kept OFF Roots (and, below, off ByName).
                 if (item.IsTypedef)
                 {
                     rootIsTemplate = true;
@@ -969,7 +969,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         DeclareUserWord(item.CobolName, UserWordKind.TypeName);   // the template is off ByName, so RegisterName never sees it
         // The declaring element's own table: a method's type-name is local to the method (§2023:8.4.6.2.2; kb/Work PB3192),
         // so it neither collides with nor replaces its object's of the spelling.
-        if (!Symbols.DeclareType(item, item.CobolName, ScopeOf(item)))
+        if (!Symbols.Types.DeclareType(item, item.CobolName, ScopeOf(item)))
             Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"duplicate type-name '{item.CobolName}' — a type-name shall be unique "
                 + "(ISO §2023:13.18.58)");
     }
@@ -2263,14 +2263,14 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// Returns false when the declaration is still IN PROGRESS — the caller's TYPE clause is then part of this
     /// declaration's own description, directly or through another declaration, which is the recursion
     /// §2023:13.18.58.3 SR2 forbids. A GLOBAL declaration inherited from a containing program
-    /// (the symbol table's inherited type-names, <c>SymbolTable.InheritTypeDeclarations</c>) was completed by that program's own bind, which runs first.
+    /// (the symbol table's inherited type-names, <c>TypeNames.InheritTypeDeclarations</c>) was completed by that program's own bind, which runs first.
     /// <para>§2023:13.18.58.3 SR1 — "If the subject of the entry is an elementary item, the STRONG phrase shall not be
     /// specified" — is asked HERE, after the chained TYPE clause has composed the subject (kb/Work PB1301): by
     /// §2023:13.18.57.4 GR1 <c>01 T TYPEDEF STRONG TYPE E.</c> over an elementary E is an elementary subject exactly as
     /// <c>01 T TYPEDEF STRONG PIC X(3).</c> is, and the check that ran at registration saw no PICTURE yet.</para></summary>
     internal bool ExpandTemplate(DataItem template)
     {
-        if (!Symbols.IsDeclaredTypeDeclaration(template)) return true;
+        if (!Symbols.Types.IsDeclaredTypeDeclaration(template)) return true;
         if (_templateComplete.TryGetValue(template, out bool complete)) return complete;
         _templateComplete[template] = false;
         // The declaration's own references, then its members' — the order ExpandTypesPass.Run gives every storage item
@@ -2328,8 +2328,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         string subject = item.CobolName ?? item.ClrName;
         // The clause as written names the declaration, in the element whose entry writes it (§2023:11.7.4 GR5; kb/Work PB3192): a
         // pending TypeRefName is the written one (a copy is made only of an expanded entry, CloneItem).
-        if (Symbols.TypeDeclarationOf(item, TypeNameCarried.TypeClause) is not { } template
-            && !(BindLaterTypeDeclaration(item, typeName) && (template = Symbols.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
+        if (Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause) is not { } template
+            && !(BindLaterTypeDeclaration(item, typeName) && (template = Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
         {
             Edition.Error(DiagnosticCatalog.TypeNameUndefined, $"TYPE '{typeName}' on '{subject}': the type-name is not defined by any "
                 + "TYPEDEF entry (ISO §2023:13.18.57 / §2023:13.18.58)");
@@ -2494,7 +2494,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         foreach (var typed in DataItem.DescendantsOf(subject).Prepend(subject))
         {
             if (typed.TypeName is not { } tn || !ReferenceEquals(StrongTypeModel.TypeAnchor(typed), typed)
-                || Symbols.TypeDeclarationOf(typed, TypeNameCarried.Typed) is not { } decl || !decl.DeclaresStrongType || decl.IsExternalTypedef)
+                || Symbols.Types.TypeDeclarationOf(typed, TypeNameCarried.Typed) is not { } decl || !decl.DeclaresStrongType || decl.IsExternalTypedef)
                 continue;
             using var _ = Edition.At(typed);
             Edition.Error(DiagnosticCatalog.ExternalTypeRule, $"'{typed.CobolName ?? typed.ClrName}': a record that is "
@@ -2891,7 +2891,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             if (pending.SameAs is not null) ExpandSameAs(pending, expanding);
             if (pending.TypeRefName is not { } pendingType) continue;
-            if (Symbols.TypeDeclarationOf(pending, TypeNameCarried.TypeClause) is { } decl && _templateComplete.TryGetValue(decl, out bool done)
+            if (Symbols.Types.TypeDeclarationOf(pending, TypeNameCarried.TypeClause) is { } decl && _templateComplete.TryGetValue(decl, out bool done)
                 && !done)
             {
                 Edition.Error(DiagnosticCatalog.SameAsCycle, $"'{subject}': SAME AS '{targetName}' references an "

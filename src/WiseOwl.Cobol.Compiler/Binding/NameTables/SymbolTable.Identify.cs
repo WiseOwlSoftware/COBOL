@@ -254,8 +254,8 @@ public sealed partial class SymbolTable
     /// </summary>
     internal NameCandidates<IndexDeclaration>? IdentifyIndexName(WrittenQualifiedName written, bool report)
     {
-        var candidates = IndexCandidates(written.Name, written.QualifierWords, _data.ActiveScope);
-        if (report && candidates is { Single: { } one } && Entries.RecordsReferences) Entries.Record(IndexEntryOf(one), written, report);
+        var candidates = Indexes.IndexCandidates(NameKeys.Key(written.Name), written.QualifierWords, _data.ActiveScope);
+        if (report && candidates is { Single: { } one } && Entries.RecordsReferences) Entries.Record(Indexes.IndexEntryOf(one), written, report);
         return candidates;
     }
 
