@@ -1,4 +1,4 @@
-## kb/Work: file PB6509, PB6507 and PB6510, record the replayed trains ABANDONED and PB6502 blocked
+## Entry 4168 — 2026-11-30 02:00 PST — kb/Work: file PB6509, PB6507 and PB6510, record the replayed trains ABANDONED and PB6502 blocked
 
 Wave unit 20262215 planned 0 groups at main `f59bdca6d6` with the budget at go. 133 notes waited on train worktrees
 that the survey reads IN FLIGHT only because a SPLIT carrier replays them. Two carriers' finishers wait on each other's
@@ -27,3 +27,4 @@ change. The extraction moves members that 15 stored 1985 code reads name, and `c
 until an independent reader and refuter redo each read. An implementer cannot dispatch either one. The addendum
 `kb/Work/PB6502/2026-11-30-w20262215-blocked.md` records what unblocks the note. The new defect PB6510 records the
 planner gap: `plan_wave.py` does not check a group's members against the stored code reads.
+
