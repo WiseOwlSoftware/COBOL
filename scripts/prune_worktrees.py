@@ -216,6 +216,21 @@ LANDED_CONTENT = ('MERGED', 'LANDED')
 STATES = ('IN FLIGHT', 'READY', 'WAITING FOR REVIEW', 'WAITING TO LAND', 'STOPPED', 'ENQUEUED', 'NOT QUEUED', 'BOUNCED', 'LANDED',
           'DECISION')
 LOCK_PID = re.compile(r'\(pid (\d+)\)')
+#: AN OPERATOR'S HOLD (kb/Work PB6496): a worktree lock whose reason begins `HELD` (`HELD by <setter> <YYYY-MM-DD>: <why>`, or
+#: the older `HELD: <why>, <setter> <YYYY-MM-DD>`). It freezes the branch on someone's order, so the branch stays IN FLIGHT
+#: and no finisher is planned over it, but it is no agent at work: the survey and the planner name it as a hold, with its
+#: reason, its setter and its age, and session_probe.py asks the owner about every hold past its re-ask date
+#: (`re-ask <YYYY-MM-DD>` in the reason; else HOLD_REASK_DAYS after the date it was set; a hold with no date is due at once).
+#: On 2026-11-29 eight owner-frozen branches read "locked by a live agent ... started by hand" and held about 30 notes,
+#: the top three of `work.py next` among them, with no end and no owner.
+HOLD = re.compile(r'^HELD\b')
+HOLD_DATE = re.compile(r'\b(\d{4}-\d{2}-\d{2})\b')
+HOLD_REASK = re.compile(r'\bre-ask (\d{4}-\d{2}-\d{2})\b', re.I)
+HOLD_SETTER = re.compile(r'^HELD by (.+?) \d{4}-\d{2}-\d{2}|,\s*([^,:]+?) \d{4}-\d{2}-\d{2}')
+HOLD_REASK_DAYS = 7
+#: The kinds of worktree lock (lock_kind): a hold, a live agent's (its pid alive), a dead agent's (its pid gone: stale, no
+#: owner), and one placed by hand with no pid and no HELD prefix (honoured as live, as it always was).
+LOCK_KINDS = ('hold', 'agent', 'dead agent', 'hand')
 #: live_survey's default `prs`: read the pull requests here (a caller that already read them passes its read, None
 #: included: an unobserved read is not re-read into a different answer on the same pass).
 UNREAD = object()
@@ -515,17 +530,80 @@ def worktree_git_dir(path: str | pathlib.Path) -> pathlib.Path:
     return gitdir if gitdir.is_absolute() else (pathlib.Path(path) / gitdir).resolve()
 
 
-def live_lock(reason: str | None, alive: Callable[[int], str | None] = coord.process_name) -> bool:
-    """Is this lock held by a live agent? A harness lock names its agent's pid, which must be a live claude process (a
-    reused pid is some other image: verify-pid-before-kill, 2026-10-07); a lock with no pid was placed by hand and is
-    honoured as live."""
+@dataclasses.dataclass(frozen=True)
+class Hold:
+    """An operator's hold (HOLD, kb/Work PB6496): the lock's whole reason, who set it, the day it was set and the day
+    the owner is asked again (None: no date at all, so it is due now)."""
+    reason: str
+    setter: str
+    set_on: dt.date | None
+    reask_on: dt.date | None
+
+    def due(self, today: dt.date) -> bool:
+        return self.reask_on is None or today >= self.reask_on
+
+    def describe(self, today: dt.date) -> str:
+        age = f'{(today - self.set_on).days} days ago' if self.set_on else 'on no recorded day'
+        when = f're-ask {self.reask_on}' if self.reask_on else 'no re-ask date'
+        return f'HELD by {self.setter}, set {age} ({when}): {self.reason}'
+
+
+def hold_of(reason: str | None) -> Hold | None:
+    """The hold a lock reason states, or None when it is no hold (HOLD)."""
+    if reason is None or not HOLD.match(reason):
+        return None
+    m = HOLD_SETTER.search(reason)
+    setter = (m.group(1) or m.group(2)).strip() if m else 'an unnamed setter'
+    d = HOLD_DATE.search(reason)
+    set_on = dt.date.fromisoformat(d.group(1)) if d else None
+    r = HOLD_REASK.search(reason)
+    reask = (dt.date.fromisoformat(r.group(1)) if r else
+             set_on + dt.timedelta(days=HOLD_REASK_DAYS) if set_on else None)
+    return Hold(reason, setter, set_on, reask)
+
+
+def lock_kind(reason: str | None, alive: Callable[[int], str | None] = coord.process_name) -> str | None:
+    """THE classification of a worktree lock (LOCK_KINDS; None: not locked). A HELD reason is a hold whatever else it
+    names; a harness lock names its agent's pid, which must be a live claude process (a reused pid is some other image:
+    verify-pid-before-kill, 2026-10-07), else the lock is a dead agent's; a lock with no pid was placed by hand."""
     if reason is None:
-        return False
+        return None
+    if hold_of(reason):
+        return 'hold'
     m = LOCK_PID.search(reason)
     if not m:
-        return True
+        return 'hand'
     name = alive(int(m.group(1)))
-    return bool(name) and 'claude' in name.lower()
+    return 'agent' if name and 'claude' in name.lower() else 'dead agent'
+
+
+def live_lock(reason: str | None, alive: Callable[[int], str | None] = coord.process_name) -> bool:
+    """Does this lock keep its branch IN FLIGHT? Every kind but a dead agent's (lock_kind): a hold freezes the branch,
+    a live agent works in it, and a lock placed by hand is honoured."""
+    return lock_kind(reason, alive) not in (None, 'dead agent')
+
+
+def lock_owner(reason: str, today: dt.date | None = None) -> str:
+    """Who holds a LIVE lock (live_lock true), in words for the survey and the planner (kb/Work PB6496): a hold with its
+    setter, age and reason; a live agent with its lock; a hand lock as one."""
+    h = hold_of(reason)
+    if h:
+        return f"an operator's hold, not an agent ({h.describe(today or dt.date.today())})"
+    if LOCK_PID.search(reason):
+        return f'a live agent ({reason})'
+    return f'a lock placed by hand with no pid and no HELD reason ({reason or "no reason"})'
+
+
+def hold_lines(trees: Iterable['Tree'], today: dt.date | None = None) -> list[str]:
+    """Every hold on a worktree (kb/Work PB6496), a due one first and marked as the owner's question: session_probe.py
+    prints these, so no hold waits without an owner."""
+    today = today or dt.date.today()
+    holds = [(t, h) for t in trees if (h := hold_of(t.lock))]
+    out = []
+    for t, h in sorted(holds, key=lambda x: (not x[1].due(today), x[0].path)):
+        tag = '⛔ OWNER QUESTION: keep or release? ' if h.due(today) else ''
+        out.append(f'{tag}{t.branch or "(detached) " + pathlib.Path(t.path).name} — {h.describe(today)}')
+    return out
 
 
 @dataclasses.dataclass
@@ -804,7 +882,7 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
     queue_facts.read's answer, None when GitHub was not observed (the git-only lifecycle). `now`:
     the time a NOT QUEUED row's wait is measured to (default: now). `foreseen`: foresee_queued's answer."""
     if live(row.lock):
-        return 'IN FLIGHT', f'worktree locked by a live agent ({row.lock or "locked by hand"})'
+        return 'IN FLIGHT', f'worktree locked by {lock_owner(row.lock or "")}'
     pr = (prs or {}).get(row.name)
     if pr and row.content not in LANDED_CONTENT:
         if pr.in_queue and (fs := (foreseen or {}).get(row.name)) and (not row.tip or row.tip == pr.head):
@@ -1419,16 +1497,18 @@ def owned(rows: list[Row]) -> set[str]:
     return {r.name for r in rows if r.state == 'IN FLIGHT' and not r.carrier and not r.waits_on and not r.chain}
 
 
-def locked(rows: list[Row], live: Callable[[str | None], bool] = live_lock) -> set[str]:
-    """The LOCK-ONLY half of owned() (kb/Work PB3653): the branches whose worktree a live agent holds (live_lock, the
+def locked(rows: list[Row], live: Callable[[str | None], bool] = live_lock) -> dict[str, str]:
+    """{branch: its lock reason}: the LOCK-ONLY half of owned() (kb/Work PB3653), the branches whose worktree a live lock
+    holds (live_lock, the
     one liveness rule lifecycle() reads first). owned() folds three signals into one set: this lock, a dispatch-ledger
     group still out, and a touch inside --min-age. The planner's finisher arm needs them apart. A ledger dispatch
     leaves its own record (dispatch_ledger.held_by_dispatch), and a just-touched SPLIT branch is the normal state of one
     whose agent has just returned (holding it would stall every finisher for --min-age), but a lock is someone working
     IN that worktree right now with no record anywhere else, e.g. an agent the operator started by hand on a SPLIT
     branch: a finisher planned over it would cherry-pick the same commits twice (plan_wave.plan's branch-unit hold,
-    kb/Work PB2974). `live`: the survey's liveness probe (a self-test's fake)."""
-    return {r.name for r in rows if live(r.lock)}
+    kb/Work PB2974). The reason says WHO holds it (lock_owner: an operator's hold, a live agent, a hand lock; kb/Work
+    PB6496). `live`: the survey's liveness probe (a self-test's fake)."""
+    return {r.name: r.lock or '' for r in rows if live(r.lock)}
 
 
 def verdict(rows: list[Row]) -> str:
@@ -1635,11 +1715,16 @@ def main(argv=None):
                     help='the verdict line and the rows someone must act on: WAITING FOR REVIEW, WAITING TO LAND (in '
                          'landing order), STOPPED, NOT QUEUED (with how long it has waited), BOUNCED and DECISION')
     ap.add_argument('--json', action='store_true', help='the survey as JSON: every row with its state and evidence')
+    ap.add_argument('--holds', action='store_true', help="every operator's HOLD on a worktree, each past its re-ask date "
+                                                         "marked as the owner's question (kb/Work PB6496), and exit")
     ap.add_argument('--no-fetch', action='store_true')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args(argv)
     if a.self_test:
         return self_test()
+    if a.holds:
+        print('\n'.join(hold_lines(worktrees())) or 'no worktree is held')
+        return 0
     # The origin fetch (~2.5 s of network) and the landing order's register read (~1.5 s) run beside the survey's own reads
     # (kb/Work PB5939); nothing in the survey reads a ref until the fetch is done.
     with ThreadPoolExecutor(max_workers=2) as side:
@@ -1967,6 +2052,10 @@ def self_test() -> int:
         scratch.git('worktree', 'lock', '--reason', 'claude agent live (pid 101)', str(wt / 'agent-live'))
         scratch.git('worktree', 'add', '-q', '-b', 'agent-dead', str(wt / 'agent-dead'), 'main')
         scratch.git('worktree', 'lock', '--reason', 'claude agent dead (pid 102)', str(wt / 'agent-dead'))
+        # PB6496: an operator's HOLD, no pid: IN FLIGHT (frozen), named as a hold and never as a live agent
+        scratch.git('worktree', 'add', '-q', '-b', 'agent-held', str(wt / 'agent-held'), 'main')
+        scratch.git('worktree', 'lock', '--reason', 'HELD by the operator 2026-11-16: 2002 work is frozen by the owner',
+                    str(wt / 'agent-held'))
         scratch.git('worktree', 'add', '-q', '--detach', str(wt / 'pin'), 'main')
         # unreadable: a landed worktree whose status git cannot produce (a corrupt index) holding an untracked file
         scratch.git('worktree', 'add', '-q', '-b', 'unreadable', str(wt / 'unreadable'), 'main')
@@ -2174,7 +2263,7 @@ def self_test() -> int:
                 'landed-content': 'LANDED', 'orphan': 'DECISION', 'done-branch': 'WAITING TO LAND',
                 'split-branch': 'DECISION', 'w9999a-ledger': 'IN FLIGHT', 'fresh': 'IN FLIGHT', 'superseded': 'DECISION',
                 'stale-done': 'DECISION', 'resumed': 'DECISION',
-                'dirty-merged': 'DECISION', 'agent-live': 'IN FLIGHT', 'agent-dead': 'LANDED', '(detached) pin': 'DECISION',
+                'dirty-merged': 'DECISION', 'agent-live': 'IN FLIGHT', 'agent-dead': 'LANDED', 'agent-held': 'IN FLIGHT', '(detached) pin': 'DECISION',
                 'modified-only': 'DECISION', 'unreadable': 'DECISION',
                 'carried': 'LANDED', 'carried-moved': 'DECISION', 'add-del': 'DECISION', 'picked': 'LANDED',
                 'picked-lost': 'DECISION', 'tools-only': 'DECISION', 'unlanded-train': 'DECISION', 'ejected': 'DECISION',
@@ -2373,9 +2462,39 @@ def self_test() -> int:
         # kb/Work PB3653: locked() is the LOCK-ONLY half of owned(): a live agent's lock, never a ledger group or a
         # recent touch (which owned() folds in), and never a lock whose pid is dead
         lock_set = locked(list(rows.values()), live)
-        check(lock_set == {'agent-live'} and lock_set <= live_set
-              and {'fresh', 'w9999a-ledger'} <= live_set and not ({'fresh', 'w9999a-ledger'} & lock_set),
-              f'locked = the branches a live agent LOCKS; owned also holds the ledger and the touch: {sorted(lock_set)}')
+        check(set(lock_set) == {'agent-live', 'agent-held'} and set(lock_set) <= live_set
+              and lock_set['agent-held'].startswith('HELD by the operator')
+              and {'fresh', 'w9999a-ledger'} <= live_set and not ({'fresh', 'w9999a-ledger'} & set(lock_set)),
+              f'locked = the branches a live lock holds (an agent, a hold), with the reason; owned also holds the ledger '
+              f'and the touch: {lock_set}')
+        check("an operator's hold, not an agent (HELD by the operator, set " in rows['agent-held'].why
+              and 'live agent' not in rows['agent-held'].why
+              and 'a live agent (claude agent live (pid 101))' in rows['agent-live'].why,
+              f"a HELD lock reads as an operator's hold with its setter and reason, a pid lock as a live agent (PB6496): "
+              f"{rows['agent-held'].why} / {rows['agent-live'].why}")
+        # PB6496: the three lock kinds and the hold's re-ask date, as pure functions
+        alive_fake = {101: 'claude.exe'}.get
+        check([lock_kind(r, alive_fake) for r in (None, 'HELD: pinned tree, Mythos session 2026-11-12',
+                                                  'claude agent live (pid 101)', 'claude agent dead (pid 102)',
+                                                  'HELD by x 2026-11-01: names claude agent (pid 102)', 'by hand')]
+              == [None, 'hold', 'agent', 'dead agent', 'hold', 'hand'],
+              'lock_kind tells a hold, a live agent, a dead pid and a hand lock apart, a HELD reason first')
+        today = dt.date(2026, 11, 29)
+        h1 = hold_of('HELD by the resume unit 2026-11-27: 2002 frozen; re-ask 2026-12-10')
+        h2 = hold_of('HELD: pinned tree of wave 4, Mythos session 2026-11-12')
+        h3 = hold_of('HELD until the toolchain lands')
+        check(h1 and (h1.setter, h1.set_on, h1.reask_on, h1.due(today)) == ('the resume unit', dt.date(2026, 11, 27),
+                                                                             dt.date(2026, 12, 10), False)
+              and h2 and (h2.setter, h2.reask_on, h2.due(today)) == ('Mythos session', dt.date(2026, 11, 19), True)
+              and h3 and (h3.setter, h3.set_on, h3.due(today)) == ('an unnamed setter', None, True)
+              and hold_of('claude agent (pid 3)') is None,
+              f'a hold names its setter and day; its re-ask date is its own, else {HOLD_REASK_DAYS} days after it was set, '
+              f'and a hold with no date is due now: {h1} {h2} {h3}')
+        lines = hold_lines([Tree('E:/w/a', 'a', h1.reason, ''), Tree('E:/w/pin', None, h2.reason, ''),
+                            Tree('E:/w/c', 'c', 'claude agent (pid 3)', ''), Tree('E:/w/d', 'd', None, '')], today)
+        check(len(lines) == 2 and lines[0].startswith('⛔ OWNER QUESTION: keep or release? (detached) pin — HELD by Mythos session')
+              and lines[1].startswith('a — HELD by the resume unit, set 2 days ago (re-ask 2026-12-10)'),
+              f"hold_lines lists every hold, a due one first as the owner's question, and no other lock: {lines}")
         # kb/Work PB3381: no hold. A predecessor reviewed CLEAN keeps its own lifecycle inside an unreviewed successor;
         # a successor carrying another note's unanswered FINDINGS waits on that branch; a finisher of the SAME note
         # (fnd-fix, above) carries them to answer them and lands
@@ -2709,7 +2828,7 @@ def self_test() -> int:
         check([r['report']['path'] for r in printed['rows']] == ['w1a-PB4-report.md', 'w1a-PB3-report.md']
               and printed['landing_order'] == ['b3', 'b5'],
               f'--json prints each row with its report path as a string (kb/Work PB4055): {printed["rows"][:1]}')
-        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 86 · 26 in flight · 7 waiting for review · '
+        check(verdict(list(rows.values())).startswith('=== BRANCH LIFECYCLE: 87 · 27 in flight · 7 waiting for review · '
                                                       '14 waiting to land · 1 stopped · 2 enqueued · 0 not queued · '
                                                       '0 bounced · 7 landed'),
               f'verdict line: {verdict(list(rows.values()))}')
