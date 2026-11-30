@@ -114,10 +114,10 @@ internal static class DirectiveEffectsBuilder
     }
 
     /// <summary>A resultant line as the listing prints it: the debugging-line carrier the text stages write ahead of a debugging
-    /// line's text (<see cref="DebugLineCarrier.Text"/>) is the compiler's own mark, not text, and trailing
+    /// line's text (<see cref="TextCarrier.DebugLine.Text"/>) is the compiler's own mark, not text, and trailing
     /// spaces print as nothing.</summary>
     private static string Compiled(string resultantLine) =>
-        resultantLine.Replace(DebugLineCarrier.Text, "", StringComparison.Ordinal).TrimEnd(' ');
+        TextCarrier.DebugLine.RemoveFrom(resultantLine).TrimEnd(' ');
 
     private static int At(ListingLineIndex index, int? inclusion, int fileLine, string what) =>
         index.Of(inclusion, fileLine) ?? throw Unplaced($"{what} on line {fileLine} of inclusion {inclusion?.ToString() ?? "(source)"}");

@@ -444,5 +444,5 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<bool>
     public bool Visit(BoundDebugTriggered n) => _debug.Emit(n, EmitStatement);   // X3.23-1985 USE FOR DEBUGGING general rules 5-8 (D20)
     public bool Visit(BoundRaise n) => _ecEmit.EmitRaise(n);               // RAISE (§2023:14.9.29)
     public bool Visit(BoundResume n) => _ecEmit.EmitResume(n);   // RESUME (§2023:14.9.33) — unwinds, unless GR1 makes it a CONTINUE
-    public bool Visit(BoundSetLastException n) { _ctx.Writer.Line("ExceptionState.Clear();   // SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 F13)"); return false; }
+    public bool Visit(BoundSetLastException n) { _ctx.Writer.Line($"{RuntimeApi.Access.ExceptionStateClear}();   // SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 F13)"); return false; }
 }

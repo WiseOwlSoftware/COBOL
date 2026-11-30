@@ -80,10 +80,10 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
         var w = ctx.Writer;
         string pending = $"__corrInc{ctx.Names.NextEc()}";
         w.Line($"string? {pending} = null;");
-        w.Line("ExceptionState.DataIncompatibleDeferBegin();");
+        w.Line($"{RuntimeApi.Access.ExceptionStateDataIncompatibleDeferBegin}();");
         using (w.Block("try")) emitPairs();
-        w.Line($"finally {{ {pending} = ExceptionState.DataIncompatibleDeferEnd(); }}");
-        w.Line($"if ({pending} is not null) ExceptionState.DataIncompatibleError({pending});");
+        w.Line($"finally {{ {pending} = {RuntimeApi.Access.ExceptionStateDataIncompatibleDeferEnd}(); }}");
+        w.Line($"if ({pending} is not null) {RuntimeApi.Access.ExceptionStateDataIncompatibleError}({pending});");
     }
 
     /// <summary>Anchor each group operand ONCE before the first pair (none for a 1985 MOVE, whose binder hoists nothing: §1985:VI.6.19.4 GR1) (§2023:14.7.6 — all item identification, including

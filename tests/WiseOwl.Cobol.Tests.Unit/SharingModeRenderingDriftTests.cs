@@ -18,7 +18,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class SharingModeRenderingDriftTests
 {
-    private static readonly Regex RestrictingMember = new(@"""FileSharing\.(NoOther|ReadOnly)""", RegexOptions.Compiled);
+    // Emitted text names a runtime type through RuntimeApi.Access (kb/Work PB6373), so a write of a restricting member is
+    // a use of its Access constant; the constant's own declaration in RuntimeApi.cs is not a write.
+    private static readonly Regex RestrictingMember = new(@"\bRuntimeApi\.Access\.FileSharing(NoOther|ReadOnly)\b", RegexOptions.Compiled);
 
     [Fact]
     public void TheRestrictingSharingMembers_AreWrittenOnlyByRuntimeSharing()

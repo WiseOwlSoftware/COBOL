@@ -14,13 +14,13 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 public static class LogicalLineConverter
 {
-    /// <summary>Whether a logical line (as <see cref="DebugLineCarrier.Text"/> and the §2023:6.5 conversion leave it) holds no
+    /// <summary>Whether a logical line (as <see cref="TextCarrier.DebugLine.Text"/> and the §2023:6.5 conversion leave it) holds no
     /// program text: it is empty, spaces, or the BARE carrier of a blank debugging line (which keeps its slot so
     /// <c>DebuggingLineRewriter</c> can decide it; kb/Work PB4412). §2023:6.5 GR2: a blank line is one with nothing but spaces
     /// in its program-text area, whichever indicator it carries, so a stage that asks "is there text on this line" asks it
     /// here.</summary>
     public static bool HoldsNoProgramText(string line)
-        => CobolSpace.IsBlank(line.StartsWith(DebugLineCarrier.Text, StringComparison.Ordinal) ? line[DebugLineCarrier.Text.Length..] : line);
+        => CobolSpace.IsBlank(TextCarrier.DebugLine.Strip(line));
 
     /// <summary>Minimum percentage of lines that must match fixed-form pattern for detection.</summary>
     private const int FixedFormThresholdPercent = 60;
@@ -64,18 +64,13 @@ public static class LogicalLineConverter
     /// text that FOLLOWS it, up to the next directive — the source is partitioned into homogeneous-format segments
     /// (§2023:7.3.24.3 GR1) and each is converted in its own format. The directive line is discarded (§2023:6.5 logical
     /// conversion, step 1) and left as a blank line so downstream source-line numbers stay aligned.
-    /// </summary>
-    public static string NormalizeToFreeForm(string sourceText, InitialReferenceFormat initial = InitialReferenceFormat.Fixed)
-        => NormalizeToFreeForm(sourceText, gates: null, sourcePath: "<source>", initial);
-
-    /// <summary>
-    /// The edition-aware overload (W3 preprocessor threading, VCR rows 2/4/94 — DEVLOG 598): fixed-form
+    /// The edition is a required input (<paramref name="gates"/>, kb/Work PB6440) — fixed-form
     /// continuation carries TWO per-edition obligations the column-blind path cannot see downstream:
     /// the col-7 hyphen indicator itself is OBSOLETE at 2023 (Annex F.2 item 4 → COBOL0903, once per
     /// compilation), and continuing a COBOL WORD across lines is REMOVED at 2023 (Annex E.2 item 1 bullet 2
     /// → COBOL0902, error strict / warning permissive — the pre-removal join semantics preserved).
     /// </summary>
-    public static string NormalizeToFreeForm(string sourceText, ReferenceFormatDiagnostics? gates, string sourcePath,
+    public static string NormalizeToFreeForm(string sourceText, ReferenceFormatDiagnostics gates, string sourcePath,
         InitialReferenceFormat initial = InitialReferenceFormat.Fixed)
         => NormalizeToFreeFormMapped(sourceText, gates, sourcePath, initial).Text;
 
@@ -83,7 +78,7 @@ public static class LogicalLineConverter
     /// lines and columns of <paramref name="sourcePath"/> it came from — a fixed-form continuation JOINS lines and the
     /// conversion drops positions 1–7, so without the map every later stage (COPY, the parser, the binder) would name
     /// lines and columns the user cannot find. The string overload is this one's <c>.Text</c>.</summary>
-    public static MappedText NormalizeToFreeFormMapped(string sourceText, ReferenceFormatDiagnostics? gates, string sourcePath,
+    public static MappedText NormalizeToFreeFormMapped(string sourceText, ReferenceFormatDiagnostics gates, string sourcePath,
         InitialReferenceFormat initial = InitialReferenceFormat.Fixed)
         => NormalizeToFreeFormMapped(sourceText, gates, sourcePath, initial.InitialFixed(), out _);
 
@@ -91,7 +86,8 @@ public static class LogicalLineConverter
     /// the order that lines of source text and library text are obtained"), also reporting the reference format it
     /// read each physical line in (<paramref name="formats"/>).</summary>
     /// <param name="gates">The compilation's reference-format diagnostics — the ONE instance the main source and every
-    /// copybook share (kb/Work PB1640), or null for a conversion that reports nothing.</param>
+    /// copybook share (kb/Work PB1640). They are also the conversion's EDITION — whether fixed form reads <c>*&gt;</c> as a
+    /// comment and a <c>&gt;&gt;</c> line as a directive — so there is no conversion without them (kb/Work PB6440).</param>
     /// <param name="initialFixed">The format the text starts in: for a compilation group, its
     /// <see cref="InitialReferenceFormat"/> selection (fixed form by default, §2023:7.3.24.3 GR2 — kb/Work PB1362); for
     /// library text, the format in effect for its COPY statement (§2023:7.3.24.3 GR3 — kb/Work PB1067). Null DETECTS it
@@ -114,7 +110,7 @@ public static class LogicalLineConverter
     /// and the candidates it carries are this inclusion's.</param>
     /// <param name="paragraphWordAsReplaced">For library text a REPLACING phrase will change: the spelling the phrase gives a
     /// word (<see cref="IsCommentEntryParagraph"/>); null for source text and for library text copied unchanged.</param>
-    public static MappedText NormalizeToFreeFormMapped(string sourceText, ReferenceFormatDiagnostics? gates, string sourcePath,
+    public static MappedText NormalizeToFreeFormMapped(string sourceText, ReferenceFormatDiagnostics gates, string sourcePath,
         bool? initialFixed, out ReferenceFormatMap formats, bool ccvsIndicators = false,
         IReadOnlyList<DirectiveStackOp>? implicitOps = null, bool? startsInIdentificationDivision = true,
         CommentEntryPins? pins = null, int inclusion = CommentEntryPins.SourceText, Func<string, string>? paragraphWordAsReplaced = null,
@@ -210,7 +206,7 @@ public static class LogicalLineConverter
     /// following segment was read in the WRONG reference format (kb/Work PB794).</para>
     /// </summary>
     private static (List<(int Index, bool Fixed, bool KeepsLine)> Segments, List<int> DirectiveLines) FormatSegments(
-        ReadOnlySpan<PhysicalLine> lines, bool initialFixed, ReferenceFormatDiagnostics? gates, string file,
+        ReadOnlySpan<PhysicalLine> lines, bool initialFixed, ReferenceFormatDiagnostics gates, string file,
         IReadOnlyList<DirectiveStackOp> implicitOps)
     {
         bool current = initialFixed;
@@ -249,7 +245,7 @@ public static class LogicalLineConverter
             // ⛔ COBOL-85 HAS NO COMPILER DIRECTIVE LINES (kb/Work PB5803; §1985:III.2 GRL4.3): a line there that begins `>>` is
             // text-words, so it switches no format and is not discarded here. Where it is a directive the conditional-compilation
             // loop still gates it (kb/Work PB725); inside COPY/REPLACE pseudo-text it stays the text it is.
-            if (!isDirective || gates is { HasCompilerDirectives: false }) continue;
+            if (!isDirective || !gates.HasCompilerDirectives) continue;
             if (DirectiveStackOp.TryParse(d, i + 1, out var op))
             {
                 directiveLines.Add(i + 1);
@@ -260,7 +256,7 @@ public static class LogicalLineConverter
             else if (d.Word == SourceFormatWord)
             {
                 directiveLines.Add(i + 1);
-                gates?.OnSourceFormatDirective(file, i + 1, d.Operand, DirectiveIndicatorIndex(lines[i], readFixed));
+                gates.OnSourceFormatDirective(file, i + 1, d.Operand, DirectiveIndicatorIndex(lines[i], readFixed));
                 if (CompilerDirectiveCatalog.TryOperandWord(SourceFormatWord, d.Operand, out string w) && w is "FIXED" or "FREE")
                     current = w == "FIXED";
                 segments.Add((i, current, false));
@@ -446,7 +442,7 @@ public static class LogicalLineConverter
     /// there, whatever its format. <paramref name="gatesLineLength"/> is false only for the lines of a carried comment-entry
     /// candidate (<see cref="ConvertCommentEntryCandidate"/>), which the conversion that carried them has gated already.</summary>
     private static (List<string> Lines, List<LineOrigin> Origins) ConvertSegment(ReadOnlySpan<PhysicalLine> lines, bool isFixed,
-        ReferenceFormatDiagnostics? gates, string file, bool ccvsIndicators, CommentEntryPins? pins, int inclusion, bool gatesLineLength,
+        ReferenceFormatDiagnostics gates, string file, bool ccvsIndicators, CommentEntryPins? pins, int inclusion, bool gatesLineLength,
         Func<string, string>? asReplaced, PhysicalLineRecord? kinds, ref bool? inIdentificationDivision)
     {
         if (isFixed)
@@ -464,10 +460,10 @@ public static class LogicalLineConverter
 
     /// <summary>The free-form line-length gate (a free-form line holds at most <see cref="FreeFormMaxPositions"/> character
     /// positions) for one physical line, reported through the compilation's reference-format diagnostics.</summary>
-    internal static void ReportLineLength(ReferenceFormatDiagnostics? gates, string file, in PhysicalLine line)
+    internal static void ReportLineLength(ReferenceFormatDiagnostics gates, string file, in PhysicalLine line)
     {
         int positions = CharacterPositions.Count(line.Text);
-        if (positions > FreeFormMaxPositions) gates?.OnFreeFormLineTooLong(file, line.Number, positions);
+        if (positions > FreeFormMaxPositions) gates.OnFreeFormLineTooLong(file, line.Number, positions);
     }
 
     /// <summary>The most character positions a free-form line may have (§2023:6.1 SR3a): "ranging from a minimum of 0 to a
@@ -497,13 +493,13 @@ public static class LogicalLineConverter
     /// period follows the word, COBOL7166 is reported at the word (kb/Work PB5168) and the header is written as if it had
     /// one, so the parse recovers without a cascade. Free form is the extension of docs/CONFORMANCE.md D-CE1, whose period
     /// is optional.</para></summary>
-    internal static string CommentEntryHeader(string programText, TextSite site, string file, ReferenceFormatDiagnostics? gates,
+    internal static string CommentEntryHeader(string programText, TextSite site, string file, ReferenceFormatDiagnostics gates,
         bool periodRequired)
     {
         int wordStart = LogicalLineBuilder.FirstNonSpace(programText);
         int wordEnd = WordEnd(programText, wordStart);
         if (periodRequired && !SeparatorPeriodFollows(programText, wordEnd))
-            gates?.OnCommentEntryHeaderWithoutPeriod(file, site.Line, site.Col(wordStart), programText[wordStart..wordEnd]);
+            gates.OnCommentEntryHeaderWithoutPeriod(file, site.Line, site.Col(wordStart), programText[wordStart..wordEnd]);
         return programText[..wordEnd] + ". .";
     }
 
@@ -557,7 +553,7 @@ public static class LogicalLineConverter
     /// one line per carried line; the caller keeps the slots the carriers held.</summary>
     internal static (List<string> Lines, List<LineOrigin> Origins) ConvertCommentEntryCandidate(
         IReadOnlyList<CommentEntryCarrier.Carried> candidate, string file, bool inIdentificationDivision,
-        ReferenceFormatDiagnostics? gates)
+        ReferenceFormatDiagnostics gates)
     {
         bool isFixed = candidate[0].IsFixed;
         if (!inIdentificationDivision)
@@ -581,7 +577,7 @@ public static class LogicalLineConverter
             {
                 // §1985:VI.3.2.1.2 SR1: a body line with the continuation indicator, as the converter reports a certain entry's.
                 if (isFixed && new FixedFormLine(line.Text).Indicator.Value == FixedFormLine.ContinuationIndicator)
-                    gates?.OnCommentEntryContinued(file, line.Number);
+                    gates.OnCommentEntryContinued(file, line.Number);
                 builder.Discard(site);
             }
         }

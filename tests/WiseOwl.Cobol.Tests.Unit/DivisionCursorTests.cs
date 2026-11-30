@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 
@@ -15,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class DivisionCursorTests
 {
     private static string[] Convert(string fixedFormText, bool startsInIdentification = true)
-        => LogicalLineConverter.NormalizeToFreeFormMapped(fixedFormText, null, "t.cob", initialFixed: true, out _,
+        => LogicalLineConverter.NormalizeToFreeFormMapped(fixedFormText, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", initialFixed: true, out _,
             startsInIdentificationDivision: startsInIdentification).Text.Split('\n');
 
     [Theory] // a division header is a division header in Area B too (column 12), and so is one split across two lines
@@ -191,10 +192,10 @@ public sealed class DivisionCursorTests
         string[] lines = Convert("000100 IDENTIFICATION DIVISION.\n000200 PROGRAM-ID. P.\n"
                                  + "000300 COPY BOOK REPLACING ==PROCEDURE DIVISION== BY ==X==.\n"
                                  + "000400 INSTALLATION. \"UNCLOSED HERE.\n000500 SECURITY. MORE\n");
-        Assert.True(CommentEntryCarrier.Is(lines[3]));
-        Assert.True(CommentEntryCarrier.Is(lines[4]));
+        Assert.True(TextCarrier.CommentEntry.IsLine(lines[3]));
+        Assert.True(TextCarrier.CommentEntry.IsLine(lines[4]));
         string[] finished = CommentEntryResolver.Resolve(MappedText.Identity(string.Join('\n', lines), "t.cob"),
-            CobolWordsMap.Empty, EditionInfo.Of(2023), null).Text.Text.Split('\n');
+            CobolWordsMap.Empty, EditionInfo.Of(2023), new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag())).Text.Text.Split('\n');
         Assert.Equal("INSTALLATION. .", finished[3]);
         Assert.Equal("SECURITY. .", finished[4]);
     }
@@ -302,10 +303,10 @@ public sealed class DivisionCursorTests
         string[] lines = Convert("000100 IDENTIFICATION DIVISION.\n000200 PROGRAM-ID. P.\n000300 PROCEDURE DIVISION.\n"
                                  + "000400 >>IF NEVER IS DEFINED\n000500 IDENTIFICATION DIVISION.\n000600 >>END-IF\n"
                                  + "000700 REMARKS.\n000800     DISPLAY \"X\".\n");
-        Assert.True(CommentEntryCarrier.Is(lines[6]));   // REMARKS.
-        Assert.True(CommentEntryCarrier.Is(lines[7]));   // DISPLAY "X". — a line of the candidate until it is decided
+        Assert.True(TextCarrier.CommentEntry.IsLine(lines[6]));   // REMARKS.
+        Assert.True(TextCarrier.CommentEntry.IsLine(lines[7]));   // DISPLAY "X". — a line of the candidate until it is decided
         string compiled = string.Join('\n', lines.Select((l, i) => i is 3 or 4 or 5 ? "" : l));   // conditional compilation omits the branch
-        var resolved = CommentEntryResolver.Resolve(MappedText.Identity(compiled, "t.cob"), CobolWordsMap.Empty, EditionInfo.Of(2023), null);
+        var resolved = CommentEntryResolver.Resolve(MappedText.Identity(compiled, "t.cob"), CobolWordsMap.Empty, EditionInfo.Of(2023), new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()));
         string[] finished = resolved.Text.Text.Split('\n');
         Assert.Contains(finished, l => l.Trim() == "REMARKS.");
         Assert.Contains(finished, l => l.Trim() == "DISPLAY \"X\".");

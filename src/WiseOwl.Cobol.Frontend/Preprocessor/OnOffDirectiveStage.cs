@@ -19,24 +19,22 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 internal static class OnOffDirectiveStage
 {
     /// <summary>Collect the toggles of the directive <paramref name="keyword"/> (registry row <paramref name="row"/>)
-    /// from <paramref name="text"/>, building each with <paramref name="toggle"/> from its 1-based line and its ON
-    /// (written, or implied by the bare directive) versus OFF, and blank the directive lines.</summary>
-    public static (string Text, DirectiveTimeline<TEvent> Events) Collect<TEvent>(
-        string text, string keyword, string row, Func<int, bool, TEvent> toggle, IReadOnlyList<DirectiveStackOp>? stackOps)
+    /// from <paramref name="lines"/>, building each with <paramref name="toggle"/> from its 1-based line and its ON
+    /// (written, or implied by the bare directive) versus OFF, and consume the directive lines.</summary>
+    public static DirectiveTimeline<TEvent> Collect<TEvent>(
+        DirectiveLines lines, string keyword, string row, Func<int, bool, TEvent> toggle, IReadOnlyList<DirectiveStackOp>? stackOps)
     {
-        if (!text.Contains(">>", StringComparison.Ordinal)) return (text, DirectiveTimeline<TEvent>.Empty);
-        var lines = text.Split('\n');
+        if (!lines.Any) return DirectiveTimeline<TEvent>.Empty;
         var events = new DirectiveEventLog<TEvent>();
-        for (int i = 0; i < lines.Length; i++)
+        // The ONE compiler-directive line parse (kb/Work PB794), done once by DirectiveLines: it removes the §2023:7.3.3
+        // SR3/SR4 inline comment, so `>>LEAP-SECOND ON *> on` folds ON instead of drawing a malformed-operand error.
+        foreach (var line in lines.Of(keyword))
         {
-            // The ONE compiler-directive line parse (kb/Work PB794): it removes the §2023:7.3.3 SR3/SR4 inline comment,
-            // so `>>LEAP-SECOND ON *> on` folds ON instead of drawing a malformed-operand error.
-            if (!CompilerDirectiveLine.TryParse(lines[i], keyword, out string operand)) continue;
-            if (CompilerDirectiveCatalog.TryOperandWord(keyword, operand, out string word)
+            if (CompilerDirectiveCatalog.TryOperandWord(keyword, line.Parsed.Operand, out string word)
                 && word is "" or "ON" or "OFF")
-                events.Add(row, i + 1, toggle(i + 1, word != "OFF"));   // ON is un-underlined, so the bare directive selects it
-            lines[i] = "";   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
+                events.Add(row, line.Line, toggle(line.Line, word != "OFF"));   // ON is un-underlined, so the bare directive selects it
+            lines.Consume(line);   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
         }
-        return (string.Join('\n', lines), events.ToTimeline(stackOps ?? []));
+        return events.ToTimeline(stackOps ?? []);
     }
 }
