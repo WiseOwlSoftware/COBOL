@@ -44,3 +44,16 @@ refusals, with the same code and position and only the text changed. No emitted 
 - `generate.py --check` GREEN; semgrep verify PASS; `work.py check` well-formed.
 
 **Rows.** `closes_rows: []` with a reason.
+
+**Replay (wave 20262216).** The first branch reddened train 20261129T220229Z on three drift tests. It was replayed onto main
+after the SymbolTable decomposition:
+- `AmbiguityWording` moved from `Binding.Model` to `Binding`. It is binder wording, not backend input, and it names
+  `ReportSumFamily` (`BackendContractDriftTests`, `ArchitectureEdgesDriftTests`).
+- The COBOL-85 operand's verdict is asked by `ReportSectionBinder.SumCounterOperand85`. The table answers only the counters,
+  and `SumCounter85` is deleted, so the name tables still report nothing.
+- `binder-member-readers.json` lists `CounterResolver` and `ReportGroupResolution` as readers of the verdict.
+- The two-arm cite ratchet falls from 671 to 669.
+
+A COBOL-85 probe (`OCCURS ... DEPENDING ON TOT`, two SUM entries named TOT) draws one COBOL2145 that cites
+§1985:IV.4.3.8.1 SR3. Unit drift: `Passed! - Failed: 0, Passed: 30913`. RepoDrift: `Passed! - Failed: 0, Passed: 270`.
+Conformance subset: `Passed! - Failed: 0, Passed: 1627`. `generate.py --check` is GREEN (11346), and semgrep verify PASS.
