@@ -2,14 +2,14 @@
  "rule-id": "1985-GR-VIII.2.3.4-5",
  "rule-digest": "65d40aa9946c",
  "read": {
-  "pin": "d92742fe62d0e2870547f2464006d8bd5722cbfa",
-  "slice": "1985-217",
+  "pin": "77c0d98e29b4b7b1db886416411818534035d33f",
+  "slice": "1985-w20262227a-reloc",
   "sources": {
-   "reader": "3d8d8fecb598225035e5e6749b0c7173f8d1dcd382d76160b8315c7de9be5edf",
-   "refuter": "fb0c4b4dc25370e003c23c6e442ad683a8ed15c0b7ef4f3fab4062d8e4dbe37c"
+   "reader": "031897933e936a51c5217a05e63f675f08943302c251ebf0c5dd11cddd4ef779",
+   "refuter": "39e73bd6315595efcec617abfc7aae02599959911f53230e055a44c92a14abb9"
   },
   "imported": {
-   "reader": "338a9c790d77bbb1b1ebc02314fff3989aef58f086bde45876772961096dce7f",
+   "reader": "8ac7c6b2819d988536757f7d00144a94dcc42c6502288ac3d073165059478567",
    "refuter": "88078d7145cddb39d6d4ef9a6dcbe05f6bae6a8f6098b8561b8e4075a8eae45d"
   }
  },
@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VIII.2.3.4-5",
   "verdict": "CONFORMS",
   "requirement": "A relative file's control entry admits the Sequential I-O module's RESERVE clause, RESERVE integer-1 [AREA | AREAS] with integer-1 an unsigned nonzero integer literal (§1985:III.2), allocating integer-1 input-output areas when written and the implementor's number otherwise, in every access mode.",
-  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#EntryClauses; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Classify; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#IntegerOperandValue; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition",
+  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#EntryClauses; src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Classify; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs#IntegerOperandValue; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#IntegerOperandRules.Classify",
@@ -112,7 +112,7 @@
     "check": "OK  §1985:III.2  (2. DEFINITIONS)  the text is in the clause"
    }
   ],
-  "notes": "One grammar rule and one binder arm serve every organization, so the relative RESERVE clause is the sequential one by construction; integer-1 becomes FileModel.ReserveAreas and the connector's area count (DOC-A.1-164), with an implementation limit above 524,287 (COBOL2897). Several refusals at --std 85 still cite §2023 clause numbers in their text (COBOL1970, COBOL5506, COBOL2423), a message matter only.",
+  "notes": "One grammar rule and one binder arm serve every organization, so the relative RESERVE clause is the sequential one by construction; integer-1 becomes FileModel.ReserveAreas and the connector's area count (DOC-A.1-164), with an implementation limit above 524,287 (COBOL2897). Several refusals at --std 85 still cite §2023 clause numbers in their text (COBOL1970, COBOL5506, COBOL2423), a message matter only. Re-read at 77c0d98e29b4 (wave 20262227 group A, kb/Work PB6446): the integer-n readers moved, byte-identical, from ConstantEntryBinder.cs into IntegerOperandConstants.cs (DataBinder.IntegerOperands); the code-location names them there. The arms, the edition sites and the behaviour are unchanged: compare_oracle.py against f78e916275 is identical on all 24,042 cases once the runtime ABI version string is normalized.",
   "seeded": true,
   "harm": "",
   "cause": "",
