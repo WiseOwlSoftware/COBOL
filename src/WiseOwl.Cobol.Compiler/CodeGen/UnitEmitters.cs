@@ -90,7 +90,7 @@ internal sealed class UnitEmitters
         ControlFlow = new ControlFlowEmitter(Ctx, Num, Cond, dispatchState, Set, Brackets);
         Call = new CallEmitter(Ctx, Num, ecState, callState, Ec, Move, dispatchState, Ptr, Brackets);
         Statements = new StatementEmitter(this, oo, dispatchState);
-        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, AlterSwitch, ReportWriter, SeqIo, Ec, Statements, Transactions, Communication);
+        Dispatch = new DispatchEmitter(Ctx, dispatchState, ecState, ReportWriter, SeqIo, Ec, Statements, Transactions, Communication);
 
         // The cyclic edges (statement lists nest arbitrarily inside verb phrases; EcEmitChecked re-enters
         // EmitStatement; KeyedIo consumes SequentialIo's file-I/O common services although SeqIo's ctor

@@ -10360,11 +10360,11 @@ public static class DiagnosticCatalog
     /// <summary>COBOL0848 — the operand of a RAISE statement (kb/Work PB4463).</summary>
     public static readonly DiagnosticDescriptor RaiseOperandRule = new(
         "COBOL0848", "raise-operand-rule", EditionSeverity.Error,
-        "The operand of a RAISE statement is not an object reference, or is the predefined NULL or SUPER, or SELF outside "
-        + "a method. \"Identifier-1 shall be an object reference; the predefined object references NULL "
-        + "and SUPER shall not be specified.\" (§2023:14.9.29.3 SR2); \"This identifier format may be specified only in a method "
-        + "definition.\" (§2023:8.4.3.8.3 SR1)",
-        "ISO §2023:14.9.29.3 SR2; §2023:8.4.3.8.3 SR1",
+        "The operand of a RAISE statement is not an object reference, or is the predefined NULL or SUPER. \"Identifier-1 "
+        + "shall be an object reference; the predefined object references NULL and SUPER shall not be specified.\" "
+        + "(§2023:14.9.29.3 SR2). SELF outside a method is the predefined object reference's own placement rule, COBOL6002 "
+        + "(kb/Work PB6332).",
+        "ISO §2023:14.9.29.3 SR2",
         No1985Rule: No1985Exception);
 
     /// <summary>COBOL0865 — DELETE RECORD on a sequential file (kb/Work PB4463).</summary>

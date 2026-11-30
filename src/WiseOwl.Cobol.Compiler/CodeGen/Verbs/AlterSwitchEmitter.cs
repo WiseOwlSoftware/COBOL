@@ -20,7 +20,7 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     /// paragraph bodies render, so the dispatcher cases can reference the fields. Default = the written GO TO
     /// target's pc, or −1 for a never-written target-less <c>GO TO.</c> (undefined until ALTERed; −1 exits the
     /// <c>while ((uint)__pc &lt; (uint)__N)</c> dispatcher loop — D4's run-unit-end realization).</summary>
-    public void EmitFields(BoundProgram bound, CodeWriter w)
+    public static void EmitFields(BoundProgram bound, CodeWriter w)
     {
         var fields = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var para in bound.Paragraphs)
@@ -45,7 +45,7 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
     /// executed in the segment since control entered it. The table is a byte per pc because the range screen (COBOL6819, same editions)
     /// has refused every number above 99. Emitted only where an independent segment holds
     /// an alterable GO TO; returns whether it emitted.</summary>
-    public bool EmitSegmentState(BoundProgram bound, CodeWriter w)
+    public static bool EmitSegmentState(BoundProgram bound, CodeWriter w)
     {
         if (bound.Segments is not { } segments) return false;
         var bySegment = new SortedDictionary<int, Dictionary<string, int>>();
