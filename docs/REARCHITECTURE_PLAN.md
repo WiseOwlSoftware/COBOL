@@ -714,7 +714,7 @@ a DEVLOG entry per landing on main (kb/Work PB2605); commit AND push every check
   DEVLOG 1328).** The owner's second guidance ("hard implementation mode": grapheme segmentation, a FULL CLDR locale
   loader, a collation key caching layer, then integrate everything): **PB104** `Runtime/Unicode/Segmentation/` —
   UAX #29 clusters from a derived table, every line of `GraphemeBreakTest.txt` green, 3.5× faster than the host's
-  `StringInfo`; **PB105** `Runtime/Collation/CLDR/` — all 135 CLDR release-48-2 collation files embedded, the
+  `StringInfo`; **PB105** `Runtime/Collation/Cldr/` — all 135 CLDR release-48-2 collation files embedded, the
   complete rule-syntax parser (0 unsupported constructs), the CLDR parent chain, `-u-` keys, and the BUILDER that
   turns a locale's rules into its table + settings (insertions, renumbering, script reordering, canonical closure,
   case bits) — the derivation `es-ES.tailor` was made by hand for, now mechanical for every locale, plus the

@@ -47,7 +47,7 @@ for `ORD`/`CHAR`/`HIGH-VALUE`. `CompareInfo` remains a *cross-check oracle* in t
 | `CollationKey.cs` | The materialized sort key: per-level weight lists (`Primary`, `Secondary`, `CaseLevel`, `Tertiary`, `Quaternary`), `CompareTo`, `ToByteArray()` (a byte image whose ordinal order equals `CompareTo`). |
 | `CollationEngine.cs` | The static façade: `Compare(a, b)` (root default), `Root`, `Standard` (the ISO/IEC 14651-style four-level ordering STANDARD-COMPARE's default table `"ISO 14651_2020_TABLE1"` names), `OrderingAtLevel(table, n)` (the shifted ordering of an ordering table at level n, cached per pair), `For(table, options)`, `ForLocale(tag)`, `ResolveLocale(tag)` (→ `ResolvedLocaleCollation`: the CLDR collation of the tag, then the `.tailor` layer, the settings, what is unsupported), `TableForLocale(tag)`, `GetKey(text, tag)` (cached), `TryGetOrderingTable(name)` (memoized per literal, forgotten by `ClearLocaleCache`). All results are cached and thread-safe. |
 | `TailoringRules.cs` | The `.tailor` file format (numeric weights, root scale, the SITE-OVERRIDE layer), loading (disk directories, then embedded resources), locale resolution with language fallback, and `Apply(table)`. |
-| `CLDR/` (`README.md`) | **The CLDR locale loader** (kb/Work PB105): every CLDR release file (135 locales, embedded), the LDML/JSON parser, the rule-syntax parser, `CldrLocaleLoader.Load` / `ResolveCollation` (parent chain, `-u-` keys) and `CldrTailoringBuilder` — CLDR rules → a tailored table + settings. The primary source of every locale's order. |
+| `Cldr/` (`README.md`) | **The CLDR locale loader** (kb/Work PB105): every CLDR release file (135 locales, embedded), the LDML/JSON parser, the rule-syntax parser, `CldrLocaleLoader.Load` / `ResolveCollation` (parent chain, `-u-` keys) and `CldrTailoringBuilder` — CLDR rules → a tailored table + settings. The primary source of every locale's order. |
 | `Cache/` (`README.md`) | **The collation key cache** (kb/Work PB106): a thread-safe per-collator `CollationKeyCache` (LRU / size-based eviction, `CacheConfig`), what SORT/MERGE and the indexed-file key comparison key their values through. |
 | `Locale/` | **Locale selection** (`LocaleManager`): the host selects a locale for the run unit by any spelling a LOCALE clause accepts (L1, `LocaleIdentification.Normalize`) and reads the engine's one `ResolvedLocaleCollation` of it — the CLDR collation, the `.tailor` layer, the settings, what is unsupported, whether it is available; lists the CLDR and tailored locales. Every locale spelling is canonicalized by `Globalization/LocaleTag` (kb/Work PB2763). |
 | `../Control/CollationRuntime.cs` | Initialization (in the control layer, beside `RunUnit`, its one product caller): `Initialize()` (cheap, every run unit — the cache configuration from the environment), `Warmup(tag)` (eager: tables, CLDR, the default locale), `Status`. |
@@ -144,7 +144,7 @@ boundary) and `PrefixShapeOf` sees the run as one mapping.
 
 A locale's order is built in TWO layers over the root table — never a mutation of it (`CollationEngine.ResolveLocale`):
 
-1. **The CLDR collation of the tag** (`CLDR/README.md`): the locale's rules from the pinned CLDR release, found along
+1. **The CLDR collation of the tag** (`Cldr/README.md`): the locale's rules from the pinned CLDR release, found along
    the CLDR parent chain (its file, its parents', root), for the requested type (`de-u-co-phonebk`) or the file's
    default — turned into weights by `CldrTailoringBuilder` (insertions between root weights, renumbering where a gap
    overflows, script reordering, case bits; canonical closure in `CollationTable.Rebuild`, as for every tailoring)
@@ -264,7 +264,7 @@ dotnet test tests/WiseOwl.Cobol.Tests.Unit --filter FullyQualifiedName~Collation
 ```
 
 ```
-python scripts/collation/pack-cldr-collation.py             # reads data/unicode/cldr/, writes CLDR/Data/cldr-collation.zip + manifest
+python scripts/collation/pack-cldr-collation.py             # reads data/unicode/cldr/, writes Cldr/Data/cldr-collation.zip + manifest
 python scripts/unicode/generate-grapheme-table.py           # reads data/unicode/, writes ../Unicode/Segmentation/Data/grapheme-break.bin + manifest
 ```
 

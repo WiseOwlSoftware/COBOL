@@ -315,7 +315,7 @@ minutes). Each category has the host's implementation of the same job as its bas
 | Cache-Compare-Long | 400-char texts sharing a 390-char stem, via cache vs streaming | 322 ns vs **246 ns** | 0 B | with an identical prefix to skip, streaming still wins |
 | Cache-Compare-CaseDifferent | 120-char texts differing only in case throughout (equal through level 2, decided at level 3 — the record-comparison shape of a SORT), via cache vs streaming | **196 ns** vs 3,245 ns | 0 B | **16.6× faster through keys**: no prefix to skip, three full walks otherwise. This is the case SORT/MERGE and INDEXED keys are in, and why they key once and compare keys |
 
-### `CldrBenchmarks` — the CLDR loader and tailoring builder (`Collation/CLDR/README.md`)
+### `CldrBenchmarks` — the CLDR loader and tailoring builder (`Collation/Cldr/README.md`)
 
 | Category | Benchmark | Mean | Alloc | Reading |
 |---|---|---|---|---|
