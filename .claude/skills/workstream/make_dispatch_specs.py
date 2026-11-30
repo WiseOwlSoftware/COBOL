@@ -121,17 +121,26 @@ LINUX_GATE = {
 ORIENT = REPO / 'tools' / 'claude-skills' / 'skills' / 'agent-fleet' / 'references' / 'orient.py'
 #: The longest orientation a spec embeds, in lines: the rest is one `orient.py` call away, named in the block's last line.
 ORIENT_LINES = 260
+#: The most files one orientation runs `orient.py` over (kb/Work PB6558). orient.py prints at least three lines per file (its
+#: header, `-- OUTLINE` and a line of it), so a file past ORIENT_LINES // 3 can never reach the block, and the bound keeps
+#: the command line far below Windows' 32,767 characters: a campaign group claiming 650 files whole (wave 20262222's A, a
+#: namespace move's callers) put 39,962 characters on one line and the render died with WinError 206.
+ORIENT_FILES = ORIENT_LINES // 3
 NO_ORIENT = ('(no orientation computed for this render: run `python tools/claude-skills/skills/agent-fleet/references/orient.py '
              '<the group\'s files>` yourself, once, before reading any source file.)')
 
 
-def orient_text(files, run=None):
-    """The orientation block of a spec: `orient.py` over the repository files of `files` that exist, its output with every
+def orient_text(files, run=None, sites=()):
+    """The orientation block of a spec: `orient.py` over the repository files of `files` that exist (those in `sites`, the
+    files the group claims by member, first: its edits are there; then the rest in order), at most ORIENT_FILES of them,
+    with a closing line naming how many it left out (kb/Work PB6558); its output with every
     later copy of a sentence dropped (the once rule, check_practices PB3777: the learned lines of two notes repeat), read
     the way the check reads it, across line breaks (PB6405: two files' HISTORY lists share consecutive commits), capped
     at ORIENT_LINES. `run(argv)` -> (exit status, text) defaults to the real process. Raises RuntimeError when orient.py
     fails or is missing: a spec without its orientation sends the implementer to re-survey, so it is no silent default."""
-    present = [f for f in files if (REPO / f).is_file()]
+    named = set(sites)
+    present = [f for f in [*(f for f in files if f in named), *(f for f in files if f not in named)] if (REPO / f).is_file()]
+    present, left = present[:ORIENT_FILES], len(present) - ORIENT_FILES
     if not present:
         return '(the group names no existing file: its notes carry its sites.)'
     if run is None:
@@ -160,6 +169,8 @@ def orient_text(files, run=None):
         kept.append(line.rstrip())
     if len(kept) > ORIENT_LINES:
         kept = kept[:ORIENT_LINES] + [f'(... cut at {ORIENT_LINES} lines: `orient.py <the file>` prints the rest.)']
+    if left > 0:
+        kept.append(f'(... {left} more claimed files not oriented: `orient.py <the file>` orients one you edit.)')
     return '\n'.join(kept)
 
 
@@ -259,9 +270,10 @@ def main(argv=None):
         return 2
     out = []
     for g in cfg['groups']:
-        files = sorted(group_claim(g, claim_of).files)
+        claim = group_claim(g, claim_of)
+        files = sorted(claim.files)
         try:
-            body = render(cfg, g, files, tpl, None if a.no_orient else orient_text(files))
+            body = render(cfg, g, files, tpl, None if a.no_orient else orient_text(files, sites=claim.members))
         except KeyError as e:
             print(f"{a.groups}: group {g.get('letter')}: no value for {e}")
             return 1
