@@ -66,7 +66,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 /// (<see cref="LengthOperandItem"/>; the record-order half is <c>DataBinder.EntryOrder.cs</c>). It used to be filled
 /// in declaration order, and every reference that preceded its entry was refused as undefined.</para>
 /// </summary>
-internal sealed class ConstantEntryBinder(DataBinder owner)
+internal sealed partial class ConstantEntryBinder(DataBinder owner)
 {
     // The constant-names themselves (each element's declared and bound entries, a method's other words, the containers'
     // GLOBAL constants) and their resolution are SymbolTable's (ConstantNames.cs; docs/rearchitecture/DESIGN-listing.md
@@ -1014,11 +1014,16 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
     /// leaves the diagnosis to the binder of the same entry, so one bad repetition word is reported once.</param>
     internal string ExpandPicConstants(Antlr4.Runtime.IToken picture, string where, bool diagnose = true)
     {
-        return System.Text.RegularExpressions.Regex.Replace(picture.Text,
-            @"\(\s*([A-Za-z][A-Za-z0-9-]*)\s*\)",
+        return ParenthesizedRun().Replace(picture.Text,
             m =>
             {
                 string word = m.Groups[1].Value;
+                // The repetition word is a COBOL word as every other reference reads one: the §2023:8.3.2.1 shape
+                // (letters, digits, hyphen, underscore, extended letters; no hyphen or underscore first or last)
+                // holding at least one letter (§2023:8.3.2.2), so MAX_LEN and 2ND-LEN are constant-names and (5) is
+                // an integer repetition this substitution leaves alone (kb/Work PB6450).
+                if (!WiseOwl.Cobol.Editions.CobolCharacterRepertoire.IsWordShape(word)
+                    || !word.Any(WiseOwl.Cobol.Editions.CobolCharacterRepertoire.IsLetter)) return m.Value;
                 var repetition = new WrittenWord(picture, m.Groups[1].Index, m.Groups[1].Length);
                 if (owner.Symbols.Identify(repetition, NameClasses.Constant, report: diagnose)?.Symbol is { } k)
                 {
@@ -1039,6 +1044,11 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 return "(1)";
             });
     }
+
+    /// <summary>A parenthesized run of a PICTURE character-string, the candidate repetition position
+    /// <see cref="ExpandPicConstants"/> reads (group 1 is its text, the blanks around it trimmed).</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"\(\s*([^()\s]+)\s*\)")]
+    private static partial System.Text.RegularExpressions.Regex ParenthesizedRun();
 
     /// <summary>The RAW literal text a VALUE-clause constant-name operand substitutes (§2023:13.10.3 SR2 — a VALUE
     /// operand is a literal position; §2023:13.10.4 GR1 — "as if [the] literal were written"), or null when the

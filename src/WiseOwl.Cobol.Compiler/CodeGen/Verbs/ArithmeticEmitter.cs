@@ -451,8 +451,17 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Ec
             int width = t is RefModPlace ? -1 : t.Item.OperandPic?.Length ?? 0;
             // A SOLE positionless RHS — figurative ZERO, or a B-NOT fold of one (`COMPUTE B = B-NOT ZERO`,
             // reachable since kb/Work PB157 un-conflated ZERO from the ALL literal) — REPLICATES its pattern
-            // to the receiver's width (§2023:8.3.3.6.4 GR2 "repeated as necessary"); the '0'-padding store would
-            // turn all-ones into 100…0.
+            // over every position of the receiver, the whole item and a reference-modified slice alike
+            // (§2023:8.3.3.6.4 "the string of characters is repeated character by character until the size of the
+            // resultant string is greater than or equal to the number of character positions in the associated
+            // data item"); the '0'-padding store would turn all-ones into 100…0. A slice's length is a run-time
+            // value, so its repetition is the runtime's, through the one figurative slice fill MOVE also uses
+            // (PlaceRenderer.WriteFill; kb/Work PB6374).
+            if (cb.Rhs is BoundBoolAll fill && t is RefModPlace slice)
+            {
+                ctx.Writer.Line(PlaceRenderer.WriteFill(slice, EmitText.CsLiteral(fill.Bits)));
+                continue;
+            }
             string store = cb.Rhs is BoundBoolAll all && width > 0
                 ? EmitText.CsLiteral(ReplicateBits(all.Bits, width))
                 : width < 0
