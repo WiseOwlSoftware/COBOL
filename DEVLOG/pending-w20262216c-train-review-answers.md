@@ -25,6 +25,17 @@ that reads the branch alone is also a gate audit, so the next train's pre-check 
 - a log line naming `src\B.cs` SPLITs only `b-b`;
 - paths are measured only for members still at their merged tip.
 
+**Branch review R1-1 of this group (round 1): a passing check's warning still blamed a member.** `land_lane.refuse_train`
+passed the WHOLE landing log as evidence, and `enqueue.py land` prints landing_check.py's in-flight overlap warnings
+(`⚠ landing check: edits <path>#<member> with <worktree>`) before the refusing check runs. On the real refused train
+log of land-lane attempt 001320, `path_offenders` over the whole log named all three members; only the SymbolTable one
+was refused. Now `enqueue.run_checks` says a `CHECK_MARK` line before each check (the real runner flushes stdout first,
+so the mark precedes the check's output), and `enqueue.refusing_output` returns the lines after the last mark up to
+enqueue's own refusal line; `refuse_train` passes only those. Over that log with a mark inserted, only `symtab` is
+named; a log written before the marks yields no evidence, so a refusal then blames nobody. Case 105 now builds its log
+through the real `run_checks` (a passing check's warning names `src/A.cs`); with `refusing_output` mutated to return
+the whole log the case is RED. The enqueue self-test pins one mark per check.
+
 **PB6401's addendum (from PB6501 item 4): the landing checks run in the audits.** `CODE READ LANDING`
 (`scripts/spec/code_read_landing.py`) joins `gate_audits.AUDITS` and `gate_audits.BASE_SCOPED`; `Host.gate_form` hands
 it `--base <the gate's base>`. It takes 10 s here. `work.py check` and the two rename audits were already gate audits.
