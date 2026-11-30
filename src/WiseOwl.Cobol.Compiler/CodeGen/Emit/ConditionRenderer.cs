@@ -60,8 +60,8 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
     public string Visit(BoundCondition88 n) => RenderCondition88(n);
     // A switch-status condition (ISO §2023:8.8.4.6.3 GR1): true when the external switch is at the posited position.
     public string Visit(BoundSwitchCondition n) => n.TestsOn
-        ? $"ExternalSwitches.Get({EmitText.CsLiteral(n.ImplementorName)})"
-        : $"!ExternalSwitches.Get({EmitText.CsLiteral(n.ImplementorName)})";
+        ? $"{RuntimeApi.Access.ExternalSwitchesGet}({EmitText.CsLiteral(n.ImplementorName)})"
+        : $"!{RuntimeApi.Access.ExternalSwitchesGet}({EmitText.CsLiteral(n.ImplementorName)})";
     public string Visit(BoundSignCondition n) =>
         SizeErrorGuarded(RenderSign(n), new BoundComputedOperand(n.Expr));
 
@@ -280,7 +280,7 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
                 BoundAddressOperand ao => Ptr.AddressOperandText(ao),
                 _ => "null",
             };
-            string core = $"ManagedPointer.SameTarget({PtrRead(r.Left)}, {PtrRead(r.Right)})";
+            string core = $"{RuntimeApi.Access.ManagedPointerSameTarget}({PtrRead(r.Left)}, {PtrRead(r.Right)})";
             return r.Op == "==" ? core : $"!({core})";
         }
         // Program-pointer relations (P10 Step 7; §2023:8.8.4.2.16 — ProgramPointer.SameTarget: both-NULL / the same
@@ -294,9 +294,9 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
             {
                 BoundFieldOperand f => PlaceRenderer.Read(f.Place),
                 BoundAddressOperand ao => Ptr.AddressOperandText(ao),
-                _ => "ProgramPointer.Null",
+                _ => $"{RuntimeApi.Access.ProgramPointerNull}",
             };
-            string core = $"ProgramPointer.SameTarget({PpRead(r.Left)}, {PpRead(r.Right)})";
+            string core = $"{RuntimeApi.Access.ProgramPointerSameTarget}({PpRead(r.Left)}, {PpRead(r.Right)})";
             return r.Op == "==" ? core : $"!({core})";
         }
         // Function-pointer relations — the ProgramPointer arm's twin over the SEPARATE FunctionPointer carrier
@@ -307,8 +307,8 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         if (IsFp(r.Left) || IsFp(r.Right))
         {
             static string FpRead(BoundOperand o) =>
-                o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : "FunctionPointer.Null";
-            string core = $"FunctionPointer.SameTarget({FpRead(r.Left)}, {FpRead(r.Right)})";
+                o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : $"{RuntimeApi.Access.FunctionPointerNull}";
+            string core = $"{RuntimeApi.Access.FunctionPointerSameTarget}({FpRead(r.Left)}, {FpRead(r.Right)})";
             return r.Op == "==" ? core : $"!({core})";
         }
         // Message-tag relations (§2023:8.8.4.2.14: "The operands are equal if they reference the same message requestor or
@@ -319,8 +319,8 @@ internal sealed class ConditionRenderer(NumericRenderer num, EmitContext ctx) : 
         if (IsMt(r.Left) || IsMt(r.Right))
         {
             static string MtRead(BoundOperand o) =>
-                o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : "MessageTag.Null";
-            string core = $"MessageTag.SameParty({MtRead(r.Left)}, {MtRead(r.Right)})";
+                o is BoundFieldOperand f ? PlaceRenderer.Read(f.Place) : $"{RuntimeApi.Access.MessageTagNull}";
+            string core = $"{RuntimeApi.Access.MessageTagSameParty}({MtRead(r.Left)}, {MtRead(r.Right)})";
             return r.Op == "==" ? core : $"!({core})";
         }
         // Boolean-EXPRESSION relations (ISO §2023:8.8.4.2.2 Format 2): when either side is a boolean expression

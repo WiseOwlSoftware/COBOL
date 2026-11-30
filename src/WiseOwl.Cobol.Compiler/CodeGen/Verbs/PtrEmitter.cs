@@ -66,7 +66,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         // the ref-bridge to the container's cell (kb/Work PB1009). This used to look the class up in THIS unit's
         // tables, which a contained program's ADDRESS OF a GLOBAL name could never satisfy.
         if (cls.IsCellBacked)
-            return $"ManagedPointer.At({cls.BackingCellClrName}, {offsetText})";
+            return $"{RuntimeApi.Access.ManagedPointerAt}({cls.BackingCellClrName}, {offsetText})";
         return LoudValue("ManagedPointer", $"ADDRESS OF '{item.CobolName}' — unrecognized cell backing");
     }
 
@@ -267,7 +267,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         string nm = $"__ppNm{id}";
         w.Line($"string {nm} = {nameExpr};");   // read once: the lookup and the miss's message name the same content
         w.Line($"bool {nf};");
-        w.Line($"var __ppE{id} = ProgramRegistry.EntryOf({nm}, out {nf});   // SET … TO ENTRY (ISO §2023:8.4.3.13.4 GR1/GR4)");
+        w.Line($"var __ppE{id} = {RuntimeApi.Access.ProgramRegistryEntryOf}({nm}, out {nf});   // SET … TO ENTRY (ISO §2023:8.4.3.13.4 GR1/GR4)");
         foreach (var t in s.Targets)
             w.Line(PlaceRenderer.Write(t, $"__ppE{id}") + "   // SET program-pointer (ISO §2023:14.9.39 Format 9)");
         bool checkNotFound = ecState.Info?.Enabled.Any(e => e.Ec == "EC-PROGRAM-NOT-FOUND") == true;
@@ -280,7 +280,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
                 // outcome the CALL arm (ProgramRegistry.EntryOfOperand's throw) reaches (kb/Work PB1549).
                 // The miss's message is the one the CALL-argument and operand arms give, reason included (PB2847).
                 ec.EmitConditionRaise("EC-PROGRAM-NOT-FOUND", "§2023:8.4.3.13.4 GR4 — set to exist",
-                    $"ProgramRegistry.AddressNotLocated({nm}, function: false)");
+                    $"{RuntimeApi.Access.ProgramRegistryAddressNotLocated}({nm}, function: false)");
             }
         }
         else
@@ -315,7 +315,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         string nm = $"__fpNm{id}";
         w.Line($"string {nm} = {nameExpr};");   // read once: the lookup and the miss's message name the same content
         w.Line($"bool {nf};");
-        w.Line($"var __fpA{id} = ProgramRegistry.FunctionAddressOf({nm}, out {nf});   // ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)");
+        w.Line($"var __fpA{id} = {RuntimeApi.Access.ProgramRegistryFunctionAddressOf}({nm}, out {nf});   // ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)");
 
         // GR14's signature screen. ExpectedFormals < 0 means the receivers' prototype has no compile-time
         // signature (a §2023:12.3.8.4 GR11c external-repository prototype): there is nothing for "the same
@@ -323,7 +323,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
         bool screenSignature = s.ExpectedFormals >= 0;
         string bad = $"__fpBad{id}";
         if (screenSignature)
-            w.Line($"bool {bad} = !ProgramRegistry.FunctionSignatureMatches(__fpA{id}, {s.ExpectedFormals});"
+            w.Line($"bool {bad} = !{RuntimeApi.Access.ProgramRegistryFunctionSignatureMatches}(__fpA{id}, {s.ExpectedFormals});"
                 + "   // §2023:14.9.39.4 GR14 / §2023:13.18.60.4 GR26");
 
         void EmitStores()
@@ -352,7 +352,7 @@ internal sealed class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState e
             using (w.Block($"if ({nf})"))
             {
                 ec.EmitConditionRaise("EC-FUNCTION-NOT-FOUND", "§2023:8.4.3.12.4 GR4 — set to exist (fatal)",
-                    $"ProgramRegistry.AddressNotLocated({nm}, function: true)");
+                    $"{RuntimeApi.Access.ProgramRegistryAddressNotLocated}({nm}, function: true)");
             }
         }
         else

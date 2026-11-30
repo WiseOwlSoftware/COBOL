@@ -1788,8 +1788,12 @@ findings, so when the census computes those rules (PB2351) the generator does no
 
 **(9) `WiseOwl.Cobol.CodeGen.RuntimeApi`** — R0-0007 (`CodeGen/Roslyn/` under `WiseOwl.Cobol.CodeGen`, R0-0218);
 `RuntimeApiGuardTests` forbids every bare runtime name outside it (step 1, PB2302, routed the last three files,
-`NumericRenderer`, `ConditionRenderer` and `OperandText`, and emptied the ratchet's table).
-*Responsibilities.* Three member kinds under one name: `nameof` anchors for runtime types; fragment composers
+`NumericRenderer`, `ConditionRenderer` and `OperandText`, and emptied the ratchet's table). PB2302's guard saw only the
+`Cobol`-prefixed names; kb/Work PB6373 measured 236 spellings of 132 runtime members of other names (`ExceptionState`,
+`DispatchResult`, `HostLanding`, `AcceptSource`, `ProgramRegistry` and more) in the string literals of 24 CodeGen files,
+routed each through a `RuntimeApi.Access` constant (`Type.Member`, built from `nameof`), and widened the guard to the
+runtime assembly's public type names, counted in every CodeGen file's string literals.
+*Responsibilities.* Three member kinds under one name: `nameof` anchors for runtime types and members (`Access`); fragment composers
 (`BoolNot(operand)`); and compile-time rule calls into the runtime (`CallEcIsProgramOrExternal`) — by subject the
 runtime's own subsystems (`Adapt`, `Store`, `Format`, `Register`, `Group`, `Arg`, `Read`).
 *Target: `DESIGN-backend-abstraction.md` §2.3's shape, its catalogue renamed* ("one runtime, one ABI catalogue"):

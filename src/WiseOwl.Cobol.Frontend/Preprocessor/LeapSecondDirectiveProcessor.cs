@@ -41,13 +41,12 @@ public static class LeapSecondDirectiveProcessor
 {
     private const string Keyword = "LEAP-SECOND";
 
-    /// <summary>Process <paramref name="text"/>: collect the toggle events and blank the directive lines.
+    /// <summary>Process <paramref name="lines"/>: collect the toggle events and blank the directive lines.
     /// ⛔ It takes NO diagnostic channel: the EDITION question was answered once at the directive-recognition point
     /// (<c>CompilerDirectiveCatalog</c>, kb/Work PB725), the OPERAND question by the row's <c>directiveOperand</c>
     /// column (COBOL1911, kb/Work PB794) and the PLACEMENT question by <c>DirectivePlacementPass</c>.
     /// <paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles
     /// (§2023:7.3.20 / §2023:7.3.22; kb/Work PB941). Line-count preserving.</summary>
-    public static (string Text, DirectiveTimeline<LeapSecondEvent> Events) Process(
-        string text, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
-        OnOffDirectiveStage.Collect(text, Keyword, Constructs.LeapSecondDirective2002, (line, on) => new LeapSecondEvent(line, on), stackOps);
+    public static DirectiveTimeline<LeapSecondEvent> Process(DirectiveLines lines, IReadOnlyList<DirectiveStackOp>? stackOps = null) =>
+        OnOffDirectiveStage.Collect(lines, Keyword, Constructs.LeapSecondDirective2002, (line, on) => new LeapSecondEvent(line, on), stackOps);
 }

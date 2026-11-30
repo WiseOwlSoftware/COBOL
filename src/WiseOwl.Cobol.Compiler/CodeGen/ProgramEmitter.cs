@@ -443,7 +443,7 @@ internal sealed class ProgramEmitter
             bool describes = OoEmitter.WantsExternalDescribes(data);
             if (unboundAreas.Count > 0 || describes)
             {
-                using (w.Block("void ICobolProgram.Activate()"))
+                using (w.Block($"void {RuntimeApi.Access.ICobolProgramActivate}()"))
                 {
                     foreach (var f in unboundAreas)
                     {
@@ -460,7 +460,7 @@ internal sealed class ProgramEmitter
                     _oo.EmitExternalDescribes(data, unit.RegistryKey, "public void DescribeExternals()", $"{data.UnitChecking.ExternalCheckMask}", w);
             }
             else
-                w.Line("void ICobolProgram.Activate() => __Activate();");
+                w.Line($"void {RuntimeApi.Access.ICobolProgramActivate}() => __Activate();");
             // The INSTANCE-owned ADDRESS-OF cells (WORKING-STORAGE of a non-recursive program) end when the instance is
             // discarded — an INITIAL program's activation exit, any other program's CANCEL (ISO §2023:8.6.4; ICobolProgram.
             // EndStorage; kb/Work PB1216). Emitted only when the unit owns such a cell (zero scaffolding).
@@ -490,13 +490,13 @@ internal sealed class ProgramEmitter
             // ProgramTable installs it). A unit with no F3 machinery emits nothing and takes the interface
             // default's "no qualifying declarative", which is what keeps the zero-scaffolding invariant.
             if (Current.Ec.UnitHasDispatchFunnel)
-                w.Line($"int INonfatalSelector.NonfatalDispatch(string __ec) => {Current.Ec.EcDispatchExpr("__ec", "\"\"")};"
+                w.Line($"int {RuntimeApi.Access.INonfatalSelectorNonfatalDispatch}(string __ec) => {Current.Ec.EcDispatchExpr("__ec", "\"\"")};"
                     + "   // ISO §2023:14.6.13.1.4 #3 / §2023:14.9.49.4 GR3");
             // A COBOL-85 element's intrinsic argument that breaks its function's argument rules terminates the run unit
             // (§1989:A.2.2 p3: the result is undefined; §1993:p.B-46 allows termination; kb/Work PB6019). The activation
             // boundary installs this for the activation; a later edition emits nothing and raises EC-ARGUMENT-FUNCTION.
             if (data.DialectLevel < 2002)
-                w.Line("bool ICobolProgram.IsCobol85 => true;   // §1989:A.2.2 p3 / §1993:p.B-46 (kb/Work PB6019)");
+                w.Line($"bool {RuntimeApi.Access.ICobolProgramIsCobol85} => true;   // §1989:A.2.2 p3 / §1993:p.B-46 (kb/Work PB6019)");
             if (unit.Children.Count > 0 && ChainHasGlobalUse(unit))
                 EmitRunGlobalUse(unit, w);
             // The Format-2 half of §2023:14.9.49.4 GR4 (kb/Work PB369): per visible report, the selector its GENERATE
@@ -703,7 +703,7 @@ internal sealed class ProgramEmitter
             // (§2023:8.6.5; §2023:13.18.5.4 GR4 — kb/Work PB1216). The same DataBindResult.LifetimeOfCell answer the cell's declaration
             // modifier reads, so a cell cannot be declared per-activation and never ended.
             string endCells = string.Concat(unit.Data.CellFieldsOf(CellLifetime.Activation)
-                .Select(c => $" {c}.End(StorageEnd.ActivationEnded);"));
+                .Select(c => $" {c}.End({RuntimeApi.Access.StorageEndActivationEnded});"));
             // Store a COPIED formal back into the caller's storage at activation end (§2023:14.2.3 GR8/GR9; a BY CONTENT cell
             // absorbs it invisibly; a BY VALUE formal is SKIPPED — its stores must never reach the caller, §2023:14.2.3 GR10).
             // An area formal laid over its argument's own cell has no copy: its local carrier was never set, so its guard
@@ -869,7 +869,7 @@ internal sealed class ProgramEmitter
                 // AS-less unit's Register line stays byte-identical (kb/Work PB303).
                 string extName = string.Equals(u.ExternalizedName, u.Name, StringComparison.Ordinal)
                     ? "" : $", externalizedName: {CsLiteral(u.ExternalizedName)}";
-                w.Line($"ProgramRegistry.Register({CsLiteral(u.RegistryKey)}, {CsLiteral(u.Name)}, {parentPath}, "
+                w.Line($"{RuntimeApi.Access.ProgramRegistryRegister}({CsLiteral(u.RegistryKey)}, {CsLiteral(u.Name)}, {parentPath}, "
                     + $"{CallEmitter.CallBool(u.Initial)}, {CallEmitter.CallBool(u.Common)}, {CallEmitter.CallBool(u.Recursive)}, {factory}{resetNamed}{argMeta}{fnFlag}{extName});");
             }
         }
@@ -894,7 +894,7 @@ internal sealed class ProgramEmitter
         using (w.Block("internal static class Program"))
         using (w.Block("private static void Main()"))
         {
-            w.Line("ProgramRegistry.Reset();");
+            w.Line($"{RuntimeApi.Access.ProgramRegistryReset}();");
             if (anyFiles) w.Line($"{RuntimeApi.FileInit()};");
             // The run-unit TERMINATION surface is owned by the runtime's RunModule boundary
             // (ProgramTable.RunModule): the module's OWN registration (EnsureRegistered, which the run unit may refuse,
