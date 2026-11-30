@@ -37,8 +37,8 @@ public sealed class GlobalNameClassDriftTests
     /// every item of a GLOBAL subtree) reaches it by.</summary>
     private static readonly Dictionary<string, string> Inherited = new()
     {
-        ["SymbolTable._dataNames"] = "DeclareDataName(item, name, null)",          // data-names and RENAMES (§2023:8.4.6.2.2)
-        ["SymbolTable._conditionNames"] = "DeclareConditionName(cond, null)",      // condition-names (§2023:8.4.6.2.2)
+        ["DataNames._dataNames"] = "DataNames.DeclareDataName(item, name, null)",          // data-names and RENAMES (§2023:8.4.6.2.2)
+        ["ConditionNames._conditionNames"] = "ConditionNames.DeclareConditionName(cond, null)",      // condition-names (§2023:8.4.6.2.2)
         ["IndexNames._indexNames"] = "Indexes.Inherit(index, depth)",       // index-names (§2023:8.4.6.2.3)
         ["CapacityRegisterNames._capacityRegisters"] = "CapacityRegisters.DeclareCapacityRegister(",   // CAPACITY registers (§2023:13.18.38.3 SR30, PB1674)
     };
@@ -66,11 +66,11 @@ public sealed class GlobalNameClassDriftTests
         yield return (typeof(DataBinder), "");
         yield return (typeof(DataBindState), $"{nameof(DataBindState)}.");
         yield return (typeof(SymbolTable), $"{nameof(SymbolTable)}.");   // the one store of names: the constant entries since step 6b slice 3
-        // The class tables the store composes, each its own type since the decomposition's steps 8 to 11 (kb/Work PB6480 to
-        // PB6483).
+        // The class tables the store composes, each its own type since the decomposition's steps 8 to 12 (kb/Work PB6480 to
+        // PB6484).
         foreach (var table in new[] { typeof(ConfigurationNames), typeof(CommunicationNames), typeof(PropertyNames), typeof(DebugRegisterNames),
                      typeof(ProcedureNames), typeof(PrototypeNames), typeof(FileNames), typeof(ReportNames), typeof(ConstantNames),
-                     typeof(TypeNames), typeof(IndexNames), typeof(CapacityRegisterNames) })
+                     typeof(TypeNames), typeof(IndexNames), typeof(CapacityRegisterNames), typeof(DataNames), typeof(ConditionNames) })
             yield return (table, $"{table.Name}.");
         foreach (var p in typeof(DataBindState).GetProperties())
             if (p.PropertyType.IsClass && p.PropertyType.Assembly == typeof(DataBinder).Assembly)
@@ -153,8 +153,8 @@ public sealed class GlobalNameClassDriftTests
     /// reads it by (kb/Work PB5975).</summary>
     private static readonly Dictionary<string, string> AskedByShadowing = new()
     {
-        ["SymbolTable._dataNames"] = "_dataNames.TryGetValue(",
-        ["SymbolTable._conditionNames"] = "_conditionNames.TryGetValue(",
+        ["DataNames._dataNames"] = "DataNames.ElementItems(key)",
+        ["ConditionNames._conditionNames"] = "ConditionNames.ElementConditions(key)",
         ["IndexNames._indexNames"] = "Indexes.ElementCandidates(",
         ["CapacityRegisterNames._capacityRegisters"] = "CapacityRegisters.NearestCapacityRegisterTable(",   // the register tables are read only in CapacityRegisterNames.cs
     };
@@ -359,7 +359,7 @@ public sealed class GlobalNameClassDriftTests
             "NearerNameOfAnotherClassHides no longer asks the one resolver over every class but the asking one.");
         string indexNames = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "NameTables", "IndexNames.cs"));
         AssertBodyAsks(indexNames, @"internal NameCandidates<IndexDeclaration>\? IndexCandidates\(", "nearerHides(");
-        Assert.Contains("new IndexNames(Entries, MethodTiers, data.State.Forest, Types, IndexQualifierChainMatches, NearerNameOfAnotherClassHides)", table, StringComparison.Ordinal);
+        Assert.Contains("new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains.IndexQualifierChainMatches, NearerNameOfAnotherClassHides)", table, StringComparison.Ordinal);
         string resolver = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "ReferenceResolver.cs"));
         AssertBodyAsks(resolver, @"internal CapacityRef\? CapacityRegisterFor\(", "NearerNameOfAnotherClassHides(");
         // ... and the non-data declarations of one spelling are RANKED by depth (SymbolTable.Declarations.OtherThanData), never returned from
@@ -373,7 +373,7 @@ public sealed class GlobalNameClassDriftTests
         Assert.DoesNotContain("Offer(", declarations);
         // The referenceable view reads each class through the lookup a reference takes in its scope (the method tier, §2023:11.7.4 GR5).
         string nameSet = NameSetResolver();
-        foreach (var ask in new[] { "IndexCandidates(key, qualifiers, scope)", "TryResolveCondition(name, scope,", "NameReach.Visible", "referencedIn is null ? NameReach.Qualifier : NameReach.Visible" })
+        foreach (var ask in new[] { "IndexCandidates(key, qualifiers, scope)", "ConditionNames.TryResolveCondition(key, scope,", "NameReach.Visible", "referencedIn is null ? NameReach.Qualifier : NameReach.Visible" })
             Assert.True(nameSet.Contains(ask, StringComparison.Ordinal),
                 $"SymbolTable.NearestInNameSet's referenceable view no longer reads '{ask}' (Declarations.OtherThanData's question).");
         // ... and the REVERSE arm (kb/Work PB4432 review R1-1) names the hider from the same resolver. The CAPACITY register has its

@@ -80,7 +80,7 @@ public sealed class SymbolTableTests
         var scope = new OoMethodDataScope();
         // The method declares its OWN WS-SHARED (through the table's one insert) — the method's entry points at a DIFFERENT item (reuse WS-A's
         // item object as a stand-in; the resolver compares nothing but presence).
-        data.Symbols.DeclareDataName(methodLocal!, "WS-SHARED", scope);
+        data.Symbols.DataNames.DeclareDataName(methodLocal!, "WS-SHARED", scope);
         var items = DataNamed(data, "WS-SHARED", new Scope(scope));
         Assert.Equal(1, items.Count);                             // the method-local wins — REPLACES, not unions
         Assert.Same(methodLocal, items.Single);
@@ -113,7 +113,7 @@ public sealed class SymbolTableTests
         var global = IndexNamed(data, "IX")?.Single;   // sanity: IX exists globally
         Assert.NotNull(global);
         var scope = new OoMethodDataScope();
-        data.Symbols.DeclareDataName(DataNamed(data, "WS-A", Scope.Program).Single!, "IX", scope);
+        data.Symbols.DataNames.DeclareDataName(DataNamed(data, "WS-A", Scope.Program).Single!, "IX", scope);
         Assert.Null(IndexNamed(data, "IX", scope));
     }
 

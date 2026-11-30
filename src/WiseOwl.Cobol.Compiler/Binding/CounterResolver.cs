@@ -41,7 +41,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
     /// always subordinate to its 01 report group (and to any group entry between), so the covered spelling is
     /// <c>counter [ OF group-entry ]… [ OF report-name ]</c>: every named level above the entry, inner → outer
     /// with gaps allowed, the report-name last as §2023:8.4.2.2.2 Format 1's file-report-qualifier. The walk is the ONE
-    /// <c>SymbolTable.QualifierWalk</c> a data item's own ancestors go through, over
+    /// <c>QualifierChains.QualifierWalk</c> a data item's own ancestors go through, over
     /// <see cref="ReportSumModel.Qualification"/>. (The model it replaced — "a level-01-free item whose only
     /// available qualifier is its report" — was false, so `TOT OF CF1` was refused and two same-named counters
     /// of one report could not be told apart.) A reference-modified counter is a counter reference like any other

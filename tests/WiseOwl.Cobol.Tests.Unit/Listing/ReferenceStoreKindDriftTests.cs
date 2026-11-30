@@ -118,8 +118,8 @@ public sealed class ReferenceStoreKindDriftTests : WiseOwlCobolTestBase
             foreach (var (line, number) in File.ReadLines(file).Select((l, i) => (l, i + 1)))
                 if (!line.TrimStart().StartsWith("//", StringComparison.Ordinal) && line.Contains("DataEntryOf(", StringComparison.Ordinal)
                     && !line.Contains("internal SymbolId DataEntryOf(", StringComparison.Ordinal)
-                    && !(name == "SymbolTable.Occurrences.cs" && line.Contains("Record(DataEntryOf(candidate)", StringComparison.Ordinal))
-                    && !(name == "SymbolTable.DataNameCandidates.cs" && line.Contains("Entries.Record(DataEntryOf(one)", StringComparison.Ordinal)))
+                    && !(name == "SymbolTable.Occurrences.cs" && line.Contains("Record(DataNames.DataEntryOf(candidate)", StringComparison.Ordinal))
+                    && !(name == "SymbolTable.DataNameCandidates.cs" && line.Contains("Entries.Record(DataNames.DataEntryOf(one)", StringComparison.Ordinal)))
                     offenders.Add($"{name}:{number}");
         }
         Assert.True(offenders.Count == 0, "DataEntryOf asked outside SymbolTable.RecordData: " + string.Join(", ", offenders));

@@ -629,7 +629,7 @@ internal sealed class BinderDriver
     /// per-unit <see cref="DataBinder"/> with a disjoint uid band (so nested-class struct/profile names never
     /// shadow a container's), then inject the containers' GLOBAL names (ISO §2023:13.18.27.4 GR1–2 — nearest container
     /// first, each at its nesting depth; which one a reference names is §2023:8.4.6.2.1 GR3's question, asked at the
-    /// reference by <c>SymbolTable.NearestDeclaring</c>) and record the <c>ref</c>-bridges the nested class needs to reach the
+    /// reference by <c>DataNames.NearestDeclaring</c>) and record the <c>ref</c>-bridges the nested class needs to reach the
     /// container's storage. Every unit passes through here BEFORE any unit's procedure binds
     /// (<see cref="BindUnitProcedure"/>) — the forward-reference enabler for user-function signatures.</summary>
     private static void BindUnitData(BoundUnit unit, BindSession session)

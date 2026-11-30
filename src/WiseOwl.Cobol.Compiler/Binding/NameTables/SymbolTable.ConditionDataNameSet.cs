@@ -32,7 +32,7 @@ public sealed partial class SymbolTable
     {
         if (!ConditionNamesShareTheDataNameSet) return 0;
         int rivals = 0;
-        foreach (var c in ConditionsUnderQualifiers(name, quals, scope))
+        foreach (var c in ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(name), quals, scope))
             if (!DataBinder.IsTypeDeclarationCondition(c) && _data.State.Forest.DeclaringDepth(c.Parent) == depth) rivals++;
         if (quals.Count == 0 && Configuration.SwitchConditionDepth(name) == depth) rivals++;
         return rivals;
@@ -44,12 +44,12 @@ public sealed partial class SymbolTable
     internal int DataItemsRivalingCondition(WrittenQualifiedName written, IReadOnlyList<Condition88> matches)
     {
         if (!ConditionNamesShareTheDataNameSet || matches.Count == 0
-            || !TryResolve(written.Name, _data.ActiveScope, out var items)) return 0;
+            || !DataNames.TryResolve(NameKeys.Key(written.Name), _data.ActiveScope, out var items)) return 0;
         int depth = _data.State.Forest.DeclaringDepth(matches[0].Parent);
         int rivals = 0;
         foreach (var item in items)
             if (!DataBinder.InTypeDeclaration(item) && _data.State.Forest.DeclaringDepth(item) == depth
-                && QualifierChainMatches(item, written.QualifierWords))
+                && QualifierChains.QualifierChainMatches(item, written.QualifierWords))
                 rivals++;
         return rivals;
     }

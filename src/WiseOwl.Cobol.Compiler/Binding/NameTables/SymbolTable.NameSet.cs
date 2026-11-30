@@ -78,9 +78,9 @@ public sealed partial class SymbolTable
         DeclarationFact? nearest = null;
         var key = NameKeys.Key(name);
         bool unqualified = qualifiers.Count == 0;
-        if ((classes & NameSetClass.DataItem) != 0 && _dataNames.TryGetValue(key, out var items))
+        if ((classes & NameSetClass.DataItem) != 0 && DataNames.ElementItems(key) is { } items)
             foreach (var item in items)
-                if (QualifierChainMatches(item, qualifiers))
+                if (QualifierChains.QualifierChainMatches(item, qualifiers))
                     Offer(new(DeclarationKind.DataItem, Depth: _data.State.Forest.DeclaringDepth(item), Line: item.ReferenceSite.DeclaredAt.Line));
         if ((classes & NameSetClass.ReportEntry) != 0 && _data.State.Reports.Visible.Count != 0
             && Reports.NearestEntryDeclaration(name, qualifiers) is var (sumCounter, entryDepth))
@@ -105,7 +105,7 @@ public sealed partial class SymbolTable
                         Line: IndexLine(named)));
             }
             else if (Indexes.Declares(key)
-                && Indexes.ElementCandidates(key, d => IndexQualifierChainMatches(d, qualifiers), out int indexDepth) is { Count: > 0 } indexes)
+                && Indexes.ElementCandidates(key, d => QualifierChains.IndexQualifierChainMatches(d, qualifiers), out int indexDepth) is { Count: > 0 } indexes)
                 Offer(new(DeclarationKind.IndexName, Depth: indexDepth, Line: IndexLine(indexes)));
         }
         // A file-name: this element's own SELECT, else a containing element's GLOBAL file (§2023:13.18.27.4 GR1), as declared hidden
@@ -126,13 +126,13 @@ public sealed partial class SymbolTable
             {
                 // The condition-name lookup itself, the method tier first (§2023:11.7.4 GR5); a data-name it leaves standing is the
                 // caller's, which never asks this class beside one (Declarations.OtherThanData).
-                if (TryResolveCondition(name, scope, out var resolved))
+                if (ConditionNames.TryResolveCondition(key, scope, out var resolved))
                     foreach (var c in resolved)
                         Offer(new(DeclarationKind.ConditionName, Depth: _data.State.Forest.DeclaringDepth(c.Parent), Line: c.DeclaredAt.Line));
             }
-            else if (_conditionNames.TryGetValue(key, out var conditions))
+            else if (ConditionNames.ElementConditions(key) is { } conditions)
                 foreach (var c in conditions)
-                    if (!DataBinder.IsTypeDeclarationCondition(c) && ConditionQualifierChainMatches(c, qualifiers))
+                    if (!DataBinder.IsTypeDeclarationCondition(c) && QualifierChains.ConditionQualifierChainMatches(c, qualifiers))
                         Offer(new(DeclarationKind.ConditionName, Depth: _data.State.Forest.DeclaringDepth(c.Parent), Line: c.DeclaredAt.Line));
         }
         if ((classes & NameSetClass.CapacityRegister) != 0 && unqualified && CapacityRegisters.NearestCapacityRegisterTable(name) is { } register)

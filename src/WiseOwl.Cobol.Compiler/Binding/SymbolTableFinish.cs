@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>It reads the entries the bind made, never declares a name a second time: an entry's class, name and position are the
 /// bind's, and its attributes are read off its symbol once the bind is finished (section 6.6). Every entry of a data description entry
 /// (its data-name or FILLER, its condition-names, index-names, CAPACITY register and a type declaration's type-name) is the bind's too,
-/// made where the binder declares it (<c>SymbolTable.EnterDataItem</c>, <c>EnterConditionName</c>; step 6b's remainder slice 5); the
+/// made where the binder declares it (<c>DataNames.EnterDataItem</c>, <c>EnterConditionName</c>; step 6b's remainder slice 5); the
 /// walk of the frozen forest only PLACES each in the order a record is written, and a drift between the bind's position and the
 /// record's fails loudly (<see cref="DeclareEntered"/>).</para>
 /// </summary>

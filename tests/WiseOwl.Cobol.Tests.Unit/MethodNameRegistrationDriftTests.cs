@@ -25,15 +25,15 @@ public sealed class MethodNameRegistrationDriftTests
     private static readonly string BindingDir = TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding");
 
     /// <summary>The calls that write the data-name and condition-name tables (the symbol table's since listing step 6b's closing
-    /// slice, kb/Work PB5932), and the one member (and its file) that may make each: the data binder's two registration funnels,
+    /// slice, kb/Work PB5932; its data-name and condition-name tables' since the decomposition's step 12, kb/Work PB6484), and the one member (and its file) that may make each: the data binder's two registration funnels,
     /// and the symbol table's inheritance of a container's GLOBAL item (<c>SymbolTable.InheritGlobalItem</c>, which
     /// <c>DataBinder.InheritGlobalSubtree</c> calls for each item).</summary>
     private static readonly (Regex Call, string File, string Member)[] MapWriters =
     [
-        (new(@"Symbols\.DeclareDataName\(", RegexOptions.Compiled), "DataBinder.cs", "RegisterName"),
-        (new(@"Symbols\.DeclareConditionName\(", RegexOptions.Compiled), "DataBinder.cs", "RegisterCondition"),
-        (new(@"(?<![.\w])DeclareDataName\(item, name, null\)", RegexOptions.Compiled), "SymbolTable.cs", "InheritGlobalItem"),
-        (new(@"(?<![.\w])DeclareConditionName\(cond, null\)", RegexOptions.Compiled), "SymbolTable.cs", "InheritGlobalItem"),
+        (new(@"Symbols\.DataNames\.DeclareDataName\(", RegexOptions.Compiled), "DataBinder.cs", "RegisterName"),
+        (new(@"Symbols\.ConditionNames\.DeclareConditionName\(", RegexOptions.Compiled), "DataBinder.cs", "RegisterCondition"),
+        (new(@"(?<![.\w])DataNames\.DeclareDataName\(item, name, null\)", RegexOptions.Compiled), "SymbolTable.cs", "InheritGlobalItem"),
+        (new(@"(?<![.\w])ConditionNames\.DeclareConditionName\(cond, null\)", RegexOptions.Compiled), "SymbolTable.cs", "InheritGlobalItem"),
     ];
 
     [Fact]

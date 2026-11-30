@@ -73,13 +73,13 @@ public sealed class SymbolTableDeclarationsTests
                          88 FLD-ON VALUE 1.
                    01 K CONSTANT AS 3.
             """));
-        var entries = data.Symbols.DataEntriesDeclaring("fld");
+        var entries = data.Symbols.DataNames.DataEntriesDeclaring("fld");
         Assert.Equal(2, entries.Count);
         Assert.True(entries[0].Entry.Start.Line < entries[1].Entry.Start.Line);
         Assert.All(entries, p => Assert.Same(p.Entry, p.Run[p.Index]));
-        Assert.Empty(data.Symbols.DataEntriesDeclaring("FLD-ON"));
-        Assert.Empty(data.Symbols.DataEntriesDeclaring("K"));
-        Assert.Empty(data.Symbols.DataEntriesDeclaring("FILLER"));
+        Assert.Empty(data.Symbols.DataNames.DataEntriesDeclaring("FLD-ON"));
+        Assert.Empty(data.Symbols.DataNames.DataEntriesDeclaring("K"));
+        Assert.Empty(data.Symbols.DataNames.DataEntriesDeclaring("FILLER"));
     }
 
     /// <summary>§1985:VI.5.8.3 SR14, "Index-name-1 must be a unique word within the program": the second and later

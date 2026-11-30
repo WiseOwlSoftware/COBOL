@@ -24,7 +24,7 @@ public sealed partial class SymbolTable
     internal List<Condition88> IdentifyConditionName(WrittenQualifiedName written, bool report)
     {
         var scope = _data.ActiveScope;
-        var matches = NearestDeclaringConditions(ConditionsUnderQualifiers(written.Name, written.QualifierWords, scope), written.Name,
+        var matches = NearestDeclaringConditions(ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(written.Name), written.QualifierWords, scope), written.Name,
             written.QualifierWords);   // kb/Work PB4196, PB4219, PB4432, PB5975
         if (matches.TrueForAll(DataBinder.IsTypeDeclarationCondition)) return [];
         if (report && matches is [var one]) RecordData(one, written, report);
@@ -35,13 +35,13 @@ public sealed partial class SymbolTable
     /// whatever its qualifiers reach: the question that chooses between two MESSAGES (a misqualified condition-name, a word that
     /// is no condition-name), never which declaration a reference names. A declaration question: no symbol answers.</summary>
     internal bool DeclaresConditionName(WrittenQualifiedName written) =>
-        TryResolveCondition(written.Name, _data.ActiveScope, out var conditions) && conditions.Count > 0;
+        ConditionNames.TryResolveCondition(NameKeys.Key(written.Name), _data.ActiveScope, out var conditions) && conditions.Count > 0;
 
     /// <summary>The nearest declaring source element's level-88s that <paramref name="written"/>'s qualifiers reach, BEFORE a nearer
     /// declaration of another name class hides them: the tier the §2023:8.4.6.2.1 GR3a question "is a nearer element's declaration
     /// the referenced item?" is asked of (<c>ConditionBinder</c>'s CAPACITY register arm).</summary>
     internal List<Condition88> ConditionTier(WrittenQualifiedName written) =>
-        ConditionTier(written.Name, written.QualifierWords, _data.ActiveScope);
+        ConditionNames.ConditionTier(NameKeys.Key(written.Name), written.QualifierWords, _data.ActiveScope);
 
     /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3a SEEN FROM A CONDITION-ONLY POSITION (kb/Work PB4219 review R1-1): the written qualifiers
     /// reach a level-88 of the spelling, but an ordinary data item of the spelling declared in a NEARER source element hides it, and
@@ -51,22 +51,8 @@ public sealed partial class SymbolTable
     internal bool ConditionNameHiddenByNearerDataItem(WrittenQualifiedName written)
     {
         var scope = _data.ActiveScope;
-        return NearerDataItemHidesConditions(ConditionsUnderQualifiers(written.Name, written.QualifierWords, scope), written.Name,
+        return NearerDataItemHidesConditions(ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(written.Name), written.QualifierWords, scope), written.Name,
                    written.QualifierWords)
                && DataNameCandidates(written.Name, written.QualifierWords, scope).Count != 0;
-    }
-
-    /// <summary>The tier of <see cref="ConditionTier(WrittenQualifiedName)"/>, for a name the table already holds as its words
-    /// (<see cref="Declarations.ConditionNameHiddenByNearerNonDataName"/>).</summary>
-    private List<Condition88> ConditionTier(string name, IReadOnlyList<string> qualifiers, Scope scope) =>
-        NearestDeclaring(ConditionsUnderQualifiers(name, qualifiers, scope), static c => c.Parent);
-
-    /// <summary>Every level-88 of <paramref name="name"/> visible in <paramref name="scope"/> whose conditional-variable chain carries
-    /// each written qualifier, BEFORE the §2023:8.4.6.2.1 GR3 narrowing: the qualifier walk of <see cref="IdentifyConditionName"/>,
-    /// <see cref="ConditionTier(string, IReadOnlyList{string}, Scope)"/> and <see cref="ConditionNameHiddenByNearerDataItem"/>.</summary>
-    private List<Condition88> ConditionsUnderQualifiers(string name, IReadOnlyList<string> qualifiers, Scope scope)
-    {
-        if (!TryResolveCondition(name, scope, out var list)) return [];
-        return qualifiers.Count == 0 ? list : list.Where(c => ConditionQualifierChainMatches(c, qualifiers)).ToList();
     }
 }

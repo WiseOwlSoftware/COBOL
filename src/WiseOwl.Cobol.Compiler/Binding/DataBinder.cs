@@ -191,7 +191,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// ARE EVERY NAME CLASS A DATA DESCRIPTION ENTRY DECLARES, and <c>GlobalNameClassDriftTests</c> keeps the list
     /// total: a name index this binder gains is inherited here or excluded there with its reason. Each item carries its depth, so
     /// a nearer declaration of the same spelling wins by §2023:8.4.6.2.1 GR3 at REFERENCE time
-    /// (<see cref="SymbolTable.NearestDeclaring{T}"/>), not by being left out here. Called nearest container
+    /// (<see cref="DataNames.NearestDeclaring{T}"/>), not by being left out here. Called nearest container
     /// first, after this unit's own names are declared (the end of <see cref="BindDeclarations"/>), so each
     /// ByName list stays in nearest-first order. The cells stay the container's: this unit reaches them through the GLOBAL bridge
     /// (<see cref="LinkageBinder.GlobalBridgesOf"/>) and never emits them.</summary>
@@ -551,7 +551,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             List<string> screenNames = [];
             ScreenFacility.ReportSection(Edition, scr, screenNames);
             // The section is refused, but its screen-names are declared all the same (§2023:8.3.2.2; kb/Work PB1083).
-            foreach (var sn in Symbols.DeclareScreenNames(screenNames)) DeclareUserWord(sn, UserWordKind.ScreenName);
+            foreach (var sn in Symbols.DataNames.DeclareScreenNames(screenNames)) DeclareUserWord(sn, UserWordKind.ScreenName);
             // A constant entry among the screen entries (§2023:13.9.2, kb/Work PB4306) is a constant of this source element
             // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).
             foreach (var constant in scr.constantEntry())
@@ -811,7 +811,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // real chain — and joins that parent's members only when the walk reaches it (TakePreboundEntry).
                     if (aheadOfWalkParent is not null && stack.Count == 0) placed.Parent = aheadOfWalkParent;
                     else AttachToHierarchy(placed);
-                    Symbols.EnterDataItem(placed);   // the entry's symbol table entry, where it is declared (DESIGN-listing.md section 6.7.1)
+                    Symbols.DataNames.EnterDataItem(placed);   // the entry's symbol table entry, where it is declared (DESIGN-listing.md section 6.7.1)
                     // The entry's table bounds, now that its item exists and is linked, its description still open
                     // (kb/Work PB1941): a bound's constant may measure an entry subordinate to this one.
                     BindTableBounds(placed, description);
@@ -1960,7 +1960,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// names disambiguated only by qualification.</summary>
     internal void RegisterImpliedName(DataItem item)
     {
-        Symbols.EnterDataItem(item);
+        Symbols.DataNames.EnterDataItem(item);
         RegisterName(item);
     }
 
@@ -1968,7 +1968,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         RegisterIndexes(item);   // before the name test: a FILLER table's index-names are referenceable (PB919)
         if (item.CobolName is not { } name) return;
-        Symbols.DeclareDataName(item, name, NameScopeOf(item));
+        Symbols.DataNames.DeclareDataName(item, name, NameScopeOf(item));
     }
 
     /// <summary>Index a level-88 condition-name in the condition multimap of the source element that owns its
@@ -1976,7 +1976,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// a TYPE copy alike.</summary>
     private void RegisterCondition(Condition88 cond)
     {
-        Symbols.DeclareConditionName(cond, NameScopeOf(cond.Parent));
+        Symbols.ConditionNames.DeclareConditionName(cond, NameScopeOf(cond.Parent));
     }
 
     /// <summary>⛔ THE ONE DECLARATION FUNNEL OF A USER-DEFINED WORD (ISO §2023:8.3.2.2; kb/Work PB1083): every
@@ -2728,7 +2728,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         clone.ClonedFrom = src;                                // §2023:8.4.2.2.1 SR4: the definition this copy reproduces
         clone.Uid = _uidCounter++;
         clone.Parent = newParent;
-        Symbols.EnterDataItem(clone);   // a copy is an entry of its own, on the line of the entry that wrote the clause
+        Symbols.DataNames.EnterDataItem(clone);   // a copy is an entry of its own, on the line of the entry that wrote the clause
         // The member's INDEXED BY names are part of the type (§2023:13.18.58.4 GR1). RegisterName re-declares them on
         // THIS clone with its own cells, so a type referenced twice yields two tables whose indexes are both named
         // IX — referenced as IX OF A / IX OF B (§2023:8.4.2.2.3 SR6). The former COBOL1531 stage refused the second
@@ -2759,7 +2759,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         var c = src.CopyOnto(target);
         target.Own88s.Add(c);
-        Symbols.EnterConditionName(c);
+        Symbols.ConditionNames.EnterConditionName(c);
         if (InTypeDeclaration(target)) return;   // a declaration's condition-names stay off the index (§2023:13.18.58.4 GR1)
         RegisterCondition(c);
     }
@@ -3104,7 +3104,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         item.Uid = _uidCounter++;
         item.Parent = owner;        // owning record — an alias sibling, NOT a storage child
         owner.Renames66.Add(item);
-        Symbols.EnterDataItem(item);
+        Symbols.DataNames.EnterDataItem(item);
         DeclareUserWord(name, UserWordKind.DataName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
         // A TYPEDEF template's alias is NOT globally referenceable (§2023:13.18.58.4 GR1 — its name "may be referenced only
         // as [a] subordinate item of groups defined using the type-name"); the clone on each such group is.
@@ -3141,7 +3141,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         clone.Uid = _uidCounter++;
         clone.Parent = target;
         target.Renames66.Add(clone);
-        Symbols.EnterDataItem(clone);
+        Symbols.DataNames.EnterDataItem(clone);
         if (!InTypeDeclaration(target)) RegisterName(clone);
     }
 
@@ -3324,7 +3324,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 }
 
         parent.Own88s.Add(cond);   // the item owns its 88s (source of truth; lets CloneItem carry a TYPEDEF's 88s)
-        Symbols.EnterConditionName(cond);
+        Symbols.ConditionNames.EnterConditionName(cond);
         if (registerGlobal)
         {
             DeclareUserWord(name, UserWordKind.ConditionName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
@@ -5022,7 +5022,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // A POSITIVE hint only: ByName carries the data items bound SO FAR, so its silence is not evidence
             // that the name is undeclared (a later sibling is not registered yet) — the verdict above never
             // depends on it (feedback_verdict_evidence_invariant).
-            string hint = Symbols.HasBoundDataName(word)
+            string hint = Symbols.DataNames.HasBoundDataName(word)
                 ? $" ('{word}' is declared as a data item; a data item is not a literal.)" : "";
             Edition.Error(DiagnosticCatalog.UndefinedReference, $"{where}: {position.Operand} '{word}' is not a "
                 + $"literal — {position.Format(Edition.Edition)}, and the only "

@@ -60,7 +60,7 @@ The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering
 
 **Rejected alternatives.** Per-call-site if/else chains (the legacy ad-hoc approach) — violates the refactor-first/canonical-dispatch doctrine and drifts out of sync; PB15 is the measured proof, since that is what the two name lists were. A class-per-function hierarchy — over-engineered for a static catalog. Keying the drift test on the clauses' PROSE rather than on the table — the wordings differ ("depends on the argument type" §2023:15.38.1, "depends on the type of argument-1" §2023:15.39.1, "depends upon the argument types" §2023:15.18.1) and a prose key found ten of twenty, a dead guard inside the guard against a dead lookup.
 
-### D3. Model every special register as a synthesized DataItem registered in the symbol table's data-name table (SymbolTable.DataNames.cs) (with type, storage class, read-only/fold flags).
+### D3. Model every special register as a synthesized DataItem registered in the symbol table's data-name table (DataNames.cs) (with type, storage class, read-only/fold flags).
 
 **Rationale.** A register read/store then reuses the EXACT CobolNum/CobolString paths every data item uses — zero special-case in the verb emitters. RETURN-CODE/TALLY are static long fields; WHEN-COMPILED/LENGTH OF fold to constants; ADDRESS OF→ManagedPointer.
 
