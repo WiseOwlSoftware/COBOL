@@ -167,6 +167,24 @@ public sealed class ExternalRepositoryClassImportTests
         });
     }
 
+    [Fact]   // DESIGN-external-repository §4.5: a module's namespace is its assembly's name, which may spell a C# keyword: every reference the backend writes
+             // to a type of that module (a base class, its factory, a typed object reference, an INVOKE's receiver) must escape it, so
+             // the chain compiles and runs whatever the assemblies are called; the net kb/Work PB6338's move of that spelling rides on.
+    public void AClassChainOfAssembliesNamedLikeKeywords_IsImportedInheritedAndInvoked()
+    {
+        WithDirectory("class-keyword", dir =>
+        {
+            Assert.True(Compile(dir, "class", Base("LEDGER", "P2104-Ledger")).Success);
+            var sub = Compile(dir, "struct", Savings);
+            Assert.True(sub.Success, Codes(sub));
+            var r = Compile(dir, "P2104C", Client("CLASS SAV AS \"P2104-Savings\"", "SAV"));
+            Assert.True(r.Success, Codes(r));
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "P2104C.dll"), dir);
+            Assert.True(exit == 0, stderr);
+            Assert.Equal("BALANCE 0025", stdout);
+        });
+    }
+
     [Fact]   // SR6: no information for the class is REPO-1 AT THE SPECIFIER, used or not.
     public void AClassSpecifierNothingAnswers_IsRepo1_NamingThePlacesSearched()
     {

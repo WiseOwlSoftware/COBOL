@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -299,12 +300,17 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     /// §2023:14.8.2.3.2's class-pointer paragraph — "If either the argument or the formal parameter is of class
     /// pointer, the corresponding formal parameter or argument shall be of class pointer and the corresponding
     /// items shall be of the same category. If either is a restricted pointer, both shall be restricted and of the
-    /// same type" — and BY CONTENT / BY VALUE is §2023:14.8.2.3.3's "as if a SET statement were performed … with the
+    /// same type" — and BY CONTENT / BY VALUE is §2023:14.8.2.3.3 GR2's "as if a SET statement were performed … with the
     /// argument as the sending operand", whose Format 7 / Format 9 rules (§2023:14.9.39.3 SR17/SR19, SR21/SR22) demand
-    /// the same category and the same restriction. The category is §2023:8.4.3.11.4 GR1 (data-pointer) or §2023:8.4.3.13.4
+    /// the category and the restriction each constrains. The category is §2023:8.4.3.11.4 GR1 (data-pointer) or §2023:8.4.3.13.4
     /// GR1 (program-pointer); the restriction is §2023:8.4.3.11.4 GR2 (the type of a strongly-typed identifier-1) or
-    /// §2023:8.4.3.13.4 GR3 (program-prototype-name-1). Null when conformant.</summary>
-    internal string? AddressConformanceReason(DataItem formal, BoundAddressOf? data, BoundProgramAddress? program)
+    /// §2023:8.4.3.13.4 GR3 (program-prototype-name-1). ⛔ THE TWO REGIMES DIFFER FOR A PROGRAM-POINTER (kb/Work PB6342): BY REFERENCE
+    /// refuses either side restricted alone, but SR22 constrains only a restricted RECEIVER (the formal), so BY CONTENT / BY VALUE
+    /// admit a restricted argument to an unrestricted formal. Both are asked of
+    /// <see cref="PrototypeSignatures.ProgramPointerStore"/>, in the regime <paramref name="mode"/> selects. (The data-pointer arm
+    /// is one relation in both: SR19's third sentence makes the SET symmetric too.) Null when conformant.</summary>
+    /// <param name="mode">How the argument is passed: <see cref="CobolPassMode.Reference"/> or a sending mode.</param>
+    internal string? AddressConformanceReason(DataItem formal, BoundAddressOf? data, BoundProgramAddress? program, CobolPassMode mode)
     {
         var fcat = formal.Pic?.Category;
         if (data is { } da)
@@ -325,14 +331,23 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
             if (fcat is not PicCategory.ProgramPointer)
                 return "a program-address-identifier is a data item of category program-pointer (ISO §2023:8.4.3.13.4 "
                     + "GR1), so the formal parameter shall be of category program-pointer (ISO §2023:14.8.2.3.2 / §2023:14.8.2.3.3)";
+            // The restriction relation is the ONE program-pointer store predicate, in the regime the passing mode selects
+            // (kb/Work PB6342): BY REFERENCE is symmetric — "If either is a restricted pointer, both shall be restricted"
+            // (§2023:14.8.2.3.2 GR4b) — while BY CONTENT and BY VALUE are the SET the standard names (§2023:14.8.2.3.3 GR2),
+            // whose SR22 constrains only a RESTRICTED receiver: an unrestricted formal takes a restricted argument.
             string? formalProto = formal.Pic?.RestrictedPrototypeName;
-            if (formalProto is null && pa.Prototype is null) return null;
-            return formalProto is null || pa.Prototype is null
-                   || StatementBinder.SignaturesDiffer(ctx.Symbols.Prototypes.ProgramSignatureOf(formal), ctx.Symbols.Prototypes.ProgramSignatureOf(pa))
-                ? $"one is a RESTRICTED program-pointer and the other is not restricted to a program-prototype of "
-                  + $"the same signature (argument: {pa.Prototype ?? "unrestricted"}; formal: "
-                  + $"{formalProto ?? "unrestricted"}) — ISO §2023:14.8.2.3.2; §2023:8.4.3.13.4 GR3"
-                : null;
+            bool byReference = mode is CobolPassMode.Reference;
+            var fault = PrototypeSignatures.ProgramPointerStore(
+                byReference ? PrototypeSignatures.ProgramPointerRegime.ByReference : PrototypeSignatures.ProgramPointerRegime.Set,
+                formalProto, ctx.Symbols.Prototypes.ProgramSignatureOf(formal), pa.Prototype, ctx.Symbols.Prototypes.ProgramSignatureOf(pa));
+            return fault is PrototypeSignatures.ProgramPointerStoreFault.None ? null
+                : $"{(byReference ? "one is a RESTRICTED program-pointer and the other is not restricted to a program-prototype of "
+                                    + "the same signature" : "the formal parameter is a RESTRICTED program-pointer and the argument is not restricted to a "
+                                    + "program-prototype of the same signature")} (argument: {pa.Prototype ?? "unrestricted"}; formal: "
+                  + $"{formalProto ?? "unrestricted"}) — "
+                  + (byReference
+                      ? "ISO §2023:14.8.2.3.2 GR4b; §2023:8.4.3.13.4 GR3"
+                      : "ISO §2023:14.8.2.3.3 GR2, which applies the SET rules; §2023:14.9.39.3 SR22; §2023:8.4.3.13.4 GR3");
         }
         return null;
     }
