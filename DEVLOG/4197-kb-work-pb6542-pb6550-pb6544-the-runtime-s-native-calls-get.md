@@ -1,4 +1,4 @@
-## kb/Work PB6542, PB6550, PB6544: the runtime's native calls get one home of source-generated bindings
+## Entry 4197 — 2026-11-30 14:40 PST — kb/Work PB6542, PB6550, PB6544: the runtime's native calls get one home of source-generated bindings
 
 Three R2 findings of the PB1754 architecture review on one root: the runtime declared its native calls in five files
 (`HostFile` in `IO/FileSupport.cs`, `HostFileIdentity`, `OfdRegionLocks`, `WindowsByteRangeLocks`, `McsSocketDirectory`),
@@ -25,3 +25,4 @@ it: SYSLIB1051 otherwise). The runtime takes `AllowUnsafeBlocks` for the generat
 `[DllImport]` remains; the shape is stated only in `HostAbi.cs`; `LibC.Flock` is 32 bytes with `l_type` 0, `l_whence` 2,
 `l_start` 8, `l_len` 16. After the change the same `latest-all` build reports CA5392 0 and CA2101 0.
 DESIGN-runtime-library 2.2 names the home.
+
