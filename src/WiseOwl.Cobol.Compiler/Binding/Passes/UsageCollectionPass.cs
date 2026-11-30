@@ -125,7 +125,7 @@ internal static class UsageCollectionPass
     /// operands/conditions/init-actions — nested statements are the recursion's job, so containers whose only
     /// group-bearing content is nested statements have an empty <c>Visit</c>.</summary>
     private sealed class Visitor(IAppends<DataItem> set, IAppends<DataItem> channels, IAppends<NumericStore> numericStores)
-        : IBoundStatementVisitor<bool>
+        : IBoundStatementVisitor<bool>, IInitializeActionVisitor<bool>
     {
         public void Walk(BoundStatement s)
         {
@@ -215,8 +215,8 @@ internal static class UsageCollectionPass
         public bool Visit(BoundKeyedDeleteFile n) => false;
         public bool Visit(BoundReturn n) { P(n.RecordArea); return false; }
         public bool Visit(BoundRelease n) { P(n.Record); return false; }   // RELEASE record FROM x ≡ MOVE x TO record (§2023:14.9.32.4 GR4) — the MOVE is a CHILD node now (PB348), so Visit(BoundMove) collects both sides
-        public bool Visit(BoundInitialize n) { foreach (var a in n.Actions) InitAct(a); return false; }
-        public bool Visit(BoundValidate n) { foreach (var e in n.Elements) Cond(e.FormatValid); return false; }
+        public bool Visit(BoundInitialize n) { foreach (var a in n.Actions) a.Accept(this); return false; }
+        public bool Visit(BoundValidate n) { foreach (var e in n.Elements()) Cond(e.FormatValid); return false; }
         public bool Visit(BoundCorresponding n)
         {
             // ONLY the whole-moved group-side pairs are whole-group operands; the two statement OPERANDS are
@@ -368,30 +368,27 @@ internal static class UsageCollectionPass
         public bool Visit(BoundAllocate n) => false;
         public bool Visit(BoundFree n) => false;
 
-        private void InitAct(InitializeAction a)
+        // ── the INITIALIZE expansion's steps, through the generated exhaustive action visitor (kb/Work PB6233) ──
+        public bool Visit(InitializeStore x) { P(x.Target); Op(x.Source); SignStores(x.Move); return false; }
+        public bool Visit(InitializeStoreValue x) { P(x.Target); return false; }
+        public bool Visit(InitializeSetNull x) { P(x.Target); return false; }
+        // §2023:14.9.20.4 GR4/GR6b's implicit SET — BOTH operands are data references (the receiver and
+        // identifier-2), so both are recorded.
+        public bool Visit(InitializeSetFrom x) { P(x.Target); P(x.Source); return false; }
+        // The loop's AllCount bound is deliberately NOT visited: this pass records WHOLE-GROUP image
+        // references, and an occurrence count is always an ELEMENTARY read (an OCCURS DEPENDING integer,
+        // a dynamic table's capacity register), which P() ignores by construction.
+        public bool Visit(InitializeLoop x) { foreach (var b in x.Body) b.Accept(this); return false; }
+        // Every arm of a Format-2 (table) VALUE select is a store into the SAME receiver at a different
+        // occurrence (ISO §2023:14.9.20.4 GR5c.1.c), so all of them are visited — the occurrence tests read only
+        // the enclosing loop variables, which are not data references at all.
+        public bool Visit(InitializeOccurrenceSelect x)
         {
-            switch (a)
-            {
-                case InitializeStore x: P(x.Target); Op(x.Source); SignStores(x.Move); break;
-                case InitializeStoreValue x: P(x.Target); break;
-                case InitializeSetNull x: P(x.Target); break;
-                // §2023:14.9.20.4 GR4/GR6b's implicit SET — BOTH operands are data references (the receiver and
-                // identifier-2), so both are recorded; only the receiver was, before the arm existed.
-                case InitializeSetFrom x: P(x.Target); P(x.Source); break;
-                // The loop's AllCount bound is deliberately NOT visited: this pass records WHOLE-GROUP image
-                // references, and an occurrence count is always an ELEMENTARY read (an OCCURS DEPENDING integer,
-                // a dynamic table's capacity register), which P() ignores by construction.
-                case InitializeLoop x: foreach (var b in x.Body) InitAct(b); break;
-                // Every arm of a Format-2 (table) VALUE select is a store into the SAME receiver at a different
-                // occurrence (ISO §2023:14.9.20.4 GR5c.1.c), so all of them are visited — the occurrence tests read only
-                // the enclosing loop variables, which are not data references at all.
-                case InitializeOccurrenceSelect x:
-                    foreach (var arm in x.Arms) InitAct(arm.Do);
-                    if (x.Otherwise is { } o) InitAct(o);
-                    break;
-                default: break;
-            }
+            foreach (var arm in x.Arms) arm.Do.Accept(this);
+            x.Otherwise?.Accept(this);
+            return false;
         }
+        public bool Visit(InitializeErrorAction x) => false;   // no operand: the step fails loud at run time
 
         /// <summary>Record each elementary numeric store of <paramref name="move"/> whose receiver is a SIGN HOLDER and whose
         /// sender may be negative (<see cref="SendersSignStore"/>; kb/Work PB5852): the stores through the rules of the MOVE

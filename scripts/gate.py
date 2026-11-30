@@ -5,6 +5,7 @@ docs/rearchitecture/DESIGN-test-build-ci.md §3.14.1, §3.14.3, §3.14.6, §3.17
     python scripts/gate.py [--base <sha>]          # the gate, DETACHED, its output followed to the verdict
     python scripts/gate.py --await <run> [--worktree W] [--wait-s N]  # a gate's verdict, from its run dir
     python scripts/gate.py --audit-shape        # the ONE SHAPE audit: no live line names a gate mode (kb/Work PB3022)
+    python scripts/gate.py --audits-only [--base <sha>]  # the gate's audits alone (step 3's audit phase): READY's proof (kb/Work PB6401)
     (python scripts/gate.py --run <run> [--base <sha>] is the detached gate itself; never run it by hand)
 
 Called by `scripts/build-local.ps1` and `scripts/build-local.sh`, which only set the process priority.
@@ -119,7 +120,7 @@ import buildgraph  # noqa: E402  — THE targets, their keys and the one store o
 from gate_slot import ExclusiveLock, Heartbeat, QueueAbandoned, Slot, gate_class_from_env  # noqa: E402
 from test_population import GATED_ASSEMBLIES, PopulationError  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
-from gate_audits import audit_shape_main  # noqa: E402
+from gate_audits import AUDITS_VERDICT, audit_shape_main  # noqa: E402
 from gate_verdict import BUSY, EXIT_BUSY, NOT_RUN_CAUSES, PREFLIGHT, VERDICT, Outcome  # noqa: E402
 from gate_host import BESIDE, Host, Spawn, _no_slot  # noqa: E402
 from gate_runs import AWAIT_PENDING_EXIT, AWAIT_WAIT_S, KEEP_RUNS, RECORD_SCHEMA, RUNS_LOCK, RUNS_LOCK_WAIT_S, RUN_LABEL, RUN_ROOT, VERDICT_FILE, gate_running, launch_and_follow, read_record, resolve_run, run_dirs, run_order, watch, write_pid  # noqa: E402
@@ -429,8 +430,7 @@ class Gate:
         t = time.monotonic()
         try:
             # an unchanged self-test is REUSED (PB2914); a CHANGE_SCOPED audit reads only the change (PB5225)
-            change = (out.base, out.tree) if out.base and out.tree else None
-            reds = self.host.audits(_no_slot, lines.append, tooling, change)
+            reds = self.host.audits(_no_slot, lines.append, tooling, audit_change(out.base, out.tree))
         except Exception:
             out.audit_reds = ["AUDITS FAILED"]
             self.host.stop_hosts()
@@ -720,6 +720,44 @@ def print_flush(line: str) -> None:
     print(line, flush=True)
 
 
+def audit_change(base: str | None, tree: str | None) -> tuple[str, str] | None:
+    """What a CHANGE_SCOPED audit reads (kb/Work PB5225): the (base, measured tree) pair, or None (everything) when either
+    is unknown. The one derivation the gate's audit phase (`Gate._audits`) and the audits-only run (`audits_only`) share."""
+    return (base, tree) if base and tree else None
+
+
+def audits_only(host: Host, base: str | None, say: Callable[[str], None] = print_flush) -> int:
+    """⛔ THE GATE'S AUDITS AND NOTHING ELSE (kb/Work PB6401; DESIGN-orchestrator-loop.md section 17.7): the audit phase of
+    the gate exactly as `Gate._gate` runs it — the same base (`--base`, else the merge base with origin/main), the same
+    measured tree and lane (`Host.lane`: SELF-TESTS only when the change touches tooling), the same change scope
+    (`audit_change`) and the same `Host.audits` (gate_audits.AUDITS through `Host.audit_commands`, its prerequisites, the
+    first red stopping the rest) — with no lock, run directory, slot, build or test host, and no record a landing reads:
+    it proves nothing a gate proves but the audits. An implementer runs it GREEN before READY (cobol-implementer.md step
+    8), and `train.py build` runs it on the merged train before the gate, so an audit red, which names its path, drops the
+    member that introduced the path instead of costing a gate and a bisection. Prints each audit's block and the gate's
+    `=== <AUDIT>: RED` lines, then one verdict line (AUDITS_VERDICT); exit 0 GREEN, 1 RED."""
+    tree = host.measured_tree()
+    try:
+        base = base or host.default_base()
+    except Exception:  # noqa: BLE001 — no base: the full lane, exactly as the gate decides it (`Gate.run`)
+        base = None
+    lane = host.lane(base, tree)
+    say(f"gate audits: {lane.name} lane (scripts/lane_classification.py) — {lane.reason}")
+    lines: list[str] = []
+    t = time.monotonic()
+    reds = host.audits(_no_slot, lines.append, lane.tooling, audit_change(base, tree))
+    for line in lines:
+        say(line)
+    scope = f"the gate's {len(host.audit_commands(lane.tooling))} audit(s) ({lane.name} lane, base {(base or 'none')[:12]})"
+    secs = time.monotonic() - t
+    if reds:
+        say(f"{AUDITS_VERDICT}RED — {'; '.join(reds)} — {scope} in {secs:.1f}s; fix it before READY: the train's gate "
+            f"would be RED on it ===")
+        return 1
+    say(f"{AUDITS_VERDICT}GREEN — {scope} in {secs:.1f}s; the whole population did NOT run ===")
+    return 0
+
+
 def rederive_main(run: Path, dry_run: bool) -> int:
     """`--rederive RUN [--dry-run]` (kb/Work PB5205, PB5218; `PassCarry.rederive`): what the run's own evidence proves, each
     target's key at its recorded tree and at its worktree's HEAD tree now, and which targets a gate at HEAD would run. 0
@@ -782,7 +820,12 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="--rederive: say what it proves and write nothing")
     ap.add_argument("--audit-shape", action="store_true", help="the ONE SHAPE audit: no live line names a gate mode "
                     "(kb/Work PB3022)")
+    ap.add_argument("--audits-only", action="store_true", help="the gate's audits and nothing else, on this worktree "
+                    "(its audit phase, lane and change scope; no slot, build, test host or record): GREEN before an "
+                    "implementer's READY, and the train's pre-check (kb/Work PB6401)")
     args = ap.parse_args()
+    if args.audits_only:
+        return audits_only(Host(), args.base)
     if args.audit_shape:
         return audit_shape_main()
     if args.rederive:

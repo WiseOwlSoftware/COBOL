@@ -234,22 +234,19 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// §1985:XIII.3.9.3 SR10d — "Data-name-1 may be referenced only if the entry defines a sum counter" — restricts which report entries
     /// a reference may name and says nothing of where it may be written, so at COBOL-85 a sum counter is a data-name of the program
     /// wherever a clause prints one (an OCCURS DEPENDING ON object that "must describe an integer", §1985:VI.5.8.3 SR6, may be one).
-    /// Returns the counter's register (<see cref="ReportSumFamily.Register"/>, which the place builder answers with the counter's
-    /// place) when the edition is COBOL-85 and the written reference names exactly one sum counter of a non-repeating entry, by the
-    /// one walk a procedure division reference takes (<see cref="SumCountersNamed"/>: the qualifier walk, then the nearest declaring
-    /// program, §1985:X.1.3.8.2 GR3a); null otherwise, leaving the caller's own verdict. Two counters of one program the qualifiers do not
-    /// tell apart are §2023:8.4.2.2.3 SR1's ambiguity, answered as their count (<see cref="SumCounter85.Ambiguous"/>) for the one
-    /// reporter, <c>ReportSectionBinder.SumCounterOperand85</c>, to word: the table reports nothing (DESIGN-architecture-review
-    /// section 8.3 (10) step 7). Asked only where the ordinary lookup found no data item.
+    /// Returns the sum counters (<see cref="ReportSumFamily"/>, whose register the place builder answers with the counter's place)
+    /// the written reference names when the edition is COBOL-85, by the one walk a procedure division reference takes
+    /// (<see cref="SumCountersNamed"/>: the qualifier walk, then the nearest declaring program, §1985:X.1.3.8.2 GR3a); none otherwise,
+    /// leaving the caller's own verdict. The set is the candidate set of the ONE §2023:8.4.2.2.3 SR1 verdict, which the one reporter,
+    /// <c>ReportSectionBinder.SumCounterOperand85</c>, hands it to (<c>DataBinder.UniqueOrReportAmbiguous</c>, kb/Work PB6302): the
+    /// table counts and reports nothing (DESIGN-architecture-review section 8.3 (10) step 7). Asked only where the ordinary lookup
+    /// found no data item.
     /// <para>The operand is the clause's written name as the model keeps it (<see cref="WrittenDataName"/>; DESIGN-listing.md section
     /// 6.7.1, "Step 6b, remainder slice 2").</para></summary>
-    internal SumCounter85 SumCounterOperand85(WrittenDataName operand)
+    internal List<ReportSumFamily> SumCounterOperand85(WrittenDataName operand)
     {
         var (name, qualifiers) = operand;
-        if (dialectLevel >= 2002 || SumCountersNamed(name, qualifiers, null) is not { } matches) return default;
-        if (matches.Count > 1) return new SumCounter85(null, matches.Count);
-        // A COBOL-85 report entry has no OCCURS clause, so a counter is never a table there; the guard keeps the 2002 shapes out.
-        return new SumCounter85(matches is [var (_, family)] && family.Register.SubscriptArity == 0 ? family.Register : null, 0);
+        return dialectLevel < 2002 && SumCountersNamed(name, qualifiers, null) is { } matches ? matches.ConvertAll(m => m.Family) : [];
     }
 
     /// <summary>The VARYING counter in scope the word names (ISO §2023:13.18.64.4 GR3/GR4 — "this allows data-name-1 to be used as a
@@ -330,13 +327,4 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
     /// data-name-1 "shall not be defined elsewhere in the source element, except as data-name-1 in another VARYING clause of an entry
     /// not subordinate to the subject of the current entry".</summary>
     internal VaryingCounterNames VaryingCountersOf(ReportModel model) => new(entries, model);
-}
-
-/// <summary>What a COBOL-85 clause operand names among the sum counters (<see cref="ReportNames.SumCounterOperand85"/>): the counter's
-/// register when it names exactly one, nothing, or, when it names several the qualifiers do not tell apart, their count
-/// (§1985:IV.4.3.8.1 SR3's ambiguity, worded by <c>ReportSectionBinder.SumCounterOperand85</c>).</summary>
-internal readonly record struct SumCounter85(DataItem? Register, int Ambiguous)
-{
-    /// <summary>Whether the operand names several counters it cannot tell apart.</summary>
-    public bool IsAmbiguous => Ambiguous > 1;
 }
