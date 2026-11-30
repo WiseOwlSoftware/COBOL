@@ -2,89 +2,67 @@
  "rule-id": "1985-GR-X.1.3.7-2",
  "rule-digest": "0d8f361d11d3",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m02",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa02",
   "sources": {
-   "reader": "efbf4963ccaa70131f8f8bd96cc5574940d470d98b4586024b70a14899215724",
-   "refuter": "9628720596d1587ba881cafe02b94091f98cef25959c1b296af5e372e4c3d705"
+   "reader": "e08435b3f0a52fbb1804d18c12679bcb42d068baf814604cacd22b9039b1e3cf",
+   "refuter": "a60ff4b60116963a1f02513723dd6c23bf602c3aabd59791c4ae2983edb7d7ff"
   },
   "imported": {
-   "reader": "793f0d30acf25ab38f69d830e5782d574147d9b0fba400b351b153668b66c470",
-   "refuter": "a12b3a814b95a4e40fdefabe45c4afa95844e15943629d10e63ac0056f47057d"
+   "reader": "df8b2dedcb8765ea1b03edb4a3adf5cbf219280f88219b4d869ae30ba4db7ec8",
+   "refuter": "a5b81b5cf6313fed98aca6d58083bb0fe51e6c9abf9cb7824881c80651b59fdd"
   }
  },
  "reader": {
+  "behaviour-differs-by-edition": "no",
+  "seeded": true,
+  "harm": "",
+  "cause": "",
+  "at-2023": "same code path (no edition consulted)",
+  "repro": "",
+  "expected": "",
+  "observed": "",
+  "known_note": "",
+  "edition-search": "grep of InheritStep.cs, InheritedGlobals.cs, SymbolTable.Files.cs and BinderDriver.cs for EditionInfo, Edition., CobolVersion, ConstructRegistry, DialectBehavior: none on the global-file inheritance path; VersionConformancePass#VisitGlobalClause gates only the LINKAGE-section GLOBAL (Constructs.LinkageGlobal2002), not an FD's",
   "rule-id": "1985-GR-X.1.3.7-2",
   "verdict": "CONFORMS",
-  "requirement": "At 1985 a program directly or indirectly contained in a program whose FD carries GLOBAL may reference that file-name (and its records) without describing it, and every such reference, in the container and in each contained program, operates on the one common file connector (open mode, position, record area, status); a non-global file, a sibling's global file or a contained program's global file is not visible, and a contained program's own same-named file is its own.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#Seed; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Files.cs#InheritFiles; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.Files.cs#HideShadowedFiles; src/WiseOwl.Cobol.Compiler/Binding/InheritedGlobals.cs#AddContainerFiles; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#Bind",
-  "edition-consulted": [
-   {
-    "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitGlobalClause",
-    "switches": "the GLOBAL clause in the linkage section is a 2002 construct (refused at 85); an FD's GLOBAL is not gated",
-    "same-arm-as-latest": true
-   }
-  ],
-  "edition-search": "grep Edition|Dialect in InheritStep.cs and InheritedGlobals.cs: none; SymbolTable.InheritFiles walks every container (nearest first) and adds each GLOBAL FileModel to the contained unit's visible files at every edition; BinderDriver keys each connector by its declaring unit, so the contained program's verbs hold the container's FileModel and its one registry key",
-  "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: the witness shares one global file between a container and one contained program; not exercised are an indirectly contained program, a READ position shared across programs, a CLOSE in a contained program, the refusal of a non-global or sibling's file, and a contained program's own same-named file",
+  "requirement": "At COBOL-85 a program contained directly or indirectly in another may reference a file connector through a GLOBAL file-name declared in any containing program, and both programs then operate on one common connector (an OPEN, WRITE or CLOSE in one is seen by the other); a container's non-global file-name is not referenceable.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#Seed; src/WiseOwl.Cobol.Compiler/Binding/InheritedGlobals.cs#AddContainerFiles; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Files.cs#InheritFiles; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.Files.cs#HideShadowedFiles",
+  "edition-consulted": [],
+  "witnesses-cover": "part: no witness cases listed; the probes cover direct and indirect containment, the shared connector, the record-name of a global FD, and the refusal of a non-global file",
   "probes": [
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gf_share.cob",
-    "printed": "OUTER READ OUT01 / INNER READ MID02 FS=00 / OUTER READ DEP03 / AFTER INNER CLOSE FS=00 (MATCH)",
-    "expected": "writes by the container, a directly and an indirectly contained program land in one file in order; READ position is shared (inner reads record 2, outer then record 3); a CLOSE in a contained program closes the common connector"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/gf1.cob",
+    "printed": "EXIT 0: O:OUT1 / O:MID1 / O:INN1 / O:OUT2 / EOF (FD SF IS GLOBAL in OUTER; MID and INNER, indirectly contained, WRITE SREC; OUTER reads the file back)",
+    "expected": "one common file connector written by all three programs in order"
    },
    {
     "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gf_nonglobal.cob",
-    "printed": "error COBOL1639: 'LREC' is not defined ... / error COBOL1639: 'LF' is not defined as a file ...",
-    "expected": "a container's file without GLOBAL is not visible in the contained program: refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gf_sibling.cob",
-    "printed": "error COBOL1639: 'SF' is not defined as a file ...",
-    "expected": "a sibling's GLOBAL file is not declared in any program containing SBB: refused"
-   },
-   {
-    "class": "b",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gf_up.cob",
-    "printed": "error COBOL1639: 'UF' is not defined as a file ...",
-    "expected": "a contained program's GLOBAL file is not visible to its container: refused"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/gf2.cob",
+    "printed": "COBOL1639 'SREC' is not defined; 'SF' is not defined as a file (non-global FD referenced from the contained program)",
+    "expected": "a container's non-global file-name is not in the contained program's name set"
    },
    {
     "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m02/src/gf_shadow.cob",
-    "printed": "OUTER WRITE FS=00 / OUTER FILE 1 OUTER / OUTER FILE 2 OUTR2",
-    "expected": "the contained program's own XF is its own connector (§1985:X.1.3.8): its write does not reach the container's global XF"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa02/src/ns3.cob",
+    "printed": "EXIT 0: 'C READ WBC' (INNER writes SF; MID's non-global SF does not hide OUTER's GLOBAL SF)",
+    "expected": "the outer program's global file is the one referenced; MID's SF is not global, so it is not in INNER's set"
    }
   ],
   "citations": [
    {
     "cite": "§1985:X.1.3.7 GR2",
-    "check": "OK  §1985:X.1.3.7 GR2  (║1.3.7 Sharing Files║)  the text is in GR2"
-   },
-   {
-    "cite": "§1985:X.1.3.8",
-    "check": "OK  §1985:X.1.3.8  (1.3.8 Scope of Names)  the text is in the clause"
+    "check": "OK  §1985:X.1.3.7 GR2  the text is in GR2 (\"both programs may refer to a common file connector by referring to an associated global file-name\")"
    }
   ],
-  "notes": "Global file-names are inherited structurally (InheritStep walks every container and InheritFiles makes each GLOBAL FileModel visible), so the contained program binds to the container's own FileModel and the run time sees one connector; nothing on the path consults the edition. Every probed sharing and scope case behaved as the 1985 text requires.",
-  "seeded": true,
-  "harm": "",
-  "cause": "",
-  "at-2023": "",
-  "repro": "",
-  "expected": "",
-  "observed": "",
-  "known_note": ""
+  "notes": "Each container's global FDs are inherited into the contained program's file table at their depth (InheritStep.Seed, InheritedGlobals.AddContainerFiles, SymbolTable.InheritFiles), and a nearer declaration hides them (HideShadowedFiles). The connector is the container's own object, so writes from three nesting levels landed in order in one file."
  },
  "refuter": {
   "rule-id": "1985-GR-X.1.3.7-2",
   "refutation": "UPHELD",
-  "classes": "b,e",
-  "evidence": "Probed what the reader did not, at --std 85: (1) the intermediate program declares its own NON-global file XF and the outer one a GLOBAL XF; the innermost program's WRITE goes to the outer's connector (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/gx_midnonglobal.cob, runs/gx_midnonglobal-001: OUTER FILE 1 OUT01 / OUTER FILE 2 DEP02 / EOF3), as §1985:X.1.3.8.2 GR1 puts only global names of containing programs in the set; (2) both outer and intermediate declare GLOBAL XF; the innermost program uses the intermediate's, the nearer one (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/gx_midglobal.cob: MID FILE 2 DEP02, outer file holds only OUT01); (3) a failed OPEN and the READ after it in a contained program set the container's non-global FILE STATUS item, and an OPEN in a contained program of a file the container opened gives 41 (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/gx_status.cob: AFTER INNER OPEN FS=35 / AFTER INNER READ FS=47 / OUTER OPEN OUTPUT FS=00 / INNER REOPEN FS=41); (4) an indexed GLOBAL file in DYNAMIC access: a contained START/READ NEXT, the container's READ NEXT continuing from that position, a contained REWRITE of the current record (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/gx_idx.cob, runs/gx_idx-003: INNER NEXT 002BBBB / OUTER NEXT 003CCCC / INNER REWRITE FS=00 / OUTER KEYED 002BBBB); (5) LINAGE-COUNTER of a GLOBAL LINAGE file advanced by a contained program's WRITE AFTER ADVANCING is the container's (E:/COBOL-coord/scratch/reread-1985-moved/out/refute-1985-m02/src/gx_linage.cob, runs/gx_linage-002: OPEN LC=01 / INNER LC=04 / OUTER LC=04). cite.py: 'OK  §1985:X.1.3.7 GR2', 'OK  §1985:X.1.3.8.2 GR1'. One connector in every case.",
+  "classes": "b,c,e",
+  "evidence": "cite.py: OK §1985:X.1.3.7 GR2 'both programs may refer to a common file connector by referring to an associated global file-name'; OK §1985:X.1.3.8 'even when it is a different type of user-defined word, is to the object which that program describes'; OK §1985:XI.3.2.3 SR1. Probes at --std 85: E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/gf3.cob (runs/gf3-001) EXIT 0: sibling contained programs share OUTER's GLOBAL SF connector: OPENER opens it ('after OPENER FS=00', the GLOBAL FILE STATUS seen by OUTER), OUTER writes, an INITIAL program writes, is CANCELed and called again (the connector stays open), CLOSER closes; read-back 'OUT1 INI1 INI1 OUT2' then end of file; a GLOBAL LINAGE file written in LIN shows 'LC LIN=03' and 'LC OUTER=03' (one connector's LINAGE-COUNTER); E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/ty3.cob (runs/ty3-001) COBOL1639 for OPEN and CLOSE SF in a contained program that declares a DATA item SF (B's object of another type hides the global file-name, §1985:X.1.3.8 p1 and GR3a); E:/COBOL-coord/scratch/reread-1985-symtabA/out/refute-1985-sa02/src/sd1.cob (runs/sd1-001) COBOL1970 for 'SD SW IS GLOBAL' (no GLOBAL in the 1985 SD format, class c: a later edition's form refused).",
   "edition-sites-missed": [],
   "corrected": ""
  }

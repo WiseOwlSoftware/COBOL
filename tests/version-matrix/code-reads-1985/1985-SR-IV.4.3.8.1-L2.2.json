@@ -2,65 +2,71 @@
  "rule-id": "1985-SR-IV.4.3.8.1-L2.2",
  "rule-digest": "7515fa974d45",
  "read": {
-  "pin": "832bc39c61395c388d20b4b9f1abfd5a4586e5ae",
-  "slice": "1985-m01",
+  "pin": "c3afd993056542557245ad242845f837c8ee75d0",
+  "slice": "1985-sa01",
   "sources": {
-   "reader": "7dca8738df1eef999039af91f9e658b8f88eab2f9cb9b139e01adbdc4f6035f3",
-   "refuter": "0afe07775dfc140e2155ea435ec895ea8284ad18ecc3a53a279bb67c78e15ef2"
+   "reader": "0d810eb33c50a3ac52f994412c8a952c549815929f7b11cd9ebecf0e0427f565",
+   "refuter": "75d153ab2fa4a038c3af70c08592257341edb814e8184e34943ee0fc741238ea"
   },
   "imported": {
-   "reader": "7ff62e034e6590e90485e4b4df56b95fccc97e080834464e6b42c9cb8dfdbca2",
-   "refuter": "9763a45d6ba3adf8a80f3c197029b65ec605c0ae241d4a9e66d5068652274dae"
+   "reader": "ee8a0a0c02e780dbf5939a94d1b0fbba57288316ff740b4717a5b115c643c3e5",
+   "refuter": "11bf2605889ffb8a5a2102779e0e9b876c0d9165749d0c25368ae2994cb2532a"
   }
  },
  "reader": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.2",
   "verdict": "CONFORMS",
-  "requirement": "A unique name may still be qualified, and any combination of qualifiers (not every level need be written) that makes a reference unique is accepted.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/SymbolTable/SymbolTable.DataNameCandidates.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#DataItemNamed",
-  "edition-consulted": [],
-  "edition-search": "grep for DialectLevel, Edition.Year, EditionContext, CobolVersion, Permissive and ConstructRegistry in NameResolution.cs, SymbolTable.DataNameCandidates.cs, SymbolTable.IndexNames.cs, SymbolTable.Procedures.cs, SymbolTable.ConditionNames.cs, QualifiedNameClasses.cs, OccursKeyResolvePass.cs, OdoResolvePass.cs, StatementValidation.cs, DataBinder.cs#UniqueOrReportAmbiguous; the grammar rules qualification, dataReference, procedureName and reportGroupReference carry no version predicate; QualifierWalk consults no edition",
+  "requirement": "At 1985 a name may be qualified though it is unique, and any combination of qualifiers (not necessarily consecutive levels, the file-name as outermost) that ensures uniqueness must be accepted.",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#QualifierChainMatchesFrom; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.DataNameCandidates.cs#QualifierWalk; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#DataItemNamed",
+  "edition-consulted": [
+   {
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ReportUnidentified",
+    "switches": "Edition.Cite chooses the cited rule text (§1985:IV.4.3.8.1 SRL2.1 vs §2023:8.4.2.2); diagnostic wording only, the verdict is the same code",
+    "same-arm-as-latest": true
+   }
+  ],
+  "edition-search": "grep of Edition|DialectBehavior|ConstructRegistry over SymbolTable.DataNameCandidates.cs: only ClauseOperandsTakeImplicitQualifiers (entry clauses) consults the edition, not the qualifier walk",
   "behaviour-differs-by-edition": "no",
-  "witnesses-cover": "part: condition-name and data-name chains; file-name, cd-name, report-name and procedure-name qualifiers of a unique name are not exercised",
+  "witnesses-cover": "part: no witnesses at the edition",
   "probes": [
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/qpos.cob",
-    "printed": "exit 0: AAAA BBBB / CCCC DDDD / OK-R1-A OK-R1-B OK-R2-C OK-R2-D / 78 / 123 / CCCC / UNIQ / ZZZZZ / FFF12GGG34",
-    "expected": "every reference made unique by its qualifiers resolves to its own item: full and gapped chains, IN and OF mixed, record-name as data-name-1 and as qualifier, file-name qualifier, condition-names qualified by their conditional variable and its groups, subscripted qualified items, an unqualified unique name"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/cdq.cob",
-    "printed": "exit 0: 00010002",
-    "expected": "DEST-COUNT OF CDA and DEST-COUNT IN OREC2 IN CDB resolve through format 1's cd-name qualifier"
-   },
-   {
-    "class": "e",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/kpos.cob",
-    "printed": "exit 0: 00 DATA1 / INV2 23 / 00 R03RDATA / RINV4 23",
-    "expected": "qualified RECORD KEY, ALTERNATE RECORD KEY, RELATIVE KEY, FILE STATUS and READ KEY IS resolve; indexed dynamic and relative random; a failed READ gives 23"
-   },
-   {
-    "class": "a",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/opos.cob",
-    "printed": "exit 0: FOUND BBB / NOT FOUND 30 / ENT FOUND",
-    "expected": "ODO counter CNT OF GC OF CTLS (value 3, then 2) bounds the SEARCH ALL; KEY IS K OF ROW, K2 IN KG OF ROW and KEY IS ENT (the subject) resolve"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/p01pos.cob",
+    "printed": "R1A R2A R2A; 1 2 (A OF G1 OF R1, A IN R2, A OF G1 IN R2, B IN G1 IN R2 all resolve)",
+    "expected": "accepted: any uniqueness-ensuring set"
    },
    {
     "class": "d",
-    "file": "E:/COBOL-coord/scratch/reread-1985-moved/out/work-1985-m01/src/ppos.cob",
-    "printed": "exit 0: S1-P1 / S2-P1 x3 / S1-P2 / S1-P1 / S1-P2 / LC 03 02 / END",
-    "expected": "P1 OF S1, P1 IN S2, unqualified P1 from within S2, PERFORM P1 OF S1 THRU P2 IN S1, GO TO FIN OF S9, LINAGE-COUNTER OF/IN file all resolve"
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/t06gaps.cob",
+    "printed": "R1A (A OF R1 skipping G1; FA OF F1; FA OF FREC OF F1)",
+    "expected": "accepted"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/t07renqual.cob",
+    "printed": "R1A R1A (RN OF R1 and RN; a unique 66 qualified by its 01)",
+    "expected": "accepted"
+   },
+   {
+    "class": "a",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/o02odoq.cob",
+    "printed": "3000090 (ODO object qualified CNT IN R1; the table length follows CNT)",
+    "expected": "accepted, variable length"
+   },
+   {
+    "class": "d",
+    "file": "E:/COBOL-coord/scratch/reread-1985-symtabA/out/work-1985-sa01/src/s06unq77.cob",
+    "printed": "4 5 5 (K77X OF R1 though unique)",
+    "expected": "accepted"
    }
   ],
   "citations": [
    {
     "cite": "§1985:IV.4.3.8.1 SRL2.2",
-    "check": "OK  §1985:IV.4.3.8.1 SRL2.2  the text is in SRL2.2 (quoted: A name can be qualified even though it does not need qualification)"
+    "check": "OK  §1985:IV.4.3.8.1 SRL2.2  (4.3.8.1 Qualification)  the text is in SRL2.2"
    }
   ],
-  "notes": "QualifierWalk consumes the written qualifiers inner to outer with gaps, so X OF R1 (skipping G), X OF G OF R1, OK OF R2 and OK IN C IN R1 all resolve; unique names qualified needlessly (K2 IN KG OF ROW, KY OF IREC, P2 OF S1) resolve.",
+  "notes": "QualifierWalk consumes qualifiers inner to outer with gaps, so every in-order subset of the superordinate names is accepted; the qualified and unqualified reference share DataNameCandidates.",
   "seeded": true,
   "harm": "",
   "cause": "",
@@ -72,10 +78,16 @@
  },
  "refuter": {
   "rule-id": "1985-SR-IV.4.3.8.1-L2.2",
-  "refutation": "UPHELD",
-  "classes": "a,d,e",
-  "evidence": "recq.cob: record-name R in two FDs, MOVE TO R OF F1 / R IN F2, IF AOK OF R OF F1, IF AOK IN A IN F2 (skipping the record), WRITE R OF F1 -> C1 C2 AAA BBB. sdq.cob: SORT KEY K OF SREC OF SF, RELEASE SREC IN SF, K OF SF (gapped) -> 1 2 3. ok2.cob: DEPENDING ON CNT OF F1 / CNT IN FR IN F2, KEY K OF T OF FR OF F1 / K IN F2, KEY U OF R1 -> F1 FOUND 3, F2 FOUND 6, NF2 OK, U FOUND. cite: OK  §1985:IV.4.3.8.1 SRL2.2  the text is in SRL2.2.",
+  "refutation": "DOUBTFUL",
+  "classes": "b,d,e",
+  "evidence": "The compiler takes two opposite readings of whether a written QUALIFIER must itself be unique. Data side, y03qualnonuniq.cob (--std 85): 01 R1. 05 G. 10 A. / 01 R2. 05 G. 10 B.; `DISPLAY A OF G B OF G` runs, prints 12 (a nonunique qualifier G accepted because A OF G reaches one item). Procedure side, y05secdupqual.cob: P2 declared once, in the first of two sections named S1; `PERFORM P2 OF S1` is refused COBOL2121 \"PERFORM 'S1': the reference is not unique ... a duplicated SECTION-name takes no qualifier at all\" (SymbolTable.Procedures.cs#ProcedureNamed refuses any reference whose qualifier section is duplicated, lines 151-152). P2 needs no qualification, and P2 OF S1 identifies exactly one paragraph; SRL2.2 says a name 'can be qualified even though it does not need qualification' and any uniqueness-ensuring set 'can be used', which is the reader's own requirement ('any combination of qualifiers that ensures uniqueness must be accepted'). Under the reading that a qualifier is not itself an explicitly referenced name, y05 rejects legal source; under the reading that each written qualifier must be uniquely referenced (SR1 lead: 'Every user-defined name explicitly referenced ... must be uniquely referenced'), y03 under-rejects. The 1985 text does not say which, so one of the two arms is wrong under either reading. Held: y04gg.cob (A OF G OF G through two nested G) prints 1; z02sdqual.cob (K OF SF1 an SD, K OF SREC OF SF1) prints SF; z03bidxrec.cob (indexed and relative FD records, KY OF FREC OF F1, V IN F2) prints AA1; k02odofile.cob (DEPENDING ON CNT OF F2) prints 3777. cite.py: OK §1985:IV.4.3.8.1 SRL2.2 'A name can be qualified even though it does not need qualification; if there is more than one combination of qualifiers that ensures uniqueness, then any such set can be used.'; OK §1985:IV.4.3.8.1 SR3 'The name exists within a hierarchy of names such that reference to the name can be made unique by mentioning one or more of the higher level names'.",
   "edition-sites-missed": [],
   "corrected": ""
- }
+ },
+ "adjudication": {
+  "verdict": "PARTIAL",
+  "reason": "A nonunique qualifier is accepted on the data side (A OF G) but refused on the procedure side: PERFORM P2 OF S1, with S1 declared twice and P2 in one of them, is refused COBOL2121, though the reference is unique (SR3, SRL2.1, SRL2.2).",
+  "ref": "kb/Work/PB5683/2026-11-29-rulings-symtab-a-rereads.md"
+ },
+ "work": "PB6498"
 }
