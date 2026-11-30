@@ -156,29 +156,37 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // the table's SymbolTable.IdentifyDataName, which the ordinary lookup reads too.
         // Asking only the counters, as this method did, let the counter win every collision with a WORKING-STORAGE item
         // that had no qualifier to tell them apart: a MOVE to the name altered the report total, silently.
-        int sameSpelling = matches.Count + data.Symbols.IdentifyDataName(written, report: false)
-            .Where(item => data.State.Forest.DeclaringDepth(item) == counterDepth).Count;
-        if (sameSpelling > 1)
+        var ordinary = data.Symbols.IdentifyDataName(written, report: false)
+            .Where(item => data.State.Forest.DeclaringDepth(item) == counterDepth);
+        // ⛔ THE COUNT AND ITS DISPOSITION ARE THE ONE VERDICT'S (DataBinder.UniqueOrReportAmbiguous, kb/Work PB6302): this method
+        // builds the candidate set and supplies the words, built only for a report. An ambiguity is reported once per written
+        // reference (ReportOnce).
+        if (ordinary.Count == 0)
         {
-            if (report && refs.ReportOnce(dref))
-            {
-                int ordinary = sameSpelling - matches.Count;
-                data.Edition.Error(DiagnosticCatalog.ReportSumCounterReference, $"'{WrittenSource.Of(dref)}': the reference is ambiguous — "
-                    + (ordinary == 0
-                        ? $"{matches.Count} entries establish a sum counter named '{name}' ("
-                          + data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR1", "§2023:13.18.54.4 GR1")
-                          + " gives each entry its own counter)."
-                        : $"'{name}' is the name of {(matches.Count == 1 ? "a sum counter" : $"{matches.Count} sum counters")} "
-                          + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5")}) "
-                          + $"and of {(ordinary == 1 ? "a data item" : $"{ordinary} data items")} "
-                          + "the written qualifiers also reach.")
-                    + " A reference shall uniquely identify one resource ("
-                    + data.Edition.Edition.CiteRule("§1985:IV.4.3.8.1 SR3", "§2023:8.4.2.2.1, §2023:8.4.2.2.3 SR1")
-                    + "); qualify it by report group entry, group or report-name, or give the entries distinct data-names.");
-            }
-            return null;
+            // Counters only: §2023:13.18.54.4 GR1 gives each entry its own counter, so two entries of the name are two candidates.
+            // Under --permissive the verdict warns and takes the first-declared counter.
+            var families = matches.Select(m => m.Family).ToList();
+            var counters = new NameCandidates<ReportSumFamily>(families);
+            bool reportIt = report && counters.Count > 1 && refs.ReportOnce(dref);
+            return data.UniqueOrReportAmbiguous(counters, "", WrittenSource.Of(dref), out _, reportIt,
+                    reportIt ? AmbiguityWording.SumCounters(data.Edition.Edition, families) : null)
+                is { } family ? matches.First(m => ReferenceEquals(m.Family, family)) : null;
         }
-        return matches[0];
+        // Counters AND ordinary items of the tier: the set is the ordinary items with the counters counted beside them as REPORT
+        // SECTION entries, in the order of declaration (the report section follows every section that declares an ordinary item),
+        // so the first-declared candidate --permissive takes is a data item and the reference is that item's. Null either way:
+        // refused here, or handed to ordinary resolution, whose own --permissive warning (NameResolution.DataItemNamed) is the one
+        // this reference gets.
+        bool reportBoth = report && !data.Edition.Permissive && refs.ReportOnce(dref);
+        data.UniqueOrReportAmbiguous(ordinary.WithReportEntries(matches.Count), "", WrittenSource.Of(dref), out _, reportBoth,
+            reportBoth
+                ? new AmbiguityWording(DiagnosticCatalog.ReportSumCounterReference, "a sum counter or data item",
+                    $"'{name}' is the name of {(matches.Count == 1 ? "a sum counter" : $"{matches.Count} sum counters")} "
+                    + $"({data.Edition.Edition.CiteRule("§1985:XIII.3.19.4 GR5", "§2023:13.18.54.4 GR5")}) "
+                    + $"and of {(ordinary.Count == 1 ? "a data item" : $"{ordinary.Count} data items")} the written qualifiers also reach",
+                    AmbiguityWording.SumCounterRemedy)
+                : null);
+        return null;
     }
 
     /// <summary>Resolve a LINAGE-COUNTER reference to its file (ISO §2023:8.4.3.14): in the grammar alternative

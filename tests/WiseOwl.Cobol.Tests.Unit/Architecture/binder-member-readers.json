@@ -298,7 +298,6 @@
       "WiseOwl.Cobol.Compiler.Binding.ProcedureHeaderBinder",
       "WiseOwl.Cobol.Compiler.Binding.RefModBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
-      "WiseOwl.Cobol.Compiler.Binding.ReportGroupResolution",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
       "WiseOwl.Cobol.Compiler.Binding.RepositoryPrototypeBinder",
       "WiseOwl.Cobol.Compiler.Binding.SubscriptBinder",
@@ -801,6 +800,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckUsageDeclarationsPass"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::UniqueOrReportAmbiguous": [
+      "WiseOwl.Cobol.Compiler.Binding.CounterResolver",
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.NameResolution",
       "WiseOwl.Cobol.Compiler.Binding.Passes.OccursKeyResolvePass",
@@ -809,6 +809,7 @@
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.KeyedIoBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SortBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReferenceResolver",
+      "WiseOwl.Cobol.Compiler.Binding.ReportGroupResolution",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::UnitIsContained": [
