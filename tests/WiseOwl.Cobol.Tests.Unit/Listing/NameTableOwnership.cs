@@ -42,7 +42,10 @@ internal sealed record NameTableShape(
         "WiseOwl.Cobol.Compiler.Binding.NameTables.CobolName",
         "WiseOwl.Cobol.Compiler.Binding.NameTables.DeclarationFact",
         "WiseOwl.Cobol.Runtime.CobolNames",
-        ["WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolId", "WiseOwl.Cobol.Compiler.Binding.Model.WrittenDataName", "WiseOwl.Cobol.Compiler.Binding.NameTables.DataEntryPlace"])
+        ["WiseOwl.Cobol.Compiler.Binding.NameTables.SymbolId", "WiseOwl.Cobol.Compiler.Binding.Model.WrittenDataName", "WiseOwl.Cobol.Compiler.Binding.NameTables.DataEntryPlace",
+            // a repository schema attribute's constructor (a CLR Type and its parameters), keyed by the attribute's CLR simple
+            // name: it carries no symbol and its key is no COBOL name (kb/Work PB6295)
+            "WiseOwl.Cobol.Compiler.Binding.Model.SchemaConstructor"])
     {
         MadeOnlyByTable = ["WiseOwl.Cobol.Compiler.Binding.NameTables.CobolName", "WiseOwl.Cobol.Compiler.Binding.NameTables.IdentifiedName`1",
             "WiseOwl.Cobol.Compiler.Binding.NameTables.ProcedureIdentification", "WiseOwl.Cobol.Compiler.Oo.OoNameResult"],
@@ -203,7 +206,7 @@ internal static class NameTableOwnership
         public bool IsBinderType(ITypeSymbol type) =>
             type is INamedTypeSymbol named && named.Locations.Any(l => l.IsInSource) && named.TypeKind != TypeKind.Enum
             && !SymbolEqualityComparer.Default.Equals(named, CobolName) && !SymbolEqualityComparer.Default.Equals(named, DeclarationFact)
-            && !Shape.Opaque.Contains(named.ToDisplayString())
+            && !Shape.Opaque.Contains(named.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString())
             && Shape.BinderNamespaces.Any(ns => NamespaceOf(named) == ns || NamespaceOf(named).StartsWith(ns + ".", StringComparison.Ordinal));
 
         /// <summary>The type is, or holds in a type argument, an array element or a tuple element, a binder type or an

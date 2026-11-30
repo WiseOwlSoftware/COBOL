@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
-using CnFrontend = WiseOwl.Cobol.Frontend.Frontend;
+using WiseOwl.Cobol.Frontend.Pipeline;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
@@ -88,7 +88,7 @@ public sealed class GroupParseAgreementDriftTests
         try
         {
             var diags = new DiagnosticBag();
-            var frontEnd = new CnFrontend { InitialFormat = TestSourceFormat.Inline, DialectLevel = Level }.Parse(path, diags);
+            var frontEnd = new FrontendDriver { InitialFormat = TestSourceFormat.Inline, DialectLevel = Level }.Parse(path, diags);
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(frontEnd);
             var reParse = FragmentParse.ParseUnit(source, EditionInfo.Of(Level), CobolWordsMap.Empty);

@@ -209,7 +209,7 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         if (!ChecksConformance) return;
         if (arg.DataAddress is not null || arg.ProgramAddress is not null)
         {
-            if (host.Ptr.AddressConformanceReason(formal, arg.DataAddress, arg.ProgramAddress) is { } awhy)
+            if (host.Ptr.AddressConformanceReason(formal, arg.DataAddress, arg.ProgramAddress, arg.Mode) is { } awhy)
                 ctx.Edition.Error(site.Conformance,
                     $"{site.Callee} argument {position} (an address-identifier) does not conform to formal "
                     + $"parameter '{formal.CobolName}': {awhy}");

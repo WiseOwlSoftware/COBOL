@@ -9,7 +9,7 @@ using Xunit.Abstractions;
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
 /// <summary>
-/// The CLDR locale loader and the tailoring builder (Runtime/Collation/CLDR/, kb/Work PB105): the embedded pack
+/// The CLDR locale loader and the tailoring builder (Runtime/Collation/Cldr/, kb/Work PB105): the embedded pack
 /// loads and EVERY file in it parses; the rule syntax is read faithfully; the builder turns the rules into tables
 /// whose ORDER is the locale's — Spanish ñ, German phonebook umlauts, Danish caseFirst and æ/ø/å, Swedish, Canadian
 /// French backwards secondaries, Czech ch, Hungarian digraphs, Vietnamese tone marks, the script reorderings of

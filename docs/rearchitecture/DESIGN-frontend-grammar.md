@@ -1147,7 +1147,7 @@ changes are hygiene:
 ### 3.6 Preprocessor pipeline (namespace + one contract fix)
 
 The preprocessor runs in this order (`Frontend.Normalize` then `Frontend.Preprocess`, `src/WiseOwl.Cobol.Frontend/
-Pipeline/Frontend.cs`):
+Pipeline/FrontendDriver.cs`):
 
 ```
 PhysicalLines.Read (line entry: terminators, tabs, --nist archive markers — kb/Work PB1800) → NormalizeToFreeFormMapped (§2023:6.5, main source)

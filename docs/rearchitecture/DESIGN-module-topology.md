@@ -382,7 +382,7 @@ Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**
 | 5 | S/X | `Grammar/Core/CobolExtensionsJsonXml.g4` | JSON/XML stripped; `inlineMethodInvocationStatement`→`Core/CobolOO.g4`; file deleted | JSON/XML non-ISO (0 spec occ) |
 | 6 | X | `Grammar/.antlr`, `obj/antlr-lib/*.g4` caches | — (gitignore) | Build output in source tree |
 | 7 | X | `ReservedWordEditionHints.cs` (ns `legacy-root.Parsing`) | — (vendor JSON/XML COBOL0313 hint → `CobolErrorStrategy`, token-keyed) | No reverse-signature recogniser; the `VersionConformancePass` is the sole edition gate |
-| 8 | edit | `Pipeline/Frontend.cs` stale banner | corrected banner | Understandability |
+| 8 | edit | `Pipeline/FrontendDriver.cs` stale banner | corrected banner | Understandability |
 
 ### DataBinder god-class → binders + model + passes
 | # | Action | From | To | Why |
