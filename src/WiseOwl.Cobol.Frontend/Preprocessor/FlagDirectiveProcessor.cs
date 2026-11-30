@@ -23,30 +23,27 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <see cref="RefModZeroLengthDirectiveProcessor"/>.</remarks>
 public static class FlagDirectiveProcessor
 {
-    /// <summary>Process <paramref name="text"/>: edition-gate each directive word, collect the FLAG-02/FLAG-14
+    /// <summary>Process <paramref name="lines"/>: edition-gate each directive word, collect the FLAG-02/FLAG-14
     /// toggle events, syntax-check each operand, and blank the directive lines. Line-count preserving.</summary>
     /// <para><paramref name="stackOps"/> are the PUSH/POP directives of the same text, replayed over the toggles —
     /// FLAG-02 and FLAG-14 are two directives, saved and restored independently (§2023:7.3.20 / §2023:7.3.22; kb/Work
     /// PB941).</para>
-    public static (string Text, DirectiveTimeline<FlagEvent> Events) Process(
-        string text, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
+    public static DirectiveTimeline<FlagEvent> Process(
+        DirectiveLines lines, DiagnosticBag diagnostics, string sourcePath, SourceLineMap? lineMap = null,
         IReadOnlyList<DirectiveStackOp>? stackOps = null)
     {
-        if (!text.Contains(">>", StringComparison.Ordinal)) return (text, DirectiveTimeline<FlagEvent>.Empty);
-        var lines = text.Split('\n');
+        if (!lines.Any) return DirectiveTimeline<FlagEvent>.Empty;
         var events = new DirectiveEventLog<FlagEvent>();
-        for (int i = 0; i < lines.Length; i++)
+        // The ONE compiler-directive line parse (kb/Work PB794), done once by DirectiveLines: the indicator's optional
+        // space (§2023:7.3.3 SR5) and the trailing inline comment (SR3/SR4) are its rules, not this stage's — `>>FLAG-14
+        // ALL ON *> why` used to be rejected as a malformed option list.
+        foreach (var line in lines.All)
         {
-            // The ONE compiler-directive line parse (kb/Work PB794): the indicator's optional space (§2023:7.3.3 SR5)
-            // and the trailing inline comment (SR3/SR4) are its rules, not this stage's — `>>FLAG-14 ALL ON
-            // *> why` used to be rejected as a malformed option list.
-            if (!CompilerDirectiveLine.TryParse(lines[i], out var line)) continue;
+            if (FlagDirectiveLine.OfWord(line.Parsed.Word) is not { } directive) continue;
 
-            if (FlagDirectiveLine.OfWord(line.Word) is not { } directive) continue;
-
-            string operand = line.Operand;
-            int at = CompilerDirectiveLine.IndicatorIndex(lines[i]);
-            var loc = lineMap?.Locate(i + 1, at, sourcePath) ?? new SourceLocation(sourcePath, 0, i, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
+            string operand = line.Parsed.Operand;
+            int at = line.Column;
+            var loc = lineMap?.Locate(line.Line, at, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, at);   // the SOURCE position of the directive (kb/Work PB82, PB1801)
 
             // The directive-WORD edition gate already fired at the ONE directive-recognition point
             // (CompilerDirectiveCatalog, from the flag-14-directive-2023 and flag-02-directive-2014 rows'
@@ -56,13 +53,13 @@ public static class FlagDirectiveProcessor
             // SUPPORTED and merely flagged, never rejected/removed). This stage collects the options.
 
             if (FlagDirectiveLine.TryParse(directive, operand, out var options, out bool on, out string? error))
-                events.Add(FlagDirectiveLine.Row(directive), i + 1, new FlagEvent(i + 1, directive, on, options));
+                events.Add(FlagDirectiveLine.Row(directive), line.Line, new FlagEvent(line.Line, directive, on, options));
             else
                 ReportMalformed(directive, error, diagnostics, loc);
 
-            lines[i] = "";   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
+            lines.Consume(line);   // blank, never delete — line-count preserving (the >>TURN H3 discipline)
         }
-        return (string.Join('\n', lines), events.ToTimeline(stackOps ?? []));
+        return events.ToTimeline(stackOps ?? []);
     }
 
     /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> operand — what ISO §2023:7.2.1
