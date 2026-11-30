@@ -29,6 +29,7 @@ import buildgraph  # noqa: E402  — THE targets, their keys and the one store o
 from gate_slot import GateSlots, Slot  # noqa: E402
 import toolchain  # noqa: E402  — THE reader of toolchain.env, the versions CI and every host run (kb/Work PB4007)
 import process_job  # noqa: E402  — THE one held process tree: an audit's or a test host's whole tree, stopped as one (kb/Work PB5098)
+import gate_watchdog  # noqa: E402  — THE hang watchdog: a test host idle over its weights' window is HUNG (kb/Work PB6487)
 from test_population import GATED_ASSEMBLIES, list_population, scrubbed_env  # noqa: E402
 sys.path.append(str(REPO / "scripts" / "orchestrator"))  # appended: no module of it shadows one of scripts/
 from coord import NEVER_WORK  # noqa: E402  — THE paths that are never work, so never part of a measured tree
@@ -63,6 +64,15 @@ GATE_CONFIGURATION = "Debug"
 
 
 LOCK_NAME = "cobol-gate.lock"
+
+
+#: The committed test weights (scripts/shard_weights.py writes them): what each host's hang window is read from
+#: (`gate_watchdog.window_for`, kb/Work PB6487).
+WEIGHTS = Path("tests/_shared/test-weights.json")
+#: What samples a hung host's stacks (kb/Work PB6487; how PB6486 was found): one `report` per member of its tree.
+STACK_TOOL = "dotnet-stack"
+#: How long one stack sample may take: a diagnostic of a tree already judged HUNG, never the judgement itself.
+STACK_SAMPLE_S = 120
 
 
 #: ⛔ THE WORK THAT RUNS BESIDE THE GATE'S CRITICAL PATH (`Gate._beside`, kb/Work PB2880, PB4326), each joined once before
@@ -146,6 +156,8 @@ class Host:
         #: The test hosts this gate runs (`run_host`), registered so a RED audit can stop them (`stop_hosts`, kb/Work
         #: PB4326): the audits run beside the hosts, not ahead of them.
         self.hosts_live = _Live()
+        #: The hosts the hang watchdog found HUNG (`watched`, kb/Work PB6487), by file stem: each one's `gate_watchdog.Hang`.
+        self.hangs: dict[str, gate_watchdog.Hang] = {}
 
     def stop_hosts(self) -> int:
         """Stop every test host running now, process trees and all, and every one that starts from now on; returns how many
@@ -522,24 +534,90 @@ class Host:
         assembly's declared classes, by assembly."""
         return self.graph().preflight()
 
-    def run_host(self, asm: str, run: Path, env: dict[str, str], spawn: Spawn, name: str | None = None) -> int:
+    def run_host(self, asm: str, run: Path, env: dict[str, str], spawn: Spawn, name: str,
+                 say: Callable[[str], None]) -> int:
         """One assembly's host: `dotnet test --no-build` with a trx logger, its trx and its whole output in `run` (the run
         directory, `TestResults/build-local/<run>`, gate_runs.RUN_ROOT), `<name>.trx` and `<name>.log`, `name` being the
-        assembly's own for its population host and `preflight-<asm>` for its preflight host (kb/Work PB5872).
-        The host is registered in `hosts_live` while it runs as the root of a ProcessJob, so `stop_hosts` ends its
-        whole tree, orphans included (kb/Work PB4326, PB5098); a host that starts after the stop is killed at once and
-        exits non-zero."""
-        name = name or asm
+        assembly's own for its population host and `preflight-<asm>` for its preflight host (kb/Work PB5872), under the
+        hang watchdog (`watched`, kb/Work PB6487)."""
         cmd = ["dotnet", "test", str(self.repo / GATED_ASSEMBLIES[asm]), "--no-build", "--results-directory",
                str(run), "--logger", f"trx;LogFileName={name}.trx"]
+        return self.watched(cmd, asm, run, env, spawn, name, say)
+
+    def watched(self, cmd: list[str], asm: str, run: Path, env: dict[str, str], spawn: Spawn, name: str,
+                say: Callable[[str], None]) -> int:
+        """Run the test host `cmd`, its output in `<run>/<name>.log`, and answer its exit code. The host is registered in
+        `hosts_live` while it runs as the root of a ProcessJob, so `stop_hosts` ends its whole tree, orphans included
+        (kb/Work PB4326, PB5098); a host that starts after the stop is killed at once and exits non-zero.
+        ⛔ THE HANG WATCHDOG (kb/Work PB6487; scripts/gate_watchdog.py) waits on it: a tree idle over its assembly's window
+        (`hang_window`) has its stacks sampled into `<run>/<name>.hang-stacks.txt` (`sample_stacks`), is recorded in `hangs`
+        with the tests and code its stacks name, and is killed; its exit code is then the kill's. A window the weights cannot
+        give leaves the host unwatched, said."""
+        try:
+            window = self.hang_window(asm)
+        except ValueError as e:
+            window = None
+            say(f"build-local: ⚠ {name}: no hang window ({e}); this host is not watched (kb/Work PB6487)")
+        progress = [run / f"{name}.log", run / f"{name}.trx"] + (
+            [Path(env["WISEOWL_COBOL_HARNESS_LOG"])] if env.get("WISEOWL_COBOL_HARNESS_LOG") else [])
         with open(run / f"{name}.log", "wb") as fh:
             with process_job.ProcessJob.start(cmd, cwd=self.repo, stdout=fh, stderr=subprocess.STDOUT,
                                               **spawn(env=env)) as p:
                 self.hosts_live.add(p)
                 try:
+                    if window is None:
+                        return p.wait()
+                    dog = gate_watchdog.Watchdog(window, poll_s=self.watchdog_poll_s())
+                    rc = dog.wait(p.popen.poll, p.cpu_seconds, progress, say)
+                    if rc is not None:
+                        return rc
+                    hang = gate_watchdog.Hang(name, window.seconds, window.why, dog.idle_s, dog.cpu_s, p.alive())
+                    stacks = run / f"{name}.hang-stacks.txt"
+                    text, hang.sampled = self.sample_stacks(hang.pids, stacks)
+                    hang.stacks = stacks.name if stacks.is_file() else ""
+                    hang.tests, hang.modules = gate_watchdog.named_tests(text), gate_watchdog.stack_modules(text)
+                    hang.paths = gate_watchdog.module_paths(hang.modules, self.repo)
+                    self.hangs[name] = hang
+                    say(f"build-local: ⛔ {hang.said()}; its tree is killed (kb/Work PB6487)")
+                    p.kill()
                     return p.wait()
                 finally:
                     self.hosts_live.discard(p)
+
+    def hang_window(self, asm: str) -> gate_watchdog.Window:
+        """The idle window of `asm`'s host, from the committed weights (`gate_watchdog.window_for`)."""
+        return gate_watchdog.window_for(asm, self.repo / WEIGHTS)
+
+    def watchdog_poll_s(self) -> float:
+        """How often the watchdog reads a host (the self-test's planted host polls faster)."""
+        return gate_watchdog.POLL_S
+
+    def sample_stacks(self, pids: list[int], out: Path) -> tuple[str, str]:
+        """Each pid's managed stacks (`dotnet-stack report -p <pid>`), written to `out`: (the stacks found, "" or why there
+        are none). A member that is no .NET process answers an error, kept in the file beside the others; a sample that
+        does not end in STACK_SAMPLE_S is stopped and named, since the tree is killed whatever it shows."""
+        tool = shutil.which(STACK_TOOL)
+        if tool is None:
+            return "", f"{STACK_TOOL} is not on PATH (`dotnet tool install -g {STACK_TOOL}`)"
+        parts: list[str] = []
+        for pid in pids:
+            with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace", newline="\n") as fh:
+                try:
+                    with process_job.ProcessJob.start([tool, "report", "-p", str(pid)], stdout=fh,
+                                                      stderr=subprocess.STDOUT) as sample:
+                        try:
+                            sample.wait(STACK_SAMPLE_S)
+                        except subprocess.TimeoutExpired:
+                            parts.append(f"=== pid {pid}: {STACK_TOOL} did not answer in {STACK_SAMPLE_S} s ===")
+                            continue
+                except OSError as e:   # the sample could not start or be stopped: said in the file, the hang still stands
+                    parts.append(f"=== pid {pid}: {STACK_TOOL} failed ({type(e).__name__}: {e}) ===")
+                    continue
+                fh.seek(0)
+                parts.append(f"=== pid {pid} ===\n{fh.read()}")
+        text = "\n".join(parts)
+        out.write_text(text, encoding="utf-8", newline="\n")
+        return text, "" if "Thread (" in text else f"{STACK_TOOL} found no managed thread in pids {pids}"
 
 
 def host_env(first: Path | None, observations: Path, only: Path | None = None,
@@ -571,12 +649,3 @@ def product_clear_env() -> dict[str, str]:
     never stands for a run under an environment its key does not name. The gate adds its own channels after it."""
     return {k: v for k, v in scrubbed_env().items() if not k.upper().startswith(PRODUCT_PREFIXES)}
 
-
-@dataclass
-class HostRun:
-    """One assembly's host: its exit code, whether its report was red, its seconds and when it finished."""
-    asm: str
-    rc: int
-    red: bool
-    wall_s: float
-    finished_s: float  # since the hosts started

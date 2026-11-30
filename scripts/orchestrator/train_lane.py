@@ -37,6 +37,15 @@ THE CYCLE, one train at a time (`<coord>/train-lane/cycle.json`, the train in fl
            --bisect-gates K`, and the cycle ends: every other member is READY again and rides the next train. A subset
            member that is no longer READY (its branch moved) or a subset whose merge dropped a member ends the
            bisection the same way, with no red branch named, said and recorded red.
+  6. HUNG the gate's hang watchdog killed a test host that stopped making progress (kb/Work PB6487; scripts/gate_watchdog.py)
+           and nothing else was red: a hang is no test red, so it is never blamed by default (`on_hung`). Its record
+           names the code on the hung host's stacks (`hung[].paths`, the directories of the repository assemblies its
+           threads were in); a member whose diff touches one of them can reach it, and the train is bisected as a RED
+           train is. When no member's diff can reach it, the hang is in main: nobody is marked red, the train's report is
+           shelved, the account's lane is told to file the main defect with the named test and its stacks, and the
+           lane HOLDS for HOLD_MIN; the members stay READY and ride the next train, re-gated after the fix (a train
+           whose first gate hung keeps an outcome-less record: no sample of N). A hang whose stacks name no code (no
+           stack tool, an awaited test that holds no thread) cannot be attributed, and only a bisection can search it.
   A gate that gives no verdict (it died, NOT RUN, BUSY, or the release refused its record) is relaunched once
   (GATE_TRIES); a second time the train's report is shelved, the account's lane is told (the mailbox), and the lane
   HOLDS for HOLD_MIN before it plans again (`hold.json`): an environment that kills gates is not retried every tick,
@@ -92,7 +101,7 @@ STARTED_BY: dict[str, tuple[str, str]] = {
     "build-local.ps1": ("launch_gate", "fx.launch("),         # the real launch: launch_detached_gate
     "train.py release": ("on_green", "fx.release("),           # the real release: train.release_train
     "train.py record": ("finish", "fx.record("),               # the real record: train.record_outcome
-    "train.py bisect": ("on_red", "train.bisect_next("),
+    "train.py bisect": ("bisect_red", "train.bisect_next("),
 }
 
 Say = Callable[[str], None]
@@ -114,13 +123,14 @@ class Effects:
     slot_free: Callable[[], tuple[bool, str]]                    # a gate slot is free now, and why (or why not)
     build: Callable[[list[train.Ready], str], dict[str, Any]]    # -> {branch, worktree, head, base, members, dropped}
     launch: Callable[[str, pathlib.Path], int]                   # (worktree, log) -> the gate launcher's pid
-    outcome: Callable[[dict[str, Any], float], tuple[str, str]]  # the gate -> (RUNNING|GREEN|RED|NONE, detail)
+    outcome: Callable[[dict[str, Any], float], tuple[str, str]]  # the gate -> (RUNNING|GREEN|RED|HUNG|NONE, detail)
     release: Callable[[str], str]                                # train id -> the released report's name (SystemExit: refused)
     shelve: Callable[[str, str], None]                           # (train id, why): its pending report becomes .red
     mark_red: Callable[[str, str], None]                         # (branch, why): its READY report becomes SPLIT
     record: Callable[..., None]                                  # (id, outcome=, bisect_gates=): train.record_outcome
     record_built: Callable[[str, int, list[train.Ready], dict[str, str]], None]
     notify: Callable[[str, str], None]                           # (subject, body) to the account's lane
+    hang: Callable[[dict[str, Any]], list[dict[str, Any]]]      # a HUNG gate's `hung` records (kb/Work PB6487)
     now: Callable[[], float] = time.time
 
 
@@ -173,6 +183,8 @@ def step(cdir: pathlib.Path, fx: Effects, say: Say) -> None:
         on_green(cdir, c, detail, fx, say)
     elif state == "RED":
         on_red(cdir, c, detail, fx, say)
+    elif state == "HUNG":
+        on_hung(cdir, c, detail, fx, say)
     else:
         no_verdict(cdir, c, detail, fx, say)
 
@@ -261,9 +273,55 @@ def on_red(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, say:
     fx.shelve(g["id"], detail)
     history(cdir, fx.now(), "red", train=g["id"], gate=detail)
     say(f"train lane: {g['id']} RED ({detail}): shelved; bisecting")
+    bisect_red(cdir, c, fx, say)
+
+
+def bisect_red(cdir: pathlib.Path, c: dict[str, Any], fx: Effects, say: Say) -> None:
+    """The bisection's next step after a red gate (the train's own, which starts it, or a subset's)."""
     state = (train.bisect_next({"members": c["members"], "lo": 0, "hi": len(c["members"])}, None) if c["bisect"] is None
              else train.bisect_next(c["bisect"], False))
     continue_bisect(cdir, c, state, fx, say)
+
+
+def on_hung(cdir: pathlib.Path, c: dict[str, Any], detail: str, fx: Effects, say: Say) -> None:
+    """Step 6: a HUNG gate (module doc; kb/Work PB6487). Its report is shelved; the members whose diffs touch the code on
+    the hung stacks (`reaching`) make it a red to bisect; none makes it a main defect: told, held, nobody marked."""
+    g = c["gate"]
+    hangs = fx.hang(g)
+    fx.shelve(g["id"], detail)
+    paths = sorted({p for h in hangs for p in h.get("paths") or []})
+    tests = sorted({t for h in hangs for t in h.get("tests") or []}) or ["(no test frame on its stacks)"]
+    reach = reaching(g["members"], paths, fx)
+    t = fx.now()
+    if reach:
+        why = (f"member(s) {', '.join(reach)} touch the code on its stacks ({', '.join(paths)})" if paths
+               else "its stacks name no code, so no member can be cleared")
+        history(cdir, t, "hung", train=g["id"], gate=detail, tests=tests, paths=paths, reaching=reach)
+        say(f"train lane: {g['id']} HUNG ({detail}): {why}; shelved; bisecting as a red")
+        bisect_red(cdir, c, fx, say)
+        return
+    if c.get("bisect") is not None:
+        fx.record(c["train"], outcome="red", bisect_gates=c["bisect_gates"])   # the train's own RED stands (no_verdict's rule)
+    hold(cdir, t, f"{g['id']}'s gate HUNG in code no member touches: {', '.join(tests)}")
+    history(cdir, t, "hung-main", train=g["id"], gate=detail, tests=tests, paths=paths)
+    fx.notify(f"Train lane: {g['id']}'s gate HUNG in code no member touches",
+              f"The hang watchdog killed a test host of {g['worktree']} ({detail}). Its stacks show {', '.join(tests)} in "
+              f"{', '.join(paths)}, which no member's diff ({', '.join(g['members'])}) touches: a hang in main. File it as a "
+              f"kb/Work defect with the run's .hang-stacks.txt and fix it at its root; nobody is marked red, the members stay "
+              f"READY, and the lane holds {HOLD_MIN} min, then re-gates them in the next train (kb/Work PB6487).")
+    say(f"train lane: {g['id']} HUNG ({detail}) in code no member touches ({', '.join(paths)}): a main defect; shelved, "
+        f"nobody marked red, holding {HOLD_MIN} min")
+    write_cycle(cdir, None)
+
+
+def reaching(members: list[str], paths: list[str], fx: Effects) -> list[str]:
+    """The `members` whose diffs (`train.Ready.files`, their changed work files) touch a path under one of `paths`, the
+    directories of the code on a hung host's stacks; every member when `paths` is empty (nothing clears one). A member
+    no longer READY (it moved or landed) is no member to blame."""
+    if not paths:
+        return list(members)
+    by = {r.branch: r for r in fx.ready()}
+    return [m for m in members if m in by and any(f.startswith(tuple(paths)) for f in by[m].files)]
 
 
 def continue_bisect(cdir: pathlib.Path, c: dict[str, Any], state: dict[str, Any], fx: Effects, say: Say) -> None:
@@ -338,6 +396,22 @@ def finish(cdir: pathlib.Path, c: dict[str, Any], outcome: str, fx: Effects, say
 
 
 # ── the loop's effects ─────────────────────────────────────────────────────────────────────────────────────────────
+def launch_record(g: dict[str, Any], now: float) -> tuple[pathlib.Path, dict[str, Any]] | None:
+    """The newest gate record THIS launch of the train's gate made at its head, with its run directory, or None."""
+    import gate_runs  # noqa: PLC0415  (scripts/: the run store)
+    wt = pathlib.Path(g["worktree"])
+    for run in gate_runs.run_dirs(wt / gate_runs.RUN_ROOT)[::-1]:
+        # only a run THIS launch made: a relaunch's predecessor left its own record (NOT RUN, say) at the same head
+        age = gate_runs.run_age_s(run, now)
+        if age is None or age > now - float(g["launched"]) + RUN_SLACK_S:
+            continue
+        rec = gate_runs.read_record(run)
+        if rec is None or not same_commit(str(rec.get("head") or ""), g["head"]):
+            continue
+        return run, rec
+    return None
+
+
 def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str]:
     """The train's gate, read back from the gate's own records (module doc, step 3)."""
     import enqueue  # noqa: PLC0415  (the gate lock's one reader: gate_busy)
@@ -347,24 +421,28 @@ def gate_outcome(g: dict[str, Any], now: float) -> tuple[str, str]:
     wt = pathlib.Path(g["worktree"])
     if busy := enqueue.gate_busy(wt):
         return "RUNNING", busy
-    for run in gate_runs.run_dirs(wt / gate_runs.RUN_ROOT)[::-1]:
-        # only a run THIS launch made: a relaunch's predecessor left its own record (NOT RUN, say) at the same head
-        age = gate_runs.run_age_s(run, now)
-        if age is None or age > now - float(g["launched"]) + RUN_SLACK_S:
-            continue
-        rec = gate_runs.read_record(run)
-        if rec is None or not same_commit(str(rec.get("head") or ""), g["head"]):
-            continue
+    if (found := launch_record(g, now)) is not None:
+        run, rec = found
         text = str(rec.get("verdict", ""))
         reading = gate_verdict.read_verdict(text)
         if reading == gate_verdict.GREEN_READING:
             return "GREEN", f"run {run.name}: {text[:120]}"
         if reading == gate_verdict.RED_READING:
             return "RED", f"run {run.name}: {text[:160]}"
+        if reading == gate_verdict.HUNG_READING:
+            return "HUNG", f"run {run.name}: {text[:200]}"
         return "NONE", f"run {run.name} read {text[:120]}"
     if now - float(g["launched"]) < START_GRACE_S or (isinstance(g.get("pid"), int) and pid_alive(g["pid"])):
         return "RUNNING", "starting: no run record yet"
     return "NONE", f"no gate record at {g['head'][:12]} in {wt / gate_runs.RUN_ROOT}"
+
+
+def gate_hangs(g: dict[str, Any]) -> list[dict[str, Any]]:
+    """The `hung` records (scripts/gate_watchdog.py `Hang`) of the train gate's record that this launch made: what
+    `on_hung` decides by. None found reads as no hang facts."""
+    found = launch_record(g, time.time())
+    hung = found[1].get("hung") if found is not None else None
+    return [h for h in hung if isinstance(h, dict)] if isinstance(hung, list) else []
 
 
 def launch_detached_gate(worktree: str, log: pathlib.Path) -> int:
@@ -420,7 +498,7 @@ def real_effects(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> Effects:
         mark_red=mark_red,
         record=lambda tid, **f: train.record_outcome(cdir, tid, f["outcome"], f["bisect_gates"], rdir),
         record_built=lambda tid, n, merged, dropped: train.record_built(cdir, tid, n, merged, dropped),
-        notify=notify)
+        notify=notify, hang=gate_hangs)
 
 
 def real_step(cdir: pathlib.Path, repo: pathlib.Path, say: Say) -> None:

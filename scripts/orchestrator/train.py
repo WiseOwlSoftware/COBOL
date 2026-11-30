@@ -602,13 +602,13 @@ def turn_split(report: Report, heading: str, why: str) -> None:
 
 
 def counted_gates(worktree: pathlib.Path) -> int:
-    """The whole-population gates a train's worktree RAN (kb/Work PB6398): its gate runs whose verdict record reads GREEN
-    or RED (a NOT RUN or BUSY gate measured nothing), less the REUSED answers (a re-gate of an unchanged tree runs
-    nothing), at least 1. A train whose first gate went RED and whose branch was fixed and gated again took every one of
+    """The whole-population gates a train's worktree RAN (kb/Work PB6398): its gate runs whose verdict record reads GREEN,
+    RED or HUNG (a hung gate ran its population until the watchdog killed a host, kb/Work PB6487; a NOT RUN or BUSY gate
+    measured nothing), less the REUSED answers (a re-gate of an unchanged tree runs nothing), at least 1. A train whose first gate went RED and whose branch was fixed and gated again took every one of
     those gates, and its record says so (2026-11-29: train 20261129T010941Z took 3, recorded as 1)."""
     import gate_runs  # noqa: PLC0415  (scripts/: the run store)
     import gate_verdict  # noqa: PLC0415  (scripts/: the one reader of a verdict)
-    measured = (gate_verdict.GREEN_READING, gate_verdict.RED_READING)
+    measured = (gate_verdict.GREEN_READING, gate_verdict.RED_READING, gate_verdict.HUNG_READING)
     verdicts = [str(rec.get("verdict", "")) for run in gate_runs.run_dirs(worktree / gate_runs.RUN_ROOT)
                 if (rec := gate_runs.read_record(run))]
     return max(1, sum(1 for v in verdicts if "REUSED" not in v and gate_verdict.read_verdict(v) in measured))
