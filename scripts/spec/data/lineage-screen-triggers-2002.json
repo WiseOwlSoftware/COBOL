@@ -395,7 +395,7 @@
    "sections": [
     "12.2.6"
    ],
-   "why": "the CURRENCY SIGN clause of the SPECIAL-NAMES paragraph, §2002:12.2.6, whose literal-8 is an alphanumeric literal that no two occurrences may repeat at 2002 (§2002:12.2.6.2 SR22; kb/Work PB5707, VCR row 7.127)"
+   "why": "the CURRENCY SIGN clause of the SPECIAL-NAMES paragraph, §2002:12.2.6, whose literal-8 is an alphanumeric literal that no two occurrences may repeat at 2002 (§2002:12.2.6.2 SR22; kb/Work PB5707, VCR row 7.128)"
   },
   "currency-hexadecimal-literal-rules": {
    "sections": [
@@ -476,6 +476,19 @@
     "14.8.4"
    ],
    "why": "the CALL statement, §2002:14.8.4, whose SR10 (ALL FORMATS) forbids an ANY LENGTH identifier-2, identifier-3 and identifier-4 in every format at 2002 (kb/Work PB5611, VCR row 7.122)"
+  },
+  "test-numval-c-imports-numval-c-argument-rules": {
+   "sections": [
+    "15.55",
+    "15.76"
+   ],
+   "why": "TEST-NUMVAL-C, §2002:15.76, states its own argument rules at 2002 (argument-1 of class alphanumeric or national, argument-2 of the same class, AR1 and AR2) where §2014:15.87.2 AR1 and §2023:15.94.3 AR1 import NUMVAL-C's, §2002:15.55.2 (kb/Work PB5721, VCR row 7.131)"
+  },
+  "floating-literal-wide-limits": {
+   "sections": [
+    "8.3.1.2.2.2"
+   ],
+   "why": "the floating-point numeric literal, §2002:8.3.1.2.2.2, items 2 and 3, whose significand is 1 through 31 digits and whose exponent has at most three digits at 2002 where 2014 and 2023 allow 36 and four (kb/Work PB5613, PB6039, VCR row 7.132)"
   },
   "indexed-read-previous-after-open-at-end": {
    "sections": [
