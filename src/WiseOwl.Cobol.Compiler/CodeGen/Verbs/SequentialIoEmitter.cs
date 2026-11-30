@@ -100,7 +100,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             void NotNormal(int id)
             {
                 if (notNormalLabel is null) return;
-                w.Line($"if (DispatchResult.TerminatesSortMerge(__ior{id})) goto {notNormalLabel};"
+                w.Line($"if ({RuntimeApi.Access.DispatchResultTerminatesSortMerge}(__ior{id})) goto {notNormalLabel};"
                     + "   // the procedure did not complete normally (§2023:14.6.13.1.2 #1) — the SORT/MERGE statement ends (§2023:14.9.33.4 GR2 a) 1.; §2023:14.9.24.4 GR7, GR12)");
             }
             if (ec.IoMaskFor(file) is not 0 and var mask)
@@ -108,14 +108,14 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                 int id = EmitIoCheckEc(FileKeyExpr(file), file, mask, atEndHandled, invalidKeyHandled, onExceptionHandled,
                     verbDisposes, successArm);
                 NotNormal(id);
-                Completed($"__ior{id} == DispatchResult.Normal || __ior{id} == DispatchResult.HandledNonfatal");
+                Completed($"__ior{id} == {RuntimeApi.Access.DispatchResultNormal} || __ior{id} == {RuntimeApi.Access.DispatchResultHandledNonfatal}");
                 // Checking enabled for THIS status's condition has already terminated (or dispatched) inside __IoCheckEc;
                 // what reaches here with NoHandler is a status whose condition is not enabled. Under __verbRule an
                 // ENABLED fatal condition with no procedure returns NoHandler too (the verb disposes of it, §2023:14.6.13.1.3
                 // 2)), so a SORT/MERGE transfer adds the "not enabled" half an explicit statement gets from that throw.
-                string noHandler = $"__ior{id} == DispatchResult.NoHandler";
+                string noHandler = $"__ior{id} == {RuntimeApi.Access.DispatchResultNoHandler}";
                 string notEnabled = $"!{CheckingEnabled(FileKeyExpr(file), mask)}";
-                return new UseHookResult(notNormalLabel is not null, $"__ior{id} == DispatchResult.Normal",
+                return new UseHookResult(notNormalLabel is not null, $"__ior{id} == {RuntimeApi.Access.DispatchResultNormal}",
                     Uncovered(verbDisposes ? $"{noHandler} && {notEnabled}" : noHandler));
             }
             if (!dispatch.UseDecls)
@@ -136,8 +136,8 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             if (plain.EcId is { } plainId)
             {
                 NotNormal(plainId);
-                Completed($"__ior{plainId} == DispatchResult.Normal");
-                return new UseHookResult(notNormalLabel is not null, null, Uncovered($"__ior{plainId} == DispatchResult.NoHandler"));
+                Completed($"__ior{plainId} == {RuntimeApi.Access.DispatchResultNormal}");
+                return new UseHookResult(notNormalLabel is not null, null, Uncovered($"__ior{plainId} == {RuntimeApi.Access.DispatchResultNoHandler}"));
             }
             return new UseHookResult(false, null, Uncovered(plain.RanVar is null ? null : $"!{plain.RanVar}"));
 
@@ -233,7 +233,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// statement: the raised name's bit in the statement's <paramref name="mask"/> for the file — the
     /// <c>__en</c> the generated <c>__IoCheckEc</c> computes for the same status.</summary>
     private static string CheckingEnabled(string fileKey, int mask) =>
-        $"(({mask} & ExceptionCatalog.IoBit({RuntimeApi.FileIoConditionName(fileKey)} ?? \"\")) != 0)";
+        $"(({mask} & {RuntimeApi.Access.ExceptionCatalogIoBit}({RuntimeApi.FileIoConditionName(fileKey)} ?? \"\")) != 0)";
 
     /// <summary>⛔ §2023:14.6.13.1.3 ITEM 8's ROLLBACK — THE ONE RULE, written once (kb/Work PB3542, PB3543, PB3544).
     /// <i>"If checking for the exception condition is not enabled, the implementor defines whether or not execution will
@@ -306,11 +306,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                 return null;
             }
             var plain = EmitPlainIoCheck(fileKeyExpr, item8, atEnd: false, invalidKey: false, ranVar: null, needRan: true);
-            return plain.EcId is { } plainId ? $"__ior{plainId} == DispatchResult.NoHandler" : $"!{plain.RanVar}";
+            return plain.EcId is { } plainId ? $"__ior{plainId} == {RuntimeApi.Access.DispatchResultNoHandler}" : $"!{plain.RanVar}";
         }
         int id = EmitIoCheckEc(fileKeyExpr, named, mask, atEnd: false, invalidKey: false, onException: false,
             verbDisposes: false, successArm: false);
-        return $"__ior{id} == DispatchResult.NoHandler";
+        return $"__ior{id} == {RuntimeApi.Access.DispatchResultNoHandler}";
     }
 
     /// <summary>Does a directive that NAMES <paramref name="file"/> (a container's GLOBAL file this element can name) make
@@ -550,7 +550,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         var records = file.WrittenRecords.ToList();
         string plans = string.Join(", ", records.Select(r => RenderPlan(RecordPlans.Of(r), FileModel.IsNationalRecord(r))));
         var kinds = file.Format ?? RecordFormatKinds.None;
-        string kindsExpr = kinds is RecordFormatKinds.None ? "RecordFormatKinds.None"
+        string kindsExpr = kinds is RecordFormatKinds.None ? $"{RuntimeApi.Access.RecordFormatKindsNone}"
             : string.Join(" | ", new[] { (RecordFormatKinds.Bit, "Bit"), (RecordFormatKinds.Character, "Character"), (RecordFormatKinds.Numeric, "Numeric") }
                 .Where(k => kinds.HasFlag(k.Item1)).Select(k => $"RecordFormatKinds.{k.Item2}"));
         var selecting = records.Select(r => r.SelectWhen).ToList();
@@ -641,17 +641,17 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         if (file.Sharing == SharingMode.None && file.LockMode is null) return;
         string sharing = file.Sharing switch
         {
-            SharingMode.NoOther => "FileSharing.NoOther",
-            SharingMode.ReadOnly => "FileSharing.ReadOnly",
-            SharingMode.AllOther => "FileSharing.AllOther",
+            SharingMode.NoOther => $"{RuntimeApi.Access.FileSharingNoOther}",
+            SharingMode.ReadOnly => $"{RuntimeApi.Access.FileSharingReadOnly}",
+            SharingMode.AllOther => $"{RuntimeApi.Access.FileSharingAllOther}",
             // SharingMode.None (LOCK-MODE-only): the undetermined implementor default — §2023:9.1.15 / kb/Work PB322.
             _ => "(FileSharing?)null",
         };
         string lockMode = (file.LockMode?.Kind ?? LockKind.None) switch
         {
-            LockKind.Manual => "FileLockMode.Manual",
-            LockKind.Automatic => "FileLockMode.Automatic",
-            _ => "FileLockMode.None",
+            LockKind.Manual => $"{RuntimeApi.Access.FileLockModeManual}",
+            LockKind.Automatic => $"{RuntimeApi.Access.FileLockModeAutomatic}",
+            _ => $"{RuntimeApi.Access.FileLockModeNone}",
         };
         bool multiple = file.LockMode?.Multiple ?? false;
         w.Line($"{RuntimeApi.FileRegisterSharing(FileKeyExpr(file), $"{sharing}, {lockMode}, {(multiple ? "true" : "false")}")};");
@@ -703,7 +703,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                     string modeEnum = RuntimeApi.FileOpenModeExpr(mode);
                     var (retryKind, retryAmount) = RenderRetry(retry);
                     string shHas = sharing is not null ? "true" : "false";
-                    string shVal = sharing is { } sm ? RuntimeSharing(sm) : "FileSharing.AllOther";
+                    string shVal = sharing is { } sm ? RuntimeSharing(sm) : $"{RuntimeApi.Access.FileSharingAllOther}";
                     // ⛔ THE TAPE PHRASE TRAVELS ON BOTH ARMS. SHARING/RETRY and the per-file-name tape phrase are
                     // independent phrases of one general format (§2023:14.9.27.2), so an OPEN may carry both; a phrase
                     // honoured on only the plain arm would report '07' for `OPEN INPUT F WITH NO REWIND` and '00'
@@ -791,9 +791,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <see cref="SharingMode"/> member could be forgotten (kb/Work PB714).</summary>
     internal static string RuntimeSharing(SharingMode m) => m switch
     {
-        SharingMode.NoOther => "FileSharing.NoOther",
-        SharingMode.ReadOnly => "FileSharing.ReadOnly",
-        _ => "FileSharing.AllOther",
+        SharingMode.NoOther => $"{RuntimeApi.Access.FileSharingNoOther}",
+        SharingMode.ReadOnly => $"{RuntimeApi.Access.FileSharingReadOnly}",
+        _ => $"{RuntimeApi.Access.FileSharingAllOther}",
     };
 
     /// <summary>Render a bound RETRY phrase (ISO §2023:14.7.9) to the runtime <c>(FileRetryKind, int amount)</c> pair.
@@ -813,10 +813,10 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// </list></summary>
     public (string Kind, string Amount) RenderRetry(RetrySpec? retry) => retry switch
     {
-        null => ("FileRetryKind.None", "0"),
-        { Kind: RetryKind.Forever } => ("FileRetryKind.Forever", "0"),
-        { Kind: RetryKind.Seconds } => ("FileRetryKind.Seconds", RetrySeconds(retry.Amount)),
-        _ => ("FileRetryKind.Times", RetryTimes(retry.Amount)),
+        null => ($"{RuntimeApi.Access.FileRetryKindNone}", "0"),
+        { Kind: RetryKind.Forever } => ($"{RuntimeApi.Access.FileRetryKindForever}", "0"),
+        { Kind: RetryKind.Seconds } => ($"{RuntimeApi.Access.FileRetryKindSeconds}", RetrySeconds(retry.Amount)),
+        _ => ($"{RuntimeApi.Access.FileRetryKindTimes}", RetryTimes(retry.Amount)),
     };
 
     /// <summary>§2023:14.7.9.3 GR1 — the n-TIMES count, ROUNDED UP to the next whole number, as a <c>long</c> through the
@@ -836,9 +836,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// (kb/Work PB331), because §2023:5.2.6.1 lets a READ select from both brackets at once.</summary>
     public static string RuntimeRecordLock(BoundRecordLock l) => l switch
     {
-        BoundRecordLock.WithLock => "FileRecordLock.WithLock",
-        BoundRecordLock.WithNoLock => "FileRecordLock.WithNoLock",
-        _ => "FileRecordLock.None",
+        BoundRecordLock.WithLock => $"{RuntimeApi.Access.FileRecordLockWithLock}",
+        BoundRecordLock.WithNoLock => $"{RuntimeApi.Access.FileRecordLockWithNoLock}",
+        _ => $"{RuntimeApi.Access.FileRecordLockNone}",
     };
 
     // ⛔ THERE IS NO COMPILE-TIME LOCK-GOVERNANCE PREDICATE, AND THERE MUST NEVER BE ONE AGAIN (kb/Work PB683).
@@ -1019,7 +1019,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         if (wr.Advancing is { } adv)
             return $"new WriteAdvance(WriteAdvanceKind.{(adv.Before ? "Before" : "After")}, "
                 + $"{(adv.Page ? "-1" : LinesExpr(adv.Lines!))})";
-        return "WriteAdvance.None";
+        return $"{RuntimeApi.Access.WriteAdvanceNone}";
     }
 
     /// <summary>Render the governed sequential-organization READ call (§2023:14.9.30.4 GR9–GR12 over the ordinal lock

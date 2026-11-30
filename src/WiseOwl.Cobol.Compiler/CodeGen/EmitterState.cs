@@ -146,7 +146,7 @@ internal sealed class DispatchState
     public const string DirectParam = "__direct";
 
     /// <summary>The direct return value, as emitted C#.</summary>
-    private const string Returned = "ElementReturn.Returned";
+    private const string Returned = $"{RuntimeApi.Access.ElementReturnReturned}";
 
     /// <summary>The source element's return signal: <c>MethodReturn</c> in a method (§2023:14.9.18.4 GR4), <c>ProgramReturn</c>
     /// in a program or a function (GR2, GR3, GR5).</summary>
@@ -297,7 +297,7 @@ internal sealed class DispatchState
     public string ResumeTransfer(string resultVar, string comment = "   // RESUME AT procedure-name (§2023:14.9.33.4 GR3)")
         => InOperandEvaluation
             ? OperandEvaluationResume(resultVar)
-            : $"if (DispatchResult.IsTransfer({resultVar})) {{ {OwedBeforeTransferText()}{ExplicitTransferOut(resultVar)} }}{comment}";
+            : $"if ({RuntimeApi.Access.DispatchResultIsTransfer}({resultVar})) {{ {OwedBeforeTransferText()}{ExplicitTransferOut(resultVar)} }}{comment}";
 
     /// <summary>The C# that runs the after-statement debugging sections the statements being emitted owe when control leaves them
     /// (<c>DebugTriggerEmitter.OwedBeforeTransferText</c>), wired by <c>UnitEmitters</c>; null when no debug target exists. The dispatch state
@@ -341,7 +341,7 @@ internal sealed class DispatchState
     /// leaves the activation's result in place and the statement continues (§2023:14.9.18.4 GR1b) "execution continues
     /// … as specified in the rules for the activating statement after the result … is returned").</summary>
     private static string OperandEvaluationResume(string resultVar) =>
-        $"if (DispatchResult.SuppressesFatal({resultVar})) throw new RaiseResumeSignal({resultVar});"
+        $"if ({RuntimeApi.Access.DispatchResultSuppressesFatal}({resultVar})) throw new RaiseResumeSignal({resultVar});"
         + "   // RESUME leaves the statement the activation was specified in (§2023:14.9.33.4 GR2a.2)";
 
     /// <summary>The program being emitted declares USE procedures (drives the <c>__IoCheck</c> hooks). Set per
