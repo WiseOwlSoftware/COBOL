@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""train.py — THE TRAIN: N file-disjoint READY branches merged into ONE train branch, gated ONCE, reviewed once, landed
+"""train.py — THE TRAIN: N READY branches merged into ONE train branch, gated ONCE, reviewed once, landed
 once, with ONE DEVLOG entry (kb/Work PB6357 item 1, owner 2026-11-28: "bundle a dozen or so fixes into one
 build/test/verify pass"; docs/rearchitecture/DESIGN-orchestrator-loop.md section 17).
 
@@ -31,7 +31,9 @@ the next train. N is `measured_params.train_n`: 20 to start, then moved by the m
 
 THE BUILD. `build` makes the train branch `train-<id>` and its worktree from origin/main, merges each member with a merge
 commit (never a rebase: the members' history stays), and a member whose merge conflicts is aborted and DROPPED to the
-next train, where it merges the train that landed first, or its finisher resolves the overlap. It writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` in coord.reports_dir() (no reader of
+next train: its READY report turns SPLIT under `## Train merge CONFLICT` (MERGE_CONFLICT_SECTION, the drop an audit or
+a bisection red also makes), so no later train retakes the conflicting tip and the wave planner plans its finisher, which
+merges main and resolves the overlap (kb/Work PB6517 review R1-1). It writes the train's report as `w<wave>t<k>-<lead>-report.md.pending` in coord.reports_dir() (no reader of
 reports sees a `.pending` file: the DONE report the review and landing lanes act on must not exist before the gate
 measured the train, kb/Work PB6357 review R1-2), naming every member. The train lane gates the train's worktree ONCE; on
 GREEN, `release <train id>` checks the gate record covers the train's tip (`enqueue.tested_locally`, the record the landing
@@ -573,6 +575,8 @@ def shelve(report: pathlib.Path, why: str) -> pathlib.Path:
 #: PB6401) an audit red named its path before any gate ran.
 GATE_RED_SECTION = "Train gate RED"
 AUDIT_RED_SECTION = "Train audits RED"
+#: A member whose merge into the train conflicts (build's _merge_members, kb/Work PB6517 review R1-1).
+MERGE_CONFLICT_SECTION = "Train merge CONFLICT"
 
 
 def mark_red(report: Report, why: str, section: str = GATE_RED_SECTION) -> None:
@@ -640,15 +644,18 @@ def record_built(cdir: pathlib.Path, train_id: str, n: int, merged: Sequence[Rea
 
 def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: int, k: int,
           reports_dir: pathlib.Path, audits: Callable[[pathlib.Path, str], AuditRun] = gate_audits,
-          mark: Callable[[Ready, str], None] | None = None) -> tuple[str, list[Ready], dict[str, str]]:
+          mark: Callable[[Ready, str], None] | None = None,
+          conflict: Callable[[Ready, str], None] | None = None) -> tuple[str, list[Ready], dict[str, str]]:
     """Make the train branch `train-<id>` in `worktree` from origin/main, merge `ready` into it, drop each member whose
-    merge conflicts, run the gate's audits on the merged train (`audits`, the pre-check) and drop each member a red audit
+    merge conflicts (its READY report turns SPLIT under MERGE_CONFLICT_SECTION through `conflict`, default `mark_red`, so
+    the planner plans its finisher, kb/Work PB6517 review R1-1), run the gate's audits on the merged train (`audits`, the pre-check) and drop each member a red audit
     names (`audit_offenders`): its READY report turns SPLIT (`mark`, default `mark_red` under AUDIT_RED_SECTION, the one
     drop a red bisection also makes, so no later plan retakes the branch until a new report covers a new tip and the wave
     planner plans its finisher), the train is rebuilt from its base without it and the audits run again; then write the
     train's report; -> (the branch, the merged members, {dropped branch: why}). A red no member explains is left to the
     gate. The train lane's build (train_lane.real_effects) and the `build` verb both come here."""
     mark = mark or (lambda m, why: mark_red(m.report, why, AUDIT_RED_SECTION))
+    conflict = conflict or (lambda m, why: mark_red(m.report, why, MERGE_CONFLICT_SECTION))
     branch = f"{TRAIN_PREFIX}{train_id}"
     _, base = git("rev-parse", "origin/main")
     rc, out = git("worktree", "add", "-b", branch, str(worktree), base)
@@ -657,7 +664,7 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     dropped: dict[str, str] = {}
     candidates = list(ready)
     while True:
-        merged = _merge_members(candidates, train_id, worktree, dropped)
+        merged = _merge_members(candidates, train_id, worktree, dropped, conflict)
         if not merged:
             raise SystemExit("no member merged: nothing to build")
         run = audits(worktree, base)
@@ -684,15 +691,19 @@ def build(ready: Sequence[Ready], train_id: str, worktree: pathlib.Path, wave: i
     return branch, merged, dropped
 
 
-def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path, dropped: dict[str, str]) -> list[Ready]:
-    """Merge `members` into the train's worktree in order (a merge commit each); a member whose merge conflicts is aborted
-    and recorded in `dropped`. -> the members that merged."""
+def _merge_members(members: Sequence[Ready], train_id: str, worktree: pathlib.Path, dropped: dict[str, str],
+                   conflict: Callable[[Ready, str], None]) -> list[Ready]:
+    """Merge `members` into the train's worktree in order (a merge commit each); a member whose merge conflicts is aborted,
+    recorded in `dropped` and handed to `conflict` (its report turns SPLIT: a finisher resolves it, kb/Work PB6517 review
+    R1-1). -> the members that merged."""
     merged: list[Ready] = []
     for m in members:
         rc, out = git("merge", "--no-ff", "-m", f"Train {train_id}: merge {m.branch} ({m.lead})", m.branch, cwd=worktree)
         if rc:
             git("merge", "--abort", cwd=worktree)
-            dropped[m.branch] = f"its merge conflicts ({out.splitlines()[0] if out else 'no detail'}): the next train"
+            dropped[m.branch] = (f"its merge conflicts ({out.splitlines()[0] if out else 'no detail'}): a finisher merges "
+                                 "main and resolves it, then the next train")
+            conflict(m, dropped[m.branch])
         else:
             merged.append(m)
     return merged

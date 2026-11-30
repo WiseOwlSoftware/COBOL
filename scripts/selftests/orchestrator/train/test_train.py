@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Cases of train.py and the measurements it feeds (kb/Work PB6357 items 1 and 3): the READY branches, the file-disjoint
-selection at N, the bisection of a red train, the solo-landing refusal, a real build over a scratch repository (a conflicting
-member DROPPED to the next train, the train's report, its record), the train and group records of landing_measure.py, and
+"""Cases of train.py and the measurements it feeds (kb/Work PB6357 items 1 and 3): the READY branches, the selection
+of the first N (no file rule, kb/Work PB6517), the bisection of a red train, the solo-landing refusal, a real build over a scratch repository (a conflicting
+member DROPPED to the next train, its report SPLIT, the train's report, its record), the train and group records of landing_measure.py, and
 the shape of enqueue.py's refusal and of the survey's READY state.
 Run: python scripts/self_tests.py --only scripts/selftests/orchestrator/train/test_train.py"""
 from __future__ import annotations
@@ -183,6 +183,12 @@ def case_060_build_merges_the_train_drops_a_conflict_and_writes_its_report(expec
     expect.equal("a member whose merge conflicts is aborted and dropped to the next train, with the reason",
                  (sorted(dropped), "conflicts" in dropped.get("b-clash", "") and "next train" in dropped.get("b-clash", "")),
                  (["b-clash"], True))
+    clash = reports.parse_report(ms[2].report.path)
+    expect.equal("... and its READY report turns SPLIT under `## Train merge CONFLICT`, so the planner plans its finisher and no "
+                 "later train retakes the conflicting tip (kb/Work PB6517 review R1-1); the members that merged stay READY",
+                 (clash.status, clash.ready, "## Train merge CONFLICT" in ms[2].report.path.read_text(encoding="utf-8"),
+                  [reports.parse_report(m.report.path).ready for m in ms[:2]]),
+                 ("SPLIT", False, True, [True, True]))
     wt = ScratchRepo(d / "wt")
     expect.equal("the worktree is left clean (the aborted merge left nothing), with every merged member's work and both pending "
                  "DEVLOG entries (the stamp folds them into the train's one entry)",
