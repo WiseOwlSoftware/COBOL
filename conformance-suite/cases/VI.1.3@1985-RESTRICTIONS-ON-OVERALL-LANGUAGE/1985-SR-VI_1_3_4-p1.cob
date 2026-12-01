@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.1.3.4-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.1.3.4 p1 (RESTRICTIONS ON OVERALL LANGUAGE). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -32,6 +31,13 @@
               08 B6 PIC 9.
               08 A7 OCCURS 2 PIC 9.
        01 J PIC 9 VALUE 2.
+       01  B1-E1 PIC X.
+       01  B2-E1 PIC X.
+       01  B3-E1 PIC X.
+       01  B4-E1 PIC X.
+       01  B5-E1 PIC X.
+       01  B6-E1 PIC X.
+       01  A7-E1 PIC X.
        PROCEDURE DIVISION.
        P1.
            MOVE 1 TO B1 (2).
@@ -41,7 +47,14 @@
            MOVE 5 TO B5 (1, 1, 1, 1, 2).
            MOVE 6 TO B6 (2, 1, 2, 1, 2, 1).
            MOVE 7 TO A7 (J, J, J, J, J, J, J).
-           DISPLAY B1 (2) " " B2 (2, 1) " " B3 (1, 2, 2) " "
-                   B4 (2, 2, 1, 2) " " B5 (1, 1, 1, 1, 2) " "
-                   B6 (2, 1, 2, 1, 2, 1) " " A7 (2, 2, 2, 2, 2, 2, 2).
+           MOVE B1 (2) TO B1-E1
+           MOVE B2 (2, 1) TO B2-E1
+           MOVE B3 (1, 2, 2) TO B3-E1
+           MOVE B4 (2, 2, 1, 2) TO B4-E1
+           MOVE B5 (1, 1, 1, 1, 2) TO B5-E1
+           MOVE B6 (2, 1, 2, 1, 2, 1) TO B6-E1
+           MOVE A7 (2, 2, 2, 2, 2, 2, 2) TO A7-E1
+           DISPLAY B1-E1 " " B2-E1 " " B3-E1 " "
+                   B4-E1 " " B5-E1 " "
+                   B6-E1 " " A7-E1.
            STOP RUN.

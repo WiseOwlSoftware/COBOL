@@ -4,7 +4,6 @@
       *>    1985-GR-XIV.1.2-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.1.4 GR1 (THE ACCEPT MESSAGE COUNT STATEMENT). An
       *> output test: the program must translate and run at 85 and
@@ -28,6 +27,7 @@
        01  DEFS-REC PIC X(60).
        WORKING-STORAGE SECTION.
        01  BUF PIC X(10).
+       01  IN-CNT-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -59,19 +59,25 @@
            MOVE SPACES TO IN-S1 IN-S2 IN-S3.
            MOVE 999999 TO IN-CNT.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "A   " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "A   " IN-CNT-E.
            MOVE "B" TO IN-S1.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "A B " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "A B " IN-CNT-E.
            MOVE "C" TO IN-S1.
            ACCEPT CIN COUNT.
-           DISPLAY "A C " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "A C " IN-CNT-E.
            MOVE "B" TO IN-S1.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
+               NO DATA
+               DISPLAY "NO DATA".
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "A B " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "A B " IN-CNT-E.
            MOVE SPACES TO IN-S1.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "A   " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "A   " IN-CNT-E.
            STOP RUN.

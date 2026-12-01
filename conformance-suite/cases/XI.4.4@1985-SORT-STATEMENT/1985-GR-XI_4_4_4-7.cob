@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.4.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.4.4 GR7 (THE SORT STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -22,6 +21,8 @@
        01  SORT-REC.
            05  SR-KEY  PIC 9.
            05  SR-NAME PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  SR-KEY-E PIC X.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -43,7 +44,8 @@
        OUT-SEC SECTION.
        OUT-PARA.
            RETURN SORT-FILE AT END GO TO OUT-END.
-           DISPLAY SR-KEY " " SR-NAME.
+           MOVE SR-KEY TO SR-KEY-E
+           DISPLAY SR-KEY-E " " SR-NAME.
            GO TO OUT-PARA.
        OUT-END.
            EXIT.

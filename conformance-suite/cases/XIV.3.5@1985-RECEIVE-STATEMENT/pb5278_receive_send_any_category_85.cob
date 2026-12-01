@@ -4,7 +4,6 @@
       *>     1985-GR-XIV.3.5.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * X3.23-1985 XIV 3.5.3 has one syntax rule, SR1 on cd-name-1,
       * and none on RECEIVE's identifier-1; XIV 3.6.3 restricts
@@ -38,6 +37,9 @@
        01  ED PIC ZZ9.
        01  AL PIC A(4) VALUE "WXYZ".
        01  AL2 PIC A(6) VALUE SPACES.
+       01  NUM2-E PIC ZZZZ9.
+       01  NUM3-E PIC ZZZZ9.
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -79,23 +81,31 @@
            MOVE 5 TO OUT-LEN.
            SEND COUT FROM NUM WITH EMI.
            RECEIVE CIN MESSAGE INTO NUM2
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "NUMERIC " OUT-STAT " " IN-LEN " " NUM2.
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE NUM2 TO NUM2-E
+           MOVE IN-LEN TO IN-LEN-E
+           DISPLAY "NUMERIC " OUT-STAT " " IN-LEN-E " " NUM2-E.
            MOVE 2 TO OUT-LEN.
            SEND COUT FROM NUM WITH EMI.
            RECEIVE CIN MESSAGE INTO NUM3
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "SHORT " IN-LEN " " NUM3.
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE NUM3 TO NUM3-E
+           MOVE IN-LEN TO IN-LEN-E
+           DISPLAY "SHORT " IN-LEN-E " " NUM3-E.
            MOVE 7 TO ED.
            MOVE 3 TO OUT-LEN.
            SEND COUT FROM ED WITH EMI.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
+               NO DATA
+               DISPLAY "NO DATA".
            DISPLAY "EDITED [" BUF "]".
            MOVE 4 TO OUT-LEN.
            SEND COUT FROM AL WITH EMI.
            RECEIVE CIN MESSAGE INTO AL2
-               NO DATA DISPLAY "NO DATA".
+               NO DATA
+               DISPLAY "NO DATA".
            DISPLAY "ALPHABETIC [" AL2 "]".
            STOP RUN.

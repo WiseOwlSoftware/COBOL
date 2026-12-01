@@ -49,6 +49,13 @@ def case_copy_replacing_period_in_pseudo_text(expect):
     expect("the COPY is seen as REPLACING", T.copy_statements(cp)[0].replacing)
 
 
+def case_picture_comma_is_a_symbol_unless_a_space_follows_it(expect):
+    data = ["       WORKING-STORAGE SECTION.", "       01 E PIC ,999.", "       01 F PICTURE , 9(2).",
+            "       01 G PIC IS; 99.", "       01 H PIC 999,."]
+    expect.equal("`PIC ,999` is a numeric-edited picture (§1985:IV.4.2.1 SR2); a comma or semicolon and a space is a separator, a final comma before the period a symbol",
+                 _issues(data, "E", "F", "G", "H"), ["F", "G"])
+
+
 def case_renames_takes_the_class_of_what_it_renames(expect):
     data = ["       WORKING-STORAGE SECTION.", "       01 G.", "          05 A PIC XX.", "          05 B PIC S99.",
             "          05 C PIC X.", "       66 R1 RENAMES A.", "       66 R2 RENAMES B.", "       66 R3 RENAMES A THRU C.",
@@ -71,6 +78,14 @@ def case_special_registers_have_the_class_the_standard_gives(expect):
                  _issues([], *shown), ["DEBUG-SUB-1", "LINAGE-COUNTER"])
     expect.equal("a declaration of the name decides before the special register",
                  _issues(["       WORKING-STORAGE SECTION.", "       01 DEBUG-NAME PIC 9."], "DEBUG-NAME"), ["DEBUG-NAME"])
+
+
+def case_sum_counter_has_an_operational_sign(expect):
+    toks = _toks("       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+                 "       REPORT SECTION.", "       RD R.", "       01 TYPE DETAIL.", "          02 SK COLUMN 3 PIC 999 SUM A.",
+                 "       PROCEDURE DIVISION.", "           DISPLAY SK.")
+    expect("a SUM clause's counter is numeric with an operational sign (§1985:XIII.3.19.4 GR1), its display the implementor's",
+           [i.why for i in T.display_issues(toks)] == ["a data item of class numeric (signed, its operational sign not separate)"])
 
 
 if __name__ == "__main__":

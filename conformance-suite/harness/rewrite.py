@@ -41,7 +41,10 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-REPO = Path(__file__).resolve().parents[2]
+HARNESS = Path(__file__).resolve().parent
+REPO = HARNESS.parents[1]
+sys.path.insert(0, str(HARNESS))
+import cobol_source as cobol  # noqa: E402  (this directory's: the data descriptions the lint itself reads)
 NAME = r"[A-Z0-9][A-Z0-9-]*"
 ITEM = re.compile(
     r"^(.{6} +)(\d\d)(\s+)(" + NAME + r")\s+PIC(?:TURE)?\s+(?:IS\s+)?(9+|9\(\d+\))\s*(?:USAGE\s+(?:IS\s+)?DISPLAY\s*)?"
@@ -66,19 +69,45 @@ def _code(line: str) -> bool:
     return len(line) > 7 and line[6] not in "*/"
 
 
-def numeric_items(lines: list[str]) -> dict[str, int]:
-    """name -> digit count, of every unsigned DISPLAY numeric item of one `9` picture declared on one line."""
-    nums: dict[str, int] = {}
-    for line in lines:
-        if not _code(line):
-            continue
-        if re.search(r"\b(REDEFINES|RENAMES|SIGN|SYNC|COMP|BINARY|JUST)", line, re.I):
-            continue
-        m = ITEM.match(line)
-        if m:
-            d = m.group(5).upper()
-            nums[m.group(4).upper()] = len(d) if "(" not in d else int(re.search(r"\((\d+)\)", d).group(1))
-    return nums
+def numeric_items(lines: list[str]) -> dict[str, int | None]:
+    """name -> digit count, of every unsigned integer DISPLAY item of one source unit's `lines`, as the lint's own data
+    description reader (`cobol_source.unsigned_integer_items`) finds it: any layout, the items of a communication
+    description entry, a 66-level entry renaming one item. None marks a name declared twice with different counts."""
+    tokens = cobol.tokenize(cobol.read_lines("\n".join(lines), "fixed"))
+    return cobol.unsigned_integer_items([t for u in cobol.source_units(tokens) for t in u.data])
+
+
+LINAGE = re.compile(r"\bFD\s+(" + NAME + r")\b[^.]*?\bLINAGE\s+(?:IS\s+)?(\d+|" + NAME + r")\b", re.I | re.S)
+
+
+class Numerics:
+    """The numeric names of one source unit and the digits each reference shows: its declared unsigned integer items and
+    the special register LINAGE-COUNTER, "an unsigned integer whose size is equal to the size of integer-1 or the data
+    item referenced by data-name-1 in the LINAGE clause" (§1985:VII.1.3.7) of the file it is qualified by, or of the one
+    file with a LINAGE clause when it is not qualified."""
+
+    def __init__(self, lines: list[str]) -> None:
+        self.items = numeric_items(lines)
+        body = "\n".join(_body(x) for x in lines if _code(x))
+        self.linage: dict[str, int | None] = {}
+        for file_name, size in LINAGE.findall(body):
+            digits = len(size) if size.isdigit() else self.items.get(size.upper())
+            self.linage[file_name.upper()] = digits
+
+    def __contains__(self, name: str) -> bool:
+        return name in self.items or (name == "LINAGE-COUNTER" and bool(self.linage))
+
+    def digits(self, name: str, qualifiers: list[str], at: int) -> int:
+        """The digit count of the reference `name` qualified by `qualifiers`; Skip when it is not one number."""
+        if name in self.items:
+            found = self.items[name]
+        elif qualifiers:
+            found = self.linage.get(qualifiers[0].upper())
+        else:
+            found = next(iter(self.linage.values())) if len(self.linage) == 1 else None
+        if not found:
+            raise Skip(f"{name} at line {at} is not one number of known size")
+        return found
 
 
 def _statement_end(lines: list[str], i: int) -> int:
@@ -97,9 +126,12 @@ def _statement_end(lines: list[str], i: int) -> int:
     return j
 
 
-def _operands(text: str, nums: dict[str, int], at: int, edited) -> tuple[str, list[tuple[str, str]]]:
+QUALIFIERS = re.compile(r"(?:\s+(?:OF|IN)\s+" + NAME + r")+", re.I)
+
+
+def _operands(text: str, nums: Numerics, at: int, edited) -> tuple[str, list[tuple[str, str]]]:
     """`text` (one line of a DISPLAY, past its verb) with each numeric operand replaced by its edited item, and the
-    moves (source reference, edited item) that needs."""
+    moves (source reference, edited item) that needs. A qualified name keeps its qualifiers in the move."""
     parts = LITERAL.split(text)
     moves: list[tuple[str, str]] = []
     depth = 0   # parentheses open before the word: a subscript or reference modification stays as written
@@ -112,12 +144,19 @@ def _operands(text: str, nums: dict[str, int], at: int, edited) -> tuple[str, li
             if depth + s[:m.start()].count("(") - s[:m.start()].count(")") > 0:
                 continue
             before = s[:m.start()].split()
-            after = s[m.end():]
             if before and before[-1].upper() in ("OF", "IN"):
                 continue
-            if re.match(r"\s+(OF|IN)\b", after, re.I):
-                raise Skip(f"qualified name {nm} at line {at}")
+            after = s[m.end():]
+            qualifiers: list[str] = []
             ref, end = nm, m.end()
+            q = QUALIFIERS.match(after)
+            if q:
+                qualifiers = q.group(0).split()[1::2]
+                ref = " ".join([nm] + q.group(0).split())
+                after = after[q.end():]
+                end += q.end()
+            if not q and re.match(r"\s*(OF|IN)\b", after, re.I):
+                raise Skip(f"qualification of {nm} with a separator or across lines at line {at}")
             sub = re.match(r"\s*\(", after)
             if sub:
                 close = after.find(")")
@@ -126,15 +165,32 @@ def _operands(text: str, nums: dict[str, int], at: int, edited) -> tuple[str, li
                 inner = after[sub.end():close]
                 if ":" in inner:
                     raise Skip(f"reference modification of {nm} at line {at}")
-                ref = nm + " (" + " ".join(inner.split()) + ")"
-                end = m.end() + close + 1
-            name = edited(nm, ref)
+                ref += " (" + " ".join(inner.split()) + ")"
+                end += close + 1
+            name = edited(nm, ref, nums.digits(nm, qualifiers, at))
             moves.append((ref, name))
             out.append(s[pos:m.start()] + name)
             pos = end
         parts[k] = "".join(out) + s[pos:]
         depth += s.count("(") - s.count(")")
     return "".join(parts), moves
+
+
+def fit(line: str) -> list[str]:
+    """`line` as lines that end by column 72: a line that passes it is broken at a space outside a literal, the rest on
+    a line indented four further (a text is separated freely between words, §1985:IV.7.2.2). Skip when it cannot be."""
+    out = []
+    while len(line) > 72:
+        spans = [(m.start(), m.end()) for m in LITERAL.finditer(line)]
+        cuts = [i for i in range(72, 11, -1) if line[i] == " " and line[i - 1] != " "
+                and not any(a < i < b for a, b in spans)]
+        if not cuts or not line[cuts[0]:].strip():
+            raise Skip("a line that cannot be broken before column 72")
+        cut = cuts[0]
+        indent = len(line) - len(line.lstrip())
+        out.append(line[:cut].rstrip())
+        line = " " * (indent + 4) + line[cut:].strip()
+    return out + [line]
 
 
 def split_displays(lines: list[str]) -> list[str]:
@@ -169,31 +225,52 @@ def split_displays(lines: list[str]) -> list[str]:
     return out
 
 
+UNIT = re.compile(r"^.{6} +PROGRAM-ID\b", re.I)
+SECTION_AFTER_WS = r"^.{6} +((LOCAL-STORAGE|LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTION|PROCEDURE\s+DIVISION)"
+
+
 def rewrite(text: str) -> str:
-    """The rewritten program; raises Skip with the reason when the rewrite does not reach it."""
+    """The rewritten program; raises Skip with the reason when the rewrite does not reach it. Each source unit (a
+    PROGRAM-ID paragraph to the next, a contained program a unit of its own) is rewritten by its own data descriptions
+    and gets its own edited items."""
     nl = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(nl)
-    if sum(1 for line in lines if re.match(r"^.{6} +PROCEDURE\s+DIVISION", line, re.I)) != 1:
-        raise Skip("not a one-unit program")
-    nums = numeric_items(lines)
-    lines = split_displays(lines)
+    starts = [k for k, x in enumerate(lines) if _code(x) and UNIT.match(x)]
+    if not starts:
+        raise Skip("no PROGRAM-ID paragraph")
+    out = lines[:starts[0]]
+    reached = False
+    for a, b in zip(starts, starts[1:] + [len(lines)]):
+        unit = _rewrite_unit(lines[a:b], text)
+        reached = reached or unit is not None
+        out += unit if unit is not None else lines[a:b]
+    if not reached:
+        raise Skip("no numeric operand found")
+    return nl.join(out)
+
+
+def _rewrite_unit(unit: list[str], text: str) -> list[str] | None:
+    """The lines of one source unit with each numeric DISPLAY operand routed through an edited item; None when the unit
+    DISPLAYs no numeric item."""
+    nums = Numerics(unit)
+    lines = split_displays(unit)
     names: dict[str, str] = {}      # a reference's normalized text -> its edited item
     used: dict[str, int] = {}       # edited item -> digits
-    subscripted = {n: 0 for n in nums}
+    counts: dict[str, int] = {}
 
-    def edited(base: str, ref: str) -> str:
+    def edited(base: str, ref: str, digits: int) -> str:
         if ref not in names:
             if ref == base:
                 name = base + "-E"
             else:
-                subscripted[base] += 1
-                name = f"{base}-E{subscripted[base]}"
+                counts[base] = counts.get(base, 0) + 1
+                name = f"{base}-E{counts[base]}"
             if len(name) > 30:
                 raise Skip(f"name too long: {name}")
             if re.search(r"(?<![A-Z0-9-])" + re.escape(name) + r"(?![A-Z0-9-])", text, re.I):
                 raise Skip(f"edited name {name} already used")
             names[ref] = name
-            used[name] = nums[base]
+            used[name] = digits
         return names[ref]
 
     out: list[str] = []
@@ -221,34 +298,34 @@ def rewrite(text: str) -> str:
                 else:
                     nb, mv = _operands(b, nums, i + n + 1, edited)
                 moves += mv
-                y = x[:7] + nb
-                if len(y) > 72:
-                    raise Skip(f"line {i + n + 1} would pass column 72")
-                new_block.append(y)
+                new_block.extend(fit(x[:7] + nb) if mv else [x])
             ind = re.match(r"\s*", _body(line)).group(0)
             done = set()
             for ref, name in moves:
                 if name not in done:
                     done.add(name)
-                    mv = " " * 7 + ind + f"MOVE {ref} TO {name}"
-                    if len(mv) > 72:
-                        raise Skip("MOVE past column 72")
-                    out.append(mv)
+                    out.extend(fit(" " * 7 + ind + f"MOVE {ref} TO {name}"))
             out.extend(new_block)
             i = j + 1
             continue
         out.append(line)
         i += 1
     if not used:
-        raise Skip("no numeric operand found")
-    ws = next((k for k, x in enumerate(out) if re.match(r"^.{6} +WORKING-STORAGE\s+SECTION", x, re.I)), None)
-    if ws is None:
-        raise Skip("no WORKING-STORAGE SECTION")
-    # the edited items end WORKING-STORAGE: before the section that follows it (LINKAGE, COMMUNICATION, REPORT, SCREEN)
-    idx = next(k for k, x in enumerate(out) if k > ws and re.match(
-        r"^.{6} +((LINKAGE|COMMUNICATION|REPORT|SCREEN)\s+SECTION|PROCEDURE\s+DIVISION)", x, re.I))
-    out[idx:idx] = [f"       01  {nm} PIC {'Z' * (n - 1) + '9' if n > 1 else 'X'}." for nm, n in used.items()]
-    return nl.join(out)
+        return None
+    items = [f"       01  {nm} PIC {'Z' * (n - 1) + '9' if n > 1 else 'X'}." for nm, n in used.items()]
+    ws = next((k for k, x in enumerate(out) if _code(x) and re.match(r"^.{6} +WORKING-STORAGE\s+SECTION", x, re.I)),
+              None)
+    if ws is not None:
+        idx = next(k for k, x in enumerate(out) if k > ws and _code(x) and re.match(SECTION_AFTER_WS, x, re.I))
+        out[idx:idx] = items
+        return out
+    # no WORKING-STORAGE SECTION: it follows the FILE SECTION and precedes the sections that come after it
+    idx = next((k for k, x in enumerate(out) if _code(x) and re.match(SECTION_AFTER_WS, x, re.I)), None)
+    if idx is None:
+        raise Skip("no PROCEDURE DIVISION")
+    has_data = any(_code(x) and re.match(r"^.{6} +DATA\s+DIVISION", x, re.I) for x in out[:idx])
+    out[idx:idx] = ([] if has_data else ["       DATA DIVISION."]) + ["       WORKING-STORAGE SECTION."] + items
+    return out
 
 
 def normalize(s: str) -> str:

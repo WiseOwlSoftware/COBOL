@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-32]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR32 (THE COMMUNICATION DESCRIPTION ENTRY). An
       *> output test: the program must translate and run at 85 and
@@ -32,6 +31,7 @@
        WORKING-STORAGE SECTION.
        01  BUF PIC X(10).
        01  OUT-AREA PIC X(10) VALUE "ABCDEFGHIJ".
+       01  IO-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIO FOR I-O
            MESSAGE DATE IS IO-DATE
@@ -55,8 +55,10 @@
            MOVE ZERO TO IO-LEN.
            MOVE SPACES TO BUF.
            RECEIVE CIO MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "RECEIVE " IO-STAT " " IO-LEN " [" BUF "]".
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE IO-LEN TO IO-LEN-E
+           DISPLAY "RECEIVE " IO-STAT " " IO-LEN-E " [" BUF "]".
            MOVE 3 TO IO-LEN.
            SEND CIO FROM OUT-AREA WITH EMI.
            DISPLAY "SEND 03 " IO-STAT.
@@ -67,7 +69,8 @@
            SEND CIO FROM OUT-AREA WITH EMI.
            DISPLAY "SEND 11 " IO-STAT.
            OPEN INPUT DEVICE.
-           READ DEVICE AT END DISPLAY "DEVICE EMPTY".
+           READ DEVICE AT END
+           DISPLAY "DEVICE EMPTY".
            DISPLAY "DEVICE [" DEV-REC "]".
            CLOSE DEVICE.
            STOP RUN.

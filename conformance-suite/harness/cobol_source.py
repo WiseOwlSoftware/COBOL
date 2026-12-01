@@ -245,18 +245,26 @@ def tokenize(lines: Iterable[SourceLine], source: str | None = None) -> list[Tok
         i = 0
         while i < len(text):
             ch = text[i]
-            if ch.isspace() or ch in ",;":
+            last = tokens[-1].upper if tokens else ""
+            in_picture = last in ("PIC", "PICTURE") or (
+                last == "IS" and len(tokens) > 1 and tokens[-2].upper in ("PIC", "PICTURE"))
+            # A comma or semicolon is a separator only when a space follows it (§1985:IV.4.2.1 SR2), so after
+            # PIC the `,` of `PIC ,999` is the first symbol of the character-string and `PIC , 9(2)` has a separator.
+            if ch.isspace() or (ch in ",;" and not (in_picture and i + 1 < len(text) and not text[i + 1].isspace())):
                 i += 1
                 continue
-            last = tokens[-1].upper if tokens else ""
-            if last in ("PIC", "PICTURE") or (last == "IS" and len(tokens) > 1 and tokens[-2].upper in ("PIC", "PICTURE")):
+            if in_picture:
                 if not (text[i:i + 2].upper() == "IS" and (i + 2 == len(text) or text[i + 2].isspace())):
                     end = i
                     while end < len(text) and not text[end].isspace():
                         end += 1
                     pic = text[i:end]
                     trailing_period = pic.endswith(".")
-                    pic = pic.rstrip(".,;")
+                    if trailing_period:
+                        pic = pic[:-1]
+                    pic = pic.rstrip(";")
+                    if not trailing_period:
+                        pic = pic.rstrip(",")  # `PIC 99, VALUE 1`: a comma and a space is a separator; `PIC 999,.` ends in a symbol
                     tokens.append(Token(PICTURE, pic, number))
                     if trailing_period:
                         tokens.append(Token(PERIOD, ".", number))
@@ -697,6 +705,8 @@ class _Entry:
     screen: bool = False
     sign: str | None = None  # "separate" or "embedded": the SIGN clause of this entry, if any
     synchronized: bool = False
+    blank_when_zero: bool = False
+    sum_counter: bool = False  # a SUM clause makes the entry a sum counter
     redefines: str | None = None
     record_area: str | None = None  # the file-name of the FD or SD a level-1 record is subordinate to
     indexes: list[str] = field(default_factory=list)
@@ -774,6 +784,8 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
             while j < len(rest) and rest[j].kind == WORD and not _is_clause_word(words[j]):
                 e.indexes.append(words[j])
                 j += 1
+    e.blank_when_zero = "BLANK" in words
+    e.sum_counter = "SUM" in words
     e.usage = _usage_class([w for w in words if w not in ("USAGE", "IS")])
     return e
 
@@ -898,8 +910,8 @@ class _Tree:
             return NATIONAL_CLASS
         if usage not in (None, _USAGE_DISPLAY):
             return usage
-        if pic == NUMERIC_DISPLAY_CLASS and "S" in e.picture.upper() and self.sign[i] != "separate":
-            return NUMERIC_SIGNED_CLASS
+        if pic == NUMERIC_DISPLAY_CLASS and ("S" in e.picture.upper() and self.sign[i] != "separate" or e.sum_counter):
+            return NUMERIC_SIGNED_CLASS  # a sum counter "is a numeric data item with an operational sign" (§1985:XIII.3.19.4 GR1)
         return pic
 
     def _own_storage(self, i: int) -> set[str]:
@@ -1048,6 +1060,35 @@ def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str
         if e.name and found is not None:
             classes.setdefault(e.name, set()).update(found)
     return classes
+
+
+def unsigned_integer_items(tokens: list[Token]) -> dict[str, int | None]:
+    """`{data-name -> digit count}` of the elementary items of the data division `tokens` (one source unit, COPY already
+    expanded) that are unsigned integers of usage display, an item a numeric-edited item can show digit for digit: a
+    PICTURE of `9` positions only (no S, V or P), no BLANK WHEN ZERO clause, the items of a communication description
+    entry (§1985:XIV.2.2.4) and a 66-level entry renaming one such item alone (§1985:VI.5.11.4 GR2). A name declared
+    twice with different counts maps to None, so a reference to it is never guessed."""
+    tree = _Tree(_entries(tokens), ())
+    found: dict[str, int | None] = {}
+
+    def note(name: str | None, digits: int) -> None:
+        if name is not None:
+            found[name] = digits if found.get(name, digits) == digits else None
+
+    for i, e in enumerate(tree.entries):
+        if e.level == 88 or e.level == 66 or tree.is_group(i) or e.picture is None or e.blank_when_zero:
+            continue
+        if tree.elementary_class(i) != NUMERIC_DISPLAY_CLASS:
+            continue
+        pic = re.sub(r"9\((\d+)\)", lambda m: "9" * int(m.group(1)), e.picture.upper())
+        if set(pic) == {"9"}:
+            note(e.name, len(pic))
+    for i, e in enumerate(tree.entries):
+        if e.level == 66 and e.rename_thru is None:
+            target = tree._renamed(i, e.rename_from)
+            if target is not None and found.get(tree.entries[target].name):
+                note(e.name, found[tree.entries[target].name])
+    return found
 
 
 # ── DISPLAY operands ─────────────────────────────────────────────────────────────────────────────────────────────────

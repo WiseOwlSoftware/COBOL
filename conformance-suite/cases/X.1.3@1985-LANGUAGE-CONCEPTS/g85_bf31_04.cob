@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.1.3.6-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.1.3.6 GR1 - "The data content of an external data
       *> record may be referenced from any program provided that
@@ -21,14 +20,17 @@
        01  BF31-SHARE EXTERNAL.
            05  BF31-MAIN-A PIC X(4).
            05  BF31-MAIN-N PIC 9(3).
+       01  BF31-MAIN-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "MAIN" TO BF31-MAIN-A.
            MOVE 100 TO BF31-MAIN-N.
            CALL "G85BF3104A".
-           DISPLAY "MAIN SEES " BF31-MAIN-A " " BF31-MAIN-N.
+           MOVE BF31-MAIN-N TO BF31-MAIN-N-E
+           DISPLAY "MAIN SEES " BF31-MAIN-A " " BF31-MAIN-N-E.
            CALL "G85BF3104B".
-           DISPLAY "MAIN SEES " BF31-MAIN-A " " BF31-MAIN-N.
+           MOVE BF31-MAIN-N TO BF31-MAIN-N-E
+           DISPLAY "MAIN SEES " BF31-MAIN-A " " BF31-MAIN-N-E.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF3104A.
@@ -37,9 +39,11 @@
        01  BF31-SHARE EXTERNAL.
            05  BF31-A-TEXT PIC X(4).
            05  BF31-A-NUM  PIC 9(3).
+       01  BF31-A-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
        A-PARA.
-           DISPLAY "A SEES " BF31-A-TEXT " " BF31-A-NUM.
+           MOVE BF31-A-NUM TO BF31-A-NUM-E
+           DISPLAY "A SEES " BF31-A-TEXT " " BF31-A-NUM-E.
            MOVE "SUBA" TO BF31-A-TEXT.
            ADD 1 TO BF31-A-NUM.
            EXIT PROGRAM.

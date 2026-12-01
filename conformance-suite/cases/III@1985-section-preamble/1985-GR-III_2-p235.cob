@@ -4,7 +4,6 @@
       *> accept: [85]
       *> files: [mcs.json]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p235; §1985:III.2 p291; §1985:III.2 p303;
       *> §1985:III.2 p314; §1985:III.2 p38; §1985:III.2 p78 ((section
@@ -30,6 +29,8 @@
        01 T-H PIC X(5) VALUE "HELLO".
        01 T-R PIC X(5) VALUE "REPLY".
        01 FAILS PIC 99 VALUE 0.
+       01  FAILS-E PIC Z9.
+       01  MC-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD CIN FOR INPUT
            SYMBOLIC QUEUE IS Q
@@ -63,7 +64,8 @@
            MOVE "Q1" TO Q.
            MOVE SPACES TO S1 S2 S3.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "QUEUE COUNT " MC " " SK.
+           MOVE MC TO MC-E
+           DISPLAY "QUEUE COUNT " MC-E " " SK.
            IF MC NOT = 2 ADD 1 TO FAILS.
            MOVE SPACES TO W12.
            RECEIVE CIN MESSAGE INTO W12.
@@ -75,16 +77,19 @@
            IF SRC NOT = "SRC1" ADD 1 TO FAILS.
            MOVE SPACES TO S1.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "QUEUE COUNT " MC.
+           MOVE MC TO MC-E
+           DISPLAY "QUEUE COUNT " MC-E.
            IF MC NOT = 1 ADD 1 TO FAILS.
       * p303: each sub-queue is counted on its own
            MOVE "SA" TO S1.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "SUBQ SA " MC.
+           MOVE MC TO MC-E
+           DISPLAY "SUBQ SA " MC-E.
            IF MC NOT = 0 ADD 1 TO FAILS.
            MOVE "SB" TO S1.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "SUBQ SB " MC.
+           MOVE MC TO MC-E
+           DISPLAY "SUBQ SB " MC-E.
            IF MC NOT = 1 ADD 1 TO FAILS.
            MOVE SPACES TO W12.
            RECEIVE CIN MESSAGE INTO W12.
@@ -130,5 +135,6 @@
            IF FAILS = 0
                DISPLAY "COMMS PASS"
            ELSE
-               DISPLAY "COMMS FAIL " FAILS.
+               MOVE FAILS TO FAILS-E
+               DISPLAY "COMMS FAIL " FAILS-E.
            STOP RUN.

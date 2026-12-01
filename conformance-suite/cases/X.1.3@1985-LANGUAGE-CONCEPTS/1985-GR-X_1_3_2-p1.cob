@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.1.3.2-p1, 1985-GR-X.1.3.4-p1, 1985-GR-X.1.3.4-p2, 1985-GR-X.1.3.4-p3, 1985-GR-X.1.3.4-p5, 1985-GR-X.1.3.4-p6, 1985-GR-X.1.3.4-p7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.1.3.2 p1; §1985:X.1.3.4 p1; §1985:X.1.3.4 p2;
       *> §1985:X.1.3.4 p3; §1985:X.1.3.4 p5; §1985:X.1.3.4 p6;
@@ -38,6 +37,7 @@
            05  XD-A    PIC X(4).
            05  XD-B    PIC 9(4).
        01  INT1        PIC X(4) VALUE "AAAA".
+       01  XD-B-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "ONE " TO XD-A.
@@ -46,14 +46,17 @@
            MOVE "SHAR" TO XREC-A.
            MOVE "AAAA" TO IREC.
            CALL "S15EXB".
-           DISPLAY "A-XD=" XD-A XD-B " A-INT1=" INT1 " A-IREC=" IREC.
+           MOVE XD-B TO XD-B-E
+           DISPLAY "A-XD=" XD-A XD-B-E " A-INT1=" INT1 " A-IREC=" IREC.
            MOVE "AREC" TO XREC-A.
            WRITE XREC.
            CLOSE XF.
            OPEN INPUT XF.
-           READ XF AT END DISPLAY "A-EOF".
+           READ XF AT END
+           DISPLAY "A-EOF".
            DISPLAY "A-READ1=" XREC-A.
-           READ XF AT END DISPLAY "A-EOF".
+           READ XF AT END
+           DISPLAY "A-EOF".
            DISPLAY "A-READ2=" XREC-A.
            CLOSE XF.
            CALL "S15EXC".
