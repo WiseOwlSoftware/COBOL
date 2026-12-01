@@ -1,4 +1,4 @@
-## PB5612: a SORT or MERGE's own fatal condition is the verb's to dispose of only from 2023
+## Entry 4219 — 2026-12-01 01:25 PST — PB5612: a SORT or MERGE's own fatal condition is the verb's to dispose of only from 2023
 
 The 2002 read found that at `--std 2002` a fatal EC-SORT-MERGE-FILE-OPEN on a MERGE, whose declarative completes normally, let
 the run unit go on. The re-probe reproduced it at 2002 and, because §2014:14.6.12.1.2 reads like §2002:14.5.12.1.2, at 2014:
@@ -48,3 +48,4 @@ A second merge of main (2026-12-01) found main had taken `DialectBehavior` 24 an
 completes normally). The same predicate already ends that run unit at 2002, so the row closed with a new golden,
 `pb5612_merge_sequence_normal_completion_2002`. The review's drift guard `Item8RollbackSiteDriftTests` now asserts
 `sortMergeTransfer: true`, the argument item 8's rule reads, and no longer checks only `verbDisposes`.
+
