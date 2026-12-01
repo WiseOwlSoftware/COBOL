@@ -2,14 +2,14 @@
  "rule-id": "1985-GR-VI.5.14.4-1",
  "rule-digest": "4a943c255d9f",
  "read": {
-  "pin": "acffeb97abab09c2da7bafaaf2ca23fc9f5f23d4",
-  "slice": "1985-191",
+  "pin": "da862307ab1c11e6df09a1b9a02e2a2819b3f3f3",
+  "slice": "1985-c12-pb6465",
   "sources": {
-   "reader": "f79c1e53f16169309b98fd73d01548ddf5f1f52d20ab5c3a6a7ca32929d753ca",
-   "refuter": "4b6629f737dbf9518ef40f154e29ec9ddfd9c17bca9e454bde0f0f2fec9296d5"
+   "reader": "7f2b0d2668a3cc7ed3a895c1745c74530481e9bdcc3c7f44823339db8d7b6e00",
+   "refuter": "12a2ce10cb2a1d2e395a9adcefb92bac31f230d76b04be554a78b961b81a8d20"
   },
   "imported": {
-   "reader": "945c956ce6088378859767d1ad035e12450b647b64d1f63f7cc6c22276a3c83b",
+   "reader": "60ca8f75b57c75dceb1f9e238a3adb528c59efc7098dc79e3bfdc856ebde405b",
    "refuter": "c9164800ce6f867e6fa1ae2f33c259efeaa48d9aec044f14b1c5a654c627c2a9"
   }
  },
@@ -17,10 +17,10 @@
   "rule-id": "1985-GR-VI.5.14.4-1",
   "verdict": "CONFORMS",
   "requirement": "At --std 85 a USAGE clause (BINARY, COMPUTATIONAL/COMP, DISPLAY, INDEX, PACKED-DECIMAL) written on a group applies to every elementary item subordinate to it, at every nesting depth, including pictureless INDEX subordinates and OCCURS subordinates.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UsageInheritanceWalk; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ApplyEffectiveUsage",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#Run; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceWalk; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveUsage",
   "edition-consulted": [
    {
-    "site": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ApplyEffectiveUsage",
+    "site": "src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveUsage",
     "switches": "passes Edition to PictureAnalyzer.Analyze when re-analysing the picture under the inherited usage (picture rules by edition), not the inheritance itself",
     "same-arm-as-latest": true
    }

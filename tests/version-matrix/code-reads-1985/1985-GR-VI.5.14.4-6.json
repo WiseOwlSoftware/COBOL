@@ -2,14 +2,14 @@
  "rule-id": "1985-GR-VI.5.14.4-6",
  "rule-digest": "f3a12cbe174c",
  "read": {
-  "pin": "1df234fa728a5e07064ecdde50d3f862e2d72abd",
-  "slice": "1985-105",
+  "pin": "da862307ab1c11e6df09a1b9a02e2a2819b3f3f3",
+  "slice": "1985-c12-pb6465",
   "sources": {
-   "reader": "7a9965027fa8ac03da8da86a8e7e0dd4c809bb62cb704b42b9c66abe53006c8c",
-   "refuter": "730415957dd54d1805f677ff57a61db418ac6f2c3e310491da1b75365a6dcd2a"
+   "reader": "7f2b0d2668a3cc7ed3a895c1745c74530481e9bdcc3c7f44823339db8d7b6e00",
+   "refuter": "12a2ce10cb2a1d2e395a9adcefb92bac31f230d76b04be554a78b961b81a8d20"
   },
   "imported": {
-   "reader": "6de3afcbe1cafd4c72bbf31964732dad0e7b733939ae0e9780e5c53c46443006",
+   "reader": "22ac155e1734634bf6729c5b4e64019e807824c0140689c2314c366884728b92",
    "refuter": "922a63ca21164fa7d09bb4cd9426b15fb47028833d30f04549830c16c5c79684"
   }
  },
@@ -17,7 +17,7 @@
   "rule-id": "1985-GR-VI.5.14.4-6",
   "verdict": "CONFORMS",
   "requirement": "An elementary item with no USAGE clause on itself or on any group containing it takes usage DISPLAY, while an item under a group that writes a usage takes that usage (GR1), at every nesting depth; the witness covers only the no-clause-anywhere case against an explicit DISPLAY.",
-  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UsageInheritanceWalk; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#HandDown; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ApplyEffectiveUsage; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ScreenUsageAgainstPicture",
+  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceWalk; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#HandDown; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveUsage; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ScreenUsageAgainstPicture",
   "edition-consulted": [
    {
     "site": "src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#UsageConstructId",
