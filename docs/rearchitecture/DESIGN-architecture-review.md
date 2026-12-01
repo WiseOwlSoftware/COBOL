@@ -1849,6 +1849,13 @@ identification, environment and procedure fragments the core-defined contexts be
 this partition: a construct's grammar rule (§8.4), its gate and its `constructs/` row then share one name, so a
 §2023:14.9 GAP fix lands in the procedure gate's file only — the shape that makes the next case automatic. *Steps:*
 PB2304, PB2385–PB2390, then PB2301 (the bound arm and `CobolWordGate`).
+*Amended (kb/Work PB6391, PB6393):* the procedure-region rules the bound arm grew after the census — the SORT/MERGE/COMMIT/ROLLBACK
+placement in a SORT or MERGE procedure, the COBOL-85 RELEASE/RETURN range with its CALL reach, and the COBOL-85 USE BEFORE REPORTING
+PERFORM range — are their own type, `Validation/ProcedureRangeRules`, built once per group in `Run` and called by `WalkProgram` at the
+point it always called them, so the diagnostic order is unchanged by construction; the MERGE removal still reports through
+`ConstructRegistry.VerdictAt`. A program's sort-merge procedures are ONE enumeration (`Binding/Procedure/SortMergeProcedureRanges`,
+read per statement, a refused SORT or MERGE's resolved procedures included) built once per program, which `ProcedureReach` reads for
+its SORT/MERGE half too. The bound arm PB2301 extracts is then the registry gates alone.
 
 **(7) `src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs`** — one file, three types: `ExceptionEngine` (R0-0014),
 `ArgumentSubstitute`, and the static `ExceptionState` the generated code calls, which is a forwarder today
