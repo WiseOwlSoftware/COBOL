@@ -247,6 +247,13 @@ Check 'steer.ps1 -Show names the campaign-only steer' ((& pwsh -NoProfile -File 
 $r = Run-Orch 'camponly' 'good' (@('-DryRun', '-Cluster', 'HELD') + $camp) { param($c) & $fresh $c
     & pwsh -NoProfile -File $Steer -CampaignOnly 'the owner: suite 85 Stage 2 first' -CoordDir $c | Out-Null }
 Check 'campaign only, supervisor: no ready note idles and starts no unit' "$($r.out -match 'idle: .*campaign only \(the owner: suite 85 Stage 2 first\).*choosing again in 600 s') $($r.runs)" 'True 0'
+# review R1-1, R1-2: the last lead landed, an operator steer naming campaign pending: the rewrite to a fix-lane wave
+# idles instead, and the lane's end says the fix lane stays frozen
+$r = Run-Orch 'camponlylanded' 'good' (@('-DryRun', '-Cluster', 'DONE') + $camp) { param($c) & $fresh $c
+    & pwsh -NoProfile -File $Steer -CampaignOnly 'the owner: suite 85 Stage 2 first' -CoordDir $c | Out-Null
+    & pwsh -NoProfile -File $Steer -Unit campaign -Reason 'run the campaign' -CoordDir $c | Out-Null }
+Check 'campaign only, last lead landed: the lane end says the fix lane stays frozen' ($r.out -match 'the campaign lane ends and the loop idles: the campaign-only steer keeps the fix lane frozen') $true
+Check 'campaign only, a campaign steer with no lane: idle, never a fix-lane wave' "$($r.out -match 'idle: a campaign was named but no campaign lane runs, and the campaign-only steer froze the fix lane') $($r.out -match "would run unit 'wave'") $($r.runs)" 'True False 0'
 Check 'stop.ps1 -Status says the fix lane is frozen' ((& pwsh -NoProfile -File (Join-Path $Here 'stop.ps1') -Status -RepoDir $FxRepo -CoordDir $co) -join ' ' -match 'campaign only: ON since \S+ \(the owner: suite 85 Stage 2 first\); the fix lane is frozen') $true
 Set-Content -Path (Join-Path $co 'campaign-only.json') -Encoding utf8 -Value '[1]'
 & python $NextUnit --repo $fxRepo --coord $co 2>$null | Out-Null
