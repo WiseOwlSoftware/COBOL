@@ -27,9 +27,16 @@ the driver's, which fetches the same ref every 30 s. A FINDINGS branch (survey s
 
 **Tests.** `test_landing_driver.py` gains cases 110 (every path named once with its step; run.json and status), 120
 (FINDINGS and CONFLICT finishers due are in flight, one already run at the head is not), 130 (-ReviewAgents 0), 140 (GREEN
--> review in the same cycle, a running reviewer -> FAST_S, CLEAN -> the next land step); landing_measure's self-test an arm
+-> review in the same cycle, a running reviewer -> FAST_S, CLEAN -> the next land step), 150 (a lane record the reader
+cannot read is said and read as in flight, the self-review's silent-failure find); landing_measure's self-test an arm
 for the step measure; `test_ledger_state.py` the own-ref fetch; `test_orchestrate_lane.ps1` counts `ensure` calls;
-`test_orchestrate_adopt.ps1` case 6 the shared ref left alone.
+`test_orchestrate_adopt.ps1` case 6 the shared ref left alone. The self-review also removed `in_flight` (dead once
+`paths` replaced it) and a second read of the review lane's runs in `paths`.
+
+Targeted runs: `=== SELF-TESTS: GREEN — 9 ran in 30s` (test_landing_driver, test_train_lane, landing_measure,
+test_ledger_state, landing_rules, self_test_arms, review_lane, test_orchestrate_lane.ps1, test_orchestrate_adopt.ps1),
+`=== SELF-TESTS: GREEN — 8 ran in 62s` (the land_lane cases, test_orchestrate_startup.ps1, test_orchestrate_stop.ps1),
+`=== PRACTICES CHECK: GREEN`, `python scripts/semgrep/verify.py` PASS, `work.py check` all well-formed.
 
 **Still open.** The rolling wave still reviews a DONE branch in-wave instead of handing it to the driver (its own
 mechanism: the same-file successor's contract and the review lane's report grace change with it), and PB6579's
