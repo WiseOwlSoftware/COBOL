@@ -14,6 +14,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
+using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>
 /// Intrinsic-function binding (ISO §15; INTRINSICS_DESIGN spine 1). P7 Step 12: FUNCTION arguments
@@ -1076,7 +1077,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // text (`F OF G` → `FOFG`). Any other shape is no name at all and falls to the not-a-file refusal below.
         string name;
         Core.CobolWordContext? written = null;   // null: the argument is no name, so it is never looked up (PB5932 review round 1)
-        if (SoleDataReference(argCtx) is { } dref)
+        if (SoleOperand.DataRef(argCtx.arithmeticExpression()) is { } dref)
         {
             if (ctx.Validation.ScreenFileNameOperand(dref, $"FUNCTION {sig.Name}") is not { } word)
                 return BoundExprError.Refused(ctx.Edition, $"FUNCTION {sig.Name} argument");
@@ -1165,7 +1166,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // three-argument form only when the word actually names an ORDER TABLE clause's ordering-name.
             bool mustBeName = at == 2 && argCtxs.Count == 4;
             // An argument-4 position: the element's own item of the word's spelling is the referent (§2023:8.4.6.1).
-            bool ownItem = !mustBeName && SoleDataReference(a) is { } own && ctx.Refs.DescribesOwnItem(own);
+            bool ownItem = !mustBeName && SoleOperand.DataRef(a.arithmeticExpression()) is { } own && ctx.Refs.DescribesOwnItem(own);
             if (at == 2 && !ownItem && KeywordWordOf(a) is not null && KeywordWordContext(a) is { } written
                 && ctx.Symbols.Identify(written, NameClasses.OrderingName, report: true)?.Symbol is { } literal9)
             {
@@ -3290,7 +3291,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // ⚠ A NUMERIC constant deliberately falls through: the expression path already substitutes it correctly
         // (ExpressionBinder.RefExpr → BoundNumLiteral) and it must keep participating in arithmetic — an argument
         // like `FUNCTION MAX(K-NUM + 1)` is an expression, not a bare literal, and only that path can bind it.
-        if (SoleDataReference(a) is { } aliasRef && host.Expr.LiteralAliasOf(aliasRef) is { IsNumeric: false } alias)
+        if (SoleOperand.DataRef(a.arithmeticExpression()) is { } aliasRef && host.Expr.LiteralAliasOf(aliasRef) is { IsNumeric: false } alias)
             return host.Expr.AliasOperand(alias);
         // A SOLE argument (an unparenthesized item, literal or function-identifier) is NOT an §2023:8.8.1.1 arithmetic expression: its
         // legality comes from this function's own §15.x ARGUMENT RULE, and the string functions admit alphanumeric data. The named
@@ -3393,7 +3394,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// reference's word, or null. A name read there is identified through the symbol table from this context.</summary>
     private static Antlr4.Runtime.ParserRuleContext? KeywordWordContext(Core.FunctionArgumentContext a) =>
         a.fnArgPhraseWord() is { } kw ? kw
-        : SoleDataReference(a) is { } d && d.dataReferenceSuffix().Length == 0 ? d.cobolWord() : null;
+        : SoleOperand.DataRef(a.arithmeticExpression()) is { } d && d.dataReferenceSuffix().Length == 0 ? d.cobolWord() : null;
 
     /// <summary>The bare-word view of an argument for the §15 phrase-keyword functions: a reserved phrase word
     /// (<c>fnArgPhraseWord</c>) or a bare unqualified, unsubscripted name (the IDENTIFIER-shaped phrase words —
@@ -3431,15 +3432,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return word;
     }
 
-    /// <summary>The argument's sole data reference — non-null when the arithmetic-expression alternative is
-    /// exactly one <c>dataReference</c> primary with no operators, unary signs, or parentheses around it.
-    /// <para>⛔ THROUGH THE ONE DESCENT (kb/Work PB224). This was a tier-by-tier list-pattern re-implementation
-    /// of <see cref="WiseOwl.Cobol.Frontend.Expressions.SoleOperand.Primary"/> that agreed with it by coincidence
-    /// rather than by construction — the fifth copy of a boundary that decides §2023:8.8.4.7.3 SR2, §2023:8.8.1.1's
-    /// sole-vs-compound split and the §2023:7.3.11 directive operand at once.</para></summary>
-    private static Core.DataReferenceContext? SoleDataReference(Core.FunctionArgumentContext a) =>
-        WiseOwl.Cobol.Frontend.Expressions.SoleOperand.DataRef(a.arithmeticExpression());
-
     /// <summary>
     /// A <c>table(… ALL …)</c> argument (ISO §2023:15.3; kb/Work PB62): detected from an argument that is a sole data
     /// reference whose one subscript list (a parsed subscriptPart, kb/Work PB2113) holds an
@@ -3461,7 +3453,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// </summary>
     private bool TryBindAllArgument(IntrinsicSig sig, Core.FunctionArgumentContext a, List<BoundOperand> args)
     {
-        if (SoleDataReference(a) is not { } dref || WrittenQualifiedName.Of(dref) is not { } named) return false;
+        if (SoleOperand.DataRef(a.arithmeticExpression()) is not { } dref || WrittenQualifiedName.Of(dref) is not { } named) return false;
         string name = named.Name;
         var before = host.ArgOrder.Mark;   // the pre-ops its subscripts register are the argument's own (§2023:8.4.3.2.4 GR2, recorded below)
 

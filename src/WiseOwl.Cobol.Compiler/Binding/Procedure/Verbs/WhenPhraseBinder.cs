@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
+using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>One EVALUATE WHEN phrase (kb/Work PB2338; docs/rearchitecture/DESIGN-architecture-review.md §8.3): its
 /// selection objects paired positionally with the statement's subject slots (§2023:14.9.13.3 SR2), each pair
@@ -707,7 +708,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
     {
         var hiNode = range.valueOperand(1);
         if (range.cobolWord() is { } written) return (EvaluateOperands.BindValueOperand(host, hiNode), written);
-        if (hiNode.arithmeticExpression() is { } expr && ConditionBinder.SoleDataRef(expr) is { } dref
+        if (hiNode.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref
             && dref.dataReferenceSuffix() is { Length: > 0 } suffixes
             && suffixes[^1].qualification() is { } q && q.IN() is not null && q.ChildCount == 2
             && ctx.Data.SpecialNames.IsAlphabetName(q.cobolWord().GetText()) && !ctx.Refs.DescribesOwnItem(dref))

@@ -393,7 +393,7 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    arms and the rest of the family are deleted with PB3101 (CLAUDE.md rule 4: no shim survives; §2023:8.5.3.1's structural
    walk, `StrongTypeModel.SameElementaryLayout`, is a different rule and stays — see the design correction below). The
    PARSE-TREE half of §2023:14.9.4.4 GR8 / §2023:14.9.23.4 GR4 (which node an argument's identifier or literal landed in) is one
-   reduction too, `ConditionBinder.ReduceArgument`, asked by every CALL spelling and every INVOKE argument (kb/Work
+   reduction too, `ActivationArguments.Reduce`, asked by every CALL spelling and every INVOKE argument (kb/Work
    PB613). Drift: `ActivationConformanceDriftTests` (every activation lane asks
    `CheckArgument`), `ActivationDescriptionFieldDriftTests` (every description field is read by a relation) and
    `OneRelationDriftTests` (a Roslyn walk: no member outside the builder reads two `DataItem`s' picture, usage, ANY
@@ -422,7 +422,7 @@ The procedure-division header's BY phrases parse and CARRY on a method (kb/Work 
    (`MoveValidity.FigurativeRefusal`, the one copy the compiler's MOVE chain asks too; an ALL literal of boolean
    characters is `ActivationCategory.FigurativeBoolean`), and a MOVE refusal that names its rule (`MoveViolation`) —
    and the bind-time copy's one refusal the standard does not make is gone (a group argument BY CONTENT into a numeric
-   formal: §2023:14.8.2.2 SR2's MOVE admits it). Wave 1079 wrote the GR8 reduction once (`ConditionBinder.ReduceArgument`,
+   formal: §2023:14.8.2.2 SR2's MOVE admits it). Wave 1079 wrote the GR8 reduction once (`ActivationArguments.Reduce`,
    PB613); reducing a keyword-less CALL argument before dispatching its shape fixed CALL's boolean arm, which passed an
    identifier that reached a boolean node on a later argument's B-operator BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes
    BY REFERENCE. Wave 1080 moved pair mode OUTSIDE the prototype signature classification to the relation:
@@ -1085,7 +1085,7 @@ THE OO IDENTIFIERS IN THE EXPRESSION TIER (§2023:8.4.3.1.3 SR1; live — kb/Wor
   NULL and the view only as a `nonReceivableIdentifier`, refused by §2023:8.4.3.8.3 SR2 (COBOL3978), §2023:8.4.3.7.3 SR1
   (COBOL3977) and §2023:8.4.3.5.3 SR2 (COBOL2871) at the receiving chokepoint (kb/Work PB1551).
   BINDER: ONE door, `OoBinder.OoBindOoIdentifier` (Formats 4, 5, 6) — every consumer of a SOLE identifier
-  (`ConditionBinder.SoleOoIdentifier`: the relation and EVALUATE operand binders, the INVOKE / inline argument
+  (`SoleOperand.OoIdentifier`: the relation and EVALUATE operand binders, the INVOKE / inline argument
   reduction, `SetSenders.Classify`, `ExpressionBinder.BindPrimary`) asks it. SELF binds to a compiler temporary
   described ACTIVE-CLASS (FACTORY OF in a factory method — §2023:8.4.3.8.3 SR7 / §2023:8.4.3.8.4 GR1;
   `CompilerTemps.ForSelf`) filled by the pre-op `BoundSelfReference` (`this`, no check). The positions whose
@@ -1334,7 +1334,7 @@ arithmetic verb asks through the ONE `ArithmeticOperandRole` classification (COB
 `ArithmeticOperandRoleDriftTests`). As an arithmetic SENDING operand the invocation takes the same §2023:8.8.1.1 class screen
 a function-identifier does (`ExpressionBinder.BindIdentifierOperand`, COBOL0844): the temporary carries the method's
 RETURNING class (§2023:8.4.3.4.4 GR1), so an alphanumeric result is not an arithmetic operand; a SOLE invocation stays a
-legal relation / EVALUATE comparand (`ConditionBinder.SoleInlineInvocation`).
+legal relation / EVALUATE comparand (`SoleOperand.OoIdentifier`).
 
 INVOKE binds via `OoBindInvoke` (`Binding/Procedure/Verbs/OoBinder.cs`): identifier-1-shadows-class-name resolution, literal
 selector, `BoundInvoke(Form, …)` for NEW (RETURNING required + §2023:14.8 receiver conformance — 0826) and the

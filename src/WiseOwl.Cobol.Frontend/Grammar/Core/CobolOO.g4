@@ -223,7 +223,7 @@ invokeArgument
     // an expression written with no BY is a legal argument (§2023:14.9.23.4 GR6a 2 makes it BY CONTENT).
     // ⛔ A KEYWORD-LESS `N + 1` IS ONE ARGUMENT (decision R59, reversing PB130's list reading — see `callArgument`).
     // There is no bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, which the binder recovers
-    // from a sole-dataReference expression (InvocationArg.OfInvokeArgument's `Ref`, through ConditionBinder.SoleDataReference, the path BY CONTENT
+    // from a sole-dataReference expression (InvocationArg.OfInvokeArgument's `Ref`, through SoleOperand.DataRef, the path BY CONTENT
     // already takes), so nothing wins the ambiguity over the greedy expression. The `literal` arm is guarded by
     // `numericLiteralIsLeftOperand()` for the numeric literal the spine also subsumes (`5 + 1`). The address-identifier
     // (§2023:14.9.23.3 SR9 / SR19 — a sending operand whatever the mode) is the brace's first arm.
