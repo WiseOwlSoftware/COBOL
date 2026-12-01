@@ -605,7 +605,7 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         RuntimeApi.IntrinsicBody.PresentValue => LeadThenTail(ic, method, "", "double", DblOf, lead: a => PresentValueBase(ic, a)),
         // An ill-conditioned body handed an argument expression past the Int128 carrier takes the EXACT WIDE value, not its
         // 34-digit image (kb/Work PB4075 — see WideLeadArg).
-        _ when WideLeadArg(ic, method) is { } wide => RuntimeApi.Intrinsic(method + "Wide", wide),
+        _ when WideLeadArg(ic, method) is { } wide => RuntimeApi.Intrinsic(WideBodies[method], wide),
         // A table(ALL) argument enumerates at run time (ISO §2023:15.3; kb/Work PB62) — the list becomes ONE array.
         _ => RuntimeApi.Intrinsic(method, ArgArray(ic, 0, "double", DblOf)
             ?? string.Join(", ", Enumerable.Range(0, ic.Args.Count).Select(i => i == 0 ? LeadArg(ic, method) : Dbl(ic, i)))),
@@ -653,6 +653,19 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
         [RuntimeApi.IntrinsicBody.Log] = ExactIntake.Wide, [RuntimeApi.IntrinsicBody.Log10] = ExactIntake.Wide,
         [RuntimeApi.IntrinsicBody.Acos] = ExactIntake.Wide, [RuntimeApi.IntrinsicBody.Asin] = ExactIntake.Wide,
         [RuntimeApi.IntrinsicBody.Exp] = ExactIntake.EveryExact, [RuntimeApi.IntrinsicBody.Exp10] = ExactIntake.EveryExact,
+    }.ToFrozenDictionary(StringComparer.Ordinal);
+
+    /// <summary>⛔ THE WIDE-ARGUMENT BODY OF EACH <see cref="ExactIntake.Wide"/> MEMBER, named through its <c>nameof</c>-anchored
+    /// <c>RuntimeApi.IntrinsicBody</c> constant (kb/Work PB6559): the body a call over a 39-to-77-digit argument expression emits
+    /// (<c>CobolIntrinsics.SinWide</c>, ...), looked up rather than composed as <c>method + "Wide"</c>, so a renamed body fails the
+    /// build and the reachability census sees each one a program can reach. <c>WholeRangeBodiesDriftTests</c> holds its keys to the
+    /// <see cref="ExactIntake.Wide"/> members of <see cref="WholeRangeBodies"/>.</summary>
+    internal static readonly FrozenDictionary<string, string> WideBodies = new Dictionary<string, string>
+    {
+        [RuntimeApi.IntrinsicBody.Sin] = RuntimeApi.IntrinsicBody.SinWide, [RuntimeApi.IntrinsicBody.Cos] = RuntimeApi.IntrinsicBody.CosWide,
+        [RuntimeApi.IntrinsicBody.Tan] = RuntimeApi.IntrinsicBody.TanWide, [RuntimeApi.IntrinsicBody.Log] = RuntimeApi.IntrinsicBody.LogWide,
+        [RuntimeApi.IntrinsicBody.Log10] = RuntimeApi.IntrinsicBody.Log10Wide, [RuntimeApi.IntrinsicBody.Acos] = RuntimeApi.IntrinsicBody.AcosWide,
+        [RuntimeApi.IntrinsicBody.Asin] = RuntimeApi.IntrinsicBody.AsinWide,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     /// <summary>
