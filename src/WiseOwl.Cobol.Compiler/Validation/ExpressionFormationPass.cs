@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;                // DiagnosticCursorAt (the ParserRuleContext At overload)
-using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / EditionSeverity
+using WiseOwl.Cobol.Editions;               // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Expressions;   // ArithmeticFormationRules — the SHARED rule
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore
@@ -113,7 +113,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     }
 
     private void ReportSuffixBeforeQualifier(string qualifier, string? head) => Sink.Report(new EditionDiagnostic(
-        DiagnosticCatalog.SuffixBeforeQualifier.Code, EditionSeverity.Error,
+        DiagnosticCatalog.SuffixBeforeQualifier.Code, DiagnosticSeverity.Error,
         DiagnosticCatalog.SuffixBeforeQualifier.Id,
         $"'{qualifier}' follows a subscript or reference modifier{(head is null ? "" : $" of '{head}'")}; the "
         + "subscripts follow the WHOLE qualified name ("
@@ -140,7 +140,7 @@ internal sealed class ExpressionFormationPass(IDiagnosticSink sink, EditionInfo 
     }
 
     private void Report(string message) => Sink.Report(new EditionDiagnostic(
-        DiagnosticCatalog.ExpressionFormationPair.Code, EditionSeverity.Error,
+        DiagnosticCatalog.ExpressionFormationPair.Code, DiagnosticSeverity.Error,
         "expression-formation-pair", message, "an expression",
         DiagnosticCatalog.ExpressionFormationPair.IsoSection));
 }

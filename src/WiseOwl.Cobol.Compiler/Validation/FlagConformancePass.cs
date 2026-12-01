@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;        // BoundDeclarative (a unit's
 using WiseOwl.Cobol.Compiler.Binding.Model;        // Usage / PicCategory / PicInfo
 using WiseOwl.Cobol.Compiler.Binding.Passes;       // GroupBindContext
 using WiseOwl.Cobol.Frontend.Common;               // CobolLiteral (the one literal decoder)
-using WiseOwl.Cobol.Editions;             // IDiagnosticSink / EditionDiagnostic / EditionSeverity
+using WiseOwl.Cobol.Editions;             // IDiagnosticSink / EditionDiagnostic / DiagnosticSeverity
 using WiseOwl.Cobol.Editions.Diagnostics; // DiagnosticCatalog
 using WiseOwl.Cobol.Frontend.Cst;         // DataReferenceCst.Register / SpecialRegister
 using WiseOwl.Cobol.Frontend.Parsing;   // CobolParserCore / CobolParserCoreBaseVisitor

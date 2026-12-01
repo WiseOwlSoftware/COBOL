@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using Xunit;
+using DiagnosticSeverity = WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

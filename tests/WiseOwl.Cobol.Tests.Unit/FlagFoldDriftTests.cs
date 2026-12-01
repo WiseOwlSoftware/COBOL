@@ -94,7 +94,7 @@ public sealed class FlagFoldDriftTests
     {
         var evaluate = FlagOptions.Warning(FlagOption.Flag14Evaluate, "the >>EVALUATE directive");
         Assert.Equal(DiagnosticCatalog.Flag14Warning.Code, evaluate.Code);
-        Assert.Equal(EditionSeverity.Warning, evaluate.Severity);
+        Assert.Equal(DiagnosticSeverity.Warning, evaluate.Severity);
         Assert.Equal("flag-14-evaluate", evaluate.ConstructId);
         Assert.EndsWith("— flagged by >>FLAG-14 EVALUATE", evaluate.Message, StringComparison.Ordinal);
         Assert.Equal(FlagOptions.Info(FlagOption.Flag14Evaluate).Citation, evaluate.Citation);
