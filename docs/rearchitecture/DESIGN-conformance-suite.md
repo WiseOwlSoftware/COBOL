@@ -322,7 +322,9 @@ literal-1 or the data item referenced by identifier-1 and the device is defined 
 conforming compilers print one signed numeric item as `01E` and `+01.5`.
 
 - **The portability lint.** A portable test DISPLAYs only alphanumeric literals, alphanumeric items and numeric-edited
-  items; never an un-edited numeric item, a function result, an arithmetic expression or a national operand (WiseOwl
+  items and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a
+  national operand (a function whose standard type is alphanumeric, or follows alphanumeric arguments, returns an alphanumeric item:
+  CHAR, CURRENT-DATE, WHEN-COMPILED always, UPPER-CASE, LOWER-CASE, REVERSE, MAX and MIN by their arguments, §2023:15.97.1; WiseOwl
   prints `N"ABC"` as `ABC`, GnuCOBOL 3.2 as UTF-16BE, both conforming). A number is MOVEd to a numeric-edited item
   first; a national test compares inside the program and DISPLAYs a literal naming the outcome. DISPLAY shows "the
   alphanumeric representation of that figurative constant" (GR 3), but only SPACE, ZERO, QUOTE and ALL literals of
