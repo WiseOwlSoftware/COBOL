@@ -334,7 +334,7 @@ public sealed partial class FileControlBinder
             // for programs that DO violate it. THE ONE HOME IS StatementValidation.CheckOpenSharingAllOther,
             // called from SequentialIoBinder.BindOpen per file-name (kb/Work PB319, feedback_one_rule_one_place;
             // conformance:OpenSharingLockModeTests pins the single-diagnostic count).
-            _host.DeclareUserWord(name, UserWordKind.FileName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
+            _host.Words.DeclareUserWord(name, UserWordKind.FileName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB65, PB1083)
             _host.Symbols.Files.Declare(file, name, selected: screened);
         }
     }
@@ -406,7 +406,7 @@ public sealed partial class FileControlBinder
     {
         string keyName = src.recordKeyName().GetText();
         using (Edition.At(src.recordKeyName()))
-            _host.DeclareUserWord(keyName, UserWordKind.RecordKeyName);
+            _host.Words.DeclareUserWord(keyName, UserWordKind.RecordKeyName);
         var operands = new List<KeySourceOperand>();
         foreach (var dref in src.dataReference())
         {

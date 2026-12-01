@@ -56,7 +56,7 @@ public sealed class InlineEditionComparisonDriftTests
         ["src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/CommunicationSectionBinder.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ClausePlacement.cs"] = 1,
-        ["src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs"] = 2,
+        ["src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SignClause.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs"] = 4,
@@ -86,6 +86,7 @@ public sealed class InlineEditionComparisonDriftTests
         ["src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs"] = 4,
         ["src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs"] = 1,
+        ["src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs"] = 1,   // moved from DataBinder.cs with the TYPE composition (kb/Work PB6468)
         ["src/WiseOwl.Cobol.Compiler/Binding/NameTables/ReportNames.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/Validation/RecordAreaRule.cs"] = 1,
         ["src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs"] = 6,

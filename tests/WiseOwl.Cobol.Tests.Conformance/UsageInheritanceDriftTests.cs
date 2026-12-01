@@ -305,7 +305,8 @@ public sealed class UsageInheritanceDriftTests
     [InlineData("ExpandSameAsEntry")]
     public void TheDescriptionCopies_AskTheEntry_NotTheCompletedForm(string method)
     {
-        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "DataBinder.cs"));
+        // The three copies are the TYPE and SAME AS composition's (TypeExpansion, kb/Work PB6468).
+        string text = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "TypeExpansion.cs"));
         var start = Regex.Match(text, $@"^    (?:private|internal) (?:bool|void) {method}\(", RegexOptions.Multiline);
         Assert.True(start.Success, $"{method} not found — the pin measured nothing");
         var end = Regex.Match(text[start.Index..], @"^    \}\s*$", RegexOptions.Multiline);
