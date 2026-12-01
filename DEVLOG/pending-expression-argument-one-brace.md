@@ -41,3 +41,5 @@ Duplication: the predicate pair now occurs once in the grammar.
 
 Targeted tests: `Passed!  - Failed:     0, Passed: 43666, Skipped:     0, Total: 43666` (WiseOwl.Cobol.Tests.Unit).
 Conformance subset (BooleanOperator, OoSpine, OoPorted, FormatOneVendorCallPermissive, ExternalRepositoryResolution): `Passed!  - Failed:     0, Passed:   172, Skipped:     0, Total:   172`.
+
+The audit set found one consequence of PB6442: the removed "IMPLEMENTS is the INTERFACE-ID slice" sentence was the only mention of INTERFACE-ID near the `§2023:11.6.2` citation on the ooParameterName comment, so the citations audit read that citation as off-subject; the comment now names the paragraph each clause governs (`§2023:11.3.2 CLASS-ID / §2023:11.6.2 INTERFACE-ID`).
