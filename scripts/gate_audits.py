@@ -133,6 +133,24 @@ AUDITS = (
 )
 
 
+#: ⛔ CI's `audits` JOB IS A MATRIX OF THESE GROUPS (kb/Work PB6581): one serial job of every audit was 14-15 minutes of the merge
+#: group's 16, so each group is one matrix leg (`matrix.group`) with its own runner, and no leg runs past about six minutes.
+#: A partition of `AUDITS` by name: every audit is in exactly one group, and `ci_audit_group_findings` holds CI's steps to it, so a
+#: new audit lands in exactly one leg and a step cannot run in a leg its audit is not in. Each audit is placed by the time it took in
+#: run 46570347919 (the self-tests 280 s, the rendered views 200 s, the code citations 97 s, the rest 20-30 s a step).
+AUDIT_GROUPS = {
+    "selftests": ("SELF-TESTS",),
+    "views": ("RENDERED VIEWS", "INERT LANE", "BUILD TARGETS", "ONE SHAPE", "DIAGNOSTIC PREFIX", "RETIRED NAMES"),
+    "citations": ("CITATIONS", "DOC CITATIONS", "EVIDENCE SUPERSESSION", "WITNESS LOSS", "DOC AUDITS", "WORK REGISTER",
+                  "FLEET PRACTICES", "CONFORMANCE SUITE"),
+    "lineage": ("RULE CATALOGS", "LINEAGE CANDIDATES", "LINEAGE SCREEN", "LINEAGE READS", "CODE READS", "CODE READ LANDING",
+                "CATALOG COVERAGE", "INVENTORY VIEW", "EDITION GATES", "POINTS RECORD 85"),
+    "tree": ("SPEC CORRECTIONS", "SPEC CORRECTIONS 1985", "TEXT LAYER DIFF 1985", "LINE ENDINGS", "CONFLICT MARKERS",
+             "CASE COLLISIONS", "PUBLIC API BASELINES", "ARCH SUBSYSTEMS", "ANNEX A.1 REGISTER", "DERIVATION REGISTER",
+             "NIST-85 CROSSWALK", "FIGURE VERDICTS 1985"),
+}
+
+
 #: The audits-only run's verdict line (scripts/gate.py `audits_only`, kb/Work PB6401): what an implementer quotes before
 #: READY and what the train's pre-check reads (scripts/orchestrator/train.py `parse_audits`), one spelling for both.
 AUDITS_VERDICT = "=== GATE AUDITS: "
@@ -221,6 +239,51 @@ def ci_audits_not_in_gate(workflow: str, audits=AUDITS, prerequisites=AUDIT_PRER
             for p in submodules if p not in prepared]
     bad += [f"{s} is recorded as running elsewhere (CI_AUDITS_ELSEWHERE) but CI's audits job no longer runs it"
             for s in elsewhere if s not in scripts]
+    return bad
+
+
+#: The leg of the `audits` matrix each CI_AUDITS_ELSEWHERE script runs in (it is no gate audit, so no AUDIT_GROUPS entry names it).
+CI_ELSEWHERE_GROUPS = {"scripts/devlog.py": "citations"}
+
+
+CI_GROUP_RE = re.compile(r"matrix\.group\s*==\s*'([a-z]+)'")
+
+
+CI_MATRIX_RE = re.compile(r"^\s*group:\s*\[([^\]]*)\]", re.MULTILINE)
+
+
+def ci_audit_group_findings(workflow: str, audits=AUDITS, groups: dict[str, tuple[str, ...]] = AUDIT_GROUPS,
+                            elsewhere_groups: dict[str, str] = CI_ELSEWHERE_GROUPS) -> list[str]:
+    """THE PARTITION OF CI's `audits` MATRIX (kb/Work PB6581): `groups` partitions the names of `audits` (each in exactly one
+    group, none unknown), the job's `matrix.group` list is exactly the groups, and every step that runs a `python3 <script>`
+    carries `matrix.group == '<g>'` in its `if` for a group `g` that holds that script's audit (or, for a script no audit
+    names, `elsewhere_groups`' leg), so each audit runs in exactly the leg that owns it."""
+    from ci_workflow import job  # noqa: PLC0415 — this directory's: the one reader of a CI workflow's shape
+    names = [n for n, _ in audits]
+    bad = [f"audit {n} is in no AUDIT_GROUPS group" for n in names if not any(n in g for g in groups.values())]
+    bad += [f"audit {n} is in more than one AUDIT_GROUPS group" for n in names if sum(n in g for g in groups.values()) > 1]
+    bad += [f"AUDIT_GROUPS names {n}, which is no audit" for g in groups.values() for n in g if n not in names]
+    owner: dict[str, set[str]] = {}
+    for group, members in groups.items():
+        for name, cmd in audits:
+            if name in members:
+                owner.setdefault(cmd[0], set()).add(group)
+    for script, group in elsewhere_groups.items():
+        owner.setdefault(script, set()).add(group)
+    j = job(workflow, "audits")
+    matrix = CI_MATRIX_RE.search(j.code)
+    legs = [x.strip() for x in matrix.group(1).split(",")] if matrix else []
+    if sorted(legs) != sorted(groups):
+        bad.append(f"CI's audits job runs the legs {legs}, AUDIT_GROUPS has {sorted(groups)}")
+    for step in j.steps:
+        for script in dict.fromkeys(m.group(1) for x in step.code_lines for m in CI_PYTHON_RE.finditer(x)):
+            owned = owner.get(script)
+            if owned is None:
+                continue  # not an audit: `ci_audits_not_in_gate` names it
+            ran = set(CI_GROUP_RE.findall(step.value("if") or ""))
+            if not ran or not ran <= owned:
+                bad.append(f"CI's audits job step `{step.label}` runs {script} in the legs {sorted(ran) or 'all'}, "
+                           f"AUDIT_GROUPS puts it in {sorted(owned)}")
     return bad
 
 
