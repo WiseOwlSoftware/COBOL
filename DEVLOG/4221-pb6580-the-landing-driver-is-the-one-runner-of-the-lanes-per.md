@@ -1,4 +1,4 @@
-## PB6580: the landing driver is the one runner of the lanes; per-path records; the step measure in landing_measure
+## Entry 4221 — 2026-12-01 02:36 PST — PB6580: the landing driver is the one runner of the lanes; per-path records; the step measure in landing_measure
 
 Wave 20262245, group A. The third mechanism of kb/Work PB6580 (the owner's rule of PB6579: each path to main runs
 sequentially, never waiting for another process to notice it).
@@ -42,3 +42,4 @@ test_ledger_state, landing_rules, self_test_arms, review_lane, test_orchestrate_
 **Still open.** The rolling wave still reviews a DONE branch in-wave instead of handing it to the driver (its own
 mechanism: the same-file successor's contract and the review lane's report grace change with it), and PB6579's
 measured `Done when` waits for a day of landings, so PB6580 and PB6578 stay open.
+
