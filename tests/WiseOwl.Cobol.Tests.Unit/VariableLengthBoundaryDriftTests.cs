@@ -141,7 +141,7 @@ public sealed class VariableLengthBoundaryDriftTests
         // PB3101). Every activation and pair-mode question describes a group through ActivationDescriptions.Of, whose
         // variable-length arm asks CurrentExtentImageCapable before IsImageCapable — the two halves of
         // BoundaryImageCapable — and the §2023:8.5.1.12 compatibility is the run-time relation's walk
-        // (ActivationRelations.VariableLengthViolation over the descriptions' atoms).
+        // (ActivationClauses.VariableLengthViolation over the descriptions' atoms).
         string oo = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Compiler", "Oo", "OoConformance.cs"));
         Assert.Equal(0, CodeOccurrences(oo, "BoundaryImageCapable"));
         Assert.Equal(0, CodeOccurrences(oo, "VariableLengthCompatibility.Mismatch"));
@@ -152,10 +152,10 @@ public sealed class VariableLengthBoundaryDriftTests
                     && CodeOccurrences(descriptions, "item.IsImageCapable") > 0,
             "ActivationDescriptions.Of no longer describes a group by both halves of BoundaryImageCapable — a compatible "
             + "variable-length group argument would have no description and be refused (kb/Work PB818).");
-        string relations = File.ReadAllText(
-            TestRepo.At("src", "WiseOwl.Cobol.Runtime", "Control", "ActivationRelations.cs"));
+        string relations = string.Concat(ActivationDescriptionFieldDriftTests.ActivationRelationFiles.Select(f =>
+            File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Runtime", "Control", f))));
         Assert.True(CodeOccurrences(relations, "VariableLengthViolation(") > 1,
-            "ActivationRelations no longer asks its §2023:8.5.1.12 walk — a variable-length group pair would be judged by "
+            "The activation relations no longer ask their §2023:8.5.1.12 walk — a variable-length group pair would be judged by "
             + "length alone (kb/Work PB204, PB3101).");
 
         // CallEmitter: the stage guard that used to refuse the crossing outright.

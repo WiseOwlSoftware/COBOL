@@ -1,0 +1,319 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+
+namespace WiseOwl.Cobol.Runtime;
+
+/// <summary>
+/// ⛔ ISO §2023:14.8.2'S CONFORMANCE OF AN ARGUMENT TO ITS FORMAL PARAMETER, over a pair of activation descriptions — the
+/// one copy every lane asks:
+/// <list type="bullet">
+/// <item>a method §2023:9.3.6 has BOUND (<see cref="ActivationMatch"/>), asked at run time of a universal INVOKE by
+/// §2023:14.9.23.4 GR7c ("the rules for conformance specified in 14.8.2, Parameters and 14.8.3, Returning items apply"), a
+/// violation being EC-OO-UNIVERSAL, and at compile time of a typed one (kb/Work PB2077): <see cref="ParameterViolation"/>,
+/// with <see cref="ActiveClassFormalViolation"/> for an ACTIVE-CLASS formal;</item>
+/// <item>a CALL whose activated program is located by name at run time (kb/Work PB165), through
+/// <see cref="BoundaryItem"/> at <c>ProgramTable.CallProgram</c>, and every bind-time lane whose formals are known
+/// (<c>ParameterConformance</c>): <see cref="CallArgumentViolation"/>.</item>
+/// </list>
+/// The §2023:14.8.2.2 group rules and the §2023:14.8.2.3.2 object-reference identity are ONE copy each, shared by both
+/// lanes; the returning half is <see cref="ReturningConformance"/>, and the identities and statement validities the
+/// relations share are <see cref="ActivationClauses"/>'s.
+/// </summary>
+public static class ArgumentConformance
+{
+    /// <summary>ISO §2023:14.8.2 for a BY REFERENCE parameter of a method §2023:9.3.6 has BOUND: asked at run time of a method
+    /// bound through a universal receiver (§2023:14.9.23.4 GR7c) and at compile time of a typed one (§2023:14.9.23.3 SR5c,
+    /// §2023:14.8.1) — one relation read at two times (kb/Work PB2077). Null when the pair conforms, else the reason. The
+    /// elementary and object-reference identities of §2023:14.8.2.3.2 rules 1-3 are what match rule 3 d)/e) already
+    /// proved (rule 4, an ACTIVE-CLASS formal, depends on the invocation and is <see cref="ActiveClassFormalViolation"/>'s);
+    /// what remains is the group rules of §2023:14.8.2.2 and the class-pointer paragraph's "of the same type", which 3 e)'s
+    /// clause identity does not prove — two pointers restricted alike under two type-names have the same USAGE clause
+    /// (<see cref="RestrictedPointerTypeViolation"/>, kb/Work PB4107). GR7 c)'s own ANY LENGTH ban is not a relation of a pair:
+    /// it bans the bound METHOD's description whatever its arguments (an OMITTED one included, which §2023:9.3.6 3 b) exempts
+    /// from further checking), and only for a universal receiver, so the universal switch raises it unconditionally for
+    /// such a method (<c>OoEmitter.EmitCobolInvokeCase</c>) and the typed lane, which it does not govern, never meets it.</summary>
+    public static string? ParameterViolation(ActivationDescription argument, ActivationDescription formal)
+    {
+        if (argument.Shape is ActivationShape.Omitted) return null;
+        // The match already required the same type-NAME of a strongly-typed group (§2023:8.5.2.1: it is the class and
+        // category) and the same class of every other pair, so what §2023:14.8.2.2 still asks is the type's §2023:8.5.3.1
+        // equivalence, the §2023:8.5.1.12 compatibility and rule 1's sizes — the ONE group arm the CALL lane asks too.
+        if (ReferenceGroupViolation(argument, formal) is { } groupWhy) return groupWhy;
+        // §2023:14.8.2.3.2's class-pointer paragraph: the match proved the category and the USAGE clause, not the type.
+        if (IsPointerClass(argument) && IsPointerClass(formal)
+            && RestrictedPointerTypeViolation(argument, formal) is { } pointerWhy) return pointerWhy;
+        // §2023:14.8.2.3.2 "Additionally" b) / c): a bit / national group matches the same number of positions.
+        return formal.Shape is ActivationShape.AsIfElementaryGroup && formal.Positions != argument.Positions
+            ? $"the formal parameter ({formal}) and the argument ({argument}) have different numbers of positions "
+              + "(ISO §2023:14.8.2.3.2 \"Additionally\" b) / c))"
+            : null;
+    }
+
+    /// <summary>⛔ ISO §2023:14.8.2.2 FOR A PARAMETER PASSED BY REFERENCE, the one copy both lanes ask (a universal INVOKE's
+    /// bound method, <see cref="ParameterViolation"/>, and a CALL, <see cref="CallArgumentViolation"/>): "If either the
+    /// formal parameter or the corresponding argument is a strongly-typed group item, both shall be of the same type"
+    /// (§2023:8.5.3.1's equivalence, <see cref="ActivationDescription.StrongType"/>); "If either … is a variable length group,
+    /// … shall be compatible, as described in 8.5.1.12"; and rule 1 for an alphanumeric group: "that argument or the
+    /// formal parameter … shall be an alphanumeric group item or an elementary item of category alphanumeric, and the
+    /// formal parameter shall be described with the same number or a smaller number of bytes as the corresponding
+    /// argument". Null when neither side is such a group, or when the pair conforms.</summary>
+    private static string? ReferenceGroupViolation(ActivationDescription argument, ActivationDescription formal)
+    {
+        if (formal.Shape is ActivationShape.StrongGroup || argument.Shape is ActivationShape.StrongGroup)
+            return StrongTypeViolation(argument, formal);
+        if (formal.Shape is ActivationShape.VariableLengthGroup || argument.Shape is ActivationShape.VariableLengthGroup)
+        {
+            // Compatibility is the whole rule for two variable-length groups (§2023:3.11: a variable-length group is no
+            // "alphanumeric group item"). Opposite a FIXED alphanumeric group, rule 1 binds that side too, measured in
+            // the lengths §2023:8.5.1.12.3 gives the PAIR ("the dynamic-capacity table is considered to be the same length
+            // as the corresponding table") — the tally the one walk keeps (kb/Work PB965's rule, PB3101).
+            var widths = new GroupCharTally();
+            if (ActivationClauses.VariableLengthViolation(argument, formal, "argument", "formal parameter", widths) is { } vlWhy)
+                return vlWhy;
+            return (formal.Shape is ActivationShape.AlphanumericGroup || argument.Shape is ActivationShape.AlphanumericGroup)
+                   && widths.Second > widths.First
+                ? $"the formal parameter ({widths.Second} character positions, as §2023:8.5.1.12.3 measures the pair) is "
+                  + $"larger than the argument ({widths.First}) (ISO §2023:14.8.2.2 rule 1)"
+                : null;
+        }
+        if (formal.Shape is not ActivationShape.AlphanumericGroup && argument.Shape is not ActivationShape.AlphanumericGroup)
+            return null;
+        if (!ActivationClauses.IsAlphanumericGroupPartner(formal) || !ActivationClauses.IsAlphanumericGroupPartner(argument))
+            return $"the formal parameter ({formal}) and the argument ({argument}): opposite an alphanumeric group the other "
+                + "item shall be an alphanumeric group item or an elementary item of category alphanumeric (ISO §2023:14.8.2.2 rule 1)";
+        return formal.Positions <= argument.Positions ? null
+            : $"the formal parameter ({formal.Positions} character positions) is larger than the argument "
+              + $"({argument.Positions}) (ISO §2023:14.8.2.2 rule 1)";
+    }
+
+    /// <summary>§2023:14.8.2.2's strongly-typed sentence, which carries no passing-mode qualification — it follows rules 1 (BY
+    /// REFERENCE) and 2 (BY CONTENT) and governs both: "If either the formal parameter or the corresponding argument is a
+    /// strongly-typed group item, both shall be of the same type" (§2023:8.5.3.1's equivalence,
+    /// <see cref="ActivationDescription.StrongType"/>). Null when neither side is strongly typed, or both are of one type.</summary>
+    private static string? StrongTypeViolation(ActivationDescription argument, ActivationDescription formal) =>
+        formal.Shape is not ActivationShape.StrongGroup && argument.Shape is not ActivationShape.StrongGroup
+        || formal.StrongType is not null && string.Equals(formal.StrongType, argument.StrongType, StringComparison.Ordinal)
+            ? null
+            : formal.Shape is ActivationShape.StrongGroup && argument.Shape is ActivationShape.StrongGroup
+                ? $"the formal parameter ({formal}) and the argument ({argument}) are not of the same type — two type "
+                  + "declarations of one type-name are the same type only when equivalent (ISO §2023:14.8.2.2; §2023:8.5.3.1)"
+                : $"the formal parameter ({formal}) and the argument ({argument}) are not of the same type — a "
+                  + "strongly-typed group item conforms only to a strongly-typed group item of its type (ISO §2023:14.8.2.2)";
+
+    /// <summary>⛔ ISO §2023:14.8.2 FOR ONE ARGUMENT OF A CALL whose activated program is located by name at run time (kb/Work
+    /// PB165): a dynamic Format-1 CALL, or a program-prototype whose details §2023:12.3.8.4 GR10c takes from the external
+    /// repository, so no formal was known when the activating element was compiled. §2023:14.9.4.4 GR3d: "the rules for
+    /// conformance specified in 14.8.2, Parameters and 14.8.3, Returning items apply. If a violation of these rules is
+    /// detected, the EC-PROGRAM-ARG-MISMATCH exception condition is set to exist". Null when the pair conforms, else the
+    /// reason.
+    /// <para><paramref name="specifiedProgram"/> selects the elementary rule both §2023:14.8.2.3.2 and §2023:14.8.2.3.3 split on: rule
+    /// 1 governs "a program for which there is no program-specifier in the REPOSITORY paragraph of the activating element
+    /// and there is no NESTED phrase", and there "the formal parameter shall be of the same length as the corresponding
+    /// argument" — a LENGTH, which this relation does not hold (<see cref="BoundaryItem.Length"/> does, and
+    /// <see cref="BoundaryItem.ArgumentViolation"/> asks it when this answers null); rule 2 governs a program "for which
+    /// there is a program-specifier", where BY REFERENCE "the definition of the formal parameter and the definition of the
+    /// argument shall have the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses"
+    /// and BY CONTENT / BY VALUE a COMPUTE, a SET or a MOVE shall be valid. Every other paragraph — the object-reference
+    /// and class-pointer rules, §2023:14.8.2.2's group rules, the SET paragraph of §2023:14.8.2.3.3 — governs both lanes alike.</para></summary>
+    public static string? CallArgumentViolation(CobolPassMode mode, ActivationDescription argument,
+        ActivationDescription formal, bool specifiedProgram)
+    {
+        if (argument.Shape is ActivationShape.Omitted) return null;
+        return mode is CobolPassMode.Reference
+            ? ByReferenceViolation(argument, formal, specifiedProgram)
+            : ByContentViolation(argument, formal, specifiedProgram);
+    }
+
+    /// <summary>Whether §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's LENGTH sentence governs a pair: two items treated as
+    /// elementary (§2023:14.8.2.1: a bit or national group is one) neither of which is of class object or pointer, and no
+    /// value without storage, whose length rule 1 cannot measure.</summary>
+    public static bool IsLengthRulePair(ActivationDescription argument, ActivationDescription formal) =>
+        ActivationClauses.IsElementaryData(argument) && ActivationClauses.IsElementaryData(formal);
+
+    /// <summary>§2023:14.8.2.3.2, Elementary items passed by reference — and §2023:14.8.2.2 SR1 through
+    /// <see cref="ReferenceGroupViolation"/>.</summary>
+    private static string? ByReferenceViolation(ActivationDescription argument, ActivationDescription formal,
+        bool specifiedProgram)
+    {
+        // "If either the formal parameter or the corresponding argument is an object reference, the corresponding
+        // argument or formal parameter shall be an object reference following these rules" (rules 1–3).
+        if (formal.Shape is ActivationShape.ObjectReference || argument.Shape is ActivationShape.ObjectReference)
+            return formal.Shape is ActivationShape.ObjectReference && argument.Shape is ActivationShape.ObjectReference
+                   && ActivationClauses.SameObjectReferenceDescription(argument, formal)
+                ? null
+                : $"the formal parameter ({formal}) and the argument ({argument}) are not object references of the same "
+                  + "description (ISO §2023:14.8.2.3.2 rules 1-3)";
+        // "If either the argument or the formal parameter is of class pointer, the corresponding formal parameter or
+        // argument shall be of class pointer and the corresponding items shall be of the same category. If either is a
+        // restricted pointer, both shall be restricted and of the same type" — RestrictedPointerTypeViolation.
+        if (IsPointerClass(formal) || IsPointerClass(argument))
+            return !IsPointerClass(formal) || !IsPointerClass(argument)
+                   || !string.Equals(formal.Category, argument.Category, StringComparison.Ordinal)
+                ? $"the formal parameter ({formal}) and the argument ({argument}) are not pointers of the same category "
+                  + "(ISO §2023:14.8.2.3.2)"
+                : RestrictedPointerTypeViolation(argument, formal);
+        if (ReferenceGroupViolation(argument, formal) is { } groupWhy) return groupWhy;
+        if (!ActivationClauses.IsElementaryData(argument) || !ActivationClauses.IsElementaryData(formal) || !specifiedProgram)
+            return null;
+        // Rule 2. "Additionally" b) / c): a bit group matches an elementary bit item, a national group an elementary
+        // national item, of the same number of positions.
+        if (argument.Shape is ActivationShape.AsIfElementaryGroup || formal.Shape is ActivationShape.AsIfElementaryGroup)
+            return ActivationClauses.AsIfElementaryPartners(argument, formal) ? null
+                : $"the formal parameter ({formal}) and the argument ({argument}) do not match (ISO §2023:14.8.2.3.2 "
+                  + "\"Additionally\" b) / c))";
+        // "Additionally" e): "If the argument is described with the ANY LENGTH clause, the corresponding formal parameter
+        // shall be described with the ANY LENGTH clause."
+        if (argument.AnyLength && !formal.AnyLength)
+            return $"the argument ({argument}) is described with the ANY LENGTH clause and the formal parameter is not "
+                + "(ISO §2023:14.8.2.3.2 \"Additionally\" e))";
+        // "Additionally" d): an ANY LENGTH formal's "length is considered to match the length of the corresponding
+        // argument" — the LENGTH and nothing else, so the argument is compared as if it were described with ANY LENGTH
+        // and every other clause of rule 2 (JUSTIFIED, SIGN, BLANK WHEN ZERO, USAGE, …) is still compared: the reading
+        // match rule 3 e) gives the same pair (SameClausesAtFormalLength; kb/Work PB3127). An ANY LENGTH formal is
+        // reached by a function and by a contained program the NESTED phrase activates (§2023:13.18.2.3 SR2).
+        return string.Equals(argument.Category, formal.Category, StringComparison.Ordinal)
+               && ActivationClauses.SameClausesAtFormalLength(argument, formal)
+            ? null
+            : $"the formal parameter ({formal}) and the argument ({argument}) are not described with the same ALIGN, "
+              + "BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses (ISO §2023:14.8.2.3.2 rule 2"
+              + (formal.AnyLength ? ", \"Additionally\" d))" : ")") + ActivationClauses.ClauseDifference(argument, formal);
+    }
+
+    /// <summary>§2023:14.8.2.3.3, Elementary items passed by content or by value — and §2023:14.8.2.2 SR2 for a group.</summary>
+    private static string? ByContentViolation(ActivationDescription argument, ActivationDescription formal,
+        bool specifiedProgram)
+    {
+        // "If the formal parameter is of class pointer or an object reference described without the ACTIVE-CLASS phrase,
+        // the conformance rules shall be the same as if a SET statement were performed in the activating runtime element
+        // with the argument as the sending operand and the corresponding formal parameter as the receiving operand." The
+        // predefined NULL is the one value a SET sends there (§2023:14.9.39.3 Formats 5, 7, 8, 9); it is no MOVE operand.
+        if (ActivationClauses.SetClass(formal) is { } setClass and not ActivationCategory.Index)
+            return argument.Shape is ActivationShape.PredefinedNull || ActivationClauses.MaySet(setClass, formal, argument) ? null
+                : $"the argument ({argument}) is not a valid sending operand of a SET into the formal parameter ({formal}) "
+                  + "(ISO §2023:14.8.2.3.3)";
+        if (argument.Shape is ActivationShape.PredefinedNull)
+            return "NULL is a sending operand only of a SET into a data item of class pointer or object reference, and the "
+                + $"formal parameter ({formal}) is neither (ISO §2023:14.8.2.3.3; §2023:8.4.3.10.3)";
+        // §2023:14.8.2.2's strongly-typed sentence governs BY CONTENT as it governs BY REFERENCE: a strongly-typed group argument
+        // reaches only a formal of its type, whatever a MOVE of the pair would allow (MOVE's SR2 keys only the RECEIVING
+        // side, so a strongly-typed group argument into a PIC X formal used to conform here; kb/Work PB3101).
+        if (StrongTypeViolation(argument, formal) is { } strongWhy) return strongWhy;
+        // §2023:14.8.2.2 SR2: "If the argument is passed by content, the conformance rules are the same as for a MOVE
+        // statement with the argument as the sending operand and the corresponding formal parameter as the receiving
+        // operand" — a variable-length group included (its sentence is MOVE's SR9 too), and an arithmetic expression has
+        // no character image for a group move to copy (§2023:14.9.25.4 GR4).
+        if (IsGroup(formal) || IsGroup(argument))
+            return argument.Shape is ActivationShape.Expression
+                ? $"an arithmetic expression has no character image for the group move into the formal parameter ({formal}) "
+                  + "to copy (ISO §2023:14.8.2.2 rule 2; §2023:14.9.25.4 GR4)"
+                : ContentMoveViolation(argument, formal);
+        if (!specifiedProgram) return null;   // rule 1 — the length sentence, BoundaryItem's
+        // Rule 2 b): "If the formal parameter is an index data item, … the same as for a SET statement": identifier-2 "shall
+        // reference a data item of class index" (§2023:14.9.39.3 SR2), and SR3 refuses a literal or an expression.
+        if (formal.Category is ActivationCategory.Index)
+            return argument.Category is ActivationCategory.Index && argument.Shape is ActivationShape.Elementary ? null
+                : $"the argument ({argument}) is not a data item of class index, which a SET into an index data item "
+                  + "formal parameter requires (ISO §2023:14.8.2.3.3 rule 2 b); §2023:14.9.39.3 SR2 / SR3)";
+        // Rule 2 a): "If the formal parameter is numeric, the conformance rules are the same as for a COMPUTE statement" —
+        // a numeric sending operand (§2023:8.8.1.1: an identifier of class numeric, a numeric literal, ZERO, an expression).
+        if (formal.Category is ActivationCategory.Numeric && !formal.AnyLength)
+            return argument.Category is ActivationCategory.Numeric or ActivationCategory.FigurativeZero ? null
+                : $"the argument ({argument}) is not a numeric sending operand of the COMPUTE into the numeric formal "
+                  + $"parameter ({formal}) (ISO §2023:14.8.2.3.3 rule 2 a); §2023:8.8.1.1)";
+        // Rule 2 c): an ANY LENGTH formal's "length is considered to match" — LENGTH only, so rule 2 d)'s MOVE asks the
+        // category pair. Rule 2 d): "Otherwise, the conformance rules are the same as for a MOVE statement".
+        return ContentMoveViolation(argument, formal);
+    }
+
+    /// <summary>The MOVE question of §2023:14.8.2.2 SR2 / §2023:14.8.2.3.3 rule 2 d) with the argument as the sending operand:
+    /// <see cref="ActivationClauses.MoveViolation"/> for an argument with storage or a value of a known category, and for a
+    /// figurative constant or an ALL literal, whose category the receiving context chooses (§2023:8.3.3.6.4 GR1), a MOVE valid
+    /// under ANY of the three categories it can take — every bind-time lane asks this too (<c>ParameterConformance</c>;
+    /// kb/Work PB3101).</summary>
+    private static string? ContentMoveViolation(ActivationDescription argument, ActivationDescription formal)
+    {
+        string? why = IsFigurative(argument)
+            ? FigurativeCategories.Select(c => ActivationClauses.MoveViolation(argument with { Table16 = c }, formal))
+                .Aggregate((first, next) => first is null || next is null ? null : first)
+            : ActivationClauses.MoveViolation(argument, formal);
+        return why is null ? null
+            : $"the argument ({argument}) is not a valid sending operand of a MOVE to the formal parameter ({formal}): {why} "
+              + "(ISO §2023:14.8.2.3.3 rule 2 d) / §2023:14.8.2.2 rule 2)";
+    }
+
+    /// <summary>A figurative constant or an ALL literal written as an argument.</summary>
+    private static bool IsFigurative(ActivationDescription d) => ActivationClauses.FigurativeSenderOf(d) is not null;
+
+    /// <summary>The Table 16 rows a figurative constant or an ALL literal can stand in (§2023:8.3.3.6.4 GR1).</summary>
+    private static readonly Table16Category[] FigurativeCategories =
+        [Table16Category.Alphanumeric, Table16Category.National, Table16Category.Boolean];
+
+    private static bool IsPointerClass(ActivationDescription d) =>
+        d.Shape is ActivationShape.Elementary && d.Category is ActivationCategory.DataPointer
+            or ActivationCategory.ProgramPointer or ActivationCategory.FunctionPointer;
+
+    private static bool IsGroup(ActivationDescription d) =>
+        d.Shape is ActivationShape.AlphanumericGroup or ActivationShape.StrongGroup or ActivationShape.VariableLengthGroup;
+
+    /// <summary>⛔ ISO §2023:14.8.2.3.2's class-pointer paragraph for two pointers of one category — "If either is a restricted
+    /// pointer, both shall be restricted and of the same type" — the ONE copy a BY REFERENCE argument of a CALL
+    /// (<see cref="ByReferenceViolation"/>) and of a method §2023:9.3.6 has bound (<see cref="ParameterViolation"/>) ask. "Of the
+    /// same type" is §2023:8.5.3.1's relation over two typed items (§2023:13.18.60.3 SR18 / SR19 make every restricted data- or
+    /// program-pointer one): "The items are described with TYPE clauses that reference equivalent type declarations", whose
+    /// equivalence requires "the same type-name" and "the same … USAGE clauses" — the pointers'
+    /// <see cref="ActivationDescription.PointerType"/>s and their USAGE clauses' TO phrases
+    /// (<see cref="ActivationDescription.Clauses"/>, compared by what they name). It is not the SET relation: two pointers
+    /// restricted to two prototypes of one signature, or alike but under two type-names, are refused here and admitted by a
+    /// SET or a BY CONTENT pass (<see cref="ActivationClauses.MaySet"/>), as an object reference of a subclass is (kb/Work
+    /// PB3758 / PB4107; docs/CONFORMANCE.md D-RP1). An untyped restricted pointer (the unique item an address-identifier
+    /// creates, a FUNCTION-POINTER TO entry, which no TYPEDEF rule governs) is of the type its USAGE clause states, so
+    /// opposite it only the USAGE clauses are compared. Null when the pair conforms.</summary>
+    private static string? RestrictedPointerTypeViolation(ActivationDescription argument, ActivationDescription formal)
+    {
+        bool argumentRestricted = argument.Clauses != ActivationDescription.Unrestricted;
+        bool formalRestricted = formal.Clauses != ActivationDescription.Unrestricted;
+        if (!argumentRestricted && !formalRestricted) return null;
+        if (argumentRestricted != formalRestricted)
+            return $"the {(formalRestricted ? "formal parameter" : "argument")} ({(formalRestricted ? formal : argument)}) is a "
+                + $"restricted pointer and the {(formalRestricted ? "argument" : "formal parameter")} "
+                + $"({(formalRestricted ? argument : formal)}) is not (ISO §2023:14.8.2.3.2)";
+        if (!string.Equals(argument.Clauses, formal.Clauses, StringComparison.Ordinal))
+            return $"the formal parameter ({formal}) and the argument ({argument}) are restricted pointers that are not of the "
+                + "same type: their USAGE clauses name different restrictions (ISO §2023:14.8.2.3.2; §2023:8.5.3.1)"
+                + ActivationClauses.ClauseDifference(argument, formal);
+        // §2023:8.5.3.1 defines "the same type" for two TYPED items. An item described with no TYPE clause — the unique item an
+        // address-identifier creates (§2023:8.4.3.11.4 GR2: "restricted to the type of identifier-1"; INVOKE passes one BY
+        // REFERENCE, §2023:14.9.23.3 SR9), an untyped FUNCTION-POINTER TO entry — has no type declaration to compare, and is
+        // of the type its USAGE clause states, which the clause identity above has compared (docs/CONFORMANCE.md D-RP1).
+        return argument.PointerType is null || formal.PointerType is null
+               || string.Equals(argument.PointerType, formal.PointerType, StringComparison.Ordinal) ? null
+            : $"the formal parameter ({formal}) and the argument ({argument}) are restricted alike but are not of the same "
+              + "type: they are not described with TYPE clauses that reference equivalent type declarations (ISO "
+              + "§2023:14.8.2.3.2; §2023:8.5.3.1)";
+    }
+
+    /// <summary>⛔ ISO §2023:14.8.2.3.2 rule 4 — the conformance of an ACTIVE-CLASS FORMAL parameter, which depends on HOW THE
+    /// METHOD WAS INVOKED, for a method invoked through a UNIVERSAL object reference (kb/Work PB2985; the formal half of
+    /// <see cref="ReturningConformance.ActiveClassReturningViolation"/>, one invocation read twice). "If the formal parameter
+    /// is described with the ACTIVE-CLASS phrase, one of the following conditions shall be true": a) "the method to be
+    /// activated shall be invoked with the predefined object references SELF or SUPER, or with an object reference described
+    /// with the ACTIVE-CLASS phrase", or b) "the method to be activated shall be invoked with that object-class-name or with
+    /// an object reference described with that object-class-name and the ONLY phrase". A universal invoking reference is
+    /// none of them, so an ACTIVE-CLASS formal that is handed an argument violates the rule whatever the argument is and
+    /// whatever class the object has (every argument of a universal INVOKE is BY REFERENCE, §2023:14.9.23.3 SR6, so §2023:14.8.2.3.3's
+    /// BY CONTENT paragraph is never reached; its two alternatives name the same two invocations). The compile-time lane
+    /// asks the same rule of a typed invocation (<c>OoConformance.ActiveClassFormalMismatch</c>).
+    /// <para>Asked ONLY for an ACTIVE-CLASS formal of an object-reference argument that was supplied: an OMITTED argument
+    /// has no description to conform (§2023:9.3.6 3 b)), and an argument of another shape never matched
+    /// (<see cref="ActivationMatch.Matches"/>). A separate relation, like
+    /// <see cref="ReturningConformance.ActiveClassReturningViolation"/>, because the invocation proceeds when no
+    /// checking is enabled — the match (§2023:9.3.6 3 d) 4./5.) has already required the argument to be an object of the class
+    /// the method runs on, so a typed formal never holds an object it cannot. Null when it does not apply.</para></summary>
+    public static string? ActiveClassFormalViolation(ActivationDescription argument, ActivationDescription formal) =>
+        formal is { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass }
+        && argument.Shape is ActivationShape.ObjectReference
+            ? $"the formal parameter ({formal}) is described ACTIVE-CLASS and the method is invoked through a UNIVERSAL "
+              + "object reference, which is neither SELF, SUPER, an ACTIVE-CLASS reference nor an object-class-name or "
+              + $"ONLY reference, so the argument ({argument}) cannot conform (ISO §2023:14.8.2.3.2 rule 4)"
+            : null;
+}

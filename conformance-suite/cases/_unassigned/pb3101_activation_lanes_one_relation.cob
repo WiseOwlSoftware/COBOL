@@ -6,7 +6,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB3101 / PB3127 - every bind-time activation lane asks the ONE relation the run-time CALL lane asks
-      *> (ActivationRelations.CallArgumentViolation / CallReturningViolation), so the pairs ISO 1989:2023 admits
+      *> (ArgumentConformance.CallArgumentViolation / ReturningConformance.CallReturningViolation), so the pairs ISO 1989:2023 admits
       *> run the same on every lane. Each verdict below is derived from the rule, not measured:
       *>  P1 a reference-modified argument BY REFERENCE to a PROTOTYPED program (14.9.4.3 SR25) whose formal is a
       *>     4-byte alphanumeric group: 8.4.3.3.4 GR5/GR6 give the slice no PICTURE clause, a group has none

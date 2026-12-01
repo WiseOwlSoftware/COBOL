@@ -6,7 +6,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB3101 - pair mode (an OVERRIDE, a property's two accessors) asks the ONE description
-      *> relation the method match and the activation conformance read (ActivationRelations.SignatureDifference
+      *> relation the method match and the activation conformance read (ActivationSignature.SignatureDifference
       *> over ActivationDescriptions). Each pair below is the SAME description, so the source compiles; each
       *> value is derived from the rule, not measured:
       *>  O1 a bit group of 4 bit positions overridden by PIC 1(4) USAGE BIT: 13.18.29.4 GR1 b) treats the bit

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// argument and RETURNING item (<c>OoBinder.OoBindUniversalInvoke</c>) and the method's formals and returning item
 /// (<c>OoEmitter.EmitCobolInvokeCase</c>) — so the two descriptions a run-time relation compares were derived by the
 /// same code. The relations themselves (§2023:9.3.6 MATCH, §2023:14.8.2 / §2023:14.8.3 CONFORMANCE) are
-/// <see cref="ActivationRelations"/>, in the runtime.
+/// <see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/> and <see cref="ReturningConformance"/>, in the runtime.
 /// <para>It replaced <c>OoConformance.ConformanceDescriptor</c>, a string compared for equality that could not express
 /// either relation: a group keyed like a <c>PIC X(n)</c> of its width matched one (§2023:9.3.6 3 e) says it does not), a
 /// smaller formal group did not match a larger argument (§2023:14.8.2.2 SR1 admits it), a national, boolean or
@@ -199,7 +199,7 @@ public static class ActivationDescriptions
 
     /// <summary>⛔ THE DESCRIPTION OF ONE CALL ARGUMENT whose activated program is located by name at run time (kb/Work
     /// PB165) — what §2023:14.9.4.4 GR3d compares with the activated program's registered formal
-    /// (<c>ActivationRelations.CallArgumentViolation</c>). An identifier is described as the place it is
+    /// (<c>ArgumentConformance.CallArgumentViolation</c>). An identifier is described as the place it is
     /// (<see cref="OfPlace"/>), an address-identifier as the unique pointer item it creates (<see cref="OfAddress"/>;
     /// <paramref name="programRestriction"/> is a program-address-identifier's prototype's two restrictions), and a BY
     /// CONTENT / BY VALUE argument that has no storage as the sending VALUE §2023:14.8.2.3.3 rule 2 names
@@ -216,7 +216,7 @@ public static class ActivationDescriptions
     }
 
     /// <summary>The description of a BY CONTENT / BY VALUE argument that has NO STORAGE, as the sending operand ISO
-    /// §2023:14.8.2.3.3 rule 2 names — the one description the relation (<c>ActivationRelations.CallArgumentViolation</c>) is
+    /// §2023:14.8.2.3.3 rule 2 names — the one description the relation (<c>ArgumentConformance.CallArgumentViolation</c>) is
     /// asked of, at bind time (<c>ParameterConformance.ContentConformanceReason</c>) and at run time alike: a nonnumeric literal is its category's Table 16 row; a
     /// numeric literal the numeric row of its own digits (the binder binds every written one, BY VALUE included, as a
     /// <see cref="BoundNumericLiteral"/>, §2023:14.9.4.4 GR8, so a computed operand is never one: <c>(3)</c> is an expression, kb/Work PB3760);

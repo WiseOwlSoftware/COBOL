@@ -4,7 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>Which shape of data description an <see cref="ActivationDescription"/> describes — the arm of the two
-/// relations (<see cref="ActivationRelations"/>) that decides it.</summary>
+/// relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>) that decides it.</summary>
 public enum ActivationShape
 {
     /// <summary>A spelled OMITTED argument (ISO §2023:14.9.23.2): it has no description, and §2023:9.3.6 match rule 3 b)
@@ -128,15 +128,15 @@ public static class ActivationCategory
 /// class of the actual object referenced at runtime that is used in resolving a method invocation"), so both sides'
 /// descriptions must travel to the generated <c>__CobolInvoke</c> switch, which asks the standard's TWO relations of
 /// them — §2023:9.3.6's MATCH (resolution; a failure is EC-OO-METHOD after the INHERITS walk) and §2023:14.8.2 / §2023:14.8.3's
-/// CONFORMANCE (asked of the bound method by §2023:14.9.23.4 GR7c; a failure is EC-OO-UNIVERSAL). Both are in
-/// <see cref="ActivationRelations"/>.
+/// CONFORMANCE (asked of the bound method by §2023:14.9.23.4 GR7c; a failure is EC-OO-UNIVERSAL): <see cref="ActivationMatch"/>
+/// and <see cref="ArgumentConformance"/> / <see cref="ReturningConformance"/>.
 /// <para>⛔ THE SAME DESCRIPTION CROSSES A CALL (kb/Work PB165). A CALL whose activated program is located by name at run
 /// time has no compile-time formal to check an argument against — a dynamic Format-1 CALL, or a program-prototype whose
 /// details §2023:12.3.8.4 GR10c takes from the external repository — so §2023:14.9.4.4 GR3d's "rules for conformance specified
 /// in 14.8.2, Parameters and 14.8.3, Returning items" are asked at call initiation: the activating element states each
 /// argument's and its RETURNING item's description on its <see cref="CobolArg"/>, the activated program registers its
-/// formals' and its RETURNING item's (<see cref="BoundaryItem.Description"/>), and <see cref="ActivationRelations.CallArgumentViolation"/> /
-/// <see cref="ActivationRelations.CallReturningViolation"/> compare them. A BY CONTENT or BY VALUE argument with no
+/// formals' and its RETURNING item's (<see cref="BoundaryItem.Description"/>), and <see cref="ArgumentConformance.CallArgumentViolation"/> /
+/// <see cref="ReturningConformance.CallReturningViolation"/> compare them. A BY CONTENT or BY VALUE argument with no
 /// storage is described as the value it is (<see cref="ActivationShape.Literal"/>, <see cref="ActivationShape.Expression"/>,
 /// <see cref="ActivationShape.PredefinedNull"/>).</para>
 /// <para>It replaced a descriptor STRING compared for equality (<c>OoConformance.ConformanceDescriptor</c>), which
@@ -202,7 +202,7 @@ public sealed record ActivationDescription
     /// <c>USAGE POINTER TO T-REC</c>, …), the source element's <c>DECIMAL-POINT IS COMMA</c> and currency string
     /// among them (§2023:9.3.6 match rule 3 e) 1. / 2.). Never compared — <see cref="Clauses"/> is the identity. A refusal
     /// quotes the description (<see cref="ToString"/>) and names the clause that differs
-    /// (<see cref="ActivationRelations.MatchViolation"/>) with these, so no identity key — a type declaration's
+    /// (<see cref="ActivationMatch.MatchViolation"/>) with these, so no identity key — a type declaration's
     /// layout, a PICTURE identity's packed fields — reaches a user's diagnostic (kb/Work PB2077 review). Null for a
     /// shape that is described by no clause.</summary>
     public string[]? ClausePhrases { get; init; }
@@ -225,7 +225,7 @@ public sealed record ActivationDescription
     /// the character-string repeats no single symbol, so that no ANY LENGTH item has its PICTURE clause. ISO §2023:14.8.2.3.2
     /// "Additionally" d) makes an ANY LENGTH formal's length "considered to match the length of the corresponding
     /// argument", and every other clause is still compared, so §2023:9.3.6 match rule 3 e)'s ANY LENGTH item
-    /// (<see cref="ActivationRelations.MatchViolation"/>) compares this with the ANY LENGTH formal's <see cref="Clauses"/>
+    /// (<see cref="ActivationMatch.MatchViolation"/>) compares this with the ANY LENGTH formal's <see cref="Clauses"/>
     /// (kb/Work PB2077; docs/CONFORMANCE.md D-RM1 b)). Null in a description an older compiler built, which reproduces
     /// the literal reading that description was compiled under.</summary>
     public string? AnyLengthClauses { get; init; }
@@ -283,7 +283,7 @@ public sealed record ActivationDescription
     /// "treated as if the actual parameter classes or interfaces were substituted for the parameters throughout the class
     /// definition", so whether such a description names the same class as another one is each expansion's question. Only
     /// a skeleton's own binders describe one, and nothing emits a skeleton, so no run-time description carries it; the
-    /// pair-mode identity reads it (<see cref="ActivationRelations.SignatureDifference"/>).</summary>
+    /// pair-mode identity reads it (<see cref="ActivationSignature.SignatureDifference"/>).</summary>
     public bool ObjectNameIsParameter { get; init; }
 
     /// <summary>The CLASSES an object-reference description's objects belong to, as ISO §2023:14.9.39.3 SR12 a) 2. / b) 2. and
