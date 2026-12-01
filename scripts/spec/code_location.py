@@ -418,6 +418,10 @@ class _Declarations:
         self.kind = [x.kind for x in toks]
         self.n = len(self.t)
         self.paths: set[str] = set()
+        #: Every name declared, each as its full scope path in declaration order, and the token span [start, end) of each
+        #: member's declaration and body by its dotted path (the text a RE-SITE compares, kb/Work PB6614).
+        self.declared: list[tuple[str, ...]] = []
+        self.spans: dict[str, set[tuple[int, int]]] = {}
         self.match: dict[int, int] = {}
         stack: list[int] = []
         for k, x in enumerate(self.t):
@@ -433,6 +437,7 @@ class _Declarations:
 
     def declare(self, scope: list[str], name: str) -> None:
         path = scope + [name]
+        self.declared.append(tuple(path))
         for k in range(len(path)):
             self.paths.add(".".join(path[k:]))
 
@@ -609,21 +614,38 @@ class _Declarations:
                 k += 1
             k += 1
 
+    def span(self, open_: tuple[int, int] | None, k: int, scope: list[str]) -> None:
+        """Close the member iteration `open_` (its first token, attribute lists included, and the declarations made before it)
+        at token `k`: each name it declared directly in `scope` has the span."""
+        if open_ is None:
+            return
+        start, mark = open_
+        for path in self.declared[mark:]:
+            if len(path) == len(scope) + 1 and list(path[:-1]) == scope:
+                self.spans.setdefault(".".join(path), set()).add((start, min(k, self.n)))
+
     def members(self, k: int, end: int, scope: list[str]) -> None:
         """Every declaration of a compilation unit, a namespace or a type body: the tokens [k, end)."""
+        open_: tuple[int, int] | None = None
+        attrs: int | None = None   # the first token of the attribute lists in front of the next declaration
         while k < end:
+            self.span(open_, k, scope)
+            open_ = None
             x = self.t[k]
             if x in (";", "}"):
                 k += 1
                 continue
             if x == "[":
+                attrs = k if attrs is None else attrs
                 k = self.close(k) + 1
                 continue
             if x == "using" or (x == "global" and self.tok(k + 1) == "using") or (x == "extern" and self.tok(k + 1) == "alias"):
+                attrs = None
                 while k < end and self.t[k] != ";":
                     k += 1
                 k += 1
                 continue
+            open_, attrs = (k if attrs is None else attrs, len(self.declared)), None
             j = k
             while self.tok(j) in MODIFIERS:   # `ref` and `readonly` of a `ref` return type too: `type_end` takes it either way
                 j += 1
@@ -714,6 +736,7 @@ class _Declarations:
                 k = self.fields(after, scope)
             else:
                 k = self.rest(nk)
+        self.span(open_, k, scope)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -722,6 +745,25 @@ class CSharpSymbols:
     every suffix of its qualified path (the C# `CSharpSymbols`)."""
     code: str
     paths: frozenset[str]
+    #: The tokens, and each declared member's token spans by its dotted path (`member_digest`).
+    tokens: tuple[str, ...] = ()
+    spans: dict[str, frozenset[tuple[int, int]]] = dataclasses.field(default_factory=dict)
+
+    def member_keys(self, symbol: str) -> list[str]:
+        """The dotted paths `symbol` names: the one itself, or every path that ends in `.symbol`."""
+        return sorted(k for k in self.spans if k == symbol or k.endswith("." + symbol))
+
+    def member_digest(self, symbol: str) -> str | None:
+        """THE DIGEST OF A MEMBER'S TEXT (kb/Work PB6614; DESIGN-spec-conformance-review.md 10.6.1): the SHA-256 of the tokens of
+        every span the declared name `symbol` has in this file (overloads and partial parts alike, the outermost span of each),
+        declaration and body, attributes included, as the lexer reads them: comments, white space, indentation and line endings
+        are no token, so they cannot change it and nothing else can. None when the file declares no such name."""
+        spans = sorted({sp for key in self.member_keys(symbol) for sp in self.spans[key]})
+        spans = [sp for sp in spans if not any(o != sp and o[0] <= sp[0] and sp[1] <= o[1] for o in spans)]
+        if not spans:
+            return None
+        body = "\n".join(" ".join(self.tokens[a:b]) for a, b in spans)
+        return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
     def words(self) -> list[str]:
         return sorted(set(_WORD.findall(self.code)))
@@ -736,7 +778,8 @@ def csharp_symbols(src: str) -> CSharpSymbols:
     toks = csharp_tokens(src)
     d = _Declarations(toks)
     d.members(0, d.n, [])
-    return CSharpSymbols(" ".join(t.text for t in toks), frozenset(d.paths))
+    return CSharpSymbols(" ".join(t.text for t in toks), frozenset(d.paths), tuple(d.t),
+                         {k: frozenset(v) for k, v in d.spans.items()})
 
 
 # -- the predicate ------------------------------------------------------------------------------------------------------------
@@ -781,6 +824,28 @@ class Tree:
         if pathlib.PurePosixPath(path).suffix.lower() != ".cs":
             return self.symbol_resolves(path, symbol)
         return symbol in self.symbols(path).paths
+
+    def member_digest(self, path: str, symbol: str) -> str | None:
+        """The digest of the text of the member `symbol` declared in the C# file `path` (`CSharpSymbols.member_digest`), or None
+        when the file is no C# file, is absent or declares no such name: only a declaration has a text of its own."""
+        if pathlib.PurePosixPath(path).suffix.lower() != ".cs" or self.text(path) is None:
+            return None
+        return self.symbols(path).member_digest(symbol)
+
+    def equal_members(self, path: str, digest: str) -> list[str]:
+        """Every location `path#Symbol` in the C# file `path` whose member text digests to `digest`: each declared dotted
+        path, named by its shortest suffix that digests so (the simple name unless another declaration shares it)."""
+        if pathlib.PurePosixPath(path).suffix.lower() != ".cs" or self.text(path) is None:
+            return []
+        symbols, found = self.symbols(path), []
+        for key in sorted(symbols.spans):
+            parts = key.split(".")
+            for n in range(1, len(parts) + 1):
+                suffix = ".".join(parts[-n:])
+                if symbols.member_digest(suffix) == digest:
+                    found.append(f"{path}#{suffix}")
+                    break
+        return found
 
 
 def _decode(data: bytes) -> str:

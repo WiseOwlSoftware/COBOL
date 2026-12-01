@@ -2501,6 +2501,39 @@ at the pin; it is no part of `--check`, because a pin's commit may be absent fro
 own `code-location` cells are unchanged: they describe the current compiler, `EveryCodeLocation_ResolvesInTheTree` still
 holds them to the tree, and a fix is expected to update them.
 
+**A pure move is re-sited, not re-read (kb/Work PB6614, 2026-12-01).** The landing check made every move of a named member a
+re-read, though a member that moves with its text unchanged (an extraction of the architecture review, PB1754) has nothing new to
+read (PB6470 owed about 185 reads, PB6520 36, PB6502 15, PB6375 23). `code_reads.py resite --edition YEAR RULE [--from ENTRY --to
+LOCATION] [--base REV]` re-points an entry and records it; a re-site is a check of identity, never a new verdict.
+(1) SAME TEXT: `code_location.CSharpSymbols.member_digest`, the SHA-256 of the member's tokens (declaration and body, the attribute
+lists in front of it included; every overload or partial part of the name, the outermost span of each) as the one declaration
+parser of `code_location.py` spans them. Comments, white space, indentation (a changed nesting level) and line endings are no
+token; any other change is one. The containing type's name is no part of the text, so a member moved to a differently named class
+re-sites (the location string changes; text equality is the test). Only a member declared ONCE at the read's pin qualifies; a bare
+path, a grammar rule, a document anchor and a name the pin only mentions are re-read.
+(2) WHAT IS COMPARED, AND WHEN: the member at the entry as the reader named it, at the READ'S PIN, with the member at the new
+site in the tree (the working tree for the command, the head for the landing), and the old site must no longer declare it (a copy
+is no move). A member that changed between the pin and the move is therefore re-read, which is correct: the reader read other text.
+These move conditions belong to the change that records the re-site, and only to it: once the re-site has landed, its `to` is an
+ordinary location, judged as an entry that never moved is (kept while it resolves, owed a re-read when it stops: `moved_since`,
+`moved_by`). A later edit of the moved member, its removal or a new namesake in the file it left is therefore no red; a re-sited
+read must not cost more on every later edit than the re-read it replaced (branch review R1-1).
+(3) WHERE THE SITE COMES FROM: the branch states it by running the command. Without `--to` the command searches the files the
+change touched since `--base` (`git diff --name-only`, the working tree's untracked files too) for members with that digest: none
+or several is a refusal naming them, never a guess; `--to` is the branch's checked claim for one entry (the text must agree). It is
+all or none for a row. (4) HOW IT IS RECORDED: a `resited` list of `{from, to, digest}` beside the held parts (a record key
+`code_read_store.RECORD_KEYS`; `from` is the reader's entry, which stays in the held part, so the `imported` digests and the
+hand-edit check are untouched; a second move re-sites again from the same `from`; `import --replace` drops the list with the old
+record). `code_reads.sited_entries` is the one function the consumers ask (`moved_since`, `moved_entries` for `moved_by`, the
+resolver of `resite` itself), so `code_location` stays the one resolver and `code_read_store.outcome` the one outcome.
+(5) VERIFIED: `--check` (`record_problems`) and the landing check (`resited_wrong`) are red/refuse, for every stored re-site, on
+what depends on the record and the pin alone (`resite_record_problems`): a wrong shape, a `from` that is no entry of the read, a
+`to` of no location shape, a digest that is not the member's text at the pin. The landing also asks the move conditions of (2) of
+each re-site the change records (an item the base's record does not hold), at the head it judges. (6) THE REFUSAL of `code_read_landing.py` splits the moved rows: those every one of
+whose moved entries is one member with the same text among the files the change touched (RE-SITE, each entry with its new site and
+the command) and the rest (RE-READ, each entry with why); the staled rows keep only the re-read. Self-tests: `case_29` to `case_31`
+of `scripts/selftests/spec/code_reads/test_code_reads.py`.
+
 **A contradicted read whose fix has landed is owed a re-read (kb/Work PB5854, 2026-11-16).** A contradiction is true when it
 is read; when its mechanism's note (`work`) lands, nothing told the store, and `plan` (which lists only rows no confirmed or
 contradicted record decides) never offered the row again, so the count of contradicted rows could never reach zero. ONE
