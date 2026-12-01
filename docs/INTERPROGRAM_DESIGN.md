@@ -163,7 +163,7 @@ trims a name expression: the runtime forms it (`ExternalizedNameFormationDriftTe
 
 **The carriers.** `WiseOwl.Cobol.Runtime.FunctionPointer(string? Name)` is shape-for-shape `ProgramPointer`: a readonly record struct over the EXTERNALIZED function-name, which ISO §2023:8.4.3.12.4 GR2 makes the address of a COBOL function outright (*“For a COBOL function, the address is that of the function identified by the externalized function-name in its FUNCTION-ID paragraph”*), resolved through the ONE run-unit `ProgramTable` (`FunctionAddressOf`, the `EntryOf` twin, differing only in the `Node.IsFunction` discriminator §2023:8.4.6.3's first paragraph requires in both directions). ⛔ **Two structs, not one.** §2023:8.4.3.10.4 gives each category its own predefined NULL and §2023:14.9.39.3 SR20/SR21 forbid mixing the two categories in one SET, so a shared struct would make a program-pointer and a function-pointer assignment-compatible in the GENERATED C# — the one place the binder's category screens cannot reach. Alignment / size / representation / allowable languages are published as `docs/CONFORMANCE.md` §7 row **DOC-A.1-210** (§2023:13.18.60.4 GR26 requires it); GR15's “effect of SET on the function” is row **DOC-A.1-174** and the determination is NONE.
 
-**The restriction is one field.** `PicInfo.RestrictedPrototypeName` carries the `TO` operand for BOTH prototype carriers — §2023:13.18.60.4 GR25 (program) and GR26 (function) — because the two general rules are one rule twice and so are their consumers, §2023:14.9.39.3 SR20 and SR22: *“the {function|program}-prototypes associated with identifier-N and identifier-M shall have the same signature”*. The CATEGORY says which namespace resolves the name (§2023:8.4.6.6 vs §2023:8.4.6.8 — themselves the same sentence twice, and screened by one block in `DataBinder`); the RULE over it is `PrototypeSignatures.Same`, which compares the two `CalleeSignature`s position by position through `OoConformance.SignatureDifference`, the compiler's ONE pair-mode relation (`ActivationRelations.SignatureDifference` over the two items' descriptions), and — because a group's description IS its subordinate entries (§2023:13.7.3 SR2, §2023:8.13; kb/Work PB1115) — requires two groups to share the same §2023:8.5.3.1 elementary layout (`StrongTypeModel.SameElementaryLayout`, the structural half of type-declaration equivalence: each elementary item at the same relative position, of the same length, with the same eight clauses; names and intermediate grouping excluded). It is DISTINCT from `RestrictedTypeName` (§2023:13.18.60.4 GR23) because that one names a TYPE, not a prototype. §2023:13.18.60.3 **SR18 and SR19** — the TYPEDEF requirement — are likewise one screen; there is NO function twin of them (measured: §2023:13.18.60.3 stops at SR21 and carries no function-prototype-name sentence), so a level-1 `USAGE FUNCTION-POINTER TO fp` needs no TYPEDEF while `USAGE PROGRAM-POINTER TO pp` does.
+**The restriction is one field.** `PicInfo.RestrictedPrototypeName` carries the `TO` operand for BOTH prototype carriers — §2023:13.18.60.4 GR25 (program) and GR26 (function) — because the two general rules are one rule twice and so are their consumers, §2023:14.9.39.3 SR20 and SR22: *“the {function|program}-prototypes associated with identifier-N and identifier-M shall have the same signature”*. The CATEGORY says which namespace resolves the name (§2023:8.4.6.6 vs §2023:8.4.6.8 — themselves the same sentence twice, and screened by one block in `DataBinder`); the RULE over it is `PrototypeSignatures.Same`, which compares the two `CalleeSignature`s position by position through `OoConformance.SignatureDifference`, the compiler's ONE pair-mode relation (`ActivationSignature.SignatureDifference` over the two items' descriptions), and — because a group's description IS its subordinate entries (§2023:13.7.3 SR2, §2023:8.13; kb/Work PB1115) — requires two groups to share the same §2023:8.5.3.1 elementary layout (`StrongTypeModel.SameElementaryLayout`, the structural half of type-declaration equivalence: each elementary item at the same relative position, of the same length, with the same eight clauses; names and intermediate grouping excluded). It is DISTINCT from `RestrictedTypeName` (§2023:13.18.60.4 GR23) because that one names a TYPE, not a prototype. §2023:13.18.60.3 **SR18 and SR19** — the TYPEDEF requirement — are likewise one screen; there is NO function twin of them (measured: §2023:13.18.60.3 stops at SR21 and carries no function-prototype-name sentence), so a level-1 `USAGE FUNCTION-POINTER TO fp` needs no TYPEDEF while `USAGE PROGRAM-POINTER TO pp` does.
 
 **The CALL consumer of a restricted program-pointer (kb/Work PB609).** §2023:14.9.4.3 SR14 is Format 2 only (`CALL identifier-1 AS program-prototype-name-1`): when identifier-1 is a restricted program-pointer, the signature of the prototype its TYPEDEF names shall equal the AS phrase's. `CallBinder` asks it where it classifies identifier-1 as a program-pointer, through `PrototypeSignatures.Same` over `StatementBinder.ProgramSignatureOf` — the ONE name-to-signature reader the SET program-pointer pairs (SR22) and the address-identifier argument share — and refuses a mismatch as COBOL2936. A Format 1 `CALL pp USING …` has no program-prototype-name-1 for SR14 to compare, and §2023:14.9.4.4 GR7 takes the callee's characteristics only from a prototype the statement names, so no signature is imported from the pointer there (Annex D.9.3.2 is informative); the run unit's §2023:14.9.4.4 GR3d check still applies at activation.
 
@@ -361,7 +361,7 @@ and the formal holds the pointer's 8 storage positions. `CobolArgAdapt.WithPoint
 string cell holding `PointerImage.OfCarrier(…)` (DOC-A.1-216), after which the ordinary storage-image arms adopt
 it. BY REFERENCE and BY VALUE (GR10 fills the formal's own description by COMPUTE/SET) stay EC-PROGRAM-ARG-MISMATCH,
 a group formal stays refused (§2023:14.8.2.2 SR2's MOVE), and a rule-2 activation is refused at BIND —
-`ActivationRelations.MoveViolation` asks §2023:14.9.25.3 SR1 of the sender before Table 16, because rule 2d is *“the
+`ActivationClauses.MoveViolation` asks §2023:14.9.25.3 SR1 of the sender before Table 16, because rule 2d is *“the
 same as for a MOVE statement”* (asked through `ParameterConformance.ContentConformanceReason`; kb/Work PB3101).
 
 ⛔ **The ACTIVATING and the ACTIVATED sides now read ONE classification**, `CallCrossing` +
@@ -518,7 +518,7 @@ The BY VALUE float formal needed nothing more: it is non-resident (a float forma
 existing copy-in / no-copy-out round trip over the detached cell carries it; the header's COBOL0899 refusal of
 it (a "value-copy carrier not yet implemented" that was not true of the program and function arms) is gone. The
 literal and arithmetic-expression arguments into a float formal, refused COBOL1688 as "a documented
-refinement", are conformant (`ActivationRelations.CallArgumentViolation` over `ActivationDescriptions.OfValue` —
+refinement", are conformant (`ArgumentConformance.CallArgumentViolation` over `ActivationDescriptions.OfValue` —
 the ONE §2023:14.8.2.3.3 verdict for a storage-less sending value: a numeric literal, an arithmetic expression or a
 boolean value, kb/Work PB1113, PB3101).
 
@@ -652,7 +652,7 @@ receiving one ("superfluous elements are not moved"; missing ones are space fill
 
 **⛔ THE REVERSE PAIR, AND THE SIZE RULE A VARIABLE-LENGTH PAIR TAKES (kb/Work PB965, finisher).** A variable-length
 group has no length of its own: its collapsed `ImageWidth` counts a dynamic-capacity table as one element, which
-§2023:8.5.1.12.3 grants only to two MATCHING dynamic-capacity tables. So `ActivationRelations` — the one relation
+§2023:8.5.1.12.3 grants only to two MATCHING dynamic-capacity tables. So the activation relations (`ArgumentConformance`, `ReturningConformance`) — the one relation
 comparator behind COBOL1688 (CALL argument), 1736 (CALL RETURNING) and 0828 (INVOKE) — decides the size question
 per activation mode once either side is a variable-length group: a RETURNING pair takes compatibility alone (§2023:14.8.3.2's
 length sentence applies only when "neither of them is strongly typed or a variable length group"); BY REFERENCE,
@@ -748,7 +748,7 @@ quantity; `Reshape` / `Overlay` convert it element by element over the element a
 — **the same** capability the §2023:14.9.11.4 GR7 DISPLAY format uses, so a group that displays is a group that
 crosses. The one crossing-form classifier is `ActivationCrossing.Of` (CALL/RETURNING, its `VarGroup` arm) and
 `OoEmitter.OoCrossingType` (the INVOKE signature, box lanes and marshaling); the ADMISSION is decided once, at
-bind, by the §2023:8.5.1.12 walk `ActivationRelations.VariableLengthViolation` asks over the descriptions — the same relation
+bind, by the §2023:8.5.1.12 walk `ActivationClauses.VariableLengthViolation` asks over the descriptions — the same relation
 the argument, RETURNING and override/implements checks all read.
 
 **Tier-C at the boundary, in BOTH halves.** A group with no boundary image at all (a pointer/object-class leaf,
@@ -915,7 +915,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   element's PD header is known at BIND — the AS NESTED containment table, a program prototype's §2023:12.3.8.4 GR10a
   definition, or a function prototype (directly, or through a function-pointer's USAGE TO phrase) — the activating
   binder asks `ParameterConformance.CheckArgument` for every argument, and every rule it applies is the run-time
-  CALL lane's own relation, `ActivationRelations.CallArgumentViolation`, over the two descriptions
+  CALL lane's own relation, `ArgumentConformance.CallArgumentViolation`, over the two descriptions
   `ActivationDescriptions` builds (kb/Work PB3101): §2023:14.8.2.3.2 / §2023:14.8.2.2 BY REFERENCE (rule 2's clause identity,
   rule 1's group sizes, §2023:8.5.1.12 variable-length compatibility), and §2023:14.8.2.3.3 / §2023:14.8.2.2 SR2 BY CONTENT /
   BY VALUE (2a COMPUTE for a numeric formal, 2b SET for an index item, 2c ANY LENGTH, 2d the whole §2023:14.9.25.3 MOVE
@@ -1052,7 +1052,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   `CallStringRead`'s unit) and the activated unit REGISTERS beside its formal counts (`ProgramRegistry.Register(…,
   returning:)`, `CallEmitter.RegisteredReturning`). `ProgramTable.CallProgram` compares them with
   `BoundaryItem.ReturningViolation` before the activation — when both sides state a description, §2023:14.8.3 whole
-  (`ActivationRelations.CallReturningViolation`: the §2023:14.8.3.2 group rules, the §2023:14.8.3.3 clause identity and its ANY
+  (`ReturningConformance.CallReturningViolation`: the §2023:14.8.3.2 group rules, the §2023:14.8.3.3 clause identity and its ANY
   LENGTH rules 4 / 5, the one `ReturningConformance` core a universal INVOKE asks too); otherwise numeric-vs-character
   never conforms, two profiles conform when they state one PICTURE, SIGN and USAGE (`NumProfile.ConformsTo`), two
   lengths when equal, and an item that states nothing is not compared — and a violation is
@@ -1091,7 +1091,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   with no signature that passes an argument BY CONTENT or BY VALUE states them too, checking or not, and the boundary
   lands each such argument through its formal's registered carrier (see "When the caller cannot" above; kb/Work
   PB2549). It compares each pair with `BoundaryItem.ArgumentViolation`
-  under the enabled-in-both gate, before the callee runs: `ActivationRelations.CallArgumentViolation` answers every rule
+  under the enabled-in-both gate, before the callee runs: `ArgumentConformance.CallArgumentViolation` answers every rule
   of §2023:14.8.2 — the object-reference and class-pointer paragraphs, §2023:14.8.2.2's strongly-typed, variable-length and
   alphanumeric-group sentences (the group core a universal INVOKE's bound method asks too), §2023:14.8.2.3.2 rule 2's clause
   identity BY REFERENCE and §2023:14.8.2.3.3's SET / COMPUTE / MOVE validity BY CONTENT and BY VALUE — and leaves rule 1's
@@ -1138,7 +1138,7 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   declared PICTURE length for an activation with no receiver — docs/CONFORMANCE.md D-ALR1). The delivery needs no
   change: `FitToReceiver` already fits to the receiver's stated length (rule 5, "considered to match"), and an ANY LENGTH
   receiver stores at its own length. The binder side is the existing activation-mode relaxation of
-  `ActivationRelations.CallReturningViolation` (rule 4 stays: an ANY LENGTH receiver needs an ANY LENGTH sender).
+  `ReturningConformance.CallReturningViolation` (rule 4 stays: an ANY LENGTH receiver needs an ANY LENGTH sender).
 - SET ADDRESS OF on a LINKAGE item re-points the callee's formal mid-execution — the carrier field is reassigned; subsequent refs read the new target.
 
 ## Edition gating (G1 — four per-`--std` compilers in one executable)

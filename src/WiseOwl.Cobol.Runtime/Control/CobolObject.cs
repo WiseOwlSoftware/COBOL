@@ -42,7 +42,7 @@ public abstract class CobolObject
     /// so the most-derived override is the object's run-time class's. Null for a factory object (whose own type is
     /// its factory type). ISO §2023:9.3.6 match rule 3 d) 5. asks it of the object a method is invoked on: an ACTIVE-CLASS
     /// FACTORY formal "shall evaluate to an object reference to the factory of the class specified in the invocation"
-    /// (<see cref="ActivationRelations"/>; kb/Work PB1112).</summary>
+    /// (<see cref="ActivationMatch.Matches"/>; kb/Work PB1112).</summary>
     protected internal virtual Type? __FactoryClassType => null;
 
     /// <summary>The INSTANCE type of the class this FACTORY object belongs to — overridden by every emitted factory
@@ -81,7 +81,7 @@ public abstract class CobolObject
     /// §2023:14.8.3.3 rule 2 b) 4.; kb/Work PB2985), asked BEFORE the bound method runs by every method whose returning item is
     /// described ACTIVE-CLASS — each emitted <c>__CobolInvoke</c> case that has one, and the standard class BASE's New and
     /// FactoryObject (§2023:16.2). The method was invoked through a universal reference, so its ACTIVE-CLASS item is sent as a
-    /// universal object reference (<see cref="ActivationRelations.ActiveClassReturningViolation"/>) and a receiving item
+    /// universal object reference (<see cref="ReturningConformance.ActiveClassReturningViolation"/>) and a receiving item
     /// described with a class, an interface or ACTIVE-CLASS does not conform, whichever class the returned object has.
     /// EC-OO-UNIVERSAL is set to exist "if checking for it is enabled in both the activated method and the activating
     /// runtime element" (<paramref name="enabledInMethod"/> is the method's half, a property of its source; the standard
@@ -96,7 +96,7 @@ public abstract class CobolObject
                                                  ActivationDescription sending)
     {
         if (!enabledInMethod || !ExceptionState.OoUniversalChecking) return;
-        if (ActivationRelations.ActiveClassReturningViolation(receiving, sending) is { } why)
+        if (ReturningConformance.ActiveClassReturningViolation(receiving, sending) is { } why)
             throw new CobolFatalException("EC-OO-UNIVERSAL", $"{what}: {why} (ISO §2023:14.9.23.4 GR7c)");
     }
 
@@ -104,7 +104,7 @@ public abstract class CobolObject
     /// rule 4; kb/Work PB2985) — the formal half of <see cref="CheckActiveClassReturning"/>, asked by each emitted
     /// <c>__CobolInvoke</c> case for each of its ACTIVE-CLASS formals, after §2023:9.3.6's match bound the method and before
     /// it runs. The method was invoked through a universal reference, which rule 4 a) / b) do not admit, so the argument
-    /// supplied for an ACTIVE-CLASS formal does not conform (<see cref="ActivationRelations.ActiveClassFormalViolation"/>).
+    /// supplied for an ACTIVE-CLASS formal does not conform (<see cref="ArgumentConformance.ActiveClassFormalViolation"/>).
     /// EC-OO-UNIVERSAL is set to exist "if checking for it is enabled in both the activated method and the activating
     /// runtime element", the invocation is not successful and the method does not run; unchecked, nothing is set and the
     /// invocation proceeds (the match already required an object of the class the method runs on).</summary>
@@ -116,13 +116,13 @@ public abstract class CobolObject
                                               ActivationDescription formal)
     {
         if (!enabledInMethod || !ExceptionState.OoUniversalChecking) return;
-        if (ActivationRelations.ActiveClassFormalViolation(argument, formal) is { } why)
+        if (ArgumentConformance.ActiveClassFormalViolation(argument, formal) is { } why)
             throw new CobolFatalException("EC-OO-UNIVERSAL", $"{what}: {why} (ISO §2023:14.9.23.4 GR7c)");
     }
 
     /// <summary>Deliver an object reference that crossed a UNIVERSAL invocation (D10) into a receiving item of type
     /// <typeparamref name="T"/>. The delivery follows the SET rules (§2023:14.8.3.3), and through a universal receiver the
-    /// class of the object is a RUNTIME fact: the §2023:9.3.6 rule 6 match (<see cref="ActivationRelations.ReturningMatches"/>)
+    /// class of the object is a RUNTIME fact: the §2023:9.3.6 rule 6 match (<see cref="ActivationMatch.ReturningMatches"/>)
     /// already refused a method whose returning item's DESCRIPTION a SET could not send into the receiving item (an
     /// unrelated class, an interface the class does not implement; kb/Work PB2463), but a returning item described
     /// ACTIVE-CLASS — the standard class BASE's New and FactoryObject among them (§2023:16.2) — references an object of the
