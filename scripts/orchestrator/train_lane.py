@@ -2,7 +2,8 @@
 """train_lane.py — THE LOOP'S TRAIN LANE: the whole train cycle of kb/Work PB6357, run by the loop with no operator step
 and no agent turn (kb/Work PB6398; docs/rearchitecture/DESIGN-orchestrator-loop.md section 17.6). Deterministic, no model.
 
-    python scripts/orchestrator/train_lane.py step      # one step of the cycle (what every landing-lane tick runs)
+    python scripts/orchestrator/train_lane.py step      # one step of the cycle (what every landing-lane tick runs,
+                                                        # so the landing driver's `land` step, kb/Work PB6580)
     python scripts/orchestrator/train_lane.py status    # the train in flight, the hold, the last outcomes
 
 WHY. PB6357 lands READY branches only in trains: `enqueue.py land` refuses a non-train branch while a READY branch waits
@@ -83,7 +84,8 @@ HISTORY = "history.jsonl"
 #: A launched gate with no run record yet is STARTING this long (pwsh, the interpreter and the gate driver start).
 START_GRACE_S = 600
 #: A run directory named this many seconds before its launch was recorded is still that launch's (the two clocks are one
-#: host's, read a moment apart); a relaunch comes a landing-lane tick (300 s) after the run it replaces.
+#: host's, read a moment apart); a relaunch comes a landing-lane tick (the landing driver's 30 s, or 300 s idle) after the
+#: run it replaces.
 RUN_SLACK_S = 60
 #: A gate that gave no verdict is launched this many times in all before the cycle gives up and holds.
 GATE_TRIES = 2
