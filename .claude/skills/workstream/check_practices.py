@@ -32,7 +32,7 @@ LANDS = [r'enqueue\.py land', r'READY-TO-LAND <this worktree> <branch>|READY-TO-
 TEMPLATE_SCRATCH = r'(?m)^Scratch:  \{S\}\\\{slug\}\\ +\(YOURS ALONE, MANDATORY-PRACTICES P16'
 
 # PB4888 (I12): a finisher's gate follows the tests that cover its change and carries the fix class, in every place a
-# finisher is told how: the finisher brief, the rolling wave's two finisher prompts and the practices file.
+# finisher is told how: the finisher brief, the rolling wave's gate finisher prompt and the practices file.
 FIX_GATE_PRACTICE = r'MANDATORY-PRACTICES I12.*?dotnet test --filter'
 FIX_GATE_ENV = r"COBOL_GATE_CLASS = 'fix'"
 
@@ -417,6 +417,27 @@ def retired_gating_lines(rel, text):
             if RETIRED_GATING.search(line) and GATING_HISTORY not in line]
 
 
+# kb/Work PB6580: the rolling wave reviews nothing; the loop's review lane is the one runner of every branch review and
+# its findings finishers. An instruction surface that still tells an agent a wave reviewer, its `reviewScratch` directory
+# or a wave review finisher runs describes a step that does not (review R1-2 of train-20261201T114437Z); a line that cites
+# PB6580 is history and passes.
+RETIRED_WAVE_REVIEW = re.compile(r"reviewScratch|wave'?s? review finisher|wave reviewer|rolling wave dispatches you",
+                                 re.IGNORECASE)
+WAVE_REVIEW_SURFACES = ('.claude/',)
+WAVE_REVIEW_HISTORY = 'PB6580'
+
+
+def retired_wave_review_lines(rel, text):
+    """The lines of the instruction surface `rel` that describe the retired in-wave review as running, as `rel:line: text`
+    messages: a line citing PB6580 is history and passes. This module names the words, so it is no surface."""
+    if not rel.startswith(WAVE_REVIEW_SURFACES) or rel == '.claude/skills/workstream/check_practices.py':
+        return []
+    return [f'{rel}:{n}: {line.strip()[:100]} (the review lane runs every branch review, kb/Work PB6580; name the in-wave '
+            f'review only as history, citing PB6580)'
+            for n, line in enumerate(text.splitlines(), 1)
+            if RETIRED_WAVE_REVIEW.search(line) and WAVE_REVIEW_HISTORY not in line]
+
+
 # kb/Work PB4466 (MANDATORY-PRACTICES P16): an agent's files go in ITS OWN scratch directory, never the harness's session
 # scratchpad, the one folder every agent of a session shares (two agents' `callers.py` collided there in wave 20261834, and one
 # ran the other's copy against its own worktree). The surfaces an agent is told what to do by may name the scratchpad only
@@ -474,6 +495,7 @@ def fleet_tooling():
             continue
         found += retired_gating_lines(rel, text)
         found += bare_scratchpad_lines(rel, text)
+        found += retired_wave_review_lines(rel, text)
         if rel.startswith(VARIABLE_DELETE_SURFACES) and rel.endswith(('.md', '.js')):
             found += variable_deletes(rel, text)
         if RETIRED.search(text):

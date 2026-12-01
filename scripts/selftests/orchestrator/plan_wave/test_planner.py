@@ -1058,7 +1058,7 @@ def case_055_every_rendered_scratch_line_is_wave_scra(expect):
 def case_056_the_review_lane_s_prompts_are_pinned_to(expect):
     _lane = (coord.REPO / "scripts" / "orchestrator" / "review_lane.py").read_text(encoding="utf-8")
     _lane_pins = check_practices.CODE_PROMPTS["scripts/orchestrator/review_lane.py"]
-    expect.equal("the review lane's prompts are pinned to the rolling wave's reviewer wording (PB4473): the real source passes, and a lane "
+    expect.equal("the review lane's prompts are pinned to the reviewer scratch wording (PB4473): the real source passes, and a lane "
           "prompt that drops the scratch sentence, or one of its two callers, is refused",
           [all(re.search(p, t) for p in _lane_pins) for t in
            (_lane, _lane.replace("YOUR SCRATCH DIRECTORY is", "YOUR FOLDER is"),
@@ -2729,7 +2729,7 @@ def case_153_the_ratchet_work_py_names_is_the_drift_t(expect):
               [pw.main(["--finished", str(gdir / f"w9g1{x}-PB1-report.md")]) for x in "acb"], [0, 1, 1])
         # review R1-2 of wave 1152, end to end: a HARNESS worktree (a clean commit plus the harness's edit of its TRACKED
         # .claude/settings.local.json) whose gate's record carries the tree the gate's own Host.measured_tree measures
-        # there: the report at that HEAD is GREEN, so the wave reviews it and no finisher re-runs the gate.
+        # there: the report at that HEAD is GREEN, so the review lane reviews it and no finisher re-runs the gate.
         hw = gdir / "worktrees" / "wf_gp-harness"
         (hw / ".claude").mkdir(parents=True)
         (hw / ".claude" / "settings.local.json").write_text("{}\n", encoding="utf-8", newline="\n")
@@ -4192,6 +4192,22 @@ def case_234_pb6578_findings_the_review_lane_answers(expect):
                      f"{'waits and is planned none' if says else 'is planned a finisher'}",
                      (any(g.notes == ["PB79"] for g in pl["groups"]), bool(says) and says in pl["waiting"].get("PB79", "")),
                      (not says, bool(says)))
+
+
+
+def case_235_pb6580_no_instruction_surface_runs_the_in_wave_review(expect):
+    surfaces = [rel for rel in live_tools.tracked(coord.REPO, (".md", ".py", ".js", ".yml", ".json", ".txt"))
+                if rel.startswith(check_practices.WAVE_REVIEW_SURFACES)]
+    expect.equal("PB6580 (review R1-2): no real instruction surface describes the retired in-wave review as running",
+          [m for rel in surfaces for m in check_practices.retired_wave_review_lines(rel, (coord.REPO / rel).read_text(encoding="utf-8"))], [])
+    expect.equal("... each retired phrase is refused on a surface; a PB6580 line passes; a non-surface and this module pass",
+          ([len(check_practices.retired_wave_review_lines(".claude/agents/x.md", p)) for p in
+            ("its reviewer prompt names `reviewScratch`", "FINDINGS sends it to the wave's review finisher",
+             "the wave review finisher rounds", "a wave reviewer might be coming", "The rolling wave dispatches you when")],
+           check_practices.retired_wave_review_lines(".claude/skills/x.md", "until PB6580 the wave reviewer ran"),
+           check_practices.retired_wave_review_lines("docs/x.md", "the wave reviewer"),
+           check_practices.retired_wave_review_lines(".claude/skills/workstream/check_practices.py", "reviewScratch")),
+          ([1, 1, 1, 1, 1], [], [], []))
 
 
 if __name__ == "__main__":
