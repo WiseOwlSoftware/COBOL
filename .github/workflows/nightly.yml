@@ -151,6 +151,13 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: python scripts/self_tests.py --built
+      # The 85 points record is this build's parse (kb/Work PB6565): the gate's and the landing's `coverage.py --check` read
+      # the tests' text and no build, so a compiler change that alters which points an unchanged test credits is seen here,
+      # within a day, by a re-measure that writes nothing. A red names each test; `coverage.py --edition 85 --record` fixes it.
+      - name: The 85 points record re-measured (coverage.py --verify)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: python conformance-suite/harness/coverage.py --edition 85 --verify
 
   # ── The GnuCOBOL differential (kb/Work PB2611, PB1355): the extracted GnuCOBOL corpus through the built `cobol`, every
   # accept/reject verdict compared per case with the committed baseline. It is scripts/battery.sh's phase 3 and the phases
