@@ -406,7 +406,7 @@ jobs:
     needs: changes
     if: github.event_name == 'merge_group' || needs.changes.outputs.run_matrix == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 35   # 2x the longest recent run (14.9 min, nightly 2026-11-30, ci_bounds.py --durations) plus room
     steps:
       - id: checkout
         uses: actions/checkout@v7
@@ -983,7 +983,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.run_matrix == 'true'
     runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    timeout-minutes: 25   # 2x the longest recent run (10.1 min, nightly 2026-11-30, ci_bounds.py --durations) plus room
     steps:
       - id: checkout
         uses: actions/checkout@v7
