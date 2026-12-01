@@ -843,7 +843,7 @@ internal sealed class OoEmitter(DispatchState dispatch, EcState ecState, CallUni
     /// <summary>INVOKE NULL (kb/Work PB1136): identifier-1 is the predefined NULL object reference, so §2023:14.9.23.4 GR5 sets
     /// EC-OO-NULL and terminates the statement. It is raised by the ONE null-receiver guard every instance dispatch goes
     /// through (<c>CobolObject.RequireNonNull</c>) — the same fatal, unconditional raise an INVOKE through a data item
-    /// holding NULL takes, inside the same statement guard (the EC-OO-NULL row of <c>EcBinder.NodeKindRaises</c>), so a
+    /// holding NULL takes, inside the same statement guard (the EC-OO-NULL row of <c>StatementRaiseDeclarations.NodeKindRaises</c>), so a
     /// USE declarative on EC-OO-NULL receives it exactly as it does that one.</summary>
     public void EmitNullInvoke(BoundInvokeNull n) =>
         Ctx.Writer.Line($"{RuntimeApi.ObjRequireNonNull("(CobolObject?)null")};   // INVOKE NULL → EC-OO-NULL (§2023:14.9.23.4 GR5)");

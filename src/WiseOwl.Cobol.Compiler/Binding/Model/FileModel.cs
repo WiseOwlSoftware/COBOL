@@ -795,7 +795,7 @@ public sealed class FileModel
     /// different paragraph, so this fact is NOT knowable while a SELECT is being bound).
     /// <para>⛔ It is also THE FACT THAT THE FILE IS UNDER COMMIT CONTROL AT RUN TIME, for every organization §2023:9.1.18.2
     /// admits (kb/Work PB3340): §2023:14.6.13.1.3 GR8's emission (<c>SequentialIoEmitter.Item8Applies</c>), its
-    /// EC-FLOW-ROLLBACK declaration (<c>EcBinder.NodeKindRaises</c>) and the syntax rules that key on subject-hood
+    /// EC-FLOW-ROLLBACK declaration (<c>StatementRaiseDeclarations.NodeKindRaises</c>) and the syntax rules that key on subject-hood
     /// (§2023:14.9.27.3 SR8's leading conjunct, read at <c>StatementValidation.CheckOpenSharingAllOther</c>; kb/Work PB319)
     /// read it.</para></summary>
     public bool SubjectToApplyCommit { get; set; }
