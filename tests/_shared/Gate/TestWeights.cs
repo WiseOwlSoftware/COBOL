@@ -123,8 +123,12 @@ internal sealed class TestWeights
     /// name, at the default weight, in ordinal order, the same way. Returns the 1-based shard of every present class.
     /// It is a function of the file, the count and the present classes alone, and every shard of one CI run sees the
     /// same three, so the shards partition the population. Dealing every assembly's named classes in one pass balances
-    /// the shards over every assembly a shard job runs.</summary>
-    public Dictionary<string, int> Deal(int count, string assemblyKey, IEnumerable<string> present)
+    /// the shards over every assembly a shard job runs.
+    /// ONE-LEG FAMILIES (kb/Work PB6592): a class of a family <paramref name="families"/> declares for another leg than
+    /// <paramref name="leg"/> is dealt to no shard of this leg, and its weight does not count in this leg's deal, so the
+    /// other classes even out without it; it is absent from the returned map.</summary>
+    public Dictionary<string, int> Deal(int count, string assemblyKey, IEnumerable<string> present,
+        OneLegFamilies families, string leg)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(count, 1);
         var load = new long[count];
@@ -144,6 +148,7 @@ internal sealed class TestWeights
 
         var shardOf = new Dictionary<string, int>(StringComparer.Ordinal);
         foreach (var ((assembly, cls), w) in _tenths
+                     .Where(e => !families.IsOffLeg(e.Key.Assembly, e.Key.Class, leg))
                      .OrderByDescending(e => e.Value)
                      .ThenBy(e => e.Key.Assembly, StringComparer.Ordinal)
                      .ThenBy(e => e.Key.Class, StringComparer.Ordinal))
@@ -156,7 +161,8 @@ internal sealed class TestWeights
             }
         }
 
-        foreach (string cls in present.Distinct(StringComparer.Ordinal).Where(c => !shardOf.ContainsKey(c))
+        foreach (string cls in present.Distinct(StringComparer.Ordinal)
+                     .Where(c => !shardOf.ContainsKey(c) && !families.IsOffLeg(assemblyKey, c, leg))
                      .Order(StringComparer.Ordinal))
         {
             int i = Lightest();

@@ -124,7 +124,9 @@ runs when the landing would write it is exit 12, GATE BUSY, whatever record exis
 kb/Work PB6052): every case the merge group runs on Windows already ran green at the pushed head, on this host, under the
 same `toolchain.env`, or is byte-identical in every input to a case that ran green on this host** (the program
 differential, kb/Work PB4333, `scripts/gate_differential.py`). It asks that each case ran green at that tree, not that all
-ran in one run (kb/Work PB5099). CI and every local host run the same tool versions, the latest releases, from the one
+ran in one run (kb/Work PB5099). The merge group runs the families `tests/_shared/one-leg-families.json` declares on ONE
+leg (today the runner-drift family, `BothRunnersVerdictDriftTests_P*`, on Linux: kb/Work PB6591, PB6592), so Windows has
+those cases from the local gate at the branch's head alone, which is what the rule already asks of it. CI and every local host run the same tool versions, the latest releases, from the one
 manifest `toolchain.env`. The merge
 group is the FIRST run of (a) the merged tree, (b) Linux, (c) Release with a cold compile cache, (d) the Windows tooling
 self-tests on a tooling change and (e) GitHub's runners; a red there is one of those five, a flake or infrastructure,
