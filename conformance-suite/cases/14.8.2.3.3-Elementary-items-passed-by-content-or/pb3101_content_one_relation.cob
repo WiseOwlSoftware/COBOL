@@ -6,7 +6,7 @@
 *> portable: unverified
 *>---
       *> kb/Work PB3101 - a BY CONTENT argument is asked the ONE relation the run-time CALL lane asks
-      *> (ActivationRelations.CallArgumentViolation) on every bind-time lane: CALL with the NESTED phrase and
+      *> (ArgumentConformance.CallArgumentViolation) on every bind-time lane: CALL with the NESTED phrase and
       *> INVOKE alike. Each verdict below is derived from the rule, not measured:
       *>  C1 a group argument BY CONTENT into a NUMERIC formal of a contained program (NESTED): 14.8.2.1 sends
       *>     the pair to 14.8.2.2, since one side is a group, and its rule 2 is "the same as for a MOVE

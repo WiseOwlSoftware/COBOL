@@ -1066,7 +1066,7 @@ Comparators (as the tree has them since kb/Work PB3101, PB3120, PB2463 and PB316
 `OoConformance.SignatureDifference` + `StrongTypeModel.SameElementaryLayout` (the latter for two plain groups only);
 `OoConformance.SignatureDifference(DataItem, DataItem)` builds two run-time `ActivationDescription`s
 (`ActivationDescriptions.Of`, with the group's class table for `ObjectClasses` / `ObjectInterfaces`, PB2463) and asks the
-runtime's ONE pair-mode relation, `ActivationRelations.SignatureDifference`; the description builder reads
+runtime's ONE pair-mode relation, `ActivationSignature.SignatureDifference`; the description builder reads
 `ActivationDescriptions.ElementaryClauses` (its pointer clause is `PrototypeSignatures.NamedRestriction`, the TO phrase
 by the prototype it names, PB4107; the description's content restriction is `PrototypeSignatures.SignatureRestriction`,
 the identity of the prototype's signature, PB2464, which the pair-mode relation never reads: every pair-mode check and the signature graph compare the TO phrase by the prototype it names, PB4442, PB4491), `AnyLengthClausesOf`, `OfAddress`, `TypeIdentityKey`, `VariableLengthCompatibility.*` →
@@ -1103,7 +1103,7 @@ normalization `SameAnalyzedProfile` already applies — the four restriction mem
 record-equal (so `_digitPositions` and every future member are seen), `EditingRules` element-wise, and the
 restrictions equal by their relations (`SameRestriction`, `PrototypeSignatures.NamedRestriction` and
 the two pointers' `PrototypeSignatures.SignatureRestriction`s equal) — plus, for the activation
-description, `ActivationRelations.SignatureDifference` null in both directions (an `ActivationDescription` holds arrays,
+description, `ActivationSignature.SignatureDifference` null in both directions (an `ActivationDescription` holds arrays,
 so record `==` is reference equality on them). **Data-names and intermediate grouping are recorded and never
 compared:** `Name` fields serve diagnostics, the host surface and the REDEFINES/ODO targets inside one record;
 `PrototypeSignatures.Same` reads the descriptions (§2023:13.7.3 SR2; pb1115, r6-pb1115). A TYPE-NAME is not a data-name: §2023:8.5.3.1 makes it part of type
@@ -1198,12 +1198,12 @@ the group.
     `PrototypeSignatures.SignatureKey` — the mode, OPTIONAL and `DescriptionKey` of each formal and the RETURNING item's
     presence and key, a restricted pointer formal written as its TO phrase (the folded externalized name of the prototype
     it names; §2023:8.3.2.2: one name, one program in the run unit), data-names and intermediate grouping omitted (§2023:13.7.3
-    SR2). `DescriptionKey` is `Same`'s description half as a key, read by the arm `ActivationRelations.SignatureDifference`
+    SR2). `DescriptionKey` is `Same`'s description half as a key, read by the arm `ActivationSignature.SignatureDifference`
     takes and, for a group that is not a bit or national group, `StrongTypeModel.ElementaryLayoutKey`. Two facts the
     relation answers false of even against themselves (an item with no crossing form, a group whose items cannot be
     placed) are keyed by name, and the LOCALE identification is keyed as written, as `TypeIdentityKey` keys it. A group
     describes a method's `RETURNING PROGRAM-POINTER TO P1` and a separately compiled group its receiver `TO P2` of one
-    signature with ONE content identity, so the run-time relations (`ActivationRelations.MaySet`, rule 6's SET validity,
+    signature with ONE content identity, so the run-time relations (`ActivationClauses.MaySet`, rule 6's SET validity,
     GR3 d)'s argument check) admit the pair GR25 admits, a universal INVOKE and a dynamic CALL included, which import
     nothing. `SignatureIdentityDriftTests`: every prototype of the corpus against a representative of each identity met
     (most pairs cross compilation groups), that no key holds another identity (`SIG `), ten perturbations that must change
@@ -1213,7 +1213,7 @@ the group.
     identifier's through `BoundProgramAddress.Prototype`), never compared.
   - *Every prototype has a signature (kb/Work PB2103, PB3162).* Every prototype resolves with a signature or draws REPO-1
     (§8.2 step 4), so there is no "unknown signature" state: no external restriction prefix, no nullable
-    `RestrictedPrototype.Signature`, no unresolved arm of `ActivationRelations.SamePointerRestriction`. The run-time screen
+    `RestrictedPrototype.Signature`, no unresolved arm of `ActivationClauses.SamePointerRestriction`. The run-time screen
     `ProgramTable.FunctionSignatureMatches` stays: its question is the target a function-pointer holds at run time.
   - **ABI.** The content restriction every module's descriptions carry is the identity above, so a change to what the
     key writes is a call-ABI bump (`scripts/abi_pin.py bump --call-abi`, §15.4): 3 introduced `SIG <hex>` (kb/Work
@@ -2129,7 +2129,7 @@ still changes (the planner holds a group only where running work edits the same 
 | `RecordStructEmitter` "published mode" with `GroupImageCodec` (this table's first text) | **landed differently, slice 3, and adopted:** a group FORMAL has no internal record struct (the program reads it through windows over its area), so there is no member walk to share; `PublishedRecordEmitter` renders the published record from the DESCRIPTION over the shared geometry (`BitLayout`) and the door rules (§4.3) | `HostEntryEmitter` |
 | — | **landed, slice 3:** `HostLanding` (runtime, `[EditorBrowsable(Never)]`): the exact landing that refuses every loss (`ArgumentOutOfRangeException`), the alias grouping (`ArgumentException`), the validity decode (`CobolNum.IsNumericImage`; `FormatException`) — one implementation of §4.3's door rules | `HostEntryEmitter`, `PublishedRecordEmitter` |
 | `BindSession.Repository : GroupRepository` (slice 6: the class holding the group's units, `ProgramDetails` / `ResolveFunction` / `FunctionsAt`, one `Find`) | **landed, slice 7 part 1 (kb/Work PB2103), §8.0's landed paragraph:** `: RepositoryResolver`; `GroupRepository` RENAMED AND MOVED to `GroupRepositoryProvider` (its `Find` answers the provider interface; `ProgramDetails` / `ResolveFunction` become the resolver's `ResolveProgram` / `ResolveFunction`, D-R3 written once there; `FunctionResolution.Shadowed` a `FunctionAnswer`), every caller changed, nothing left behind (§8.0) | `BinderDriver.Bind`, `BuildGroupRepository`, `UserFunctionsOf`, `ProgramPrototypesOf`, `BindUnitProcedure`, `OoDriver`, `GroupRepositoryOrderDriftTests` |
-| `ProgramPrototypesOf(…, repository, position)`; `ProgramPrototype(…, CalleeSignature? Signature)`; `PrototypeSignatures.Same` null arm and its "the external repository is the RUN UNIT's registry" remark; the null-signature state PB3162 spread: `PrototypeSignatures.ExternalIdentity` / `UnclassifiedIdentity`'s external arm, `RestrictedPrototype(…, CalleeSignature? Signature)`, `ProgramRestrictionOf`'s external arm (the statement binder's), `PrototypeSignatures.FormalCount`'s unresolved zero, and in the runtime `ActivationDescription.ExternalRestrictionPrefix` / `IsExternalRestriction` and `ActivationRelations.SamePointerRestriction`'s external arm | **landed, slice 7 part 2 (kb/Work PB2103):** resolver-driven (a specifier no provider answers is REPO-1 and registers no prototype); `ProgramPrototype.Details` and `Signature` non-nullable; every listed null arm and remark DELETED (`PrototypeSignatures.Same` is `FirstDifference is null`, the one comparison; a name a binder's table does not hold raises no second fault, `PrototypeSignatures.Differ`), `PrototypeRecord.HasSignature` / `CobolPrototypeAttribute.HasSignature` deleted, the runtime members with the runtime-major bump to 22; the description text needed no call-ABI bump of its own: an old module's "EXTERNAL TO" text is refused by its runtime major first (§6.4; `scripts/abi_pin.py` raises the counters in `Directory.Build.props` and `RuntimeAbi.cs` and re-measures `RuntimeAbi.pin`; slice 8's call-ABI bump does the same) | `CallBinder`, `SetBinder`, `PtrBinder`, CANCEL arm, `CheckPrototypeSignaturePairs`, `ActivationRelations.MaySet` |
+| `ProgramPrototypesOf(…, repository, position)`; `ProgramPrototype(…, CalleeSignature? Signature)`; `PrototypeSignatures.Same` null arm and its "the external repository is the RUN UNIT's registry" remark; the null-signature state PB3162 spread: `PrototypeSignatures.ExternalIdentity` / `UnclassifiedIdentity`'s external arm, `RestrictedPrototype(…, CalleeSignature? Signature)`, `ProgramRestrictionOf`'s external arm (the statement binder's), `PrototypeSignatures.FormalCount`'s unresolved zero, and in the runtime `ActivationDescription.ExternalRestrictionPrefix` / `IsExternalRestriction` and `ActivationClauses.SamePointerRestriction`'s external arm | **landed, slice 7 part 2 (kb/Work PB2103):** resolver-driven (a specifier no provider answers is REPO-1 and registers no prototype); `ProgramPrototype.Details` and `Signature` non-nullable; every listed null arm and remark DELETED (`PrototypeSignatures.Same` is `FirstDifference is null`, the one comparison; a name a binder's table does not hold raises no second fault, `PrototypeSignatures.Differ`), `PrototypeRecord.HasSignature` / `CobolPrototypeAttribute.HasSignature` deleted, the runtime members with the runtime-major bump to 22; the description text needed no call-ABI bump of its own: an old module's "EXTERNAL TO" text is refused by its runtime major first (§6.4; `scripts/abi_pin.py` raises the counters in `Directory.Build.props` and `RuntimeAbi.cs` and re-measures `RuntimeAbi.pin`; slice 8's call-ABI bump does the same) | `CallBinder`, `SetBinder`, `PtrBinder`, CANCEL arm, `CheckPrototypeSignaturePairs`, `ActivationClauses.MaySet` |
 | `BoundCallProgram.CalleeSignatureKnown` (one flag for "checked at bind time" and "cannot differ at run time"; `CallEmitter.DescribesOperands` / `LandsAtRunTime`) | **landed, slice 7 part 1 (kb/Work PB2103), §4.2's landed paragraph:** split into `CalleeSignatureKnown` and `CalleeCompiledHere`; a site whose callee is compiled elsewhere describes its operands for GR3 d) (§4.2) | `CallBinder`, `UdfBinder`, `CallEmitter` |
 | `ObjectRefDescriptor(Kind, Name, Factory, Only, Formal)`; `ActivationDescriptions.Of`'s `ObjectName` / `ObjectClasses` / `ObjectInterfaces` as folded WORDS (PB2463) | slice 8: `+ Target`; `ClrTypeName` over `Target`; the description's class facts become folded EXTERNALIZED names (a call-ABI bump, §6.4) | `PictureAnalyzer`/`DataBinder` (sets `Target`), `OoClassTable.SetOperand`, `OoEmitter.OoReturnClrType`, `OoConformance`, `SetBinder` Format 5 |
 | `DescriptionClauses` and `ActivationDescriptions` (the DYNAMIC LENGTH clause and phrase) compare a dynamic-length structure by its folded NAME; `ClassRaisingCovered` | slice 8: `RaisingTarget.Target`. **Landed, slice 7 part 1 (kb/Work PB2103):** the structure DEFINITION key (§6.4, `DynamicLengthStructure.DefinitionKey`), inside slice 7's call-ABI bump | `StrongTypeModel`, `OoConformance`, `RaisingTarget` |
@@ -2401,7 +2401,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   every outermost unit's LINKAGE formals and RETURNING item, every type declaration and every prototype a restricted
   pointer names.
 - For every LINKAGE root of the corpus: `Decode(Encode(x))`, decoded in the publishing element's own scope, satisfies
-  `OoConformance.SignatureDifference == null` both ways (that is, `ActivationRelations.SignatureDifference` over the two
+  `OoConformance.SignatureDifference == null` both ways (that is, `ActivationSignature.SignatureDifference` over the two
   `ActivationDescriptions.Of` descriptions — never record `==`, which compares their arrays by reference),
   `SameElementaryLayout`, `SameType`, `Signature`, `Layout`, `ImageWidth`, `ByteWidth`, `ExtentBits`, AND the
   `SameAnalyzedProfile` normalization of `PicInfo` (§6.3): record equality with `EditingRules`, `RestrictedTypeName`,

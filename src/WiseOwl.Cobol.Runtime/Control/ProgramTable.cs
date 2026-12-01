@@ -600,7 +600,7 @@ public sealed class ProgramTable
         // point, for the same reason — a violation makes "the program call … not successful", so the callee never runs
         // and never sees a window of the wrong length over the caller's storage. The activating element states each
         // argument's description (and length) and the activated unit its formals' (BoundaryItem.ArgumentViolation over
-        // ActivationRelations.CallArgumentViolation): every §2023:14.8.2 rule, with §2023:14.8.2.3.2 / §2023:14.8.2.3.3's elementary rule
+        // ArgumentConformance.CallArgumentViolation): every §2023:14.8.2 rule, with §2023:14.8.2.3.2 / §2023:14.8.2.3.3's elementary rule
         // chosen by whether the activating element has a program-specifier for THIS program — rule 2's clause identity /
         // COMPUTE / SET / MOVE when it does, rule 1's "same length" when it does not. An omitted argument (§2023:14.9.4.4 GR11)
         // has no storage to describe. Unchecked, the call proceeds LENIENTLY, as it does for the argument count above.
@@ -621,7 +621,7 @@ public sealed class ProgramTable
         // §2023:14.8.3 via §2023:14.9.4.4 GR3d (kb/Work PB1040, PB165): the RETURNING items' conformance, the same check at the same
         // point — "the program call is not successful", so the callee never runs. §2023:14.8.3 does not split on the
         // program-specifier, so every lane asks the whole rule over the two descriptions (BoundaryItem.ReturningViolation
-        // over ActivationRelations.CallReturningViolation), and a result a string carrier takes at the wrong length can
+        // over ReturningConformance.CallReturningViolation), and a result a string carrier takes at the wrong length can
         // never corrupt the receiver's image. Unchecked, the call proceeds and the delivery stores into the receiver's own
         // width (CobolArgAdapt.StoreReturn).
         if (mismatchChecked && returning is { } rcv && n.Returning is { } sent && rcv.Item.ReturningViolation(sent) is { } retWhy)

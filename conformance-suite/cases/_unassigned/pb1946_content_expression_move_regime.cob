@@ -16,7 +16,7 @@
       *> (14.9.25.4 GR6). Both lanes ask it, the CALL ... AS NESTED lane and
       *> the typed INVOKE lane, through ParameterConformance's
       *> ContentConformanceReason, which asks the run-time relation
-      *> ActivationRelations.CallArgumentViolation (kb/Work PB3101).
+      *> ArgumentConformance.CallArgumentViolation (kb/Work PB3101).
       *> Before the fix every one of these was refused as COBOL1688 or
       *> COBOL0828 on the reading that MOVE takes only an identifier or a
       *> literal.

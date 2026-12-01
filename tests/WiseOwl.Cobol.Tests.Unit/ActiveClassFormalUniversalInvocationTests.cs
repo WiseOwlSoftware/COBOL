@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// object-class-name or with an object reference described with that object-class-name and the ONLY phrase" (4 b)); a
 /// universal invoking reference is none of them. §2023:14.9.23.4 GR7c makes the violation EC-OO-UNIVERSAL when checking is
 /// enabled in both the activated method and the activating runtime element. Before PB2985 the run-time lane asked only
-/// §2023:9.3.6 3 d) 4./5. (the argument's VALUE, <see cref="ActivationRelations.Matches"/>) and never rule 4.
+/// §2023:9.3.6 3 d) 4./5. (the argument's VALUE, <see cref="ActivationMatch.Matches"/>) and never rule 4.
 /// </summary>
 public sealed class ActiveClassFormalUniversalInvocationTests
 {
@@ -38,7 +38,7 @@ public sealed class ActiveClassFormalUniversalInvocationTests
     public void AnObjectReferenceArgument_IsAViolation_WhateverItsDescription(
         ObjectReferenceKind kind, string? name, bool factory, bool only)
     {
-        string? why = ActivationRelations.ActiveClassFormalViolation(Described(kind, name, factory, only), ActiveFormal);
+        string? why = ArgumentConformance.ActiveClassFormalViolation(Described(kind, name, factory, only), ActiveFormal);
         Assert.NotNull(why);
         Assert.Contains("§2023:14.8.2.3.2 rule 4", why);
     }
@@ -46,7 +46,7 @@ public sealed class ActiveClassFormalUniversalInvocationTests
     [Fact]
     public void TheFactoryFormal_IsTheSameViolation()
     {
-        Assert.NotNull(ActivationRelations.ActiveClassFormalViolation(
+        Assert.NotNull(ArgumentConformance.ActiveClassFormalViolation(
             Described(ObjectReferenceKind.Universal), Described(ObjectReferenceKind.ActiveClass, "P", factory: true)));
     }
 
@@ -54,14 +54,14 @@ public sealed class ActiveClassFormalUniversalInvocationTests
     public void ARelationOfOtherPairs_IsSilent()
     {
         // Not ACTIVE-CLASS: §2023:14.8.2.3.2 rules 1-3, ParameterViolation's (and §2023:9.3.6 3 d) 1.-3.'s match).
-        Assert.Null(ActivationRelations.ActiveClassFormalViolation(
+        Assert.Null(ArgumentConformance.ActiveClassFormalViolation(
             Described(ObjectReferenceKind.Universal), Described(ObjectReferenceKind.Universal)));
-        Assert.Null(ActivationRelations.ActiveClassFormalViolation(
+        Assert.Null(ArgumentConformance.ActiveClassFormalViolation(
             Described(ObjectReferenceKind.ObjectClass, "P"), Described(ObjectReferenceKind.ObjectClass, "P")));
         // An OMITTED argument has no description to conform (§2023:9.3.6 3 b)); an argument of another shape never matched.
-        Assert.Null(ActivationRelations.ActiveClassFormalViolation(
+        Assert.Null(ArgumentConformance.ActiveClassFormalViolation(
             new ActivationDescription { Shape = ActivationShape.Omitted }, ActiveFormal));
-        Assert.Null(ActivationRelations.ActiveClassFormalViolation(
+        Assert.Null(ArgumentConformance.ActiveClassFormalViolation(
             new ActivationDescription { Shape = ActivationShape.Elementary, Category = ActivationCategory.Alphanumeric },
             ActiveFormal));
     }

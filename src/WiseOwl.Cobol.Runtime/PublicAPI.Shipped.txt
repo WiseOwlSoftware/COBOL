@@ -45,7 +45,6 @@ WiseOwl.Cobol.Runtime.ActivationDescription.Table16.get -> WiseOwl.Cobol.Runtime
 WiseOwl.Cobol.Runtime.ActivationDescription.Table16.init -> void
 WiseOwl.Cobol.Runtime.ActivationDescription.Usage.get -> string!
 WiseOwl.Cobol.Runtime.ActivationDescription.Usage.init -> void
-WiseOwl.Cobol.Runtime.ActivationRelations
 WiseOwl.Cobol.Runtime.ActivationShape
 WiseOwl.Cobol.Runtime.ActivationShape.AlphanumericGroup = 3 -> WiseOwl.Cobol.Runtime.ActivationShape
 WiseOwl.Cobol.Runtime.ActivationShape.AsIfElementaryGroup = 4 -> WiseOwl.Cobol.Runtime.ActivationShape
@@ -2373,13 +2372,13 @@ static WiseOwl.Cobol.Runtime.AcceptSource.Time() -> long
 static WiseOwl.Cobol.Runtime.ActivationDescription.Omitted.get -> WiseOwl.Cobol.Runtime.ActivationDescription!
 static WiseOwl.Cobol.Runtime.ActivationDescription.operator !=(WiseOwl.Cobol.Runtime.ActivationDescription? left, WiseOwl.Cobol.Runtime.ActivationDescription? right) -> bool
 static WiseOwl.Cobol.Runtime.ActivationDescription.operator ==(WiseOwl.Cobol.Runtime.ActivationDescription? left, WiseOwl.Cobol.Runtime.ActivationDescription? right) -> bool
-static WiseOwl.Cobol.Runtime.ActivationRelations.CallArgumentViolation(WiseOwl.Cobol.Runtime.CobolPassMode mode, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, bool specifiedProgram) -> string?
-static WiseOwl.Cobol.Runtime.ActivationRelations.CallReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
-static WiseOwl.Cobol.Runtime.ActivationRelations.IsLengthRulePair(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> bool
-static WiseOwl.Cobol.Runtime.ActivationRelations.Matches(WiseOwl.Cobol.Runtime.ActivationDescription! argument, object? value, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.CobolObject! receiver) -> bool
-static WiseOwl.Cobol.Runtime.ActivationRelations.ParameterViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
-static WiseOwl.Cobol.Runtime.ActivationRelations.ReturningMatches(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> bool
-static WiseOwl.Cobol.Runtime.ActivationRelations.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
+static WiseOwl.Cobol.Runtime.ArgumentConformance.CallArgumentViolation(WiseOwl.Cobol.Runtime.CobolPassMode mode, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, bool specifiedProgram) -> string?
+static WiseOwl.Cobol.Runtime.ReturningConformance.CallReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
+static WiseOwl.Cobol.Runtime.ArgumentConformance.IsLengthRulePair(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> bool
+static WiseOwl.Cobol.Runtime.ActivationMatch.Matches(WiseOwl.Cobol.Runtime.ActivationDescription! argument, object? value, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.CobolObject! receiver) -> bool
+static WiseOwl.Cobol.Runtime.ArgumentConformance.ParameterViolation(WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> string?
+static WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> bool
+static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
 static WiseOwl.Cobol.Runtime.ActivationStack.RequireForMethod(string! method, string! className) -> void
 static WiseOwl.Cobol.Runtime.__FACTORY_BASE.__Instance.get -> WiseOwl.Cobol.Runtime.__FACTORY_BASE!
 static WiseOwl.Cobol.Runtime.BoundaryItem.operator !=(WiseOwl.Cobol.Runtime.BoundaryItem left, WiseOwl.Cobol.Runtime.BoundaryItem right) -> bool

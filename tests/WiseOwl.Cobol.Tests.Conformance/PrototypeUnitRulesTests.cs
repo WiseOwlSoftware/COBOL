@@ -129,6 +129,33 @@ public sealed class PrototypeUnitRulesTests
         Assert.True(ok, string.Join("\n", diagnostics));
     }
 
+    /// <summary>kb/Work PB6587 - a unit kind the edition's gate refuses (a 2002 introduction at --std 85, COBOL0900) is asked
+    /// nothing more: the body screen (COBOL2272) and the shape screen (COBOL2274, whose end-marker rule cites
+    /// §1985:X.2.5.4 GR1) draw no second and third verdict. Both prototype kinds, without an end marker AND with a body.</summary>
+    [Theory]
+    [InlineData(false, "PUG1")]
+    [InlineData(true, "FUG1")]
+    public void PrototypeBelowItsIntroduction_DrawsTheGateAlone(bool function, string name)
+    {
+        var diagnostics = EditionHarness.GetDiagnostics(
+            Prototype(function, name, procedure: "DISPLAY \"RAN\".", endMarker: false), 85);
+        EditionHarness.AssertHasDiagnostic(diagnostics, "COBOL0900");
+        EditionHarness.AssertNoDiagnostic(diagnostics, PrototypeBody);
+        EditionHarness.AssertNoDiagnostic(diagnostics, PrototypeUnitFormat);
+    }
+
+    /// <summary>The in-force twin of the PB6587 rule: at the introducing edition the same units draw both screens.</summary>
+    [Theory]
+    [InlineData(false, "PUG2")]
+    [InlineData(true, "FUG2")]
+    public void PrototypeAtItsIntroduction_StillDrawsTheScreens(bool function, string name)
+    {
+        var diagnostics = EditionHarness.GetDiagnostics(
+            Prototype(function, name, procedure: "DISPLAY \"RAN\".", endMarker: false), 2002);
+        EditionHarness.AssertHasDiagnostic(diagnostics, PrototypeBody);
+        EditionHarness.AssertHasDiagnostic(diagnostics, PrototypeUnitFormat);
+    }
+
     /// <summary>An interface whose one method prototype carries <paramref name="environment"/> and <paramref name="data"/>.</summary>
     private static string MethodPrototype(string name, string environment = "", string data = "") => $"""
         IDENTIFICATION DIVISION.
