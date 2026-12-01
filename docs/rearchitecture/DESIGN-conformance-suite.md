@@ -1019,7 +1019,14 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    The cost is in `kb/Work/PB3178/2026-11-23-pilot-measurement.md`.
 2. **Clear the existing tests.** A test clears when the portability lint passes, WiseOwl passes it at 85, its expected
    output is the one the 1985 reads recorded for its row, and its GnuCOBOL verdict is recorded; two compilers agreeing
-   clear it with no agent. The residue is bucketed by cause, one fix train per bucket.
+   clear it with no agent. The residue is bucketed by cause, one fix train per bucket. Two harness tools do the
+   mechanical part (kb/Work PB6562): `harness/rewrite.py` routes each DISPLAY of an unsigned numeric item (plain,
+   subscripted, in a multi-line DISPLAY or after another statement on its line) through a numeric-edited item, or for a
+   one-digit item through a one-character alphanumeric one (§1985:VI.6.19.4 GR3c), and writes the rewrite only when a
+   run at 85 gives the old `.out` under zero suppression; `harness/clear.py` removes `portable: unverified` from every
+   test accepted at 85 and restores each test `generate.py --check` refuses with the lint's reason, which is the
+   residue's cause. Both run at the repository root over `cases/*@1985-*`; their self-tests are
+   `harness/selftests/rewrite/` and `harness/selftests/clear/`.
 3. **Write what is missing**, only for a measured obligation (§6.1's authoring lane, PB4697).
 4. **NIST-85 subsumed** (§6.3, PB4696): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
    leaves the gate and the nightly guard.
