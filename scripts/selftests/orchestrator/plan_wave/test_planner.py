@@ -4183,6 +4183,18 @@ def case_233_pb6495_a_release_tells_every_lane_no_report_comes(expect):
           (rc_none, sum(len(mailbox.listing(d, lane)) for lane in mailbox.PARTIES)), (1, len(mailbox.PARTIES)))
 
 
+def case_234_pb6578_findings_the_review_lane_answers(expect):
+    # PB6578: a FINDINGS branch the review lane answers itself (prune_worktrees.lane_findings_file, passed as `lane_findings`)
+    # is planned NO finisher, and the planner says who answers; the same branch not named gets its finisher as before
+    for answers, planned in ((frozenset({"worktree-wf_dr-5"}), False), (frozenset(), True)):
+        pl = pw.plan(dr_notes, CLUSTERS, HALF, dr_reports, lambda b: DR_CLASS.get(b, "ABSENT"), DR_UNLANDED, RULES,
+                     budget_points=100, carrier=DR_CARRIER.get, owned=set(), lane_findings=answers)
+        expect.equal(f"PB6578: a FINDINGS branch {'the review lane answers' if answers else 'no lane answers'} "
+                     f"{'is planned a finisher' if planned else 'waits for the lane and is planned none'}",
+                     (any(g.notes == ["PB79"] for g in pl["groups"]),
+                      "review lane's own finisher" in pl["waiting"].get("PB79", "")), (planned, not planned))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

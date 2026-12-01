@@ -115,6 +115,40 @@ def case_005_and_a_queued_head_the_queue_s_simulation_finds_c(expect):
            == [(True, [{"branch": "w1a", "head": "a1"}])], str(row_dicts([foreseen_row], {})))
 
 
+def case_005b_pb6578_findings_file_names_the_branch_the_lane_answers(expect):
+    # PB6578: the survey row carries `findings_file` only for a DECISION whose review FINDINGS stamp covers its tip, with a
+    # worktree and a report, and a verdict a review finisher can still answer (not the capped round): the one rule the planner
+    # (plan_wave `lane_findings`) and the review lane both read
+    import json  # noqa: PLC0415
+    import review_findings  # noqa: PLC0415
+    from reports import IndexedReport, Review  # noqa: PLC0415
+    fdir = root / "pb6578"
+    fdir.mkdir(exist_ok=True)
+
+    def findings(name: str, rounds: int) -> pathlib.Path:
+        fp = fdir / f"review-{name}.jsonl"
+        for k in range(1, rounds + 1):
+            review_findings.start(fp, k, name, f"{k}1{k}1{k}1{k}", "r")
+            review_findings.finding(fp, k, json.dumps({"file": "x.py", "line": 1, "category": "c", "severity": "high",
+                                                       "summary": "s", "failure_scenario": "f"}))
+            review_findings.verdict(fp, k, review_findings.BLOCKING_DEFAULT if k <= 2 else review_findings.BLOCKING_AT_CAP)
+        return fp
+
+    def row_for(name: str, fp: pathlib.Path, rounds: int, **over: object):
+        tip = f"{rounds}1{rounds}1{rounds}1{rounds}"
+        rep = IndexedReport(fdir / f"{name}-report.md", "DONE", "PB1", False, 5.0, review=Review("FINDINGS", 1, "r", tip, str(fp)),
+                            head=tip, finished=True)
+        return prune_worktrees.Row(name, "UNLANDED", [], [], 1, over.pop("worktree", str(root / f"wt-{name}")), None, 0, 5.0, "",
+                                   rep, "DECISION", tip=f"{rounds}1{rounds}1{rounds}1{rounds}", **over)
+
+    fp1, fp3 = findings("f1", 1), findings("f3", 3)
+    got = {d["name"]: d["findings_file"] for d in row_dicts([row_for("f1", fp1, 1), row_for("f3", fp3, 3),
+                                                             row_for("f2", fp1, 1, worktree=None)], None)}
+    expect("the survey row names the findings file of a DECISION whose FINDINGS stamp covers its tip; the capped round (the "
+           "next wave's finisher's) and a row with no worktree name none",
+           got == {"f1": str(fp1), "f3": None, "f2": None}, str(got))
+
+
 def case_006_exit_5_is_never_relaunched_at_the_same_head(expect):
 
     # 2. exit 5 (MERGE NOT COMPLETED, BRANCH-CARRIED) is never relaunched at the same head; a new head (a finisher's commit) is eligible.
