@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.26.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.26.4 GR4 (THE SUBTRACT STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -17,8 +16,10 @@
        77  A  PIC 9  VALUE 9.
        77  B  PIC 9  VALUE 9.
        77  C  PIC 99 VALUE 20.
+       01  C-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            SUBTRACT A B FROM C.
-           DISPLAY C.
+           MOVE C TO C-E
+           DISPLAY C-E.
            STOP RUN.

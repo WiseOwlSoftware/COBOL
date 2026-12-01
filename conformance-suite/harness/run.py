@@ -56,6 +56,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 import sys
 import tempfile
 import time
@@ -77,6 +78,8 @@ from standard_streams import ensure_utf8  # noqa: E402
 VERDICT = "=== CONFORMANCE RUN: "
 #: The default hang guard per process, in seconds: generous, a guard against a hang and never a time expectation.
 HANG_GUARD = 600
+#: The most standard output (and, apart, standard error) of one process the harness keeps: a runaway program is ended there.
+OUTPUT_LIMIT = 64 * 1024 * 1024
 #: The verdicts a test must not newly reach (with no recorded verdict, or a different one).
 BAD = (FAIL, NO_VERDICT)
 
@@ -90,18 +93,52 @@ def normalize(text: str) -> str:
 
 # ── one process ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
+def _drain(stream, into: bytearray, cap: int, over: threading.Event, kill) -> None:
+    """Read `stream` to its end into `into`; past `cap` bytes stop keeping them, say so and end the process."""
+    while chunk := stream.read(65536):
+        if len(into) + len(chunk) > cap:
+            over.set()
+            kill()
+            return
+        into += chunk
+
+
 def execute(argv: tuple[str, ...], work: Path, environment: dict[str, str], timeout: float,
             stdin: bytes | None = None) -> Step:
     """Run one process in `work` under the hang guard, with `stdin` as its standard input (a test's declared input, §3.1),
-    or, with none, standard input closed (end of file)."""
+    or, with none, standard input closed (end of file). Each of its two output streams is kept up to OUTPUT_LIMIT
+    bytes: a program that prints without end (a runaway loop of the compiler under test) is ended there and reported
+    as `overflowed`, because its output would otherwise fill this process's memory long before the hang guard fires."""
     try:
-        done = subprocess.run(list(argv), cwd=work, env=environment, capture_output=True, timeout=timeout,
-                              **({"stdin": subprocess.DEVNULL} if stdin is None else {"input": stdin}))
-    except subprocess.TimeoutExpired as e:
-        return Step(None, e.stdout or b"", e.stderr or b"", timed_out=True)
+        proc = subprocess.Popen(list(argv), cwd=work, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE)
     except OSError as e:
         return Step(None, error=f"{argv[0]}: {e.strerror or e}")
-    return Step(done.returncode, done.stdout, done.stderr)
+    out, err, over = bytearray(), bytearray(), threading.Event()
+    readers = [threading.Thread(target=_drain, args=(proc.stdout, out, OUTPUT_LIMIT, over, proc.kill), daemon=True),
+               threading.Thread(target=_drain, args=(proc.stderr, err, OUTPUT_LIMIT, over, proc.kill), daemon=True)]
+    for r in readers:
+        r.start()
+    if stdin is not None:
+        try:
+            proc.stdin.write(stdin)
+            proc.stdin.close()
+        except OSError:
+            pass  # the program ended or closed its input before reading it all
+    timed_out = False
+    try:
+        proc.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        proc.kill()
+        proc.wait()
+    for r in readers:
+        r.join()
+    if over.is_set():
+        return Step(None, bytes(out), bytes(err), overflowed=True)
+    if timed_out:
+        return Step(None, bytes(out), bytes(err), timed_out=True)
+    return Step(proc.returncode, bytes(out), bytes(err))
 
 
 # ── the run ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -197,6 +234,8 @@ class Run:
         """Why a compile cannot be judged (NO VERDICT), or None: a hang, a crash, a compiler that did not start."""
         if step.timed_out:
             return f"{what} exceeded the hang guard ({self.timeout:g} s)"
+        if step.overflowed:
+            return f"{what} wrote more than {OUTPUT_LIMIT >> 20} MiB (a runaway)"
         if step.error is not None:
             return f"{what} did not start: {step.error}"
         if self.crashed(step):
@@ -261,6 +300,8 @@ class Run:
         ran = self.operation("run", edition, entry, work, source, program)
         if ran.timed_out:
             return NO_VERDICT, f"the program exceeded the hang guard ({self.timeout:g} s)"
+        if ran.overflowed:
+            return NO_VERDICT, f"the program wrote more than {OUTPUT_LIMIT >> 20} MiB (a runaway)"
         if ran.error is not None:
             return FAIL, f"it did not run: {ran.error}"
         key = ".".join(f"{item}={self.profile.implementor_defined[item]}" for item in sorted(entry["implementor-defined"]))
@@ -593,6 +634,9 @@ if op == "run":
             out.append("STDIN=" + repr(sys.stdin.read()))
         elif word == "run-hang":
             time.sleep(60)
+        elif word == "run-flood":
+            while True:
+                sys.stdout.buffer.write(b"x" * 65536)
         elif word == "leave":
             Path(rest).write_text("x")
         elif word == "write":
@@ -743,6 +787,7 @@ def self_test() -> int:
     hang_tests: dict[str, tuple[list[str], str | None, dict[str, Any]]] = {
         "hangs": (["hang"], "x\n", _entry("hangs", c)),
         "run-hangs": (["run run-hang"], "x\n", _entry("run-hangs", c)),
+        "run-floods": (["run run-flood"], "x\n", _entry("run-floods", c)),
     }
     expected = {
         "passes": PASS, "differs": FAIL, "lower": FAIL, "refused": FAIL, "no-program": FAIL, "crashes": NO_VERDICT,
@@ -844,8 +889,9 @@ def self_test() -> int:
                                       "--hang-guard", "3"]))
         hung = {t["id"]: (t["verdict"], t["reason"]) for t in doc.get("tests", [])}
         for test_id in hang_tests:
-            check(f"arm: {test_id} is {NO_VERDICT} (the hang guard)", hung.get(test_id, ("", ""))[0] == NO_VERDICT
-                  and "exceeded the hang guard (3 s)" in hung[test_id][1], hung.get(test_id))
+            why = "wrote more than 64 MiB (a runaway)" if test_id == "run-floods" else "exceeded the hang guard (3 s)"
+            check(f"arm: {test_id} is {NO_VERDICT} ({why})", hung.get(test_id, ("", ""))[0] == NO_VERDICT
+                  and why in hung[test_id][1], hung.get(test_id))
         # --keep: the working directory holds the staged source under the adapter's name limit (12 here). The run's
         # temp root is a directory this self-test owns, never the machine-wide one: a concurrent self-test on the
         # host (two gates' Linux legs share /tmp) would otherwise take this run's kept directory for its own and

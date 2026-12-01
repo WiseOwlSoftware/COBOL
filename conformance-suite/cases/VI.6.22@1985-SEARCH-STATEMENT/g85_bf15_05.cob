@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.22.4-4, 1985-GR-VI.6.22.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.22.4 GR4 - SEARCH ALL ignores the initial index
       *> setting; when all WHEN conditions can be satisfied "the index
@@ -41,6 +40,7 @@
        01  W    PIC 9 VALUE 1.
        01  N    PIC 9 VALUE 0.
        01  FLG  PIC X VALUE SPACE.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        S1-PARA.
            SET IX TO 5.
@@ -50,7 +50,8 @@
                    DISPLAY "S1 FOUND " VL (IX)
            END-SEARCH
            SET N TO IX
-           DISPLAY "S1 IX=" N
+           MOVE N TO N-E
+           DISPLAY "S1 IX=" N-E
            DISPLAY "S1 END".
        S2-PARA.
            SET IX TO 1.
@@ -60,7 +61,8 @@
                    DISPLAY "S2 FOUND " VL (IX)
            END-SEARCH.
            SET N TO IX.
-           DISPLAY "S2 IX=" N.
+           MOVE N TO N-E
+           DISPLAY "S2 IX=" N-E.
        S3-PARA.
            SEARCH ALL ENT
                AT END DISPLAY "S3 AT END"
@@ -86,7 +88,8 @@
            END-IF
            MOVE "X" TO FLG.
            SET N TO IX.
-           DISPLAY "S5 FLG=" FLG " IX=" N.
+           MOVE N TO N-E
+           DISPLAY "S5 FLG=" FLG " IX=" N-E.
        S6-PARA.
            SEARCH ALL ENT
                AT END DISPLAY "S6 AT END"

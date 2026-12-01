@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.6.4.2.1.1-p1, 1985-GR-IV.6.4.2.1.1.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.2.1.1 p1; §1985:IV.6.4.2.1.1.1 p1 (Conditional
       *> Statements and Sentences). An output test: the program must
@@ -29,20 +28,35 @@
        WORKING-STORAGE SECTION.
        77  N   PIC 99 VALUE 99.
        77  K   PIC 99 VALUE 1.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        P0.
-           IF K = 1 DISPLAY "IF-T" ELSE DISPLAY "IF-X".
-           IF K = 2 DISPLAY "IF-X" ELSE DISPLAY "IF-F".
-           ADD 1 TO N ON SIZE ERROR DISPLAY "SZ-ERR " N
-               NOT ON SIZE ERROR DISPLAY "SZ-NOT " N.
+           IF K = 1
+           DISPLAY "IF-T" ELSE
+           DISPLAY "IF-X".
+           IF K = 2
+           DISPLAY "IF-X" ELSE
+           DISPLAY "IF-F".
+           ADD 1 TO N ON SIZE ERROR
+           MOVE N TO N-E
+           DISPLAY "SZ-ERR " N-E
+               NOT ON SIZE ERROR
+               MOVE N TO N-E
+               DISPLAY "SZ-NOT " N-E.
            MOVE 49 TO N.
-           ADD 1 TO N ON SIZE ERROR DISPLAY "SZ-ERR " N
-               NOT ON SIZE ERROR DISPLAY "SZ-OK " N.
+           ADD 1 TO N ON SIZE ERROR
+           MOVE N TO N-E
+           DISPLAY "SZ-ERR " N-E
+               NOT ON SIZE ERROR
+               MOVE N TO N-E
+               DISPLAY "SZ-OK " N-E.
            OPEN OUTPUT F1.
            CLOSE F1.
            OPEN INPUT F1.
-           READ F1 AT END DISPLAY "EOF"
-               NOT AT END DISPLAY "REC".
+           READ F1 AT END
+           DISPLAY "EOF"
+               NOT AT END
+               DISPLAY "REC".
            CLOSE F1.
            DISPLAY "COND OK".
            STOP RUN.

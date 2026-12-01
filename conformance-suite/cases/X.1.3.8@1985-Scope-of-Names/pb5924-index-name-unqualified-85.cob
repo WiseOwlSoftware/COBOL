@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.1.3.8.3-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:X.1.3.8.3 (cite.py: OK): "Index-names cannot be qualified"
       *> The unqualified index-name subscripts a qualified table reference: legal, prints the second element.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.11.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.11.4 GR2 (THE COLUMN NUMBER CLAUSE). An output
       *> test: the program must translate and run at 85 and DISPLAY

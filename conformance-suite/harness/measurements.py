@@ -83,6 +83,8 @@ def bucket_of(result: dict[str, Any]) -> str:
             return "hang: the program exceeded the hang guard"
         if "crashed" in reason:
             return "abend: the compiler crashed"
+        if "a runaway" in reason:
+            return "runaway: the program wrote past the harness's output limit"
         raise ValueError(f"{result['id']}: a NO VERDICT of no known kind: {reason!r}")
     if verdict != "FAIL":
         raise ValueError(f"{result['id']}: {verdict} has no bucket")

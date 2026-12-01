@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.3.2.4-1, 1985-GR-IX.3.2.4-2, 1985-GR-IX.3.2.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Two indexed files. §1985:IX.3.2.4 GR1 - each FD associates its
       *> file-name with its own connector: line READ XA K001 shows XA's
@@ -47,6 +46,7 @@
            05  XB-LDATA PIC X(8).
        WORKING-STORAGE SECTION.
        01  XB-LEN PIC 99.
+       01  XB-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT XA XB.
@@ -68,10 +68,12 @@
            MOVE "K002" TO XB-KEY.
            MOVE 99 TO XB-LEN.
            READ XB INVALID KEY DISPLAY "XB READ 2 FAILED".
-           DISPLAY "READ XB K002 " XB-LONG " LEN " XB-LEN.
+           MOVE XB-LEN TO XB-LEN-E
+           DISPLAY "READ XB K002 " XB-LONG " LEN " XB-LEN-E.
            MOVE "K001" TO XB-KEY.
            MOVE 99 TO XB-LEN.
            READ XB INVALID KEY DISPLAY "XB READ 1 FAILED".
-           DISPLAY "READ XB K001 " XB-SHORT " LEN " XB-LEN.
+           MOVE XB-LEN TO XB-LEN-E
+           DISPLAY "READ XB K001 " XB-SHORT " LEN " XB-LEN-E.
            CLOSE XA XB.
            STOP RUN.

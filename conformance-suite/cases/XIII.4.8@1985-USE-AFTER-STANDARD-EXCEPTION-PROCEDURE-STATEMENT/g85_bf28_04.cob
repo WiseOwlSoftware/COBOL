@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.4.8.3-5, 1985-SR-XIII.4.8.3-6, 1985-GR-XIII.4.8.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.8.3 SR5 - mixed organization in one USE
       *> §1985:XIII.4.8.3 SR6 - each mode phrase once in DECLARATIVES
@@ -73,6 +72,10 @@
        01  N-FILES PIC 9 VALUE 0.
        01  N-OUT PIC 9 VALUE 0.
        01  N-EXT PIC 9 VALUE 0.
+       01  WS-STEP-E PIC X.
+       01  N-FILES-E PIC X.
+       01  N-OUT-E PIC X.
+       01  N-EXT-E PIC X.
        REPORT SECTION.
        RD  RPT.
        01  DTL TYPE IS DETAIL LINE PLUS 1.
@@ -83,22 +86,28 @@
            USE AFTER STANDARD ERROR PROCEDURE ON RPT-F IX-A.
        USE-FILES-P.
            ADD 1 TO N-FILES.
-           DISPLAY "USE-FILES STEP " WS-STEP.
+           MOVE WS-STEP TO WS-STEP-E
+           DISPLAY "USE-FILES STEP " WS-STEP-E.
            IF WS-STEP = 4
                DISPLAY "STEP 4 RPT-F STATUS " ST-R
-               DISPLAY "COUNTS FILES " N-FILES " OUTPUT " N-OUT
-                   " EXTEND " N-EXT
+               MOVE N-FILES TO N-FILES-E
+               MOVE N-OUT TO N-OUT-E
+               MOVE N-EXT TO N-EXT-E
+               DISPLAY "COUNTS FILES " N-FILES-E " OUTPUT " N-OUT-E
+                   " EXTEND " N-EXT-E
                STOP RUN.
        USE-OUT SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON OUTPUT.
        USE-OUT-P.
            ADD 1 TO N-OUT.
-           DISPLAY "USE-OUTPUT STEP " WS-STEP.
+           MOVE WS-STEP TO WS-STEP-E
+           DISPLAY "USE-OUTPUT STEP " WS-STEP-E.
        USE-EXT SECTION.
            USE AFTER EXCEPTION PROCEDURE ON EXTEND.
        USE-EXT-P.
            ADD 1 TO N-EXT.
-           DISPLAY "USE-EXTEND STEP " WS-STEP.
+           MOVE WS-STEP TO WS-STEP-E
+           DISPLAY "USE-EXTEND STEP " WS-STEP-E.
        END DECLARATIVES.
        MAIN-S SECTION.
        SETUP-P.

@@ -4,7 +4,6 @@
       *>    1985-SR-VI.5.14.3-4, 1985-GR-VI.5.14.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.14.3 SR1 - USAGE written in a level 77, a level 01
       *>   group, a level 05 group and level 05/10 elementary entries.

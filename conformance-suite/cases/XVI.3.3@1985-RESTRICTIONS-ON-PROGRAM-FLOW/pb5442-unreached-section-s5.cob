@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XVI.3.3.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5442 - the range of a PERFORM "includes all statements
       *> that are executed as the result of a transfer of control by

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.2.2.2.1.2-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.2.1.2 SR1 (Nonnumeric Literals). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly

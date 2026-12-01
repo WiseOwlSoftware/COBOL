@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.9-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.9 GR3 (PRESENTATION RULES TABLES). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -22,6 +21,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-LINE PIC 99.
+       01  WS-LINE-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 24 LINES
@@ -39,7 +39,8 @@
            USE BEFORE REPORTING PFG.
        PF-PARA.
            MOVE LINE-COUNTER TO WS-LINE.
-           DISPLAY "BEFORE PAGE FOOTING " WS-LINE.
+           MOVE WS-LINE TO WS-LINE-E
+           DISPLAY "BEFORE PAGE FOOTING " WS-LINE-E.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        MAIN-PARA.
@@ -48,6 +49,7 @@
            GENERATE DET.
            TERMINATE RPT.
            MOVE LINE-COUNTER TO WS-LINE.
-           DISPLAY "AFTER PAGE FOOTING " WS-LINE.
+           MOVE WS-LINE TO WS-LINE-E
+           DISPLAY "AFTER PAGE FOOTING " WS-LINE-E.
            CLOSE RPT-FILE.
            STOP RUN.

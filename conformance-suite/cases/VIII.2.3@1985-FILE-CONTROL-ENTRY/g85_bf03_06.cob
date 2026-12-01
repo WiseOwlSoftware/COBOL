@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.3.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.3.4 GR2 - the native character set is assumed for
       *> data on the external media of a relative file (it has no
@@ -35,6 +34,8 @@
        01  RK PIC 9(4).
        01  I  PIC 9.
        01  N5 PIC 9(5).
+       01  I-E PIC X.
+       01  N5-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F1.
@@ -56,4 +57,6 @@
            STOP RUN.
        P2.
            COMPUTE N5 = FUNCTION ORD(D1(I:1)).
-           DISPLAY "ORD-" I "=" N5.
+           MOVE I TO I-E
+           MOVE N5 TO N5-E
+           DISPLAY "ORD-" I-E "=" N5-E.

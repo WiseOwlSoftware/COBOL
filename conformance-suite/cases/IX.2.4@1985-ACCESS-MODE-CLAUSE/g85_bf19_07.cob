@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.4.4-1, 1985-GR-IX.2.4.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.4.4 GR1 - no ACCESS MODE clause: sequential access.
       *>   cite.py: OK §1985:IX.2.4.4 GR1 "If the ACCESS MODE clause is

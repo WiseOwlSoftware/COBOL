@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.20.4-4, 1985-GR-XIII.3.20.4-6, 1985-GR-XIII.3.20.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.20.4 GR4 - CONTROL HEADING FINAL is processed during
       *> the first GENERATE (not at INITIATE); on a break the control
@@ -44,6 +43,7 @@
        01  CTL                     PIC X VALUE "A".
        01  CTLM                    PIC X VALUE "1".
        01  CTL2                    PIC X VALUE "A".
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  R1
            CONTROLS ARE FINAL CTL CTLM.
@@ -87,77 +87,92 @@
            USE BEFORE REPORTING RH1.
        U-RH1-P.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 RH       " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 RH       " "LC " WS-LC-E.
        U-CHF SECTION.
            USE BEFORE REPORTING CHF.
        U-CHF-P.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 CH FINAL " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 CH FINAL " "LC " WS-LC-E.
        U-CHC SECTION.
            USE BEFORE REPORTING CHC.
        U-CHC-P.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 CH CTL " CTL " LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 CH CTL " CTL " LC " WS-LC-E.
        U-CHM SECTION.
            USE BEFORE REPORTING CHM.
        U-CHM-P.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 CH MIN   " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 CH MIN   " "LC " WS-LC-E.
        U-DE1 SECTION.
            USE BEFORE REPORTING DE1.
        U-DE1-P.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 DE " CTL " LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 DE " CTL " LC " WS-LC-E.
        U-CFM SECTION.
            USE BEFORE REPORTING CFM.
        U-CFM-P.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 CF MIN   " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 CF MIN   " "LC " WS-LC-E.
        U-CFC SECTION.
            USE BEFORE REPORTING CFC.
        U-CFC-P.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 CF CTL   " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 CF CTL   " "LC " WS-LC-E.
        U-CFF SECTION.
            USE BEFORE REPORTING CFF.
        U-CFF-P.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 CF FINAL " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 CF FINAL " "LC " WS-LC-E.
        U-RF1 SECTION.
            USE BEFORE REPORTING RF1.
        U-RF1-P.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 RF       " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 RF       " "LC " WS-LC-E.
        U-RH2 SECTION.
            USE BEFORE REPORTING RH2.
        U-RH2-P.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 RH       " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 RH       " "LC " WS-LC-E.
        U-CHF2 SECTION.
            USE BEFORE REPORTING CHF2.
        U-CHF2-P.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 CH FINAL " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 CH FINAL " "LC " WS-LC-E.
        U-DE2 SECTION.
            USE BEFORE REPORTING DE2.
        U-DE2-P.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 DE       " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 DE       " "LC " WS-LC-E.
        U-CFC2 SECTION.
            USE BEFORE REPORTING CFC2.
        U-CFC2-P.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 CF CTL   " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 CF CTL   " "LC " WS-LC-E.
        U-CFF2 SECTION.
            USE BEFORE REPORTING CFF2.
        U-CFF2-P.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 CF FINAL " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 CF FINAL " "LC " WS-LC-E.
        U-RF2 SECTION.
            USE BEFORE REPORTING RF2.
        U-RF2-P.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 RF       " "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 RF       " "LC " WS-LC-E.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
@@ -171,10 +186,12 @@
            DISPLAY "R1 BEFORE TERMINATE".
            TERMINATE R1.
            MOVE LINE-COUNTER OF R1 TO WS-LC.
-           DISPLAY "R1 TERMINATED LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R1 TERMINATED LC " WS-LC-E.
            INITIATE R2.
            TERMINATE R2.
            MOVE LINE-COUNTER OF R2 TO WS-LC.
-           DISPLAY "R2 TERMINATED LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "R2 TERMINATED LC " WS-LC-E.
            CLOSE RPT-FILE RPT2-FILE.
            STOP RUN.

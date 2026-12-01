@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.6-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.6 p1 (CONCEPT OF COMPUTER INDEPENDENT DATA
       *> DESCRIPTION). An output test: the program must translate and
@@ -20,9 +19,11 @@
        01 S PIC X(2) VALUE "12".
        01 N PIC 9(4).
        01 A PIC X(4).
+       01  N-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE S TO N.
            MOVE S TO A.
-           DISPLAY "N=[" N "] A=[" A "]".
+           MOVE N TO N-E
+           DISPLAY "N=[" N-E "] A=[" A "]".
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.4.4-13, 1985-GR-IX.4.4.4-15, 1985-GR-IX.4.4.4-17]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.4.4 GR13 - OPEN I-O places the indexed file NI in
       *> the open mode for both input and output: in dynamic access it

@@ -39,6 +39,8 @@ def case_01_each_failure_kind_has_its_bucket(expect):
            T.bucket_of(_res("a", "NO VERDICT", "the program exceeded the hang guard (600 s)")).startswith("hang"))
     expect("a crash has its own bucket",
            T.bucket_of(_res("a", "NO VERDICT", "the compiler crashed (exit -6)")).startswith("abend"))
+    expect("a program that wrote past the harness's output limit has its own bucket (PB6562)",
+           T.bucket_of(_res("a", "NO VERDICT", "the program wrote more than 64 MiB (a runaway)")).startswith("runaway"))
 
 
 def case_02_a_result_of_no_known_kind_is_refused(expect):

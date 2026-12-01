@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XI.2.5.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5389. The accepted twin of
       *> pb5389-report-file-same-area-omitted-from-sort-area-85: the SAME

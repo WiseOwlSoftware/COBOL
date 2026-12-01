@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.6.4.2.1.1-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.6.4.2.1.1 GR1 (1985-GR-IV.6.4.2.1.1-1). An output
       *> test, the accepted half of the row: each listed statement

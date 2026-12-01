@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.5.4-4, 1985-GR-VIII.4.5.4-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1985:VIII.4.5.4 GR4 - how the file position indicator picks the
       * record a format 1 READ makes available, every branch:
@@ -65,6 +64,8 @@
        01  FS-D PIC XX.
        01  FS-E PIC XX.
        01  FS-O PIC XX.
+       01  DK-E PIC X.
+       01  EK-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        RX-ERR SECTION.
@@ -77,51 +78,83 @@
            OPEN OUTPUT RW.
            MOVE 2 TO WK.
            MOVE "REC02" TO WREC.
-           WRITE WREC INVALID KEY DISPLAY "W2 INVALID " FS-W.
+           WRITE WREC INVALID KEY
+           DISPLAY "W2 INVALID " FS-W.
            MOVE 5 TO WK.
            MOVE "REC05" TO WREC.
-           WRITE WREC INVALID KEY DISPLAY "W5 INVALID " FS-W.
+           WRITE WREC INVALID KEY
+           DISPLAY "W5 INVALID " FS-W.
            MOVE 7 TO WK.
            MOVE "REC07" TO WREC.
-           WRITE WREC INVALID KEY DISPLAY "W7 INVALID " FS-W.
+           WRITE WREC INVALID KEY
+           DISPLAY "W7 INVALID " FS-W.
            MOVE 12 TO WK.
            MOVE "REC12" TO WREC.
-           WRITE WREC INVALID KEY DISPLAY "W12 INVALID " FS-W.
+           WRITE WREC INVALID KEY
+           DISPLAY "W12 INVALID " FS-W.
            CLOSE RW.
            OPEN INPUT RX.
-           READ RX NEXT AT END DISPLAY "N1 AT END " FS-D
-               NOT AT END DISPLAY "N1 " DREC " " FS-D " " DK.
+           READ RX NEXT AT END
+           DISPLAY "N1 AT END " FS-D
+               NOT AT END
+               MOVE DK TO DK-E
+               DISPLAY "N1 " DREC " " FS-D " " DK-E.
            MOVE 5 TO DK.
            START RX KEY IS EQUAL TO DK
-               INVALID KEY DISPLAY "ST INVALID " FS-D.
-           READ RX NEXT AT END DISPLAY "N2 AT END " FS-D
-               NOT AT END DISPLAY "N2 " DREC " " FS-D " " DK.
-           READ RX NEXT AT END DISPLAY "N3 AT END " FS-D
-               NOT AT END DISPLAY "N3 " DREC " " FS-D " " DK.
-           READ RX NEXT AT END DISPLAY "N4 AT END " FS-D
-               NOT AT END DISPLAY "N4 " DREC " " FS-D " " DK.
-           READ RX NEXT AT END DISPLAY "N5 AT END " FS-D.
+               INVALID KEY
+               DISPLAY "ST INVALID " FS-D.
+           READ RX NEXT AT END
+           DISPLAY "N2 AT END " FS-D
+               NOT AT END
+               MOVE DK TO DK-E
+               DISPLAY "N2 " DREC " " FS-D " " DK-E.
+           READ RX NEXT AT END
+           DISPLAY "N3 AT END " FS-D
+               NOT AT END
+               MOVE DK TO DK-E
+               DISPLAY "N3 " DREC " " FS-D " " DK-E.
+           READ RX NEXT AT END
+           DISPLAY "N4 AT END " FS-D
+               NOT AT END
+               MOVE DK TO DK-E
+               DISPLAY "N4 " DREC " " FS-D " " DK-E.
+           READ RX NEXT AT END
+           DISPLAY "N5 AT END " FS-D.
            DISPLAY "N5 " FS-D.
            CLOSE RX.
            OPEN INPUT RX.
            MOVE 2 TO DK.
-           READ RX INVALID KEY DISPLAY "R1 INVALID " FS-D
-               NOT INVALID KEY DISPLAY "R1 " DREC " " FS-D.
-           READ RX NEXT AT END DISPLAY "N6 AT END " FS-D
-               NOT AT END DISPLAY "N6 " DREC " " FS-D " " DK.
+           READ RX INVALID KEY
+           DISPLAY "R1 INVALID " FS-D
+               NOT INVALID KEY
+               DISPLAY "R1 " DREC " " FS-D.
+           READ RX NEXT AT END
+           DISPLAY "N6 AT END " FS-D
+               NOT AT END
+               MOVE DK TO DK-E
+               DISPLAY "N6 " DREC " " FS-D " " DK-E.
            CLOSE RX.
            OPEN INPUT RE.
            MOVE 12 TO EK.
            START RE KEY IS EQUAL TO EK
-               INVALID KEY DISPLAY "SE INVALID " FS-E.
-           READ RE NEXT AT END DISPLAY "E1 AT END " FS-E
-               NOT AT END DISPLAY "E1 " EREC " " FS-E " " EK.
-           READ RE NEXT AT END DISPLAY "E2 AT END " FS-E
-               NOT AT END DISPLAY "E2 " EREC " " FS-E " " EK.
+               INVALID KEY
+               DISPLAY "SE INVALID " FS-E.
+           READ RE NEXT AT END
+           DISPLAY "E1 AT END " FS-E
+               NOT AT END
+               MOVE EK TO EK-E
+               DISPLAY "E1 " EREC " " FS-E " " EK-E.
+           READ RE NEXT AT END
+           DISPLAY "E2 AT END " FS-E
+               NOT AT END
+               MOVE EK TO EK-E
+               DISPLAY "E2 " EREC " " FS-E " " EK-E.
            CLOSE RE.
            OPEN INPUT RO.
            DISPLAY "O0 OPEN " FS-O.
-           READ RO NEXT AT END DISPLAY "O1 AT END " FS-O
-               NOT AT END DISPLAY "O1 READ " FS-O.
+           READ RO NEXT AT END
+           DISPLAY "O1 AT END " FS-O
+               NOT AT END
+               DISPLAY "O1 READ " FS-O.
            CLOSE RO.
            STOP RUN.

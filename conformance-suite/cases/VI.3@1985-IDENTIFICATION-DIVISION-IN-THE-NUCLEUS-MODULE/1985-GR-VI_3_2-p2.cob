@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.3.2-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.3.2 p2 (IDENTIFICATION DIVISION IN THE NUCLEUS
       *> MODULE). An output test: the program must translate and run at

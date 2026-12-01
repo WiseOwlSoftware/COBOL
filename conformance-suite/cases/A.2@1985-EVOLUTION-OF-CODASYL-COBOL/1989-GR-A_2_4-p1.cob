@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.4-p1, 1989-GR-A.2.4-p2, 1989-GR-A.2.4-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.4 p1; §1989:A.2.4 p2; §1989:A.2.4 p3 (THE EVOLUTION
       *> OF CODASYL COBOL). An output test: the program must translate
@@ -27,6 +26,7 @@
        01  WS-N    PIC 9V9  VALUE 0.5.
        01  WS-R    PIC S9(8)V9(6).
        01  WS-S    PIC X(21).
+       01  WS-OK-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE WS-R = FUNCTION ACOS(1).
@@ -86,6 +86,7 @@
            IF WS-OK = 42
                DISPLAY "FN-TABLE OK"
            ELSE
-               DISPLAY "FN-TABLE FAIL " WS-OK
+               MOVE WS-OK TO WS-OK-E
+               DISPLAY "FN-TABLE FAIL " WS-OK-E
            END-IF.
            STOP RUN.

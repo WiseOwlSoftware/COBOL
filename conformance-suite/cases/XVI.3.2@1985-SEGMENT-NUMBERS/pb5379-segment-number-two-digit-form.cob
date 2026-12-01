@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-XVI.3.2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2: "A segment-number may be expressed either as a one
       *> or two digit number". SEGMENT-LIMIT IS 09 and SECTION 07 are

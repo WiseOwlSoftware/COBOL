@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.2.2-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VI.5.2.2 (cite.py: OK): "must be grouped
       *> into records according to the rules for formation of record

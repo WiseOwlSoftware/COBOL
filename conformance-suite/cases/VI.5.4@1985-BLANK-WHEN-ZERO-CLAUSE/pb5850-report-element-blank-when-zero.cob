@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.4.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *> output-file: {name: pb5850b.txt, expected: pb5850-report-element-blank-when-zero.exp}
       *>---
       *> The control of pb5850-report-group-blank-when-zero: BLANK WHEN

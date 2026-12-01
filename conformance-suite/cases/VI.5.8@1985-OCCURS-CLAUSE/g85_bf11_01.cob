@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.8.3-13]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.8.3 SR13 - "An INDEXED BY phrase is required if the
       *> subject of this entry, or an entry subordinate to this entry, is

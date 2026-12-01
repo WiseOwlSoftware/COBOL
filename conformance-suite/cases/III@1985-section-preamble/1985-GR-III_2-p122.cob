@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p122, 1985-GR-III.2-p92]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p122; §1985:III.2 p92 ((section preamble)). An
       *> output test: the program must translate and run at 85 and

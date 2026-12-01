@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XII.3.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XII.3.4 GR11 (cite.py --check: OK): "the indicator area of the
       *> introduced lines contains the same character as the line on which the
@@ -34,6 +33,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-N PIC 9 VALUE 1.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
            REPLACE ==XSTMT== BY ==ADD 1 TO WS-N
            ADD 2 TO WS-N==
@@ -41,6 +41,7 @@
       D    DISPLAY "TWO"==.
        MAIN-PARA.
       D    XSTMT.
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            YSTMT DISPLAY "THREE".
            STOP RUN.

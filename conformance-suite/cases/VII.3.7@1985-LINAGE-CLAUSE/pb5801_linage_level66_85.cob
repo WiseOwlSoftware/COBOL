@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VII.3.7.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5801. §1985:VII.3.7.3 SR1: "Data-name-1, data-name-2,
       *>   data-name-3, data-name-4 must reference elementary unsigned
@@ -46,31 +45,36 @@
        66  T66 RENAMES G-T.
        66  B66 RENAMES G-B.
        01  W-LC PIC 9.
+       01  W-LC-E PIC X.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F1.
            MOVE LINAGE-COUNTER TO W-LC.
-           DISPLAY "OPEN " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "OPEN " W-LC-E.
            MOVE "LINE ONE" TO R1.
            WRITE R1 BEFORE ADVANCING 1 LINE
                AT END-OF-PAGE DISPLAY "EOP-1"
                NOT AT END-OF-PAGE DISPLAY "NOEOP-1"
            END-WRITE.
            MOVE LINAGE-COUNTER TO W-LC.
-           DISPLAY "LC " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC " W-LC-E.
            MOVE "LINE TWO" TO R1.
            WRITE R1 BEFORE ADVANCING 1 LINE
                AT END-OF-PAGE DISPLAY "EOP-2"
                NOT AT END-OF-PAGE DISPLAY "NOEOP-2"
            END-WRITE.
            MOVE LINAGE-COUNTER TO W-LC.
-           DISPLAY "LC " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC " W-LC-E.
            MOVE "LINE THREE" TO R1.
            WRITE R1 BEFORE ADVANCING 1 LINE
                AT END-OF-PAGE DISPLAY "EOP-3"
                NOT AT END-OF-PAGE DISPLAY "NOEOP-3"
            END-WRITE.
            MOVE LINAGE-COUNTER TO W-LC.
-           DISPLAY "LC " W-LC.
+           MOVE W-LC TO W-LC-E
+           DISPLAY "LC " W-LC-E.
            CLOSE F1.
            STOP RUN.

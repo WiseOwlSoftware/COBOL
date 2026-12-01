@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.9.4-1, 1985-GR-VI.6.9.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.9.4 GR1 (THE CONTINUE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -15,9 +14,11 @@
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
 000500 01  X PIC 9 VALUE 1.
+       01  X-E PIC X.
 000600 PROCEDURE DIVISION.
 000700 MAIN-PARA.
 000800     DISPLAY "BEFORE".
 000900     CONTINUE.
-001000     DISPLAY "X=" X.
+           MOVE X TO X-E
+001000     DISPLAY "X=" X-E.
 001100     STOP RUN.

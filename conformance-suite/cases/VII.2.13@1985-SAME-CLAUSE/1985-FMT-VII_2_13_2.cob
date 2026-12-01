@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VII.2.13.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.13.2 (THE SAME CLAUSE), the general format
       *>   SAME [ RECORD ] AREA FOR file-name-1 { file-name-2 } ...

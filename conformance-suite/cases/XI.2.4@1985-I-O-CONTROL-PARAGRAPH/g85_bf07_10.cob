@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.2.4.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.2.4.4 GR1 - "The SAME RECORD/SORT/SORT-MERGE AREA clause
       *> for the Sort-Merge module is presented on the next page." The

@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.9.2, 1989-AR-A.2.9.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.9.2 - FUNCTION CHAR ( argument-1 ) is accepted (all
       *> lines). §1989:A.2.9.3 AR1 - argument-1 is an integer: an

@@ -1,23 +1,23 @@
 W 00
 W 00
 W 00
-00 05 [ALPHA               ]
-00 05 [BRAVO               ]
-00 07 [CHARLIE             ]
+00  5 [ALPHA               ]
+00  5 [BRAVO               ]
+00  7 [CHARLIE             ]
 N 3
 W 00
 W 00
 W 00
-00 05 [DELTA               ]
-00 04 [ECHO                ]
-00 07 [FOXTROT             ]
+00  5 [DELTA               ]
+00  4 [ECHO                ]
+00  7 [FOXTROT             ]
 N 3
 W 00
 W 00
 W 00
 W 00
-00 04 [GOLF                ]
-00 05 [HOTEL               ]
-00 05 [INDIA               ]
-00 06 [JULIET              ]
+00  4 [GOLF                ]
+00  5 [HOTEL               ]
+00  5 [INDIA               ]
+00  6 [JULIET              ]
 N 4

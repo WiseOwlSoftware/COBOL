@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.3.4-25]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5829's lead: the witness of the SECOND half of
       *> §1985:VII.4.3.4 GR25, which g85_bf25_01 cannot fail on.
@@ -55,6 +54,7 @@
        01  A-ST PIC XX.
        01  B-ST PIC XX.
        01  N    PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F-A.
@@ -76,4 +76,5 @@
            MOVE ALL "*" TO A-REC.
            READ F-A AT END DISPLAY "S3-END=" A-ST.
            IF A-ST NOT = "10"
-               DISPLAY "S3-READ" N "=" A-ST " [" A-REC "]".
+               MOVE N TO N-E
+               DISPLAY "S3-READ" N-E "=" A-ST " [" A-REC "]".

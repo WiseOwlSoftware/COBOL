@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.2.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.2.4 GR2 (THE FILE DESCRIPTION ENTRY). An output
       *> test: the program must translate and run at 85 and DISPLAY

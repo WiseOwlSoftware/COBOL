@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.3.2.3-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VI.6.3.2.3 (cite.py: OK): "There must be a one-to-one correspondence between left and right parentheses"
       *> Properly paired nested parentheses compile and bind as written; without

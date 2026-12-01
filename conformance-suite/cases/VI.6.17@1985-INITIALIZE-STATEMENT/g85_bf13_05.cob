@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.17.3-1, 1985-GR-VI.6.17.4-1, 1985-GR-VI.6.17.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.17.4 GR1 - each REPLACING key word names a category
       *> of data: NUMERIC reaches only C-NUM and the table C-T, never the
@@ -37,25 +36,33 @@
                10  C-T         PIC 9 OCCURS 3 TIMES.
        01  SRC-X               PIC X(2)  VALUE "ZZ".
        01  SRC-N               PIC 9(2)  VALUE 77.
+       01  C-NUM-E PIC Z9.
+       01  SRC-N-E PIC Z9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE 5 TO C-NEDIT.
            MOVE "PQ" TO C-AEDIT.
            MOVE "123" TO C-TAB.
            INITIALIZE G2 REPLACING NUMERIC DATA BY SRC-N.
-           DISPLAY "[" C-ALPHA "][" C-ALNUM "][" C-NUM "]["
+           MOVE C-NUM TO C-NUM-E
+           DISPLAY "[" C-ALPHA "][" C-ALNUM "][" C-NUM-E "]["
                C-NEDIT "][" C-AEDIT "][" C-TAB "]".
            INITIALIZE G2 REPLACING ALPHANUMERIC BY SRC-X.
-           DISPLAY "[" C-ALPHA "][" C-ALNUM "][" C-NUM "]["
+           MOVE C-NUM TO C-NUM-E
+           DISPLAY "[" C-ALPHA "][" C-ALNUM "][" C-NUM-E "]["
                C-NEDIT "][" C-AEDIT "][" C-TAB "]".
            INITIALIZE G2 REPLACING ALPHABETIC DATA BY "XY"
                NUMERIC-EDITED BY 3
                ALPHANUMERIC-EDITED BY "MN".
-           DISPLAY "[" C-ALPHA "][" C-ALNUM "][" C-NUM "]["
+           MOVE C-NUM TO C-NUM-E
+           DISPLAY "[" C-ALPHA "][" C-ALNUM "][" C-NUM-E "]["
                C-NEDIT "][" C-AEDIT "][" C-TAB "]".
            INITIALIZE C-NUM REPLACING ALPHANUMERIC BY SRC-X.
-           DISPLAY "[" C-NUM "]".
+           MOVE C-NUM TO C-NUM-E
+           DISPLAY "[" C-NUM-E "]".
            INITIALIZE C-NUM REPLACING NUMERIC BY 5.
-           DISPLAY "[" C-NUM "]".
-           DISPLAY "[" SRC-N "][" SRC-X "]".
+           MOVE C-NUM TO C-NUM-E
+           DISPLAY "[" C-NUM-E "]".
+           MOVE SRC-N TO SRC-N-E
+           DISPLAY "[" SRC-N-E "][" SRC-X "]".
            STOP RUN.

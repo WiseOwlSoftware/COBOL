@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.35.3-1, 1989-RV-A.2.35.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.35.3 AR1 - argument-1 zero (literal) and a positive
       *> integer (literal 17, identifier 32767) are accepted and used as
@@ -27,6 +26,7 @@
        01  S2          PIC S9V9(9).
        01  S3          PIC S9V9(9).
        01  BAD         PIC 9(3)     VALUE ZERO.
+       01  BAD-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            COMPUTE R = FUNCTION RANDOM (0).
@@ -47,7 +47,8 @@
            MOVE R2 TO R. PERFORM P-CHECK.
            MOVE R3 TO R. PERFORM P-CHECK.
            PERFORM P-NEXT 100 TIMES.
-           DISPLAY "OUT OF RANGE " BAD.
+           MOVE BAD TO BAD-E
+           DISPLAY "OUT OF RANGE " BAD-E.
            STOP RUN.
        P-NEXT.
            COMPUTE R = FUNCTION RANDOM.

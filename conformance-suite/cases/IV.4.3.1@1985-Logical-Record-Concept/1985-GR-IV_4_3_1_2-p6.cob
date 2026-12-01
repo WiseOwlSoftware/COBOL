@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.1.2-p6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.1.2 p6 (Logical Record Concept). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -50,6 +49,7 @@
        01  RAW-REC           PIC X(8).
        WORKING-STORAGE SECTION.
        01  N                 PIC 999.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT CS-FILE.
@@ -69,13 +69,17 @@
            OPEN INPUT RAW-FILE.
            READ RAW-FILE AT END DISPLAY "EOF?".
            COMPUTE N = FUNCTION ORD (RAW-REC (1:1)).
-           DISPLAY "SPACE " N.
+           MOVE N TO N-E
+           DISPLAY "SPACE " N-E.
            COMPUTE N = FUNCTION ORD (RAW-REC (4:1)).
-           DISPLAY "A " N.
+           MOVE N TO N-E
+           DISPLAY "A " N-E.
            COMPUTE N = FUNCTION ORD (RAW-REC (5:1)).
-           DISPLAY "B " N.
+           MOVE N TO N-E
+           DISPLAY "B " N-E.
            READ RAW-FILE AT END DISPLAY "EOF?".
            COMPUTE N = FUNCTION ORD (RAW-REC (6:1)).
-           DISPLAY "0 " N.
+           MOVE N TO N-E
+           DISPLAY "0 " N-E.
            CLOSE RAW-FILE.
            STOP RUN.

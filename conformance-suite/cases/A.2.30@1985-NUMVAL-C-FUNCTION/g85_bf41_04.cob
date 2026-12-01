@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.30.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.30.3 AR2 - with DECIMAL-POINT IS COMMA "the
       *> functions of the comma and decimal point in argument-1 are

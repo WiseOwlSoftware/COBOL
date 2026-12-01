@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.7.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.7.4 GR1 - START requires the relative file open
       *> in the input or I-O mode. Open INPUT (S-IN) and open I-O

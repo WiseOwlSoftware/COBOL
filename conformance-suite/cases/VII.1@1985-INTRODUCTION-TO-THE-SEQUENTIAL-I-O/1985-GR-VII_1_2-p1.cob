@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.1.2-p1, 1985-GR-VII.1.2-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.1.2 p1; §1985:VII.1.2 p2 (INTRODUCTION TO THE
       *> SEQUENTIAL I-O MODULE). An output test: the program must
@@ -48,6 +47,8 @@
        01  WS-FIRST PIC X(4).
        01  WS-LAST  PIC X(4).
        01  WS-EOF   PIC X VALUE "N".
+       01  WS-CNT-E PIC X.
+       01  WS-USE-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        S-SEC SECTION.
@@ -81,8 +82,10 @@
            END-PERFORM.
            READ SFILE AT END CONTINUE END-READ.
            CLOSE SFILE WITH NO REWIND.
-           DISPLAY "COUNT=" WS-CNT " FIRST=" WS-FIRST " LAST=" WS-LAST
-               " USE=" WS-USE.
+           MOVE WS-CNT TO WS-CNT-E
+           MOVE WS-USE TO WS-USE-E
+           DISPLAY "COUNT=" WS-CNT-E " FIRST=" WS-FIRST " LAST=" WS-LAST
+               " USE=" WS-USE-E.
            IF WS-CNT = 3 AND WS-FIRST = "AAX" AND WS-LAST = "CC"
                AND WS-USE = 1
                DISPLAY "SEQLVL OK"

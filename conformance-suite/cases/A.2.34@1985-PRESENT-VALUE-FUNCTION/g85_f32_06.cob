@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.34.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.34.3 AR1 - argument-1 and argument-2 of
       *> PRESENT-VALUE are class numeric: numeric data items, numeric

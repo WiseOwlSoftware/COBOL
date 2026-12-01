@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.4.3.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.3.2 (THE SOURCE-COMPUTER PARAGRAPH). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly

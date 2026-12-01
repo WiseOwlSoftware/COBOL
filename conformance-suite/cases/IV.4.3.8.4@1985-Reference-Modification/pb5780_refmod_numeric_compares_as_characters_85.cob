@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.8.4.4-5, 1985-GR-IV.4.3.8.4.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5780 - a reference-modified numeric item is class
       *> and category alphanumeric. §1985:IV.4.3.8.4.4 GR5: "the

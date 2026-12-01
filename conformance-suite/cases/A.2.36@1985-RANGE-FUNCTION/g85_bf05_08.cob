@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.36.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1989:A.2.36.2 - FUNCTION RANGE ( { argument-1 } ... ) accepted
       *    with one, two and three arguments and an ALL subscript;

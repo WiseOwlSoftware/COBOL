@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.3.3-L2.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.3.3 GRL2.2 (CONDITIONAL EXPRESSIONS). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -22,6 +21,10 @@
        01  C PIC 9.
        01  D PIC 9.
        01  R PIC X(5).
+       01  A-E PIC X.
+       01  B-E PIC X.
+       01  C-E PIC X.
+       01  D-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 5 TO A. MOVE 3 TO B. MOVE 7 TO C. MOVE 4 TO D.
@@ -47,4 +50,8 @@
                MOVE "T" TO R (4:1).
            IF NOT (A NOT > B AND C AND NOT D)
                MOVE "T" TO R (5:1).
-           DISPLAY A B C D " " R.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE C TO C-E
+           MOVE D TO D-E
+           DISPLAY A-E B-E C-E D-E " " R.

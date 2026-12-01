@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.4.4-3, 1985-GR-X.5.3.4-10, 1985-GR-VII.4.2.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5847. The EXIT PROGRAM of a called program with the
       *> initial attribute "is equivalent also to executing a CANCEL

@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XI.4.2.3-2, 1985-SR-XI.4.3.3-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5104. §1985:XI.4.4.4 GR7: the range of the input procedure
       *>   includes all statements executed as the result of a transfer of

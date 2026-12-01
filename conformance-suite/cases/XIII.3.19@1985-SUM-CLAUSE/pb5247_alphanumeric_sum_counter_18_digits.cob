@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.19.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5247. §1985:XIII.3.19.4 GR1 c.: "If the associated
       *> data item is alphanumeric or alphanumeric edited, the size of

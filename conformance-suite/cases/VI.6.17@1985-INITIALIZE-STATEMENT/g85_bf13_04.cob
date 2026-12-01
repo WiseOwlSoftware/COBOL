@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.17.4-5, 1985-GR-VI.6.17.4-4, 1985-GR-VI.6.17.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.17.4 GR5 - without REPLACING, alphabetic,
       *> alphanumeric and alphanumeric edited items become spaces and
@@ -34,13 +33,15 @@
                10  B-RED-N     PIC 9(4).
        01  N4                  PIC 9(4)   VALUE 1234.
        01  X4 REDEFINES N4     PIC X(4).
+       01  A-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE "GH" TO A-AEDIT.
            MOVE 4.56 TO A-NEDIT.
            INITIALIZE G1.
+           MOVE A-NUM TO A-NUM-E
            DISPLAY "[" A-ALPHA "][" A-ALNUM "][" A-AEDIT "]["
-               A-NUM "][" A-NEDIT "]".
+               A-NUM-E "][" A-NEDIT "]".
            DISPLAY "[" B-ORIG "]".
            INITIALIZE B-RED.
            DISPLAY "[" B-ORIG "]".

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.7.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.7.4 GR1 - the RECORD KEY clause names the prime
       *> record key, and its values must be unique among the records
@@ -39,6 +38,7 @@
        01  BR                  PIC X(3).
        01  NREC                PIC 9 VALUE 0.
        01  WKEY                PIC X(4).
+       01  NREC-E PIC X.
        PROCEDURE DIVISION.
        MAIN-LOGIC SECTION.
        M-WRITE.
@@ -61,7 +61,8 @@
                        DISPLAY "SEQ " FS " " IXREC
                END-READ
            END-PERFORM.
-           DISPLAY "RECORDS " NREC.
+           MOVE NREC TO NREC-E
+           DISPLAY "RECORDS " NREC-E.
            MOVE "B002" TO IX-KEY.
            MOVE SPACES TO IX-DATA.
            READ IXF INVALID KEY DISPLAY "RAND IK " FS

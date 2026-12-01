@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.5.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.5.4 GR1 - a READ of an indexed file executes only on
       *> a file open in the input or I-O mode: "The file referenced by

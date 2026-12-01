@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.27.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.27.4 GR10 (THE UNSTRING STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly

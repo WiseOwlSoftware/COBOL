@@ -4,7 +4,6 @@
       *>     1985-GR-VII.4.7.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5815 - the exception path of the print file's OPEN
       *> 37 with neither a USE declarative nor a FILE STATUS item. A

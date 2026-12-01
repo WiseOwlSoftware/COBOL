@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p17]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p17 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -27,6 +26,7 @@
        WORKING-STORAGE SECTION.
        01  WS-N   PIC 9 VALUE 0.
        01  WS-EOF PIC X VALUE "N".
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F1.
@@ -44,6 +44,7 @@
            IF WS-N = 3
                DISPLAY "BLKFILE OK 3"
            ELSE
-               DISPLAY "BLKFILE FAIL " WS-N
+               MOVE WS-N TO WS-N-E
+               DISPLAY "BLKFILE FAIL " WS-N-E
            END-IF.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.6-4, 1985-GR-XIII.3.10.8-5, 1985-GR-XIII.3.10.9-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Next group rules of the presentation rules tables, each in a
       *> form the rule permits, and the LINE-COUNTER it leaves.
@@ -43,6 +42,8 @@
        WORKING-STORAGE SECTION.
        01  WS-LC                   PIC 99.
        01  WS-PC                   PIC 9.
+       01  WS-PC-E PIC X.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RA
            PAGE LIMIT IS 20 LINES
@@ -121,91 +122,121 @@
        U-RHA-P.
            MOVE PAGE-COUNTER OF RA TO WS-PC.
            MOVE LINE-COUNTER OF RA TO WS-LC.
-           DISPLAY "RA RH   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RA RH   PG " WS-PC-E " LC " WS-LC-E.
        U-PHA SECTION.
            USE BEFORE REPORTING PHA.
        U-PHA-P.
            MOVE PAGE-COUNTER OF RA TO WS-PC.
            MOVE LINE-COUNTER OF RA TO WS-LC.
-           DISPLAY "RA PH   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RA PH   PG " WS-PC-E " LC " WS-LC-E.
        U-DEA SECTION.
            USE BEFORE REPORTING DEA.
        U-DEA-P.
            MOVE PAGE-COUNTER OF RA TO WS-PC.
            MOVE LINE-COUNTER OF RA TO WS-LC.
-           DISPLAY "RA DE-A PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RA DE-A PG " WS-PC-E " LC " WS-LC-E.
        U-DEB SECTION.
            USE BEFORE REPORTING DEB.
        U-DEB-P.
            MOVE PAGE-COUNTER OF RA TO WS-PC.
            MOVE LINE-COUNTER OF RA TO WS-LC.
-           DISPLAY "RA DE-B PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RA DE-B PG " WS-PC-E " LC " WS-LC-E.
        U-PFA SECTION.
            USE BEFORE REPORTING PFA.
        U-PFA-P.
            MOVE PAGE-COUNTER OF RA TO WS-PC.
            MOVE LINE-COUNTER OF RA TO WS-LC.
-           DISPLAY "RA PF   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RA PF   PG " WS-PC-E " LC " WS-LC-E.
        U-RFA SECTION.
            USE BEFORE REPORTING RFA.
        U-RFA-P.
            MOVE PAGE-COUNTER OF RA TO WS-PC.
            MOVE LINE-COUNTER OF RA TO WS-LC.
-           DISPLAY "RA RF   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RA RF   PG " WS-PC-E " LC " WS-LC-E.
        U-RHB SECTION.
            USE BEFORE REPORTING RHB.
        U-RHB-P.
            MOVE PAGE-COUNTER OF RB TO WS-PC.
            MOVE LINE-COUNTER OF RB TO WS-LC.
-           DISPLAY "RB RH   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RB RH   PG " WS-PC-E " LC " WS-LC-E.
        U-PHB SECTION.
            USE BEFORE REPORTING PHB.
        U-PHB-P.
            MOVE PAGE-COUNTER OF RB TO WS-PC.
            MOVE LINE-COUNTER OF RB TO WS-LC.
-           DISPLAY "RB PH   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RB PH   PG " WS-PC-E " LC " WS-LC-E.
        U-DEC SECTION.
            USE BEFORE REPORTING DEC.
        U-DEC-P.
            MOVE PAGE-COUNTER OF RB TO WS-PC.
            MOVE LINE-COUNTER OF RB TO WS-LC.
-           DISPLAY "RB DE   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RB DE   PG " WS-PC-E " LC " WS-LC-E.
        U-PFB SECTION.
            USE BEFORE REPORTING PFB.
        U-PFB-P.
            MOVE PAGE-COUNTER OF RB TO WS-PC.
            MOVE LINE-COUNTER OF RB TO WS-LC.
-           DISPLAY "RB PF   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RB PF   PG " WS-PC-E " LC " WS-LC-E.
        U-RFB SECTION.
            USE BEFORE REPORTING RFB.
        U-RFB-P.
            MOVE PAGE-COUNTER OF RB TO WS-PC.
            MOVE LINE-COUNTER OF RB TO WS-LC.
-           DISPLAY "RB RF   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RB RF   PG " WS-PC-E " LC " WS-LC-E.
        U-RHC SECTION.
            USE BEFORE REPORTING RHC.
        U-RHC-P.
            MOVE PAGE-COUNTER OF RC TO WS-PC.
            MOVE LINE-COUNTER OF RC TO WS-LC.
-           DISPLAY "RC RH   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RC RH   PG " WS-PC-E " LC " WS-LC-E.
        U-PHC SECTION.
            USE BEFORE REPORTING PHC.
        U-PHC-P.
            MOVE PAGE-COUNTER OF RC TO WS-PC.
            MOVE LINE-COUNTER OF RC TO WS-LC.
-           DISPLAY "RC PH   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RC PH   PG " WS-PC-E " LC " WS-LC-E.
        U-DED SECTION.
            USE BEFORE REPORTING DED.
        U-DED-P.
            MOVE PAGE-COUNTER OF RC TO WS-PC.
            MOVE LINE-COUNTER OF RC TO WS-LC.
-           DISPLAY "RC DE   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RC DE   PG " WS-PC-E " LC " WS-LC-E.
        U-PFC SECTION.
            USE BEFORE REPORTING PFC.
        U-PFC-P.
            MOVE PAGE-COUNTER OF RC TO WS-PC.
            MOVE LINE-COUNTER OF RC TO WS-LC.
-           DISPLAY "RC PF   PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RC PF   PG " WS-PC-E " LC " WS-LC-E.
        END DECLARATIVES.
        MAIN-SECTION SECTION.
        MAIN-PARA.
@@ -217,18 +248,24 @@
            TERMINATE RA.
            MOVE PAGE-COUNTER OF RA TO WS-PC.
            MOVE LINE-COUNTER OF RA TO WS-LC.
-           DISPLAY "RA END  PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RA END  PG " WS-PC-E " LC " WS-LC-E.
            INITIATE RB.
            GENERATE DEC.
            TERMINATE RB.
            MOVE PAGE-COUNTER OF RB TO WS-PC.
            MOVE LINE-COUNTER OF RB TO WS-LC.
-           DISPLAY "RB END  PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RB END  PG " WS-PC-E " LC " WS-LC-E.
            INITIATE RC.
            GENERATE DED.
            TERMINATE RC.
            MOVE PAGE-COUNTER OF RC TO WS-PC.
            MOVE LINE-COUNTER OF RC TO WS-LC.
-           DISPLAY "RC END  PG " WS-PC " LC " WS-LC.
+           MOVE WS-PC TO WS-PC-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "RC END  PG " WS-PC-E " LC " WS-LC-E.
            CLOSE FA FB FC.
            STOP RUN.

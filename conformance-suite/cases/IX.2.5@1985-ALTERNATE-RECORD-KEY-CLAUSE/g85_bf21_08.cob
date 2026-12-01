@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.2.5.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.5.3 SR1 - data-name-1 of the ALTERNATE RECORD KEY
       *> clause may be qualified. A-KEY and B-KEY are also declared in

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p219]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p219 ((section preamble)). A self-checking output
       *> test: "A device dependent concept defined by the implementor".
@@ -47,6 +46,8 @@
        01 N-AAA PIC 99 VALUE 0.
        01 N-BEFORE PIC 99 VALUE 0.
        01 AFTER-FF PIC X(3) VALUE SPACES.
+       01  N-FF-E PIC Z9.
+       01  N-AAA-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT PFILE.
@@ -68,7 +69,9 @@
            IF N-FF = 1 AND N-AAA = 1 AND AFTER-FF = "BBB"
                DISPLAY "PHYSICAL-PAGE PASS"
            ELSE
-               DISPLAY "PHYSICAL-PAGE FAIL FF=" N-FF " AAA=" N-AAA
+               MOVE N-FF TO N-FF-E
+               MOVE N-AAA TO N-AAA-E
+               DISPLAY "PHYSICAL-PAGE FAIL FF=" N-FF-E " AAA=" N-AAA-E
                    " AFTER=" AFTER-FF.
            STOP RUN.
        READ-ONE.

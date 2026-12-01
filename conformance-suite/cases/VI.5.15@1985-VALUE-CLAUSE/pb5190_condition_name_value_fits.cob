@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.15.3-3, SR-13.18.63.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5190 - the legal side of §1985:VI.5.15.3 SR3 (cite.py --check
       *> OK): "Nonnumeric literals in a VALUE clause of an item must not exceed

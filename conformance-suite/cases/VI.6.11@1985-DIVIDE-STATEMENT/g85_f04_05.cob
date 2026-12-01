@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.11.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.11.4 GR9 - "Additional rules and explanations relative
       *> to this statement are given under the appropriate paragraphs"
@@ -33,25 +32,31 @@
        01  B   PIC 99 VALUE 50.
        01  G-C.
            05  C   PIC 999V9 VALUE 2.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DIVIDE D INTO A B C ROUNDED
                ON SIZE ERROR DISPLAY "M SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "M NO SIZE ERROR"
            END-DIVIDE.
-           DISPLAY "M " A " " B " " G-C.
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "M " A-E " " B-E " " G-C.
            IF A > 0
                DIVIDE 2 INTO A
                    ON SIZE ERROR DISPLAY "S1 SIZE ERROR"
                    NOT ON SIZE ERROR DISPLAY "S1 NO SIZE ERROR"
                END-DIVIDE
-               DISPLAY "S1 AFTER " A
+               MOVE A TO A-E
+               DISPLAY "S1 AFTER " A-E
            END-IF.
            IF A > 0
                DIVIDE ZR INTO A
                    ON SIZE ERROR DISPLAY "S2 SIZE ERROR"
                    NOT ON SIZE ERROR DISPLAY "S2 NO SIZE ERROR"
                END-DIVIDE
-               DISPLAY "S2 AFTER " A
+               MOVE A TO A-E
+               DISPLAY "S2 AFTER " A-E
            END-IF.
            STOP RUN.
