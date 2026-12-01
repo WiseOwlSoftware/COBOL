@@ -684,7 +684,7 @@ jobs:
           path: TestResults/generated/
 
   linux-shard:
-    name: Linux shard ${{ matrix.shard }}/8
+    name: Linux shard ${{ matrix.shard }}/12
     needs: [changes, linux-generate]
     # `!failure()`: linux-generate is skipped when the plan generates nothing for this leg, which must not skip the shards.
     if: ${{ !cancelled() && !failure() && needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.linux_targets != '[]' }}
@@ -693,11 +693,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       # The one narrowing a workflow sets (kb/Work PB4329): `ci-gate` checks the shards' union (test_population.py
       # audit-callers holds a workflow that sets it to that check).
-      WISEOWL_COBOL_SHARD: ${{ matrix.shard }}/8
+      WISEOWL_COBOL_SHARD: ${{ matrix.shard }}/12
     steps:
       - id: checkout
         uses: actions/checkout@v7
@@ -874,7 +874,7 @@ jobs:
           path: TestResults/generated/
 
   windows-shard:
-    name: Windows shard ${{ matrix.shard }}/7
+    name: Windows shard ${{ matrix.shard }}/8
     needs: [changes, windows-generate]
     # `!failure()`: windows-generate is skipped when the plan generates nothing for this leg, which must not skip the shards.
     if: ${{ !cancelled() && !failure() && needs.changes.outputs.run_matrix == 'true' && needs.changes.outputs.windows_targets != '[]' }}
@@ -883,10 +883,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       # The one narrowing a workflow sets (kb/Work PB4329): `ci-gate` checks the shards' union.
-      WISEOWL_COBOL_SHARD: ${{ matrix.shard }}/7
+      WISEOWL_COBOL_SHARD: ${{ matrix.shard }}/8
     steps:
       - id: checkout
         uses: actions/checkout@v7
@@ -1217,7 +1217,7 @@ jobs:
 
   # ── ⛔ `ci-gate` IS THE ONE STABLE CHECK NAME `main`'s branch protection REQUIRES (owner decision 2026-09-06
   # on question 23, kb/Work/PB796). Nothing else in this file can be that name:
-  #   • the test jobs are MATRICES — their check names carry the shard (`Linux shard 3/8`) and change the day the
+  #   • the test jobs are MATRICES — their check names carry the shard (`Linux shard 3/12`) and change the day the
   #     shard count does, and a required context that no longer reports blocks every push forever;
   #   • every matrix job is CONDITIONAL — skipped on a docs-only push, which a required check reads as
   #     "never reported", i.e. blocked forever again.
@@ -1253,6 +1253,8 @@ jobs:
             scripts/scratch_repo.py
             scripts/selftest_layout.py
             scripts/test_population.py
+            scripts/one_leg_families.py
+            tests/_shared/one-leg-families.json
             scripts/build_targets.json
             scripts/ci_workflow.py
             .github/actions/download-results
@@ -1273,6 +1275,8 @@ jobs:
             scripts/scratch_repo.py
             scripts/selftest_layout.py
             scripts/test_population.py
+            scripts/one_leg_families.py
+            tests/_shared/one-leg-families.json
             scripts/build_targets.json
             scripts/ci_workflow.py
             .github/actions/download-results
@@ -1307,7 +1311,7 @@ jobs:
             # The assemblies the plan ran on this OS (a target it accepted a pass for was not run, and is not checked).
             if [ "$os" = Linux ]; then ran="$LINUX_TARGETS"; else ran="$WINDOWS_TARGETS"; fi
             for assembly in $(printf '%s' "$ran" | jq -r '.[]'); do
-              python3 scripts/test_population.py check --label "$assembly ($os shards)" \
+              python3 scripts/test_population.py check --label "$assembly ($os shards)" --assembly "$assembly" --leg "$os" \
                 --listing shards/test-results-$os-shard-1/$assembly.list.txt \
                 --trx shards/test-results-$os-shard-*/$assembly.trx \
                 || { echo "::error::POPULATION MISMATCH ($assembly, $os): the shards' union is not the discovered population — see the names above (a shard whose artifact upload failed after its retries is absent here: its job's warning names it)"; fail=1; }

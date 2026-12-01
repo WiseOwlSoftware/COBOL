@@ -23,6 +23,9 @@ THE QUESTION, answered as multisets of display names:
   RAN TWICE   a listed name over — red, named (two shards whose filters overlap);
   NOT IN THE POPULATION  a definition the listing never printed — red, named (a trx from another build or
               assembly);
+  RAN ON THE WRONG LEG  a case of a one-leg family (tests/_shared/one-leg-families.json, scripts/one_leg_families.py) that
+              ran on the leg the family is NOT declared for (`--assembly A --leg OS`, kb/Work PB6592) — red, named; such a
+              family's cases are no NEVER RAN on that leg, and the verdict line counts how many the leg exempted;
   skipped     a definition with no Passed or Failed result (a `[Fact(Skip)]` is NotExecuted) — counted on the
               line, never as ran.
 A run that stopped early (a fail-fast stop) still answers RAN TWICE and NOT IN THE POPULATION:
@@ -65,6 +68,7 @@ what the workflow declares, so a workflow that sets none is scrubbed by construc
 Usage:
   python scripts/test_population.py check --label L (--project P [--configuration C] [--save-listing F]
                                                      | --listing F [F …]) --trx T [T …] [--stopped-early] [--method M]
+                                                     [--assembly A --leg OS]   (the one-leg families of the other leg must not run)
   python scripts/test_population.py list --project P [--configuration C] --out F
   python scripts/test_population.py scrubbed <command> [args …]
   python scripts/test_population.py audit-callers
@@ -87,9 +91,11 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import NamedTuple
 from pathlib import Path
 from standard_streams import ensure_utf8
+import one_leg_families
 
 REPO = Path(__file__).resolve().parent.parent
 LISTED_MARK = "The following Tests are available:"
@@ -460,22 +466,29 @@ class Population:
     stopped_early: bool
     #: Cases an earlier run of the same tree passed and this check counts as ran (`check`'s `carried`, kb/Work PB5099).
     carried: int = 0
+    #: ONE-LEG FAMILIES (kb/Work PB6592): the listed cases of the families declared for the OTHER leg, which this leg's
+    #: shards must not run (`exempted`, their count; `exempt_leg`, the leg the check was told it is), and any of them that
+    #: did run, RAN ON THE WRONG LEG (red).
+    exempted: int = 0
+    exempt_leg: str = ""
+    wrong_leg: Counter = field(default_factory=Counter)
 
     @property
     def exact(self) -> bool:
-        return not (self.never_ran or self.ran_twice or self.not_listed or self.stopped_early)
+        return not (self.never_ran or self.ran_twice or self.not_listed or self.wrong_leg or self.stopped_early)
 
     @property
     def defective(self) -> bool:
         """A finding whether or not the run finished: a case twice, a name the listing never printed, or (a finished
         run only) a case that never ran. A stopped run's remainder is NOT RUN, its own verdict and no defect; the rest
         is (kb/Work PB4274: leg-1-only gates printed NOT IN THE POPULATION in 15 runs and stayed GREEN)."""
-        return bool(self.ran_twice or self.not_listed or (self.never_ran and not self.stopped_early))
+        return bool(self.ran_twice or self.not_listed or self.wrong_leg or (self.never_ran and not self.stopped_early))
 
     def verdict_line(self) -> str:
         tally = (f"{self.ran:,}/{self.discovered:,} cases ran (skipped {self.skipped:,}"
                  + (f", {self.carried:,} carried from earlier runs of this tree" if self.carried else "")
-                 + f") across {self.trx_files} trx")
+                 + f") across {self.trx_files} trx"
+                 + (f"; {self.exempted:,} cases exempt on the {self.exempt_leg} leg (one-leg families)" if self.exempted else ""))
         if self.exact:
             return f"=== POPULATION {self.label}: EXACT — {tally} ==="
         parts = [f"{sum(self.never_ran.values()):,} "
@@ -484,6 +497,8 @@ class Population:
             parts.append(f"{sum(self.ran_twice.values()):,} RAN TWICE")
         if self.not_listed:
             parts.append(f"{sum(self.not_listed.values()):,} NOT IN THE POPULATION")
+        if self.wrong_leg:
+            parts.append(f"{sum(self.wrong_leg.values()):,} RAN ON THE WRONG LEG ({self.exempt_leg})")
         head = "RED/INCOMPLETE" if self.stopped_early else "RED"
         return f"=== POPULATION {self.label}: {head} — {' · '.join(parts) or 'the run stopped early'} — {tally} ==="
 
@@ -491,15 +506,34 @@ class Population:
         lines = [self.verdict_line()]
         tag = "NOT RUN" if self.stopped_early else "NEVER RAN"
         for label, names in ((tag, self.never_ran), ("RAN TWICE", self.ran_twice),
-                             ("NOT IN THE POPULATION", self.not_listed)):
+                             ("NOT IN THE POPULATION", self.not_listed), ("RAN ON THE WRONG LEG", self.wrong_leg)):
             for name in sorted(names):
                 lines.append(f"  {label:<21} x{names[name]}  {name}")
         return lines
 
 
+class OneLeg(NamedTuple):
+    """The leg a check judges (kb/Work PB6592): the test `assembly` key, the `leg` its shards ran on, and the declared
+    one-leg `families` (`one_leg_families.read`). A family declared for ANOTHER leg is expected to be dealt to no shard of
+    this one; a family declared for this leg is checked as every other class."""
+    assembly: str
+    leg: str
+    families: list[one_leg_families.Family]
+
+
+def _partition_names(listed: Counter, stem: str) -> set[str]:
+    """The listed display names of the classes that are `stem`'s partitions (`<stem><digits>.<method...>`)."""
+    pattern = re.compile(re.escape(stem) + "[0-9]+[.]")
+    return {n for n in listed if pattern.match(n)}
+
+
 def check(label: str, listed: Counter, trx_paths: list[str], stopped_early: bool = False,
-          carried: Counter | None = None) -> Population:
+          carried: Counter | None = None, one_leg: OneLeg | None = None) -> Population:
     """Did the union of `trx_paths` execute exactly `listed`? Raises PopulationError when it cannot tell.
+    `one_leg` (kb/Work PB6592): on this leg the families declared for the other one must NOT have run: their listed cases
+    leave the expectation (they are not NEVER RAN), any of them in the trx is RAN ON THE WRONG LEG, and the verdict line
+    counts them. A declared family that matches no listed class is a PopulationError (a rename or a stale stem would
+    silently exempt, or never check, nothing), as is a leg the declaration does not know.
     `carried` (kb/Work PB5099): passes of EARLIER runs of the same tree (`passed_cases`, trx spelling) that this run did
     not repeat. A name this run executed is judged by this run alone (its result supersedes), and a carried name the
     listing never printed is dropped, so a carry can never make a case RAN TWICE or hide a NEVER RAN."""
@@ -508,6 +542,21 @@ def check(label: str, listed: Counter, trx_paths: list[str], stopped_early: bool
     if not trx_paths and not carried:
         raise PopulationError(f"{label}: no trx file given")
     listed = spelled_as_trx(listed, label)   # ONE SPELLING (kb/Work PB4274): the trx logger's, on both sides
+    exempt_names: set[str] = set()
+    if one_leg is not None:
+        if one_leg.leg not in one_leg_families.LEGS:
+            raise PopulationError(f"{label}: the leg '{one_leg.leg}' is not one of {' or '.join(one_leg_families.LEGS)}")
+        for family in (f for f in one_leg.families if f.assembly == one_leg.assembly):
+            names = _partition_names(listed, family.stem)
+            if not names:
+                raise PopulationError(f"{label}: the one-leg family '{family.stem}' (declared for {family.leg}) matches "
+                                      f"no listed class of {one_leg.assembly}: fix {one_leg_families.DECLARATION}")
+            if family.leg != one_leg.leg:
+                exempt_names |= names
+    exempted = sum(listed[n] for n in exempt_names)
+    listed = Counter({n: c for n, c in listed.items() if n not in exempt_names})
+    if not listed:
+        raise PopulationError(f"{label}: the population is EMPTY after the one-leg families' exemption")
     definitions, skipped = Counter(), Counter()
     for p in trx_paths:
         cases = read_trx(p)
@@ -515,6 +564,9 @@ def check(label: str, listed: Counter, trx_paths: list[str], stopped_early: bool
             definitions[trx_spelling(n)] += c
         for n, c in cases.skipped.items():
             skipped[trx_spelling(n)] += c
+    wrong_leg = Counter({n: c for n, c in definitions.items() if n in exempt_names})
+    for n in wrong_leg:
+        del definitions[n]
     kept = ((carried or Counter()) - definitions) & listed   # what this run did not repeat, of what was listed
     seen = definitions + kept
     over = definitions - listed
@@ -524,7 +576,8 @@ def check(label: str, listed: Counter, trx_paths: list[str], stopped_early: bool
     return Population(label=label, discovered=sum(listed.values()),
                       ran=sum(seen.values()) - skip_total, skipped=skip_total, trx_files=len(trx_paths),
                       never_ran=listed - seen, ran_twice=ran_twice, not_listed=not_listed,
-                      stopped_early=stopped_early, carried=sum(kept.values()))
+                      stopped_early=stopped_early, carried=sum(kept.values()), exempted=exempted,
+                      exempt_leg=one_leg.leg if one_leg else "", wrong_leg=wrong_leg)
 
 
 # ── the caller audit (DESIGN-test-build-ci.md §3.14.4 arm 6) ────────────────────────────────────────────────────────────────
@@ -721,7 +774,9 @@ def shard_union_checks(workflow: str) -> list[str]:
     code = "\n".join(s.code for s in checking[0].steps if f"{MECHANISM} check" in s.code)
     return ([f"the `{checking[0].id}` job's union check does not read {flag}" for flag in ("--listing", "--trx")
              if flag not in code]
-            + ([f"the `{checking[0].id}` job's union check counts with `grep -c`"] if "grep -c" in code else []))
+            + ([f"the `{checking[0].id}` job's union check counts with `grep -c`"] if "grep -c" in code else [])
+            + ([f"the `{checking[0].id}` job's union check names no --leg: a one-leg family (kb/Work PB6592) would be "
+                "expected on both legs, or exempt on neither"] if "--leg" not in code else []))
 
 
 # ── the self-test ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -808,6 +863,48 @@ def self_test() -> int:
         arm("shard overlap that KEEPS THE COUNT (a count guard passes it; this is red)",
             executed == sum(listed.values()) and p.ran_twice == Counter({"N.A.Two": 1})
             and p.never_ran == Counter({"N.B.Three": 1}), f"counted {executed}; {p.verdict_line()}")
+
+        # ONE-LEG FAMILIES (kb/Work PB6592): the three outcomes of a family declared for one leg, and the loud refusals.
+        fam_stem = "N.Fam_P"
+        fam_cases = ["N.Fam_P0.Agrees(p: 1)", "N.Fam_P1.Agrees(p: 2)"]
+        fam_listed = read_listings([synthetic_listing(d / "fam.list.txt", ["N.A.One", "N.A.Two", *fam_cases])])
+        fam_declared = [one_leg_families.Family("Conformance", fam_stem, "Linux")]
+        others = [(n, ok()) for n in ("N.A.One", "N.A.Two")]
+        on_linux = OneLeg("Conformance", "Linux", fam_declared)
+        on_windows = OneLeg("Conformance", "Windows", fam_declared)
+
+        p = check("right-linux", fam_listed, [synthetic_trx(d / "fl.trx", others + [(n, ok()) for n in fam_cases])],
+                  one_leg=on_linux)
+        arm("one-leg right (declared leg): the family ran, checked as every class, nothing exempt", p.exact
+            and p.ran == 4 and p.exempted == 0 and "exempt" not in p.verdict_line(), p.verdict_line())
+        p = check("right-windows", fam_listed, [synthetic_trx(d / "fw.trx", others)], one_leg=on_windows)
+        arm("one-leg right (other leg): the family ran nowhere, is not NEVER RAN, and the line counts the 2 exempt",
+            p.exact and p.ran == 2 and p.discovered == 2 and p.exempted == 2
+            and "2 cases exempt on the Windows leg" in p.verdict_line(), p.verdict_line())
+        p = check("wrong-leg", fam_listed, [synthetic_trx(d / "ww.trx", others + [(fam_cases[0], ok())])], one_leg=on_windows)
+        arm("one-leg ran on the wrong leg: RAN ON THE WRONG LEG, named, red, and not RAN TWICE or NOT IN THE POPULATION",
+            not p.exact and p.defective and p.wrong_leg == Counter({fam_cases[0]: 1}) and not p.ran_twice
+            and not p.not_listed and "1 RAN ON THE WRONG LEG (Windows)" in p.verdict_line()
+            and any("RAN ON THE WRONG LEG" in ln and fam_cases[0] in ln for ln in p.report()[1:]), p.verdict_line())
+        p = check("never-ran", fam_listed, [synthetic_trx(d / "nl.trx", others + [(fam_cases[0], ok())])], one_leg=on_linux)
+        arm("one-leg never ran on its leg: the dropped partition is NEVER RAN, named",
+            not p.exact and p.never_ran == Counter({fam_cases[1]: 1}) and not p.wrong_leg, p.verdict_line())
+        p = check("no-leg", fam_listed, [synthetic_trx(d / "nf.trx", others)])
+        arm("no leg named (the local gate, battery): nothing is exempt, a family that did not run is NEVER RAN",
+            p.never_ran == Counter({n: 1 for n in fam_cases}) and p.exempted == 0, p.verdict_line())
+        rc, why = rc_of(lambda: check("stale", fam_listed, [synthetic_trx(d / "st.trx", others)], one_leg=OneLeg(
+            "Conformance", "Windows", [one_leg_families.Family("Conformance", "N.Renamed_P", "Linux")])).exact)
+        arm("a declared family that matches no listed class is an ERROR, never a silent no-op", rc == RC_ERROR
+            and "matches no listed class" in why, why)
+        arm("a family of another assembly is not this check's: its stem need not be listed", check(
+            "other", fam_listed, [synthetic_trx(d / "oa.trx", others + [(n, ok()) for n in fam_cases])],
+            one_leg=OneLeg("Unit", "Windows", fam_declared)).exact)
+        rc, why = rc_of(lambda: check("badleg", fam_listed, [synthetic_trx(d / "bl.trx", others)],
+                                      one_leg=OneLeg("Conformance", "macOS", fam_declared)).exact)
+        arm("a leg the declaration does not know is an ERROR", rc == RC_ERROR and "macOS" in why, why)
+        rc, why = rc_of(lambda: check("allexempt", read_listings([synthetic_listing(d / "ae.list.txt", fam_cases)]),
+                                      [synthetic_trx(d / "ae.trx", [])], one_leg=on_windows).exact)
+        arm("a population left empty by the exemption is an ERROR, never clean", rc == RC_ERROR and "EMPTY" in why, why)
 
         methods = read_listings([synthetic_listing(d / "methods.list.txt",
                                                    ["N.G_P0.Golden(p: 1)", "N.G_P1.Golden(p: 2)", "N.G_P1.Golden",
@@ -1060,7 +1157,7 @@ def self_test() -> int:
                 "  guarded:\n    runs-on: x\n    steps:\n      - run: python3 scripts/" + FILTER_GUARD + " a\n"
                 "      - run: " + run + "\n"
                 "  gate:\n    runs-on: x\n    steps:\n      - uses: " + DOWNLOAD_ACTION + "\n"
-                "      - run: python3 " + MECHANISM + " check --listing l --trx s.trx\n"),
+                "      - run: python3 " + MECHANISM + " check --leg Linux --assembly A --listing l --trx s.trx\n"),
         }
         for rel, text in files.items():
             (planted / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -1074,11 +1171,13 @@ def self_test() -> int:
                     ["scripts/banner.sh", "scripts/bare.ps1", "ci.yml job 'open'"]), str(got))
         workflow = files[".github/workflows/ci.yml"]
         union = (shard_union_checks(workflow), shard_union_checks(workflow.replace(" --trx s.trx", " | grep -c x")),
-                 len(shard_union_checks(workflow.replace(DOWNLOAD_ACTION, "./elsewhere"))))
+                 len(shard_union_checks(workflow.replace(DOWNLOAD_ACTION, "./elsewhere"))),
+                 any("names no --leg" in m for m in shard_union_checks(workflow.replace(" --leg Linux", ""))))
         arm("the shards' exemption holds while a job checks their union reading --listing and --trx at its step; a "
-            "missing job, a missing half and a `grep -c` count are each named",
+            "missing job, a missing half, a `grep -c` count and a missing --leg are each named",
             union == ([], ["the `gate` job's union check does not read --trx",
-                           "the `gate` job's union check counts with `grep -c`"], 1), str(union))
+                           "the `gate` job's union check counts with `grep -c`"], 1, True),
+            str(union))
     finally:
         remove_tree(planted)
     sites, job_sites, offenders = audit_filtered_runs(REPO)
@@ -1123,6 +1222,10 @@ def main(argv: list[str]) -> int:
     c.add_argument("--trx", nargs="+", required=True)
     c.add_argument("--stopped-early", action="store_true", help="the run stopped at a red: short = NOT RUN")
     c.add_argument("--method", help="check only the listed cases of this test method (a run filtered to it)")
+    c.add_argument("--assembly", help="with --leg: the test assembly's key (Conformance, Unit, ...) these shards ran")
+    c.add_argument("--leg", choices=one_leg_families.LEGS,
+                   help="with --assembly: the OS leg these shards ran on; the one-leg families declared for the other "
+                        "leg must not have run (tests/_shared/one-leg-families.json, kb/Work PB6592)")
     ls = sub.add_parser("list", help="write a project's scrubbed `--list-tests` output to a file")
     ls.add_argument("--project", required=True)
     ls.add_argument("--configuration")
@@ -1168,8 +1271,11 @@ def main(argv: list[str]) -> int:
             listed = read_listings(args.listing)
         if args.method:
             listed = of_method(listed, args.method)
-        result = check(args.label, listed, args.trx, args.stopped_early)
-    except PopulationError as e:
+        if bool(args.assembly) != bool(args.leg):
+            ap.error("--assembly and --leg go together")
+        one_leg = (OneLeg(args.assembly, args.leg, one_leg_families.read()) if args.leg else None)
+        result = check(args.label, listed, args.trx, args.stopped_early, one_leg=one_leg)
+    except (PopulationError, one_leg_families.DeclarationError) as e:
         print(f"=== POPULATION {getattr(args, 'label', '')}: ERROR — the check could not run: {e} ===")
         return RC_ERROR
     print("\n".join(result.report()))
