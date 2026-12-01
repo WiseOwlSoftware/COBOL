@@ -5,7 +5,8 @@ The unattended orchestrator loop: one fresh headless `claude -p` session per bou
 
 .DESCRIPTION
 Design: docs/rearchitecture/DESIGN-orchestrator-loop.md (kb/Work PB1981). Each iteration, in this order:
-  1. single instance (orchestrate.lock holds the PID; a dead PID's lock is stale and taken over)
+  1. single instance (orchestrate.lock holds the PID; a lock whose PID is gone, or was reused by a process that started
+     after the lock, is stale and taken over: LoopLock.psm1, kb/Work PB6564)
   2. STOP file in the coordination directory (or the owner's global scratch\STOP) ends the loop; during a unit it winds
      the unit down gracefully first (STOP-UNIT plus the LOOP's own fleet stop scratch\STOP-loop, so nothing is lost and
      no other session's agents are stopped; kb/Work PB2483), see stop.ps1
@@ -121,6 +122,7 @@ $LoadedHead = [string](& git -C $RepoDir rev-parse HEAD 2>$null)
 if ($LASTEXITCODE -ne 0) { $LoadedHead = '' }
 
 $Here = $PSScriptRoot
+Import-Module (Join-Path $Here 'LoopLock.psm1') -Force
 $Schema = Join-Path $Here 'handoff.schema.json'
 $UnitModel = @{ wave = 'opus'; campaign = 'opus'; enqueue = 'opus'; resume = 'opus' }
 # A `campaign` unit is a `wave` unit whose plan_wave.py call carries --cluster: one prompt file, one placeholder.
@@ -156,11 +158,11 @@ function Take-Lock {
         } catch [System.IO.IOException] {
             $held = $null
             try { $held = Get-Content $Lock -Raw | ConvertFrom-Json } catch { }
-            if ($held -and $held.pid -and (Get-Process -Id $held.pid -ErrorAction SilentlyContinue)) {
+            if ($held -and (Test-LoopLockHeld $held)) {
                 Say "another orchestrator is running (PID $($held.pid), since $($held.started_at)); refusing to start"
                 return $false
             }
-            Say "stale lock (PID $($held.pid) is gone): taking it over"
+            Say "stale lock (PID $($held.pid) is gone, or now names a process that started after the lock): taking it over"
             Remove-Item $Lock -Force -ErrorAction SilentlyContinue
         }
     }
