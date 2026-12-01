@@ -1234,7 +1234,6 @@ internal sealed class CallEmitter(EmitContext ctx, NumericRenderer num, EcState 
     {
         OmittedProbe.Carrier c => $"{c.CarrierField}.IsNull",
         OmittedProbe.MethodFlag m => m.FlagParam,
-        _ => throw new InvalidOperationException($"unmodeled omitted-argument probe {probe}"),
     };
 
     /// <summary>Guard a freshly built argument carrier with the FORWARDED formal's presence (ISO §2023:8.8.4.8.4
