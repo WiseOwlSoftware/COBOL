@@ -695,7 +695,7 @@ golden-adding branch red once the suite crossed it.
 | `ConformanceSuiteTests_P0 … _P31` | 32 | one partition per processor of the 32-way gate host, held above its floor of 24 (kb/Work PB2527, PB4146) |
 | `OptionalWordSubsetDriftTests_P0 … _P7` | 8 | each an eighth of the SPELLINGS (kb/Work PB4146) |
 | `StorageFormNistEquivalenceTests_P0 … _P15` | 16 | slice-`[Fact]`s of the corpus (kb/Work PB4325) |
-| `BothRunnersVerdictDriftTests_P0 … _P7` | 8 | `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`) |
+| `BothRunnersVerdictDriftTests_P0 … _P31` | 32 | `run.py` once per edition its share names; suites generated once per test host (`SuiteManifest.Generated`); 32 since the suite reached 1,639 in-suite tests, when an eighth was 405-759 s and set the merge group's slowest shard (kb/Work PB6582) |
 | `RunUnitFileLockPairDriftTests_P0 … _P7` | 8 | 768 (sharing × open mode) pairs, 96 each |
 
 Four serial classes have no row set to slice (their cases are different programs), so they are split into classes along the
