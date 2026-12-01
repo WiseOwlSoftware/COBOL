@@ -70,7 +70,7 @@ def case_030_a_failed_step_is_said_and_the_next_step_still_runs(expect):
 
 def case_040_a_stop_ends_the_driver_and_starts_no_step(expect):
     c = _cdir()
-    (c / "STOP").write_text("x", encoding="utf-8")
+    (c / "STOP").write_text("x", encoding="utf-8", newline="\n")
     r, said = Runner(c), []
     rc = ld.drive(c, Path("repo"), [], said.append, runner=r, sleep=lambda s: None)
     expect.equal("no step ran under the loop's STOP and the driver returned 0", (r.seen, rc), ([], 0))
