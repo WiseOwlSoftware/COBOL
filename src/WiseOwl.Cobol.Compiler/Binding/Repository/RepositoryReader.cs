@@ -43,8 +43,8 @@ internal static class RepositoryReader
     /// <summary>Read every unit record of <paramref name="index"/>.</summary>
     public static RepositoryReadOutcome Read(RepositoryIndex index)
     {
-        if (index.SchemaVersion != CobolRepositoryAttribute.CurrentSchemaVersion)
-            return Fail(RepositoryReadFailure.OtherSchemaVersion, $"the entry carries schema {index.SchemaVersion}; this compiler reads {CobolRepositoryAttribute.CurrentSchemaVersion}");
+        if (RepositoryCompatibility.SchemaSkew(index.SchemaVersion) is { } skew)
+            return Fail(RepositoryReadFailure.OtherSchemaVersion, skew);
         if (!index.HasSignatures)
             return Fail(RepositoryReadFailure.NoSignatures, null);
         try
