@@ -22,7 +22,7 @@ internal sealed class BindSession
     public required OoClassTable OoClasses { get; init; }
 
     /// <summary>The COPY statements' text-names and library-names, assigned to the program unit each stands in (kb/Work PB5482;
-    /// <see cref="CopyNameCensus"/>): every unit's binder declares its own through <c>DataBinder.DeclareUserWord</c>.</summary>
+    /// <see cref="CopyNameCensus"/>): every unit's binder declares its own through <c>UserWordDeclarations.DeclareUserWord</c>.</summary>
     public CopyNameCensus CopyNames { get; init; } = CopyNameCensus.None;
     public required EditionContext Edition { get; init; }
 

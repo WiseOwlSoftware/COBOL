@@ -71,7 +71,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
         {
             using var _ = Edition.At(rd);
             if (rd.reportName()?.GetText() is not { } name) continue;
-            _d.DeclareUserWord(name, UserWordKind.ReportName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
+            _d.Words.DeclareUserWord(name, UserWordKind.ReportName);   // §2023:8.3.2.2 — the one declaration funnel (kb/Work PB1083)
             var model = new ReportModel
             {
                 Name = name,
@@ -2773,7 +2773,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
                 // Per operand, once the picture is settled — a multi-operand format-4 clause (§2023:13.18.63.3 SR35)
                 // screens each of its literals.
                 for (int vr = 0; vr < valueRaws.Count; vr++)
-                    valueRaws[vr] = _d.ScreenValueLiteral(pic, valueRaws[vr],
+                    valueRaws[vr] = _d.ValueLiterals.ScreenValueLiteral(pic, valueRaws[vr],
                         $"RD '{model.Name}' entry '{entryName ?? "FILLER"}'",
                         ValueSubject.ForElementary(pic, isDynamicLength: false, isAnyLength: false,
                             implicitPicture: picText is null));
@@ -3541,7 +3541,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     /// <item>ISO §2023:13.18.40.3 SR14 (kb/Work PB1687): §2023:13.15.4 GR2 makes the PICTURE of a report group description entry
     /// "the same clause" as a data description entry's, "obeying the syntax rules and general rules defined for" it,
     /// so the digit-position limit — 31, and COBOL-85's 18 — is asked through the data division's own
-    /// <see cref="DataBinder.ScreenPictureDigitCapacity"/>.</item>
+    /// <see cref="ValueLiteralScreen.ScreenPictureDigitCapacity"/>.</item>
     /// <item>ISO §2023:13.18.54.3 SR2 (kb/Work PB1295), for an entry with a SUM clause (<paramref name="summed"/>): "The
     /// category of the subject of the entry shall be valid as the category of a receiving operand in a MOVE
     /// statement for a sending operand of the category numeric" — asked of the one MOVE validity chain
@@ -3550,7 +3550,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope)
     private void ScreenReportEntryPicture(Core.ReportGroupEntryContext ge, PicInfo? pic, string? picText, string where, bool summed)
     {
         if (picText is null || pic is null || !_reportPicturesScreened.Add(ge)) return;
-        _d.ScreenPictureDigitCapacity(pic, $"{where} (PICTURE {picText})");
+        _d.ValueLiterals.ScreenPictureDigitCapacity(pic, $"{where} (PICTURE {picText})");
         if (summed && MoveTable16.NumericSenderRefusal(Table16Operand.Of(pic), MoveTable16.CitationsOf(Edition.Edition)) is { } why)
             Edition.Error(DiagnosticCatalog.ReportSumEntryCategory, $"{where}: its PICTURE {picText} is of a category that cannot "
                 + $"receive a numeric sum, and the entry contains a SUM clause: {why}. The category of the subject of the entry "

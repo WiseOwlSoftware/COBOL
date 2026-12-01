@@ -95,8 +95,8 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
         string where = $"condition-name '{cond.Name}' (of the alphanumeric group item '{group.CobolName ?? group.ClrName}')";
         foreach (var (lo, hi) in cond.Values)
         {
-            binder.ValidateValueCategory(pic, lo, where, subject);
-            if (hi is not null) binder.ValidateValueCategory(pic, hi, where, subject);
+            binder.ValueLiterals.ValidateValueCategory(pic, lo, where, subject);
+            if (hi is not null) binder.ValueLiterals.ValidateValueCategory(pic, hi, where, subject);
         }
     }
 

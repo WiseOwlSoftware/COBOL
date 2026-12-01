@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// §2023:8.3.2.2 says "<i>Within a source element, a given user-defined word may be used as only one type of user-defined
 /// word</i>", so a reference <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>
 /// resolves with <c>report: true</c> is recorded in the census of the element it is written in
-/// (<see cref="DataBinder.RecordConfigurationNameUse"/>), and a probe (<c>report: false</c>) records nothing.
+/// (<see cref="UserWordDeclarations.RecordConfigurationNameUse"/>), and a probe (<c>report: false</c>) records nothing.
 /// </summary>
 internal sealed class ConfigurationClassNames<T> where T : notnull
 {
