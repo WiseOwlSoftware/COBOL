@@ -1470,7 +1470,7 @@ internal sealed class StatementValidation(DataBinder data)
             switch (e)
             {
                 case BoundNumRef { Place.Item.Pic: { } p } when InComposite(p):
-                    var (d, s) = data.StoredShapeOf(p);   // the ONE fixed-point geometry (edited: mask-derived)
+                    var (d, s) = ValueLiteralScreen.StoredShapeOf(p);   // the ONE fixed-point geometry (edited: mask-derived)
                     Shape(d, s);
                     break;
                 // §2023:14.7.7 rule 2a/2b: a FLOATING-POINT literal is excluded from the composite — counting the
@@ -1495,7 +1495,7 @@ internal sealed class StatementValidation(DataBinder data)
         foreach (var r in receivers)
             if (r.Place.Item.Pic is { } rp && InComposite(rp))
             {
-                var (rd, rs) = data.StoredShapeOf(rp);
+                var (rd, rs) = ValueLiteralScreen.StoredShapeOf(rp);
                 Shape(rd, rs);
             }
 

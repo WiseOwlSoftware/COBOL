@@ -8,7 +8,8 @@
     "WiseOwl.Cobol.Compiler.Binding.LinkageBinder",
     "WiseOwl.Cobol.Compiler.Binding.OoDataBinder",
     "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder",
-    "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder"
+    "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder",
+    "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen"
   ],
   "members": {
     "WiseOwl.Cobol.Compiler.Binding.ConstantEntryBinder::BindConstantEntry": [
@@ -608,17 +609,11 @@
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScreenPictureDigitCapacity": [
-      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
-    ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScreenReferenceModifier": [
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SortBinder",
       "WiseOwl.Cobol.Compiler.Binding.Validation.SearchAllFormat2Rules"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScreenReportSignClauses": [
-      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ScreenValueLiteral": [
       "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::SectionWords": [
@@ -708,9 +703,6 @@
       "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation",
       "WiseOwl.Cobol.Compiler.Validation.FlagConformancePass",
       "WiseOwl.Cobol.Compiler.Validation.VersionConformancePass"
-    ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::StoredShapeOf": [
-      "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::SumCounterRegisters": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.PlaceTablePass"
@@ -832,9 +824,10 @@
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::UsageInheritanceWalk": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.UsageInheritancePass"
     ],
-    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ValidateValueCategory": [
+    "WiseOwl.Cobol.Compiler.Binding.DataBinder::ValueLiterals": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.CheckGroupValueDeclarationsPass",
-      "WiseOwl.Cobol.Compiler.Binding.Passes.CheckValueLiteralClassesPass"
+      "WiseOwl.Cobol.Compiler.Binding.Passes.CheckValueLiteralClassesPass",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
     ],
     "WiseOwl.Cobol.Compiler.Binding.DataBinder::ViaReference": [
       "WiseOwl.Cobol.Compiler.Binding.Passes.DynamicResolvePass",
@@ -1141,6 +1134,27 @@
     "WiseOwl.Cobol.Compiler.Binding.SpecialNamesBinder::WrittenAlphabet": [
       "WiseOwl.Cobol.Compiler.Binding.FileControlBinder",
       "WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs.SortMergePhraseBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen::ScreenPictureDigitCapacity": [
+      "WiseOwl.Cobol.Compiler.Binding.DataBinder",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen::ScreenRangeLiterals": [
+      "WiseOwl.Cobol.Compiler.Binding.DataBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen::ScreenTableValueLiterals": [
+      "WiseOwl.Cobol.Compiler.Binding.DataBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen::ScreenValueLiteral": [
+      "WiseOwl.Cobol.Compiler.Binding.DataBinder",
+      "WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen::StoredShapeOf": [
+      "WiseOwl.Cobol.Compiler.Binding.Validation.StatementValidation"
+    ],
+    "WiseOwl.Cobol.Compiler.Binding.ValueLiteralScreen::ValidateValueCategory": [
+      "WiseOwl.Cobol.Compiler.Binding.Passes.CheckGroupValueDeclarationsPass",
+      "WiseOwl.Cobol.Compiler.Binding.Passes.CheckValueLiteralClassesPass"
     ]
   }
 }
