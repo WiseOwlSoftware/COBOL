@@ -23,6 +23,8 @@ import tempfile
 from pathlib import Path
 from typing import NamedTuple
 
+from standard_streams import ensure_utf8
+
 REPO = Path(__file__).resolve().parent.parent
 DECLARATION = "tests/_shared/one-leg-families.json"
 #: The schema `tests/_shared/Gate/OneLegFamilies.cs` `OneLegFamilies.Schema` reads exactly this one.
@@ -154,6 +156,7 @@ def self_test() -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     if sys.argv[1:] == ["--self-test"]:
         sys.exit(self_test())
     print(__doc__)
