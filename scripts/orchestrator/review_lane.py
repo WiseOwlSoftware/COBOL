@@ -1012,7 +1012,7 @@ def self_test() -> int:
         expect("a branch that moved past a reviewed head is round 2, a RE-REVIEW of the diff since that head",
                r8["round"] == 2 and r8["prev_head"] == "a1a1a1a" and "RE-REVIEW" in prompt_of(r8)
                and "git diff a1a1a1a..HEAD" in prompt_of(r8) and "critical,high,medium" in prompt_of(r8), prompt_of(r8)[:400])
-        expect("the blocking severities are the cap's after the wave's review finisher rounds",
+        expect("the blocking severities are the cap's after the review lane's finisher rounds",
                blocking_for(REVIEW_FIX_ROUNDS) == "critical,high,medium" and blocking_for(REVIEW_FIX_ROUNDS + 1) == "critical,high")
 
         # 6. ATTEMPT_LIMIT: reviewers that end with no verdict are retried, then HELD.
