@@ -297,6 +297,7 @@ function Complete-ReviewTick {
 function Start-ReviewTick {
     if ($LandLaneSeconds -le 0 -or $ReviewAgents -le 0 -or $DryRun) { return }
     Complete-ReviewTick
+    if (Test-Stop) { return }   # read HERE, as the tick starts: a step before it (the driver's ensure) may outlast a caller's check
     if ($script:ReviewTick) { return }   # the previous tick still runs: this one is skipped, the next carries it
     $exe, $pre = Resolve-Launch $ClaudeExe
     $argList = @((Join-Path $Here 'review_lane.py'), '--coord', $CoordDir, 'tick', '--repo', $RepoDir, '--permission-mode', $PermissionMode,
@@ -309,7 +310,10 @@ function Start-ReviewTick {
 
 function Start-LaneTick {
     if ($LandLaneSeconds -le 0) { return }
+    # STOP is read HERE, as the tick starts: Step-Lane runs the driver's ensure (a Python start, seconds on a loaded host)
+    # between its caller's STOP check and this, and a tick that wrote STOP in that window was followed by one more (PB6580)
     Complete-LaneTick
+    if (Test-Stop) { return }
     if ($script:LaneTick) { return }   # the previous tick still runs: this one is skipped, the next carries it
     try { $script:LaneTick = Start-PyBackground @((Join-Path $Here 'land_lane.py'), '--coord', $CoordDir, 'tick', '--repo', $RepoDir) }
     catch { Say "land lane tick not started (the unit continues): $_" }
