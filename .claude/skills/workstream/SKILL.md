@@ -75,10 +75,10 @@ effort, turn cap, 1-hour prompt cache and — for the read-only roles — a hook
 ⭐ **THE FIX LANE IS A ROLLING WAVE** (owner 2026-09-27: "use this new rolling functionality as it reduces context and token use"). Every fix-lane dispatch is
 `Workflow({scriptPath: ".claude/skills/workstream/templates/wf_rolling_wave.js", args})`, planned by `plan_wave.py` and rendered by
 `make_dispatch_specs.py <groups.json>`, which records each group in the dispatch ledger once `check_practices.py` is GREEN. `concurrency` workers pull groups from one
-queue and a freed slot refills at once; a DONE branch is reviewed on its branch by one read-only `cobol-reviewer` and the loop's landing lane lands it only when
-stamped `Review: CLEAN` at its head; one file's work is ONE group, its overflow continued on its branch and landed once (kb/Work PB4396); a dependency successor (`after:`) merges its predecessor's final branch; no lander exists (kb/Work PB3023,
+queue and a freed slot refills at once; each READY or DONE return wakes the landing driver (kb/Work PB6580), which reviews and lands it only when
+stamped `Review: CLEAN` at its head; one file's work is ONE group, its overflow continued on its branch and landed once (kb/Work PB4396); a dependency successor (`after:`) merges its predecessor's branch; no lander exists (kb/Work PB3023,
 PB3381). **Args:** `{ scratch, wave, stop_file, global_stop, concurrency (plan_wave.py wave_concurrency: the gate pool's cap in force, at least 1; kb/Work PB5303), groups: [{ letter,
-lead, notes, codes, after? }], review_fix_rounds (2), reviewer_ceiling_min (90) }`. **Return payloads are capped** (kb/Work PB1912): an implementer's `summary` is
+lead, notes, codes, after? }], gate_fix_rounds (1), gate_await_wait_s (540) }`. **Return payloads are capped** (kb/Work PB1912): an implementer's `summary` is
 at most 900 characters, `leads` at most 6 of at most 500, a finisher's final text at most 25 lines; the detail lives in the report file. `check_practices.py
 <groups.json>` refuses two groups that edit the same member, `after:` or not (`inflight.hold`); a shared file alone never refuses a pair (multiple editors per file, kb/Work PB4452).
 **Read `references/rolling-wave.md`** before you plan a chain, a successor, a campaign (`plan_wave.py --cluster <lead>`: a campaign is planned, never

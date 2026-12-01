@@ -2254,24 +2254,26 @@ one-file-per-entry DEVLOG stand.
    DONE` with the O11 header; it writes its own **DEVLOG entry file** (§3.17.4) and flips its notes.
 2. **Review on the branch** (MANDATORY-PRACTICES I10; kb/Work PB3027): a read-only reviewer (`cobol-reviewer`, the `review`
    skill's "branch form": the full-code pass over `origin/main...HEAD`, the drift rules of the changed files, fixed time limits
-   in tests, `cite.py --check`, the other dimensions where the diff warrants) runs THE MOMENT the branch is DONE, inside the
-   wave's slot for that group (`wf_rolling_wave.js` `reviewed()`). Every decision is a line in
-   `<scratch>/review-w<wave>-<letter>.jsonl`, appended through `scripts/orchestrator/review_findings.py`, which computes the
+   in tests, `cite.py --check`, the other dimensions where the diff warrants) runs THE MOMENT the branch is DONE: the rolling
+   wave hands the branch to the loop's landing driver (`landing_driver.py wake`, kb/Work PB6580; DESIGN-orchestrator-loop.md
+   4.9.2), whose review lane starts the ONE reviewer in its next cycle (a READY branch is reviewed once, on its train, §17).
+   Every decision is a line in the branch's findings file (`<coord>/scratch/review-<branch slug>.jsonl`; an older wave's
+   `<scratch>/review-w<wave>-<letter>.jsonl` is read the same way), appended through `scripts/orchestrator/review_findings.py`, which computes the
    verdict from the file and stamps it into the report's header (`**Review:** CLEAN <reviewer> <head>` or `FINDINGS <n>
    <reviewer> <head> <file>`), read back through `reports.parse_review`, the one reader.
-   FINDINGS go to a REVIEW FINISHER (a fresh implementer: a workflow cannot message an agent that has returned), who merges the
-   branch, answers every finding by its id (fixed at its root, or `no_change_needed` with the reason), re-gates and returns
-   DONE; the branch is reviewed again, at most `review_fix_rounds` (2) times, after which the FINDINGS stamp stays and
+   FINDINGS go to a REVIEW FINISHER (the review lane's one `cobol-finisher` per head), who works the branch, answers every
+   finding by its id (fixed at its root, or `no_change_needed` with the reason), re-gates and returns
+   DONE; the branch is reviewed again, at most `review_lane.REVIEW_FIX_ROUNDS` (2) times, after which the FINDINGS stamp stays and
    `plan_wave.py` plans a finisher for it while the stamp covers the branch tip. **The rounds converge (kb/Work PB3381, owner
    2026-10-18: "We should not be holding finished work this long").** Round 1 is the whole branch; later rounds review ONLY
    `git diff <the head the last round reviewed>..HEAD` and the report's answers. Every finding carries a severity (critical,
    high, medium, low, info) and the verdict is a threshold (`review_findings.py verdict --blocking`): critical, high and medium
    block in every round a finisher can still answer, critical and high only in the round after the last finisher; low and info
-   never block, and each non-blocking one is a LEAD the stamp lists under `## Review findings` and the wave returns in
-   `leads`. **Nothing is held for a dependency successor** (a one-file chain lands ONCE instead, with its last link: kb/Work PB4396, `prune_worktrees.chain_links`): the successor starts once the predecessor's review loop has ended,
-   merges the REVIEWED head, and its pull request merges on top of the predecessor's. Unanswered findings have ONE source (the
+   never block, and each non-blocking one is a LEAD the stamp lists under `## Review findings` for the clerk.
+   **Nothing is held for a dependency successor** (a one-file chain lands ONCE instead, with its last link: kb/Work PB4396, `prune_worktrees.chain_links`): the successor starts once the predecessor has returned,
+   merges its head, and its pull request merges on top of the predecessor's. Unanswered findings have ONE source (the
    predecessor's findings file) and ONE reader (`review_findings.last_verdict`: round, branch, head, verdict and the number of
-   blocking findings), which the wave's `predecessorEnd` and `prune_worktrees.py` `carrying_findings` both call; a report
+   blocking findings), which `prune_worktrees.py` `carrying_findings` and `lane_findings_file` both call; a report
    stamp is only their rendering. While the last verdict is FINDINGS with blocking findings at a head a successor contains, the
    survey holds the successor IN FLIGHT (`waits_on`); `capped` (`review_findings.capped`, the round after the last finisher) is
    the predecessor's next-wave finisher's, an uncapped one is the successor's review's (`prune_worktrees.review_answers`).

@@ -1274,7 +1274,7 @@ def main(argv: list[str] | None = None) -> int:
             print(stamp(a.report, a.findings))
         elif a.cmd == "show":
             print("\n".join(show(a.file, a.round)) or "(no findings)")
-        elif a.cmd == "last-verdict":   # the line the rolling wave parses (wf_rolling_wave.js lastVerdict)
+        elif a.cmd == "last-verdict":   # one line: the file's newest verdict as JSON, for a reader with no Python API
             print(f"=== LAST VERDICT: {json.dumps(last_verdict(a.file), ensure_ascii=False)} ===")
         elif a.cmd == "repair":
             did = repair(a.file)
