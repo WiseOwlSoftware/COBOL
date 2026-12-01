@@ -863,6 +863,19 @@ def finisher_due(row: Row) -> bool:
     return row.state == 'DECISION' and findings_open(row)
 
 
+def lane_findings_file(row: Row) -> str | None:
+    """The findings file the REVIEW LANE answers for `row` (kb/Work PB6578), or None: a DECISION whose review FINDINGS stamp
+    covers its tip (finisher_due), with a worktree and a report for the finisher to work in, and a last verdict a review
+    finisher can still answer (review_findings.finisher_due: not the capped round, which the next wave's finisher takes).
+    THE one statement of who answers a FINDINGS branch: the survey row the lane reads (land_lane.row_dicts) and the
+    planner's `lane_findings` (plan_wave) both call it, so exactly one of them plans a finisher for a branch."""
+    import review_findings  # noqa: PLC0415  (scripts/orchestrator: the one reader of a findings file)
+    if not (finisher_due(row) and row.worktree and row.report and row.report.review and row.report.review.file):
+        return None
+    file = row.report.review.file
+    return file if review_findings.finisher_due(review_findings.last_verdict(pathlib.Path(file))) else None
+
+
 def foresee_queued(prs: dict[str, PullRequest] | None, repo=REPO) -> dict[str, git_merge.Foreseen]:
     """{branch: Foreseen} for each pull request in the merge queue whose head conflicts with main plus the entries ahead
     of it that stay: the queue's own build, simulated on the facts the survey read
@@ -969,8 +982,8 @@ def lifecycle(row: Row, *, in_flight_slugs: set[str], min_age: int, stale_hours:
             late = (f' (the report is {rep.age_min / 60:.0f} h old: the finisher is overdue, the landing is not)'
                     if rep.age_min > stale_hours * 60 else '')
             return 'DECISION', (f'{rep.name}: {rep.status}, but its branch review found {rv.findings} finding(s) '
-                                f'({rv.file}): a finisher answers them, and the next wave plans it (plan_wave.py, '
-                                f'kb/Work PB3027){late}; ' + evidence(row))
+                                f'({rv.file}): a finisher answers them: the review lane starts it (lane_findings_file, kb/Work '
+                                f'PB6578), else the next wave plans it (plan_wave.py, kb/Work PB3027){late}; ' + evidence(row))
         unreviewed = ('no review stamp' if rv is None else
                       f'Review {rv.verdict} at {rv.sha[:12]}, but the branch is at {row.tip[:12] or "?"}')
         return 'WAITING FOR REVIEW', (f'{rep.name}: Status {rep.status}, {unreviewed}: one cobol-reviewer reviews it (the '
