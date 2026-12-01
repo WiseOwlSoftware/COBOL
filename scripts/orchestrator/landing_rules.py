@@ -13,9 +13,10 @@ git_batch.py); what is left spans files, and lives here:
   * DECLARED: every arm the landing scripts' self-tests must still declare (a self-test quietly reduced to its happy
     path also exits 0), checked by `self_test_arms.findings`, the one checker of declared arms. The lists sit in this
     file because a list inside the script it checks would satisfy the source search by itself.
-  * THE LANDING LANE LANDS (kb/Work PB3103, PB3639; MANDATORY-PRACTICES O11): orchestrate.ps1 starts
-    `land_lane.py tick` as a BACKGROUND process from its one timer Step-Lane, called in Invoke-Unit, in Wait-Until
-    after its STOP check and between units; enqueue.md step 3 reads `land_lane.py status`, re-arms with
+  * THE LANDING LANE LANDS, RUN BY THE LANDING DRIVER (kb/Work PB3103, PB3639, PB6580; MANDATORY-PRACTICES O11):
+    orchestrate.ps1 starts `landing_driver.py ensure` as a BACKGROUND process from its one timer Step-Lane, called in
+    Invoke-Unit, in Wait-Until after its STOP check and between units, and ticks no lane itself (the driver runs
+    `land_lane.py tick` and `review_lane.py tick`); enqueue.md step 3 reads `land_lane.py status`, re-arms with
     `land_lane.py rearm` and lands nothing; and no current file says the enqueue unit lands (review R2-1).
   * THE VERDICT LINE HAS ONE HOME (kb/Work PB3714): no script under scripts/ but verdict_line.py spells the
     `=== ENQUEUE: ` prefix in a string literal.
@@ -481,17 +482,19 @@ def self_test() -> int:
     expect("every landing script's self-test still declares every arm its design requires", not missing,
            "; ".join(missing))
 
-    # The landing lane lands, beside the unit (kb/Work PB3103, PB3639).
+    # The landing lane lands, run by the landing driver beside the unit (kb/Work PB3103, PB3639, PB6580).
     script = read("scripts/orchestrator/orchestrate.ps1")
-    start, background = function_body(script, "Start-LaneTick"), function_body(script, "Start-PyBackground")
-    expect("orchestrate.ps1's Start-LaneTick starts `land_lane.py tick` through the ONE background starter, which "
-           "never waits for the process (kb/Work PB2590, PB3638)",
-           "'land_lane.py'" in start and "'tick'" in start and "Start-PyBackground" in start
+    start, background = function_body(script, "Start-DriverCall"), function_body(script, "Start-PyBackground")
+    expect("orchestrate.ps1's Start-DriverCall starts `landing_driver.py ensure` through the ONE background starter, "
+           "which never waits for the process (kb/Work PB2590, PB3638)",
+           "'landing_driver.py'" in start and "'ensure'" in start and "Start-PyBackground" in start
            and "WaitForExit" not in start and "[System.Diagnostics.Process]::Start(" in background
            and "WaitForExit" not in background)
+    expect("the supervisor ticks no lane itself: the landing driver runs them, so no step waits for its timer (kb/Work PB6580)",
+           "'land_lane.py'" not in script and "'review_lane.py'" not in script)
     lane_timer, unit, wait = (function_body(script, n) for n in ("Step-Lane", "Invoke-Unit", "Wait-Until"))
     expect("ONE lane timer, Step-Lane, on -LandLaneSeconds; Invoke-Unit steps it as the unit starts and while it runs",
-           bool(re.search(r"\bStart-LaneTick\b", lane_timer)) and "LandLaneSeconds" in lane_timer
+           bool(re.search(r"\bStart-DriverCall\b", lane_timer)) and "LandLaneSeconds" in lane_timer
            and len(re.findall(r"^\s*Step-Lane\b", unit, re.M)) >= 2
            and bool(re.search(r"\[int\]\$LandLaneSeconds\s*=\s*[1-9]\d*", script)))
     loop = script[script.rfind("while ($true) {"):] if "while ($true) {" in script else ""
