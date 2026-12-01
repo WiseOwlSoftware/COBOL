@@ -1,4 +1,4 @@
-## Suite 85 Stage 2: clear.py and rewrite.py land as harness tools, and 1,401 accepted-uncleared 1985 tests clear; the points record is re-measured nightly (PB6562, PB6565, PB6566)
+## Entry 4206 — 2026-11-30 20:06 PST — Suite 85 Stage 2: clear.py and rewrite.py land as harness tools, and 1,401 accepted-uncleared 1985 tests clear; the points record is re-measured nightly (PB6562, PB6565, PB6566)
 
 kb/Work PB6562 (cluster PB6561, PB6046 Stage 2). The pilot (PB3178) had cleared 77 % of its accepted tests with two scratch
 scripts. They are now `conformance-suite/harness/clear.py` and `rewrite.py`, one mechanism each, with self-tests in
@@ -68,3 +68,4 @@ tests that did not parse printed five. All three now name every one (self-test c
 
 **Targeted tests (wave 20262234).** `run.py --self-test`: ALL GREEN; `self_tests.py --only` coverage: GREEN (21 cases, 51
 expectations).
+
