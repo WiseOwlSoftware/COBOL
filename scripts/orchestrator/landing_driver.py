@@ -5,6 +5,7 @@ next fires.
 
     python scripts/orchestrator/landing_driver.py drive  --supervisor-pid P --supervisor-started T [--repo R] ... # detached
     python scripts/orchestrator/landing_driver.py ensure [same arguments]   # start the driver when none runs (the supervisor)
+    python scripts/orchestrator/landing_driver.py wake --why TEXT           # a new path: the driver's next cycle starts now (the wave)
     python scripts/orchestrator/landing_driver.py status                    # the run record, the paths in flight, the last steps
     python scripts/orchestrator/landing_measure.py gaps [--since ISO]       # waits between steps above a minute (its measure)
 
@@ -28,6 +29,13 @@ the driver, or the driver's next cycle can advance it), IDLE_S when nothing is. 
 finishes is therefore picked up within FAST_S, not within a supervisor tick. A branch only the operator can move (a STOPPED
 landing, a queue watch that has ALERTED, a review lane hold at its tip) is no path in flight: polling it every FAST_S moves
 nothing (review R1-2 of train-20261201T081124Z).
+
+A NEW PATH WAKES THE DRIVER (kb/Work PB6580, the rolling wave's hand-off). A path starts when an implementer returns READY or
+DONE. The rolling wave reviews nothing itself (wf_rolling_wave.js): for that return it runs `wake`, which writes
+`landing-driver/wake.json`. The driver's wait re-reads that record every POLL_S and starts its next cycle once the record
+changed after the cycle before began (`wake_mark`), so a branch returned to an idle driver is built or reviewed within
+POLL_S, not after the rest of an IDLE_S. `wake` starts no driver: that is the supervisor's `ensure`, the one caller bound to
+the loop's lock.
 
 THE DRIVER LIVES AND DIES WITH ITS SUPERVISOR (review R1-1, R1-3 of train-20261201T081124Z). `ensure` starts it only for the
 supervisor that holds the loop's lock now (`coord.LOOP_LOCK`, judged by `coord.lock_held`) and names that holder ({pid,
@@ -76,6 +84,8 @@ from standard_streams import ensure_utf8  # noqa: E402
 DRIVER_DIR = landing_measure.DRIVER_DIR   # the step records sit beside the run record
 LOCK = "driver.lock"
 RUN = "run.json"
+#: The wake record (module doc, A NEW PATH WAKES THE DRIVER): written by `wake`, read by the driver's wait.
+WAKE = "wake.json"
 #: The wait between cycles while a path is in flight, and while nothing is.
 FAST_S = 30
 IDLE_S = 300
@@ -278,14 +288,44 @@ def cycle(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], started:
     return FAST_S if flight else IDLE_S
 
 
-def wait(cdir: pathlib.Path, seconds: float, sup: dict[str, Any], say: Say, sleep: Callable[[float], None]) -> None:
+def wake_mark(cdir: pathlib.Path) -> int | None:
+    """The wake record's modification time (ns), or None while there is none: what the driver's wait compares."""
+    try:
+        return (driver_dir(cdir) / WAKE).stat().st_mtime_ns
+    except OSError:
+        return None
+
+
+def wake(cdir: pathlib.Path, why: str, say: Say = print) -> int:
+    """A new path (module doc, A NEW PATH WAKES THE DRIVER): the running driver's wait ends within POLL_S and its next
+    cycle starts. Starts no driver; says whether one runs, so the caller's log shows who takes the path."""
+    from gate_slot import ExclusiveLock  # noqa: PLC0415
+    d = driver_dir(cdir)
+    d.mkdir(parents=True, exist_ok=True)
+    coord.write_json(d / WAKE, {"at": now_iso(), "why": why, "pid": os.getpid()})
+    probe = ExclusiveLock.try_take(d / LOCK, "landing_driver.py wake")
+    if probe is None:
+        say(f"driver: woken ({why}); its next cycle starts within {POLL_S} s ({ExclusiveLock.holder(d / LOCK)})")
+    else:
+        probe.release()
+        say(f"driver: none runs; the supervisor's `ensure` starts one, whose first cycle reads this path ({why})")
+    return 0
+
+
+def wait(cdir: pathlib.Path, seconds: float, sup: dict[str, Any], say: Say, sleep: Callable[[float], None],
+         mark: int | None = None) -> None:
     """The wait between cycles, re-reading the end conditions every POLL_S: a stop or its supervisor's exit ends the
-    driver within POLL_S, never after a whole IDLE_S."""
+    driver within POLL_S, never after a whole IDLE_S; and a wake record that changed after `mark` (`wake_mark`, read
+    before the cycle began) ends the wait, so the next cycle starts at once."""
     left = seconds
     while left > 0:
         if why := end_reason(cdir, sup):
             say(f"driver: {why}: the driver ends")
             raise SystemExit(0)
+        if wake_mark(cdir) != mark:
+            rec = coord.read_json(driver_dir(cdir) / WAKE, None) or {}
+            say(f"driver: woken ({rec.get('why') or 'no reason given'}): the next cycle starts now")
+            return
         sleep(min(POLL_S, left))
         left -= POLL_S
 
@@ -306,10 +346,11 @@ def drive(cdir: pathlib.Path, repo: pathlib.Path, lane_args: list[str], sup: dic
     with lock:
         try:
             while True:
+                mark = wake_mark(cdir)   # a wake during the cycle names a path its steps may have missed: no wait
                 pause = cycle(cdir, repo, lane_args, started, sup, say, runner, review)
                 if once:
                     return 0
-                wait(cdir, pause, sup, say, sleep)
+                wait(cdir, pause, sup, say, sleep, mark)
         except SystemExit as exc:
             return int(exc.code or 0)
         finally:
@@ -376,10 +417,13 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--supervisor-pid", type=int, required=True)
             p.add_argument("--supervisor-started", required=True)
     sub.add_parser("status")
+    sub.add_parser("wake").add_argument("--why", required=True, help="the path that started (the wave: group, status, branch)")
     a = ap.parse_args(argv)
     cdir = coord.coord_dir(a.coord)
     if a.verb == "status":
         return status(cdir)
+    if a.verb == "wake":
+        return wake(cdir, a.why)
     lane_args = [f"--claude={c}" for c in (a.claude or [])] + ["--permission-mode", a.permission_mode, "--max-agents",
                  str(a.max_agents), "--borrow-days", str(a.borrow_days)] + (["--telemetry-dir", a.telemetry_dir] if a.telemetry_dir else [])
     if a.verb == "ensure":
