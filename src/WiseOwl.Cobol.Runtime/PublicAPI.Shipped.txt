@@ -2559,7 +2559,6 @@ static WiseOwl.Cobol.Runtime.CobolFloat.DivChecked(double a, double b) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.FromBinary32Bits(uint bits) -> float
 static WiseOwl.Cobol.Runtime.CobolFloat.FromBinary64Bits(ulong bits) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.InBinary64Range(double r, bool nonzero, string! what) -> double
-static WiseOwl.Cobol.Runtime.CobolFloat.LowOrderDigits(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolFloat.MulChecked(double a, double b) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.ScaledToDouble(System.Int128 unscaled, int scale) -> double
 static WiseOwl.Cobol.Runtime.CobolFloat.ScaledToSingle(System.Int128 unscaled, int scale) -> float
