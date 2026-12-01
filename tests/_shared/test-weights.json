@@ -469,7 +469,7 @@
       "WiseOwl.Cobol.Tests.Unit.ActivationContextTests": 0.1,
       "WiseOwl.Cobol.Tests.Unit.ActivationDescriptionFieldDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.ActivationKeyCultureTests": 0.0,
-      "WiseOwl.Cobol.Tests.Unit.ActivationRelationsRoleLabelTests": 0.0,
+      "WiseOwl.Cobol.Tests.Unit.ConformanceRoleLabelTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.ActivationStackTests": 1.7,
       "WiseOwl.Cobol.Tests.Unit.ActivationStorageReseedDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.ActiveClassFormalUniversalInvocationTests": 0.0,

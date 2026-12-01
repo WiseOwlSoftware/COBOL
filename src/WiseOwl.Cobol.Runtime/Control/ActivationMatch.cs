@@ -1,0 +1,113 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+
+namespace WiseOwl.Cobol.Runtime;
+
+/// <summary>
+/// ⛔ THE MATCH RELATION OF ISO §2023:9.3.6 (method resolution) OVER A PAIR OF ACTIVATION DESCRIPTIONS, asked at run time
+/// by the generated universal-dispatch switch (<c>__CobolInvoke</c>; kb/Work PB480 / PB1780): <see cref="Matches"/> for a
+/// parameter (match rule 3 — every universal argument is BY REFERENCE, §2023:14.9.23.3 SR6) and
+/// <see cref="ReturningMatches"/> (match rules 6 / 7). A method that does not match is not bound; the search continues up
+/// the INHERITS chain and ends in EC-OO-METHOD (§2023:9.3.6 resolution step 6). The method §2023:9.3.6 binds is then asked
+/// the CONFORMANCE relations (§2023:14.9.23.4 GR7c): <see cref="ArgumentConformance"/> and <see cref="ReturningConformance"/>.
+/// The two are different questions and neither is the other's equality: match rule 3 e) is an identity of a CLAUSE
+/// LIST, so two alphanumeric groups MATCH whatever their sizes (neither carries any of the clauses) and a group never
+/// matches a <c>PIC X(n)</c>; conformance then admits a formal group no larger than the argument (§2023:14.8.2.2 SR1)
+/// and refuses a larger one. Every argument here comes from <see cref="ActivationDescription"/>s the compiler built
+/// in one place (<c>ActivationDescriptions</c>).
+/// <para>⛔ THE TYPED INVOKE LANE ASKS THE SAME RELATIONS AT COMPILE TIME (kb/Work PB2077): a typed receiver's
+/// descriptions are all static, so <c>OoBinder.ByReferenceArgumentReason</c> asks <see cref="MatchViolation"/> (the match's
+/// description half) and <see cref="ArgumentConformance.ParameterViolation"/> without GR7 c)'s universal-only ANY LENGTH
+/// ban — one relation, read at two times, so the two lanes cannot answer one argument differently.</para>
+/// </summary>
+public static class ActivationMatch
+{
+    /// <summary>ISO §2023:9.3.6 match rule 3, for one BY REFERENCE parameter of the invocation: does
+    /// <paramref name="argument"/> (whose run-time value is <paramref name="value"/>) match <paramref name="formal"/> of
+    /// a method of the object <paramref name="receiver"/>? The description half (<see cref="MatchViolation"/>), and for
+    /// an ACTIVE-CLASS formal 3 d) 4./5., a condition on the argument's VALUE — "the corresponding parameter shall
+    /// evaluate to an object reference of the same class specified in the invocation" / "to the factory of the class
+    /// specified in the invocation" (kb/Work PB1112's universal leg).</summary>
+    public static bool Matches(ActivationDescription argument, object? value, ActivationDescription formal,
+        CobolObject receiver) =>
+        MatchViolation(argument, formal) is null
+        && (argument.Shape is ActivationShape.Omitted
+            || formal is not { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass }
+            || ActiveClassValueMatches(value, formal.Factory, receiver));
+
+    /// <summary>⛔ THE DESCRIPTION HALF OF ISO §2023:9.3.6 MATCH RULE 3 — the ONE copy both INVOKE lanes ask (kb/Work PB2077,
+    /// decision PB3098; OO_DESIGN D6 item 6): the universal switch at run time (<see cref="Matches"/>) and the
+    /// typed binder at compile time, where every description is static (§2023:14.9.23.4 GR7b) locates the method by §2023:9.3.6
+    /// for every INVOKE). Rules 3 a), 3 b), 3 c), 3 d) 1.–3. and 3 e); 3 d) 4./5. is the value half, which
+    /// <see cref="Matches"/> asks of the run-time object and the typed lane answers by §2023:14.8.2.3.2 rule 4. Null when
+    /// <paramref name="argument"/> matches <paramref name="formal"/>, else the reason.
+    /// <para>3 e) is a CLAUSE-LIST identity, so an item that has no PICTURE clause — a group, and the unique data item
+    /// reference modification creates (§2023:8.4.3.3.4 GR5 / GR6 give it a class, a category and a usage, never a PICTURE
+    /// clause) — matches only a formal that has none either, and never an elementary one. Its ANY LENGTH item is read
+    /// through §2023:14.8.2.3.2 "Additionally" d) / e) (docs/CONFORMANCE.md D-RM1 b)): an ANY LENGTH formal's length is
+    /// considered to match the argument's, so the argument is compared as if it too were described with ANY LENGTH
+    /// (<see cref="ActivationDescription.AnyLengthClauses"/>), and an ANY LENGTH argument needs an ANY LENGTH formal.</para></summary>
+    public static string? MatchViolation(ActivationDescription argument, ActivationDescription formal)
+    {
+        // 3 a) "is specified with the BY REFERENCE phrase" — a BY VALUE formal never matches (kb/Work PB1051).
+        if (formal.ByValue)
+            return $"the formal parameter ({formal}) is specified BY VALUE, and a parameter passed by reference matches "
+                + "only a BY REFERENCE formal parameter (ISO §2023:9.3.6 match rule 3 a))";
+        // 3 b) "if the passed parameter is specified with the OMITTED phrase, shall be specified with the OPTIONAL
+        // phrase. No further checking is performed on this parameter".
+        if (argument.Shape is ActivationShape.Omitted)
+            return formal.Optional ? null
+                : $"the argument is OMITTED and the formal parameter ({formal}) is not described with the OPTIONAL "
+                  + "phrase (ISO §2023:9.3.6 match rule 3 b))";
+        // 3 c) "is the same class and category": an object reference opposite an object reference only.
+        if ((formal.Shape is ActivationShape.ObjectReference) != (argument.Shape is ActivationShape.ObjectReference))
+            return $"the argument ({argument}) and the formal parameter ({formal}) are not of the same class and "
+                + "category (ISO §2023:9.3.6 match rule 3 c))";
+        // 3 d) 1.–3.: the same description; an ACTIVE-CLASS formal's 4./5. is the value half (see Matches).
+        if (formal.Shape is ActivationShape.ObjectReference)
+            return formal.ObjectKind is ObjectReferenceKind.ActiveClass
+                   || ActivationClauses.SameObjectReferenceDescription(argument, formal)
+                ? null
+                : $"the argument ({argument}) is not described as the formal parameter ({formal}) is (ISO §2023:9.3.6 match "
+                  + "rule 3 d))";
+        if (!string.Equals(argument.Category, formal.Category, StringComparison.Ordinal))
+            return $"the argument ({argument}) and the formal parameter ({formal}) are not of the same class and "
+                + "category (ISO §2023:9.3.6 match rule 3 c))";
+        // 3 e) the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses
+        // (3 e) 1./2. folded into the PICTURE identity, 3. the LOCALE), the ANY LENGTH item read as above.
+        return ActivationClauses.SameClausesAtFormalLength(argument, formal)
+            ? null
+            : $"the argument ({argument}) and the formal parameter ({formal}) are not described with the same ALIGNED, "
+              + "ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses (ISO §2023:9.3.6 "
+              + "match rule 3 e))" + ActivationClauses.ClauseDifference(argument, formal);
+    }
+
+    /// <summary>ISO §2023:9.3.6 match rule 3 d) 4./5. evaluated on the argument's VALUE: the class "specified in the
+    /// invocation" is the class of the object the method is invoked on (§2023:9.3.6: "it is the class of the actual object
+    /// referenced at runtime"), so a non-FACTORY ACTIVE-CLASS formal needs an object of exactly that class and a FACTORY
+    /// one that class's factory object. A NULL reference references no object of any class; it is admitted, as SET
+    /// admits NULL into every object-reference receiver (§2023:14.9.39.3) and the typed lane admits a NULL argument for an
+    /// ACTIVE-CLASS formal.</summary>
+    private static bool ActiveClassValueMatches(object? value, bool factory, CobolObject receiver)
+    {
+        if (value is null) return true;
+        Type wanted = factory
+            ? receiver.__FactoryClassType ?? receiver.GetType()
+            : receiver.__InstanceClassType ?? receiver.GetType();
+        return value.GetType() == wanted;
+    }
+
+    /// <summary>ISO §2023:9.3.6 match rules 6 and 7, split on the INVOCATION's returning item <paramref name="receiving"/>:
+    /// when it is "usage OBJECT REFERENCE, POINTER or INDEX" the method's returning item <paramref name="sending"/> "may
+    /// be a sending item in a SET statement with the returning item as the receiving item" (rule 6,
+    /// <see cref="ActivationClauses.MaySet"/>), otherwise it "may be a sending item in a MOVE statement" (rule 7,
+    /// <see cref="ActivationClauses.MoveViolation"/>).
+    /// "May be" is the statement's VALIDITY — its syntax rules over the two descriptions — not only which statement
+    /// applies: a method returning <c>PIC 9V99</c> does not match an invocation returning <c>PIC X(4)</c> (Table 16:
+    /// Numeric Noninteger → Alphanumeric is "No"), so the search goes on up the INHERITS chain and ends in EC-OO-METHOD
+    /// (§2023:9.3.6 6)) rather than binding the method and failing its §2023:14.8.3 conformance (kb/Work PB2076).</summary>
+    public static bool ReturningMatches(ActivationDescription receiving, ActivationDescription sending) =>
+        ActivationClauses.SetClass(receiving) is { } setClass
+            ? ActivationClauses.MaySet(setClass, receiving, sending)
+            : ActivationClauses.MoveViolation(sending, receiving) is null;
+}

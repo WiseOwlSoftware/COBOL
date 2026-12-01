@@ -112,7 +112,7 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
 /// its own RETURNING item and for each of its FORMALS (<see cref="ProgramTable.Register"/>), so §2023:14.9.4.4 GR3d has
 /// something to compare at call initiation when the callee is located by name at run time. ONE description, and TWO
 /// rules over it that live beside it and nowhere else: <see cref="ReturningViolation"/> for a RETURNING pair and
-/// <see cref="ArgumentViolation"/> for an argument and its formal. Each asks <see cref="ActivationRelations"/> — the
+/// <see cref="ArgumentViolation"/> for an argument and its formal. Each asks <see cref="ArgumentConformance"/> / <see cref="ReturningConformance"/> — the
 /// relations a universal INVOKE asks too — whenever both sides state a <see cref="Description"/>, and keeps for itself
 /// only what a description does not hold: §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's storage LENGTH.
 /// </summary>
@@ -162,14 +162,14 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
 
     /// <summary>Why a SENDING item <paramref name="sent"/> (the activated program's RETURNING item) and this RECEIVING item
     /// do not conform, or null when they do. Both described: ISO §2023:14.8.3 whole
-    /// (<see cref="ActivationRelations.CallReturningViolation"/>). Otherwise what both state is compared: an item with a
+    /// (<see cref="ReturningConformance.CallReturningViolation"/>). Otherwise what both state is compared: an item with a
     /// numeric profile never conforms to one without (category), two profiles conform when they state one PICTURE, SIGN and
     /// USAGE (<see cref="NumProfile.ConformsTo"/>), and two lengths conform when equal. An item that states nothing is not
     /// compared — its conformance is a compile-time fact.</summary>
     public string? ReturningViolation(in BoundaryItem sent)
     {
         if (Description is { } receiving && sent.Description is { } sending)
-            return ActivationRelations.CallReturningViolation(receiving, sending);
+            return ReturningConformance.CallReturningViolation(receiving, sending);
         return !IsStated || !sent.IsStated
                || ((Num is null) == (sent.Num is null)
                    && (Num is not { } mine || mine.ConformsTo(sent.Num!.Value))
@@ -182,16 +182,16 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
     /// name at run time, or null when they do. <paramref name="specifiedProgram"/> is true when the activating element has
     /// a program-specifier for the program (§2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 2 — the clause identity, or the COMPUTE, SET
     /// or MOVE validity), false for the dynamic lane (rule 1 — "the formal parameter shall be of the same length as the
-    /// corresponding argument"). Both described: <see cref="ActivationRelations.CallArgumentViolation"/> answers every
+    /// corresponding argument"). Both described: <see cref="ArgumentConformance.CallArgumentViolation"/> answers every
     /// rule but rule 1's length, which this item's <see cref="Length"/> answers for a pair of elementary items. A side that
     /// states no description is compared by length alone.</summary>
     public string? ArgumentViolation(CobolPassMode mode, in BoundaryItem formal, bool specifiedProgram)
     {
         if (Description is { } argument && formal.Description is { } formalDescription)
         {
-            if (ActivationRelations.CallArgumentViolation(mode, argument, formalDescription, specifiedProgram) is { } why)
+            if (ArgumentConformance.CallArgumentViolation(mode, argument, formalDescription, specifiedProgram) is { } why)
                 return why;
-            if (!ActivationRelations.IsLengthRulePair(argument, formalDescription)) return null;
+            if (!ArgumentConformance.IsLengthRulePair(argument, formalDescription)) return null;
         }
         // Rule 2 asks the descriptions, so a pair that does not state both is not comparable there.
         return specifiedProgram || LengthsAgree(formal) ? null

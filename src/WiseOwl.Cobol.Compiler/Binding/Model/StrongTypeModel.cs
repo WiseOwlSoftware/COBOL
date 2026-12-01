@@ -242,7 +242,7 @@ public static class StrongTypeModel
     /// a restricted data-pointer by its type-name under the fold <see cref="SameRestriction"/> compares with, and the
     /// declaration it resolves to).
     /// <para>⛔ THE KEY IS THE SAME TEXT ON EVERY HOST (kb/Work PB3257). It is compiled into the program and compared
-    /// ordinally at run time against a key another compilation built (<c>ActivationRelations</c>), so a number in it
+    /// ordinally at run time against a key another compilation built (<c>ArgumentConformance</c>, <c>ReturningConformance</c>), so a number in it
     /// is formatted with the invariant culture: a negative <see cref="PicInfo.Scale"/> (<c>PIC 99P</c>) printed U+2212
     /// under sv-SE, and two compilations of one type on two hosts keyed apart. <see cref="AnalyzedProfileKey"/> renders
     /// under the invariant culture for that reason.</para></summary>

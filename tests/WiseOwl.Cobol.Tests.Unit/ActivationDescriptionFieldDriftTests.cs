@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ EVERY FACT AN ACTIVATION DESCRIPTION CARRIES IS ASKED BY A RELATION (kb/Work PB480 / PB1576). A UNIVERSAL INVOKE
 /// carries each operand's <see cref="ActivationDescription"/> to the generated dispatch switch, which asks the standard's
-/// two relations of it (<see cref="ActivationRelations"/>: ISO §2023:9.3.6 MATCH, §2023:14.8.2 / §2023:14.8.3 CONFORMANCE) and converts
+/// two relations of it (ISO §2023:9.3.6 MATCH, <see cref="ActivationMatch"/>; §2023:14.8.2 / §2023:14.8.3 CONFORMANCE, <see cref="ArgumentConformance"/> / <see cref="ReturningConformance"/>) and converts
 /// a group it admitted in another shape (<see cref="UniversalGroupCarrier"/>). A field that is built and carried but
 /// read by neither is a rule the relations silently skip — the shape of the string descriptor this replaced, which
 /// carried JUSTIFIED but no relation honoured the group prefix. So each public field must be read in the relations'
@@ -19,10 +19,16 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ActivationDescriptionFieldDriftTests
 {
+    /// <summary>The files of the relations over a pair of descriptions (kb/Work PB6606): the match, the pair-mode
+    /// identity, the argument and the returning conformance, and the helpers more than one of them reads.</summary>
+    internal static readonly string[] ActivationRelationFiles =
+        ["ActivationMatch.cs", "ActivationSignature.cs", "ArgumentConformance.cs", "ReturningConformance.cs", "ActivationClauses.cs"];
+
     [Fact]
     public void EveryDescriptionField_IsReadByARelationOrTheCarrier()
     {
-        string relations = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Runtime", "Control", "ActivationRelations.cs"));
+        string relations = string.Concat(ActivationRelationFiles.Select(f =>
+            File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Runtime", "Control", f))));
         string carrier = File.ReadAllText(TestRepo.At("src", "WiseOwl.Cobol.Runtime", "Control", "CobolInvokeArg.cs"));
         var props = typeof(ActivationDescription).GetProperties(BindingFlags.Public | BindingFlags.Instance);
         Assert.True(props.Length >= 15, $"only {props.Length} properties — the reflection no longer sees the description");
