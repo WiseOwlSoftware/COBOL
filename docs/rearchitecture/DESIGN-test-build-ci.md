@@ -287,7 +287,7 @@ each) was 71.4 % of the Windows Conformance assembly's test-seconds and 74.9 % o
 18,008 and 10,516 of 14,039), and 24 minutes of merge-group wall. It checks the harnesses' agreement, not the compiler on
 a user's program (`ConformanceSuiteTests` asserts the in-process verdicts on both legs), and the local gate runs it on
 Windows at every branch head, so the merge group runs it on the **Linux leg only**. The MERGED tree's Windows run is the nightly job
-`runner-drift-windows` (nightly.yml: the family whole, Debug, its population checked after the run), so a merge that
+`runner-drift-windows` (nightly.yml: the family in four matrix legs, Debug, each leg's population checked after its run), so a merge that
 breaks the runners' agreement on Windows alone is a red nightly within a day. The exemption
 is declared ONCE, in `tests/_shared/one-leg-families.json` (assembly key, the STEM of the partition classes, the leg;
 a partition added later matches with no edit), read by `tests/_shared/Gate/OneLegFamilies.cs` and by
