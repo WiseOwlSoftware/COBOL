@@ -272,10 +272,17 @@ jobs:
           echo "leg ${{ matrix.leg }}: $count of ${#ks[@]} partition class(es)"
           echo "filter=$filter" >> "$GITHUB_OUTPUT"
           echo "count=$count" >> "$GITHUB_OUTPUT"
+      # Every term of the filter names a real test (the guard, kb/Work PB708); the run itself is scrubbed (kb/Work PB1718).
+      - name: Every term of this leg's filter names a test (filter_population.py)
+        shell: bash
+        run: >-
+          python scripts/filter_population.py --filter "${{ steps.slice.outputs.filter }}"
+          --filtered tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj
       - name: The runner-drift partitions of this leg
         shell: bash
         run: >-
-          dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build
+          python scripts/test_population.py scrubbed dotnet test
+          tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build
           --configuration Debug --filter "${{ steps.slice.outputs.filter }}"
           --logger "trx;LogFileName=runner-drift.trx" --results-directory runner-drift-out
       - name: The filter ran this leg's partitions, one case each
