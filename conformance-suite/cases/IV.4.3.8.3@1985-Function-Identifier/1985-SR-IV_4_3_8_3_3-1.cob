@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.3.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.3.3 SR1 (Function-Identifier). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -17,12 +16,15 @@
        01  WS-A   PIC 9(2) VALUE 7.
        01  WS-TXT PIC X(4) VALUE "abcd".
        01  WS-N   PIC 9(3) VALUE 0.
+       01  WS-N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY FUNCTION UPPER-CASE (WS-TXT).
            DISPLAY FUNCTION UPPER-CASE ("xyz").
            COMPUTE WS-N = FUNCTION MAX (WS-A * 2 + 1, 9).
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            COMPUTE WS-N = FUNCTION MAX (WS-A, 3).
-           DISPLAY WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY WS-N-E.
            STOP RUN.

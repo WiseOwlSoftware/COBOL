@@ -4,7 +4,6 @@
       *>    1985-GR-III.2-p173, 1985-GR-III.2-p175, 1985-GR-III.2-p176]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.6.4 GR10 (THE SEND STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -32,6 +31,8 @@
        01  T-A PIC X(2) VALUE "AA".
        01  T-B PIC X(2) VALUE "BB".
        01  T-C PIC X(2) VALUE "CC".
+       01  IN-CNT-E PIC ZZZZZ9.
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -73,24 +74,33 @@
            MOVE 2 TO OUT-LEN.
            SEND COUT FROM T-A WITH ESI.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "AFTER ESI " OUT-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "AFTER ESI " OUT-STAT " " IN-CNT-E.
            SEND COUT FROM T-B WITH EMI.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "AFTER EMI " OUT-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "AFTER EMI " OUT-STAT " " IN-CNT-E.
            SEND COUT FROM T-C WITH EGI.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "AFTER EGI " OUT-STAT " " IN-CNT.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "AFTER EGI " OUT-STAT " " IN-CNT-E.
            PERFORM RCV-SEG 3 TIMES.
            STOP RUN.
        RCV-MSG.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "MESSAGE " IN-LEN " " IN-END
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "MESSAGE " IN-LEN-E " " IN-END
                    " [" BUF "]".
        RCV-SEG.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN SEGMENT INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "SEGMENT " IN-LEN " " IN-END
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "SEGMENT " IN-LEN-E " " IN-END
                    " [" BUF "]".

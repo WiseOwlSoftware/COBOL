@@ -134,10 +134,14 @@ public sealed class ConformanceSuiteRunnerDriftTests
 public abstract class BothRunnersVerdictDriftTestsBase<TSlot>
     where TSlot : ITestPartitionSlot
 {
-    /// <summary>Partition count: the suite's in-suite tests (89 in 2026-10) in eighths, about 11 a partition, so the
-    /// longest observation is a few <c>run.py</c> rounds instead of the whole suite's. The stride gives each partition
-    /// an eighth of the rows whatever the suite's size, so the suite grows with no edit here (kb/Work PB4146).</summary>
-    public const int Partitions = 8;
+    /// <summary>Partition count: the suite's in-suite tests in 32 shares, the slot ladder's whole length. At eight shares
+    /// (89 tests in 2026-10, about 11 a partition) the suite's growth to 1,696 in-suite tests (2026-12-01, suite 85 Stage
+    /// 2) made each partition about 212 tests and 405 to 759 s, one class the merge group's slowest shard could not
+    /// divide: the Windows shard holding two of them ran its Conformance step 16.6 min against 8.5 for its neighbour
+    /// (run 46596279186; kb/Work PB6582). At 32 a share is about 53 tests and 101 to 190 s, small enough for the
+    /// weighted dealer to even the shards. The stride gives each partition its share whatever the suite's size
+    /// (kb/Work PB4146); when the suite outgrows 32 shares, the slot ladder grows, not this family's share.</summary>
+    public const int Partitions = 32;
 
     [PartitionedRowSource(nameof(Tests))]
     public static IEnumerable<object[]> AllTests() =>
@@ -269,9 +273,9 @@ internal static class RunPyHarness
     }
 }
 
-// ⛔ THE EIGHT PARTITIONS — each its own xUnit collection. TestPartitionAudit proves they cover the in-suite tests
-// exactly once, each partition its even share; a deleted partition class drops an eighth of the suite from the
-// verdict comparison without it.
+// ⛔ THE 32 PARTITIONS — each its own xUnit collection. TestPartitionAudit proves they cover the in-suite tests
+// exactly once, each partition its even share; a deleted partition class drops a 32nd of the suite from the verdict
+// comparison without it.
 
 /// <summary>Runner-drift partition 0 of <see cref="BothRunnersVerdictDriftTestsBase{TSlot}.Partitions"/>.</summary>
 public sealed class BothRunnersVerdictDriftTests_P0 : BothRunnersVerdictDriftTestsBase<Slot0>;
@@ -296,3 +300,75 @@ public sealed class BothRunnersVerdictDriftTests_P6 : BothRunnersVerdictDriftTes
 
 /// <summary>Runner-drift partition 7.</summary>
 public sealed class BothRunnersVerdictDriftTests_P7 : BothRunnersVerdictDriftTestsBase<Slot7>;
+
+/// <summary>Runner-drift partition 8.</summary>
+public sealed class BothRunnersVerdictDriftTests_P8 : BothRunnersVerdictDriftTestsBase<Slot8>;
+
+/// <summary>Runner-drift partition 9.</summary>
+public sealed class BothRunnersVerdictDriftTests_P9 : BothRunnersVerdictDriftTestsBase<Slot9>;
+
+/// <summary>Runner-drift partition 10.</summary>
+public sealed class BothRunnersVerdictDriftTests_P10 : BothRunnersVerdictDriftTestsBase<Slot10>;
+
+/// <summary>Runner-drift partition 11.</summary>
+public sealed class BothRunnersVerdictDriftTests_P11 : BothRunnersVerdictDriftTestsBase<Slot11>;
+
+/// <summary>Runner-drift partition 12.</summary>
+public sealed class BothRunnersVerdictDriftTests_P12 : BothRunnersVerdictDriftTestsBase<Slot12>;
+
+/// <summary>Runner-drift partition 13.</summary>
+public sealed class BothRunnersVerdictDriftTests_P13 : BothRunnersVerdictDriftTestsBase<Slot13>;
+
+/// <summary>Runner-drift partition 14.</summary>
+public sealed class BothRunnersVerdictDriftTests_P14 : BothRunnersVerdictDriftTestsBase<Slot14>;
+
+/// <summary>Runner-drift partition 15.</summary>
+public sealed class BothRunnersVerdictDriftTests_P15 : BothRunnersVerdictDriftTestsBase<Slot15>;
+
+/// <summary>Runner-drift partition 16.</summary>
+public sealed class BothRunnersVerdictDriftTests_P16 : BothRunnersVerdictDriftTestsBase<Slot16>;
+
+/// <summary>Runner-drift partition 17.</summary>
+public sealed class BothRunnersVerdictDriftTests_P17 : BothRunnersVerdictDriftTestsBase<Slot17>;
+
+/// <summary>Runner-drift partition 18.</summary>
+public sealed class BothRunnersVerdictDriftTests_P18 : BothRunnersVerdictDriftTestsBase<Slot18>;
+
+/// <summary>Runner-drift partition 19.</summary>
+public sealed class BothRunnersVerdictDriftTests_P19 : BothRunnersVerdictDriftTestsBase<Slot19>;
+
+/// <summary>Runner-drift partition 20.</summary>
+public sealed class BothRunnersVerdictDriftTests_P20 : BothRunnersVerdictDriftTestsBase<Slot20>;
+
+/// <summary>Runner-drift partition 21.</summary>
+public sealed class BothRunnersVerdictDriftTests_P21 : BothRunnersVerdictDriftTestsBase<Slot21>;
+
+/// <summary>Runner-drift partition 22.</summary>
+public sealed class BothRunnersVerdictDriftTests_P22 : BothRunnersVerdictDriftTestsBase<Slot22>;
+
+/// <summary>Runner-drift partition 23.</summary>
+public sealed class BothRunnersVerdictDriftTests_P23 : BothRunnersVerdictDriftTestsBase<Slot23>;
+
+/// <summary>Runner-drift partition 24.</summary>
+public sealed class BothRunnersVerdictDriftTests_P24 : BothRunnersVerdictDriftTestsBase<Slot24>;
+
+/// <summary>Runner-drift partition 25.</summary>
+public sealed class BothRunnersVerdictDriftTests_P25 : BothRunnersVerdictDriftTestsBase<Slot25>;
+
+/// <summary>Runner-drift partition 26.</summary>
+public sealed class BothRunnersVerdictDriftTests_P26 : BothRunnersVerdictDriftTestsBase<Slot26>;
+
+/// <summary>Runner-drift partition 27.</summary>
+public sealed class BothRunnersVerdictDriftTests_P27 : BothRunnersVerdictDriftTestsBase<Slot27>;
+
+/// <summary>Runner-drift partition 28.</summary>
+public sealed class BothRunnersVerdictDriftTests_P28 : BothRunnersVerdictDriftTestsBase<Slot28>;
+
+/// <summary>Runner-drift partition 29.</summary>
+public sealed class BothRunnersVerdictDriftTests_P29 : BothRunnersVerdictDriftTestsBase<Slot29>;
+
+/// <summary>Runner-drift partition 30.</summary>
+public sealed class BothRunnersVerdictDriftTests_P30 : BothRunnersVerdictDriftTestsBase<Slot30>;
+
+/// <summary>Runner-drift partition 31.</summary>
+public sealed class BothRunnersVerdictDriftTests_P31 : BothRunnersVerdictDriftTestsBase<Slot31>;

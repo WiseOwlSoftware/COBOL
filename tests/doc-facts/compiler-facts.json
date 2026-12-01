@@ -360,6 +360,11 @@
       "changedIn": 2014
     },
     {
+      "id": "sort-merge-disposes-its-fatal-conditions",
+      "vcrRow": "7.133",
+      "changedIn": 2023
+    },
+    {
       "id": "sum-additions-in-dependency-order",
       "vcrRow": "7.87",
       "changedIn": 2002

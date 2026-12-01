@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.1.1-p1, 1985-SR-XIV.2.1.1-p1, 1985-SR-XIV.2.1.2-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.1.1 p1; §1985:XIV.2.1.1 p1; §1985:XIV.2.1.2 p2
       *> (INTRODUCTION TO THE COMMUNICATION MODULE). An output test: the
@@ -28,6 +27,9 @@
        FILE SECTION.
        FD  MCS-DEFS.
        01  DEFS-REC PIC X(60).
+       WORKING-STORAGE SECTION.
+       01  CIN-CNT-E PIC ZZZZZ9.
+       01  IN-CNT-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            STATUS KEY IS IN-STAT
@@ -57,6 +59,8 @@
            MOVE "Q1" TO CIN-Q.
            MOVE "XX" TO IN-STAT.
            ACCEPT CIN MESSAGE COUNT.
-           DISPLAY "REC " CIN-ST " " CIN-CNT.
-           DISPLAY "CD  " IN-STAT " " IN-CNT.
+           MOVE CIN-CNT TO CIN-CNT-E
+           DISPLAY "REC " CIN-ST " " CIN-CNT-E.
+           MOVE IN-CNT TO IN-CNT-E
+           DISPLAY "CD  " IN-STAT " " IN-CNT-E.
            STOP RUN.

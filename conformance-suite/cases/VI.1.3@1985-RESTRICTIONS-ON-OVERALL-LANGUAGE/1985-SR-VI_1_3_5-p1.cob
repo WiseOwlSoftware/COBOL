@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.1.3.5-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.1.3.5 p1 (RESTRICTIONS ON OVERALL LANGUAGE). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -20,8 +19,10 @@
        WORKING-STORAGE SECTION.
        01 S PIC X(3) VALUE "abc".
        01 N PIC 9.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P1.
            COMPUTE N = FUNCTION MAX (1 3 2).
-           DISPLAY FUNCTION UPPER-CASE (S) " " N.
+           MOVE N TO N-E
+           DISPLAY FUNCTION UPPER-CASE (S) " " N-E.
            STOP RUN.

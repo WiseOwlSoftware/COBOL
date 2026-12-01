@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.8.3.4-1, 1985-GR-IV.4.3.8.3.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.3.4 GR1 - the function definition fixes the
       *> class
@@ -42,31 +41,39 @@
        01 W-M1 PIC V9(15).
        01 W-M2 PIC V9(15).
        01 W-DF PIC S9V9(15).
+       01  W-N4-E PIC ZZZ9.
+       01  W-S-E PIC +9999.
        PROCEDURE DIVISION.
        P1.
            MOVE FUNCTION UPPER-CASE ("abcde") TO W-X10.
            DISPLAY "UC=[" W-X10 "]".
            COMPUTE W-N4 =
                FUNCTION LENGTH (FUNCTION UPPER-CASE ("abcde")).
-           DISPLAY "UCLEN=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "UCLEN=" W-N4-E.
            MOVE FUNCTION MAX ("ZZ" "ABC") TO W-X10.
            DISPLAY "MAX=[" W-X10 "]".
            COMPUTE W-N4 = FUNCTION LENGTH (FUNCTION MAX ("ZZ" "ABC")).
-           DISPLAY "MAXLEN=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "MAXLEN=" W-N4-E.
            COMPUTE W-N4 = FUNCTION MOD (17 5) + 1.
-           DISPLAY "MOD=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "MOD=" W-N4-E.
            COMPUTE W-D = FUNCTION NUMVAL ("12.50") * 2.
            MOVE W-D TO W-DE.
            DISPLAY "NUMVAL=" W-DE.
            COMPUTE W-S = FUNCTION MAX (3 -8 7).
-           DISPLAY "IMAX=" W-S.
+           MOVE W-S TO W-S-E
+           DISPLAY "IMAX=" W-S-E.
            COMPUTE W-S = FUNCTION MAX (FUNCTION MAX (1 9) 4).
-           DISPLAY "NEST=" W-S.
+           MOVE W-S TO W-S-E
+           DISPLAY "NEST=" W-S-E.
            MOVE FUNCTION REVERSE (FUNCTION REVERSE ("ABC")) TO W-X10.
            DISPLAY "REV2=[" W-X10 "]".
            COMPUTE W-N4 =
                FUNCTION MOD (FUNCTION LENGTH ("ABCDEFG") + 3, 4).
-           DISPLAY "EXPR=" W-N4.
+           MOVE W-N4 TO W-N4-E
+           DISPLAY "EXPR=" W-N4-E.
            COMPUTE W-R0 = FUNCTION RANDOM (11).
            COMPUTE W-M1 = FUNCTION MEAN (FUNCTION RANDOM (7)
                FUNCTION RANDOM FUNCTION RANDOM).

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.5.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.5.4 GR7 (THE RECEIVE STATEMENT). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
@@ -31,6 +30,7 @@
        01  BUF PIC X(10).
        01  T-E PIC X(2) VALUE "EE".
        01  T-F PIC X(2) VALUE "FF".
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -90,12 +90,18 @@
        RCV-MSG.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "MESSAGE " IN-LEN " " IN-END
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "MESSAGE " IN-LEN-E " " IN-END
                    " [" BUF "]".
        RCV-SEG.
            MOVE ALL "*" TO BUF.
            RECEIVE CIN SEGMENT INTO BUF
-               NO DATA DISPLAY "NO DATA"
-               WITH DATA DISPLAY "SEGMENT " IN-LEN " " IN-END
+               NO DATA
+               DISPLAY "NO DATA"
+               WITH DATA
+               MOVE IN-LEN TO IN-LEN-E
+               DISPLAY "SEGMENT " IN-LEN-E " " IN-END
                    " [" BUF "]".

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.6.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5378. §1985:XIV.3.6.4 GR3: a text length "outside the
       *> range of zero through the size of the data item referenced by
@@ -46,6 +45,7 @@
            05  GSX  PIC XX VALUE "AB".
            05  GSB  PIC S9(4) BINARY VALUE -12.
        01  BUF PIC X(20).
+       01  IN-LEN-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CIN FOR INPUT
            SYMBOLIC QUEUE IS IN-Q
@@ -130,10 +130,14 @@
        RCV-PARA.
            MOVE SPACES TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "MSG " IN-LEN " [" BUF "]".
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE IN-LEN TO IN-LEN-E
+           DISPLAY "MSG " IN-LEN-E " [" BUF "]".
        RCV3-PARA.
            MOVE SPACES TO BUF.
            RECEIVE CIN MESSAGE INTO BUF
-               NO DATA DISPLAY "NO DATA".
-           DISPLAY "MSG " IN-LEN " [" BUF (1:3) "]".
+               NO DATA
+               DISPLAY "NO DATA".
+           MOVE IN-LEN TO IN-LEN-E
+           DISPLAY "MSG " IN-LEN-E " [" BUF (1:3) "]".

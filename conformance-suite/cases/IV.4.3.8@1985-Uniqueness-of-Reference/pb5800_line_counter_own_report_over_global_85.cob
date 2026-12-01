@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.1-L2.9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5800. §1985:IV.4.3.8.1 SRL2.9 asks for qualification
       *> "if more than one report description entry is specified in the
@@ -54,6 +53,7 @@
        FD  P2 REPORT IS R2.
        WORKING-STORAGE SECTION.
        01  W2 PIC 99.
+       01  W2-E PIC Z9.
        REPORT SECTION.
        RD  R2 PAGE LIMIT IS 30 LINES.
        01  D2 TYPE DETAIL LINE PLUS 1.
@@ -66,9 +66,11 @@
            GENERATE D2.
            GENERATE D2.
            MOVE LINE-COUNTER TO W2.
-           DISPLAY "IN1 " W2.
+           MOVE W2 TO W2-E
+           DISPLAY "IN1 " W2-E.
            MOVE LINE-COUNTER OF R1 TO W2.
-           DISPLAY "IN2 " W2.
+           MOVE W2 TO W2-E
+           DISPLAY "IN2 " W2-E.
            TERMINATE R2.
            CLOSE P2.
            EXIT PROGRAM.

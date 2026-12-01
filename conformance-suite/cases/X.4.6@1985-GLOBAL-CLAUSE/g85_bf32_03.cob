@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-X.4.6.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.6.2 - the GLOBAL clause general format, IS GLOBAL,
       *> with the optional IS written (G1) and omitted (G2), placed
@@ -20,16 +19,22 @@
        WORKING-STORAGE SECTION.
        01  G1  IS GLOBAL PIC 9(3) VALUE 7.
        01  G2  PIC X(3) VALUE "ABC" GLOBAL.
+       01  G1-E PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            CALL "BF32N03".
-           DISPLAY "O G1=" G1 " G2=" G2.
+           MOVE G1 TO G1-E
+           DISPLAY "O G1=" G1-E " G2=" G2.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BF32N03.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  G1-E PIC ZZ9.
        PROCEDURE DIVISION.
        N1.
-           DISPLAY "N G1=" G1 " G2=" G2.
+           MOVE G1 TO G1-E
+           DISPLAY "N G1=" G1-E " G2=" G2.
            ADD 1 TO G1.
            MOVE "XYZ" TO G2.
            EXIT PROGRAM.

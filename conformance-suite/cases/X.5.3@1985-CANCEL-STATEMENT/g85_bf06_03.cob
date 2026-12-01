@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.3.4-2, 1985-GR-X.5.3.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1985:X.5.3.4 GR2 - "If the program referenced by a successfully
       * executed explicit or implicit CANCEL statement in a run unit is
@@ -49,10 +48,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  SCNT PIC 9 VALUE 0.
+       01  SCNT-E PIC X.
        PROCEDURE DIVISION.
        S-PARA.
            ADD 1 TO SCNT.
-           DISPLAY "S" SCNT.
+           MOVE SCNT TO SCNT-E
+           DISPLAY "S" SCNT-E.
            EXIT PROGRAM.
        END PROGRAM BF06S3.
        IDENTIFICATION DIVISION.

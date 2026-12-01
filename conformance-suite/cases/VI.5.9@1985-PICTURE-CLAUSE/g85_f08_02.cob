@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.9.5-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.9.5 GR5 - special insertion editing: "The '.'
       *> (period) is used as the insertion character. In addition to

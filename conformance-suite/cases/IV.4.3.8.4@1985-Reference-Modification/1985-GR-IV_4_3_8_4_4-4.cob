@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.8.4.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.4.4 GR4 (Reference Modification). An output
       *> test: the program must translate and run at 85 and DISPLAY

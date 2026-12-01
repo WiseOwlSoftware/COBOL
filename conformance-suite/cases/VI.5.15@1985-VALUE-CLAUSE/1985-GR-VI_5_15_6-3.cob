@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.15.6-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> 1985:VI.5.15.6 GR3 (THE VALUE CLAUSE): "the group area is
       *> initialized without consideration for the individual
@@ -38,10 +37,16 @@
           05 A4 PIC X(2).
           05 N4 REDEFINES A4 PIC 99.
           05 C4 PIC X(2).
+       01  N2-E PIC ZZZ9.
+       01  N3-E PIC Z9.
+       01  N4-E PIC Z9.
        PROCEDURE DIVISION.
        P0.
            DISPLAY "G1=[" G1 "] B1=[" B1 "]".
-           DISPLAY "G2=[" G2 "] N2=[" N2 "] X2=[" X2 "]".
-           DISPLAY "G3=[" G3 "] A3=[" A3 "] N3=[" N3 "] C3=[" C3 "]".
-           DISPLAY "G4=[" G4 "] N4=[" N4 "] C4=[" C4 "]".
+           MOVE N2 TO N2-E
+           DISPLAY "G2=[" G2 "] N2=[" N2-E "] X2=[" X2 "]".
+           MOVE N3 TO N3-E
+           DISPLAY "G3=[" G3 "] A3=[" A3 "] N3=[" N3-E "] C3=[" C3 "]".
+           MOVE N4 TO N4-E
+           DISPLAY "G4=[" G4 "] N4=[" N4-E "] C4=[" C4 "]".
            STOP RUN.

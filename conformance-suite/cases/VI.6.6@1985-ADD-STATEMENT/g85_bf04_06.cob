@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.6.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.6.3 SR4 - CORR is an abbreviation for CORRESPONDING
       * ADD CORR and ADD CORRESPONDING must be accepted at 85 and do the
@@ -25,11 +24,20 @@
            05 A PIC 9(3) VALUE 1.
            05 B PIC 9(3) VALUE 2.
            05 Z PIC 9(3) VALUE 7.
+       01  A-E1 PIC ZZ9.
+       01  B-E1 PIC ZZ9.
+       01  Z-E1 PIC ZZ9.
        PROCEDURE DIVISION.
        P1.
            ADD CORR G1 TO G2.
-           DISPLAY "CORR A=" A OF G2 " B=" B OF G2 " Z=" Z OF G2.
+           MOVE A OF G2 TO A-E1
+           MOVE B OF G2 TO B-E1
+           MOVE Z OF G2 TO Z-E1
+           DISPLAY "CORR A=" A-E1 " B=" B-E1 " Z=" Z-E1.
            ADD CORRESPONDING G1 TO G2.
-           DISPLAY "CORRESPONDING A=" A OF G2 " B=" B OF G2
-               " Z=" Z OF G2.
+           MOVE A OF G2 TO A-E1
+           MOVE B OF G2 TO B-E1
+           MOVE Z OF G2 TO Z-E1
+           DISPLAY "CORRESPONDING A=" A-E1 " B=" B-E1
+               " Z=" Z-E1.
            STOP RUN.

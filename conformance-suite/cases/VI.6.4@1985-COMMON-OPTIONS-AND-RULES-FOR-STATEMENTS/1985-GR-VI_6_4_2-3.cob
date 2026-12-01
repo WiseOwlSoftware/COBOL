@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.4.2-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.4.2 GR3 (COMMON OPTIONS AND RULES FOR STATEMENTS).
       *> An output test: the program must translate and run at 85 and
@@ -25,30 +24,49 @@
        01 G2.
            05 X PIC 99 VALUE 50.
            05 Y PIC 99 VALUE 20.
+       01  A-E PIC Z9.
+       01  E-E PIC Z9.
+       01  D-E PIC Z9.
+       01  C-E PIC Z9.
+       01  X-E1 PIC Z9.
+       01  Y-E1 PIC Z9.
        PROCEDURE DIVISION.
        P1.
            ADD 20 TO A E
-               ON SIZE ERROR DISPLAY "SIZE ERROR 1"
-               NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR 1"
+               ON SIZE ERROR
+               DISPLAY "SIZE ERROR 1"
+               NOT ON SIZE ERROR
+               DISPLAY "NO SIZE ERROR 1"
            END-ADD.
-           DISPLAY A.
-           DISPLAY E.
+           MOVE A TO A-E
+           DISPLAY A-E.
+           MOVE E TO E-E
+           DISPLAY E-E.
            ADD 60 TO B
-               ON SIZE ERROR DISPLAY "SIZE ERROR 2"
+               ON SIZE ERROR
+               DISPLAY "SIZE ERROR 2"
            END-ADD.
            MOVE B TO D.
-           DISPLAY D.
+           MOVE D TO D-E
+           DISPLAY D-E.
            ADD 0.6 TO C ROUNDED
-               ON SIZE ERROR DISPLAY "SIZE ERROR 3"
+               ON SIZE ERROR
+               DISPLAY "SIZE ERROR 3"
            END-ADD.
-           DISPLAY C.
+           MOVE C TO C-E
+           DISPLAY C-E.
            ADD 1 TO D
-               ON SIZE ERROR DISPLAY "SIZE ERROR 4"
-               NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR 4"
+               ON SIZE ERROR
+               DISPLAY "SIZE ERROR 4"
+               NOT ON SIZE ERROR
+               DISPLAY "NO SIZE ERROR 4"
            END-ADD.
-           DISPLAY D.
+           MOVE D TO D-E
+           DISPLAY D-E.
            ADD CORRESPONDING G1 TO G2
                ON SIZE ERROR
-                   DISPLAY "SIZE ERROR 5 " X OF G2 " " Y OF G2
+                   MOVE X OF G2 TO X-E1
+                   MOVE Y OF G2 TO Y-E1
+                   DISPLAY "SIZE ERROR 5 " X-E1 " " Y-E1
            END-ADD.
            STOP RUN.

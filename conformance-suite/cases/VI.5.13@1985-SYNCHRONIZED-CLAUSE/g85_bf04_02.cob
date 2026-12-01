@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.13.4-7, 1985-GR-VI.5.13.4-9]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.13.4 GR7 - SYNC in and under an OCCURS entry
       *> §1985:VI.5.13.4 GR9 - no automatic alignment of DISPLAY items
@@ -50,6 +49,10 @@
        01 W-NUM PIC S9(4) SIGN LEADING SEPARATE.
        01 W-LEN PIC 9(4).
        01 W-OCC PIC 9(4).
+       01  IX-E PIC X.
+       01  W-NUM-E PIC +9999.
+       01  W-OCC-E PIC ZZZ9.
+       01  W-LEN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 3
@@ -59,26 +62,35 @@
            END-PERFORM.
            PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 3
                MOVE T1B (IX) TO W-NUM
-               DISPLAY "T1(" IX ")=" T1A (IX) " " W-NUM
+               MOVE IX TO IX-E
+               MOVE W-NUM TO W-NUM-E
+               DISPLAY "T1(" IX-E ")=" T1A (IX) " " W-NUM-E
            END-PERFORM.
            PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 3
                MOVE T3E (IX) TO W-NUM
-               DISPLAY "T3(" IX ")=" W-NUM
+               MOVE IX TO IX-E
+               MOVE W-NUM TO W-NUM-E
+               DISPLAY "T3(" IX-E ")=" W-NUM-E
            END-PERFORM.
            DISPLAY "T3P=" T3P.
            COMPUTE W-OCC = FUNCTION LENGTH (T1E (2)).
            COMPUTE W-LEN = FUNCTION LENGTH (T1).
-           DISPLAY "OCC=" W-OCC " TAB=" W-LEN.
+           MOVE W-OCC TO W-OCC-E
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "OCC=" W-OCC-E " TAB=" W-LEN-E.
            IF W-LEN = 3 * W-OCC
                DISPLAY "PEROCC=YES"
            ELSE
                DISPLAY "PEROCC=NO"
            END-IF.
            COMPUTE W-LEN = FUNCTION LENGTH (T3).
-           DISPLAY "T3LEN=" W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "T3LEN=" W-LEN-E.
            COMPUTE W-LEN = FUNCTION LENGTH (D1).
-           DISPLAY "D1LEN=" W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "D1LEN=" W-LEN-E.
            DISPLAY "D1=" D1.
            COMPUTE W-LEN = FUNCTION LENGTH (B1).
-           DISPLAY "B1LEN=" W-LEN.
+           MOVE W-LEN TO W-LEN-E
+           DISPLAY "B1LEN=" W-LEN-E.
            STOP RUN.
