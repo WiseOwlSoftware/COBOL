@@ -25,6 +25,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
+from standard_streams import ensure_utf8  # noqa: E402
+
 MARK = re.compile(r"^(      )?\*> portable: unverified\r?\n", re.M)
 ACCEPT_85 = re.compile(r"^(      )?\*> accept: \[[^\]]*\b85\b", re.M)
 REFUSAL = re.compile(r"REFUSED\s+(?:conformance-suite/)?(cases/[^\s:]+?\.(?:cob|cpy)):(\d+): (.*)")
@@ -112,4 +115,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())

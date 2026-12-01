@@ -37,6 +37,9 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / "scripts"))  # scripts/, for standard_streams
+from standard_streams import ensure_utf8  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 NAME = r"[A-Z0-9][A-Z0-9-]*"
 ITEM = re.compile(
@@ -351,4 +354,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())
