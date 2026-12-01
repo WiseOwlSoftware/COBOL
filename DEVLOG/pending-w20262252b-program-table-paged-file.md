@@ -43,4 +43,11 @@ one; the two prime-root constants and the two flush loops are one. Performance: 
 are made once per store or run unit).
 
 **Tests.** Unit, the programs/CALL/CANCEL/probe/registry/run-unit/host/store/keyed/commit/rollback/drift population: 32893/32893
-passed. Conformance: `pb6608_pointer_call_outermost` and the 85 refusal passed.
+passed. Conformance, the NIST IC/IX/RL programs and the call, cancel, pointer, commit, rollback, indexed, relative, program
+and module cases with the two new ones: 4027/4027. RepoDrift: 269/269 (after the re-sites of the moved members'
+code-locations: `ActivationConformance.cs#LandArguments`, `ProgramCatalog.cs#OutermostName`, `PageIo.cs#TryWrite`). The
+DESIGN-architecture-review §4 oracle against the base: `=== ARCH-ORACLE: DIFFERENT — 2 of 24064 cases differ` — the two
+ADDED cases are this landing's goldens; every existing case's C# and diagnostics are identical. The Linux gate (WSL, HEAD
+da97d9f08): unit 43716/43716 and conformance 29943/29943 GREEN; its one red is the `selftests` leg's
+`scripts/hooks/test_forbidden_commands.py` (398/400, the two `[unit] git push https://github.com/WiseOwlSoftware/COBOL` cases),
+a script this landing does not touch, reported as a lead.
