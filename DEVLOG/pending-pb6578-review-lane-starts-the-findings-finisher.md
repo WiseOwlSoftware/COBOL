@@ -33,12 +33,17 @@ Not done here: the note's `Done:` measure (p90 under 60 minutes over a day of la
 The train's review (lane-review-train-20261201T052946Z-r1) found one blocking finding and one lead, both answered at the
 root. R1-1: the findings HOLD had no resolver (`units/enqueue.md` By hold listed no such case), recorded the lane's own
 findings file instead of the FINDINGS file it was answering, and the planner kept skipping the branch. A hold now carries
-its `kind`; a `findings` hold names the answered file and hands the branch back to the planner (`review_lane.handed_back`,
-which `plan_wave.plan_main` reads when it builds `lane_findings`), and `units/enqueue.md` says the unit dispatches nothing
+its `kind`; a `findings` hold names the answered file and hands the branch back to the planner
+(`prune_worktrees.findings_handed_back`, read by `lane_findings_file`, so the lane's row names no findings file and
+`plan_wave`'s `lane_findings` drops the branch). The first shape imported the lane from the planner; the fix gate's
+`script_layering` self-test refused it (the script DAG), so the holds' reader moved to `coord.review_lane_holds`, beside
+`LAND_LANE_DIR`, and `units/enqueue.md` says the unit dispatches nothing
 for it. R1-2: after a findings finisher whose verdict sat in a rolling wave's file, the lane re-reviewed as round 1 of its
 own file over the whole branch, restarting the cap. `review_lane.review_file` now continues in the file the finisher
 answered: round k+1, scoped to the diff since round k's head. Self-test 8b asserts both (round 2 of the wave's file with its
-prev head and diff scope; the hold's kind, file, status line, `handed_back`, and that collecting it starts nothing).
+prev head and diff scope; the hold's kind, file, status line, `findings_handed_back`, and that collecting it starts nothing); `test_tick.py`
+case_005b asserts a FINDINGS hold at the tip empties the row's `findings_file` and one at another head or of another kind
+does not (mutation-checked).
 
 Also fixed: `test_planner.py` case_057 counted the turn cap's digits anywhere in a rendered spec, so a sha or timestamp
 holding "400" failed it now and then (the member report's lead); it now counts the cap as a whole number.
