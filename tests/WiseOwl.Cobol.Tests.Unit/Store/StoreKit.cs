@@ -89,7 +89,7 @@ internal static class StoreKit
     public static StoreStatus CommitOne(PagedFile store, IKeyOrder order, byte[] key, byte[] value)
     {
         if (store.Enter() != StoreStatus.Ok) return StoreStatus.PermanentError;
-        var tree = new BTree(store, order, store.Meta.PrimeRoot);
+        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
         if (tree.Insert(key, value, out bool inserted) != StoreStatus.Ok || !inserted) return StoreStatus.PermanentError;
         return Commit(store, tree);
     }
@@ -123,7 +123,7 @@ internal static class StoreKit
         ReadAll(store) is { } r ? string.Concat(r.Select(kv => $"{kv.Key}={kv.Value};")) : "TORN";
 
     /// <summary>The store's prime tree as its meta names it.</summary>
-    public static BTree Prime(PagedFile store) => new(store, KeyOrders.Ordinal, store.Meta.PrimeRoot);
+    public static PagedTree Prime(PagedFile store) => new(store, KeyOrders.Ordinal, store.Meta.PrimeRoot);
 
     /// <summary>The key of record <paramref name="id"/>.</summary>
     public static byte[] Key(int id) => KeyOrders.PageKey((uint)id);
