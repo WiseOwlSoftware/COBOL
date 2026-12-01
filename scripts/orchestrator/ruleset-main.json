@@ -23,7 +23,7 @@
     "rules": [
       {
         "type": "pull_request",
-        "$parameters": "0 approvals: the review is the wave's reviewer step (kb/Work PB3027), not a GitHub approval.",
+        "$parameters": "0 approvals: the review is the review lane's branch review (kb/Work PB3027, PB6580), not a GitHub approval.",
         "parameters": {
           "required_approving_review_count": 0,
           "dismiss_stale_reviews_on_push": false,

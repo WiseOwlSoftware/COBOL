@@ -19,8 +19,9 @@ leads, the records and the ledger.
    .claude/skills/workstream/references/landing.md.
 2. THE REVIEW LANE'S RESULTS (MANDATORY-PRACTICES I10; kb/Work PB3027, PB3608). This step starts no reviewer: the lane
    reviews every row `python scripts/prune_worktrees.py --brief` lists WAITING FOR REVIEW (a DONE branch whose report
-   carries no `Review: CLEAN` stamp at its tip: a branch finished outside a rolling wave, a finisher's new tip, or one
-   whose wave stopped before its review) and restarts a reviewer that was killed. Read `python
+   carries no `Review: CLEAN` stamp at its tip: a rolling wave's DONE branch, which the wave hands to the landing driver
+   and never reviews itself (kb/Work PB6580), a branch finished outside a wave, or a finisher's new tip) and restarts a
+   reviewer that was killed. Read `python
    scripts/orchestrator/review_lane.py status`: one line per reviewer and finisher, and a `HOLD` line per branch only
    you or the operator can resolve. When its header says the lane has never ticked or is STALE (the supervisor's lane is
    off or failing, or `-LandLaneSeconds 0` leaves it no landing tick to follow), first make the survey fresh: when
