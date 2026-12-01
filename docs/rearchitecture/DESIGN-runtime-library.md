@@ -497,8 +497,14 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   chosen ONCE (`RunUnitFileLock.HostOfThisProcess`): `OfdColumnLockHost` where `OfdRegionLocks.Available` (Linux
   x86-64/arm64), `HandleColumnLockHost` where the share modes are mandatory (Windows,
   `HostFile.ShareModesAreMandatory`), `SidecarColumnLockHost` everywhere else. All three publish BEFORE they test and
-  never count the asker's own publication, which is the whole of the race-freedom argument. Adding a host is one class
-  and one line in the choice. A hold can be REPLACED by a new request (`Establish`'s `supersedes`;
+  never count the asker's own publication, which is the whole of the race-freedom argument — and they do it because the
+  protocol is written ONCE (kb/Work PB6546): `ColumnLockProtocol.Establish` (begin, publish, test, keep or abandon, every
+  host failure `Unavailable`) is the one implementation of `IColumnLockHost.Establish`, and a host derives from it and
+  supplies only a `ColumnRequest` — `Publish` (`Published`, `Conflict`, `Exhausted` or `Unavailable`), `OthersHold` (its own
+  publications left out), `Keep` (give back what the superseded hold published that the request replaced) and `Abandon`
+  (give back only what the request added). The supersede rule, the kept flag, the exhausted publication's test
+  (`ColumnLockProtocol.Unpublished`) and the exception mapping are no longer restated per host (`ColumnLockProtocolTests`
+  holds every arm of the mapping once). Adding a host is one `ColumnRequest` and one line in the choice. A hold can be REPLACED by a new request (`Establish`'s `supersedes`;
   `RunUnitFileLock.Amend`, `Revert`): the new column is published on the same hold (Linux: a second byte of the one
   description; sidecar: a second holder file; Windows: a second byte through the holder's own handle) while the old
   stays published, the test ignores both, and the old goes only when the request is admitted — the connector's re-OPEN
@@ -2073,7 +2079,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   The sibling attempt loop, the publication's bounded tries, answers `Unavailable` when every try collides, never a
   refusal for the failure itself (`HandleColumnLockHostDriftTests.APublicationThatEveryTryCollidesInIsUnavailableAndLeavesWhatWasHeldStanding`);
   but a column another run unit holds and Table 19 refuses the request is a conflict the host still sees, so
-  `HandleColumnLockHost.Unpublishable` tests the refused columns (the asker's own bytes left out) before it answers and
+  the protocol's `ColumnLockProtocol.Unpublished` tests the refused columns (the asker's own bytes left out) before it answers and
   an exhausted publication beside such a holder is `Refused`, '61' (`...IsRefusedByAHeldColumnTable19Refuses`; PB3518).
   `Publish` tells the two ways to fail apart (`RegionLockResult.Held`: every try collided; `Unavailable`: the handle or
   filesystem carries no byte-range lock) and only the first goes on to test the refused columns: a handle that cannot lock
@@ -2081,8 +2087,8 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   (`...AHandleThatCarriesNoLockIsUnavailable...`; PB3518 review round 1).
   **The lock-file host answers the same two ways (kb/Work PB3632).** `SidecarLockFiles.Publish` used to answer null for a
   host that takes no lock AND for twelve lost races; it now returns the same `RegionLockResult` vocabulary
-  (`Ok` with the holder, `Unavailable`: no lock here, `Held`: every try lost its race), so `SidecarColumnLockHost.Establish`
-  tests the refused columns after an exhausted publication (`Unpublishable`, the lock directory a user may not write takes the
+  (`Ok` with the holder, `Unavailable`: no lock here, `Held`: every try lost its race), so the lock-file host's request
+  answers `Exhausted` and the protocol tests the refused columns (`ColumnLockProtocol.Unpublished`, the lock directory a user may not write takes the
   same arm, PB2917) and answers `Refused` ('61') beside a holder Table 19 refuses, `Unavailable` otherwise; and
   `SidecarRegionLocks.Hold` looks at the holders after an exhausted publication, so a conflicting one is `Held` (a waiting hold
   goes on waiting for it) and not a lock this host cannot carry; a waiting hold that finds nothing in the way publishes one
