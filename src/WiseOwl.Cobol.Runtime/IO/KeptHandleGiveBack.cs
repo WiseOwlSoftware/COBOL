@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <para>The organization says only how ITS kept handle goes and comes back (<see cref="GiveHandleBack"/>,
 /// <see cref="TakeHandleBack"/>) and what ends with a removal (<see cref="HandleLanded"/>); the order and the file-lock half are here.</para>
 /// </summary>
-internal abstract class KeptHandleGiveBack(KeptFileLockSlot? slot) : IDisposable
+internal closed class KeptHandleGiveBack(KeptFileLockSlot? slot) : IDisposable
 {
     private bool _settled;
 

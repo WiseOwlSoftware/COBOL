@@ -14,7 +14,7 @@ internal interface IMessageEndpoint
 /// <summary>An endpoint as one statement sees it: the user's definition and a view over its <c>Endpoints</c> row, which holds whether it is enabled
 /// (docs/rearchitecture/DESIGN-communication-facility.md §6 "The store"). A row the store lacks reads as the definition's own enabled state, so an endpoint a changed
 /// <c>mcs.json</c> added after this run unit seeded answers as defined, and writing the state writes the whole row.</summary>
-internal abstract class MessageEndpoint(EndpointKind kind, string[] path, string? key, bool defined, Func<bool, EndpointRow> row, McsTables tables) : IMessageEndpoint
+internal closed class MessageEndpoint(EndpointKind kind, string[] path, string? key, bool defined, Func<bool, EndpointRow> row, McsTables tables) : IMessageEndpoint
 {
     internal string Name => path[^1];
 
