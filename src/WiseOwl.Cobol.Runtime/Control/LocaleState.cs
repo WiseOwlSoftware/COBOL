@@ -116,7 +116,7 @@ public static class LocaleIdentification
     /// literal value compares character for character; an external-locale-name is a COBOL word, and COBOL basic letters
     /// outside a literal are case-insensitive (§2023:8.1.3.2 GR3a), so any pair involving one compares without regard to
     /// case. The ONE copy of the rule: the compiler's <c>LocaleSymbol</c> and the run-time universal-dispatch relation
-    /// (<see cref="ActivationRelations"/>, kb/Work PB480) both ask it.</summary>
+    /// (<see cref="ActivationMatch"/>, <see cref="ActivationSignature"/>, <see cref="ReturningConformance"/>, kb/Work PB480) all ask it.</summary>
     public static bool SameExternalIdentification(string a, bool aFromLiteral, string b, bool bFromLiteral) =>
         aFromLiteral && bFromLiteral ? string.Equals(a, b, StringComparison.Ordinal) : CobolNames.Same(a, b);
 

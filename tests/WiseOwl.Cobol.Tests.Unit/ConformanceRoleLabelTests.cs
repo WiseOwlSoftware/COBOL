@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// operand, §2023:14.8.3.1) and the receiving item (the invocation's). The two calls into <c>VariableLengthViolation</c>
 /// passed the role labels in the opposite order to the descriptions, so each message named one operand as the other.
 /// </summary>
-public sealed class ActivationRelationsRoleLabelTests
+public sealed class ConformanceRoleLabelTests
 {
     /// <summary>A variable-length group of <paramref name="lead"/> characters followed by a dynamic-length item: two of
     /// different leads are incompatible (§2023:8.5.1.12.2 — the dynamic-length items start at different positions).</summary>
@@ -25,7 +25,7 @@ public sealed class ActivationRelationsRoleLabelTests
     [Fact]
     public void ParameterViolation_NamesTheArgumentAndTheFormalByTheirOwnDescriptions()
     {
-        string? reason = ActivationRelations.ParameterViolation(Var(2), Var(3));
+        string? reason = ArgumentConformance.ParameterViolation(Var(2), Var(3));
         Assert.NotNull(reason);
         Assert.Contains("the argument (a variable-length group (2,D))", reason);
         Assert.Contains("the formal parameter (a variable-length group (3,D))", reason);
@@ -34,7 +34,7 @@ public sealed class ActivationRelationsRoleLabelTests
     [Fact]
     public void ReturningViolation_NamesTheReturningAndTheReceivingItemByTheirOwnDescriptions()
     {
-        string? reason = ActivationRelations.ReturningViolation(receiving: Var(4), sending: Var(5));
+        string? reason = ReturningConformance.ReturningViolation(receiving: Var(4), sending: Var(5));
         Assert.NotNull(reason);
         Assert.Contains("the returning item (a variable-length group (5,D))", reason);
         Assert.Contains("the receiving item (a variable-length group (4,D))", reason);

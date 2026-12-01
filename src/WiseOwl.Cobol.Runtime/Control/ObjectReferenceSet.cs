@@ -64,7 +64,7 @@ public readonly record struct ObjectReferenceOperand(ObjectReferenceKind Kind, s
 /// §2023:9.3.8.2.3 GR5); and the run time, for the pairs no single compilation sees — §2023:9.3.6 match rule 6, "there shall be
 /// a corresponding specification in the invoked method that may be a sending item in a SET statement with the returning
 /// item as the receiving item", between a method's returning item and a universal invocation's, and §2023:14.8.2.3.3 /
-/// §2023:14.8.3.3 at a CALL whose activated program is located by name (<see cref="ActivationRelations"/>).</para>
+/// §2023:14.8.3.3 at a CALL whose activated program is located by name (<see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>).</para>
 /// <para>The SELF and NULL senders of SR10 d)/e), SR12 c)/d) and SR14 b)/c) are not DESCRIPTIONS and are adjudicated at
 /// the SET site (<c>OoBinder.OoBindSetObjectRef</c>), which is also where SR11/SR13's class-NAME sender lives.</para>
 /// <para><paramref name="activeClassSenderAdmitted"/> is the ONE place two rule sets differ. §2023:14.9.39.3 SR10c and SR12
