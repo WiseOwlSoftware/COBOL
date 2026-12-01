@@ -211,18 +211,7 @@ internal readonly struct CobolBig
         if (b.Value.IsZero) throw CobolSizeError.ZeroDivide();
         long preferred = (long)b.Scale - a.Scale;
         if (a.Value.IsZero) return CobolDec.Zero(preferred);
-        BigInteger magnitude = BigInteger.Abs(a.Value), divisor = BigInteger.Abs(b.Value);
-        int up = Math.Max(0, 36 + Digits(divisor) - Digits(magnitude));
-        BigInteger quotient = BigInteger.DivRem(magnitude * Pow10(up), divisor, out BigInteger remainder);
-        bool inexact = !remainder.IsZero;
-        long steps = up;
-        int digits = Digits(quotient);
-        if (digits > 37)
-        {
-            quotient = BigInteger.DivRem(quotient, Pow10(digits - 37), out remainder);
-            inexact |= !remainder.IsZero;
-            steps -= digits - 37;
-        }
+        var (quotient, steps, inexact) = TruncatedQuotient(BigInteger.Abs(a.Value), BigInteger.Abs(b.Value), headroom: 36, cap: 37);
         int exp = (int)Math.Clamp(preferred - steps, int.MinValue, int.MaxValue);
         UInt128 low = (UInt128)quotient;
         if (!inexact && steps > 0) low = CobolDec.ToPreferredExponent(low, ref exp, (int)Math.Clamp(preferred, int.MinValue, int.MaxValue));
@@ -243,29 +232,36 @@ internal readonly struct CobolBig
         if (denominator.IsZero) throw CobolSizeError.ZeroDivide();
         long preferred = numeratorExp - denominatorExp;
         if (numerator.IsZero) return CobolDec.Zero(preferred);
-        BigInteger magnitude = BigInteger.Abs(numerator), divisor = BigInteger.Abs(denominator);
-        int up = Math.Max(0, digits + 1 + Digits(divisor) - Digits(magnitude));
+        var (quotient, steps, inexact) = TruncatedQuotient(BigInteger.Abs(numerator), BigInteger.Abs(denominator), headroom: digits + 1, cap: digits);
+        int exp = (int)Math.Clamp(preferred - steps, int.MinValue, int.MaxValue);
+        if (inexact && quotient.IsEven) quotient += 1;                       // round to odd: an inexact quotient keeps an odd digit
+        UInt128 low = (UInt128)quotient;
+        // An exact quotient is held at the preferred exponent: the ONE reduction every SDIDI quotient takes (CobolDec.Div's).
+        if (!inexact) low = CobolDec.ToPreferredExponent(low, ref exp, (int)Math.Clamp(preferred, int.MinValue, int.MaxValue));
+        Int128 significand = (Int128)low;
+        return new CobolDec((numerator.Sign < 0) != (denominator.Sign < 0) ? -significand : significand, exp);
+    }
+
+    /// <summary>⛔ THE DIGIT PHASE OF EVERY EXACT SDIDI QUOTIENT, ONCE (kb/Work PB6533): <paramref name="magnitude"/> pre-scaled so
+    /// that its truncated quotient by <paramref name="divisor"/> carries <paramref name="headroom"/> or one more significant digits,
+    /// then trimmed to at most <paramref name="cap"/>, every digit the division or the trim leaves behind folded into
+    /// <c>Inexact</c>; <c>Steps</c> is the net power of ten applied, which the caller subtracts from the preferred exponent.
+    /// <see cref="QuotientDec"/> (36 / 37, for the 34-digit rounding) and <see cref="QuotientToOdd"/> (digits + 1 / digits, for a
+    /// floating-point edited receiver's round-to-odd) differ only in these two numbers and in the rounding that follows.</summary>
+    private static (BigInteger Quotient, long Steps, bool Inexact) TruncatedQuotient(BigInteger magnitude, BigInteger divisor, int headroom, int cap)
+    {
+        int up = Math.Max(0, headroom + Digits(divisor) - Digits(magnitude));
         BigInteger quotient = BigInteger.DivRem(magnitude * Pow10(up), divisor, out BigInteger remainder);
         bool inexact = !remainder.IsZero;
         long steps = up;
         int held = Digits(quotient);
-        if (held > digits)
+        if (held > cap)
         {
-            quotient = BigInteger.DivRem(quotient, Pow10(held - digits), out remainder);
+            quotient = BigInteger.DivRem(quotient, Pow10(held - cap), out remainder);
             inexact |= !remainder.IsZero;
-            steps -= held - digits;
+            steps -= held - cap;
         }
-        long exp = preferred - steps;
-        if (inexact)
-        {
-            if (quotient.IsEven) quotient += 1;
-        }
-        else
-        {
-            while (exp < preferred && !quotient.IsZero && (quotient % 10).IsZero) { quotient /= 10; exp++; }
-        }
-        Int128 significand = (Int128)quotient;
-        return new CobolDec((numerator.Sign < 0) != (denominator.Sign < 0) ? -significand : significand, (int)Math.Clamp(exp, int.MinValue, int.MaxValue));
+        return (quotient, steps, inexact);
     }
 
     /// <summary>⛔ THE EXACT QUOTIENT LANDED ONCE AT <paramref name="toScale"/> (kb/Work PB4701): the final transfer of a native
