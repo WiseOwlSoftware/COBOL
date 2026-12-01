@@ -39,7 +39,7 @@ public sealed class NestedStatementEcRegionDriftTests
     public void EmitStatementList_OpensTheNestedRegionScope()
     {
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "CodeGen", "StatementEmitter.cs"));
-        var body = Regex.Match(src, @"internal bool EmitStatementList\([^)]*\)\s*\{(?<b>.*?)\n    \}",
+        var body = Regex.Match(src, @"public bool EmitStatementList\([^)]*\)\s*\{(?<b>.*?)\n    \}",
             RegexOptions.Singleline);
         Assert.True(body.Success, "EmitStatementList not found in StatementEmitter.cs");
         Assert.Contains("_ecEmit.EnterNestedStatements()", body.Groups["b"].Value);
