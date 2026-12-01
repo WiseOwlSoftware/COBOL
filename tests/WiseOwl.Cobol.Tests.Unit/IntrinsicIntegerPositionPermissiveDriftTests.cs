@@ -92,7 +92,7 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
                 $"IntrinsicArgumentRules.Verified names '{name}', which the catalog does not — a schema nothing can call.");
             int positions = Math.Min(sig.MaxArgs, IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition);
             for (int i = 0; i < positions; i++)
-                if (schema.At(i) is { Kind: 'i' })
+                if (schema.At(i) is { Class: ArgClass.Integer })
                     keys.Add($"{name}#{i + 1}");
         }
         return keys;

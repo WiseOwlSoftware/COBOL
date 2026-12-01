@@ -224,7 +224,7 @@ public sealed class WholeRangeBodiesDriftTests
         string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
         var row = new System.Text.RegularExpressions.Regex(
             "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.(?<arity>\\w+),\\s*[-\\w]+,"
-            + "\\s*[-\\w.]+,\\s*\"[^\"]*\",\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false),");
+            + "\\s*[-\\w.]+,\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false),");
         var rows = row.Matches(src).ToList();
         Assert.True(rows.Count >= 79, $"only {rows.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex.");
         var variadicFloat = rows
