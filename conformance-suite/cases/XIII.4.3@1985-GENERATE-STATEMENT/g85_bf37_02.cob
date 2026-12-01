@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.3.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.3.4 GR7 - GENERATE executed only after INITIATE
       * and before TERMINATE, over two INITIATE/TERMINATE cycles of
@@ -38,6 +37,8 @@
        01  WS-EOF  PIC X VALUE "N".
        01  WS-N    PIC 99 VALUE 0.
        01  WS-TAGS PIC X(10) VALUE SPACES.
+       01  WS-N-E PIC Z9.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  R.
        01  DL TYPE IS DETAIL LINE NUMBER IS PLUS 1.
@@ -60,11 +61,13 @@
            OPEN INPUT CHK.
            PERFORM READ-ONE UNTIL WS-EOF = "Y".
            CLOSE CHK.
-           DISPLAY "TAGS " WS-N " " WS-TAGS (1:3).
+           MOVE WS-N TO WS-N-E
+           DISPLAY "TAGS " WS-N-E " " WS-TAGS (1:3).
            STOP RUN.
        SHOW-LC.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "GEN " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "GEN " WS-LC-E.
        READ-ONE.
            READ CHK
                AT END MOVE "Y" TO WS-EOF.

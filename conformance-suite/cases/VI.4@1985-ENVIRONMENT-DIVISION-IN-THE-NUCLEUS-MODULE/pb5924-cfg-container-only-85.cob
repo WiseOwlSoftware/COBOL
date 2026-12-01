@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.4.2-p3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VI.4.2 (cite.py: OK): "The Configuration
       *> Section must not be stated in a program which is contained

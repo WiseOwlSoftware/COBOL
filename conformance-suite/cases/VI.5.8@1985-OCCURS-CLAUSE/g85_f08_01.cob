@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.8.3-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.8.3 SR10 - "A data description entry that contains
       *> format 2 of the OCCURS clause may only be followed, within that

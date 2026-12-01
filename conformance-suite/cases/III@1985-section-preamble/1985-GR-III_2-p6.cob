@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p6 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -22,6 +21,7 @@
        01  C   PIC X.
        01  I   PIC 999.
        01  N   PIC 999 VALUE 0.
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        P0.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 256
@@ -31,8 +31,10 @@
                END-IF
            END-PERFORM.
            IF N = 256
-               DISPLAY "CHARS " N " OK"
+               MOVE N TO N-E
+               DISPLAY "CHARS " N-E " OK"
            ELSE
-               DISPLAY "CHARS " N " BAD"
+               MOVE N TO N-E
+               DISPLAY "CHARS " N-E " BAD"
            END-IF.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.2.5.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.2.5.4 GR4 (END PROGRAM HEADER). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

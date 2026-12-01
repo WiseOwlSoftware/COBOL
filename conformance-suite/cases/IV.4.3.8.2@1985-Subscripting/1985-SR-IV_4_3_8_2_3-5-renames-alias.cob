@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.2.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5477 - A LEVEL-66 RENAMES OF ONE NUMERIC INTEGER ITEM AS A SUBSCRIPT.
       *> §1985:IV.4.3.8.2.3 SR5: "Data-name-2 may be qualified and must be a numeric

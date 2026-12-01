@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.30.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.30.4 RV2 (THE NUMVAL-C FUNCTION). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -15,8 +14,10 @@
 000300 DATA DIVISION.
 000400 WORKING-STORAGE SECTION.
 000500 01 R PIC 9(18).
+       01  R-E PIC ZZZZZZZZZZZZZZZZZ9.
 000600 PROCEDURE DIVISION.
 000700 P1.
 000800     COMPUTE R = FUNCTION NUMVAL-C ("$123,456,789,012,345,678").
-000900     DISPLAY R.
+           MOVE R TO R-E
+000900     DISPLAY R-E.
 001000     STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.3.3-3, 1985-GR-VII.3.3.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.3.3.3 GR3 - BLOCK CONTAINS ... CHARACTERS sizes
       *> the physical record in character positions "regardless of
@@ -56,6 +55,9 @@
        01  K  PIC 9.
        01  DB PIC 9(4).
        01  DP PIC 9(5).
+       01  K-E PIC X.
+       01  DB-E PIC ZZZ9.
+       01  DP-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        P0.
            OPEN OUTPUT FC.
@@ -73,10 +75,14 @@
            READ FC AT END GO TO P2.
            ADD 1 TO K.
            MOVE RC-B TO DB. MOVE RC-P TO DP.
-           DISPLAY "C" K " " RC-X " " DB " " DP.
+           MOVE K TO K-E
+           MOVE DB TO DB-E
+           MOVE DP TO DP-E
+           DISPLAY "C" K-E " " RC-X " " DB-E " " DP-E.
            GO TO P1.
        P2.
-           DISPLAY "FC END " K.
+           MOVE K TO K-E
+           DISPLAY "FC END " K-E.
            CLOSE FC.
            OPEN OUTPUT FV.
            MOVE "V1V1V1V1V1" TO RV. WRITE RV.
@@ -90,10 +96,12 @@
        P3.
            READ FV AT END GO TO P4.
            ADD 1 TO K.
-           DISPLAY "V" K " " RV.
+           MOVE K TO K-E
+           DISPLAY "V" K-E " " RV.
            GO TO P3.
        P4.
-           DISPLAY "FV END " K.
+           MOVE K TO K-E
+           DISPLAY "FV END " K-E.
            CLOSE FV.
            OPEN OUTPUT FR.
            MOVE "R1R1R1" TO RR. WRITE RR.
@@ -106,9 +114,11 @@
        P5.
            READ FR AT END GO TO P6.
            ADD 1 TO K.
-           DISPLAY "R" K " " RR.
+           MOVE K TO K-E
+           DISPLAY "R" K-E " " RR.
            GO TO P5.
        P6.
-           DISPLAY "FR END " K.
+           MOVE K TO K-E
+           DISPLAY "FR END " K-E.
            CLOSE FR.
            STOP RUN.

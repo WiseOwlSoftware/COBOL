@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p163]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p163 ((section preamble)). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -19,6 +18,7 @@
        01  A PIC 9 VALUE 1.
        01  B PIC 9 VALUE 2.
        01  OKS PIC 9 VALUE 0.
+       01  OKS-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            IF A = 1 AND B = 2 ADD 1 TO OKS.
@@ -34,5 +34,6 @@
            IF OKS = 5
                DISPLAY "P163 OK"
            ELSE
-               DISPLAY "P163 FAIL " OKS.
+               MOVE OKS TO OKS-E
+               DISPLAY "P163 FAIL " OKS-E.
            STOP RUN.

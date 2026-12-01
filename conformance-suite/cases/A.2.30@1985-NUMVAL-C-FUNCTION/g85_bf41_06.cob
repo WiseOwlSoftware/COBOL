@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.30.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.30.3 AR5 - "If argument-2 is not specified, the
       *> character used for cs is the currency symbol specified for

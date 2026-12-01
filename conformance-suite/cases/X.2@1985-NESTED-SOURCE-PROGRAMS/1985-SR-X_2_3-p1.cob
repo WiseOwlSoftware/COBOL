@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.2.3-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.2.3 p1 (NESTED SOURCE PROGRAMS). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

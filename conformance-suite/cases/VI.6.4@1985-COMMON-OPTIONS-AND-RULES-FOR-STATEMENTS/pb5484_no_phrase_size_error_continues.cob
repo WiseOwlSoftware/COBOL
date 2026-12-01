@@ -4,7 +4,6 @@
       *>     1985-GR-VI.6.4.2-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5484. §1985:VI.6.4.2 GR3: "If the ON SIZE ERROR
       *> phrase is not specified and a size error condition exists
@@ -47,10 +46,13 @@
        01  R1          PIC S99V99 VALUE 0.
        01  R2          PIC 99 VALUE 0.
        01  FLAG        PIC 9 VALUE 1.
+       01  DIGIT2-E PIC Z9.
+       01  R2-E PIC Z9.
        PROCEDURE DIVISION.
        STATEMENT-1.
            ADD +1 TO DIGIT1 DIGIT2.
-           DISPLAY "DIGIT2 " DIGIT2.
+           MOVE DIGIT2 TO DIGIT2-E
+           DISPLAY "DIGIT2 " DIGIT2-E.
        STATEMENT-2.
            DIVIDE VALUE-ZERO INTO DIGIT1 DIGIT2.
            DISPLAY "AFTER STATEMENT-2".
@@ -69,5 +71,6 @@
        NEXT-STATEMENT.
            MOVE 0 TO R2.
            ADD 3 TO R2.
-           DISPLAY "R2 " R2.
+           MOVE R2 TO R2-E
+           DISPLAY "R2 " R2-E.
            STOP RUN.

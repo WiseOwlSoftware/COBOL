@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.4.8.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.8.4 GR5 - which USE procedure runs for a report
       *> file. b: RPT-C is open OUTPUT, so its second OPEN OUTPUT (41,

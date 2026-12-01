@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.2-p11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.2 p11 (PRESENTATION RULES TABLES). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -41,6 +40,9 @@
        01  WS-PG   PIC 9     VALUE 1.
        01  WS-LC   PIC 99    VALUE 0.
        01  WS-LINE PIC X(40) VALUE SPACES.
+       01  WS-LC-E PIC Z9.
+       01  WS-PG-E PIC X.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES HEADING 2 FIRST DETAIL 8
            LAST DETAIL 14 FOOTING 16.
@@ -60,7 +62,8 @@
            INITIATE R1.
            GENERATE D1.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY "LC " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "LC " WS-LC-E.
            TERMINATE R1.
            CLOSE PRT.
            OPEN INPUT CHK.
@@ -96,7 +99,9 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "P" WS-PG " L" WS-LN " [" WS-LINE(1:4) "]"
+               MOVE WS-PG TO WS-PG-E
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "P" WS-PG-E " L" WS-LN-E " [" WS-LINE(1:4) "]"
            END-IF.
            MOVE SPACES TO WS-LINE.
            MOVE 0 TO WS-I.

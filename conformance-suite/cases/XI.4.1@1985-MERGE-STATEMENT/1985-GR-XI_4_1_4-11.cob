@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XI.4.1.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XI.4.1.4 GR11 (THE MERGE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -36,6 +35,7 @@
        WORKING-STORAGE SECTION.
        77  RK PIC 9(4).
        77  EOF-SW PIC X VALUE "N".
+       01  RK-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IN1.
@@ -50,7 +50,8 @@
            CLOSE IN2.
            MERGE MW ON ASCENDING KEY MW-KEY
                USING IN1 IN2 GIVING OUTF.
-           DISPLAY RK.
+           MOVE RK TO RK-E
+           DISPLAY RK-E.
            OPEN INPUT OUTF.
            PERFORM READ-PARA UNTIL EOF-SW = "Y".
            CLOSE OUTF.

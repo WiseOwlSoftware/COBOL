@@ -4,7 +4,6 @@
       *>     1985-GR-VII.4.7.4-12]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5815 - a record sequential PRINT file is not read
       *> back. §1985:VII.2.6.3 GR2: "a record is identified by a

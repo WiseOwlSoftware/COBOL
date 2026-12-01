@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.23.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.23.4 GR8 - several condition-names in one
       *> format 4 SET act as separate SETs in the written order.
@@ -25,12 +24,16 @@
           88 H-TWO VALUE 2 5.
        01 WS-F PIC X VALUE "N".
           88 F-YES VALUE "Y".
+       01  WS-H-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            SET H-ONE H-TWO TO TRUE.
-           DISPLAY "H12=" WS-H.
+           MOVE WS-H TO WS-H-E
+           DISPLAY "H12=" WS-H-E.
            SET H-TWO H-ONE TO TRUE.
-           DISPLAY "H21=" WS-H.
+           MOVE WS-H TO WS-H-E
+           DISPLAY "H21=" WS-H-E.
            SET F-YES H-TWO TO TRUE.
-           DISPLAY "F=" WS-F " H=" WS-H.
+           MOVE WS-H TO WS-H-E
+           DISPLAY "F=" WS-F " H=" WS-H-E.
            STOP RUN.

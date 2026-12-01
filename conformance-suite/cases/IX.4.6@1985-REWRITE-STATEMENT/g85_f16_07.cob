@@ -4,7 +4,6 @@
       *>    1985-GR-IX.4.6.4-17]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.6.4 GR13 - sequential access: the record replaced
       *> is the one whose prime key equals the last record read. S1

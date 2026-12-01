@@ -3,7 +3,6 @@
       *> rules: [1985-SR-XIII.3.12.3-1, 1985-GR-XIII.3.12.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.12.3 SR1 - in the Report Section data-name-1 need
       *> not appear: the line entries and most printable entries here
@@ -51,6 +50,7 @@
        01  WS-EOF  PIC X     VALUE "N".
        01  WS-I    PIC 999   VALUE 0.
        01  WS-LINE PIC X(20) VALUE SPACES.
+       01  WS-O-E PIC ZZ9.
        REPORT SECTION.
        RD  R-1 CONTROL IS FINAL.
        01  DE-A TYPE DE LINE PLUS 1.
@@ -72,11 +72,14 @@
            USE BEFORE REPORTING CF-1.
        CF-PARA.
            MOVE TA TO WS-O.
-           DISPLAY "TA=" WS-O.
+           MOVE WS-O TO WS-O-E
+           DISPLAY "TA=" WS-O-E.
            MOVE TB IN L2 TO WS-O.
-           DISPLAY "L2 TB=" WS-O.
+           MOVE WS-O TO WS-O-E
+           DISPLAY "L2 TB=" WS-O-E.
            MOVE TB IN L3 TO WS-O.
-           DISPLAY "L3 TB=" WS-O.
+           MOVE WS-O TO WS-O-E
+           DISPLAY "L3 TB=" WS-O-E.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-P.
@@ -89,7 +92,8 @@
            MOVE 3 TO WS-K.
            GENERATE DE-A.
            MOVE TA TO WS-O.
-           DISPLAY "MAIN TA=" WS-O.
+           MOVE WS-O TO WS-O-E
+           DISPLAY "MAIN TA=" WS-O-E.
            TERMINATE R-1.
            CLOSE PRT.
            OPEN INPUT CHK.

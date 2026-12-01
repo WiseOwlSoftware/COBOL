@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.1.3.1-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VII.1.3.1 (cite.py: OK): "new records cannot be added to the file and each replaced record must be the same size"
       *> Updating a sequential mass storage file in place (OPEN I-O): a same-size
@@ -25,6 +24,7 @@
        WORKING-STORAGE SECTION.
        01  WS-STAT PIC XX.
        01  WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT SFILE.
@@ -56,6 +56,7 @@
                        DISPLAY "REC " SREC-A
                END-READ
            END-PERFORM.
-           DISPLAY "RECORDS " WS-N.
+           MOVE WS-N TO WS-N-E
+           DISPLAY "RECORDS " WS-N-E.
            CLOSE SFILE.
            STOP RUN.

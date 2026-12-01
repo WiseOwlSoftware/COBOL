@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.1.3.2-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VI.1.3.2 (cite.py: OK):
       *> "50 qualifiers are permitted in level 2"

@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VI.6.26.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.26.2 (THE SUBTRACT STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -27,21 +26,30 @@
           05 X PIC 99 VALUE 10.
           05 Y PIC 99 VALUE 30.
           05 V PIC 99 VALUE 7.
+       01  C-E PIC Z9.
+       01  B-E PIC X.
+       01  D-E PIC Z9.
+       01  E-E PIC X.
        PROCEDURE DIVISION.
        P1.
            SUBTRACT A B FROM C
                NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
            END-SUBTRACT.
-           DISPLAY C.
+           MOVE C TO C-E
+           DISPLAY C-E.
            SUBTRACT -9 FROM B
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "NO SIZE ERROR"
            END-SUBTRACT.
-           DISPLAY B.
+           MOVE B TO B-E
+           DISPLAY B-E.
            SUBTRACT 1.5 FROM 10 GIVING D E ROUNDED.
-           DISPLAY D " " E.
+           MOVE D TO D-E
+           MOVE E TO E-E
+           DISPLAY D-E " " E-E.
            SUBTRACT A 1 FROM C GIVING D.
-           DISPLAY D.
+           MOVE D TO D-E
+           DISPLAY D-E.
            SUBTRACT CORRESPONDING G1 FROM G2 ROUNDED
                ON SIZE ERROR DISPLAY "SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "CORR OK"

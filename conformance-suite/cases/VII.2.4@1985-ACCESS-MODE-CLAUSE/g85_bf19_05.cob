@@ -4,7 +4,6 @@
       *>    1985-GR-VII.2.4.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.2.4.3 GR1 - no ACCESS MODE clause: sequential access is
       *>   assumed. cite.py: OK §1985:VII.2.4.3 GR1 "If the ACCESS MODE

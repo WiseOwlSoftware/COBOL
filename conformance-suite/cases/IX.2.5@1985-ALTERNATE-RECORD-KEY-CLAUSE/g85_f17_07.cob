@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.5.4-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.5.4 GR4 - data-name-1 need be described in only one
       *> record description; its character positions are implicitly

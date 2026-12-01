@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.5.5-4, 1985-GR-XIII.3.5.5-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.5.5 GR4 - INITIATE sets PAGE-COUNTER to one; GR5
       *> - PAGE-COUNTER is incremented by one at each page advance.
@@ -60,6 +59,9 @@
        01  WS-LINE         PIC X(20) VALUE SPACES.
        01  WS-N            PIC 9     VALUE 0.
        01  WS-PC           PIC 99    VALUE 0.
+       01  WS-PC-E PIC Z9.
+       01  WS-P-E PIC X.
+       01  WS-L-E PIC Z9.
        REPORT SECTION.
        RD  R1 PAGE LIMIT 10 LINES HEADING 1
                FIRST DETAIL 3 LAST DETAIL 6 FOOTING 7.
@@ -105,7 +107,8 @@
            OPEN OUTPUT PRT1 PRT2.
            INITIATE R1 R2.
            MOVE PAGE-COUNTER IN R1 TO WS-PC.
-           DISPLAY "R1 PAGE-COUNTER AFTER INITIATE " WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "R1 PAGE-COUNTER AFTER INITIATE " WS-PC-E.
            MOVE 1 TO WS-N.
            GENERATE D-1.
            DISPLAY "AFTER GENERATE 1".
@@ -117,13 +120,16 @@
            GENERATE D-2.
            TERMINATE R1 R2.
            MOVE PAGE-COUNTER IN R1 TO WS-PC.
-           DISPLAY "R1 PAGE-COUNTER AFTER TERMINATE " WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "R1 PAGE-COUNTER AFTER TERMINATE " WS-PC-E.
            MOVE 7 TO PAGE-COUNTER IN R1.
            MOVE PAGE-COUNTER IN R1 TO WS-PC.
-           DISPLAY "R1 PAGE-COUNTER MOVED " WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "R1 PAGE-COUNTER MOVED " WS-PC-E.
            INITIATE R1.
            MOVE PAGE-COUNTER IN R1 TO WS-PC.
-           DISPLAY "R1 PAGE-COUNTER AFTER INITIATE " WS-PC.
+           MOVE WS-PC TO WS-PC-E
+           DISPLAY "R1 PAGE-COUNTER AFTER INITIATE " WS-PC-E.
            TERMINATE R1.
            CLOSE PRT1 PRT2.
            PERFORM READ-1.
@@ -185,7 +191,9 @@
            END-IF.
        SHOW-LINE.
            IF WS-LINE NOT = SPACES
-               DISPLAY WS-TAG " P" WS-P " L" WS-L " "
+               MOVE WS-P TO WS-P-E
+               MOVE WS-L TO WS-L-E
+               DISPLAY WS-TAG " P" WS-P-E " L" WS-L-E " "
                    WS-LINE (1:WS-E)
            END-IF.
            MOVE SPACES TO WS-LINE.

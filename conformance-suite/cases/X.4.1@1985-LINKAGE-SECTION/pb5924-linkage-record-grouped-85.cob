@@ -3,7 +3,6 @@
       *> rules: [1985-SR-X.4.1.2-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:X.4.1.2 (cite.py: OK): "must be grouped into records according to the rules for formation of record descriptions"
       *> Hierarchically related Linkage items grouped as an 01 record receive the caller's data.

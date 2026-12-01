@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.9.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5362. §1985:VII.3.9.4 GR2: "all VALUE OF clauses in the run
       *> unit which are associated with that file connector must be

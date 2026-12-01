@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.4.3.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.4.3.4 GR5 (THE SOURCE-COMPUTER PARAGRAPH). An output
       *> test: the program must translate and run at 85 and DISPLAY

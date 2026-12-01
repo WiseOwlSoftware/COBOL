@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.6.13.3-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5481. §1985:VI.6.13.3 SR6 a: "Identifiers, literals,
       *> or arithmetic expressions appearing within a selection object

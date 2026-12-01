@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.6.1-p1, 1985-GR-VIII.3.2.1-p1, 1985-GR-VIII.4.2.1-p1, 1985-GR-VIII.4.3.1-p1, 1985-GR-VIII.4.4.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.2.6.1 p1; §1985:VIII.3.2.1 p1; §1985:VIII.4.2.1 p1;
       *> §1985:VIII.4.3.1 p1; §1985:VIII.4.4.1 p1 (THE I-O-CONTROL

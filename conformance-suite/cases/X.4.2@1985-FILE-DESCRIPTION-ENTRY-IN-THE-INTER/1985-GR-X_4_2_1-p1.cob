@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.4.2.1-p1, 1985-GR-X.4.3.1-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.2.1 p1; §1985:X.4.3.1 p2 (THE FILE DESCRIPTION ENTRY
       *> IN THE INTER-PROGRAM COMMUNICATION MODULE). An output test: the

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-3, 1985-GR-XV.3.2.4-18, 1985-GR-XV.3.2.4-20, 1985-GR-XV.3.2.4-22]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5136. A section may hold no paragraph: "A section
       *> consists of a section header followed by zero, one, or more

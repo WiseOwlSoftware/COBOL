@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-VII.3.3.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5115 - §1985:VII.3.3.2 General Format: BLOCK CONTAINS
       *> [integer-1 TO] integer-2 {RECORDS | CHARACTERS}; the clause has no

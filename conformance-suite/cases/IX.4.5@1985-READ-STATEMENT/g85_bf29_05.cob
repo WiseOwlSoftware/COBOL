@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.5.4-13, 1985-GR-IX.4.5.4-15, 1985-GR-IX.4.5.4-16]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       * §1985:IX.4.5.4 GR13 - READ ... NEXT on a DYNAMIC indexed file
       * retrieves the next logical record: after OPEN (prime key of

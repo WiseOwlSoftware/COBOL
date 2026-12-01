@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.8.3-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.8.3 SR5 - "integer-1 must be greater than or equal
       *> to zero and integer-2 must be greater than integer-1." OCCURS

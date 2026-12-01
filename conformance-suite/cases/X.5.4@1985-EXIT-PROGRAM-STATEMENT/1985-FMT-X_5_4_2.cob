@@ -3,7 +3,6 @@
       *> rules: [1985-FMT-X.5.4.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.4.2 (THE EXIT PROGRAM STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

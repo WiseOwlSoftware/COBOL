@@ -4,7 +4,6 @@
       *>    1985-GR-VIII.4.3.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Relative I-O DELETE (§1985:VIII.4.3).
       *> §1985:VIII.4.3.4 GR1 - the file "must be open in the I-O mode
@@ -61,6 +60,8 @@
        01 QS PIC XX.
        01 KF PIC 9(4).
        01 WL PIC 9(2).
+       01  KF-E PIC ZZZ9.
+       01  WL-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.
        F-ERR SECTION.
@@ -93,31 +94,38 @@
            READ F INVALID KEY DISPLAY "R1-IK".
            DISPLAY "R1=" FS " " F-REC.
            READ F NEXT AT END DISPLAY "RN2-ATEND".
-           DISPLAY "RN2=" FS " " KF " " F-REC.
+           MOVE KF TO KF-E
+           DISPLAY "RN2=" FS " " KF-E " " F-REC.
       * GR6 and GR5: delete record 1, behind the indicator (2).
            MOVE 1 TO KF.
            MOVE "SENTINL1" TO F-REC.
            MOVE 3 TO WL.
            DELETE F RECORD INVALID KEY DISPLAY "DEL1-IK".
-           DISPLAY "DEL1=" FS " " F-REC "] " WL.
+           MOVE WL TO WL-E
+           DISPLAY "DEL1=" FS " " F-REC "] " WL-E.
            READ F NEXT AT END DISPLAY "RN3-ATEND".
-           DISPLAY "RN3=" FS " " KF " " F-REC.
+           MOVE KF TO KF-E
+           DISPLAY "RN3=" FS " " KF-E " " F-REC.
       * GR6 and GR5: delete record 3, the one at the indicator.
            MOVE 3 TO KF.
            MOVE "SENTINL2" TO F-REC.
            MOVE 5 TO WL.
            DELETE F RECORD INVALID KEY DISPLAY "DEL3-IK".
-           DISPLAY "DEL3=" FS " " F-REC "] " WL.
+           MOVE WL TO WL-E
+           DISPLAY "DEL3=" FS " " F-REC "] " WL-E.
            READ F NEXT AT END DISPLAY "RN4-ATEND".
-           DISPLAY "RN4=" FS " " KF " " F-REC.
+           MOVE KF TO KF-E
+           DISPLAY "RN4=" FS " " KF-E " " F-REC.
       * GR5 and GR6 after an unsuccessful DELETE (invalid key).
            MOVE 9 TO KF.
            MOVE "SENTINL3" TO F-REC.
            MOVE 6 TO WL.
            DELETE F RECORD INVALID KEY DISPLAY "IK9=" FS.
-           DISPLAY "DEL9=" F-REC "] " WL.
+           MOVE WL TO WL-E
+           DISPLAY "DEL9=" F-REC "] " WL-E.
            READ F NEXT AT END DISPLAY "RN5-ATEND".
-           DISPLAY "RN5=" FS " " KF " " F-REC.
+           MOVE KF TO KF-E
+           DISPLAY "RN5=" FS " " KF-E " " F-REC.
            READ F NEXT AT END DISPLAY "END=" FS.
            CLOSE F.
       * Sequential access.

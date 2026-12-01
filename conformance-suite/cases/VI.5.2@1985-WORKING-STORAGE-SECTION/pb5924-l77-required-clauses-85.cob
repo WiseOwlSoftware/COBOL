@@ -3,7 +3,6 @@
       *> rules: [1985-SR-VI.5.2.1-p2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5924. §1985:VI.5.2.1 (cite.py: OK): "The following
       *> data clauses are required in each data description entry"
@@ -18,8 +17,10 @@
        77  I USAGE IS INDEX.
        77  J INDEX.
        77  B PIC X(3) VALUE "ABC".
+       01  A-E PIC X.
        PROCEDURE DIVISION.
        P0.
            SET J TO I.
-           DISPLAY A B.
+           MOVE A TO A-E
+           DISPLAY A-E B.
            STOP RUN.

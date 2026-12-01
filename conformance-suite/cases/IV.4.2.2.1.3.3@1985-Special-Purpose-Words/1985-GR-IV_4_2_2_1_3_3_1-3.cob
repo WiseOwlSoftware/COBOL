@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.2.2.1.3.3.1-3, 1985-GR-IV.4.2.2.1.3.3.1-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.2.2.1.3.3.1 GR3; §1985:IV.4.2.2.1.3.3.1 GR4 (Special
       *> Purpose Words). An output test: the program must translate and
@@ -25,6 +24,8 @@
        WORKING-STORAGE SECTION.
        01 LC PIC 99.
        01 PC PIC 99.
+       01  LC-E PIC Z9.
+       01  PC-E PIC Z9.
        REPORT SECTION.
        RD R1 PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3.
        01 DL TYPE IS DETAIL LINE PLUS 1.
@@ -38,7 +39,9 @@
            GENERATE DL.
            MOVE LINE-COUNTER OF R1 TO LC.
            MOVE PAGE-COUNTER TO PC.
-           DISPLAY "LC=" LC " PC=" PC.
+           MOVE LC TO LC-E
+           MOVE PC TO PC-E
+           DISPLAY "LC=" LC-E " PC=" PC-E.
            TERMINATE R1.
            CLOSE PRTF.
            STOP RUN.

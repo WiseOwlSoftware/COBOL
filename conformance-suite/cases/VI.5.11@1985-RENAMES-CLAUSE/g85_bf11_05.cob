@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.11.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.11.4 GR2 - "When data-name-3 is not specified, all of
       *> the data attributes of data-name-2 become the data attributes for

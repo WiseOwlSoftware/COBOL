@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.5.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.5.4 GR8 - READ ... INTO on an indexed file is the
       *> READ without INTO followed by a MOVE of the current record
@@ -50,6 +49,7 @@
            05 WE               PIC X(12) OCCURS 3 TIMES.
        01  WED                 PIC XXBXXBXX.
        01  WN                  PIC X(10).
+       01  RLEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-LOGIC SECTION.
        M-LOAD.
@@ -68,14 +68,16 @@
            READ IXF NEXT RECORD INTO WE (IX-SEQ)
                AT END DISPLAY "L1 AT END"
            END-READ.
-           DISPLAY "L1 " FS " " RLEN " " IXREC.
+           MOVE RLEN TO RLEN-E
+           DISPLAY "L1 " FS " " RLEN-E " " IXREC.
            DISPLAY "L1 WT " WT.
        M-L2.
            MOVE ALL "." TO WED.
            READ IXF NEXT RECORD INTO WED
                AT END DISPLAY "L2 AT END"
            END-READ.
-           DISPLAY "L2 " FS " " RLEN " [" WED "]".
+           MOVE RLEN TO RLEN-E
+           DISPLAY "L2 " FS " " RLEN-E " [" WED "]".
        M-L3.
            MOVE "UNCHANGED" TO WN.
            READ IXF NEXT RECORD INTO WN

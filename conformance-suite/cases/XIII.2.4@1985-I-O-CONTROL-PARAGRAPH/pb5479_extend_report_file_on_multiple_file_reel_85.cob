@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.2.4.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.4.5.3 SR1 admits the EXTEND phrase in the OPEN of a
       *> report file, and §1985:XIII.2.4.3 SR2 lets that file be named in

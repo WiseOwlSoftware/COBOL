@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-T7.7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 Table 7 row 7 ((section preamble)). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly

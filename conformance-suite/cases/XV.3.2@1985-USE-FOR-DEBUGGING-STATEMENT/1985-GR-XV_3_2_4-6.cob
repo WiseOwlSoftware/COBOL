@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XV.3.2.4 GR6 (THE USE FOR DEBUGGING STATEMENT). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -19,15 +18,18 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-X PIC 9 VALUE 0.
+       01  W-X-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-SEC SECTION.
            USE FOR DEBUGGING ON W-X.
        D-PAR.
-           DISPLAY "DEBUG " W-X.
+           MOVE W-X TO W-X-E
+           DISPLAY "DEBUG " W-X-E.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        M-PAR.
            MOVE 5 TO W-X.
-           DISPLAY "VALUE " W-X.
+           MOVE W-X TO W-X-E
+           DISPLAY "VALUE " W-X-E.
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.4.7.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VII.4.7.4 GR3 (THE WRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
@@ -24,6 +23,7 @@
        WORKING-STORAGE SECTION.
        01  SRC1 PIC 9(3) VALUE 42.
        01  SRC2 PIC 9(7) VALUE 1234567.
+       01  REC1-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F1.
@@ -32,8 +32,10 @@
            CLOSE F1.
            OPEN INPUT F1.
            READ F1 AT END DISPLAY "EOF".
-           DISPLAY REC1.
+           MOVE REC1 TO REC1-E
+           DISPLAY REC1-E.
            READ F1 AT END DISPLAY "EOF".
-           DISPLAY REC1.
+           MOVE REC1 TO REC1-E
+           DISPLAY REC1-E.
            CLOSE F1.
            STOP RUN.

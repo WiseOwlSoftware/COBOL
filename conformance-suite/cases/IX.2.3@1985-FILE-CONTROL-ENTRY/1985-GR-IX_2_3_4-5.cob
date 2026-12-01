@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.2.3.4-5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.2.3.4 GR5 (THE FILE CONTROL ENTRY). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly

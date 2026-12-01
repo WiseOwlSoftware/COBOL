@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IX.4.6.4-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.6.4 GR6 (THE REWRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-IV.4.3.8.4.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.4.4 GR2 - numeric, numeric edited, alphabetic
       *> and
@@ -31,6 +30,7 @@
        01 AL PIC A(5) VALUE "HELLO".
        01 AE PIC XX/XX.
        01 W-X5 PIC X(5).
+       01  N5-E PIC ZZZZ9.
        PROCEDURE DIVISION.
        P1.
            MOVE N5 (2:3) TO W-X5.
@@ -46,7 +46,8 @@
            MOVE AE (3:3) TO W-X5.
            DISPLAY "AE=[" W-X5 "]".
            MOVE "9" TO N5 (1:1).
-           DISPLAY "N5NEW=" N5.
+           MOVE N5 TO N5-E
+           DISPLAY "N5NEW=" N5-E.
            MOVE "X" TO NE (1:1).
            DISPLAY "NENEW=[" NE "]".
            MOVE "Z" TO AL (5:1).

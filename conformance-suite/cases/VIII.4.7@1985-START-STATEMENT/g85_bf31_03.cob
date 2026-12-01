@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.7.4-10]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.7.4 GR10 - "The comparison described in general
       *> rule 4 uses the data item referenced by the RELATIVE KEY

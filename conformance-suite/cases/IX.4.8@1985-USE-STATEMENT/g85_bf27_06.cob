@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IX.4.8.3-4]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.8.3 SR4 - "The words ERROR and EXCEPTION are
       *> synonymous and may be used interchangeably." Two indexed files

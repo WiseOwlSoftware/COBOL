@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.14.3-1, 1989-AR-A.2.40.3-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6019 - at COBOL-85 an intrinsic argument whose
       *> value breaks its function's argument rules terminates the
@@ -31,11 +30,15 @@
        01  Q  PIC 9 VALUE 4.
        01  S  PIC 9.
        01  R  PIC 9(4).
+       01  S-E PIC X.
+       01  R-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            COMPUTE S = FUNCTION SQRT (Q).
-           DISPLAY "SQRT " S.
+           MOVE S TO S-E
+           DISPLAY "SQRT " S-E.
            DISPLAY "BEFORE".
            COMPUTE R = FUNCTION FACTORIAL (N - 5).
-           DISPLAY "AFTER " R.
+           MOVE R TO R-E
+           DISPLAY "AFTER " R-E.
            STOP RUN.

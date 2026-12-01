@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.46.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.46.2 - the general format FUNCTION WHEN-COMPILED,
       *> with no argument list, written as a MOVE source and as the
@@ -21,11 +20,13 @@
            02  WC-STAMP    PIC X(16).
            02  WC-REST     PIC X(5).
        01  LEN             PIC 99.
+       01  LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE FUNCTION WHEN-COMPILED TO WC.
            COMPUTE LEN = FUNCTION LENGTH (FUNCTION WHEN-COMPILED).
-           DISPLAY "LEN=" LEN.
+           MOVE LEN TO LEN-E
+           DISPLAY "LEN=" LEN-E.
            IF WC-STAMP IS NUMERIC
                DISPLAY "DIGITS=YES"
            ELSE

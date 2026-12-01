@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.8.4-2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5387. §1985:VII.3.8.4 GR2: the entries of an external file
       *> connector "must specify the same values for integer-1 or integer-2

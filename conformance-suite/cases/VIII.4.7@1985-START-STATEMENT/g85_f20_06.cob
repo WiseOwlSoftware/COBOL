@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.4.7.4-3, 1985-GR-VIII.4.7.4-5, 1985-GR-VIII.4.7.4-6, 1985-GR-VIII.4.7.4-7]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VIII.4.7.4 GR3, GR5, GR6, GR7 - the START statement of
       *> the Relative I-O module (level 2), on R (dynamic access,
@@ -74,6 +73,7 @@
        01 RL PIC 9.
        01 ST PIC XX.
        01 ST-M PIC XX.
+       01  RL-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT R
@@ -95,9 +95,11 @@
                INVALID KEY DISPLAY "S1-INVALID"
                NOT INVALID KEY DISPLAY "S1-NOT-INVALID"
            END-START
-           DISPLAY "S1=" ST " " R-REC " " RL
+           MOVE RL TO RL-E
+           DISPLAY "S1=" ST " " R-REC " " RL-E
            READ R NEXT RECORD AT END DISPLAY "R-AT-END" END-READ
-           DISPLAY "R1=" ST " " R-REC(1:RL) " " RL
+           MOVE RL TO RL-E
+           DISPLAY "R1=" ST " " R-REC(1:RL) " " RL-E
            MOVE "YYYYYYYY" TO R-REC
            MOVE 5 TO RL
            MOVE "99" TO ST
@@ -106,7 +108,8 @@
                INVALID KEY DISPLAY "S2-INVALID"
                NOT INVALID KEY DISPLAY "S2-NOT-INVALID"
            END-START
-           DISPLAY "S2=" ST " " R-REC " " RL
+           MOVE RL TO RL-E
+           DISPLAY "S2=" ST " " R-REC " " RL-E
            CLOSE R
            OPEN INPUT M
            DISPLAY "M-OPEN=" ST-M

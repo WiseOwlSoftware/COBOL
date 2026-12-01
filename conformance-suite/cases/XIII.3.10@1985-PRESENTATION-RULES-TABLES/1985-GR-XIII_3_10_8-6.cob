@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIII.3.10.8-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIII.3.10.8 GR6 (PRESENTATION RULES TABLES). An output
       *> test: the program must translate and run at 85 and DISPLAY
@@ -22,6 +21,7 @@
            REPORT IS RPT.
        WORKING-STORAGE SECTION.
        01  WS-LC PIC 99.
+       01  WS-LC-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            PAGE LIMIT IS 20 LINES
@@ -39,7 +39,8 @@
            INITIATE RPT.
            GENERATE DL.
            MOVE LINE-COUNTER TO WS-LC.
-           DISPLAY WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY WS-LC-E.
            TERMINATE RPT.
            CLOSE PRT-FILE.
            STOP RUN.

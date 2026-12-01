@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VII.3.7.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5638, the control of its two refusals. §1985:VII.3.7.4
       *> GR11: every entry of an external file connector has a LINAGE

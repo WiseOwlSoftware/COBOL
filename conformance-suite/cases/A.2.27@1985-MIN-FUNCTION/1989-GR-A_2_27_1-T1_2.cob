@@ -3,7 +3,6 @@
       *> rules: [1989-GR-A.2.27.1-T1.2, 1989-GR-A.2.27.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.27.1 Table 1 row 2; §1989:A.2.27.1 p1 (THE MIN
       *> FUNCTION). An output test: the program must translate and run

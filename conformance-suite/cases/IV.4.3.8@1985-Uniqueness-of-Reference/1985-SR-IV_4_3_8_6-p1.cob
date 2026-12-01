@@ -3,7 +3,6 @@
       *> rules: [1985-SR-IV.4.3.8.6-p1, 1985-SR-IV.4.3.8.6-p4, 1985-SR-IV.4.3.8.6-p5]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IV.4.3.8.6 p1; §1985:IV.4.3.8.6 p4; §1985:IV.4.3.8.6 p5
       *> (Uniqueness of Reference). An output test: the program must

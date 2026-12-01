@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.4.3.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.4.3.4 GR1 (THE DATA DESCRIPTION ENTRY IN THE
       *> INTER-PROGRAM COMMUNICATION MODULE). An output test: the
@@ -19,8 +18,10 @@
        01  WS-REC.
            05  WS-NAME PIC X(5) VALUE "HELLO".
            05  WS-NUM  PIC 9(3) VALUE 42.
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY WS-NAME.
-           DISPLAY WS-NUM.
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E.
            STOP RUN.
