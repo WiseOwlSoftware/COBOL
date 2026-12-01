@@ -77,7 +77,7 @@ public sealed class CobolSizeError : CobolFatalException
 
     /// <summary>A checked final transfer of <paramref name="value"/> (a phrase: "the product", "a float result") that no
     /// fixed-point receiver can hold because the <see cref="Int128"/> carrier cannot: §2023:14.7.5 case 3, EC-SIZE-TRUNCATION.
-    /// The ONE raise of the value-past-the-carrier landing (<c>CarrierLanding</c>) and of the float lane's
+    /// The ONE raise of the value-past-the-carrier landing (<c>Int128Landing</c>) and of the float lane's
     /// (<c>CobolFloat.ToScaled</c>).</summary>
     internal static CobolSizeError BeyondCarrier(string value) =>
         Truncation($"{value} is further from zero than any fixed-point receiver permits (ISO §2023:14.7.5 "

@@ -31,9 +31,6 @@ internal readonly struct CobolBig
     /// <summary>The largest integer a value may hold, in bits (about 1.26 million digits): the working-size cap on a power or a product.</summary>
     internal const long MaxBits = 1L << 22;
 
-    /// <summary>10^38: the low-order digits a store can use of a value past the carrier.</summary>
-    private static readonly UInt128 TenTo38 = (UInt128)BigInteger.Pow(10, 38);
-
     /// <summary>The exact integer; the value is <c>Value × 10^-Scale</c>.</summary>
     internal BigInteger Value { get; }
 
@@ -452,26 +449,15 @@ internal readonly struct CobolBig
         return Land(landed, checkedTransfer);
     }
 
-    /// <summary>An integer landed in the <see cref="Int128"/> carrier: itself when it fits (the carrier's magnitude limit is
-    /// <see cref="Int128.MaxValue"/> on both signs, <c>CobolDec.TransferWide</c>'s), else EC-SIZE-TRUNCATION under a checked transfer
-    /// (§2023:14.7.5 case 3) and the value's low-order 38 digits — what a store can use — otherwise.</summary>
+    /// <summary>An integer landed in the <see cref="Int128"/> carrier by the one landing rule (<see cref="Int128Landing.Land"/>):
+    /// itself when it fits, else EC-SIZE-TRUNCATION under a checked transfer (§2023:14.7.5 case 3) and the value's low-order 38
+    /// digits otherwise. A magnitude past 2^256 is past the carrier by that fact; reduced modulo 10^76 and kept 10^76 above that
+    /// remainder (below 2^256), it keeps the two facts the landing reads, past the carrier and its low-order 38 digits.</summary>
     private static Int128 Land(BigInteger integer, bool checkedTransfer)
     {
-        if (BigInteger.Abs(integer) <= (BigInteger)Int128.MaxValue) return (Int128)integer;
-        if (checkedTransfer) throw PastTheCarrier();
-        return (Int128)BigInteger.Remainder(integer, Pow10(38));
+        BigInteger magnitude = BigInteger.Abs(integer);
+        if (magnitude.GetBitLength() > 256) magnitude = BigInteger.Remainder(magnitude, Pow10(76)) + Pow10(76);
+        return Int128Landing.Land(integer.Sign < 0, (UInt128)(magnitude >> 128), (UInt128)(magnitude & UInt128.MaxValue),
+            checkedTransfer, "the value");
     }
-
-    /// <summary><see cref="Land(BigInteger, bool)"/> for an integer the 128-bit magnitude <paramref name="magnitude"/> holds (the wide form's
-    /// quotient, <c>CobolExact.QuotientAtScale</c>): the one landing rule, spelled once for both magnitudes.</summary>
-    internal static Int128 Land(UInt128 magnitude, bool negative, bool checkedTransfer)
-    {
-        if (magnitude <= (UInt128)Int128.MaxValue) return negative ? -(Int128)magnitude : (Int128)magnitude;
-        if (checkedTransfer) throw PastTheCarrier();
-        Int128 low = (Int128)(magnitude % TenTo38);
-        return negative ? -low : low;
-    }
-
-    private static CobolSizeError PastTheCarrier() =>
-        CobolSizeError.BeyondCarrier("the value");
 }
