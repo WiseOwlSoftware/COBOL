@@ -3,7 +3,6 @@
       *> rules: [1989-RV-A.2.27.4-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.27.4 RV3 - an alphanumeric MIN returns a value
       *> the size of the SELECTED argument-1, not of the longest or
@@ -25,18 +24,22 @@
        01  W-SEVEN     PIC X(7) VALUE "ABACUSX".
        01  W-ALPHA     PIC A(3) VALUE "CAT".
        01  W-LEN       PIC 99.
+       01  W-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE W-LEN = FUNCTION LENGTH
                (FUNCTION MIN (W-LONG W-SHORT W-MID)).
+           MOVE W-LEN TO W-LEN-E
            DISPLAY "LEG1 [" FUNCTION MIN (W-LONG W-SHORT W-MID)
-               "] " W-LEN.
+               "] " W-LEN-E.
            COMPUTE W-LEN = FUNCTION LENGTH
                (FUNCTION MIN (W-MID W-SEVEN)).
+           MOVE W-LEN TO W-LEN-E
            DISPLAY "LEG2 [" FUNCTION MIN (W-MID W-SEVEN)
-               "] " W-LEN.
+               "] " W-LEN-E.
            COMPUTE W-LEN = FUNCTION LENGTH
                (FUNCTION MIN (W-ALPHA W-MID)).
+           MOVE W-LEN TO W-LEN-E
            DISPLAY "LEG3 [" FUNCTION MIN (W-ALPHA W-MID)
-               "] " W-LEN.
+               "] " W-LEN-E.
            STOP RUN.

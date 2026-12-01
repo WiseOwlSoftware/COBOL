@@ -3,7 +3,6 @@
       *> rules: [1989-FMT-A.2.27.2]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.27.2 - FUNCTION MIN ( { argument-1 } ... ): one
       *> argument (N1), three integer arguments (N2), three numeric
@@ -19,11 +18,13 @@
        01 W-I PIC 99.
        01 W-S PIC S9V9.
        01 W-N PIC -9.9.
+       01  W-I-E PIC Z9.
        PROCEDURE DIVISION.
        P1.
            DISPLAY "N1=[" FUNCTION MIN ("Q") "]".
            COMPUTE W-I = FUNCTION MIN (11 3 7).
-           DISPLAY "N2=" W-I.
+           MOVE W-I TO W-I-E
+           DISPLAY "N2=" W-I-E.
            COMPUTE W-S = FUNCTION MIN (2.5 3 -1.5).
            MOVE W-S TO W-N.
            DISPLAY "N3=" W-N.

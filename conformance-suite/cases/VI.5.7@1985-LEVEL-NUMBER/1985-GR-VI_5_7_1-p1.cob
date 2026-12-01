@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.5.7.1-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.5.7.1 p1 (LEVEL-NUMBER). An output test: the program
       *> must translate and run at 85 and DISPLAY exactly the lines its
@@ -18,10 +17,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        77  N PIC 99 VALUE 7.
+       01  N-E PIC Z9.
        PROCEDURE DIVISION.
        P0.
            CALL "S09SUB" USING N.
-           DISPLAY N.
+           MOVE N TO N-E
+           DISPLAY N-E.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S09SUB.

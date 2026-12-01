@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VI.6.4.2-p2, 1985-GR-VI.6.4.2-p3, 1985-GR-VI.6.4.2-p4, 1985-GR-VI.6.4.2-p5, 1985-GR-VI.6.4.4-p1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:VI.6.4.2 p2; §1985:VI.6.4.2 p3; §1985:VI.6.4.2 p4;
       *> §1985:VI.6.4.2 p5; §1985:VI.6.4.4 p1 (COMMON OPTIONS AND RULES
@@ -50,11 +49,19 @@
        01  G2.
            05  X   PIC 99 VALUE 10.
            05  Y   PIC 99 VALUE 10.
+       01  A-E PIC Z9.
+       01  B-E PIC Z9.
+       01  X-E1 PIC Z9.
+       01  Y-E1 PIC Z9.
        PROCEDURE DIVISION.
        L1-PARA.
            ADD 5 TO A B
-               ON SIZE ERROR DISPLAY "L1 SE A=" A " B=" B
-               NOT ON SIZE ERROR DISPLAY "L1 WRONG NOSE"
+               ON SIZE ERROR
+               MOVE A TO A-E
+               MOVE B TO B-E
+               DISPLAY "L1 SE A=" A-E " B=" B-E
+               NOT ON SIZE ERROR
+               DISPLAY "L1 WRONG NOSE"
            END-ADD.
        L2-PARA.
            ADD 5 TO A
@@ -65,19 +72,25 @@
            DISPLAY "L2 GOTO-SE".
        L3-PARA.
            ADD 5 TO A B
-               NOT ON SIZE ERROR DISPLAY "L3 WRONG NOSE"
+               NOT ON SIZE ERROR
+               DISPLAY "L3 WRONG NOSE"
            END-ADD.
-           DISPLAY "L3 END B=" B.
+           MOVE B TO B-E
+           DISPLAY "L3 END B=" B-E.
        L4-PARA.
            MOVE 98 TO A.
            ADD 1 TO A
-               ON SIZE ERROR DISPLAY "L4 WRONG SE"
-               NOT ON SIZE ERROR DISPLAY "L4 NOSE A=" A
+               ON SIZE ERROR
+               DISPLAY "L4 WRONG SE"
+               NOT ON SIZE ERROR
+               MOVE A TO A-E
+               DISPLAY "L4 NOSE A=" A-E
            END-ADD.
        L5-PARA.
            MOVE 0 TO A.
            ADD 1 TO A
-               ON SIZE ERROR DISPLAY "L5 WRONG SE"
+               ON SIZE ERROR
+               DISPLAY "L5 WRONG SE"
                NOT ON SIZE ERROR GO TO L5-TARGET
            END-ADD.
            DISPLAY "L5 WRONG FELL THROUGH".
@@ -86,14 +99,20 @@
        L6-PARA.
            MOVE 1 TO A.
            SUBTRACT 1 FROM A
-               ON SIZE ERROR DISPLAY "L6 WRONG SE"
+               ON SIZE ERROR
+               DISPLAY "L6 WRONG SE"
            END-SUBTRACT.
-           DISPLAY "L6 END A=" A.
+           MOVE A TO A-E
+           DISPLAY "L6 END A=" A-E.
        L7-PARA.
            SUBTRACT CORRESPONDING G1 FROM G2
-               ON SIZE ERROR DISPLAY "L7 SE X=" X OF G2
-                   " Y=" Y OF G2
-               NOT ON SIZE ERROR DISPLAY "L7 WRONG NOSE"
+               ON SIZE ERROR
+               MOVE X OF G2 TO X-E1
+               MOVE Y OF G2 TO Y-E1
+               DISPLAY "L7 SE X=" X-E1
+                   " Y=" Y-E1
+               NOT ON SIZE ERROR
+               DISPLAY "L7 WRONG NOSE"
            END-SUBTRACT.
        L8-PARA.
            MOVE 99 TO A.

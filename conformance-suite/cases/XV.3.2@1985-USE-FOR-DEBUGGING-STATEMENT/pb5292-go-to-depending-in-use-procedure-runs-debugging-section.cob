@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XV.3.2.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5292 (review R1-1). §1985:XV.3.2.4 GR1 exempts only a
       *> statement written IN a debugging section. D1 PERFORMs U-PARA THRU

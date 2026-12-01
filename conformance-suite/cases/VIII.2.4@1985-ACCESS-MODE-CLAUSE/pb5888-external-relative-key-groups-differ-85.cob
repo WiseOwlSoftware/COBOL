@@ -3,7 +3,6 @@
       *> rules: [1985-GR-VIII.2.4.4-8]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5888. Both programs name RELATIVE KEY IS REL-KEY, at
       *> positions 1-4 of the external record EXT-KEYS, under a group
@@ -63,12 +62,15 @@
            05  GB.
                10  REL-KEY PIC 9(4).
            05  FILLER  PIC X(4).
+       01  REL-KEY-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN INPUT EXT-REL.
            MOVE 2 TO REL-KEY.
-           READ EXT-REL INVALID KEY DISPLAY "NOREC".
-           DISPLAY "B[" EXT-REC "] KEY[" REL-KEY "]".
+           READ EXT-REL INVALID KEY
+           DISPLAY "NOREC".
+           MOVE REL-KEY TO REL-KEY-E
+           DISPLAY "B[" EXT-REC "] KEY[" REL-KEY-E "]".
            CLOSE EXT-REL.
            EXIT PROGRAM.
        END PROGRAM PB5888D.

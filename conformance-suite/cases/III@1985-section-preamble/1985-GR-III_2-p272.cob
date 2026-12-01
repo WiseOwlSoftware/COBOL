@@ -3,7 +3,6 @@
       *> rules: [1985-GR-III.2-p272, 1985-GR-III.2-p281]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:III.2 p272; §1985:III.2 p281 ((section preamble)). An
       *> output test: the program must translate and run at 85 and
@@ -19,10 +18,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  V          PIC 9(4) VALUE 10.
+       01  V-E PIC ZZZ9.
        PROCEDURE DIVISION.
        P1.
            CALL "INNER85" USING V.
-           DISPLAY "V=" V.
+           MOVE V TO V-E
+           DISPLAY "V=" V-E.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNER85.

@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.2.2.4-31]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.2.2.4 GR31: "After executing the first statement
       *> referencing cd-name-1, the content of the data item referenced by

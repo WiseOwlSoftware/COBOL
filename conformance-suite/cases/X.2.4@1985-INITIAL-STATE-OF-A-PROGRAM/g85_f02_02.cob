@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.2.4.2-1, 1985-GR-X.2.4.2-3]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.2.4.2 GR1 - first call of G85F02NI shows its VALUEs
       *> (NI INIT 1); the second call is not initial (NI USED 2).
@@ -26,10 +25,12 @@
        WORKING-STORAGE SECTION.
        01  TXT PIC X(4) VALUE "INIT".
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-NI.
            ADD 1 TO N.
-           DISPLAY "NI " TXT " " N.
+           MOVE N TO N-E
+           DISPLAY "NI " TXT " " N-E.
            MOVE "USED" TO TXT.
            EXIT PROGRAM.
        END PROGRAM G85F02NI.
@@ -39,10 +40,12 @@
        WORKING-STORAGE SECTION.
        01  TXT PIC X(4) VALUE "INIT".
        01  N   PIC 9 VALUE 0.
+       01  N-E PIC X.
        PROCEDURE DIVISION.
        P-IA.
            ADD 1 TO N.
-           DISPLAY "IA " TXT " " N.
+           MOVE N TO N-E
+           DISPLAY "IA " TXT " " N-E.
            MOVE "USED" TO TXT.
            EXIT PROGRAM.
        END PROGRAM G85F02IA.

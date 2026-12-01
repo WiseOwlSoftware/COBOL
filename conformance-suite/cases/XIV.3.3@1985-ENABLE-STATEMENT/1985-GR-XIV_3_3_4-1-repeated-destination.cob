@@ -3,7 +3,6 @@
       *> rules: [1985-GR-XIV.3.3.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:XIV.3.3.4 GR1: "No action is taken when an ENABLE statement
       *> is executed which specifies a source or destination which is
@@ -48,11 +47,14 @@
            MOVE 2 TO OUT-CNT.
            MOVE "D4" TO OUT-DEST (1) OUT-DEST (2).
            ENABLE OUTPUT COUT.
-           DISPLAY "ENA D4 D4     " OUT-STAT " " OUT-ERR (1) OUT-ERR (2).
+           DISPLAY "ENA D4 D4     " OUT-STAT " "
+               OUT-ERR (1) OUT-ERR (2).
            ENABLE OUTPUT COUT.
-           DISPLAY "ENA D4 D4 AGN " OUT-STAT " " OUT-ERR (1) OUT-ERR (2).
+           DISPLAY "ENA D4 D4 AGN " OUT-STAT " "
+               OUT-ERR (1) OUT-ERR (2).
            DISABLE OUTPUT COUT.
-           DISPLAY "DIS D4 D4     " OUT-STAT " " OUT-ERR (1) OUT-ERR (2).
+           DISPLAY "DIS D4 D4     " OUT-STAT " "
+               OUT-ERR (1) OUT-ERR (2).
            MOVE 3 TO OUT-CNT.
            MOVE "D9" TO OUT-DEST (2).
            MOVE "D4" TO OUT-DEST (3).

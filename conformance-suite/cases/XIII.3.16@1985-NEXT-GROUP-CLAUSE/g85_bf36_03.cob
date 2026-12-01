@@ -5,7 +5,6 @@
       *>    1985-GR-XIII.3.10.8-6]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *  §1985:XIII.3.16.4 GR1 - "Any positioning of the page specified
       *    by the NEXT GROUP clause takes place after the presentation
@@ -70,6 +69,10 @@
        01  WS-LINE PIC X(20) VALUE SPACES.
        01  WS-MAJ  PIC X     VALUE SPACE.
        01  WS-MIN  PIC 9     VALUE 0.
+       01  WS-LC-E PIC Z9.
+       01  WS-MIN-E PIC X.
+       01  WS-PG-E PIC X.
+       01  WS-LN-E PIC Z9.
        REPORT SECTION.
        RD  R-3 CONTROLS ARE WS-MAJ WS-MIN
                 PAGE LIMIT 40 LINES HEADING 1 FIRST DETAIL 3
@@ -102,12 +105,14 @@
            USE BEFORE REPORTING CF-MIN.
        DMI-1.
            MOVE LINE-COUNTER OF R-3 TO WS-LC.
-           DISPLAY "BEFORE CF-MIN LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE CF-MIN LINE-COUNTER " WS-LC-E.
        DMA SECTION.
            USE BEFORE REPORTING CF-MAJ.
        DMA-1.
            MOVE LINE-COUNTER OF R-3 TO WS-LC.
-           DISPLAY "BEFORE CF-MAJ LINE-COUNTER " WS-LC.
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "BEFORE CF-MAJ LINE-COUNTER " WS-LC-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-1.
@@ -138,7 +143,10 @@
            STOP RUN.
        SHOW-LC.
            MOVE LINE-COUNTER OF R-3 TO WS-LC.
-           DISPLAY "AFTER DE-3 " WS-MAJ WS-MIN " LINE-COUNTER " WS-LC.
+           MOVE WS-MIN TO WS-MIN-E
+           MOVE WS-LC TO WS-LC-E
+           DISPLAY "AFTER DE-3 " WS-MAJ WS-MIN-E " LINE-COUNTER "
+               WS-LC-E.
        READ-BACK.
            MOVE "N" TO WS-EOF.
            MOVE 0 TO WS-LN.
@@ -176,7 +184,10 @@
        SHOW-LINE.
            ADD 1 TO WS-LN.
            IF WS-LINE NOT = SPACES
-               DISPLAY "PAGE " WS-PG " LINE " WS-LN " [" WS-LINE(1:4)
+               MOVE WS-PG TO WS-PG-E
+               MOVE WS-LN TO WS-LN-E
+               DISPLAY "PAGE " WS-PG-E " LINE " WS-LN-E " ["
+                   WS-LINE(1:4)
                    "]"
            END-IF.
            MOVE SPACES TO WS-LINE.

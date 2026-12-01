@@ -4,7 +4,6 @@
       *>    1985-GR-VII.3.7.4-9, 1985-GR-VII.2.8.4-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5984 - the LINAGE twin of
       *> pb5984_line_delimited_advancing_one_record_per_write_85: on a
@@ -54,23 +53,33 @@
        01  RL          PIC 99.
        01  N           PIC 9 VALUE 0.
        01  EOFF        PIC X VALUE "N".
+       01  RL-E PIC Z9.
+       01  N-E PIC X.
+       01  LINAGE-COUNTER-E PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT F.
            MOVE "ALPHA" TO R. MOVE 5 TO RL.
-           WRITE R AT END-OF-PAGE DISPLAY "EOP 1".
-           DISPLAY "W " FS " LC " LINAGE-COUNTER.
+           WRITE R AT END-OF-PAGE
+           DISPLAY "EOP 1".
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY "W " FS " LC " LINAGE-COUNTER-E.
            MOVE "BRAVO" TO R. MOVE 5 TO RL.
            WRITE R AFTER ADVANCING 2 LINES
-               AT END-OF-PAGE DISPLAY "EOP 2".
-           DISPLAY "W " FS " LC " LINAGE-COUNTER.
+               AT END-OF-PAGE
+               DISPLAY "EOP 2".
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY "W " FS " LC " LINAGE-COUNTER-E.
            MOVE "CHARLIE" TO R. MOVE 7 TO RL.
            WRITE R AFTER ADVANCING PAGE.
-           DISPLAY "W " FS " LC " LINAGE-COUNTER.
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY "W " FS " LC " LINAGE-COUNTER-E.
            MOVE "DELTA" TO R. MOVE 5 TO RL.
            WRITE R BEFORE ADVANCING 3 LINES
-               AT END-OF-PAGE DISPLAY "EOP 4".
-           DISPLAY "W " FS " LC " LINAGE-COUNTER.
+               AT END-OF-PAGE
+               DISPLAY "EOP 4".
+           MOVE LINAGE-COUNTER TO LINAGE-COUNTER-E
+           DISPLAY "W " FS " LC " LINAGE-COUNTER-E.
            CLOSE F.
            OPEN INPUT F.
            PERFORM UNTIL EOFF = "Y"
@@ -78,9 +87,11 @@
                READ F AT END MOVE "Y" TO EOFF
                NOT AT END
                    ADD 1 TO N
-                   DISPLAY FS " " RL " [" R "]"
+                   MOVE RL TO RL-E
+                   DISPLAY FS " " RL-E " [" R "]"
                END-READ
            END-PERFORM.
            CLOSE F.
-           DISPLAY "N " N.
+           MOVE N TO N-E
+           DISPLAY "N " N-E.
            STOP RUN.

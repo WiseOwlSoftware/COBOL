@@ -3,7 +3,6 @@
       *> rules: [1989-AR-A.2.27.3-1]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1989:A.2.27.3 AR1 - more than one argument-1 of one class, with
       *> alphabetic and alphanumeric arguments mixed (lines 1, 2: PIC A

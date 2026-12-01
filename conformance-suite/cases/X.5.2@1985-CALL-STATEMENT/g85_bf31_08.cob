@@ -3,7 +3,6 @@
       *> rules: [1985-GR-X.5.2.4-11]
       *> accept: [85]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:X.5.2.4 GR11 - "The values of the parameters referenced
       *> in the USING phrase of the CALL statement are made available
@@ -20,6 +19,7 @@
        WORKING-STORAGE SECTION.
        01  BF31-R PIC 9(3).
        01  BF31-C PIC X(4).
+       01  BF31-R-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 1 TO BF31-R.
@@ -32,17 +32,21 @@
            MOVE 37 TO BF31-R.
            MOVE "LAST" TO BF31-C.
            CALL "G85BF3108S" USING BF31-R BY CONTENT BF31-C.
-           DISPLAY "MAIN R=" BF31-R " C=" BF31-C.
+           MOVE BF31-R TO BF31-R-E
+           DISPLAY "MAIN R=" BF31-R-E " C=" BF31-C.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF3108S.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-R-E PIC ZZ9.
        LINKAGE SECTION.
        01  L-R PIC 9(3).
        01  L-C PIC X(4).
        PROCEDURE DIVISION USING L-R L-C.
        S-PARA.
-           DISPLAY "SUB R=" L-R " C=" L-C.
+           MOVE L-R TO L-R-E
+           DISPLAY "SUB R=" L-R-E " C=" L-C.
            EXIT PROGRAM.
        END PROGRAM G85BF3108S.
        END PROGRAM G85BF3108.
