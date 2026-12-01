@@ -88,7 +88,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
             var valueRule1989 = Regex.Match(rules1989.Success ? rules1989.Groups[1].Value : "", @"\n\((\d+)\) The value of argument-1 must be ");
             string cite1989 = valueRule1989.Success ? $"§1989:A.2.{p}.3 AR{valueRule1989.Groups[1].Value}" : "(none)";
             // The row carries the rule NUMBER only; the one citation path composes the paragraph (kb/Work PB6345).
-            string cited1989 = sig.DomainRule1989 is null ? "(none)" : IntrinsicCitations.DomainRule(EditionInfo.Of(85), sig);
+            string cited1989 = sig.DomainRule1989 is null ? "(none)" : sig.DomainRuleAt(EditionInfo.Of(85));
             if (cited1989 != cite1989)
                 problems.Add($"{name}: DomainRule1989 {sig.DomainRule1989?.ToString(CultureInfo.InvariantCulture) ?? "null"} cites \"{cited1989}\", but the 1989 rule is {cite1989}");
         }
