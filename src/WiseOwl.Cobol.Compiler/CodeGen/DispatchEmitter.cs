@@ -18,7 +18,7 @@ using static WiseOwl.Cobol.Compiler.CodeGen.Emit.EmitText;
 /// <c>__MDispatch</c> swap rides <see cref="DispatchState.DispatchName"/> (the OO emit-into-a-type reuse).
 /// </summary>
 internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchState, EcState ecState,
-    ReportWriterEmitter reportWriter, FileRegistrationEmitter fileRegistration,
+    ReportWriterEmitter reportWriter, SequentialIoEmitter seqIo, KeyedIoEmitter keyedIo,
     EcEmitter ec, IStatementSink statements, TransactionEmitter transactions, CommunicationEmitter communication)
 {
     /// <summary>Emit the single program-counter dispatcher for a program class: the <c>__Activate</c> entry
@@ -99,7 +99,7 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 using (w.Block("if (!__filesRegistered)"))
                 {
                     w.Line("__filesRegistered = true;");
-                    fileRegistration.EmitFileRegistration(w);
+                    seqIo.EmitFileRegistration(w, keyedIo);
                 }
                 // Report engines construct AFTER the registration block (hazard: the report FD must be
                 // registered before the engine's first write — REPORT_WRITER_DESIGN §4; ordering
