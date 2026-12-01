@@ -843,7 +843,11 @@ and end, and `landing_driver.py gaps` prints every wait above a minute between t
 supervisor runs `landing_driver.py ensure` with every lane period (`Ensure-LandingDriver`): it starts the driver when the lock
 is free, so a killed driver is resumed from the lanes' own on-disk state (`cycle.json`, the attempt records, the review runs)
 and costs one step. The supervisor's own ticks remain as the slow backstop; each lane's tick lock makes a tick that meets the
-driver's step say so and do nothing. Under any stop (`land_lane.loop_stop`) the driver ends and starts no step.
+driver's step say so and do nothing. Under any stop (`land_lane.loop_stop`) the driver ends and starts no step. The driver
+lives only as long as its supervisor: `ensure --supervisor-pid $PID` names it, and the driver ends (`supervisor_gone`) before a
+step and within SLICE_S (5 s) of its wait once the loop's lock (`orchestrate.lock`) no longer names that supervisor alive, so
+every exit of the loop (its `finally` removes the lock; a killed supervisor leaves it stale, `coord.lock_held`) ends it, and
+the in-place restart after adopting main (a new PID) replaces it with a driver of the new arguments and the new code.
 Self-test: `scripts/selftests/orchestrator/landing_driver/test_landing_driver.py`.
 
 ### 4.10 The loop adopts what landed (`adopt_main.py`, kb/Work PB2699)
