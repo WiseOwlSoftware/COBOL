@@ -1103,7 +1103,10 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
 - **Keys are BYTES in the file's channel character set** — the same `FileCharacterSet.Medium` bytes the frame payload carries
   (kb/Work PB690; one byte per character position, CODE-SET conversion applied, 2.2.1.5) — and the tree compares them through a
   KEY ORDER chosen once per tree at OPEN (`IKeyOrder`): ORDINAL bytes for a native collating sequence, WEIGHTED (decode, then
-  the key's `CobolCollation` as `FreezeOpenSequences` fixed it at the OPEN, §2023:12.4.5.7.4 GR1) for a declared one, NUMERIC for a relative record
+  the key's `CobolCollation` as `FreezeOpenSequences` fixed it at the OPEN, §2023:12.4.5.7.4 GR1) for a declared one — a
+  positional WEIGHTED order (ordinal under a CODE-SET, or a standard-comparison sequence) compares the bytes through one
+  256-entry weight table built at construction from the one decoding rule, with no string per comparison (kb/Work PB6552),
+  and only a locale-based one decodes the keys for its key cache — NUMERIC for a relative record
   number (stored as 8 bytes big-endian, so ordinal byte order IS numeric order and the ordinal comparer serves), and COMPOSITE
   for an alternate tree (the key's order, then the 8-byte big-endian ordinal). A START's partial key (§2023:14.9.41.4 GR17b sets its
   length, c) and d) truncate each stored key to it, e) compares them by §2023:8.8.4.2.7's equal-length rule) is a
