@@ -319,11 +319,10 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// decimal lane, so an exact decimal comparison against the extreme is unchanged.</summary>
     private static NumX CarrierLiteral(string text, BinaryFloatCarrier carrier)
     {
-        var inv = System.Globalization.CultureInfo.InvariantCulture;
         const System.Globalization.NumberStyles Float = System.Globalization.NumberStyles.Float;
         return carrier == BinaryFloatCarrier.Binary32
-            ? new NumX($"(double){RuntimeApi.FloatFromBits(BitConverter.SingleToUInt32Bits(float.Parse(text, Float, inv)), single: true)}", 0, Real: true)
-            : new NumX(RuntimeApi.FloatFromBits(BitConverter.DoubleToUInt64Bits(double.Parse(text, Float, inv)), single: false), 0, Real: true);
+            ? new NumX($"(double){RuntimeApi.FloatFromBits(BitConverter.SingleToUInt32Bits(float.Parse(text, Float)), single: true)}", 0, Real: true)
+            : new NumX(RuntimeApi.FloatFromBits(BitConverter.DoubleToUInt64Bits(double.Parse(text, Float)), single: false), 0, Real: true);
     }
 
     /// <summary>⛔ THE ONE numeric-literal → <see cref="NumX"/> rendering, for EVERY position and EVERY arithmetic
@@ -469,7 +468,7 @@ internal sealed class NumericRenderer(EmitContext ctx, EcState ecState) : IBound
     /// the Dec lane it would otherwise reach is the right home.</para></summary>
     private NumX? IntegerValuedLiteral(BoundExpr x) =>
         !StandardDecimal && IntegerLiteralValue(x) is { } v
-            ? new NumX(EmitText.IntLiteral(v.ToString(System.Globalization.CultureInfo.InvariantCulture)), 0)
+            ? new NumX(EmitText.IntLiteral(v.ToString()), 0)
             : null;
 
     /// <summary>The integer VALUE of a numeric literal operand (<see cref="IntegerValuedLiteral"/>'s test), or
