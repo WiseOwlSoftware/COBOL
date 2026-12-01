@@ -768,11 +768,11 @@ internal sealed class IntrinsicRenderer(EmitContext ctx, NumericRenderer num)
             ? NumericRenderer.Real(x)
             : RuntimeApi.DomainArg(x, ic.Sig.Domain, ic.Sig.Name, DomainRuleCited(ic));
 
-    /// <summary>The row's domain rule as the run-time screen's message cites it: the compilation's edition's (the 1989 amendment's
-    /// §1989:A.2.x.3 rule at COBOL-85, the COBOL-2023 rule after it), designated by <see cref="EditionInfo.CiteRule"/> (kb/Work
-    /// PB6023), so a COBOL-85 run is never sent to a 2023 clause.</summary>
+    /// <summary>The row's domain rule as the run-time screen's message cites it: the compilation's edition's, through the one
+    /// citation path of an intrinsic argument rule (<see cref="IntrinsicCitations.DomainRule"/>; kb/Work PB6023, PB6345), so a
+    /// COBOL-85 run is never sent to a 2023 clause.</summary>
     private string DomainRuleCited(BoundIntrinsicCall ic) =>
-        EditionInfo.Of(ctx.Data.DialectLevel).CiteRule(ic.Sig.DomainRule1985!, ic.Sig.DomainRule!);
+        IntrinsicCitations.DomainRule(EditionInfo.Of(ctx.Data.DialectLevel), ic.Sig);
 
     /// <summary>The §2023:15.4.1 floating-math family: arguments as doubles (through the one scaled→double
     /// conversion), the result landed by <see cref="RenderFloatNative"/> through the ONE FromDouble at the landing
