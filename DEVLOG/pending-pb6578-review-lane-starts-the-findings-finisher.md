@@ -1,0 +1,29 @@
+## The review lane starts the findings finisher itself (PB6578)
+
+The owner said on 2026-11-30 that a review and merge should not take 1-2 hours each. Over 109 landings since 2026-11-28,
+DONE to review CLEAN had a median of 22 minutes and a p90 of 215 (worst 2,104). A review that stamped FINDINGS waited for
+the next wave's planner to plan its finisher, and under the campaign-only steer (PB6570) a branch of another lane waited
+for the steer to end. The lane already started a finisher for a CONFLICT stop; a FINDINGS verdict had none.
+
+Re-probe on this build: a planted survey row (DECISION, FINDINGS stamp covering its tip) started nothing in the lane and
+was planned a finisher by `plan_wave.plan`; both reproduced the note.
+
+Fix, one rule in one place. `review_findings.finisher_due` says whether a last verdict is one a finisher answers
+(FINDINGS, blocking findings, not the `capped` round). `prune_worktrees.lane_findings_file` adds the survey side (a
+DECISION whose stamp covers the tip, a worktree, a report) and is read twice: `land_lane.row_dicts` puts it on the row
+(`findings_file`) for the lane, and `plan_wave.plan_main` builds `lane_findings` from it, so the planner plans no finisher
+for a branch the lane answers (waiting entry names the lane). In `review_lane.py`, `plan_findings` starts ONE
+`cobol-finisher` per head, ahead of the reviews and behind the conflict finishers; a finisher cut off by a loop stop is
+started again, one that ends with the head unchanged is tried once more (ATTEMPT_LIMIT), then a HOLD with the mailbox
+note. `findings_prompt` carries the findings file, round, stop files and scratch directory; `finisher-brief.md` gained a
+REVIEW FINDINGS stop; `check_practices.CODE_PROMPTS` pins the scratch sentence in the third prompt too. The finisher's
+new tip is reviewed at once (the report grace is skipped for a tip the lane's own finisher ended at), and no reviewer
+starts while the branch's finisher runs. The capped round (blocking critical,high) stays the planner's, so the rounds cap
+holds.
+
+Tests: `review_lane.py --self-test` section 8b (start on FINDINGS, prompt contents, one per head, re-review of the new
+head, no reviewer over a running finisher, the capped round, retry then hold, loop-stop restarts, non-findings rows,
+ordering, agent_work); `test_planner.py` case_234 (lane-answered branch planned none, other planned as before; mutation
+checked: the arm disabled fails it); `test_tick.py` case_005b (the survey row's `findings_file` rule).
+
+Not done here: the note's `Done:` measure (p90 under 60 minutes over a day of landings) needs landings after this one.
