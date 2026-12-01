@@ -10,15 +10,15 @@
                                                 prints the same line after a render)
   --account NAME                                another account of model_rules.json than the one CLAUDE_CONFIG_DIR selects
 
-The stamp is the page's own: the last commit that touched an input the page reports (gen_ledger.STAMP_PATHS, imported, so
-the two can never disagree about what makes the page stale), read on MAIN (`--main-ref`, default `origin/main`, fetched
-first), never on the checkout's HEAD (kb/Work PB2987): every landing is pushed from a lander's own worktree, so the main
-checkout the supervisor passes as `--repo` stays at whatever train someone last fast-forwarded it to, and a stamp read
-there said `current` for a train that had landed. The rendered page is still the checkout's tree, so `mark-published`
-refuses unless the checkout's stamp IS main's (the page published describes main), and `owed` names a stale checkout so
-the publisher fast-forwards it before rendering. A headless unit cannot publish (it has no Artifact tool:
-probed 2026-10-04), so it only renders `<coord>/ledger.html`; the supervisor announces `owed` after every unit, and the
-attended session publishes (owner 2026-10-04: "publish ledger each time") and marks it.
+The stamp is the page's own: the last commit that touched an input the page reports (gen_ledger.STAMP_PATHS, imported,
+so the two can never disagree about what makes the page stale), read on MAIN (`--main-ref`, default `origin/main`,
+fetched first into a ref only this script writes, `fetch_ref`), never on the checkout's HEAD (kb/Work PB2987): every
+landing is pushed from a lander's own worktree, so the main checkout the supervisor passes as `--repo` stays at whatever
+train someone last fast-forwarded it to, and a stamp read there said `current` for a train that had landed. The rendered
+page is still the checkout's tree, so `mark-published` refuses unless the checkout's stamp IS main's (the page published
+describes main), and `owed` names a stale checkout so the publisher fast-forwards it before rendering. A headless unit
+cannot publish (it has no Artifact tool: probed 2026-10-04), so it only renders `<coord>/ledger.html`; the supervisor
+announces `owed` after every unit, and the attended session publishes (owner 2026-10-04: "publish ledger each time") and marks it.
 
 PER ACCOUNT (kb/Work PB2481): an artifact belongs to the claude.ai account that published it, and another account cannot
 update it, so `<coord>/ledger-published.json` is `{"accounts": {"<name>": {"url", "stamp", "published_at"}}}`. A record
@@ -67,14 +67,28 @@ def stamp(repo: pathlib.Path, rev: str = "HEAD") -> str:
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
-def refresh(repo: pathlib.Path, ref: str) -> str:
-    """Fetch the remote branch `ref` names (`<remote>/<branch>`) so its stamp is main's now, not at the last fetch.
-    Returns "" on success, else the reason; a ref naming no configured remote is a local ref and needs no fetch."""
+def fetch_ref(ref: str) -> str:
+    """Where `refresh` fetches the remote branch `ref` names TO: a ref only this routine writes (kb/Work PB4046, PB6580),
+    as adopt_main.FETCH_REF is adopt's. Every worktree shares refs/remotes/<remote>/<branch>, and the landing lane's
+    survey fetches into it every FAST_S while the landing driver (landing_driver.py) has a path in flight; two fetches that
+    update one ref at once fail one of them ("cannot lock ref"). With its own ref no fetch of the supervisor waits for, or
+    races, a lane tick."""
+    return f"refs/ledger-state/{ref}"
+
+
+def refresh(repo: pathlib.Path, ref: str) -> tuple[str, str]:
+    """Fetch the remote branch `ref` names (`<remote>/<branch>`) into `fetch_ref(ref)`, so its stamp is main's now, not at
+    the last fetch. Returns (the ref to read, "" or the failure's reason). A ref naming no configured remote is a local ref:
+    read as it is, no fetch. A failed fetch reads `ref` as it stands (the reason says so)."""
     remote, sep, branch = ref.partition("/")
     if not sep or remote not in _git(repo, "remote").stdout.split():
-        return ""
-    r = _git(repo, "fetch", "--quiet", remote, branch)
-    return "" if r.returncode == 0 else (r.stderr.strip().splitlines() or [f"git fetch exit {r.returncode}"])[-1]
+        return ref, ""
+    # `--refmap=` keeps git from also updating the shared remote-tracking ref, `--no-write-fetch-head` FETCH_HEAD.
+    r = _git(repo, "fetch", "--quiet", "--no-tags", "--refmap=", "--no-write-fetch-head", remote,
+             f"+refs/heads/{branch}:{fetch_ref(ref)}")
+    if r.returncode == 0:
+        return fetch_ref(ref), ""
+    return ref, (r.stderr.strip().splitlines() or [f"git fetch exit {r.returncode}"])[-1]
 
 
 def published(cdir: pathlib.Path, acct_name: str) -> dict:
@@ -84,13 +98,13 @@ def published(cdir: pathlib.Path, acct_name: str) -> dict:
 
 def state(repo: pathlib.Path, cdir: pathlib.Path, acct_name: str, ref: str = MAIN_REF, fetch: bool = True) -> dict:
     """Owed or current against MAIN's stamp, plus the checkout's own stamp (the tree gen_ledger.py renders)."""
-    fetch_error = refresh(repo, ref) if fetch else ""
-    now = stamp(repo, ref)
+    read, fetch_error = refresh(repo, ref) if fetch else (ref, "")
+    now = stamp(repo, read)
     if not now:
         raise NoMain(f"{ref} names no commit touching a ledger input in {repo}"
                      + (f" (fetch failed: {fetch_error})" if fetch_error else ""))
     rec, checkout = published(cdir, acct_name), stamp(repo)
-    return {"state": "current" if now == rec.get("stamp") else "owed", "stamp": now, "main_ref": ref,
+    return {"state": "current" if now == rec.get("stamp") else "owed", "stamp": now, "main_ref": read,
             "checkout_stamp": checkout, "checkout_current": checkout == now, "fetch_error": fetch_error,
             "published_stamp": rec.get("stamp", ""), "account": acct_name, "url": rec.get("url")}
 
