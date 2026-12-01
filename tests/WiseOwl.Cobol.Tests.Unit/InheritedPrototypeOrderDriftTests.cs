@@ -19,6 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// top-level statement in <c>BinderDriver.Bind</c> precedes each reader's (the pointer-restriction order is
 /// <c>PrototypePointerTypeDriftTests</c>').
 /// </summary>
+[Trait("Sweep", "tree")]
 public sealed class InheritedPrototypeOrderDriftTests
 {
     private static readonly Lazy<SyntaxTree[]> Compiler = new(() =>
