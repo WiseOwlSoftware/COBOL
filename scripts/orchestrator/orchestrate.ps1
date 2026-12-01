@@ -84,6 +84,8 @@ param(
     # The Claude account's config dir (default: account.py's resolution of CLAUDE_CONFIG_DIR, i.e. this process's account).
     [string]$ConfigDir = '',
     [int]$FastFailSeconds = 120,
+    # How long an idle choice waits before choosing again (the campaign-only steer with no ready note, kb/Work PB6570).
+    [int]$IdleSeconds = 600,
     [int]$IdleCloseSeconds = 20,
     [int]$CheckpointSeconds = 300,
     # THE LANDING LANE (kb/Work PB3103, PB3639; design section 4.9): for as long as the supervisor lives, `land_lane.py
@@ -776,6 +778,15 @@ try {
             $choice = [pscustomobject]@{ unit = 'wave'; operator = [bool]($choice.PSObject.Properties['operator'] -and $choice.operator)
                 reason = "a campaign was named but no campaign lane runs$(if ($UnitCluster) { " for $UnitCluster" }) (no -Cluster, or its cluster landed): $($choice.reason)" }
             $UnitCluster = ''
+        }
+        if ($choice.unit -eq 'idle') {
+            # The operator's campaign-only steer (kb/Work PB6570, steer.ps1 -CampaignOnly): no campaign note is ready and the
+            # fix lane is frozen, so no unit starts. The landing and review lanes tick through the wait (Wait-Until), so the
+            # branches that will make a note ready keep moving; the next choice reads the register again.
+            Say "idle: $($choice.reason); choosing again in $IdleSeconds s"
+            if ($DryRun) { break }
+            if (-not (Wait-Until ((Get-Date).AddSeconds($IdleSeconds)))) { Say 'STOP while idle'; break }
+            continue
         }
         if ($choice.unit -eq 'owner-question') {
             $q = Get-Content $LastHandoff -Raw | ConvertFrom-Json
