@@ -832,9 +832,11 @@ timer or another process next notices. The lanes of 4.9, 4.9.1 and 17.6 stay wha
 one step per tick (the landing lane's tick runs the merge watch, the train lane's `step` and the landings; the review lane's
 tick starts the ONE reviewer or finisher of a branch). What changes is who owns their cadence: **one detached driver process
 per coordination directory** (`landing-driver/driver.lock`, an OS lock a dead process releases) runs the cycle `land` then
-`review`, each step a process of its own, and cycles again after FAST_S (30 s) while a path is in flight (a train cycle,
-an attempt running, a branch in a survey state READY, WAITING FOR REVIEW, WAITING TO LAND, STOPPED, ENQUEUED, NOT QUEUED or
-BOUNCED) and after IDLE_S (300 s) otherwise. A gate that ends is released, its train reviewed, its findings answered by a
+`review`, each step a process of its own, and cycles again after FAST_S (30 s) while a path is in flight and after IDLE_S
+(300 s) otherwise. A path is in flight when a step of it runs outside the driver (a train cycle, a landing attempt, a
+reviewer or finisher, a queue watch that has not ended MERGED, LEFT or ALERTED) or when the next cycle can advance it (a
+branch READY, WAITING FOR REVIEW, WAITING TO LAND or BOUNCED with no uncollected review lane hold at its tip). A branch only
+the operator can move (STOPPED, a watch that has ALERTED, a hold) is none: polling it every 30 s would move nothing. A gate that ends is released, its train reviewed, its findings answered by a
 finisher, its new head gated again (round k+1) and its clean review landed within one FAST_S per step instead of one
 supervisor period per step.
 
@@ -844,6 +846,14 @@ supervisor runs `landing_driver.py ensure` with every lane period (`Ensure-Landi
 is free, so a killed driver is resumed from the lanes' own on-disk state (`cycle.json`, the attempt records, the review runs)
 and costs one step. The supervisor's own ticks remain as the slow backstop; each lane's tick lock makes a tick that meets the
 driver's step say so and do nothing. Under any stop (`land_lane.loop_stop`) the driver ends and starts no step.
+
+**The driver lives and dies with its supervisor.** `ensure` starts it only for the supervisor holding the loop lock
+(`orchestrate.lock`, judged by `coord.lock_held`, so a reused PID is no supervisor) and passes that holder's pid and
+`started_at` to `drive`. The driver ends, before each step and within POLL_S (5 s) of its wait, once the lock is gone (the
+supervisor exited by its circuit breaker, an owner question, `-MaxUnits` or Ctrl+C, none of which writes a stop file) or
+names another supervisor (Restart-Supervisor's successor, or a new start with other `-LandLaneSeconds` or `-ReviewAgents`).
+So no driver starts reviewers, finishers or landings with no supervisor alive, and a restarted supervisor's own `ensure`
+starts a driver on the adopted code with the successor's arguments.
 Self-test: `scripts/selftests/orchestrator/landing_driver/test_landing_driver.py`.
 
 ### 4.10 The loop adopts what landed (`adopt_main.py`, kb/Work PB2699)

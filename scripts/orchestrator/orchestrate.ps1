@@ -332,7 +332,9 @@ function Wait-LaneTick([int]$seconds = 120) {
 
 # THE LANDING DRIVER (kb/Work PB6580; landing_driver.py): one detached process runs the landing and review lanes' ticks back
 # to back and again within 30 s while a path to main is in flight, so no step waits for this supervisor's timer. This only
-# STARTS it when none runs (its OS lock says so): a killed driver is resumed here, from the lanes' own on-disk state.
+# STARTS it when none runs (its OS lock says so): a killed driver is resumed here, from the lanes' own on-disk state. The
+# driver is bound to THIS supervisor (the pid and started_at of $Lock): it ends once this process exits or a restart's
+# successor takes the lock, and the successor's own call here starts one on the adopted code (review R1-1, R1-3).
 function Ensure-LandingDriver {
     if ($LandLaneSeconds -le 0 -or $DryRun) { return }
     $exe, $pre = Resolve-Launch $ClaudeExe
