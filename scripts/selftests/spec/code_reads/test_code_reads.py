@@ -777,9 +777,11 @@ def _resitable(files):
     return repo, ctx, store, base, repo.git("rev-parse", "HEAD").strip()
 
 
-def _landing(repo, ctx, records, head, base):
+def _landing(repo, ctx, records, head, base, base_records=None):
+    """The landing check of `base`..`head` with `records` the store at the head and `base_records` (none by default) at the base."""
     lines = []
-    rc = L.check(repo.path, head, base, lines.append, lambda root, rev: [(ctx, records)], lambda y, r, v: ctx)
+    rc = L.check(repo.path, head, base, lines.append,
+                 lambda root, rev: [(ctx, records if rev == head else (base_records or {}))], lambda y, r, v: ctx)
     return rc, "\n".join(lines)
 
 
@@ -841,32 +843,49 @@ def case_30_a_changed_member_or_an_ambiguous_one_is_never_resited(expect):
     expect("--to names the one entry it re-sites", F.refused(lambda: C.resite(ctx, store, F.GR8, base, None, "a#B"), "--from"))
 
 
-def case_31_a_recorded_resite_that_disagrees_with_the_tree_is_red(expect):
-    """kb/Work PB6614: the audit and the landing verify the recorded digest against the member's text at the read's pin AND at the
-    new site: a member edited after the move, a hand-edited digest, a site that no longer declares it, an entry the read lacks."""
+def case_31_a_recorded_resite_is_checked_at_its_pin_and_its_move_only_when_recorded(expect):
+    """kb/Work PB6614: the audit and the landing verify every stored re-site at the read's PIN (its shape, its entries, the
+    member's digest there); the landing asks the MOVE (the text at the new site, the old site emptied) only of a re-site the change
+    records, one the base's record does not hold. Once landed, the new site is an ordinary location (branch review R1-1)."""
     repo, ctx, store, base, head = _resitable({F.CODE_FILE: GONE, MOVED_FILE: MOVED_NESTED})
     C.store.write(C.resite(ctx, store, F.GR8, base)[0], store)
     records = C.load(ctx, store)
     good = records[F.GR8]
     expect.equal("the re-site holds", C.record_problems(good, ctx), [])
     forged = {**good, "resited": [{**good["resited"][0], "digest": "0" * 64}]}
-    expect("a digest that is not the member's text digest is red, naming both",
+    expect("a digest that is not the member's text digest at the pin is red, naming both",
            any("the record's digest 000000000000 is not the member's text digest" in e for e in C.record_problems(forged, ctx)),
            str(C.record_problems(forged, ctx)))
     for label, bad in (("an entry the read never named", [{**good["resited"][0], "from": "src/A.cs#B"}]),
-                       ("an item of the wrong shape", [{"from": F.LOCATION}]), ("an empty list", [])):
+                       ("an item of the wrong shape", [{"from": F.LOCATION}]), ("an empty list", []),
+                       ("a `to` of no location shape", [{**good["resited"][0], "to": "nowhere"}]),
+                       ("a `to` that is the entry itself", [{**good["resited"][0], "to": F.LOCATION}])):
         expect(f"{label} is red", C.record_problems({**good, "resited": bad}, ctx), label)
-    rc, text = _landing(repo, ctx, {**records, F.GR8: forged}, head, base)
-    expect("the landing refuses a re-site that does not hold at the head",
-           rc == 1 and "do not hold at the head" in text and "record's digest" in text, text)
-    repo.commit("the moved member is edited afterwards", {MOVED_FILE: MOVED_OTHER})
-    got = C.record_problems(good, ctx)
-    expect("a member changed after the move no longer matches the read: the audit is red, the remedy is the re-read",
-           any("is not the text the read saw" in e for e in got), str(got))
-    repo.commit("the member is gone from the new site too", {MOVED_FILE: GONE.replace("DataBinder", "Moved")})
-    got = C.record_problems(good, ctx)
-    expect("a site that declares nothing is red", any("holds no declaration" in e for e in got), str(got))
-    expect.equal("and the read, sited at nothing, is owed a re-read again", [r.rule_id for r in C.reread(ctx, C.load(ctx, store))],
+    for label, base_records in (("recorded by this change", {}), ("already on main", {**records, F.GR8: forged})):
+        rc, text = _landing(repo, ctx, {**records, F.GR8: forged}, head, base, base_records)
+        expect(f"the landing refuses a forged digest {label}", rc == 1 and "do not hold" in text and "record's digest" in text, text)
+    claimed = {**good, "resited": [{**good["resited"][0], "to": f"{MOVED_TWIN_FILE}#BindEntry"}]}
+    rc, text = _landing(repo, ctx, {**records, F.GR8: claimed}, head, base)
+    expect("a re-site this change records to a site that declares nothing is refused (the move conditions)",
+           rc == 1 and "holds no declaration" in text and F.GR8 in text, text)
+
+    # The re-site lands: main now holds it, and the moved member is an ordinary location from here on.
+    landed, landed_records = head, C.load(ctx, store)
+    repo.commit("a later fix edits the moved member", {MOVED_FILE: MOVED_OTHER})
+    edited = repo.git("rev-parse", "HEAD").strip()
+    expect.equal("a later edit of the moved member keeps the audit green, as for a member that never moved",
+                 C.record_problems(good, ctx), [])
+    expect.equal("... and the read is not owed a re-read for it",
+                 F.GR8 in [r.rule_id for r in C.reread(ctx, C.load(ctx, store))], False)
+    rc, text = _landing(repo, ctx, landed_records, edited, landed, landed_records)
+    expect("... and the landing of that later change passes", rc == 0, text)
+    repo.commit("a namesake is declared in the file the member left", {F.CODE_FILE: F.CODE, MOVED_FILE: MOVED_OTHER})
+    expect.equal("a new declaration of the name in the old file is no audit red", C.record_problems(good, ctx), [])
+    rc, text = _landing(repo, ctx, landed_records, repo.git("rev-parse", "HEAD").strip(), edited, landed_records)
+    expect("... nor a landing refusal", rc == 0, text)
+    repo.commit("the member is gone from the new site too", {F.CODE_FILE: GONE, MOVED_FILE: GONE.replace("DataBinder", "Moved")})
+    expect.equal("a site that declares nothing is no audit red (owed is counted, never red)", C.record_problems(good, ctx), [])
+    expect.equal("the read, sited at nothing, is owed a re-read again", [r.rule_id for r in C.reread(ctx, C.load(ctx, store))],
                  [F.GR8, F.GR12])
 
 

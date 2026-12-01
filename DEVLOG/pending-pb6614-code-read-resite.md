@@ -10,11 +10,13 @@ change it and any other change does. `code_reads.py resite` re-points a read's e
 touched with the text the read's pin saw (or to a `--to` the branch states, whose text must agree), refuses none or several, and
 records `{from, to, digest}` in a `resited` list beside the held parts: the `imported` digests are untouched, `sited_entries` is the
 one place the sited location is read (`moved_since`, `moved_by`, the plan and `edition_status.py` use the one resolver), and
-`code_read_store.outcome` is unchanged. `--check` and the landing check verify the digest at the pin, at the new site and in the
-record, and that the old site no longer declares the member. The landing refusal now splits the moved rows into those a re-site
+`code_read_store.outcome` is unchanged. The change that records a re-site proves the move (the digest at the pin, at the new site
+and in the record are one, and the old site no longer declares the member); after that `--check` and the landing check verify only
+what depends on the record and the pin, and the new site is an ordinary location (branch review R1-1). The landing refusal now splits the moved rows into those a re-site
 keeps (with the new site and the command) and those owed the re-read, each with why. Design: DESIGN-spec-conformance-review.md 10.6.1.
 
 Re-probe: the 1985 store is unchanged (`code_reads.py --check` green, 78 reads owed a re-read as before; `edition_status.py
 --edition 1985` unchanged). Self-tests `case_29` to `case_31`: a re-indented, re-commented, CRLF move re-sites and passes the
-landing; one changed token, two equal members and a copy are refused; a forged digest, a foreign `from`, a member edited after
-the move and an empty site are red.
+landing; one changed token, two equal members and a copy are refused; a forged digest, a foreign `from` and a recorded move to a
+site that declares nothing are red; a later edit, a namesake and a removal after the re-site landed are not (a removal is owed a
+re-read).

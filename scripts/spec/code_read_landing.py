@@ -28,8 +28,9 @@ read as committed at `--rev`, the same revision `moved_by` resolves the location
 uncommitted edit of the store cannot change the verdict.
 
 A PURE MOVE NEEDS NO RE-READ (kb/Work PB6614). A member that moved with its text unchanged is kept by `code_reads.py resite`, which
-re-points the read's entry and records it (`resited`); the check judges the head's records, whose entries then resolve, and verifies every
-stored re-site against the read's pin and the head (`code_reads.resited_wrong`). The refusal says which rows are pure moves (one member of
+re-points the read's entry and records it (`resited`); the check judges the head's records, whose entries then resolve, verifies every
+stored re-site against the read's pin, and asks a re-site this change records (one the base's record does not hold) its move at the head
+(`code_reads.resited_wrong`). A re-site main holds is an ordinary location: a later change to its member is judged like any other. The refusal says which rows are pure moves (one member of
 the files the change touched has the text the read saw) and which are owed the re-read.
 
 THE SECOND WAY, A CHANGED RULE TEXT (kb/Work PB6090). A read covers its row only while the row's `rule-digest` is the one the
@@ -123,8 +124,9 @@ def refusal(year: int, rows: list[code_reads.ReRead], staled: list[tuple[str, st
                        "or that is no C# member):")
             out += [f"    {rid}: " + "; ".join(f"{o.entry}: {o.why}" for o in options.get(rid, []) if o.to is None) for rid in rest]
     if broken:
-        out.append(f"⛔ {TOOL}: {len(broken)} stored re-site(s) of edition {year} do not hold at the head (the member's text there is "
-                   "not the text the read saw): re-site them again or re-read the rows:")
+        out.append(f"⛔ {TOOL}: {len(broken)} re-site(s) of edition {year} do not hold (a malformed record, a digest that is not the "
+                   "member's text at the read's pin, or a re-site this change records whose move does not hold at the head): "
+                   "re-site them again or re-read the rows:")
         out += [f"    {rid}: {why}" for rid, why in broken]
     if staled:
         out.append(f"⛔ {TOOL}: this change changes the rule text {len(staled)} stored code read(s) of edition {year} cover, "
@@ -149,10 +151,13 @@ def check(root: pathlib.Path, rev: str, base: str, say: Callable[[str], None] = 
                 raise NotRun(f"{ref} is no commit of the repository at {root}")
         head, before = pins.at(rev), pins.at(base)
         files = None
+        # The re-sites main already holds landed with their move proven; only the ones this change records are asked it again
+        # (kb/Work PB6614 review R1-1).
+        base_records = {c.ed.year: r for c, r in reads(root, base)}
         for ctx, records in reads(root, rev):
             moved = code_reads.moved_by(ctx, records, head, before)
             staled = code_reads.staled_by(ctx, context(ctx.ed.year, root, base), records)
-            broken = code_reads.resited_wrong(ctx, records, head)
+            broken = code_reads.resited_wrong(ctx, records, head, base_records.get(ctx.ed.year, {}))
             options: dict[str, list[code_reads.SiteOption]] = {}
             if moved:
                 files = code_reads.changed_paths(root, base, rev) if files is None else files

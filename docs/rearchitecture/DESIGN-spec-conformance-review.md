@@ -2511,12 +2511,13 @@ parser of `code_location.py` spans them. Comments, white space, indentation (a c
 token; any other change is one. The containing type's name is no part of the text, so a member moved to a differently named class
 re-sites (the location string changes; text equality is the test). Only a member declared ONCE at the read's pin qualifies; a bare
 path, a grammar rule, a document anchor and a name the pin only mentions are re-read.
-(2) WHAT IS COMPARED: the member at the entry as the reader named it, at the READ'S PIN, with the member at the new site in the
-tree (the working tree for the command and the audit, the head for the landing), and the old site must no longer declare it
-(a copy is no move). A member that changed between the pin and the move is therefore re-read, which is correct: the reader read
-other text. This is at least as strong as the rule for an unmoved member, whose body may change since the pin with the read kept
-silently (`moved_since` asks only that the name resolves): a re-site demands identical text, and a re-sited member edited afterwards
-turns `--check` red, its remedy the re-read.
+(2) WHAT IS COMPARED, AND WHEN: the member at the entry as the reader named it, at the READ'S PIN, with the member at the new
+site in the tree (the working tree for the command, the head for the landing), and the old site must no longer declare it (a copy
+is no move). A member that changed between the pin and the move is therefore re-read, which is correct: the reader read other text.
+These move conditions belong to the change that records the re-site, and only to it: once the re-site has landed, its `to` is an
+ordinary location, judged as an entry that never moved is (kept while it resolves, owed a re-read when it stops: `moved_since`,
+`moved_by`). A later edit of the moved member, its removal or a new namesake in the file it left is therefore no red; a re-sited
+read must not cost more on every later edit than the re-read it replaced (branch review R1-1).
 (3) WHERE THE SITE COMES FROM: the branch states it by running the command. Without `--to` the command searches the files the
 change touched since `--base` (`git diff --name-only`, the working tree's untracked files too) for members with that digest: none
 or several is a refusal naming them, never a guess; `--to` is the branch's checked claim for one entry (the text must agree). It is
@@ -2525,9 +2526,10 @@ all or none for a row. (4) HOW IT IS RECORDED: a `resited` list of `{from, to, d
 hand-edit check are untouched; a second move re-sites again from the same `from`; `import --replace` drops the list with the old
 record). `code_reads.sited_entries` is the one function the consumers ask (`moved_since`, `moved_entries` for `moved_by`, the
 resolver of `resite` itself), so `code_location` stays the one resolver and `code_read_store.outcome` the one outcome.
-(5) VERIFIED TWICE: `--check` (`record_problems`) and the landing check (`resited_wrong`, at the head it judges) are red/refuse when
-the digest at the pin, at the new site and in the record are not one, when `from` is no entry of the read, when the shape is wrong
-or when the old site still declares the member. (6) THE REFUSAL of `code_read_landing.py` splits the moved rows: those every one of
+(5) VERIFIED: `--check` (`record_problems`) and the landing check (`resited_wrong`) are red/refuse, for every stored re-site, on
+what depends on the record and the pin alone (`resite_record_problems`): a wrong shape, a `from` that is no entry of the read, a
+`to` of no location shape, a digest that is not the member's text at the pin. The landing also asks the move conditions of (2) of
+each re-site the change records (an item the base's record does not hold), at the head it judges. (6) THE REFUSAL of `code_read_landing.py` splits the moved rows: those every one of
 whose moved entries is one member with the same text among the files the change touched (RE-SITE, each entry with its new site and
 the command) and the rest (RE-READ, each entry with why); the staled rows keep only the re-read. Self-tests: `case_29` to `case_31`
 of `scripts/selftests/spec/code_reads/test_code_reads.py`.
