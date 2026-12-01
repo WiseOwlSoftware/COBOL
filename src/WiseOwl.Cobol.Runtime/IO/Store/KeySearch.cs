@@ -29,7 +29,7 @@ internal static class KeySearch
         int Against(byte[] stored);
     }
 
-    /// <summary>A whole key, or a START's partial key under the order's prefix comparison (§2023:14.9.41.4 GR17 c), d)).</summary>
+    /// <summary>A whole key, or a START's partial key under the order's prefix comparison (items c) and d) of §2023:14.9.41.4 GR17).</summary>
     public readonly ref struct KeyProbe(IKeyOrder order, ReadOnlySpan<byte> key, bool prefix) : IProbe
     {
         private readonly ReadOnlySpan<byte> _key = key;

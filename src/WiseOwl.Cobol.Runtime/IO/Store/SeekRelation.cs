@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>The relation of a <see cref="BTree.Seek"/>: START's relational operators (§2023:14.9.41.4 GR17 c) to e)) and READ's
+/// <summary>The relation of a <see cref="BTree.Seek"/>: START's relational operators (items c) to e) of §2023:14.9.41.4 GR17) and READ's
 /// key match.</summary>
 internal enum SeekRelation
 {
