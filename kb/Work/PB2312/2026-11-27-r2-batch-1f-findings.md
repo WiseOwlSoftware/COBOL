@@ -10,7 +10,7 @@
 
 **Target:** One static type of its own, StatementRaiseDeclarations (its own file, compiler.binding beside EcNameResolution), holding the three sources and DeclaredRaisableNames, AllDeclaredNames and the intrinsic walks; EcWrap (to EcNameSetBinder or wherever PB2312 lands it) and the drift tests call it; ExternalNames goes to compiler.model with EcFeatures as PB2406 already plans, and CheckingFold.ExternalMaskAt reads that one list. PB2312 gains the fourth file and this fifth target type.
 
-**Finding sites (the pin's):** src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.RaiseDeclarations.cs:29-573 (EcBinder static raise tables); src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs:446-500 (EcBinder.EcWrap); src/WiseOwl.Cobol.Compiler/Binding/CheckingFold.cs:71-78 (CheckingFold.ExternalMaskAt, CheckingFold.ExternalDescribe); src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs:597-599 (EcEmitter.ActivatingHalfGates)
+**Finding sites (the pin's):** src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs (EcBinder static raise tables; at the pin the partial EcBinder.RaiseDeclarations.cs:29-573, moved whole by kb/Work PB6536); src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs:446-500 (EcBinder.EcWrap); src/WiseOwl.Cobol.Compiler/Binding/CheckingFold.cs:71-78 (CheckingFold.ExternalMaskAt, CheckingFold.ExternalDescribe); src/WiseOwl.Cobol.Compiler/CodeGen/EcEmitter.cs:597-599 (EcEmitter.ActivatingHalfGates)
 
 ### `procedure-binding-3--performance--f1#2` (lead, data-ize, votes refuted/upheld/upheld)
 
