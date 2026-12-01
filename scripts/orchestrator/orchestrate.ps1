@@ -84,6 +84,8 @@ param(
     # The Claude account's config dir (default: account.py's resolution of CLAUDE_CONFIG_DIR, i.e. this process's account).
     [string]$ConfigDir = '',
     [int]$FastFailSeconds = 120,
+    # How long an idle choice waits before choosing again (the campaign-only steer with no ready note, kb/Work PB6570).
+    [int]$IdleSeconds = 600,
     [int]$IdleCloseSeconds = 20,
     [int]$CheckpointSeconds = 300,
     # THE LANDING LANE (kb/Work PB3103, PB3639; design section 4.9): for as long as the supervisor lives, `land_lane.py
@@ -142,6 +144,8 @@ $Handoff = Join-Path $CoordDir 'handoff.json'
 $LastHandoff = Join-Path $CoordDir 'handoff.last.json'
 # The operator's steer (steer.ps1, kb/Work PB2596; design section 4.8): wins the next choice, consumed when its unit starts.
 $OperatorHandoff = Join-Path $CoordDir 'handoff.operator.json'
+# The operator's campaign-only steer (steer.ps1 -CampaignOnly; next_unit.py CAMPAIGN_ONLY reads it at every choice, kb/Work PB6570).
+$CampaignOnly = Join-Path $CoordDir 'campaign-only.json'
 $Steer = Join-Path $Here 'steer.ps1'
 $UnitsLog = Join-Path $CoordDir 'units.jsonl'
 $Questions = Join-Path $CoordDir 'OWNER-QUESTIONS.md'
@@ -762,7 +766,7 @@ try {
             foreach ($lead in @($Clusters)) {
                 if ($campaigns.PSObject.Properties[$lead] -and $campaigns.$lead -eq 'landed') {
                     [void]$Clusters.Remove($lead)
-                    Say "campaign ${lead}: every note is landed or retired; the campaign lane ends$(if ($Clusters.Count) { " (campaigns $($Clusters -join ', ') go on)" } else { ' and the fix lane continues' })"
+                    Say "campaign ${lead}: every note is landed or retired; the campaign lane ends$(if ($Clusters.Count) { " (campaigns $($Clusters -join ', ') go on)" } elseif (Test-Path $CampaignOnly) { ' and the loop idles: the campaign-only steer keeps the fix lane frozen (steer.ps1 -EndCampaignOnly ends it)' } else { ' and the fix lane continues' })"
                 }
             }
             foreach ($s in @($choice.starved | Where-Object { $_ })) {
@@ -776,6 +780,21 @@ try {
             $choice = [pscustomobject]@{ unit = 'wave'; operator = [bool]($choice.PSObject.Properties['operator'] -and $choice.operator)
                 reason = "a campaign was named but no campaign lane runs$(if ($UnitCluster) { " for $UnitCluster" }) (no -Cluster, or its cluster landed): $($choice.reason)" }
             $UnitCluster = ''
+            if (Test-Path $CampaignOnly) {
+                # kb/Work PB6570 review R1-1: the campaign-only steer froze the fix lane, so the rewrite never becomes a fix-lane
+                # wave; the loop idles and says how to clear the pending steer.
+                $choice = [pscustomobject]@{ unit = 'idle'
+                    reason = "a campaign was named but no campaign lane runs, and the campaign-only steer froze the fix lane: withdraw the steer (steer.ps1 -Withdraw) or end campaign only (steer.ps1 -EndCampaignOnly)" }
+            }
+        }
+        if ($choice.unit -eq 'idle') {
+            # The operator's campaign-only steer (kb/Work PB6570, steer.ps1 -CampaignOnly): no campaign note is ready and the
+            # fix lane is frozen, so no unit starts. The landing and review lanes tick through the wait (Wait-Until), so the
+            # branches that will make a note ready keep moving; the next choice reads the register again.
+            Say "idle: $($choice.reason); choosing again in $IdleSeconds s"
+            if ($DryRun) { break }
+            if (-not (Wait-Until ((Get-Date).AddSeconds($IdleSeconds)))) { Say 'STOP while idle'; break }
+            continue
         }
         if ($choice.unit -eq 'owner-question') {
             $q = Get-Content $LastHandoff -Raw | ConvertFrom-Json

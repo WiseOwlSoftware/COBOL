@@ -215,7 +215,11 @@ usage page, so the unit, its rule, its read-only handling in the supervisor and 
 **The campaign rule** (`--cluster <lead>`, repeatable: the supervisor's `-Cluster`, section 9.1) decides the lane of
 every wave-type choice, from rule 2 or rule 6: `campaign` when a lead's cluster has a ready note (`work.py`'s
 `cluster_order`) and the newest `wave` or `campaign` line of `units.jsonl` is not a `campaign`, so campaign waves
-alternate with fix-lane waves; otherwise `wave`. Among several ready leads the one whose own last `campaign` line is
+alternate with fix-lane waves; otherwise `wave`. Under the operator's CAMPAIGN-ONLY steer (section 4.8,
+`<coord>/campaign-only.json`, kb/Work PB6570) no fix-lane wave runs: a ready lead gets `campaign` whatever ran last, and
+a choice with no ready lead, or with no campaign lane at all, is `idle` (the supervisor waits `-IdleSeconds`, default
+600, with the landing and review lanes ticking, then chooses again); resume, enqueue and an owner question still
+outrank it. Among several ready leads the one whose own last `campaign` line is
 oldest (never run counts as oldest; ties in `-Cluster` order) takes the turn, and the JSON names it in `cluster`. A
 wave-type choice also carries `campaign` for the lane as a whole: `run`, `between`, `waiting` (no lead has a ready
 note), `landed` (every lead's cluster is landed or retired) or `unknown`. An `enqueue` choice (rule 2 or 5) stays `enqueue`
@@ -542,6 +546,12 @@ a `land` unit that would have raced the operator's R2 lander for main. There is 
   set aside as `logs\<time>-handoff.operator.invalid.json` with a log line; a `handoff.json` found when a unit starts
   is archived as `.handoff.orphan.json` with a log line. Writing `handoff.last.json` by hand is not a path: the next
   unit to end overwrites it.
+- **The campaign-only steer** (`steer.ps1 -CampaignOnly "<the owner's priority>"`, kb/Work PB6570) freezes the fix
+  lane while an owner priority holds a campaign: it writes `<coord>/campaign-only.json` (`{reason, set_at}`), which no
+  choice consumes; `next_unit.py` reads it at every choice (the section 3.2 campaign rule), so it takes effect at the next
+  choice without a restart, and `steer.ps1 -EndCampaignOnly` ends it. `-Show` and `stop.ps1 -Status` print it. A
+  malformed file fails `next_unit.py` loudly rather than guess. The alternation it suspends gave a campaign every other
+  wave; on 2026-11-30 the owner asked for suite 85 Stage 2 "as soon as practical".
 - **A dry run's steer** (`orchestrate.ps1 -DryRun -Unit <u>`) is written to `scratch\dryrun-<pid>\handoff.operator.json`
   under the run's OWN coordination directory and removed with that directory when the run ends; never to the
   machine-wide TEMP, whose one shared name every other dry run on the host saw (kb/Work PB2922). A process-tree kill
