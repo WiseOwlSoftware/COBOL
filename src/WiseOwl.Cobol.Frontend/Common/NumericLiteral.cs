@@ -345,7 +345,7 @@ public static class NumericLiteral
             return false;
         // The significand's written sign survives the expansion: "If the significand is signed, the floating-point
         // numeric literal is considered to be signed" (§2023:8.3.3.3.3 SR2), and the SR3 test downstream
-        // (DataBinder.ValidateNumericValue) reads the sign off the text, so dropping a '+' made +1.5E+0 an unsigned
+        // (ValueLiteralScreen.ValidateNumericValue) reads the sign off the text, so dropping a '+' made +1.5E+0 an unsigned
         // literal (kb/Work PB3567 sibling arm).
         string digits = p.Digits;
         int newScale = p.Scale - exp;                     // digits × 10^-scale × 10^exp = digits × 10^-(scale - exp)
