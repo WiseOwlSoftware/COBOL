@@ -1,3 +1,0 @@
-## PB6626 retired: CobolErrorStrategy.Report leaves no stale fault verdict
-
-Probed the suspicion that an early return of `Report` leaves the previous fault's `OrphansItsTail` or `NamedAReservedWordUse` for the next recovery. Four differential programs (a reserved-word entry name, then a stray END-IF or a doubled ELSE) gave the same later diagnostics with and without the first fault. Both flags are read only inside `Covered`, which every proceeding report rewrites, and `BeginUnitTailDiscard` retires `OrphansItsTail` on use. A reset at the top of `Report` would drop the verdict a re-met fault keeps on purpose, so the code is unchanged and the note is retired with the probe as evidence. Audits: see the commit.

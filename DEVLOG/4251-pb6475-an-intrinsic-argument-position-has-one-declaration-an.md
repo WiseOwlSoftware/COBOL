@@ -1,4 +1,6 @@
-## PB6475: an intrinsic argument position has one declaration, an ArgClass in the function's schema
+## Entry 4251 — 2026-12-01 14:59 PST — PB6475: an intrinsic argument position has one declaration, an ArgClass in the function's schema; PB6626 retired: CobolErrorStrategy.Report leaves no stale fault verdict; PB6618: a replaced repository file that no longer carries the unit is reported replaced, not malformed
+
+### PB6475: an intrinsic argument position has one declaration, an ArgClass in the function's schema
 
 kb/Work PB6475 (an R2 finding of the PB1754 architecture review, data-binding-5) found two declarations of each intrinsic argument
 position's class, keyed by the same one-character codes: the catalog row's unaudited `IntrinsicSig.ArgKinds` string and the audited
@@ -32,3 +34,18 @@ and `EveryUnscreenedPosition_IsOwnedByANamedBinderArm`; `IntrinsicRealArgDriftTe
 four catalog-row regexes lose the column. Targeted runs: Unit `Passed! - Failed: 0, Passed: 4568`; RepoDrift `Passed! - Failed: 0,
 Passed: 270`; Conformance (stdcmp, locale, flag-native, pb1-, algebraic) `Passed! - Failed: 0, Passed: 522`. Design docs
 (DESIGN-locale-facility §4.8 and T-C; DESIGN-architecture-review §8.3's R0-0020 row) describe the one column.
+
+### PB6626 retired: CobolErrorStrategy.Report leaves no stale fault verdict
+
+Probed the suspicion that an early return of `Report` leaves the previous fault's `OrphansItsTail` or `NamedAReservedWordUse` for the next recovery. Four differential programs (a reserved-word entry name, then a stray END-IF or a doubled ELSE) gave the same later diagnostics with and without the first fault. Both flags are read only inside `Covered`, which every proceeding report rewrites, and `BeginUnitTailDiscard` retires `OrphansItsTail` on use. A reset at the top of `Report` would drop the verdict a re-met fault keeps on purpose, so the code is unchanged and the note is retired with the probe as evidence. Audits: see the commit.
+
+### PB6618: a replaced repository file that no longer carries the unit is reported replaced, not malformed
+
+Re-probe: `MetadataRepositoryProvider.Load`'s re-locate (PB6296) passed `RepositoryReadFailure.None` to `ReportFileFault`, whose
+default arm is REPO-4 (COBOL5965, "malformed record"), so a file replaced by a different build was called damaged. `NoRepositoryRecord`
+and `TooLarge` fell to the same default. Fix: `ReportFileFault` reports `None` as REPO-3 (COBOL5964) "the file was replaced while this
+compilation read it; compile again", and `NoRepositoryRecord`/`TooLarge` as REPO-3; the dead `again.Reason ??` fallback is deleted
+(`FindInFile` always carries a reason on a miss). The REPO-3 catalog text names the replaced-file case. New
+`RepositoryRelocateTests` (two tests) replace the file between locate and `Load` and assert COBOL5964 with the right sentence.
+Targeted tests: RepositoryRelocateTests, RepositorySchemaDriftTests, RepositoryLocatorTests green.
+
