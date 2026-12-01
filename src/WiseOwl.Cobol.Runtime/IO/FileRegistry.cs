@@ -1849,18 +1849,27 @@ public sealed class FileRegistry
         return held;
     }
 
-    /// <summary>The governed statement's RETRY phrase, handed to its connector for the statement's length
-    /// (<see cref="FileConnector.StatementRetry"/>: the holdings test applies it, 2.2.1.10) and cleared by the disposal.</summary>
-    private RetryScope StatementRetryOf(string name, FileRetryKind kind, long amount)
+    /// <summary>⛔ ENTER A GOVERNED STATEMENT, the one preamble of the five governed entries (kb/Work PB6524): the connector's
+    /// store statement (<see cref="FileConnector.BeginStatement"/>, kb/Work PB2660: one step to every other run unit), then the
+    /// statement's RETRY phrase, handed to the connector for the statement's length (<see cref="FileConnector.StatementRetry"/>:
+    /// the holdings test applies it, 2.2.1.10) and cleared by the disposal.</summary>
+    private GovernedScope EnterGoverned(string name, FileRetryKind kind, long amount)
     {
-        var c = Require(name);
+        var c = Require(name);   // unregistered = compiler defect, never an invented '30' (kb/Work PB140/PB360)
+        var statement = c.BeginStatement();   // kb/Work PB2660 — one step to every other run unit
         c.StatementRetry = (kind, amount);
-        return new RetryScope(c);
+        return new GovernedScope(c, statement);
     }
 
-    private readonly struct RetryScope(FileConnector c) : IDisposable
+    /// <summary>The governed statement <see cref="EnterGoverned"/> opened: disposing it clears the RETRY phrase, then leaves the
+    /// connector's store statement (the order the two nested scopes it replaced kept).</summary>
+    private readonly struct GovernedScope(FileConnector c, StoreStatement statement) : IDisposable
     {
-        public void Dispose() => c.StatementRetry = default;
+        public void Dispose()
+        {
+            c.StatementRetry = default;
+            statement.Dispose();
+        }
     }
 
     /// <summary>ISO §2023:14.9.30.4 GR11 c)/d) — does this READ set a record lock on the record it makes available?
@@ -2053,13 +2062,19 @@ public sealed class FileRegistry
     public string ReadShared(string name, bool previous, FileRecordLock phrase, bool advancingOnLock,
         bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image)
     {
-        using var statement = Require(name).BeginStatement();   // kb/Work PB2660 — one step to every other run unit
-        using var retry = StatementRetryOf(name, retryKind, retryAmount);
-        return ReadSharedInStatement(name, previous, phrase, advancingOnLock, ignoringLock, retryKind, retryAmount, out image);
+        using var statement = EnterGoverned(name, retryKind, retryAmount);
+        return GovernedRead(name, ReadRetrieval.Sequential(previous), phrase, advancingOnLock, ignoringLock, retryKind,
+            retryAmount, out image);
     }
 
-    /// <summary>The body of <see cref="ReadShared"/>, inside its connector's store statement.</summary>
-    private string ReadSharedInStatement(string name, bool previous, FileRecordLock phrase, bool advancingOnLock,
+    /// <summary>⛔ THE ONE GOVERNED READ (kb/Work PB6524): the record-lock protocol of <see cref="ReadShared"/> (Format 1) and
+    /// <see cref="ReadKeyedShared"/> (Format 2), written once, inside the statement <see cref="EnterGoverned"/> opened. The two
+    /// formats differ only in how the record identified for access is named before the read
+    /// (<see cref="ReadRetrieval.PeekRecordId"/>) and how it is retrieved (<see cref="Retrieve"/>); the order of the lock legs is
+    /// §2023:14.9.30.4 GR9/GR10/GR11 and §2023:12.4.5.9.4 GR6/GR7 for both, so a lock rule fixed here holds for both formats
+    /// (the two used to be near copies, and PB3484 and PB5770 each fixed one). <paramref name="advancingOnLock"/> is false for
+    /// Format 2, whose general format has no ADVANCING phrase (§2023:14.9.30.2; §2023:14.9.30.3 SR6).</summary>
+    private string GovernedRead(string name, in ReadRetrieval read, FileRecordLock phrase, bool advancingOnLock,
         bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image)
     {
         image = "";
@@ -2076,8 +2091,9 @@ public sealed class FileRegistry
             // The pre-read legs. ADVANCING ON LOCK takes neither peek nor conflict check: GR22 rules the
             // conflict condition out and its skip-scan below is post-read on every organization. Nor does a READ on a
             // connector whose permanent error is in effect (NoLockQuestion).
-            string peek = advancingOnLock || NoLockQuestion(st, c, setsLock) ? "" : c.PeekSequentialRecordId(previous);
-            if (JournalConflict(name, c, previous, testsLocks: !advancingOnLock && !ignoringLock) is { } journaled)
+            string peek = advancingOnLock || NoLockQuestion(st, c, setsLock) ? "" : read.PeekRecordId(c);
+            // A sequential file's transaction journal (2.2.2.6) answers for a record it holds; it is null for a keyed file.
+            if (JournalConflict(name, c, read.Previous, testsLocks: !advancingOnLock && !ignoringLock) is { } journaled)
             {
                 image = "";
                 return journaled;    // GR10 — nothing has moved
@@ -2107,11 +2123,11 @@ public sealed class FileRegistry
                     return taken;    // GR9/GR10 — a record operation conflict; nothing has moved
                 }
             }
-            string status = ReadFormat1Step(name, c, previous, out image);
+            string status = Retrieve(name, c, read, out image);
             string recId = status.Length > 0 && status[0] == '0' ? c.LastReadRecordId : "";
             if (peek.Length > 0 && recId != peek && c.RecordLockHeldBeforeRead is not null)
                 ReleaseUnusedReadLockGrant(st, name, c, peek);           // the granted record was not made available
-            if (status.Length == 0 || status[0] != '0') return status;   // at end (GR24) or a mode/position failure
+            if (status.Length == 0 || status[0] != '0') return status;   // at end (GR24), invalid key (§2023:9.1.14), a mode failure
             if (!RecordLocksGovern(meta, st, name, c)) return status;   // no lock on the file and none to set
             if (recId.Length == 0) return status;                        // no record identity to govern
             // ⛔ §2023:14.9.30.4 GR22 — THE ONE ADVANCING ON LOCK SKIP-SCAN, reached by all three organizations. The
@@ -2146,6 +2162,30 @@ public sealed class FileRegistry
         }
     }
 
+    /// <summary>The retrieval half of <see cref="GovernedRead"/>: Format 1's step on any organization (<see cref="ReadFormat1Step"/>)
+    /// or Format 2's random read (<see cref="ReadKeyed"/>).</summary>
+    private string Retrieve(string name, FileConnector c, in ReadRetrieval read, out string image) => read.Random
+        ? ReadKeyed(name, read.KeyIndex, read.KeyedRecordImage, out image, read.AreaExtents)
+        : ReadFormat1Step(name, c, read.Previous, out image);
+
+    /// <summary>What a governed READ's format contributes to <see cref="GovernedRead"/> (kb/Work PB6524): Format 1's direction
+    /// phrase (§2023:14.9.30.2), or Format 2's key of reference (<paramref name="KeyIndex"/>, sliced from
+    /// <paramref name="KeyedRecordImage"/>, §2023:14.9.30.4 GR30–GR32; a relative file's staged key, GR29).</summary>
+    private readonly record struct ReadRetrieval(bool Random, bool Previous, int KeyIndex, string KeyedRecordImage,
+        RecordExtents? AreaExtents)
+    {
+        public static ReadRetrieval Sequential(bool previous) => new(false, previous, 0, "", null);
+
+        public static ReadRetrieval ByKey(int keyIndex, string keyedRecordImage, RecordExtents? areaExtents) =>
+            new(true, false, keyIndex, keyedRecordImage, areaExtents);
+
+        /// <summary>The lock identity (§2023:9.1.16) of the record this READ would make available, named before the read
+        /// commits anything (<see cref="FileConnector.PeekSequentialRecordId"/>, <see cref="FileConnector.PeekRandomReadRecordId"/>).</summary>
+        public string PeekRecordId(FileConnector c) => Random
+            ? c.PeekRandomReadRecordId(KeyIndex, KeyedRecordImage, AreaExtents)
+            : c.PeekSequentialRecordId(Previous);
+    }
+
     /// <summary>ONE physical Format-1 (sequential-access) retrieval step on ANY organization — the step
     /// §2023:14.9.30.4 GR22's skip-scan repeats, and the COMMIT half of the peek-then-commit split
     /// <see cref="FileConnector.PeekSequentialRecordId"/> is the other half of. Returns the I-O status the
@@ -2176,53 +2216,9 @@ public sealed class FileRegistry
     public string ReadKeyedShared(string name, int keyIndex, string keyedRecordImage, FileRecordLock phrase,
         bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image, RecordExtents? areaExtents = null)
     {
-        using var statement = Require(name).BeginStatement();   // kb/Work PB2660 — one step to every other run unit
-        using var retry = StatementRetryOf(name, retryKind, retryAmount);
-        return ReadKeyedSharedInStatement(name, keyIndex, keyedRecordImage, phrase, ignoringLock, retryKind, retryAmount, out image, areaExtents);
-    }
-
-    /// <summary>The body of <see cref="ReadKeyedShared"/>, inside its connector's store statement.</summary>
-    private string ReadKeyedSharedInStatement(string name, int keyIndex, string keyedRecordImage, FileRecordLock phrase,
-        bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image, RecordExtents? areaExtents)
-    {
-        image = "";
-        var c = Require(name);   // unregistered = compiler defect, never an invented '30' (kb/Work PB140/PB360)
-        c.RecordLockHeldBeforeRead = null;   // this READ has run no lock action yet (ApplyPostReadLockActions sets it)
-        var meta = ShareOf(name);             // §2023:12.4.5.9.4 GR1b.2 for a clause-less connector — never an early exit
-        var st = PhysicalOf(c);   // the file the connector's last OPEN arbitrated (§2023:12.4.5.3 GR3 associates at the OPEN, kb/Work PB3576)
-        ReleasePriorRecordLocks(meta, st, name);   // §2023:14.9.30.4 GR11a / §2023:12.4.5.9.4 GR6 — on EXECUTION
-        bool setsLock = ReadSetsRecordLock(meta, phrase) && LocksEffective(meta, st, name);
-        string peek = NoLockQuestion(st, c, setsLock) ? "" : c.PeekRandomReadRecordId(keyIndex, keyedRecordImage, areaExtents);
-        if (peek.Length > 0)
-        {
-            if (ConflictOnLockedRecord(name, st, peek, ignoringLock, retryKind, retryAmount) is { } pre)
-                return pre;                          // GR10 — nothing has moved
-            if (HoldingsConflict(name, c, peek, ignoringLock, out bool reevaluate) is { } held)
-                return held;                         // GR10 — nothing has moved
-            if (reevaluate)                          // a dead holder was rolled back: the READ is evaluated again
-                return ReadKeyedSharedInStatement(name, keyIndex, keyedRecordImage, phrase, ignoringLock, retryKind,
-                    retryAmount, out image, areaExtents);
-            if (PreflightReadLock(meta, st, name, peek, phrase, retryKind, retryAmount) is { } predenied)
-            {
-                c.ApplyUnsuccessfulReadPosition();   // §2023:12.4.5.9.4 GR7 unsuccessful → §2023:14.9.30.4 GR18
-                return predenied;
-            }
-            if (GrantReadLockBeforeRetrieval(meta, st, name, c, peek, phrase, retryKind, retryAmount) is { } taken)
-                return taken;                        // GR9/GR10 — a record operation conflict; nothing has moved
-        }
-        string status = ReadKeyed(name, keyIndex, keyedRecordImage, out image, areaExtents);
-        string recId = status.Length > 0 && status[0] == '0' ? c.LastReadRecordId : "";
-        if (peek.Length > 0 && recId != peek && c.RecordLockHeldBeforeRead is not null)
-            ReleaseUnusedReadLockGrant(st, name, c, peek);           // the granted record was not made available
-        if (status.Length == 0 || status[0] != '0') return status;   // invalid key (§2023:9.1.14) or a mode failure
-        if (!RecordLocksGovern(meta, st, name, c)) return status;   // no lock on the file and none to set
-        if (recId.Length > 0 && ApplyPostReadLockActions(meta, st, name, c, recId, phrase) is { } refused)   // GR11 b)/c)/d)
-        {
-            image = "";
-            c.ApplyUnsuccessfulReadPosition();
-            return refused;
-        }
-        return status;
+        using var statement = EnterGoverned(name, retryKind, retryAmount);
+        return GovernedRead(name, ReadRetrieval.ByKey(keyIndex, keyedRecordImage, areaExtents), phrase, advancingOnLock: false,
+            ignoringLock, retryKind, retryAmount, out image);
     }
 
     /// <summary>Governed WRITE for a sharing-active connector, any organization (§2023:14.9.51.4 GR10/GR11 + §2023:14.7.9).
@@ -2238,8 +2234,7 @@ public sealed class FileRegistry
         FileRetryKind retryKind, long retryAmount, LinagePage? page, WriteAdvance advance = default,
         RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen)
     {
-        using var statement = Require(name).BeginStatement();   // kb/Work PB2660 — one step to every other run unit
-        using var retry = StatementRetryOf(name, retryKind, retryAmount);
+        using var statement = EnterGoverned(name, retryKind, retryAmount);
         return WriteSharedInStatement(name, image, length, phrase, retryKind, retryAmount, page, advance, extents, nationalRecord, namedEntry);
     }
 
@@ -2301,8 +2296,7 @@ public sealed class FileRegistry
     public string RewriteShared(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen)
     {
-        using var statement = Require(name).BeginStatement();   // kb/Work PB2660 — one step to every other run unit
-        using var retry = StatementRetryOf(name, retryKind, retryAmount);
+        using var statement = EnterGoverned(name, retryKind, retryAmount);
         return RewriteSharedInStatement(name, image, length, phrase, retryKind, retryAmount, extents, nationalRecord, namedEntry);
     }
 
@@ -2360,8 +2354,7 @@ public sealed class FileRegistry
     public string DeleteShared(string name, string keyedRecordImage, FileRetryKind retryKind, long retryAmount,
         RecordExtents? areaExtents = null)
     {
-        using var statement = Require(name).BeginStatement();   // kb/Work PB2660 — one step to every other run unit
-        using var retry = StatementRetryOf(name, retryKind, retryAmount);
+        using var statement = EnterGoverned(name, retryKind, retryAmount);
         return DeleteSharedInStatement(name, keyedRecordImage, retryKind, retryAmount, areaExtents);
     }
 
