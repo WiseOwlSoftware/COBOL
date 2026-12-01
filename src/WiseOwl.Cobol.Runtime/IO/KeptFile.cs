@@ -1,14 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.IO.Store;
-using Microsoft.Win32.SafeHandles;
 
 namespace WiseOwl.Cobol.Runtime.IO;
-
-/// <summary>The handle a CLOSE under commit control kept: its stream, its region endpoint — through which the run unit's
-/// transaction's liveness byte may be held — and the access and share mode it was taken with (what
-/// <c>KeyedConnector.RetakeKeptHandle</c> takes it again with).</summary>
-internal sealed record KeptHandle(FileStream Stream, SafeFileHandle Handle, RegionLocks Regions, FileAccess Access, FileShare Share);
 
 /// <summary>
 /// ⛔ WHAT A CLOSE UNDER COMMIT CONTROL KEPT, KEYED BY THE PHYSICAL FILE IT BELONGS TO (§2023:9.1.15, §2023:14.9.6.4 GR9, §2023:14.9.7.4 GR4;
@@ -30,7 +24,7 @@ internal sealed record KeptHandle(FileStream Stream, SafeFileHandle Handle, Regi
 /// CLOSE's handle: the path alone cannot tell that file from another one made at the same path once it is removed or renamed away
 /// outside the run unit (<see cref="IsOfTheFileAt"/>).</para>
 /// </summary>
-internal sealed record KeptFile(KeptHandle? Handle, bool Adopted, KeptFileLockSlot FileLock, RegionLocks Endpoint,
+internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockSlot FileLock, RegionLocks Endpoint,
     string HostPath, PhysicalFileIdentity? Identity, PhysicalFileTable.State? Physical, string LockOwner, KeyedStore Store,
     StoreTable? Table, RestoringTreesFactory Restoring, IKeyOrder HoldingsOrder)
 {
@@ -82,20 +76,16 @@ internal sealed record KeptFile(KeptHandle? Handle, bool Adopted, KeptFileLockSl
     /// by a re-OPEN, else the dead-owner step's to settle), then the endpoint disposed, which unlocks every byte it holds,
     /// the liveness byte among them, while the handle is still open, and only then the handle closed: a byte left to the
     /// close outlives it wherever another copy of the handle lives (a <c>fork</c> not yet at its <c>exec</c>), and the next
-    /// writable OPEN would read the abandoned transaction's owner as alive (<see cref="HandleRegionLocks"/>; kb/Work
-    /// PB3549). The attachment is untouched.</summary>
-    internal static void GiveBack(KeyedStore store, KeptHandle kept)
+    /// writable OPEN would read the abandoned transaction's owner as alive (<see cref="StoreHandle.Close"/>, <see cref="HandleRegionLocks"/>;
+    /// kb/Work PB3549). The attachment is untouched.</summary>
+    internal static void GiveBack(KeyedStore store, StoreHandle kept)
     {
         try
         {
             _ = HostRegionLocks.InStoreMutex(kept.Regions, () => store.DetachHandle(kept.Handle));
             store.LivenessGoneWith(kept.Regions);
         }
-        finally
-        {
-            try { kept.Regions.Dispose(); }
-            finally { kept.Stream.Dispose(); }
-        }
+        finally { kept.Close(); }
     }
 
     /// <summary>⛔ THE ONE GIVING BACK of everything a CLOSE under commit control kept — §2023:9.1.15, <i>"the file lock is removed by
