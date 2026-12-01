@@ -400,8 +400,7 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
                     loaded = Load(replacement, report, relocated: true);
                 else if (report)
                     ReportFileFault(again.Entry is null ? again.Failure : RepositoryReadFailure.Unreadable,
-                        again.Entry is null ? again.Reason ?? $"'{entry.Path}' was replaced by a build that does not carry {entry.Unit.Kind} \"{entry.Unit.ExternalizedName}\""
-                        : $"'{entry.Path}' was replaced while this compilation read it; compile again");
+                        again.Entry is null ? again.Reason! : $"'{entry.Path}' was replaced while this compilation read it; compile again");
             }
             else
                 using (index)
@@ -433,13 +432,20 @@ internal sealed class MetadataRepositoryProvider : IRepositoryProvider, IOoImpor
     }
 
     /// <summary>A file the search read that cannot answer, by its typed outcome: REPO-3 for a file that is no readable managed
-    /// assembly, REPO-7 for another schema, REPO-4 otherwise (a malformed or oversized record or index).</summary>
+    /// assembly or no repository entry, or a readable entry the located unit has left (<see cref="RepositoryReadFailure.None"/>:
+    /// the file was replaced by a build that does not carry it, kb/Work PB6618), REPO-7 for another schema, REPO-4 otherwise (a
+    /// malformed or oversized record or index).</summary>
     private void ReportFileFault(RepositoryReadFailure failure, string reason)
     {
         switch (failure)
         {
-            case RepositoryReadFailure.NotManagedAssembly or RepositoryReadFailure.Unreadable:
+            case RepositoryReadFailure.NotManagedAssembly or RepositoryReadFailure.Unreadable or RepositoryReadFailure.NoRepositoryRecord
+                or RepositoryReadFailure.TooLarge:
                 _edition.Error(DiagnosticCatalog.RepositoryEntryUnreadable, $"{reason}: it cannot be read as a repository entry (ISO §2023:8.13)");
+                break;
+            case RepositoryReadFailure.None:   // a readable entry that no longer carries the unit: another build, never a damaged file
+                _edition.Error(DiagnosticCatalog.RepositoryEntryUnreadable,
+                    $"{reason}: the file was replaced while this compilation read it; compile again (ISO §2023:8.13)");
                 break;
             case RepositoryReadFailure.OtherSchemaVersion:
                 _edition.Error(DiagnosticCatalog.RepositoryEntryVersionSkew, $"{reason} (ISO §2023:8.13; Annex A.1 item 67)");
