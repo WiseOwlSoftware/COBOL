@@ -60,7 +60,7 @@ className
     : nameCobolWord1=cobolWord
     ;
 
-// §2023:11.3.2 / §2023:11.6.2 `[ USING { parameter-name-1 } … ]` — the FORMAL parameters of a PARAMETERIZED class or
+// §2023:11.3.2 CLASS-ID / §2023:11.6.2 INTERFACE-ID `[ USING { parameter-name-1 } … ]` — the FORMAL parameters of a PARAMETERIZED class or
 // interface (§2023:9.3.12 / §2023:9.3.13; kb/Work PB759). USING is underlined on BOTH printed pages (folios 264 and 268,
 // each measured on its own). Its OWN rule, never `className`/`interfaceName`: those rules' positional accessors
 // (`className(0)` = the class, `className().Skip(1)` = the INHERITS bases; `interfaceName()` = name, INHERITS,
